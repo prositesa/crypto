@@ -1,0 +1,49 @@
+{
+  "base": "ea90c971733ac2ef1bbdb072aabb7d82b180c3c4",
+  "current_head": "007e4ba37917227ce4703787a4f39868f33004d2",
+  "inputs": {
+    "scripts/linux_gate.py": {
+      "base_sha256": "c94041deb3115c197669714725add970f99c7ce0a030bda51e1b2271b2225432",
+      "current_sha256": "83157c264eeb6107d72e9ab3590f5cea938836d4514d72badeb424d90571ff87"
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "base_sha256": "f7e72aa846943a593c76bb3c072f27de2ffd66b9a2b45418c8359cf807ad2854",
+      "current_sha256": "7aea5f32ea7da002ee6f9311f2e6393b6274f080dbade765bf2880846943c102"
+    }
+  },
+  "changed_names": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py"
+  ],
+  "whole_script_inverse": "PASS: only declared plugin output/context additions",
+  "whole_test_inverse": "PASS: only declared new controls/import and one final-row equality",
+  "recorder_class_and_document": "EXACT original AST",
+  "held": {
+    "tests/unit/scaffold/test_hypothesis.py": "f3d243b2fe62b6e82bfbaa19b48ec6063568fd8dfa8dde8c78a3458fc296f427",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "tracked_count": 2488,
+  "protected_name": {
+    "metadata_rows": [],
+    "physical_access": false
+  },
+  "static": {
+    "PREP_R2_ruff.json": "665a011610dd693e21628bed25af4dbfb409fea03340db6069c00260b549a7c4",
+    "PREP_R2_format.json": "728a5474cabe54b86acc029a6383127e57b0bc1bf22c6191a8f8df02b11ff077",
+    "PREP_R2_mypy.json": "1b1fed2567018d030a7409da3c8518893b8abbe7ba35dfd2816a4ab642ce6d58"
+  },
+  "literal_selectors": {
+    "tests/unit/scaffold/test_linux_gate.py::test_failure_progress_survives_abort_before_sessionfinish": 4,
+    "tests/unit/scaffold/test_linux_gate.py::test_failure_progress_is_silent_for_pass_or_disabled_plugin": 2,
+    "tests/unit/scaffold/test_linux_gate.py::test_the_plugin_reports_a_real_nested_session": 1
+  },
+  "new_cases": 6,
+  "strengthened_cases": 1,
+  "all_runtime": "UNRUN",
+  "final_report_verdict_timeout_flags_cleanup_receipt_locks": "UNCHANGED",
+  "capture_contract": "Original configure-time stdout retained; only emission inside original capturemanager.global_and_fixture_disabled; fallback nullcontext only when capture plugin is absent.",
+  "causal_control": "Original pytest report hooks under active fd/sys capture; after hook, require capture restored; exact original report-derived bounded oracle; os._exit(79) before sessionfinish and normal flush; assert progress identity and no final report/result."
+}

@@ -1,0 +1,162 @@
+{
+  "config_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.0022829999797978,
+    "stderr": "",
+    "stdout": ""
+  },
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.5528361000178847,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 1,
+    "seconds": 0.28419070001109503,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-role-bootstrap'\n"
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.18389340001158416,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-role-bootstrap'\n"
+  },
+  "effective_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+      "config",
+      "--get",
+      "core.fsmonitor"
+    ],
+    "exit": 0,
+    "seconds": 0.2323346000048332,
+    "stderr": "",
+    "stdout": "false\n"
+  },
+  "effects": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+        "fsmonitor--daemon",
+        "stop"
+      ],
+      "exit": 0,
+      "seconds": 0.23805080002057366,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "explicit_core_fsmonitor_before": [],
+  "identity_after": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\p6-sbox-role-bootstrap",
+    "git_dir_id": [
+      6829146060074517327,
+      13229323909601736
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.18961490000947379,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/p6-sbox-role-bootstrap\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-role-bootstrap\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-role-bootstrap",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+    "root_id": [
+      6829146060074517327,
+      1125899911043602
+    ]
+  },
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\p6-sbox-role-bootstrap",
+    "git_dir_id": [
+      6829146060074517327,
+      13229323909601736
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.16002589999698102,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/p6-sbox-role-bootstrap\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-role-bootstrap\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-role-bootstrap",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+    "root_id": [
+      6829146060074517327,
+      1125899911043602
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-role-bootstrap",
+      "HEAD 8bc0a96ed397ee34605542d6b701c1c892122429",
+      "branch refs/heads/codex/p6-sbox-role-bootstrap"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-role-bootstrap"
+  },
+  "status": "DISABLED_AND_OWN_DAEMON_STOPPED"
+}

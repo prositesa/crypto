@@ -1,0 +1,32 @@
+{
+  "format": "native-market-capture-pin-repair.v1",
+  "utc": "2026-11-12T22:17:46.474458+00:00",
+  "status": "SOURCE_COMPILED_REPAIR_REVIEW_PENDING_NATIVE_UNRELEASED",
+  "root_finding": "Old outer loaded capture source without before/after hash pin and accepted unbound AFTER.json bytes. No runtime occurred.",
+  "original_outer_sha256": "05dd90f40eab9b8ecdb512e44a5924d9d4d6ec76e232a89789d1d7ccc505cc48",
+  "original_prep_sha256": "17dbe1dc559e702a037321793141367d4fde8e95131444930f779c88558aede9",
+  "current_outer_sha256": "b9adc2a91753e93b3381d7d7216940d0b1511743563201329a76a9ff281115f2",
+  "current_outer_path": "_wf\\codex-01a187fc\\run_market_bounded_native5_2582_20261113.py",
+  "capture_sha256": "f3448ae300ff865053c6609346fba5a70bc1798f6e226a2d505e7894ec1bd67a",
+  "actual_pg_field": "after_sha256",
+  "field_definition": "sha((N / 'AFTER.json').read_bytes())",
+  "edits": [
+    {
+      "before": "source = ast.parse((R / '_wf/codex-01a187fc/run_market_current_source_pregate_2582_20261113.py').read_text(encoding='utf-8'))",
+      "after": "capture_path = R / '_wf/codex-01a187fc/run_market_current_source_pregate_2582_20261113.py'\nCAPTURE_SHA = 'f3448ae300ff865053c6609346fba5a70bc1798f6e226a2d505e7894ec1bd67a'\ncapture_source_bytes = capture_path.read_bytes()\nassert sha(capture_source_bytes) == CAPTURE_SHA\nsource = ast.parse(capture_source_bytes.decode('utf-8'))"
+    },
+    {
+      "before": "capture = namespace['capture']\nbefore = capture()\nassert before == json.loads((P / 'AFTER.json').read_bytes())",
+      "after": "capture = namespace['capture']\nassert sha(capture_path.read_bytes()) == CAPTURE_SHA\nbefore = capture()\nassert sha(capture_path.read_bytes()) == CAPTURE_SHA\nsaved_after_bytes = (P / 'AFTER.json').read_bytes()\nassert sha(saved_after_bytes) == pg['after_sha256']\nassert before == json.loads(saved_after_bytes)"
+    },
+    {
+      "before": "exact = before == after and sha(T.read_bytes()) == TSHA and sha(W.read_bytes()) == WSHA",
+      "after": "exact = (before == after and sha(T.read_bytes()) == TSHA and sha(W.read_bytes()) == WSHA\n         and sha(capture_path.read_bytes()) == CAPTURE_SHA\n         and sha((P / 'AFTER.json').read_bytes()) == pg['after_sha256'])"
+    }
+  ],
+  "full_inverse_after_exact_3_replacements": true,
+  "static_compile_and_ast": "PASS_NO_EXECUTION",
+  "preserved": "All source, tests, existing54/39/20/H receipts, original845, shared templates, current staticPG unchanged. Old preparation17db retained and superseded, not silently amended.",
+  "lesson": "Existing dynamic-helper rule applies to orchestration: pin full loaded bytes before AST/exec and after use; bind referenced snapshot bytes to the producing receipt hash before accepting them. Root owns canonical lesson/HANDOFF.",
+  "runtime": 0
+}

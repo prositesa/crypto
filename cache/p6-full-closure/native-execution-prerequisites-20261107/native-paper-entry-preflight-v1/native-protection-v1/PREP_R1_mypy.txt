@@ -1,0 +1,8 @@
+src\trader\sys\service\paper_protection_records.py:21: error: Module "trader_domain.exec_journal" has no attribute "JournalOrderKind"  [attr-defined]
+src\trader\sys\service\paper_protection_records.py:26: error: Cannot find implementation or library stub for module named "trader_domain.write_surface"  [import-not-found]
+src\trader\sys\service\paper_protection_records.py:26: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+src\trader\sys\service\paper_protection_records.py:158: error: Item "CancelRequest" of "AlgoRequest | OrderRequest | CancelRequest" has no attribute "envelope"  [union-attr]
+src\trader\sys\service\paper_protection_records.py:221: error: Item "CancelRequest" of "AlgoRequest | OrderRequest | CancelRequest" has no attribute "side"  [union-attr]
+src\trader\sys\service\paper_protection_records.py:222: error: Item "CancelRequest" of "AlgoRequest | OrderRequest | CancelRequest" has no attribute "quantity"  [union-attr]
+src\trader\sys\service\paper_protection_records.py:223: error: Item "CancelRequest" of "AlgoRequest | OrderRequest | CancelRequest" has no attribute "reduce_only"  [union-attr]
+Found 6 errors in 1 file (checked 2 source files)

@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7b7dfe27-168-10",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.452671700011706,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7b7dfe27-168-10",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.21355850002146326,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_7b7dfe27-168-10'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\wf_7b7dfe27-168-10",
+    "git_dir_id": [
+      6829146060074517327,
+      1125899912934356
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7b7dfe27-168-10",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.18202109998674132,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/wf_7b7dfe27-168-10\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_7b7dfe27-168-10\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_7b7dfe27-168-10",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7b7dfe27-168-10",
+    "root_id": [
+      6829146060074517327,
+      562949959514752
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_7b7dfe27-168-10",
+      "HEAD c81d534dcdd9aa2219b9abb72eeb7f40b5b9b0e9",
+      "detached"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\wf_7b7dfe27-168-10",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_7b7dfe27-168-10"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

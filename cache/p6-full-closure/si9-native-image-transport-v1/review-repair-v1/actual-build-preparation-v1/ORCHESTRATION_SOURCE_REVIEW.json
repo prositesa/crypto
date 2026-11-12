@@ -1,0 +1,30 @@
+{
+  "format": "si9.actual-build.orchestration.review.v1",
+  "created_utc": "2026-11-12T19:20:44.878637+00:00",
+  "reviewer": "/root/s9_completion",
+  "status": "OPEN1_ORCHESTRATION_ONLY",
+  "reviewed_helper": "_wf/codex-01a187fc/run_si9b_native_derivative_once_20261112.py",
+  "reviewed_helper_sha256": "6918daf96d73f67e4de805daa3575f188b8d9cb3c60ccd502906749afcb28765",
+  "preparation_sha256": "64110b9bace322d9ed6f88a263d9db62e1733596a433d9285ae30e4cf6d46cca",
+  "input_sha256": "32c513cc07e6f2bab168af65c5e37a203c383ec251dc7522f0a94789e7cc3292",
+  "invoke_sha256": "8ccb91de280936bea2768ea1ac3e5ece67a79754468fb65ca06bac5b3d555d8d",
+  "findings": [
+    {
+      "id": "ORCHESTRATION_CAPTURE_ORIGIN_01",
+      "priority": "P2",
+      "lines": "70-77 and after-capture identity check",
+      "issue": "Dynamically selected git/capture functions are compiled/executed from mutable run_current_source_pregate.py with only count==2. The checked3da9 hash is a different file, pregate.py. The original capture dependency is therefore not independently frozen at this executable boundary. The expected AFTER.json is also parsed without joining its actual bytes to the already-qualified pg.after_sha256.",
+      "minimal_fix": "Read original capture source ONCE as bytes, compare its SHA to independently reviewed original64bf271af7a5d05169592e738d9430ad5407606b3bd06fa9d61282610ce78714 before AST extraction/exec, use those checked bytes and include the dependency in terminal identity. Read expected AFTER bytes once, require SHA==pg.after_sha256 before parsing/comparison, preserve that join after. No product/runner/schema change or repeated native tests needed for this workflow-only repair."
+    }
+  ],
+  "verified": [
+    "Required preparation/input/source-review/native54 hashes are exact. Current PG ea422/tree8b8 is checked GREEN with before/after identity; full67 actual qualification is required with complete PG affected scope and no delta; explicit exact scoped Root release dominates invocation. Full67 not presumed complete by this review.",
+    "Argument ordering matches original845 wrapper and router-pytest parser: --diagnostic is wrapper-only, followed by router-pytest --leg A --label ... --root-control si9b-nohc-build --si9b-derivative-inputs <fixed data file>. No pytest selectors, gate override, alternate upload, acceptance blob or RouterOS operation.",
+    "Detached carrier/head/tree and2515 public inputs must match canonical source capture before/after. Native54 actual result is54PASS, aarch64, Python3.14.8, complete and removed=true; it remains diagnostic evidence, not full affected qualification.",
+    "Input dataID5/xferID9/parentID9 and observation digest independently match retained actual post-extract observation; six input hashes match exact prepared suppliers. Worker revalidates actual current original FDs and fixed parent hash/bytes through already-reviewed source.",
+    "Source parent remains /data/si9b-xfer/trader-vps-si9b-arm64.tar. Destination is freshly derived by original native run name/ID5+input hash under /data/si9b-nohc-32hex, outside scratch, absent before creation. No output path is supplied by this helper and old image/role roots are untouched.",
+    "Original845/source receipt and native runner lock/cleanup remain active. Helper terminal receipt explicitly still requires actual Root report and strict original judgment; successful outer exit is not deployment/phase acceptance."
+  ],
+  "not_executed": "No helper import/invocation, product/test import, tests, SSH, router, archive read/build or new source review. This review read only workflow/evidence text and existing raw public observation JSON.",
+  "next": "Root repairs the narrow executable capture/expected snapshot pins, then same-review residual confirmation; actual build remains subject to full67 and explicit scoped release."
+}

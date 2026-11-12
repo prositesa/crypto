@@ -1,0 +1,162 @@
+{
+  "config_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.6225455999956466,
+    "stderr": "",
+    "stdout": ""
+  },
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.5365492000128143,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 1,
+    "seconds": 0.26141269999789074,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-s9-f82-arm'\n"
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.2839601000014227,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-s9-f82-arm'\n"
+  },
+  "effective_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+      "config",
+      "--get",
+      "core.fsmonitor"
+    ],
+    "exit": 0,
+    "seconds": 0.24488230000133626,
+    "stderr": "",
+    "stdout": "false\n"
+  },
+  "effects": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+        "fsmonitor--daemon",
+        "stop"
+      ],
+      "exit": 0,
+      "seconds": 1.1734717999934219,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "explicit_core_fsmonitor_before": [],
+  "identity_after": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\run-s9-f82-arm",
+    "git_dir_id": [
+      6829146060074517327,
+      1688849865753767
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.3515006999950856,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-s9-f82-arm\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-s9-f82-arm\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-s9-f82-arm",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+    "root_id": [
+      6829146060074517327,
+      844424935621857
+    ]
+  },
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\run-s9-f82-arm",
+    "git_dir_id": [
+      6829146060074517327,
+      1688849865753767
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.241090700001223,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-s9-f82-arm\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-s9-f82-arm\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-s9-f82-arm",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+    "root_id": [
+      6829146060074517327,
+      844424935621857
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-s9-f82-arm",
+      "HEAD f82a4948613e0dcaa63019f430eda318c7499290",
+      "detached"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\run-s9-f82-arm",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-s9-f82-arm"
+  },
+  "status": "DISABLED_AND_OWN_DAEMON_STOPPED"
+}

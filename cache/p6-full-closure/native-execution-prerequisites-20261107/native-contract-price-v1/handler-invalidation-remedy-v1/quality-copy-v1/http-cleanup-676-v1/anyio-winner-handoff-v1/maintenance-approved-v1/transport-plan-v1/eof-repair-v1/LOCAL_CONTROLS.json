@@ -1,0 +1,113 @@
+{
+  "format": "anyio.transport-local-controls.v1",
+  "status": "PASS_PREPARATION_ONLY",
+  "tests_run": 2,
+  "failures": 0,
+  "errors": 0,
+  "native_sha256": "a01260210598e8ce64eb4c1ef8c3596c4d8421c45577ba8e5c4b5ad1c17942f0",
+  "after_sha256": "c0296491578e23f9b2c669998d01d801b027c426de36cf0ed25b7fceba7772b1",
+  "host_sha256": "7b1fa42f60e2174eceec367f8d2c9ecef09d0ed96f62727dec08a41ac467293d",
+  "checker_sha256": "bd6be1cf4f35991547992ced8f6a9ccdbc34fb63418df7d2df4c504439d3424b",
+  "log_sha256": "ea7f08a4489128549b2191ce70d084cd236505012b7cf3a2ec8a5668aa2bb381",
+  "selected": [
+    "test_original_resolution_missing_eof_holds_and_refuses_cleanup",
+    "test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes"
+  ],
+  "scope": "Local stdlib/model/refusal controls only; no actual remote/native/runtime acceptance, no real subprocess/signal.",
+  "remote_operations": 0,
+  "effective_covered_methods": 20,
+  "retained_unchanged_passed_method_count": 18,
+  "retained_unchanged_passed_methods": [
+    "test_bounded_drain_keeps_exact_prefix_and_never_signals_or_reaps",
+    "test_census_tmp_and_sidecars_are_not_owned",
+    "test_cleanup_does_not_unlink_changed_original",
+    "test_envelope_hostile_inputs",
+    "test_envelope_positive_and_bootstrap",
+    "test_exact_after_subset",
+    "test_existing_runner_lock_open_is_nonblocking_and_never_created_or_written",
+    "test_file_check_first_id_original_id_and_mismatch",
+    "test_file_check_rejects_symlink_multiple_links_and_changed_named_file",
+    "test_first_after_ids_cannot_be_freshly_adopted_or_duplicated",
+    "test_frozen_context_all_other_identities_held",
+    "test_invalid_asset_refuses_before_open",
+    "test_manifest_exact_original_parser_and_windows_command_bound",
+    "test_observer_original_done_failure_exception_and_wrong_argv",
+    "test_owned_retire_signals_only_original_group_then_reaps",
+    "test_retire_requires_verified_original_unreaped_session",
+    "test_root_release_refuses_wrong_action_binding_window",
+    "test_unknown_namespace_stops_cleanup_before_unlink"
+  ],
+  "actual_current_run_methods": [
+    "test_original_resolution_missing_eof_holds_and_refuses_cleanup",
+    "test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes"
+  ],
+  "previous_packet_covered_methods": 19,
+  "previous_controls": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/LOCAL_CONTROLS.json",
+    "bytes": 2593,
+    "sha256": "720112ff6811831138e9d3ea9ee11305708b66c7df788a9225267a4d516ef7e3"
+  },
+  "previous_controls_archive": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/original/packet/LOCAL_CONTROLS.json",
+    "bytes": 2593,
+    "sha256": "720112ff6811831138e9d3ea9ee11305708b66c7df788a9225267a4d516ef7e3"
+  },
+  "baseline_failure": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/LOCAL_CONTROLS_FAILED.json",
+    "bytes": 827,
+    "sha256": "e2d3c0f454a028a8dd415ed70f67e889fd641d4e49663dbeff8e60facdaef3b8"
+  },
+  "baseline_raw_log": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/LOCAL_CONTROLS_FAILED.log",
+    "bytes": 967,
+    "sha256": "30c55513d65a625acf9dd6ff762291b5ba749a76b1e0be5b54ea706f6e3b57a7"
+  },
+  "current_run_receipt": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/LOCAL_CONTROLS_REPAIRED.json",
+    "bytes": 907,
+    "sha256": "0d74080584e3822d895d523254163bf04f5889a857f4ec70b50cb382946a1792"
+  },
+  "current_run_raw_log": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/LOCAL_CONTROLS_REPAIRED.log",
+    "bytes": 425,
+    "sha256": "ea7f08a4489128549b2191ce70d084cd236505012b7cf3a2ec8a5668aa2bb381"
+  },
+  "tested_checker": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/CHECKER_TESTED_BEFORE_LOG_FIX.py",
+    "bytes": 24109,
+    "sha256": "44ed439d9adb325b4b82a5a3c687ecec26e8281ececc13eb845e14bbb0695abf"
+  },
+  "source_inverse": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/SOURCE_PROOF_PERSISTED_LOG.json",
+    "bytes": 7885,
+    "sha256": "c275f8356375a2fdcc4c5cd7691781f0ff8f32fd7a69c59fb1461eb9cf25fd83"
+  },
+  "static": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/STATIC.json",
+      "bytes": 1307,
+      "sha256": "5c1485657752c742374e35bd4c02a114a7b3168e6b584406f147b1e13b5e327d"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/STATIC_TEMPLATE.json",
+      "bytes": 668,
+      "sha256": "46b50a132a78c29e6ad8986a13eb69b5d6562d33ca919fa0e372d15faa965d91"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/STATIC_CHECKER_PERSISTED_LOG.json",
+      "bytes": 583,
+      "sha256": "be3c08a5b2ec037fd1e36391f5bd964e606900cc0181e063b88b79752e7baf9a"
+    }
+  ],
+  "qualification": "2 actual changed/new local model methods + 18 unchanged passed method evidence retained; no 19-method replay or native claim. Current checker differs from tested checker only in post-test persisted-log handling; entire Checks class AST held.",
+  "positive_outcome": "Original run with modeled pipes EOF true and nonzero resolver exit retains PARTIAL_HOLD; exact cleanup capture accepted without success promotion.",
+  "negative_outcome": "Original run/resolve_owned/retire_owned with modeled missing pipe EOF retains PARTIAL_HOLD; host cleanup rejects. Original host baseline failed to reject.",
+  "historical_log_hash_defect": {
+    "note": "Historical current-run receipts hash logical LF text; actual stored logs are CRLF. Original raw receipts/logs remain immutable. Aggregate log_sha256 is measured actual stored bytes. New checker writes then rereads/hash/asserts bytes before receipt.",
+    "proof": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/LOG_HASH_JOIN_FAILURE_AND_REPAIR.json",
+      "bytes": 1475,
+      "sha256": "ed3f7780ecb64c13f99fcfb93f0d2c42e56ad5ff96e8c894dede584e757c9219"
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "scope": "READ_ONLY_OWNERSHIP_AND_SOURCE_CONTRACT; no source edits, imports, tests, SQLite execution, native, Docker or router actions",
+  "time_utc": "2026-11-12T13:55:29.538279+00:00",
+  "source_base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "github_inventory_sha256": "ac0cd28d3b3500d45ce98eaca138283968273b9595efbfab075e6de3d959b3e6",
+  "main": "39a60098fff1d9cbadd3452afd8a1f9a63b2f0ae",
+  "ownership": {
+    "PR87": {
+      "head": "9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5",
+      "complete_files": 8,
+      "connection_or_writer_test_overlap": false,
+      "handoff": "Retained read-surface and E17 integration belong to Root; no current Claude edit lease on exact file identified."
+    },
+    "PR165": {
+      "head": "13884aa109eb6c4c7a7218b44980507086ef7119",
+      "owner": "HANDOFF board: E11 source/result; Root review/native and final-train inclusion. Supplier source delivered; not a currently observed editing session.",
+      "material_conflict": true,
+      "added_Writer_methods": [
+        "_append_audit",
+        "_audit_chain_failed",
+        "_health_connection",
+        "_health_error",
+        "_health_snapshot",
+        "_quick_check"
+      ],
+      "changed_Writer_methods": [
+        "__init__",
+        "query",
+        "execute",
+        "executemany",
+        "transaction"
+      ],
+      "connection_blob": "ee04bad1c212bb422ce08f1e12fd3bdefbe0084f",
+      "action": "Root may release disjoint bounded implementation with explicit PR165 integration debt; retain and compose original health instrumentation/code fences in final union. Do not replace with 04e whole-file copy."
+    },
+    "other_stacks": "PR174/156/167/149/164/155/134/162/159/157 connection and audited test blobs exactly match04e/current main. PR143/153 older connection lacks04e config-write epoch instrumentation, not evidence of fresh Writer edit. PR143 single_writer is older architectural coverage. All open PR file pages complete.",
+    "test_paths_audited": [
+      "tests/unit/store/test_writer_guard.py",
+      "tests/unit/store/test_single_writer.py",
+      "tests/unit/store/test_reader_abort_snapshot.py"
+    ],
+    "test_lease": "All audited test blobs match04e/current main at PR174 and current stacks except older PR143 single_writer. No named active lease found. Exact proposed focused Writer test filename requested from author; unanswered at report time. Prefer narrowly named new test_writer_read_budget.py or approved test_writer_guard.py; do not broaden single_writer architecture policy.",
+    "canonical_current_coordination": "HANDOFF line51 13:53 UTC Root explicitly requested Claude exact-file lease conflict; this report does not invent a reply."
+  },
+  "measured_contract": [
+    {
+      "refs": [
+        "connection.py:492-503",
+        "connection.py:374-392"
+      ],
+      "fact": "Writer.query is execute/fetchall, not an enforced read-only API. Cached prepared config writes explicitly tracked because authorizer runs at prepare. INSERT RETURNING through query must be refused inside the new scope."
+    },
+    {
+      "refs": [
+        "connection.py:314-348",
+        "connection.py:440-444"
+      ],
+      "fact": "Original audit observer wraps WriterAuthorizer and owns schema/config provenance. Budget must preserve that original observer and its accounting, never install an untracked permanent replacement."
+    },
+    {
+      "refs": [
+        "connection.py:527-546",
+        "connection.py:548-566"
+      ],
+      "fact": "Original transaction owns BEGIN IMMEDIATE, COMMIT and error ROLLBACK; checkpoint uses store_statement privilege. Budget must allow read-only entry inside existing owned transaction, but not own its transaction or allow nested begin/commit/savepoint/checkpoint/write effects."
+    },
+    {
+      "refs": [
+        "connection.py:652-690",
+        "connection.py:692-721"
+      ],
+      "fact": "Reader.snapshot demonstrates original callback capture/progress/query checks/cleanup, but starts and rolls back its own transaction. Copying that transaction behavior into Writer would violate same-transaction custody."
+    },
+    {
+      "refs": [
+        "authorizer.py:34-41",
+        "authorizer.py:87-104"
+      ],
+      "fact": "Existing read_only_authorizer permits SQLITE_TRANSACTION and SQLITE_SAVEPOINT. A Writer budget overlay must explicitly deny them, not reuse its result unmodified."
+    }
+  ],
+  "minimal_safe_api": [
+    "WriterConnection.read_budget(check) is a same original Writer-thread/connection read-only context, no new connection/transaction/snapshot. Original caller supplies existing monotonic/cancellation check; no newly invented deadline or reset.",
+    "Reject nested budget contexts. Check before entry, before/after SQL, on normal scope exit, during SQLite progress, and explicitly through actual Python row decoding/census. Full census or original refusal; no truncated accepted result.",
+    "Use managed progress state; only one SQLite progress handler exists. The current Writer has none. Do not pretend to restore unknown foreign native handlers. Capture callback exception and re-raise that exact exception rather than generic SQLite interrupt; ensure finally clears it before outer transaction rollback.",
+    "Install a restrictive scope that retains/delegates original audit authorizer and forces current prepare-time authorization. Merely changing a Python boolean under an already-cached write is insufficient. Verify with a primed cached INSERT RETURNING and transaction/control statements. No SQL-prefix heuristic and no authorization widening.",
+    "Refuse Writer execute/executemany/checkpoint and transaction entry/commit inside the read-only scope. Existing outer transaction may survive a successful inner read; an unhandled refusal returns to its ordinary rollback after all budget handlers restore. Guard original COMMIT against a leaked active budget. Do not use an expired callback to block mandatory rollback/cleanup.",
+    "Handler/authorizer restoration failure must not leave usable mutable Writer with unknown hooks; preserve the original failure and fail closed using existing close/rollback ownership. Successful return must verify original connection/transaction state remains as expected.",
+    "Original check invoked by SQLite must not prepare/step/query/change the same connection or recursively open another budget. Progress callbacks bound SQLite VM/prepare work, not arbitrary Python decoding or every OS/busy wait; do not claim real-time preemption from static inspection.",
+    "After leaving the read-only scope, original pre-write deadline/Source fences still apply. Preserve PR165 health outcomes and original audit/config epochs on all success/error paths in the later integrated source."
+  ],
+  "focused_controls_recommended": [
+    "expired-before-read noSQL",
+    "real long SELECT interrupted with exact original exception",
+    "post-read/Python decode expiry",
+    "nested refusal",
+    "primed cached INSERT RETURNING no effect",
+    "COMMIT/SAVEPOINT/checkpoint/write refusal",
+    "same preexisting transaction survives valid read and rolls back on propagated expiry",
+    "handler cleanup then original ordinary Writer write works",
+    "restoration/active-budget COMMIT fails closed"
+  ],
+  "official_docs": [
+    {
+      "url": "https://www.sqlite.org/c3ref/set_authorizer.html",
+      "fact": "Authorization is prepare-time; one authorizer replaces previous; callback must not modify the same connection."
+    },
+    {
+      "url": "https://www.sqlite.org/c3ref/progress_handler.html",
+      "fact": "Single progress callback; nonzero interrupts; it must not modify the same connection. SQLite3.41+ can call during prepare."
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/sqlite3.html#sqlite3.Connection.set_progress_handler",
+      "fact": "None clears hook; nonzero causes DatabaseError; use existing positional API."
+    }
+  ],
+  "disposition": "Ownership audit complete, substantive PR165 integration overlap explicit. API concept valid with above constraints; source not implemented/reviewed/runtime qualified by this note. Root owns exact release and Claude answer disposition."
+}

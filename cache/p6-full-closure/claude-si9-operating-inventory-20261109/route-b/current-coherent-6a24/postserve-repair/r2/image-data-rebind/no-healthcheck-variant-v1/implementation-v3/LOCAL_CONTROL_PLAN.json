@@ -1,0 +1,212 @@
+{
+  "source": {
+    "head": "79c78ac1a3c67187a3f61581831f5912e3eb77a7",
+    "tree": "bb11e62ac9bd151f780350a3b354bb00682ea3f2",
+    "inputs": {
+      "deploy/router/Dockerfile.si9b-no-healthcheck": "625971b5fed082378ce2251592d54f8c25ebdadf9c69444da355e0fb3ea85f9a",
+      "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+    },
+    "case_count": 62
+  },
+  "status": "PROPOSED_UNRUN_ROOT_RELEASE_REQUIRED",
+  "ast_selectors_sha256": "f1feedf0868c3bbbf28530e1057c6fe515796d93629ecc47433a7cfa365ebb93",
+  "windows": {
+    "working_directory": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-si9-no-inherited-healthcheck",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pr176-win79c78-runtime-temp",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py"
+    ],
+    "scope": "complete file: all 24 functions / 62 cases; no -k, deselection or skip; Root must verify actual collected/executed count and hold source before/after",
+    "windows_causal_selectors": [
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_command_failure_does_not_expose_output",
+        "line": 353,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_full_synthetic_build_uses_actual_readers_and_child_oracle",
+        "line": 430,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_noisy_child_is_refused_before_unbounded_capture",
+        "line": 504,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_descendant_retaining_pipes_retires_in_the_original_owner",
+        "line": 518,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_assignment_refusal_never_releases_original_argv",
+        "line": 546,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_capture_returns_exact_stdout_bytes",
+        "line": 572,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_dangling_export_link_refuses_before_child_write",
+        "line": 587,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_stream_sink_survives_path_substitution_without_external_write",
+        "line": 605,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_stream_writes_only_held_sink_and_enforces_limit",
+        "line": 632,
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "mode"
+            ],
+            "values_source": "['success', 'overflow', 'failure']"
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_export_registration_cannot_adopt_same_byte_replacement",
+        "line": 670,
+        "cases": 1,
+        "parameters": []
+      }
+    ],
+    "platform_paths": "actual _WindowsJob/CreateFileW/nonblocking Windows pipes/deny-delete ancestors; Linux success does not qualify these",
+    "unmeasured_prerequisites": [
+      "Windows nested-job assignment supported under actual caller",
+      "actual symlink creation capability for dangling-link control; no skip/waiver inferred"
+    ],
+    "safety": "isolated local Python children and tiny synthetic archive fixtures only; all Docker commands mocked; no real c4/image/archive/network/router effects; basetemp must be absent and Root-owned before release",
+    "original_pytest_configuration": {
+      "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "addopts": [
+        "-ra",
+        "--strict-markers",
+        "--strict-config",
+        "--import-mode=importlib",
+        "-m",
+        "not probes and not soak"
+      ],
+      "filterwarnings": [
+        "error"
+      ],
+      "xfail_strict": true,
+      "overrides": false
+    },
+    "reported_host_metadata": {
+      "source": "Root measured actual development venv and communicated before release",
+      "python": "3.14.6",
+      "platform": "win32",
+      "pytest": "9.1.1",
+      "local_raw_receipt": "Root owns; not independently read by author"
+    }
+  },
+  "linux": {
+    "scope": "Root current default pre-gate on this exact successor chooses full affected paths; full new test file 62 cases remains included, no filtering of common cases",
+    "explicit_causal_selectors": [
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_command_failure_does_not_expose_output",
+        "line": 353,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_full_synthetic_build_uses_actual_readers_and_child_oracle",
+        "line": 430,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_noisy_child_is_refused_before_unbounded_capture",
+        "line": 504,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_descendant_retaining_pipes_retires_in_the_original_owner",
+        "line": 518,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_assignment_refusal_never_releases_original_argv",
+        "line": 546,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_capture_returns_exact_stdout_bytes",
+        "line": 572,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_dangling_export_link_refuses_before_child_write",
+        "line": 587,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_stream_sink_survives_path_substitution_without_external_write",
+        "line": 605,
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_stream_writes_only_held_sink_and_enforces_limit",
+        "line": 632,
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "mode"
+            ],
+            "values_source": "['success', 'overflow', 'failure']"
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_export_registration_cannot_adopt_same_byte_replacement",
+        "line": 670,
+        "cases": 1,
+        "parameters": []
+      }
+    ],
+    "old64_status": "historical de332 affected count only; not claimed current",
+    "runtime": "UNRUN",
+    "reported_interpreter": "3.14.8, separately qualified by Root; Windows version is not relabelled equal"
+  },
+  "capture": "Root saves full stdout/stderr/exit, before/after frozen inputs and physical owned process retirement; preserve failure artifacts and stop downstream on RED",
+  "build_status": "UNQUALIFIED. These controls do not qualify Windows local OCI driver delivery, actual image build, daemon cancellation or RouterOS NONE behavior.",
+  "plan_correction": {
+    "predecessor_sha256": "d234acfd8da1e78cebb13322b880f38b89e9edc2839658fe785cb15830bbbcf2",
+    "finding": "Proposed -o addopts= would clear original strict markers/config/importlib/default exclusions. Caught before runtime.",
+    "executed": false,
+    "repair": "Removed only two override argv tokens; keep original project addopts and all62 common cases."
+  }
+}

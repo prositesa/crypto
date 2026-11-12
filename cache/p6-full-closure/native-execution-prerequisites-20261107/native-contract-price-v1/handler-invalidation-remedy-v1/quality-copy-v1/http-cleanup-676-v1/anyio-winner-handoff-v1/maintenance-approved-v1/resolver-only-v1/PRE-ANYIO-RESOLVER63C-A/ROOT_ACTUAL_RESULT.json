@@ -1,0 +1,114 @@
+{
+  "head": "63c83d8093e5c7b4d6914536bac470983491bd91",
+  "tree": "35b00045c8449ac82bd2764d64e3dc4c44654fce",
+  "label": "PRE-ANYIO-RESOLVER63C-A",
+  "scope": {
+    "base": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_lock.py",
+      "tests/unit/scaffold/test_root_namespace_view.py",
+      "tests/unit/scaffold/test_sync_state.py",
+      "tests/unit/test_laptop_consolidation.py"
+    ]
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 2,
+    "passed": 2392,
+    "skipped": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+      "kind": "failed",
+      "fingerprint": "b7b7264eedb863090206f6f866a08f485bd087a690285a3539ad0fe13e5d6444",
+      "lines": [
+        "E       AssertionError: Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert result_code==0,(result_code,out,err,wiring.results)",
+        "E                    ^^^^^^^^^^^^^^",
+        "E         AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estima",
+        "E",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    p"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "f98c580a40ad10698a2ca327b2a49128dc324c301a0befbc7659309ec337b5bc",
+      "lines": [
+        "E       assert [\"tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+        "E",
+        "E         Left contains one more item: \"tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] '",
+        "E         +     \".read_text(): encoding 'ascii'\",",
+        "E         + ]"
+      ]
+    }
+  ],
+  "skips": {
+    "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+  },
+  "seconds": 2287.2,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 26357,
+      "sha256": "4e81cfba5f6c140ee1fa7abf110d7cfaf210d427078d136bd960ebd6b8a17907"
+    },
+    "summary.json": {
+      "bytes": 3729,
+      "sha256": "b3354bb0e0e3e4894597966b18f731968c01ea136d51a166f095896a8aecc725"
+    },
+    "receipt.json": {
+      "bytes": 2467,
+      "sha256": "93702703c06efd5c6be647bab4e96af41b3d1ab7ac1c6eaf1d3916bdd523acc9"
+    },
+    "ROOT_START.json": {
+      "bytes": 2947,
+      "sha256": "6a910a0beee11103ba86bc25c6f95f79e53b6c470db2173d09a092a712c91665"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 754723,
+      "sha256": "51127f9e5377b9a6f06385da75a3a6231a45e957f8795f49a968c39441f6e721"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 754723,
+      "sha256": "51127f9e5377b9a6f06385da75a3a6231a45e957f8795f49a968c39441f6e721"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 464,
+      "sha256": "0aee71c5b5515f235041ee587f554fe9ff185a38497107c28b7e2cbe682cec88"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3076,
+      "sha256": "dbea0575eff5031ee4b16ded77fcebbb88d187707e05579d9a7983a285e44531"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

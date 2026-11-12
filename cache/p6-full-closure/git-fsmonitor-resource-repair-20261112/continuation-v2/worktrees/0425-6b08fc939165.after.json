@@ -1,0 +1,76 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-9a-target3-native",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.6843746999802534,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-9a-target3-native",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.20794729999033734,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-9a-target3-native'\n"
+  },
+  "effects": [],
+  "error": "GIT_TIMEOUT_NOT_RETIRED pid=98896 argv=['git', '-C', 'C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\run-system-9a-target3-native', 'fsmonitor--daemon', 'stop']",
+  "error_type": "RuntimeError",
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\run-system-9a-target3-native",
+    "git_dir_id": [
+      6829146060074517327,
+      1125899911959617
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-9a-target3-native",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.22046890002093278,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-system-9a-target3-native\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-9a-target3-native\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-9a-target3-native",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-9a-target3-native",
+    "root_id": [
+      6829146060074517327,
+      844424935248963
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-9a-target3-native",
+      "HEAD eb70670651985b9da3091f2c2ba2191a89330421",
+      "detached"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\run-system-9a-target3-native",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-9a-target3-native"
+  },
+  "status": "HOLD_PARTIAL"
+}

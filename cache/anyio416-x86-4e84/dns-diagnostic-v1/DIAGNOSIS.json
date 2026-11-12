@@ -1,0 +1,112 @@
+{
+  "artifacts": {
+    "CONTAINER_AFTER.json": "f97ec89d3e8ef8c83042b5afb5e81b49c19365011daf651d8a9522e2b19ca438",
+    "CONTAINER_BEFORE.json": "87872f054462f5ff2a226b528ac5e1877c91f39b6c208be627afc3a7262f401f",
+    "RELEASE.json": "c6fbe5e8980a864faacf5a53a93bd03531031b800e41313cd5aacbd30482c350",
+    "RESULT.json": "2a2b2d52b6dce250a8a6da79741e9182c769bc63edd9f2df8092cfc4a8a7da90",
+    "RETIREMENT.json": "56e19187ccc7c90104d7ff59fd9bf3ae91e7b5a02123309fa7f566f65680c6fc",
+    "container_code.py": "70dadb58e4c0a4d99414c46f5b344e0af9579d35116f1ebb63d3c844b696e557",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "8610bebc81910c16b43d4e6c724b565f4febae4f5fcc211b9e996f64937dc896"
+  },
+  "containers_created": 1,
+  "containers_removed_after_terminal": 1,
+  "diagnosis": [
+    "Preserved original no-dns container failed pypi.org name resolution; ResolutionImpossible does not establish a genuine dependency conflict while DNS failed.",
+    "The sole diagnostic container actually used nameserver 8.8.8.8, Linux x86_64 Python3.14.8.",
+    "AF_UNSPEC getaddrinfo(pypi.org,443,SOCK_STREAM) did not complete within its 8-second observation bound; this is not proof of a final resolver error.",
+    "files.pythonhosted.org then returned A and AAAA addresses within 0.340 seconds; verified TLS1.3 HEAD over IPv4 succeeded, HTTP404 at root.",
+    "Therefore at least one PyPI-related hostname and TLS route work from Docker; complete egress or universal DNS failure is ruled out for this observation.",
+    "No raw A/AAAA DNS packet comparison was measured, so transient upstream behavior, A/AAAA combination behavior and per-name response delay remain unresolved.",
+    "Per-container --dns=8.8.8.8 alone is not qualified as the repair."
+  ],
+  "measured_container": [
+    {
+      "elapsed_seconds": 0.0,
+      "kind": "platform",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "system": "Linux"
+    },
+    {
+      "elapsed_seconds": 0.001,
+      "kind": "resolver",
+      "lines": [
+        "nameserver 8.8.8.8"
+      ]
+    },
+    {
+      "elapsed_seconds": 8.002,
+      "host": "pypi.org",
+      "kind": "getaddrinfo",
+      "timed_out": true
+    },
+    {
+      "elapsed_seconds": 8.002,
+      "host": "pypi.org",
+      "kind": "https_head",
+      "status": "NOT_ATTEMPTED_NO_IPV4"
+    },
+    {
+      "addresses": [
+        "151.101.0.223",
+        "151.101.128.223",
+        "151.101.192.223",
+        "151.101.64.223",
+        "2a04:4e42:200::223",
+        "2a04:4e42:400::223",
+        "2a04:4e42:600::223",
+        "2a04:4e42::223"
+      ],
+      "elapsed_seconds": 8.342,
+      "host": "files.pythonhosted.org",
+      "kind": "getaddrinfo",
+      "timed_out": false
+    },
+    {
+      "certificate_verified": true,
+      "elapsed_seconds": 8.807,
+      "host": "files.pythonhosted.org",
+      "ip": "151.101.0.223",
+      "kind": "https_head",
+      "status_line": "HTTP/1.1 404 Not Found",
+      "tls_version": "TLSv1.3"
+    },
+    {
+      "elapsed_seconds": 8.807,
+      "kind": "finished",
+      "scope": "DNS_AND_TLS_HEAD_ONLY_NO_PACKAGE_RESOLUTION"
+    }
+  ],
+  "measured_host": {
+    "active_configured_dns": [
+      "8.8.8.8",
+      "8.8.4.4"
+    ],
+    "default_route": {
+      "gateway": "192.168.0.1",
+      "index": 10,
+      "interface": "Wi-Fi"
+    },
+    "direct_pypi_A_queries": {
+      "8.8.4.4": "SUCCEEDED",
+      "8.8.8.8": "SUCCEEDED"
+    },
+    "pypi_A_addresses": [
+      "151.101.0.223",
+      "151.101.64.223",
+      "151.101.128.223",
+      "151.101.192.223"
+    ]
+  },
+  "package_resolution_attempts": 0,
+  "recommendation": {
+    "next_bounded_measurement_if_root_releases": "One new bounded diagnostic using the other already host-verified resolver 8.8.4.4. Within that one container, separately time AF_INET and AF_UNSPEC lookups for pypi.org/files.pythonhosted.org plus literal A/AAAA DNS queries to the effective resolver and a verified TLS HEAD. Keep total <=60 seconds, no package resolution, no global config edits.",
+    "qualifying_repair_condition": "Only carry a per-container DNS option into the original Root-owned resolution workflow after both required hostnames resolve and verified HTTPS succeeds under that exact option. Preserve all original failures; make no dependency-conflict conclusion without a network-qualified original dry run.",
+    "resolution_release": "HOLD; do not repeat package resolution yet"
+  },
+  "schema": 1,
+  "source_changes": false,
+  "status": "DNS_REPAIR_NOT_QUALIFIED_RESOLUTION_HOLD",
+  "utc": "2026-11-12T11:54:20.538761+00:00"
+}

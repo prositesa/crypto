@@ -1,0 +1,71 @@
+{
+  "head": "1cd8ba237acdd12d6e01161c46ec956bde490765",
+  "tree": "b5d7a73529e7a246865b39898f02ba2ed89e8a9d",
+  "label": "DIAG-S9-NEW2-1CD-X86-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+      "kind": "failed",
+      "fingerprint": "94f36b29776e6461f93d249ddc39b34b34c37ceb1815b281dae46bfd7f030603",
+      "lines": [
+        "E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=True; coverage_gaps=0; required_days=30; http_pages=4; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794451560000, 1794481440000), ('3m', 1794391560000, 1794481200000), ('5m', 1794331800000, 1794481200000), ('15m', 1794032100000, 1794480300000)); HANDLER_GENERATED_overflow=False; watch_"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 168.9,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 55687,
+      "sha256": "7fb70491e9d770fe1170f05d43f6644e9c605d3159eba242f81f3140e4f47b8f"
+    },
+    "summary.json": {
+      "bytes": 1683,
+      "sha256": "44c7053fcc224103fbe10bea8bb89b5d461c51c12d0930c37f6b71c220db6aee"
+    },
+    "receipt.json": {
+      "bytes": 1528,
+      "sha256": "c5cb3a05a1f8b2b3924fea2dda74e47a723fc4d2d1aab3198dc6d41701975141"
+    },
+    "ROOT_START.json": {
+      "bytes": 2527,
+      "sha256": "dc0c0def2c00421740f0f0ca1fd40bd05a73237874436b88ef2a99604e80101c"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 778897,
+      "sha256": "e9b76a14bf71f4dd697339a689fd7788749b9c633ecc4c924d20f4a15f99308d"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 778897,
+      "sha256": "e9b76a14bf71f4dd697339a689fd7788749b9c633ecc4c924d20f4a15f99308d"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 454,
+      "sha256": "e7898cb0f041313d9866efe49ceaf0b5884c7a44553b6af6135b2bb843c99b71"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3130,
+      "sha256": "a63d722f63d8bd680959b7c67cda9c1dcb9e943c36cf5ca444a3694485bd705c"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

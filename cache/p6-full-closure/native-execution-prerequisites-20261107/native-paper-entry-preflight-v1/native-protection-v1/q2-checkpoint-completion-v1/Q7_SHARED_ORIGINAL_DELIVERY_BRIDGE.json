@@ -1,0 +1,29 @@
+{
+  "status": "PROPOSED_ONLY_REQUIRES_REAL_CLAUDE_RECEPTION_PRODUCER",
+  "base_head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "patch_sha256": "c7017ae0f36524ee31a169cd7c8bed7d8b5c518704814c5db28a2dac2ae3ee62",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "base_sha256": "12ca00058be230c5222d95ff1254b315530646cf9a616b25632084680d92b66f",
+      "proposed_sha256": "ea697254913cf465f2d702fa7799bbc359d6b72e1ecac992db651e0bf1b3d9c9"
+    },
+    "src/trader/risk/native_paper.py": {
+      "base_sha256": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310",
+      "proposed_sha256": "1a74d855fa7e4f79227cff3ebbefca145a5c8797f41d99317e984863db533e49"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "base_sha256": "239848d99fc5828cc94a46b347a0370e043f69bd89e1c666260b8349644abe1c",
+      "proposed_sha256": "7c7923272b2a66daec2884b9d31f38082c033cb5b13c6dd5623011752962f6f7"
+    }
+  },
+  "applied": false,
+  "requires": [
+    "actual original PFS check_protection_delivery with NativePaperProtectionDelivery holder metadata fence BEFORE getter/return",
+    "actual returned/lent Source predicate",
+    "historical vs pending origin split after coordinated H1-H5",
+    "Q2 sameFULL callback and DATA capture patch4f887ca5"
+  ],
+  "export_chain": "PFS actual methods enter original _DECLARE_NATIVE_FLAT_SOURCE once at EOF, then _native_economic_source_for to records._source_method. Native issuer.economic finite Store list explicitly adds _read_native_protection_delivery.",
+  "no_stub_or_fake_body": true,
+  "runtime": "UNRUN"
+}

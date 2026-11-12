@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-model-keys",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.5534123000106774,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-model-keys",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.07856840000022203,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-model-keys'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\p5-paper-model-keys",
+    "git_dir_id": [
+      6829146060074517327,
+      1125899911437061
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-model-keys",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.3716810999903828,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/p5-paper-model-keys\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-model-keys\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-model-keys",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-model-keys",
+    "root_id": [
+      6829146060074517327,
+      844424934726407
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-model-keys",
+      "HEAD 98ae4a814773e0c0a92b809bef9556e97c1910a4",
+      "branch refs/heads/codex/p5-paper-model-keys"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\p5-paper-model-keys",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-model-keys"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

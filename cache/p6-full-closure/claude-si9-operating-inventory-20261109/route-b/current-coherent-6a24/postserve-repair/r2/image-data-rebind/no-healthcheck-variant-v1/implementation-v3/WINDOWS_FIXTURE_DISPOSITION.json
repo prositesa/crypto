@@ -1,0 +1,24 @@
+{
+  "status": "SOURCE_ONLY_NO_EQUIVALENT_REPLACEMENT_QUALIFIED",
+  "source": "79c78ac1a3c67187a3f61581831f5912e3eb77a7",
+  "actual_root_preflight_sha256": "a97f21b4b8ab62c218462895acd48268a7d8adc4fb9e6b97d0a850131b488ba0",
+  "finding": "Original dangling file-symlink fixture cannot be created by actual host caller: WinError1314. No suite ran; Windows62 remain UNRUN.",
+  "disposition": "Retain exact privilege-dependent control and prerequisite RED. Do not replace it with ordinary file/hardlink/directory. Those test existence refusal but do not establish the original dangling file-reparse boundary.",
+  "junction_analysis": "Official Microsoft guidance permits standard-user directory junction creation and documents that junctions target folders. A leaf junction or an ancestor junction would exercise directory-reparse/ancestor refusal, not establish equivalent original dangling file-symlink semantics. No source-qualified equivalence or executed fixture exists; it cannot retire this control debt.",
+  "supported_original_fixture_requirement": "The same original os.symlink test needs actual Windows symbolic-link creation capability: Developer Mode for non-elevated creation or an appropriately privileged caller. Changing machine policy or caller elevation is a separate Root/user act, not performed or requested by this author.",
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createsymboliclinkw",
+      "supports": "ALLOW_UNPRIVILEGED_CREATE requires Developer Mode; failure exposes GetLastError."
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/msrc/blog/2025/06/redirectionguard-mitigating-unsafe-junction-traversal-in-windows",
+      "supports": "Standard users may create junctions; junctions alone target folders; symbolic links require admin privilege or Developer Mode."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mklink",
+      "supports": "/j is a directory junction, distinct from file symbolic links and hardlinks."
+    }
+  ],
+  "effects": "read actual result and primary docs only; no runtime, fixture, source, machine-policy or privilege changes; no skip/waiver"
+}

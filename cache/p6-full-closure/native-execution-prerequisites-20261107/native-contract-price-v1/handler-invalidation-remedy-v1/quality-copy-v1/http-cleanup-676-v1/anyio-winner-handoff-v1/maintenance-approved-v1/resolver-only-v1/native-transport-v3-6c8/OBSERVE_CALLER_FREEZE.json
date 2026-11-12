@@ -1,0 +1,104 @@
+{
+  "format": "anyio.read-only-observe-caller-source.v1",
+  "status": "SOURCE_PREPARATION_ONLY_REQUIRES_ROOT_REVIEW_AND_ACTUAL_RELEASE",
+  "time_utc": "2026-11-12T21:06:27.369389+00:00",
+  "source_path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/resolver-only-v1/native-transport-v3-6c8/observe_identity_DRAFT.py",
+  "source_sha256": "8a8c7863063b3e8501b952a53ff5ee730a7057a516f4f41045fafe560b900e1b",
+  "source_lines": 257,
+  "original_c444_cli_and_original4f_adapter_reused": true,
+  "source_and_receipt_pins": {
+    "REL": ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/resolver-only-v1/native-transport-v3-6c8",
+    "HEAD": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+    "HOST_SHA": "4fcdc3ad3b37beb88322e8bd476731307c6b2db0b44896c5529cd451e9c0a776",
+    "NATIVE_SHA": "c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084",
+    "AFTER_SHA": "0dbc954d13d7adcc9ff22530e01e67af3ab347b0ce66375a43be601b5cbdbd24",
+    "CLI_SHA": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+    "PROJECTION_SHA": "e40e38374bc32d7760bb309f1cdbeeeb6d27c823925e8d6d4cf09356e919abfc",
+    "PG_SHA": "1dd7b75de9cbb63df22014b4ba99558a2276e68e913b2946400564501870bf8d",
+    "AFFECTED_SHA": "8d85d343c914372d80b3c85464e816987835d905aa9f891b9fbbf71f006465d5",
+    "DEFAULT_MANIFEST_SHA": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+    "QUALIFICATION_SHA": "fcafe83cb6e14c9cb3caee65d87a10904b25ec7a4e0a0d1377b83fd5132ce4fc",
+    "CONTROLS_SHA": "6ef799e059dc65d0a5658be68e69b722758ad77be2392349bde61dd5b0b0d249",
+    "REVIEW_SHA": "dcb283acd88d8f86590d0e28222ab38fe8f27e9ecb08f815ebceecfde3adc31d",
+    "ACTION": "OBSERVE_CURRENT_IDENTITY",
+    "LIMIT": 8192,
+    "SHA256_LENGTH": 64,
+    "SSH_PORT": 22
+  },
+  "ast_boundary": {
+    "fixed_remote_argv": [
+      "python3",
+      "-I",
+      "-B",
+      "-",
+      "observe-identity"
+    ],
+    "ctx_runner_calls": 1,
+    "runner_inside_original_held_lock": true,
+    "original_host_runner_unchanged": true,
+    "ctx_or_cli_attribute_writes": 0,
+    "deploy_bootstrap_resolution_cleanup_calls": 0,
+    "fixed_target": "trader@172.31.0.3:22",
+    "original_mutex_wait_seconds": 120.0,
+    "runner_timeout_seconds": 120.0,
+    "public_manifest_entries": [],
+    "original_native_identity_stdout_copied_exact": true,
+    "immutable_files_use_exclusive_create": true,
+    "preserved_original_Done_return_identity_on_success": true
+  },
+  "current_statics": {
+    "CORRECTNESS_RUFF": {
+      "path": "OBSERVE_CURRENT_CORRECTNESS_RUFF.json",
+      "sha256": "47aa7aa0a414c10775e1fb0a26975718af342f1e625ebf1e625bce39ada4b213",
+      "exit": 0
+    },
+    "FORMAT": {
+      "path": "OBSERVE_CURRENT_FORMAT.json",
+      "sha256": "112c821d809769838d81d9d8eb9dcf63f1d127693a7e36d910866b718d63988f",
+      "exit": 0
+    },
+    "MYPY": {
+      "path": "OBSERVE_CURRENT_MYPY.json",
+      "sha256": "f996d2ee9bb463d009d08a54a093df9988237e6dafbae85e0619756f18f694e9",
+      "exit": 0
+    }
+  },
+  "default_repository_ruff": {
+    "exit": 1,
+    "sha256": "e7bdda1c58ea43b9ffd22005eee1e188c0a45ac62e8b04baf26652d8243a5a0b",
+    "remaining": [
+      "INP001: ignored workflow source outside a Python package",
+      "S102: explicit original hash-pinned raw-source loader, no arbitrary source"
+    ],
+    "not_waived_not_claimed_full_green": true,
+    "no_config_or_suppression_added": true
+  },
+  "draft_binding_sha256": "57e942edddc8cb8cba121ca5238adcbd614ea8fe15adc568253dd9fb72647551",
+  "draft_ack_sha256": "45653a3f15e884fdb5e2e848edb9885e48dd04266803496ef6297199f2115921",
+  "draft_files_not_operational_approval": true,
+  "future_call": {
+    "source_load": "Root must load exactly pinned bytes with __file__ set to the normal absolute source_path; import/main makes no remote action.",
+    "call": "observe_once(actual_ROOT_OBSERVE_ACK_sha256, actual_ROOT_OBSERVE_BINDING_sha256)",
+    "required_existing_files": [
+      "ROOT_SOURCE_QUALIFICATION.json",
+      "ROOT_INTEGRATED_SOURCE_REVIEW.json",
+      "eof-repair-v1/LOCAL_CONTROLS.json",
+      "CURRENT_SOURCE_PROJECTION.json",
+      "original10publicinputs"
+    ],
+    "missing_actual_root_release_files": [
+      "ROOT_OBSERVE_BINDING.json",
+      "ROOT_OBSERVE_ACK.json"
+    ],
+    "no_success_until_original_result": "Raw stdout/stderr and final caller result are retained; invalid/failed observation or lock/input failure is HOLD. No replay after consumed intent."
+  },
+  "readonly_remote_effects": "Read current identity and transient flock of existing runner lock only. The fixed helper requires task basename absent; it creates or removes nothing in observe mode.",
+  "limits": [
+    "Native identity is not assumed from model fixtures or the earlier test run.",
+    "Current image join remains separate and no image configuration/env is read by this caller.",
+    "No physical native retirement acceptance from host runner timeout alone; any uncertain original outcome is HOLD.",
+    "No future bootstrap/deploy/resolve/cleanup release is implied."
+  ],
+  "actual_runtime_or_remote_actions": [],
+  "original_receivers_or_tracked_source_changes": []
+}

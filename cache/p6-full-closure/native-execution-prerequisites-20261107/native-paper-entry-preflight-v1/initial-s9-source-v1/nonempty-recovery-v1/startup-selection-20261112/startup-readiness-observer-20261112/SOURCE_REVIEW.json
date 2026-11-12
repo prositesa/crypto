@@ -1,0 +1,93 @@
+{
+  "final_report_sha256": "8586f7a3fdbcc58878321f82cd80370c9bf9ba24a3af723f7137685e6e30947c",
+  "findings": [],
+  "frozen_observer_sha256": "0b4976fa7b3096e063f53ca1591e82c55ba056756c02ffb390d643213afd2336",
+  "head": "6d40ccd186413e6744002ca1bde59da0c3d54069",
+  "independent_checks": {
+    "changed_old_definitions": [
+      "_stored_point_flags",
+      "observe_original_setup_failure"
+    ],
+    "changed_paths_exact": [
+      "docs/HANDOFF.md",
+      "tests/unit/service/paper_startup_observation.py",
+      "tests/unit/service/test_native_paper_initial_state.py",
+      "tests/unit/service/test_paper_startup_observation.py"
+    ],
+    "entire_old_module_ast_inverse_exact": true,
+    "new_definition": "_stored_cut_flags",
+    "new_literal_selectors": [
+      "tests/unit/service/test_paper_startup_observation.py::test_original_writer_failure_facts_survive_cross_thread_delivery",
+      "tests/unit/service/test_paper_startup_observation.py::test_observer_refuses_changed_guard_before_monitor_registration",
+      "tests/unit/service/test_paper_startup_observation.py::test_nonprimitive_facts_remain_unknown_and_preserve_original_error"
+    ],
+    "new_parameterized_cases": 4,
+    "original_guard_ast_and_compiled_raise_positions": [
+      {
+        "assignment_line": null,
+        "clause_lines": [
+          723,
+          724,
+          725
+        ],
+        "original": "NativePaperFunding.validate",
+        "raise_offsets": [
+          1818
+        ],
+        "refusal_line": 729
+      },
+      {
+        "assignment_line": 429,
+        "clause_lines": [
+          441,
+          442,
+          443,
+          444,
+          445,
+          446,
+          447,
+          448,
+          449,
+          450
+        ],
+        "original": "_point",
+        "raise_offsets": [
+          960
+        ],
+        "refusal_line": 452
+      }
+    ],
+    "original_seven_tests_ast_held": [
+      "test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+      "test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+      "test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+      "test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+      "test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+      "test_actual_local_state_tamper_refuses_before_full_and_original_continues",
+      "test_only_original_bound_financial_policy_clone_qualifies_and_foreign_copy_refuses"
+    ],
+    "static_compilation_python": "3.14.6"
+  },
+  "protected_bootstrap": "NOT_READ_NOT_STATTED_NOT_HASHED; no access required",
+  "remaining": [
+    "Root current pre-gate, exact new four runtime controls, then originally failed diagnostic scope only when released.",
+    "Root same-fix durable lesson and ledger update; full phase acceptance remains open."
+  ],
+  "review_conclusions": [
+    "Primitive DATA is frozen at original raising LINE frame before unwind; code/frame ID/refusal line/raise offset/error word join occurs after Future delivery without caller-thread equality.",
+    "No product, caller, Clock/root capture or source readiness operation is replaced or re-executed. Existing returned roots and immutable stored locals supply facts; no new product invocation.",
+    "Four authored cases cover both original short-circuit clauses through actual Store Writer-thread transfer with exact exception identity, immutable JSON after source dictionary mutation, foreign code/stale source position/wrong word refusal, changed guard before monitor registration, and nonprimitive facts refusal preserving original error.",
+    "Monitoring slots/local events retire in finally. Bounded overflow retains UNKNOWN; no inferred expiry, product cause, readiness pass, or phase acceptance."
+  ],
+  "reviewed_utc": "2026-11-12T13:26:27.355047+00:00",
+  "reviewer": "Root01a187fc / anyio_maintenance",
+  "runtime": "UNRUN_BY_REVIEWER; source review does not qualify Python monitoring/Store runtime",
+  "scope": "Read-only immutable source and existing evidence; only this requested review JSON written.",
+  "source_blob_sha256": {
+    "tests/unit/service/paper_startup_observation.py": "862691344f30757f7a8c065561c7daef376eaf9d6850a7d13ff57b8626390ab8",
+    "tests/unit/service/test_native_paper_initial_state.py": "6b71c69dff47129e5ed7c8df3ee9418d1f45244808da03edff72aaec74439c25",
+    "tests/unit/service/test_paper_startup_observation.py": "4c416266c7ba47f4515d93e69ac95b39e9f0ee562d6aa38abe99b6893607adf3"
+  },
+  "status": "CLOSED0_SOURCE_ONLY",
+  "tree": "f05b86fc7b8ef3f59990c9a805908b1d9be96636"
+}

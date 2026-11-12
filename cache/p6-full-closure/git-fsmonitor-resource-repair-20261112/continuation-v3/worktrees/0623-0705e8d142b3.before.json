@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_32849f24-5af-6",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.958255100005772,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_32849f24-5af-6",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.2609962999995332,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_32849f24-5af-6'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\wf_32849f24-5af-6",
+    "git_dir_id": [
+      6829146060074517327,
+      1407374886464901
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_32849f24-5af-6",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.2321218000142835,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/wf_32849f24-5af-6\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_32849f24-5af-6\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_32849f24-5af-6",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_32849f24-5af-6",
+    "root_id": [
+      6829146060074517327,
+      562949956333008
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_32849f24-5af-6",
+      "HEAD 80d28c4a19a15b9ac796db027b8b22f534693f10",
+      "branch refs/heads/p5-exit-names-fix6"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\wf_32849f24-5af-6",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_32849f24-5af-6"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

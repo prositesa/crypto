@@ -1,0 +1,162 @@
+{
+  "config_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.5724603999988176,
+    "stderr": "",
+    "stdout": ""
+  },
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.1139606999931857,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 1,
+    "seconds": 0.15034400002332404,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa4e87b59b7782929'\n"
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.08579710000776686,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa4e87b59b7782929'\n"
+  },
+  "effective_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+      "config",
+      "--get",
+      "core.fsmonitor"
+    ],
+    "exit": 0,
+    "seconds": 0.15229600001475774,
+    "stderr": "",
+    "stdout": "false\n"
+  },
+  "effects": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+        "fsmonitor--daemon",
+        "stop"
+      ],
+      "exit": 0,
+      "seconds": 0.5613714999926742,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "explicit_core_fsmonitor_before": [],
+  "identity_after": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\agent-aa4e87b59b7782929",
+    "git_dir_id": [
+      6829146060074517327,
+      9851624187469401
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.1637578000081703,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/agent-aa4e87b59b7782929\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa4e87b59b7782929\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa4e87b59b7782929",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+    "root_id": [
+      6829146060074517327,
+      27021597766896212
+    ]
+  },
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\agent-aa4e87b59b7782929",
+    "git_dir_id": [
+      6829146060074517327,
+      9851624187469401
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.12246959999902174,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/agent-aa4e87b59b7782929\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa4e87b59b7782929\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa4e87b59b7782929",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+    "root_id": [
+      6829146060074517327,
+      27021597766896212
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa4e87b59b7782929",
+      "HEAD 384f4cee56a5aca9e6e89037cb399b9e52dc6f0e",
+      "branch refs/heads/c85-pr41-mut"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\agent-aa4e87b59b7782929",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa4e87b59b7782929"
+  },
+  "status": "DISABLED_AND_OWN_DAEMON_STOPPED"
+}

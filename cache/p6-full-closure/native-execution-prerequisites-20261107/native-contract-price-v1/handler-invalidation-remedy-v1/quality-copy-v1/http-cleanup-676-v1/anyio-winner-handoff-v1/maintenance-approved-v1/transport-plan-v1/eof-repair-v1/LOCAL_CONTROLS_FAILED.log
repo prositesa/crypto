@@ -1,0 +1,15 @@
+test_original_resolution_missing_eof_holds_and_refuses_cleanup (__main__.Checks.test_original_resolution_missing_eof_holds_and_refuses_cleanup) ... FAIL
+
+======================================================================
+FAIL: test_original_resolution_missing_eof_holds_and_refuses_cleanup (__main__.Checks.test_original_resolution_missing_eof_holds_and_refuses_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 300, in test_original_resolution_missing_eof_holds_and_refuses_cleanup
+    with self.assertRaisesRegex(ValueError,"OWN_RESOLVER_PIPE_EOF_REQUIRED"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)

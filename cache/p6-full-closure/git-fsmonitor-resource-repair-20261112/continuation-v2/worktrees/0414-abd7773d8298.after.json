@@ -1,0 +1,162 @@
+{
+  "config_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.651182699977653,
+    "stderr": "",
+    "stdout": ""
+  },
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.5665750000043772,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 1,
+    "seconds": 0.24639059999026358,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9-8e96-native'\n"
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.1675200000172481,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9-8e96-native'\n"
+  },
+  "effective_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+      "config",
+      "--get",
+      "core.fsmonitor"
+    ],
+    "exit": 0,
+    "seconds": 0.17671010000049137,
+    "stderr": "",
+    "stdout": "false\n"
+  },
+  "effects": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+        "fsmonitor--daemon",
+        "stop"
+      ],
+      "exit": 0,
+      "seconds": 0.2913799000089057,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "explicit_core_fsmonitor_before": [],
+  "identity_after": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\run-si9-8e96-native",
+    "git_dir_id": [
+      6829146060074517327,
+      5348024562647017
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.15070130000822246,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-si9-8e96-native\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9-8e96-native\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9-8e96-native",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+    "root_id": [
+      6829146060074517327,
+      7036874422980357
+    ]
+  },
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\run-si9-8e96-native",
+    "git_dir_id": [
+      6829146060074517327,
+      5348024562647017
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.19739140002639033,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-si9-8e96-native\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9-8e96-native\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9-8e96-native",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-8e96-native",
+    "root_id": [
+      6829146060074517327,
+      7036874422980357
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9-8e96-native",
+      "HEAD 8e96edfe40701ad4d4504073d46d5d563a830023",
+      "detached"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\run-si9-8e96-native",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-si9-8e96-native"
+  },
+  "status": "DISABLED_AND_OWN_DAEMON_STOPPED"
+}

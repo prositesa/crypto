@@ -1,0 +1,92 @@
+{
+  "schema": "pr176-native-amendment-same-source-review-v1",
+  "created_utc": "2026-11-12T17:25:19.590671+00:00",
+  "reviewer": "Codex /root/s9_completion",
+  "source_head": "05d9cc60d360168b2c1d08042c838f3f646d69f1",
+  "source_tree": "004cd32787c145e38e0f53f339efc49c9f52f815",
+  "status": "OPEN2_SOURCE_REVIEW_ONLY",
+  "amendment": "ROUTER-ONLY-IMAGE-QUALIFICATION-20261112; native Linux metadata derivative selected. Windows/UAC62 withdrawn and preserved as historical, not promoted.",
+  "frozen_source_sha256": "69da15e179e615b7185ace3f5e1a1e7ea8d0817c92c91844350aee831b870d5c",
+  "input_proof": {
+    "file": "SOURCE_REVIEW_INPUTS.json",
+    "sha256": "ef921119505d89f4c55a39ce2919cd142bcc8b1054087d50a448c4a7bfbd809f"
+  },
+  "findings": [
+    {
+      "id": "NATIVE_INPUT_NONBLOCK_REGRESSION_01",
+      "priority": "P2",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "lines": [
+        173,
+        186
+      ],
+      "problem": "held_file now calls os.open with O_RDONLY|O_NOFOLLOW|O_CLOEXEC and omits the original Linux O_NONBLOCK. A FIFO at a parent, source-map or public source input blocks in open before fstat can reject non-regular shape; the cooperative Event cannot interrupt that call.",
+      "source_chain": "main600-617 uses held_file for --source-inputs; source_inputs and _build use the same helper. Original custody._open_read used O_NONBLOCK on Linux. Author confirmed no guaranteed dominating external shape fence; prechecking a pathname would not remove substitution.",
+      "required_fix": "Restore original nonblocking nofollow open before the existing same-FD shape/identity checks. Keep original source/hash/parent rules and finite outer native controller; no timeout increase or lstat-only workaround.",
+      "causal_control": "Use an actual os.mkfifo path with no writer and assert immediate INPUT_FILE_SHAPE before output creation plus actual descriptor closure. A transparent observer can require O_NONBLOCK before calling the original syscall so the regression test itself cannot hang; no supplied fake file result.",
+      "runtime_claim": "Source finding only; no FIFO or runtime created by reviewer."
+    },
+    {
+      "id": "NATIVE_TERMINAL_TIMER_RACE_01",
+      "priority": "P2",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "lines": [
+        82,
+        99
+      ],
+      "problem": "Budget.start cancels and joins the timer after yielding but never checks the same expired Event after physical timer retirement. _build checks budget immediately before returning at596-597; if the real timer fires after that check and before cancel, build can return success with expired=True.",
+      "source_chain": "build returns _build from inside Budget.start; the context finalizer only cancel()+join(). Existing last _build check precedes that finalizer. A DATA receipt is explicitly not authority, but the Python success return still requires the original terminal timeout gate.",
+      "required_fix": "On successful body completion and successful timer cancel+join, recheck the same original Budget/Event after the timer is retired. Preserve original body or cleanup failures as failures, do not create another budget or extend deadline. Any retained receipt stays HOLD on nonzero/exception.",
+      "causal_control": "Use an actual threading.Timer to expire after a successful body check and before context exit; assert terminal refusal and retired timer. Preserve body/cleanup exception propagation.",
+      "runtime_claim": "Source race established from ordering; no timing experiment was run by reviewer."
+    }
+  ],
+  "verified_source_properties": [
+    "No Docker/Windows/subprocess/network execution route remains in the selected builder; new unused Dockerfile removed. Source/hash map is explicitly DATA; native controller remains original source/release/physical-retirement authority.",
+    "Exact c4 size/hash/manifest/config and 31 layer count retained; original five strict reader dependencies match base bytes. Parent source FD remains joined to original identity and before/after archive hash.",
+    "Child config changes only exact Healthcheck NONE; all remaining runtime fields plus created/history/rootfs are preserved. Manifest config descriptor, index manifest descriptor and Docker Config path are rewritten to actual generated digests/sizes; other metadata is copied.",
+    "Generation streams the exact compressed layer bytes without recompression, validates copied digest/size, omits old unreferenced config/manifest and uses the original closed-graph/config/diff-ID readers on the actual emitted child.",
+    "Exclusive output remains anchored to the original directory FD with O_EXCL/O_NOFOLLOW and retained output FD; replacement or external-sentinel substitution refuses, post-close original identity/hash join remains, no deletion or overwrite introduced.",
+    "Original5GiB precondition, MAX_ARCHIVE cap, chunk/deadline checks, fsync, before/after source map and final artifact identity joins retained. Cooperative internal budgets do not replace outer native controller retirement.",
+    "Terminal transport success and all source/input/output identity joins remain required; VARIANT.json existence cannot override timeout or cleanup failure. ABI declares late failure artifacts as retained HOLD."
+  ],
+  "controls": {
+    "literal_functions": 22,
+    "literal_cases": 63,
+    "runtime": "UNRUN",
+    "whole_AST_original_test_functions": [
+      "test_all_other_runtime_configuration_is_held",
+      "test_dangling_export_link_refuses_before_child_write",
+      "test_export_registration_cannot_adopt_same_byte_replacement",
+      "test_none_is_exact_not_empty_or_noop",
+      "test_onbuild_refuses_before_any_build",
+      "test_ordered_compressed_layers_are_exact",
+      "test_original_closed_graph_readers_refuse_hostile_archive",
+      "test_original_five_gib_threshold_is_retained",
+      "test_original_owned_file_identity_and_unknown_entries_hold",
+      "test_workspace_never_overwrites_existing_directory"
+    ],
+    "retained_hostile_scope": "Original duplicate/extra/blob/link archive controls; exact HC/runtime/config/layer controls; original owned identity/no overwrite/dangling output/same-byte replacement controls retained or strengthened.",
+    "justified_replacements": "Docker/Windows process/builder/context controls retired with deleted execution route. Actual native stream roundtrip, closed generated graph, orphan old config, source mismatch, changed parent, emitted corruption, bounded copy and expired-generation controls replace them.",
+    "open_controls": "Add genuine FIFO and actual terminal timer race controls in same repair; do not count old62 as native63 qualification."
+  },
+  "retention": {
+    "public_entries": 2514,
+    "protected_git_metadata_absent": true,
+    "physical_protected_access": "NONE",
+    "original_five_reader_pins_held": true,
+    "same_seven_original_product_definitions": [
+      "OwnedDirectory",
+      "_object",
+      "_register_export",
+      "require_layers",
+      "require_parent",
+      "require_space",
+      "strict_base"
+    ],
+    "expected_source_inputs_exact_six": true,
+    "whole_other_non_doc_tree_held": true
+  },
+  "next_step": "Author returns a frozen successor fixing these two source findings under existing lease; reviewer continues this same review. Root dispatches current PG/native affected controls only on the resulting frozen source. Actual c4 transformation, stopped RouterOS import and role acceptance remain unqualified.",
+  "effects": "Review read immutable Git/source, AST and small evidence only. No product import, tests, source edits, actual c4 read, image build, Docker, SSH/native gate, router or deployment."
+}

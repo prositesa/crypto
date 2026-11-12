@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-read-horizon",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.3539780999999493,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-read-horizon",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.11374120000982657,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-read-horizon'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\p5-paper-read-horizon",
+    "git_dir_id": [
+      6829146060074517327,
+      10696049119767066
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-read-horizon",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.07829199999105185,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/p5-paper-read-horizon\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-read-horizon\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-read-horizon",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-read-horizon",
+    "root_id": [
+      6829146060074517327,
+      9007199259522971
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-read-horizon",
+      "HEAD 4c704f78f79d247c77ea166ed1f4b863e73ffe2a",
+      "branch refs/heads/codex/p5-paper-read-horizon"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\p5-paper-read-horizon",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-read-horizon"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

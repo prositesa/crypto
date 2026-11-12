@@ -1,0 +1,86 @@
+{
+  "status": "SOURCE_UNION_PREPARED_STATIC_PENDING",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "supplier": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+  "consumer": "471a58ea99a94656cd22c52fc9463d6fe157b66c",
+  "source_patches": {
+    "protection_patch": "7d3cab033b4fba1fa6b95dcd1ff088b54c8f27c6c19a422d711e755f0fa950da",
+    "consumer_patch": "9e9d7a7fa40f8ac163da5b6b85dd8828261de1fbe37889684a4b81863bdeb68c",
+    "prior_union": "dd0bfe19a0279ad8c16e4235515e75eda5d3f7584f0771e3ecf2e74a803541e8"
+  },
+  "combined_shared6_patch_sha256": "5477beb7aa87ea43b604f0964b932c2805a61949b014410dee2ed9d6bee3c5c2",
+  "ordinary_merge_conflicts": 0,
+  "method_ownership": "Two changed factories exact reviewed supplier; complete inverse of those two definitions byte-exact prior v2; four other shared files byte-exact v2. Consumer effects all retained.",
+  "files": {
+    "src/trader/risk/native_paper.py": {
+      "base_sha256": "4bc6097f978ef747f2014cacaa17ab5eb6b8d673c7f0d94e4ec2b9061a207099",
+      "supplier_sha256": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310",
+      "consumer_sha256": null,
+      "merged_sha256": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310",
+      "previous_union_sha256": "85bc046aebed1bc375c04b938a6c9da21543408f35036d985b71da9a8c98c1cb",
+      "ordinary_merge_exit": 0,
+      "reverse_merge_same_bytes": false,
+      "whole_inverse_to_v2_exact": true,
+      "only_changed_definition": "_make_protection_risk_operations"
+    },
+    "src/trader/store/repos/paper.py": {
+      "base_sha256": "5edcd25cb1d4308fd2668c1185bbe46af0cd730712fc18f0e5809d487f673a5a",
+      "supplier_sha256": "296c847c0f8133c7f279e1dd98b55f68f5b59d4d3ee7ed4732cc54075093a23f",
+      "consumer_sha256": "a947b6269d36c19a13e8caa8054ffb44927ea3955973980a9b44af4809690f23",
+      "merged_sha256": "12ca00058be230c5222d95ff1254b315530646cf9a616b25632084680d92b66f",
+      "previous_union_sha256": "a3d09d1499af78d03e90a61f66d2e001483fd0b6144c682eab627e6271628258",
+      "ordinary_merge_exit": 0,
+      "reverse_merge_same_bytes": true,
+      "whole_inverse_to_v2_exact": true,
+      "only_changed_definition": "_make_protection_store_operations"
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "base_sha256": "b7498090bae90bee3ab26eb00af87a8e772428817fde4c1bf12ff77efd8a90c2",
+      "supplier_sha256": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529",
+      "consumer_sha256": null,
+      "merged_sha256": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529",
+      "previous_union_sha256": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529",
+      "ordinary_merge_exit": 0,
+      "reverse_merge_same_bytes": false,
+      "whole_inverse_to_v2_exact": true,
+      "only_changed_definition": null
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "base_sha256": "80647553f9861f6583740494ee230add77e3abb986369f0721216ec2ed1d11ef",
+      "supplier_sha256": "aa23126cacf26f37a68310bb1c8e43218bd7d73f6fdd020946dacdeb5ab7cbe3",
+      "consumer_sha256": "bd88c9d105df7f1ef1c9e2ce462aa3baa28b559c4fcbf2f7788dae78fd27dd43",
+      "merged_sha256": "b2639fc3257c2b1142f7fa5a1e932b3b06da8498a24cfe7778a97946f52f080b",
+      "previous_union_sha256": "b2639fc3257c2b1142f7fa5a1e932b3b06da8498a24cfe7778a97946f52f080b",
+      "ordinary_merge_exit": 0,
+      "reverse_merge_same_bytes": true,
+      "whole_inverse_to_v2_exact": true,
+      "only_changed_definition": null
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "base_sha256": "dec647dfdb02eeb4f0e28a96d6bf5fb07b99d2b56e1282908f4dbae22946aeea",
+      "supplier_sha256": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+      "consumer_sha256": null,
+      "merged_sha256": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+      "previous_union_sha256": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+      "ordinary_merge_exit": 0,
+      "reverse_merge_same_bytes": false,
+      "whole_inverse_to_v2_exact": true,
+      "only_changed_definition": null
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "base_sha256": "729390f30fcb1de74e4ef4b4ec585395b22e05c5f748e92f0741eec8bfd6b4ec",
+      "supplier_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "consumer_sha256": null,
+      "merged_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "previous_union_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "ordinary_merge_exit": 0,
+      "reverse_merge_same_bytes": false,
+      "whole_inverse_to_v2_exact": true,
+      "only_changed_definition": null
+    }
+  },
+  "prior_v2_and_v5_all31_artifacts_held": true,
+  "physical_source_mutations": false,
+  "runtime": false,
+  "preserved_preparation_failure": "MERGE_PATH_FAILURE1.json; Git corrected ordinary path syntax, no conflict or source failure"
+}

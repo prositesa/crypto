@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 3.0437455999781378,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.29798650002339855,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e2-order-state'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\codex-p5-e2-order-state",
+    "git_dir_id": [
+      6829146060074517327,
+      281474978443769
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.429851900000358,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/codex-p5-e2-order-state\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e2-order-state\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e2-order-state",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "root_id": [
+      6829146060074517327,
+      281474978443771
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e2-order-state",
+      "HEAD f3e0b7be366a94b24755358af34f7df73162c65a",
+      "branch refs/heads/codex/p5-e2-order-state"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e2-order-state"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

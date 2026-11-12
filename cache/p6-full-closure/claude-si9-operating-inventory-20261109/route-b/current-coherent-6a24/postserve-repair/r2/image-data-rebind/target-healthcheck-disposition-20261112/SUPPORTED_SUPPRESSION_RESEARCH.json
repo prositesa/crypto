@@ -1,0 +1,96 @@
+{
+  "effects": "No RouterOS/SSH/native/Docker/image build/source/RSC mutation. No env/config-json/bootstrap file access. Only this evidence note written.",
+  "new_primary_evidence": [
+    {
+      "finding": "Version-specific schema exposes healthcheck-cmd as multi<string> and timing/retry fields; default-healthcheck fields are read-only. It lists no healthcheck-disable/no-healthcheck parameter or disable enumerator. This closes the prior 7.26-only documentation gap, not the runtime semantic gap.",
+      "lines": [
+        125,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220
+      ],
+      "url": "https://manual.mikrotik.com/docs/7.25/cli-reference/container/",
+      "version": "7.25"
+    },
+    {
+      "finding": "Describes enabling a command, timing, retries and status/output. Does not specify inherited-image suppression, NONE/empty-array/empty-string precedence, or a zero-interval disable semantic. stop-on-unhealthy controls the reaction, not suppression.",
+      "lines": [
+        833,
+        841,
+        842,
+        843,
+        844,
+        845,
+        846,
+        847,
+        869,
+        873,
+        876
+      ],
+      "url": "https://manual.mikrotik.com/docs/7.25/containers/#healthcheck",
+      "version": "7.25"
+    },
+    {
+      "finding": "Documents a service healthcheck map and command probe example. No published disable:true/NONE mapping to existing /container entries was found; Docker Compose behavior cannot establish RouterOS behavior.",
+      "lines": [
+        428,
+        438,
+        440,
+        444,
+        446,
+        448,
+        450,
+        452,
+        454
+      ],
+      "url": "https://manual.mikrotik.com/docs/7.25/containers/apps/#healthcheck",
+      "version": "7.25"
+    },
+    {
+      "finding": "Container change entries do not announce an inherited-healthcheck suppression option. Absence from release notes is not proof of nonexistence.",
+      "url": "https://forum.mikrotik.com/t/7-25-stable-is-released/273987/1",
+      "version": "7.25 official release announcement"
+    }
+  ],
+  "not_claimed": [
+    "Actual four stopped targets",
+    "Actual inherited probe scheduling",
+    "Supported per-container disable",
+    "Image health ignored by RouterOS",
+    "Runtime health/readiness/phase acceptance"
+  ],
+  "one_remaining_readonly_syntax_query": {
+    "command": "/console/inspect request=completion input=\"/container/set trader-si9b-sbox healthcheck-cmd=\"",
+    "effect": "Console syntax/completion inspection only; the nested input is not executed.",
+    "if_explicit_disable_sentinel": "Record exact literal and actual RouterOS version. Seek its defined precedence/effective behavior before any proposed write; completion alone does not prove suppression.",
+    "if_generic_string_or_empty_completion": "No syntax evidence of a disable sentinel. Do not cycle guessed assignments or re-run whole inventory; exact suppression semantics remain unknown and require authoritative vendor clarification or separately governed source amendment.",
+    "not_a_start_release": true,
+    "when": "Root only, after actual four-container creation/extraction and unique stopped target identity are confirmed; existing U1 allowlisted default/override getter plan remains mandatory."
+  },
+  "owner": "Root01a187fc / anyio_maintenance",
+  "preserved": "Operator stopped-only81761954422007ca75a6242145671619fef35723d1344c6c55c7fb05eb86a175 unchanged and not reissued. Q7 probe-only/no sbox HC and target HOLD unchanged.",
+  "prior_reused": {
+    "DISPOSITION.json": "2d93b1be252b8476d8f439c433e98153cb47a5c17781290db297ffba313e8a19",
+    "ROOT_CURRENT_TARGET_HEALTHCHECK_PREFLIGHT.json": "a1df55be620f2d85accefc78227efc988932b190ae2cf9636da2e10eef2cfa96"
+  },
+  "schema": "si9b-inherited-healthcheck-supported-suppression-research-v1",
+  "status": "NO_SOURCE_SUPPORTED_SUPPRESSION_ESTABLISHED; IMPLEMENTATION_SUPPORT_UNKNOWN; HOLD_BEFORE_START",
+  "supported_resolution": null,
+  "time_utc": "2026-11-12T13:31:07.629440+00:00",
+  "unsupported_vs_unknown": {
+    "blank_stopped_status": "Not suppression evidence; original disposition retained.",
+    "documented_per_target_disable": "Not established by the inspected version-specific primary sources.",
+    "guessed_NONE_empty_zero_interval": "UNQUALIFIED; no write/release recommendation.",
+    "implementation_cannot_disable": "UNKNOWN; not claimed."
+  }
+}

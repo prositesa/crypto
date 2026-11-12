@@ -1,0 +1,123 @@
+{
+  "format": "anyio.linux-preparation-carrier.independent-source-review.v1",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "reviewer": "Codex /root/final_train_prepare; independent of source author /root/anyio_maintenance",
+  "reviewed_at_utc": "2026-11-12T19:27:53.330124+00:00",
+  "source_head": "d480041a77a10e9822cc983cc5f3be3cba538340",
+  "source_tree": "8bae5e45bb860775238b1aaa5c34194934c9a79e",
+  "base": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "tracked_public_count": 2496,
+  "protected_bootstrap": "ABSENT_GIT_METADATA_ONLY; no physical path/stat/read/hash",
+  "input_receipts_sha256": {
+    "FROZEN_CARRIER.json": "111781c1d66639c58c8ccce4ceffdf91ab7a0864b851b7b2ff2da37360c3c275",
+    "SOURCE_PROOF.json": "1e01ab828e105cdec32591d83d459cbe25dcde0be9d219d80b5a5ed78478dc58",
+    "MODEL_INVERSE.json": "1cb5f709324ae84961403ab5e1dae33cc332a719c06fdcdffd59bf07da1837b3",
+    "DESIGN.json": "71695db12fe71e5204a11725688c5d50816da3d9126eabc929805b2f63e0695a",
+    "LINUX20_SELECTORS.json": "23d902617d766de12c77769880367404d7bc1cfa0832c4e36b2b262bcf12351e",
+    "RUFF2.json": "9b83f086b872f9fd3e3cf93163905b4f99d96d77bc8396651450d7d421c6b5ac",
+    "FORMAT2.json": "45f9c61cf54c52768c626da6ef496fa9c661517fa8967b89c19a6c19f98dc6b5",
+    "MYPY2.json": "f6366d2c99908a5204ad25d89b11baf2bd3fd9b14cf2dc1c96ca56063f5f85fa"
+  },
+  "scope": "Seven added carrier paths only, plus same-fix documentation. Review model relocation and execution/result boundary; do not reopen the previously reviewed operational receiver.",
+  "source_identity": {
+    "all10_frozen_changed_path_hashes_verified_from_git": true,
+    "all_original_base_non_doc_entries_held": true,
+    "non_doc_additions": [
+      "tests/data/anyio_native_transport_6c8/after_file_DRAFT.py.txt",
+      "tests/data/anyio_native_transport_6c8/check_anyio_transport_preparation.py.txt",
+      "tests/data/anyio_native_transport_6c8/inputs/requirements.lock",
+      "tests/data/anyio_native_transport_6c8/native_maintenance_DRAFT.py.txt",
+      "tests/data/anyio_native_transport_6c8/sync_state_original_3a8.py.txt",
+      "tests/data/anyio_native_transport_6c8/transport_host_DRAFT.py.txt",
+      "tests/unit/scaffold/test_anyio_native_transport_controls.py"
+    ],
+    "no_product_config_lock_gate_changes": true
+  },
+  "independent_proofs": [
+    {
+      "claim": "Complete model byte inverse and original function/class ASTs",
+      "evidence": "Applied exactly four published module replacement pairs to measured original v3 checker 10cc78e7178c14772ec564e65018193f9371eb2a842027f2a8e9e6f78e22f6de; result equals Git fixture 96c562ce50b7fb4ebf4bb28adee626a624aadcc10cee6b4aae808c22227569f3 byte for byte. All seven top-level function/class ASTs, including entire Checks class, equal originals."
+    },
+    {
+      "claim": "Twenty literal unique cases preserved",
+      "evidence": "Actual Checks test_ definitions equal wrapper _CASE_NAMES in exact order; twenty unique names, no reserved request parametrization. Each original method AST is retained inside identical Checks AST.",
+      "names": [
+        "test_exact_after_subset",
+        "test_envelope_positive_and_bootstrap",
+        "test_envelope_hostile_inputs",
+        "test_invalid_asset_refuses_before_open",
+        "test_file_check_first_id_original_id_and_mismatch",
+        "test_file_check_rejects_symlink_multiple_links_and_changed_named_file",
+        "test_unknown_namespace_stops_cleanup_before_unlink",
+        "test_census_tmp_and_sidecars_are_not_owned",
+        "test_cleanup_does_not_unlink_changed_original",
+        "test_observer_original_done_failure_exception_and_wrong_argv",
+        "test_frozen_context_all_other_identities_held",
+        "test_first_after_ids_cannot_be_freshly_adopted_or_duplicated",
+        "test_manifest_exact_original_parser_and_windows_command_bound",
+        "test_root_release_refuses_wrong_action_binding_window",
+        "test_bounded_drain_keeps_exact_prefix_and_never_signals_or_reaps",
+        "test_retire_requires_verified_original_unreaped_session",
+        "test_owned_retire_signals_only_original_group_then_reaps",
+        "test_existing_runner_lock_open_is_nonblocking_and_never_created_or_written",
+        "test_original_resolution_missing_eof_holds_and_refuses_cleanup",
+        "test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes"
+      ]
+    },
+    {
+      "claim": "Original v2/v3 helper files remain unchanged",
+      "evidence": "Three copied helper DATA files match actual v3 cache bytes and FROZEN_SUCCESSOR 247132723cb6bfc48f08d9ed4e154c717562ede6089b2e6b9970431c52c64715 pins. Original v2 helper hashes match retained inverse and exact allowed source-head/task/path replacements reconstruct v3; no helper function changes."
+    },
+    {
+      "claim": "Original explicit inputs",
+      "evidence": "All six wrapper pins match immutable Git DATA bytes. requirements.lock equals v3 input. sync_state_original_3a8.py.txt equals scripts/sync_state.py at original 3a8771be7fa963469f81c6db77ff1698cd00fc8e, SHA c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247."
+    }
+  ],
+  "execution_contract": [
+    {
+      "path": "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+      "line": 76,
+      "finding": "Explicit six literal source/target names; fresh pytest tmp_path required; hash checked before exclusive xb creation and bytes re-read. No cache or product path fallback."
+    },
+    {
+      "path": "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+      "line": 89,
+      "finding": "Loads exact copied checker under non-main module identity; requires genuine unittest.TestCase subclass and exact full twenty-name tuple before any case. Original checker __main__ runner and PASS receipt writer are not invoked."
+    },
+    {
+      "path": "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+      "line": 104,
+      "finding": "Linux assertion precedes materialization/import. One selected TestCase.run(TestResult) call; requires testsRun == 1 and empty failures, errors, skipped, expectedFailures, unexpectedSuccesses. Exceptions outside unittest also propagate to pytest; no nonPASS silently accepted."
+    },
+    {
+      "path": "tests/data/anyio_native_transport_6c8/check_anyio_transport_preparation.py.txt",
+      "line": 18,
+      "finding": "Only module roots R/REL/B and H.R/H.BASE/H.CLI are modeled. Each test gets a fresh module and scratch; native and host helpers remain original bytes."
+    },
+    {
+      "path": "tests/data/anyio_native_transport_6c8/check_anyio_transport_preparation.py.txt",
+      "line": 147,
+      "finding": "Original sync CLI is a public fixture loaded under owned non-main name, removed from sys.modules on exit. Observer callbacks are local functions. Manifest/SSH argv cases only parse/build DATA, never invoke SSH or read a key."
+    },
+    {
+      "path": "tests/data/anyio_native_transport_6c8/check_anyio_transport_preparation.py.txt",
+      "line": 248,
+      "finding": "Resolver controls retain original run/resolve_owned/retire_owned logic while process, FD, signal, namespace and drain effects are explicitly modeled. No native resolver subprocess or real signals; these cases cannot qualify genuine remote identity/custody/cleanup."
+    }
+  ],
+  "retained_static_evidence": {
+    "scope": "Typed wrapper only; six untyped DATA fixtures are not claimed Mypy-qualified. Original three exit0 receipts and their persisted stdout/stderr hashes verified; no statics rerun.",
+    "wrapper_sha256": "bffbc8f8b4302008a5dcc84b203e3c377e2800002d25a5320f0e4f193f0d8b95"
+  },
+  "findings": [],
+  "open_source_findings": 0,
+  "runtime": {
+    "tests_executed_by_reviewer": 0,
+    "imports_executed_by_reviewer": 0,
+    "network_ssh_native_docker_router_effects": 0,
+    "linux20_status": "UNRUN in reviewed frozen packet; actual subsequent Root results require separate receipt",
+    "current_default_pregate": "Root-owned; not inferred from source review"
+  },
+  "qualification_boundary": "Source-only closure of PR179 carrier review. Does not qualify actual native AnyIO transport, source receipt, root release, image custody, deployment or resolver action. Existing operational and final-train gates remain intact.",
+  "next": "Root may apply current default PG and exact Linux20 diagnostic release after its normal source/gate checks; preserve this immutable source and prior operational packets."
+}

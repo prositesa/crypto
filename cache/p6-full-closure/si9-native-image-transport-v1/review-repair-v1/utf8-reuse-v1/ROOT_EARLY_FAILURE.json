@@ -1,0 +1,36 @@
+{
+  "utc": "2026-11-12T19:44:57.032786+00:00",
+  "head": "ea422bc04611e80348d08a5cd76aeffbcb14367e",
+  "label": "PRE-SI9-AFFECTED67-EA4-A",
+  "owned_cid": "c97e9bdbd60ecb9bdd69c86626490d02b274e02c8f9e6a6ce81bb48dbfd189d5",
+  "source_mount": {
+    "Type": "bind",
+    "Source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-affected67-ea4-a",
+    "Destination": "/src",
+    "Mode": "",
+    "RW": false,
+    "Propagation": "rprivate"
+  },
+  "failure_progress": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "f98c580a40ad10698a2ca327b2a49128dc324c301a0befbc7659309ec337b5bc",
+      "lines": [
+        "E       assert [\"tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+        "E",
+        "E         Left contains one more item: \"tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] '",
+        "E         +     \".read_text(): encoding 'ascii'\",",
+        "E         + ]"
+      ]
+    }
+  ],
+  "stdout_sha256": "7950ff64738a3ca77984b7413344da4800bc4e4a47771aaa8f7906a56460f368",
+  "stderr_sha256": "507c4e4010b19f14df5daca1878013a8f4143dae3c476aee2d5aec42bc0851e7",
+  "status": "RUNNING_WITH_MEASURED_FAILURE_NOT_FINAL_SUITE_REPORT"
+}

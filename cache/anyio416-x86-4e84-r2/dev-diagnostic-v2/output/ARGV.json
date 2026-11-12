@@ -1,0 +1,21 @@
+[
+  "/opt/venv/bin/python",
+  "-m",
+  "pip",
+  "install",
+  "--isolated",
+  "--no-cache-dir",
+  "--dry-run",
+  "--ignore-installed",
+  "--only-binary=:all:",
+  "--disable-pip-version-check",
+  "--no-input",
+  "--report",
+  "/output/pip-report.json",
+  "-r",
+  "/output/requirements.in",
+  "-c",
+  "/output/constraints.txt",
+  "--uploaded-prior-to",
+  "2026-11-09T00:00:00Z"
+]

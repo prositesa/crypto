@@ -1,0 +1,26 @@
+{
+  "format": "anyio.transport-local-controls.v1",
+  "status": "PASS_PREPARATION_ONLY",
+  "tests_run": 10,
+  "failures": 0,
+  "errors": 0,
+  "native_sha256": "463b559058fec4c6dca2444b305cbebb7613928cb461e3d0d99cdab40c1d98de",
+  "after_sha256": "56f6b04efdf9cc557408a4cb080a4cceeb88ee18688452e5a1f5691286c4b069",
+  "host_sha256": "65a76b37bc730447c90f9de031eafdb2ca9d677d7054a336a57722ea89004c05",
+  "checker_sha256": "650f7df65cbae3d6023c51bbb13eea953cb3a88005c4d403c98aa909684a801c",
+  "selected": [
+    "test_exact_after_subset",
+    "test_envelope_positive_and_bootstrap",
+    "test_envelope_hostile_inputs",
+    "test_unknown_namespace_stops_cleanup_before_unlink",
+    "test_cleanup_does_not_unlink_changed_original",
+    "test_first_after_ids_cannot_be_freshly_adopted_or_duplicated",
+    "test_manifest_exact_original_parser_and_windows_command_bound",
+    "test_root_release_refuses_wrong_action_binding_window",
+    "test_original_resolution_missing_eof_holds_and_refuses_cleanup",
+    "test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes"
+  ],
+  "scope": "Local stdlib/model/refusal controls only; no actual remote/native/runtime acceptance, no real subprocess/signal.",
+  "remote_operations": 0,
+  "log_sha256": "3ca5d4edabc99541d4d3199e606f8c98b2bebf4832bdac753973ddd45d262ce8"
+}

@@ -1,0 +1,96 @@
+{
+  "status": "DIAGNOSIS_COMPLETE_READ_ONLY_NO_STALE_LOCK_EVIDENCE",
+  "owner_pid": 85640,
+  "owner_creation_utc": "2026-11-12T20:29:10.9845850Z",
+  "lock_sha256": "fe2c34fa53c8a348227e1307058f6641a49d1cc5c3031c958dc2e0898bc14e12",
+  "progress_window_utc": [
+    "2026-11-12T21:17:09.8562781Z",
+    "2026-11-12T21:19:01.8432213Z"
+  ],
+  "measured_progress": {
+    "read_bytes_delta": 8218,
+    "read_ops_delta": 98,
+    "cpu_seconds_delta": 0.1875,
+    "new_direct_git_child": [
+      59724,
+      51332
+    ],
+    "current_observed_single_ref": "refs/heads/sync-backup/win-naji/worktree-wf_1113ccb0-cc2-13",
+    "canonical_git_root": "C:/Users/NSDAA/CRYPTO"
+  },
+  "canonical_acquisition": {
+    "source_sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+    "constants": {
+      "LOCK_WAIT_S": 60.0,
+      "LOCK_POLL_S": 1.0,
+      "QUICK_TIMEOUT_S": 120.0,
+      "NETWORK_TIMEOUT_S": 600.0
+    },
+    "algorithm": "waits=int(wait_s/LOCK_POLL_S); each loop checks holder through tasklist then sleeps. Nominal60 is poll count plus each liveness probe, not walltime.",
+    "lines": [
+      838,
+      852,
+      864,
+      870,
+      873
+    ],
+    "Windows_unknown_start": "Expected original empty Linux-/proc-only start; matching live PID/image and actual canonical children are present."
+  },
+  "qualified_deployer_acquisition": {
+    "source_sha256": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+    "constants": {
+      "LOCK_WAIT_S": 60.0,
+      "LOCK_POLL_S": 1.0,
+      "LOCK_PROBE_TIMEOUT_S": 5.0,
+      "QUICK_TIMEOUT_S": 120.0,
+      "NETWORK_TIMEOUT_S": 600.0
+    },
+    "algorithm": "Elapsed Timer/Event, dedicated5-second liveness probe, timer cancel+join. Remains non-FIFO and may overrun by one bounded probe/local scheduling.",
+    "lines": [
+      845,
+      871,
+      892,
+      899,
+      907
+    ],
+    "observe_call_wait_s": 120.0,
+    "same_original_mutex_path": true
+  },
+  "exact_other_functions": [
+    "held_lock",
+    "release_lock",
+    "run_process",
+    "run_sync",
+    "publish",
+    "push_refs",
+    "_push_code",
+    "snapshot_worktree",
+    "sync_state",
+    "watch"
+  ],
+  "watch_processes": [
+    4920,
+    15144
+  ],
+  "not_sync_processes_excluded": [
+    78960,
+    40772
+  ],
+  "known_contender_result": {
+    "session": 25862,
+    "exit": 1,
+    "status": "LOCK_HELD"
+  },
+  "safe_next_step": "Leave live owner85640 untouched and await its ordinary terminal/release; do not launch more sync contenders. Root retains current .3 H1-H5 hold and must separately review/release observe8a8. An absent-lock observation is not FIFO reservation; actual c444 held_lock still decides.",
+  "not_inferred": [
+    "No global sync completion ETA",
+    "No original batch failure cause",
+    "No proof each push succeeded",
+    "No product failure attribution"
+  ],
+  "diagnosis_sha256": "283818fec3a3af1a817281d8197fdcf65b804a9324b1996cda0ff5018f86f2f5",
+  "timeout_diff_sha256": "f51a088d2bd33aacb7033a99a4bd703601a71bc013876791de20026747f965f5",
+  "existing_owner_disposition_sha256": "7c60e5b7e0f52a50cadc07b2a14a377689a0a76b28f35deb5b6914ac199e2046",
+  "all_evidence_preserved": true,
+  "operations_performed": "Read lock metadata, limited original source, matching process lineage/counters and bounded watch-log lock markers; wrote local evidence only. No sync/remote/config/source/process/task mutation."
+}

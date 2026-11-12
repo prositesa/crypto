@@ -1,0 +1,49 @@
+{
+  "format": "original-primary-hardening-handover-disposition.v1",
+  "utc": "2026-11-12T21:27:24.386638+00:00",
+  "handover_sha256": "4a322c7de4cdc63e168fc94bf4738d36120b79588d1457610f53609fcf4e2506",
+  "original_primary_frozen_source": {
+    "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+    "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+    "worktrees": [
+      "c85-prim-1b8",
+      "c85-prim-1b8h"
+    ],
+    "public_git_status_clean_at_observation": true
+  },
+  "original_A_B_observed_alive": {
+    "A": {
+      "docker": "f90486abd8ec9f4f8570d544550b8f7756fe2789b399844c93bf784de18e6d17",
+      "wrapper_pid": 15312,
+      "linux_gate_pid": 22076,
+      "parent_bash_pid": 103388
+    },
+    "B": {
+      "docker": "fe19d114157c15ce6f950b66cddf79d50b72250870a1e654a226d72ceae88c17",
+      "wrapper_pid": 44100,
+      "linux_gate_pid": 13932,
+      "parent_bash_pid": 94600
+    },
+    "scope": "12 delta3fa paths excluding tests/hardening",
+    "operation": "READ_ONLY_OBSERVATION_NO_STOP_OR_RETRY"
+  },
+  "H_observed_status": "NOT_STARTED_RESERVATION_ONLY",
+  "H_evidence": [
+    "No H labels under canonical integration receipts; c85-prim-1b8h/.cache absent",
+    "No matching live H/1b8h/gate_when_free job in scoped Windows process inventory; read-only own inspection command excluded",
+    "Original A/B parent bash invocations contain only corresponding receipt call, no future H chain",
+    "ho_h15.py only inserts the HANDOFF reservation; no process launch/scheduling API",
+    "Known gate_when_free*.sh are generic full-gate helpers, no live matching invocation and no literal H binding found"
+  ],
+  "old_pg_limitation": "50c1904f is a retained delta3fa static GREEN12 stdout, not full default current-source before/after receipt; no promotion",
+  "archived_source_receipts": {
+    "historical-pregate-1b8.txt": "50c1904f70bbd68d4c9e57b31a4a0755aa9729b77b3d6980727f7189a706ea5f",
+    "historical-1b8-affected.txt": "1435d8f51e13bc20980e6dbdb2464402b61bcbf3194d25617b27b342324ec32d",
+    "HO_H15_PROMISE.py.txt": "2ae4feb7fd9b1d0afb8158df39d4c9a30a2f5a3f42bec4b8017b38a6b6efe004"
+  },
+  "root_disposition": "Exact1b8 FIRST current defaultPG, then FIRST original native A+B sequential H1-H5 baseline only after each successful admission/strict result; no a9d inference or primary A/B rerun/termination",
+  "new_preparation_sha256": "ef314e8ad70b9df86f4128cd9480ec93d89a247bf9672b61de93f79233e3d8f7",
+  "source_or_runtime_mutations": "NONE_BY_AUDIT",
+  "new_pg_workflow": "Session90889 actual currently running; original3da9 and proven2579 private metadata caller only",
+  "R6": "Parent states results/p5-stage2-revise5.json key revise6 retained; unrelated to H scope and not claimed missing/reviewed here."
+}

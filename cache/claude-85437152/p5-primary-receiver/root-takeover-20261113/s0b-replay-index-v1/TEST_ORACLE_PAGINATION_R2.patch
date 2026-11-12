@@ -1,0 +1,35 @@
+--- a/tests/unit/store/test_paper_primary_effect_index.py
++++ b/tests/unit/store/test_paper_primary_effect_index.py
+@@ -21,7 +21,7 @@
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+ from trader.store.migrate import paper_database_settings
+ from trader.store.repos.base import RepositoryConflictError, outbox_pending
+-from trader.store.repos.events import read_events
++from trader.store.repos.events import MAX_EVENT_BATCH, read_events
+ from trader.store.repos.paper import PaperRepository
+ from trader.store.repos.paper_risk import (
+     PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+@@ -172,8 +172,21 @@
+     writer: WriterConnection, journal: PaperRiskRepository, sequence: int
+ ) -> tuple[PaperPrimaryEffectDebt, ...]:
+     """Independent actual durable prefix scan, not the new index implementation."""
+-    all_rows = read_events(writer, after=0, limit=sequence)
+-    rows = tuple(row for row in all_rows if row.sequence < sequence)
++    rows: list[OutboxEvent] = []
++    after = 0
++    reached = False
++    while not reached:
++        batch = read_events(writer, after=after, limit=MAX_EVENT_BATCH)
++        if not batch:
++            break
++        for row in batch:
++            writer.check_read_budget()
++            if row.sequence >= sequence:
++                reached = True
++                break
++            rows.append(row)
++        after = batch[-1].sequence
++    writer.check_read_budget()
+     by_id = {row.event_id: row for row in rows}
+     debts = []
+     completed: set[str] = set()

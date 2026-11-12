@@ -1,0 +1,98 @@
+{
+  "time": "2026-11-12 11:44 UTC",
+  "source": "Actual user RouterOS terminal results",
+  "layout16": {
+    "fresh/out": 1,
+    "fresh/si": 1,
+    "link-attest": 1,
+    "link-sbox": 1,
+    "oldvault": 1,
+    "sb": 1,
+    "tool": 1,
+    "ws-out": 1,
+    "ws-si": 1,
+    "ws-si2": 1,
+    "wsx-out": 1,
+    "wsx-pos-out": 1,
+    "wsx-pos-si": 1,
+    "wsx-sb": 1,
+    "wsx-si": 1,
+    "wsx-si/nest": 1
+  },
+  "veth_ids": {
+    "veth-si9b-ws": "*196",
+    "veth-si9b-wsx": "*197",
+    "veth-si9b-sbox": "*198",
+    "veth-si9b-probe": "*199"
+  },
+  "env_ids_list_key": {
+    "*7": [
+      "si9b-ws",
+      "ROLE"
+    ],
+    "*8": [
+      "si9b-wsk",
+      "ROLE"
+    ],
+    "*9": [
+      "si9b-wsk",
+      "TRADER_VAULT_KEY"
+    ],
+    "*A": [
+      "si9b-sbox",
+      "ROLE"
+    ],
+    "*B": [
+      "si9b-sbox",
+      "TRADER_VAULT_KEY"
+    ]
+  },
+  "public_fixture_value_comparison": "SI9B_ENV_MATCH_5 (original source-declared public test fixtures; actual values never printed)",
+  "isolation": {
+    "bridge-ports": 0,
+    "list-members": 0,
+    "host-addresses": 0,
+    "subnet-routes": 0
+  },
+  "mount_prefix_count": 0,
+  "existing_containers": [
+    {
+      "id": "*1",
+      "name": "trader-vps",
+      "interface": "veth-vps",
+      "envlists": "vps",
+      "mounts": "vps",
+      "root": "/nvme1/vps/root",
+      "layers": "/nvme1/containers/layers"
+    },
+    {
+      "id": "*4",
+      "name": "trader-test",
+      "interface": "veth-test",
+      "envlists": "test",
+      "mounts": "test",
+      "root": "/nvme1/test/root2",
+      "layers": "/nvme1/test/layers2"
+    },
+    {
+      "id": "*9",
+      "name": "trader-test2",
+      "interface": "veth-test2",
+      "envlists": "test2",
+      "mounts": "test2",
+      "root": "/nvme1/test2/root",
+      "layers": "/nvme1/test2/layers"
+    },
+    {
+      "id": "*A",
+      "name": "trader-test3",
+      "interface": "veth-test3",
+      "envlists": "test3",
+      "mounts": "test3",
+      "root": "/nvme1/test3/root",
+      "layers": "/nvme1/test3/layers"
+    }
+  ],
+  "historical_abort_cause": "UNKNOWN; empty filtered log and current passing layout do not establish earlier cause",
+  "interpretation": "Current exact isolated test resources match; no existing container consumes them. No historical ownership inference and no starts."
+}

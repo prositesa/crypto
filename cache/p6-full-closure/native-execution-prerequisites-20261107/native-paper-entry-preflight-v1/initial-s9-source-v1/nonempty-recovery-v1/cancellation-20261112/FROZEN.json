@@ -1,0 +1,26 @@
+{
+  "base": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "source_file": "tests/unit/service/test_native_paper_operating_recovery.py",
+  "old_sha256": "6e75e99fc9ea309004427f50586c1dd19e77d10884dbf5f45fc3faa7522779ee",
+  "new_sha256": "418ecfd628820907dc6e2fec969deadb7868809e2c631222ff5310be1eda9189",
+  "old_definitions_exact": [
+    "test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery",
+    "test_actual_operating_bridge_reads_genesis_without_inventing_completed_primary",
+    "test_actual_operating_runtime_requires_original_constructor_before_callback",
+    "test_actual_source_refuses_unissued_recovery_before_donated_fields",
+    "test_native_recovery_math_defining_completion_before_first_consumer",
+    "test_operating_capture_defining_origin_before_source_consumer",
+    "test_operating_execution_origin_before_first_preparation_import",
+    "test_operating_runtime_defining_completion_before_callbacks",
+    "test_unknown_inventory_is_never_an_empty_recovery_census"
+  ],
+  "new_definitions": [
+    "_hold_original_operating_read",
+    "test_cancelled_operating_census_keeps_original_writer_and_locks_until_return"
+  ],
+  "product_changed": false,
+  "runtime": "UNRUN",
+  "scope": "original sameWriter census cancellation only; not completed PRIMARY positive",
+  "head": "c7afd71e5c1feeba43645443c53bc3396a51f53b",
+  "tree": "d666e22fdd866ed5ac5d3942a23e8bed02779b9b"
+}

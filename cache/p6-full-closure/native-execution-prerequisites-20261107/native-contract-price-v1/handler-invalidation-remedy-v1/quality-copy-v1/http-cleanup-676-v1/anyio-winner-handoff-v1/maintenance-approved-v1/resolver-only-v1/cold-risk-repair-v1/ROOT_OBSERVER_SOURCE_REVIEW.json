@@ -1,0 +1,22 @@
+{
+  "time": "2026-11-12 16:04 UTC",
+  "source": "2f4a04ed755e2d2b93c4d14df18d357da5033078",
+  "verdict": "OPEN_1_SOURCE_ONLY",
+  "read": [
+    "frozen helper",
+    "original hash-pinned _GateRun",
+    "whole architecture diff versus c7",
+    "frozen pyproject pytest -ra",
+    "linux_gate pytest -q"
+  ],
+  "otherwise_verified": [
+    "only original local Code monitoring",
+    "actual consumed primitive DATA; no fresh hub or Clock reads",
+    "old accepted verdict, dry_run, no credential imports and hub retirement assertions held",
+    "same source/frame/thread identity guards and monitor retirement",
+    "product source unchanged"
+  ],
+  "finding": "Child success output forwarded to parent sys.stdout remains captured and omitted for passing tests under actual pytest -ra/-q. Actual gate log still loses unexpected-PASS observation.",
+  "repair": "Preserve2f; disable capture precisely at cold-test invocation through supported typed pytest fixture; same original assertions and no shared-tool/flag changes.",
+  "runtime": "UNRUN"
+}

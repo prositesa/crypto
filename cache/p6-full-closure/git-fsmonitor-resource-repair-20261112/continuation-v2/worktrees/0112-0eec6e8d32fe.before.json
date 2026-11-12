@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr1-risk",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.476390199997695,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr1-risk",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.21944749998510815,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-kr1-risk'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\kr1-risk",
+    "git_dir_id": [
+      6829146060074517327,
+      5348024558657679
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr1-risk",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.1646605999849271,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/kr1-risk\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-kr1-risk\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-kr1-risk",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr1-risk",
+    "root_id": [
+      6829146060074517327,
+      3940649675104402
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-kr1-risk",
+      "HEAD bf04515562ba938253059fdbf9c054141bba4cf6",
+      "branch refs/heads/codex/kr1-risk-recovery"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\codex-kr1-risk",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-kr1-risk"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

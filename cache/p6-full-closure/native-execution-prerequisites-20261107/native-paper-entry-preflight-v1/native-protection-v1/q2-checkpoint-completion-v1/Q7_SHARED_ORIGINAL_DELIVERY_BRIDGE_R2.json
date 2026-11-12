@@ -1,0 +1,42 @@
+{
+  "status": "FORMATTED_PROPOSED_ONLY",
+  "base_head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "prior_c701_preserved": true,
+  "patch_sha256": "6932987f25ea6243297bd07f998b4d6d2ecb4aeabb0bed542534ab018e0ed7fb",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "base_sha256": "12ca00058be230c5222d95ff1254b315530646cf9a616b25632084680d92b66f",
+      "formatted_sha256": "2ba12ffd1c8d91769c0be47c58490e1f47ff23131fa171fd288ee5548475841c",
+      "existing_functions": 107,
+      "changed_existing": [],
+      "new_functions": [
+        "_read_native_protection_delivery"
+      ],
+      "inverse": "EXACT"
+    },
+    "src/trader/risk/native_paper.py": {
+      "base_sha256": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310",
+      "formatted_sha256": "1a74d855fa7e4f79227cff3ebbefca145a5c8797f41d99317e984863db533e49",
+      "existing_functions": 144,
+      "changed_existing": [
+        "_make_native_paper_issuer"
+      ],
+      "new_functions": [],
+      "inverse": "EXACT after only declared single registry tuple removed"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "base_sha256": "239848d99fc5828cc94a46b347a0370e043f69bd89e1c666260b8349644abe1c",
+      "formatted_sha256": "d1ec15de391491253450ed14de76830d544c4ba50f39afe0bda38599ab97ab7c",
+      "existing_functions": 165,
+      "changed_existing": [],
+      "new_functions": [
+        "protection_checkpoint_delivery"
+      ],
+      "inverse": "EXACT"
+    }
+  },
+  "ruff": "all exact3 CHECK PASS; first2 retained, lastnewcheck PASS",
+  "physical_shared_files_edited": false,
+  "runtime": "UNRUN",
+  "remaining": "Actual Claude Source reception checker/lent lifetime; original typed holder fence; historical split; sameFULL completion callback; integrated source review and runtime"
+}

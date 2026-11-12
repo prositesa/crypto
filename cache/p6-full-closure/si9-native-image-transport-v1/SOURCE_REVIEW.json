@@ -1,0 +1,239 @@
+{
+  "schema": "si9-native-image-transport-integrated-source-review-v1",
+  "created_utc": "2026-11-12T18:50:42.852073+00:00",
+  "reviewer": "Codex /root/s9_completion",
+  "source_head": "60e0896b13fae89bb21b88bd97d6e6f29c2a4b03",
+  "source_tree": "a4ea569f29143c5a738dd2053cbf563ecf89e321",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "scope": "SAME SI9 integrated review. Reviewed ea89 builder/native66 supplier retained; no replay or unchanged image-graph re-review. Native-only amendment and NO-WINDOWS-TESTS retained.",
+  "frozen_packet_sha256": "a043d8ccd2cdb56bec5255d6df3e6679edcc62c090d4433f5dbce36c9b2d5bf1",
+  "author_source_proof_sha256": "93a61911e2ee9b650ff55882ae996e83474152b4319c6a7258f9467812b7770b",
+  "findings": [
+    {
+      "id": "TRANSPORT_TERMINAL_TIMER_ORDER_01",
+      "priority": "P2",
+      "path": "scripts/linux_si9_root_control.py",
+      "lines": [
+        2873,
+        2961
+      ],
+      "problem": "run_derivative checks the timer immediately before return, then finally calls original _retire1995-2023, which closes held/non-timer descriptors and timer without checking expiry during cleanup. Expiry during successful non-timer cleanup can be missed by the new promised terminal600s decision.",
+      "confirmation": "Root and author confirmed no dominating check. Source-order finding only, no measured runtime overrun.",
+      "minimal_fix": "Derivative-only terminal owner attempts original child/non-timer retirement with the SAME still-armed timer open. Preserve operation and cleanup failures, no ambiguous numeric-FD close retry. After successful non-timer cleanup make terminal live/remaining-time decision, then close original timer and return only after successful retirement. No renewed timer or dropped error; original RouteB _retire stays unchanged. Scheduling after the terminal decision is not an impossible hard-wall guarantee.",
+      "causal_controls": [
+        "Actual kernel timer expires during non-timer retirement and causes refusal; all original resources receive retirement attempts.",
+        "Cleanup failure cannot return success; original operation failure stays failure and no ambiguous FD retry occurs.",
+        "Positive terminal decision occurs after non-timer resources retire and before same timer retires."
+      ]
+    }
+  ],
+  "required_control_completion": {
+    "status": "REQUIRED_WITH_SAME_REPAIR, not a second asserted source bug",
+    "gap": "All39 new cases are grammar/orchestration or held-file/timer/FIFO helper controls. None calls actual _derivative_output or run_derivative. Synthetic grammar positives are correctly DATA-only and cannot count as physical output custody proof.",
+    "minimum": "Add real temporary output-directory/archive/receipt FD joins with measured IDs, bytes/hash and original timer, plus replacement/type/link/size/receipt refusal. Keep actual UID/GID root admission in production; no fake root IDs/native receipt. A narrow DATA-observation split is acceptable if defining production wrapper preserves actual root policy. Full c4 operation stays separately governed."
+  },
+  "verified_source_properties": [
+    "Distinct closed si9b-nohc-build DATA grammar binds observation SHA, exact6 sources and measured dataID5/xferID9/parentID9; rejects supplied destination/command and legacy acceptance.",
+    "Destination is derived from original run name/ID5 and canonical input hash under /data; native control recomputes context from actual held run directory.",
+    "Eight source FDs held nofollow/nonblock, source files root-owned/one-link/non-group-writable; exact6 Root DATA hashes and original gate/control hashes retained before and after fork. Original snapshot/receipt gates remain.",
+    "Original data/xfer/parent FDs and measured identities/hashes held before and after. Original timer covers parent/child hash checkpoints, source reads, drain and child reap; final cleanup decision is the one open source issue.",
+    "Output observer enforces exact two files, actual root ownership/mode, regular one-link files, original builder output identity, bounded archive hash/size, exact receipt-byte hash and retained path/FD census.",
+    "Strict judge checks exact source/context/native/result fields, physical output ID9 relations and original source hashes. Output remains NATIVE_IMAGE_DERIVATIVE_DATA_ONLY outside runner scratch; never READY or RouteB acceptance.",
+    "Original RouteB schemas,53 existing Root-control definitions and oracle135 file are held;257 original gate definitions held. All prior test definitions remain exact."
+  ],
+  "independent_proof": {
+    "source_parent": "5345e3b35e4889b2d306df780dfe495978e0a531",
+    "ast_baseline": "f9d607fc0dc15fea2d7f17c4ee17afb86914f405",
+    "tracked_entries": 2515,
+    "changed_from_parent": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "only_four_leased_product_paths_changed": true,
+    "protected_name_absent_git_metadata_only": true,
+    "physical_protected_access": "NONE",
+    "source_files": {
+      "scripts/linux_gate.py": {
+        "sha256": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+        "size": 378825,
+        "git_entry": "100644 blob 3969fb8fc0171818b42503651101d80bdb8ddeb6"
+      },
+      "scripts/linux_si9_root_control.py": {
+        "sha256": "6a71b4962619543aa6c0322b9e2046716d2859468cbfb1242cde6511416f615f",
+        "size": 119946,
+        "git_entry": "100644 blob 8cb19b218462d5b7a0b104fc665e2a87d9d15c01"
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "sha256": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+        "size": 148646,
+        "git_entry": "100644 blob 31f8c477c89ab352d103b374c759336c7eaee45d"
+      },
+      "tests/unit/scaffold/test_linux_si9_root_control.py": {
+        "sha256": "290cedb23166db4e7a705efff4a8cd897baa9bb0025ff7f183319535c345bfaa",
+        "size": 67737,
+        "git_entry": "100644 blob 7a0ce86018434262d164b6bdeb23a551e5d8033c"
+      }
+    },
+    "supplier_builder_and_readers_exact": {
+      "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+      "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+      "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+      "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+      "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py": "1c54b3cd9a74a13f24a8fd88a9d58f0800347be6553f30aae42788e56f9cec0e"
+    },
+    "route_b_oracle_file_held": true,
+    "ast": {
+      "scripts/linux_gate.py": {
+        "changed_existing": [
+          "RouterJob",
+          "job_document",
+          "load_job",
+          "_router_root_control",
+          "root_control_findings",
+          "_parser",
+          "_router_job_of"
+        ],
+        "added": [
+          "_DerivativeControl",
+          "_derivative_control",
+          "_derivative_findings",
+          "_read_si9b_derivative_inputs",
+          "_si9b_derivative_inputs"
+        ],
+        "unchanged_existing": 257
+      },
+      "scripts/linux_si9_root_control.py": {
+        "changed_existing": [
+          "main"
+        ],
+        "added": [
+          "_DerivativeFiles",
+          "_derivative_builder_valid",
+          "_derivative_canonical",
+          "_derivative_child",
+          "_derivative_data",
+          "_derivative_fork_entry",
+          "_derivative_hash",
+          "_derivative_id",
+          "_derivative_identity",
+          "_derivative_live",
+          "_derivative_output",
+          "_derivative_output_valid",
+          "_derivative_parent",
+          "_derivative_source_hashes",
+          "_derivative_sources",
+          "derivative_context",
+          "derivative_findings",
+          "derivative_inputs",
+          "run_derivative"
+        ],
+        "unchanged_existing": 53
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "changed_existing": [],
+        "added": [
+          "test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest",
+          "test_derivative_inputs_never_expand_another_job",
+          "test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path",
+          "test_derivative_judge_rechecks_current_public_source",
+          "test_derivative_local_symlink_is_refused_before_open",
+          "test_derivative_requires_inputs_and_refuses_legacy_acceptance"
+        ],
+        "unchanged_existing": 150
+      },
+      "tests/unit/scaffold/test_linux_si9_root_control.py": {
+        "changed_existing": [],
+        "added": [
+          "derivative_fixture",
+          "test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance",
+          "test_derivative_destination_joins_run_inode_and_root_input",
+          "test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess",
+          "test_derivative_final_read_keeps_the_original_expired_kernel_timer",
+          "test_derivative_held_files_reject_replacement_and_never_delete_it",
+          "test_derivative_inputs_refuse_open_or_nonphysical_data",
+          "test_derivative_judge_refuses_each_changed_join"
+        ],
+        "unchanged_existing": 74
+      }
+    },
+    "new_cases": 39,
+    "selectors": [
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest",
+        "line": 3330,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_inputs_never_expand_another_job",
+        "line": 3285,
+        "cases": 6
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path",
+        "line": 3244,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_judge_rechecks_current_public_source",
+        "line": 3388,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_local_symlink_is_refused_before_open",
+        "line": 3310,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_requires_inputs_and_refuses_legacy_acceptance",
+        "line": 3293,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance",
+        "line": 1602,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_destination_joins_run_inode_and_root_input",
+        "line": 1668,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess",
+        "line": 1736,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_final_read_keeps_the_original_expired_kernel_timer",
+        "line": 1715,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_held_files_reject_replacement_and_never_delete_it",
+        "line": 1690,
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_inputs_refuse_open_or_nonphysical_data",
+        "line": 1630,
+        "cases": 7
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_judge_refuses_each_changed_join",
+        "line": 1659,
+        "cases": 16
+      }
+    ]
+  },
+  "preserved_review_preparation_failure": "First metadata assertion compared changed-product scope against f9d (before supplier ea89 integration) and correctly failed on inherited builder+test before any report write. Corrected custody comparison uses actual parent5345; AST comparison still uses f9d and exact ea89 supplier bytes are independently verified. No source/runtime effect.",
+  "runtime": "39 controls UNRUN. Root PG static result separate. Native66 supplier retained; not rerun.",
+  "next_step": "Author fixes same terminal boundary and adds real causal output/cleanup controls under existing four-file lease, preserves60e and returns one frozen successor for SAME review. Root owns current qualification/native/runtime/build dispatch.",
+  "effects": "Read immutable Git/AST and small evidence; wrote this one artifact. No product imports, Windows or other tests/probes, source edits, actual image/archive read, native/gate/SSH/build/Docker/router effects."
+}

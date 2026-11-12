@@ -1,0 +1,82 @@
+{
+  "schema": "p6-nohc-same-source-repair-review-v1",
+  "created_utc": "2026-11-12T16:44:57.636094+00:00",
+  "reviewer": "Codex /root/s9_completion",
+  "source_head": "79c78ac1a3c67187a3f61581831f5912e3eb77a7",
+  "source_tree": "bb11e62ac9bd151f780350a3b354bb00682ea3f2",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "same_review_of": "../implementation-v2/SOURCE_REVIEW.json",
+  "prior_open2_sha256": "1b3a3cdc70e951a9244112b67cdb0e95156b6bdbbe67bfd1e228b752cc164839",
+  "source_packet_sha256": "9a5d81d272f0f35d996a4218d3726e5d5fee01245724eea5816a63abbf009424",
+  "input_proof": {
+    "file": "SOURCE_REPAIR_REVIEW_INPUTS.json",
+    "sha256": "ff4e10caf1c604a9d1d25f53345555d007a3d437bc7e485ff3a9e1be23936f22"
+  },
+  "findings": [],
+  "resolved": [
+    {
+      "id": "NOHC_COMMAND_PHYSICAL_BOUNDS_01",
+      "disposition": "CLOSED_IN_SOURCE_RUNTIME_CONTROLS_UNRUN",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "source_path": [
+        "200-238: fresh unnamed Windows Job, KILL_ON_JOB_CLOSE only, no breakaway allowance, original Popen process HANDLE assignment and active-process census.",
+        "408-452: fixed isolated -I -S -B bootstrap receives no original argv until owner.assign succeeds; all pipes are raw/nonblocking, stdin gate payload is limited, failure before assignment cannot launch original command.",
+        "330-387: each at-most-16KiB chunk is counted before retention or sink write; captured total and stderr/archive limits are enforced during collection. EOF alone is insufficient; owner must also be empty and child exit successful.",
+        "311-327 and390-405: one 15-second retirement budget terminates owned processes and checks physical stdout/stderr EOF, direct-child retirement and original owner census. No communicate or unbounded second capture. Failure remains HOLD; bounded CLI retirement is not claimed as daemon/build cancellation.",
+        "241-268: Linux path reuses the unchanged original leader-start/group census under a new session; original linux_gate.py is an additional exact defining source pin."
+      ],
+      "causal_controls": "New real local Python noisy-child, descendant retaining pipes, assignment-refusal/no-argv, exact-stdout and held-stream success/overflow/failure controls plus adapted real exit17/no-disclosure control. No Docker is invoked by these fixtures. All remain UNRUN by reviewer.",
+      "support_scope": "Windows process-tree reasoning covers the actual CreateProcess/Popen path under the Job; it does not claim ownership over externally brokered services or Docker daemon work."
+    },
+    {
+      "id": "NOHC_OUTPUT_PATH_CUSTODY_01",
+      "disposition": "CLOSED_IN_SOURCE_RUNTIME_CONTROLS_UNRUN",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "source_path": [
+        "726-839: Windows holds deny-delete, non-reparse ancestor handles and creates output with CREATE_NEW, read/write access and read-only sharing; Linux uses retained directory FD, O_EXCL and O_NOFOLLOW.",
+        "843-862: original regular one-link sink identity is joined to the path before yield and after generation; retained FD survives all content oracles and rejects replacement.",
+        "1003-1039: docker image save receives only the image ID and emits stdout into the owned sink. No --output pathname is passed. Existing exact inspection/config/layer/hash/tag checks remain inside sink lifetime.",
+        "865-876: after writer close, read-only registration joins the original device/inode/type/link tuple plus exact digest/size; it cannot adopt a same-byte replacement merely because final timestamps match."
+      ],
+      "causal_controls": "New dangling-link-before-write, Windows denied rename/Linux renamed-held-sink with untouched external sentinel, bounded synthetic stream and same-byte post-close replacement controls; adapted full synthetic archive test asserts the held sink inode and no output pathname. All remain UNRUN by reviewer."
+    }
+  ],
+  "independent_retention_proof": {
+    "public_tree_entries": 2515,
+    "protected_name_absent": "Verified Git metadata only in original1d, prior de332 and successor79c; no physical protected path access.",
+    "scope": "Only builder/tests and two coordination documents changed from prior de332. Recipe unchanged. Original base differs by only the same three product/test additions plus coordination documents.",
+    "reader_pins": "All six exact bytes match current source and original base; original five readers plus unchanged linux_gate.py.",
+    "whole_product_definitions_held": 12,
+    "annotation_only_definitions_held": [
+      "_hash",
+      "held_file",
+      "strict_base",
+      "materialize"
+    ],
+    "old_test_functions_whole_ast_held": 14,
+    "adapted_old_test_functions": 2,
+    "new_test_functions": 8,
+    "functions_total": 24,
+    "literal_case_total": 62,
+    "invariants": "Exact parent archive pins and finite graph, original strict readers and ordered31 layers, runtime config except exact NONE, ONBUILD refusal, two-file context and original5GiB threshold remain held. No image run, registry fallback, bootstrap/router action was introduced."
+  },
+  "required_runtime_next": [
+    "Root current pre-gate and full affected Linux checks on exact successor, preserving earlier source/results.",
+    "Root complete actual Windows62 controls with current source before/after proof; Linux passes cannot qualify Windows Job, nonblocking-pipe or CreateFile behavior.",
+    "Any Windows prerequisite failure, physical-retirement failure or unknown output identity is RED/HOLD and stops downstream work; no skip or fallback inferred.",
+    "Actual Docker builder/local OCI transport, real derivative build/oracles, daemon/resource handling, RouterOS healthcheck NONE and role acceptance remain separate unqualified scope."
+  ],
+  "primary_api_support": [
+    {
+      "title": "Microsoft Job Objects",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "used_for": "Assigned CreateProcess descendants, absence of breakaway flags, job active-process accounting and kill-on-last-handle-close semantics; source review only."
+    },
+    {
+      "title": "Microsoft TerminateJobObject",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-terminatejobobject",
+      "used_for": "Termination applies to associated processes and nested child jobs; not externally brokered Docker daemon work."
+    }
+  ],
+  "review_effects": "Read immutable Git source, AST, small evidence and primary API documentation only. Wrote these two review evidence JSONs. No source edits, product imports, tests, Docker, actual archive/image read, materialization, native/SSH/router or deployment."
+}

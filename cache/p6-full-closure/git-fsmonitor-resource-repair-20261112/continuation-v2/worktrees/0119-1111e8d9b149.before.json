@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.4374480000115,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.5777136000106111,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e0-guardrails'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\codex-p5-e0-guardrails",
+    "git_dir_id": [
+      6829146060074517327,
+      281474978306933
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.3436853000021074,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/codex-p5-e0-guardrails\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e0-guardrails\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e0-guardrails",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails",
+    "root_id": [
+      6829146060074517327,
+      281474978306935
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e0-guardrails",
+      "HEAD 528abcecbd07c7f202ac5f0e2998539a33e4cf9d",
+      "branch refs/heads/codex/p5-e0-guardrails"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\codex-p5-e0-guardrails",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e0-guardrails"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

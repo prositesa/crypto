@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-operating-recovery",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.2298230000014883,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-operating-recovery",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.14084219999494962,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-operating-recovery'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\p5-paper-operating-recovery",
+    "git_dir_id": [
+      6829146060074517327,
+      7318349399591138
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-operating-recovery",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.08471690001897514,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/p5-paper-operating-recovery\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-operating-recovery\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-operating-recovery",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-paper-operating-recovery",
+    "root_id": [
+      6829146060074517327,
+      21392098235129625
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-operating-recovery",
+      "HEAD 04e44aca2cf5d8800bfcb067523dabd0cea14058",
+      "branch refs/heads/codex/p5-paper-operating-recovery"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\p5-paper-operating-recovery",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-paper-operating-recovery"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

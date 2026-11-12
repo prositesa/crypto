@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-si5-transport-review",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.9816558999882545,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-si5-transport-review",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.2787675999861676,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-si5-transport-review'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\kimi-p6-si5-transport-review",
+    "git_dir_id": [
+      6829146060074517327,
+      5910974513585233
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-si5-transport-review",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.11253410001518205,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/kimi-p6-si5-transport-review\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-si5-transport-review\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-si5-transport-review",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-si5-transport-review",
+    "root_id": [
+      6829146060074517327,
+      844424932984382
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-si5-transport-review",
+      "HEAD 0362b3b6739df2e9795fe2dd7f420f41d0db24e1",
+      "branch refs/heads/kimi/p6-si5-transport-review"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\kimi-p6-si5-transport-review",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-si5-transport-review"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

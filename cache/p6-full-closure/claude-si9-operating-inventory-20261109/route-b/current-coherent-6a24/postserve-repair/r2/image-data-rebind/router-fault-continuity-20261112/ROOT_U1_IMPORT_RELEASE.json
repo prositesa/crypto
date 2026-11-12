@@ -1,0 +1,18 @@
+{
+  "status": "ROOT_RELEASE_USER_U1_CREATE_STOPPED_ONLY",
+  "utc": "2026-11-12 10:28 UTC",
+  "user_actual_destination_bytes": 168741376,
+  "expected_bytes": 168741376,
+  "destination": "nvme1/trader-vps-si9b-9d92eeda-arm64.tar",
+  "continuity_sha256": "6b092feaef8dc89b92a8aab0f2cf2df8bd35c5494c514e8ae431724d22f1fed4",
+  "stage1_sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+  "stage1_bytes": 15257,
+  "source": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "exact_command": "/import file-name=nvme1/test/data/si9b-xfer/kit/01-setup.rsc",
+  "scope": "Reviewed create-only four isolated test containers/interfaces/env/mounts; guarded collisions, exact image size, prepared layout; start-on-boot=no, restart=no; no role starts",
+  "target_health_adoption": "MUST measure stopped target inherited and effective health defaults before ANY start",
+  "next": "Archive actual import output; do not rerun on error/partial effects; allowlisted STOPPED/IDs/config/health/mounts, then original post-extraction observe and final KIT",
+  "execution": "USER_PENDING",
+  "full_phase5": "OPEN",
+  "full_phase6": "OPEN"
+}

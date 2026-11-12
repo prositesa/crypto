@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\snapshot-replay-scope",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.5611565000144765,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\snapshot-replay-scope",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.26155799999833107,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/snapshot-replay-scope'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\snapshot-replay-scope",
+    "git_dir_id": [
+      6829146060074517327,
+      5348024561079814
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\snapshot-replay-scope",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.1868364000110887,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/snapshot-replay-scope\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/snapshot-replay-scope\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/snapshot-replay-scope",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\snapshot-replay-scope",
+    "root_id": [
+      6829146060074517327,
+      1407374887130632
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/snapshot-replay-scope",
+      "HEAD a097d0b1908c81581cbaa7d1a9d1de5cdf2d301c",
+      "branch refs/heads/codex/p5-snapshot-replay-scope"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\snapshot-replay-scope",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/snapshot-replay-scope"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

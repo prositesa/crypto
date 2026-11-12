@@ -1,0 +1,42 @@
+complex-structure: `observe_risk_gates` is too complex (20 > 12)
+   --> tests\unit\ctl\risk_gate_observer.py:124:5
+    |
+123 | @contextmanager
+124 | def observe_risk_gates() -> Iterator[dict[str, object]]:
+    |     ^^^^^^^^^^^^^^^^^^
+125 |     """Observe only original gate frames on the cold command's own thread."""
+126 |     codes = _original_codes()
+    |
+
+too-many-statements: Too many statements (60 > 50)
+   --> tests\unit\ctl\risk_gate_observer.py:124:5
+    |
+123 | @contextmanager
+124 | def observe_risk_gates() -> Iterator[dict[str, object]]:
+    |     ^^^^^^^^^^^^^^^^^^
+125 |     """Observe only original gate frames on the cold command's own thread."""
+126 |     codes = _original_codes()
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\ctl\risk_gate_observer.py:141:101
+    |
+139 |         "errors": errors,
+140 |         "valid": False,
+141 |         "limits": "Original-Code local monitoring only; observer overhead, no performance qualification.",
+    |                                                                                                     ^^^^^^
+142 |     }
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\ctl\risk_gate_observer.py:186:17
+    |
+184 |         try:
+185 |             if frame.f_code is not code or get_ident() != owner_thread:
+186 |                 raise ValueError("cold risk callback is not the original frame/thread")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+187 |             record(frame, event, value)
+188 |         except Exception as error:  # noqa: BLE001 -- Record diagnostic failure without replacing the subject's exception/result.
+    |
+
+Found 4 errors.

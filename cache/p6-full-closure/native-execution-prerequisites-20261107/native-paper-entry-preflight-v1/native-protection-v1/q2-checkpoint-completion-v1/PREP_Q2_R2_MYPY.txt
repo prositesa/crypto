@@ -1,0 +1,6 @@
+src\trader\store\repos\paper_protection.py:703: error: Non-overlapping identity check (left operand type: "trader_domain.risk_intent.WorkingType", right operand type: "Literal[trader_domain.exchange_models.WorkingType.MARK_PRICE]")  [comparison-overlap]
+src\trader\store\repos\paper_protection.py:704: error: Right operand of "or" is never evaluated  [unreachable]
+src\trader\store\repos\paper_protection.py:716: error: Statement is unreachable  [unreachable]
+src\trader\store\repos\paper_protection.py:855: error: Item "AlgoEvent" of "AlgoEvent | OrderEvent" has no attribute "order_id"  [union-attr]
+src\trader\store\repos\paper_protection.py:855: error: Item "AlgoEvent" of "AlgoEvent | OrderEvent" has no attribute "client_id"  [union-attr]
+Found 5 errors in 1 file (checked 1 source file)

@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a2206f88b177877a0",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.1010411999886855,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a2206f88b177877a0",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.22313329999451526,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a2206f88b177877a0'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\agent-a2206f88b177877a0",
+    "git_dir_id": [
+      6829146060074517327,
+      20266198326197301
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a2206f88b177877a0",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.08313120002276264,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/agent-a2206f88b177877a0\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a2206f88b177877a0\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a2206f88b177877a0",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a2206f88b177877a0",
+    "root_id": [
+      6829146060074517327,
+      6473924467375321
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a2206f88b177877a0",
+      "HEAD 5b4689b09b17641d2e3dbffd422ae698f5eff51f",
+      "branch refs/heads/claude/router-test-root"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\agent-a2206f88b177877a0",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-a2206f88b177877a0"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

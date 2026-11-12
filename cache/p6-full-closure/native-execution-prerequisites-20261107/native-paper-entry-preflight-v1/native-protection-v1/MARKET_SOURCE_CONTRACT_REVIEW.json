@@ -1,0 +1,50 @@
+{
+  "time_utc": "2026-11-12T14:03:40.680785+00:00",
+  "status": "READ_ONLY_LEASE_AND_CONTRACT_RECOMMENDATION_NO_SOURCE_EDITS_OR_RUNTIME",
+  "frozen_source": "74f3eab95fb155eafe51abe885db1b5e41d62db0",
+  "frozen_file_sha256": {
+    "src/trader/admin/ctl/market_wiring.py": "0d83500922eb2aac520faf128560ae7c4691a5ae1e029c20d789702b8d46ca4f",
+    "src/trader/admin/ctl/market_real_wiring.py": "2b1dbd2e416ddbe98608299b84595df47730f48000710db02e500f698aaa1eb4",
+    "src/trader/store/runtime.py": "4b42241e67993102e96eaae093164de999f059dd26c18a9c96f1dc546b43652c",
+    "src/trader/sys/service/paper_service.py": "729390f30fcb1de74e4ef4b4ec585395b22e05c5f748e92f0741eec8bfd6b4ec",
+    "src/trader/sys/service/paper_protection_source.py": "2a1f8d9e2570fd081658374e37a10beb68c42806aa6bb09b9a43ec8c82b25666"
+  },
+  "inventory_sha256": "464191baf279bba1a38dc4f8a32a0dcd2d3d09b4cfec87151239ec58cfc6030f",
+  "ownership": {
+    "active_owner": "Root Phase5 provider; no competing active exact-file lease found. Claude physical shared financial/service lease is separate.",
+    "PRs_with_target_path_delta": [
+      174,
+      156,
+      167,
+      165,
+      149,
+      164,
+      155,
+      134,
+      162,
+      159,
+      157,
+      153
+    ],
+    "claude_or_kimi_PR_overlap": false,
+    "path_facts": {
+      "market_wiring.py": "blob2972f9a48aadb440f5989e5a1f6a4b5a2d894701 identical04e/currentmain/overlappingRootstacks",
+      "market_real_wiring.py": "blob44350c45366b5a5dec37a6154b4c836f0f54246f in04e/74f3/author includes genuine paper_runtime and defining EOF completion; main and older branches differ. Preserve newer native factory and completion, do not reset to main file."
+    },
+    "no_repeated_API": true
+  },
+  "bounded_two_file_recommendation": [
+    "Append optional native_source: BinanceMarketSource | None = None to existing frozen slots kw-only MarketRuntime. It is provenance-carrying DATA, not permission or ready state; preserve existing constructor callers and ordinary public runtime behavior.",
+    "Populate only existing BinanceMarketWiring.paper_runtime yield with source already built at298 and bound to samehub at321. Its original bundle values check, Source writer, rest/Clock/budgets and resource try/finally stay unchanged. No second source, traversal into private Hub, replacement public_source, new lifetime or network action.",
+    "Use actual Service-owned returned MarketRuntime under original retained context. Authenticate defining holder class/slot before reading optionalfield; refuse absent/None/foreign/donated holder instead of fallback. Pass actual nativeSource to existing bind_protection checks.",
+    "Keep genuine bind_protection joins: exact original Source class/layout, original native bundle, same Runtime/repository/controller/Clock/hub and market links; optionalfield alone does not authenticate these."
+  ],
+  "provider_metadata_implications": [
+    "At74f3 store/runtime.py675-720, declare_wiring captures original BinanceMarketWiring class image, paper_runtime decorated wrapper plus its generator Code/globals/closure; market_real_wiring.py437-444 calls defining declaration at EOF. Alter the source body before that existing declaration runs; do not recapture replaced functions on consumer first use or relax metadata guards.",
+    "The existing wiring declaration image describes BinanceMarketWiring, not MarketRuntime dataclass/generated fields. Adding native_source changes MarketRuntime __init__/__slots__/field descriptors. Consumers must not treat the wrapper fence as independent authentication of these new holder members. Exact class/descriptor provenance needs a defining trusted completion or existing equivalent original-kind fence; no self-attested offered tuple.",
+    "Original Service startup reads same provider operation then stores returned holder at paper_service.py582-588; the frozen source still starts its market context after S9/config. This additive handle transport alone does not close before-S9 recovery, pending debt or emergency lifetime requirements.",
+    "The approved Service shared hunk belongs to Claude and must be integrated there; author owns only the released two market files plus exact proposed evidence. Existing cold provider donor tests in test_native_paper_service.py745+ are affected by generator source change, not already-qualified simply because test AST remains identical."
+  ],
+  "suggested_meaningful_qualification": "Check changed provider cold-import/Code-donor paths and genuine native source identity/foreign-holder refusal on integrated frozen source when Root releases. Existing public MarketRuntime callers should continue using None default. Static review here performs no test/import and makes no acceptance claim.",
+  "limitations": "Current branch may advance after13:51 PR inventory; observed identities remain explicit. No source edits/merges/router/native/Docker or tests. Scope is lease/recommendation, not implementation approval."
+}

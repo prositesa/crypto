@@ -1,0 +1,80 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\store\repos\paper_protection.py:52:5
+   |
+51 |   if TYPE_CHECKING:
+52 | /     from collections.abc import Callable
+53 | |     from trader.store.connection import WriterConnection
+54 | |     from trader.store.repos.events import OutboxEvent
+55 | |     from trader.store.repos.paper import PaperRepository
+56 | |     from trader.store.repos.paper_risk import PaperRiskPublication
+57 | |     from trader_domain.exec_ids import DispatchKey
+58 | |     from trader_domain.paper_financial import PaperFinancialCut
+59 | |     from trader_domain.paper_ports import PaperSaved
+   | |____________________________________________________^
+60 |
+61 |   PROTECTION_CHECKPOINT_KIND = "PAPER_PROTECTION_CHECKPOINT_V1"
+   |
+help: Organize imports
+   |
+52 |     from collections.abc import Callable
+53 +
+54 |     from trader.store.connection import WriterConnection
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.
+All checks passed!
+unused-import: [*] `typing.Any` imported but unused
+  --> src\trader\risk\paper_protection.py:14:35
+   |
+12 | from dataclasses import dataclass
+13 | from types import FunctionType, ModuleType
+14 | from typing import TYPE_CHECKING, Any, cast
+   |                                   ^^^
+15 |
+16 | from trader.risk.memory_store import InvalidCommit
+   |
+help: Remove unused import
+   |
+13 | from types import FunctionType, ModuleType
+   - from typing import TYPE_CHECKING, Any, cast
+14 + from typing import TYPE_CHECKING
+15 |
+   |
+
+unused-import: [*] `typing.cast` imported but unused
+  --> src\trader\risk\paper_protection.py:14:40
+   |
+12 | from dataclasses import dataclass
+13 | from types import FunctionType, ModuleType
+14 | from typing import TYPE_CHECKING, Any, cast
+   |                                        ^^^^
+15 |
+16 | from trader.risk.memory_store import InvalidCommit
+   |
+help: Remove unused import
+   |
+13 | from types import FunctionType, ModuleType
+   - from typing import TYPE_CHECKING, Any, cast
+14 + from typing import TYPE_CHECKING
+15 |
+   |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!

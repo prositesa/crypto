@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-claimed-unknown-interop",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.067718000005698,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-claimed-unknown-interop",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.13391419997788034,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-claimed-unknown-interop'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\p6-claimed-unknown-interop",
+    "git_dir_id": [
+      6829146060074517327,
+      23080948094394387
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-claimed-unknown-interop",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.2891591000079643,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/p6-claimed-unknown-interop\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-claimed-unknown-interop\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-claimed-unknown-interop",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-claimed-unknown-interop",
+    "root_id": [
+      6829146060074517327,
+      281474980836230
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-claimed-unknown-interop",
+      "HEAD 6f3fedcc5c14f6446f2132a01ccdab6d9075ba06",
+      "branch refs/heads/codex/p6-claimed-unknown-interop"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\p6-claimed-unknown-interop",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-claimed-unknown-interop"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

@@ -1,0 +1,578 @@
+{
+  "format": "si9b.partial-setup-continuation.v1",
+  "status": "DRAFT_HOLD_FIRST_NORMALIZED_TUPLE_AND_ROOT_RELEASE",
+  "source": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/current-coherent-6a24/postserve-repair/r2/image-data-rebind/stage1-actual-u0-prepared-9d92eeda/01-setup.rsc",
+    "sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+    "original_lines": {
+      "first_mount": 64,
+      "remaining_mounts": [
+        65,
+        104
+      ],
+      "stopped_adds": [
+        105,
+        108
+      ],
+      "retained_markers": [
+        109,
+        110
+      ]
+    }
+  },
+  "actual_identity_witness": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/current-coherent-6a24/postserve-repair/r2/image-data-rebind/partial-first-mount-20261112/USER_CURRENT_IDENTITY.json",
+    "sha256": "287e610b22dd729c9831752da21e4b4d28a5214a2daacaa0d0c518d5a5c5b5dd"
+  },
+  "actual_first_mount": {
+    "reported_id": "*F",
+    "normalized_tuple": null,
+    "binding_status": "PENDING_ACTUAL_DETAIL_OUTPUT; no binding/promoting until tuple joins original line64"
+  },
+  "stages": [
+    {
+      "artifact": "02-remaining-mounts.DRAFT.txt",
+      "mutations": 40,
+      "scope": "Only unused mount definitions. No veth/env adoption, container creation or start.",
+      "bind_before_release": [
+        "Actual first ID and normalized src/list/dst/mode exactly match original line64",
+        "Remove only leading unconditional DRAFT refusal after Root release",
+        "Freeze final actual-path bytes and original mutation inverse"
+      ],
+      "witness_output": "41 SI9B_M rows with actual ID/list/src/dst/mode for separate container stage."
+    },
+    {
+      "artifact": "03-stopped-container-adds.DRAFT.txt",
+      "mutations": 4,
+      "scope": "Original container/add literals unchanged; no starts. Existing four container IDs/config remain exact. Current veth/env IDs adopted only under explicit current-state lease after checks, no claim about past creation.",
+      "bind_before_release": [
+        "Actual 41 mount IDs/normalized tuples all join the original41; preserve first *F",
+        "Construct exact #id|list|src|dst|mode# witness with no field delimiters/duplicate IDs",
+        "Root releases separate stopped creation only; no starts or health override"
+      ]
+    }
+  ],
+  "expected_mounts": [
+    {
+      "source_line": 64,
+      "literal": "/container/mounts/add list=si9b-ws src=nvme1/test/data/si9b/ws-si dst=/data/si mode=rw",
+      "fields": {
+        "list": "si9b-ws",
+        "src": "nvme1/test/data/si9b/ws-si",
+        "dst": "/data/si",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 65,
+      "literal": "/container/mounts/add list=si9b-ws src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=rw",
+      "fields": {
+        "list": "si9b-ws",
+        "src": "nvme1/test/data/si9b/ws-out",
+        "dst": "/data/si-out",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 66,
+      "literal": "/container/mounts/add list=si9b-ws src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-ws",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 67,
+      "literal": "/container/mounts/add list=si9b-ws3 src=nvme1/test/data/si9b/ws-si2 dst=/data/si mode=rw",
+      "fields": {
+        "list": "si9b-ws3",
+        "src": "nvme1/test/data/si9b/ws-si2",
+        "dst": "/data/si",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 68,
+      "literal": "/container/mounts/add list=si9b-ws3 src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=rw",
+      "fields": {
+        "list": "si9b-ws3",
+        "src": "nvme1/test/data/si9b/ws-out",
+        "dst": "/data/si-out",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 69,
+      "literal": "/container/mounts/add list=si9b-ws3 src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-ws3",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 70,
+      "literal": "/container/mounts/add list=si9b-wsxpos src=nvme1/test/data/si9b/wsx-pos-si dst=/data/si mode=rw",
+      "fields": {
+        "list": "si9b-wsxpos",
+        "src": "nvme1/test/data/si9b/wsx-pos-si",
+        "dst": "/data/si",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 71,
+      "literal": "/container/mounts/add list=si9b-wsxpos src=nvme1/test/data/si9b/wsx-pos-out dst=/data/si-out mode=rw",
+      "fields": {
+        "list": "si9b-wsxpos",
+        "src": "nvme1/test/data/si9b/wsx-pos-out",
+        "dst": "/data/si-out",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 72,
+      "literal": "/container/mounts/add list=si9b-wsxpos src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-wsxpos",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 73,
+      "literal": "/container/mounts/add list=si9b-v2a src=nvme1/test/data/si9b/wsx-si dst=/data/si mode=rw",
+      "fields": {
+        "list": "si9b-v2a",
+        "src": "nvme1/test/data/si9b/wsx-si",
+        "dst": "/data/si",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 74,
+      "literal": "/container/mounts/add list=si9b-v2a src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-v2a",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 75,
+      "literal": "/container/mounts/add list=si9b-v2b src=nvme1/test/data/si9b/wsx-si dst=/data/si mode=rw",
+      "fields": {
+        "list": "si9b-v2b",
+        "src": "nvme1/test/data/si9b/wsx-si",
+        "dst": "/data/si",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 76,
+      "literal": "/container/mounts/add list=si9b-v2b src=nvme1/test/data/si9b/wsx-si/nest dst=/data/si-out mode=rw",
+      "fields": {
+        "list": "si9b-v2b",
+        "src": "nvme1/test/data/si9b/wsx-si/nest",
+        "dst": "/data/si-out",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 77,
+      "literal": "/container/mounts/add list=si9b-v2b src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-v2b",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 78,
+      "literal": "/container/mounts/add list=si9b-v2c src=nvme1/test/data/si9b/wsx-si dst=/data/si mode=rw",
+      "fields": {
+        "list": "si9b-v2c",
+        "src": "nvme1/test/data/si9b/wsx-si",
+        "dst": "/data/si",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 79,
+      "literal": "/container/mounts/add list=si9b-v2c src=nvme1/test/data/si9b/wsx-out dst=/data/si-out mode=ro",
+      "fields": {
+        "list": "si9b-v2c",
+        "src": "nvme1/test/data/si9b/wsx-out",
+        "dst": "/data/si-out",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 80,
+      "literal": "/container/mounts/add list=si9b-v2c src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-v2c",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 81,
+      "literal": "/container/mounts/add list=si9b-v2d src=nvme1/test/data/si9b/wsx-si dst=/data/si mode=rw",
+      "fields": {
+        "list": "si9b-v2d",
+        "src": "nvme1/test/data/si9b/wsx-si",
+        "dst": "/data/si",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 82,
+      "literal": "/container/mounts/add list=si9b-v2d src=nvme1/test/data/si9b/wsx-out dst=/data/si-out mode=rw",
+      "fields": {
+        "list": "si9b-v2d",
+        "src": "nvme1/test/data/si9b/wsx-out",
+        "dst": "/data/si-out",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 83,
+      "literal": "/container/mounts/add list=si9b-v2d src=nvme1/test/data/si9b/wsx-sb dst=/data/sb mode=rw",
+      "fields": {
+        "list": "si9b-v2d",
+        "src": "nvme1/test/data/si9b/wsx-sb",
+        "dst": "/data/sb",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 84,
+      "literal": "/container/mounts/add list=si9b-v2d src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-v2d",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 85,
+      "literal": "/container/mounts/add list=si9b-fresh src=nvme1/test/data/si9b/fresh/si dst=/data/si mode=rw",
+      "fields": {
+        "list": "si9b-fresh",
+        "src": "nvme1/test/data/si9b/fresh/si",
+        "dst": "/data/si",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 86,
+      "literal": "/container/mounts/add list=si9b-fresh src=nvme1/test/data/si9b/fresh/out dst=/data/si-out mode=rw",
+      "fields": {
+        "list": "si9b-fresh",
+        "src": "nvme1/test/data/si9b/fresh/out",
+        "dst": "/data/si-out",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 87,
+      "literal": "/container/mounts/add list=si9b-fresh src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-fresh",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 88,
+      "literal": "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=ro",
+      "fields": {
+        "list": "si9b-sbun",
+        "src": "nvme1/test/data/si9b/ws-out",
+        "dst": "/data/si-out",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 89,
+      "literal": "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/oldvault dst=/mnt/oldvault mode=ro",
+      "fields": {
+        "list": "si9b-sbun",
+        "src": "nvme1/test/data/si9b/oldvault",
+        "dst": "/mnt/oldvault",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 90,
+      "literal": "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/link-sbox dst=/run/trader-sbox mode=rw",
+      "fields": {
+        "list": "si9b-sbun",
+        "src": "nvme1/test/data/si9b/link-sbox",
+        "dst": "/run/trader-sbox",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 91,
+      "literal": "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/link-attest dst=/run/trader-attest mode=rw",
+      "fields": {
+        "list": "si9b-sbun",
+        "src": "nvme1/test/data/si9b/link-attest",
+        "dst": "/run/trader-attest",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 92,
+      "literal": "/container/mounts/add list=si9b-sbun src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-sbun",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 93,
+      "literal": "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/sb dst=/data/sb mode=rw",
+      "fields": {
+        "list": "si9b-sbrw",
+        "src": "nvme1/test/data/si9b/sb",
+        "dst": "/data/sb",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 94,
+      "literal": "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=rw",
+      "fields": {
+        "list": "si9b-sbrw",
+        "src": "nvme1/test/data/si9b/ws-out",
+        "dst": "/data/si-out",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 95,
+      "literal": "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/oldvault dst=/mnt/oldvault mode=ro",
+      "fields": {
+        "list": "si9b-sbrw",
+        "src": "nvme1/test/data/si9b/oldvault",
+        "dst": "/mnt/oldvault",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 96,
+      "literal": "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/link-sbox dst=/run/trader-sbox mode=rw",
+      "fields": {
+        "list": "si9b-sbrw",
+        "src": "nvme1/test/data/si9b/link-sbox",
+        "dst": "/run/trader-sbox",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 97,
+      "literal": "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/link-attest dst=/run/trader-attest mode=rw",
+      "fields": {
+        "list": "si9b-sbrw",
+        "src": "nvme1/test/data/si9b/link-attest",
+        "dst": "/run/trader-attest",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 98,
+      "literal": "/container/mounts/add list=si9b-sbrw src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-sbrw",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 99,
+      "literal": "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/sb dst=/data/sb mode=rw",
+      "fields": {
+        "list": "si9b-sb",
+        "src": "nvme1/test/data/si9b/sb",
+        "dst": "/data/sb",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 100,
+      "literal": "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/ws-out dst=/data/si-out mode=ro",
+      "fields": {
+        "list": "si9b-sb",
+        "src": "nvme1/test/data/si9b/ws-out",
+        "dst": "/data/si-out",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 101,
+      "literal": "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/oldvault dst=/mnt/oldvault mode=ro",
+      "fields": {
+        "list": "si9b-sb",
+        "src": "nvme1/test/data/si9b/oldvault",
+        "dst": "/mnt/oldvault",
+        "mode": "ro"
+      }
+    },
+    {
+      "source_line": 102,
+      "literal": "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/link-sbox dst=/run/trader-sbox mode=rw",
+      "fields": {
+        "list": "si9b-sb",
+        "src": "nvme1/test/data/si9b/link-sbox",
+        "dst": "/run/trader-sbox",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 103,
+      "literal": "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/link-attest dst=/run/trader-attest mode=rw",
+      "fields": {
+        "list": "si9b-sb",
+        "src": "nvme1/test/data/si9b/link-attest",
+        "dst": "/run/trader-attest",
+        "mode": "rw"
+      }
+    },
+    {
+      "source_line": 104,
+      "literal": "/container/mounts/add list=si9b-sb src=nvme1/test/data/si9b/tool dst=/mnt/si9b-tool mode=ro",
+      "fields": {
+        "list": "si9b-sb",
+        "src": "nvme1/test/data/si9b/tool",
+        "dst": "/mnt/si9b-tool",
+        "mode": "ro"
+      }
+    }
+  ],
+  "expected_stopped_adds": [
+    {
+      "source_line": 105,
+      "literal": "/container/add file=nvme1/trader-vps-si9b-9d92eeda-arm64.tar interface=veth-si9b-ws envlists=si9b-ws mountlists=si9b-ws root-dir=nvme1/test/data/si9b-9d92eeda/ws layer-dir=nvme1/test/data/si9b-9d92eeda/layers name=trader-si9b-ws hostname=trader-si9b-ws logging=yes start-on-boot=no restart-policy=no privileged=no memory-high=768M memory-max=1G"
+    },
+    {
+      "source_line": 106,
+      "literal": "/container/add file=nvme1/trader-vps-si9b-9d92eeda-arm64.tar interface=veth-si9b-wsx envlists=si9b-ws mountlists=si9b-wsxpos root-dir=nvme1/test/data/si9b-9d92eeda/wsx layer-dir=nvme1/test/data/si9b-9d92eeda/layers name=trader-si9b-wsx hostname=trader-si9b-wsx logging=yes start-on-boot=no restart-policy=no privileged=no memory-high=768M memory-max=1G"
+    },
+    {
+      "source_line": 107,
+      "literal": "/container/add file=nvme1/trader-vps-si9b-9d92eeda-arm64.tar interface=veth-si9b-sbox envlists=si9b-sbox mountlists=si9b-sbun root-dir=nvme1/test/data/si9b-9d92eeda/sbox layer-dir=nvme1/test/data/si9b-9d92eeda/layers name=trader-si9b-sbox hostname=trader-si9b-sbox logging=yes start-on-boot=no restart-policy=no privileged=no memory-high=768M memory-max=1G"
+    },
+    {
+      "source_line": 108,
+      "literal": "/container/add file=nvme1/trader-vps-si9b-9d92eeda-arm64.tar interface=veth-si9b-probe mountlists=si9b-ws root-dir=nvme1/test/data/si9b-9d92eeda/probe layer-dir=nvme1/test/data/si9b-9d92eeda/layers name=trader-si9b-probe hostname=trader-si9b-probe logging=yes start-on-boot=no restart-policy=no privileged=no entrypoint=\"/bin/sh\" cmd=\"/mnt/si9b-tool/probe.sh\" healthcheck-cmd=\"/mnt/si9b-tool/hc.sh\" healthcheck-interval=10s healthcheck-timeout=5s healthcheck-retries=3 healthcheck-start-period=0s stop-on-unhealthy=no memory-high=192M memory-max=256M"
+    }
+  ],
+  "original_mutation_inverse": {
+    "remaining44_lines_exact": true,
+    "canonical_lf_sha256": "efa96e9b58bd7c17e99079c470e08d739ad31a3d083626968b5610d9c2ac690d",
+    "first_plus_remaining41_plus4_exact": true,
+    "veth_env_adds_39_47_not_replayed": true,
+    "first_mount_64_not_replayed": true
+  },
+  "current_state_lease": {
+    "veth_ids": {
+      "veth-si9b-ws": "*196",
+      "veth-si9b-wsx": "*197",
+      "veth-si9b-sbox": "*198",
+      "veth-si9b-probe": "*199"
+    },
+    "env_ids_list_key": {
+      "*7": [
+        "si9b-ws",
+        "ROLE"
+      ],
+      "*8": [
+        "si9b-wsk",
+        "ROLE"
+      ],
+      "*9": [
+        "si9b-wsk",
+        "TRADER_VAULT_KEY"
+      ],
+      "*A": [
+        "si9b-sbox",
+        "ROLE"
+      ],
+      "*B": [
+        "si9b-sbox",
+        "TRADER_VAULT_KEY"
+      ]
+    },
+    "fixture_values": "Original reviewed public values compared without output; expected current five, no extras.",
+    "existing4": [
+      {
+        "id": "*1",
+        "name": "trader-vps",
+        "interface": "veth-vps",
+        "envlists": "vps",
+        "mounts": "vps",
+        "root": "/nvme1/vps/root",
+        "layers": "/nvme1/containers/layers"
+      },
+      {
+        "id": "*4",
+        "name": "trader-test",
+        "interface": "veth-test",
+        "envlists": "test",
+        "mounts": "test",
+        "root": "/nvme1/test/root2",
+        "layers": "/nvme1/test/layers2"
+      },
+      {
+        "id": "*9",
+        "name": "trader-test2",
+        "interface": "veth-test2",
+        "envlists": "test2",
+        "mounts": "test2",
+        "root": "/nvme1/test2/root",
+        "layers": "/nvme1/test2/layers"
+      },
+      {
+        "id": "*A",
+        "name": "trader-test3",
+        "interface": "veth-test3",
+        "envlists": "test3",
+        "mounts": "test3",
+        "root": "/nvme1/test3/root",
+        "layers": "/nvme1/test3/layers"
+      }
+    ],
+    "network_isolation": {
+      "bridge-ports": 0,
+      "list-members": 0,
+      "host-addresses": 0,
+      "subnet-routes": 0
+    },
+    "historical_origin": "UNKNOWN; matching exact current state is not origin proof."
+  },
+  "healthcheck": "HOLD before any role start. Actual target inherited/default/effective health measurements remain separate, frozen1d original135 assertions unchanged.",
+  "failure_disposition": "First actual refusal stops; preserve output/current resources. No retry, skip-if-exists, cleanup or whole01 replay.",
+  "root_review_notes": [
+    "Draft placeholders and unconditional DRAFT refusal intentionally prevent operational use.",
+    "Source type=directory guard extends the same already-used first-mount guard to 16 source entries. If a prepared source is intentionally not a directory, retain refusal and disposition with exact source evidence; do not guess normalization.",
+    "Compact membership witnesses use only already measured :find/-1, :typeof, :tostr and literal getter fields. Full current witness binding remains pending actual outputs.",
+    "Original container/add is asynchronous extraction; marker means created/requested only. Actual stopped/image/default/effective HC getters are required before any later start."
+  ],
+  "router_operations": [],
+  "source_or_router_mutations": []
+}

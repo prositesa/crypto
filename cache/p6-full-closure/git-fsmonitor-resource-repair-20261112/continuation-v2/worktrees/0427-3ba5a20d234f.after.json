@@ -1,0 +1,76 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-targets-796b-test2-single",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.5784106999926735,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-targets-796b-test2-single",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.1501904999895487,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-targets-796b-test2-single'\n"
+  },
+  "effects": [],
+  "error": "GIT_TIMEOUT_NOT_RETIRED pid=29800 argv=['git', '-C', 'C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\run-targets-796b-test2-single', 'fsmonitor--daemon', 'stop']",
+  "error_type": "RuntimeError",
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\run-targets-796b-test2-single",
+    "git_dir_id": [
+      6829146060074517327,
+      3377699725616569
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-targets-796b-test2-single",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.18115889999899082,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-targets-796b-test2-single\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-targets-796b-test2-single\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-targets-796b-test2-single",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-targets-796b-test2-single",
+    "root_id": [
+      6829146060074517327,
+      2251799818773947
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-targets-796b-test2-single",
+      "HEAD 796b83292e8fdc401f3b106502b0e57e21330803",
+      "detached"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\run-targets-796b-test2-single",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-targets-796b-test2-single"
+  },
+  "status": "HOLD_PARTIAL"
+}

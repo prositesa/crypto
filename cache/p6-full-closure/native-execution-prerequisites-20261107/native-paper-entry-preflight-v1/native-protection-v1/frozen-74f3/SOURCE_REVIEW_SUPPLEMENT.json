@@ -1,0 +1,62 @@
+{
+  "status": "OPEN_3_TOTAL_SOURCE_FINDINGS_WITH_ORIGINAL_REVIEW",
+  "source_head": "74f3eab95fb155eafe51abe885db1b5e41d62db0",
+  "integration_patch_sha256": "f82a3c9be4d3707bfadcb7744625f12b79f8c95afb4307a5b058ba4ca77c516b",
+  "created_utc": "2026-11-12T13:42:15.391975+00:00",
+  "original_review_sha256": "a066f7127f019a31a4e290d7896ca76b787db389f1a5b734ff7ef676f066f9bf",
+  "reason_for_supplement": "Author highlighted the exact full-history scan immediately after OPEN2 delivery; reviewer then independently inspected original Writer query/run behavior and current existing read-budget rules. Original review remains byte-immutable.",
+  "additional_finding": {
+    "id": "PROTECTION_WRITER_READ_BUDGET_01",
+    "priority": "P2",
+    "title": "Bound the actual same-Writer protection history scan, not only its observer",
+    "locations": [
+      {
+        "file": "src/trader/store/repos/paper_protection.py",
+        "lines": [
+          242,
+          271
+        ],
+        "operation": "Fetch/decode every prior PAPER_RISK event to find original plan and first fill"
+      },
+      {
+        "file": "src/trader/store/repos/paper_protection.py",
+        "lines": [
+          112,
+          134
+        ],
+        "operation": "Fetch/decode every protection checkpoint for census"
+      },
+      {
+        "file": "src/trader/sys/service/paper_protection_source.py",
+        "lines": [
+          439,
+          463
+        ],
+        "operation": "Acquire original admission, await full Writer callback, check deadline only after it returns, then drain barrier"
+      },
+      {
+        "file": "src/trader/store/connection.py",
+        "lines": [
+          492,
+          503
+        ],
+        "operation": "Original Writer query executes then cursor.fetchall with no progress check"
+      },
+      {
+        "file": "src/trader/store/writer_thread.py",
+        "lines": [
+          302,
+          305
+        ],
+        "operation": "Original run wraps entire submitted callback without a physical callback budget"
+      }
+    ],
+    "source_conclusion": "History size directly determines work and allocation in the sole original Writer callback. Neither the new SQL fetchall nor its Python decoding loop observes the protection deadline. A caller deadline/revocation therefore returns or prevents subsequent authority while the same physical Writer/admission may remain occupied until all history is scanned; the subsequent barrier cannot overtake that work. No actual production overrun or benchmark is claimed.",
+    "dependency_scope": "primary_effects_pending also scans historical events in the retained base04e; that is a reused dependency requiring qualification in this new path, not a newly authored helper falsely attributed here.",
+    "existing_requirement": "Canonical AGENTS.md354-359 requires real-clock production-sized read qualification;605-609 explicitly includes CPU work before physical write in the product deadline. This is the existing deadline/resource contract, not a new review policy.",
+    "minimum_fix": "Use an authenticated bounded lineage/census read that preserves original same-Writer custody and every predecessor/authentication check. Bound both SQLite progress and Python decoding against the original deadline, or use a genuinely bounded authenticated producer/index/cursor path. Never silently LIMIT away older evidence, waive the deadline, cancel a physical write, or substitute an unauthenticated Reader snapshot.",
+    "minimum_control": "Exercise genuine original read paths with real clock and representative production history, including deadline exhaustion during the actual read. Verify strict refusal and completed physical Writer/barrier retirement, then that a queued original Writer task can run. A small fixture or observer-only timeout does not qualify the physical read bound.",
+    "qualification": "Source-level missing physical read budget only; no imports, tests, synthetic timing or native execution by reviewer."
+  },
+  "combined_disposition": "Source review remains open: the original two findings plus this one. Existing filled-positive/before-S9/poll/retry/changed-boot/partial-ADD/full acceptance debts remain explicit and unchanged. Root owns repair scope and final disposition."
+}

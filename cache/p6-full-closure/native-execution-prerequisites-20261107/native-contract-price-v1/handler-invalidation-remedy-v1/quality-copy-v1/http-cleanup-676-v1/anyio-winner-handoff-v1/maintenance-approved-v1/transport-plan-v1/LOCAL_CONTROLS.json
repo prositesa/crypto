@@ -1,0 +1,43 @@
+{
+  "format": "anyio.transport-local-controls.v1",
+  "status": "PASS_PREPARATION_ONLY",
+  "tests_run": 19,
+  "failures": 0,
+  "errors": 0,
+  "native_sha256": "e13763afdaa5fdea47fc0f8d21ac45096d7dfc6ff9465718e0b564a813cce104",
+  "after_sha256": "c0296491578e23f9b2c669998d01d801b027c426de36cf0ed25b7fceba7772b1",
+  "host_sha256": "0069485365a95de4e897b1b2d713608c36ae48ad0ae9eeb03ee7f5480d75c896",
+  "checker_sha256": "e7f67f20687860d52c9706579462dd57da5576d2eef891954bba44d5a0fdc528",
+  "log_sha256": "aa8ce6e72300a8d2e0f621b9ad2a4cf2e767273be159cc3cfadfe5a06dfe7086",
+  "selected": [],
+  "scope": "Local stdlib/model/refusal controls only; no actual remote/native/runtime acceptance, no real subprocess/signal.",
+  "remote_operations": 0,
+  "retained_passed_methods": [
+    "test_bounded_drain_keeps_exact_prefix_and_never_signals_or_reaps",
+    "test_census_tmp_and_sidecars_are_not_owned",
+    "test_cleanup_does_not_unlink_changed_original",
+    "test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes",
+    "test_envelope_hostile_inputs",
+    "test_envelope_positive_and_bootstrap",
+    "test_exact_after_subset",
+    "test_first_after_ids_cannot_be_freshly_adopted_or_duplicated",
+    "test_frozen_context_all_other_identities_held",
+    "test_invalid_asset_refuses_before_open",
+    "test_manifest_exact_original_parser_and_windows_command_bound",
+    "test_observer_original_done_failure_exception_and_wrong_argv",
+    "test_root_release_refuses_wrong_action_binding_window",
+    "test_unknown_namespace_stops_cleanup_before_unlink"
+  ],
+  "current_run_methods": [
+    "test_file_check_first_id_original_id_and_mismatch",
+    "test_file_check_rejects_symlink_multiple_links_and_changed_named_file",
+    "test_owned_retire_signals_only_original_group_then_reaps",
+    "test_retire_requires_verified_original_unreaped_session",
+    "test_existing_runner_lock_open_is_nonblocking_and_never_created_or_written"
+  ],
+  "original_failure_receipt_sha256": "40fed97954e03e9887f48a81ef7746ba0e24e77a7cbba4a253598dea0cd0d552",
+  "repair_receipt_sha256": "b50bef9bd78cfb8f8a06c0b1a566c559e0da4e6d50f4a102515430f00f95b068",
+  "all_original_test_method_asts_held": 18,
+  "helper_change_only": "runner_lock: add O_NONBLOCK to existing nofollow lock open",
+  "new_rule": "Local Windows boundary models must explicitly supply Linux constants only behind mocked syscalls. Never edit native safety guards to make host fixtures pass. Existing-lock opens must be nonblocking before fstat so a replaced FIFO cannot hang before identity refusal."
+}

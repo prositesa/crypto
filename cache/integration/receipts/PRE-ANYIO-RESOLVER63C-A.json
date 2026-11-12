@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-anyio-resolver-63c83-affected-a",
+ "label": "PRE-ANYIO-RESOLVER63C-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-ANYIO-RESOLVER63C-A",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/deploy/test_brain_worker_parent_death.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_lock.py",
+  "tests/unit/scaffold/test_root_namespace_view.py",
+  "tests/unit/scaffold/test_sync_state.py",
+  "tests/unit/test_laptop_consolidation.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T14:47:43Z",
+  "head": "63c83d8093e5c7b4d6914536bac470983491bd91",
+  "tree": "35b00045c8449ac82bd2764d64e3dc4c44654fce",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "979197dd2187c42444177065a7d5cde8c796c740cc17f4ace1cab4bd5145b056"
+ },
+ "after": {
+  "utc": "2026-11-12T15:28:08Z",
+  "head": "63c83d8093e5c7b4d6914536bac470983491bd91",
+  "tree": "35b00045c8449ac82bd2764d64e3dc4c44654fce",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "979197dd2187c42444177065a7d5cde8c796c740cc17f4ace1cab4bd5145b056"
+ },
+ "scope": {
+  "base": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/deploy/test_brain_worker_parent_death.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_lock.py",
+   "tests/unit/scaffold/test_root_namespace_view.py",
+   "tests/unit/scaffold/test_sync_state.py",
+   "tests/unit/test_laptop_consolidation.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "RED PRE-ANYIO-RESOLVER63C-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

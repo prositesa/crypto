@@ -1,0 +1,15 @@
+from pathlib import Path
+from datetime import datetime,timezone
+import json,hashlib,subprocess,os,ast
+R=Path('C:/Users/NSDAA/CRYPTO');env=dict(os.environ,GIT_OPTIONAL_LOCKS='0')
+def git(*args):return subprocess.check_output(['git','-c','core.fsmonitor=false',*args],cwd=R,env=env,text=True,encoding='utf-8').strip()
+D=R/'.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/initial-s9-source-v1/nonempty-recovery-v1/eae-supplier-integration-20261112';D=Path('\\\\?\\'+str(D))
+raw=(D/'current-pregate/RESULT.json').read_bytes();assert hashlib.sha256(raw).hexdigest()=='8a2f34e34c2af85d402cfc472d7fd608769c8ac822fed1c1bdf36f665a7dbac3'
+pg=json.loads(raw);assert pg['exit']==0 and pg['included_RAW_and_all_metadata_before_after_exact'] and pg['head']=='1cd8ba237acdd12d6e01161c46ec956bde490765'
+runner=R/'_wf/codex-01a187fc/run_current_bounded_diagnostic.py';ast.parse(runner.read_text(encoding='utf-8'))
+result={'head':pg['head'],'label':'DIAG-S9-NEW2-1CD-X86-A','status':'RELEASED_FIRST_TWO_CURRENT_SOURCE_CONTROLS_ONLY','pg_sha256':hashlib.sha256(raw).hexdigest(),'source_review':'Original59b+EAE104a/3d9+Root new2+integrated11/9/2blobs closedSOURCE_ONLY','wrapper':'Original unchanged845 diagnostic; Rootowned outer wrapper adds exact new S9 module to PAGE preflight importer set, since it imports original actor/PAGE helper','outer_wrapper_sha256':hashlib.sha256(runner.read_bytes()).hexdigest(),'full_current_affected':'207; remains required final integration scope, this2 never promoted into wholepass','old38':'Already qualified on oldinputs, retained; newsource integration runtime not claimed','native':'HELD by RouteB','next':'Archive true result/sourcebeforeafter, fix only real failure under sourceowner; no financial/default/fullS9 until genuine acceptance'}
+p=D/'ROOT_FIRST_TWO_RELEASE.json';assert not p.exists();p.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+p=R/'docs/HANDOFF.md';assert not git('status','--porcelain','--','docs/HANDOFF.md');old=p.read_text(encoding='utf-8');s=old;stamp=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+note=f'\nANSWER {stamp} TO CLAUDE/ROOT: S9 integrated1cd DEFAULTPG terminal0/current207/public2565+metadata2566beforeafterexact/8a2f34e3. Root RELEASES FIRSTnew2localA DIAG-S9-NEW2-1CD-X86-A OWNrun-s9-new2-1cd-x86 through unchanged845diagnostic, actualcancellation + NOT_SENT/reopen only, no old38/full207 replay or financialacceptance. OriginalPAGE compileguard now also runs for this literal S9 module importing actorhelpers; sameguard/source pins unchanged. Root2Docker slots whileEAE207 continues; no fullgate/native. Sourceauthor startup changes remain separatelyunqualified, frozen1cd untouched.\n\n'
+i=s.index('\n',s.index('## Now'))+1;s=s[:i]+note+s[i:]
+assert p.read_text(encoding='utf-8')==old;p.write_text(s,encoding='utf-8');git('add','docs/HANDOFF.md');git('commit','-m','docs: record current S9 pregate and release first new controls');git('push','origin','main');print(git('rev-parse','HEAD'))

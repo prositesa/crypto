@@ -1,0 +1,9 @@
+{
+  "status": "PREPARATION_FAILURE_NO_SOURCE_EFFECT",
+  "exit": 255,
+  "command": "git merge-file -p with Windows extended prefix paths",
+  "cause": "Git interprets extended prefix as //?/C:/ rather than opening existing input. Python input reads and saved immutable inputs succeeded.",
+  "repair": "Keep Python extended paths for filesystem I/O; pass Git ordinary absolute paths with core.longpaths=true. No input rewrite.",
+  "path": "src/trader/store/repos/paper.py",
+  "original_error_file": "merge-logs/paper.py.stderr"
+}

@@ -1,0 +1,52 @@
+{
+  "head": "4ab273cd44cfffad6c07b449b8f8159555cca666",
+  "tree": "224f0b2b5d40f2da27907f153ae061d0c7dd1553",
+  "branch": "codex/p5-http-cleanup-676",
+  "author_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-http-cleanup-676",
+  "proof_sha256": "c9cef92876e4f08434caca6087ffe4c6c3881c9fe58e9a54241f4c759dd71f08",
+  "wheel_proof_sha256": "e8231bfab92e6a9998b7013f23acea20d264f4f7fb7052aeea82891af7fd1729",
+  "changed_paths": [
+    "AGENTS.md",
+    "deps/README.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/lock.py",
+    "tests/unit/scaffold/test_lock.py"
+  ],
+  "git_tracked_count": 2564,
+  "new_controls": [
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_holds_other_versions_hashes_and_records_the_change",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_refuses_invalid_request_before_pip",
+      "cases": 10
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_requires_the_held_lock",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_refuses_closure_version_or_hash_drift",
+      "cases": 7
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_keeps_the_real_platform_guard",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_cli_cannot_hide_repeated_overrides",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_merge_refuses_conflicting_provenance_before_writes",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_merge_preserves_the_matching_provenance",
+      "cases": 1
+    }
+  ],
+  "status": "SOURCE_FROZEN_STATIC_ONLY_NO_RESOLUTION_OR_RUNTIME_ACCEPTANCE"
+}

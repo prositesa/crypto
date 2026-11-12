@@ -1,0 +1,39 @@
+{
+  "format": "q3.native-snapshot-protected-name-source-audit.v1",
+  "source_head": "a9d47c56745dad23785e72e79b6bc74ee32f7bd4",
+  "source_path": "scripts/linux_gate.py",
+  "source_sha256": "485646fcb982502086e874f2596266da0a61dbbe5b1820425fd81bfccb12e3c5",
+  "physical_public_source_equals_frozen_git_blob": true,
+  "functions": {
+    "snapshot": {
+      "line": 1266,
+      "end_line": 1299,
+      "AST_SHA256": "4f48a377238ca0445caa2ab4b7b77d283182acb9024016a7effebd34bb94e6a6"
+    },
+    "snapshot_files": {
+      "line": 4516,
+      "end_line": 4536,
+      "AST_SHA256": "52b2deb3df7109c7d14ba1663c36d11d0cd686f61a5aae7bfbb6413bb282313b"
+    },
+    "snapshot_refusal": {
+      "line": 4539,
+      "end_line": 4552,
+      "AST_SHA256": "866cd69ff1128e80be08d162e0fbbeb1cc21199ee44d7a095585dabf12c42e17"
+    },
+    "write_pack": {
+      "line": 4566,
+      "end_line": 4606,
+      "AST_SHA256": "b3950f98ec7aa760bc11aaad3eeb328c76e6f03afa97a500e8435a7c9634340a"
+    }
+  },
+  "chain": [
+    "SECRET_NAMES:464 contains literal bootstrap.toml",
+    "snapshot_files:4516-4536 obtains names from Git metadata only",
+    "snapshot_refusal:4543 splits only relative name string; basename match4550 returns secret name4551",
+    "write_pack:4577 calls refusal; rejected name continues4578-4580 BEFORE root/name4581, lstat4583 and read_bytes4587",
+    "recursive snapshot:1283 checks relative name string; rejected name continues1284-1285 BEFORE current/name1286, lstat1287 and read_bytes1292"
+  ],
+  "protected": "deploy/router/bootstrap.toml metadata-only; no physical Path/stat/read/hash in this audit; source metadata remains007735 and excluded physical UNREAD_UNQUALIFIED",
+  "result": "SOURCE_GUARD_PRESENT_NO_RUNTIME_EXECUTED",
+  "native_readiness": "Original845/Root outer public snapshot identity+release remain required. No native caller/wrapper changes, no qualification of207 fullaffected or full5/6."
+}

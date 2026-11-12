@@ -1,0 +1,514 @@
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\risk\native_paper.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\risk\native_paper.py:1:1
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\risk\native_paper.py:983:9
+    |
+981 |         if type(captured) is not _NativePaperSystemInput:
+982 |             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SYSTEM_INPUT_REQUIRED")
+983 |         from trader.risk.paper_protection import protection_actor_operation
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+984 |
+985 |         selected = protection_actor_operation(captured, name)
+    |
+
+complex-structure: `prepare_native_paper_system` is too complex (13 > 12)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\risk\native_paper.py:1022:5
+     |
+1022 | def prepare_native_paper_system(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1023 |     captured: _NativePaperSystemInput,
+1024 |     machine: NativePaperMachineSnapshot,
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\risk\native_paper.py:1022:5
+     |
+1022 | def prepare_native_paper_system(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1023 |     captured: _NativePaperSystemInput,
+1024 |     machine: NativePaperMachineSnapshot,
+     |
+
+import-outside-top-level: `import` should be at the top-level of a file
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\risk\native_paper.py:1032:5
+     |
+1030 |     if machine != captured.machine or parent != machine.risk_digest:
+1031 |         raise InvalidCommit("PAPER_SYSTEM_CURRENT_MACHINE_REQUIRED")
+1032 |     from trader.risk.paper_protection import prepare_protection_system, protection_actor_operation
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1033 |
+1034 |     if protection_actor_operation(captured, "_system_capture_current") is not None:
+     |
+
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper.py:1:1
+
+too-many-branches: Too many branches (14 > 12)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper.py:2571:9
+     |
+2569 |         return cast("type[object]", _protection_store_operation("protection_cover_kind")(self))
+2570 |
+2571 |     def _consume(self, writer: WriterConnection) -> None:
+     |         ^^^^^^^^
+2572 |         while events := read_events(writer, after=self._after, limit=_BATCH):
+2573 |             for event in events:
+     |
+
+complex-structure: `_consume` is too complex (15 > 12)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper.py:2571:9
+     |
+2569 |         return cast("type[object]", _protection_store_operation("protection_cover_kind")(self))
+2570 |
+2571 |     def _consume(self, writer: WriterConnection) -> None:
+     |         ^^^^^^^^
+2572 |         while events := read_events(writer, after=self._after, limit=_BATCH):
+2573 |             for event in events:
+     |
+
+import-outside-top-level: `import` should be at the top-level of a file
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper.py:3820:5
+     |
+3819 | def _make_protection_store_operations() -> object:
+3820 |     from trader.store.repos import paper_protection as module
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3821 |
+3822 |     namespace = vars(module)
+     |
+
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper_risk.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper_risk.py:1:1
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper_risk.py:283:17
+    |
+281 |                 and origin.get("format") == "trader.native-paper-protection-origin.v1"
+282 |             ):
+283 |                 from trader.store.repos.paper_protection import validate_protection_event
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+284 |
+285 |                 validate_protection_event(self)
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper_risk.py:726:9
+    |
+724 |         and origin.get("phase") == "PROTECTION_OUTCOME"
+725 |     ):
+726 |         from trader.store.repos.paper_protection import validate_protection_event
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+727 |
+728 |         validate_protection_event(value)
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\store\repos\paper_risk.py:810:13
+    |
+808 |             and protection_origin.get("format") == "trader.native-paper-protection-origin.v1"
+809 |         ):
+810 |             from trader.store.repos.paper_protection import protection_journal_value
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+811 |
+812 |             value = protection_journal_value(
+    |
+
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_financial_source.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_financial_source.py:1:1
+
+unused-unpacked-variable: Unpacked variable `binding` is never used
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_financial_source.py:1348:18
+     |
+1346 |     def context(self, key: DispatchKey) -> PaperIntentContext:
+1347 |         _economic_originals()
+1348 |         _origin, binding = _economic_bound(self)
+     |                  ^^^^^^^
+1349 |         economic: _EconomicBinding | None = _protection_operation("select_economic")(self)
+1350 |         if economic is None:
+     |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `binding` is never used
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_financial_source.py:1401:18
+     |
+1399 |     def _economic_contract_price(self, key: InstrumentKey) -> PaperContractPrint | None:
+1400 |         _economic_originals()
+1401 |         _origin, binding = _economic_bound(self)
+     |                  ^^^^^^^
+1402 |         economic: _EconomicBinding | None = _protection_operation("select_economic")(self)
+1403 |         if economic is None:
+     |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+complex-structure: `_run_economic` is too complex (14 > 12)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_financial_source.py:2441:15
+     |
+2439 |         operation.phase.primary = None
+2440 |
+2441 |     async def _run_economic(
+     |               ^^^^^^^^^^^^^
+2442 |         self, operation: _EconomicOperation, ready: asyncio.Event
+2443 |     ) -> _EconomicOutcome:
+     |
+
+too-many-branches: Too many branches (15 > 12)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_financial_source.py:2441:15
+     |
+2439 |         operation.phase.primary = None
+2440 |
+2441 |     async def _run_economic(
+     |               ^^^^^^^^^^^^^
+2442 |         self, operation: _EconomicOperation, ready: asyncio.Event
+2443 |     ) -> _EconomicOutcome:
+     |
+
+unused-unpacked-variable: Unpacked variable `binding` is never used
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_financial_source.py:5189:13
+     |
+5187 |     if not isinstance(operation, _EconomicOperation):
+5188 |         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ISSUED_OPERATION_REQUIRED")
+5189 |     origin, binding = _economic_bound(source)
+     |             ^^^^^^^
+5190 |     if _protection_operation("select_economic")(source, operation) is not operation.binding:
+5191 |         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OWNER_CHANGED")
+     |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_runtime.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_runtime.py:1:1
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_runtime.py:301:9
+    |
+300 |     def _native_protection_source(self) -> tuple[object, dict[str, FunctionType]]:
+301 |         from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+302 |
+303 |         self.require_started_repository()
+    |
+
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_service.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_service.py:1:1
+
+private-member-access: Private member accessed: `_source_operations`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_service.py:593:20
+    |
+591 |             runtime,
+592 |             clock_bundle=self._clock,
+593 |             market=self._market.hub._store._source_operations._sink,
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+594 |         )
+595 |         self._current()
+    |
+
+private-member-access: Private member accessed: `_sink`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_service.py:593:20
+    |
+591 |             runtime,
+592 |             clock_bundle=self._clock,
+593 |             market=self._market.hub._store._source_operations._sink,
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+594 |         )
+595 |         self._current()
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\native-protection-v1\integration-shadows\src\trader\sys\service\paper_service.py:593:20
+    |
+591 |             runtime,
+592 |             clock_bundle=self._clock,
+593 |             market=self._market.hub._store._source_operations._sink,
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+594 |         )
+595 |         self._current()
+    |
+
+private-member-access: Private member accessed: `_getframe`
+   --> src\trader\risk\paper_protection.py:275:13
+    |
+273 |         ]
+274 |     ] = []
+275 |     frame = sys._getframe
+    |             ^^^^^^^^^^^^^
+276 |
+277 |     def declare() -> object:
+    |
+
+complex-structure: `_system_request` is too complex (13 > 12)
+   --> src\trader\sys\service\paper_protection_records.py:620:5
+    |
+620 | def _system_request(
+    |     ^^^^^^^^^^^^^^^
+621 |     actor: NativePaperProtectionRecords,
+622 |     record: DispatchRecord,
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader\sys\service\paper_protection_records.py:620:5
+    |
+620 | def _system_request(
+    |     ^^^^^^^^^^^^^^^
+621 |     actor: NativePaperProtectionRecords,
+622 |     record: DispatchRecord,
+    |
+
+too-many-statements: Too many statements (62 > 50)
+   --> src\trader\sys\service\paper_protection_source.py:682:11
+    |
+682 | async def submit_protection(
+    |           ^^^^^^^^^^^^^^^^^
+683 |     source: NativePaperFinancialSource,
+684 |     venue: PaperVenue,
+    |
+
+private-member-access: Private member accessed: `_active_case`
+  --> tests\unit\service\test_native_paper_protection.py:35:20
+   |
+33 | ) -> None:
+34 |     async def scenario() -> None:
+35 |         async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^
+36 |             case = active.case
+37 |             before = await physical_census(case)
+   |
+
+private-member-access: Private member accessed: `_read_native_protection_census`
+  --> tests\unit\service\test_native_paper_protection.py:38:51
+   |
+36 |             case = active.case
+37 |             before = await physical_census(case)
+38 |             observed = await case.paper.owner.run(case.paper._read_native_protection_census)
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+39 |             assert type(observed) is defining_protection.NativePaperProtectionCensus
+40 |             assert observed.publication_id == case.owner.machine_snapshot().publication_id
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:39:13
+   |
+37 |             before = await physical_census(case)
+38 |             observed = await case.paper.owner.run(case.paper._read_native_protection_census)
+39 |             assert type(observed) is defining_protection.NativePaperProtectionCensus
+   |             ^^^^^^
+40 |             assert observed.publication_id == case.owner.machine_snapshot().publication_id
+41 |             assert observed.checkpoints == ()
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:40:13
+   |
+38 |             observed = await case.paper.owner.run(case.paper._read_native_protection_census)
+39 |             assert type(observed) is defining_protection.NativePaperProtectionCensus
+40 |             assert observed.publication_id == case.owner.machine_snapshot().publication_id
+   |             ^^^^^^
+41 |             assert observed.checkpoints == ()
+42 |             assert observed.pending_primary == ()
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:41:13
+   |
+39 |             assert type(observed) is defining_protection.NativePaperProtectionCensus
+40 |             assert observed.publication_id == case.owner.machine_snapshot().publication_id
+41 |             assert observed.checkpoints == ()
+   |             ^^^^^^
+42 |             assert observed.pending_primary == ()
+43 |             assert observed.unresolved_dispatches == ()
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:42:13
+   |
+40 |             assert observed.publication_id == case.owner.machine_snapshot().publication_id
+41 |             assert observed.checkpoints == ()
+42 |             assert observed.pending_primary == ()
+   |             ^^^^^^
+43 |             assert observed.unresolved_dispatches == ()
+44 |             checked = await case.paper.owner.run(case.paper._recheck_native_protection_census)
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:43:13
+   |
+41 |             assert observed.checkpoints == ()
+42 |             assert observed.pending_primary == ()
+43 |             assert observed.unresolved_dispatches == ()
+   |             ^^^^^^
+44 |             checked = await case.paper.owner.run(case.paper._recheck_native_protection_census)
+45 |             assert checked == observed
+   |
+
+private-member-access: Private member accessed: `_recheck_native_protection_census`
+  --> tests\unit\service\test_native_paper_protection.py:44:50
+   |
+42 |             assert observed.pending_primary == ()
+43 |             assert observed.unresolved_dispatches == ()
+44 |             checked = await case.paper.owner.run(case.paper._recheck_native_protection_census)
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+45 |             assert checked == observed
+46 |             assert await physical_census(case) == before
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:45:13
+   |
+43 |             assert observed.unresolved_dispatches == ()
+44 |             checked = await case.paper.owner.run(case.paper._recheck_native_protection_census)
+45 |             assert checked == observed
+   |             ^^^^^^
+46 |             assert await physical_census(case) == before
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:46:13
+   |
+44 |             checked = await case.paper.owner.run(case.paper._recheck_native_protection_census)
+45 |             assert checked == observed
+46 |             assert await physical_census(case) == before
+   |             ^^^^^^
+47 |
+48 |     asyncio.run(scenario())
+   |
+
+private-member-access: Private member accessed: `_active_case`
+  --> tests\unit\service\test_native_paper_protection.py:56:20
+   |
+54 | ) -> None:
+55 |     async def scenario() -> None:
+56 |         async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^
+57 |             case = active.case
+58 |             before = await physical_census(case)
+   |
+
+private-member-access: Private member accessed: `_read_native_protection_origin`
+  --> tests\unit\service\test_native_paper_protection.py:62:36
+   |
+60 |             with pytest.raises(RepositoryConflictError, match="ACTUAL_FILL_DEBT_REQUIRED"):
+61 |                 await case.paper.owner.run(
+62 |                     lambda writer: case.paper._read_native_protection_origin(writer, publication, 0)
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+63 |                 )
+64 |             assert await physical_census(case) == before
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:64:13
+   |
+62 |                     lambda writer: case.paper._read_native_protection_origin(writer, publication, 0)
+63 |                 )
+64 |             assert await physical_census(case) == before
+   |             ^^^^^^
+65 |
+66 |     asyncio.run(scenario())
+   |
+
+private-member-access: Private member accessed: `_active_case`
+  --> tests\unit\service\test_native_paper_protection.py:74:20
+   |
+72 | ) -> None:
+73 |     async def scenario() -> None:
+74 |         async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^
+75 |             case = active.case
+76 |             before = await physical_census(case)
+   |
+
+private-member-access: Private member accessed: `_read_native_protection_census`
+  --> tests\unit\service\test_native_paper_protection.py:86:21
+   |
+84 |                     ),
+85 |                 ):
+86 |                     case.paper._read_native_protection_census(writer)
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+87 |
+88 |             await case.paper.owner.run(in_transaction)
+   |
+
+assert: Use of `assert` detected
+  --> tests\unit\service\test_native_paper_protection.py:89:13
+   |
+88 |             await case.paper.owner.run(in_transaction)
+89 |             assert await physical_census(case) == before
+   |             ^^^^^^
+90 |
+91 |     asyncio.run(scenario())
+   |
+
+private-member-access: Private member accessed: `_active_case`
+   --> tests\unit\service\test_native_paper_protection.py:101:20
+    |
+ 99 | ) -> None:
+100 |     async def scenario() -> None:
+101 |         async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+102 |             case = active.case
+103 |             before = await physical_census(case)
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> tests\unit\service\test_native_paper_protection.py:119:101
+    |
+117 |                     changed.setattr(defining_protection, "_TEST_CALLED", called, raising=False)
+118 |                     code = compile(
+119 |                         "def donor(*args):\n    _TEST_CALLED.append(None)\n    raise AssertionError('donor executed')\n",
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+120 |                         "<protection-census-donor>",
+121 |                         "exec",
+    |
+
+private-member-access: Private member accessed: `_read_native_protection_census`
+   --> tests\unit\service\test_native_paper_protection.py:128:48
+    |
+126 |                     changed.setattr(original, "__code__", body)
+127 |                 with pytest.raises(RepositoryError, match="ORIGINAL_STORE_OPERATION_CHANGED"):
+128 |                     await case.paper.owner.run(case.paper._read_native_protection_census)
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+129 |             assert called == []
+130 |             assert await physical_census(case) == before
+    |
+
+assert: Use of `assert` detected
+   --> tests\unit\service\test_native_paper_protection.py:129:13
+    |
+127 |                 with pytest.raises(RepositoryError, match="ORIGINAL_STORE_OPERATION_CHANGED"):
+128 |                     await case.paper.owner.run(case.paper._read_native_protection_census)
+129 |             assert called == []
+    |             ^^^^^^
+130 |             assert await physical_census(case) == before
+    |
+
+assert: Use of `assert` detected
+   --> tests\unit\service\test_native_paper_protection.py:130:13
+    |
+128 |                     await case.paper.owner.run(case.paper._read_native_protection_census)
+129 |             assert called == []
+130 |             assert await physical_census(case) == before
+    |             ^^^^^^
+131 |
+132 |     asyncio.run(scenario())
+    |
+
+private-member-access: Private member accessed: `_active_case`
+   --> tests\unit\service\test_native_paper_protection.py:140:20
+    |
+138 | ) -> None:
+139 |     async def scenario() -> None:
+140 |         async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+141 |             case = active.case
+142 |             before = await physical_census(case)
+    |
+
+assert: Use of `assert` detected
+   --> tests\unit\service\test_native_paper_protection.py:147:13
+    |
+145 |                     lambda writer: case.financial.require_protection_checkpoint(object(), writer)
+146 |                 )
+147 |             assert await physical_census(case) == before
+    |             ^^^^^^
+148 |
+149 |     asyncio.run(scenario())
+    |
+
+Found 52 errors.
+No fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

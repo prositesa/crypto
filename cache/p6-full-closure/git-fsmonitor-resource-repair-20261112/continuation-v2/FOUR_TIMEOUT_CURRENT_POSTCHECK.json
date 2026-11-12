@@ -1,0 +1,218 @@
+{
+  "status": "READ_ONLY_POSTCHECK",
+  "known_original_command_pids_observed_absent": [
+    29800,
+    98896,
+    20436,
+    20200
+  ],
+  "original_exit_codes": "UNKNOWN; absence observation is not an exit receipt",
+  "results": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-targets-796b-test2-single",
+      "original_stop": "TIMEOUT_PRESERVED_EXIT_UNKNOWN",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-targets-796b-test2-single",
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+            "--git-dir",
+            "--show-toplevel"
+          ],
+          "exit": 0,
+          "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-targets-796b-test2-single\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-targets-796b-test2-single\n",
+          "stderr": "",
+          "seconds": 0.12387219999800436
+        },
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-targets-796b-test2-single",
+            "config",
+            "--get",
+            "core.fsmonitor"
+          ],
+          "exit": 0,
+          "stdout": "false\n",
+          "stderr": "",
+          "seconds": 0.09851519999210723
+        },
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-targets-796b-test2-single",
+            "fsmonitor--daemon",
+            "status"
+          ],
+          "exit": 1,
+          "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-targets-796b-test2-single'\n",
+          "stderr": "",
+          "seconds": 0.18288740000571124
+        }
+      ],
+      "original_ownership_still_exact": true,
+      "status": "OWN_DAEMON_ABSENT_CURRENT_POSTCHECK"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-9a-target3-native",
+      "original_stop": "TIMEOUT_PRESERVED_EXIT_UNKNOWN",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-9a-target3-native",
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+            "--git-dir",
+            "--show-toplevel"
+          ],
+          "exit": 0,
+          "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-system-9a-target3-native\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-9a-target3-native\n",
+          "stderr": "",
+          "seconds": 0.11071020000963472
+        },
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-9a-target3-native",
+            "config",
+            "--get",
+            "core.fsmonitor"
+          ],
+          "exit": 0,
+          "stdout": "false\n",
+          "stderr": "",
+          "seconds": 0.12584069999866188
+        },
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-9a-target3-native",
+            "fsmonitor--daemon",
+            "status"
+          ],
+          "exit": 1,
+          "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-9a-target3-native'\n",
+          "stderr": "",
+          "seconds": 0.17668800000683405
+        }
+      ],
+      "original_ownership_still_exact": true,
+      "status": "OWN_DAEMON_ABSENT_CURRENT_POSTCHECK"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-f733-diag-a",
+      "original_stop": "TIMEOUT_PRESERVED_EXIT_UNKNOWN",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-f733-diag-a",
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+            "--git-dir",
+            "--show-toplevel"
+          ],
+          "exit": 0,
+          "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-system-f733-diag-a\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-f733-diag-a\n",
+          "stderr": "",
+          "seconds": 0.11868189999950118
+        },
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-f733-diag-a",
+            "config",
+            "--get",
+            "core.fsmonitor"
+          ],
+          "exit": 0,
+          "stdout": "false\n",
+          "stderr": "",
+          "seconds": 0.13185049997991882
+        },
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-f733-diag-a",
+            "fsmonitor--daemon",
+            "status"
+          ],
+          "exit": 1,
+          "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-f733-diag-a'\n",
+          "stderr": "",
+          "seconds": 0.1410496000025887
+        }
+      ],
+      "original_ownership_still_exact": true,
+      "status": "OWN_DAEMON_ABSENT_CURRENT_POSTCHECK"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-11d9-e11",
+      "original_stop": "TIMEOUT_PRESERVED_EXIT_UNKNOWN",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-11d9-e11",
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+            "--git-dir",
+            "--show-toplevel"
+          ],
+          "exit": 0,
+          "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-system-11d9-e11\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-11d9-e11\n",
+          "stderr": "",
+          "seconds": 0.11742220001178794
+        },
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-11d9-e11",
+            "config",
+            "--get",
+            "core.fsmonitor"
+          ],
+          "exit": 0,
+          "stdout": "false\n",
+          "stderr": "",
+          "seconds": 0.12310660001821816
+        },
+        {
+          "argv": [
+            "git",
+            "-C",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-11d9-e11",
+            "fsmonitor--daemon",
+            "status"
+          ],
+          "exit": 1,
+          "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-11d9-e11'\n",
+          "stderr": "",
+          "seconds": 0.1829223999811802
+        }
+      ],
+      "original_ownership_still_exact": true,
+      "status": "OWN_DAEMON_ABSENT_CURRENT_POSTCHECK"
+    }
+  ],
+  "no_stop_reissued": true,
+  "no_PID_kills": true
+}

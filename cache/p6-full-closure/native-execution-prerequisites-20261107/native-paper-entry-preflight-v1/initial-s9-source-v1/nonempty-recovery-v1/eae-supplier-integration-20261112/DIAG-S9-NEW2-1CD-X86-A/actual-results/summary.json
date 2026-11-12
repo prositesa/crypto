@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-S9-NEW2-1CD-X86-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph"
+ ],
+ "started_utc": "2026-11-12T10:59:54.620816+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 249904,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 175.9,
+   "tail": "{\"files\": 2566, \"directories\": 203, \"skipped\": 1}",
+   "files": 2566,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 29.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 168.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+      "kind": "failed",
+      "fingerprint": "94f36b29776e6461f93d249ddc39b34b34c37ceb1815b281dae46bfd7f030603",
+      "lines": [
+       "E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=True; coverage_gaps=0; required_days=30; http_pages=4; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794451560000, 1794481440000), ('3m', 1794391560000, 1794481200000), ('5m', 1794331800000, 1794481200000), ('15m', 1794032100000, 1794480300000)); HANDLER_GENERATED_overflow=False; watch_"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

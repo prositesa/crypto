@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p17-portal-view",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.973872400005348,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p17-portal-view",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.29657639999641106,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p17-portal-view'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\kimi-p17-portal-view",
+    "git_dir_id": [
+      6829146060074517327,
+      4503599629264159
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p17-portal-view",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.5180929999914952,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/kimi-p17-portal-view\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p17-portal-view\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p17-portal-view",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p17-portal-view",
+    "root_id": [
+      6829146060074517327,
+      281474978604321
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p17-portal-view",
+      "HEAD f968a9f1b72ae4c704d28a45083fa455988d8b74",
+      "branch refs/heads/kimi/p17-portal-view"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\kimi-p17-portal-view",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p17-portal-view"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

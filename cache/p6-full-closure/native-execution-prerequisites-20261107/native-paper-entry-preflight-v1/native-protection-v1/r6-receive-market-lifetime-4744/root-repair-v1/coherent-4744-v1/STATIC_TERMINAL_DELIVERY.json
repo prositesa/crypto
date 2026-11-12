@@ -1,0 +1,48 @@
+{
+  "format": "market-retirement-coherent-static-terminal.v1",
+  "utc": "2026-11-12T22:18:36.475801+00:00",
+  "source": "7d544be380335dcde930b99e447e2a775044a591",
+  "tree": "11a241c7110d3430d20599ccb6a82561947912ef",
+  "status": "RED_SOURCE_HELD_NATIVE5_NOT_EXECUTED",
+  "exit": 1,
+  "public_count": 2581,
+  "metadata_count": 2582,
+  "source_before_after_exact": true,
+  "files": {
+    "RESULT.json": {
+      "sha256": "8ea26ad9137bebb15ace4892c2b64f4ba52f0084bed62e19ce0ff7a6042ef076",
+      "bytes": 951
+    },
+    "BEFORE.json": {
+      "sha256": "36b128c15a155681b66c4e535a37f417a0c7ad3ae3c31fec542ea468b15242b2",
+      "bytes": 783906
+    },
+    "AFTER.json": {
+      "sha256": "36b128c15a155681b66c4e535a37f417a0c7ad3ae3c31fec542ea468b15242b2",
+      "bytes": 783906
+    },
+    "PREGATE.stdout.log": {
+      "sha256": "a3ecd621c96862b452a3877eba89dc6e54cb547ffeccaaefd7e9f671611eddfd",
+      "bytes": 868
+    },
+    "PREGATE.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "actual_failures": [
+    {
+      "path": "tests/unit/service/test_native_protection_market_retirement.py",
+      "lines": [
+        29,
+        31
+      ],
+      "guard": "lesson5 asyncio.sleep(0) inside loop spins and starves waited thread on arm64"
+    }
+  ],
+  "affected_paths_emitted": [],
+  "affected_interpretation": "No affected list emitted because original pre-gate RED, not an empty required runtime scope.",
+  "runtime": 0,
+  "native_preparation": "Repaired caller b9adc2a9 prepared only; no runtime release; current source needs actual loop repair and successor qualification.",
+  "scope_limits": "No 5/6 completion, no runtime result, no replay. Root owns source correction and release. Existing full primary/image/H remain unchanged."
+}

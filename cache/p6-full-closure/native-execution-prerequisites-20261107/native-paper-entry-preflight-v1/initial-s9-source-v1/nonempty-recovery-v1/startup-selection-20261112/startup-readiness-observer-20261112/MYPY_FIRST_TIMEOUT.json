@@ -1,0 +1,16 @@
+{
+  "status": "INTERRUPTED_UNQUALIFIED",
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--no-incremental",
+    "tests/unit/service/paper_startup_observation.py",
+    "tests/unit/service/test_paper_startup_observation.py",
+    "tests/unit/service/test_native_paper_initial_state.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-startup-readiness-observer",
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-startup-readiness-observer\\src",
+  "actual_error": "subprocess.TimeoutExpired after 120 seconds",
+  "source_verdict": "UNKNOWN; no mypy result, not a product failure",
+  "partial_output": "No partial stdout/stderr retained by first wrapper; tool exception retained.",
+  "retry_scope": "Only this unfinished static analysis; no tests rerun, no production deadline changed."
+}

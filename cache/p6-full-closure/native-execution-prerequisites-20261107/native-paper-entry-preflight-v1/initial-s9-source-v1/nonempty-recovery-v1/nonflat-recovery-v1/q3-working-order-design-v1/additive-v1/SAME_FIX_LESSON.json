@@ -1,0 +1,7 @@
+{
+  "status": "PROPOSED_FOR_ROOT_SAME_FIX_LEDGER",
+  "lesson": "Before executing new DATA controls, read the exact dataclass field order and use keyword arguments for optional/defaulted fields; snapshot and narrow optional immutable facts before branch reassignment. A refusal-only None-return helper is called directly and verified by retained-state assertions, never asserted as a permission value. Preserve the first strict-static failures and repair the fixture without changing product contracts.",
+  "actual_errors": "MYPY1 four test-only errors: ReservationLedger positional items occupied revision twice; asserting a declared None-return value; optional binding lost narrowing after alternate reassignment.",
+  "fix": "Keyword book/items; direct predicate invocation with unchanged margin/quantity and recovery-refusal assertions; captured binding asserted non-None before branch.",
+  "evidence": "MYPY1.json + pre-mypy-repair original bytes, MYPY2.json PASS; no runtime yet."
+}

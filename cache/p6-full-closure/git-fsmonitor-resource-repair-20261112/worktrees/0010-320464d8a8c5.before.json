@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\actual-engine-causal",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.5881844999967143,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\actual-engine-causal",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.23574289999669418,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/actual-engine-causal'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\actual-engine-causal",
+    "git_dir_id": [
+      6829146060074517327,
+      1970324840550100
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\actual-engine-causal",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.2579838999954518,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/actual-engine-causal\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/actual-engine-causal\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/actual-engine-causal",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\actual-engine-causal",
+    "root_id": [
+      6829146060074517327,
+      2814749770690804
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/actual-engine-causal",
+      "HEAD 4e774f1f09df3e2fc91a1b7e45bceb6b578ca8b6",
+      "branch refs/heads/codex/p5-actual-engine-causal"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\actual-engine-causal",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/actual-engine-causal"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

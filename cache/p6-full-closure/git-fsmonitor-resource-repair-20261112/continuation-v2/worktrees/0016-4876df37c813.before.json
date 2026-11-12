@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa3908bec0c70c97e",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.1310301000194158,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa3908bec0c70c97e",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.086468599998625,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa3908bec0c70c97e'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\agent-aa3908bec0c70c97e",
+    "git_dir_id": [
+      6829146060074517327,
+      562949956522584
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa3908bec0c70c97e",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.1131566000112798,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/agent-aa3908bec0c70c97e\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa3908bec0c70c97e\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa3908bec0c70c97e",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa3908bec0c70c97e",
+    "root_id": [
+      6829146060074517327,
+      562949956522586
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa3908bec0c70c97e",
+      "HEAD 4ea23a2e70018593062d6d65f6a890a0f1613463",
+      "branch refs/heads/si5-router-only"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\agent-aa3908bec0c70c97e",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/agent-aa3908bec0c70c97e"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

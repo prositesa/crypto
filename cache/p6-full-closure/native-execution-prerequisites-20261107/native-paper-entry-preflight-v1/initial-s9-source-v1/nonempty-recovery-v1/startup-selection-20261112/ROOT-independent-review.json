@@ -1,0 +1,80 @@
+{
+  "schema": "root-independent-source-review-v1",
+  "reviewer": "Codex /root/final_train_prepare, independent of S9 source author",
+  "date": "2026-11-12",
+  "source": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "tree": "c162c08aea946aa9f4576bc0c61d3acfe1e9be53",
+  "base": "1cd8ba237acdd12d6e01161c46ec956bde490765",
+  "verdict": "CLOSED_0_SOURCE_ONLY",
+  "blocking_findings": [],
+  "nonblocking_findings": [],
+  "scope": "Independent review of the immutable Git diff: three product files, two test files and associated rule/ledger/HANDOFF additions. Actual unchanged helpers were read before disposition. No source edits, product imports, tests, native/Docker jobs or router operations.",
+  "input_identity": {
+    "FROZEN.json": "545168c92d87a5c0c77535a9d18b901d1cac427cecae6ad747dd6d39b2ec07d6",
+    "SOURCE_PROOF.json": "caabe843ff5c5dad84b03a20905ca1977a595cb0e21d6c7c9ca72a5a9f1e4e59",
+    "all_eight_changed_file_git_blobs_and_sha256": "Independently matched FROZEN.json against exact Git source bytes; no working-tree source substitution.",
+    "protected_name": "deploy/router/bootstrap.toml",
+    "protected_git_metadata": "100644 blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "protected_physical": "UNREAD_UNQUALIFIED; no Path/stat/read/hash/access"
+  },
+  "independent_preservation_checks": {
+    "paper_financial_source": "All 153 old function ASTs unchanged. Removing only the contiguous three added methods (new lines 3741-3905, including their nested read helper) reproduces base bytes exactly.",
+    "paper_runtime": "All 28 old function ASTs unchanged. Removing only new restore_startup_risk (new lines 463-492) reproduces base bytes exactly.",
+    "paper_service": "Only NativePaperService._start changes among 38 old definitions. Inverting its exact two-line startup dispatch replacement reproduces base bytes exactly.",
+    "existing_test_functions": "All 26 old operating-recovery and 25 old service function ASTs unchanged. Added imports/helpers/new tests are explicit in the reviewed diff.",
+    "new_literal_cases": 5
+  },
+  "reviewed_properties": [
+    {
+      "property": "Original Runtime/Source/Store identity before selection",
+      "disposition": "No new caller-issued capability or readiness grant found.",
+      "source_refs": ["src/trader/sys/service/paper_runtime.py:463", "src/trader/sys/service/paper_financial_source.py:3741", "src/trader/sys/service/paper_financial_source.py:3633", "src/trader/sys/service/paper_financial_source.py:4486", "src/trader/sys/service/paper_financial_source.py:4972"],
+      "reason": "Runtime authenticates current preparation storage and actual Store origin, then the defining-issued Source ports and original methods. Source validates original operating definition, bound Runtime/loop/caller/deadline, and absence of outstanding cuts/operations before retaining exact runtime/metadata/storage/job/resource identities. The selected Writer operation is retrieved through the original physical issuer."
+    },
+    {
+      "property": "Complete physical census; missing is not INITIAL",
+      "disposition": "No incomplete-census-to-initial fallback found.",
+      "source_refs": ["src/trader/sys/service/paper_financial_source.py:3823", "src/trader/store/repos/paper.py:931", "src/trader/store/repos/paper.py:983", "src/trader/store/repos/paper.py:1000", "src/trader/store/repos/paper.py:1058", "src/trader/store/repos/paper.py:1099", "src/trader/sys/service/paper_financial_source.py:4624"],
+      "reason": "The first original same-Writer history read issues a snapshot bound to Writer identity, serialized contents and physical fingerprint. The second original Writer read reauthenticates it, joins every Saved plus financial/risk lineage and exact RAM machine, derives unresolved dispatches and authentic effect debts, then rechecks the join. Source rechecks RAM root/machine identity and all required history members. INITIAL requires risk revision zero, empty order/dispatch/state inventories, no effect debt or unresolved dispatch, and the unchanged pristine-history predicate. Otherwise only OPERATING is selected; corrupt/incomplete reads raise."
+    },
+    {
+      "property": "Cancellation, original Writer lifetime and cleanup debt",
+      "disposition": "Selector retains original physical work through observer withdrawal.",
+      "source_refs": ["src/trader/sys/service/paper_financial_source.py:3784", "src/trader/sys/service/paper_financial_source.py:3680", "src/trader/sys/service/paper_financial_source.py:3876", "src/trader/sys/service/paper_financial_source.py:4044", "src/trader/sys/service/paper_financial_source.py:4303", "src/trader/store/writer_thread.py:302", "src/trader/sys/service/paper_service.py:666"],
+      "reason": "The selector task is shielded and kept in operating_pending; observer failure revokes it without cancelling its Writer read. Post-await validation sees revocation/caller cancellation/deadline expiry. The retained owner always attempts unchanged retirement: exact metadata/job checks, original physical Runtime reap when needed, and a same-Writer barrier before clearing task/pending. Cleanup failure remains pending error/debt. Service close drains Source work before borrowed contexts, Clock and Runtime. Selection holds no venue/admission grant; absence of those locks in its cancellation test is intentional."
+    },
+    {
+      "property": "TOCTOU after selection and original restore recapture",
+      "disposition": "Selection is mode DATA only; no stale cut crosses into restoration.",
+      "source_refs": ["src/trader/sys/service/paper_financial_source.py:3790", "src/trader/sys/service/paper_financial_source.py:3815", "src/trader/sys/service/paper_financial_source.py:3377", "src/trader/sys/service/paper_financial_source.py:3906", "src/trader/sys/service/paper_financial_source.py:4148"],
+      "reason": "The observer requires an original outcome, no error/revocation and a current deadline. It then invokes exactly one unchanged original restore. INITIAL independently takes original admission/actor custody and re-reads pristine disk/RAM/current-day facts before FULL. OPERATING independently recaptures its original recovery cut and checks physical lineage before FULL. There is no catch-and-retry-as-other-mode, reset or error-to-INITIAL conversion."
+    },
+    {
+      "property": "Immutable source fences include the additions",
+      "disposition": "No new method omitted from the existing defining-module captures found.",
+      "source_refs": ["src/trader/store/repos/paper.py:509", "src/trader/store/repos/paper.py:550", "src/trader/sys/service/paper_financial_source.py:4408", "src/trader/sys/service/paper_financial_source.py:4759", "src/trader/sys/service/paper_financial_source.py:5527", "src/trader/risk/paper_prepared.py:55", "src/trader/risk/paper_prepared.py:73", "src/trader/sys/service/paper_runtime.py:850"],
+      "reason": "EOF Source declaration captures all actual class and module functions, including new methods/code/globals. Runtime startup explicitly validates those witnesses. Source factory checks actual bound originals; economic holder surfaces capture original class slots, function code and globals. Runtime EOF declarations likewise include the additive method. No manually supplied selector callback, authority flag or first-use registration was added."
+    },
+    {
+      "property": "Default Service startup integration",
+      "disposition": "The formerly unconditional initial dispatch is replaced by the authenticated startup selector.",
+      "source_refs": ["src/trader/sys/service/paper_service.py:249", "src/trader/sys/service/paper_service.py:524", "src/trader/sys/service/paper_service.py:594", "src/trader/sys/service/paper_service.py:666"],
+      "reason": "The actual retained Service startup invokes original restore_startup_risk after original Runtime restoration and Clock calibration, with the configured report-wait horizon. Existing typed-held conversion preserves refusal and does not select another mode. Configuration activation and market composition still follow successful restore. This source review does not qualify the configured default timing or full service lifecycle."
+    }
+  ],
+  "new_cases_reviewed": [
+    {"test": "test_original_startup_selector_uses_initial_full_on_actual_pristine_store", "cases": 1, "coverage": "Original INITIAL invocation, actual STATE FULL successor, saved/financial preservation and pending cleanup."},
+    {"test": "test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback", "cases": 2, "coverage": "Issued history risk alteration refuses before mode invocation; post-selection actual RAM-root drift reaches only original INITIAL and refuses. Physical census/root/machine/custody remain unchanged after restoration of deliberate negative damage."},
+    {"test": "test_cancelled_startup_selector_retains_writer_until_original_quiescence", "cases": 1, "coverage": "Code-monitor holds the genuine Writer read; observer cancellation retains pending task, competing startup refuses, quiesce stays pending until release, and exact original refusal plus unchanged state are checked."},
+    {"test": "test_default_service_restores_actual_completed_not_sent_from_same_physical_database", "cases": 1, "coverage": "Original P4/TX1 and expired-horizon O2 yield real NOT_SENT/REJECTED state, not fabricated terminal rows. The physical Store is closed/reopened; actual default Service dispatch reaches only OPERATING, preserves Saved/financial/order/dispatch lineage, adds a restoration successor and retires cleanly. This is a flat NOT_SENT case, not a protected fill."}
+  ],
+  "limits_and_remaining_acceptance": [
+    "No tests or runtime probes were executed by this reviewer. Author FROZEN records new/current runtime UNRUN; Root owns separate current qualification and execution results.",
+    "Functional fixtures use existing unified journal waits and original SystemClock. Their source coverage is not evidence of product-default timing or performance acceptance.",
+    "Filled/protected PRIMARY effects receiver, midnight recovery, default runtime acceptance, full S9 and full phases 5/6 remain open as recorded in FROZEN. This review neither creates a new blocking requirement nor closes those items.",
+    "Existing frozen1cd and original38/new2 evidence is retained on its own source identities; no inherited promotion to04e44aca.",
+    "Protected bootstrap physical bytes remain unread and unqualified; no private-content claim follows from Git metadata."
+  ],
+  "review_preparation_event": "A transient read-only AST extraction command had an unmatched parenthesis and failed before execution. The corrected extractor succeeded against the same immutable Git source; no file, test or input was changed. Source conclusions rely on successful output only.",
+  "next_owner_action": "Root may disposition this bounded source review as closed with zero findings, then use its current affected-scope qualification and required new/affected runtime evidence. No merge/native/router release is issued by this note."
+}

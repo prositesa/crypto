@@ -1,0 +1,311 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_operating_recovery.py::test_original_startup_selector_uses_initial_full_on_actual_pristine_store tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_startup_selector_retains_writer_until_original_quiescence
+.F.F                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7a3535b72ad0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7a35355b79d0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a353563c710>
+damage = 'missing_risk'
+
+    @pytest.mark.parametrize("damage", ["missing_risk", "root_race"])
+    def test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, damage: str
+    ) -> None:
+        async def scenario() -> None:
+            async with actual_initial_case(initial_inputs, monkeypatch) as case:
+                before = await physical_census(case)
+                root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+                deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                expected = (
+                    "PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
+                    if damage == "missing_risk"
+                    else "PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED"
+                )
+                with (
+                    _observe_startup_route(case, damage) as calls,
+                    pytest.raises(
+                        (RepositoryConflictError, NativePaperFinancialUnavailableError),
+                        match="^" + expected + "$",
+                    ),
+                ):
+                    await case.runtime.restore_startup_risk(deadline_ns=deadline)
+                assert calls == ([] if damage == "missing_risk" else ["INITIAL"])
+                assert case.owner._capture_root() is root
+                assert case.owner.machine_snapshot() is machine
+                assert await physical_census(case) == before
+                binding = case.financial._origin.bound[0]
+                assert binding.task is None
+                assert not binding.operating_pending
+                assert not binding.initial_cuts
+                assert not binding.operating_cuts
+                assert not case.owner._works
+                assert not case.paper._native_commits
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_operating_recovery.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:266: in scenario
+    async with actual_initial_case(initial_inputs, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:587: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:848: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:505: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:692: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:426: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:700: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:362: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:2792: in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+src/trader/adapters/paper/venue.py:337: in _genesis
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3499: in commit
+    saved = await self.owner.run(apply)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:305: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:134: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:118: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3419: in apply
+    methods["before_full"](source, self, proposed, writer)
+src/trader/sys/service/paper_financial_source.py:3350: in before_full
+    _FUNDING["validate"](origin.funding, prepared.cut, max_age_ns=origin.max_age_ns)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.paper_funding.NativePaperFunding object at 0x7a35351de780>
+cut = NativePaperFundingCut(utc_ns=1794486699043819630, mono_ns=8265669300496, forecasts=(PaperFundingForecast(key=Instrumen...), last_rate=Decimal('-0.0002500'), utc_ns=1794486699043819630, source='BINANCE_USD_M_NATIVE_STREAM_AND_SETTLEMENT'),))
+max_age_ns = 4000000000
+
+    def validate(self, cut: NativePaperFundingCut, *, max_age_ns: int) -> None:
+        origin = _OWNER_ORIGIN(self)
+        age = _age(max_age_ns)
+        _pair_classes_current()
+        issued = _ISSUED.get(cut) if type(cut) is NativePaperFundingCut else None
+        if (
+            issued is None
+            or issued.origin is not origin
+            or cut.utc_ns != issued.point.utc_ns
+            or cut.mono_ns != issued.point.mono_ns
+            or type(cut.forecasts) is not tuple
+            or any(type(row) is not PaperFundingForecast for row in cut.forecasts)
+            or tuple(row.model_dump_json().encode("utf-8") for row in cut.forecasts)
+            != issued.forecasts
+            or type(issued.pairs) is not tuple
+            or any(type(pair) is not _PairSeal for pair in issued.pairs)
+            or tuple(pair.key for pair in issued.pairs) != origin.keys
+        ):
+            raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_CUT_REQUIRED")
+        current = _point(origin)
+        for key in origin.keys:
+            _selected_record_body(origin, key, current)
+        if not all(_history_current(origin, pair) for pair in issued.pairs):
+            raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+        # The original cut can be young while the settlement boundary has
+        # already passed. Check the pair at NOW too, without refreshing its
+        # original mark/history reception times or rewriting the issued cut.
+        for key in origin.keys:
+            _forecast(origin, key, current, age)
+        if (
+            not 0 <= current.mono_ns - cut.mono_ns <= age
+            or current.clock_snapshot != issued.point.clock_snapshot
+            or any(
+                _pair_material(origin, pair.key, current) != pair.material for pair in issued.pairs
+            )
+        ):
+>           raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+E           INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":5413278361,"events":[["DRAIN","START",134369106338688,1008270],["BOOTSTRAP","START",134369106338688,3885177989],["FUNDING_REFRESH","START",134369106338688,3932544521],["OWNED_POINT","START",134369106338688,3932879909],["OWNED_POINT","RETURN",134369106338688,3933789376],["HISTORY_IO","START",134369106338688,3934026926],["FAKE_HISTORY_GATE","START",134368253179584,3943525354],["MARK_READ","START",134369106338688,4317158791],["MARK_READ","RETURN",134369106338688,4317200598],["MARK_READ","START",134369106338688,4784856914],["MARK_READ","RETURN",134369106338688,4784880638],["DRAIN","RETURN",134369106338688,4784951509],["FAKE_HISTORY_GATE","RETURN",134368253179584,4785189267],["HISTORY_IO","RETURN",134369106338688,4800920892],["OWNED_POINT","START",134369106338688,4801192276],["OWNED_POINT","RETURN",134369106338688,4802189901],["FUNDING_REFRESH","RETURN",134369106338688,4802411528],["FUNDING_CAPTURE","START",134369106338688,4817813058],["OWNED_POINT","START",134369106338688,4818593773],["OWNED_POINT","RETURN",134369106338688,4820020784],["FUNDING_CAPTURE","RETURN",134369106338688,4822818730],["FUNDING_VALIDATE","START",134369106338688,4853838838],["OWNED_POINT","START",134369106338688,4854588407],["OWNED_POINT","RETURN",134369106338688,4855731325],["FUNDING_VALIDATE","RETURN",134369106338688,4858406286],["FUNDING_VALIDATE","START",134369106338688,5021919819],["OWNED_POINT","START",134369106338688,5022685104],["OWNED_POINT","RETURN",134369106338688,5023822765],["FUNDING_VALIDATE","RETURN",134369106338688,5026693607],["FUNDING_VALIDATE","START",134369106338688,5164390530],["OWNED_POINT","START",134369106338688,5165094939],["OWNED_POINT","RETURN",134369106338688,5165944532],["FUNDING_VALIDATE","RETURN",134369106338688,5169155747],["FUNDING_VALIDATE","START",134369106338688,5192977871],["OWNED_POINT","START",134369106338688,5194707522],["OWNED_POINT","RETURN",134369106338688,5198549937],["FUNDING_VALIDATE","RETURN",134369106338688,5201085743],["FUNDING_VALIDATE","START",134368823588544,5399901378],["OWNED_POINT","START",134368823588544,5400530991],["OWNED_POINT","RETURN",134368823588544,5401515376]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+
+src/trader/sys/service/paper_funding.py:729: PaperFundingUnavailableError
+___ test_cancelled_startup_selector_retains_writer_until_original_quiescence ___
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7a353558e030>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7a35351dc770>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3535703650>
+
+    def test_cancelled_startup_selector_retains_writer_until_original_quiescence(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:
+            async with actual_initial_case(initial_inputs, monkeypatch) as case:
+                before = await physical_census(case)
+                root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
+                binding = case.financial._origin.bound[0]
+                deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                with _hold_original_operating_read() as (entered, release, returned):
+                    operation = asyncio.create_task(
+                        case.runtime.restore_startup_risk(deadline_ns=deadline)
+                    )
+                    draining = None
+                    try:
+                        try:
+                            await asyncio.wait_for(entered.wait(), wait)
+                        except BaseException:
+                            release.set()
+                            await operation  # Preserve an actual early failure, with no orphan Task.
+                            raise
+                        assert len(binding.operating_pending) == 1
+                        retained, (pending, _witness) = next(iter(binding.operating_pending.items()))
+                        assert pending.caller is operation
+                        assert not returned.is_set()
+                        operation.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await operation
+                        assert pending.revoked
+                        assert not retained.done()
+                        assert binding.task is not None
+                        assert binding.task() is retained
+                        assert all(not venue._lock.locked() for venue in binding.venues)
+                        with pytest.raises(
+                            NativePaperFinancialUnavailableError,
+                            match=r"^PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED$",
+                        ):
+                            await case.runtime.restore_startup_risk(deadline_ns=deadline)
+                        draining = asyncio.create_task(case.financial.quiesce_economic())
+                        await asyncio.sleep(0)
+                        assert not draining.done()
+                    finally:
+                        release.set()
+                        if draining is not None:
+                            await asyncio.wait_for(draining, wait)
+                        else:
+                            await asyncio.wait_for(case.financial.quiesce_economic(), wait)
+                    await asyncio.wait_for(returned.wait(), wait)
+                    outcome = await retained
+                    assert type(outcome) is _EconomicOutcome
+                    assert outcome.value is None
+                    assert type(outcome.error) is NativePaperFinancialUnavailableError
+                    assert str(outcome.error) == "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+                await _assert_startup_unchanged(case, before, root, machine)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_operating_recovery.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_operating_recovery.py:317: in scenario
+    async with actual_initial_case(initial_inputs, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:587: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:848: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:505: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:692: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:426: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:700: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:362: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:2727: in bootstrap
+    await _FUNDING["refresh"](
+src/trader/sys/service/paper_funding.py:614: in refresh
+    point = _point(origin)
+            ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+origin = _Origin(source=<trader.admin.ctl.market_source.BinanceMarketSource object at 0x7a3535909cd0>, bundle=<trader.admin.ctl...54e0>, keys=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), history={}, active={}, loop=[])
+
+    def _point(origin: _Origin) -> _Point:
+        _check(origin)
+        root = _NQ_CONTROLLER_CAPTURE(origin.source._controller)
+        held = _CAPTURE(origin.reader._owner)
+        if type(held.snapshot) is not ClockOffsetSnapshot:
+            raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_CLOCK_CHANGED")
+        bracket = _BRACKET(origin.clock)
+        projected = held.snapshot.project_bracket(
+            host_utc_ns=bracket.host_utc_ns,
+            monotonic_before_ns=bracket.monotonic_before_ns,
+            monotonic_after_ns=bracket.monotonic_after_ns,
+        )
+        before, after = projected.before.estimate, projected.after.estimate
+        if (
+            held.source is not VenueId.BINANCE
+            or not projected.selection_stable
+            or not projected.usable_membership_stable
+            or not projected.state_reasons_stable
+            or not before.usable_for_signing
+            or not after.usable_for_signing
+            or before.offset_ns is None
+            or before.offset_ns != after.offset_ns
+            or _CAPTURE(origin.reader._owner) != held
+            or _NQ_CONTROLLER_CAPTURE(origin.source._controller) is not root
+        ):
+>           raise PaperFundingUnavailableError("PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE")
+E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE
+E           INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":3293691958,"events":[["DRAIN","START",134369106338688,64560045],["BOOTSTRAP","START",134369106338688,3173108716],["FUNDING_REFRESH","START",134369106338688,3290873471],["OWNED_POINT","START",134369106338688,3291142532]],"point":{"grade":"MATCHED_ORIGINAL_FAILED_FRAME","thread":134369106338688,"call":1,"clause_line":442,"clause_index":1,"stored":{"source_is_binance":true,"selection_stable":false,"usable_membership_stable":true,"state_reasons_stable":false,"before_usable":false,"after_usable":false,"before_offset_present":false,"offsets_equal":true,"before_sample_age_ns":null,"after_sample_age_ns":null},"actual_returned_root_delta":{"root_delta_complete":false}},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+
+src/trader/sys/service/paper_funding.py:452: PaperFundingUnavailableError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]
+FAILED tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_startup_selector_retains_writer_until_original_quiescence
+2 failed, 2 passed in 124.00s (0:02:04)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T12:28:33.685458+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 275784, "steps": {"snapshot": {"exit": 0, "seconds": 96.2, "tail": "{\"files\": 2566, \"directories\": 203, \"skipped\": 1}", "files": 2566, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 9.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 131.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]", "kind": "failed", "fingerprint": "ebf7e3e83e3bee13f8f24693287ed0def828a9457ee0264105cb8e2a5ab54baa", "lines": ["E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT", "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5413278361,\"events\":[[\"DRAIN\",\"START\",134369106338688,1008270],[\"BOOTSTRAP\",\"START\",134369106338688,3885177989],[\"FUNDING_REFRESH\",\"START\",134369106338688,3932544521],[\"OWNED_POINT\",\"START\",134369106338688,3932879909],[\"OWNED_POINT\",\"RETURN\",134369106338688,3933789376],[\"HISTORY_IO"]}, {"id": "tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_startup_selector_retains_writer_until_original_quiescence", "kind": "failed", "fingerprint": "83ff7bb5b422fd2c0d4abcde60caf49e91c3d668c0f2da87d4d3ea9564782e85", "lines": ["E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE", "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":3293691958,\"events\":[[\"DRAIN\",\"START\",134369106338688,64560045],[\"BOOTSTRAP\",\"START\",134369106338688,3173108716],[\"FUNDING_REFRESH\",\"START\",134369106338688,3290873471],[\"OWNED_POINT\",\"START\",134369106338688,3291142532]],\"point\":{\"grade\":\"MATCHED_ORIGINAL_FAILED_FRAME\",\"thread\":1343"]}], "skips": {}, "skip_ids": {}}}}}

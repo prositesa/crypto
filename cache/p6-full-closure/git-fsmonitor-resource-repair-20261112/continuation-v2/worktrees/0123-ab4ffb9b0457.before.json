@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b7-journal",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.001479800004745,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b7-journal",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.14600890001747757,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-b7-journal'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\codex-p6-b7-journal",
+    "git_dir_id": [
+      6829146060074517327,
+      562949955195327
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b7-journal",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.26069539997843094,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/codex-p6-b7-journal\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-b7-journal\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-b7-journal",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b7-journal",
+    "root_id": [
+      6829146060074517327,
+      281474978484673
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-b7-journal",
+      "HEAD c7cb82db13b3a24c8129724fdee5ee7f8b7a3c52",
+      "branch refs/heads/codex/p6-b7-journal"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\codex-p6-b7-journal",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-b7-journal"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

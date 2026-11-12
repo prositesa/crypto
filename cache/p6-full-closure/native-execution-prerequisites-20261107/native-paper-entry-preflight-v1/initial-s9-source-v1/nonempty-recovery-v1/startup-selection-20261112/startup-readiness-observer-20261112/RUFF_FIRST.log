@@ -1,0 +1,187 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\paper_startup_observation.py:44:5
+   |
+42 |     assert len(candidates) == 1, "original guard condition changed"
+43 |     guard = candidates[0]
+44 |     assert isinstance(guard.test, ast.BoolOp) and isinstance(guard.test.op, ast.Or)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+45 |     assert len(guard.body) == 1 and isinstance(guard.body[0], ast.Raise)
+46 |     refusal = guard.body[0]
+   |
+help: Break down assertion into multiple parts
+   |
+43 |     guard = candidates[0]
+   -     assert isinstance(guard.test, ast.BoolOp) and isinstance(guard.test.op, ast.Or)
+44 +     assert isinstance(guard.test, ast.BoolOp)
+45 +     assert isinstance(guard.test.op, ast.Or)
+46 |     assert len(guard.body) == 1 and isinstance(guard.body[0], ast.Raise)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\paper_startup_observation.py:45:5
+   |
+43 |     guard = candidates[0]
+44 |     assert isinstance(guard.test, ast.BoolOp) and isinstance(guard.test.op, ast.Or)
+45 |     assert len(guard.body) == 1 and isinstance(guard.body[0], ast.Raise)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+46 |     refusal = guard.body[0]
+47 |     assert isinstance(refusal.exc, ast.Call) and len(refusal.exc.args) == 1
+   |
+help: Break down assertion into multiple parts
+   |
+44 |     assert isinstance(guard.test, ast.BoolOp) and isinstance(guard.test.op, ast.Or)
+   -     assert len(guard.body) == 1 and isinstance(guard.body[0], ast.Raise)
+45 +     assert len(guard.body) == 1
+46 +     assert isinstance(guard.body[0], ast.Raise)
+47 |     refusal = guard.body[0]
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\paper_startup_observation.py:47:5
+   |
+45 |     assert len(guard.body) == 1 and isinstance(guard.body[0], ast.Raise)
+46 |     refusal = guard.body[0]
+47 |     assert isinstance(refusal.exc, ast.Call) and len(refusal.exc.args) == 1
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+48 |     assert isinstance(refusal.exc.args[0], ast.Constant) and refusal.exc.args[0].value == word
+49 |     clauses = tuple(first + item.lineno - 1 for item in guard.test.values)
+   |
+help: Break down assertion into multiple parts
+   |
+46 |     refusal = guard.body[0]
+   -     assert isinstance(refusal.exc, ast.Call) and len(refusal.exc.args) == 1
+47 +     assert isinstance(refusal.exc, ast.Call)
+48 +     assert len(refusal.exc.args) == 1
+49 |     assert isinstance(refusal.exc.args[0], ast.Constant) and refusal.exc.args[0].value == word
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\paper_startup_observation.py:48:5
+   |
+46 |     refusal = guard.body[0]
+47 |     assert isinstance(refusal.exc, ast.Call) and len(refusal.exc.args) == 1
+48 |     assert isinstance(refusal.exc.args[0], ast.Constant) and refusal.exc.args[0].value == word
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+49 |     clauses = tuple(first + item.lineno - 1 for item in guard.test.values)
+50 |     refusal_line = first + refusal.lineno - 1
+   |
+help: Break down assertion into multiple parts
+   |
+47 |     assert isinstance(refusal.exc, ast.Call) and len(refusal.exc.args) == 1
+   -     assert isinstance(refusal.exc.args[0], ast.Constant) and refusal.exc.args[0].value == word
+48 +     assert isinstance(refusal.exc.args[0], ast.Constant)
+49 +     assert refusal.exc.args[0].value == word
+50 |     clauses = tuple(first + item.lineno - 1 for item in guard.test.values)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\paper_startup_observation.py:52:5
+   |
+50 |     refusal_line = first + refusal.lineno - 1
+51 |     present = {line for _start, _end, line in code.co_lines()}
+52 |     assert len(set(clauses)) == len(clauses) and set(clauses) <= present
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+53 |     offsets = tuple(
+54 |         item.offset
+   |
+help: Break down assertion into multiple parts
+   |
+51 |     present = {line for _start, _end, line in code.co_lines()}
+   -     assert len(set(clauses)) == len(clauses) and set(clauses) <= present
+52 +     assert len(set(clauses)) == len(clauses)
+53 +     assert set(clauses) <= present
+54 |     offsets = tuple(
+   |
+
+too-many-return-statements: Too many return statements (8 > 6)
+   --> tests\unit\service\test_native_paper_initial_state.py:308:9
+    |
+306 |                 root_pending.pop(row[0], None)
+307 |
+308 |     def line_seen(code: CodeType, line: int) -> None:
+    |         ^^^^^^^^^
+309 |         nonlocal overflow
+310 |         if code is validate_code:
+    |
+
+too-many-branches: Too many branches (15 > 12)
+   --> tests\unit\service\test_native_paper_initial_state.py:308:9
+    |
+306 |                 root_pending.pop(row[0], None)
+307 |
+308 |     def line_seen(code: CodeType, line: int) -> None:
+    |         ^^^^^^^^^
+309 |         nonlocal overflow
+310 |         if code is validate_code:
+    |
+
+complex-structure: `line_seen` is too complex (14 > 12)
+   --> tests\unit\service\test_native_paper_initial_state.py:308:9
+    |
+306 |                 root_pending.pop(row[0], None)
+307 |
+308 |     def line_seen(code: CodeType, line: int) -> None:
+    |         ^^^^^^^^^
+309 |         nonlocal overflow
+310 |         if code is validate_code:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_paper_startup_observation.py:123:101
+    |
+121 |                         matched += 1
+122 |                         # A same-word foreign code and a stale source position cannot join.
+123 |                         foreign = replace(saved, site=replace(site, code=_foreign_same_word.__code__))
+    |                                                                                                     ^^
+124 |                         shifted = replace(saved, site=replace(site, refusal_line=site.refusal_line + 1))
+125 |                         assert not foreign.matches(traceback, caught.value)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\service\test_paper_startup_observation.py:124:101
+    |
+122 |                         # A same-word foreign code and a stale source position cannot join.
+123 |                         foreign = replace(saved, site=replace(site, code=_foreign_same_word.__code__))
+124 |                         shifted = replace(saved, site=replace(site, refusal_line=site.refusal_line + 1))
+    |                                                                                                     ^^^^
+125 |                         assert not foreign.matches(traceback, caught.value)
+126 |                         assert not shifted.matches(traceback, caught.value)
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_paper_startup_observation.py:136:46
+    |
+134 | def test_observer_refuses_changed_guard_before_monitor_registration() -> None:
+135 |     before = tuple(sys.monitoring.get_tool(index) for index in range(6))
+136 |     with pytest.raises(AssertionError, match="^original guard condition changed$"):
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+137 |         original_failure_site(_original_refusal, "value > 0 or enabled", _WORD)
+138 |     assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\service\test_paper_startup_observation.py:143:5
+    |
+141 |   def test_nonprimitive_facts_remain_unknown_and_preserve_original_error() -> None:
+142 |       site = original_failure_site(_original_refusal, _CONDITION, _WORD)
+143 | /     with _observe(site, lambda _frame: {"forbidden_live_object": object()}) as captured:
+144 | |         with pytest.raises(ValueError, match="^" + _WORD + "$"):
+    | |________________________________________________________________^
+145 |               _original_refusal(-1, False)
+146 |       assert captured == []
+    |
+help: Combine `with` statements
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\service\test_paper_startup_observation.py:145:35
+    |
+143 |     with _observe(site, lambda _frame: {"forbidden_live_object": object()}) as captured:
+144 |         with pytest.raises(ValueError, match="^" + _WORD + "$"):
+145 |             _original_refusal(-1, False)
+    |                                   ^^^^^
+146 |     assert captured == []
+    |
+
+Found 13 errors.
+[*] 5 fixable with the `--fix` option.

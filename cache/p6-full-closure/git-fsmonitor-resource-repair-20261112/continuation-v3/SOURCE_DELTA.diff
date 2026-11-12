@@ -1,0 +1,71 @@
+--- v2
++++ v3
+@@ -13,7 +13,7 @@
+ ROOT = Path("C:/Users/NSDAA/CRYPTO")
+ COMMON = (ROOT / ".git").resolve(strict=True)
+ BASE_EVIDENCE = ROOT / ".cache/p6-full-closure/git-fsmonitor-resource-repair-20261112"
+-EVIDENCE = BASE_EVIDENCE / "continuation-v2"
++EVIDENCE = BASE_EVIDENCE / "continuation-v3"
+ CLAIM = "1a08f56c650e26c91784c969f7474d879bc4934a"
+ MAX_WORKERS = 4
+ MAX_ROUNDS = 3
+@@ -163,7 +163,7 @@
+             effects.append(accepted(command(path, ["config", "--worktree", "--replace-all", "core.fsmonitor", "false"])))
+         # Git addresses this verified worktree's daemon; never enumerate or signal PIDs.
+         if daemon_before["exit"] == 0:
+-            effects.append(accepted(command(path, ["fsmonitor--daemon", "stop"])))
++            effects.append(accepted(command(path, ["fsmonitor--daemon", "stop"], 60.0)))
+         save(receipt_key + ".effect.json", {"identity": before, "effects": effects})
+         final_values, final_config = config(path, "--worktree", "core.fsmonitor")
+         if final_values != (["false"] if overrides else []):
+@@ -215,23 +215,16 @@
+ 
+ 
+ def retained_successes() -> list[dict[str, object]]:
+-    expected = {'worktrees/0002-a46d105cef53.after.json': '1116634cefc9fa08e2600f0a3a892ade26ec95733b14c2c2361f83ea49469b2d', 'worktrees/0003-2333f67fe337.after.json': '7aa9a92b921ab50b6b87ed1d41f368a5de0980fde017a742d8da19a313a236d3', 'worktrees/0001-4de0c5ae5c8c.after.json': '59393b4ea1af642cfa00f6ee233309d88da209017c1bb06a9193b024fb4a2c1b', 'worktrees/0000-32d84ef57596.after.json': 'd9ba82d1c7e58365eb3afb23aff73389f0c4192ce8bead63df62851088533320', 'worktrees/0005-e348fd3aef91.after.json': '2deeb00d99944aae781d42f83170e11d8338a508696251b37f7a57052a1ac311', 'worktrees/0006-bed6ee324020.after.json': '1a4f7256e260055589b23a97911947e83c8f0ed19c693dbabf7fc87a69c6cbfc', 'worktrees/0004-823df005def6.after.json': '364aa910225f7cb39206e5ff58d562a0d6cf1913ca08bb791b41eef6c586c29a', 'worktrees/0007-dad60e63c3a4.after.json': '720f9fad81e12301c8090bd441d642e67654ba3dff49e7f5225acbaae65f7868', 'worktrees/0009-1c55384077f3.after.json': '36d788e89fe6371a7291acd7f886259d8de285b88a66c9b9b964674ea2c8c4c6', 'worktrees/0010-320464d8a8c5.after.json': '2ea7b216a2bc87bce02731755ddc6fab1d5231d68514412f79e64c9fc5542d11'}
+-    raw = (BASE_EVIDENCE / "ROUND_1_RESULT.json").read_bytes()
+-    if digest(raw) != "cc8aff83943033651d637cc77ab693f2459aa076cd6bf009bb0c73fb44db434e" or digest((BASE_EVIDENCE / "REPAIR_RESULT.json").read_bytes()) != "bbb1da9b2e14ea9971c026a45dba8940352654e2b2d986f83642c5487a5aff7a":
+-        raise RuntimeError("ORIGINAL_PARTIAL_RESULT_CHANGED")
+-    rows = [row for row in json.loads(raw)["rows"] if row["status"] == "DISABLED_AND_OWN_DAEMON_STOPPED"]
+-    if len(rows) != 10 or {row["receipt"] for row in rows} != set(expected):
+-        raise RuntimeError("EXACT_ORIGINAL_TEN_RESULTS_REQUIRED")
+-    for row in rows:
+-        receipt = (BASE_EVIDENCE / row["receipt"]).read_bytes()
+-        if digest(receipt) != expected[row["receipt"]]:
+-            raise RuntimeError("ORIGINAL_WORKTREE_RECEIPT_CHANGED")
+-        value = json.loads(receipt)
+-        if value["daemon_after"]["exit"] != 1 or value["effective_after"]["stdout"].strip() != "false":
+-            raise RuntimeError("ORIGINAL_COMPLETE_DISABLE_REQUIRED")
+-        if value["identity_after"]["common_git_dir"] != str(COMMON):
+-            raise RuntimeError("ORIGINAL_CANONICAL_OWNERSHIP_REQUIRED")
+-        row = dict(row)
++    raw = (EVIDENCE / "RETAINED_428.json").read_bytes()
++    if digest(raw) != "75b0a11b23bfddaf26e02526ea3462b1af929c81962dcf97a6c08e46f15f65d0":
++        raise RuntimeError("EXACT_RETAINED_428_REQUIRED")
++    retained = json.loads(raw)
++    for relative, expected in retained["proof_inputs"].items():
++        if digest((BASE_EVIDENCE / relative).read_bytes()) != expected:
++            raise RuntimeError("ORIGINAL_RESULT_OR_POSTCHECK_CHANGED")
++    rows = retained["rows"]
++    if len(rows) != 428 or len({row["key"] for row in rows}) != 428:
++        raise RuntimeError("ORIGINAL_COMPLETION_KEYS_REQUIRED")
+     return rows
+ 
+ 
+@@ -270,12 +263,14 @@
+     clean = not STOP.is_set() and not remaining and current == ["false"] and not TIMED_OUT_CHILDREN
+     result = {
+         "status": "ALL_CURRENT_REGISTERED_WORKTREES_REPAIRED" if clean else "HOLD_PARTIAL",
+-        "retained_original_completed": 10,
++        "retained_original_completed": 428,
+         "completed": len(completed), "attempted": len(history), "final_registered": len(final_records),
+         "before_daemon_running_count": sum(bool(row["before_running"]) for row in history),
+         "explicit_override_count": sum(bool(row["explicit_override"]) for row in history),
+         "canonical_after": after_config, "remaining": remaining,
+-        "failures": [row for row in history if row["status"] != "DISABLED_AND_OWN_DAEMON_STOPPED"],
++        "failures": [row for row in history if row["status"] not in {"DISABLED_AND_OWN_DAEMON_STOPPED", "TARGET_GOAL_VERIFIED_POST_TIMEOUT"}],
++        "completed_current_registered": sum(str(row["key"]) in completed for row in final_records),
++        "completed_no_longer_registered": [row["path"] for key, row in completed.items() if key not in {str(item["key"]) for item in final_records}],
+         "timed_out_owned_git_pids_not_killed": [p.pid for p in TIMED_OUT_CHILDREN],
+         "no_source_index_or_worktree_deletion": True, "no_product_causality_claim": True,
+         "no_process_kills_or_sync_lock_actions": True,

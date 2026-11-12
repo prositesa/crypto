@@ -1,0 +1,12 @@
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:673:24
+    |
+671 |         pytest.fail("FIFO must be refused before caller access")
+672 |     assert len(observed) == 1
+673 |     with pytest.raises(OSError) as closed:
+    |                        ^^^^^^^
+674 |         os.fstat(observed[0])
+675 |     assert closed.value.errno == errno.EBADF
+    |
+
+Found 1 error.

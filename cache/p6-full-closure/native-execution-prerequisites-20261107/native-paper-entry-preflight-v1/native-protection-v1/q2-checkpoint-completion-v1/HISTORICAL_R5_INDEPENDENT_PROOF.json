@@ -1,0 +1,35 @@
+{
+  "format": "root.q2-historical-r5-independent-proof.v1",
+  "base_commit": "7d544be380335dcde930b99e447e2a775044a591",
+  "base_source_sha256": "db9a1ed2af2da1da2e870db331b12c135d9d6ec5d7a5f1f28ff50994be7fbbc6",
+  "inputs": {
+    "FROZEN_HISTORICAL_R5.json": "03893b7ee6642af7ecb31d96f4a0ef8cc7cebcc6dc465a7ca05501da9c8f10f0",
+    "HISTORICAL_PENDING_SPLIT_R5.patch": "388060c99703983b6d18484072414d6359d70f904b7b4c293fd7817799078907",
+    "HISTORICAL_PENDING_SPLIT_R5_PROOF.json": "21f805e479a6d1873423ed19bdf261ed342830e568a329bfa68ecc6757558f7d",
+    "HISTORICAL_R5_OPEN_DEPENDENCIES.json": "b47c66d49aa1314344eb43e03e2283741c4aac3ed241c7fd5f16343bbf68757a",
+    "historical-r5-shadow/src/trader/store/repos/paper_protection.py": "0048efd06cf16edbaf5e946e56f620856f6d68bc80b6f32eaf9433143f7eec92",
+    "historical-r5-shadow/tests/unit/store/test_paper_protection_history.py": "7717300ac7f2f96ce5786313c8b1282dd17898064010fcf8fd70c4bb8bbf284d"
+  },
+  "changed_original_functions": [
+    "_capture_protection_origin",
+    "check_checkpoint",
+    "checkpoint_completion_candidate",
+    "capture_delivery_protection_origin",
+    "publish_checkpoint",
+    "check_system_origin"
+  ],
+  "added_functions": [
+    "_protection_observation_at",
+    "_protection_origin_at",
+    "_protection_pending_origin"
+  ],
+  "29_original_function_AST_held": true,
+  "all_original_classes_AST_held": true,
+  "original_plan_approval_first_fill_reservation_current_fills_and_return_tail_AST_exact": true,
+  "five_historical_callsite_AST_inverses_exact_after_removing_only_current_head_checks_origin_call_change_and_candidate_pending_check": true,
+  "original_public_capture_and_closure_consumption_helpers_unchanged": true,
+  "new_literal_cases": 7,
+  "reserved_request_parameter_absent": true,
+  "runtime": "ALL7_UNRUN",
+  "tests_imported_or_executed": false
+}

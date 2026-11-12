@@ -1,0 +1,61 @@
+{
+  "claim": "746ac56be1ca7c673ca2a852c946939ab017e0c1",
+  "design_sha256": "71695db12fe71e5204a11725688c5d50816da3d9126eabc929805b2f63e0695a",
+  "model_original_sha256": "10cc78e7178c14772ec564e65018193f9371eb2a842027f2a8e9e6f78e22f6de",
+  "model_data_sha256": "96c562ce50b7fb4ebf4bb28adee626a624aadcc10cee6b4aae808c22227569f3",
+  "all_original_function_and_class_AST_exact": true,
+  "all20_control_method_AST_exact": true,
+  "model_whole_inverse_exact": true,
+  "module_only_replacements": [
+    [
+      "R = Path(\"C:/Users/NSDAA/CRYPTO\")",
+      "R = Path(__file__).resolve().parent"
+    ],
+    [
+      "REL = \".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/resolver-only-v1/native-transport-v3-6c8\"",
+      "REL = \".\""
+    ],
+    [
+      "B = Path(\"\\\\\\\\?\\\\\"+str(R/REL))",
+      "B = R"
+    ],
+    [
+      "H=load(\"transport_host_DRAFT.py\")",
+      "H=load(\"transport_host_DRAFT.py\")\n# Model-only fixture locations; all operational helper bytes stay original.\nH.R = R\nH.BASE = R / H.REL\nH.CLI = R / \"sync_state_original_3a8.py\""
+    ]
+  ],
+  "data_inputs": {
+    "native_maintenance_DRAFT.py.txt": {
+      "target": "native_maintenance_DRAFT.py",
+      "sha256": "c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084",
+      "bytes": 24210
+    },
+    "after_file_DRAFT.py.txt": {
+      "target": "after_file_DRAFT.py",
+      "sha256": "0dbc954d13d7adcc9ff22530e01e67af3ab347b0ce66375a43be601b5cbdbd24",
+      "bytes": 8735
+    },
+    "transport_host_DRAFT.py.txt": {
+      "target": "transport_host_DRAFT.py",
+      "sha256": "4fcdc3ad3b37beb88322e8bd476731307c6b2db0b44896c5529cd451e9c0a776",
+      "bytes": 15968
+    },
+    "sync_state_original_3a8.py.txt": {
+      "target": "sync_state_original_3a8.py",
+      "sha256": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+      "bytes": 157000
+    },
+    "check_anyio_transport_preparation.py.txt": {
+      "target": "check_anyio_transport_preparation.py",
+      "sha256": "96c562ce50b7fb4ebf4bb28adee626a624aadcc10cee6b4aae808c22227569f3",
+      "bytes": 24169
+    },
+    "inputs/requirements.lock": {
+      "target": "inputs/requirements.lock",
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "bytes": 8721
+    }
+  },
+  "runtime": "UNRUN_PENDING_LINUX",
+  "strict_typing": "These DATA fixtures are not claimed strict-Mypy-qualified; only the separately typed wrapper is type-checked."
+}

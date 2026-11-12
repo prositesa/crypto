@@ -1,0 +1,131 @@
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -167,6 +167,7 @@
+ from trader_domain.venue_models import VenueOrder, VenueScope
+ 
+ if TYPE_CHECKING:
++    from trader.store.repos.paper_protection import NativePaperProtectionCensus
+     from collections.abc import Callable, Iterable, Mapping
+ 
+     from trader.adapters.paper.venue import PaperVenue
+@@ -678,6 +679,11 @@
+         helpers = (
+             "_original_recovery_math",
+             "_joined_flat_census",
++            "_nonflat_covers",
++            "_nonflat_primary_join",
++            "_nonflat_open_cover",
++            "_nonflat_positions",
++            "_joined_nonflat_census",
+             "_saved_income",
+             "_flow_income",
+             "_income",
+@@ -1061,7 +1067,8 @@
+         history: _NativeFlatHistory,
+         repository: NativePaperRiskRepository,
+     ) -> tuple[
+-        NativePaperMachineSnapshot, tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...]
++        NativePaperMachineSnapshot, tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...],
++        NativePaperProtectionCensus,
+     ]:
+         """Read the complete original committed census; no effect is acknowledged here."""
+         self._check_native_restored_history(writer, history, repository)
+@@ -1093,8 +1100,11 @@
+             elif state not in {"OUTCOME", "NOT_SENT"}:
+                 unresolved.append(key)
+         result = tuple(unresolved)
+-        self._check_native_operating_recovery(writer, history, repository, machine, effects, result)
+-        return machine, effects, result
++        protection = self._read_native_protection_census(writer)
++        self._check_native_operating_recovery(
++            writer, history, repository, machine, effects, result, protection
++        )
++        return machine, effects, result, protection
+ 
+     def _check_native_operating_recovery(
+         self,
+@@ -1104,6 +1114,7 @@
+         expected_machine: NativePaperMachineSnapshot,
+         expected_effects: tuple[PaperPrimaryEffectDebt, ...],
+         expected_unresolved: tuple[DispatchKey, ...],
++        expected_protection: NativePaperProtectionCensus | None = None,
+     ) -> None:
+         """Recheck original physical DATA inside or outside the original FULL transaction."""
+         _native_system_return_owner(self)
+@@ -1132,6 +1143,9 @@
+         # These original selectors are transaction-safe. restore_snapshot,
+         # capture_source and _native_primary_effects are committed-only and
+         # must never be called from this pre-FULL boundary.
++        protection = self._recheck_native_protection_census(writer)
++        if expected_protection is not None and protection != expected_protection:
++            raise RepositoryConflictError("PAPER_RECOVERY_PROTECTION_CENSUS_CHANGED")
+         digest = journal.current_digest(writer)
+         machine = self._capture_machine_pending(writer, digest)
+         effects = journal.primary_effects_pending(writer, publication)
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -177,6 +177,7 @@
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+ if TYPE_CHECKING:
++    from trader.store.repos.paper_protection import NativePaperProtectionCensus
+     from collections.abc import Callable
+ 
+     from trader.execution.engine import ExecEngine
+@@ -3975,6 +3976,7 @@
+             NativePaperMachineSnapshot,
+             tuple[PaperPrimaryEffectDebt, ...],
+             tuple[DispatchKey, ...],
++            NativePaperProtectionCensus,
+         ],
+         before: _Root,
+     ) -> paper_recovery.NativePaperRecoveryCut:
+@@ -3987,7 +3989,7 @@
+         task = asyncio.current_task()
+         if task is None:
+             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+-        writer, machine, effects, unresolved = read_result
++        writer, machine, effects, unresolved, protection = read_result
+         if repository.machine_snapshot() is not machine:
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+@@ -4010,6 +4012,7 @@
+             effects,
+             unresolved,
+             now,
++            protection,
+         )
+         arguments = (
+             self,
+@@ -4132,17 +4135,18 @@
+             NativePaperMachineSnapshot,
+             tuple[PaperPrimaryEffectDebt, ...],
+             tuple[DispatchKey, ...],
++            NativePaperProtectionCensus,
+         ]:
+-            machine, effects, unresolved = _economic_store_method(
++            machine, effects, unresolved, protection = _economic_store_method(
+                 paper, "_read_native_operating_recovery"
+             )(paper, writer, history, repository)
+-            return writer, machine, effects, unresolved
+-
+-        writer, machine, effects, unresolved = await paper.owner.run(read)
++            return writer, machine, effects, unresolved, protection
++
++        writer, machine, effects, unresolved, protection = await paper.owner.run(read)
+         NativePaperFinancialSource._operating_pending_current(self, pending)
+         _economic_originals()
+         return NativePaperFinancialSource._issue_operating_cut(
+-            self, pending, history, (writer, machine, effects, unresolved), before
++            self, pending, history, (writer, machine, effects, unresolved, protection), before
+         )
+ 
+     async def _restore_operating_owned(
+@@ -4287,6 +4291,7 @@
+             captured.observation.machine,
+             captured.observation.pending_effects,
+             captured.observation.unresolved_dispatches,
++            captured.observation.protection,
+         )
+         unit = operations.prepare(captured)
+         raw = canonical_bytes(

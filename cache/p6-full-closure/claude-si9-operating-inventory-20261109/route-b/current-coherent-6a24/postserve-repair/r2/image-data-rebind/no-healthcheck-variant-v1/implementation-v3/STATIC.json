@@ -1,0 +1,103 @@
+{
+  "results": [
+    {
+      "label": "format8",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py"
+      ],
+      "exit": 0,
+      "before": {
+        "scripts/deploy/build_si9b_no_healthcheck.py": "010e797cc98b19c0d96d0657dbc03acb77ec614151129064ae6978937099a77c",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+      },
+      "after": {
+        "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+      },
+      "stdout_sha256": "10869b88a75066aa23546ef1f95fcd4678c3fb92a56ed46ef91688052b67976a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "ruff8",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py"
+      ],
+      "exit": 0,
+      "before": {
+        "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+      },
+      "after": {
+        "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+      },
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "mypy6",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--follow-imports=silent",
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py"
+      ],
+      "exit": 0,
+      "before": {
+        "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+      },
+      "after": {
+        "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+      },
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "mypy-win5",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--platform",
+        "win32",
+        "--follow-imports=silent",
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py"
+      ],
+      "exit": 0,
+      "before": {
+        "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+      },
+      "after": {
+        "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+      },
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtime": "UNRUN"
+}

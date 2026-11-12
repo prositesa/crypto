@@ -1,0 +1,202 @@
+{
+  "actual_failure": {
+    "created_not_started_marker_reported": false,
+    "disposition": "NO_REPLAY_NO_DELETE_NO_START; inspect original prepared-path/extraction-path contract and all dependent consumers before corrected continuation. Existing41mount/4veth/5env prior evidence preserved. No extraction cleanup or empty-directory inference.",
+    "first_requested_role": "trader-si9b-ws",
+    "following_readonly_target_count": 0,
+    "issued_operator_sha256": "81761954422007ca75a6242145671619fef35723d1344c6c55c7fb05eb86a175",
+    "observed_marker": "SI9B_TARGET_COUNT=0",
+    "returned_error": "failure: root-dir /nvme1/test/data/si9b-9d92eeda/ws already exists",
+    "source": "User supplied RouterOS terminal output",
+    "target_healthcheck": "UNMEASURED_NO_TARGETS",
+    "time_recorded": "2026-11-12 13:53 UTC"
+  },
+  "all_original_guards_and_other_bytes_unchanged": true,
+  "authoring_script_sha256": "3033be1033cbed7fbe3e3a4eb885323bc125b4d4e5bb21a6f94aec3a927de518",
+  "claim": "a8f9cbc679b66c68e2c403bec983dff13741ac3a",
+  "extraction_leaf_paths": [
+    "nvme1/test/data/si9b-9d92eeda/probe/rootfs",
+    "nvme1/test/data/si9b-9d92eeda/sbox/rootfs",
+    "nvme1/test/data/si9b-9d92eeda/ws/rootfs",
+    "nvme1/test/data/si9b-9d92eeda/wsx/rootfs"
+  ],
+  "four_add_lines_only_root_dir_suffix": true,
+  "four_explicit_leaf_absence_guards_before_all_adds": true,
+  "guard_lines": [
+    "  :if ([:len [/file/find where (name=\"nvme1/test/data/si9b-9d92eeda/ws/rootfs\" or name=\"/nvme1/test/data/si9b-9d92eeda/ws/rootfs\")]] != 0) do={ :error \"SI9B_EXTRACTION_LEAF_ALREADY_EXISTS ws\" }",
+    "  :if ([:len [/file/find where (name=\"nvme1/test/data/si9b-9d92eeda/wsx/rootfs\" or name=\"/nvme1/test/data/si9b-9d92eeda/wsx/rootfs\")]] != 0) do={ :error \"SI9B_EXTRACTION_LEAF_ALREADY_EXISTS wsx\" }",
+    "  :if ([:len [/file/find where (name=\"nvme1/test/data/si9b-9d92eeda/sbox/rootfs\" or name=\"/nvme1/test/data/si9b-9d92eeda/sbox/rootfs\")]] != 0) do={ :error \"SI9B_EXTRACTION_LEAF_ALREADY_EXISTS sbox\" }",
+    "  :if ([:len [/file/find where (name=\"nvme1/test/data/si9b-9d92eeda/probe/rootfs\" or name=\"/nvme1/test/data/si9b-9d92eeda/probe/rootfs\")]] != 0) do={ :error \"SI9B_EXTRACTION_LEAF_ALREADY_EXISTS probe\" }"
+  ],
+  "not_run": [
+    "RouterOS",
+    "SSH",
+    "native",
+    "tests",
+    "deploy",
+    "image build",
+    "prepare",
+    "delete",
+    "operator",
+    "rollback"
+  ],
+  "original_accepted_kits_function_unchanged": true,
+  "original_inputs": {
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\ACTUAL-SI9B-PREPARE1D-ARM-A\\ROOT_ACTUAL_O0_RESULT.json": {
+      "bytes": 2126,
+      "sha256": "e15aacdf9a32605f968dc3c1af02464c4418e84ad2cba9a58f5b90720a41a25e"
+    },
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\ACTUAL-SI9B-PREPARE1D-ARM-A\\archive\\router-result.json": {
+      "bytes": 14882,
+      "sha256": "3c971aa877e5c6c9898956632af3705be2c3bc937b3dd22a904ce02dd3d3ec3f"
+    },
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\partial-first-mount-20261112\\continuation-v1\\stopped-v2\\03-stopped-containers.rsc": {
+      "bytes": 14851,
+      "sha256": "81761954422007ca75a6242145671619fef35723d1344c6c55c7fb05eb86a175"
+    },
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\partial-first-mount-20261112\\continuation-v1\\stopped-v2\\USER_FIRST_ADD_REFUSAL.json": {
+      "bytes": 781,
+      "sha256": "dca30e31b2967d1a9362cfee8698d0fb7af8625e57b33dc9aa0080fb6446917e"
+    },
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\root-kit-tagfix-1d1d08a8\\09-rollback.rsc": {
+      "bytes": 72775,
+      "sha256": "ff619a6ac49c59b95763e96040009291270255ee73498d1875c008c937d7376f"
+    },
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\source-1d1d08a8\\NATIVE_TABLES.json": {
+      "bytes": 9159,
+      "sha256": "50319d8aa86dafdda44ed8608a8bdddd2b947d4c5f5d71c2acab346c0f79949b"
+    },
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\source-1d1d08a8\\scripts\\linux_si9_root_control.py": {
+      "bytes": 97637,
+      "sha256": "704ecd32e8e6448d74562569ef85637acbfdd445392ed04e1a6bd26a9722d114"
+    },
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\source-1d1d08a8\\tests\\unit\\deploy\\test_si9_route_b_controls.py": {
+      "bytes": 241215,
+      "sha256": "c788d88fc75de6063faf17bfefb5c4235469102e90af7b4389f37647f1d49e7b"
+    },
+    ".cache\\p6-full-closure\\claude-si9-operating-inventory-20261109\\route-b\\current-coherent-6a24\\postserve-repair\\r2\\image-data-rebind\\stage1-actual-u0-prepared-9d92eeda\\01-setup.rsc": {
+      "bytes": 15257,
+      "sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb"
+    }
+  },
+  "original_parent_capsules_unchanged": {
+    "nvme1/test/data/si9b-9d92eeda": [
+      66304,
+      27399953,
+      16877,
+      0,
+      0,
+      7,
+      4096,
+      1794359716319873350,
+      1794359716319873350
+    ],
+    "nvme1/test/data/si9b-9d92eeda/layers": [
+      66304,
+      27399958,
+      16877,
+      0,
+      0,
+      2,
+      4096,
+      1794359716319873350,
+      1794359716319873350
+    ],
+    "nvme1/test/data/si9b-9d92eeda/probe": [
+      66304,
+      27399957,
+      16877,
+      0,
+      0,
+      2,
+      4096,
+      1794359716319873350,
+      1794359716319873350
+    ],
+    "nvme1/test/data/si9b-9d92eeda/sbox": [
+      66304,
+      27399956,
+      16877,
+      0,
+      0,
+      2,
+      4096,
+      1794359716319873350,
+      1794359716319873350
+    ],
+    "nvme1/test/data/si9b-9d92eeda/ws": [
+      66304,
+      27399954,
+      16877,
+      0,
+      0,
+      2,
+      4096,
+      1794359716319873350,
+      1794359716319873350
+    ],
+    "nvme1/test/data/si9b-9d92eeda/wsx": [
+      66304,
+      27399955,
+      16877,
+      0,
+      0,
+      2,
+      4096,
+      1794359716319873350,
+      1794359716319873350
+    ]
+  },
+  "original_stage1": {
+    "01_sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+    "manifest_sha256": "f4b8ae916c4d503ae03174aba8c679def5112b445cce655159afd69b794fad2f",
+    "unchanged_before_after": true
+  },
+  "outputs": {
+    "03-stopped-containers.rsc": {
+      "bytes": 15673,
+      "sha256": "885efc905a3103931ccca37f2e6a54b67b134bc2df3eeac3377c88ebcb907176"
+    },
+    "09-rollback.rsc": {
+      "bytes": 72799,
+      "sha256": "073e143067801523c44fb0775219b9e2afa9578979d3c96b6e01015224424a3e"
+    }
+  },
+  "owned_record": {
+    "id": [
+      66304,
+      27399959,
+      33024,
+      0,
+      0,
+      1,
+      3346,
+      1794359716319873350,
+      1794359716319873350
+    ],
+    "sha256": "445472ee41841ac50cc2ada4a3d14bb9d84365dc68ef39e6946822d9f48f8462",
+    "source": "original O0 archive; no current native read or modification"
+  },
+  "prepared_parent_extraction_leaf_sets_disjoint": true,
+  "prepared_parent_paths": [
+    "nvme1/test/data/si9b-9d92eeda",
+    "nvme1/test/data/si9b-9d92eeda/layers",
+    "nvme1/test/data/si9b-9d92eeda/probe",
+    "nvme1/test/data/si9b-9d92eeda/sbox",
+    "nvme1/test/data/si9b-9d92eeda/ws",
+    "nvme1/test/data/si9b-9d92eeda/wsx"
+  ],
+  "rollback_exact_expression_delta": [
+    [
+      "(\"nvme1/test/data/si9b-9d92eeda/\" . $n)",
+      "(\"nvme1/test/data/si9b-9d92eeda/\" . $n . \"/rootfs\")"
+    ],
+    [
+      "(\"/nvme1/test/data/si9b-9d92eeda/\" . $n)",
+      "(\"/nvme1/test/data/si9b-9d92eeda/\" . $n . \"/rootfs\")"
+    ]
+  ],
+  "status": "SOURCE_ONLY_CANDIDATE_NOT_RELEASED",
+  "whole_inverse03_exact": true,
+  "whole_inverse09_exact": true
+}

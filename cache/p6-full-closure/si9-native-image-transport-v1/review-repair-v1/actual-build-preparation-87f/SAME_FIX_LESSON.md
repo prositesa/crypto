@@ -1,0 +1,1 @@
+When rebinding an operational preparation, validate the full nested current-path map, including result/receipt retrieval, against the same actual carrier and label. Checking argv and source head alone is insufficient. Preserve stale unexecuted preparation, correct only those mappings and dependent pins, and never rerun unchanged product tests to repair workflow metadata.

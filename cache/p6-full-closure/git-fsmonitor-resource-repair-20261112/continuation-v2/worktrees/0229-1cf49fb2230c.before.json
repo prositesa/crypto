@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-arm-installed-role",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.7515636000025552,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-arm-installed-role",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.10584299999754876,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-arm-installed-role'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\p6-arm-installed-role",
+    "git_dir_id": [
+      6829146060074517327,
+      1970324841210122
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-arm-installed-role",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.1453343000030145,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/p6-arm-installed-role\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-arm-installed-role\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-arm-installed-role",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-arm-installed-role",
+    "root_id": [
+      6829146060074517327,
+      562949957656845
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-arm-installed-role",
+      "HEAD def99b3c154b0f919434a76ac99a2331dc47e1b5",
+      "branch refs/heads/codex/p6-arm-installed-role-control"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\p6-arm-installed-role",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-arm-installed-role"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

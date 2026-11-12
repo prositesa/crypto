@@ -1,0 +1,84 @@
+{
+  "format": "trader.source-review.r6-receiver-lifetime.v1",
+  "status": "OPEN1_SOURCE_ONLY",
+  "source_head": "4744c446b4d7c35f43c442f27c2552589dc62662",
+  "source_inputs": {
+    "src/trader/sys/service/paper_protection.py": {
+      "sha256": "29df394280f9f5e35983dfbad43f59631a86aed18dae7060b49c82ff6902955e",
+      "bytes": 16699,
+      "lines": 406
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "sha256": "a38ee425e91841442e46069904f1327cf6e47fcdbd11017729ed97283dfa70eb",
+      "bytes": 66881,
+      "lines": 1683
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "239848d99fc5828cc94a46b347a0370e043f69bd89e1c666260b8349644abe1c",
+      "bytes": 258696,
+      "lines": 5813
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+      "bytes": 46700,
+      "lines": 934
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "bytes": 55313,
+      "lines": 1252
+    },
+    "src/trader/sys/service/retained_job.py": {
+      "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+      "bytes": 5935,
+      "lines": 152
+    }
+  },
+  "design_input": {
+    "path": ".cache/claude-85437152/lanes-20261112/results/p5-stage2-revise5.json",
+    "sha256": "a904fe3678047fd8b12d591d0c3a48e025c6199d81e2d7ae1145f233048abf88",
+    "json_path": "revise6.design_markdown",
+    "sections": "4.5, 4.6",
+    "relevant_section_sha256": "3f2ddc2df6ac31595ae124d1bb13c9989f93aaf51be50719a712bcc0935fdcb4"
+  },
+  "boundary": "Independent source-only downstream R6 lifetime review; no runtime/test/router/SSH/source edits. Current working PFS unrelated 12/1 shim excluded; every citation uses immutable Git 4744.",
+  "finding": {
+    "id": "R6-RECEIVE-MARKET-PHYSICAL-RETURN",
+    "contract": "R-PROD-1: receive_market returns or raises only after every task it created has finished, before the loan owner FIFO barrier and RETURNED/REVOKED transition.",
+    "code": [
+      "paper_protection.py:298-313 creates and retains child; shield protects child but BaseException branch revokes and immediately raises.",
+      "paper_protection_source.py:1372-1379 revoke only records flags; it neither cancels nor joins.",
+      "paper_protection.py:315-337 child still owns begin/event/finish plus retire_stage before pending removal.",
+      "paper_protection_source.py:1342-1369 retire_stage joins owned economic work then submits its own Writer barrier at1354; this cleanup may occur after receive_market has raised.",
+      "paper_protection.py:352-354 done callback observes exceptions only."
+    ],
+    "causal_trace": [
+      "Caller cancellation is delivered while shielded child is unfinished.",
+      "receive_market revokes and raises immediately; owner.pending continues to contain child.",
+      "Loan owner can enqueue/complete its FIFO barrier and retire loan while child is not terminal.",
+      "Child later runs its original finally and can submit Writer cleanup after that barrier; a FIFO barrier is not a producer-termination fence."
+    ],
+    "limit": "This establishes a source lifetime-contract gap, not an observed financial corruption or successful late ACK. Existing revoke/Source validations can refuse economic authority; they do not establish physical child retirement.",
+    "current_owner_disposition": {
+      "outer_caller": "PFS1014-1081 retains _run_market at1061 and shields it1070; external refresh cancellation marks phase revoked1073 and returns while host lives. This supports the intended R6 un-cancelled owner pattern.",
+      "actual_integration": "Immutable4744 has only the receive_market definition, no production callsite in the inspected original Source/Runtime/Service. R6 one-loan host invocation is planned, so its exact cancellation boundary is not an already implemented dominating guarantee.",
+      "shutdown": "PFS4446-4466 quiesce_economic and PPS1382-1411 drain at source close; Service672-733 retains shutdown and drains before provider disposal. These are later global shutdown paths, not mandatory per-call loan return.",
+      "actor_close": "Actor close339-349 drains owner.pending but also closes/revokes whole actor/source; not called by receive_market and not a per-loan join substitute.",
+      "conclusion": "Repair needed for stated unconditional R-PROD-1. Original host shielding should remain: finite external caller return is distinct from owned host/loan completion."
+    }
+  },
+  "smallest_recommendation": [
+    "Keep exact retained _run_market task, existing owner.pending custody, child finally/retire_stage, original deadline and Source guards.",
+    "On receive_market observer failure/cancellation, retain original exception object, revoke admission and join that exact shielded child through its finally before propagating. The join must itself withstand repeated observer cancellation; one extra await shield is insufficient. Do not cancel the child or start a fresh protection/cleanup budget.",
+    "Reuse exact task ownership and original child cleanup; do not call global actor.close/source.quiesce from per-loan path, drop pending records, or treat callback observation/Writer barrier as completion.",
+    "Preserve child cleanup failure in original failure/debt bookkeeping; do not manufacture successful retirement if pending/debt remains. R6 owner then performs its own FIFO barrier and genuine loan state transition and propagates the same original exception.",
+    "Keep future R6 invocation inside original retained host and outside a new observer timeout. Confirm no owned-task cancellation on that path, without using that as waiver for producer method contract."
+  ],
+  "required_causal_controls_unrun": [
+    "Actual owned child pending when caller cancellation arrives: receiver must not return/raise until child finally and Writer cleanup terminal; verify original exception identity and pending retirement.",
+    "Second cancellation during join cannot release original loan early; child is not cancelled and no fresh deadline minted.",
+    "Child error plus physical cleanup completion retains actual error/debt; normal successful path unchanged.",
+    "Integrated genuine R6 host external cancellation remains finite while its owned host/receiver completes; loan RETURNED/REVOKED follows child termination and original Writer barrier, with no post-return child submissions."
+  ],
+  "created_utc": "2026-11-12T21:32:51.999324+00:00"
+}

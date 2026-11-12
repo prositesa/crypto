@@ -1,0 +1,19 @@
+--- tested/checker
++++ current/checker
+@@ -327,10 +327,14 @@
+     proof={"format":"anyio.transport-local-controls.v1","status":"PASS_PREPARATION_ONLY" if result.wasSuccessful() else "FAIL_PREPARATION_ONLY",
+            "tests_run":result.testsRun,"failures":len(result.failures),"errors":len(result.errors),
+            "native_sha256":sha(raw("native_maintenance_DRAFT.py")),"after_sha256":sha(raw("after_file_DRAFT.py")),"host_sha256":sha(raw("transport_host_DRAFT.py")),
+-           "checker_sha256":sha(Path(__file__).read_bytes()),"log_sha256":sha(output.encode()),
++           "checker_sha256":sha(Path(__file__).read_bytes()),
+            "selected":selected,
+            "scope":"Local stdlib/model/refusal controls only; no actual remote/native/runtime acceptance, no real subprocess/signal.","remote_operations":0}
+     stamp=("LOCAL_CONTROLS_REPAIRED" if selected else "LOCAL_CONTROLS") if result.wasSuccessful() else "LOCAL_CONTROLS_FAILED"
++    log_path=OUTPUT/(stamp+".log")
++    with log_path.open("x",encoding="utf-8",newline="") as target:target.write(output)
++    stored_log=log_path.read_bytes()
++    assert stored_log==output.encode("utf-8"), "EXACT_PERSISTED_LOG_BYTES_REQUIRED"
++    proof["log_sha256"]=sha(stored_log)
+     with (OUTPUT/(stamp+".json")).open("x",encoding="utf-8") as target:json.dump(proof,target,indent=2)
+-    with (OUTPUT/(stamp+".log")).open("x",encoding="utf-8") as target:target.write(output)
+     raise SystemExit(0 if result.wasSuccessful() else 1)

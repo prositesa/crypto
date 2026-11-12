@@ -1,0 +1,23 @@
+{
+  "status": "EXPLICIT_OPEN_PRODUCER_AND_V2_COMPLETE_DEPENDENCIES",
+  "R6_review_2_1": {
+    "actual_source": "check_checkpoint_closure -> _checkpoint_row/check_checkpoint requires exact original source_publication_id; _checkpoint_saved requires original chain.latest.sequence < checkpoint.sequence. Later Saved/head intentionally refuses.",
+    "retained_contract": "These full closure/position checks are byte/AST held, not weakened. Historical origin is not evidence of current stop coverage.",
+    "required_shared_source": "paper_risk.py check_primary_effect_completion_v2(row,debt,audit_anchor,audit_payload,*,queries,protection,head_sequence), verify_completion_v2 and COMPLETE enumerator; paper.py original _consume V2 branch. These are not implemented by S0b.",
+    "required_resolution": "Define and authenticate actual historical protection proof for COMPLETE reads after head moves. Original replay-position closure must run only with original checkpoint predecessor publication/Saved; a cached bool or caller PaperProtectionDischarge cannot replace durable re-verification. Any changed V2 proof semantics need Root explicit decision; this packet selects no weaker policy.",
+    "required_causal_acceptance": [
+      "genuine protected fill + verified later QUERY for other effects + checkpoint and V2 completion in same FULL",
+      "later actual MARKET Saved/publication then COMPLETE census/S9 read",
+      "later protection SYSTEM and checkpoint for the same trade, then original full replay/reopen",
+      "tampered checkpoint/Saved/stop/fill/audit/identity refuses with debt retained"
+    ]
+  },
+  "same_FULL_callback": {
+    "actual_R6_signature": "PaperRepository._finish_native_protection_checkpoint_pending(self,writer,checkpoint_event_id:str,captured:object)->None",
+    "original_entry": "_NATIVE_PROTECTION_CHECKPOINT_FINISH defining Store capture with function/code/class/slot/original lifetime fences",
+    "state": "Absent from current base; R4 speculative call excluded from R5. Add exact after-outbox same-FULL call only with actual integrated callback, both candidates and full receipt verification. No fake body/fallback."
+  },
+  "genuine_positive": "Current available fixture reaches real PRIMARY ACKED with no fill and no PROTECT_FILL. Seven tests include MODEL decoder DATA and genuine no-fill refusal only; no fake completed debt or financial closure. Need actual retained filled reception/QUERY + protection producer before live/reopen positives.",
+  "Q1": "Only existing observed.v1 is decoded; QUERY13/known boot and crossboot no-renewal remain separate Root scope.",
+  "coordination": "Shared physical files remain Claude until explicit transfer; current H1-H5 baseline remains single original run; no tests or Git/index performed here."
+}

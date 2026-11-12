@@ -1,0 +1,32 @@
+export const meta = {
+  name: 'si9-route-a-failure-proposals',
+  description: 'Read-only: exact parent-DAC oracle fix and governed failure-layout retirement proposals for the SI9 adv12 native case',
+  phases: [{ title: 'Design', detail: 'one architect, read-only' }],
+}
+const SCHEMA = {
+  type: 'object',
+  properties: {
+    dac_cofactor_fix: { type: 'object', properties: {
+      measured_cause: { type: 'string' }, change: { type: 'string' }, exact_code: { type: 'string' }, new_observation_literal: { type: 'string' }, pins_affected: { type: 'string' }, why_not_weaker: { type: 'string' } },
+      required: ['measured_cause', 'change', 'exact_code', 'new_observation_literal', 'pins_affected', 'why_not_weaker'] },
+    retirement: { type: 'object', properties: {
+      what_is_retained: { type: 'string' }, binding: { type: 'string' }, procedure: { type: 'string' }, refusals: { type: 'string' }, authority: { type: 'string' }, files_and_nodes: { type: 'string' }, report_schema: { type: 'string' } },
+      required: ['what_is_retained', 'binding', 'procedure', 'refusals', 'authority', 'files_and_nodes', 'report_schema'] },
+    other_steps_at_risk: { type: 'array', items: { type: 'string' } },
+    questions_for_root: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['dac_cofactor_fix', 'retirement', 'other_steps_at_risk', 'questions_for_root'],
+}
+phase('Design')
+return await agent(`You are the architect for two bounded proposals. READ ONLY: do not edit, commit, checkout, stash or write anywhere; no Docker, pytest, ssh or router. Read source with "GIT_OPTIONAL_LOCKS=0 git -C C:/Users/NSDAA/CRYPTO show d85690a4d:<path>" (branch claude/p6-si9-init head d85690a4d) and read files under C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/.
+
+CONTEXT. The SI9 route A native case sbox-installed-adv12 (design CLAUDE_SI9_ROUTE_A_DESIGN.json, Root's ACK ROOT_ROUTE_A_DESIGN_ACK.json, implementation SI9_ROUTE_A_IMPL_AND_REVIEW.json; code: tests/unit/deploy/test_si9_native_controls.py with 25 pinned oracle functions, scripts/linux_si9_root_control.py adv12 variant, scripts/linux_gate.py root_role_findings literal) ran natively for the first time on the router test container trader-test (aarch64). Result: ROOT_D856_ACTUAL_ADV12_RESULT.json and raw logs in native-adv12-d856-failure/ (root-role.log, root-role-cleanup.log, creation.json, summary.json, source-guard.json): ROOT_DAC after_drop all five sets zero with initial PRESENT; C-SB-ADV12-1 passed exactly at 848 ms; C-SB-ADV12-2 failed at 2165 ms: serve_sbox exit 78 and the unrestored mount were as expected, BUT literal_data_sb = [EACCES, EACCES] while the oracle expected [ABSENT, ABSENT]: the design's assumed precondition '/data is searchable by DAC-capped Root' is FALSE on trader-test. The oracle child exited; the layout (containing 1011-owned key material from C-SB-ADV12-1) was RETAINED by design with the uncertainty marker, cleanup SBOX_ROLE_CLEANUP_UNCONFIRMED; Root now blocks every further installed-role run on trader-test until disposition.
+
+Root (owner of the harness) asks for, before any further installed case:
+(1) an exact parent-DAC cofactor SOURCE proposal: observe the original UNCAPPED Root metadata absence of the literal /data/sb, /data/si, /data/si-out (lstat ABSENT) BEFORE the DAC drop, and record the actual CAPPED EACCES separately after the drop; the trader-test mount table unchanged; NO weakening of Root's DAC drop; never accept EACCES as absence.
+(2) a concrete governed failure-layout retirement proposal tied to the actual run nonce, creation record and source identity, with no private key byte read and no new authority assumption (no manual chown/adopt/read/recursive cleanup).
+
+DELIVER:
+(1) Read the oracle code around the literal /data lstats (which functions, which step order relative to _adv12_drop_dac, where literal_data_sb/si/si-out are recorded, and every OTHER place that observes paths under /data or the real mount table after the drop, e.g. the C-WS-ADV12-5 counter-control and the IMAGE --serve-* mount observations, which may hit the same EACCES and fail next). Give the exact code change (functions, lines), the new observation literal for root_role_findings and the oracle's own asserts, which pins change (ADV12_ORACLE_AST_SHA256, ADV12_NATIVE_ASSERTIONS, the linux_gate literal) and why it is not weaker. If a later control would now also fail for the same root cause, say so and fix it in the same proposal.
+(2) Read how the harness creates, records and retires the run (run_installed_role, _RoleChildren, _role_cleanup, _adv12_layout_cleanup, _adv12_layout_retire, the uncertainty marker and the laptop-side fence/namespace/remote cleanup in scripts/linux_gate.py: _RootRoleFence, _root_role_capture_namespace, router-clean, the role uncertainty paths) and the actual creation.json/cleanup log. Propose the smallest governed retirement: e.g. a fixed closed recovery step (case or mode) that, as uncapped Root inside trader-test, binds to the exact run name + nonce + creation identity (dev/ino) + source identity recorded in creation.json/the marker, walks ONLY the fixed adv12 layout tree shape the oracle can create (enumerate the exact names from the oracle: data/sb/keys/sbgk/sbgk.key, data/sb/trust/sbgk.identity, any fixed staging names, data/si..., data/si-out...) with O_NOFOLLOW dirfds and lstat, refuses any unexpected name/type/link/nlink>1, unlinks regular files without opening them for reading, rmdirs bottom-up, verifies the layout is empty, then lets the existing cleanup remove the marker; anything unexpected stays retained and reported. State exactly which existing functions it reuses, what new authority it needs (none beyond uncapped Root already used by the harness?), what it must refuse, and its report schema. Also say how the next adv12 run avoids leaving a layout on failure in the first place, if possible without weakening Q9 (e.g. retire the layout inside the oracle child's finally before os._exit, still without reading bytes).
+(3) List any other oracle steps likely to fail natively for a similar unmeasured precondition, and (4) concrete questions for Root. Cite file:line from d85690a4d.`, { label: 'design:si9-adv12-failure', phase: 'Design', schema: SCHEMA })

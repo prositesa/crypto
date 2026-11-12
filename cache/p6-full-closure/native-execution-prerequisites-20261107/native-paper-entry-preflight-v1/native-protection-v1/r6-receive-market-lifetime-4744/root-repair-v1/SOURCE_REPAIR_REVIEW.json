@@ -1,0 +1,25 @@
+{
+  "format": "trader.source-review.r6-retirement-repair.v1",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "prior_finding": "OPEN1_SOURCE_ONLY 919d7567e69988255f8036497f9a88258ee1d1a007e3bbf26cb9f2c698240f1d",
+  "frozen_repair_sha256": "c26c90078ad1be9470b11d9bfe3170c17e70a28815179acb31e87fe681e802c0",
+  "inputs": {
+    "src/trader/sys/service/paper_protection.py": "94dd223ddcb3eff60bac1f671cb3f8be23461331eab1b34ccc84b03243c42742",
+    "tests/unit/service/test_native_protection_market_retirement.py": "89686b5dc0a13791ae1444a63ea422499330b3b1ba705ca544fd17cdf7d89c98"
+  },
+  "proof_sha256": "179835f993e011f6c3a6dada8bb98d54a48f77d06c1daf79d76d577138e87df1",
+  "findings": [],
+  "disposition": [
+    "receive_market retains original BaseException, revokes, and finally joins original child before rethrow; typed InvalidCommit from revocation is preserved as actual owner failure.",
+    "Join repeats shield until exact original task.done(), so repeated observer cancellation cannot retire loan early or cancel child. No new task, uncancel, timer, budget or authority flag.",
+    "Child failure is observed without replacing the original lender error. Existing child finally, pending custody, Writer cleanup and failure/debt bookkeeping remain byte/AST-held. A cancelled child is terminal only after its actual finally.",
+    "Whole original service bytes restore exactly by replacing receive_market and removing additive helper. Original producer declaration automatically captures and validates new helper identity/code/globals.",
+    "Five source controls use actual asyncio tasks/events, covering repeated observer cancellation, original error identity despite failed child, cancelled child cleanup, and already-terminal success/failure. No fabricated financial issuer or loan."
+  ],
+  "limitations": [
+    "All five new runtime cases remain UNRUN; this is source review only, not native qualification.",
+    "Actual R6 Source lending integration, original host lifetime, genuine financial delivery/ACK and phase acceptance remain dependencies.",
+    "Review did not edit product source, execute tests/import product, access router, deploy or release operations."
+  ],
+  "reviewed_utc": "2026-11-12T21:42:01.479977+00:00"
+}

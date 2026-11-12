@@ -1,0 +1,26 @@
+{
+  "status": "SOURCE_FIX_AND_ORIGINAL_BYTES_JOINED_NO_TEST_REPLAY",
+  "failure": "Final receipt join rejected log_sha256 vs raw log bytes",
+  "cause": "Implicit newline translation in Windows text log writer",
+  "original_checker_sha256": "44ed439d9adb325b4b82a5a3c687ecec26e8281ececc13eb845e14bbb0695abf",
+  "current_checker_sha256": "cfb5123a71a1197a30fea4b203f9e53eb7c22b4610e89cd69d0e0e06f2c1d9b4",
+  "fix": "Explicit newline=\"\" on checker log writer; one exact argument only",
+  "exact_inverse": true,
+  "entire_Checks_class_ast_unchanged": true,
+  "logs": {
+    "LOCAL_CONTROLS_FAILED": {
+      "raw_log_sha256": "30c55513d65a625acf9dd6ff762291b5ba749a76b1e0be5b54ea706f6e3b57a7",
+      "logical_lf_sha256": "6eae2de8baa32fd9b335b5895d24645074c4998ad9efbc8b8c98ef51f82381ca",
+      "raw_bytes": 967,
+      "meaning": "Original checker hashed logical LF text but Windows wrote CRLF. Original raw log and receipt remain immutable; current aggregate binds both."
+    },
+    "LOCAL_CONTROLS_REPAIRED": {
+      "raw_log_sha256": "ea7f08a4489128549b2191ce70d084cd236505012b7cf3a2ec8a5668aa2bb381",
+      "logical_lf_sha256": "a981011647458cf02f53326fc67cd03d449cbddc881f7cd7291975141670a5ac",
+      "raw_bytes": 425,
+      "meaning": "Original checker hashed logical LF text but Windows wrote CRLF. Original raw log and receipt remain immutable; current aggregate binds both."
+    }
+  },
+  "current_test_runs_reused": 2,
+  "original_log_and_receipt_bytes_changed": false
+}

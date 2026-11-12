@@ -1,0 +1,35 @@
+{
+  "source": "007e4ba37917227ce4703787a4f39868f33004d2",
+  "tree": "85e65f38e6c27fca665caf44365788df30e9a0f0",
+  "base": "ea90c971733ac2ef1bbdb072aabb7d82b180c3c4",
+  "branch": "codex/p56-gate-failure-progress",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p56-gate-failure-progress",
+  "tracked_count": 2488,
+  "protected_name": {
+    "metadata_rows": [],
+    "physical_access": false
+  },
+  "source_proof_sha256": "5d8057fdf070eafc543b6299c0e88e172bdef3e6728e523759e4bdedc8de5861",
+  "files": {
+    "scripts/linux_gate.py": "83157c264eeb6107d72e9ab3590f5cea938836d4514d72badeb424d90571ff87",
+    "tests/unit/scaffold/test_linux_gate.py": "7aea5f32ea7da002ee6f9311f2e6393b6274f080dbade765bf2880846943c102",
+    "AGENTS.md": "6e238a981087c51d4d1324272be1a4760eceb10a153085e1254373c8e5da1b02",
+    "docs/HANDOFF.md": "31c0ecf8297939dd5fdc3c48107e9ed9cb661ed5054ffef297889388218f78d1",
+    "docs/spec/mistakes-ledger.md": "2fab4e98d24498c2f311e2583c58fa91e7815abe6a264ae7736a9a8b904d9f77"
+  },
+  "static": {
+    "PREP_R2_ruff.json": "665a011610dd693e21628bed25af4dbfb409fea03340db6069c00260b549a7c4",
+    "PREP_R2_format.json": "728a5474cabe54b86acc029a6383127e57b0bc1bf22c6191a8f8df02b11ff077",
+    "PREP_R2_mypy.json": "1b1fed2567018d030a7409da3c8518893b8abbe7ba35dfd2816a4ab642ce6d58"
+  },
+  "literal_selectors": {
+    "tests/unit/scaffold/test_linux_gate.py::test_failure_progress_survives_abort_before_sessionfinish": 4,
+    "tests/unit/scaffold/test_linux_gate.py::test_failure_progress_is_silent_for_pass_or_disabled_plugin": 2,
+    "tests/unit/scaffold/test_linux_gate.py::test_the_plugin_reports_a_real_nested_session": 1
+  },
+  "new_cases": 6,
+  "strengthened_cases": 1,
+  "runtime": "UNRUN",
+  "git_metadata_terminal_note": "Source commit succeeded; subsequent unquoted PowerShell HEAD^{tree} metadata query was refused before Git. This checked argv query is authoritative; no dependent source readiness was inferred from failed shell metadata step.",
+  "next": "Root integrated source review and current tool-derived qualification; author performs no runtime."
+}

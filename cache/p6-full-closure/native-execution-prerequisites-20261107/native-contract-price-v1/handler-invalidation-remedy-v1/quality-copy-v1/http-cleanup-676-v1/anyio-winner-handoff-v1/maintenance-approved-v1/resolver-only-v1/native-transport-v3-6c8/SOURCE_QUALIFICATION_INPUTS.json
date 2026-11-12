@@ -1,0 +1,56 @@
+{
+  "controls": "All20 current Linux controls UNRUN. Old Windows model outcomes remain historical and are not qualification.",
+  "current_facts": {
+    "current_default_pregate": {
+      "exact_status": "TERMINAL_STATIC_ONLY_NO_RUNTIME_READY_OR_PHASE_ACCEPTANCE",
+      "relative_path": "cold-risk-repair-v1/capture-boundary-v1/current-pregate-6c8/RESULT.json",
+      "scope": [
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/deploy/test_brain_worker_parent_death.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_lock.py",
+        "tests/unit/scaffold/test_root_namespace_view.py",
+        "tests/unit/scaffold/test_sync_state.py",
+        "tests/unit/test_laptop_consolidation.py"
+      ],
+      "sha256": "1dd7b75de9cbb63df22014b4ba99558a2276e68e913b2946400564501870bf8d"
+    },
+    "current_full_11_affected": {
+      "exact_status": "GREEN",
+      "relative_path": "cold-risk-repair-v1/capture-boundary-v1/PRE-ANYIO-OBSERVER6C8-A/ROOT_ACTUAL_RESULT.json",
+      "scope": {
+        "base": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+        "delta": false,
+        "required": [
+          "tests/architecture",
+          "tests/safebox/gate/test_si5c_system.py",
+          "tests/unit/deploy/test_brain_worker_parent_death.py",
+          "tests/unit/scaffold/test_linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate_router.py",
+          "tests/unit/scaffold/test_linux_gate_serial.py",
+          "tests/unit/scaffold/test_linux_si9_root_control.py",
+          "tests/unit/scaffold/test_lock.py",
+          "tests/unit/scaffold/test_root_namespace_view.py",
+          "tests/unit/scaffold/test_sync_state.py",
+          "tests/unit/test_laptop_consolidation.py"
+        ]
+      },
+      "sha256": "8d85d343c914372d80b3c85464e816987835d905aa9f891b9fbbf71f006465d5"
+    },
+    "current_observer_source_review": {
+      "exact_status": "CLOSED_0_SOURCE_DIAGNOSTIC_ONLY",
+      "relative_path": "cold-risk-repair-v1/capture-boundary-v1/ROOT_SOURCE_REVIEW.json",
+      "scope": "Two failed cases diagnostic only; no source qualification or underlying risk fix claimed.",
+      "sha256": "3dd58f689d129cc16c2b6e688de99086dbcdbd2a883742fe390c513fc0b3893e"
+    }
+  },
+  "current_source_qualification_file_created": false,
+  "integrated_review_disposition": "Root must bind the accepted integrated review chain. Current observer review explicitly says diagnostic-only; it is not relabelled here.",
+  "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "source_tree": "5ca4f7b21a5bbff2bb03505470eb0e504b066d45",
+  "status": "ROOT_ACCEPTANCE_PENDING; DATA_ONLY_NOT_A_QUALIFYING_RECEIPT"
+}

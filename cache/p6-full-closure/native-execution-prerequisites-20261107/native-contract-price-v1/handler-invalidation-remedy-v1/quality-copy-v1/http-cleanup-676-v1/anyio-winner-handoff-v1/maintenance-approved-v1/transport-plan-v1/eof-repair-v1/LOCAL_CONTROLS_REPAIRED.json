@@ -1,0 +1,18 @@
+{
+  "format": "anyio.transport-local-controls.v1",
+  "status": "PASS_PREPARATION_ONLY",
+  "tests_run": 2,
+  "failures": 0,
+  "errors": 0,
+  "native_sha256": "a01260210598e8ce64eb4c1ef8c3596c4d8421c45577ba8e5c4b5ad1c17942f0",
+  "after_sha256": "c0296491578e23f9b2c669998d01d801b027c426de36cf0ed25b7fceba7772b1",
+  "host_sha256": "7b1fa42f60e2174eceec367f8d2c9ecef09d0ed96f62727dec08a41ac467293d",
+  "checker_sha256": "44ed439d9adb325b4b82a5a3c687ecec26e8281ececc13eb845e14bbb0695abf",
+  "log_sha256": "a981011647458cf02f53326fc67cd03d449cbddc881f7cd7291975141670a5ac",
+  "selected": [
+    "test_original_resolution_missing_eof_holds_and_refuses_cleanup",
+    "test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes"
+  ],
+  "scope": "Local stdlib/model/refusal controls only; no actual remote/native/runtime acceptance, no real subprocess/signal.",
+  "remote_operations": 0
+}

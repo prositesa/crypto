@@ -1,0 +1,42 @@
+{
+  "format": "q3.private-count-caller-whole-text-inverse.v1",
+  "original_path": "_wf/codex-01a187fc/run_current_source_pregate.py",
+  "original_sha256": "64bf271af7a5d05169592e738d9430ad5407606b3bd06fa9d61282610ce78714",
+  "current_path": "_wf/codex-01a187fc/run_q3_current_source_pregate_2579_20261112.py",
+  "current_sha256": "2d403a3adb78b82a9f509dd90d06d48bbd4aea2ef55491861057ec2efae2993f",
+  "exact_whole_text_inverse": true,
+  "only_substitutions": [
+    [
+      "expected_count in {2487, 2488, 2512, 2564, 2566}",
+      "expected_count in {2487, 2488, 2512, 2564, 2566, 2579}"
+    ],
+    [
+      "expected_count in {2564, 2566}",
+      "expected_count in {2564, 2566, 2579}"
+    ]
+  ],
+  "diff": [
+    "--- original64bf",
+    "+++ private2579",
+    "@@ -24,7 +24,7 @@",
+    " assert re.fullmatch('[0-9a-f]{40}', HEAD) and re.fullmatch('[0-9a-f]{40}', TREE)",
+    " assert re.fullmatch('[a-z0-9-]+', work_name)",
+    " expected_count = int(count_text)",
+    "-assert expected_count in {2487, 2488, 2512, 2564, 2566}",
+    "+assert expected_count in {2487, 2488, 2512, 2564, 2566, 2579}",
+    " N = extended_io(R / evidence_rel, R / '.cache/p6-full-closure')",
+    " F = R / '.claude/worktrees' / work_name",
+    " T = R / '_wf/claude-85437152/pregate.py'",
+    "@@ -65,7 +65,7 @@",
+    "         assert stage == '0'",
+    "         index[name.decode('utf-8')] = {'mode': mode, 'git_blob': oid}",
+    "     assert entries == index and len(entries) == expected_count",
+    "-    assert (PROTECTED in entries) is (expected_count in {2564, 2566})",
+    "+    assert (PROTECTED in entries) is (expected_count in {2564, 2566, 2579})",
+    "     rows = {}",
+    "     for name, item in entries.items():",
+    "         if name == PROTECTED:"
+  ],
+  "guards": "No override of canonical pregate, source identity, metadata count, public physical capture or excluded protected-name handling. Shared canonical scripts untouched.",
+  "native": "No native caller constructed/executed. Prepared argv remains original845 receipt wrapper; its public/protected snapshot and outer capture admission remain Root release requirements."
+}

@@ -1,0 +1,75 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_937ae94a-4e2-29",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.158608700003242,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_937ae94a-4e2-29",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 1,
+    "seconds": 0.2636112000036519,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-29'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\wf_937ae94a-4e2-29",
+    "git_dir_id": [
+      6829146060074517327,
+      16888498602912941
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_937ae94a-4e2-29",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.27385499997762963,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/wf_937ae94a-4e2-29\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-29\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-29",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_937ae94a-4e2-29",
+    "root_id": [
+      6829146060074517327,
+      9288674231963974
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-29",
+      "HEAD 715900d76001902193533e55603a92724bd564ae",
+      "branch refs/heads/worktree-wf_937ae94a-4e2-29",
+      "locked claude agent wf_937ae94a-4e2-29 (pid 1860)"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\wf_937ae94a-4e2-29",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-29"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

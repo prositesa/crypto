@@ -1,0 +1,149 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `C901`, `PLR0912`, `PLR0915`)
+   --> src\trader\store\repos\paper_protection.py:163:33
+    |
+163 | def capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Keep same-Writer ancestry/census and complete-fill joins together.
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+164 |     paper: PaperRepository,
+165 |     writer: WriterConnection,
+    |
+help: Remove unused `noqa` directive
+    |
+162 |
+    - def capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Keep same-Writer ancestry/census and complete-fill joins together.
+163 + def capture_protection_origin(
+164 |     paper: PaperRepository,
+    |
+
+typing-only-first-party-import: Move application import `trader.sys.service.paper_clock.NativePaperClockBundle` into a type-checking block
+  --> src\trader\sys\service\paper_protection.py:29:44
+   |
+27 | from trader.sys.service import paper_protection_records as records_module
+28 | from trader.sys.service import paper_protection_source as source_module
+29 | from trader.sys.service.paper_clock import NativePaperClockBundle
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^
+30 | from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
+   |
+help: Move into type-checking block
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\sys\service\paper_protection.py:287:17
+    |
+285 |                 or results[0].status not in {ProtectionStatus.VERIFIED, ProtectionStatus.FLAT}
+286 |             ):
+287 |                 raise InvalidCommit("PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+288 |         except BaseException as error:
+289 |             owner.failures.append(error)
+    |
+
+redefined-while-unused: [*] Redefinition of unused `NativePaperRiskRepository` from line 24
+  --> src\trader\sys\service\paper_protection_records.py:63:9
+   |
+61 |     from trader.risk.native_paper import (
+62 |         NativePaperMachineSnapshot,
+63 |         NativePaperRiskRepository,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ `NativePaperRiskRepository` redefined here
+64 |         _NativePaperSystemInput,
+65 |     )
+   |
+  ::: src\trader\sys\service\paper_protection_records.py:24:5
+   |
+22 | from trader.risk.memory_store import InvalidCommit
+23 | from trader.risk.native_paper import (
+24 |     NativePaperRiskRepository,
+   |     ------------------------- previous definition of `NativePaperRiskRepository` here
+25 |     NativePaperSystemPhase,
+26 |     _journal_repository_definition,
+   |
+help: Remove definition: `NativePaperRiskRepository`
+   |
+62 |         NativePaperMachineSnapshot,
+   -         NativePaperRiskRepository,
+63 |         _NativePaperSystemInput,
+   |
+
+runtime-import-in-type-checking-block: Move import `trader.risk.native_paper.NativePaperRiskRepository` out of type-checking block. Import is used for more than type hinting.
+   --> src\trader\sys\service\paper_protection_records.py:63:9
+    |
+ 61 |     from trader.risk.native_paper import (
+ 62 |         NativePaperMachineSnapshot,
+ 63 |         NativePaperRiskRepository,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 64 |         _NativePaperSystemInput,
+ 65 |     )
+    |
+   ::: src\trader\sys\service\paper_protection_records.py:339:36
+    |
+337 |         storage = _runtime_storage(_NATIVE_PAPER_PREPARATION_METADATA, runtime)
+338 |         repository = storage.get("repository")
+339 |         if type(repository) is not NativePaperRiskRepository:
+    |                                    ------------------------- Used at runtime here
+340 |             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_REPOSITORY_REQUIRED")
+341 |         _journal_repository_definition(repository)
+    |
+help: Move out of type-checking block
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\sys\service\paper_protection_source.py:494:101
+    |
+492 |     source, venue = stage.binding.source, operation.binding.venue
+493 |     token, request = operation.token, operation.request
+494 |     if type(token) is not DispatchToken or not isinstance(request, (AlgoRequest, OrderRequest, CancelRequest)):
+    |                                                                                                     ^^^^^^^^^^^
+495 |         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_TYPED_OPERATION_REQUIRED")
+496 |     require_protection_envelope(
+    |
+
+complex-structure: `submit_protection` is too complex (14 > 12)
+   --> src\trader\sys\service\paper_protection_source.py:552:11
+    |
+552 | async def submit_protection(
+    |           ^^^^^^^^^^^^^^^^^
+553 |     source: NativePaperFinancialSource,
+554 |     venue: PaperVenue,
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader\sys\service\paper_protection_source.py:552:11
+    |
+552 | async def submit_protection(
+    |           ^^^^^^^^^^^^^^^^^
+553 |     source: NativePaperFinancialSource,
+554 |     venue: PaperVenue,
+    |
+
+too-many-statements: Too many statements (74 > 50)
+   --> src\trader\sys\service\paper_protection_source.py:552:11
+    |
+552 | async def submit_protection(
+    |           ^^^^^^^^^^^^^^^^^
+553 |     source: NativePaperFinancialSource,
+554 |     venue: PaperVenue,
+    |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> src\trader\sys\service\paper_protection_source.py:733:9
+    |
+731 |               verify_deadline_ms=verify_deadline_ms,
+732 |           )
+733 | /         if desk._covers and desk._covers.get(origin.trade_id) is not None:
+734 | |             if records_module.cover_bytes(desk.cover(origin.trade_id)) != previous[1]:
+    | |______________________________________________________________________________________^
+735 |                   raise InvalidCommit("PAPER_PROTECTION_IN_MEMORY_CHECKPOINT_CHANGED")
+736 |           desk._covers[origin.trade_id] = cover
+    |
+help: Combine `if` statements using `and`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `64` with a constant variable
+  --> src\trader_domain\paper_protection.py:78:51
+   |
+76 |         or data["event_ordinal"] < 0
+77 |         or any(type(data[name]) is not str for name in fields - {"event_ordinal", "outcome_json"})
+78 |         or len(data["primary_publication_id"]) != 64
+   |                                                   ^^
+79 |         or any(c not in "0123456789abcdef" for c in data["primary_publication_id"])
+80 |         or not data["boot_id"]
+   |
+
+Found 11 errors.
+[*] 2 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

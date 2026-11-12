@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/marketdata/test_candle_keeper.py::test_shutdown_retrieves_original_bootstrap_failure_even_if_already_done tests/unit/marketdata/test_candle_keeper.py::test_shutdown_retains_original_read_until_abandoned_despite_repeated_owner_cancel tests/unit/marketdata/test_candle_keeper.py::test_read_completion_observes_an_escaped_owned_fault_once_before_discard tests/unit/marketdata/test_candle_keeper.py::test_shutdown_keeps_a_completed_original_bootstrap_report_and_store_completion
+.....                                                                    [100%]
+5 passed in 2.85s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T12:52:10.812394+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91468, "steps": {"snapshot": {"exit": 0, "seconds": 89.3, "tail": "{\"files\": 2564, \"directories\": 203, \"skipped\": 1}", "files": 2564, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 10.8, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 11.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 5}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-CANDLE-RETIRE5-EE476-X86-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED ee476df3d DIAG-CANDLE-RETIRE5-EE476-X86-A (DIAGNOSTIC, not qualifying)

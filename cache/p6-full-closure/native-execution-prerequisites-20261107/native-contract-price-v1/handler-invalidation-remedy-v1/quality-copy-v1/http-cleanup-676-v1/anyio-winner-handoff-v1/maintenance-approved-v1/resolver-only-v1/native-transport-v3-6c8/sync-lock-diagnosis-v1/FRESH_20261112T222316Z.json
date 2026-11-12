@@ -1,0 +1,40 @@
+{
+  "format": "root.sync-lock-readonly-fresh-diagnosis.v1",
+  "status": "SAME_LIVE_OWNER_PROGRESS_OBSERVED",
+  "prior_sample_sha256": "fda9896689e0cb181e1bab83044684a2c57b025c28365701ac47599854eaebc8",
+  "lock_observed_utc": "2026-11-12T22:23:15.924304+00:00",
+  "owner_observed_utc": "2026-11-12T22:23:16.6118601Z",
+  "lock": {
+    "exists": true,
+    "sha256": "fe2c34fa53c8a348227e1307058f6641a49d1cc5c3031c958dc2e0898bc14e12",
+    "bytes": 102,
+    "mtime_ns": 1794515427695953500,
+    "same_exact_original_bytes": true,
+    "owner_pid": 85640
+  },
+  "owner": {
+    "Pid": 85640,
+    "ParentPid": 87884,
+    "Name": "python.exe",
+    "CreatedUtc": "2026-11-12T20:29:10.9845850Z",
+    "KernelTicks": 752500000,
+    "UserTicks": 977031250,
+    "ReadBytes": 2654056432,
+    "WriteBytes": 2837851,
+    "ReadOps": 218960,
+    "WriteOps": 166
+  },
+  "same_original_process_identity": true,
+  "since_prior_sample_deltas": {
+    "KernelTicks": 184531250,
+    "UserTicks": 751406250,
+    "ReadBytes": 2224382109,
+    "WriteBytes": 0,
+    "ReadOps": 99762,
+    "WriteOps": 0
+  },
+  "CPU_seconds_delta": 93.59375,
+  "limit": "Single exact lock and PID sample only; no child scan or repeated poll. Counters prove live work since prior sample, not sync success or completion.",
+  "next": "Return to Root; preserve live sync and original lock. Conditional free-lock observation preparation not entered. No new actual ACK/binding/intent or SSH/deploy release.",
+  "actions": []
+}

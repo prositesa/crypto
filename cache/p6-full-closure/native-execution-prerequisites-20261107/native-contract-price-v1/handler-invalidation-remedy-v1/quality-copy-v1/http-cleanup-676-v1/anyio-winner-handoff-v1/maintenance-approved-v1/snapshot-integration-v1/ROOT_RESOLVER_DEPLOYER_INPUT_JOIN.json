@@ -1,0 +1,85 @@
+{
+  "time_utc": "2026-11-12T14:34:11.130122+00:00",
+  "status": "EXACT_INPUT_JOIN_NO_SOURCE_OR_RUNTIME_EFFECTS",
+  "parent_audit_sha256": "46be71af56089b503d5d4b1df6e07fb51c8f70ee29e8c312feed0b559b9b09ce",
+  "source_of_ambiguity": "Field original_cli_3a8_sha256 labels governed HOST deployer CLI, not native resolver script. No source repair required for this distinction.",
+  "host_deployer": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-lock3a8-affected-a\\scripts\\sync_state.py",
+    "sha256": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+    "role": "Original sync_state.py loaded by transport_host_DRAFT.py16-17 and45-58; held_lock/make_context/locked_command/governed manifest deploy. Not one of ten native resolver assets."
+  },
+  "native_resolver": {
+    "path": "scripts/lock.py",
+    "source_head": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+    "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+    "bytes": 55848,
+    "git_blob": "0205b4da06e932bb7262dbe7c4d778173fd61f7d",
+    "execution": "native_maintenance_DRAFT.py306-307 executes exact transferred inputs/scripts/lock.py; no3a8 lock.py execution."
+  },
+  "actual_x86_R3": {
+    "input_manifest": ".cache/anyio416-x86-4e84-r3/INPUTS.json",
+    "input_manifest_sha256": "5b7b3ccfbaa2c642958181999604f292bc5c849a0acd68ac5ac600f86b6b0fa4",
+    "result_sha256": "bd45e059a715ed75238e5e11d5b64261bcdc00b8de9cebd7ec4363b6b90f204d",
+    "root_acceptance_sha256": "7697db82a83fdc3eabde91b8077beae72a77dd2ef90150410cfce5bad4f6e1ac",
+    "native_ASSETS_all10_bytes_size_match": true,
+    "asset_rows": {
+      "scripts/lock.py": {
+        "bytes": 55848,
+        "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+        "git_blob": "0205b4da06e932bb7262dbe7c4d778173fd61f7d"
+      },
+      "pyproject.toml": {
+        "bytes": 41197,
+        "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+        "git_blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf"
+      },
+      "requirements.lock": {
+        "bytes": 8721,
+        "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+        "git_blob": "787bb6e9c7b97493082bec3f894b3e64fa9553d3"
+      },
+      "requirements-dev.lock": {
+        "bytes": 13986,
+        "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+        "git_blob": "b9d15d2b3e85f21edc682e904c0fd47634b9f13d"
+      },
+      "deps/locks/core.lock": {
+        "bytes": 5152,
+        "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+        "git_blob": "4a405b63b9802373433d12060c78a2775551abb4"
+      },
+      "deps/locks/dash.lock": {
+        "bytes": 3573,
+        "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+        "git_blob": "8091f3ab19b8ce3c7194c51721f5d62f0643fb6d"
+      },
+      "deps/locks/shim.lock": {
+        "bytes": 6040,
+        "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+        "git_blob": "d5d217b3f2c796b3331c706b5f52395180cd1a80"
+      },
+      "deps/locks/harness.lock": {
+        "bytes": 2681,
+        "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+        "git_blob": "f816303403beb263ddc594ba64da2af8a42f25e1"
+      },
+      "deps/locks/ctl.lock": {
+        "bytes": 1717,
+        "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+        "git_blob": "db8a29317aa7d080d5e03f720110c231c44c3e5d"
+      },
+      "deps/locks/lab.lock": {
+        "bytes": 2097,
+        "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+        "git_blob": "8e18e98aff27d83a359d979ecf2b7672481c5b8d"
+      }
+    },
+    "scope": "Actual originalx86 resolutiononly; result says source_before_after_exact. No ARM/adoption/package qualification inferred."
+  },
+  "preserved_packets": {
+    "EOF_freeze_sha256": "456da7d244e0db9d9b9b3af64ffd7c2f839cdca5bce3a3e6914612d55088c484",
+    "native_helper_sha256": "a01260210598e8ce64eb4c1ef8c3596c4d8421c45577ba8e5c4b5ad1c17942f0",
+    "host_helper_sha256": "7b1fa42f60e2174eceec367f8d2c9ecef09d0ed96f62727dec08a41ac467293d"
+  },
+  "current_assignment": "Root will author narrow3file successor. final_train_prepare performs immutable8ba protection review next. No narrowbranch/source changes by this reviewer."
+}

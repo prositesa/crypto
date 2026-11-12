@@ -1,0 +1,132 @@
+{
+  "time_utc": "2026-11-12T14:33:07.388514+00:00",
+  "status": "READ_ONLY_SOURCE_AUDIT_COMPLETE_ROOT_ACCEPTED_NARROW_SEQUENCE_CLAIM_PENDING",
+  "source_or_branch_or_runtime_changes": false,
+  "current_qualification": {
+    "4e": {
+      "head": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+      "tree": "15aa43d8f78a4cc90d5fbf61d944ce93dea42a7e",
+      "PG_exit": 0,
+      "affected_paths": 208,
+      "PG_sha256": "163844294dac2f1d915722b5603264d304121cc7cbf42d9e80dc2e002460edb0",
+      "saved_log_and_before_after_hashes_validated": true
+    },
+    "eae": {
+      "head": "eae54604ba0a76d98cd2897780d19307d8a01311",
+      "tree": "a3702e0b6a1c4f1e4a09ff7ee2808383516ec268",
+      "PG_exit": 0,
+      "affected_paths": 207,
+      "PG_sha256": "4f56d987e4462630ed978abf442df2b76cd03c3ea757f3f8343a6afcb6b609a5",
+      "saved_log_and_before_after_hashes_validated": true
+    }
+  },
+  "source_review_sha256": "2b8a8fd9a489be0da0c73b4720e8bd9003c77211082960b8c0702c4154cdaae9",
+  "affected_overlap": {
+    "common": 207,
+    "4e_only": [
+      "tests/unit/scaffold/test_lock.py"
+    ],
+    "eae_only": [],
+    "meaning": "Overlap is not qualification:4e has different lock tool, four market product files and six test files; EAE does not cover4e."
+  },
+  "guard_cycle": {
+    "host_lines": "transport_host_DRAFT.py226-234: exact4e source_head; QUALIFIED_FOR_NATIVE_RESOLUTION; nonzero current_pg_sha256/integrated_review_sha256/affected_local_sha256. Actual semantic receipts required; no arbitrary digest.",
+    "native_lines": "native_maintenance_DRAFT.py306-333: original guarded lock.py resolve, ten public assets, realaarch64 check, heldlock/onlyAnyIO4.16+c66/cutoff2026-11-09, bounded owned child+EOF/reap/group. No product module execution, install or lock adoption.",
+    "RED_receipt": ".cache/integration/receipts/DIAG-P5-ANYIOE872-ARM-A.json",
+    "RED_receipt_sha256": "d6a1530952ddd2a7af8cfa9e53d23a0becad63f5b97db83b6f86357b0ee51cc1",
+    "RED_source": "e872efb497431c7f4799a969863b6d7f1c9c26ec",
+    "RED_result": "Actual native1PASS1FAIL on winner-cancel[True], CLEAN, diagnostic retained.",
+    "test_blob_old_and4e": "18dc555102bcaa04719fa01bcaac36d65bcfcd44",
+    "whole_test_and_devlock_exact_old_to4e": true,
+    "test_lines": "4e895-904 unmarkedFalse/True; actual precleanupclosed870 andEOF871; old pin4.15.1 retained.",
+    "defect": "Native newpin resolution was gated on product4e wholeaffected, which includes unchanged known oldpin regression; new coherentlocks need native resolution first. Do not run knownRED208 as ritual, skip tests, relabel48 or remove guard. No new4e actual outcome asserted."
+  },
+  "narrow_source": {
+    "proposed_branch": "codex/p6-anyio-resolver-only",
+    "parent_head": "ea90c971733ac2ef1bbdb072aabb7d82b180c3c4",
+    "parent_tree": "6944999af8e55475226298158592a3bf95f09e13",
+    "supplier_head": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+    "exact_paths": {
+      "scripts/lock.py": {
+        "oid": "0205b4da06e932bb7262dbe7c4d778173fd61f7d",
+        "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+        "bytes": 55848
+      },
+      "tests/unit/scaffold/test_lock.py": {
+        "oid": "d6fbee69b727f4e4399e09e011f8910d1f39f2da",
+        "sha256": "8ed0bd2de30fc51fc52f959c6b49c494dc8e31c7294f2524c500127fec0903de",
+        "bytes": 55618
+      },
+      "deps/README.md": {
+        "oid": "a7f8b42efc9a7168acc87ba7b0325f6381f3a451",
+        "sha256": "50bf319ac940303888ad9477a441e9cd0f57fe0133682b65e722863fd5c9f939",
+        "bytes": 13800
+      }
+    },
+    "ten_public_assets": {
+      "scripts/lock.py": {
+        "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+        "bytes": 55848
+      },
+      "pyproject.toml": {
+        "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+        "bytes": 41197
+      },
+      "requirements.lock": {
+        "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+        "bytes": 8721
+      },
+      "requirements-dev.lock": {
+        "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+        "bytes": 13986
+      },
+      "deps/locks/core.lock": {
+        "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+        "bytes": 5152
+      },
+      "deps/locks/dash.lock": {
+        "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+        "bytes": 3573
+      },
+      "deps/locks/shim.lock": {
+        "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+        "bytes": 6040
+      },
+      "deps/locks/harness.lock": {
+        "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+        "bytes": 2681
+      },
+      "deps/locks/ctl.lock": {
+        "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+        "bytes": 1717
+      },
+      "deps/locks/lab.lock": {
+        "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+        "bytes": 2097
+      }
+    },
+    "input_audit_sha256": "e9926ff3277f0bc1d291950d387f8727f7758fa83dc3f04c28b6ced2c4a47b7a",
+    "nine_nontool_inputs_exact_main_parent4e": true,
+    "all10_exact_after_only_lock_source_adoption": true,
+    "parent_reason": "PR173 foundation retains qualifiedf407 snapshot pre-access policy (snapshot AST exact4e) and governedPR170 transport prerequisite. Currentmain9e31 lacks that14line snapshot fix. Preserve every other non-doc parent entry; no product transport source included.",
+    "source_dependency": "lock.py top-level imports standard library only; CLI/schema/locks/cutoff/existing ten assetbytes held. Exact new affectedset requires canonical pre-gate; not guessed from this audit.",
+    "protected_NAME": "ABSENT in ea90 parent; preserve absence. 4e/eae carry same expected metadataOID; never read/stat/hash contents.",
+    "ownership": "Existing codex/p5-http-cleanup-676=4e untouched. anyio_maintenance confirms no edits to3files since freeze, owns nonflat now, no separate maintenance branch. Root will claim successor before author edits."
+  },
+  "sequence": [
+    "Root claim+commit first. Adopt exact3file supplier bytes and authorized branchdocs only, all other non-doc tree entries exactea90 and private NAME absent.",
+    "Independent exact source review and canonical current pre-gate on narrowcomplete graph; FIRST full actual tool-affected local leg using unchanged receipt tool WITHOUTdiagnostic/arbitrarybase narrowing. No intermediate whole gate.",
+    "After actualGREEN, versioned reviewed nativehelper successor honestly rebinds newhead/helper/asset/receipt hashes. Keep every existing refusal,10inputs,originalCLI,custody/cleanup/EOF semantics; preserve old4epacket. No fake4e affected receipt.",
+    "Reuse original accepted x86R3 only via explicit unchanged10inputs/CLI/runtime/cutoff sourcebridge; preserve its4e label. Actual independent governed nativeARM resolution waits for Root .3 release.",
+    "Original paired merge+verify produces six approvedpin rows with all unrelatedpins/hashes held. Integrate repairedlocks into coherentproduct source; run its newly computed actual fullaffected set, including original regression. Do not assume still208 afterlockchanges.",
+    "EAE207 session74037 continues untouched. ONE finalcarrier wholex86/routergates,integratedreview,merge/release remain. No diagnostic-to-formal promotion or standalone wholegate."
+  ],
+  "retained_receipts": {
+    "new48_diagnostic": "8fd5f8e02bd30de6968e606a84950068a78c19694de316e7c811bd49083afc3e",
+    "original_x86_R3_acceptance": "7697db82a83fdc3eabde91b8077beae72a77dd2ef90150410cfce5bad4f6e1ac",
+    "original_x86_R3_result": "bd45e059a715ed75238e5e11d5b64261bcdc00b8de9cebd7ec4363b6b90f204d",
+    "native_helper": "a01260210598e8ce64eb4c1ef8c3596c4d8421c45577ba8e5c4b5ad1c17942f0",
+    "host_helper": "7b1fa42f60e2174eceec367f8d2c9ecef09d0ed96f62727dec08a41ac467293d"
+  },
+  "preserved_audit_correction": "First report-builder stopped beforewrite on incorrect blanket protectedOID assumption. Actualmetadata shows foundationabsent; corrected expectedabsence. No protectedcontent access/sourceeffect. Broadfilename-only search ownsession49144 stopped, EAE74037 untouched."
+}

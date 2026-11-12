@@ -1,0 +1,14 @@
+{
+  "format": "root.s0b-test-pagination-delta-review.v2",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "prior_open_finding": "PAGINATION_DELTA_REVIEW1.json 6299ca874ec2aa8cf02d4961c6d4d8f74d5c1b8228f9a780b63578d0a96f0a43",
+  "patch_sha256": "9e4eaf44d4a504d662b622539305e7f842561bdb066ce36caf9ee7342d064218",
+  "full_test_sha256": "ea7f1b3a09dd32aeb8c769ba90c8babad3982e39ce73002c98c75013d6c13bb2",
+  "changed_function": "_prefix_oracle",
+  "other_original_functions_AST_held": 11,
+  "whole_test_byte_inverse": true,
+  "findings": [],
+  "disposition": "Constant original MAX_EVENT_BATCH respects read_events API. Actual returned sequence advances cursor; original ordered query supplies strict forward progress. First row>=target stops prefix collection, and reader exhaustion terminates safely, so gaps no longer change old prefix semantics. Original Writer checks retained per row and after traversal. All later pure-check oracle logic and five tests held.",
+  "runtime": "All five cases/teardown and original affected stage1 still UNRUN on this overlay. No product import/test/runner or source edit performed.",
+  "frozen854e_unchanged": true
+}

@@ -1,0 +1,24 @@
+{
+  "source_head": "4a328825f30cdf2179d0fc2f495e69335d5216c3",
+  "selectors_sha256": "cb39417a7945fe07c095dea6953da2711c5aab83fdf638c3bf60f9d10fa7964c",
+  "local_command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py",
+    "--basetemp",
+    "C:/Users/NSDAA/CRYPTO/.cache/si9-nohc-source-controls-4a328825f"
+  ],
+  "cwd": "NEW_DETACHED_FROZEN_SOURCE_WITH_PROTECTED_BOOTSTRAP_SPARSE_EXCLUDED",
+  "constraints": [
+    "current governance preflight before runtime",
+    "source inputs held before/after",
+    "synthetic archives only",
+    "mock all Docker calls",
+    "no actual c4 archive/OCI materialization/build/native/router effects"
+  ],
+  "runtime_status": "UNRUN"
+}

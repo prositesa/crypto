@@ -1,0 +1,109 @@
+{
+  "status": "READ_ONLY_NEXT_STEP_PREPARATION_NO_RELEASE_OR_EFFECT",
+  "created_utc": "2026-11-12T15:01:06.325946+00:00",
+  "owner": "Root / final_train_prepare",
+  "source_head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "source_tree": "d6c0a47fe1359a09617b5c43b9a33e155cdbc46b",
+  "pins": {
+    "partial-first-mount-20261112/continuation-v1/ROOT_DIR_COMPATIBILITY_SOURCE_AUDIT.json": "af5e77c2fd9948b79be7d6714a7358916a917557a83be229ed30619a696061eb",
+    "partial-first-mount-20261112/continuation-v1/stopped-v3/PROOF.json": "d1968d33c4f11bb2861190413db9f792eb452f07bcc83c9b17202d2b613d7a1f",
+    "partial-first-mount-20261112/continuation-v1/stopped-v3/03-stopped-containers.rsc": "885efc905a3103931ccca37f2e6a54b67b134bc2df3eeac3377c88ebcb907176",
+    "partial-first-mount-20261112/continuation-v1/stopped-v3/09-rollback.rsc": "073e143067801523c44fb0775219b9e2afa9578979d3c96b6e01015224424a3e",
+    "stage1-actual-u0-prepared-9d92eeda/01-setup.rsc": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+    "stage1-actual-u0-prepared-9d92eeda/KIT-STAGE1.json": "f4b8ae916c4d503ae03174aba8c679def5112b445cce655159afd69b794fad2f",
+    "ACTUAL-SI9B-PREPARE1D-ARM-A/ROOT_ACTUAL_O0_RESULT.json": "e15aacdf9a32605f968dc3c1af02464c4418e84ad2cba9a58f5b90720a41a25e",
+    "source-1d1d08a8/tests/unit/deploy/test_si9_route_b_controls.py": "c788d88fc75de6063faf17bfefb5c4235469102e90af7b4389f37647f1d49e7b",
+    "source-1d1d08a8/scripts/linux_si9_root_control.py": "704ecd32e8e6448d74562569ef85637acbfdd445392ed04e1a6bd26a9722d114",
+    "source-1d1d08a8/scripts/linux_gate.py": "19c4bc4742362b5d0d3f6852cfd39ab313c551c5a0ae281e961ffd8a4f1ecb69"
+  },
+  "new_actual_facts_from_root": {
+    "source": "Root supplied user RouterOS output; Root owns raw archive and exact U1 transcript",
+    "ids": {
+      "ws": "*C",
+      "wsx": "*D",
+      "sbox": "*E",
+      "probe": "*F"
+    },
+    "roots": "/nvme1/test/data/si9b-9d92eeda/<role>/rootfs",
+    "layers": "/nvme1/test/data/si9b-9d92eeda/layers",
+    "image_id": "8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+    "stopped": true,
+    "running_extracting_failed": "blank; not substituted as false by inference",
+    "default_healthcheck": [
+      "CMD",
+      "/usr/local/bin/trader-vps-health"
+    ],
+    "healthcheck_overrides": "nil ws/wsx/sbox; probe array /mnt/si9b-tool/hc.sh",
+    "health_disposition": "Q7 HOLD; completion probe pending, no role start"
+  },
+  "next_user_only_if_not_archived": [
+    "/file/print detail where (name=\"nvme1/test/data/si9b-9d92eeda\" or name=\"/nvme1/test/data/si9b-9d92eeda\")",
+    ":put [/file/find where (name=\"nvme1/test/data/si9b-9d92eeda\" or name=\"/nvme1/test/data/si9b-9d92eeda\")]"
+  ],
+  "additional_U1_inputs": "Reuse original49 mount/env/veth identity/tuple receipts plus actual4 new CIDs; do not rerun54 inventory for its own sake. Root must retain original full user U1/split continuation history and bind the actual role interface/mountlists/envlists, global config layer-dir/tmpdir, run-dir original detail/.id and creation metadata. If fields have not been measured in current U1, use the corresponding read-only original U1-identities field lines with measured image-id getter; source expected values alone are not measurements. Probe initial envlists must be measured, not assumed from nil HEALTHCHECK override.",
+  "original_supported_postextract_command": {
+    "argv": [
+      "router-pytest",
+      "--leg",
+      "A",
+      "--label",
+      "<new Root label>",
+      "--root-control",
+      "si9b-observe"
+    ],
+    "entry": "Original source-qualified linux_gate.py through retained Root governed launcher, original detached source/run-p6-image1d-diag-arm and source identity checks; not direct root-control SSH execution",
+    "seconds": 90,
+    "acceptance": "No --si9b-acceptance for this initial stage-free capture; original _si9b_acceptance(raw=\"\", case=\"si9b-observe\") permits it. No new CLI, prepare, import or role start. Command is a plan, not released/executed here.",
+    "source_refs": [
+      "scripts/linux_gate.py:8366-8384",
+      "scripts/linux_si9_root_control.py:2095-2135,2387-2391",
+      "tests/unit/deploy/test_si9_route_b_controls.py:965-969,1582-1598"
+    ]
+  },
+  "postextract_ownership_join": {
+    "do_not_confuse": "OBSERVED without acceptance means classified observation only; it does not itself perform the owned join. Root must evaluate original returned census against original creation record/ownership and O0 before accepting it.",
+    "original_join": "_si9b_owned1152-1234 authenticates canonical owned.json root:root0400/nlink1 and its original dev/ino; compares /data ID5, fixed six opaque parents ID5 (dev,ino,mode,uid,gid), original grow/ID9 rows and unadopted transfer objects. _si9b_classify826-842 requires each opaque parent root:root0755. O0 /data has uid1000,gid1000,0750.",
+    "owned_sha256": "445472ee41841ac50cc2ada4a3d14bb9d84365dc68ef39e6946822d9f48f8462",
+    "original_data_id5": [
+      66304,
+      22549396,
+      1000,
+      1000,
+      488
+    ],
+    "note_data_encoding": "O0 data_uid_gid_mode compact field above is dev,ino,uid,gid,permissions; compare actual full ID5 via original O0 observation, never reinterpret compact tuple as native ID5.",
+    "parents": "Reuse exact six original IDs from d196/O0; rootfs descendants do not introduce a new direct run-root child, require parent ID5 held; linkcount/times may legitimately change. No rootfs/private content census.",
+    "on_drift": "HOLD with actual foreign rows. No prepare replay, fresh ownership adoption, automatic chmod/chown or rebuild; Root must govern any repair."
+  },
+  "final_bind_sequence": [
+    "Preserve original01c76, original raw STAGE1 f4b8, O0e15, owned4454 and tar9d92/168741376. U1 must honestly retain original failure plus exact continuation8856 and new issued IDs; never relabel continuation as original01.",
+    "Prepare offline binding DATA from measured IDs/fields. Use corrected09 template073e for exact /rootfs rollback predicate, and actual OWN_ROOT literals in every original role guard. Bind V_STOPPED using actual stopped booltrue, never a missing status field; reuse original running/getter/shell proofs. No final files authored by this review.",
+    "Root creates/reviews separately pinned final kit with original01 bytes and remaining13 RSC only. Final stage1_sha256 must bind raw accepted f4b8 STAGE1, not rerendered draft c0 manifest. The scratch render_kit.py overwrites stage1 and regenerates original paths; no existing finalize/bind CLI was found. Do not rerun it blindly or change native14 filename allowlist to include the standalone continuation.",
+    "After Root final-source review and release, governed transfer adds only other13 RSC; no recopy/rename of original tar/01. Obtain fresh original read-only capture of actual final transfer and unchanged ownership. Retain source/runtime/source-file checks and actual cleanup/run-dir association.",
+    "Root then authors exact canonical PRE_U2_KIT acceptance using actual source head/tree/files; prepare/owned/record/U1 SHAs; tar; raw stage1 and final kit JSON; transfer receipt/capture data/uidmap/census; cleanup_json binding original U0 carrier and U1 run-dir/native IDs. o6 and pre_retire_json are null at this phase. _si9b_accepted_kits894-909 enforces original01 equality and stage1 raw hash.",
+    "Run original observe again with --si9b-acceptance <Root immutable acceptance file> only after Root release. _si9b_pre_u2_foreign1110-1124 requires same actual complete capture, accepted final transfer hashes/IDs, /data/uidmap continuity, original ownership, and exact original O0 protection words plus xfer TRANSFER. PRE_U2 acceptance is not replaced by generic OBSERVED.",
+    "Only after actual postextract join, final kit/acceptance verification AND resolved Q7 can Root release first02 probe. No role start or stop/rollback is authorized by mere successful extraction."
+  ],
+  "hc_independent_now": [
+    "Raw U1 identity archive and remaining readonly fields/run-dir ID",
+    "Root-released stage-free original postextract observation and ownership join",
+    "Offline binding DATA keyed to actual C/D/E/F and retained mount/env/veth IDs"
+  ],
+  "hc_dependent": [
+    "Final operational role protocol and script hashes if genuine inherited HEALTHCHECK suppression needs an explicit reviewed change",
+    "V_HC_SHOW uses only supported measured field; nil while stopped is not health success",
+    "Any02+ role start or claimed Q7/U26 pass; no no-op/fake-health workaround"
+  ],
+  "not_executed": [
+    "final kit writes",
+    "renderer",
+    "prepare",
+    "SSH",
+    "deploy",
+    "native observation",
+    "RouterOS effects",
+    "tests",
+    "image hash/build/census"
+  ],
+  "disposition": "Actionable next is missing U1 run-dir identity/fields and Root-controlled original read-only postextract observe+owned join, allowed to prepare independently of Q7. Keep all four roles stopped. Final kit needs actual input binding and separate staged acceptance; no new protocol or ownership baseline."
+}

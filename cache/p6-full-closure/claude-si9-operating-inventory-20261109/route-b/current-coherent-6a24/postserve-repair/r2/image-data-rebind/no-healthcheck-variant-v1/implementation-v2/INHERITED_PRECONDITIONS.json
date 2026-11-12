@@ -1,0 +1,40 @@
+{
+  "original_builder": "D/../image-build/si9b_build.py",
+  "original_parent_image": "c4/archive9d92/manifest64914377/config8f5",
+  "conditions": [
+    {
+      "original": "frozen W, clean head/tree/index before/after",
+      "successor": "source_identity head/tree/index SHA + raw Git/source equality before and after, original c4 readers pinned"
+    },
+    {
+      "original": "whole git archive / wheels / fullcontext source qualification",
+      "successor": "not rebuilt; exact accepted c4 archive with strict full graph, all31 compressed layers/diff_ids; new context only exact2-line Dockerfile and .dockerignore"
+    },
+    {
+      "original": "linux/arm64 platform",
+      "successor": "actual bounded original CLI builder facts plus both original strict graph/config readers"
+    },
+    {
+      "original": "free >=5*1024**3 before build",
+      "successor": "exact threshold before new-directory/image materialization, boundary controls"
+    },
+    {
+      "original": "checked build returncode then inspect/save",
+      "successor": "bounded checked build, no inspect/save after failure; inherited ONBUILD refused before build"
+    },
+    {
+      "original": "new artifact names; source/image stability",
+      "successor": "fresh unique output directory/tag, original owned file IDs/hashes, no overwrite/deletion, archive/pins beforeafter, child inspection and orderedlayers/runtime config exact"
+    },
+    {
+      "original": "upload copy/census",
+      "successor": "not performed or claimed; verified artifact stays owned variant.tar for separate governed artifact/transfer/RouterOS acceptance"
+    }
+  ],
+  "unknowns": [
+    "actual Windows URI and docker-driver delivery",
+    "actual Buildx local-store bookkeeping footprint",
+    "actual derived image and RouterOS NONE behavior"
+  ],
+  "all_runtime": "UNRUN"
+}

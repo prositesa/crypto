@@ -1,0 +1,9 @@
+--- tested/checker
++++ current/checker
+@@ -332,5 +332,5 @@
+            "scope":"Local stdlib/model/refusal controls only; no actual remote/native/runtime acceptance, no real subprocess/signal.","remote_operations":0}
+     stamp=("LOCAL_CONTROLS_REPAIRED" if selected else "LOCAL_CONTROLS") if result.wasSuccessful() else "LOCAL_CONTROLS_FAILED"
+     with (OUTPUT/(stamp+".json")).open("x",encoding="utf-8") as target:json.dump(proof,target,indent=2)
+-    with (OUTPUT/(stamp+".log")).open("x",encoding="utf-8") as target:target.write(output)
++    with (OUTPUT/(stamp+".log")).open("x",encoding="utf-8",newline="") as target:target.write(output)
+     raise SystemExit(0 if result.wasSuccessful() else 1)

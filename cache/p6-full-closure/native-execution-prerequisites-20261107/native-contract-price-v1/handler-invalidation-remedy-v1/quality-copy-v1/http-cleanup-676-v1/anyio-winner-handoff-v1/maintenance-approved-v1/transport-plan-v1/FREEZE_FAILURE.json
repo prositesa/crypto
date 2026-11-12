@@ -1,0 +1,14 @@
+{
+  "format": "anyio.preparation-freeze-failure.v1",
+  "status": "PRESERVED_FAILED_PROOF_NO_SOURCE_DRIFT",
+  "script_sha256": "905ca064b27e041e3d99064700434c9c62e14bf5c6ad4a69863cc97cc39df14a",
+  "error": "AssertionError: AGENTS.md raw Git blob comparison",
+  "actual": {
+    "physical_bytes": 182467,
+    "git_bytes": 180960,
+    "physical_crlf": 1507,
+    "git_crlf": 0,
+    "normalized_equal": true
+  },
+  "rule": "When comparing a Windows checkout to Git, distinguish exact physical source bytes from the repository's existing checkout newline conversion. Prove and report each honestly; do not mistake CRLF conversion for a source change or silently call normalized bytes physical-byte-exact."
+}

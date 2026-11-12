@@ -1,0 +1,133 @@
+{
+ "format": "claude.p8-cli-artifacts.v1",
+ "approval": "readme-answers 2026-10-15 'AI tool downloads approved' (Grok Build 1.0.52, Kimi Code 2.1.1) and user 2026-11-12 «سويها»; Codex 0.162.1 and Copilot CLI 1.0.95 added after the user's «ايوه» (2026-11-12) to adding Codex and Copilot to Phase 8; Meta Llama 3.2 3B (ollama llama3.2:3b, 2019392628 bytes) approved by the user 2026-11-12 «اي»",
+ "executed": false,
+ "installed": false,
+ "fetched_utc": "2026-11-12T17:53:48.797217+00:00",
+ "artifacts": [
+  {
+   "provider": "grok",
+   "package": "@xai-official/grok",
+   "version": "1.0.52",
+   "url": "https://registry.npmjs.org/@xai-official/grok/-/grok-1.0.52.tgz",
+   "bytes": 5507,
+   "sha256": "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98",
+   "registry_integrity": "sha512-mWNiJL++3cUoD9QVDWHZmhLdpmRNAu1nHQs1sMT10UNQMczBZflqdtr09XRyuKEKEle61L/1/YWDtxip840b8g==",
+   "integrity_match": true,
+   "registry_shasum_sha1": "079c12cbfa8db3a91c0d50d321331d524c2cbcce",
+   "path": "grok-1.0.52/grok-1.0.52.tgz"
+  },
+  {
+   "provider": "grok",
+   "package": "@xai-official/grok-linux-arm64",
+   "version": "1.0.52",
+   "url": "https://registry.npmjs.org/@xai-official/grok-linux-arm64/-/grok-linux-arm64-1.0.52.tgz",
+   "bytes": 48810712,
+   "sha256": "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
+   "registry_integrity": "sha512-aweQyHPi5r+qMG0BUp1XH22R7RGeQNYhqQMpePlsjyGesd5/v79HQPs9PIkKLjrcX4uz5cFFe8RcnkKu5J5zCA==",
+   "integrity_match": true,
+   "registry_shasum_sha1": "05b397ed48e72b6ed2233d48dba982cecccfed6a",
+   "path": "grok-1.0.52/grok-linux-arm64-1.0.52.tgz"
+  },
+  {
+   "provider": "kimi",
+   "package": "kimi-code-linux-arm64",
+   "version": "2.1.1",
+   "url": "https://code.kimi.ai/kimi-code/binaries/2.1.1/kimi-code-linux-arm64.tar.gz",
+   "bytes": 65342666,
+   "sha256": "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd",
+   "pinned_tgz_size": 65342666,
+   "size_match": true,
+   "pinned_binary_sha256": "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8",
+   "pinned_binary_size": 188484736,
+   "binary_match": true,
+   "members": [
+    {
+     "name": "kimi",
+     "type": "file",
+     "size": 188484736,
+     "mode": "0o755",
+     "sha256": "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8"
+    }
+   ],
+   "path": "kimi-code-2.1.1/kimi-code-linux-arm64.tar.gz"
+  },
+  {
+   "provider": "codex",
+   "package": "codex-aarch64-unknown-linux-musl.tar.gz",
+   "version": "0.162.1",
+   "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-aarch64-unknown-linux-musl.tar.gz",
+   "bytes": 103595962,
+   "sha256": "bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1",
+   "pinned_size": 103595962,
+   "pinned_sha256": "bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1",
+   "pin_match": true,
+   "path": "codex-0.162.1/codex-aarch64-unknown-linux-musl.tar.gz",
+   "fetched_utc": "2026-11-12T18:08:47.095394+00:00"
+  },
+  {
+   "provider": "copilot",
+   "package": "copilot-linux-arm64.tar.gz",
+   "version": "1.0.95",
+   "url": "https://github.com/github/copilot-cli/releases/download/v1.0.95/copilot-linux-arm64.tar.gz",
+   "bytes": 115973697,
+   "sha256": "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44",
+   "pinned_size": 115973697,
+   "pinned_sha256": "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44",
+   "pin_match": true,
+   "path": "copilot-1.0.95/copilot-linux-arm64.tar.gz",
+   "fetched_utc": "2026-11-12T18:08:52.447267+00:00"
+  },
+  {
+   "provider": "local-model",
+   "package": "ollama library llama3.2:3b",
+   "version": "3b",
+   "license": "Meta Llama 3.2 Community License (accepted by the user 2026-11-12)",
+   "url": "https://registry.ollama.ai/v2/library/llama3.2/manifests/3b",
+   "manifest_sha256": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+   "blobs": [
+    {
+     "mediaType": "application/vnd.ollama.image.model",
+     "digest": "sha256:dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+     "bytes": 2019377376,
+     "match": true
+    },
+    {
+     "mediaType": "application/vnd.ollama.image.template",
+     "digest": "sha256:966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396",
+     "bytes": 1429,
+     "match": true
+    },
+    {
+     "mediaType": "application/vnd.ollama.image.license",
+     "digest": "sha256:fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d",
+     "bytes": 7711,
+     "match": true
+    },
+    {
+     "mediaType": "application/vnd.ollama.image.license",
+     "digest": "sha256:a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd",
+     "bytes": 6016,
+     "match": true
+    },
+    {
+     "mediaType": "application/vnd.ollama.image.params",
+     "digest": "sha256:56bb8bd477a519ffa694fc449c2413c6f0e1d3b1c88fa7e3c9d88d3ae49d4dcb",
+     "bytes": 96,
+     "match": true
+    },
+    {
+     "mediaType": "application/vnd.docker.container.image.v1+json",
+     "digest": "sha256:34bb5ab01051a11372a91f95f3fbbc51173eed8e7f13ec395b9ae9b8bd0e242b",
+     "bytes": 561,
+     "match": true
+    }
+   ],
+   "bytes": 2019393189,
+   "digest_match": true,
+   "path": "llama3.2-3b",
+   "fetched_utc": "2026-11-12T18:15:52.028477+00:00"
+  }
+ ],
+ "verdict": "VERIFIED"
+}

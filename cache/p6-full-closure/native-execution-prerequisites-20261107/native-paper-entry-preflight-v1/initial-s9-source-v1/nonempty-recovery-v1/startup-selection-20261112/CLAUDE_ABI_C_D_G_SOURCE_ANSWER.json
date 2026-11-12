@@ -1,0 +1,82 @@
+{
+  "schema": "claude-abi-c-d-g-source-answer.v1",
+  "status": "SOURCE_ONLY; integration and runtime acceptance remain open",
+  "owner": "/root/anyio_maintenance",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "base_tree": "c162c08aea946aa9f4576bc0c61d3acfe1e9be53",
+  "claude_answer_sha256": "0fc6e6d65bb86765568a397f5caf6d4a8cef0258f177a08bf89e5c09869cce73",
+  "effective_plan": ".cache/p5-design/PLAN.md",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "scope": "Read-only review of answer, challenge, relevant Source/actor/startup maps and exact Git source. No imports, runtime, tests, source edits, merge, Docker, SSH, router, protected bootstrap access or policy changes.",
+  "c_running_hub": {
+    "answer": "Hub.running is not itself a forbidden state. An original non-READ work can complete while the Hub is running if its root remains unchanged over the guarded lifetime. The current source does not guarantee this under concurrent real publication. Neither 'all such work is impossible' nor 'S9 is safe after Hub.start' follows from source alone.",
+    "publication": [
+      "risk/market_source.py:552-575 constructs a new root preserving financial siblings and installs it under repository._publication after an expected-root comparison. There is no _works exclusion.",
+      "risk/market_source.py:656-686 does the same for genuine native-quality completion through _store_native_candidate. The lock protects the individual compare/store, not an asynchronous FULL lifetime."
+    ],
+    "authentication": [
+      "risk/native_paper.py:3320-3342 validates issued work, ENTRY/JOURNAL/SYSTEM authority, current owner, exact backend/configuration/Clock/controller.",
+      "risk/native_paper.py:3344-3362 demands exact before/accounted root for every non-READ work. Only READ permits movement with the same head/books/receipts/contexts/records. Caller Task identity remains mandatory.",
+      "risk/native_paper.py:3363-3383 additionally rejects accounted clock/market invalidation and expired original horizons.",
+      "sys/service/paper_runtime.py:714-724 checks before and after the original retained publication; risk/native_paper.py:2079-2092 checks again on the physical backend before Store publication.",
+      "sys/service/paper_runtime.py:736-739 revokes exposure and begins physical retirement on publication failure. risk/native_paper.py:4296-4297 closes the repository on operating-restore failure.",
+      "sys/service/paper_financial_source.py:3833-3855 checks the original root around the committed startup census; 3991-4000 checks original machine and current owned-clock/root before issuing the operating cut. S9 has these boundaries in addition to NativePaperWork.check."
+    ],
+    "physical_accounting_distinction": "risk/native_paper.py:3593-3648 and 3775-3842 already account genuine committed finance/journal independently of observer lifetime: compare exact financial predecessor, then install with latest.clock/latest.market. Therefore a FULL may be physically accounted while the observer subsequently refuses changed current authority. Never discard/replay that FULL, roll the root back, or claim observer failure means NOT_SENT.",
+    "integration_recommendation": [
+      "Remove the proposed blanket rule 'no S9 in any process where Hub was started'; retain explicit unqualified concurrent-publication acceptance for every affected non-READ work, not S9 alone.",
+      "Keep all existing root, Clock, deadline, Task, actor, source and physical-accounting checks. Do not quiet/restart the Hub, suppress publication, extend a lease, transplant READ's permissive comparison to every writer, or hold the publication mutex across an await/Writer job.",
+      "The exact boundary requiring qualification is original producer completion between work capture and physical check, and between actual FULL accounting and observer return. Use the existing original producer and retained work, not donated root data. A clean interleaving must complete; invalidated authority must refuse with actual committed accounting/retirement preserved. This audit supplies no unproven universal concurrency repair or native pass.",
+      "Protection/receiver integration may be authored under those original boundaries, but source completion and one quiet successful run cannot close this concurrency obligation. Root owns the minimal affected-boundary repair if those genuine interleavings demonstrate a liveness defect."
+    ]
+  },
+  "d_active_configuration": {
+    "answer": "Keep activate_initial_async after genuine debt closure and S9. Do not issue early ACTIVE to make the new protection/receiver bridge resemble the existing ENTRY/SETTING bridge.",
+    "facts": [
+      "risk/paper_config.py:2397-2403 creates _record=None, _historical=None and empty task observations at restart.",
+      "risk/paper_config.py:2443-2477 returns ACTIVE only for an actual same-task observation of the same record/epoch/root under the original SystemClock deadline.",
+      "risk/paper_config.py:2514-2516 is one-shot; a second activation only captures. 2534-2555 publishes, checks the physical result and installs the record/epoch and Task observation; 2559-2562 closes on failure.",
+      "risk/paper_config.py:2580-2594 READ does not reconstruct a missing _record. 2626-2628 deliberately drops current Task authority after market-only root movement. An already-persisted historical record is not automatically current ACTIVE.",
+      "sys/service/paper_financial_source.py:1518-1527 and 1664-1673 require current ACTIVE for existing economic/setting writes. They are not a pre-S9 reducing-recovery authority path.",
+      "sys/service/paper_service.py:563-581 currently restores S9 before activation. P5 plan:909-916 orders protection first, S9 restoration, then operation; protection/reduce-only management continues and PAPER/SIMULATION resume automatically."
+    ],
+    "integration_recommendation": [
+      "Give the distinct debt-bound receiver/protection role only the original historical configuration, sealed parent decision/plan and current physical Saved/financial facts it actually needs, authenticated through its original same-Writer/source issuer. Such DATA is not ACTIVE and grants no ENTRY. No fake capture view or copied current activation.",
+      "If a reducing economic calculation needs fee/model parameters before S9, join the actual persisted activation/configuration association to that parent and current same-Writer history. The 04e current-ACTIVE API cannot supply this at fresh restart; the exact new Source/Store route must be implemented and pinned, not assumed available. Missing or mismatched association remains debt.",
+      "The final order remains authentic debt census/readback/action/completion, physical stage retirement, original S9, original one-shot activation, then exposure. Keep existing ENTRY/SETTING checks unchanged."
+    ]
+  },
+  "g_undischarged_debt": {
+    "answer": "04e has no adequate continuing debt-stage surface. A terminal unhandled Service error halts the application; mere None is an observation result, not a durable recovery-held state. Preserve management and no ENTRY through an explicit owned stage, not by swallowing arbitrary errors.",
+    "facts": [
+      "sys/service/paper_service.py:566-571 translates only the listed pristine-adapter holds. NativePaperServiceRecoveryHeldError:62-63 explicitly denotes unsupported persisted-history adaptation; _PRISTINE_HOLDS:228-234 is not a generic new PRIMARY debt classifier.",
+      "sys/service/paper_service.py:594-616 retains startup and shields it. A completed None allows another _start; a completed exception is retained and re-raised. Returning None after an undischarged stage without a distinct state would repeat the outer startup, not implement authenticated continuation.",
+      "sys/service/execution_bootstrap.py:317-333 owns one _paper_startup; 415-428 re-observes the same Service on its cadence without renewing physical work deadlines. It has no debt-specific receiver/protection continuation at 04e.",
+      "sys/service/app.py:689-710 starts the public/control server and brain before PAPER. 716-728 catches only RuntimeInputsPendingError. Other errors reach startup_observed:748-750, set halted, and enter whole-service shutdown:763-773.",
+      "sys/service/app.py:731-737 calls execution startup after PAPER observation; therefore a debt-held handling arm must return before that call unless an independently qualified no-new-entry composition explicitly exists. No such authority follows from a log message.",
+      "sys/service/paper_service.py:618-646 uses _market as exposure readiness. Moving market composition before S9 requires the proposed separate completion marker for runtime, clock_bundle and market_runtime; constructing a native market must not expose completed PAPER.",
+      "sys/service/paper_service.py:666-710 drains startup/preparation, then Source work, then Hub/streams, Clock and finally Runtime. Failed Source/market/Clock drain retains borrowed providers. Runtime:817-840 joins/reaps actual workers before closing Source.",
+      "sys/service/paper_financial_source.py:4309-4316 drains operating tasks then returns when economic is None. A new pre-entry stage must register/drain its tasks before that early return, and close:4324-4351 must revoke/retain those holders too.",
+      "sys/service/execution_bootstrap.py:430-474 handles only physically completed typed pending absence during retirement. It does not currently classify a new debt-held status. Do not skip the Service/worker drain to hide its error."
+    ],
+    "integration_recommendation": [
+      "Claude should implement a distinct original-owned pending/debt stage and completion marker. It keeps the authentic receiver/protection work, captured deadlines, current debt and physical failure/outcome visible while no ENTRY, S9 success, ACTIVE or runtime exposure is issued. Observers only re-observe that custody; they do not reconstruct it or restart the full startup because None was returned.",
+      "E13:915 means actual protection and reduce-only position management continue, not merely a surviving management web socket. Keeping public/control-plane resources alive is necessary but not sufficient. The owned stage must continue those genuinely authorized duties or report them explicitly blocked; no fake receiver/protector readiness.",
+      "At the app/bootstrap boundary, handle only the authenticated stage's explicit held/pending outcome. Keep original status/cause, keep public/control resources and heartbeat, and do not fall through to new ENTRY composition. A narrow typed held-error catch followed by return from start_owned can prevent the existing global halt, but alone does not implement stage continuation or satisfy E13.",
+      "Do not catch all NativePaperFinancialUnavailableError/InvalidCommit/cancellation or convert actual corruption, failed FULL or unretired-worker faults into an innocent pending state. Existing failure/physical-retirement semantics remain.",
+      "On close, join original receiver/protector Tasks and completion works before the economic-is-None return; preserve original Hub -> Clock -> Runtime/Store borrowing order. Known held DATA may be reported separately after physical drain; unresolved physical errors remain failures."
+    ]
+  },
+  "required_affected_controls_not_run": [
+    "Running native Hub, original producer publication at each non-READ capture/FULL/observer boundary: truthful refusal/commit accounting and complete retirement, no source/Clock recapture or bypass.",
+    "Restart with authentic saved activation but no in-process record: stage obtains only correctly joined historical DATA, no ACTIVE before closure/S9, exactly one activation afterward; altered/missing config/parent refuses.",
+    "Actual nonempty debt stage remains owned across observer timeout/cancellation without duplicate task/FULL or startup reconstruction; public/control remains usable and ENTRY/exposure remain absent.",
+    "Protection/reducing management continues under original role while debt is pending; all stage tasks drain before provider disposal, including economic=None; arbitrary exception remains fatal/visible.",
+    "Preserve the already qualified no-debt startup/S9 controls and their ordering; no replay of unaffected passing cases without an actual dependency change."
+  ],
+  "integration_dependencies": {
+    "nonflat": "471a58ea99a94656cd22c52fc9463d6fe157b66c; proposed shared patch a6fcbe0ecf6913481e416eedc1cf30ac391439776a652b917755d990648cdc6f remains input, not runtime acceptance",
+    "protection": "74f3eab95fb155eafe51abe885db1b5e41d62db0; proposed shared patch f82a3c9be4d3707bfadcb7744625f12b79f8c95afb4307a5b058ba4ca77c516b; sibling owns (a)(e)(f)",
+    "leases": "Claude owns shared Service/runtime/Source; Root owns app.py and runtime dispatch. This answer edits none."
+  }
+}

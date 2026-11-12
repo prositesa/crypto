@@ -1,0 +1,111 @@
+{
+  "time_utc": "2026-11-12T15:37:00.283244+00:00",
+  "status": "FROZEN_PROPOSED_UNION_CURRENT_CHANGED_SCOPE_STATIC_GREEN_RUNTIME_UNRUN",
+  "owner": "s9_completion under Root39c622a71",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "protection_source": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+  "nonflat_source": "471a58ea99a94656cd22c52fc9463d6fe157b66c",
+  "input_patches": {
+    "protection_patch": "7d3cab033b4fba1fa6b95dcd1ff088b54c8f27c6c19a422d711e755f0fa950da",
+    "consumer_patch": "9e9d7a7fa40f8ac163da5b6b85dd8828261de1fbe37889684a4b81863bdeb68c",
+    "prior_union": "dd0bfe19a0279ad8c16e4235515e75eda5d3f7584f0771e3ecf2e74a803541e8"
+  },
+  "combined_shared6_patch_sha256": "5477beb7aa87ea43b604f0964b932c2805a61949b014410dee2ed9d6bee3c5c2",
+  "candidate_files": {
+    "tests/unit/service/test_native_paper_nonflat_recovery.py": "8e4fd37e729f488f3370c3eafab8c494f8da51ace51c0d116cbd22d90edd180f",
+    "src/trader/risk/native_paper.py": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310",
+    "src/trader/sys/service/paper_financial_source.py": "b2639fc3257c2b1142f7fa5a1e932b3b06da8498a24cfe7778a97946f52f080b",
+    "src/trader/sys/service/paper_recovery.py": "f0712faf0d361caff40f79db7de736738f0c06b4a157b77b2986ef9cd5293288",
+    "src/trader/sys/service/paper_runtime.py": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+    "src/trader/sys/service/paper_service.py": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+    "src/trader/store/repos/paper.py": "12ca00058be230c5222d95ff1254b315530646cf9a616b25632084680d92b66f",
+    "src/trader/store/repos/paper_risk.py": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529"
+  },
+  "checks": {
+    "RUFF1": {
+      "exit": 0,
+      "receipt_sha256": "7fe608906427aa836fdce99737abdbce86bfa2b9d2e35fbbdbc04d3defedcd2a",
+      "unchanged": true
+    },
+    "FORMAT1": {
+      "exit": 0,
+      "receipt_sha256": "e5bdf3877bd8417baa54174613009b8d987a183ddc34543727af224211201010",
+      "unchanged": true
+    },
+    "RUFF2": {
+      "exit": 0,
+      "receipt_sha256": "919916e389e9f3060e1399217422730aa837446cebf2029aa494f7ff64b1ec1f",
+      "unchanged": true
+    },
+    "FORMAT2": {
+      "exit": 0,
+      "receipt_sha256": "8ea1e73fc4c0bf74e19abd73b8a811e7a44a53c2b06074aadcc0dee6979d183a",
+      "unchanged": true
+    },
+    "MYPY_CHANGED4": {
+      "exit": 0,
+      "receipt_sha256": "99f1016f19e4cfb6b1fc1632de82ec9e2830b03a81310e724caa99465fed2c07",
+      "unchanged": true
+    }
+  },
+  "proofs": {
+    "CLAIM.json": "3a5f4da3cc611168ef23ab21d612fa1b6feb4435f9a9c5476a265b7e93d7fcf6",
+    "SOURCE_PROOF.json": "9a36cf3603892f60c53528eb442c002ff9278f11f801cf9d76d4b672d1695e12",
+    "NO_LOSS_PROOF.json": "b824adb8f9ef2fabdee634ad56a35b1da156ee05f19dd35aefb1379db6edfdd1",
+    "STATIC_INPUTS.json": "dd58200052c310b8179e058e7e1d95c0468ab54e46fd53ed3834859184f6a381"
+  },
+  "current_typing_coverage": "Mypy4 current changed inputs with all7 actual union shadows; retain17 unchanged prior union results (16 from prior21 plus corrected Source1). This is not a claim of one full21-success invocation.",
+  "changed_from_v2": [
+    "src/trader/risk/native_paper.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_protection.py",
+    "tests/unit/service/test_native_paper_protection.py"
+  ],
+  "prior_union_artifacts_all31_held": true,
+  "author_worktree_shared6_unchanged04e": {
+    "src/trader/risk/native_paper.py": "4bc6097f978ef747f2014cacaa17ab5eb6b8d673c7f0d94e4ec2b9061a207099",
+    "src/trader/store/repos/paper.py": "5edcd25cb1d4308fd2668c1185bbe46af0cd730712fc18f0e5809d487f673a5a",
+    "src/trader/store/repos/paper_risk.py": "b7498090bae90bee3ab26eb00af87a8e772428817fde4c1bf12ff77efd8a90c2",
+    "src/trader/sys/service/paper_financial_source.py": "80647553f9861f6583740494ee230add77e3abb986369f0721216ec2ed1d11ef",
+    "src/trader/sys/service/paper_runtime.py": "dec647dfdb02eeb4f0e28a96d6bf5fb07b99d2b56e1282908f4dbae22946aeea",
+    "src/trader/sys/service/paper_service.py": "729390f30fcb1de74e4ef4b4ec585395b22e05c5f748e92f0741eec8bfd6b4ec"
+  },
+  "nonflat_source_and_tests": "Exact471 blobs; no physical source edits",
+  "protection_review": {
+    "status": "CLOSED_SOURCE_FINDINGS_ONLY",
+    "sha256": "2864809b07bf95cf00b3efee97733966cf60cad17e2df596c5fcdecc7f1307ab"
+  },
+  "runtime_controls": {
+    "protection": 29,
+    "nonflat": 16,
+    "status": "ALL_UNRUN_NO_RUNTIME_DISPATCH"
+  },
+  "abi": [
+    "Store _read_native_protection_census(writer, *, deadline_ns:int)->object unchanged",
+    "Store _recheck_native_protection_census(writer, *, deadline_ns:int)->object unchanged",
+    "Operating census4 tuple carries original protection DATA; startup unpacks4",
+    "Initial/startup use pending.deadline_ns; pre-FULL uses captured.deadline_ns in original checked census/deadline pair",
+    "Original Cover accessor and same-Writer closure/debt checks retained"
+  ],
+  "apply_boundary": [
+    "Integrate exact reviewed protection and nonflat sources under existing Root/Claude plan; this packet is shared6 hunks against04e, not replacement files.",
+    "Reconcile patch with actual Claude receiver/QUERY source before application; do not overwrite his current files with candidate copies.",
+    "No actual product execution is authorized by this source-only union or static results."
+  ],
+  "remaining": [
+    "Claude actual shared-source/receiver/QUERY integration and actual current input qualification",
+    "Original constructor replay physical deadline, before-S9/ACTIVE sequence",
+    "Genuine filled PRIMARY reception and issued-origin positive controls",
+    "Filled/nonflat/reopen/emergency/partialADD/lifecycle/midnight acceptance",
+    "Current authoritative gates, review, verified merges and deployment/phase5/6 acceptance"
+  ],
+  "preserved_preparation_failures": [
+    "MERGE_PATH_FAILURE1.json",
+    "NO_LOSS_PREPARATION_FAILURE1.json"
+  ],
+  "same_fix_lessons": [
+    "Use extended Windows paths for Python deep file I/O, but ordinary absolute paths with core.longpaths=true for Git merge-file; retain failed attempt.",
+    "Whole-method AST and full byte inverse prove code custody; compare imports by module/level/name/alias when formatter groups ImportFrom nodes. No removed binding or source change may be hidden."
+  ],
+  "no_runtime_or_native_or_deploy": true
+}

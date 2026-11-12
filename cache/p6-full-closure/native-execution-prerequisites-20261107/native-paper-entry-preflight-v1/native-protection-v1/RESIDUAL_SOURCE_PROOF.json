@@ -1,0 +1,82 @@
+{
+  "time_utc": "2026-11-12T15:06:45.717501+00:00",
+  "status": "STATIC_ONLY_RUNTIME_UNRUN",
+  "base": "8ba16f241c27131a38611abfebe32203955d3132",
+  "whole_store_helper_inverse_exact": true,
+  "inverse_removes_only": "Two new DATA iterators/imports and same-Writer budget wrappers; restores three preexisting row checks and lexical sorted result",
+  "old_protection_cases": 17,
+  "added_protection_cases": 4,
+  "total_protection_cases": 21,
+  "unchanged_writer_cases": 8,
+  "all19_static_inputs_exact_after_checks": true,
+  "changed_inputs_from8ba": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\store\\repos\\paper_protection.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\tests\\unit\\service\\test_native_paper_protection.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\native-protection-v1\\integration-shadows\\src\\trader\\risk\\native_paper.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\native-protection-v1\\integration-shadows\\src\\trader\\store\\repos\\paper.py"
+  ],
+  "held_inputs_from8ba": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\sys\\service\\paper_protection_records.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\risk\\paper_protection.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\sys\\service\\paper_protection_source.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader_domain\\paper_protection.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\sys\\service\\paper_protection.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\adapters\\paper\\venue.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\store\\connection.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\store\\runtime.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\admin\\ctl\\market_wiring.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\src\\trader\\admin\\ctl\\market_real_wiring.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\tests\\unit\\store\\test_single_writer.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\native-protection-v1\\integration-shadows\\src\\trader\\store\\repos\\paper_risk.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\native-protection-v1\\integration-shadows\\src\\trader\\sys\\service\\paper_financial_source.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\native-protection-v1\\integration-shadows\\src\\trader\\sys\\service\\paper_runtime.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\native-protection-v1\\integration-shadows\\src\\trader\\sys\\service\\paper_service.py"
+  ],
+  "shared_six_deltas": {
+    "src/trader/risk/native_paper.py": {
+      "old_sha256": "85bc046aebed1bc375c04b938a6c9da21543408f35036d985b71da9a8c98c1cb",
+      "new_sha256": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310",
+      "changed_top_definitions": [
+        "_make_protection_risk_operations"
+      ]
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "old_sha256": "aa23126cacf26f37a68310bb1c8e43218bd7d73f6fdd020946dacdeb5ab7cbe3",
+      "new_sha256": "aa23126cacf26f37a68310bb1c8e43218bd7d73f6fdd020946dacdeb5ab7cbe3",
+      "changed_top_definitions": []
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "old_sha256": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+      "new_sha256": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+      "changed_top_definitions": []
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "old_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "new_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "changed_top_definitions": []
+    },
+    "src/trader/store/repos/paper.py": {
+      "old_sha256": "988d32a8452e7610bdfd23a137f20fc491c151a619b3b7987cc8923edabb69da",
+      "new_sha256": "296c847c0f8133c7f279e1dd98b55f68f5b59d4d3ee7ed4732cc54075093a23f",
+      "changed_top_definitions": [
+        "_make_protection_store_operations"
+      ]
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "old_sha256": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529",
+      "new_sha256": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529",
+      "changed_top_definitions": []
+    }
+  },
+  "old_three_bootstrap_census_headers_unchanged": true,
+  "read_census_ABI": "(writer, *, deadline_ns: int) -> object",
+  "recheck_census_ABI": "(writer, *, deadline_ns: int) -> object",
+  "same_writer_deadline": "No new deadline, cap, lock, authority or truncation; complete data or original refusal",
+  "evidence": {
+    "PREP_R17_ruff.json": "d7db0737ab24ef26a3a610421b7f3fe0d32c8515258a67b3022fa003396d39fe",
+    "PREP_R17_mypy.json": "717287cd77395e08dc63ac7477bd128dae8d78eaa82c1ccbd3b038b5f8e66657",
+    "SOURCE_PROOF.json": "ebbffdec56d72fae522a91899953335d4537e0077fd0648d6535cac1f31bce9c",
+    "REPAIR_INVERSE_PROOF.json": "35c568e6b4a3ae6cc2cf977756442b759ad127c98c379aa6375b096c83b3a785"
+  },
+  "genuine_filled_origin_positive": "STILL_OPEN_NO_FAKE_PRODUCER"
+}

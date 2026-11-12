@@ -1,0 +1,713 @@
+{
+  "time_utc": "2026-11-12T13:51:04.706683+00:00",
+  "default_branch": {
+    "name": "main",
+    "target": {
+      "oid": "39a60098fff1d9cbadd3452afd8a1f9a63b2f0ae"
+    }
+  },
+  "all_PR_files_complete": true,
+  "open_PRs": [
+    {
+      "number": 174,
+      "title": "Native PAPER protection producer and integration packet",
+      "headRefName": "codex/p5-native-paper-protection",
+      "headRefOid": "10c114646ea9416bed4093b91ee33f7c2ea55a8b",
+      "updatedAt": "2026-11-12T13:37:44Z",
+      "url": "https://github.com/prositesa/crypto/pull/174",
+      "file_count": 344,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_reader_abort_snapshot.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 173,
+      "title": "Prepare Phase 5/6 tool foundation from PR170\u2013172",
+      "headRefName": "codex/p56-final-integration",
+      "headRefOid": "ea90c971733ac2ef1bbdb072aabb7d82b180c3c4",
+      "updatedAt": "2026-11-12T10:31:53Z",
+      "url": "https://github.com/prositesa/crypto/pull/173",
+      "file_count": 8,
+      "relevant_files": []
+    },
+    {
+      "number": 170,
+      "title": "Allow scoped manifests for governed test deployments",
+      "headRefName": "codex/p6-test-deploy-manifest",
+      "headRefOid": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+      "updatedAt": "2026-11-11T00:26:21Z",
+      "url": "https://github.com/prositesa/crypto/pull/170",
+      "file_count": 5,
+      "relevant_files": []
+    },
+    {
+      "number": 172,
+      "title": "Bind unreported worker cleanup to its original coordinator session",
+      "headRefName": "codex/p6-parent-report-cleanup",
+      "headRefOid": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+      "updatedAt": "2026-11-10T21:48:55Z",
+      "url": "https://github.com/prositesa/crypto/pull/172",
+      "file_count": 3,
+      "relevant_files": []
+    },
+    {
+      "number": 171,
+      "title": "Filter local gate snapshot names before filesystem access",
+      "headRefName": "codex/p56-local-snapshot-filter",
+      "headRefOid": "2e7f96937bb7b7a531101912c71a582917eceb63",
+      "updatedAt": "2026-11-10T19:41:27Z",
+      "url": "https://github.com/prositesa/crypto/pull/171",
+      "file_count": 4,
+      "relevant_files": []
+    },
+    {
+      "number": 166,
+      "title": "Wire native Root-to-SafeBox initialization and key owners",
+      "headRefName": "claude/p6-si9-init",
+      "headRefOid": "a1cadf7ad86d9b8080318a4dd740631380f772b1",
+      "updatedAt": "2026-11-10T14:30:54Z",
+      "url": "https://github.com/prositesa/crypto/pull/166",
+      "file_count": 64,
+      "relevant_files": []
+    },
+    {
+      "number": 156,
+      "title": "Wire native reconciliation Source publication and Cover custody",
+      "headRefName": "codex/p5-native-reconciliation-runtime",
+      "headRefOid": "1d6f858586ee7d45701c259a8efd1c615a2877e9",
+      "updatedAt": "2026-11-09T15:50:18Z",
+      "url": "https://github.com/prositesa/crypto/pull/156",
+      "file_count": 453,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 167,
+      "title": "P5: bind raw 1m contract-price DATA to native stream lineage",
+      "headRefName": "codex/p5-native-contract-price",
+      "headRefOid": "fcb8ab0b12a0b46f9966d09a3de8231162202b6a",
+      "updatedAt": "2026-11-09T14:27:04Z",
+      "url": "https://github.com/prositesa/crypto/pull/167",
+      "file_count": 510,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 169,
+      "title": "Bybit recon_reads docstring: limit 'never read' to position/list and the private position topic",
+      "headRefName": "claude/p5-bybit-recon-doc",
+      "headRefOid": "4930cabc08cd26694e7a8e2f62c8d6fd658f3115",
+      "updatedAt": "2026-11-09T10:38:06Z",
+      "url": "https://github.com/prositesa/crypto/pull/169",
+      "file_count": 1,
+      "relevant_files": []
+    },
+    {
+      "number": 165,
+      "title": "Observe native Store integrity and committed audit health",
+      "headRefName": "codex/p5-store-health",
+      "headRefOid": "13884aa109eb6c4c7a7218b44980507086ef7119",
+      "updatedAt": "2026-11-09T04:35:24Z",
+      "url": "https://github.com/prositesa/crypto/pull/165",
+      "file_count": 501,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "ee04bad1c212bb422ce08f1e12fd3bdefbe0084f",
+          "sha256": "c7527bfb8577adfe8f2903f57683d7e1f19e66892a44a7f20852722fe9fb1741"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": false,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 149,
+      "title": "WIP: implement genuine native PAPER risk issuer and replay",
+      "headRefName": "codex/p5-native-paper-issuer",
+      "headRefOid": "ec7b56bb20bdd065eff3459d72c622d9dd430cbc",
+      "updatedAt": "2026-11-08T23:56:44Z",
+      "url": "https://github.com/prositesa/crypto/pull/149",
+      "file_count": 487,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 164,
+      "title": "Add retained native PAPER ENTRY publication boundary",
+      "headRefName": "codex/p5-native-paper-plans",
+      "headRefOid": "521f60f050021f09a110c6a888a2fa011572e607",
+      "updatedAt": "2026-11-08T21:38:17Z",
+      "url": "https://github.com/prositesa/crypto/pull/164",
+      "file_count": 489,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 155,
+      "title": "Bind the public PAPER clock to the original native owner and resource lifetime",
+      "headRefName": "codex/p5-native-paper-clock",
+      "headRefOid": "1f21d4c807f6fdd2e19abe251db4ad1a7bd2e7d0",
+      "updatedAt": "2026-11-08T16:30:37Z",
+      "url": "https://github.com/prositesa/crypto/pull/155",
+      "file_count": 479,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 134,
+      "title": "Persist native PRIMARY order snapshots across original financial transactions",
+      "headRefName": "codex/p5-native-order-machine",
+      "headRefOid": "2d885e7b26f00bdec9fe667d4b68e439b168e456",
+      "updatedAt": "2026-11-08T14:01:21Z",
+      "url": "https://github.com/prositesa/crypto/pull/134",
+      "file_count": 515,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_reader_abort_snapshot.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 162,
+      "title": "WIP: bind native PAPER funding facts to the original public source and clock",
+      "headRefName": "codex/p5-native-paper-funding",
+      "headRefOid": "fa9fd22875b1273428c3936a1fed2041d6e37085",
+      "updatedAt": "2026-11-08T13:39:50Z",
+      "url": "https://github.com/prositesa/crypto/pull/162",
+      "file_count": 466,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 160,
+      "title": "Fix distinct MARKET quantity limits without clamping LIMIT orders",
+      "headRefName": "codex/p5-paper-market-quantity",
+      "headRefOid": "b73d05f2732f0ad8b6d1bb27b562547d3e7eae32",
+      "updatedAt": "2026-11-08T07:20:50Z",
+      "url": "https://github.com/prositesa/crypto/pull/160",
+      "file_count": 6,
+      "relevant_files": []
+    },
+    {
+      "number": 143,
+      "title": "Phase 8: build deterministic agy CLI bundle",
+      "headRefName": "kimi/p8-cli-bundle",
+      "headRefOid": "38de5d5ecac6a8b5a2202020f76515235a4d7936",
+      "updatedAt": "2026-11-08T05:38:07Z",
+      "url": "https://github.com/prositesa/crypto/pull/143",
+      "file_count": 722,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_reader_abort_snapshot.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "c651a0eac8fdc3226fa2cca9c2651fbbe6e456bc",
+          "sha256": "a1f63beff3640132eafd2b981beab0ce8f941b8e042d52c872b993bedef022c1"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "645a9dcac192436596c1d48541c4297f23d001a9",
+          "sha256": "48ae1dcc274cb24cd894a44f7b04dd40ed2de903fd81756f1d57fb72809bd45c"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": false,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": false,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 159,
+      "title": "P5: recover sealed native SYSTEM actors before sources start",
+      "headRefName": "codex/p5-live-runtime-inputs",
+      "headRefOid": "b6d936ca1a0e0df0522c9c27cf280b6715684252",
+      "updatedAt": "2026-11-08T04:11:36Z",
+      "url": "https://github.com/prositesa/crypto/pull/159",
+      "file_count": 436,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 157,
+      "title": "Keep native SYSTEM journal recovery off the Core loop",
+      "headRefName": "codex/p5-system-startup-recovery",
+      "headRefOid": "0d2ba8fdb1a79283925ce0dcfa0e47ea32318142",
+      "updatedAt": "2026-11-08T00:05:11Z",
+      "url": "https://github.com/prositesa/crypto/pull/157",
+      "file_count": 432,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+          "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": true,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 153,
+      "title": "P5 E17: await native execution publication and recheck handoff clock bounds",
+      "headRefName": "codex/p5-native-async-publication",
+      "headRefOid": "fb29ff70b1ffe2a29028356a4c97b7813d0734ec",
+      "updatedAt": "2026-11-07T11:34:19Z",
+      "url": "https://github.com/prositesa/crypto/pull/153",
+      "file_count": 475,
+      "relevant_files": [
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_reader_abort_snapshot.py",
+        "tests/unit/store/test_single_writer.py"
+      ],
+      "exact_path_blobs": {
+        "src/trader/store/connection.py": {
+          "git_oid": "c651a0eac8fdc3226fa2cca9c2651fbbe6e456bc",
+          "sha256": "a1f63beff3640132eafd2b981beab0ce8f941b8e042d52c872b993bedef022c1"
+        },
+        "tests/unit/store/test_writer_guard.py": {
+          "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+          "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+        },
+        "tests/unit/store/test_single_writer.py": {
+          "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+          "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+        },
+        "tests/unit/store/test_reader_abort_snapshot.py": {
+          "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+          "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+        }
+      },
+      "same_as_04e": {
+        "src/trader/store/connection.py": false,
+        "tests/unit/store/test_writer_guard.py": true,
+        "tests/unit/store/test_single_writer.py": true,
+        "tests/unit/store/test_reader_abort_snapshot.py": true
+      }
+    },
+    {
+      "number": 53,
+      "title": "Qualify official agy Linux-arm64 archives without execution",
+      "headRefName": "codex/p8-gemini-provider",
+      "headRefOid": "add652385818848c83cc6afe71665bde556ad943",
+      "updatedAt": "2026-11-06T19:40:04Z",
+      "url": "https://github.com/prositesa/crypto/pull/53",
+      "file_count": 6,
+      "relevant_files": []
+    },
+    {
+      "number": 129,
+      "title": "Keep claimed unknown account results held before cleanup starts",
+      "headRefName": "codex/p6-claimed-unknown-interop",
+      "headRefOid": "6f3fedcc5c14f6446f2132a01ccdab6d9075ba06",
+      "updatedAt": "2026-11-06T10:29:28Z",
+      "url": "https://github.com/prositesa/crypto/pull/129",
+      "file_count": 11,
+      "relevant_files": []
+    },
+    {
+      "number": 70,
+      "title": "Core: protect post-sign-in STATUS intent lifecycle",
+      "headRefName": "codex/p6-status-intent",
+      "headRefOid": "a7f2833a8fe11e9c084579bc596081214c3dfe96",
+      "updatedAt": "2026-11-05T12:08:28Z",
+      "url": "https://github.com/prositesa/crypto/pull/70",
+      "file_count": 213,
+      "relevant_files": []
+    },
+    {
+      "number": 91,
+      "title": "test(execution): capture blocked native OMS prepare wait",
+      "headRefName": "codex/p5-financial-read-wait",
+      "headRefOid": "93ae7638e44b3add61d33088043989c485dc6eb9",
+      "updatedAt": "2026-11-05T01:19:54Z",
+      "url": "https://github.com/prositesa/crypto/pull/91",
+      "file_count": 11,
+      "relevant_files": []
+    },
+    {
+      "number": 87,
+      "title": "Preserve native risk read baseline pending repaired integration",
+      "headRefName": "codex/p5-native-risk-reads",
+      "headRefOid": "9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5",
+      "updatedAt": "2026-11-04T23:10:39Z",
+      "url": "https://github.com/prositesa/crypto/pull/87",
+      "file_count": 8,
+      "relevant_files": []
+    },
+    {
+      "number": 83,
+      "title": "feat(p5): add bounded Store-backed admin read projections",
+      "headRefName": "codex/p5-e17-admin-reads",
+      "headRefOid": "f194f8482d89cb8d73decdb79ad91308a474a35e",
+      "updatedAt": "2026-11-04T23:04:04Z",
+      "url": "https://github.com/prositesa/crypto/pull/83",
+      "file_count": 10,
+      "relevant_files": []
+    },
+    {
+      "number": 31,
+      "title": "Compose durable Brain dispatch, settings, forecast cycles and pooling",
+      "headRefName": "codex/p9-ensemble",
+      "headRefOid": "14e01236752f9578141b811ca886b2e59caf82a3",
+      "updatedAt": "2026-10-30T04:31:38Z",
+      "url": "https://github.com/prositesa/crypto/pull/31",
+      "file_count": 64,
+      "relevant_files": []
+    },
+    {
+      "number": 45,
+      "title": "Phase 10 OP2: Phase 4 amendments (recorded intent fields, FAST limits and gates, DepthFact lower bound, FAST leverage)",
+      "headRefName": "claude/p10-op2",
+      "headRefOid": "33799a53ba6636bad900e4d73dc936ae088bd053",
+      "updatedAt": "2026-10-29T13:56:41Z",
+      "url": "https://github.com/prositesa/crypto/pull/45",
+      "file_count": 19,
+      "relevant_files": []
+    },
+    {
+      "number": 44,
+      "title": "learn: LE1/LE2 foundations out of PR #28 (Codex), self-contained on main",
+      "headRefName": "claude/le1-le2",
+      "headRefOid": "14a33ea0139ff8b4a16111559030986333b86222",
+      "updatedAt": "2026-10-29T10:30:30Z",
+      "url": "https://github.com/prositesa/crypto/pull/44",
+      "file_count": 22,
+      "relevant_files": []
+    },
+    {
+      "number": 43,
+      "title": "WIP preserve: uncommitted KR4, MV7 and MV14c lane edits from 2026-10-23 (Claude 85437152 worktree)",
+      "headRefName": "claude/preserve-lanes-20261023",
+      "headRefOid": "66710432889da1c8e6029fe8a6322eb10e48b9c6",
+      "updatedAt": "2026-10-29T09:05:58Z",
+      "url": "https://github.com/prositesa/crypto/pull/43",
+      "file_count": 84,
+      "relevant_files": []
+    },
+    {
+      "number": 28,
+      "title": "Implement position management and deterministic learning foundations",
+      "headRefName": "codex/p11-position-management",
+      "headRefOid": "a578b26f43f85c1ea1e686e65c249309f73fe967",
+      "updatedAt": "2026-10-27T02:31:51Z",
+      "url": "https://github.com/prositesa/crypto/pull/28",
+      "file_count": 64,
+      "relevant_files": []
+    }
+  ],
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "base_blobs": {
+    "src/trader/store/connection.py": {
+      "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+      "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+    },
+    "tests/unit/store/test_writer_guard.py": {
+      "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+      "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+    },
+    "tests/unit/store/test_single_writer.py": {
+      "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+      "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+    },
+    "tests/unit/store/test_reader_abort_snapshot.py": {
+      "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+      "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+    }
+  },
+  "main_blobs": {
+    "src/trader/store/connection.py": {
+      "git_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+      "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83"
+    },
+    "tests/unit/store/test_writer_guard.py": {
+      "git_oid": "51a8e11efa4463650c2fa1d685f3ce167ea1e14b",
+      "sha256": "38f2dedb8aeff98e143522cf2738322f9c8bf7a0d5f783695318c46f0f4fa876"
+    },
+    "tests/unit/store/test_single_writer.py": {
+      "git_oid": "7fa3592e057e24157222968727f7f642e329d220",
+      "sha256": "59f3eedab4bb1eaf34370b858bbb6c45ee7743d545019d6852cb937fc708a558"
+    },
+    "tests/unit/store/test_reader_abort_snapshot.py": {
+      "git_oid": "647dadd626ac6f487dd98421e982fa0cd37a0d8c",
+      "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+    }
+  }
+}

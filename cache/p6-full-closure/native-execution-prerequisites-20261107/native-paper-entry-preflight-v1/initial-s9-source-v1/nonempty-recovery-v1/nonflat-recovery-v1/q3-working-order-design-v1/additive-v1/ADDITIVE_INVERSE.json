@@ -1,0 +1,138 @@
+{
+  "status": "ADDITIVE_SOURCE_ONLY_ALL_RUNTIME_UNRUN",
+  "supplier": "471a58ea99a94656cd22c52fc9463d6fe157b66c",
+  "coherent_source": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "proof": {
+    "src/trader/sys/service/paper_recovery.py": {
+      "base_sha256": "f0712faf0d361caff40f79db7de736738f0c06b4a157b77b2986ef9cd5293288",
+      "coherent1b8_exact": true,
+      "current_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "original_top_level_nodes": [
+        "NativePaperRecoveryCut",
+        "NativePaperRecoveryObservation",
+        "NativePaperRecoveryOperations",
+        "NativePaperRecoveryUnavailableError",
+        "_flow_income",
+        "_income",
+        "_joined_flat_census",
+        "_joined_nonflat_census",
+        "_nonflat_covers",
+        "_nonflat_open_cover",
+        "_nonflat_positions",
+        "_nonflat_primary_join",
+        "_original_recovery_math",
+        "_saved_income",
+        "prepare_operating_recovery",
+        "recovery_book_facts"
+      ],
+      "original_ast_exact": true,
+      "added_top_level_nodes": [
+        "_working_reservation_data"
+      ],
+      "selectors": [],
+      "all_top_level_declaration_names_unique": true,
+      "source_order_declaration_counts": [
+        16,
+        17
+      ]
+    },
+    "tests/unit/service/test_native_paper_nonflat_recovery.py": {
+      "base_sha256": "8e4fd37e729f488f3370c3eafab8c494f8da51ace51c0d116cbd22d90edd180f",
+      "coherent1b8_exact": true,
+      "current_sha256": "d1f127c93138b84804d928208c17668f198a8f339725da9ecc87ccafbd8a2383",
+      "original_top_level_nodes": [
+        "_census",
+        "_image",
+        "_observation",
+        "test_checkpoint_census_cannot_drop_duplicate_or_relabel_original_images",
+        "test_checkpoint_data_roundtrip_never_supplies_the_original_physical_census",
+        "test_cover_retry_debt_is_not_cleared_by_a_verified_status",
+        "test_foreign_census_is_rejected_before_any_donated_field",
+        "test_nonclosed_or_inconsistent_cover_never_becomes_recovered_protection",
+        "test_nonflat_requires_the_original_optional_census_instead_of_empty_default",
+        "test_original_protection_debts_and_current_publication_are_required",
+        "verified_cover_image"
+      ],
+      "original_ast_exact": true,
+      "added_top_level_nodes": [
+        "_working_data",
+        "test_working_data_never_adopts_a_released_or_unaccounted_reservation",
+        "test_working_data_preserves_original_reserved_margin_and_never_grants_s9",
+        "test_working_data_rejects_foreign_members_before_their_fields",
+        "test_working_data_rejects_lost_or_relabelled_remainder",
+        "test_working_data_rejects_unverified_machine_or_pending_order"
+      ],
+      "selectors": [
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_checkpoint_data_roundtrip_never_supplies_the_original_physical_census",
+          "count": 1,
+          "new": false
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_nonflat_requires_the_original_optional_census_instead_of_empty_default",
+          "count": 1,
+          "new": false
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_original_protection_debts_and_current_publication_are_required",
+          "count": 3,
+          "new": false
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_checkpoint_census_cannot_drop_duplicate_or_relabel_original_images",
+          "count": 4,
+          "new": false
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_nonclosed_or_inconsistent_cover_never_becomes_recovered_protection",
+          "count": 5,
+          "new": false
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_cover_retry_debt_is_not_cleared_by_a_verified_status",
+          "count": 1,
+          "new": false
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_foreign_census_is_rejected_before_any_donated_field",
+          "count": 1,
+          "new": false
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_working_data_preserves_original_reserved_margin_and_never_grants_s9",
+          "count": 2,
+          "new": true
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_working_data_rejects_unverified_machine_or_pending_order",
+          "count": 7,
+          "new": true
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_working_data_rejects_lost_or_relabelled_remainder",
+          "count": 6,
+          "new": true
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_working_data_never_adopts_a_released_or_unaccounted_reservation",
+          "count": 3,
+          "new": true
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_nonflat_recovery.py::test_working_data_rejects_foreign_members_before_their_fields",
+          "count": 5,
+          "new": true
+        }
+      ],
+      "all_top_level_declaration_names_unique": true,
+      "source_order_declaration_counts": [
+        11,
+        17
+      ]
+    }
+  },
+  "existing_test_cases": 16,
+  "new_data_test_cases": 23,
+  "total_data_test_cases": 39,
+  "integration": "New DATA predicate is not wired into original recovery functions; no QUERY authentication or S9 acceptance inferred."
+}

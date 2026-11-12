@@ -1,0 +1,66 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-anyio-carrier12-d480-a",
+ "label": "PRE-ANYIO-CARRIER12-D480-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-ANYIO-CARRIER12-D480-A",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/deploy/test_brain_worker_parent_death.py",
+  "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_lock.py",
+  "tests/unit/scaffold/test_root_namespace_view.py",
+  "tests/unit/scaffold/test_sync_state.py",
+  "tests/unit/test_laptop_consolidation.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T19:58:52Z",
+  "head": "d480041a77a10e9822cc983cc5f3be3cba538340",
+  "tree": "8bae5e45bb860775238b1aaa5c34194934c9a79e",
+  "status_porcelain": [],
+  "tracked_files": 2496,
+  "tracked_index_sha256": "8cffd159831c910a22332ebffc2edade96dbb76c3a73d89e0943cf35926fe6fd"
+ },
+ "after": {
+  "utc": "2026-11-12T20:24:19Z",
+  "head": "d480041a77a10e9822cc983cc5f3be3cba538340",
+  "tree": "8bae5e45bb860775238b1aaa5c34194934c9a79e",
+  "status_porcelain": [],
+  "tracked_files": 2496,
+  "tracked_index_sha256": "8cffd159831c910a22332ebffc2edade96dbb76c3a73d89e0943cf35926fe6fd"
+ },
+ "scope": {
+  "base": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/deploy/test_brain_worker_parent_death.py",
+   "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_lock.py",
+   "tests/unit/scaffold/test_root_namespace_view.py",
+   "tests/unit/scaffold/test_sync_state.py",
+   "tests/unit/test_laptop_consolidation.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - collect: tests/unit/scaffold/test_anyio_native_transport_controls.py::TestResult",
+  "RED PRE-ANYIO-CARRIER12-D480-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

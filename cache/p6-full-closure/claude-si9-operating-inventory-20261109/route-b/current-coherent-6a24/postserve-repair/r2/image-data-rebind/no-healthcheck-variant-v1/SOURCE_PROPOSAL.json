@@ -1,0 +1,135 @@
+{
+  "build_argv_template_NOT_EXECUTABLE": [
+    "docker",
+    "buildx",
+    "build",
+    "--platform",
+    "linux/arm64",
+    "--provenance=false",
+    "--sbom=false",
+    "--load",
+    "--build-context",
+    "si9b-parent=<QUALIFIED_LOCAL_OCI_URI>@sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+    "-f",
+    "<OWNED_CONTEXT>/Dockerfile",
+    "-t",
+    "<FRESH_SI9_ONLY_TAG>",
+    "<OWNED_CONTEXT>"
+  ],
+  "claim": "2669b6e4872f71b3fdba0dc4ee7f649d8232be5d",
+  "decision": "Use dedicated image variant after measured inherited CMD; supported RouterOS suppression remains unestablished, not impossible.",
+  "effects": {
+    "Docker_execution": 0,
+    "SSH": 0,
+    "archive_read_or_rehash": 0,
+    "build": 0,
+    "materialization": 0,
+    "router": 0,
+    "tests": 0,
+    "tracked_source_edits": 0
+  },
+  "finite_successor_steps": [
+    {
+      "change": "Retain frozen new source HEAD/tree/index cleanliness and before/after identity. Read only the three claimed source Git blobs. Do not copy a whole git archive or read protected bootstrap.",
+      "original": "si9b_build.py71-122, identity/source snapshot"
+    },
+    {
+      "change": "Replace with a fresh owned parent-oci directory materialized from the pinned168741376-byte parent archive through original strict readers. Fixed graph is31 existing layer blobs + one config + one manifest, plus original index.json/oci-layout; no manifest.json in the named OCI layout, no rootfs extraction. Original archive graph validates manifest.json before selection. Parent archive handle/identity/hash must stay held before/after copy, every copied blob uses original descriptor digest/size; links/reparse/duplicates/extras/changed source refuse.",
+      "original": "steps2-4 full source archive/wheels/build_image_context"
+    },
+    {
+      "change": "Fresh owned context contains only exact two-line Dockerfile and fixed .dockerignore contents *\\n!Dockerfile\\n. Reject inherited OnBuild before invoking Buildx. Parent OCI blobs remain separate from Docker context. No wheel/source/package build or download.",
+      "original": "context build"
+    },
+    {
+      "change": "Retain platform/disk checks; add actual qualification of this installed Buildx0.38.1/docker-driver/BuildKit0.34.0 local OCI named-context delivery and exact Windows path syntax. No drive-letter URI assumption, no mutable tag/image-ID FROM or registry fallback.",
+      "original": "preconditions150-159"
+    },
+    {
+      "change": "Retain checked subprocess, linux/arm64, provenance=false, sbom=false, load, fresh dedicated variant tag. Add only named si9b-parent local OCI context pinned to manifest649 and explicit dedicated Dockerfile/context. New archive does not overwrite/load/relabel parent tag. No RUN/COPY/ADD/ARG/ENV or remote frontend directive. Unsupported capability or any unexpected source stops; do not switch driver or retry a registry route.",
+      "original": "build162-177"
+    },
+    {
+      "change": "Use only allowlisted ID/platform/layer/entrypoint metadata; no raw inspect/env/config dumps. Retain no-overwrite export, hash/size and exact upload-copy check only when separately released. No automatic upload/transfer in build. Run original strict readers on actual child archive and new variant-only config/layer oracle. New IDs/size/tag/recipe/context/source receipts are required.",
+      "original": "inspect/export170-191"
+    },
+    {
+      "change": "Retain original source identity before/after, checked failure and actual result/log capture. Fresh owned local directories/tags are retained on failure; no recursive/delete-by-name cleanup. Extra Buildx content-store bookkeeping remains held until observed/qualified. No router operation.",
+      "original": "identity/save192-209"
+    }
+  ],
+  "new_governance": "Existing *C-*F remain stopped and preserved. Original O0/IDs cannot be donated to a new image. Any replacement/removal/import/start is Root/user separately governed. Docker NONE is not RouterOS scheduler acceptance.",
+  "not_leased_or_changed": [
+    "deploy/router/Dockerfile",
+    "scripts/router_test_image.py",
+    "scripts/container_checks.py",
+    "scripts/deploy/build_image_context.py",
+    "existing image tests",
+    "old23 census",
+    "role programs",
+    "existing stopped targets"
+  ],
+  "oracle_contract": {
+    "filesystem": "Require same31 ordered compressed descriptors and exact rootfs diff_ids; original readers independently check compressed bytes and every decoded layer. Recompression or any descriptor/layer count drift is HOLD for review, not automatically accepted.",
+    "healthcheck": "Parent exact original CMD/10s/5s/3 still mandatory. Child requires exactly Test:[NONE], no absent/empty/CMD/no-op alternative.",
+    "history": "Original history prefix and one extra empty_layer healthcheck entry; source-derived BuildKit0.34 message/comment expectation is proposed, remains subject to real builder qualification. Top-level created/history may change; all other top-level image config held.",
+    "old23": "Original23 remain parent evidence with original CMD oracle. Child gets a separate actual derivative proof; do not label old23 as newly run or change old oracle to NONE.",
+    "proposal_core": "variant_oracle.PROPOSED.py",
+    "runtime_config": "Entire runtime config equal except Healthcheck; no entrypoint/Cmd/user/workdir/volumes/labels/env/OnBuild drift. Parent OnBuild absent/empty required before build."
+  },
+  "original_readers": {
+    "no_new_parser": "Materializer consumes original verified Base/descriptor graph and strict archive namespace. Do not substitute tar.extractall, unvalidated extractfile, JSON-only config checks or renamed path readers.",
+    "reader_source_pins": {
+      "deploy.router.release_manifest": {
+        "path": "deploy/router/release_manifest.py",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+      },
+      "scripts.container_checks": {
+        "path": "scripts/container_checks.py",
+        "sha256": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f"
+      },
+      "scripts.deploy.build_image_context": {
+        "path": "scripts/deploy/build_image_context.py",
+        "sha256": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123"
+      },
+      "scripts.deploy.build_sbox_bootstrap": {
+        "path": "scripts/deploy/build_sbox_bootstrap.py",
+        "sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+      },
+      "scripts.router_test_image": {
+        "path": "scripts/router_test_image.py",
+        "sha256": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f"
+      }
+    },
+    "scripts.container_checks.scan_image_archive": "Original closed graph, strict names/no links/duplicates/extras, descriptor/config/platform binding and full compressed/decoded scan. All function/class ASTs exact c4/main2669; current SOURCE_FILES/BAKED_FILES differ and are NOT reused as c4 census evidence.",
+    "scripts.router_test_image.read_base": "Exact manifest digest -> config -> ordered layers; descriptor/content/decoded diff_id and Docker manifest joins. Whole file934e1068 is identical c4/main2669."
+  },
+  "parent": {
+    "archive_bytes": 168741376,
+    "archive_sha256": "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c",
+    "build_record_sha256": "e78fb4cacf235403b55eb6645b020740431cc687e5e744bae7bcbaf58b05d22c",
+    "builder_sha256": "067cdc032eda72f2623fa41f9e3d4b520a26c76078b6b6b0e371975e10693ee7",
+    "census23_sha256": "56e6faf9e41356fd0e4d7d7ec73e80b8bc2e15c327dc0375149f82a3b99545ff",
+    "census_source_sha256": "bff4f20d5d8a0c264b9ecdef8fa2548b21fc1caa7756937703c9ce5afbd393bd",
+    "config": "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+    "layer_count": 31,
+    "manifest": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+    "source": "c4cfe1240b2c5b312c74fb33971c76d1290e5776",
+    "tree": "7deefb69097a09ec8c79a5ffb958519db9667591"
+  },
+  "proposed_new_tracked_paths": {
+    "deploy/router/Dockerfile.si9b-no-healthcheck": "Exact two-line recipe in Dockerfile.si9b-no-healthcheck.PROPOSED; general Dockerfile untouched.",
+    "scripts/deploy/build_si9b_no_healthcheck.py": "Finite successor of retained si9b_build.py. Integrate the pure proposed variant oracle plus original strict readers; no generic arbitrary-image runner.",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": "Variant-specific parent graph/materialization/command/config/layer and refusal controls from CONTROL_PLAN.json."
+  },
+  "remaining_before_effects": [
+    "Root grants exact three tracked paths and implementation/review",
+    "Finish finite owned materializer/original-builder successor under that lease; current core is comparison proposal, not a complete builder",
+    "Qualified Windows local OCI context path and same installed builder behavior, including any content-store bookkeeping",
+    "Current pre-gate/statics/affected source tests and independent source review",
+    "Separate actual build release and strict child archive proof",
+    "New governed image/kit/control/transfer/owned-resource replacement identities",
+    "Actual RouterOS imported healthcheck behavior and original Q7/probe controls before role start"
+  ],
+  "status": "SOURCE_PROPOSAL_ONLY_TRACKED_LEASE_REQUIRED_NOT_BUILDABLE"
+}

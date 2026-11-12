@@ -1,0 +1,15 @@
+{
+  "format": "si9b.current-first-mount-witness.v1",
+  "source": "Actual user terminal results forwarded by Root: successful first-mount operator, then detail where list=si9b-ws",
+  "id": "*F",
+  "tuple": {
+    "list": "si9b-ws",
+    "src": "/nvme1/test/data/si9b/ws-si",
+    "dst": "/data/si",
+    "mode": "rw"
+  },
+  "source_line64": "/container/mounts/add list=si9b-ws src=nvme1/test/data/si9b/ws-si dst=/data/si mode=rw",
+  "source_normalization": "Exactly one measured leading slash on RouterOS stored src; path content unchanged.",
+  "first_operator_sha256": "405f4e2c19e78aea79789e5365b5d18de6028cd70001e387dfe19babcb1049d3",
+  "historical_origin": "No inference beyond actual successful first mount and current tuple; earlier veth/env creation origin still unknown."
+}

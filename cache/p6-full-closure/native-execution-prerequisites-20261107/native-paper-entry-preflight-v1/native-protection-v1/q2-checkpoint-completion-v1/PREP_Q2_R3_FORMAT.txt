@@ -1,0 +1,64 @@
+unformatted: File would be reformatted
+   --> tests\unit\store\test_paper_protection_checkpoint.py:104:16
+    |
+103 |     record = capture_engine(
+    -         engine, book_update_id=2 if triggered else 1, mark_event_ms=None,
+104 +         engine,
+105 +         book_update_id=2 if triggered else 1,
+106 +         mark_event_ms=None,
+107 |         captured_utc_ns=clock.now_utc_ns(),
+--------------------------------------------------------------------------------
+142 |         reference_price=D(101),
+    -         stop=StopPlan(order_type="STOP_MARKET", trigger_price=D(90),
+    -                       working_type=WorkingType.MARK_PRICE, close_position=True, quantity=None),
+143 +         stop=StopPlan(
+144 +             order_type="STOP_MARKET",
+145 +             trigger_price=D(90),
+146 +             working_type=WorkingType.MARK_PRICE,
+147 +             close_position=True,
+148 +             quantity=None,
+149 +         ),
+150 |         filled_quantity=D(1),
+--------------------------------------------------------------------------------
+178 | def test_historical_verified_does_not_replace_current_saved_stop(
+    -     physical_writer: WriterConnection, mutation: str,
+179 +     physical_writer: WriterConnection,
+180 +     mutation: str,
+181 | ) -> None:
+--------------------------------------------------------------------------------
+200 | def test_cover_machine_cannot_donate_stop_coverage(
+    -     physical_writer: WriterConnection, mutation: str,
+201 +     physical_writer: WriterConnection,
+202 +     mutation: str,
+203 | ) -> None:
+--------------------------------------------------------------------------------
+224 | def test_complete_position_join_rejects_missing_or_donated_fill_data(
+    -     physical_writer: WriterConnection, mutation: str,
+225 +     physical_writer: WriterConnection,
+226 +     mutation: str,
+227 | ) -> None:
+--------------------------------------------------------------------------------
+253 |     case = _native_cover()
+    -     changed = replace(case.image, status="FLAT", trade=replace(
+    -         case.image.trade, state=TradeState.CLOSED, reduced_quantity=D(1)
+    -     ))
+254 +     changed = replace(
+255 +         case.image,
+256 +         status="FLAT",
+257 +         trade=replace(case.image.trade, state=TradeState.CLOSED, reduced_quantity=D(1)),
+258 +     )
+259 |     with pytest.raises(AuditIntegrityError, match="COMPLETE_POSITION_FILL_JOIN_REQUIRED"):
+--------------------------------------------------------------------------------
+266 |     case = _native_cover(triggered=True)
+    -     changed = case.engine.model_copy(update={"algos": (
+    -         replace(case.engine.algos[0], status=AlgoStatus.NEW, child_order_id=None),
+    -     )})
+267 +     changed = case.engine.model_copy(
+268 +         update={
+269 +             "algos": (replace(case.engine.algos[0], status=AlgoStatus.NEW, child_order_id=None),)
+270 +         }
+271 +     )
+272 |     with pytest.raises(AuditIntegrityError, match="ACTUAL_FLAT_CLEANUP_REQUIRED"):
+    |
+
+1 file would be reformatted, 1 file already formatted

@@ -1,0 +1,162 @@
+{
+  "config_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.9378876000118908,
+    "stderr": "",
+    "stdout": ""
+  },
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 2.0297014999960084,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 1,
+    "seconds": 0.2019078999874182,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/.codex/worktrees/p6-safebox-vault-recovery/CRYPTO'\n"
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.21351970001705922,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/.codex/worktrees/p6-safebox-vault-recovery/CRYPTO'\n"
+  },
+  "effective_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+      "config",
+      "--get",
+      "core.fsmonitor"
+    ],
+    "exit": 0,
+    "seconds": 0.3056654999963939,
+    "stderr": "",
+    "stdout": "false\n"
+  },
+  "effects": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+        "fsmonitor--daemon",
+        "stop"
+      ],
+      "exit": 0,
+      "seconds": 0.9245480000099633,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "explicit_core_fsmonitor_before": [],
+  "identity_after": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\CRYPTO",
+    "git_dir_id": [
+      6829146060074517327,
+      2533274792070884
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.17353910001111217,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/CRYPTO\nC:/Users/NSDAA/.codex/worktrees/p6-safebox-vault-recovery/CRYPTO\n"
+    },
+    "registered_path": "C:/Users/NSDAA/.codex/worktrees/p6-safebox-vault-recovery/CRYPTO",
+    "resolved_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+    "root_id": [
+      6829146060074517327,
+      844424932208069
+    ]
+  },
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\CRYPTO",
+    "git_dir_id": [
+      6829146060074517327,
+      2533274792070884
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.22058880000258796,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/CRYPTO\nC:/Users/NSDAA/.codex/worktrees/p6-safebox-vault-recovery/CRYPTO\n"
+    },
+    "registered_path": "C:/Users/NSDAA/.codex/worktrees/p6-safebox-vault-recovery/CRYPTO",
+    "resolved_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-safebox-vault-recovery\\CRYPTO",
+    "root_id": [
+      6829146060074517327,
+      844424932208069
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/.codex/worktrees/p6-safebox-vault-recovery/CRYPTO",
+      "HEAD b262fe3645739f699359a4b8f514cc3b199b8129",
+      "branch refs/heads/codex/p6-safebox-vault-recovery"
+    ],
+    "key": "c:\\users\\nsdaa\\.codex\\worktrees\\p6-safebox-vault-recovery\\crypto",
+    "path": "C:/Users/NSDAA/.codex/worktrees/p6-safebox-vault-recovery/CRYPTO"
+  },
+  "status": "DISABLED_AND_OWN_DAEMON_STOPPED"
+}

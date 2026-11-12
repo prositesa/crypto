@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-nohc-native-ea89-arm",
+ "label": "DIAG-NOHC-EA89-ALL66-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-NOHC-EA89-ALL66-ARM-A",
+  "--",
+  "tests/unit/deploy/test_si9b_no_healthcheck.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T17:38:58Z",
+  "head": "ea89db6b6e3a126696b842ac011e70bf0e005450",
+  "tree": "266a842bf62a2f30a9c377564f2cededb71cb5d4",
+  "status_porcelain": [],
+  "tracked_files": 2514,
+  "tracked_index_sha256": "d15d62afcc020eced2258d32f3f3616111afad3320ebc5b65c35217cea306c37"
+ },
+ "after": {
+  "utc": "2026-11-12T17:39:34Z",
+  "head": "ea89db6b6e3a126696b842ac011e70bf0e005450",
+  "tree": "266a842bf62a2f30a9c377564f2cededb71cb5d4",
+  "status_porcelain": [],
+  "tracked_files": 2514,
+  "tracked_index_sha256": "d15d62afcc020eced2258d32f3f3616111afad3320ebc5b65c35217cea306c37"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-NOHC-EA89-ALL66-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 66}; .cache/linux-gate/DIAG-NOHC-EA89-ALL66-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,152 @@
+{
+  "status": "ACTUAL_FAILURE_TRACED_TO_RAW_GATES_EXACT_FAILED_CLAUSE_NOT_RECORDED_NO_SPECULATIVE_FIX",
+  "utc": "2026-11-12T15:38:26.607654+00:00",
+  "owner": "Root / final_train_prepare",
+  "source_head": "63c83d8093e5c7b4d6914536bac470983491bd91",
+  "source_tree": "35b00045c8449ac82bd2764d64e3dc4c44654fce",
+  "source_files": {
+    "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+    "tests/unit/ctl/risk_support.py": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+    "src/trader/risk/inputs.py": "00160ae8054f1128066a28e7d99666da88a17d2f0ea845f1b1bde6ac53c64e5d",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_inputs.py": "03f82fff6b2f6ad9fa65f32b5366a05cfd5b7cd8053053f7349a6f545191c4ce"
+  },
+  "actual_result_sha256": "7b3a1875a54ffecd46769eaf1ca3f5a98590266fd8afe518be8b91d1f6628313",
+  "actual_log_sha256": "4e81cfba5f6c140ee1fa7abf110d7cfaf210d427078d136bd960ebd6b8a17907",
+  "actual_failure": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "actual_outcome": {
+    "exit": 1,
+    "decision": "REJECTED",
+    "reason_codes": [
+      "RISK.CALC_FAILURE",
+      "RISK.LIQUIDITY_UNKNOWN"
+    ],
+    "gates_codes": [
+      "RISK.CALC_FAILURE",
+      "RISK.LIQUIDITY_UNKNOWN"
+    ],
+    "public_data_gaps": [],
+    "used_request_weight": 184,
+    "dry_run": true
+  },
+  "observed_boundary": {
+    "cold_test": "architecture500-518 runs original ScenarioRiskWiring default measured=True, original CLI wait_s10/equity10000. Original accepted result_code0 assertion fails before its later hub retirement/dry_run assertions; do not claim those subsequent assertions passed from this run.",
+    "path": [
+      "ScenarioRiskWiring.resources constructs actual SystemClock/public fixture transport/MarketHub; pump supplies native decoded stream frames every0.5s.",
+      "R12CheckWiring.check520-523 awaits original bootstrap then _preview; hub.stop finally525 remains original.",
+      "HubRiskInputs.quote208-241 reads actual snapshot mark/top and maps original receipt monotonic times; MeasuredScenarioInputs.quote292-307 adds synthetic last/quality/volume but retains original mark/top.",
+      "_bootstrap_market452-468 obtains native depth and retains original taken_mono timestamp; HubRiskInputs.depth306-307 returns that stored sample.",
+      "InputCollector._instrument2025-2058 copies those exact quote/depth inputs into MarketFacts; _collect1622-1680 reads facts then original StageA cut determines now.",
+      "RiskEngine.dry_run1065-1074 invokes original preview/evaluator. evaluate_gates1884-1909 canonicalizes inputs and runs actual _GateRun.",
+      "_evaluate_increasing1149-1163 returns original gates.codes before sizing/calculator when raw gates close. The retained ordinary gate notes and matching pair in verdict.gates prove this raw-gate refusal, not an identified arithmetic exception."
+    ],
+    "why_empty_gaps_is_not_success": "MeasuredScenarioInputs.public_data_gaps is constant empty at286; native optional-read gaps only represent declared HTTP errors. Neither records mark/top/depth presence or age at decision. 184weight likewise is consumption, not readiness."
+  },
+  "clauses_not_disambiguated": {
+    "CALC_FAILURE": [
+      "system1300 operating age",
+      "account1321/1335/1343 account/venue facts",
+      "instrument1420 missing spec/market,1430 spec age,1455 fees,1466 mark age/missing,1476 funding field,1478 bracket",
+      "quality1507 state contradiction and other declared raw gate clauses"
+    ],
+    "LIQUIDITY_UNKNOWN": [
+      "liquidity1579 missing market/spec",
+      "1583 source admissibility",
+      "1587 volume presence/age",
+      "1596 top presence/age",
+      "1606 depth presence/age/band",
+      "1612 onboard date"
+    ],
+    "uncertainty": "Missing versus stale versus future timestamp cannot be selected from this receipt. No invented expiry, missing depth, calculator fault or cold-runtime timeout conclusion."
+  },
+  "fixture_comparison": {
+    "fbb407efc76dc8ad92a26aacac65fd431066b6bc": {
+      "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "tests/unit/ctl/risk_support.py": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91"
+    },
+    "5606eee9513bbfcc5f0b6ffc2b0278871432cb67": {
+      "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "tests/unit/ctl/risk_support.py": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91"
+    },
+    "04e44aca2cf5d8800bfcb067523dabd0cea14058": {
+      "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "tests/unit/ctl/risk_support.py": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91"
+    },
+    "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5": {
+      "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "tests/unit/ctl/risk_support.py": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91"
+    }
+  },
+  "fixture_comparison_result": "Both exact fixture and cold test are byte-identical at current main fbb407, latest tracked risk fixture repair5606eee, original04e and AnyIO4e. No newer differing fixture repair found to adopt; this identity comparison is not a replay or transfer of test qualification.",
+  "original_method_source_contract": {
+    "__init__": {
+      "line": 1248,
+      "end_line": 1268,
+      "AST_sha256": "1777f3220e41c3763026f000ce5938a997527dfada34810a628a9b47e9f8f4d9"
+    },
+    "require": {
+      "line": 1270,
+      "end_line": 1272,
+      "AST_sha256": "e6120af66be1b62b6bc55400f172aebd66a303934b77e2c415970144ee5e817f"
+    },
+    "fresh": {
+      "line": 1274,
+      "end_line": 1277,
+      "AST_sha256": "4a401bc485afc5bdd11702108199253d658a3e8148b8cac228c63d4ed3e4141e"
+    },
+    "system": {
+      "line": 1297,
+      "end_line": 1318,
+      "AST_sha256": "fe4ae14c0dd0aa5e1c2a8d3a6c051d7a8fb80c3bf04163d24430683341e17263"
+    },
+    "account": {
+      "line": 1320,
+      "end_line": 1367,
+      "AST_sha256": "efd8c7fe4c44a37ea306d460c992efbb58a1c20b1f40e6e445131611a7875629"
+    },
+    "instrument": {
+      "line": 1418,
+      "end_line": 1492,
+      "AST_sha256": "0b14f1668ac828700eb1d903cf1fc656cc7dc80a2fe9ca42264ca63569571ae4"
+    },
+    "quality": {
+      "line": 1494,
+      "end_line": 1525,
+      "AST_sha256": "d94f52e509e0125531a48a030d67ca8d12d11f7ba68a9fc6925a05c34d9c14d2"
+    },
+    "liquidity": {
+      "line": 1576,
+      "end_line": 1618,
+      "AST_sha256": "fd42b1f465f903269ef5a0b504ad2915a52d68c526cd410c73db84f49fc3448b"
+    },
+    "run": {
+      "line": 1837,
+      "end_line": 1860,
+      "AST_sha256": "fd950059e9f483e35b635697f141caf0028098f19d22dec094a19b94c3293949"
+    }
+  },
+  "minimal_next_observation": {
+    "source_scope_proposed": [
+      "new tests/unit/ctl/risk_gate_observer.py (test-only DATA observer, if Root releases)",
+      "tests/architecture/test_ctl_risk_scope.py existing cold target only; preserve original acceptance and credential/hub/dry-run assertions"
+    ],
+    "technique": "Use an explicitly installed/restored current-thread trace/profile only for exact original _GateRun require/fresh and run Code objects, captured after ordinary imports. Do not replace those functions or call them again. Capture at original call/return while frame still holds original self/condition/code/at/maximum and caller code/line. Validate actual source hash plus method AST/Code identity; derive positions from original source, no brittle unchecked bytecode offset.",
+    "capture_allowlist": [
+      "false require: original RiskCode, exact calling method/code/source line and literal condition result",
+      "false fresh: original at, maximum, original immutable inputs.now_utc_ns and signed delta; exact calling source line",
+      "original _GateRun run return: complete codes/notes, original policy.gate_codes, original immutable now/spec and candidate market scalar fields",
+      "mark: presence/as_of/funding presence; liquidity source, volume presence/as_of, top presence/as_of, depth presence/as_of/band; original spec onboard and as_of",
+      "original policy book max_price_age and gate depth_snapshot_max_age/operating/instrument/fee/bracket bounds as relevant to actual false clause"
+    ],
+    "no_recapture": "Extract only already-consumed primitive fields from original frame/immutable DATA. Do not invoke clock.now, hub.view, source accessors, original freshness checks or new market reads. Do not serialize arbitrary object repr, credentials, stores, reservations or environmental data.",
+    "output": "Emit one bounded diagnostic JSON in the cold child before the existing result_code assertion, using try/finally to restore profiler. Preserve result_code0, dry_run, no forbidden credential module imports and hub live_tasks0/not-running requirements. Assert original target frames were actually observed. Instrumentation adds observation only; no acceptance of REJECTED, retries, fixed-ready point or timeout change.",
+    "run": "Root must qualify/freeze exact instrumented source and release ONE diagnostic execution of only the failed cold selector. No full2392 replay, no native/router/SSH, no current helper execution by this agent. If it passes, retain observed actual values as diagnostic PASS but do not claim original cause fixed; no automatic retry loop.",
+    "subsequent_repair": "Fix the measured producer/fixture association or readiness lifecycle identified by the actual clause, under its owner and original product time bounds. Derive an adverse control from that measured condition. Current evidence does not justify a product/fixture source repair yet."
+  },
+  "separate_failure": "Root owns the independent ASCII-to-UTF8 parent-death fixture repair. No edit to that file here.",
+  "preservation": "Original63c83 RED receipt/log and2392PASS/1approvedSKIP retained. All existing source assertions and actual gates remain. Protected bootstrap was not accessed; source Git reads were only seven allowlisted public paths.",
+  "runtime_executed": false,
+  "source_edits": false
+}

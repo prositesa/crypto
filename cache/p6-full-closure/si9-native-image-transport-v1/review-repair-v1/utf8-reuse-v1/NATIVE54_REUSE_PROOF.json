@@ -1,0 +1,146 @@
+{
+  "format": "si9.native54.qualified-inverse-reuse.v1",
+  "old_head": "ea422bc04611e80348d08a5cd76aeffbcb14367e",
+  "new_head": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "actual_receipt_sha256": "e2e72c8d3acd2888fe4d5beea0d140159200c4f679706ea543b3a5c857bdb87b",
+  "actual_receipt_path": "../DIAG-SI9-TRANSPORT54-EA4-ARM-A/ROOT_ACTUAL_RESULT.json",
+  "outcomes": {
+    "passed": 54
+  },
+  "machine": "aarch64",
+  "seconds": 5.4,
+  "removed": true,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "qualification": "Original diagnostic54 component evidence retained; never full67 qualification",
+  "whole_transport_and_builder_source_files_byte_held": {
+    "scripts/linux_gate.py": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+    "scripts/linux_si9_root_control.py": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+    "tests/unit/scaffold/test_linux_gate_router.py": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798",
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "literal_selector_file_sha256": "f8750c2a298491056ec5be5c29f68f44831b21b091ec2423be5ca4a4bfa33457",
+  "selector_functions": [
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path",
+      "cases": 1,
+      "whole_function_ast_sha256": "e237418e05c475ae24d749d2dd19ff3e49401335c7d611328c255af32a1f9695",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_inputs_never_expand_another_job",
+      "cases": 6,
+      "whole_function_ast_sha256": "77c06c5ce5aa8a1b3d339625898beee73e7411dc1dc8e9b09f3e3609f576fced",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_requires_inputs_and_refuses_legacy_acceptance",
+      "cases": 1,
+      "whole_function_ast_sha256": "ece5694f1cbc07343d3ee3387cb336be248d0dbb0ec0428ddad7a6ff75fef083",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_local_symlink_is_refused_before_open",
+      "cases": 1,
+      "whole_function_ast_sha256": "27c6de12263120433f0a92a04adfccbb8330b3c5947ebf4ad385886e7928d66f",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest",
+      "cases": 1,
+      "whole_function_ast_sha256": "c3190b1e7ddfae508c489129974bd61d12468b6129901abbf70b4e9f9bdf6ba4",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_judge_rechecks_current_public_source",
+      "cases": 1,
+      "whole_function_ast_sha256": "5181bbb6142e1d6dd8e89929d86550345a4bde8de5961f6c1081ec8f81b6c16c",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance",
+      "cases": 1,
+      "whole_function_ast_sha256": "bc1f5fe83dc58fa9abc60c40d0806797839353bb7f947a2c37c38fbb379f3dcc",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_inputs_refuse_open_or_nonphysical_data",
+      "cases": 7,
+      "whole_function_ast_sha256": "3ec0e1fa76f549ee67c3b902877fa66281adc31cd551c156719bfa449ac85ab0",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_judge_refuses_each_changed_join",
+      "cases": 16,
+      "whole_function_ast_sha256": "e986acd1a5063635445f08da4d7c08ad71051e065328d7e6cb67a23406afc641",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_destination_joins_run_inode_and_root_input",
+      "cases": 1,
+      "whole_function_ast_sha256": "cf2a42c0626d8397cdbe5f55e4ed8ca49dfaaac33a8132ea6e347159cfb5ff17",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_held_files_reject_replacement_and_never_delete_it",
+      "cases": 1,
+      "whole_function_ast_sha256": "4281e988540bab3380ba6a13a6916da3fa21ec6f8bf360efab7c58f861f26378",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_final_read_keeps_the_original_expired_kernel_timer",
+      "cases": 1,
+      "whole_function_ast_sha256": "11aa4895eb13f5d82c5c721ead375eb4d0e9964dede9687190983725756cf572",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess",
+      "cases": 1,
+      "whole_function_ast_sha256": "b66d9dabd9f715700de867a56c1e026858ebc8cc47c04b703872709e8c4bcab0",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_reads_actual_held_bytes_and_receipt",
+      "cases": 1,
+      "whole_function_ast_sha256": "a102507029665251c1d7313fc1a3af00b13a61cd8361e9a9d0344a8944713b0b",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_refuses_actual_custody_or_receipt_change",
+      "cases": 6,
+      "whole_function_ast_sha256": "02ca2d08415fd7d3e4e0aba90644a65786aeb8d5e26ede03849fe96f3310c76f",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_rejects_replacement_after_actual_hash",
+      "cases": 1,
+      "whole_function_ast_sha256": "d31ae87c236c2028a23fad47a7e46d0cfd5c89ceec305c9997c4e34be5afa3e1",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_terminal_decision_follows_actual_non_timer_closes",
+      "cases": 2,
+      "whole_function_ast_sha256": "9c14fc5f6185ccff098b11dcf6200f9711ca11b51eafe69862a721133705cc0e",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_cleanup_failure_preserves_original_error_and_never_retries",
+      "cases": 4,
+      "whole_function_ast_sha256": "c527cd38897c8923aca4cb81ea39a9aba5af24205f8bc439510a2108d14ff404",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_failed_body_retires_actual_original_child",
+      "cases": 1,
+      "whole_function_ast_sha256": "6ea8ef267c240d1ac9042661155b60972d62f479e7b5b0119575f161ace27194",
+      "status": "UNCHANGED_REUSE_ACTUAL_NATIVE_EA422_PASS54_NOT_REPLAYED"
+    }
+  ],
+  "literal_cases": 54,
+  "execution_count_by_author": 0
+}

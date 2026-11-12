@@ -1,0 +1,131 @@
+{
+  "status": "OPEN_2_SOURCE_FINDINGS",
+  "reviewer": "Root / final_train_prepare",
+  "created_utc": "2026-11-12T13:39:51.619937+00:00",
+  "source_head": "74f3eab95fb155eafe51abe885db1b5e41d62db0",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "later_doc_only_head": "10c114646ea9416bed4093b91ee33f7c2ea55a8b; supplied by author, not reviewed as new product source",
+  "integration_patch_sha256": "f82a3c9be4d3707bfadcb7744625f12b79f8c95afb4307a5b058ba4ca77c516b",
+  "inputs_proof_sha256": "6c00b1a32877444eedf3a31a005f9a271919f8ac459e766035b9f2502c59cb99",
+  "scope": "ONE integrated graph: all six new product modules, all five changed PaperVenue methods, all six proposed shared-file patches, and all six new test methods (ten literal cases). Original Guard, ProtectionDesk, Engine, Source worker and Store metadata call sites also inspected.",
+  "identity": "Eight owned source/test files match immutable Git74f3 exactly. Complete integration.patch reconstructed in memory against original04e and equals all six shadow files exactly. All six physical shared originals remain byte-exact04e. Protected bootstrap inspected only with Git ls-tree metadata.",
+  "checks_reused": [
+    {
+      "tool": "ruff",
+      "receipt_sha256": "ec64476d995087e1fac0ac26cf63513da5a3f3283436459f13228e0197029332",
+      "log_sha256": "a2923e2f39e3f408e11d3551b70c257581cdadf3e15978338ae5cdd9f355338e",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "receipt_sha256": "aa186adfef433fed77407c2b27f446a9890a40849c129df659ff49b2288c6075",
+      "log_sha256": "e903677c248a6ca6ac9094eed21b5350be088d014c43570c553f047d8f487a0a",
+      "exit": 0
+    }
+  ],
+  "review_actions": "Read-only source/AST/Git/evidence inspection. No module import, tests, runtime, Docker, native, SSH or router effects. No source or shared-doc edits.",
+  "findings": [
+    {
+      "id": "PROTECTION_ACCESS_SELF_ATTESTATION_01",
+      "priority": "P1",
+      "title": "Authenticate the original economic accessor independently before calling it",
+      "primary_location": {
+        "file": "src/trader/store/repos/paper_protection.py",
+        "lines": [
+          164,
+          180
+        ]
+      },
+      "other_locations": [
+        {
+          "file": "proposed src/trader/store/repos/paper.py",
+          "symbol": "PaperRepository._native_protection_cover_type"
+        },
+        {
+          "file": "proposed src/trader/sys/service/paper_runtime.py",
+          "lines": [
+            300,
+            315
+          ]
+        },
+        {
+          "file": "src/trader/sys/service/paper_protection_records.py",
+          "lines": [
+            604,
+            617
+          ]
+        }
+      ],
+      "trigger": "After the defining originals have been established, replace risk._NATIVE_PAPER_ECONOMIC_ACCESS and its risk._native_paper_economic_access namespace slot together with a self-consistent donor tuple/function. For records, the corresponding imported local tuple alias must also be replaced to reach that path.",
+      "observed_source_chain": "The original proposed Store _native_protection_cover_type invokes the fixed Store helper resolver, which verifies Store helper code. protection_cover_kind then dynamically imports the mutable risk tuple, compares the callee code/globals/name only with the tuple and its own namespace, and invokes operation(paper). A joint replacement satisfies those comparisons. A donated returned protection_cover_kind callback is then invoked before any independent original-accessor identity fence. The direct Store wrapper has no prior owner/accessor authentication that closes this gap; _verify_native_owner checks the concrete Store/Writer and _economic_backend_originals checks class layouts, neither pins this accessor tuple. Proposed runtime does the same dynamic tuple check and invokes returned construct/require methods; its same-Source identity check can be satisfied by a donor returning the existing Source. This is a pre-callback provenance defect, not proof of an observed financial effect.",
+      "why_material": "These new paths label returned callbacks/kinds as original and call them. Authenticating a callee against metadata supplied alongside that same replaceable callee does not establish the existing defining origin. The fixed outer helper fence does not fence its newly selected dependency.",
+      "minimum_fix": "Resolve or validate the accessor through an already completed original defining registry/declaration whose identity is retained independently. Fence the accessor role and any imported alias before lookup/call; preserve cold import order and all existing source/Store/runtime ownership checks. Do not substitute another first-use snapshot of the same mutable tuple.",
+      "minimum_control": "With a genuine primed Store/runtime, jointly donate tuple plus defining callee (and the records local alias for that path), invoke each actual original receiver, and assert the donor was never called. Preserve the existing alias-only/code-only controls; add a cold-import boundary control if the repair introduces a new defining capture.",
+      "qualification": "Source call-chain finding only; no exploit/control was executed by reviewer."
+    },
+    {
+      "id": "PROTECTION_UNUSED_ORIGIN_RETENTION_01",
+      "priority": "P2",
+      "title": "Retire the issued origin when protection refuses before stage creation",
+      "primary_location": {
+        "file": "src/trader/sys/service/paper_protection_source.py",
+        "lines": [
+          457,
+          463
+        ]
+      },
+      "other_locations": [
+        {
+          "file": "src/trader/sys/service/paper_protection.py",
+          "lines": [
+            256,
+            273
+          ]
+        },
+        {
+          "file": "src/trader/sys/service/paper_protection_records.py",
+          "lines": [
+            102,
+            113
+          ]
+        },
+        {
+          "file": "src/trader/sys/service/paper_protection_source.py",
+          "lines": [
+            848,
+            892
+          ]
+        },
+        {
+          "file": "src/trader/sys/service/paper_protection_source.py",
+          "lines": [
+            1080,
+            1136
+          ]
+        }
+      ],
+      "trigger": "The genuine read_origin succeeds and records _ORIGINS[id(result)] = (result, binding), then initial_binding rejects an original-boot/deadline mismatch before begin_stage is entered. The same gap applies to another pre-stage exception after the successful origin read.",
+      "observed_source_chain": "begin_stage is the only deletion of _ORIGINS (line871). _run performs initial_binding first. Its finally calls retire_stage(binding, None), which finds no stage and never removes the unused origin. quiesce removes _BINDINGS but also does not inspect or release _ORIGINS. The ordinary dict entry strongly retains both origin and binding; binding retains Source, records, runtime/market/clock graph. Thus physical barriers and quiesce can finish while the unused issued loan remains retained. Author independently confirmed no other removal path.",
+      "why_material": "An explicit fail-closed refusal should preserve the refusal/debt without indefinitely retaining the entire completed ownership graph. This is a real failure-path lifetime leak, not a request to implement currently open changed-boot rescue behavior.",
+      "minimum_fix": "Track the unconsumed origin as an exact binding/caller-owned issued loan and retire only that original loan in the retained task finally path after its required barrier. Ensure quiesce either verifies no such loan remains or reports the retained debt; do not blanket-clear unrelated origins or turn an unproven barrier into success.",
+      "minimum_control": "Use an original Store-issued origin, exercise a pre-stage refusal after the read returns, preserve the original exception, and assert no matching _ORIGINS loan survives actual retirement/quiesce. Include the successful transfer into begin_stage so the fix cannot prematurely discard an active origin.",
+      "qualification": "Source lifetime finding confirmed by author; no runtime control executed by reviewer."
+    }
+  ],
+  "reviewed_without_additional_findings": [
+    "Publication/event ordinal enters through actual same-Writer pending PROTECT_FILL debt. Store joins original sealed plan, dispatch, Saved fill ledger, original reservation and first-fill time; ADD explicitly refuses rather than inventing a new trade.",
+    "Native protection actor is distinct from ENTRY/SETTINGS. _NoEntry refuses entry roles; Engine creates original TX1/TX2 and canonical tokens. Domain/System journal restrict reducing stop/market-exit/own-cancel forms and preserves risk codec UNCHANGED. Historical entry approval expiry is bypassed only for the separately bound protection operation, with its own stage and send horizon.",
+    "Saved economic result, subsequent SYSTEM outcome and checkpoint are separate proofs. The producer requires actual Guard VERIFIED/FLAT result and returns None, which is explicitly not effect completion ACK. Primary ACK/current Saved/census join remains Claude integration work.",
+    "Caller cancellation shields retained work, revokes subsequent authority and leaves actual Worker/resources to original retirement. Send path retains admission plus venue lock into the original economic worker. Ordinary caller must invoke protection after PRIMARY admission/venue/reaper retirement; no automatic invocation was found in this patch.",
+    "Source helper declaration, actor issuance, canonical wire rebuilding, original plan/covers and physical Store receipt checks were reviewed together. Existing normal ENTRY/SETTINGS branches remain present; exact five venue method changes verified.",
+    "All ten authored cases are still UNRUN and cover cold declarations plus initial/refusal boundaries. They do not exercise a filled positive, sends, cancellation or genuine verification closure. This is explicit debt and is not mislabeled as runtime evidence."
+  ],
+  "explicit_open_dependencies_unchanged": [
+    "Actual filled PRIMARY -> protection producer -> consumer ACK/current Saved positive",
+    "Before-S9 pending-debt rescue/bootstrap (current Service binds only after successful existing startup/config/market)",
+    "Complete E12 polling/retry and escalation",
+    "Changed-boot behavior, partial fills/ADD integration",
+    "Nonflat/midnight acceptance and full required integration/native gates/deployment"
+  ],
+  "disposition": "Do not close integrated source review yet. Repair the two concrete source findings in the same owned scope, preserve this frozen proposal and failures, then independently review the bounded delta. Static14 PASS remains reusable evidence, not runtime or phase acceptance."
+}

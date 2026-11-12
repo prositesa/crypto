@@ -1,0 +1,40 @@
+{
+  "format": "si9.transport.same-residual.review.v1",
+  "created_utc": "2026-11-12T19:03:47.494751+00:00",
+  "reviewer": "Codex /root/s9_completion",
+  "head": "ea422bc04611e80348d08a5cd76aeffbcb14367e",
+  "tree": "8b8d48d5a6e8a274d60d1bb64c79fcd23f53dd22",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "previous_review_sha256": "b381c472fefe9346c7b65ff3b964d2f5d383ec91b96ad886a61e89dd2bee8191",
+  "frozen_packet_sha256": "f85853e8d092ac102970417340b2a5e6463c3a470e3bd4e8a325c6fc70301f08",
+  "identity_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si9-native-image-transport-v1\\review-repair-v1\\SOURCE_RESIDUAL_REVIEW_IDENTITY.json",
+    "sha256": "6d94e13fdd8a06d133aaacd3a6b6f0f0d64574ad660e75b16d04e5645a91ee13"
+  },
+  "blocking_findings": [],
+  "closed_findings": [
+    {
+      "id": "TRANSPORT_TERMINAL_TIMER_ORDER_01",
+      "source": "scripts/linux_si9_root_control.py:2885-2916,3002-3010",
+      "disposition": "CLOSED at source level. Derivative-only helper retires original non-timer descriptors/owned child through unchanged _retire while the SAME original physical timer remains open; then requires live timer and positive original remaining time; closes timer exactly once; only then run_derivative publishes final elapsed and returns. No renewed success budget, reset, raw-clock replacement or ambiguous-close retry. Non-timer and timer errors cannot return success; active primary exception object is preserved with cleanup-debt notes and causal chain. Original RouteB retirement remains exact."
+    }
+  ],
+  "actual_output_control_completion": {
+    "status": "SOURCE-COMPLETE; execution UNRUN",
+    "source": "scripts/linux_si9_root_control.py:2612-2665; tests/unit/scaffold/test_linux_si9_root_control.py:1767 onward",
+    "finding": "Prior scope lacked actual output-helper controls; supplied controls now exercise actual held regular files and receipt bytes, with explicit TEST_ONLY_PUBLIC_BYTES fixture, never fabricated OCI/native success.",
+    "assessment": [
+      "Production wrapper keeps actual uid/gid==0 admission for all three original held descriptors. DATA helper preserves modes, cardinality, link count, archive identity/hash/size, exact receipt/hash and final held/path verification. Original nofollow/nonblocking type/identity open remains unchanged.",
+      "Positive control calls actual DATA helper and actual wrapper, branching on genuine current ownership rather than replacing uid facts. Six negatives change hash/size/inode/receipt/extra entry/hardlink; another substitutes same bytes at a new path identity after actual hashing.",
+      "Two controls shorten the original actual kernel timer during actual non-timer closes, distinguish live/expired outcomes and verify timer closed last and once. Four ambiguous-close combinations close the real FD then raise, assert all remaining cleanup and original body-error identity. Actual owned child control verifies reaping and actual timer closure.",
+      "Whole source/test AST inverse independently verified. Old39 test AST and unchanged suppliers are retained; no repeat of the native builder66 required."
+    ]
+  },
+  "review_boundary": [
+    "Bounded continuation of the same integrated review; unchanged image graph/readers and original RouteB oracle/contracts reused from previous review.",
+    "The terminal check qualifies same-timer decision after non-timer retirement, not an impossible scheduling guarantee between final observation and return. Existing failure containment allowance is unchanged and does not create success permission.",
+    "All54 transport controls remain UNRUN in this review. Root owns current pregate/native execution and resulting receipts. Source review closure is not actual derivative build, image acceptance, router deployment or Phase6 closure.",
+    "No source edits, tests, product imports, Windows probes, SSH, Docker, native execution or actual image archive reads by reviewer."
+  ],
+  "next": "Root may use this exact source-only review with its current identity-qualified pregate to decide the original native54 run. Preserve original60e/OPEN1 and all existing image/root/role acceptance debt."
+}

@@ -1,0 +1,12 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\sys\service\paper_protection_source.py:1068:31
+     |
+1066 |         if (
+1067 |             type(result) is not tuple
+1068 |             or len(result) != 2
+     |                               ^
+1069 |             or type(result[0]) is not PaperProtectionOrigin
+1070 |             or type(result[1]) is not ProtectionCheckpointDeliveryData
+     |
+
+Found 1 error.

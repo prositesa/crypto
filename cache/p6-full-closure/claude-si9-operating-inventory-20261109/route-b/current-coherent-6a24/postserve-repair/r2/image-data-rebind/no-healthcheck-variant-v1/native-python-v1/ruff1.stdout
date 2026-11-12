@@ -1,0 +1,215 @@
+line-too-long: Line too long (102 > 100)
+  --> scripts\deploy\build_si9b_no_healthcheck.py:53:101
+   |
+51 | }
+52 | READER_PINS: Final = {
+53 |     "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+   |                                                                                                     ^^
+54 |     "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+55 |     "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> scripts\deploy\build_si9b_no_healthcheck.py:54:101
+   |
+52 | READER_PINS: Final = {
+53 |     "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+54 |     "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+   |                                                                                                     ^^^
+55 |     "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+56 |     "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> scripts\deploy\build_si9b_no_healthcheck.py:55:101
+   |
+53 |     "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+54 |     "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+55 |     "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+   |                                                                                                     ^^^^^^^^^^^^
+56 |     "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+57 |     "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+   |
+
+line-too-long: Line too long (113 > 100)
+  --> scripts\deploy\build_si9b_no_healthcheck.py:56:101
+   |
+54 |     "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+55 |     "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+56 |     "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+   |                                                                                                     ^^^^^^^^^^^^^
+57 |     "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+58 | }
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> scripts\deploy\build_si9b_no_healthcheck.py:57:101
+   |
+55 |     "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+56 |     "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+57 |     "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+   |                                                                                                     ^^^^^^^^
+58 | }
+59 | CHUNK: Final = 1024 * 1024
+   |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+  --> scripts\deploy\build_si9b_no_healthcheck.py:78:20
+   |
+76 |     @classmethod
+77 |     def start(cls) -> Budget:
+78 |         return cls(time.monotonic_ns() + BUILD_SECONDS * 1_000_000_000)
+   |                    ^^^^^^^^^^^^^^^^^
+79 |
+80 |     def check(self) -> None:
+   |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+  --> scripts\deploy\build_si9b_no_healthcheck.py:81:12
+   |
+80 |     def check(self) -> None:
+81 |         if time.monotonic_ns() >= self.expires_ns:
+   |            ^^^^^^^^^^^^^^^^^
+82 |             raise VariantError("TRANSFORM_DEADLINE_HOLD")
+   |
+
+unused-import: [*] `typing.cast` imported but unused
+  --> tests\unit\deploy\test_si9b_no_healthcheck.py:15:40
+   |
+13 | import tarfile
+14 | from types import SimpleNamespace
+15 | from typing import TYPE_CHECKING, Any, cast
+   |                                        ^^^^
+16 |
+17 | import pytest
+   |
+help: Remove unused import: `typing.cast`
+   |
+14 | from types import SimpleNamespace
+   - from typing import TYPE_CHECKING, Any, cast
+15 + from typing import TYPE_CHECKING, Any
+16 |
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:375:5
+    |
+373 |     assert result["source_inputs"] == inputs
+374 |     assert result["format"] == "si9b.native-metadata-derivative.v1"
+375 |     assert "inspection" not in result and "builder" not in result
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+376 |     assert json.loads((destination / "VARIANT.json").read_text(encoding="utf-8")) == json.loads(
+377 |         json.dumps(result)
+    |
+help: Break down assertion into multiple parts
+    |
+374 |     assert result["format"] == "si9b.native-metadata-derivative.v1"
+    -     assert "inspection" not in result and "builder" not in result
+375 +     assert "inspection" not in result
+376 +     assert "builder" not in result
+377 |     assert json.loads((destination / "VARIANT.json").read_text(encoding="utf-8")) == json.loads(
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:454:52
+    |
+452 |         (root / names[-1]).write_bytes(b"changed source")
+453 |     out = tmp_path / "si9b-nohc-source-refusal"
+454 |     with pytest.raises(subject.VariantError, match="SOURCE_INPUT_SET|SOURCE_INPUT_CHANGED"):
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+455 |         subject.build(tmp_path / "absent-parent.tar", out, expected_source_inputs=proposed)
+456 |     assert not out.exists()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:484:52
+    |
+482 |     monkeypatch.setattr(subject, "write_derivative", write)
+483 |     out = tmp_path / "si9b-nohc-parent-changed"
+484 |     with pytest.raises(subject.VariantError, match="PARENT_ARCHIVE_CHANGED|INPUT_CHANGED"):
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+485 |         subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+486 |     assert (out / "variant.tar").is_file()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:525:5
+    |
+523 |       external.write_bytes(b"unchanged")
+524 |       destination = owned.root / "variant.tar"
+525 | /     with pytest.raises(subject.VariantError, match=r"OUTPUT_FILE_SHAPE|OUTPUT_PATH_REPLACED_HOLD"):
+526 | |         with subject.exclusive_output(owned) as sink:
+527 | |             destination.rename(owned.root / "retained-original")
+528 | |             destination.symlink_to(external)
+529 | |             sink.write(b"owned bytes")
+    | |______________________________________^
+530 |       assert (owned.root / "retained-original").read_bytes() == b"owned bytes"
+531 |       assert external.read_bytes() == b"unchanged"
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:525:5
+    |
+523 |       external.write_bytes(b"unchanged")
+524 |       destination = owned.root / "variant.tar"
+525 | /     with pytest.raises(subject.VariantError, match=r"OUTPUT_FILE_SHAPE|OUTPUT_PATH_REPLACED_HOLD"):
+526 | |         with subject.exclusive_output(owned) as sink:
+    | |_____________________________________________________^
+527 |               destination.rename(owned.root / "retained-original")
+528 |               destination.symlink_to(external)
+    |
+help: Combine `with` statements
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:550:56
+    |
+548 |         assert raw.getvalue() == b"0123456789"
+549 |     else:
+550 |         with pytest.raises(subject.VariantError, match="ARCHIVE_LIMIT|TRANSFORM_DEADLINE_HOLD"):
+    |                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+551 |             sink.write(b"01234567890")
+552 |         assert raw.getvalue() == b""
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:564:9
+    |
+562 |       with subject.held_file(parent) as source:
+563 |           base = subject.strict_base(source, manifest)
+564 | /         with subject.exclusive_output(owned) as output:
+565 | |             with pytest.raises(subject.VariantError, match="TRANSFORM_DEADLINE_HOLD"):
+    | |______________________________________________________________________________________^
+566 |                   subject.write_derivative(source, output, base, subject.Budget(0))
+567 |       assert (owned.root / "variant.tar").read_bytes() == b""
+    |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:599:5
+    |
+597 |           extra.size = len(parent_files[name])
+598 |           archive.addfile(extra, io.BytesIO(parent_files[name]))
+599 | /     with subject.held_file(modified) as stream:
+600 | |         with pytest.raises(subject.VariantError, match="EXTRA_ARCHIVE_ENTRIES"):
+    | |________________________________________________________________________________^
+601 |               subject.strict_base(stream, str(result["manifest_digest"]))
+    |
+help: Combine `with` statements
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_si9b_no_healthcheck.py:619:52
+    |
+617 |     monkeypatch.setattr(subject, "write_derivative", limited)
+618 |     out = tmp_path / "si9b-nohc-copy-limit"
+619 |     with pytest.raises(subject.VariantError, match="ARCHIVE_LIMIT|INPUT_FILE_SHAPE"):
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+620 |         subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+621 |     assert (out / "variant.tar").stat().st_size <= 1024
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 17 errors.
+[*] 2 fixable with the `--fix` option.

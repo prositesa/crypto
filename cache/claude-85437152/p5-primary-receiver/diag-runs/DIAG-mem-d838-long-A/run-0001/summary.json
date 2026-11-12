@@ -1,0 +1,34 @@
+{
+ "label": "DIAG-mem-d838-long-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit -9",
+  "step pytest-A wrote no pytest report (exit -9): its tests were not judged"
+ ],
+ "started_utc": "2026-11-12T19:45:46.666401+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 4203176,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 156.2,
+   "tail": "{\"files\": 2570, \"directories\": 203, \"skipped\": 0}",
+   "files": 2570,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": -9,
+   "seconds": 312.5,
+   "tail": "no report was written",
+   "report": null
+  }
+ }
+}

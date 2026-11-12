@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-startup-obs4-6d40-x86",
+ "label": "DIAG-STARTUP-OBS4-6D40-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-STARTUP-OBS4-6D40-X86-A",
+  "--",
+  "tests/unit/service/test_paper_startup_observation.py::test_original_writer_failure_facts_survive_cross_thread_delivery",
+  "tests/unit/service/test_paper_startup_observation.py::test_observer_refuses_changed_guard_before_monitor_registration",
+  "tests/unit/service/test_paper_startup_observation.py::test_nonprimitive_facts_remain_unknown_and_preserve_original_error"
+ ],
+ "before": {
+  "utc": "2026-11-12T13:51:36Z",
+  "head": "6d40ccd186413e6744002ca1bde59da0c3d54069",
+  "tree": "f05b86fc7b8ef3f59990c9a805908b1d9be96636",
+  "status_porcelain": [],
+  "tracked_files": 2568,
+  "tracked_index_sha256": "90e45e0aa6cd050d3fa6fba0227eefc6099647c7c8101f13be65cbb9dbb835ff"
+ },
+ "after": {
+  "utc": "2026-11-12T13:55:17Z",
+  "head": "6d40ccd186413e6744002ca1bde59da0c3d54069",
+  "tree": "f05b86fc7b8ef3f59990c9a805908b1d9be96636",
+  "status_porcelain": [],
+  "tracked_files": 2568,
+  "tracked_index_sha256": "90e45e0aa6cd050d3fa6fba0227eefc6099647c7c8101f13be65cbb9dbb835ff"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-STARTUP-OBS4-6D40-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

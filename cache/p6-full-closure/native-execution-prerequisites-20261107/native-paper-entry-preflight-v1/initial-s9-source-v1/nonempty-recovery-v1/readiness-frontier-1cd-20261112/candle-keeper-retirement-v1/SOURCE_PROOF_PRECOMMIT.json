@@ -1,0 +1,53 @@
+{
+  "format": "candle-keeper.shutdown-source-proof.v1",
+  "status": "SOURCE_STATIC_ONLY_RUNTIME5_UNRUN",
+  "baseline": "eae54604ba0a76d98cd2897780d19307d8a01311",
+  "claim": "a70a7bf1379cd818a13ffd09219a621e4994ba9a",
+  "product_changes": [
+    "_end_tasks",
+    "_start_reads"
+  ],
+  "product_addition": "_reap_read",
+  "whole_product_inverse_exact": true,
+  "whole_original_test_module_inverse_exact": true,
+  "old_test_functions": 16,
+  "selectors": [
+    {
+      "selector": "tests/unit/marketdata/test_candle_keeper.py::test_shutdown_retrieves_original_bootstrap_failure_even_if_already_done",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_keeper.py::test_shutdown_retains_original_read_until_abandoned_despite_repeated_owner_cancel",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_keeper.py::test_read_completion_observes_an_escaped_owned_fault_once_before_discard",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_keeper.py::test_shutdown_keeps_a_completed_original_bootstrap_report_and_store_completion",
+      "cases": 1
+    }
+  ],
+  "new_literal_cases": 5,
+  "reserved_request_absent": true,
+  "compile_only": 2,
+  "raw_sha256": {
+    "src/trader/marketdata/candle_keeper.py": "dcb010c34da7336d22253e756c4631d378d8277b82b4fbe546e2683a9d0198ef",
+    "tests/unit/marketdata/test_candle_keeper.py": "37ded50cfd6ceb4305feae0f93843ab4d0c80bd27f1f25ce51f37b5498b33444"
+  },
+  "static_logs": {
+    "RUFF1.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "FORMAT.log": "10869b88a75066aa23546ef1f95fcd4678c3fb92a56ed46ef91688052b67976a",
+    "RUFF2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "FORMAT_CHECK2.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "MYPY1.log": "bc25ed6cbb8f7997a8414e7d5c7151cd3f12e988b48a9584e3853ae8730e03cb",
+    "MYPY2.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "MYPY3_FINAL2.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  },
+  "read_only_causal_report": "dd14232072b7eee5a50d1c10a0b54263bc7646682cd1f4aac5ef20c8fd450849",
+  "effective_scope": "Root-released maintenance of original Phase3 T14 keeper used by current P5/S9; original read-only store/Clock/quality/budget contracts held. No phase scope expansion or readiness cure claim.",
+  "failure_preservation": "Mypy1 stopped on three test-only flow findings; exact source/log retained. Explicit coroutine fallthrough and fresh public state reads corrected them, assertions retained. Current final2 Mypy/Ruff/format pass; no runtime.",
+  "sync": "Claim sync35662 terminal1 LOCK_HELD; claim pushed normally and acknowledged by origin. No mutex override.",
+  "runtime_runs": []
+}

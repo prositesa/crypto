@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-mem-d838-line-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]"
+ ],
+ "started_utc": "2026-11-12T19:39:26.251589+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 235344,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 288.1,
+   "tail": "{\"files\": 2570, \"directories\": 203, \"skipped\": 0}",
+   "files": 2570,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 6.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 51.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]",
+      "kind": "failed",
+      "fingerprint": "cd9267f1b37352502c6bdb215c6369b37b327a5eb573cab8e96ebd234dd7be1e",
+      "lines": [
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

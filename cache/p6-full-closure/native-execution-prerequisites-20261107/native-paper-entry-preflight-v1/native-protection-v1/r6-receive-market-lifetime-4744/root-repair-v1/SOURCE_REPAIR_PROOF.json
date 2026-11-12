@@ -1,0 +1,22 @@
+{
+  "format": "trader.source-review.r6-retirement-repair-proof.v1",
+  "parent": "121a0d56ef9928f42bdfde9f5e0d75f647776a5b",
+  "inputs": {
+    "src/trader/sys/service/paper_protection.py": "94dd223ddcb3eff60bac1f671cb3f8be23461331eab1b34ccc84b03243c42742",
+    "tests/unit/service/test_native_protection_market_retirement.py": "89686b5dc0a13791ae1444a63ea422499330b3b1ba705ca544fd17cdf7d89c98"
+  },
+  "original_service_121a_same_4744": true,
+  "whole_service_inverse_exact": true,
+  "changed_original_functions": [
+    "receive_market"
+  ],
+  "added_functions": [
+    "_join_market_retirement"
+  ],
+  "all_other_original_function_AST_held": true,
+  "new_cases": 5,
+  "reserved_request_parameter_absent": true,
+  "runtime_executed": false,
+  "risk_producer_declaration_sha256": "ac52dd4a6129cbb7a429835957546341f9993104f9dd78c5a9a434d4259874fa",
+  "risk_producer_declaration_binding": "lines339-344 captures all defining module/class functions;367-391 verifies their alias/code/globals, including additive join helper"
+}

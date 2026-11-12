@@ -1,0 +1,202 @@
+{
+  "schema": "pr176-native-residual-review-inputs-v1",
+  "created_utc": "2026-11-12T17:30:36.052825+00:00",
+  "source_head": "ea89db6b6e3a126696b842ac011e70bf0e005450",
+  "source_tree": "266a842bf62a2f30a9c377564f2cededb71cb5d4",
+  "reviewer": "Codex /root/s9_completion",
+  "prior_source": "05d9cc60d360168b2c1d08042c838f3f646d69f1",
+  "prior_review_sha256": "297eac45fb269c657b1bb167bfb1340c3870be7ca75db0d6fbf6662f5bba36dc",
+  "public_entries": 2514,
+  "protected_name_absent_metadata_only": true,
+  "protected_physical_access": "NONE",
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/deploy/build_si9b_no_healthcheck.py",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py"
+  ],
+  "inputs": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": {
+      "sha256": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+      "size": 24009,
+      "git_entry": "100644 blob 3fff49868639cfdf97f086a93ffbe81707cdaa56"
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "sha256": "1c54b3cd9a74a13f24a8fd88a9d58f0800347be6553f30aae42788e56f9cec0e",
+      "size": 27949,
+      "git_entry": "100644 blob c03e080da5c346ad9b8bc636a0ba759763af55bb"
+    }
+  },
+  "changed_product_definitions": [
+    "Budget",
+    "held_file"
+  ],
+  "whole_product_two_hunk_inverse_to_prior": true,
+  "all_prior_test_function_ast_held": true,
+  "added_tests": [
+    "test_real_fifo_refuses_at_nonblocking_open_shape_and_closes_original_fd",
+    "test_real_timer_expiry_after_body_check_refuses_success_after_retirement"
+  ],
+  "function_count": 24,
+  "case_count": 66,
+  "selectors": [
+    {
+      "name": "test_onbuild_refuses_before_any_build",
+      "line": 59,
+      "cases": 4
+    },
+    {
+      "name": "test_none_is_exact_not_empty_or_noop",
+      "line": 80,
+      "cases": 6
+    },
+    {
+      "name": "test_all_other_runtime_configuration_is_held",
+      "line": 103,
+      "cases": 9
+    },
+    {
+      "name": "test_metadata_derivative_refuses_non_healthcheck_change",
+      "line": 125,
+      "cases": 8
+    },
+    {
+      "name": "test_original_closed_graph_readers_refuse_hostile_archive",
+      "line": 221,
+      "cases": 5
+    },
+    {
+      "name": "test_original_owned_file_identity_and_unknown_entries_hold",
+      "line": 238,
+      "cases": 3
+    },
+    {
+      "name": "test_workspace_never_overwrites_existing_directory",
+      "line": 254,
+      "cases": 1
+    },
+    {
+      "name": "test_ordered_compressed_layers_are_exact",
+      "line": 265,
+      "cases": 4
+    },
+    {
+      "name": "test_original_five_gib_threshold_is_retained",
+      "line": 291,
+      "cases": 2
+    },
+    {
+      "name": "test_dangling_export_link_refuses_before_child_write",
+      "line": 303,
+      "cases": 1
+    },
+    {
+      "name": "test_export_registration_cannot_adopt_same_byte_replacement",
+      "line": 321,
+      "cases": 1
+    },
+    {
+      "name": "test_parent_archive_pin_refuses_before_workspace",
+      "line": 354,
+      "cases": 1
+    },
+    {
+      "name": "test_native_stream_roundtrip_preserves_every_original_layer_and_config",
+      "line": 363,
+      "cases": 1
+    },
+    {
+      "name": "test_original_source_data_mismatch_refuses_before_output",
+      "line": 430,
+      "cases": 5
+    },
+    {
+      "name": "test_parent_changed_after_copy_refuses_acceptance_and_retains_output",
+      "line": 466,
+      "cases": 2
+    },
+    {
+      "name": "test_generated_blob_corruption_cannot_reach_acceptance",
+      "line": 496,
+      "cases": 1
+    },
+    {
+      "name": "test_stream_sink_survives_path_substitution_without_external_write",
+      "line": 526,
+      "cases": 1
+    },
+    {
+      "name": "test_stream_output_bound_deadline_and_physical_short_write",
+      "line": 545,
+      "cases": 4
+    },
+    {
+      "name": "test_expired_generation_retains_empty_owned_output",
+      "line": 565,
+      "cases": 1
+    },
+    {
+      "name": "test_layer_copy_reader_bounds_before_delivering_extra_bytes",
+      "line": 583,
+      "cases": 1
+    },
+    {
+      "name": "test_generated_orphan_parent_config_is_rejected",
+      "line": 590,
+      "cases": 1
+    },
+    {
+      "name": "test_output_copy_limit_keeps_failed_artifacts_without_receipt",
+      "line": 618,
+      "cases": 1
+    },
+    {
+      "name": "test_real_fifo_refuses_at_nonblocking_open_shape_and_closes_original_fd",
+      "line": 646,
+      "cases": 1
+    },
+    {
+      "name": "test_real_timer_expiry_after_body_check_refuses_success_after_retirement",
+      "line": 682,
+      "cases": 2
+    }
+  ],
+  "five_reader_pins_unchanged": true,
+  "expected_source_inputs_exact_six": true,
+  "evidence": {
+    "FROZEN_SOURCE.json": {
+      "sha256": "efe546509093f9203a20c3189f3043ffdb1e9d87d9ea3e9d1c7835cc99a62f02",
+      "size": 3616
+    },
+    "COMMITTED_SOURCE.json": {
+      "sha256": "66184200184accb78f4bf808eaba7f0f1537fc31f438da81b6547f43cdd5bf77",
+      "size": 403
+    },
+    "SOURCE_REPAIR_PROOF.json": {
+      "sha256": "1b43a60926a67469b246161e55893e460f9dc4954772a6112ed49c359a22e6bc",
+      "size": 961
+    },
+    "STATIC.json": {
+      "sha256": "c7c7df57447e15a6e0ff9f015badc429767f4729803442d793d8aec42274fdf8",
+      "size": 3259
+    },
+    "AST_SELECTORS.json": {
+      "sha256": "790b3926f7d5c02c7f886543afc5bc9ec58651858f9bf37e077f154a6df7cafb",
+      "size": 4480
+    },
+    "EXPECTED_SOURCE_INPUTS.json": {
+      "sha256": "2615cafe989a45c6b0c7fdd4a89f83c7c7960e54d2fc917239571ff99996adc3",
+      "size": 653
+    },
+    "TRANSPORT_ABI.json": {
+      "sha256": "066552074103f8250d2543c1db3f4fbffad94905e53ccc3df3012ed642b17ec4",
+      "size": 3314
+    },
+    "NATIVE_CONTROL_PLAN.json": {
+      "sha256": "e1cd145cb80fe2ea1c154a9201cf63c5c27770683da805dbd92eef4554932bdb",
+      "size": 1360
+    }
+  },
+  "runtime": "UNRUN BY REVIEWER; no source/image/gate/SSH/runtime effects"
+}

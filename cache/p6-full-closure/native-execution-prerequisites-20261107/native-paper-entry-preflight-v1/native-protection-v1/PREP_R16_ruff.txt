@@ -1,0 +1,27 @@
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+complex-structure: `_make_protection_store_operations` is too complex (13 > 12)
+    --> src\trader\store\repos\paper.py:3884:5
+     |
+3884 | def _make_protection_store_operations() -> object:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3885 |     from trader.store.repos import paper_protection as module  # noqa: PLC0415 -- Defining Store class completes before the closed h…
+     |
+
+Found 1 error.
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!

@@ -1,0 +1,28 @@
+{
+  "selectors": [
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_onbuild_refuses_before_any_build",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_none_is_exact_not_empty_or_noop",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_all_other_runtime_configuration_is_held",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_metadata_derivative_refuses_non_healthcheck_change",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_closed_graph_readers_refuse_hostile_archive",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace_or_docker",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_materialization_copies_exact_graph_not_rootfs",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_owned_file_identity_and_unknown_entries_hold",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_workspace_never_overwrites_existing_directory",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_exact_offline_build_has_no_image_execution_or_registry_fallback",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_failed_build_never_runs_inspect_save_or_acceptance",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_command_failure_does_not_expose_output",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_builder_facts_require_actual_supported_single_node",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_ordered_compressed_layers_are_exact",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_full_synthetic_build_uses_actual_readers_and_child_oracle"
+  ],
+  "literal_functions": 15,
+  "parameterized_cases": 50,
+  "source": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": "e348185f806802eb6f6a47682ec9d7c9f68bc370dfe5d874ba0f9c11a8f2f34a",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": "f319736feb357c47051b84c2d7fd8d0bf81e37b0cc44b23ebf62478153a18c73"
+  },
+  "reserved_request_absent": true,
+  "runtime": "UNRUN",
+  "docker": "UNRUN"
+}

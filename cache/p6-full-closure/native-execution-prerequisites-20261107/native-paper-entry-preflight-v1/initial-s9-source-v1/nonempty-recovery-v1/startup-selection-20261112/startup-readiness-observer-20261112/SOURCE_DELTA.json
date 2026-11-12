@@ -1,0 +1,87 @@
+{
+  "status": "SOURCE_STATIC_INVERSE_PASS_RUNTIME_UNRUN",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "paths": [
+    {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "size": 51414,
+      "sha256": "6b71c69dff47129e5ed7c8df3ee9418d1f45244808da03edff72aaec74439c25"
+    },
+    {
+      "path": "tests/unit/service/paper_startup_observation.py",
+      "size": 5177,
+      "sha256": "862691344f30757f7a8c065561c7daef376eaf9d6850a7d13ff57b8626390ab8"
+    },
+    {
+      "path": "tests/unit/service/test_paper_startup_observation.py",
+      "size": 6219,
+      "sha256": "4c416266c7ba47f4515d93e69ac95b39e9f0ee562d6aa38abe99b6893607adf3"
+    }
+  ],
+  "changed_existing_functions": [
+    "_stored_point_flags",
+    "observe_original_setup_failure"
+  ],
+  "original_test_functions_held": [
+    "test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+    "test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+    "test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+    "test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+    "test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+    "test_actual_local_state_tamper_refuses_before_full_and_original_continues",
+    "test_only_original_bound_financial_policy_clone_qualifies_and_foreign_copy_refuses"
+  ],
+  "actual_initial_case_AST_held": true,
+  "all_product_tracked_source_held": true,
+  "product_diff": "",
+  "protected_METADATA_ONLY": "100644 blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f\tdeploy/router/bootstrap.toml",
+  "contracts": [
+    {
+      "function": "NativePaperFunding.validate",
+      "word": "PAPER_FUNDING_CUT_NO_LONGER_CURRENT",
+      "clauses": [
+        723,
+        724,
+        725
+      ],
+      "refusal_line": 729,
+      "static_raise_offsets": [
+        1818
+      ],
+      "source_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f"
+    },
+    {
+      "function": "original_funding._point",
+      "word": "PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",
+      "clauses": [
+        441,
+        442,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450
+      ],
+      "refusal_line": 452,
+      "static_raise_offsets": [
+        960
+      ],
+      "source_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f"
+    }
+  ],
+  "new_methods": [
+    "tests/unit/service/test_paper_startup_observation.py::test_original_writer_failure_facts_survive_cross_thread_delivery",
+    "tests/unit/service/test_paper_startup_observation.py::test_observer_refuses_changed_guard_before_monitor_registration",
+    "tests/unit/service/test_paper_startup_observation.py::test_nonprimitive_facts_remain_unknown_and_preserve_original_error"
+  ],
+  "new_cases": 4,
+  "retained_old_PASS": 2,
+  "runtime": "UNRUN; Root release required",
+  "cause": "Only diagnostic defects proven; original funding/clock refusal cause UNKNOWN",
+  "no_product_execution": true,
+  "original_result_sha256": "c724b1e2d0a729b769bbe872b0a00bbdf16c96c4327f7faa5ed1c9925ba35e4d",
+  "original_log_sha256": "ff495cd0889ebbe15fbe4f228ef2d48f4c7dc172844730e7871d7abc41514527"
+}

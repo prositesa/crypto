@@ -1,0 +1,48 @@
+{
+  "claim": "1a08f56c650e26c91784c969f7474d879bc4934a",
+  "common": {
+    "argv": [
+      "git",
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-common-dir"
+    ],
+    "exit": 0,
+    "stdout": "C:/Users/NSDAA/CRYPTO/.git\n",
+    "stderr": "",
+    "seconds": 0.09174070000881329
+  },
+  "core_fsmonitor": {
+    "argv": [
+      "git",
+      "config",
+      "--local",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 0,
+    "stdout": "true\u0000",
+    "stderr": "",
+    "seconds": 0.09753960001398809
+  },
+  "extensions_worktreeConfig": {
+    "argv": [
+      "git",
+      "config",
+      "--local",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "extensions.worktreeConfig"
+    ],
+    "exit": 0,
+    "stdout": "true\u0000",
+    "stderr": "",
+    "seconds": 0.08439240002189763
+  },
+  "registered_count": 1176,
+  "registered_metadata_sha256": "0dee299c5eddb82d95256601058c043b65cdf22f5c8b1c5f1669b107ed4586db",
+  "effect": "SET_CANONICAL_CORE_FSMONITOR_FALSE_ONLY"
+}

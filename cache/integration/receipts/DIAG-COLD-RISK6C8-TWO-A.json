@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-cold-risk-6c8-diag-a",
+ "label": "DIAG-COLD-RISK6C8-TWO-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-COLD-RISK6C8-TWO-A",
+  "--",
+  "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+ ],
+ "before": {
+  "utc": "2026-11-12T16:30:08Z",
+  "head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "tree": "5ca4f7b21a5bbff2bb03505470eb0e504b066d45",
+  "status_porcelain": [],
+  "tracked_files": 2489,
+  "tracked_index_sha256": "8aa59c4a75d1f8b5efdcda71a4bfb6debc4c53d98bb7b2bdb76bff3f1a8b83a5"
+ },
+ "after": {
+  "utc": "2026-11-12T16:36:15Z",
+  "head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "tree": "5ca4f7b21a5bbff2bb03505470eb0e504b066d45",
+  "status_porcelain": [],
+  "tracked_files": 2489,
+  "tracked_index_sha256": "8aa59c4a75d1f8b5efdcda71a4bfb6debc4c53d98bb7b2bdb76bff3f1a8b83a5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-COLD-RISK6C8-TWO-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

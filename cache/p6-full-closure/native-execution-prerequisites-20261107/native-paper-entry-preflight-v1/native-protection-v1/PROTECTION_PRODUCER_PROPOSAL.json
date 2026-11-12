@@ -1,0 +1,108 @@
+{
+  "status": "READ_ONLY_QUALIFICATION_AND_PRE_EDIT_PROPOSAL_NO_SOURCE_EDITS",
+  "author": "Root s9_completion / win-naji",
+  "source_head": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "effective_scope": {
+    "E12": "1511-1537 stop after first fill; original three-way verification by first-fill deadline; real reduce-only emergency close on failed/expired protection; Guard no risk evaluation",
+    "E13": "909 S7 protect first, 911 S9 restore; 915 management continues; 916 PAPER resumes autonomously",
+    "AM5": "2127 binds E0-E19; 2129 protective orders Core-class; 2276 PAPER remains keyless and never reaches SafeBox; actual scoped native authority remains required"
+  },
+  "reuse": {
+    "protection_branch": "codex/p5-native-protection-adjustment-lineage f35c2174dd6db4fc9d63b26d88323b618688e4e4",
+    "protection_blob": "98743463c11376988d31b7523d30227604fd6a1e",
+    "current_blob_equal": true,
+    "older_e12_branch": "claude/p5-e12-protection f2bc85b548b003ab739f4361ffbabb279137793d",
+    "old_blob": "d44cc36c086c9edbb1383ec50aa2dbf983182d64",
+    "decision": "Reuse current Guard/ProtectionDesk/E2 machines and checkpoint concepts; no duplicate protection algorithm or generic Recon/Core writer transplanted into paper.db."
+  },
+  "actual_blockers": [
+    "paper_order_records._system_request1220 accepts only SETTING_LEVERAGE; _system_stage1123 requires an issued settings parent. A protective stage is a distinct authority, not another enum in this check.",
+    "risk/native_paper.prepare_native_paper_system1011 likewise accepts no-order SETTING_LEVERAGE only. PROTECT_STOP is ALGO with immutable client id/side/quantity or close-position semantics; it needs original native journal reduction/replay.",
+    "PaperVenue._write868 rejects any enveloped AlgoRequest; submit_algo1016 has no native Source retained handoff/projection branch.",
+    "NativePaperService composes neither protection nor its ledger; native market runtime is currently opened after S9. Protection needs genuine same-native-Root mark/contract price input before writes, without enabling entry.",
+    "NativePaperOrderRecords construction depends on entry admission. Requiring a caller to donate such records would not solve restart; use a distinct fixed protection actor issued from persisted PRIMARY debt/original Store graph.",
+    "Original venue reads acquire actual lock then call Source latest/clock through _genesis. Native query/read lease must cover specific positions, working_orders, working_algos and algo_by_client_id, not a fabricated VenueResult.",
+    "Current S9 financial recovery is flat-only. Verified stop on an OPEN position does not prove nonflat S9 or midnight recovery; retain that debt explicitly."
+  ],
+  "public_proposal": {
+    "module": "src/trader/sys/service/paper_protection.py",
+    "constructor": "NativePaperProtection(runtime: NativePaperRuntime, *, clock_bundle: NativePaperClockBundle, market: BinanceMarketSource)",
+    "operation": "async protect_primary(publication_id: str, event_ordinal: int, *, deadline_ns: int) -> None",
+    "origin": "Constructor authenticates original Runtime/Store/Clock and actual native market Root before callbacks/getters. Internal fixed protection actor is loaded from genuine Store; caller supplies no actor, ready boolean, stop, quantity, successful receipt or empty debt.",
+    "return": "None is not an effect ACK. Claude completion rereads the same physical protection checkpoint and exact current verified coverage/flat evidence for original publication/event/fill window.",
+    "lifetime": "One retained task owns operation, original actor/clock/read loans and underlying Writer jobs. Cancellation/deadline/close retains all physical debt; same Runtime/Source retirement joins before borrowers release."
+  },
+  "source_bridge_required": {
+    "submit_protection": "async submit_protection(self, venue: PaperVenue, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int) -> VenueResult[VenueAlgo]",
+    "protection_in_task": "protection_in_task(self, venue: PaperVenue, token: DispatchToken, request: AlgoRequest, deadline_ns: int) -> bool; original retained-task check only, not caller flag",
+    "require_protection_envelope": "require_protection_envelope(self, venue: PaperVenue, token: DispatchToken, request: AlgoRequest, deadline_ns: int) -> None",
+    "protection_algo_data": "protection_algo_data(self, venue: PaperVenue, token: DispatchToken, request: AlgoRequest, deadline_ns: int) -> AlgoRequest; returns envelope-free engine DATA only after original canonical enveloped request/TX2 binding; journal authoritative request never rewritten",
+    "capture_and_checkpoint": "Fixed debt-bound protection actor needs actual complete original PRIMARY event/ordinal, Saved fill ledger, dispatch, parent sealed decision + plan spec/facts/request, first-fill evidence/boot lineage and current machine; original same-Writer protection association/checkpoints/ALGO events and verification must be persisted/replayed. Do not reconstruct from donated DTOs or current mutable defaults.",
+    "read_bridge": "Specific original positions, working_orders, working_algos, algo_by_client_id (and actual fill-ledger query) using genuine Source/Task/venue-lock custody; UNKNOWN != empty."
+  },
+  "price_and_order_lineage": [
+    "Protection spec/stop: original verified approval.stop and provenance.declared_stop plus original persisted plan spec, reference price, capabilities and remainder policy; original Saved fills with native quantities/ids/commission, not effect delta alone.",
+    "Original observed first fill -> TradeFillEvidence/trade_step -> TradeBinding(system_envelope(original request.envelope)) -> Guard PROTECT -> unchanged ProtectionDesk.protect -> original plan_protection.",
+    "plan_protection rounds original approved stop with genuine tick and requires actual mark/liquidation/current position and full owned fill quantity; keep MARK_PRICE/priceProtect=false. Missing liquidation remains refusal; no invented price/zero.",
+    "Retain the first-fill deadline. On changed kernel boot or missing chronology, never mint a new first-fill timestamp or full verification window; use original safe escalation/hold with debt.",
+    "Through original ExecEngine.submit_system: original TX1 FULL -> TX2 FULL -> Source-owned PaperVenue.submit_algo -> original conditional + paired financial/risk/Paper FULL -> original query/three-way protection_read. Only verified trade coverage or genuine reduce-only flatten may discharge PROTECT_FILL.",
+    "Same canonical dispatch is never resubmitted; existing actual checkpoint replay and original idempotence must survive reopen and lost ACK."
+  ],
+  "leases_proposed": {
+    "s9_completion_new": [
+      "src/trader/sys/service/paper_protection.py",
+      "src/trader/sys/service/paper_protection_records.py",
+      "tests/unit/service/test_native_paper_protection.py"
+    ],
+    "s9_completion_narrow_existing_if_released": [
+      "src/trader/adapters/paper/venue.py: submit_algo native branch and exact _write protection envelope admission only"
+    ],
+    "claude_coordinate_only": [
+      "paper_primary_effects.py + receiver tests",
+      "paper_order_records.py existing types/role hooks if chosen instead of new protection actor",
+      "paper_financial_source.py Source bridge/retirement",
+      "risk/native_paper.py original calculation/metadata hooks",
+      "store/repos/paper.py same-Writer publish/consume",
+      "store/repos/paper_risk.py exact durable completion/checkpoint replay",
+      "paper_runtime.py + paper_service.py genuine before-S9 market/clock/protection composition"
+    ],
+    "unchanged": [
+      "execution/protection.py",
+      "execution/guard.py",
+      "trader_domain/exec_plan.py",
+      "original startup04e source files while Root review",
+      "SafeBox/LIVE/broker/credentials/router"
+    ]
+  },
+  "safety_scope": "PROTECT_STOP alone qualifies only its real stop path. Existing Desk can invoke emergency-close/cancel after refusal or deadline; these require genuine distinct reducing journal roles before full E12 acceptance. Unsupported role stays debt/held, never a successful effect ACK. Root to schedule exact fallback owner, not silently exempt it.",
+  "functional_controls": [
+    "actual PRIMARY fill -> correct same-Store planned stop -> original three-way verification -> exact durable effect completion -> same-db reopen no resend",
+    "real partial second fill uses full committed fill ledger and existing cover/revision semantics",
+    "spoofed/copy/foreign runtime/actor/debt/request and cold defining-code/alias donors refused before callbacks",
+    "wrong original stop/quantity/parent/ordinal refused before TX1",
+    "cancel before/after TX1/TX2/FULL retains original work; lost ACK replay does not send again",
+    "query unknown/missing store does not count as absent or verified",
+    "deadline/changed boot/missing current price and liquidation stay original refusal/escalation, no renewed window",
+    "real emergency/cancel fallback remains unqualified until its native role exists",
+    "zero non-GET/exchange writes; original PAPER venue only"
+  ],
+  "input_hashes": {
+    "src/trader/execution/protection.py": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9",
+    "src/trader/execution/guard.py": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02",
+    "src/trader/execution/system.py": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1",
+    "src/trader/execution/engine.py": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+    "src/trader_domain/exec_plan.py": "1e33f10a22f4cd5137a3ea9e6340578f024e90caded127e5f91cc19d8e16488f",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader/adapters/paper/venue.py": "a2946f93be5afe35e7c2393503696f56c72b84f48b63669ccd272b24e0a98ed0",
+    "src/trader/sys/service/paper_order_records.py": "699f844a4010d94f09293b28138424624040ac9c5cd86a919ca0a9de7670fdd6",
+    "src/trader/sys/service/paper_financial_source.py": "80647553f9861f6583740494ee230add77e3abb986369f0721216ec2ed1d11ef",
+    "src/trader/sys/service/paper_contract_prices.py": "c5410a8aea63c29193409eb56b2d7bee9dc95813b2c4e35c5a1942877fcad5a3",
+    "src/trader/sys/service/paper_plans.py": "6d0fa6a48cfb632cb89fdd409f6324058dc631ac50990bf6b2ec6bcd259514f2",
+    "src/trader/sys/service/paper_service.py": "729390f30fcb1de74e4ef4b4ec585395b22e05c5f748e92f0741eec8bfd6b4ec",
+    "src/trader/risk/native_paper.py": "4bc6097f978ef747f2014cacaa17ab5eb6b8d673c7f0d94e4ec2b9061a207099",
+    "src/trader/sys/service/recon_runtime.py": "b5ce003f4e7761c7b10d1fa5aa9ba2de55bc7d0fa99e5e9e9508204a16583e8b",
+    "src/trader/store/repos/recon_runtime.py": "43f0356bfcb6dbc0114a10401f69c13eeebd6e6f25ace45813f15353dfcfcbc4"
+  },
+  "runtime_and_gates": "NONE executed by author; Root owns current qualification/native/acceptance"
+}

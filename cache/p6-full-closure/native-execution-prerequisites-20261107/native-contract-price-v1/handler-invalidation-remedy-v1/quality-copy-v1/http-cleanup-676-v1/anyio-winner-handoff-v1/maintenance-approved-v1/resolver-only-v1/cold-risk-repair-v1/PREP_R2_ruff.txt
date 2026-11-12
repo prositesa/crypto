@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\ctl\risk_gate_observer.py:211:101
+    |
+209 |         "errors": observer.errors,
+210 |         "valid": False,
+211 |         "limits": "Local original-Code monitoring; observer overhead, no performance qualification.",
+    |                                                                                                     ^
+212 |     }
+213 |     monitor.use_tool_id(tool, "cold-risk-original-gate-facts")
+    |
+
+Found 1 error.

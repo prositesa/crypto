@@ -1,0 +1,54 @@
+{
+  "status": "PROPOSED_ONLY_NOT_APPLIED_PENDING_COORDINATED_H1_H5_AND_REAL_SHARED_CALLBACK",
+  "base_head": "121a0d56ef9928f42bdfde9f5e0d75f647776a5b",
+  "base_source_sha256": "db9a1ed2af2da1da2e870db331b12c135d9d6ec5d7a5f1f28ff50994be7fbbc6",
+  "patch_sha256": "78971b292d415d55e66bdfaee77488d07de0c1923bfd6f5982963cb036513607",
+  "candidate_sha256": "30ae9aa6c69fe5ef96605d200170b9a0ea4d8852b531ff0a5bc93786d0afe881",
+  "headers": {
+    "_protection_origin_at": "paper: PaperRepository, writer: WriterConnection, publication_id: str, event_ordinal: int, at: PaperRiskPublication",
+    "_protection_pending_origin": "paper: PaperRepository, writer: WriterConnection, origin: PaperProtectionOrigin",
+    "_capture_protection_origin": "paper: PaperRepository, writer: WriterConnection, publication_id: str, event_ordinal: int",
+    "checkpoint_completion_candidate": "paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent, captured: object",
+    "capture_delivery_protection_origin": "paper: PaperRepository, writer: WriterConnection, data: ProtectionCheckpointDeliveryData",
+    "publish_checkpoint": "paper: PaperRepository, writer: WriterConnection, captured: object"
+  },
+  "ruff": [
+    {
+      "args": [
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\pyproject.toml",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\native-protection-v1\\q2-checkpoint-completion-v1\\historical-r4-shadow\\src\\trader\\store\\repos\\paper_protection.py"
+      ],
+      "exit": 0,
+      "output": "1 file left unchanged\n"
+    },
+    {
+      "args": [
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-protection\\pyproject.toml",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\native-protection-v1\\q2-checkpoint-completion-v1\\historical-r4-shadow\\src\\trader\\store\\repos\\paper_protection.py"
+      ],
+      "exit": 0,
+      "output": "1 file already formatted\n"
+    },
+    {
+      "args": [
+        "check",
+        "--stdin-filename",
+        "src/trader/store/repos/paper_protection.py",
+        "-"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    }
+  ],
+  "preserved_failures": [
+    "HISTORICAL_PENDING_SPLIT_R4_FAILURE.json",
+    "HISTORICAL_R4_STDIN_FORMAT_CHECK_FAILURE.json"
+  ],
+  "shared_callback": "Defining original paper._NATIVE_PROTECTION_CHECKPOINT_FINISH(paper,writer,event_id,captured) inside same FULL outside read budget. Implementation/capture pins by Claude, not stubbed.",
+  "remaining": "QUERY observed_boot_id/first-fill cross-boot choice stays Root debt; proposal retains old parser and is not clock acceptance. Need actual replay/pending-debt controls, integrated typing against real shared callback, source review, Linux/native."
+}

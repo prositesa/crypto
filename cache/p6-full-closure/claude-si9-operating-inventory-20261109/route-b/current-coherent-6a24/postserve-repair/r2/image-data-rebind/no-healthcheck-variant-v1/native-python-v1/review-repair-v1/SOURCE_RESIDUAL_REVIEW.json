@@ -1,0 +1,63 @@
+{
+  "schema": "pr176-native-same-residual-review-v1",
+  "created_utc": "2026-11-12T17:31:14.912883+00:00",
+  "reviewer": "Codex /root/s9_completion",
+  "source_head": "ea89db6b6e3a126696b842ac011e70bf0e005450",
+  "source_tree": "266a842bf62a2f30a9c377564f2cededb71cb5d4",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "effective_amendment": "ROUTER-ONLY-IMAGE-QUALIFICATION-20261112; native-only controls, Windows/UAC62 withdrawn and historical",
+  "frozen_packet_sha256": "efe546509093f9203a20c3189f3043ffdb1e9d87d9ea3e9d1c7835cc99a62f02",
+  "prior_review_sha256": "297eac45fb269c657b1bb167bfb1340c3870be7ca75db0d6fbf6662f5bba36dc",
+  "input_proof": {
+    "file": "SOURCE_RESIDUAL_REVIEW_INPUTS.json",
+    "sha256": "e33dfcf51fcd069a55ea46f6d12a442023c14455ce09750e9f850cc9d4f70ca1"
+  },
+  "findings": [],
+  "resolved": [
+    {
+      "id": "NATIVE_INPUT_NONBLOCK_REGRESSION_01",
+      "status": "CLOSED_IN_SOURCE",
+      "source": "held_file now restores O_NONBLOCK on the same O_RDONLY/O_NOFOLLOW/O_CLOEXEC open before original regular-file and identity checks. No shape precheck replaces original syscall custody.",
+      "causal_test": {
+        "name": "test_real_fifo_refuses_at_nonblocking_open_shape_and_closes_original_fd",
+        "lines": [
+          646,
+          678
+        ],
+        "assessment": "Actual os.mkfifo with no writer; transparent observer requires nonblocking flags then calls original os.open once. Expected INPUT_FILE_SHAPE, actual fstat EBADF after refusal and only FIFO remaining prove original descriptor retirement/no output. Observer does not donate a fake file.",
+        "runtime": "UNRUN"
+      }
+    },
+    {
+      "id": "NATIVE_TERMINAL_TIMER_RACE_01",
+      "status": "CLOSED_IN_SOURCE",
+      "source": "Budget.start now retains the same Budget, executes original timer.cancel and timer.join in finally, then calls that Budget.check only after successful body and successful cleanup. A fired Event cannot return success after timer retirement. Body or cleanup exceptions remain failure; no new timer, window or extended timeout.",
+      "causal_test": {
+        "name": "test_real_timer_expiry_after_body_check_refuses_success_after_retirement",
+        "lines": [
+          682,
+          722
+        ],
+        "cases": 2,
+        "assessment": "Original actual threading.Timer is gated to call the real expiry callback after the body checks its Budget; body waits for that original Event and makes no later check. Success outcome must become TRANSFORM_DEADLINE_HOLD; body_failure preserves the same LookupError object. Both assert the one original Timer is no longer alive.",
+        "runtime": "UNRUN"
+      }
+    }
+  ],
+  "independent_retention": {
+    "whole_product_inverse": "Replacing only Budget and held_file with their original05d text reconstructs exact entire05d builder bytes. No additional product change.",
+    "all_prior_tests_whole_ast_exact": true,
+    "new_test_functions": 2,
+    "new_cases": 3,
+    "native_total_functions": 24,
+    "native_total_cases": 66,
+    "public_tree_entries": 2514,
+    "protected_name_absent_git_metadata": true,
+    "physical_protected_access": "NONE",
+    "five_original_reader_bytes_held": true,
+    "expected_source_inputs": "Exact six keys and current frozen builder digest verified.",
+    "prior_full_review_reused": "All unchanged metadata/layer/config/closed graph/source-DATA/output-FD/original identity/receipt failure properties retain prior full review; no repeated reader review or runtime. Static PASS is reported author evidence only."
+  },
+  "next_step": "Root current pre-gate and full affected/native66 controls on exactea89. This closes source review only; actual original-c4 transformation, transport source/physical-retirement/output joins, stopped RouterOS import/HC behavior and phase acceptance remain unqualified.",
+  "effects": "Read immutable Git/AST and small evidence only; wrote review evidence. No tests, product imports, source edits, actual image/archive read, generation, Docker, SSH, native gate, router or deployment."
+}

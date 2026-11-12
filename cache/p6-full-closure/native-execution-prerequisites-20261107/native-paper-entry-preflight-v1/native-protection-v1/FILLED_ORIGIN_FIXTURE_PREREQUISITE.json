@@ -1,0 +1,97 @@
+{
+  "status": "GENUINE_MARKET_FILL_FIXTURE_EXISTS_PRIMARY_OBSERVATION_JOIN_DEPENDS_ON_CLAUDE",
+  "created_utc": "2026-11-12T14:50:32.924372+00:00",
+  "reviewer": "Root / final_train_prepare",
+  "source": "8ba16f241c27131a38611abfebe32203955d3132",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "source_proof": {
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb",
+      "same_as04e": true
+    },
+    "tests/unit/service/test_native_paper_primary_observed.py": {
+      "sha256": "611a62c910142d49fc397cdbffbf32e8541a02941233e2669293c50425392144",
+      "same_as04e": true
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "sha256": "e4ef07ef39a3a863b2f5addd35416a9f9750ca66dae042526af671ead30b40e5",
+      "same_as04e": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+      "same_as04e": true
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "80647553f9861f6583740494ee230add77e3abb986369f0721216ec2ed1d11ef",
+      "same_as04e": true
+    },
+    "src/trader/sys/service/paper_order_records.py": {
+      "sha256": "699f844a4010d94f09293b28138424624040ac9c5cd86a919ca0a9de7670fdd6",
+      "same_as04e": true
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "sha256": "5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26",
+      "same_as04e": false
+    },
+    "src/trader_domain/venue_core.py": {
+      "sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+      "same_as04e": true
+    }
+  },
+  "proposed_protection_patch": "21668fdabaa13d935bd5e1c535af38cd328e2fbabe6fa206f6a2546f3cf8cb0f",
+  "relevant_source_functions_ast_held_in_proposed_shadow": [
+    "refresh_market",
+    "_new_market_operation",
+    "_run_market",
+    "_retire_market",
+    "_primary_completion",
+    "_complete_primary_observed"
+  ],
+  "handoff_sha256_at_read": "e2b2be2c25cd83c1258c45ab1a230d41ef988a0e8ae5a09a63e5ee543ac34739",
+  "current_ownership_rows": [
+    {
+      "line": 56,
+      "entry_sha256": "79cb5821ef715f89ddc3177973e368826b1e4fcdfd4b3ebfee665805a98ea155",
+      "summary": "Current protection union requires genuine filled receiver; Claude retains original QUERY/evidence producer, shared Source/Store/runtime integration and receiver ownership."
+    },
+    {
+      "line": 197,
+      "entry_sha256": "f3c19434ec57d225d58d241b220c74395391df2718874cd41e40612391220ee5",
+      "summary": "Current protection union requires genuine filled receiver; Claude retains original QUERY/evidence producer, shared Source/Store/runtime integration and receiver ownership."
+    }
+  ],
+  "existing_executable_prefix": [
+    {
+      "step": 1,
+      "source": "tests/unit/service/test_native_paper_market_refresh.py:48-88",
+      "action": "Enter _actual_primary(initial_inputs, monkeypatch). It composes genuine initial Store/ACTIVE/config, original market peer, P4 intake/settings/approval/admission/Plans/Engine and original TX1/TX2. Its awaited original submission returns ACKED, cumulative zero, Saved SUBMIT_ORDER with no fills. Source tasks are quiesced on context exit; keep context alive for subsequent steps."
+    },
+    {
+      "step": 2,
+      "source": "tests/unit/service/test_native_paper_market_refresh.py:141-177; Source.refresh_market1009-1194",
+      "action": "Use the existing actual case.financial.refresh_market(case.runtime, deadline_ns=requested) with original physical clock deadline; Source internally caps to original read_wait. It retains original Repository admission/venue lock and calls actual PaperVenue.refresh. Venue._prepare uses public market observations; VenueCore existing NEW order becomes eligible after measured positive RTT and actual advancing time. Actual financial FULL persists nonempty commission-bearing fills, without forging any row/clock/approval."
+    },
+    {
+      "step": 3,
+      "source": "tests/unit/service/test_native_paper_market_refresh.py:178-195; Source._retire_market1196-1226",
+      "action": "Verify actual Saved MARKET/fills and physical retirement. Existing test explicitly proves machine.orders and H1 ledger unchanged, original effect debts unchanged, and scheduled events are NOT received evidence. This is genuine financial/venue fill, not an issued protection-origin fixture."
+    }
+  ],
+  "missing_operation": {
+    "owner": "Claude original PRIMARY receiver / QUERY evidence producer, not protection author",
+    "source": "Source._primary_completion1752-1798; _complete_primary_observed2193-2256; _run_economic finalizer2382-2405; native records.observed582-595; protection capture_protection_origin229-258",
+    "required": "Retain authentic post-MARKET original event window/query reception, publish its actual fill evidence into PRIMARY_OBSERVED using original Writer/financial-Saved lineage, update E2/H1 cumulative quantity and produce original PROTECT_FILL debt, then retire all PRIMARY resources before protection. Existing _retire_market only verifies/install/reaps/closes resources and never invokes completion; existing completion is issued for the original reaped _EconomicOperation and cannot be loaned to a completed _MarketOperation or manually invented receipt. A bare order_by_client_id query returns committed DATA; observed() is an authenticated completed-state read, not a publication API.",
+    "current_result": "Neither04e nor8ba plus protection patch provides this missing join. Original genuine positive therefore depends on Claude unfinished producer; stop here. No competing receiver, raw event/row injection, synthetic currentness or manual apply_evidence publication is proposed."
+  },
+  "future_disjoint_test_scope": {
+    "path": "tests/unit/service/test_native_paper_protection_origin.py",
+    "absent_at_head": true,
+    "release_condition": "Claude supplies exact frozen public retained reception/query helper and its completion ABI; Root confirms current ownership and integrates qualified source. Protection author must not edit existing Claude helper/receiver files.",
+    "reuse": "Import existing market_refresh._actual_primary and call genuine refresh within its living context. Use Claude actual completion helper, then actual records.pending_primary_effects to obtain publication_id/event_ordinal of PROTECT_FILL. Bind/use existing protection producer with same genuine market and Clock graph; assert Source-issued origin/debt/Saved join and physical retirement. Return None alone is not an ACK.",
+    "not_ready": "No runnable protection-positive test is claimed now and no new callback name/ABI is invented. Genuine issued-origin pre-stage refusal and successful transfer controls remain pending actual fixture."
+  },
+  "no_runtime": true,
+  "no_source_edits": true,
+  "protected": "No protected file content/stat/path access; Git-only source reads were restricted to listed safe files.",
+  "disposition": "Give author the existing real financial-fill helper boundary now; request only the missing authenticated post-fill PRIMARY publication operation from Claude. Reuse actual source/gate evidence; do not rerun known bootstrap or AnyIO failures to rediscover this source dependency."
+}

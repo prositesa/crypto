@@ -1,0 +1,100 @@
+{
+  "status": "OPEN_2_RESIDUAL_SOURCE_FINDINGS",
+  "review_identity": "SAME integrated protection repair review, original OPEN3 delta",
+  "reviewer": "Root / final_train_prepare",
+  "created_utc": "2026-11-12T14:45:00.366367+00:00",
+  "source": "8ba16f241c27131a38611abfebe32203955d3132",
+  "tree": "1794c2fcae99578ab5fe8a288fd6697baf98fe37",
+  "patch_sha256": "21668fdabaa13d935bd5e1c535af38cd328e2fbabe6fa206f6a2546f3cf8cb0f",
+  "inputs": {
+    "CURRENT_SOURCE_PACKET.json": "be9836b58988b1be4a983bbda6bc1f17391cd0339f619d34026cb1a2686ee9e8",
+    "SOURCE_PROOF.json": "ee2c47f0a8ed2a4b7ffe989ce205fa8a9b66b2d2b626785167a61eb87cecfe55",
+    "REPAIR_INVERSE_PROOF.json": "671fad810bf7b33335949e0fbaa2b981b609325658349f1aeac9a38f5f227f1b",
+    "CURRENT_SELECTORS.json": "c456b27c0d2f08cfe005ce3e27e367c150d8aeb2ba41d8cbdfee530c0fac3dd1",
+    "SOURCE_REPAIR_REVIEW_IDENTITY.json": "85fd435077879c1cd3e3a0102b16d3cb742ba65685bfd1c1d61d8ac688ecb290"
+  },
+  "original_review_sha256": "a066f7127f019a31a4e290d7896ca76b787db389f1a5b734ff7ef676f066f9bf",
+  "original_supplement_sha256": "dabd5c46377b1c94bb7263b469ceb4d790f1d7779c4e4a475342c6f332eb6b96",
+  "identity": "All19 current source/test inputs match original R14 before/after.13 owned files match Git8ba; complete six-file patch reconstructs against04e and equals all shadows; six physical originals exact04e. Protected NAME Git metadata only OID007735c8c2f6a76bc7e5788597dbf8b32228b47f. See identity receipt.",
+  "actions": "Read-only source/AST/Git/shadow/evidence inspection. No imports/tests/runtime/Docker/native/SSH/router or source/shared-doc edits.",
+  "prior_findings": [
+    {
+      "id": "PROTECTION_ACCESS_SELF_ATTESTATION_01",
+      "status": "SOURCE_REPAIRED_RUNTIME_UNRUN",
+      "proof": "Native EOF original operation set now independently retains economic accessor. Store helper factory, records issuer and Runtime original Store-origin closure pin resolver/token/Code/globals/closure/defaults before invocation; require_configuration_store preserves actual constructor and started result. Joint tuple+callee replacement is rejected. Three donor controls and four retained cold cases remain UNRUN."
+    },
+    {
+      "id": "PROTECTION_UNUSED_ORIGIN_RETENTION_01",
+      "status": "SOURCE_REPAIRED_GENUINE_POSITIVE_PENDING",
+      "proof": "_ORIGINS retains original binding and caller; begin_stage requires same caller then transfers. retire_stage removes only matching binding/caller loans after actual barrier and economic retirement; quiesce gathers owner and refuses remaining loans. has_pending includes loans. No-fill control is not proof of a genuinely issued-origin pre-stage refusal; actual filled positive remains owed."
+    },
+    {
+      "id": "PROTECTION_WRITER_READ_BUDGET_01",
+      "status": "PARTIALLY_REPAIRED_STILL_OPEN",
+      "proof": "Original same-Writer SQL progress/deadline and checkpoint/history loop checks added; transaction/read-only/cached-statement policies retained. Growth-dependent in-memory loops below still complete before next check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "PROTECTION_HEALTH_CALLBACK_ORIGIN_02",
+      "priority": "P1",
+      "title": "Fence imported health role in the Store helper before callback",
+      "locations": [
+        "src/trader/store/repos/paper_protection.py:85-100 read_check; imported callback invocation89",
+        "proposed src/trader/store/repos/paper.py:3884-3901 _make_protection_store_operations",
+        "proposed src/trader/risk/native_paper.py:5468-5475 unrelated risk factory"
+      ],
+      "cause": "Store factory retains local helper functions plus protection_journal_data, excluding imported _NATIVE_STORE_HEALTH_CONNECTION because it has connection.py globals. read_check invokes that unchecked helper-local alias. _verify_native_owner checks concrete Store/Writer/home, not this alias. Added name in risk factory inspects the wrong namespace. After genuine completion, replacing only helper-local alias permits donor callback execution before subsequent deadline/owner checks. No actual financial effect is claimed.",
+      "fix": "Capture this imported callable role independently in the existing defining Store-helper factory and validate identity/Code/globals before invoking read_check. Preserve real health/ownership checks; do not use first-use self-attestation.",
+      "control": "Genuine primed Store/Writer, donate helper-local health alias, invoke actual protection read wrapper; donor must never execute and database census stays unchanged.",
+      "author_confirmed": true
+    },
+    {
+      "id": "PROTECTION_WRITER_READ_BUDGET_01",
+      "priority": "P2",
+      "title": "Complete physical deadline coverage within in-memory protection scans",
+      "locations": [
+        "src/trader/store/repos/paper_protection.py:129-142 recheck_protection_census states/unresolved dispatch decoding",
+        "src/trader/store/repos/paper_protection.py:309-343 _capture_protection_origin ledger/chains/fill completeness",
+        "src/trader/store/repos/paper_protection.py:605-611 check_system_origin Saved revision ancestry"
+      ],
+      "cause": "These whole dict/tuple/comprehension walks have no budget checkpoints; SQL progress cannot interrupt Python between queries. Dispatch decode occurs before next query; ledger/fills and nonmatching revision scans also traverse arbitrary history before any later check. No finite product cardinality bound was found; author confirms none. Existing primary_effects_pending issues _event/query per row under active budget and is not falsely claimed still wholly unchecked.",
+      "fix": "Use original Writer check_read_budget at meaningful per-entry/chunk boundaries including growth-dependent materialization, preserving full census/ancestry/fill completeness. Do not LIMIT away historical evidence or report expired reads as empty.",
+      "control": "Actual protection read/decode with real clock and production-size genuine inputs; expire inside in-memory work, preserve refusal, drain actual Writer/barrier, then allow queued original Writer task. Existing100k generic Writer SQL/JSON controls remain useful but do not establish this actual-path bound.",
+      "author_confirmed": true
+    }
+  ],
+  "reviewed_without_new_findings": [
+    "Writer read_budget preserves same connection and existing outer transaction, refuses nested budgets/new transaction/savepoint/write SQL, invalidates cached policy, retains original exception and restores before rollback/commit; leaked context refuses before COMMIT. PR165 health retained. No actual restoration failure asserted.",
+    "Original provider reads native_source via defining MarketRuntime/module/MRO/slot and MemberDescriptorType fence. Value remains DATA; consumer authenticates native market/Clock/runtime/repository/controller/hub graph. Public-source mismatch corrected.",
+    "Stop TX1/TX2 and actual send now cap at original first-fill deadline; reducing emergency exit/cancel are not incorrectly blocked by expired stop horizon. Canonical journal lineage and actual Worker/resource retirement retained.",
+    "Guard must still return actual VERIFIED/FLAT; producer None is not an ACK. Call only after PRIMARY admission/venue/reaper retirement. Before-S9 rescue and startup constructor replay deadline remain explicitly open.",
+    "Original five venue methods/domain controls reused from immutable74f3 review, current code identities held. Six shared patches reviewed together with current modules; no filled success was invented."
+  ],
+  "reused_statics": {
+    "ruff_receipt": "d769950f876cfc13af1b32e18272ef8d02ac9538be6a18182dc5efcd026b673f",
+    "mypy_receipt": "f253bd3c0c02685006a9e662c79963bc1d3d9d58a1ee2a860fcf9a8e306cb7ad",
+    "count": 19,
+    "exit": 0,
+    "runtime": "17 protection +8 Writer cases UNRUN"
+  },
+  "remaining_acceptance": [
+    "Independent repair delta review",
+    "Claude six-file shared integration; branch alone is not runnable",
+    "Nonflat v4 actual union static",
+    "Original startup constructor replay deadline wiring",
+    "Genuine filled PRIMARY/receiver and issued-origin transfer/failure positive",
+    "Before-S9/ACTIVE market sequencing",
+    "PartialADD/continuous polling/changed-boot/emergency restart/nonflat/midnight acceptance",
+    "Root only current qualification/runtime/native/full gates/verified merges/deploy"
+  ],
+  "coordination": "Root released these two confirmed residual repairs to original author. Changed source must receive new union identities; no acceptance promotion of old nonflat union.8ba/21668 and failures retained.",
+  "disposition": "Integrated source review stays OPEN for exactly these two residuals. Review bounded successor delta and changed union after repair. No merge/native/router release.",
+  "review_packaging_failure": {
+    "exec_chunk": "8bf724",
+    "exit": 1,
+    "error": "NameError: packet is not defined",
+    "effects": "Occurred while constructing report dictionary before any file write; no source/test effects. Corrected by explicitly loading and hash-verifying current packet in fresh isolated process.",
+    "lesson_for_root": "Never rely on an earlier isolated Python process variable while assembling evidence; load and bind each required input explicitly before constructing the report."
+  }
+}

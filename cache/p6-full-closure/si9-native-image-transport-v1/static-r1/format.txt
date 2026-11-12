@@ -1,0 +1,831 @@
+unformatted: File would be reformatted
+    --> scripts\linux_gate.py:2019:28
+     |
+2018 |
+     -     def derivative_context(
+     -         self, run: str, identity: list[int], raw: str
+     -     ) -> dict[str, Any]: ...
+2019 +     def derivative_context(self, run: str, identity: list[int], raw: str) -> dict[str, Any]: ...
+2020 |
+2021 |     def derivative_findings(
+     -         self, report: object, raw: str, context: object, source: Mapping[str, str],
+2022 +         self,
+2023 +         report: object,
+2024 +         raw: str,
+2025 +         context: object,
+2026 +         source: Mapping[str, str],
+2027 |         source_inputs: Mapping[str, str],
+--------------------------------------------------------------------------------
+2059 |     try:
+     -         fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+2060 +         fields = (
+2061 +             "st_dev",
+2062 +             "st_ino",
+2063 +             "st_mode",
+2064 +             "st_nlink",
+2065 +             "st_size",
+2066 +             "st_mtime_ns",
+2067 +             "st_ctime_ns",
+2068 +         )
+2069 |         if tuple(getattr(os.fstat(fd), name) for name in fields) != tuple(
+--------------------------------------------------------------------------------
+2231 |     job = RouterJob(
+     -         str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, acceptance,
+2232 +         str(document.get("mode")),
+2233 +         str(document.get("leg")),
+2234 +         tuple(args),
+2235 +         root_control,
+2236 +         acceptance,
+2237 |         document.get("si9b_derivative_json", ""),
+--------------------------------------------------------------------------------
+7801 |         identity = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
+     -         context = control.derivative_context(validate_run(base.name), identity, job.si9b_derivative_json)
+7802 +         context = control.derivative_context(
+7803 +             validate_run(base.name), identity, job.si9b_derivative_json
+7804 +         )
+7805 |         environment["SI9B_DERIVATIVE_INPUTS"] = job.si9b_derivative_json
+--------------------------------------------------------------------------------
+7835 |     if (
+     -         result.get("complete") is not True or result.get("machine") != "aarch64"
+7836 +         result.get("complete") is not True
+7837 +         or result.get("machine") != "aarch64"
+7838 |         or result.get("root_control_acceptance_sha256") is not None
+     -         or type(raw) is not str or type(context) is not dict or type(router) is not dict
+7839 +         or type(raw) is not str
+7840 +         or type(context) is not dict
+7841 +         or type(router) is not dict
+7842 |         or context.get("run") != router.get("run")
+--------------------------------------------------------------------------------
+7855 |         }
+     -         if result.get("root_control_source") != source or result.get("root_control_derivative_source") != source_inputs:
+7856 +         if (
+7857 +             result.get("root_control_source") != source
+7858 +             or result.get("root_control_derivative_source") != source_inputs
+7859 +         ):
+7860 |             return failure
+     -         return control.derivative_findings(result.get("root_control"), raw, context, source, source_inputs)
+7861 +         return control.derivative_findings(
+7862 +             result.get("root_control"), raw, context, source, source_inputs
+7863 +         )
+7864 |     except (control.ControlError, OSError, ValueError, TypeError):
+--------------------------------------------------------------------------------
+7882 |     report = result.get("root_control")
+     -     if isinstance(report, dict) and report.get("format") == "linux-gate.root-control.si9b-nohc-build.v1":
+7883 +     if (
+7884 +         isinstance(report, dict)
+7885 +         and report.get("format") == "linux-gate.root-control.si9b-nohc-build.v1"
+7886 +     ):
+7887 |         return _derivative_findings(result)
+     |
+
+unformatted: File would be reformatted
+    --> scripts\linux_si9_root_control.py:2403:37
+     |
+2402 | )
+     - DERIVATIVE_BUILDER_KEYS = frozenset({
+     -     "format", "source_inputs", "parent_archive_sha256", "parent_archive_bytes",
+     -     "parent_manifest_digest", "parent_config_digest", "config_digest", "manifest_digest",
+     -     "index_sha256", "docker_manifest_sha256", "archive_sha256", "archive_bytes", "archive_file",
+     -     "output_identity", "layer_count", "layers_sha256", "diff_ids_sha256", "free_bytes_before_generation",
+     - })
+2403 + DERIVATIVE_BUILDER_KEYS = frozenset(
+2404 +     {
+2405 +         "format",
+2406 +         "source_inputs",
+2407 +         "parent_archive_sha256",
+2408 +         "parent_archive_bytes",
+2409 +         "parent_manifest_digest",
+2410 +         "parent_config_digest",
+2411 +         "config_digest",
+2412 +         "manifest_digest",
+2413 +         "index_sha256",
+2414 +         "docker_manifest_sha256",
+2415 +         "archive_sha256",
+2416 +         "archive_bytes",
+2417 +         "archive_file",
+2418 +         "output_identity",
+2419 +         "layer_count",
+2420 +         "layers_sha256",
+2421 +         "diff_ids_sha256",
+2422 +         "free_bytes_before_generation",
+2423 +     }
+2424 + )
+2425 |
+2426 |
+2427 | def _derivative_canonical(value: object) -> bytes:
+     -     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+2428 +     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+2429 +         "ascii"
+2430 +     )
+2431 |
+2432 |
+2433 | def _derivative_id(value: os.stat_result, count: int = 9) -> list[int]:
+     -     fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+2434 +     fields = (
+2435 +         "st_dev",
+2436 +         "st_ino",
+2437 +         "st_mode",
+2438 +         "st_uid",
+2439 +         "st_gid",
+2440 +         "st_nlink",
+2441 +         "st_size",
+2442 +         "st_mtime_ns",
+2443 +         "st_ctime_ns",
+2444 +     )
+2445 |     return [getattr(value, name) for name in fields[:count]]
+2446 |
+2447 |
+2448 | def _derivative_identity(value: object, count: int) -> bool:
+     -     return type(value) is list and len(value) == count and all(type(item) is int and item >= 0 for item in value)
+2449 +     return (
+2450 +         type(value) is list
+2451 +         and len(value) == count
+2452 +         and all(type(item) is int and item >= 0 for item in value)
+2453 +     )
+2454 |
+--------------------------------------------------------------------------------
+2461 |         require(type(body) is dict and _derivative_canonical(body).decode("ascii") == raw)
+     -         require(set(body) == {"format", "observation_sha256", "source_inputs", "data_id5", "xfer_id9", "parent_id9"})
+2462 +         require(
+2463 +             set(body)
+2464 +             == {
+2465 +                 "format",
+2466 +                 "observation_sha256",
+2467 +                 "source_inputs",
+2468 +                 "data_id5",
+2469 +                 "xfer_id9",
+2470 +                 "parent_id9",
+2471 +             }
+2472 +         )
+2473 |         require(body["format"] == DERIVATIVE_INPUT_FORMAT)
+--------------------------------------------------------------------------------
+2492 |     require(_derivative_identity(identity, 5) and stat.S_ISDIR(identity[2]))
+     -     source = {"run": run, "run_id5": identity, "inputs_sha256": hashlib.sha256(raw.encode("ascii")).hexdigest()}
+2493 +     source = {
+2494 +         "run": run,
+2495 +         "run_id5": identity,
+2496 +         "inputs_sha256": hashlib.sha256(raw.encode("ascii")).hexdigest(),
+2497 +     }
+2498 |     token = hashlib.sha256(_derivative_canonical(source)).hexdigest()[:32]
+--------------------------------------------------------------------------------
+2529 |
+     -     def open(self, name: str, parent: int | None = None, *, directory: bool = False, count: int = 9) -> int:
+2530 +     def open(
+2531 +         self, name: str, parent: int | None = None, *, directory: bool = False, count: int = 9
+2532 +     ) -> int:
+2533 |         _derivative_live(self.timer)
+--------------------------------------------------------------------------------
+2540 |         self.rows.append((fd, parent, name, identity))
+     -         require(_derivative_id(os.stat(name, dir_fd=parent, follow_symlinks=False), count) == identity)
+2541 +         require(
+2542 +             _derivative_id(os.stat(name, dir_fd=parent, follow_symlinks=False), count) == identity
+2543 +         )
+2544 |         _derivative_live(self.timer)
+--------------------------------------------------------------------------------
+2550 |             require(_derivative_id(os.fstat(fd), len(identity)) == identity)
+     -             require(_derivative_id(os.stat(name, dir_fd=parent, follow_symlinks=False), len(identity)) == identity)
+2551 +             require(
+2552 +                 _derivative_id(os.stat(name, dir_fd=parent, follow_symlinks=False), len(identity))
+2553 +                 == identity
+2554 +             )
+2555 |         _derivative_live(self.timer)
+--------------------------------------------------------------------------------
+2574 | def _derivative_source_hashes(sources: dict[str, int], timer: int) -> dict[str, str]:
+     -     return {name: _derivative_hash(fd, timer, ROLE_ARTIFACT_LIMIT)[0] for name, fd in sources.items()}
+2575 +     return {
+2576 +         name: _derivative_hash(fd, timer, ROLE_ARTIFACT_LIMIT)[0] for name, fd in sources.items()
+2577 +     }
+2578 |
+--------------------------------------------------------------------------------
+2606 |
+     - def _derivative_output(held: _DerivativeFiles, data_fd: int, context: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+2607 + def _derivative_output(
+2608 +     held: _DerivativeFiles, data_fd: int, context: dict[str, Any], result: dict[str, Any]
+2609 + ) -> dict[str, Any]:
+2610 |     leaf = PurePosixPath(context["destination"]).name
+--------------------------------------------------------------------------------
+2627 |     receipt_hash, receipt_size = _derivative_hash(receipt, held.timer, 65536)
+     -     require((receipt_hash, receipt_size) == (hashlib.sha256(expected_receipt).hexdigest(), len(expected_receipt)))
+2628 +     require(
+2629 +         (receipt_hash, receipt_size)
+2630 +         == (hashlib.sha256(expected_receipt).hexdigest(), len(expected_receipt))
+2631 +     )
+2632 |     held.verify()
+--------------------------------------------------------------------------------
+2636 |         "receipt_id9": _derivative_id(os.fstat(receipt)),
+     -         "archive_sha256": digest, "archive_bytes": size,
+     -         "receipt_sha256": receipt_hash, "receipt_bytes": receipt_size,
+2637 +         "archive_sha256": digest,
+2638 +         "archive_bytes": size,
+2639 +         "receipt_sha256": receipt_hash,
+2640 +         "receipt_bytes": receipt_size,
+2641 |     }
+--------------------------------------------------------------------------------
+2646 |     fixed = {
+     -         "format": "si9b.native-metadata-derivative.v1", "source_inputs": inputs["source_inputs"],
+     -         "parent_archive_sha256": DERIVATIVE_PARENT_SHA256, "parent_archive_bytes": DERIVATIVE_PARENT_BYTES,
+2647 +         "format": "si9b.native-metadata-derivative.v1",
+2648 +         "source_inputs": inputs["source_inputs"],
+2649 +         "parent_archive_sha256": DERIVATIVE_PARENT_SHA256,
+2650 +         "parent_archive_bytes": DERIVATIVE_PARENT_BYTES,
+2651 |         "parent_manifest_digest": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+2652 |         "parent_config_digest": "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+     -         "archive_file": "variant.tar", "layer_count": 31,
+2653 +         "archive_file": "variant.tar",
+2654 +         "layer_count": 31,
+2655 |     }
+     -     require(all(_derivative_canonical(result[name]) == _derivative_canonical(value) for name, value in fixed.items()))
+2656 +     require(
+2657 +         all(
+2658 +             _derivative_canonical(result[name]) == _derivative_canonical(value)
+2659 +             for name, value in fixed.items()
+2660 +         )
+2661 +     )
+2662 |     for name in ("config_digest", "manifest_digest"):
+2663 |         value = result[name]
+2664 |         require(type(value) is str and re.fullmatch(r"sha256:[0-9a-f]{64}", value) is not None)
+2665 |         require(value != result["parent_" + name])
+     -     for name in ("index_sha256", "docker_manifest_sha256", "archive_sha256", "layers_sha256", "diff_ids_sha256"):
+2666 +     for name in (
+2667 +         "index_sha256",
+2668 +         "docker_manifest_sha256",
+2669 +         "archive_sha256",
+2670 +         "layers_sha256",
+2671 +         "diff_ids_sha256",
+2672 +     ):
+2673 |         require(_role_hex(result[name]))
+     -     require(type(result["archive_bytes"]) is int and 0 < result["archive_bytes"] <= 2 * DERIVATIVE_PARENT_BYTES)
+     -     require(type(result["free_bytes_before_generation"]) is int and result["free_bytes_before_generation"] >= 5 * 1024**3)
+2674 +     require(
+2675 +         type(result["archive_bytes"]) is int
+2676 +         and 0 < result["archive_bytes"] <= 2 * DERIVATIVE_PARENT_BYTES
+2677 +     )
+2678 +     require(
+2679 +         type(result["free_bytes_before_generation"]) is int
+2680 +         and result["free_bytes_before_generation"] >= 5 * 1024**3
+2681 +     )
+2682 |     require(_derivative_identity(result["output_identity"], 4))
+2683 |
+2684 |
+     - def _derivative_output_valid(output: dict[str, Any], builder: dict[str, Any], inputs: dict[str, Any]) -> None:
+     -     require(set(output) == {"directory_id9", "archive_id9", "receipt_id9", "archive_sha256", "archive_bytes", "receipt_sha256", "receipt_bytes"})
+2685 + def _derivative_output_valid(
+2686 +     output: dict[str, Any], builder: dict[str, Any], inputs: dict[str, Any]
+2687 + ) -> None:
+2688 +     require(
+2689 +         set(output)
+2690 +         == {
+2691 +             "directory_id9",
+2692 +             "archive_id9",
+2693 +             "receipt_id9",
+2694 +             "archive_sha256",
+2695 +             "archive_bytes",
+2696 +             "receipt_sha256",
+2697 +             "receipt_bytes",
+2698 +         }
+2699 +     )
+2700 |     for name in ("directory_id9", "archive_id9", "receipt_id9"):
+2701 |         require(_derivative_identity(output[name], 9))
+2702 |         require(output[name][0] == inputs["data_id5"][0] and output[name][1] > 0)
+2703 |         require(output[name][3:5] == [0, 0])
+     -     directory, archive, receipt = (output[name] for name in ("directory_id9", "archive_id9", "receipt_id9"))
+2704 +     directory, archive, receipt = (
+2705 +         output[name] for name in ("directory_id9", "archive_id9", "receipt_id9")
+2706 +     )
+2707 |     require(directory[2] == stat.S_IFDIR | 0o700 and directory[5] == 2)
+2708 |     require(all(row[2] == stat.S_IFREG | 0o600 and row[5] == 1 for row in (archive, receipt)))
+2709 |     require(len({directory[1], archive[1], receipt[1]}) == 3)
+2710 |     require(builder["output_identity"] == [archive[i] for i in (0, 1, 2, 5)])
+     -     require(type(output["archive_bytes"]) is int and output["archive_bytes"] == builder["archive_bytes"] == archive[6])
+2711 +     require(
+2712 +         type(output["archive_bytes"]) is int
+2713 +         and output["archive_bytes"] == builder["archive_bytes"] == archive[6]
+2714 +     )
+2715 |     require(output["archive_sha256"] == builder["archive_sha256"])
+2716 |     encoded = json.dumps(builder, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+     -     require(type(output["receipt_bytes"]) is int and output["receipt_bytes"] == len(encoded) == receipt[6])
+2717 +     require(
+2718 +         type(output["receipt_bytes"]) is int
+2719 +         and output["receipt_bytes"] == len(encoded) == receipt[6]
+2720 +     )
+2721 |     require(output["receipt_sha256"] == hashlib.sha256(encoded).hexdigest())
+2722 |
+2723 |
+2724 | def derivative_findings(
+     -     report: object, raw: str, context: object, source: Mapping[str, str],
+2725 +     report: object,
+2726 +     raw: str,
+2727 +     context: object,
+2728 +     source: Mapping[str, str],
+2729 |     source_inputs: Mapping[str, str],
+--------------------------------------------------------------------------------
+2738 |         require(_derivative_canonical(context) == _derivative_canonical(wanted_context))
+     -         require(type(report) is dict and set(report) == {
+     -             "format", "case", "qualification", "source", "source_inputs", "context", "root_uid", "root_gid",
+     -             "python_version", "machine", "seconds", "elapsed_ns", "child_pid", "wait_status", "reaped",
+     -             "before", "after", "builder", "output",
+     -         })
+2739 +         require(
+2740 +             type(report) is dict
+2741 +             and set(report)
+2742 +             == {
+2743 +                 "format",
+2744 +                 "case",
+2745 +                 "qualification",
+2746 +                 "source",
+2747 +                 "source_inputs",
+2748 +                 "context",
+2749 +                 "root_uid",
+2750 +                 "root_gid",
+2751 +                 "python_version",
+2752 +                 "machine",
+2753 +                 "seconds",
+2754 +                 "elapsed_ns",
+2755 +                 "child_pid",
+2756 +                 "wait_status",
+2757 +                 "reaped",
+2758 +                 "before",
+2759 +                 "after",
+2760 +                 "builder",
+2761 +                 "output",
+2762 +             }
+2763 +         )
+2764 |         report = cast("dict[str, Any]", report)
+--------------------------------------------------------------------------------
+2769 |         fixed = {
+     -             "format": DERIVATIVE_FORMAT, "case": DERIVATIVE_CASE, "qualification": DERIVATIVE_QUALIFICATION,
+     -             "source": dict(source), "source_inputs": dict(source_inputs), "context": wanted_context,
+     -             "root_uid": [0, 0, 0], "root_gid": [0, 0, 0], "python_version": "3.14.8", "machine": "aarch64",
+     -             "seconds": DERIVATIVE_SECONDS, "wait_status": 0, "reaped": True, "before": identities, "after": identities,
+2770 +             "format": DERIVATIVE_FORMAT,
+2771 +             "case": DERIVATIVE_CASE,
+2772 +             "qualification": DERIVATIVE_QUALIFICATION,
+2773 +             "source": dict(source),
+2774 +             "source_inputs": dict(source_inputs),
+2775 +             "context": wanted_context,
+2776 +             "root_uid": [0, 0, 0],
+2777 +             "root_gid": [0, 0, 0],
+2778 +             "python_version": "3.14.8",
+2779 +             "machine": "aarch64",
+2780 +             "seconds": DERIVATIVE_SECONDS,
+2781 +             "wait_status": 0,
+2782 +             "reaped": True,
+2783 +             "before": identities,
+2784 +             "after": identities,
+2785 |         }
+     -         require(all(_derivative_canonical(report[name]) == _derivative_canonical(value) for name, value in fixed.items()))
+     -         require(type(report["elapsed_ns"]) is int and 0 <= report["elapsed_ns"] < DERIVATIVE_SECONDS * 1_000_000_000)
+2786 +         require(
+2787 +             all(
+2788 +                 _derivative_canonical(report[name]) == _derivative_canonical(value)
+2789 +                 for name, value in fixed.items()
+2790 +             )
+2791 +         )
+2792 +         require(
+2793 +             type(report["elapsed_ns"]) is int
+2794 +             and 0 <= report["elapsed_ns"] < DERIVATIVE_SECONDS * 1_000_000_000
+2795 +         )
+2796 |         require(type(report["child_pid"]) is int and report["child_pid"] > 0)
+--------------------------------------------------------------------------------
+2820 |         context = derivative_context(work.parent.name, _derivative_id(os.fstat(run_fd), 5), raw)
+     -         require(os.environ.get("SI9B_DERIVATIVE_CONTEXT", "") == _derivative_canonical(context).decode("ascii"))
+2821 +         require(
+2822 +             os.environ.get("SI9B_DERIVATIVE_CONTEXT", "")
+2823 +             == _derivative_canonical(context).decode("ascii")
+2824 +         )
+2825 |         sources = _derivative_sources(work, held)
+2826 |         source_before = _derivative_source_hashes(sources, timer)
+     -         require({name: source_before[name] for name in DERIVATIVE_SOURCE_NAMES} == inputs["source_inputs"])
+2827 +         require(
+2828 +             {name: source_before[name] for name in DERIVATIVE_SOURCE_NAMES}
+2829 +             == inputs["source_inputs"]
+2830 +         )
+2831 |         data_fd = held.open("/data", directory=True, count=5)
+--------------------------------------------------------------------------------
+2839 |         require(all(before[name] == inputs[name] for name in before))
+     -         require(_derivative_hash(parent_fd, timer, DERIVATIVE_PARENT_BYTES) == (DERIVATIVE_PARENT_SHA256, DERIVATIVE_PARENT_BYTES))
+2840 +         require(
+2841 +             _derivative_hash(parent_fd, timer, DERIVATIVE_PARENT_BYTES)
+2842 +             == (DERIVATIVE_PARENT_SHA256, DERIVATIVE_PARENT_BYTES)
+2843 +         )
+2844 |         try:
+     -             os.stat(PurePosixPath(context["destination"]).name, dir_fd=data_fd, follow_symlinks=False)
+2845 +             os.stat(
+2846 +                 PurePosixPath(context["destination"]).name, dir_fd=data_fd, follow_symlinks=False
+2847 +             )
+2848 |         except FileNotFoundError:
+--------------------------------------------------------------------------------
+2861 |                 os.close(reader)
+     -                 _derivative_child(work, Path(context["destination"]), inputs["source_inputs"], writer)
+2862 +                 _derivative_child(
+2863 +                     work, Path(context["destination"]), inputs["source_inputs"], writer
+2864 +                 )
+2865 |                 status = 0
+--------------------------------------------------------------------------------
+2875 |         output = _derivative_output(held, data_fd, context, result)
+     -         require(_derivative_hash(parent_fd, timer, DERIVATIVE_PARENT_BYTES) == (DERIVATIVE_PARENT_SHA256, DERIVATIVE_PARENT_BYTES))
+2876 +         require(
+2877 +             _derivative_hash(parent_fd, timer, DERIVATIVE_PARENT_BYTES)
+2878 +             == (DERIVATIVE_PARENT_SHA256, DERIVATIVE_PARENT_BYTES)
+2879 +         )
+2880 |         require(_derivative_source_hashes(sources, timer) == source_before)
+--------------------------------------------------------------------------------
+2891 |         report = {
+     -             "format": DERIVATIVE_FORMAT, "case": DERIVATIVE_CASE,
+2892 +             "format": DERIVATIVE_FORMAT,
+2893 +             "case": DERIVATIVE_CASE,
+2894 |             "qualification": DERIVATIVE_QUALIFICATION,
+     -             "source": {PurePosixPath(name).name: source_before[name] for name in ("scripts/linux_gate.py", "scripts/linux_si9_root_control.py")},
+     -             "source_inputs": inputs["source_inputs"], "context": context,
+     -             "root_uid": list(os.getresuid()), "root_gid": list(os.getresgid()),
+2895 +             "source": {
+2896 +                 PurePosixPath(name).name: source_before[name]
+2897 +                 for name in ("scripts/linux_gate.py", "scripts/linux_si9_root_control.py")
+2898 +             },
+2899 +             "source_inputs": inputs["source_inputs"],
+2900 +             "context": context,
+2901 +             "root_uid": list(os.getresuid()),
+2902 +             "root_gid": list(os.getresgid()),
+2903 |             "python_version": ".".join(str(value) for value in sys.version_info[:3]),
+     -             "machine": os.uname().machine, "seconds": DERIVATIVE_SECONDS,
+2904 +             "machine": os.uname().machine,
+2905 +             "seconds": DERIVATIVE_SECONDS,
+2906 |             "elapsed_ns": DERIVATIVE_SECONDS * 1_000_000_000 - remaining,
+     -             "child_pid": pid, "wait_status": status, "reaped": True,
+     -             "before": before, "after": after, "builder": result, "output": output,
+2907 +             "child_pid": pid,
+2908 +             "wait_status": status,
+2909 +             "reaped": True,
+2910 +             "before": before,
+2911 +             "after": after,
+2912 +             "builder": result,
+2913 +             "output": output,
+2914 |         }
+     -         require(not derivative_findings(report, raw, context, report["source"], inputs["source_inputs"]))
+2915 +         require(
+2916 +             not derivative_findings(report, raw, context, report["source"], inputs["source_inputs"])
+2917 +         )
+2918 |         _derivative_live(timer)
+2919 |         return report
+2920 |     finally:
+     -         _retire((*(held.fds if held is not None else ()), reader, writer, timer), pid, reaped=reaped)
+2921 +         _retire(
+2922 +             (*(held.fds if held is not None else ()), reader, writer, timer), pid, reaped=reaped
+2923 +         )
+2924 |
+2925 |
+2926 | def main() -> int:
+2927 |     arguments = sys.argv[1:]
+     -     require(arguments == [CASE] or (len(arguments) == 1 and arguments[0] in (*ROUTE_B_CASES, DERIVATIVE_CASE)))
+2928 +     require(
+2929 +         arguments == [CASE]
+2930 +         or (len(arguments) == 1 and arguments[0] in (*ROUTE_B_CASES, DERIVATIVE_CASE))
+2931 +     )
+2932 |     if arguments == [DERIVATIVE_CASE]:
+     |
+
+unformatted: File would be reformatted
+    --> tests\unit\scaffold\test_linux_gate_router.py:3244:82
+     |
+3243 |
+     - def test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path(tmp_path: Path) -> None:
+3244 + def test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path(
+3245 +     tmp_path: Path,
+3246 + ) -> None:
+3247 |     raw, _result = derivative_fixture()
+3248 |     inputs = tmp_path / "inputs.json"
+3249 |     inputs.write_text(raw, encoding="utf-8")
+     -     parsed = gate._parser().parse_args([
+     -         "router-pytest", "--leg", "A", "--root-control", control.DERIVATIVE_CASE,
+     -         "--si9b-derivative-inputs", str(inputs),
+     -     ])
+3250 +     parsed = gate._parser().parse_args(
+3251 +         [
+3252 +             "router-pytest",
+3253 +             "--leg",
+3254 +             "A",
+3255 +             "--root-control",
+3256 +             control.DERIVATIVE_CASE,
+3257 +             "--si9b-derivative-inputs",
+3258 +             str(inputs),
+3259 +         ]
+3260 +     )
+3261 |     job = gate._router_job_of(parsed)
+3262 |     assert job is not None
+     -     assert job == RouterJob("pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw)
+3263 +     assert job == RouterJob(
+3264 +         "pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw
+3265 +     )
+3266 |     target = tmp_path / "job.json"
+     -     target.write_text(json.dumps(gate.job_document(LABEL, job, venv=KEY) | {"files": 2}), encoding="utf-8")
+3267 +     target.write_text(
+3268 +         json.dumps(gate.job_document(LABEL, job, venv=KEY) | {"files": 2}), encoding="utf-8"
+3269 +     )
+3270 |     assert gate.load_job(target) == (job, 2, KEY)
+3271 |     assert job.si9b_acceptance_json == ""
+3272 |
+3273 |
+     - @pytest.mark.parametrize("mode,leg,args,case", [
+     -     ("pytest", "A", (), "si9b-prepare"), ("pytest", "B", (), "si9b-observe"),
+     -     ("pytest", "A", ("tests/unit/x.py",), "si9b-nohc-build"),
+     -     ("arm64", "", (), "si9b-nohc-build"), ("legs", "", (), "si9b-nohc-build"),
+     -     ("pytest", "A", (), "si9b-nohc-exec"),
+     - ])
+     - def test_derivative_inputs_never_expand_another_job(mode: str, leg: str, args: tuple[str, ...], case: str) -> None:
+3274 + @pytest.mark.parametrize(
+3275 +     "mode,leg,args,case",
+3276 +     [
+3277 +         ("pytest", "A", (), "si9b-prepare"),
+3278 +         ("pytest", "B", (), "si9b-observe"),
+3279 +         ("pytest", "A", ("tests/unit/x.py",), "si9b-nohc-build"),
+3280 +         ("arm64", "", (), "si9b-nohc-build"),
+3281 +         ("legs", "", (), "si9b-nohc-build"),
+3282 +         ("pytest", "A", (), "si9b-nohc-exec"),
+3283 +     ],
+3284 + )
+3285 + def test_derivative_inputs_never_expand_another_job(
+3286 +     mode: str, leg: str, args: tuple[str, ...], case: str
+3287 + ) -> None:
+3288 |     raw, _result = derivative_fixture()
+--------------------------------------------------------------------------------
+3297 |     with pytest.raises(UsageError):
+     -         RouterJob("pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_acceptance_json=_route_b_ack("si9b-retire"), si9b_derivative_json=raw)
+3298 +         RouterJob(
+3299 +             "pytest",
+3300 +             "A",
+3301 +             root_control=control.DERIVATIVE_CASE,
+3302 +             si9b_acceptance_json=_route_b_ack("si9b-retire"),
+3303 +             si9b_derivative_json=raw,
+3304 +         )
+3305 |     with pytest.raises(UsageError):
+--------------------------------------------------------------------------------
+3309 | @pytest.mark.skipif(not hasattr(os, "O_NOFOLLOW"), reason="native nofollow input admission")
+     - def test_derivative_local_symlink_is_refused_before_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+3310 + def test_derivative_local_symlink_is_refused_before_open(
+3311 +     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+3312 + ) -> None:
+3313 |     raw, _result = derivative_fixture()
+--------------------------------------------------------------------------------
+3329 | @pytest.mark.skipif(not hasattr(os, "uname"), reason="native router identity")
+     - def test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest(tmp_path: Path) -> None:
+3330 + def test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest(
+3331 +     tmp_path: Path,
+3332 + ) -> None:
+3333 |     raw, _result = derivative_fixture()
+--------------------------------------------------------------------------------
+3340 |
+     -     def child(argv: Sequence[str], environment: Mapping[str, str], cwd: Path, keep_fds: Sequence[int]) -> tuple[int, dict[str, Any], str]:
+3341 +     def child(
+3342 +         argv: Sequence[str], environment: Mapping[str, str], cwd: Path, keep_fds: Sequence[int]
+3343 +     ) -> tuple[int, dict[str, Any], str]:
+3344 |         calls.append((list(argv), dict(environment), cwd, tuple(keep_fds)))
+--------------------------------------------------------------------------------
+3349 |
+     -     result = gate._router_job(base, (RouterJob("pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw), 2, KEY), venvs=tmp_path / "venvs", private=tmp_path / "private", build=no_build, child=child, keep_fds=(77,))
+3350 +     result = gate._router_job(
+3351 +         base,
+3352 +         (
+3353 +             RouterJob(
+3354 +                 "pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw
+3355 +             ),
+3356 +             2,
+3357 +             KEY,
+3358 +         ),
+3359 +         venvs=tmp_path / "venvs",
+3360 +         private=tmp_path / "private",
+3361 +         build=no_build,
+3362 +         child=child,
+3363 +         keep_fds=(77,),
+3364 +     )
+3365 |     assert len(calls) == 1
+3366 |     argv, environment, cwd, keep_fds = calls[0]
+     -     assert argv == [gate.ROUTER_PYTHON, "-I", str(scripts / "linux_si9_root_control.py"), control.DERIVATIVE_CASE]
+3367 +     assert argv == [
+3368 +         gate.ROUTER_PYTHON,
+3369 +         "-I",
+3370 +         str(scripts / "linux_si9_root_control.py"),
+3371 +         control.DERIVATIVE_CASE,
+3372 +     ]
+3373 |     assert cwd == base
+--------------------------------------------------------------------------------
+3382 |     assert set(result["steps"]) == {"snapshot", "root-control", "snapshot-after"}
+     -     assert gate.root_control_findings(result)  # A DATA transport fixture cannot become image acceptance.
+3383 +     assert gate.root_control_findings(
+3384 +         result
+3385 +     )  # A DATA transport fixture cannot become image acceptance.
+3386 |
+3387 |
+     - def test_derivative_judge_rechecks_current_public_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+3388 + def test_derivative_judge_rechecks_current_public_source(
+3389 +     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+3390 + ) -> None:
+3391 |     _raw, result = derivative_fixture()
+     -     paths = (*control.DERIVATIVE_SOURCE_NAMES, "scripts/linux_gate.py", "scripts/linux_si9_root_control.py")
+3392 +     paths = (
+3393 +         *control.DERIVATIVE_SOURCE_NAMES,
+3394 +         "scripts/linux_gate.py",
+3395 +         "scripts/linux_si9_root_control.py",
+3396 +     )
+3397 |     for name in paths:
+     |
+
+unformatted: File would be reformatted
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1512:24
+     |
+1511 |         "xfer_id9": [1, 3, stat.S_IFDIR | 0o755, 1000, 1000, 3, 4096, 1, 1],
+     -         "parent_id9": [1, 4, stat.S_IFREG | 0o644, 1000, 1000, 1, control.DERIVATIVE_PARENT_BYTES, 1, 1],
+1512 +         "parent_id9": [
+1513 +             1,
+1514 +             4,
+1515 +             stat.S_IFREG | 0o644,
+1516 +             1000,
+1517 +             1000,
+1518 +             1,
+1519 +             control.DERIVATIVE_PARENT_BYTES,
+1520 +             1,
+1521 +             1,
+1522 +         ],
+1523 |     }
+1524 |     raw = control._derivative_canonical(inputs).decode("ascii")
+     -     context = control.derivative_context("native-20261112-000000", [1, 8, stat.S_IFDIR | 0o700, 0, 0], raw)
+1525 +     context = control.derivative_context(
+1526 +         "native-20261112-000000", [1, 8, stat.S_IFDIR | 0o700, 0, 0], raw
+1527 +     )
+1528 |     builder = {
+     -         "format": "si9b.native-metadata-derivative.v1", "source_inputs": inputs["source_inputs"],
+1529 +         "format": "si9b.native-metadata-derivative.v1",
+1530 +         "source_inputs": inputs["source_inputs"],
+1531 |         "parent_archive_sha256": control.DERIVATIVE_PARENT_SHA256,
+1532 |         "parent_archive_bytes": control.DERIVATIVE_PARENT_BYTES,
+1533 |         "parent_manifest_digest": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+1534 |         "parent_config_digest": "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+     -         "config_digest": "sha256:" + "b" * 64, "manifest_digest": "sha256:" + "c" * 64,
+     -         "index_sha256": "d" * 64, "docker_manifest_sha256": "e" * 64,
+     -         "archive_sha256": "f" * 64, "archive_bytes": 123, "archive_file": "variant.tar",
+     -         "output_identity": [1, 6, stat.S_IFREG | 0o600, 1], "layer_count": 31,
+     -         "layers_sha256": "1" * 64, "diff_ids_sha256": "2" * 64,
+1535 +         "config_digest": "sha256:" + "b" * 64,
+1536 +         "manifest_digest": "sha256:" + "c" * 64,
+1537 +         "index_sha256": "d" * 64,
+1538 +         "docker_manifest_sha256": "e" * 64,
+1539 +         "archive_sha256": "f" * 64,
+1540 +         "archive_bytes": 123,
+1541 +         "archive_file": "variant.tar",
+1542 +         "output_identity": [1, 6, stat.S_IFREG | 0o600, 1],
+1543 +         "layer_count": 31,
+1544 +         "layers_sha256": "1" * 64,
+1545 +         "diff_ids_sha256": "2" * 64,
+1546 |         "free_bytes_before_generation": 5 * 1024**3,
+--------------------------------------------------------------------------------
+1554 |     report = {
+     -         "format": control.DERIVATIVE_FORMAT, "case": control.DERIVATIVE_CASE,
+     -         "qualification": control.DERIVATIVE_QUALIFICATION, "source": source,
+     -         "source_inputs": inputs["source_inputs"], "context": context,
+     -         "root_uid": [0, 0, 0], "root_gid": [0, 0, 0], "python_version": "3.14.8",
+     -         "machine": "aarch64", "seconds": 600, "elapsed_ns": 1,
+     -         "child_pid": 1234, "wait_status": 0, "reaped": True,
+     -         "before": ids, "after": copy.deepcopy(ids), "builder": builder,
+1555 +         "format": control.DERIVATIVE_FORMAT,
+1556 +         "case": control.DERIVATIVE_CASE,
+1557 +         "qualification": control.DERIVATIVE_QUALIFICATION,
+1558 +         "source": source,
+1559 +         "source_inputs": inputs["source_inputs"],
+1560 +         "context": context,
+1561 +         "root_uid": [0, 0, 0],
+1562 +         "root_gid": [0, 0, 0],
+1563 +         "python_version": "3.14.8",
+1564 +         "machine": "aarch64",
+1565 +         "seconds": 600,
+1566 +         "elapsed_ns": 1,
+1567 +         "child_pid": 1234,
+1568 +         "wait_status": 0,
+1569 +         "reaped": True,
+1570 +         "before": ids,
+1571 +         "after": copy.deepcopy(ids),
+1572 +         "builder": builder,
+1573 |         "output": {
+1574 |             "directory_id9": [1, 5, stat.S_IFDIR | 0o700, 0, 0, 2, 4096, 1, 1],
+1575 |             "archive_id9": [1, 6, stat.S_IFREG | 0o600, 0, 0, 1, 123, 1, 1],
+1576 |             "receipt_id9": [1, 7, stat.S_IFREG | 0o600, 0, 0, 1, len(encoded), 1, 1],
+     -             "archive_sha256": builder["archive_sha256"], "archive_bytes": 123,
+     -             "receipt_sha256": hashlib.sha256(encoded).hexdigest(), "receipt_bytes": len(encoded),
+1577 +             "archive_sha256": builder["archive_sha256"],
+1578 +             "archive_bytes": 123,
+1579 +             "receipt_sha256": hashlib.sha256(encoded).hexdigest(),
+1580 +             "receipt_bytes": len(encoded),
+1581 |         },
+1582 |     }
+1583 |     outer = {
+     -         "machine": "aarch64", "complete": True, "router": {"run": context["run"]},
+1584 +         "machine": "aarch64",
+1585 +         "complete": True,
+1586 +         "router": {"run": context["run"]},
+1587 |         "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
+     -         "root_control": report, "root_control_source": source,
+     -         "root_control_acceptance_sha256": None, "root_control_derivative_json": raw,
+1588 +         "root_control": report,
+1589 +         "root_control_source": source,
+1590 +         "root_control_acceptance_sha256": None,
+1591 +         "root_control_derivative_json": raw,
+1592 |         "root_control_derivative_context": context,
+--------------------------------------------------------------------------------
+1602 |     assert result == original
+     -     assert control._derivative_data(control._derivative_canonical(result["root_control"]["builder"])) == result["root_control"]["builder"]
+1603 +     assert (
+1604 +         control._derivative_data(control._derivative_canonical(result["root_control"]["builder"]))
+1605 +         == result["root_control"]["builder"]
+1606 +     )
+1607 |     assert control.derivative_inputs(raw)["format"] != control.ROUTE_B_RECEIPT_FORMAT
+1608 |     assert control.ROUTE_B_CASES == ("si9b-prepare", "si9b-observe", "si9b-retire")
+1609 |
+1610 |
+     - @pytest.mark.parametrize("field,bad", [
+     -     ("format", "READY"), ("source_inputs", {}), ("observation_sha256", "a"),
+     -     ("data_id5", [True, 2, stat.S_IFDIR | 0o750, 1000, 1000]),
+     -     ("parent_id9", [1, 4, stat.S_IFIFO | 0o644, 1000, 1000, 1, control.DERIVATIVE_PARENT_BYTES, 1, 1]),
+     -     ("destination", "/data/si9b-xfer"), ("command", "build"),
+     - ])
+1611 + @pytest.mark.parametrize(
+1612 +     "field,bad",
+1613 +     [
+1614 +         ("format", "READY"),
+1615 +         ("source_inputs", {}),
+1616 +         ("observation_sha256", "a"),
+1617 +         ("data_id5", [True, 2, stat.S_IFDIR | 0o750, 1000, 1000]),
+1618 +         (
+1619 +             "parent_id9",
+1620 +             [1, 4, stat.S_IFIFO | 0o644, 1000, 1000, 1, control.DERIVATIVE_PARENT_BYTES, 1, 1],
+1621 +         ),
+1622 +         ("destination", "/data/si9b-xfer"),
+1623 +         ("command", "build"),
+1624 +     ],
+1625 + )
+1626 | def test_derivative_inputs_refuse_open_or_nonphysical_data(field: str, bad: object) -> None:
+--------------------------------------------------------------------------------
+1633 |
+     - @pytest.mark.parametrize("path,bad", [
+     -     (("elapsed_ns",), 600_000_000_000), (("reaped",), 1), (("wait_status",), 1),
+     -     (("qualification",), "READY"), (("context", "destination"), "/data/si9b-xfer"),
+     -     (("before", "parent_id9"), []), (("after", "xfer_id9"), []),
+     -     (("source_inputs",), {}), (("source",), {}), (("builder", "layer_count"), 30),
+     -     (("builder", "parent_archive_sha256"), "0" * 64), (("builder", "archive_file"), "foreign.tar"),
+     -     (("output", "archive_sha256"), "0" * 64), (("output", "receipt_sha256"), "0" * 64),
+     -     (("output", "archive_id9"), [1, 99, stat.S_IFREG | 0o600, 0, 0, 1, 123, 1, 1]),
+     -     (("output", "directory_id9"), [1, 5, stat.S_IFDIR | 0o777, 0, 0, 2, 4096, 1, 1]),
+     - ])
+1634 + @pytest.mark.parametrize(
+1635 +     "path,bad",
+1636 +     [
+1637 +         (("elapsed_ns",), 600_000_000_000),
+1638 +         (("reaped",), 1),
+1639 +         (("wait_status",), 1),
+1640 +         (("qualification",), "READY"),
+1641 +         (("context", "destination"), "/data/si9b-xfer"),
+1642 +         (("before", "parent_id9"), []),
+1643 +         (("after", "xfer_id9"), []),
+1644 +         (("source_inputs",), {}),
+1645 +         (("source",), {}),
+1646 +         (("builder", "layer_count"), 30),
+1647 +         (("builder", "parent_archive_sha256"), "0" * 64),
+1648 +         (("builder", "archive_file"), "foreign.tar"),
+1649 +         (("output", "archive_sha256"), "0" * 64),
+1650 +         (("output", "receipt_sha256"), "0" * 64),
+1651 +         (("output", "archive_id9"), [1, 99, stat.S_IFREG | 0o600, 0, 0, 1, 123, 1, 1]),
+1652 +         (("output", "directory_id9"), [1, 5, stat.S_IFDIR | 0o777, 0, 0, 2, 4096, 1, 1]),
+1653 +     ],
+1654 + )
+1655 | def test_derivative_judge_refuses_each_changed_join(path: tuple[str, ...], bad: object) -> None:
+--------------------------------------------------------------------------------
+1672 |     body["observation_sha256"] = "f" * 64
+     -     third = control.derivative_context(context["run"], context["run_id5"], control._derivative_canonical(body).decode("ascii"))
+1673 +     third = control.derivative_context(
+1674 +         context["run"], context["run_id5"], control._derivative_canonical(body).decode("ascii")
+1675 +     )
+1676 |     assert same == context
+1677 |     assert len({context["destination"], other["destination"], third["destination"]}) == 3
+     -     assert all(Path(value["destination"]).parent == Path("/data") for value in (context, other, third))
+1678 +     assert all(
+1679 +         Path(value["destination"]).parent == Path("/data") for value in (context, other, third)
+1680 +     )
+1681 |     with pytest.raises(control.ControlError):
+--------------------------------------------------------------------------------
+1693 |         fd = held.open(path.name, parent)
+     -         assert control._derivative_hash(fd, timer, 1024) == (hashlib.sha256(b"original").hexdigest(), 8)
+1694 +         assert control._derivative_hash(fd, timer, 1024) == (
+1695 +             hashlib.sha256(b"original").hexdigest(),
+1696 +             8,
+1697 +         )
+1698 |         held.verify()
+--------------------------------------------------------------------------------
+1749 | """
+     -     done = run_bounded([sys.executable, "-c", script, str(path)], cwd=gate.ROOT, env={**os.environ, "PYTHONUTF8": "1"}, timeout_s=REAP_TIMEOUT_S)
+1750 +     done = run_bounded(
+1751 +         [sys.executable, "-c", script, str(path)],
+1752 +         cwd=gate.ROOT,
+1753 +         env={**os.environ, "PYTHONUTF8": "1"},
+1754 +         timeout_s=REAP_TIMEOUT_S,
+1755 +     )
+1756 |     assert done.returncode == 0, done.stdout + done.stderr
+     |
+
+4 files would be reformatted

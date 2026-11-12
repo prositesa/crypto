@@ -1,0 +1,219 @@
+{
+  "format": "anyio.source-projection-data.v1",
+  "status": "STATIC_PROJECTION_PROVEN_DATA_NOT_AUTHORITY",
+  "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "source_tree": "5ca4f7b21a5bbff2bb03505470eb0e504b066d45",
+  "source_count": 2489,
+  "carrier_head": "c5a2d584ffd7396e3e30642af086d628dadfe9b9",
+  "carrier_tree": "200ac970105f167a73b3466be9d4f0cef59527dc",
+  "carrier_count": 2496,
+  "protected_name_absent_git_metadata_only": true,
+  "difference": {
+    "AGENTS.md": {
+      "before": {
+        "mode": "100644",
+        "oid": "d166b3dcec266242fc7619a69dd9db9eb86c84db"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "58358a0191b795217d24d1a54024585db9046292"
+      }
+    },
+    "docs/HANDOFF.md": {
+      "before": {
+        "mode": "100644",
+        "oid": "0ed04b2ac58d740305aa10cb37b1fc119e377fec"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "72e3ef089001250b2c921c9f4c503ddad89ca913"
+      }
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "before": {
+        "mode": "100644",
+        "oid": "46e2c3ff765527971da5394064695cfbbce84393"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "6c5c426363630bc0446fadaf28b13b1edad01089"
+      }
+    },
+    "tests/data/anyio_native_transport_6c8/after_file_DRAFT.py.txt": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "oid": "4176dc9aa92ffbe493b8d71c7741154723a4c291"
+      }
+    },
+    "tests/data/anyio_native_transport_6c8/check_anyio_transport_preparation.py.txt": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "oid": "2a2dd477a92a70a0aa6578ec307e92fb100991df"
+      }
+    },
+    "tests/data/anyio_native_transport_6c8/inputs/requirements.lock": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "oid": "787bb6e9c7b97493082bec3f894b3e64fa9553d3"
+      }
+    },
+    "tests/data/anyio_native_transport_6c8/native_maintenance_DRAFT.py.txt": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "oid": "0e3c8c8749b2df5fb42ac65ad031c75106ad7d8c"
+      }
+    },
+    "tests/data/anyio_native_transport_6c8/sync_state_original_3a8.py.txt": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "oid": "366c630dc805eb800f6d9661d0c5c5771f4203af"
+      }
+    },
+    "tests/data/anyio_native_transport_6c8/transport_host_DRAFT.py.txt": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "oid": "4ce4b51de958cdcf685645982835dde639d579b5"
+      }
+    },
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "oid": "6449b9d8467b2c0f7ee66e4ad7232e86d1428b50"
+      }
+    }
+  },
+  "all2486_existing_non_doc_entries_exact": true,
+  "new_paths_are_only_carrier_tests_and_DATA": true,
+  "ten_assets": {
+    "deps/locks/core.lock": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "4a405b63b9802373433d12060c78a2775551abb4",
+      "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "bytes": 5152,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "deps/locks/ctl.lock": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "db8a29317aa7d080d5e03f720110c231c44c3e5d",
+      "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+      "bytes": 1717,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "deps/locks/dash.lock": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "8091f3ab19b8ce3c7194c51721f5d62f0643fb6d",
+      "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+      "bytes": 3573,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "deps/locks/harness.lock": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "f816303403beb263ddc594ba64da2af8a42f25e1",
+      "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+      "bytes": 2681,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "deps/locks/lab.lock": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "8e18e98aff27d83a359d979ecf2b7672481c5b8d",
+      "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+      "bytes": 2097,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "deps/locks/shim.lock": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "d5d217b3f2c796b3331c706b5f52395180cd1a80",
+      "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+      "bytes": 6040,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "pyproject.toml": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "bytes": 41197,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "requirements-dev.lock": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "b9d15d2b3e85f21edc682e904c0fd47634b9f13d",
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "bytes": 13986,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "requirements.lock": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "787bb6e9c7b97493082bec3f894b3e64fa9553d3",
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "bytes": 8721,
+      "63_6c8_c5_and_v3_exact": true
+    },
+    "scripts/lock.py": {
+      "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+      "git_blob": "0205b4da06e932bb7262dbe7c4d778173fd61f7d",
+      "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+      "bytes": 55848,
+      "63_6c8_c5_and_v3_exact": true
+    }
+  },
+  "asset_bytes": 141012,
+  "operational_helper_hashes": {
+    "native_maintenance_DRAFT.py": "c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084",
+    "after_file_DRAFT.py": "0dbc954d13d7adcc9ff22530e01e67af3ab347b0ce66375a43be601b5cbdbd24",
+    "transport_host_DRAFT.py": "4fcdc3ad3b37beb88322e8bd476731307c6b2db0b44896c5529cd451e9c0a776"
+  },
+  "twenty_original_method_AST_exact": true,
+  "original_deployer_sha256": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+  "native_models_not_real_process_or_transport_acceptance": true,
+  "evidence": {
+    "source_6c8_pg": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\cold-risk-repair-v1\\capture-boundary-v1\\current-pregate-6c8\\RESULT.json",
+      "sha256": "1dd7b75de9cbb63df22014b4ba99558a2276e68e913b2946400564501870bf8d",
+      "bytes": 1459
+    },
+    "source_6c8_full11": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\cold-risk-repair-v1\\capture-boundary-v1\\PRE-ANYIO-OBSERVER6C8-A\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "8d85d343c914372d80b3c85464e816987835d905aa9f891b9fbbf71f006465d5",
+      "bytes": 2771
+    },
+    "native20": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\linux-carrier-v1\\collection-name-repair-v1\\DIAG-ANYIO-CARRIER-ALIAS-C5A2-ARM-A\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "6a0e244f2a0b50d45e63f96b79b707d81f63f29554c64869ff541d0c5cd726fc",
+      "bytes": 2726
+    },
+    "old_full12_red": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\linux-carrier-v1\\PRE-ANYIO-CARRIER12-D480-A\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "d5eb8e8e3ea5556f01b6b1452becfd296542669f1bf55d2599d5a3e1d841186b",
+      "bytes": 3302
+    },
+    "source63_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\SOURCE_REVIEW.json",
+      "sha256": "9289d14f75150a66aae80a4736cbe7c0eaa51922edc799b5bd252c592e540ec6",
+      "bytes": 2307
+    },
+    "source6c8_observer_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\cold-risk-repair-v1\\capture-boundary-v1\\ROOT_SOURCE_REVIEW.json",
+      "sha256": "3dd58f689d129cc16c2b6e688de99086dbcdbd2a883742fe390c513fc0b3893e",
+      "bytes": 685
+    },
+    "original_helper_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v2\\ROOT_SUCCESSOR_SOURCE_REVIEW.json",
+      "sha256": "7da85b445ecb4afeae31060656e02223e4ffe57598b07fce53a822a65ec8fc98",
+      "bytes": 3412
+    },
+    "carrier_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\linux-carrier-v1\\INDEPENDENT_CARRIER_REVIEW.json",
+      "sha256": "a5c7c98b19800f9eed7633191517f3e59a703053765be63b3fad44c884e9a06d",
+      "bytes": 8417
+    }
+  },
+  "old_d480_full12": "RED_RETAINED_NOT_PROMOTED",
+  "runtime_or_remote_actions_in_this_step": []
+}

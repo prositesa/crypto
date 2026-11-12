@@ -1,0 +1,74 @@
+{
+  "format": "si9.native-invoker-rebind-independent-review.v1",
+  "status": "CLOSED0_SOURCE_ONLY_NOT_RELEASED",
+  "source": {
+    "old_invoker": "d49c29c5eda406acdcd9438882f10d7df77f525c9563e7ba272dbe2fec151e22",
+    "new_invoker": "9081b3b30b16cbba6f2e86b63e4dd52eeaf6653d56048187f7d1e56beba0047c",
+    "preparation": "f576f17ac4852586f8ea70680fe89329b9dfaa9b9971c4cb0bfae0606e755244",
+    "rebind_proof": "ea09dbf6bb1c8d9fc7fdaa50e94812a621931009d838e69490caf47b34462e32",
+    "proposed_argv": "faf2c9479d1209567633a10d405cadf4cdbfcf9b603c6969d53dda43ccd03b5d",
+    "input": "32c513cc07e6f2bab168af65c5e37a203c383ec251dc7522f0a94789e7cc3292",
+    "native54_inverse": "17952ba31c5edce49708877302fa3a142ecf846b1e0f7c76c70f267cb6c96578"
+  },
+  "head": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "tree": "a2570afe5ad1b3885fe173db443bc52f49906302",
+  "source10_byte_exact": {
+    "scripts/linux_gate.py": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+    "scripts/linux_si9_root_control.py": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+    "tests/unit/scaffold/test_linux_gate_router.py": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798",
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "source16_AST_exact": {
+    "_fetch_result": "2581be4b1491f19674094bbd43ffd0c11fc355e1063f054757ed18b9060f603e",
+    "_router_run": "4a4db5f6ebea43f9eef48f0d04c188ce1793a2f60969d3c24aad0df46e20c4ec",
+    "_router_root_control": "5ccf7b1d0e58a1dd07f1c987178087f3ae01a5cd38c4066a79c3ff9a17c1db20",
+    "_derivative_findings": "34e34367c8aac5bbce2a6b1589b774bec48d40c07e3111d8ed2d2b73d8427ac4",
+    "root_control_findings": "275680c515eea603621f69e92df476d79af71332c357e3cf6281d08a7c77dc8e",
+    "router_findings": "73424eaab73739eb6748ca3ab29239d426ec4d67bcbb7ce7f615eb9123457431",
+    "_parser": "d60cdcefe77e05f7895a11d42a1ebc09df8073c564c792df3eafa69c4329bd3a",
+    "_router_job_of": "3a39764abca56a0f6028b76e2169f4762c8d606357801d551e93252292488755",
+    "derivative_inputs": "60024536c2b029268581080d7c2ec458c955b6d746d72e29840e3519ec0bb883",
+    "derivative_context": "bfe6aef42b551c868abe8045b751e10586c2d4f15754757610b016cb0d7499e5",
+    "_derivative_output_data": "8ff70ff8b833aa1c9bec577a7a95db816eb8e82fb7615f59abd524d55d24040f",
+    "_derivative_output": "f45a7a381c98a438b5979a618a2a80cbe9aef31e38e6c886d9d0f4fedda9ec59",
+    "derivative_findings": "ffe8b15761e3e61b2aef4ac7f76bd2fdbca902f695e4141696dc80bae219ede7",
+    "_derivative_parent": "1273f7e22ad34843ca55d433268c2ef10fc6f52c4badb9a5fc2448c95664ec13",
+    "_derivative_retire": "b95a28470e2a8de975c39652f698400b0ee801d7e8cf4b7bb853e3ec0e854280",
+    "run_derivative": "58d4176725be88b5628fb8bcb70102232ecb2b014e0aa6541ece557d0aa9af8b"
+  },
+  "inverse": "Complete old script bytes recovered exactly by declared literal substitutions plus six-line native54 current inverse guard and exact release-field binding. No prior gate, capture, wrapper, child launch or terminal code changed.",
+  "operational_gates": [
+    "Exact current87f PG head/tree/exit0/allRAW held and before==PG AFTER via original64bf capture",
+    "Current full67 actual ROOT report exacthead/tree,CLEAN,exit0,GREEN,no failures/no deselections,full required scope==actualPG,deltaFalse,x86_64/Py3.14.8",
+    "Native54 actual receipt and closed residual source review pins held, current10input byte inverse rechecked",
+    "Root explicit exact release dictionary joins currentPG/full67/native54/inverse/input/source-review hashes",
+    "Proposed argv exactly joins same immutable carrier/currentlabel/currentinput and original845 diagnostic router-pytest --root-control si9b-nohc-build route; no pytest selectors or flagscope waiver",
+    "Same actual native root-control timer/fork/reap/output custody and original judgment preserved; final outer terminal is not operational acceptance"
+  ],
+  "fixed_finding": {
+    "id": "RETRIEVAL-87F-01",
+    "initial_preparation_sha256": "665ee4608a0e3d7de08b23a5e34baa0e6975b05ca84c9bc9db93c64adcff9d10",
+    "initial_invoker_sha256": "dc9b52bf32b441c5fb2698973cf232ef2c8f90efea998d7efa37a549acf43d66",
+    "description": "Three nested retrieval fields retained old ea422 paths; Root preserved originals and changed only those fields plus dependent preparation/workflow pins.",
+    "current_paths": {
+      "local_run_dir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-transport67-87f-a\\.cache\\linux-gate\\ACTUAL-SI9B-NOHC-87F-ARM-A\\run-0001 (new_run_directory picks actual next free N; Root must archive the actual returned path)",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-transport67-87f-a\\.cache\\linux-gate\\ACTUAL-SI9B-NOHC-87F-ARM-A\\receipt.json",
+      "canonical_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ACTUAL-SI9B-NOHC-87F-ARM-A.json"
+    },
+    "status": "CLOSED_SOURCE"
+  },
+  "current_observation": {
+    "release_exists": false,
+    "full67_terminal_report_exists": false,
+    "no_acceptance_inferred": true
+  },
+  "original_protected_policy": "Metadata confirmed2515/protected NAME absent. No physical protected path access; original capture excludes NAME before any Path/stat/read/hash.",
+  "review_actions": "Read-only source/Gitmetadata/hostJSON and public10 source hashes/AST; no execution/import/product tests/native/SSH/archive read/release creation.",
+  "next": "Root completes actualfull67 disposition, current source/gate/release and scoped native reservation before any execution. Required actual result/output identity/judgment/source/cleanup acceptance remains."
+}

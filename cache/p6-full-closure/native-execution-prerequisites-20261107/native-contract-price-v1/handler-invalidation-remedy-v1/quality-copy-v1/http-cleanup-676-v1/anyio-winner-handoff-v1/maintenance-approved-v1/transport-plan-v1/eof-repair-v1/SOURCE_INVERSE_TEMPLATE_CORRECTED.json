@@ -1,0 +1,152 @@
+{
+  "format": "anyio.eof-repair-source-inverse.v1",
+  "status": "PASS_SOURCE_ONLY",
+  "native_raw_inverse_exact": true,
+  "host_raw_inverse_exact": true,
+  "original_wf_native_relation": "Original _wf template keeps ASSETS={} and refusing __main__ exactly. Only resolve_owned EOF correction applied. Current template and rendered helper have all 27 function ASTs equal; whole AST equal only after original two renderer substitutions. Original raw template recovered by exact inverse of three EOF additions.",
+  "original_wf_native_whole_ast_equal": false,
+  "unchanged_packet_files": {
+    "after_file_DRAFT.py": "c0296491578e23f9b2c669998d01d801b027c426de36cf0ed25b7fceba7772b1",
+    "local_asset_check_DRAFT.py": "b54d714001d7023dd3bc4be5db581ed1c4d5508c440abf11f81c37be7fd1fbb2",
+    "FROZEN_TRANSPORT.json": "1e3d7322756fcb05946f0f10bc8aaa4dbbed9cede46f7c8276930d5cb3af9f64",
+    "LOCAL_CONTROLS.json": "720112ff6811831138e9d3ea9ee11305708b66c7df788a9225267a4d516ef7e3",
+    "LOCAL_CONTROLS_FAILED.json": "40fed97954e03e9887f48a81ef7746ba0e24e77a7cbba4a253598dea0cd0d552",
+    "LOCAL_CONTROLS_REPAIRED.json": "b50bef9bd78cfb8f8a06c0b1a566c559e0da4e6d50f4a102515430f00f95b068",
+    "REVIEW_TEMPLATES.json": "f3918cb27ecdff36d42a0dc5ada495791bbf332ba3751490877dbe7341f43aae",
+    "ROOT-independent-review.json": "90912138c99a246f6ed452a6cb353e6605e66a6fa7a56e2f2ed81a85a500bcd5"
+  },
+  "other_function_asts_held": {
+    "native_maintenance_DRAFT.py": {
+      "changed": [
+        "resolve_owned"
+      ],
+      "held": [
+        "absent",
+        "asset_name",
+        "bootstrap",
+        "census",
+        "cleanup",
+        "data_current",
+        "digest",
+        "directory_flags",
+        "dirs_current",
+        "drain_owned",
+        "envelope",
+        "file_check",
+        "file_identity",
+        "header",
+        "identity",
+        "main",
+        "names",
+        "observe_identity",
+        "open_dirs",
+        "process_members",
+        "require",
+        "retire_owned",
+        "row5",
+        "row9",
+        "run",
+        "runner_lock"
+      ]
+    },
+    "transport_host_DRAFT.py": {
+      "changed": [
+        "bound_inputs",
+        "validate_cleanup_capture"
+      ],
+      "held": [
+        "AfterObserver",
+        "capture_records",
+        "deploy_once",
+        "digest",
+        "io",
+        "joined_envelope",
+        "load_helper",
+        "manifest_candidate",
+        "observed_file_ids",
+        "original_cli",
+        "pinned",
+        "require",
+        "validate_ack"
+      ]
+    }
+  },
+  "compile": [
+    {
+      "path": ".cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\transport-plan-v1\\native_maintenance_DRAFT.py",
+      "sha256": "a01260210598e8ce64eb4c1ef8c3596c4d8421c45577ba8e5c4b5ad1c17942f0"
+    },
+    {
+      "path": ".cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\transport-plan-v1\\transport_host_DRAFT.py",
+      "sha256": "7b1fa42f60e2174eceec367f8d2c9ecef09d0ed96f62727dec08a41ac467293d"
+    },
+    {
+      "path": ".cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\transport-plan-v1\\after_file_DRAFT.py",
+      "sha256": "c0296491578e23f9b2c669998d01d801b027c426de36cf0ed25b7fceba7772b1"
+    },
+    {
+      "path": ".cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\transport-plan-v1\\local_asset_check_DRAFT.py",
+      "sha256": "b54d714001d7023dd3bc4be5db581ed1c4d5508c440abf11f81c37be7fd1fbb2"
+    },
+    {
+      "path": "_wf\\codex-01a187fc\\check_anyio_transport_preparation.py",
+      "sha256": "44ed439d9adb325b4b82a5a3c687ecec26e8281ececc13eb845e14bbb0695abf"
+    }
+  ],
+  "workflow_raw_equal": {
+    "anyio_transport_host_DRAFT.py": "7b1fa42f60e2174eceec367f8d2c9ecef09d0ed96f62727dec08a41ac467293d"
+  },
+  "checker": {
+    "old_test_method_count": 19,
+    "new_test_method_count": 20,
+    "unchanged_passed_methods": [
+      "test_bounded_drain_keeps_exact_prefix_and_never_signals_or_reaps",
+      "test_census_tmp_and_sidecars_are_not_owned",
+      "test_cleanup_does_not_unlink_changed_original",
+      "test_envelope_hostile_inputs",
+      "test_envelope_positive_and_bootstrap",
+      "test_exact_after_subset",
+      "test_existing_runner_lock_open_is_nonblocking_and_never_created_or_written",
+      "test_file_check_first_id_original_id_and_mismatch",
+      "test_file_check_rejects_symlink_multiple_links_and_changed_named_file",
+      "test_first_after_ids_cannot_be_freshly_adopted_or_duplicated",
+      "test_frozen_context_all_other_identities_held",
+      "test_invalid_asset_refuses_before_open",
+      "test_manifest_exact_original_parser_and_windows_command_bound",
+      "test_observer_original_done_failure_exception_and_wrong_argv",
+      "test_owned_retire_signals_only_original_group_then_reaps",
+      "test_retire_requires_verified_original_unreaped_session",
+      "test_root_release_refuses_wrong_action_binding_window",
+      "test_unknown_namespace_stops_cleanup_before_unlink"
+    ],
+    "changed_existing_method": [
+      "test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes"
+    ],
+    "new_methods": [
+      "_original_resolution_capture",
+      "test_original_resolution_missing_eof_holds_and_refuses_cleanup"
+    ],
+    "setUp_held": true,
+    "sha256": "44ed439d9adb325b4b82a5a3c687ecec26e8281ececc13eb845e14bbb0695abf"
+  },
+  "original_cli_3a8_sha256": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+  "protected_file_access": "NONE; name-only retained from original freeze",
+  "supersedes": "SOURCE_INVERSE.json only for final _wf native identity and equality claim; earlier packet/native/host/checker inverses remain unchanged",
+  "workflow_native": {
+    "path": "_wf\\codex-01a187fc\\anyio_native_maintenance_DRAFT.py",
+    "sha256": "fa442ef87a35fd9d919ff3a8c633ef62d2e64654bdfab22182707b5ae7cadadf",
+    "bytes": 24296,
+    "raw_inverse_original_exact": true,
+    "held_template_assets": {},
+    "held_template_main_refusal": true,
+    "all_27_function_asts_equal_to_generated": true,
+    "whole_module_equal_modulo_two_original_renderer_substitutions": true,
+    "intermediate_unexecuted_archive": "INTERMEDIATE_UNEXECUTED_WF_NATIVE.py",
+    "intermediate_sha256": "a01260210598e8ce64eb4c1ef8c3596c4d8421c45577ba8e5c4b5ad1c17942f0"
+  },
+  "correction_history": [
+    "Initial statement formatting-only was incomplete; function AST comparison missed ASSETS template binding and refusing __main__.",
+    "First and second whole-module proof failures retained; no source/gate success was inferred.",
+    "Root corrected exact-byte counterpart instruction after measured template role; original guard and ASSETS preserved before any execution."
+  ]
+}

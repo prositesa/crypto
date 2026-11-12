@@ -1,0 +1,78 @@
+{
+  "status": "INDEPENDENT_METHOD_AND_IMPORT_NO_LOSS_PASS",
+  "consumer_patch_reconstruction_byte_exact": true,
+  "consumer_patch_sha256": "9e9d7a7fa40f8ac163da5b6b85dd8828261de1fbe37889684a4b81863bdeb68c",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "supplier_changed_definitions": [
+        "PaperRepository._consume",
+        "PaperRepository._native_protection_cover_type",
+        "PaperRepository._publish_native_protection_checkpoint",
+        "PaperRepository._publish_native_system",
+        "PaperRepository._read_native_protection_census",
+        "PaperRepository._read_native_protection_checkpoint",
+        "PaperRepository._read_native_protection_origin",
+        "PaperRepository._recheck_native_protection_census",
+        "_make_native_flat_declaration_factory",
+        "_make_protection_store_operations",
+        "_native_flat_ports_canonical"
+      ],
+      "consumer_changed_definitions": [
+        "PaperRepository._check_native_operating_recovery",
+        "PaperRepository._read_native_operating_recovery",
+        "_make_native_operating_recovery_completion"
+      ],
+      "overlap": [],
+      "all_definitions_and_actual_import_bindings_retained": true
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "supplier_changed_definitions": [
+        "NativePaperFinancialSource._check_primary_core_data",
+        "NativePaperFinancialSource._economic_contract_price",
+        "NativePaperFinancialSource._prepare_economic_commit",
+        "NativePaperFinancialSource._run_economic",
+        "NativePaperFinancialSource.capture_economic_clock",
+        "NativePaperFinancialSource.checkpoint_protection_for",
+        "NativePaperFinancialSource.close",
+        "NativePaperFinancialSource.construct_protection",
+        "NativePaperFinancialSource.context",
+        "NativePaperFinancialSource.economic_install_clock",
+        "NativePaperFinancialSource.economic_installed",
+        "NativePaperFinancialSource.enroll_economic",
+        "NativePaperFinancialSource.install",
+        "NativePaperFinancialSource.latest",
+        "NativePaperFinancialSource.protection_algo_data",
+        "NativePaperFinancialSource.protection_checkpoint_read_deadline",
+        "NativePaperFinancialSource.protection_cover_kind",
+        "NativePaperFinancialSource.protection_in_task",
+        "NativePaperFinancialSource.protection_order_data",
+        "NativePaperFinancialSource.protection_outcome_payload",
+        "NativePaperFinancialSource.protection_stage_for",
+        "NativePaperFinancialSource.quiesce_economic",
+        "NativePaperFinancialSource.require_protection_checkpoint",
+        "NativePaperFinancialSource.require_protection_envelope",
+        "NativePaperFinancialSource.require_protection_producer",
+        "NativePaperFinancialSource.restore_operating_state",
+        "NativePaperFinancialSource.restore_startup_state",
+        "NativePaperFinancialSource.submit_protection",
+        "_economic_actor",
+        "_economic_issued",
+        "_economic_operation_current",
+        "_economic_task_operation",
+        "_economic_transition_operation",
+        "_economic_worker_current",
+        "_make_protection_operations"
+      ],
+      "consumer_changed_definitions": [
+        "NativePaperFinancialSource._issue_operating_cut",
+        "NativePaperFinancialSource._read_operating_recovery",
+        "NativePaperFinancialSource._read_startup_mode",
+        "NativePaperFinancialSource.operating_state_unit"
+      ],
+      "overlap": [],
+      "all_definitions_and_actual_import_bindings_retained": true
+    }
+  },
+  "full_inverse_proof": "SOURCE_PROOF.json",
+  "runtime": false
+}

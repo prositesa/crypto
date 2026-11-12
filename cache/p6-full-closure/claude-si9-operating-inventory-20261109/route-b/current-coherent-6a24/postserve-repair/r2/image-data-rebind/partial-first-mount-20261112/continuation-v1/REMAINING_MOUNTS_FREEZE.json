@@ -1,0 +1,36 @@
+{
+  "format": "si9b.remaining-mounts-source-freeze.v1",
+  "status": "READY_FOR_ROOT_REVIEW_NOT_RELEASED",
+  "operator": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/current-coherent-6a24/postserve-repair/r2/image-data-rebind/partial-first-mount-20261112/continuation-v1/02-remaining-mounts.rsc",
+    "sha256": "2deb78f6f9cf3b2eb4587498aa5a83f0638e7cb8d2dddcf9ae3375ee8be817af",
+    "bytes": 5919
+  },
+  "source": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/current-coherent-6a24/postserve-repair/r2/image-data-rebind/stage1-actual-u0-prepared-9d92eeda/01-setup.rsc",
+    "sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+    "literal_lines": [
+      65,
+      104
+    ],
+    "mutations": 40,
+    "exact_inverse": true
+  },
+  "first_actual_witness": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/current-coherent-6a24/postserve-repair/r2/image-data-rebind/partial-first-mount-20261112/continuation-v1/ACTUAL_FIRST_MOUNT_BINDING.json",
+    "sha256": "c82a062263411d4428af76c27fab5fbf5fc99f9d895296167d339e9bee1dcc3c"
+  },
+  "current_identity_witness_sha256": "287e610b22dd729c9831752da21e4b4d28a5214a2daacaa0d0c518d5a5c5b5dd",
+  "guards_before_any_mutation": [
+    "Exactly one current si9b mount; its list/destination filter resolves original *F and actual normalized source/mode remain exact.",
+    "No existing container mountlists includes si9b-; all four target container names remain absent.",
+    "All sixteen original source paths resolve uniquely in original prepared subtree and are directories, using same successfully executed first-mount guard syntax."
+  ],
+  "effects": "Only40 unused mount definitions. No container creation, no veth/env consumption or changes, no starts, no original4 edits, no cleanup.",
+  "successful_output": "41 actual SI9B_M|ID|list|src|dst|mode rows. Bind these exact new IDs to separate stopped-container stage; count alone is not ownership.",
+  "on_any_error": "Stop and preserve output. No retry or skip-if-exists; do not execute stopped creation.",
+  "healthcheck": "HOLD before any role start.",
+  "separate_container_stage": "03-stopped-container-adds.DRAFT.txt remains blocked on actual full41 identity witness and Root separate review/release.",
+  "no_router_execution_by_agent": true,
+  "review_debt": "Root review/release of this exact operator; no previous335/native source gate result is promoted as actual operator acceptance."
+}

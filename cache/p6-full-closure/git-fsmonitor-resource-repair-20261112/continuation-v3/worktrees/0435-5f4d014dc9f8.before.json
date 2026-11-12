@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\si8-root-pair-client",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.4246944000187796,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\si8-root-pair-client",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.2338105000089854,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/si8-root-pair-client'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\si8-root-pair-client",
+    "git_dir_id": [
+      6829146060074517327,
+      5910974516286748
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\si8-root-pair-client",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.16596740001114085,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/si8-root-pair-client\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/si8-root-pair-client\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/si8-root-pair-client",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\si8-root-pair-client",
+    "root_id": [
+      6829146060074517327,
+      844424935506483
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/si8-root-pair-client",
+      "HEAD 04698bf31c817c80e2531242bbd6dc37c65f8f2d",
+      "branch refs/heads/claude/p5-si8-compose"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\si8-root-pair-client",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/si8-root-pair-client"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

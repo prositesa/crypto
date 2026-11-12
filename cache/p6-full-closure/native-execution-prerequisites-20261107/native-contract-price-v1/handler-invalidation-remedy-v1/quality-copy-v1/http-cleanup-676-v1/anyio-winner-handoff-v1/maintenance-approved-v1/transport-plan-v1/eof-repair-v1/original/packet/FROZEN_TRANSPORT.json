@@ -1,0 +1,56 @@
+{
+  "format": "anyio.finite-transport-preparation-freeze.v1",
+  "status": "PREPARATION_REVIEW_READY_NO_REMOTE_EFFECTS",
+  "source_head": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+  "source_tree": "15aa43d8f78a4cc90d5fbf61d944ce93dea42a7e",
+  "tracked_public_git_normalized_exact": 2563,
+  "existing_crlf_checkout_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md"
+  ],
+  "public_physical_snapshot_sha256": "1ccd0e0fbeae656e770e50a2cf2e3a5baf455849d7ae811a9bd17e25a9fb5590",
+  "ten_transferred_inputs_original_physical_byte_exact": true,
+  "protected_name_metadata_only": [
+    {
+      "name": "deploy/router/bootstrap.toml",
+      "oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+    }
+  ],
+  "remote_operations": [],
+  "source_or_lock_mutations": [],
+  "helper_assets": {
+    "native_maintenance_DRAFT.py": {
+      "bytes": 24128,
+      "sha256": "e13763afdaa5fdea47fc0f8d21ac45096d7dfc6ff9465718e0b564a813cce104"
+    },
+    "after_file_DRAFT.py": {
+      "bytes": 8735,
+      "sha256": "c0296491578e23f9b2c669998d01d801b027c426de36cf0ed25b7fceba7772b1"
+    },
+    "transport_host_DRAFT.py": {
+      "bytes": 15853,
+      "sha256": "0069485365a95de4e897b1b2d713608c36ae48ad0ae9eeb03ee7f5480d75c896"
+    },
+    "local_asset_check_DRAFT.py": {
+      "bytes": 1208,
+      "sha256": "b54d714001d7023dd3bc4be5db581ed1c4d5508c440abf11f81c37be7fd1fbb2"
+    }
+  },
+  "local_control_receipt_sha256": "720112ff6811831138e9d3ea9ee11305708b66c7df788a9225267a4d516ef7e3",
+  "local_method_scopes": 19,
+  "static": {
+    "compile": 4,
+    "ruff_rules": "E9,F63,F7,F82 (limited correctness checks, not repository full gate)",
+    "exit": 0,
+    "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "reused_after_identity_only_repair": true
+  },
+  "review_templates_sha256": "f3918cb27ecdff36d42a0dc5ada495791bbf332ba3751490877dbe7341f43aae",
+  "notes": [
+    "First Windows model errors and exact prior sources retained; only failed/new scope rerun.",
+    "All eighteen original control method ASTs held. Native helper only new O_NONBLOCK flag since first local run; remaining helper ASTs and host/after bytes exact.",
+    "Raw-vs-Git CRLF proof failure retained; correction does not change any source bytes.",
+    "No deployment, directory creation, resolution, dependency install or native test.",
+    "Root actual source qualification, current measured identity/image and exclusive native window/release remain required."
+  ]
+}

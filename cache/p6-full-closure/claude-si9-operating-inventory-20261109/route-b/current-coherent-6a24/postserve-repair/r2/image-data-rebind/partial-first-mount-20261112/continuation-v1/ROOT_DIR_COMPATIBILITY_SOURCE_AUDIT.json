@@ -1,0 +1,99 @@
+{
+  "schema": "root-dir-compatibility-source-audit.v1",
+  "status": "SOURCE_ONLY; candidate correction, no operator release",
+  "owner": "/root/anyio_maintenance",
+  "original_source": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "source_pins": {
+    "tests/unit/deploy/test_si9_route_b_controls.py": "c788d88fc75de6063faf17bfefb5c4235469102e90af7b4389f37647f1d49e7b",
+    "scripts/linux_si9_root_control.py": "704ecd32e8e6448d74562569ef85637acbfdd445392ed04e1a6bd26a9722d114",
+    "NATIVE_TABLES.json": "50319d8aa86dafdda44ed8608a8bdddd2b947d4c5f5d71c2acab346c0f79949b"
+  },
+  "actual_failure_from_root": {
+    "operator_sha256": "81761954422007ca75a6242145671619fef35723d1344c6c55c7fb05eb86a175",
+    "first_add": "failure: root-dir /nvme1/test/data/si9b-9d92eeda/ws already exists",
+    "subsequent_allowlisted_census": "SI9B_TARGET_COUNT=0",
+    "limitations": "This audit relies on Root's preserved exact user result. It did not query the router. Leaf absence, post-failure parent identity and partial extraction effects are not inferred from target count zero."
+  },
+  "cause": "The actual failure matches a direct source conflict: the native preparation intentionally creates each role directory, and the original container/add uses that same existing directory as root-dir. No retry of the same add can repair this incompatibility.",
+  "source_map": [
+    {
+      "path": "source-1d1d08a8/tests/unit/deploy/test_si9_route_b_controls.py",
+      "lines": "137-138; 1379-1394; 1407-1421",
+      "fact": "opaque_rows are the run root plus ws/wsx/sbox/probe/layers. _si9b_prepare mkdir creates each, opens it with the original no-follow directory helper, assigns root:root 0755, verifies role directories empty and records every original creation identity in owned.json."
+    },
+    {
+      "path": "root-kit-tagfix-1d1d08a8/render_kit.py",
+      "lines": "188-218",
+      "fact": "Renderer requires the same existing parent/root/mount paths and asserts exact agreement with native prepared tables. These existing-source guards are correct parent prerequisites, but not an extraction-leaf absence proof."
+    },
+    {
+      "path": "stage1-actual-u0-prepared-9d92eeda/01-setup.rsc",
+      "lines": "105-108",
+      "fact": "All four root-dir literals point to the already-created ws/wsx/sbox/probe parents. The shared layers directory is a separate parameter."
+    },
+    {
+      "path": "source-1d1d08a8/tests/unit/deploy/test_si9_route_b_controls.py",
+      "lines": "315-349; 442-458; 826-842",
+      "fact": "The opaque census reads six literal directory identities only, never rootfs contents. Directory reads are no-follow; the classification requires root:root 0755. A nested extraction leaf does not add a new direct run-root child or alter these closed names."
+    },
+    {
+      "path": "source-1d1d08a8/tests/unit/deploy/test_si9_route_b_controls.py",
+      "lines": "1175-1222; 2206-2224",
+      "fact": "Ownership and accepted-transition checks retain original opaque ID5 (dev, ino, mode, uid, gid). Link count, size and times may change as extraction populates underneath; replacing/chmod/chown of a prepared parent remains refused. No parent capsule should be replaced or newly adopted."
+    },
+    {
+      "path": "root-kit-tagfix-1d1d08a8/render_kit.py",
+      "lines": "328-339; 466; 503-550",
+      "fact": "Later role operations bind actual original U1 CID/root/layer/interface/image and config fields. Run cleanup checks every container root/layer and mount source by path components and permits only ws/wsx/sbox/probe/layers as direct run-root children. A nested leaf stays inside this same scope; do not widen it."
+    },
+    {
+      "path": "root-kit-tagfix-1d1d08a8/09-rollback.rsc",
+      "lines": "67",
+      "fact": "In addition to actual OWN_ROOT identity checks, rollback contains an exact legacy comparison RUN_DIR + '/' + role. Merely changing four add literals would leave rollback refusing the new nested root. Its exact comparison must receive the same /rootfs suffix in a reviewed successor final kit."
+    },
+    {
+      "path": "CLAUDE_SI9_ROUTE_B_DESIGN_V2.json",
+      "lines": "381-384; 496",
+      "fact": "The four add templates and legacy rollback expression originate in this pinned design. render_kit.py:173-199 transforms the source; 369-376 injects ownership guards but retains the legacy path expression. Preserve the old design and render a separately pinned explicit correction; do not silently edit the old inputs."
+    },
+    {
+      "path": "source-1d1d08a8/tests/unit/deploy/test_si9_route_b_controls.py",
+      "lines": "894-909; 1016-1024; 1110-1124",
+      "fact": "Final acceptance requires original stage1 01 hash to remain identical and authentic original transfer/parent IDs. Therefore preserve transported original01 and O0/owned.json. Bind the failed original attempt and exact new stopped-only continuation in Root's U1 evidence; do not overwrite original01, rerun prepare, or pretend the new operator had the old hash. Final09 can be an explicitly reviewed successor final-kit file. PRE_U2 still joins the actual accepted fresh capture."
+    }
+  ],
+  "minimal_candidate": {
+    "parents_unchanged": [
+      "nvme1/test/data/si9b-9d92eeda/ws",
+      "nvme1/test/data/si9b-9d92eeda/wsx",
+      "nvme1/test/data/si9b-9d92eeda/sbox",
+      "nvme1/test/data/si9b-9d92eeda/probe"
+    ],
+    "extraction_leaves_to_prove_absent": [
+      "nvme1/test/data/si9b-9d92eeda/ws/rootfs",
+      "nvme1/test/data/si9b-9d92eeda/wsx/rootfs",
+      "nvme1/test/data/si9b-9d92eeda/sbox/rootfs",
+      "nvme1/test/data/si9b-9d92eeda/probe/rootfs"
+    ],
+    "delta": "Append literal /rootfs to only the four container/add root-dir values and the corresponding exact rollback predicate. Add exact leaf-absence guards before any add; preserve every existing parent/source guard and C4/V4/E5/41 mount identity/config/isolation guard. No create/delete/rename of prepared parents, no mount/env/veth replay. Keep original tar/image/layer-dir/role settings unchanged.",
+    "needed_before_release": [
+      "Root's actual current zero target census, fresh exact absence of all four leaves (both leading-slash spellings), and unchanged qualified parent identities/modes. Target-count zero alone does not prove those facts.",
+      "Source inverse proof: unchanged original operator guards/effects except the four exact root-dir suffixes and explicit new leaf-absence checks. Enforce declared guards for each exact path; no broad regex/path prefix adoption.",
+      "Successor final-kit rollback comparison and literal expectation controls agree with nested roots. Preserve the original failed operator and old kit bytes as historical.",
+      "Original 01/tar/owned record and O0 remain immutable. Root records the split operator history and new continuation SHA, then binds actual newly issued CIDs/root/layers/image fields after extraction; no borrowed/assumed IDs.",
+      "Original post-extraction native read-only observe must still join ID5 of /data and all six parents, actual original transferred files and source. Any parent drift holds; no repair by adopting the changed identity.",
+      "Target HEALTHCHECK remains unmeasured and HOLD before any start. No HC image fallback is triggered by this root-dir failure."
+    ]
+  },
+  "primary_documentation": [
+    {
+      "url": "https://manual.mikrotik.com/docs/7.25/containers/",
+      "fact": "Version-pinned manual describes root-dir as the extraction destination and demonstrates nested external-disk paths. It does not document reuse/overwrite of an existing root directory. The actual RouterOS failure, not documentation inference, establishes the present incompatibility."
+    },
+    {
+      "url": "https://manual.mikrotik.com/docs/7.25/cli-reference/container/",
+      "fact": "The 7.25 schema exposes root-dir and layer-dir file arguments, with no documented overwrite/reuse switch. No alternate sentinel or fake extraction behavior is proposed."
+    }
+  ],
+  "remaining_unknown": "The proposed absent nested leaves have not yet been measured on this router or used for extraction. This is a source-supported minimal correction candidate, not runtime acceptance. No source or operational effects were performed."
+}

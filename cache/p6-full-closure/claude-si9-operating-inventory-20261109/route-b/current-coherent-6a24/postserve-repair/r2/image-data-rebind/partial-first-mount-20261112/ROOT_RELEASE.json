@@ -1,0 +1,12 @@
+{
+  "time": "2026-11-12 11:44 UTC",
+  "status": "RELEASED_USER_SINGLE_FIRST_MOUNT_ONLY",
+  "original_source_sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+  "original_line": 64,
+  "literal_action_unchanged": "/container/mounts/add list=si9b-ws src=nvme1/test/data/si9b/ws-si dst=/data/si mode=rw",
+  "operator_sha256": "405f4e2c19e78aea79789e5365b5d18de6028cd70001e387dfe19babcb1049d3",
+  "mutation_count": 1,
+  "guards": "No si9b mounts; no container using si9b mount lists; unique existing source directory. The one new definition is unused and references the original prepared source. Current veth/env IDs are observed but this action neither consumes nor changes them.",
+  "review": "Root source inspection of original c76 line64, unchanged tuple, finite additional guards from already measured RouterOS syntax; no production mount/list/start. Prior335 does not credit this actual operator result.",
+  "next": "User output -> actual mount ID/tuple or exact refusal. No retry; remaining40 mounts and4 stopped adds require separate continuation. HC/start remains HOLD."
+}

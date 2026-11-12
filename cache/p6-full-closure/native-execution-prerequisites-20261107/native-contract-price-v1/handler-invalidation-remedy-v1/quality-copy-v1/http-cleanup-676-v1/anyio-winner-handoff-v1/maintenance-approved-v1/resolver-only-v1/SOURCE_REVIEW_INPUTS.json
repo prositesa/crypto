@@ -1,0 +1,159 @@
+{
+  "time_utc": "2026-11-12T14:47:24.543411+00:00",
+  "reviewer": "Codex s9_completion independent of Root author",
+  "source": "63c83d8093e5c7b4d6914536bac470983491bd91",
+  "tree": "35b00045c8449ac82bd2764d64e3dc4c44654fce",
+  "parent": "ea90c971733ac2ef1bbdb072aabb7d82b180c3c4",
+  "supplier": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+  "frozen_packet_sha256": "8855ec34df745334842842dcbda0ca59acbed12b5cc1b0b0aff1b3677965d7b0",
+  "tracked_count": 2488,
+  "changed_names": [
+    "AGENTS.md",
+    "deps/README.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/lock.py",
+    "tests/unit/scaffold/test_lock.py"
+  ],
+  "all_other_tree_entries_exact_parent": true,
+  "protected_name": "ABSENT in both Git trees; no physical access",
+  "supplier_three": {
+    "scripts/lock.py": {
+      "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+      "bytes": 55848,
+      "blob": "0205b4da06e932bb7262dbe7c4d778173fd61f7d"
+    },
+    "tests/unit/scaffold/test_lock.py": {
+      "sha256": "8ed0bd2de30fc51fc52f959c6b49c494dc8e31c7294f2524c500127fec0903de",
+      "bytes": 55618,
+      "blob": "d6fbee69b727f4e4399e09e011f8910d1f39f2da"
+    },
+    "deps/README.md": {
+      "sha256": "50bf319ac940303888ad9477a441e9cd0f57fe0133682b65e722863fd5c9f939",
+      "bytes": 13800,
+      "blob": "a7f8b42efc9a7168acc87ba7b0325f6381f3a451"
+    }
+  },
+  "ten_actual_source_supplier_R3_native_inputs_exact": {
+    "scripts/lock.py": {
+      "bytes": 55848,
+      "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+      "git_blob": "0205b4da06e932bb7262dbe7c4d778173fd61f7d"
+    },
+    "pyproject.toml": {
+      "bytes": 41197,
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "git_blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf"
+    },
+    "requirements.lock": {
+      "bytes": 8721,
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "git_blob": "787bb6e9c7b97493082bec3f894b3e64fa9553d3"
+    },
+    "requirements-dev.lock": {
+      "bytes": 13986,
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "git_blob": "b9d15d2b3e85f21edc682e904c0fd47634b9f13d"
+    },
+    "deps/locks/core.lock": {
+      "bytes": 5152,
+      "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "git_blob": "4a405b63b9802373433d12060c78a2775551abb4"
+    },
+    "deps/locks/dash.lock": {
+      "bytes": 3573,
+      "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+      "git_blob": "8091f3ab19b8ce3c7194c51721f5d62f0643fb6d"
+    },
+    "deps/locks/shim.lock": {
+      "bytes": 6040,
+      "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+      "git_blob": "d5d217b3f2c796b3331c706b5f52395180cd1a80"
+    },
+    "deps/locks/harness.lock": {
+      "bytes": 2681,
+      "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+      "git_blob": "f816303403beb263ddc594ba64da2af8a42f25e1"
+    },
+    "deps/locks/ctl.lock": {
+      "bytes": 1717,
+      "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+      "git_blob": "db8a29317aa7d080d5e03f720110c231c44c3e5d"
+    },
+    "deps/locks/lab.lock": {
+      "bytes": 2097,
+      "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+      "git_blob": "8e18e98aff27d83a359d979ecf2b7672481c5b8d"
+    }
+  },
+  "R3_inputs_sha256": "5b7b3ccfbaa2c642958181999604f292bc5c849a0acd68ac5ac600f86b6b0fa4",
+  "native_helper_sha256": "a01260210598e8ce64eb4c1ef8c3596c4d8421c45577ba8e5c4b5ad1c17942f0",
+  "unchanged_original_lock_functions": [
+    "_abi_problem",
+    "_closure_groups",
+    "_load_resolution",
+    "_manifest_problems_of_lock",
+    "_manifest_rows",
+    "_merge_package",
+    "_pin_rows",
+    "_pip_version",
+    "_platform_arch",
+    "_report",
+    "_resolve_all",
+    "_target_problems",
+    "_versions_of_lock",
+    "_wheel_pin",
+    "_wheel_row_problems",
+    "_wheel_sort_key",
+    "all_lock_files",
+    "canonical",
+    "check_linux_wheels",
+    "check_pyproject",
+    "expected_set_problems",
+    "merge_resolutions",
+    "parse_cutoff",
+    "parse_lock",
+    "parse_wheel_name",
+    "platform_problems",
+    "read_groups",
+    "render_lock",
+    "requirements_of",
+    "resolve",
+    "resolve_command",
+    "verify",
+    "wheel_arch",
+    "wheel_problems",
+    "windows_only_in",
+    "young_wheels"
+  ],
+  "changed_original_lock_functions": [
+    "_resolve_main",
+    "_targets",
+    "check_manifest",
+    "main",
+    "merge",
+    "resolve_arch"
+  ],
+  "new_lock_functions": [
+    "_declared_pin_change",
+    "_held_constraints",
+    "_maintenance_problems",
+    "_pin_change",
+    "_pin_change_binding"
+  ],
+  "all_original_test_functions_AST_held": true,
+  "original_test_count": 64,
+  "current_test_count": 75,
+  "retained_evidence_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\snapshot-integration-v1\\ROOT_QUALIFICATION_SEQUENCE_AUDIT.json": "46be71af56089b503d5d4b1df6e07fb51c8f70ee29e8c312feed0b559b9b09ce",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\snapshot-integration-v1\\ROOT_RESOLVER_DEPLOYER_INPUT_JOIN.json": "45dca0b2da5338f05d9b63cd210ba3c3495923f948c3b17694522a4709b2f2f1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\snapshot-integration-v1\\ROOT_INTEGRATION_REVIEW_COUNT_CORRECTED.json": "2b8a8fd9a489be0da0c73b4720e8bd9003c77211082960b8c0702c4154cdaae9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\anyio416-x86-4e84-r3\\RESULT.json": "bd45e059a715ed75238e5e11d5b64261bcdc00b8de9cebd7ec4363b6b90f204d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\anyio416-x86-4e84-r3\\ROOT_ORIGINAL_X86_ACCEPTANCE.json": "7697db82a83fdc3eabde91b8077beae72a77dd2ef90150410cfce5bad4f6e1ac",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\snapshot-integration-v1\\DIAG-ANYIO-NEW48-4E-X86-A\\ROOT_ACTUAL_RESULT.json": "bce39ad7a498627047afe686d08e0e6e6d7f8ed5948661f045bc21f3b517540a"
+  },
+  "retained_diagnostic48_artifacts_verified": true,
+  "R3_resolution_report_verified": true,
+  "no_runtime_or_source_mutation": true,
+  "local_read_correction": "Initial non-extended Windows evidence path failed long-path lookup; repeated with extended absolute path. No source or evidence mutation from failed read."
+}

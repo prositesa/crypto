@@ -1,0 +1,18 @@
+{
+  "format": "si9.actual-build.orchestration.residual-review.v1",
+  "created_utc": "2026-11-12T19:21:29.574217+00:00",
+  "status": "CLOSED0_ORCHESTRATION_SOURCE_ONLY",
+  "previous_review_sha256": "58fa14849a00cda57c74e2f9e8066ff89cdf2b62dc87f02e5e5ae6a639479e27",
+  "old_helper_sha256": "6918daf96d73f67e4de805daa3575f188b8d9cb3c60ccd502906749afcb28765",
+  "current_helper_sha256": "d49c29c5eda406acdcd9438882f10d7df77f525c9563e7ba272dbe2fec151e22",
+  "findings": [],
+  "closed": [
+    {
+      "id": "ORCHESTRATION_CAPTURE_ORIGIN_01",
+      "proof": "C bytes loaded once and checked against original64bf before AST/exec; AST built from those exact retained bytes. Pin recorded in START and rechecked after. Actual expected AFTER bytes joined to qualified pg.after_sha256 before parse/comparison. Reviewed full narrow diff; no changed argv/release/product/guard scope."
+    }
+  ],
+  "retained": "Previous input IDs/source6/argv/destination/qualification/release analysis reused. Original before-pin helper preserved. No native rerun requested for this workflow-only repair.",
+  "remaining": "Full affected67 actual qualification and explicit scoped Root release remain prerequisites. Source-only review is neither actual execution nor build/router/phase acceptance.",
+  "executed": "Only read/hash existing workflow/evidence bytes and AST parse; no helper exec/import/invocation, tests, router, archive or image action."
+}

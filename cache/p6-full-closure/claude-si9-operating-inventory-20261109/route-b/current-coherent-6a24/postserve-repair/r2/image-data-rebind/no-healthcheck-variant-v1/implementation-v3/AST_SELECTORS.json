@@ -1,0 +1,233 @@
+{
+  "source": {
+    "head": "79c78ac1a3c67187a3f61581831f5912e3eb77a7",
+    "tree": "bb11e62ac9bd151f780350a3b354bb00682ea3f2",
+    "inputs": {
+      "deploy/router/Dockerfile.si9b-no-healthcheck": "625971b5fed082378ce2251592d54f8c25ebdadf9c69444da355e0fb3ea85f9a",
+      "scripts/deploy/build_si9b_no_healthcheck.py": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32"
+    },
+    "case_count": 62
+  },
+  "function_count": 24,
+  "case_count": 62,
+  "reserved_request": false,
+  "skip_decorators": false,
+  "tests": [
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_onbuild_refuses_before_any_build",
+      "line": 68,
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "inherited"
+          ],
+          "values_source": "[None, ['RUN false'], '', False]"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_none_is_exact_not_empty_or_noop",
+      "line": 89,
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "healthcheck"
+          ],
+          "values_source": "[None, {}, {'Test': []}, {'Test': ['CMD', 'true']}, {'Test': ['NONE'], 'Interval': 1}, {'Test': 'NONE'}]"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_all_other_runtime_configuration_is_held",
+      "line": 112,
+      "cases": 9,
+      "parameters": [
+        {
+          "names": [
+            "key"
+          ],
+          "values_source": "['Env', 'Entrypoint', 'Cmd', 'User', 'WorkingDir', 'Volumes', 'StopSignal', 'Labels', 'OnBuild']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_metadata_derivative_refuses_non_healthcheck_change",
+      "line": 133,
+      "cases": 7,
+      "parameters": [
+        {
+          "names": [
+            "mutation"
+          ],
+          "values_source": "['platform', 'rootfs', 'history_prefix', 'layer_history', 'extra_history', 'wrong_history', 'extra_field']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_closed_graph_readers_refuse_hostile_archive",
+      "line": 227,
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "mutation"
+          ],
+          "values_source": "['extra', 'blob', 'duplicate_json', 'duplicate', 'link']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace_or_docker",
+      "line": 243,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_materialization_copies_exact_graph_not_rootfs",
+      "line": 255,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_owned_file_identity_and_unknown_entries_hold",
+      "line": 281,
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "change"
+          ],
+          "values_source": "['replace', 'unknown', 'bytes']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_workspace_never_overwrites_existing_directory",
+      "line": 297,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_exact_offline_build_has_no_image_execution_or_registry_fallback",
+      "line": 307,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_failed_build_never_runs_inspect_save_or_acceptance",
+      "line": 329,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_command_failure_does_not_expose_output",
+      "line": 353,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_builder_facts_require_actual_supported_single_node",
+      "line": 370,
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "mutation"
+          ],
+          "values_source": "['error', 'driver', 'version', 'node', 'platform']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_ordered_compressed_layers_are_exact",
+      "line": 405,
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "mutation"
+          ],
+          "values_source": "['remove', 'reorder', 'size', 'digest']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_full_synthetic_build_uses_actual_readers_and_child_oracle",
+      "line": 430,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_five_gib_threshold_is_retained",
+      "line": 489,
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "free"
+          ],
+          "values_source": "[5 * 1024 ** 3 - 1, 5 * 1024 ** 3]"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_noisy_child_is_refused_before_unbounded_capture",
+      "line": 504,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_descendant_retaining_pipes_retires_in_the_original_owner",
+      "line": 518,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_assignment_refusal_never_releases_original_argv",
+      "line": 546,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_capture_returns_exact_stdout_bytes",
+      "line": 572,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_dangling_export_link_refuses_before_child_write",
+      "line": 587,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_stream_sink_survives_path_substitution_without_external_write",
+      "line": 605,
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_live_stream_writes_only_held_sink_and_enforces_limit",
+      "line": 632,
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "mode"
+          ],
+          "values_source": "['success', 'overflow', 'failure']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_export_registration_cannot_adopt_same_byte_replacement",
+      "line": 670,
+      "cases": 1,
+      "parameters": []
+    }
+  ],
+  "runtime": "UNRUN"
+}

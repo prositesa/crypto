@@ -1,0 +1,31 @@
+{
+  "source_head": "de332f25ef900472bd7d163cff75cbabdac3097f",
+  "selectors": [
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_onbuild_refuses_before_any_build",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_none_is_exact_not_empty_or_noop",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_all_other_runtime_configuration_is_held",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_metadata_derivative_refuses_non_healthcheck_change",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_closed_graph_readers_refuse_hostile_archive",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace_or_docker",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_materialization_copies_exact_graph_not_rootfs",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_owned_file_identity_and_unknown_entries_hold",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_workspace_never_overwrites_existing_directory",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_exact_offline_build_has_no_image_execution_or_registry_fallback",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_failed_build_never_runs_inspect_save_or_acceptance",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_command_failure_does_not_expose_output",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_builder_facts_require_actual_supported_single_node",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_ordered_compressed_layers_are_exact",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_full_synthetic_build_uses_actual_readers_and_child_oracle",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_five_gib_threshold_is_retained"
+  ],
+  "functions": 16,
+  "cases": 52,
+  "source": {
+    "deploy/router/Dockerfile.si9b-no-healthcheck": "625971b5fed082378ce2251592d54f8c25ebdadf9c69444da355e0fb3ea85f9a",
+    "scripts/deploy/build_si9b_no_healthcheck.py": "ab697a6f54c58da6f2ccefa08cc5cacd7f534360d8e6b97a74af92e2e685de30",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": "e0444bad145ec951b62f48d47a170a5c3c36fec31d25cb4c1f07788203447e91"
+  },
+  "runtime": "UNRUN",
+  "reserved_request_absent": true,
+  "values_not_imported_or_evaluated": true
+}

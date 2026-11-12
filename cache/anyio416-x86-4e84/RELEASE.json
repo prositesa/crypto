@@ -1,0 +1,33 @@
+{
+  "time": "2026-11-12T11:34:34.803423+00:00",
+  "operation": "First actual original lock.py native-x86 dry-run resolution, measured qualification only",
+  "argv": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "/input/scripts/lock.py",
+    "--root",
+    "/input",
+    "resolve",
+    "--arch",
+    "x86_64",
+    "--python",
+    "/opt/venv/bin/python",
+    "--hold-from",
+    "/input/requirements-dev.lock",
+    "--change-pin",
+    "anyio==4.16.0",
+    "--change-pin-sha256",
+    "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    "--uploaded-prior-to",
+    "2026-11-09T00:00:00Z",
+    "--image",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "--out",
+    "/output/resolution.json"
+  ],
+  "test_receipt": "bce39ad7a498627047afe686d08e0e6e6d7f8ed5948661f045bc21f3b517540a",
+  "scope": "No install, no target adoption, no router/ARM, all other versions and wheel hashes held by original resolver",
+  "bound_seconds": 600,
+  "cleanup": "Only created exact Docker ID after terminal state; all local inputs/evidence retained"
+}

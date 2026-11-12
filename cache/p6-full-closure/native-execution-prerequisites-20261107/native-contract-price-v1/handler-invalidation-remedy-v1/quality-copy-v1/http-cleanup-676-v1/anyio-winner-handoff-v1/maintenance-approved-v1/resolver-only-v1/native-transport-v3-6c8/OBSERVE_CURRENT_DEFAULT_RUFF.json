@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "ruff",
+    "check",
+    "--output-format",
+    "json",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\observe_identity_DRAFT.py"
+  ],
+  "source_sha256": "8a8c7863063b3e8501b952a53ff5ee730a7057a516f4f41045fafe560b900e1b",
+  "exit": 1,
+  "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"INP001\",\n    \"end_location\": {\n      \"column\": 1,\n      \"row\": 1\n    },\n    \"filename\": \"\\\\\\\\?\\\\C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p6-full-closure\\\\native-execution-prerequisites-20261107\\\\native-contract-price-v1\\\\handler-invalidation-remedy-v1\\\\quality-copy-v1\\\\http-cleanup-676-v1\\\\anyio-winner-handoff-v1\\\\maintenance-approved-v1\\\\resolver-only-v1\\\\native-transport-v3-6c8\\\\observe_identity_DRAFT.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 1,\n      \"row\": 1\n    },\n    \"message\": \"File `\\\\\\\\?\\\\C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p6-full-closure\\\\native-execution-prerequisites-20261107\\\\native-contract-price-v1\\\\handler-invalidation-remedy-v1\\\\quality-copy-v1\\\\http-cleanup-676-v1\\\\anyio-winner-handoff-v1\\\\maintenance-approved-v1\\\\resolver-only-v1\\\\native-transport-v3-6c8\\\\observe_identity_DRAFT.py` is part of an implicit namespace package. Add an `__init__.py`.\",\n    \"name\": \"implicit-namespace-package\",\n    \"noqa_row\": 5,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/implicit-namespace-package\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"S102\",\n    \"end_location\": {\n      \"column\": 9,\n      \"row\": 56\n    },\n    \"filename\": \"\\\\\\\\?\\\\C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\p6-full-closure\\\\native-execution-prerequisites-20261107\\\\native-contract-price-v1\\\\handler-invalidation-remedy-v1\\\\quality-copy-v1\\\\http-cleanup-676-v1\\\\anyio-winner-handoff-v1\\\\maintenance-approved-v1\\\\resolver-only-v1\\\\native-transport-v3-6c8\\\\observe_identity_DRAFT.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 56\n    },\n    \"message\": \"Use of `exec` detected\",\n    \"name\": \"exec-builtin\",\n    \"noqa_row\": 56,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/exec-builtin\"\n  }\n]",
+  "stderr": ""
+}

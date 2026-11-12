@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-anyio-carrier-alias-c5a2-arm",
+ "label": "DIAG-ANYIO-CARRIER-ALIAS-C5A2-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-ANYIO-CARRIER-ALIAS-C5A2-ARM-A",
+  "--",
+  "tests/unit/scaffold/test_anyio_native_transport_controls.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T20:47:31Z",
+  "head": "c5a2d584ffd7396e3e30642af086d628dadfe9b9",
+  "tree": "200ac970105f167a73b3466be9d4f0cef59527dc",
+  "status_porcelain": [],
+  "tracked_files": 2496,
+  "tracked_index_sha256": "4510ba2455011f8a11980e9151b4ebe08266a06344353d6b05c53fc543fe33df"
+ },
+ "after": {
+  "utc": "2026-11-12T20:48:16Z",
+  "head": "c5a2d584ffd7396e3e30642af086d628dadfe9b9",
+  "tree": "200ac970105f167a73b3466be9d4f0cef59527dc",
+  "status_porcelain": [],
+  "tracked_files": 2496,
+  "tracked_index_sha256": "4510ba2455011f8a11980e9151b4ebe08266a06344353d6b05c53fc543fe33df"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-ANYIO-CARRIER-ALIAS-C5A2-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 20}; .cache/linux-gate/DIAG-ANYIO-CARRIER-ALIAS-C5A2-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

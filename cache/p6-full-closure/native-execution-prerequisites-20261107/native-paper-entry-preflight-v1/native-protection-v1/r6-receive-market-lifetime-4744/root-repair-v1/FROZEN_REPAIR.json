@@ -1,0 +1,24 @@
+{
+  "format": "root.market-retirement-repair.v1",
+  "parent": "121a0d56ef9928f42bdfde9f5e0d75f647776a5b",
+  "reviewed_4744_service_same_bytes": true,
+  "inputs": {
+    "src/trader/sys/service/paper_protection.py": "94dd223ddcb3eff60bac1f671cb3f8be23461331eab1b34ccc84b03243c42742",
+    "tests/unit/service/test_native_protection_market_retirement.py": "89686b5dc0a13791ae1444a63ea422499330b3b1ba705ca544fd17cdf7d89c98"
+  },
+  "changed_methods": [
+    "receive_market"
+  ],
+  "all_other_original_service_methods_AST_held": true,
+  "new_helper": "_join_market_retirement",
+  "new_controls": 5,
+  "controls_runtime_status": "UNRUN",
+  "source_checks": {
+    "ruff2": 0,
+    "format2_before_last_small_typedcatch": 0,
+    "mypy2": 0
+  },
+  "original_static_refusal": "RUFF1.json with original source preserved",
+  "independent_review_pending": true,
+  "financial_delivery_or_ACK_acceptance": false
+}

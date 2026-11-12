@@ -1,0 +1,76 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-f733-diag-a",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.4770050000224728,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-f733-diag-a",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.17581600000266917,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-f733-diag-a'\n"
+  },
+  "effects": [],
+  "error": "GIT_TIMEOUT_NOT_RETIRED pid=20436 argv=['git', '-C', 'C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\run-system-f733-diag-a', 'fsmonitor--daemon', 'stop']",
+  "error_type": "RuntimeError",
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\run-system-f733-diag-a",
+    "git_dir_id": [
+      6829146060074517327,
+      95138542128477207
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-f733-diag-a",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.34232679998967797,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/run-system-f733-diag-a\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-f733-diag-a\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-f733-diag-a",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-f733-diag-a",
+    "root_id": [
+      6829146060074517327,
+      11258999073499068
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-f733-diag-a",
+      "HEAD f7333f521d677403d9d71cf8836deca6ad87c27d",
+      "detached"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\run-system-f733-diag-a",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-system-f733-diag-a"
+  },
+  "status": "HOLD_PARTIAL"
+}

@@ -1,0 +1,31 @@
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+  --> tests\unit\service\test_native_paper_protection.py:55:5
+   |
+53 |   @pytest.mark.parametrize(
+54 |       "first_module",
+55 | /     (
+56 | |         "trader.sys.service.paper_financial_source",
+57 | |         "trader.sys.service.paper_protection_source",
+58 | |         "trader.sys.service.paper_protection",
+59 | |     ),
+   | |_____^
+60 |   )
+61 |   def test_protection_defining_declarations_complete_from_actual_cold_import(
+   |
+help: Use `list` for parameter values
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!

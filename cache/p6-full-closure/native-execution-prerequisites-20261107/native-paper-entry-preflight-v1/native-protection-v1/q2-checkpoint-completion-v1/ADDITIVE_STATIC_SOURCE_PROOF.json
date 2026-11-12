@@ -1,0 +1,85 @@
+{
+  "status": "STATIC_ONLY",
+  "checks": [
+    {
+      "tool": "RUFF",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/store/repos/paper_protection.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "FORMAT",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/store/repos/paper_protection.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "MYPY",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "src/trader/store/repos/paper_protection.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "before": {
+    "src/trader/store/repos/paper_protection.py": "38dc52fe04296a4a92cb495a3a4d5e6af5328b7436e6e18bad06ac86e6d35f7c",
+    "tests/unit/store/test_paper_protection_checkpoint.py": "accc4685fb0fd53f9c8faa75778a274193b85fc468d8a82866aad8ecdc051a1c"
+  },
+  "after": {
+    "src/trader/store/repos/paper_protection.py": "38dc52fe04296a4a92cb495a3a4d5e6af5328b7436e6e18bad06ac86e6d35f7c",
+    "tests/unit/store/test_paper_protection_checkpoint.py": "accc4685fb0fd53f9c8faa75778a274193b85fc468d8a82866aad8ecdc051a1c"
+  },
+  "unchanged_during_checks": true,
+  "old_definitions_held": 18,
+  "changed_old_definitions": [],
+  "new_definitions": [
+    "ProtectionCheckpointClosure",
+    "ProtectionCheckpointDeliveryData",
+    "ProtectionDeliveryConsumption",
+    "_CheckpointImage",
+    "_check_cover_position",
+    "_check_current_stop",
+    "_check_delivery_parent",
+    "_check_flat_cover",
+    "_checkpoint_engine",
+    "_checkpoint_image",
+    "_checkpoint_row",
+    "_checkpoint_saved",
+    "_checkpoint_source",
+    "_checkpoint_text",
+    "_delivery_event",
+    "_delivery_key",
+    "_delivery_record",
+    "_saved_ancestor",
+    "check_checkpoint_closure",
+    "check_delivery_consumption_owner",
+    "checkpoint_completion_candidate",
+    "checkpoint_consumption_candidate"
+  ],
+  "runtime": "UNRUN",
+  "structural_split": "NOT_APPLIED_PENDING_BASELINE",
+  "shared_hooks": "PROPOSED_NOT_IMPLEMENTED"
+}

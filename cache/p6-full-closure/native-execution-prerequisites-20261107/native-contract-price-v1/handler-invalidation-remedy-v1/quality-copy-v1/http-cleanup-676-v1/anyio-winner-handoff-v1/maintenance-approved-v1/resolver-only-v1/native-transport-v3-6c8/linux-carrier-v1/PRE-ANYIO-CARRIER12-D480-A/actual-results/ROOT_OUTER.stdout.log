@@ -1,0 +1,27 @@
+......................................................... [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.......................................                                  [100%]
+==================================== ERRORS ====================================
+_ ERROR collecting tests/unit/scaffold/test_anyio_native_transport_controls.py _
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:406: in collect
+    return list(collector.collect())
+                ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:762: in collect
+    self.warn(
+/opt/venv/lib/python3.14/site-packages/_pytest/nodes.py:263: in warn
+    warnings.warn_explicit(
+E   pytest.PytestCollectionWarning: cannot collect test class 'TestResult' because it has a __init__ constructor (from: tests/unit/scaffold/test_anyio_native_transport_controls.py)
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+ERROR tests/unit/scaffold/test_anyio_native_transport_controls.py::TestResult
+2414 passed, 1 skipped, 1 error in 1338.30s (0:22:18)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T19:59:09.679028+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 340360, "steps": {"snapshot": {"exit": 0, "seconds": 156.2, "tail": "{\"files\": 2497, \"directories\": 206, \"skipped\": 0}", "files": 2497, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 6.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 1343.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "passed": 2414, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_anyio_native_transport_controls.py::TestResult", "kind": "collect", "fingerprint": "705a0e48261bde9f786092014ee9d9576e81294a38300b4f2b7a199653ba04f2", "lines": ["E   pytest.PytestCollectionWarning: cannot collect test class 'TestResult' because it has a __init__ constructor (from: tests/unit/scaffold/test_anyio_native_transport_controls.py)"]}], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}
+  - step pytest-A failed with exit 1
+  - collect: tests/unit/scaffold/test_anyio_native_transport_controls.py::TestResult
+RED PRE-ANYIO-CARRIER12-D480-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED d480041a7 PRE-ANYIO-CARRIER12-D480-A 

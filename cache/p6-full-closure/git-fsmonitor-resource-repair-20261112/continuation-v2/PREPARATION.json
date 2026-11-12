@@ -1,0 +1,22 @@
+{
+  "status": "SOURCE_REPAIRED_SAME_AUTHORIZED_GIT_SCOPE",
+  "source_sha256": "05f2bdc83b5d7f00b7c5c8b5ffe3e2875a2ad7b8502f5326a4728160ece8fd67",
+  "original_helper_sha256": "0b22be2e1a72d47cbbfe145e0087edf43bd58eefb46252711ff553832efa9f05",
+  "original_partial_result_sha256": "bbb1da9b2e14ea9971c026a45dba8940352654e2b2d986f83642c5487a5aff7a",
+  "original_round_sha256": "cc8aff83943033651d637cc77ab693f2459aa076cd6bf009bb0c73fb44db434e",
+  "retained_complete_receipts": {
+    "worktrees/0002-a46d105cef53.after.json": "1116634cefc9fa08e2600f0a3a892ade26ec95733b14c2c2361f83ea49469b2d",
+    "worktrees/0003-2333f67fe337.after.json": "7aa9a92b921ab50b6b87ed1d41f368a5de0980fde017a742d8da19a313a236d3",
+    "worktrees/0001-4de0c5ae5c8c.after.json": "59393b4ea1af642cfa00f6ee233309d88da209017c1bb06a9193b024fb4a2c1b",
+    "worktrees/0000-32d84ef57596.after.json": "d9ba82d1c7e58365eb3afb23aff73389f0c4192ce8bead63df62851088533320",
+    "worktrees/0005-e348fd3aef91.after.json": "2deeb00d99944aae781d42f83170e11d8338a508696251b37f7a57052a1ac311",
+    "worktrees/0006-bed6ee324020.after.json": "1a4f7256e260055589b23a97911947e83c8f0ed19c693dbabf7fc87a69c6cbfc",
+    "worktrees/0004-823df005def6.after.json": "364aa910225f7cb39206e5ff58d562a0d6cf1913ca08bb791b41eef6c586c29a",
+    "worktrees/0007-dad60e63c3a4.after.json": "720f9fad81e12301c8090bd441d642e67654ba3dff49e7f5225acbaae65f7868",
+    "worktrees/0009-1c55384077f3.after.json": "36d788e89fe6371a7291acd7f886259d8de285b88a66c9b9b964674ea2c8c4c6",
+    "worktrees/0010-320464d8a8c5.after.json": "2ea7b216a2bc87bce02731755ddc6fab1d5231d68514412f79e64c9fc5542d11"
+  },
+  "change": "Call Git stop only when original status said running; verify final status=1 either way. All other refusal/identity/timeout rules unchanged. Resume only remaining/new targets; original10 not replayed.",
+  "no_PID_kill": true,
+  "rule_draft": "Treat Git fsmonitor daemon absence as an observed state: status first, stop only a running owned daemon, then verify absence. Do not swallow arbitrary stop errors or infer product causality."
+}

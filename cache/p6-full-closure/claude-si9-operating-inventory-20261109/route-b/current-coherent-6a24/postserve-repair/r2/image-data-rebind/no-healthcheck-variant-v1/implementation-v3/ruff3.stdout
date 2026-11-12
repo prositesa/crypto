@@ -1,0 +1,45 @@
+superfluous-else-return: [*] Unnecessary `else` after `return` statement
+   --> scripts\deploy\build_si9b_no_healthcheck.py:514:5
+    |
+512 |     if sys.platform == "win32":
+513 |         return custody._windows_identity(stream.fileno(), MAX_ARCHIVE)  # noqa: SLF001
+514 |     else:
+    |     ^^^^
+515 |         info = os.fstat(stream.fileno())
+516 |         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_ARCHIVE:
+    |
+help: Remove unnecessary `else`
+    |
+513 |         return custody._windows_identity(stream.fileno(), MAX_ARCHIVE)  # noqa: SLF001
+    -     else:
+    -         info = os.fstat(stream.fileno())
+    -         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_ARCHIVE:
+    -             raise VariantError("INPUT_FILE_SHAPE")
+    -         return custody._identity(info)  # noqa: SLF001
+514 +     info = os.fstat(stream.fileno())
+515 +     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_ARCHIVE:
+516 +         raise VariantError("INPUT_FILE_SHAPE")
+517 +     return custody._identity(info)  # noqa: SLF001
+518 |
+    |
+
+superfluous-else-return: [*] Unnecessary `else` after `return` statement
+   --> scripts\deploy\build_si9b_no_healthcheck.py:524:5
+    |
+522 |     if sys.platform == "win32":
+523 |         return custody._windows_path_identity(path, MAX_ARCHIVE)  # noqa: SLF001
+524 |     else:
+    |     ^^^^
+525 |         return custody._identity(path.lstat())  # noqa: SLF001
+    |
+help: Remove unnecessary `else`
+    |
+523 |         return custody._windows_path_identity(path, MAX_ARCHIVE)  # noqa: SLF001
+    -     else:
+    -         return custody._identity(path.lstat())  # noqa: SLF001
+524 +     return custody._identity(path.lstat())  # noqa: SLF001
+525 |
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

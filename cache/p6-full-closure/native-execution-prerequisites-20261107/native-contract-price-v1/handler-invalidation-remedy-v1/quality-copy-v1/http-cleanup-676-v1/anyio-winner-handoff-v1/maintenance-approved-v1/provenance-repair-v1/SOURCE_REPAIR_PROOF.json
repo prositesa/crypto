@@ -1,0 +1,75 @@
+{
+  "base": "4ab273cd44cfffad6c07b449b8f8159555cca666",
+  "finding": "OPEN1 matching false/malformed provenance accepted before writes and ignored by manifest verification",
+  "repair": "exact schema plus actual target version/sole pure wheel hash binding before writes and in check_manifest",
+  "all91_original_functions_AST_exact": true,
+  "old23_cases_unchanged": true,
+  "new25_paired_document_and_manifest_controls": "UNRUN",
+  "current_new_cases": 48,
+  "selectors": [
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_holds_other_versions_hashes_and_records_the_change",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_refuses_invalid_request_before_pip",
+      "cases": 10
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_requires_the_held_lock",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_refuses_closure_version_or_hash_drift",
+      "cases": 7
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_keeps_the_real_platform_guard",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_cli_cannot_hide_repeated_overrides",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_merge_refuses_conflicting_provenance_before_writes",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_merge_preserves_the_matching_provenance",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_paired_resolution_provenance_tamper_fails_before_any_write",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_manifest_provenance_tamper_is_rejected",
+      "cases": 12
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_manifest_provenance_matches_the_actual_lock_and_legacy_stays_valid",
+      "cases": 1
+    }
+  ],
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 0
+    },
+    {
+      "name": "format",
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ],
+  "locks_adopted_or_installed": false,
+  "protected_name": "UNREAD_NO_PATH_STAT_HASH",
+  "changed_source_sha256": {
+    "scripts/lock.py": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+    "tests/unit/scaffold/test_lock.py": "8ed0bd2de30fc51fc52f959c6b49c494dc8e31c7294f2524c500127fec0903de"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "status": "MEASURED_OBSERVER_DEFECT_SOURCE_ONLY_PRODUCT_CAUSE_UNKNOWN",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "actual_result_sha256": "c724b1e2d0a729b769bbe872b0a00bbdf16c96c4327f7faa5ed1c9925ba35e4d",
+  "actual_log_sha256": "ff495cd0889ebbe15fbe4f228ef2d48f4c7dc172844730e7871d7abc41514527",
+  "retained_passes": 2,
+  "failed_before_selector": 2,
+  "wrong_observer_contract": {
+    "actual_validate_first_line": 693,
+    "old_clause_lines": [
+      715,
+      716,
+      717
+    ],
+    "old_refusal_line": 723,
+    "actual_clause_lines": [
+      723,
+      724,
+      725
+    ],
+    "actual_refusal_line": 729,
+    "old_catch_filter": "reached[0] == threading.get_ident() after Writer Future exception crossed to async caller",
+    "old_unknown_not_expiry_proof": true
+  },
+  "repair": "Derive guard/raise positions from actual AST, assert original raise bytecode. Capture bounded JSON primitives on actual raising LINE/thread, then match original code/frame/raise offset/word from traceback without caller-thread equality. Never re-invoke point/root/clock/readiness properties.",
+  "held_actual_initial_case": true,
+  "held_original_tests": [
+    "test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+    "test_actual_local_state_tamper_refuses_before_full_and_original_continues",
+    "test_actual_missing_actor_never_donates_reconciled_or_publishes_state",
+    "test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+    "test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+    "test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+    "test_only_original_bound_financial_policy_clone_qualifies_and_foreign_copy_refuses"
+  ],
+  "changed_existing_functions": [
+    "_stored_point_flags",
+    "observe_original_setup_failure"
+  ],
+  "new_function": "_stored_cut_flags",
+  "new_test_methods": [
+    "test_original_writer_failure_facts_survive_cross_thread_delivery",
+    "test_observer_refuses_changed_guard_before_monitor_registration",
+    "test_nonprimitive_facts_remain_unknown_and_preserve_original_error"
+  ],
+  "new_cases": 4,
+  "all_new_cases": "UNRUN; Root release required",
+  "no_product_changes": true,
+  "unchanged_2PASS_not_replayed": true,
+  "proposed_durable_rule": "Failure diagnostics crossing an original Writer/Future boundary freeze bounded primitive DATA on the original raising frame/thread before unwind. Derive and assert guard/raise locations against actual source and bytecode; join original code/frame/offset/error identity after transfer rather than requiring the caller thread. Never reconstruct a failed clock/root point or infer a cause from an UNKNOWN diagnostic."
+}

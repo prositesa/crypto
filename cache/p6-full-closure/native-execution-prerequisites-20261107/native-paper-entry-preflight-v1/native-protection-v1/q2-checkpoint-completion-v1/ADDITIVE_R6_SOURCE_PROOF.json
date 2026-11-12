@@ -1,0 +1,81 @@
+{
+  "status": "ADDITIVE_WIP_STATIC_ONLY",
+  "source_sha256": "c40fc97161f27e5224c452c650513514d26eacaff013c4680eef4abe9bda905c",
+  "source_unchanged": true,
+  "checks": [
+    {
+      "tool": "RUFF",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/store/repos/paper_protection.py"
+      ]
+    },
+    {
+      "tool": "FORMAT",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/store/repos/paper_protection.py"
+      ]
+    },
+    {
+      "tool": "MYPY",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "src/trader/store/repos/paper_protection.py"
+      ]
+    }
+  ],
+  "test_sha256": "accc4685fb0fd53f9c8faa75778a274193b85fc468d8a82866aad8ecdc051a1c",
+  "retained_test_static": "PREP_Q2_R5_MYPY/RUFF/FORMAT",
+  "tests": [
+    {
+      "name": "test_actual_native_working_stop_and_complete_fill_position_data",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_historical_verified_does_not_replace_current_saved_stop",
+      "literal_cases": 5
+    },
+    {
+      "name": "test_cover_machine_cannot_donate_stop_coverage",
+      "literal_cases": 3
+    },
+    {
+      "name": "test_complete_position_join_rejects_missing_or_donated_fill_data",
+      "literal_cases": 3
+    },
+    {
+      "name": "test_actual_native_stop_child_flattens_and_matches_reducing_fill_data",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_flat_label_without_reducing_fills_cannot_close_obligation",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_flat_native_position_with_leftover_working_algo_is_not_closed",
+      "literal_cases": 1
+    }
+  ],
+  "case_count": 15,
+  "runtime": "UNRUN",
+  "remaining": "historical split + callback/shared pins + original delivery accessor + producer/replay causal controls + integrated gates"
+}

@@ -1,0 +1,41 @@
+unformatted: File would be reformatted
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\store\repos\paper.py:1072:36
+     |
+1071 |     ) -> tuple[
+     -         NativePaperMachineSnapshot, tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...],
+1072 +         NativePaperMachineSnapshot,
+1073 +         tuple[PaperPrimaryEffectDebt, ...],
+1074 +         tuple[DispatchKey, ...],
+1075 |         NativePaperProtectionCensus,
+--------------------------------------------------------------------------------
+1111 |         self._check_native_operating_recovery(
+     -             writer, history, repository, machine, effects, result, protection,
+1112 +             writer,
+1113 +             history,
+1114 +             repository,
+1115 +             machine,
+1116 +             effects,
+1117 +             result,
+1118 +             protection,
+1119 |             deadline_ns=deadline_ns,
+     |
+
+unformatted: File would be reformatted
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\sys\service\paper_financial_source.py:4035:56
+     |
+4034 |         if paper_recovery.Cover is not cover_kind:
+     -             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_COVER_KIND_REQUIRED")
+4035 +             raise NativePaperFinancialUnavailableError(
+4036 +                 "PAPER_RECOVERY_ORIGINAL_COVER_KIND_REQUIRED"
+4037 +             )
+4038 |         candidate = operations.cut(*arguments, b"", pending.deadline_ns)
+--------------------------------------------------------------------------------
+4305 |         if paper_recovery.Cover is not cover_kind:
+     -             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_COVER_KIND_REQUIRED")
+4306 +             raise NativePaperFinancialUnavailableError(
+4307 +                 "PAPER_RECOVERY_ORIGINAL_COVER_KIND_REQUIRED"
+4308 +             )
+4309 |         unit = operations.prepare(captured)
+     |
+
+2 files would be reformatted

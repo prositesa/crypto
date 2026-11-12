@@ -1,0 +1,68 @@
+{
+  "status": "CACHE_ONLY_HISTORY_SOURCE_STATIC_READY_RUNTIME_UNRUN",
+  "base_commit": "7d544be380335dcde930b99e447e2a775044a591",
+  "source_sha256": "0048efd06cf16edbaf5e946e56f620856f6d68bc80b6f32eaf9433143f7eec92",
+  "test_sha256": "7717300ac7f2f96ce5786313c8b1282dd17898064010fcf8fd70c4bb8bbf284d",
+  "patch_sha256": "388060c99703983b6d18484072414d6359d70f904b7b4c293fd7817799078907",
+  "physical_SPP_held_sha256": "db9a1ed2af2da1da2e870db331b12c135d9d6ec5d7a5f1f28ff50994be7fbbc6",
+  "physical_PPS_held_sha256": "a38ee425e91841442e46069904f1327cf6e47fcdbd11017729ed97283dfa70eb",
+  "prior_R4_preserved_sha256": "78971b292d415d55e66bdfaee77488d07de0c1923bfd6f5982963cb036513607",
+  "changed_original_functions": [
+    "_capture_protection_origin",
+    "capture_delivery_protection_origin",
+    "check_checkpoint",
+    "check_system_origin",
+    "checkpoint_completion_candidate",
+    "publish_checkpoint"
+  ],
+  "added_functions": [
+    "_protection_observation_at",
+    "_protection_origin_at",
+    "_protection_pending_origin"
+  ],
+  "held_original_function_count": 29,
+  "held_closure_and_other_functions": [
+    "capture_protection_origin",
+    "check_checkpoint_closure",
+    "_checkpoint_saved",
+    "_checkpoint_row",
+    "_saved_ancestor",
+    "_check_cover_position",
+    "_check_current_stop",
+    "_check_flat_cover",
+    "_checkpoint_image",
+    "consume_checkpoint",
+    "check_delivery_consumption_owner",
+    "latest_checkpoint"
+  ],
+  "all_original_DATA_classes_held": true,
+  "original_plan_approval_first_fill_reservation_current_fills_and_return_tail_held": true,
+  "original_checkpoint_FULL_ast_held_no_absent_callback": true,
+  "historical_functions_have_no_pending_index_call": true,
+  "new_acquisition_still_requires_actual_pending_census": true,
+  "test_scope": [
+    {
+      "selector": "tests/unit/store/test_paper_protection_history.py::test_model_protect_fill_observation_decodes_without_pending_or_completion_data",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_paper_protection_history.py::test_historical_observation_rejects_one_wrong_coordinate_or_absent_fill_obligation",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/store/test_paper_protection_history.py::test_genuine_unfilled_primary_history_does_not_query_pending_or_fabricate_protection",
+      "cases": 1
+    }
+  ],
+  "literal_cases": 7,
+  "runtime": "ALL7_UNRUN",
+  "positive_financial_closure_claimed": false,
+  "git_apply_check": {
+    "exit": 0,
+    "output": ""
+  },
+  "statics": {
+    "HISTORICAL_R5_STATIC_R1.json": "f01a2e3d55fd0eba0978652f5805c907d559afc946d3124bf9c1cff9109bbde9",
+    "HISTORICAL_R5_MYPY_R1.json": "da74531dd77c252304a7bc81adfaf98f5a52b4ba64095cd4b08460198ebccf0c"
+  }
+}

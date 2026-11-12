@@ -1,0 +1,8 @@
+{
+  "stage": "LOCAL_AST_ONLY_SELECTOR_PREPARATION",
+  "status": "FAILED_BEFORE_ANY_NATIVE_ATTEMPT",
+  "exception": "ValueError: malformed node or string on line 155: Attribute(value=Name(id='ProtectionStatus', ctx=Load()), attr='PENDING', ctx=Load())",
+  "cause": "Validator incorrectly attempted ast.literal_eval on enum-valued parameter entries while it needed only literal container cardinality.",
+  "repair": "For literal ast.List/ast.Tuple, use len(elts); preserve original function AST and parameter names; do not evaluate enum values or import tests. Pytest will validate actual IDs in native run.",
+  "lesson": "Literal selector preflight must inspect syntax and count list/tuple elements, not evaluate symbolic enum parameter values. This does not relax test outcomes or production checks."
+}

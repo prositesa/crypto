@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-mem-3fa-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]"
+ ],
+ "started_utc": "2026-11-12T19:33:45.673947+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 265284,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 241.0,
+   "tail": "{\"files\": 2579, \"directories\": 203, \"skipped\": 1}",
+   "files": 2579,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 34.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]",
+      "kind": "failed",
+      "fingerprint": "a2f0d415e646225fdc290bfd5ec273759957bd6eeaed3cd01a91bd9b84999b58",
+      "lines": [
+       "E           trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED",
+       "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":3608735937,\"events\":[[\"DRAIN\",\"START\",133864368128896,1195937],[\"BOOTSTRAP\",\"START\",133864368128896,2292649883],[\"FUNDING_REFRESH\",\"START\",133864368128896,2341199451],[\"OWNED_POINT\",\"START\",133864368128896,2341434446],[\"OWNED_POINT\",\"RETURN\",133864368128896,2342300831],[\"HISTORY_IO"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

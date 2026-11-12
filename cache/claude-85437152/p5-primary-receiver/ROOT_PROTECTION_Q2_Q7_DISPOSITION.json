@@ -1,0 +1,189 @@
+{
+  "format": "root.protection.q2-q7.disposition.v1",
+  "created_utc": "2026-11-12T19:01:01.456819+00:00",
+  "author": "Codex /root/s9_completion; independent read-only decision support for Root",
+  "status": "SOURCE_DECISION_RECOMMENDATION_ONLY; implementation and acceptance OPEN",
+  "scope": [
+    "revise4 Q2",
+    "revise4 Q7"
+  ],
+  "source": {
+    "question_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\STAGE2_REVISION4_RESULT.json",
+    "question_sha256": "85d3481dc8ee06ed0936c07b71657458ae3b2550f6da932bd645fa7261f2cedc",
+    "shared_union_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\initial-s9-source-v1\\nonempty-recovery-v1\\nonflat-recovery-v1\\protection-union-v3\\integration.patch",
+    "shared_union_sha256": "5477beb7aa87ea43b604f0964b932c2805a61949b014410dee2ed9d6bee3c5c2",
+    "git_inputs": [
+      {
+        "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+        "path": "src/trader/store/repos/paper_protection.py",
+        "sha256": "27a931e3bdb2f8a72e7f488b2969756abef9662515f21dce6aecd2d62e5ef56f",
+        "size": 33286
+      },
+      {
+        "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+        "path": "src/trader/sys/service/paper_protection.py",
+        "sha256": "a1cf91493facfaf28ac2b879e2c4b63b6981520cf2d8995a6e2a3a0ed3295c9c",
+        "size": 14750
+      },
+      {
+        "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+        "path": "src/trader/sys/service/paper_protection_source.py",
+        "sha256": "48e1f057cd8ad2d87ba3f6fe588589ba1874cf4cfaf6affba6b03d1101eb6611",
+        "size": 57111
+      },
+      {
+        "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+        "path": "src/trader/execution/protection.py",
+        "sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9",
+        "size": 74182
+      },
+      {
+        "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+        "path": "src/trader/adapters/paper/venue.py",
+        "sha256": "5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26",
+        "size": 72550
+      },
+      {
+        "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+        "path": "src/trader_domain/paper_ports.py",
+        "sha256": "af217a010e4b804aa1dafb9e3b737c262af5ccdf6245b147a938802866118396",
+        "size": 19513
+      },
+      {
+        "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+        "path": "src/trader_domain/exec_machine.py",
+        "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+        "size": 126677
+      },
+      {
+        "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+        "path": "src/trader_domain/venue_core.py",
+        "sha256": "401d30338a3e63b23dcb1620d6b90a243b952f8b1ba0135a2d6121d15d3bcd09",
+        "size": 67031
+      },
+      {
+        "head": "471a58ea99a94656cd22c52fc9463d6fe157b66c",
+        "path": "src/trader/sys/service/paper_recovery.py",
+        "sha256": "f0712faf0d361caff40f79db7de736738f0c06b4a157b77b2986ef9cd5293288",
+        "size": 31944
+      },
+      {
+        "head": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+        "path": "src/trader/sys/service/paper_primary_effects.py",
+        "sha256": "167704b7396ef94273e5fbb54281557eff555c730f967c8db11f69d23a5aa352",
+        "size": 3631
+      },
+      {
+        "head": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+        "path": "src/trader/store/repos/paper_risk.py",
+        "sha256": "e4413f7c43df86d3fbdd6347b737819fd35dcce95dc81354094cf99ae2bdeaa7",
+        "size": 103041
+      }
+    ]
+  },
+  "Q2": {
+    "decision": "Conditional ACK to a closed v2 PROTECTION_CHECKPOINT_VERIFIED rule appended by Claude private Store/journal method after the genuine protection checkpoint event in the SAME original FULL. A checkpoint status, coroutine return or supplied proof is not completion authority.",
+    "measured": [
+      {
+        "at": "bee store/repos/paper_protection.py:499-548",
+        "fact": "publish_checkpoint authenticates original Source capture, same physical Writer/current fingerprint and original read deadline, then appends actual audit + outbox checkpoint in one transaction. This is the existing insertion point; retain the real outbox event ID rather than discard it."
+      },
+      {
+        "at": "bee store/repos/paper_protection.py:391-461, 551-580",
+        "fact": "Canonical Cover, original fill/plan/first-fill/boot/deadline and predecessor checks exist, but VERIFIED is not independently joined there to the actual current Saved working stop. Replay authenticates checkpoint event/audit and predecessor."
+      },
+      {
+        "at": "bee store/repos/paper_protection.py:253-288, 419, 521; sys/service/paper_protection.py:252-296",
+        "fact": "_capture_protection_origin requires exactly one still-pending PROTECT_FILL. Reusing it unchanged for historical checkpoint verification or continued protection after completion creates a circular dependency. protect_primary returns no durable effect receipt."
+      },
+      {
+        "at": "nf paper_recovery.py:199, 286-287, 432-529",
+        "fact": "S9 refuses pending effects/pending protection identities. Existing nonflat predicates supply useful actual Saved stop/request/position/fill equality semantics; these remain DATA checks, not completion authority."
+      }
+    ],
+    "required_durable_join": [
+      "Exact original debt publication ID, event ordinal, dispatch key, saved sequence and PROTECT_FILL effect index/kind; genuine positive fills only. Preserve other undisposed effect kinds and all existing H1 rules. No no-fill synthetic protection completion.",
+      "Exact checkpoint event ID + audit/outbox sequence + canonical Cover digest/predecessor, scope/trade and original first-fill/boot/approved stop. Checkpoint precedes completion within the same caller-held FULL; replay verifies both at their actual positions, not against a future head.",
+      "Original same-Store/same-Writer Source witness and current immutable Saved lineage rechecked under the original deadline. For VERIFIED: actual OPEN_PROTECTED Cover; actual live ACKED native stop, matching client/algo IDs, full request and original approved stop, opposite side and complete current known position coverage; exact fill/position joins and no unresolved reducing/cancel/emergency work for that closure. Reuse the original native algorithms, never a donated Guard boolean.",
+      "Strict replay reconstructs the same completion from real checkpoint and Saved facts. Duplicate identities are idempotent only after exact equality. Wrong checkpoint/trade/key, stale Saved, partial coverage, unknown or pending work refuse and preserve debt.",
+      "The current stage1 receipt closes a whole debt. Add the new rule only where every other effect has a genuine permitted discharge; do not silently remove PROTECT_FILL from a mixed debt or claim unhandled effects are closed."
+    ],
+    "mandatory_root_change": "Separate historical original fill/plan/Saved provenance lookup from pending-debt admission. Initial protection acquisition must still require an outstanding genuine PROTECT_FILL; checkpoint replay and authenticated ongoing protection must validate historical origin plus exact current trade/checkpoint predecessor after that debt is completed. A generic loosening of _capture_protection_origin is not acceptable.",
+    "flat_outcome": "VERIFIED rule covers actual protected nonflat state only. Genuine FLAT completion needs a separately closed rule/explicit variant joined to zero actual Saved position, actual reducing fills and completed cancel/cleanup; keep FLAT debt OPEN until implemented. Never rename FLAT as VERIFIED.",
+    "currentness": "A historical first-fill completion is not permanent present coverage. Later trigger/cancel/failure must update the durable protection checkpoint/debt. S9 still requires current exact census/coverage and no unresolved work; do not bypass its pending predicates.",
+    "private_handoff_contract": "Root checkpoint publisher supplies only exact original pending checkpoint event identity inside its original FULL. Claude private Store/journal completion derives the closed proof from actual rows/Source and appends completion; it must not accept caller verdicts. Proposed ABI is a contract to finalize in owned files, not an existing implemented method.",
+    "owners": {
+      "Root": [
+        "store/repos/paper_protection.py historical-vs-pending lookup and checkpoint publisher exact hook",
+        "native protection Source/records lifecycle and original proof predicates"
+      ],
+      "Claude": [
+        "paper_risk.py v2 schema/replay/completion index",
+        "private PaperRepository method and defining metadata",
+        "paper_primary_effects.py receiver integration as necessary"
+      ]
+    },
+    "acceptance_open": [
+      "pre-S9 protection admission and same-boot/restart lifecycle",
+      "QUERY-learned fill origin/first-fill handling (Q1, not decided here)",
+      "genuine protected/flat completion + corruption/duplicate/reopen controls",
+      "all required runtime/phase acceptance"
+    ]
+  },
+  "Q7": {
+    "decision": "Root owns a source-authenticated native protection event receiver using the existing ProtectionDesk/Guard/domain contracts. Claude owns MARKET window capture, replay-indexed consumption and cursor accounting. The receiver is currently missing; retaining typed cursor debt is correct until integrated.",
+    "measured": [
+      {
+        "at": "bee adapters/paper/venue.py:511-556",
+        "fact": "OrderEvents, including stop children, are emitted before changed AlgoEvents in one Saved event window. Earlier stream delivery of the parent AlgoEvent is not a valid prerequisite for owner discovery."
+      },
+      {
+        "at": "bee trader_domain/paper_ports.py:483-531; venue_core.py:343-345",
+        "fact": "Actual Saved native_facts associates child normal order with its conditional parent via child_order_id and actual dispatch context. Saved invariant joins child request client ID to parent algo request client ID."
+      },
+      {
+        "at": "bee execution/protection.py:1397-1447",
+        "fact": "Existing on_fills and on_algo_event process original trade/algo machines and checkpoint. on_algo_event can return for a mismatched client or invalid evidence, so return None alone is not a processing receipt. There is no existing on_order_event method."
+      },
+      {
+        "at": "bee trader_domain/exec_machine.py:1641 onward; execution/protection.py:1008-1101,1328-1357",
+        "fact": "Existing AlgoEngineEvidence binds triggered algo child ID, stream/query source and cumulative order evidence. Original Desk read-first verification/close reconciliation provides actual position/order/algo reads. Reuse these contracts; do not create a second execution machine."
+      }
+    ],
+    "minimal_receiver_contract": [
+      "Authenticate the original immutable Saved transition + event ordinal, scope/book/venue/instrument, actual protection dispatch purpose/key, exact parent algo/client ID and child order ID, and owned trade Cover. Use Saved native parent/child facts even if its AlgoEvent appears later. Unknown/unowned/conflicting observations remain typed cursor debt.",
+      "Deliver genuine AlgoEvent through original Desk.on_algo_event after exact owner validation. Deliver actual child order evidence through original AlgoEngineEvidence/Desk reconciliation and actual reducing fills through on_fills, with trade-ID/fill-ID dedup. A narrow Desk adapter may expose that existing machine path; do not fabricate PRIMARY observations, parent events, ACKs or H1 reservation closure.",
+      "Retain a Source-owned event capture/task with original deadline and lifetime. Do not await protection while original PRIMARY/MARKET repository admission or venue resources are held: existing protection can reacquire them. Release original operation resources, run the registered protection owner, then revalidate physical head/window before cursor action. Failure/timeout retains durable debt and actual task-retirement obligations.",
+      "Persist a strict protection-owned consumption receipt keyed by (scope, transition_event_id, event_ordinal), joining exact event bytes/Saved lineage, owned dispatch/trade and the actual durable checkpoint/processed state. Prefer checkpoint and consumption in the same original FULL. Replay derives it from actual rows; raw method return or RAM membership is insufficient.",
+      "Claude cursor accounting must require each event in the contiguous prefix to have its genuine original owner receipt (or existing explicitly permitted PRIMARY query coverage). A validated protection-consumed branch is a narrow explicit amendment to R4 section 3.2, which presently disallows skipping any AlgoEvent. Do not broadly permit AlgoEvent skips; do not advance over an unresolved hole merely because later PRIMARY events were journaled.",
+      "Processing a real rejection/trigger/failure may be durably consumed while escalation/protection debt remains. Keep event-consumption separate from Q2 effect completion: only genuine protection coverage/flat proof closes PROTECT_FILL. Terminal child events never donate a flat position or reservation release."
+    ],
+    "owners": {
+      "Root": [
+        "sys/service/paper_protection.py and paper_protection_source.py receiver/capture lifecycle",
+        "store/repos/paper_protection.py checkpoint-consumption join",
+        "execution/protection.py only a precisely claimed thin original-machine adapter if needed"
+      ],
+      "Claude": [
+        "MARKET Source reception/witness and window coordination",
+        "Store/journal durable consumption replay index and exact receipts",
+        "contiguous cursor ACK/accounting integration"
+      ]
+    },
+    "acceptance_open": [
+      "actual source-owned protection event receiver and private Store handoff ABI",
+      "same-window child-before-parent, repeated window/restart, foreign event, rejection/escalation, stale Saved and partial-prefix controls",
+      "native filled chain and complete stage/S9 acceptance"
+    ]
+  },
+  "execution": {
+    "source_edits": false,
+    "tests_or_product_imports": false,
+    "router_or_image_actions": false,
+    "new_gate": false,
+    "evidence_only": true,
+    "notes": [
+      "A bounded read range exceeded one file length and was corrected with min(length); no source/evidence mutation from that read failure. A guessed stage1 module path was absent; actual Git metadata located sys/service/paper_primary_effects.py before reading."
+    ]
+  }
+}

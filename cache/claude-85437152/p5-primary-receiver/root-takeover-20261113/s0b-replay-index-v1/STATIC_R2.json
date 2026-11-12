@@ -1,0 +1,46 @@
+[
+  {
+    "rel": "src/trader/store/repos/paper_risk.py",
+    "args": [
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\src\\trader\\store\\repos\\paper_risk.py"
+    ],
+    "exit": 0,
+    "output": "1 file left unchanged\n"
+  },
+  {
+    "rel": "src/trader/store/repos/paper_risk.py",
+    "args": [
+      "check",
+      "--stdin-filename",
+      "src/trader/store/repos/paper_risk.py",
+      "-"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "rel": "src/trader/store/repos/paper.py",
+    "args": [
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\src\\trader\\store\\repos\\paper.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted\n"
+  },
+  {
+    "rel": "src/trader/store/repos/paper.py",
+    "args": [
+      "check",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 1,
+    "output": "private-member-access: Private member accessed: `_effect_index_state`\n    --> src\\trader\\store\\repos\\paper.py:2618:17\n     |\n2616 |         except BaseException:\n2617 |             if self._risk is not None:\n2618 |                 self._risk._effect_index_state = \"UNTRUSTED\"\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2619 |                 self._risk._consuming_sequence = None\n2620 |             raise\n     |\n\nprivate-member-access: Private member accessed: `_consuming_sequence`\n    --> src\\trader\\store\\repos\\paper.py:2619:17\n     |\n2617 |             if self._risk is not None:\n2618 |                 self._risk._effect_index_state = \"UNTRUSTED\"\n2619 |                 self._risk._consuming_sequence = None\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2620 |             raise\n     |\n\ntoo-many-statements: Too many statements (53 > 50)\n    --> src\\trader\\store\\repos\\paper.py:2681:9\n     |\n2679 |         return cast(\"type[object]\", _protection_store_operation(\"protection_cover_kind\")(self))\n2680 |\n2681 |     def _consume(self, writer: WriterConnection) -> None:  # noqa: C901, PLR0912 -- Preserve original replay branches and add authen\u2026\n     |         ^^^^^^^^\n2682 |         journal = self._risk\n2683 |         try:\n     |\n\nprivate-member-access: Private member accessed: `_begin_effect_replay`\n    --> src\\trader\\store\\repos\\paper.py:2685:17\n     |\n2683 |         try:\n2684 |             if journal is not None:\n2685 |                 journal._begin_effect_replay(writer, self._after)\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2686 |             while events := read_events(writer, after=self._after, limit=_BATCH):\n2687 |                 for event in events:\n     |\n\nprivate-member-access: Private member accessed: `_enter_effect_event`\n    --> src\\trader\\store\\repos\\paper.py:2689:25\n     |\n2687 |                 for event in events:\n2688 |                     if journal is not None:\n2689 |                         journal._enter_effect_event(writer, event.sequence)\n     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2690 |                     try:\n2691 |                         if event.kind == _KIND:\n     |\n\nprivate-member-access: Private member accessed: `_finish_effect_event`\n    --> src\\trader\\store\\repos\\paper.py:2730:29\n     |\n2728 |                             self._configuration_event(writer, event)\n2729 |                         if journal is not None:\n2730 |                             journal._finish_effect_event(writer, event)\n     |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2731 |                         self._after = event.sequence\n2732 |                     finally:\n     |\n\nprivate-member-access: Private member accessed: `_consuming_sequence`\n    --> src\\trader\\store\\repos\\paper.py:2734:29\n     |\n2732 |                     finally:\n2733 |                         if journal is not None:\n2734 |                             journal._consuming_sequence = None\n     |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2735 |             if self._risk is not None:\n2736 |                 self._risk.check_complete(writer)\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> src\\trader\\store\\repos\\paper.py:2738:17\n     |\n2736 |                 self._risk.check_complete(writer)\n2737 |             if self.financial is not None and self._unpublished:\n2738 |                 raise AuditIntegrityError(\"PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2739 |             if self._risk_publication is not None and (\n2740 |                 self._financial_cut is None\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> src\\trader\\store\\repos\\paper.py:2744:17\n     |\n2742 |                 != sha256(encode_financial(self._financial_cut)).hexdigest()\n2743 |             ):\n2744 |                 raise AuditIntegrityError(\"PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2745 |             if journal is not None:\n2746 |                 journal._complete_effect_replay(writer, self._after)\n     |\n\nprivate-member-access: Private member accessed: `_complete_effect_replay`\n    --> src\\trader\\store\\repos\\paper.py:2746:17\n     |\n2744 |                 raise AuditIntegrityError(\"PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED\")\n2745 |             if journal is not None:\n2746 |                 journal._complete_effect_replay(writer, self._after)\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2747 |         except BaseException:\n2748 |             if journal is not None:\n     |\n\nprivate-member-access: Private member accessed: `_effect_index_state`\n    --> src\\trader\\store\\repos\\paper.py:2749:17\n     |\n2747 |         except BaseException:\n2748 |             if journal is not None:\n2749 |                 journal._effect_index_state = \"UNTRUSTED\"\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2750 |             raise\n2751 |         finally:\n     |\n\nprivate-member-access: Private member accessed: `_consuming_sequence`\n    --> src\\trader\\store\\repos\\paper.py:2753:17\n     |\n2751 |         finally:\n2752 |             if journal is not None:\n2753 |                 journal._consuming_sequence = None\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2754 |\n2755 |     def _primary_observed_saved(\n     |\n\nFound 12 errors.\n"
+  }
+]

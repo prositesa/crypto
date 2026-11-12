@@ -1,0 +1,22 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_paper_native_issuer.py
+.........................Timeout (0:02:00)!
+Thread 0x000072473ba71380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 570 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2061 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 2118 in native_paper_projection
+  File "/work/src/trader_domain/risk_ceilings.py", line 1539 in __post_init__
+  File "<string>", line 5 in __init__
+  <invalid frame>
+............Timeout (0:02:00)!
+Thread 0x000072473ba71380 [python] (most recent call first):
+  File "<string>", line 3 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+...                                 [100%]
+40 passed in 1056.98s (0:17:36)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T18:21:58.778832+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 132544, "steps": {"snapshot": {"exit": 0, "seconds": 214.2, "tail": "{\"files\": 2567, \"directories\": 203, \"skipped\": 0}", "files": 2567, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 4.7, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 1061.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 40}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

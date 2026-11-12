@@ -1,0 +1,13 @@
+diff --git a/tests/unit/deploy/test_brain_worker_parent_death.py b/tests/unit/deploy/test_brain_worker_parent_death.py
+index ada0af2b1..944ddb00f 100644
+--- a/tests/unit/deploy/test_brain_worker_parent_death.py
++++ b/tests/unit/deploy/test_brain_worker_parent_death.py
+@@ -362,7 +362,7 @@ def _scenario(  # noqa: C901, PLR0912, PLR0915 -- One owned-process lifecycle.
+                     if lost_birth:
+                         _missing_children_list()
+                     children = Path(f"/proc/self/task/{os.getpid()}/children").read_text(
+-                        encoding="ascii"
++                        encoding="utf-8"
+                     )
+                 except FileNotFoundError:
+                     children = None

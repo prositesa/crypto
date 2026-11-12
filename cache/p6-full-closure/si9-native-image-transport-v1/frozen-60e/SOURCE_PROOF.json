@@ -1,0 +1,188 @@
+{
+  "source_parent": "5345e3b35e4889b2d306df780dfe495978e0a531",
+  "source_files": {
+    "scripts/linux_gate.py": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+    "scripts/linux_si9_root_control.py": "6a71b4962619543aa6c0322b9e2046716d2859468cbfb1242cde6511416f615f",
+    "tests/unit/scaffold/test_linux_gate_router.py": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "290cedb23166db4e7a705efff4a8cd897baa9bb0025ff7f183319535c345bfaa"
+  },
+  "source_patch_sha256": "407a9f1c447a344e158cecf295fa4e35c19893384709fee62a651ac3aeeb1d91",
+  "public_supplier_ea89_exact": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": "1c54b3cd9a74a13f24a8fd88a9d58f0800347be6553f30aae42788e56f9cec0e",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "protected": {
+    "name": "deploy/router/bootstrap.toml",
+    "git_metadata_only": "",
+    "physical_access": false
+  },
+  "strict_statics": {
+    "ruff": {
+      "exit": 0,
+      "receipt_sha256": "8a388961a1bf3a2f0336d988542569076c0d068f6b97dbdcfbd5cfc5e0a8a0c8"
+    },
+    "format": {
+      "exit": 0,
+      "receipt_sha256": "354e1f49c6bce154993cd82490dc5c5e0abdf3868a5bea856f4178bea745682e"
+    },
+    "mypy": {
+      "exit": 0,
+      "receipt_sha256": "d673789f653e89f01cb0240a6a22911cad3fa65ae7a99809b52805e48076de32"
+    }
+  },
+  "ast": {
+    "base": "f9d607fc0dc15fea2d7f17c4ee17afb86914f405",
+    "proof": {
+      "scripts/linux_gate.py": {
+        "changed_existing": [
+          "RouterJob",
+          "job_document",
+          "load_job",
+          "_router_root_control",
+          "root_control_findings",
+          "_parser",
+          "_router_job_of"
+        ],
+        "added": [
+          "_DerivativeControl",
+          "_derivative_control",
+          "_si9b_derivative_inputs",
+          "_read_si9b_derivative_inputs",
+          "_derivative_findings"
+        ],
+        "unchanged_existing": 257
+      },
+      "scripts/linux_si9_root_control.py": {
+        "changed_existing": [
+          "main"
+        ],
+        "added": [
+          "_derivative_canonical",
+          "_derivative_id",
+          "_derivative_identity",
+          "derivative_inputs",
+          "derivative_context",
+          "_derivative_live",
+          "_derivative_hash",
+          "_DerivativeFiles",
+          "_derivative_sources",
+          "_derivative_source_hashes",
+          "_derivative_child",
+          "_derivative_data",
+          "_derivative_output",
+          "_derivative_builder_valid",
+          "_derivative_output_valid",
+          "derivative_findings",
+          "_derivative_parent",
+          "_derivative_fork_entry",
+          "run_derivative"
+        ],
+        "unchanged_existing": 53
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "changed_existing": [],
+        "added": [
+          "test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path",
+          "test_derivative_inputs_never_expand_another_job",
+          "test_derivative_requires_inputs_and_refuses_legacy_acceptance",
+          "test_derivative_local_symlink_is_refused_before_open",
+          "test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest",
+          "test_derivative_judge_rechecks_current_public_source"
+        ],
+        "unchanged_existing": 150
+      },
+      "tests/unit/scaffold/test_linux_si9_root_control.py": {
+        "changed_existing": [],
+        "added": [
+          "derivative_fixture",
+          "test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance",
+          "test_derivative_inputs_refuse_open_or_nonphysical_data",
+          "test_derivative_judge_refuses_each_changed_join",
+          "test_derivative_destination_joins_run_inode_and_root_input",
+          "test_derivative_held_files_reject_replacement_and_never_delete_it",
+          "test_derivative_final_read_keeps_the_original_expired_kernel_timer",
+          "test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess"
+        ],
+        "unchanged_existing": 74
+      }
+    },
+    "selectors": [
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_inputs_never_expand_another_job",
+        "cases": 6,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_requires_inputs_and_refuses_legacy_acceptance",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_local_symlink_is_refused_before_open",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_judge_rechecks_current_public_source",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_inputs_refuse_open_or_nonphysical_data",
+        "cases": 7,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_judge_refuses_each_changed_join",
+        "cases": 16,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_destination_joins_run_inode_and_root_input",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_held_files_reject_replacement_and_never_delete_it",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_final_read_keeps_the_original_expired_kernel_timer",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess",
+        "cases": 1,
+        "status": "UNRUN"
+      }
+    ],
+    "new_cases": 39,
+    "collector_note": "An initial nonexecuting collector used literal_eval on parameter payloads containing stat constants and failed before writing any proof. Corrected collector counts literal AST list elements, never evaluates payloads/imports."
+  },
+  "runtime": "UNRUN: no tests/imports/image/native/SSH/Docker executed by transport author",
+  "review": "PENDING same integrated source review",
+  "unchanged_route_b": "53 existing Root-control function/class ASTs exact; original acceptance/oracle unchanged; main dispatch extends only distinct derivative case",
+  "failed_proof_preparation": "Prior metadata command refused malformed leading-space exclusion pathspec before any proof output; corrected exact :(exclude) syntax, no source/read scope change."
+}

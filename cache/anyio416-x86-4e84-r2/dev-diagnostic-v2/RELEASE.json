@@ -1,0 +1,60 @@
+{
+  "scope": "One failed DEV dry-run diagnosis, no install/full resolution/lock adoption",
+  "prior_failed_resolution": "10f786489af8876dbe2aa4f7866ce9094f9f67d5c7a9f7867ade8b2c79eb6979",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "original_inputs": {
+    "scripts/lock.py": {
+      "bytes": 55848,
+      "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+      "git_blob": "0205b4da06e932bb7262dbe7c4d778173fd61f7d"
+    },
+    "pyproject.toml": {
+      "bytes": 41197,
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "git_blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf"
+    },
+    "requirements.lock": {
+      "bytes": 8721,
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "git_blob": "787bb6e9c7b97493082bec3f894b3e64fa9553d3"
+    },
+    "requirements-dev.lock": {
+      "bytes": 13986,
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "git_blob": "b9d15d2b3e85f21edc682e904c0fd47634b9f13d"
+    },
+    "deps/locks/core.lock": {
+      "bytes": 5152,
+      "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "git_blob": "4a405b63b9802373433d12060c78a2775551abb4"
+    },
+    "deps/locks/dash.lock": {
+      "bytes": 3573,
+      "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+      "git_blob": "8091f3ab19b8ce3c7194c51721f5d62f0643fb6d"
+    },
+    "deps/locks/shim.lock": {
+      "bytes": 6040,
+      "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+      "git_blob": "d5d217b3f2c796b3331c706b5f52395180cd1a80"
+    },
+    "deps/locks/harness.lock": {
+      "bytes": 2681,
+      "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+      "git_blob": "f816303403beb263ddc594ba64da2af8a42f25e1"
+    },
+    "deps/locks/ctl.lock": {
+      "bytes": 1717,
+      "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+      "git_blob": "db8a29317aa7d080d5e03f720110c231c44c3e5d"
+    },
+    "deps/locks/lab.lock": {
+      "bytes": 2097,
+      "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+      "git_blob": "8e18e98aff27d83a359d979ecf2b7672481c5b8d"
+    }
+  },
+  "network_proof": "d5816fdeb51c476b34966d47f8ee7c39c9cdf2a8b767e489fe27ddf54c792148",
+  "observation_change": "Only the actual failed DEV union; successful isolated Ruff and earlier per-group work are not independently replayed. Original resolve_command with quiet removed to retain actual pip explanation. All other version constraints and cutoff remain.",
+  "bound_seconds": 200
+}

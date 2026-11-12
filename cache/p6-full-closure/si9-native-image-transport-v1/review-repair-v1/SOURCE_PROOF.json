@@ -1,0 +1,173 @@
+{
+  "review_source": "60e0896b13fae89bb21b88bd97d6e6f29c2a4b03",
+  "review_sha256": "b381c472fefe9346c7b65ff3b964d2f5d383ec91b96ad886a61e89dd2bee8191",
+  "source_files": {
+    "scripts/linux_gate.py": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+    "scripts/linux_si9_root_control.py": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+    "tests/unit/scaffold/test_linux_gate_router.py": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798"
+  },
+  "repair_patch_sha256": "dca31c96df29ac6a4c41be18c8daf052ad20f6f21fd317e8067dfae9d889dffe",
+  "AST": {
+    "base": "60e0896b13fae89bb21b88bd97d6e6f29c2a4b03",
+    "proof": {
+      "scripts/linux_gate.py": {
+        "sha256": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+        "changed_existing": [],
+        "added": [],
+        "unchanged_existing": 269,
+        "byte_held": true
+      },
+      "scripts/linux_si9_root_control.py": {
+        "sha256": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+        "changed_existing": [
+          "_derivative_output",
+          "run_derivative"
+        ],
+        "added": [
+          "_derivative_output_data",
+          "_derivative_retire"
+        ],
+        "unchanged_existing": 71,
+        "byte_held": false
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "sha256": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+        "changed_existing": [],
+        "added": [],
+        "unchanged_existing": 156,
+        "byte_held": true
+      },
+      "tests/unit/scaffold/test_linux_si9_root_control.py": {
+        "sha256": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798",
+        "changed_existing": [],
+        "added": [
+          "actual_derivative_output",
+          "test_derivative_output_reads_actual_held_bytes_and_receipt",
+          "test_derivative_output_refuses_actual_custody_or_receipt_change",
+          "test_derivative_output_rejects_replacement_after_actual_hash",
+          "test_derivative_terminal_decision_follows_actual_non_timer_closes",
+          "test_derivative_cleanup_failure_preserves_original_error_and_never_retries",
+          "test_derivative_failed_body_retires_actual_original_child"
+        ],
+        "unchanged_existing": 82,
+        "byte_held": false
+      }
+    },
+    "new_selectors": [
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_reads_actual_held_bytes_and_receipt",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_refuses_actual_custody_or_receipt_change",
+        "cases": 6,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_rejects_replacement_after_actual_hash",
+        "cases": 1,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_terminal_decision_follows_actual_non_timer_closes",
+        "cases": 2,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_cleanup_failure_preserves_original_error_and_never_retries",
+        "cases": 4,
+        "status": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_failed_body_retires_actual_original_child",
+        "cases": 1,
+        "status": "UNRUN"
+      }
+    ],
+    "new_cases": 15,
+    "prior39": "AST exact and UNRUN; not replayed",
+    "total_new_since_original": 54
+  },
+  "statics": {
+    "scripts/linux_gate.py:ruff": {
+      "receipt": "static-r2/ruff.json",
+      "sha256": "8a388961a1bf3a2f0336d988542569076c0d068f6b97dbdcfbd5cfc5e0a8a0c8",
+      "exit": 0
+    },
+    "scripts/linux_gate.py:format": {
+      "receipt": "static-r2/format.json",
+      "sha256": "354e1f49c6bce154993cd82490dc5c5e0abdf3868a5bea856f4178bea745682e",
+      "exit": 0
+    },
+    "scripts/linux_gate.py:mypy": {
+      "receipt": "static-r2/mypy.json",
+      "sha256": "d673789f653e89f01cb0240a6a22911cad3fa65ae7a99809b52805e48076de32",
+      "exit": 0
+    },
+    "scripts/linux_si9_root_control.py:ruff": {
+      "receipt": "review-repair-v1/static-r2/ruff.json",
+      "sha256": "71439bb40f0218c06fd2dc2b668f77d82e6fc263558cf44757e850dac35af78b",
+      "exit": 0
+    },
+    "scripts/linux_si9_root_control.py:format": {
+      "receipt": "review-repair-v1/static-r2/format.json",
+      "sha256": "56612a900bd9c2c4a0afa6a6ee5d65697ab1a28ddb51b980673c70806f7c664c",
+      "exit": 0
+    },
+    "scripts/linux_si9_root_control.py:mypy": {
+      "receipt": "review-repair-v1/static-r2/mypy.json",
+      "sha256": "ab39c5278c37e7c8be7081636e80b0c1a393c56e1277f4870c81d453755ed51c",
+      "exit": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py:ruff": {
+      "receipt": "static-r2/ruff.json",
+      "sha256": "8a388961a1bf3a2f0336d988542569076c0d068f6b97dbdcfbd5cfc5e0a8a0c8",
+      "exit": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py:format": {
+      "receipt": "static-r2/format.json",
+      "sha256": "354e1f49c6bce154993cd82490dc5c5e0abdf3868a5bea856f4178bea745682e",
+      "exit": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py:mypy": {
+      "receipt": "static-r2/mypy.json",
+      "sha256": "d673789f653e89f01cb0240a6a22911cad3fa65ae7a99809b52805e48076de32",
+      "exit": 0
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py:ruff": {
+      "receipt": "review-repair-v1/static-r3/ruff.json",
+      "sha256": "0cc93bed1bf87cccf43b87e88f2b169cab46c6fe1483fbb4d0a6a28d12acacc9",
+      "exit": 0
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py:format": {
+      "receipt": "review-repair-v1/static-r3/format.json",
+      "sha256": "719b0e1661762670abf28af53b25b0e0a89eaa696b07605431f132a7bd368485",
+      "exit": 0
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py:mypy": {
+      "receipt": "review-repair-v1/static-r3/mypy.json",
+      "sha256": "49737a9a21af33c793097e6f363c8d54e7c152ad0810d583f43c534f3269fdc8",
+      "exit": 0
+    }
+  },
+  "supplier_ea89_exact": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": "1c54b3cd9a74a13f24a8fd88a9d58f0800347be6553f30aae42788e56f9cec0e",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "protected_name": {
+    "name": "deploy/router/bootstrap.toml",
+    "metadata": "ABSENT",
+    "physical_access": false
+  },
+  "original_retire_route_b": "AST exact; derivative-only terminal helper invokes original physical owner",
+  "terminal_contract": "Original non-timer FD/child cleanup then SAME timer live/remaining check then exactly one timer close. Report returns afterward; primary failure object retained with cleanup debt/chain. No reset/rawclock/retry.",
+  "runtime": "All54UNRUN; Windows no tests, no native/image/SSH/Docker",
+  "old_source_qualification": "Root current60e pregate is immutable old-source evidence only; successor current qualification required"
+}

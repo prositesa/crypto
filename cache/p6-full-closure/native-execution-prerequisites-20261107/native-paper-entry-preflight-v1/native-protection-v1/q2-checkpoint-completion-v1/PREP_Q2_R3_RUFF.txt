@@ -1,0 +1,12 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\store\test_paper_protection_checkpoint.py:157:78
+    |
+155 |     )
+156 |     image = protection._CheckpointImage(
+157 |         trade, key.intent_id, "FLAT" if triggered else "VERIFIED", algo, (), False
+    |                                                                              ^^^^^
+158 |     )
+159 |     return NativeCoverData(image, record, fills)
+    |
+
+Found 1 error.

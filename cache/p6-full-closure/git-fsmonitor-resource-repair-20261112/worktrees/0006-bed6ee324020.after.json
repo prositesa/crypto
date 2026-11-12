@@ -1,0 +1,162 @@
+{
+  "config_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.6779360999935307,
+    "stderr": "",
+    "stdout": ""
+  },
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.6293872999958694,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 1,
+    "seconds": 0.2415620999818202,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is not watching 'C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO'\n"
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.2468302999914158,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO'\n"
+  },
+  "effective_after": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+      "config",
+      "--get",
+      "core.fsmonitor"
+    ],
+    "exit": 0,
+    "seconds": 0.3368355000275187,
+    "stderr": "",
+    "stdout": "false\n"
+  },
+  "effects": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+        "fsmonitor--daemon",
+        "stop"
+      ],
+      "exit": 0,
+      "seconds": 0.6793705000018235,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "explicit_core_fsmonitor_before": [],
+  "identity_after": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\CRYPTO7",
+    "git_dir_id": [
+      6829146060074517327,
+      3377699722647953
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.26095220001298003,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/CRYPTO7\nC:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO\n"
+    },
+    "registered_path": "C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO",
+    "resolved_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+    "root_id": [
+      6829146060074517327,
+      1125899909909272
+    ]
+  },
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\CRYPTO7",
+    "git_dir_id": [
+      6829146060074517327,
+      3377699722647953
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.17460830000345595,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/CRYPTO7\nC:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO\n"
+    },
+    "registered_path": "C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO",
+    "resolved_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+    "root_id": [
+      6829146060074517327,
+      1125899909909272
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO",
+      "HEAD f858211e1cf17da2c456a489852e814e909d43f6",
+      "branch refs/heads/codex/p5-report-wait-key"
+    ],
+    "key": "c:\\users\\nsdaa\\.codex\\worktrees\\p6-status-intent\\crypto",
+    "path": "C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO"
+  },
+  "status": "DISABLED_AND_OWN_DAEMON_STOPPED"
+}

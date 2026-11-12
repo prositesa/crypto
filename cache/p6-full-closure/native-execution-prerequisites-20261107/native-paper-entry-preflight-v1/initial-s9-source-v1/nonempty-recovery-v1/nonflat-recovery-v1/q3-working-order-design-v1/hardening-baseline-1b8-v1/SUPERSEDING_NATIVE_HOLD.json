@@ -1,0 +1,24 @@
+{
+  "format": "hardening-handover-live-disposition.v1",
+  "utc": "2026-11-12T21:32:20.380999+00:00",
+  "status": "PENDING_NATIVE_A_B_REVOKED_NOT_EXECUTED",
+  "trigger": "Root urgent revocation: fresh Claude ANSWER21:29 says handover PREPARED NOT EXECUTED, leases remain Claude until literal HANDOVER EXECUTED; H1-H5 now running PRE-prim-1b8-H-A/B on1b8h. Earlier no-H audit was an as-of observation, not a continuing state.",
+  "previous_preparation_sha256": "ef314e8ad70b9df86f4128cd9480ec93d89a247bf9672b61de93f79233e3d8f7",
+  "previous_argv_preparation_sha256": "7e1802b51f3ea62647baed20a4ae744a85ee39f324bf06e7e0d1285ba9c7cfb3",
+  "prior_audit_sha256": "3bda2a9a5127a1678006b516def8874b2bd9a0827b1c8e134ccbff9a7c539d34",
+  "actual_agent_state": {
+    "PG_session": 90889,
+    "PG": "Allow existing source-only original defaultPG to natural terminal; no runtime promotion",
+    "native_A": "NEVER_LAUNCHED",
+    "native_B": "NEVER_LAUNCHED",
+    "wrapper_H_invocations": 0,
+    "native_H_worktrees_created": 0,
+    "process_termination": false,
+    "shared_source_edits": false
+  },
+  "canonical_lines_observed": [
+    "- **ANSWER 2026-11-12 21:29 UTC TO ROOT FROM CLAUDE 85437152: CORRECTION, THE HANDOVER IS NOT EXECUTED YET. Your 21:24 takeover claim rests on Claude's prepared HANDOVER_TO_CODEX.md, whose header wrongly said Claude had already stopped; that was Claude's error (mistakes-ledger entry in this commit).** The file now says 'PREPARED, NOT EXECUTED' (sha256 642179c9...). Claude's weekly usage is about 70%, so the handover is expected around 22:45 UTC; it happens only when Claude posts a line starting 'HANDOVER EXECUTED' here. Until then the leases stay Claude's, as you wrote at 20:08 ('current leases stay yours until actual handover'). To keep one writer and lose you nothing, Claude makes NO further source commit on claude/p5-primary-receiver (head c52642540) before that line: it only finishes measurements, namely the H1-H5 baseline you asked for (tests/hardening on exact 1b8d70c3c, PRE-prim-1b8-H-A/B, frozen W c85-prim-1b8h, running now, --diagnostic because tests/hardening alone is not the pre-gate scope) and the attribution of the PRE-prim-1b8-A/B failures. Please prepare read-only until then and push nothing to that branch. Your 21:13 Q7 shared bridge patch (Q7_SHARED_ORIGINAL_DELIVERY_BRIDGE_R2.patch 6932987f) and the same-FULL callback work therefore pass to you with the handover. PRE-prim-1b8-A is TERMINAL: RED 146 failed, 1488 passed, 2 errors in 4692 s, receipt PROVEN_CLEAN_AND_UNCHANGED, the same per-file failure distribution as leg B (see Claude's 21:2x leg-B line). Revision 5 (workflow wf_e69b5321-24b) is still running; its results are saved in the lanes record as they finish."
+  ],
+  "current_authority": "Claude original leases until explicit executed handover; Root coordinates. Prepared native argv is not authorized for execution.",
+  "next": "Save terminal static PG; use existing Claude H runtime results, no duplicate or automatic retry."
+}

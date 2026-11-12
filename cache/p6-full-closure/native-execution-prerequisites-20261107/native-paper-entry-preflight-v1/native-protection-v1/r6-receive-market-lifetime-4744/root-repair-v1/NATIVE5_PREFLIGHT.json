@@ -1,0 +1,100 @@
+{
+  "format": "native-market-retirement-five-source-preparation.v1",
+  "utc": "2026-11-12T21:51:50.399800+00:00",
+  "status": "SELECTORS_PREPARED_COHERENT_SOURCE_REQUIRED_NO_RUNTIME_RELEASE",
+  "repair_source": "046a96bea1daf18e675ac2256f14bd3e7cdb916b",
+  "source_inputs": {
+    "src/trader/sys/service/paper_protection.py": "94dd223ddcb3eff60bac1f671cb3f8be23461331eab1b34ccc84b03243c42742",
+    "tests/unit/service/test_native_protection_market_retirement.py": "89686b5dc0a13791ae1444a63ea422499330b3b1ba705ca544fd17cdf7d89c98"
+  },
+  "independent_review_sha256": "cdb40adabe18c8a90c07f09c47677e499224ce387cb7a11c0a4e388ccf1d81c0",
+  "literal_functions": 4,
+  "literal_cases": 5,
+  "selector_sha256": "df44fd074dcf653c4ba0e0cdbce4d28db8722e3a0ef365cb25920ee0a4585571",
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_protection_market_retirement.py::test_repeated_observer_cancellation_cannot_release_child_cleanup",
+      "function_ast_sha256": "ec2101af0017af08687b5be3cb0fb4eccbb576d67a61104bf65d86fdf7eced7a",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_protection_market_retirement.py::test_child_failure_does_not_replace_original_lender_error",
+      "function_ast_sha256": "136ef37abc920ebd32ef6bce46b92df6820b9d80f7e2a26dad8a8cb9ad8a7909",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_protection_market_retirement.py::test_cancelled_child_must_finish_its_actual_finally",
+      "function_ast_sha256": "b35110926bcdd4d68d6a52198249548bd1734e2a86379f2d75fe0707ab6d1d15",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_protection_market_retirement.py::test_already_finished_child_is_observed_without_restart",
+      "function_ast_sha256": "2ba72bcd7b5310f092953295d84155c5dabccf59e3ae63d4f541e0c1704403a6",
+      "literal_cases": 2,
+      "parameters": [
+        "fails"
+      ]
+    }
+  ],
+  "selector_reserved_request_absent": true,
+  "original_qualifier": {
+    "receipt_path": "_wf/claude-85437152/run_with_receipt.py",
+    "receipt_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "canonical_default_pg_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "outer_public_capture": "Original complete public RAW+Git index metadata before/after; exclude protected NAME before Path/stat/read/hash; no guard relaxation",
+    "known_private_2579_caller": "DOES_NOT_FIT current standalone2578 or primary2581; final coherent count must be measured before any private count-only successor is prepared"
+  },
+  "actual_metadata": {
+    "046a96bea1daf18e675ac2256f14bd3e7cdb916b": {
+      "tree": "f88cf5cbd9261f1b97752d70094212b7be8edd7c",
+      "tracked_metadata": 2578,
+      "expected_public": 2577,
+      "protected_NAME_metadata": "100644 blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+      "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT"
+    },
+    "4744c446b4d7c35f43c442f27c2552589dc62662": {
+      "tree": "8d7a2b3a64b87325e3ea52a2ad7269444a5b3cc4",
+      "tracked_metadata": 2581,
+      "expected_public": 2580,
+      "protected_NAME_metadata": "100644 blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+      "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT"
+    }
+  },
+  "proposed_composition": {
+    "primary": "4744c446b4d7c35f43c442f27c2552589dc62662",
+    "repair": "046a96bea1daf18e675ac2256f14bd3e7cdb916b",
+    "shared_inputs_from_primary": {
+      "src/trader/sys/service/paper_financial_source.py": "239848d99fc5828cc94a46b347a0370e043f69bd89e1c666260b8349644abe1c",
+      "src/trader/sys/service/paper_protection_source.py": "a38ee425e91841442e46069904f1327cf6e47fcdbd11017729ed97283dfa70eb",
+      "src/trader/sys/service/paper_protection_records.py": "da387bd411068380985a5e11969b7768758139004a790f15cade5f0debc73fa7",
+      "src/trader/sys/service/paper_plans.py": "6d0fa6a48cfb632cb89fdd409f6324058dc631ac50990bf6b2ec6bcd259514f2",
+      "src/trader/sys/service/paper_protection.py": "29df394280f9f5e35983dfbad43f59631a86aed18dae7060b49c82ff6902955e"
+    },
+    "execution_head": "NOT_YET_FROZEN_OR_QUALIFIED",
+    "argv": null
+  },
+  "dependency_disposition": {
+    "standalone_repair": "HOLD: repair PFS80647553 lacks _DECLARE_PROTECTION_SOURCE consumed by PPS1683. Source-only deterministic missing API; no actual import exception manufactured. Do not run standalone046a.",
+    "coherent_primary": "PFS239848d9 supplies declaration5809 and ports5811 before importing PPS5813. Root target is coherent primary4744 plus exact repair, or actual reviewed successor.",
+    "known_plans_first_cycle": [
+      "paper_plans62 imports PFS",
+      "PFS5813 imports paper_protection_source",
+      "PPS39 imports paper_protection_records",
+      "records42 imports paper_plans._ENGINE/_original, definitions at121/141 are after the waiting import62"
+    ],
+    "exact_new_test_entry": "The new file directly imports paper_protection, whose source imports PFS before records/PPS. This differs from the known plans-first trigger; this source audit does not assert a measured failure or proven successful import for that entry.",
+    "ownership": "Claude retains shared PFS/cycle attribution until explicit lease acknowledgement; Root requested release. No shared source edit by this preparation."
+  },
+  "required_for_execution": [
+    "Actual coherent frozen head/tree with exact repaired service/test and legitimate shared source dependency repair/disposition",
+    "Current source qualification with exact current count and protected-name policy",
+    "Root explicit bounded runtime release and exclusive .3 availability",
+    "Original845 diagnostic plus unchanged strict summary/source/retirement evidence; physical run removal",
+    "No source extraction/mock module/preloading to evade actual import graph; no native39/20/H replay"
+  ],
+  "runtime": "UNRUN_NO_TEST_IMPORT_NO_WINDOWS_PRODUCT_RUNTIME_NO_NATIVE_SSH",
+  "scope_limit": "These five real asyncio controls validate retained child retirement only; they do not issue financial delivery or ACK/full phase acceptance."
+}

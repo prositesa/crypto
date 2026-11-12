@@ -1,0 +1,85 @@
+{
+  "status": "SOURCE_COMPLETE_STATIC_PASS_RUNTIME_UNRUN",
+  "time_utc": "2026-11-12T13:20:21.374351+00:00",
+  "branch": "codex/p5-startup-readiness-observer",
+  "source_head": "6d40ccd186413e6744002ca1bde59da0c3d54069",
+  "tree": "f05b86fc7b8ef3f59990c9a805908b1d9be96636",
+  "remote_head_verified": "6d40ccd186413e6744002ca1bde59da0c3d54069",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "source_paths": [
+    {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "size": 51414,
+      "sha256": "6b71c69dff47129e5ed7c8df3ee9418d1f45244808da03edff72aaec74439c25",
+      "git_blob_sha256": "6b71c69dff47129e5ed7c8df3ee9418d1f45244808da03edff72aaec74439c25",
+      "git_blob_size": 51414
+    },
+    {
+      "path": "tests/unit/service/paper_startup_observation.py",
+      "size": 5177,
+      "sha256": "862691344f30757f7a8c065561c7daef376eaf9d6850a7d13ff57b8626390ab8",
+      "git_blob_sha256": "862691344f30757f7a8c065561c7daef376eaf9d6850a7d13ff57b8626390ab8",
+      "git_blob_size": 5177
+    },
+    {
+      "path": "tests/unit/service/test_paper_startup_observation.py",
+      "size": 6219,
+      "sha256": "4c416266c7ba47f4515d93e69ac95b39e9f0ee562d6aa38abe99b6893607adf3",
+      "git_blob_sha256": "4c416266c7ba47f4515d93e69ac95b39e9f0ee562d6aa38abe99b6893607adf3",
+      "git_blob_size": 6219
+    }
+  ],
+  "actual_product_source_changed": false,
+  "original_initial_git_sha256": "b3761b281a1a352d5ea4a4e3c19c0dfda7002ec93980b4b34c653a439c1ee3e3",
+  "original_initial_saved_sha256": "b3761b281a1a352d5ea4a4e3c19c0dfda7002ec93980b4b34c653a439c1ee3e3",
+  "source_proof_sha256": "26dfe2ecb2396befa0070db968275bb068f60fb0845a44e4a7674bfa3605f830",
+  "measured_cause_proof_sha256": "1c1869113021a7a319dbdcf89a9c24f2fdaaab963c9156d88a277a2cbf6a6117",
+  "current_static": [
+    {
+      "path": "RUFF_FINAL.json",
+      "sha256": "cb491f3fcb69e5053c2d50219af8ce77166312884dd24f99ffefc591a6fe899f",
+      "log": "RUFF_FINAL.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "FORMAT_FINAL_AFTER.json",
+      "sha256": "72df375549031f70d4f9f1fa40460dd302c02e190f0142c9716665b342bafd5e",
+      "log": "FORMAT_FINAL_AFTER.log",
+      "log_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    {
+      "path": "MYPY_THIRD.json",
+      "sha256": "68399d0cfafbf437ac4c78160920466fac0abbb56bdf53ae858bdca5f606fb3a",
+      "log": "MYPY_THIRD.log",
+      "log_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    }
+  ],
+  "compile": "PASS exact three source files compiled without importing or execution",
+  "changed_existing_functions": [
+    "_stored_point_flags",
+    "observe_original_setup_failure"
+  ],
+  "new_function": "_stored_cut_flags",
+  "held_original_case_and_tests": true,
+  "new_cases": 4,
+  "all_new_runtime": "UNRUN",
+  "retained_original_passes": 2,
+  "original_failures_preserved": 2,
+  "no_test_or_Docker_native_SSH_execution": true,
+  "historical_static": [
+    "RUFF_FIRST FAIL preserved",
+    "MYPY_FIRST_TIMEOUT UNKNOWN preserved",
+    "MYPY_SECOND union-attr FAIL preserved; explicit dis.positions None guard fixes the measured static error",
+    "FORMAT_FINAL FAIL preserved; formatter corrected the changed helper; final format3 PASS"
+  ],
+  "product_refusal_cause": "UNKNOWN; no inferred expiry or readiness/product fix",
+  "remaining": [
+    "Root independent source review and current qualification",
+    "Root bounded new four controls then original failed-two-only diagnosis when released",
+    "Root canonical durable lesson and error-ledger update in same repair scope",
+    "Full phase integration/gates/release acceptance unchanged OPEN"
+  ],
+  "proposed_durable_lesson": "Freeze bounded primitive DATA on the original raising frame and thread before unwind. Derive and assert guard/raise AST and bytecode positions; match original code/frame/offset/error after Future transfer instead of requiring caller-thread identity. Never reconstruct Clock/root/readiness or infer a failed clause from UNKNOWN diagnostics.",
+  "protected_path": "metadata only; source proof contains Git OID, never physical content",
+  "normal_sync": "Earlier two attempts LOCK_HELD, no override. Final normal sync will be separately recorded."
+}

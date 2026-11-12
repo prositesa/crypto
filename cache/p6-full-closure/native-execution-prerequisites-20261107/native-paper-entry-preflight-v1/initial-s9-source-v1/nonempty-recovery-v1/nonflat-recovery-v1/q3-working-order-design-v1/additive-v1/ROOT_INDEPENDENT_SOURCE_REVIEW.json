@@ -1,0 +1,21 @@
+{
+  "status": "CLOSED0_ADDITIVE_DATA_SOURCE_REVIEW_ONLY",
+  "reviewer": "Root independent of final_train_prepare author",
+  "utc": "2026-11-12T21:01:52.082679+00:00",
+  "source_head": "a9d47c56745dad23785e72e79b6bc74ee32f7bd4",
+  "supplier_head": "f305ffc23e552ae141b997b5ddc8656b64d8559b",
+  "files": {
+    "src/trader/sys/service/paper_recovery.py": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+    "tests/unit/service/test_native_paper_nonflat_recovery.py": "d1f127c93138b84804d928208c17668f198a8f339725da9ecc87ccafbd8a2383"
+  },
+  "reviewed": [
+    "Whole additive helper and all23 new DATAcases; original16 retained by source inverse.",
+    "Exact closed types precede field reads. Working proof requires actual closed ACKED/PARTIALLY_FILLED DATA state, QUERY source, no pending operation, original dispatch/context/reservation identity.",
+    "Domain OrderRecord original constructor already validates state/cumulative and scope/key segment consistency; no duplicate or weaker state rule introduced.",
+    "DISPATCHED retained quantity/fill/remainder exact Fraction conservation and working projection; full original margin remains retained and no proration or release.",
+    "Original domain ledger transitions in controls remain explicitly DATA; positive cannot issue S9 or substitute actual Source QUERY/physical census; negative controls cover caller type, owner, missing units, terminal/unknown and pending states.",
+    "No old function move/split or original guard bypass; helper is NOT yet wired."
+  ],
+  "findings": [],
+  "runtime": "All39 cases UNRUN in this review; await current PG and bounded native result. Genuine query/preFULL/default recovery/full phase acceptance OPEN."
+}

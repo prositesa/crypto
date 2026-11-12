@@ -1,0 +1,81 @@
+{
+  "status": "READ_ONLY_SOURCE_DESIGN_NO_ABI_FROZEN_NO_IMPLEMENTATION_OR_RUNTIME",
+  "owner": "Root Q3 consumer; final_train_prepare read-only diagnosis; Claude shared6/QUERY producer",
+  "source": "471a58ea99a94656cd22c52fc9463d6fe157b66c",
+  "source_hashes": {
+    "src/trader/sys/service/paper_recovery.py": "f0712faf0d361caff40f79db7de736738f0c06b4a157b77b2986ef9cd5293288",
+    "tests/unit/service/test_native_paper_nonflat_recovery.py": "8e4fd37e729f488f3370c3eafab8c494f8da51ace51c0d116cbd22d90edd180f",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader_domain/risk_reservations.py": "4e78293acebfc34be601f9805cd0e916eac3d51e734bdb946eb5ee835690848e",
+    "src/trader_domain/paper_financial.py": "0febf178f84419834d45ad06a0c13931eb48797d64677fa768c7184b76800c8e",
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b",
+    "src/trader_domain/paper_ports.py": "af217a010e4b804aa1dafb9e3b737c262af5ccdf6245b147a938802866118396"
+  },
+  "union_shared_hashes": {
+    "src/trader/store/repos/paper.py": "12ca00058be230c5222d95ff1254b315530646cf9a616b25632084680d92b66f",
+    "src/trader/sys/service/paper_financial_source.py": "b2639fc3257c2b1142f7fa5a1e932b3b06da8498a24cfe7778a97946f52f080b",
+    "src/trader/risk/native_paper.py": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310"
+  },
+  "union_patch_sha256": "5477beb7aa87ea43b604f0964b932c2805a61949b014410dee2ed9d6bee3c5c2",
+  "union_packet_sha256": "0f18d7b19a519bb2ad714d9243b08101a1a433e322cb47ef3b5daf74eada3864",
+  "claude_r4_design_sha256": "72cb60cbc5cfc49ab8e7187e27adf36655509ad94b2281692d17c5251555eb22",
+  "claude_r4_result_sha256": "85d3481dc8ee06ed0936c07b71657458ae3b2550f6da932bd645fa7261f2cedc",
+  "binding_decision": "Root decision1 in HANDOFF 2026-11-12 16:27: genuine durable E2 QUERY can discharge its own debt; ACKED restart must not remain forever HELD; new PROTECT_FILL/INCIDENT/debts stay. R4 remains NEEDS_CHANGES and is not an accepted ABI.",
+  "source_refusals": [
+    {
+      "where": "nf paper_recovery.py:163-246",
+      "fact": "_joined_flat_census requires zero pending effects/unresolved/cash holds; no-fill path rejects retained reservations, working entries and pending margin, then all paths require every order terminal/pending NONE."
+    },
+    {
+      "where": "nf paper_recovery.py:334-429",
+      "fact": "_nonflat_primary_join requires terminal entry rows, reservation TERMINAL_PENDING_RECONCILIATION, unfilled=0 and retained=filled; this excludes a protected partial fill whose remainder still works."
+    },
+    {
+      "where": "nf paper_recovery.py:473-539",
+      "fact": "_nonflat_positions rejects every Saved NEW/PARTIALLY_FILLED order, and _joined_nonflat_census rejects every projected working entry."
+    },
+    {
+      "where": "union paper.py:1098-1154 and1156-1243",
+      "fact": "Both actual Writer read and pre-FULL twin classify every nonterminal PRIMARY unresolved. Consumer-only changes cannot close Q3."
+    }
+  ],
+  "existing_data_contracts": {
+    "machine": "NativePaperMachineSnapshot (native_paper.py763-770): publication_id,risk_digest,dispatches,orders,dispatch_states. DATA only; no new query witness field currently exists.",
+    "order": "OrderRecord (exec_machine.py173-193) already has quantity,cumulative_quantity,order_id,pending_op,last_source,last_exchange_ms,last_observed_mono_ns,verification_due_mono_ns. ACKED must have cumulative0; PARTIALLY_FILLED is strictly between0 andquantity (225-230). A last_source QUERY word alone does not authenticate a current durable query.",
+    "native": "PaperEngineRecord.orders holds original CoreOrder request/status/executed quantity; PaperIntentContext carries original dispatch_key/reservation_id (paper_ports.py73-82,97-113). Preserve complete Saved/financial-cut join.",
+    "reservation": "ReservationItem.phase is DISPATCHED for a bound nonterminal item; known_filled_units is retained; unfilled=approved-known; retained stays original approved amount until a genuine terminal outcome. reservation_views1063-1079 preserves full original margin and blocks_new_increases for dispatched coverage. Recovery must not clear this obligation.",
+    "working": "paper_financial2064-2105 already projects each genuine non-reduce-only NEW/PARTIALLY_FILLED remainder as PaperWorkingEntry(quantity=request.quantity-executed, original client/key/side, stop and native price bound). Do not rebuild this as a guessed scalar or omit it.",
+    "protection": "Existing _nonflat_covers267-331 requires complete original current publication, no pending_primary/unresolved, VERIFIED+OPEN_PROTECTED or FLAT+CLOSED and no retry/cancel/close debt. Existing _nonflat_open_cover432-470 joins actual Saved NEW stop/algo. Keep these requirements."
+  },
+  "bounded_consumer_extension": [
+    "Root edits only paper_recovery.py and its owned recovery tests after an explicit implementation release. Retain original flat/no-history and terminal paths; introduce one shared exact working-order join used by the four current predicates, avoiding inconsistent eligibility copies.",
+    "Eligible working PRIMARY: actual dispatch SENT, exact original OrderRecord/native CoreOrder/client/order/key/scope/request join; ACKED/cumulative0 with native NEW, or PARTIALLY_FILLED with matching positive cumulative less than approved quantity; pending_op NONE. Require the actual producer to have authenticated a durable QUERY and its complete effect accounting at this current census. CREATED/SENT-without-query/UNKNOWN/ACCEPTED_PENDING/cancel-pending/foreign/missing orders remain unresolved.",
+    "Partition by actual joined exposure, not has_filled_history alone: closed-flat, working-with-zero-fill, filled-with-or-without-working-remainder. A zero-fill working order does not require a fabricated Cover, but does require the complete original DISPATCHED reservation and projected working entry. Keep pending_effects, unresolved and unrelated cash holds refusing.",
+    "For a working partial fill, join every exact received native fill and current verified Cover using existing trade/entry-client/intent linkage; retain DISPATCHED reservation, known_filled==machine cumulative, unfilled==approved-cumulative and retained==approved. Current position quantity must equal covered signed fills; working projection equals unfilled remainder. No forced TERMINAL event, quantity/margin release, proration or exception for partial fills. A partial ADD must meet its real original intent/trade/fill association; missing association is a producer prerequisite, never an ACKED exemption.",
+    "Replace blanket working-entry bans with complete bijections: each native working PRIMARY has exactly one eligible machine row, original dispatch/context/reservation and projected working entry; every such working entry/native order must be accounted for. Preserve active-stop exact census and existing cover/position/fill equality. Reject orphan reservations, extra native orders or unprojected remainder.",
+    "Keep original financial projection/pools and recovery BookFacts math unchanged; validate original posted/pending/undispatched margins and ledger are conserved, never demand all margins zero for eligible working exposure. Restored state must still respect existing reservation blocks_new_increases; S9 readiness is not permission to spend reserved margin.",
+    "Carry original currentness/deadline/owner checks through actual read, issued cut and pre-FULL twin. No new clock, timeout or anonymous proof registry. New growth loops need the original executing-owner deadline checks: _issue_operating_cut calls operations.prepare on the event-loop thread after Writer callback (Source4117-4169), so do not call Writer.check_read_budget there from the wrong thread. Claude must preserve its authenticated original pending/clock guard at that boundary; exact integration hook is not frozen here."
+  ],
+  "claude_producer_dependencies_no_new_abi_invented": [
+    "Replace BOTH paper.py nonterminal->unresolved predicates only for the exact query-reconciled working set. The committed-only read and transaction-safe pre-FULL recheck must independently rederive the same eligibility from original durable rows and exact current machine/Saved. Never substitute caller-supplied empty unresolved/effects tuples.",
+    "Use the existing four-item census and current Source registry/canonical cut where sufficient; no new observation field is mandated by this plan. If the necessary proof cannot be rederived at pre-FULL, Claude must propose a closed source-issued witness and replay/twin contract before Root extends consumer types.",
+    "Concrete missing original QUERY operands are those already proposed in R4 section2.4: parent/head publication, served event/audit/sequence/revision/transition SHA, exact dispatch_json, evidence_json with QUERY VenueResult and current observation, effects_json, canonical new-fill prefix fills_json, projection tag. These are DESIGN ONLY, not implemented authenticated facts in union5477. Require original SENT dispatch, exact latest served Saved/core projection, complete native VenueOrder equality and machine row lineage.",
+    "The actual current runtime/stage/boot and ordered reception/debt completion boundary must be authenticated by Claude original owner, not inferred from historical OrderRecord.last_source or timestamps. Expose/verify the existing stage outcome and complete pending effects at S9/current pre-FULL; no new field names or new strong-gate policy are silently accepted here.",
+    "Partial fills additionally require actual H1 QUERY fill-prefix accounting and Root Q2 PROTECT_FILL durable closure/current checkpoint. Q3 does not manufacture that ACK or omit pending_primary; without Q2, protected-partial S9 remains HELD."
+  ],
+  "minimal_controls": [
+    "Real admitted resting PRIMARY -> genuine durable QUERY NEW -> original stage completion -> S9 -> close/reopen -> new genuine QUERY/S9; identical native working entry, reservation quantity/margin and financial pool terms before/after. No fabricated Saved/cut.",
+    "Real partial fill -> QUERY PARTIALLY_FILLED -> actual received fill/H1 effects -> current verified protection + actual Q2 closure -> S9/reopen; preserve filled position and unfilled working remainder separately, full conservative reservation/margin unchanged.",
+    "Historical or donated QUERY/served Saved, other publication/boot/source/order, incomplete reception or absent query proof refuses before state write; last_source QUERY alone is insufficient.",
+    "Missing/duplicate/foreign machine/native/working/reservation/context row or altered client/order/key/side/quantity/native bound refuses complete census.",
+    "Unreceived fill, mismatched cumulative/fill prefix, stale/incomplete stop, protection retry/cancel/close or PROTECT_FILL debt prevents partial recovery.",
+    "Unknown/provisional/newly sent/cancel-pending states and non-PRIMARY unresolved dispatches stay HELD; genuine query can clear only its exact discharged debt.",
+    "Conservation checks reject any release or proration of retained reservation margin, absent working remainder, changed posted/pending pool term or dropped blocks_new_increases.",
+    "Mutation between read and pre-FULL (new fill/query/dispatch/state or replaced Saved/source) is rejected by actual twin; cancellation/expiry retains owned physical work and cannot publish a fabricated successful recovery.",
+    "Original closed-flat and terminal-filled cases remain valid through unchanged branches; pure DATA refusal tests remain labeled DATA, not issued-origin proof.",
+    "Meaningful real-clock production-size census exercises each new growing join under original deadline on correct owner thread; no deadline increase or small-fixture timing proxy."
+  ],
+  "exact_next_step": "Root acknowledges ownership/plan to Claude. Claude freezes original QUERY/replay/eligible-census producer contract on exact04e+bee85+nf471/union5477 integration. Then Root implements owned consumer+tests against those real inputs and runs current affected qualification/one integrated review. No source edits or runtime from this read-only plan.",
+  "effects": "No source/branch edits, imports, tests, Docker, native or router calls; only exact public source and named design/evidence reads. Protected bootstrap never accessed.",
+  "preparation_note": "First guessed sibling cache directory was absent; exact existing path supplied by owner and thereafter all deep reads used extended-length paths. No incomplete inventory was accepted."
+}

@@ -1,0 +1,34 @@
+{
+  "status": "TEST_ONLY_CANDIDATE_UNRUN",
+  "original_test_sha256": "bd77e0809e5d9530e57d40ee83305f7958b55945f7c09179ba9ba2040484b295",
+  "new_test_sha256": "08ccb1bd94b7de537458b7c95e450af078551241c0fce7e2b83007d0cbaa9407",
+  "patch_sha256": "d134a41f7d6d81d1f5910c751f5c764ef0dacfcc13eba0d08316c948c6675392",
+  "changed_functions": [
+    "_prefix_oracle"
+  ],
+  "other_functions_held": 11,
+  "original_API": "read_events limit<=MAX_EVENT_BATCH (1000); unchanged",
+  "frozen854e_unchanged": true,
+  "checks": [
+    {
+      "args": [
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\TEST_ORACLE_PAGINATION.py.txt"
+      ],
+      "exit": 0,
+      "output": "1 file left unchanged\n"
+    },
+    {
+      "args": [
+        "check",
+        "--stdin-filename",
+        "tests/unit/store/test_paper_primary_effect_index.py",
+        "-"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    }
+  ]
+}

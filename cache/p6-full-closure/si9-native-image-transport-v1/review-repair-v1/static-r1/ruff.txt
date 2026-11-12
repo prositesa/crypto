@@ -1,0 +1,6 @@
+scripts\linux_si9_root_control.py:2892:12: blind-except: Do not catch blind exception: `BaseException`
+scripts\linux_si9_root_control.py:2899:16: blind-except: Do not catch blind exception: `BaseException`
+scripts\linux_si9_root_control.py:2903:16: blind-except: Do not catch blind exception: `BaseException`
+tests\unit\scaffold\test_linux_si9_root_control.py:1970:5: pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+tests\unit\scaffold\test_linux_si9_root_control.py:1970:24: pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+Found 5 errors.

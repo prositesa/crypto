@@ -1,0 +1,49 @@
+{
+  "status": "SEVEN_PATH_SOURCE_DESIGN_AWAITING_CANONICAL_ROOT_CLAIM",
+  "base": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "branch": "codex/p5-anyio-native-transport-controls",
+  "claim_checkpoint": "903a03e5b",
+  "paths": [
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+    "tests/data/anyio_native_transport_6c8/native_maintenance_DRAFT.py.txt",
+    "tests/data/anyio_native_transport_6c8/after_file_DRAFT.py.txt",
+    "tests/data/anyio_native_transport_6c8/transport_host_DRAFT.py.txt",
+    "tests/data/anyio_native_transport_6c8/sync_state_original_3a8.py.txt",
+    "tests/data/anyio_native_transport_6c8/check_anyio_transport_preparation.py.txt",
+    "tests/data/anyio_native_transport_6c8/inputs/requirements.lock"
+  ],
+  "fixture_policy": "Exact original three helpers/c444/requirements bytes as non-module DATA .py.txt; checker DATA has only module location changes. Untyped DATA is NOT strict-Mypy-qualified. No exclusions/suppressions/config edits.",
+  "checker_delta": [
+    "R = Path(__file__).resolve().parent",
+    "REL = \".\"",
+    "B = R",
+    "after original H=load: H.R=R; H.BASE=R/H.REL; H.CLI=R/\"sync_state_original_3a8.py\""
+  ],
+  "original_function_class_AST": "All unchanged, including all20methods/raw/load. R/REL/B/H module fixtures explicitly modeled, operational receiver files immutable.",
+  "wrapper": "Strict typed pytest test parametrized with20 literal case_name strings. Hash-check six known DATA inputs, exclusively create their exact original filenames beneath fresh pytest tmp_path, including inputs/requirements.lock. Use original importlib source loader on exact copied checker, assert obtained class is a unittest.TestCase subclass. Run named case once with unittest.TestResult; require testsRun1 and no failures/errors/skips/expectedFailures/unexpectedSuccesses. No arbitrary fixture names, operational invocation or local PASS receipt writer.",
+  "cases": [
+    "test_exact_after_subset",
+    "test_envelope_positive_and_bootstrap",
+    "test_envelope_hostile_inputs",
+    "test_invalid_asset_refuses_before_open",
+    "test_file_check_first_id_original_id_and_mismatch",
+    "test_file_check_rejects_symlink_multiple_links_and_changed_named_file",
+    "test_unknown_namespace_stops_cleanup_before_unlink",
+    "test_census_tmp_and_sidecars_are_not_owned",
+    "test_cleanup_does_not_unlink_changed_original",
+    "test_observer_original_done_failure_exception_and_wrong_argv",
+    "test_frozen_context_all_other_identities_held",
+    "test_first_after_ids_cannot_be_freshly_adopted_or_duplicated",
+    "test_manifest_exact_original_parser_and_windows_command_bound",
+    "test_root_release_refuses_wrong_action_binding_window",
+    "test_bounded_drain_keeps_exact_prefix_and_never_signals_or_reaps",
+    "test_retire_requires_verified_original_unreaped_session",
+    "test_owned_retire_signals_only_original_group_then_reaps",
+    "test_existing_runner_lock_open_is_nonblocking_and_never_created_or_written",
+    "test_original_resolution_missing_eof_holds_and_refuses_cleanup",
+    "test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes"
+  ],
+  "runtime": "UNRUN_PENDING_LINUX; no Windows tests/probes",
+  "remote_effects": [],
+  "before_creation": "Root seven-path canonical claim required; no source fixtures created yet"
+}

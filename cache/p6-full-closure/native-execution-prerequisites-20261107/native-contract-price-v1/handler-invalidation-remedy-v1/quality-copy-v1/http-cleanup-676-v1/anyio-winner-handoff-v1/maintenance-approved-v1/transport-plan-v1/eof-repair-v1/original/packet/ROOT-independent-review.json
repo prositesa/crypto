@@ -1,0 +1,75 @@
+{
+  "schema": "root-anyio-transport-independent-source-review-v1",
+  "date": "2026-11-12",
+  "reviewer": "Codex /root/final_train_prepare",
+  "verdict": "OPEN_1_SOURCE_ONLY",
+  "frozen_transport_sha256": "1e3d7322756fcb05946f0f10bc8aaa4dbbed9cede46f7c8276930d5cb3af9f64",
+  "source_head": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+  "source_tree": "15aa43d8f78a4cc90d5fbf61d944ce93dea42a7e",
+  "verified_helper_sha256": {
+    "native_maintenance_DRAFT.py": "e13763afdaa5fdea47fc0f8d21ac45096d7dfc6ff9465718e0b564a813cce104",
+    "after_file_DRAFT.py": "c0296491578e23f9b2c669998d01d801b027c426de36cf0ed25b7fceba7772b1",
+    "transport_host_DRAFT.py": "0069485365a95de4e897b1b2d713608c36ae48ad0ae9eeb03ee7f5480d75c896",
+    "local_asset_check_DRAFT.py": "b54d714001d7023dd3bc4be5db581ed1c4d5508c440abf11f81c37be7fd1fbb2"
+  },
+  "additional_read_sources": {
+    "original_pr170_sync_state": {"path": ".claude/worktrees/run-p6-lock3a8-affected-a/scripts/sync_state.py", "sha256": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247"},
+    "current_local_control_source": {"path": "_wf/codex-01a187fc/check_anyio_transport_preparation.py", "sha256": "e7f67f20687860d52c9706579462dd57da5576d2eef891954bba44d5a0fdc528"},
+    "resolver": "Immutable Git 4e84e1947d9e6424f7ff23cc60557fcaa73c85c5:scripts/lock.py",
+    "records": ["REVIEW_TEMPLATES.json", "TRANSPORT_PLAN_DRAFT.json", "LOCAL_CONTROLS.json", "LOCAL_CONTROLS_REPAIRED.json", "LOCAL_CONTROLS_REPAIRED.log", "HISTORICAL_CHECKER_FIRST_LOCAL_RUN.py"]
+  },
+  "findings": [
+    {
+      "id": "ANYIO-TRANSPORT-CLEANUP-EOF-01",
+      "priority": "P2",
+      "blocking_scope": "Cleanup qualification and release of this finite helper packet",
+      "title": "Cleanup validator accepts a retired group without proof that its output pipes reached EOF",
+      "locations": ["native_maintenance_DRAFT.py:306-347", "transport_host_DRAFT.py:133-151", "_wf/codex-01a187fc/check_anyio_transport_preparation.py:242-253"],
+      "source_path": [
+        "resolve_owned gets (ok,eof) from drain_owned at317 and optionally324. It can reap the original leader and mark group_empty=true at322/325-331 while eof remains false.",
+        "The require at332 correctly refuses that resolution. run records PARTIAL_HOLD because a resolver exists, but resolver state never serializes eof.",
+        "validate_cleanup_capture checks session_verified/reaped/group_empty, original pid/pgid, file IDs and exact captured bytes. It checks neither EOF nor a status that implies EOF.",
+        "The existing cleanup-positive control deliberately constructs only those process flags and byte hashes, with no EOF/status evidence, and expects acceptance. This was read, not rerun."
+      ],
+      "concrete_trigger": "An unexpected descendant escapes the original process group but keeps an inherited stdout/stderr pipe open, or pipe EOF otherwise remains unconfirmed after the bounded drain. The original group may be empty and its leader reaped, yet the helper's own refusal condition still holds. A report with valid captured-prefix hashes can nevertheless pass the cleanup validator.",
+      "impact": "Root's stated cleanup decision boundary can admit deletion of the input namespace while a process/pipe lifetime remains unconfirmed. This contradicts REVIEW_TEMPLATES.json's explicit missing-pipe-EOF/escaped-process HOLD rule. No actual escape, signal, deletion or runtime failure was exercised by this review.",
+      "minimal_repair": [
+        "Initialize local eof=False and resolver.pipes_eof=False before observing the child. Persist the actual final drain EOF result into resolver.pipes_eof before closing either pipe; closing handles must not be treated as observed EOF.",
+        "Preserve existing PARTIAL_HOLD on unknown/false EOF and original failure/byte capture. Do not relabel a timed-out or nonzero resolver as successful.",
+        "Require resolver.pipes_eof is True in validate_cleanup_capture alongside current original session/reap/group/file/byte checks. Missing and false both refuse. A fully drained failed resolution may remain eligible for a separately released cleanup without becoming resolution success."
+      ],
+      "one_meaningful_new_control": "Exercise original resolve_owned with finite syscall/process models: verified newly owned session/pidfd, original group becoming empty, original leader reaped, but both actual modeled drain calls return EOF=false. Preserve the resulting helper state and capture bytes in a PARTIAL_HOLD report, then require original validate_cleanup_capture to refuse it. This fails on current source because its validator accepts the report. Model only syscalls/processes; do not replace the validator or manufacture a successful cleanup result. Update the existing fully drained positive fixture with pipes_eof=true and check missing/false refusal. No native process or signal is needed.",
+      "repair_scope": "native_maintenance_DRAFT.py, transport_host_DRAFT.py and existing local checker/control receipts only; preserve frozen bytes first. after_file_DRAFT.py subset is unaffected because resolve_owned is not included. Root release required before implementation; no edits made by reviewer."
+    }
+  ],
+  "reviewed_without_additional_findings": [
+    {
+      "area": "Original scoped deploy API and observation",
+      "refs": ["transport_host_DRAFT.py:59-112,250-296", "original sync_state.py:691,932,3318,3331,3370,3445,3797"],
+      "conclusion": "Pinned original make_context and held_lock(no break), exact selected manifest and original locked_command are used. Dataclass replacement changes only runner to an observer that forwards original arguments, returns the same Done and rethrows the same exception. Original tests-before-copy, 120s after check, rollback, first-failure stop and sync remain. Captured first after IDs are required; no fresh native read substitutes for them."
+    },
+    {
+      "area": "Finite assets and original identity joins",
+      "refs": ["native_maintenance_DRAFT.py:52-228", "after_file_DRAFT.py:47-144", "transport_host_DRAFT.py:154-246"],
+      "conclusion": "Ten literal public assets and six declared directories are pinned; source/bootstrap/image/qualification/control receipts and selected/default manifests are joined. Actual current /data identity and native platform are required. File reads use nofollow/nonblocking FDs, regular/single-link/mode/owner/length/hash checks and before/after identity. Unknown names and sidecars hold; no protected bootstrap, env dump or credential-bearing asset is in scope."
+    },
+    {
+      "area": "Original runner lock and owned process retirement",
+      "refs": ["native_maintenance_DRAFT.py:154-200,230-347", "REVIEW_TEMPLATES.json"],
+      "conclusion": "Existing runner lock is opened read-only/nonblocking/nofollow without create/truncate, identity-bound, empty and exclusively flocked. Resolver is a newly created Popen session, verified with pidfd/pid/pgid/session before signals. The leader remains unreaped until group retirement; no caller-supplied/stale PID is adopted. Process census and outer stdout/stderr are bounded. The EOF transfer to cleanup is the sole finding above."
+    },
+    {
+      "area": "Native resolver authority and scope",
+      "refs": ["native_maintenance_DRAFT.py:306-349", "4e84:scripts/lock.py:394-464,663-748,1169-1191"],
+      "conclusion": "The exact original resolver uses pip --isolated --no-cache-dir --dry-run --ignore-installed --only-binary with no package installation. It retains all other version/hash/closure checks, one approved AnyIO pin/hash, the cutoff and actual target facts. Parent limit is600s plus bounded retirement/drain; host660s uncertainty is explicitly HOLD, not a guaranteed scheduling wall. No native resolution was run."
+    },
+    {
+      "area": "Finite cleanup ownership",
+      "refs": ["native_maintenance_DRAFT.py:143-152,351-373,395-407"],
+      "conclusion": "Cleanup requires exactly the ten originally captured file IDs, complete finite namespace, unchanged bytes/identities, scoped dir_fd unlink and empty matching original directories. No recursive deletion, guessed tmp ownership, runner-lock removal or SI9/production scope is present. Its process-lifetime release predicate needs the EOF repair above."
+    }
+  ],
+  "local_controls_disposition": "Receipt records19 bounded local model/refusal scopes (14 retained plus5 repaired/new), not native acceptance. The current checker hash was independently verified and relevant bodies read. Review did not execute or import any helper/checker and did not replay tests.",
+  "not_performed": ["Helper/checker imports or execution", "Tests or process models", "Native SSH/Docker/resolution/deploy", "Source/helper fixes", "Router or filesystem cleanup", "Protected bootstrap physical access"],
+  "next": "Root dispositions the single finding and may release the exact bounded EOF repair/control. Preserve this original frozen packet and review; Root independently reviews the repair diff and owns all later effect releases. Native .3 remains unavailable during current RouteB work."
+}

@@ -1,0 +1,51 @@
+{
+  "format": "root.sync-lock-readonly-fresh-diagnosis.v1",
+  "status": "SAME_LIVE_OWNER_PROGRESS_OBSERVED",
+  "observed_utc": "2026-11-12T21:45:12.3733596Z",
+  "prior_diagnosis_sha256": "283818fec3a3af1a817281d8197fdcf65b804a9324b1996cda0ff5018f86f2f5",
+  "lock": {
+    "exists": true,
+    "sha256": "fe2c34fa53c8a348227e1307058f6641a49d1cc5c3031c958dc2e0898bc14e12",
+    "mtime_ns": 1794515427695953500,
+    "same_exact_original_bytes": true,
+    "owner_pid": 85640,
+    "owner_machine": "win-naji",
+    "owner_image": "python.exe"
+  },
+  "owner": {
+    "Pid": 85640,
+    "ParentPid": 87884,
+    "Name": "python.exe",
+    "CreatedUtc": "2026-11-12T20:29:10.9845850Z",
+    "UserTicks": 225625000,
+    "KernelTicks": 567968750,
+    "ReadBytes": 429674323,
+    "WriteBytes": 2837851,
+    "ReadOps": 119198,
+    "WriteOps": 166
+  },
+  "same_original_process_identity": true,
+  "prior_sample_utc": "2026-11-12T21:19:01.8432213Z",
+  "counter_deltas": {
+    "UserTicks": 5468750,
+    "KernelTicks": 30625000,
+    "ReadBytes": 127199,
+    "WriteBytes": 0,
+    "ReadOps": 1558,
+    "WriteOps": 0
+  },
+  "CPU_seconds_delta": 3.609375,
+  "fresh_direct_child": {
+    "pid": 58620,
+    "parent": 85640,
+    "name": "git.exe",
+    "created_utc": "2026-11-12T21:45:10.2001190Z"
+  },
+  "limits": [
+    "Single bounded fresh process/lock sample; original prior sample reused. No broad scan or repeated polling.",
+    "Child argv intentionally not re-read; current operation is known only as fresh git.exe child, not newly proven push success.",
+    "Original sync remains running; no terminal/completion or free-lock claim."
+  ],
+  "next": "Return to Root. Keep original lock/process/tasks unchanged. Actual observe ACK/binding remain unissued and observation remains UNRUN. No observation prerequisite preparation branch is activated while live owner remains.",
+  "actual_effects": []
+}

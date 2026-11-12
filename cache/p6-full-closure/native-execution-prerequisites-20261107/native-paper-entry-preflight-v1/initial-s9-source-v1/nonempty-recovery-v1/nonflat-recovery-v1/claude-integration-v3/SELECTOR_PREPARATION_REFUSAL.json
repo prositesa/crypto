@@ -1,0 +1,7 @@
+{
+  "status": "ACTUAL_STATIC_PREPARATION_REFUSAL",
+  "script_sha256": "a8e5396d72940af1374aeee153e7b8ea088f23217cd7b7524a97a41f909aa52b",
+  "error": "AssertionError line147: first awaited assignment was selected, not the exact paper.owner.run(read) unpack",
+  "effects": "Only proposed Store candidate/original written; no shared source, product import, runtime or test executed",
+  "repair": "Match exact awaited call and require exactly one assignment before shape assertion"
+}

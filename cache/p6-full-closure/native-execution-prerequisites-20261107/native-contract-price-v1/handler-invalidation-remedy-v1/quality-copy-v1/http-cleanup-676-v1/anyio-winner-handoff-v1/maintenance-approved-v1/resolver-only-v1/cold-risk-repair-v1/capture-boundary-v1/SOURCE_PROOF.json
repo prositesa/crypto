@@ -1,0 +1,100 @@
+{
+  "status": "SOURCE_ONLY_CAPTURE_BOUNDARY_REPAIR_READY_FOR_ROOT_REVIEW",
+  "utc": "2026-11-12T16:08:13.760512+00:00",
+  "source": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "tree": "5ca4f7b21a5bbff2bb03505470eb0e504b066d45",
+  "previous_source": "2f4a04ed755e2d2b93c4d14df18d357da5033078",
+  "previous_freeze_sha256": "498bdfb8ca0bb9c2f4bac2c802457f6b49aa6e5df6b110bdad15314a8cf6890f",
+  "previous_source_proof_sha256": "c6e0247efe5a839080164c2d3ee624602855114e21cb81ac708694b35a46a46f",
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/architecture/test_ctl_risk_scope.py"
+  ],
+  "source_paths": {
+    "tests/architecture/test_ctl_risk_scope.py": "bd625d570199a459f9fa4687ee5239a87f3b0529167def6f38e2aadfcee86bb1",
+    "tests/unit/ctl/risk_gate_observer.py": "fb5549181b1f21e3576a35df38f58338cbb1e46ddf67e022705e4e456ba6efb8"
+  },
+  "whole_architecture_AST_inverse_exact_to2f": true,
+  "cold_child_script_bytes_identical_to2f": true,
+  "all_other_architecture_nodes_held": true,
+  "helper_bytes_and_R3_statics_held": true,
+  "product_and_wrappers_metadata_held": true,
+  "tracked_count": 2489,
+  "protected_metadata": "ABSENT; no protected physical access",
+  "statics": {
+    "ruff": {
+      "changed_architecture_receipt_sha256": "7750f0c03bfdd14ddafb6ca7797ed047b4c7bf93e9258286d09e6755d2a89d33",
+      "changed_architecture_log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "unchanged_helper_R3_receipt_sha256": "4ca805ad16acf43fb582c32b657c3810f0ce12af0ff8ea168fe32ee7784699ab",
+      "exit": 0
+    },
+    "format": {
+      "changed_architecture_receipt_sha256": "a499127f57b2460142034b94e20c491d977c88aa83a8f158c8bee61cca2cc1f2",
+      "changed_architecture_log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "unchanged_helper_R3_receipt_sha256": "b6f86743a4ce3e41503ffdca95e9dca3f87d88d8f983024442c25de293f217a3",
+      "exit": 0
+    },
+    "mypy": {
+      "changed_architecture_receipt_sha256": "88f7236a45f5cb4f93046ed1dcd8227afe9d86c23482d24a192ed5f8e28d210e",
+      "changed_architecture_log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "unchanged_helper_R3_receipt_sha256": "91717129dc599dc8dc9a51f7a836a686fdcd3a3c8136fc4264f7a384c2932eda",
+      "exit": 0
+    }
+  },
+  "selectors": [
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+      "source_sha256": "bd625d570199a459f9fa4687ee5239a87f3b0529167def6f38e2aadfcee86bb1",
+      "line": 503,
+      "cases": 1,
+      "fixtures": [
+        "capsys"
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "source_sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+      "line": 315,
+      "cases": 1,
+      "fixtures": []
+    }
+  ],
+  "literal_cases": 2,
+  "actual_capture_contract": {
+    "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "addopts": [
+      "-ra",
+      "--strict-markers",
+      "--strict-config",
+      "--import-mode=importlib",
+      "-m",
+      "not probes and not soak"
+    ],
+    "linux_gate_sha256": "c94041deb3115c197669714725add970f99c7ce0a030bda51e1b2271b2225432",
+    "linux_gate_pytest_argv_lines": [
+      743,
+      745
+    ],
+    "pytest_capture_source_path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\capture.py",
+    "pytest_capture_source_sha256": "12004dbff0ab7b34141ff53e33e616db2e857c695f64e640631f5abe30619145",
+    "public_methods": {
+      "CaptureFixture.disabled": {
+        "line": 994,
+        "end_line": 1000,
+        "AST_sha256": "08a21b11994e7efb9a8fd95e572335ac7d6915d08668006ac8eda43ecdac8e29"
+      },
+      "CaptureManager.global_and_fixture_disabled": {
+        "line": 841,
+        "end_line": 855,
+        "AST_sha256": "ef5dce2e8432a883f1912e5ef1d951490c6f91e557dc787e770ae18b966c0210"
+      }
+    },
+    "reason": "Previous2f forwarded successful child stdout into captured parent stdout. Actual ordinary pytest -q/-ra omits passing captures. Typed capsys.disabled() now encloses ONLY the original cold probe invocation, suspends global and fixture capture through the public API, and restores in finally. The finite already-validated marker therefore reaches the gate stream on PASS; failed-child evidence still uses the unchanged original returncode assertion. No shared wrapper/flag change."
+  },
+  "old_assertions": "Original child accepted verdict, dry_run, native hub retirement and forbidden credential imports held; post-probe code and forbidden-module assertions held. New typed pytest fixture has no default/underscore argument; literal scope remains two cases.",
+  "source_review_only": true,
+  "runtime_executed": false,
+  "original_failure_cause": "UNRESOLVED; original RED7b3a1875 retained, no original failure or PASS diagnostic has been rerun."
+}

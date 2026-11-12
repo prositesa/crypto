@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_native_paper_nonflat_recovery.py:339:101
+    |
+337 |     else:
+338 |         event = ReservationEvent(
+339 |             ReservationEventKind.TERMINAL if changed == "terminal" else ReservationEventKind.UNKNOWN,
+    |                                                                                                     ^
+340 |             "q3-obligation",
+341 |             reservation.binding,
+    |
+
+Found 10 errors (9 fixed, 1 remaining).

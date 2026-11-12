@@ -1,0 +1,40 @@
+{
+  "not_claimed": [
+    "RouterOS suppression impossible",
+    "Local OCI driver proven from version alone",
+    "A successful Docker image build or any child identity",
+    "Qualified new artifact or role start"
+  ],
+  "sources": [
+    {
+      "supports": "NONE disables an inherited Docker healthcheck.",
+      "url": "https://docs.docker.com/reference/dockerfile/#healthcheck"
+    },
+    {
+      "supports": "Named FROM contexts accept a local OCI layout with explicit manifest digest.",
+      "url": "https://docs.docker.com/reference/cli/docker/buildx/build/#build-context"
+    },
+    {
+      "lines": "1042-1068",
+      "supports": "Client parses OCI reference, creates local content store and attaches OCIStores to the solve. This proves the source path exists, not this Windows/docker-driver runtime.",
+      "url": "https://raw.githubusercontent.com/docker/buildx/v0.38.1/build/opt.go"
+    },
+    {
+      "lines": "559-574",
+      "supports": "NONE creates Healthcheck Test:[NONE]; no command arguments.",
+      "url": "https://raw.githubusercontent.com/moby/buildkit/v0.34.0/frontend/dockerfile/instructions/parse.go"
+    },
+    {
+      "lines": "1531-1541,1705-1715",
+      "supports": "Dispatch replaces health config and appends metadata-only history without filesystem state; exact one empty_layer history expectation is inferred from this pinned implementation.",
+      "url": "https://raw.githubusercontent.com/moby/buildkit/v0.34.0/frontend/dockerfile/dockerfile2llb/convert.go"
+    }
+  ],
+  "status": "PRIMARY_SOURCE_SUPPORT_NOT_WINDOWS_RUNTIME_QUALIFICATION",
+  "unknown": [
+    "Actual Windows OCI URI spelling/path traversal through this installed client",
+    "Actual docker-driver OCI-store support/delivery and resulting export representation",
+    "Actual local store bookkeeping created/retained by Buildx",
+    "Actual RouterOS7.25 scheduling/import semantics for Docker NONE"
+  ]
+}

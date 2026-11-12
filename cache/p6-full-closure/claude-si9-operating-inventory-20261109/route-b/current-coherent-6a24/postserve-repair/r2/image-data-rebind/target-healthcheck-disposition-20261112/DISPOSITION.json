@@ -1,0 +1,139 @@
+{
+  "schema": "si9b-target-healthcheck-conditional-disposition-v1",
+  "owner": "Codex child /root/final_train_prepare, read-only lease from Root",
+  "date": "2026-11-12",
+  "status": "CONDITIONAL_SOURCE_DISPOSITION_COMPLETE; ACTUAL_U1_NOT_SUPPLIED_TO_CHILD; HOLD_BEFORE_ANY_START",
+  "scope": "One evidence note only. No source/RSC/router edits, SSH, tests/gates, build, tar hashing, image execution, census or config reparse.",
+  "preflight": {
+    "file": "../ROOT_CURRENT_TARGET_HEALTHCHECK_PREFLIGHT.json",
+    "sha256": "a1df55be620f2d85accefc78227efc988932b190ae2cf9636da2e10eef2cfa96",
+    "target_config": "8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+    "target_healthcheck_from_existing_record": "CMD /usr/local/bin/trader-vps-health; interval 10s; timeout 5s; retries 3",
+    "old_carrier_config": "f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47",
+    "old_carrier_healthcheck": null,
+    "meaning": "Old carrier lacks the image feature. Its blank health fields cannot qualify new-target inheritance."
+  },
+  "source_identity": {
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-p6-image1d-diag-arm",
+    "head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+    "named_public_source_diff_against_HEAD": "exit 0, unchanged",
+    "git_blobs": {
+      "deploy/router/Dockerfile": "c9a92acf30a6617e3e95712646abcec30c5596cf",
+      "deploy/router/health.sh": "c4fc908f608a14d4f8bef5275d9417af1ec5e9c4",
+      "deploy/router/sbox_health.py": "c8df0de908c1ec049d6c4a53e39941585fc2c83e",
+      "deploy/router/supervisor_image.py": "22b6b04b196bb7460fa88fe7abeabe8396054510",
+      "tests/unit/deploy/test_si9_route_b_controls.py": "b3b9515123802eac2d7828804df1c73d26f6dbcf"
+    }
+  },
+  "contract": [
+    {
+      "source": ".cache/p6-full-closure/claude-si9-operating-inventory-20261109/CLAUDE_SI9_ROUTE_B_DESIGN_V2.json",
+      "sha256": "3c4372301d85c697b1ba679916eecf4c4557d27b058fef6510df2c1b9766f821",
+      "pointers": ["/routeros_kit/preconditions_from_U0/4", "/risks/8", "/open_questions_for_root/final/6"],
+      "meaning": "P-ROS7/R9 stop on image-HC adoption because workshop HC repeats role words. Q7 requests probe-only RouterOS HC and none on sbox. Actual-target preflight corrects the old carrier-only measurement."
+    },
+    {
+      "source": ".cache/p6-full-closure/claude-si9-operating-inventory-20261109/ROOT_ROUTE_B_Q1_Q15_DISPOSITION.json",
+      "sha256": "948ffcbc81986ce78829b8478f55a7b29cd8d28c1a27599a7ee5b3d790cfae52",
+      "pointer": "/answers/6/answer",
+      "meaning": "Root explicitly ACKed probe-only HC for U26 and none on sbox. Health status never promotes readiness."
+    },
+    {
+      "source": "../stage1-actual-u0-prepared-9d92eeda/01-setup.rsc:105-110",
+      "meaning": "Role containers omit HC override; probe explicitly supplies /mnt/si9b-tool/hc.sh with 10s/5s/3/start-period=0s/stop-on-unhealthy=no. All are created, not started, with start-on-boot=no and restart-policy=no."
+    },
+    {
+      "source": "../root-kit-tagfix-1d1d08a8/KIT-SI9-ROUTE-B.md:67-68",
+      "meaning": "P-ROS7 adoption stop and P-ROS8 stopped/health output preconditions. Original 135 assertions remain frozen."
+    }
+  ],
+  "genuine_health_behavior": [
+    {
+      "source": "deploy/router/Dockerfile:158; deploy/router/health.sh:1",
+      "finding": "The image health dispatcher runs fixed isolated Python role-health entrypoints. Shell role selection alone grants no authority."
+    },
+    {
+      "source": "deploy/router/supervisor_image.py:3411,3647,3664",
+      "finding": "Every role HC validates LIVE role and owner under exclusive nonblocking role.lock. The read path does not create the lock. It is a real additional lock-taking process; contention effects in this protocol are not measured here."
+    },
+    {
+      "source": "deploy/router/supervisor_image.py:3678-3702",
+      "finding": "Workshop HC observes mount/export/custody without key read or derivation. Success emits WORKSHOP_BENCH_EXPORTED; refusals can emit WORKSHOP_UNRESTORED_MOUNT or WORKSHOP_HEALTH_*."
+    },
+    {
+      "source": "deploy/router/supervisor_image.py:3653-3661; deploy/router/sbox_health.py:6-19,36-57,74-114",
+      "finding": "After LIVE-role validation, sbox HC execs the fixed root-owned status reader: no socket/key, one <=64-byte regular single-link status file, literal 30-second freshness. Fresh UNRESTORED/HALT/LIVE_OFF/KEY_MISSING may exit zero. RouterOS healthy is not SafeBox READY."
+    },
+    {
+      "source": "deploy/router/supervisor_image.py:3962; tests/unit/deploy/test_si9_route_b_controls.py:1727,1732,2336-2348",
+      "finding": "Dispatcher refusal emits IMAGE operation refused. The judge counts an exact multiset of closed role words per marker window without process-origin distinction. A matching HC line, if routed into that log, changes the count or can be mistaken for a role event. Actual 7.25 HC log routing remains unmeasured."
+    }
+  ],
+  "official_documentation": [
+    {
+      "url": "https://manual.mikrotik.com/docs/containers/#healthcheck",
+      "page_version": "7.26; actual user router 7.25",
+      "findings": "Documents support since 7.23, command exit-code health, timing/retries and healthcheck-status containing probe output. stop-on-unhealthy governs stopping after unhealthy. No inherited-HC disable value is documented on this page. It does not establish HC log routing on this 7.25 device."
+    },
+    {
+      "url": "https://manual.mikrotik.com/docs/cli-reference/container/",
+      "page_version": "7.26; supporting schema only",
+      "findings": "Lists writable healthcheck-cmd as multi string, timing fields, stop-on-unhealthy and read-only default-healthcheck fields. No disable sentinel is enumerated. Actual 7.25 getter/completion results take precedence."
+    }
+  ],
+  "disable_disposition": {
+    "established_supported_disable_option": null,
+    "conclusion": "Available evidence establishes no documented and measured safe RouterOS inherited-HC disable option. This is not proof that no implementation option exists.",
+    "insufficient_proofs": [
+      "Blank healthcheck-status while stopped means no result, not disabled.",
+      "Blank override with nonempty default-healthcheck-cmd may retain inherited HC.",
+      "stop-on-unhealthy=no changes reaction, not probe execution.",
+      "restart-policy=no does not suppress HC.",
+      "Completion accepting a string does not prove disable semantics.",
+      "Dockerfile HEALTHCHECK NONE does not establish a RouterOS command sentinel."
+    ],
+    "excluded_workarounds": [
+      "Always-success or no-op health command.",
+      "Guessed empty/NONE/zero-interval assignment.",
+      "Artificial long interval or start-period to hide executions.",
+      "Disabling logs, discarding extra role words or relaxing exact counts.",
+      "Frozen RSC/image changes without source release and qualification."
+    ]
+  },
+  "minimal_actual_U1_read_plan": {
+    "timing": "After actual create output and extraction completion, while all four targets remain stopped. No U2/probe/role start beforehand.",
+    "names": ["trader-si9b-ws", "trader-si9b-wsx", "trader-si9b-sbox", "trader-si9b-probe"],
+    "first_fields_each": ["unique id and exact name", "stopped value and type", "image-id", "default-healthcheck-cmd value and type", "healthcheck-cmd value and type", "healthcheck-status value and type"],
+    "additional_only_on_nonempty_or_ambiguous_HC": ["default and override healthcheck-interval", "default and override healthcheck-timeout", "default and override healthcheck-retries", "default and override healthcheck-start-period", "default and override healthcheck-start-interval", "stop-on-unhealthy", "restart-policy", "start-on-boot"],
+    "getter_pattern": ":put [/container/get [/container/find where name=\"trader-si9b-ws\"] default-healthcheck-cmd]",
+    "type_pattern": ":put [:typeof [/container/get [/container/find where name=\"trader-si9b-ws\"] default-healthcheck-cmd]]",
+    "targeted_readonly_completion_if_needed": "/console/inspect request=completion input=\"/container/set trader-si9b-ws healthcheck-cmd=\"",
+    "expected_image": "8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521; bind actual getter, not tar SHA",
+    "limits": "No guessed effective-health field exists in this plan: compare the actual default and override fields. Completion is schema evidence only. Do not repeat the full syntax inventory. No detail/config-json/env dump. Root binds unique actual identities and supplies needed commands one at a time in copyable blocks. Child executed none."
+  },
+  "conditional_next_action": [
+    {
+      "if": "Missing/nonunique target, incomplete extraction, image mismatch, no affirmative stopped state, required getter error or ambiguous value/type",
+      "then": "HOLD; resolve only that specific gap. Do not rerun copy/import blindly."
+    },
+    {
+      "if": "Actual role default and override HC fields demonstrably absent, matching target image/stopped identity, and probe override matches /mnt/si9b-tool/hc.sh",
+      "then": "Root may accept target metadata P-ROS7 nonadoption with evidence. This is not runtime HC/phase acceptance or automatic start release; remaining U1/isolation/source preconditions still apply. Blank status alone is insufficient."
+    },
+    {
+      "if": "Any role default or override HC nonempty, including blank override with nonempty default",
+      "then": "HOLD before ANY start under the current protocol. Root must choose and qualify an explicit amendment."
+    },
+    {
+      "if": "A genuine disable facility is subsequently documented and confirmed for actual 7.25 without no-op/fake health",
+      "then": "Root may propose narrow Q7/P-ROS7/operator amendment with actual getter/effective-behavior proof and source qualification. None is established here; no write command supplied."
+    },
+    {
+      "if": "Root chooses genuine inherited image HC",
+      "then": "Amend design P-ROS7/R9, Root Q7 none-on-sbox contract and kit/operator preflight. Qualify HC scheduling/user/capabilities/PID namespace, role.lock interaction, stdout/stderr provenance and unhealthy action. Retain one running test role, exclusive .3 window, public-only data, image identity, custody and readiness limits. Preserve strict role-event oracle: prove separate HC output provenance, or keep HOLD when indistinguishable. Acceptance-source changes need Root review and qualification. Frozen original135 evidence does not cover an amendment."
+    }
+  ],
+  "not_claimed": ["Actual U1 field measurement", "Target adoption or suppression", "Runtime log separation or no contention", "U26 completion", "RouteB or phase acceptance", "Permission to start"],
+  "preparation_event": "An earlier shell-based evidence-write request was rejected before execution with only blocked-by-policy reported. This dedicated file edit writes only this evidence note; no router command was executed.",
+  "handoff": "Root owns canonical HANDOFF and final disposition. This advisory source/docs note leaves the current HOLD intact."
+}

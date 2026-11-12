@@ -1,0 +1,66 @@
+{
+  "status": "FROZEN_SOURCE_PROPOSAL_REQUIRES_INTEGRATION_AND_RUNTIME",
+  "created_utc": "2026-11-12 13:24 UTC",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "branch": "codex/p5-native-paper-protection",
+  "source_commit": "74f3eab95fb155eafe51abe885db1b5e41d62db0",
+  "checks": {
+    "ruff": {
+      "receipt_sha256": "ec64476d995087e1fac0ac26cf63513da5a3f3283436459f13228e0197029332",
+      "exit": 0
+    },
+    "mypy": {
+      "receipt_sha256": "aa186adfef433fed77407c2b27f446a9890a40849c129df659ff49b2288c6075",
+      "exit": 0
+    }
+  },
+  "source_proof_sha256": "d049b881cbea1b3406f3749c805711375b9f390a520ac7b9355711077bff7e43",
+  "integration_patch_sha256": "f82a3c9be4d3707bfadcb7744625f12b79f8c95afb4307a5b058ba4ca77c516b",
+  "integration_manifest": {
+    "src/trader/risk/native_paper.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "fd79db8eb75bc1082069e2fc5d9f141c461039290c66c8376cd277349b7ee958"
+    },
+    "src/trader/store/repos/paper.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "a958842d26a89845a8a02a73aa57ddce6af60f125ef9fe549940c755b0b69991"
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "d60e5ab132c23f30fdc9e6656c88ebaa68d7569d534b34010276bc93d07243de"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "31fe565ca6719cb71f87fa1d1d2cf5aa50d84dc7eeabb141d32751b75dfb18c4"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "f43d4af9f4602d283d5ee6fad311c7105dadfe665e5f3ba6eb9a0261f295f6ea"
+    }
+  },
+  "controls": [
+    "test_actual_same_writer_protection_census_preserves_initial_history",
+    "test_protection_defining_declarations_complete_from_actual_cold_import",
+    "test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+    "test_actual_protection_capture_refuses_transaction_reader",
+    "test_actual_store_rejects_protection_helper_donation_before_callback",
+    "test_actual_source_rejects_unissued_checkpoint_before_fields"
+  ],
+  "literal_cases": 10,
+  "remaining": [
+    "Integrated review",
+    "Claude shared-hunk integration",
+    "Actual Saved-filled PRIMARY producer/receiver positive",
+    "Before-S9 pending-debt bootstrap",
+    "Partial fill/ADD",
+    "Continuous polling/retry/changed-boot escalation",
+    "Nonflat/midnight acceptance",
+    "Root runtime/native/full gates"
+  ],
+  "no_runtime_executed": true,
+  "protected_metadata_only": "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+}

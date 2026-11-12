@@ -1,0 +1,8 @@
+{
+  "status": "STATIC_FAILURE_PRESERVED",
+  "ruff": "PREP_R16_ruff.json",
+  "mypy": "PREP_R16_mypy.json",
+  "failure": "New Store helper factory reached complexity13/12 due to a separate heap-identity refusal branch.",
+  "repair": "Fold same imported primitive identity predicate into existing original-helper refusal before calls; retain all predicates, no waiver and no old function move/split.",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-12T21:54:52.596961+00:00",
+  "status": "LIVE_FAILURE_CAPTURE_NOT_TERMINAL_RECEIPT",
+  "source_head": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "source_tree": "a2570afe5ad1b3885fe173db443bc52f49906302",
+  "container": "36c64039b912eda186c6a5ec15e8e5d18c79e4b4b57c5ef4aeb06cef17042e9d",
+  "docker_log_exit": 0,
+  "stdout": {
+    "bytes": 10448,
+    "sha256": "09cb819a8696cee710a76b54024da9fd125c7c70f3ae5d4db6a179be8db25756"
+  },
+  "stderr": {
+    "bytes": 14133,
+    "sha256": "a2f1834f893793c22924e1f025feb98d4c72bb5b077e427e496b084308798dbb"
+  },
+  "matching_rows": [
+    {
+      "stream": "stdout",
+      "line": 38,
+      "bytes": 3270,
+      "sha256": "cadd48d1f6dad021fadeb4fcfada7ded5046c9c04d32769c28b9dbee8ba075c1",
+      "text": "2026-11-12T21:37:40.150254574Z LINUX-GATE-FAILURE-PROGRESS {\"id\": \"tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]\", \"kind\": \"failed\", \"fingerprint\": \"9a43c6f17e9021efc2ae9d3bd7e0b6f7823c6a494e2970aa7939d5f7ddd44ffd\", \"lines\": [\"E       AssertionError: GATE-SI5-21: BASELINE_RED (the baseline exited 1; tests.safebox.gate.test_web_pins_leaf::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load did not pass: (('failure', 'AssertionError: (5421772, 0)\\\\nassert 5421772 < 5000000'),))\", \"E         F                                                                        [100%]\", \"E         =================================== FAILURES ===================================\", \"E         ___ test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load ____\", \"E\", \"E             @pytest.mark.usefixtures(\\\"earlier_garbage_collected\\\")\", \"E             def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:\", \"E                 \\\"\\\"\\\"A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D\", \"E                 leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones matched the run-queue-wait\", \"E                 signature of the diagnosis; host steal, which WSL2 does not report, cannot be ruled out for\", \"E                 that one interval, so full gates run on a quiet laptop). Everything else counts: the CPU\", \"E                 work, and a wait made with the GIL held, sleeping, blocked or faulting.\\\"\\\"\\\"\", \"E                 data = bench.exchange_info_document()\", \"E                 waits = RunQueueWait()\", \"E                 held: list[int] = []\", \"E                 queued: list[int] = []\", \"E                 last = [waits.stamp()]\", \"E\", \"E                 def pause() -> None:\", \"E                     now, waited = waits.stamp()\", \"E                     queued.append(waited - last[0][1])\", \"E                     held.append(now - last[0][0] - queued[-1])\", \"E                     last[0] = (now, waited)\", \"E\", \"E                 try:\", \"E                     decoder.decode_array(data, (\\\"symbols\\\",), frozenset({\\\"symbol\\\"}), pause=pause, reload=True)\", \"E                 finally:\", \"E                     waits.close()\", \"E                 assert len(held) > 10, \\\"the decoder never yielded\\\"\", \"E                 # The first interval holds the plan's gc.collect before a reload; every later one is\", \"E                 # pure decoding between two yields: each GIL hold stays bounded (PC2-12).\", \"E                 longest = max(range(1, len(held)), key=held.__getitem__)\", \"E         >       assert held[longest] < 5_000_000, (held[longest], queued[longest])\", \"E         E       AssertionError: (5421772, 0)\", \"E         E       assert 5421772 < 5000000\", \"E\", \"E         tests/safebox/gate/test_web_pins_leaf.py:N: AssertionError\", \"E         =========================== short test summary info ============================\", \"E         FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load\", \"E         1 failed in 0.75s\", \"E\", \"E       assert 'BASELINE_RED' == 'KILLED'\", \"E\", \"E         - KILLED\", \"E         + BASELINE_RED\"]}\n"
+    }
+  ],
+  "operation": "Read-only docker inspect/logs of existing owner run; no exec/test/import/kill/stop or new container."
+}

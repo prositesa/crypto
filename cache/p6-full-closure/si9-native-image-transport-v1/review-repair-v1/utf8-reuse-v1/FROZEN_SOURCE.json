@@ -1,0 +1,37 @@
+{
+  "format": "si9.native-image-transport.source.v3",
+  "head": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "tree": "a2570afe5ad1b3885fe173db443bc52f49906302",
+  "parent": "65663a17f5cf67d5a0956a5b9cdaf7e1a86907fd",
+  "branch": "codex/p6-si9-native-image-transport",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-si9-native-image-transport",
+  "claim": "main1b56798aa",
+  "supersedes_source": "ea422bc04611e80348d08a5cd76aeffbcb14367e",
+  "original_packet": "../FROZEN_SOURCE.json",
+  "original_packet_sha256": "f85853e8d092ac102970417340b2a5e6463c3a470e3bd4e8a325c6fc70301f08",
+  "tracked_count": 2515,
+  "tracked_metadata_sha256": "7b4e676d6320ef41fc5fcf84be4d3960aac40e307a3a850a9d75a6b50140e398",
+  "protected_name": "ABSENT_METADATA_ONLY_NO_PHYSICAL_ACCESS",
+  "source_files": {
+    "scripts/linux_gate.py": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+    "scripts/linux_si9_root_control.py": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+    "tests/unit/scaffold/test_linux_gate_router.py": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798",
+    "tests/unit/deploy/test_brain_worker_parent_death.py": "0c00d208ea3d06a48ead25f891304def2edfa2ce42e10171f0fa26b60f6fa94b"
+  },
+  "source_inputs": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "source_proof_sha256": "d9fcc514dc4e1107d23ae6a2d36f4c3705a3695f716d4e4c89da04e27d32f205",
+  "native54_reuse_proof_sha256": "17952ba31c5edce49708877302fa3a142ecf846b1e0f7c76c70f267cb6c96578",
+  "prior_residual_review_sha256": "2ef27bf7fcb649ffd788bbeb3bf909a1172755ef1fafe7340d554d1e1b51ee0a",
+  "source_review_boundary": "Existing transport review preserved because full transport and helper source are byte-held; UTF8 literal exact previously qualified supplier, Root disposition pending.",
+  "runtime_boundary": "Original native54 retained; no new native runtime. Original RED67 not promoted. Current defaultPG/full emitted affected scope required. No actual image, RouterOS or deployment.",
+  "no_new_tests_or_assertions": true,
+  "author_test_import_runtime_count": 0
+}

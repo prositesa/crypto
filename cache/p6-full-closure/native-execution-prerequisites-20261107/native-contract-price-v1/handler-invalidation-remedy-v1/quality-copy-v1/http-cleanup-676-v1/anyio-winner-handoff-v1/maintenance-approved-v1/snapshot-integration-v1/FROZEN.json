@@ -1,0 +1,32 @@
+{
+  "head": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+  "tree": "15aa43d8f78a4cc90d5fbf61d944ce93dea42a7e",
+  "source850_lock_and48_controls_byte_exact": true,
+  "snapshot_supplier": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+  "only_old_gate_function_changed": "snapshot",
+  "other_gate_definitions_held": 206,
+  "old_test_definitions_held": 81,
+  "added_supplier_definitions_exact": 3,
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 0
+    },
+    {
+      "name": "format",
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ],
+  "changed_paths_vs850": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py"
+  ],
+  "tracked_count": 2564,
+  "status": "SOURCE_INTEGRATION_STATIC_ONLY_CURRENT_PG_AND_RUNTIME_PENDING"
+}

@@ -1,0 +1,140 @@
+{
+  "status": "BOUNDED_CACHE_CANDIDATE_ONLY_PRODUCER_ABI_NOT_YET_IMPLEMENTED",
+  "author_source": "121a0d56ef9928f42bdfde9f5e0d75f647776a5b",
+  "historical_proposal_sha256": "78971b292d415d55e66bdfaee77488d07de0c1923bfd6f5982963cb036513607",
+  "design": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\STAGE2_DESIGN_R4.md",
+    "sha256": "72cb60cbc5cfc49ab8e7187e27adf36655509ad94b2281692d17c5251555eb22",
+    "section": "2.4",
+    "actual_status": "DESIGN ONLY; original closed field set lacks observed_boot_id"
+  },
+  "decision": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\ROOT_STAGE2_REMAINING_DECISIONS_20261112.json",
+    "sha256": "5895cb4c732cd54e0913bb094fba8e9414f9ff258bde330ff1655b0f9dbeb1a5",
+    "section": "Q1b"
+  },
+  "producer_inspection": {
+    "src/trader/store/repos/paper_risk.py": {
+      "git_head": "c52642540a58e20cbe15bb3f5f1219d7bedb10b1",
+      "sha256": "44db01e256b6c830bd5979bb0245b6a96b5ab49af500569e01b36d60f92b4335",
+      "query_format_present": false,
+      "observed_boot_field_present": false
+    },
+    "src/trader/risk/native_paper.py": {
+      "git_head": "c52642540a58e20cbe15bb3f5f1219d7bedb10b1",
+      "sha256": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310",
+      "query_format_present": false,
+      "observed_boot_field_present": false
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "git_head": "c52642540a58e20cbe15bb3f5f1219d7bedb10b1",
+      "sha256": "239848d99fc5828cc94a46b347a0370e043f69bd89e1c666260b8349644abe1c",
+      "query_format_present": false,
+      "observed_boot_field_present": false
+    }
+  },
+  "exact_required_producer": {
+    "format": "trader.native-paper-primary-query.v1",
+    "closed_fields_after_amendment": [
+      "format",
+      "head_publication_id",
+      "served_event_id",
+      "served_audit_sequence",
+      "served_sequence",
+      "served_revision",
+      "served_transition_sha256",
+      "dispatch_json",
+      "evidence_json",
+      "effects_json",
+      "fills_json",
+      "projection",
+      "observed_boot_id"
+    ],
+    "projection": "trader_domain.paper_ports.project_order.v1",
+    "new_field": "observed_boot_id: exact nonempty str from original registered runtime/kernel-boot producer, captured with actual QUERY observation and rechecked in original publication before any write; exact lexical constraints inherited from that existing producer, not guessed here",
+    "existing_clock_field": "OrderEvidence.observed_mono_ns inside exact evidence_json; no second invented scalar field",
+    "distinct_dispatch_fact": "DispatchRecord.tx2_boot_id remains original send boot, never substituted for observed_boot_id",
+    "same_writer_join": "Actual canonical value/parent/dispatch/evidence/effects, exact served Saved event+audit+sequence+revision+transition digest, full native result projection and new-fill prefix in R4. Unknown format/extra field/future Saved/foreign issuer remain refused.",
+    "defining_consumer_ABI_missing": "Original checked QUERY decoder and its typed returned schema/capture declaration do not yet exist at c526. Root takeover owns these shared sources; no waiting for absent Claude or guessed callable body."
+  },
+  "candidate_DATA_contract": {
+    "name": "ProtectionFillHorizon (proposed new frozen DATA only in SPP)",
+    "fields": {
+      "first_publication_id": "str: actual earliest fill observation row",
+      "first_publication_sequence": "int: actual durable order, not min(monotonic)",
+      "first_observed_mono_ns": "int: genuine original observation, retained even when incomparable",
+      "first_observed_boot_id": "str | None: proven first observation boot; None only for unavailable provenance, not supplied permission",
+      "tx2_boot_id": "str: independent original dispatch send boot",
+      "state": "Literal[COMPARABLE, UNCOMPARABLE_BOOT, UNPROVEN_BOOT]",
+      "deadline_mono_ns": "int | None: present only for genuine comparable original same-send-boot first observation; otherwise None",
+      "current_boot_id": "str: original current engine kernel-boot value at consumer, not caller approval"
+    },
+    "selection": "Select FIRST actual nonempty-fill observation in verified replay sequence. A prior proven observation always wins; never choose the smaller monotonic across boots and never replace first with later QUERY receive time. Same-boot first-ever QUERY requires observed_boot == original send boot == current authenticated boot. Prior known horizon stays historical; only compare in its owning boot. No UTC arithmetic, fake zero, synthetic expired timestamp or new five-second grace.",
+    "authority": "DATA cannot issue a stage, loan, stop permission or ACK. Source/Store/actor original currentness and defining DATA fences still dominate each consumer."
+  },
+  "actual_consumer_debts": [
+    {
+      "site": "records.initial_binding111 + service._run260",
+      "measured": "Current boot mismatch refuses before begin_stage reads any prior checkpoint. Adding QUERY parser alone cannot recover an actual prior VERIFIED stop.",
+      "needed": "Original service must branch on authenticated horizon DATA before initial_binding. Comparable branch retains original exact method. Uncomparable branch first validates actual existing checkpoint/native coverage or immediately requests existing reducing safety path; no PROTECT/new ENTRY window."
+    },
+    {
+      "site": "records.decode_cover184 + PPS.begin_stage894",
+      "measured": "decode_cover itself calls initial_binding, so crossboot recovery needs an explicit additive original historical-image decoder, retaining all original Cover/scope/key/plan/fill/algorithm custody joins without fabricating a comparable time."
+    },
+    {
+      "site": "Desk.join1027 + emergency1192",
+      "measured": "Original join reads actual position/orders/algos; original emergency uses reducing System dispatcher. These existing operations remain the execution boundaries; no third engine or copied loan registry."
+    },
+    {
+      "site": "exec_machine._trade_reconcile3011 + _trade_protected2977",
+      "measured": "Old last_reconcile is a read lower bound and absent entry_to_stop_window is computed by subtracting old first_fill mono. Blindly calling verify on crossboot DATA can compare unrelated boots.",
+      "needed": "Root must supply explicit original recovery transition semantics or measured safe existing recovery adapter before acceptance. Do not clear durable first-fill history, fake a deadline, or pass schema-only acceptance into this arithmetic."
+    },
+    {
+      "site": "records._system_request",
+      "measured": "Only PROTECT_STOP TX1/TX2 are capped by first-fill interval; reducing emergency/cancel already use their original operation/report/stage limits.",
+      "needed": "For incomparable horizon PROTECT_STOP remains refused; current reducing operation lifetime remains genuine and does not renew entry/protection grace."
+    }
+  ],
+  "planned_own_scope_after_actual_ABI": [
+    "src/trader/store/repos/paper_protection.py",
+    "src/trader/sys/service/paper_protection_records.py",
+    "existing owned protection tests; exact file named in pre-edit claim"
+  ],
+  "controls_required": [
+    {
+      "case": "same_boot_first_query",
+      "producer": "Genuine QUERY FILLED publication and Saved from frozen Root producer",
+      "assert": "Original observed_mono + existing verify interval, boot equal actual send/current, no UTC-derived start."
+    },
+    {
+      "case": "earliest_existing",
+      "producer": "Actual earlier STREAM/QUERY observation and later QUERY of same dispatch",
+      "assert": "Earliest durable observed row/boot/time remains selected, even when later boot monotonic numerically smaller."
+    },
+    {
+      "case": "cross_boot_no_renewal",
+      "producer": "Actual issued boot change/reopen using original kernel-boot seam",
+      "assert": "No comparable deadline/new5s/no PROTECT_STOP dispatch; original protected readback or immediate reducing safety reached."
+    },
+    {
+      "case": "utc_jump",
+      "producer": "Original Clock wall jump with unchanged genuine observation mono/boot",
+      "assert": "Horizon selection unchanged; actual Saved UTC retained as facts, never converted."
+    },
+    {
+      "case": "forged_boot",
+      "producer": "Mutate exact QUERY origin boot without matching original captured boot/issuer",
+      "assert": "Original pre-FULL check refuses, no writes/stop/donor callback before refusal."
+    },
+    {
+      "case": "recovery_vs_safety",
+      "producer": "Two genuine durable histories: current working native stop versus absent/unknown cover",
+      "assert": "First reuses actual protected readback without renewed deadline; second enters existing safety reduction and preserves debt until real terminal receipt."
+    }
+  ],
+  "runtime": "ALL UNRUN-PENDING-LINUX; no product imports/tests/native/SSH by author",
+  "physical_changes": false,
+  "next": "Root freezes original QUERY schema/producer and current H1-H5 result. Implement exact own additive consumers first; structural historical split only after that one baseline. Source121a and historical789 remain held."
+}

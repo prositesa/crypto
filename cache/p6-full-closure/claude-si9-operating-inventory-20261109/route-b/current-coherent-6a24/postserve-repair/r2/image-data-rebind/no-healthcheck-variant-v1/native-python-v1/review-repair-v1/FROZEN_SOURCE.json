@@ -1,0 +1,62 @@
+{
+  "status": "FROZEN_NATIVE_REPAIR_STATIC_PASS_RUNTIME_UNRUN_RESIDUAL_REVIEW_PENDING",
+  "head": "ea89db6b6e3a126696b842ac011e70bf0e005450",
+  "tree": "266a842bf62a2f30a9c377564f2cededb71cb5d4",
+  "inputs": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": "1c54b3cd9a74a13f24a8fd88a9d58f0800347be6553f30aae42788e56f9cec0e"
+  },
+  "functions": 24,
+  "cases": 66,
+  "branch": "codex/p6-si9-no-inherited-healthcheck",
+  "pr": 176,
+  "release": "7f5550a71646910ed20b764123ee1765aa7674ce",
+  "feasibility": "feafe1493f0e5a43477e6a2adbec3494a750fca74e2056c9114524ed6590f0e2",
+  "tree_metadata": {
+    "entries": 2514,
+    "public_entries": 2514,
+    "protected_bootstrap_name_present": false,
+    "physical_protected_access": false,
+    "all_other_parent_entries_exact": true,
+    "changed_names": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "scripts/deploy/build_si9b_no_healthcheck.py",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py"
+    ],
+    "new_unused_dockerfile_removed": true
+  },
+  "reader_pins": {
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "proofs": {
+    "STATIC.json": "c7c7df57447e15a6e0ff9f015badc429767f4729803442d793d8aec42274fdf8",
+    "SOURCE_REPAIR_PROOF.json": "1b43a60926a67469b246161e55893e460f9dc4954772a6112ed49c359a22e6bc",
+    "AST_SELECTORS.json": "790b3926f7d5c02c7f886543afc5bc9ec58651858f9bf37e077f154a6df7cafb",
+    "EXPECTED_SOURCE_INPUTS.json": "2615cafe989a45c6b0c7fdd4a89f83c7c7960e54d2fc917239571ff99996adc3",
+    "TRANSPORT_ABI.json": "066552074103f8250d2543c1db3f4fbffad94905e53ccc3df3012ed642b17ec4",
+    "NATIVE_CONTROL_PLAN.json": "e1cd145cb80fe2ea1c154a9201cf63c5c27770683da805dbd92eef4554932bdb"
+  },
+  "history": "Preserve79c and all old implementation-v1/v2/v3 evidence, reviews, Linux62diagnostic and Windows prerequisite failure as historical/unselected. Native writer has no runtime PASS yet.",
+  "remaining": [
+    "same independent residual source review",
+    "Root current default pre-gate",
+    "Root frozen native66/full affected controls",
+    "separately released original c4 derivative operation",
+    "qualified new output receipt/kit DATA/source binding",
+    "separately governed stopped RouterOS import and measured HC/role acceptance"
+  ],
+  "effects": "Source/static only. No actual c4 read/generation, subprocess image builder, Windows qualification, network, Docker, native runtime, SSH, deploy, RouterOS or cleanup.",
+  "prior_native": {
+    "source": "05d9cc60d360168b2c1d08042c838f3f646d69f1",
+    "packet_sha256": "69da15e179e615b7185ace3f5e1a1e7ea8d0817c92c91844350aee831b870d5c",
+    "review_sha256": "297eac45fb269c657b1bb167bfb1340c3870be7ca75db0d6fbf6662f5bba36dc",
+    "runtime": "UNRUN"
+  },
+  "repair": "Original held_file O_NONBLOCK restored. Same Budget Event checked after original Timer cancelled/joined on successful exit. Original body/cleanup exceptions preserved. All other05d original function ASTs unchanged; two new test functions/three cases."
+}

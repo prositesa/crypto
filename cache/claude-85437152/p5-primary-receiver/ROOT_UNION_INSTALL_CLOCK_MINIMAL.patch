@@ -1,0 +1,13 @@
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -1499,8 +1499,10 @@
+         origin = _CHECK_SOURCE(self, allow_closed=True)
+         if len(origin.bound) != 1:
+             return None
+         binding = origin.bound[0]
++        if not _protection_operation("economic_bindings")(self):
++            return None
+         economic: _EconomicBinding | None = _protection_operation("select_economic")(
+             self, saved=saved
+         )
+         if economic is None or venue is not economic.venue:

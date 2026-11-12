@@ -1,0 +1,12 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> scripts\deploy\build_si9b_no_healthcheck.py:401:22
+    |
+399 |     version = _command(("docker", "buildx", "version"), cwd, timeout=BUILDER_QUERY_SECONDS)
+400 |     parts = version.decode("utf-8", errors="strict").strip().split()
+401 |     if len(parts) != 3 or parts[:2] != ["github.com/docker/buildx", BUILDX_VERSION]:
+    |                      ^
+402 |         raise VariantError("BUILDX_VERSION_UNQUALIFIED")
+403 |     inspected = _command(
+    |
+
+Found 3 errors (2 fixed, 1 remaining).

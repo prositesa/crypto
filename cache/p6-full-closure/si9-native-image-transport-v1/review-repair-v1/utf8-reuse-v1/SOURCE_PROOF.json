@@ -1,0 +1,47 @@
+{
+  "format": "si9.native-transport.utf8-successor-proof.v1",
+  "head": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "tree": "a2570afe5ad1b3885fe173db443bc52f49906302",
+  "comparison": "ea422bc04611e80348d08a5cd76aeffbcb14367e",
+  "exact_changed_paths": [
+    "docs/HANDOFF.md",
+    "tests/unit/deploy/test_brain_worker_parent_death.py"
+  ],
+  "public_count": 2515,
+  "protected_name": "ABSENT_METADATA_ONLY_NO_PHYSICAL_ACCESS",
+  "source_fix": {
+    "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+    "supplier": "c7a62859709f6d06d2e86ebb8f0f15f483a7f02d",
+    "git_blob": "944ddb00ff24169a93309477faeca0dd243b05d7",
+    "sha256": "0c00d208ea3d06a48ead25f891304def2edfa2ce42e10171f0fa26b60f6fa94b",
+    "bytes": 22235,
+    "whole_byte_inverse": "one encoding ascii -> utf-8; every other byte held"
+  },
+  "all_other_nondoc_entries_exact": true,
+  "original_control_code_and_inputs": {
+    "scripts/linux_gate.py": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+    "scripts/linux_si9_root_control.py": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+    "tests/unit/scaffold/test_linux_gate_router.py": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798",
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "native54_reuse_proof_sha256": "17952ba31c5edce49708877302fa3a142ecf846b1e0f7c76c70f267cb6c96578",
+  "patch_sha256": "09f1fae6d21ff876aaffcdee7091d6946af848e71272e38f51a1ece4edc3f1f2",
+  "existing_rule": {
+    "path": "AGENTS.md",
+    "text": "UTF8 is explicit even for ASCII-only fixture bytes.",
+    "present": true
+  },
+  "current_failure_preserved": {
+    "early_receipt_sha256": "a64e6f304507f6b7561131bf9432e823e8a688f32c98c24e56b49530c9ded1ea",
+    "fingerprint": "f98c580a40ad10698a2ca327b2a49128dc324c301a0befbc7659309ec337b5bc",
+    "terminal": "Root reported original26083 exit3/inner143/no result line with CLEAN source receipt; authoritative final archive remains Root-owned"
+  },
+  "qualification": "CURRENT_SUCCESSOR_PG_AND_FULL_EMITTED_SCOPE_PENDING; old67 remains RED",
+  "author_runtime_runs": 0
+}

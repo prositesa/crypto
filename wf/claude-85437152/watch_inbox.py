@@ -23,7 +23,10 @@ SEEN, NEW, NEW_JSON, LOCK = STATE / "seen.txt", STATE / "inbox_new.txt", STATE /
 PATTERN = re.compile(r"TO CLAUDE|RELEASED TO CLAUDE|Claude ?85437152[:,]|FOR CLAUDE|MERGE ACK (GIVEN|TRUE|for)|ACK(ED)? (for|PR)", re.I)
 # Own lines never wake the watcher: messages Claude wrote to Codex and work-board rows whose owner cell starts
 # with Claude (requests to Claude arrive as ANSWER/TO CLAUDE lines in Now, not inside Claude's own rows).
-OWN = re.compile(r"^- \*\*TO CODEX 01a187fc, FROM|^- \*\*(TO ROOT FROM|ANSWER [^*]*TO ROOT \(CLAUDE)|^\| [^|]*\| Claude ?85437152 (/ win-naji|integration)")
+OWN = re.compile(r"^- \*\*TO CODEX 01a187fc, FROM|^- \*\*(TO ROOT FROM|ANSWER [^*]*TO ROOT \(CLAUDE)|^\| [^|]*\| Claude ?85437152 (/ win-naji|integration)"
+                 # Claude's own plain or bold lines: '- ANSWER <date> <time> UTC TO ROOT FROM CLAUDE 85437152:' and
+                 # '- TO ROOT[/CODEX] 01a187fc [AND ...] FROM CLAUDE 85437152 (...)'; the author is named before the first colon.
+                 r"|^- (\*\*)?(ANSWER [0-9-]+ [0-9:]+ UTC )?TO [^:]*?FROM CLAUDE 85437152\b")
 NL = chr(10)
 LOCK_WAIT_S = 30
 

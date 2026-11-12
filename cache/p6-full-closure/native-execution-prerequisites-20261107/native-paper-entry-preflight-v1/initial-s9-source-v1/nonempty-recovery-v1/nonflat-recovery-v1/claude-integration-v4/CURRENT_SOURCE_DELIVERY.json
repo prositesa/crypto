@@ -1,0 +1,46 @@
+{
+  "changed_methods_since_a6fc": [
+    "PaperRepository._read_native_operating_recovery",
+    "PaperRepository._check_native_operating_recovery",
+    "NativePaperFinancialSource._read_startup_mode",
+    "NativePaperFinancialSource._read_operating_recovery",
+    "NativePaperFinancialSource.operating_state_unit"
+  ],
+  "docs_head": "f5d1e8a95f2626b3cd66f234f1783a9c2034941a",
+  "own_v4_patch_sha256": "f4a5b2726fac9e0909116dbe0c22e272317824b4f01fcdc411b4deef40dea6be",
+  "prior_real_mypy": "Two missing authentic trader.store.repos.paper_protection imports, retained MYPY2.stdout.log; no fake stub",
+  "remaining": "Exact supplier committed source + proposed integration union; first full integration Mypy and Root current source review/gates; genuine receiver filled/reopen remains UNRUN",
+  "source": "471a58ea99a94656cd22c52fc9463d6fe157b66c",
+  "source_delta": {
+    "src/trader/sys/service/paper_recovery.py": {
+      "add": 294,
+      "remove": 4
+    },
+    "tests/unit/service/test_native_paper_nonflat_recovery.py": {
+      "add": 158,
+      "remove": 0
+    }
+  },
+  "status": "OWN_V4_STATIC_GREEN; SUPPLIER_PROPOSED_PATCH_STABLE_SOURCE_COMMIT_PENDING; INTEGRATED_MYPY_UNRUN",
+  "suppliers_still_not_accepted": "Startup constructor replay physical deadline remains supplier OPEN; source commit pending; no genuine issued-origin runtime positive",
+  "v4_against_04e": {
+    "src/trader/store/repos/paper.py": {
+      "add": 41,
+      "remove": 3
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "add": 28,
+      "remove": 11
+    }
+  },
+  "v4_against_a6fc": {
+    "src/trader/store/repos/paper.py": {
+      "add": 31,
+      "remove": 7
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "add": 13,
+      "remove": 8
+    }
+  }
+}

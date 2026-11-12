@@ -1,0 +1,126 @@
+{
+  "time_utc": "2026-11-12T13:59:49.440299+00:00",
+  "mode": "READ_ONLY_GIT_DEPENDENCY_AND_RETAINED_EVIDENCE_AUDIT_NO_CHECKOUT_MERGE_OR_SOURCE_EDIT",
+  "supplier": "13884aa109eb6c4c7a7218b44980507086ef7119",
+  "reviewed_source": "74f3eab95fb155eafe51abe885db1b5e41d62db0",
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "current_author_head": "d75dc52dc716a8d7a0fcf7c2142c18b1c744c7ea",
+  "current_author_delta_from_reviewed": "docs/HANDOFF.md only; public status clean at observation",
+  "merge_base": "0d6b66a5c39aee231b3f3df851f42fee72a95a8c",
+  "left_right_commits": [
+    350,
+    9
+  ],
+  "incoming_non_doc_files": [
+    "src/trader/store/audit_db.py",
+    "src/trader/store/connection.py",
+    "src/trader/store/runtime.py",
+    "src/trader/store/writer_thread.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/operating_reader.py",
+    "src/trader/sys/service/runtime_inputs.py",
+    "tests/unit/service/test_native_operating_composition.py",
+    "tests/unit/service/test_native_store_operating.py",
+    "tests/unit/store/test_native_store_health.py"
+  ],
+  "expected_conflicts": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "src/trader/store/runtime.py"
+  ],
+  "merge_tree": "0fcaf0cff8ac83e963e46f6fcd4061552e42160b",
+  "merge_tree_exit": 1,
+  "merge_tree_effect": "Git objects only; no branch/ref/index/worktree mutation. No runtime execution.",
+  "merged_public_path_set_matches_supplier_delta": true,
+  "file_blobs": {
+    "src/trader/store/audit_db.py": {
+      "incoming": "3da9a5f3c056d3575c80b46c0c44625aab5e7e30",
+      "merge_tree": "3da9a5f3c056d3575c80b46c0c44625aab5e7e30"
+    },
+    "src/trader/store/connection.py": {
+      "incoming": "ee04bad1c212bb422ce08f1e12fd3bdefbe0084f",
+      "merge_tree": "ee04bad1c212bb422ce08f1e12fd3bdefbe0084f"
+    },
+    "src/trader/store/runtime.py": {
+      "incoming": "083d09ca130151d41dca780c358e65f5f96b8b6b",
+      "merge_tree": "7de85f5cfe422f5876e547eafa213077de5bd6a4"
+    },
+    "src/trader/store/writer_thread.py": {
+      "incoming": "4ed7dd4e853aa9e6effb329df205a6865dde664f",
+      "merge_tree": "4ed7dd4e853aa9e6effb329df205a6865dde664f"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "incoming": "f83523f4ad4672a17e3487acb730f725b6c3af88",
+      "merge_tree": "d4190760baf3a47a1a6dfeb8c5384adb9c32cd4e"
+    },
+    "src/trader/sys/service/operating_reader.py": {
+      "incoming": "c4bbd40c8982c542757fa1bd72c5913e9acc4e76",
+      "merge_tree": "c4bbd40c8982c542757fa1bd72c5913e9acc4e76"
+    },
+    "src/trader/sys/service/runtime_inputs.py": {
+      "incoming": "c6a8aba0cf1a1acdaab7140ceaac6be9801589d2",
+      "merge_tree": "79c4e64d2bbc263dc99b74871ee389388519b8ed"
+    },
+    "tests/unit/service/test_native_operating_composition.py": {
+      "incoming": "13cb11c1344c9107357b5d076914d08d873c1308",
+      "merge_tree": "13cb11c1344c9107357b5d076914d08d873c1308"
+    },
+    "tests/unit/service/test_native_store_operating.py": {
+      "incoming": "4c2b0a3c036f76f2bd1c07403d092b7f58684b56",
+      "merge_tree": "4c2b0a3c036f76f2bd1c07403d092b7f58684b56"
+    },
+    "tests/unit/store/test_native_store_health.py": {
+      "incoming": "c7cb0bc52fb20c9bcb0361cdb930069c47e77089",
+      "merge_tree": "c7cb0bc52fb20c9bcb0361cdb930069c47e77089"
+    }
+  },
+  "protected_metadata": {
+    "path": "deploy/router/bootstrap.toml",
+    "oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "same_in_supplier_04e_74f3": true,
+    "physical_access": false,
+    "content_access": false
+  },
+  "source_conflict": {
+    "file": "src/trader/store/runtime.py",
+    "kind": "Independent EOF additions, one conflict region",
+    "resolution": "Keep BOTH current _PaperServiceProviderDeclaration and full completion factory through _PAPER_SERVICE_OPEN_ORIGINALS, THEN supplier _NATIVE_OPERATING_STORE_HEALTH and _NATIVE_OPERATING_STORE_HEALTH_DEFINITION. No hunk deletion/no auto pin replacement.",
+    "in_memory_resolved_sha256": "cd5997807780a9e9c643737de2acda7450c685003792cd7d45041ec89230aef5",
+    "existing_all_top_level_function_class_AST_except_ExtendedRuntime": "EXACT",
+    "all_existing_Runtime_methods_AST": "EXACT",
+    "added_Runtime_health_snapshot_AST": "EXACT supplier",
+    "runtime_execution": false
+  },
+  "retained_evidence": {
+    "ROOT_STORE_HEALTH_INTEGRATED_REVIEW.json": {
+      "sha256": "245c4691ee153cb90ff8440ea02ece7fc9eb3b6735814d49cc6b851714a9fc98",
+      "grade": "CLOSED0_SOURCE_ONLY_NATIVE_UNRUN",
+      "head": "4da330f45aa9f31a61938276ac22e4f02f9303e7"
+    },
+    "ROOT_NATIVE38_RESULT.json": {
+      "sha256": "76305e027c8455cb586f0b2c5e3c8b04e0e0cb7ac771ef84836adc3f3cec466c",
+      "grade": "ACTUAL_NATIVE_REMAINING21_PASS_DISTINCT38_QUALIFIED",
+      "head": "a1178a6c3fcac0d6257eaba312c39afad5c2bc77"
+    },
+    "generator-donor-remedy-v1/ROOT_REVIEW.json": {
+      "sha256": "3ed4dc751e40c4f2d4b5a54e0b4783c7b758d2fb409d9793bb75253abeecb546",
+      "grade": "CLOSED0_SOURCE_ONLY_EXACT_GENERATOR_DONOR_COFACTOR",
+      "head": "a1178a6c3fcac0d6257eaba312c39afad5c2bc77"
+    },
+    "generator-donor-remedy-v1/NATIVE21_READY_E11.json": {
+      "sha256": "f2ff4efd378e6bc9870135eec8a54484d910558db3608eb481cdd30f98d9b2f1",
+      "grade": "PREPARED_FAILED_AND_UNCOLLECTED21_ONLY_NATIVE_UNRUN",
+      "head": "a1178a6c3fcac0d6257eaba312c39afad5c2bc77"
+    }
+  },
+  "supplier_identity": "All seven product files exact4da reviewed source; supplier vs a117 has docs only. a117 fixed one test donor-kind cofactor. Actual native38 = retained17 + remaining21, never fresh38.",
+  "current_leases": "Incoming ten files do not include Claude physical leased paper_order_records.py, paper_financial_source.py, native_paper.py, paper.py, paper_risk.py, paper_runtime.py or paper_service.py. Root confirmed connection.py and PR165 custody. Claude exact connection/test edit-lease answer pending at audit time; no conflicting active lease observed.",
+  "recommended_release": "Root can release ordinary-history integration of exact13884aa into author branch before read_budget extension. Resolve docs preserving current rules/claims, resolve runtime append by exact union, preserve source prior WIP before merge. Qualify final source/dependency union before runtime; do not overwrite connection with04e or cherry-pick an orphan health fragment.",
+  "debt": "Retained supplier source review/native controls reusable only for unchanged supplier paths/inputs. Current combined dependency/static/architecture/H1-H5/affected x86+native/fulltrain acceptance remain OPEN; no new runtime PASS inferred from merge-tree.",
+  "focused_test_update": "Author named tests/unit/store/test_single_writer.py and already-owned tests/unit/service/test_native_paper_protection.py after prior contract note. The former is exact04e/current main in author; PR165 leaves it unchanged. Root may release precisely named new budget behavior tests there while retaining all existing architecture policy.",
+  "preserved_audit_attempt_failure": {
+    "exit": 128,
+    "cause": "Literal leading whitespace in exclude pathspec in first report-builder invocation",
+    "effect": "Stopped at first Git diff; no evidence/source mutation. Corrected exact pathspec only; substantive merge-tree/static read not repeated."
+  }
+}

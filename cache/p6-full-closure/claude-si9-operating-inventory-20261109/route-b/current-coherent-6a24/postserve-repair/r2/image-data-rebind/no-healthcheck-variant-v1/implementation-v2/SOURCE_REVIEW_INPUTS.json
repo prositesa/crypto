@@ -1,0 +1,109 @@
+{
+  "schema": "p6-nohc-independent-source-review-inputs-v1",
+  "created_utc": "2026-11-12T15:59:41.834092+00:00",
+  "reviewer": "Codex /root/s9_completion",
+  "source_head": "de332f25ef900472bd7d163cff75cbabdac3097f",
+  "source_tree": "2b3b2a82b57e154b0f37cda337945d280e21bdd8",
+  "original_base": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "public_entries": 2515,
+  "base_entries": 2512,
+  "changed_paths": [
+    "AGENTS.md",
+    "deploy/router/Dockerfile.si9b-no-healthcheck",
+    "docs/HANDOFF.md",
+    "scripts/deploy/build_si9b_no_healthcheck.py",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py"
+  ],
+  "unchanged_entries": 2510,
+  "protected_name": "deploy/router/bootstrap.toml",
+  "protected_name_git_metadata_absent_in_both": true,
+  "protected_physical_access": "NONE",
+  "source_files": {
+    "deploy/router/Dockerfile.si9b-no-healthcheck": {
+      "sha256": "625971b5fed082378ce2251592d54f8c25ebdadf9c69444da355e0fb3ea85f9a",
+      "size": 34,
+      "git_entry": "100644 blob d107243b20640bfa9983131abdf0cf2439436d8b"
+    },
+    "scripts/deploy/build_si9b_no_healthcheck.py": {
+      "sha256": "ab697a6f54c58da6f2ccefa08cc5cacd7f534360d8e6b97a74af92e2e685de30",
+      "size": 22913,
+      "git_entry": "100644 blob 795c7886923cbf8d67b9085448dfce5ea6d3762f"
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "sha256": "e0444bad145ec951b62f48d47a170a5c3c36fec31d25cb4c1f07788203447e91",
+      "size": 18538,
+      "git_entry": "100644 blob 07554be571a652edadc1ad547ebdf33fb5e27fad"
+    }
+  },
+  "held_original_reader_pins": {
+    "scripts/container_checks.py": {
+      "sha256": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+      "git_entry": "100644 blob 0a912018d95dc832d6abbd1c3bb123c5ffe29094"
+    },
+    "scripts/router_test_image.py": {
+      "sha256": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+      "git_entry": "100644 blob c95d5785ae12550380a34f068bedd23a1fb75ed3"
+    },
+    "scripts/deploy/build_image_context.py": {
+      "sha256": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+      "git_entry": "100644 blob cf25691b677ffd3a15e6291e4051f03660ce76b5"
+    },
+    "scripts/deploy/build_sbox_bootstrap.py": {
+      "sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "git_entry": "100644 blob aa92ac14af91000e36b1213a2322285eb85cb5ca"
+    },
+    "deploy/router/release_manifest.py": {
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "git_entry": "100644 blob ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8"
+    }
+  },
+  "small_evidence": {
+    "FROZEN_SOURCE.json": {
+      "sha256": "94226a2c5d54e1d16e75ad01e4c47bb7d7563198345414353c580b982d117291",
+      "size": 1710
+    },
+    "INHERITED_PRECONDITIONS.json": {
+      "sha256": "8c0c5e90fb8a47f827fd5663e2037e5528022ed7c8263715e333dd452bc0386b",
+      "size": 1872
+    },
+    "LOCAL_CONTROL_PLAN.json": {
+      "sha256": "e7200c402b77a6760cbb616a97b0abafb17c122c8cde2d885547f251af08cd39",
+      "size": 630
+    },
+    "AST_SELECTORS.json": {
+      "sha256": "3132e2b04200d624aaa128423850f6e06496da5cb56fd766b0840a199ad31b9c",
+      "size": 2321
+    }
+  },
+  "stdlib_source": {
+    "path": "C:/Python314/Lib/subprocess.py",
+    "sha256": "a7b6bdf4657b018e4e76f22ebbb975a5fa6f0501088177fe950df1e20c18b209",
+    "run_lines": [
+      513,
+      580
+    ],
+    "windows_reader_lines": [
+      1613,
+      1615
+    ],
+    "windows_communicate_lines": [
+      1622,
+      1685
+    ],
+    "windows_terminate_lines": [
+      1701,
+      1714
+    ]
+  },
+  "review_method": "Immutable Git source, AST and small JSON evidence; original custody/strict-reader definitions and local CPython subprocess implementation read only.",
+  "effects": {
+    "source_edits": false,
+    "product_imports": false,
+    "tests": false,
+    "actual_image_reads": false,
+    "materialization": false,
+    "Docker": false,
+    "router": false
+  },
+  "runtime_controls": "52 synthetic controls UNRUN; reported two-file statics retained, no rerun."
+}

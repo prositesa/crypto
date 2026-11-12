@@ -1,0 +1,37 @@
+{
+  "status": "PREPARED_NOT_EXECUTED_NOT_RELEASED",
+  "head": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "tree": "a2570afe5ad1b3885fe173db443bc52f49906302",
+  "old_script_sha256": "d49c29c5eda406acdcd9438882f10d7df77f525c9563e7ba272dbe2fec151e22",
+  "new_script_sha256": "dc9b52bf32b441c5fb2698973cf232ef2c8f90efea998d7efa37a549acf43d66",
+  "old_preparation_sha256": "64110b9bace322d9ed6f88a263d9db62e1733596a433d9285ae30e4cf6d46cca",
+  "new_preparation_sha256": "665ee4608a0e3d7de08b23a5e34baa0e6975b05ca84c9bc9db93c64adcff9d10",
+  "literal_replacements": {
+    "'actual-build-preparation-v1'": "'actual-build-preparation-87f'",
+    "run-si9-transport54-ea4-arm-a": "run-si9-transport67-87f-a",
+    "ea422bc04611e80348d08a5cd76aeffbcb14367e": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+    "8b8d48d5a6e8a274d60d1bb64c79fcd23f53dd22": "a2570afe5ad1b3885fe173db443bc52f49906302",
+    "ACTUAL-SI9B-NOHC-EA422-ARM-A": "ACTUAL-SI9B-NOHC-87F-ARM-A",
+    "64110b9bace322d9ed6f88a263d9db62e1733596a433d9285ae30e4cf6d46cca": "665ee4608a0e3d7de08b23a5e34baa0e6975b05ca84c9bc9db93c64adcff9d10",
+    "current-pregate-ea4/RESULT.json": "utf8-reuse-v1/current-pregate-87f/RESULT.json",
+    "current-pregate-ea4/AFTER.json": "utf8-reuse-v1/current-pregate-87f/AFTER.json",
+    "PRE-SI9-AFFECTED67-EA4-A/ROOT_ACTUAL_RESULT.json": "utf8-reuse-v1/PRE-SI9-TRANSPORT67-87F-A/ROOT_ACTUAL_RESULT.json"
+  },
+  "added_guard": "Whole unchanged transport/builder inputs and actual native54 inverse checked before current full67 qualification; no gate relaxed",
+  "native54_reuse_sha256": "17952ba31c5edce49708877302fa3a142ecf846b1e0f7c76c70f267cb6c96578",
+  "source_inputs_held": {
+    "scripts/linux_gate.py": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+    "scripts/linux_si9_root_control.py": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+    "tests/unit/scaffold/test_linux_gate_router.py": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798",
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "compile_only": true,
+  "product_import_or_execution": false,
+  "release_exists": false
+}

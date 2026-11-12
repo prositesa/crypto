@@ -1,0 +1,79 @@
+{
+  "format": "anyio.eof-repair-report.v1",
+  "status": "READY_FOR_ROOT_INDEPENDENT_REVIEW_NO_NATIVE_EFFECTS",
+  "finding": "ANYIO-TRANSPORT-CLEANUP-EOF-01",
+  "source_head": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+  "source_tree": "15aa43d8f78a4cc90d5fbf61d944ce93dea42a7e",
+  "changes": {
+    "native": "eof=False before try; resolver pipes_eof=False default; save actual observed local EOF value in finally before closing pipes. Existing PARTIAL_HOLD and resolution outcome preserved.",
+    "host": "Require pipes_eof is True alongside original cleanup checks. bound_inputs reads eof-repair-v1/LOCAL_CONTROLS.json for current helper hashes.",
+    "checker": "One original test strengthened using original run/resolve_owned plus modeled OS boundaries; one new missing-EOF refusal test. Output receipts go to repair directory. Actual E native/host loaded. Post-test writer now persists log, rereads exact bytes, asserts expected bytes, hashes reread bytes then writes receipt.",
+    "workflow": "Native template keeps original ASSETS={} and refusing main, with same three EOF additions only. Host counterpart remains byte-exact to current host.",
+    "untouched": "after_file/local_asset_check bytes, original FROZEN JSON, original receipts and original API3a8. No tracked product source, locks, PG/canonical845 receipts, router files or native effects changed."
+  },
+  "tests": {
+    "baseline": "1 failed assertion: ValueError not raised by original cleanup validator after original resolve/run PARTIAL_HOLD missing-EOF report.",
+    "actual_run": 2,
+    "actual_passed": 2,
+    "retained_unchanged": 18,
+    "previous19_not_replayed": true,
+    "positive_nonzero_exit_status": "PARTIAL_HOLD retained; cleanup eligibility alone accepted.",
+    "negative_fields": [
+      "False",
+      "None",
+      "integer 1",
+      "missing pipes_eof"
+    ],
+    "local_model_only": true,
+    "log_writer_only_repair_after_run": "Entire Checks AST unchanged; no replay. Compile and limited Ruff passed current path. New writer not executed."
+  },
+  "archive": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/ORIGINAL_ARCHIVE.json",
+    "bytes": 11776,
+    "sha256": "fca850db24943e9dc85a79be6c854f4c36489ce865e333d172420dfb96cfaf34"
+  },
+  "archive_rows_reverified": 17,
+  "current_controls": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/LOCAL_CONTROLS.json",
+    "bytes": 8344,
+    "sha256": "1ef3a54bf09beedbd38c2f440be988d445c03d7847b20b4e551364667881510a"
+  },
+  "source_proof": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/SOURCE_PROOF_PERSISTED_LOG.json",
+    "bytes": 7885,
+    "sha256": "c275f8356375a2fdcc4c5cd7691781f0ff8f32fd7a69c59fb1461eb9cf25fd83"
+  },
+  "preserved_failed_proofs": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/SOURCE_INVERSE_FIRST_ATTEMPT_FAILURE.json",
+      "bytes": 358,
+      "sha256": "029b5e0fc0befb245e3bc937e8558b3890092d3fc3d7d0ca6883045a5097711b"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/SOURCE_INVERSE_SECOND_ATTEMPT_FAILURE.json",
+      "bytes": 261,
+      "sha256": "7f2516b85bb9b029472b5fab2bb46538ad2a294ca4ae3d9e79ce34c2320943ec"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/LOG_HASH_JOIN_FAILURE_AND_REPAIR.json",
+      "bytes": 1475,
+      "sha256": "ed3f7780ecb64c13f99fcfb93f0d2c42e56ad5ff96e8c894dede584e757c9219"
+    }
+  ],
+  "intermediate_template_copy": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1/eof-repair-v1/INTERMEDIATE_UNEXECUTED_WF_NATIVE.py",
+    "bytes": 24210,
+    "sha256": "a01260210598e8ce64eb4c1ef8c3596c4d8421c45577ba8e5c4b5ad1c17942f0"
+  },
+  "correction": "Function-only comparison incorrectly suggested formatting-only difference. Whole module measured two intentional renderer substitutions. Root corrected exact-copy instruction; original template roles restored and intermediate bytes archived without execution. Log raw-byte join then found Windows CRLF vs in-memory LF receipt defect; originals retained and writer repaired.",
+  "durable_lessons_for_root_same_fix_commit": [
+    "Cleanup of an owned child requires explicit observed pipe EOF from that original process report, in addition to verified original session, reaped leader, empty original group, exact input identities and archived output bytes. Group exit and closing local pipe handles do not prove EOF. Missing or non-True EOF remains HOLD. Fully drained failed work may be cleaned only under its separate release without promoting the work to success.",
+    "Before synchronizing workflow templates and generated helpers, compare the whole module and preserve deliberate roles: empty input templates, bound generated assets and refusing template __main__ guards. Equal function ASTs do not mean equal modules. Apply the same narrow function fix while retaining original generation substitutions and guard behavior; bind checks to the actual helper paths used.",
+    "Receipt log hashes must be computed from actual persisted log_path.read_bytes() after writing. Set UTF-8/newline explicitly and, when claiming exact bytes, assert the reread equals the intended bytes before writing the receipt. An in-memory text hash does not prove Windows file bytes. Preserve mismatched original receipts/logs and bind their actual raw hashes; do not rerun unchanged test methods to hide a receipt-format defect."
+  ],
+  "supersession": "E/FROZEN_TRANSPORT.json remains immutable historical baseline, not current identity for changed helpers. FROZEN_EOF_REPAIR.json is current repair freeze. E/LOCAL_CONTROLS.json remains historical and is not used by current host bound_inputs.",
+  "remaining": "Root independent final diff review and same-scope AGENTS/ledger/HANDOFF commit. Actual native/current image/source qualification and one-shot execution releases remain Root-owned.",
+  "remote_operations": [],
+  "native_operations": [],
+  "tracked_edits": []
+}

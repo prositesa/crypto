@@ -1,0 +1,59 @@
+{
+  "format": "anyio.maintenance-new-selector-proof.v1",
+  "source_head": "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5",
+  "source_sha256": "8ed0bd2de30fc51fc52f959c6b49c494dc8e31c7294f2524c500127fec0903de",
+  "baseline_head": "e872efb497431c7f4799a969863b6d7f1c9c26ec",
+  "baseline_definitions": 64,
+  "current_definitions": 75,
+  "old_test_asts_held": 64,
+  "new_test_definitions": 11,
+  "literal_parameterized_cases": 48,
+  "selectors_sha256": "f70a21f4037d49c452ce8d88fb04ad56a656d59eb875c5528a8b3c427451a0c4",
+  "rows": [
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_holds_other_versions_hashes_and_records_the_change",
+      "literal_parameterized_cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_refuses_invalid_request_before_pip",
+      "literal_parameterized_cases": 10
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_requires_the_held_lock",
+      "literal_parameterized_cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_refuses_closure_version_or_hash_drift",
+      "literal_parameterized_cases": 7
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_keeps_the_real_platform_guard",
+      "literal_parameterized_cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_cli_cannot_hide_repeated_overrides",
+      "literal_parameterized_cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_merge_refuses_conflicting_provenance_before_writes",
+      "literal_parameterized_cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_merge_preserves_the_matching_provenance",
+      "literal_parameterized_cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_paired_resolution_provenance_tamper_fails_before_any_write",
+      "literal_parameterized_cases": 12
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_manifest_provenance_tamper_is_rejected",
+      "literal_parameterized_cases": 12
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_manifest_provenance_matches_the_actual_lock_and_legacy_stays_valid",
+      "literal_parameterized_cases": 1
+    }
+  ],
+  "tests_executed": false
+}

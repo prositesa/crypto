@@ -1,0 +1,13 @@
+scripts\deploy\build_si9b_no_healthcheck.py:109:101: line-too-long: Line too long (104 > 100)
+scripts\deploy\build_si9b_no_healthcheck.py:250:13: suppressible-exception: Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+scripts\deploy\build_si9b_no_healthcheck.py:318:5: complex-structure: `_collect` is too complex (13 > 12)
+scripts\deploy\build_si9b_no_healthcheck.py:367:5: too-many-branches: Too many branches (13 > 12)
+tests\unit\deploy\test_si9b_no_healthcheck.py:4:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+tests\unit\deploy\test_si9b_no_healthcheck.py:14:8: typing-only-standard-library-import: Move standard library import `subprocess` into a type-checking block
+tests\unit\deploy\test_si9b_no_healthcheck.py:16:21: typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+tests\unit\deploy\test_si9b_no_healthcheck.py:582:5: multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\unit\deploy\test_si9b_no_healthcheck.py:599:9: pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+tests\unit\deploy\test_si9b_no_healthcheck.py:599:9: multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\unit\deploy\test_si9b_no_healthcheck.py:600:41: pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+Found 11 errors.
+[*] 2 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

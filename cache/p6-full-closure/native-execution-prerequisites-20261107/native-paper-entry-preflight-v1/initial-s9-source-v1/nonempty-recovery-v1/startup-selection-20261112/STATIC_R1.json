@@ -1,0 +1,15 @@
+{
+  "status": "STATIC_PREPARATION_ONLY",
+  "source_hashes": {
+    "src/trader/sys/service/paper_financial_source.py": "9199fad4d58f63bdfc5a692dd3fcb46d3c026f899dbad6a59e8c5edbd72bf29d",
+    "src/trader/sys/service/paper_runtime.py": "dec647dfdb02eeb4f0e28a96d6bf5fb07b99d2b56e1282908f4dbae22946aeea",
+    "src/trader/sys/service/paper_service.py": "e726c9409b4d3f05344724a931bd69294f8f12a9bd0dbe5c8d2cf90f99790fd7",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "5ea94cb806d97f656d26a00972cb8db02479b32d96b6e2f81cc8527bb2dcd0e9",
+    "tests/unit/service/test_native_paper_service.py": "389204087ed67664a4e8fa8e60a8ab0102efb6753990905263d5b813416edd23"
+  },
+  "product_ruff": "PASS",
+  "product_mypy": "PASS 3 files",
+  "five_file_ruff": "FAIL four: constant getattr at operating206, combine with at274, new lifecycle51 statements, line108chars",
+  "format": "FAIL three files need formatting",
+  "runtime": "UNRUN"
+}

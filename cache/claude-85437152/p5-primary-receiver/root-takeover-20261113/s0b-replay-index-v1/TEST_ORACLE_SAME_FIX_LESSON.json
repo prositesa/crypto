@@ -1,0 +1,6 @@
+{
+  "status": "PROPOSED_FOR_ROOT_SAME_FIX_COMMIT_NO_SHARED_DOC_EDITS",
+  "cause": "The test prefix oracle initially passed an unbounded event sequence as read_events.limit; first pagination repair then incorrectly assumed contiguous sequence values. Original API caps batch size and uses an ordered cursor, permitting gaps.",
+  "agents_text": "When paginating an existing read API, preserve its actual ordering, cursor and exhaustion semantics. Respect its documented batch cap without inventing a total-history cap or assuming contiguous IDs. Prefix checks stop/filter at the target coordinate, advance by actual returned coordinates and retain the original read budget. Preserve rejected attempts and add causal gap/cap coverage only within the changed scope.",
+  "ledger_text": "S0b oracle repair: bounded original read_events batches replace limit=sequence; rejected contiguous-prefix assertion preserved. Corrected oracle filters at target or exhaustion using actual sequence cursor. This changes test iteration only, not product limits or journal authority."
+}

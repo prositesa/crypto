@@ -1,0 +1,81 @@
+{
+  "head": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "tree": "c162c08aea946aa9f4576bc0c61d3acfe1e9be53",
+  "label": "DIAG-S9-STARTUP4-04E-X86-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 2,
+    "passed": 2
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]",
+      "kind": "failed",
+      "fingerprint": "ebf7e3e83e3bee13f8f24693287ed0def828a9457ee0264105cb8e2a5ab54baa",
+      "lines": [
+        "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5413278361,\"events\":[[\"DRAIN\",\"START\",134369106338688,1008270],[\"BOOTSTRAP\",\"START\",134369106338688,3885177989],[\"FUNDING_REFRESH\",\"START\",134369106338688,3932544521],[\"OWNED_POINT\",\"START\",134369106338688,3932879909],[\"OWNED_POINT\",\"RETURN\",134369106338688,3933789376],[\"HISTORY_IO"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_startup_selector_retains_writer_until_original_quiescence",
+      "kind": "failed",
+      "fingerprint": "83ff7bb5b422fd2c0d4abcde60caf49e91c3d668c0f2da87d4d3ea9564782e85",
+      "lines": [
+        "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":3293691958,\"events\":[[\"DRAIN\",\"START\",134369106338688,64560045],[\"BOOTSTRAP\",\"START\",134369106338688,3173108716],[\"FUNDING_REFRESH\",\"START\",134369106338688,3290873471],[\"OWNED_POINT\",\"START\",134369106338688,3291142532]],\"point\":{\"grade\":\"MATCHED_ORIGINAL_FAILED_FRAME\",\"thread\":1343"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 131.3,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 23145,
+      "sha256": "ff495cd0889ebbe15fbe4f228ef2d48f4c7dc172844730e7871d7abc41514527"
+    },
+    "summary.json": {
+      "bytes": 2930,
+      "sha256": "c8fc0a346444963c5ff2733b811b9bf7883baddfd1c3e7465a1f8c3c3b18b5a1"
+    },
+    "receipt.json": {
+      "bytes": 1877,
+      "sha256": "d803c780ab4893b65374ba7761a9385b4099e657d2bfa47f445a11ec769e3f03"
+    },
+    "ROOT_START.json": {
+      "bytes": 2693,
+      "sha256": "563ca6008d2cd5a93b9738d9ae186e4b5f4a910f750f237170bcbe4c6109d1f0"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 778897,
+      "sha256": "2c37dd39f16aac85d4cbe39ea9e79c1981597a6500e4ef163a2de5ec1832664e"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 778897,
+      "sha256": "2c37dd39f16aac85d4cbe39ea9e79c1981597a6500e4ef163a2de5ec1832664e"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 458,
+      "sha256": "b93124e1b8420308390c010d8b7422b40425f43f44e2cd88047c1d5aa71dba25"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3112,
+      "sha256": "4b523624cdd37f7cfd957336b1aee98d7a2981d60f0de979a7c787f3b3872b50"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

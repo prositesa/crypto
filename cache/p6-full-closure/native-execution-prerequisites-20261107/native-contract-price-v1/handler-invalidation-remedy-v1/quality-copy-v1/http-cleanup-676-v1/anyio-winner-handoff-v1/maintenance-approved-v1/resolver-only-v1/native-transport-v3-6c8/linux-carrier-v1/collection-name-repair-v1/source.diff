@@ -1,0 +1,39 @@
+--- d480/tests/unit/scaffold/test_anyio_native_transport_controls.py
++++ repair/tests/unit/scaffold/test_anyio_native_transport_controls.py
+@@ -12,7 +12,8 @@
+ import sys
+ from pathlib import Path
+ from typing import Final
+-from unittest import TestCase, TestResult
++from unittest import TestCase as _UnitCase
++from unittest import TestResult as _UnitResult
+ 
+ import pytest
+ 
+@@ -86,7 +87,7 @@
+     return scratch / "check_anyio_transport_preparation.py"
+ 
+ 
+-def _model_class(model_path: Path) -> type[TestCase]:
++def _model_class(model_path: Path) -> type[_UnitCase]:
+     spec = importlib.util.spec_from_file_location("_anyio_transport_linux_models", model_path)
+     assert spec is not None
+     assert spec.loader is not None
+@@ -94,7 +95,7 @@
+     spec.loader.exec_module(module)
+     candidate = vars(module).get("Checks")
+     assert isinstance(candidate, type)
+-    assert issubclass(candidate, TestCase)
++    assert issubclass(candidate, _UnitCase)
+     actual_names = tuple(name for name in vars(candidate) if name.startswith("test_"))
+     assert actual_names == _CASE_NAMES
+     return candidate
+@@ -104,7 +105,7 @@
+ def test_original_transport_preparation_case(tmp_path: Path, case_name: str) -> None:
+     assert sys.platform == "linux", "Preparation models run on Linux only"
+     model_class = _model_class(_materialize_models(tmp_path))
+-    result = TestResult()
++    result = _UnitResult()
+     model_class(case_name).run(result)
+     assert result.testsRun == 1
+     assert result.failures == []

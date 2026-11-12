@@ -1,0 +1,29 @@
+[
+  {
+    "command": [
+      "ruff",
+      "check",
+      "tests/unit/service/test_native_paper_operating_recovery.py"
+    ],
+    "returncode": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "ruff",
+      "format",
+      "tests/unit/service/test_native_paper_operating_recovery.py"
+    ],
+    "returncode": 0,
+    "output": "1 file reformatted\n"
+  },
+  {
+    "command": [
+      "mypy",
+      "--follow-imports=silent",
+      "tests/unit/service/test_native_paper_operating_recovery.py"
+    ],
+    "returncode": 0,
+    "output": "Success: no issues found in 1 source file\n"
+  }
+]

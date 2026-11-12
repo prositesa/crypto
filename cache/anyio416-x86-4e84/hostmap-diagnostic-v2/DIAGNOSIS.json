@@ -1,0 +1,154 @@
+{
+  "artifacts": {
+    "CONTAINER_AFTER.json": "f1ce68157fd10bef9342582c59d4df967f1809a688c362fdc97ec706c9a38600",
+    "CONTAINER_BEFORE.json": "9dc1b9d9beaeb4ed7b8dbf23ad0461a45912bae8f3e15918da03dd9793884d9b",
+    "HOST_DNS_RAW.json": "c55024992ea4eb32f6553bb04991404718f0673f7df39195c81e5b4c1fbd1c3a",
+    "HOST_DNS_STDERR.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RELEASE.json": "9c797510a55d3f23aff299e826005f61278e4f26491179cbaf13597cc1b5c2a0",
+    "RESULT.json": "5b5ac7b29a612171d9e1091bbff0fd5d876873da3b582c462bf0e8e50840aa0e",
+    "RETIREMENT.json": "31ceddd536b2554e858105ed7858280cab3800c37f3a06830e898c3ee8fc27b4",
+    "container_code.py": "bfeb45b4160a37bbc604e8a161577093450972c21f882c72eb9c4cb06309d96a",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.jsonl": "fd1c635fd5740cbd61f4b4b6fcdc435429440dc05d2408302b2ddaefcdf55335"
+  },
+  "conservative_expiry_utc": "2026-11-12T16:51:23.039157+00:00",
+  "container_id": "cf59058e74147382c005a5839fbc7bedd395644f440a8c337c19abe00ed5a09e",
+  "containers_created": 1,
+  "containers_retired_after_terminal": 1,
+  "events": [
+    {
+      "elapsed_seconds": 0.002,
+      "kind": "platform",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "system": "Linux"
+    },
+    {
+      "elapsed_seconds": 0.056,
+      "kind": "resolver",
+      "lines": [
+        "nameserver 8.8.8.8"
+      ]
+    },
+    {
+      "elapsed_seconds": 0.057,
+      "kind": "owned_host_mapping",
+      "lines": [
+        "151.101.0.223\tpypi.org"
+      ]
+    },
+    {
+      "addresses": [
+        "151.101.0.223"
+      ],
+      "elapsed_seconds": 0.096,
+      "family": "AF_INET",
+      "host": "pypi.org",
+      "kind": "getaddrinfo",
+      "timed_out": false
+    },
+    {
+      "addresses": [
+        "151.101.0.223"
+      ],
+      "elapsed_seconds": 0.097,
+      "family": "AF_UNSPEC",
+      "host": "pypi.org",
+      "kind": "getaddrinfo",
+      "timed_out": false
+    },
+    {
+      "certificate_verified": true,
+      "elapsed_seconds": 0.648,
+      "host": "pypi.org",
+      "ip": "151.101.0.223",
+      "kind": "https_head",
+      "path": "/simple/anyio/",
+      "server_hostname": "pypi.org",
+      "status_line": "HTTP/1.1 200 OK",
+      "tls_version": "TLSv1.3"
+    },
+    {
+      "addresses": [
+        "151.101.0.223",
+        "151.101.128.223",
+        "151.101.192.223",
+        "151.101.64.223"
+      ],
+      "elapsed_seconds": 0.783,
+      "family": "AF_INET",
+      "host": "files.pythonhosted.org",
+      "kind": "getaddrinfo",
+      "timed_out": false
+    },
+    {
+      "addresses": [
+        "151.101.0.223",
+        "151.101.128.223",
+        "151.101.192.223",
+        "151.101.64.223",
+        "2a04:4e42:200::223",
+        "2a04:4e42:400::223",
+        "2a04:4e42:600::223",
+        "2a04:4e42::223"
+      ],
+      "elapsed_seconds": 0.966,
+      "family": "AF_UNSPEC",
+      "host": "files.pythonhosted.org",
+      "kind": "getaddrinfo",
+      "timed_out": false
+    },
+    {
+      "certificate_verified": true,
+      "elapsed_seconds": 1.385,
+      "host": "files.pythonhosted.org",
+      "ip": "151.101.0.223",
+      "kind": "https_head",
+      "path": "/",
+      "server_hostname": "files.pythonhosted.org",
+      "status_line": "HTTP/1.1 404 Not Found",
+      "tls_version": "TLSv1.3"
+    },
+    {
+      "elapsed_seconds": 1.385,
+      "kind": "finished",
+      "scope": "EPHEMERAL_MAPPING_AND_VERIFIED_HTTPS_ONLY_NO_PACKAGE_RESOLUTION"
+    }
+  ],
+  "host_dns_query_finished_utc": "2026-11-12T11:56:33.893366+00:00",
+  "host_dns_query_started_utc": "2026-11-12T11:56:27.039157+00:00",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "measured_options": [
+    "--dns=8.8.8.8",
+    "--add-host",
+    "pypi.org:151.101.0.223"
+  ],
+  "measured_ttl_seconds": 17696,
+  "package_resolution_attempts": 0,
+  "release_recommendation": {
+    "change": "Add ONLY these ephemeral per-container Docker options to the original Root-owned resolution container. Preserve original HTTPS URLs, SNI, trust verification, input/source pins, dry-run command and all-other-version constraints.",
+    "limitations": [
+      "Network diagnostic only, not a package resolution result, installation or lock acceptance.",
+      "HTTP404 at files.pythonhosted.org root proves verified HTTPS transport; no wheel URL or bytes were requested.",
+      "This bypasses the measured pypi.org name-resolution delay only in the created container; no conclusion about its ultimate upstream cause.",
+      "No insecure transport flag, trusted-host option, proxy or host/daemon/router configuration modification."
+    ],
+    "owner": "Root",
+    "scope": "Original source-held x86 resolution R2; preserve failed first resolution and v1 diagnostic unchanged.",
+    "ttl": "Use only while this DNS answer remains valid; for a later run re-read host DNS answer+TTL. Never adopt this IP as permanent configuration."
+  },
+  "result": {
+    "captured_utc": "2026-11-12T11:57:00.441187+00:00",
+    "client_exit": 0,
+    "conservative_expiry_utc": "2026-11-12T16:51:23.039157+00:00",
+    "container_exit": 0,
+    "id": "cf59058e74147382c005a5839fbc7bedd395644f440a8c337c19abe00ed5a09e",
+    "scope": "EPHEMERAL_MAPPING_AND_VERIFIED_HTTPS_ONLY_NO_PACKAGE_RESOLUTION",
+    "timed_out": false,
+    "within_selected_ttl_at_capture": true
+  },
+  "schema": 1,
+  "source_edits": false,
+  "status": "EPHEMERAL_HOST_MAPPING_NETWORK_QUALIFIED_ONLY",
+  "utc": "2026-11-12T11:57:50.055649+00:00"
+}

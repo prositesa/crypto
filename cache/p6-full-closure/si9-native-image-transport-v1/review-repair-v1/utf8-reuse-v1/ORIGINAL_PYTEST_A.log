@@ -1,0 +1,68 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/hardening tests/safebox/approve tests/safebox/attestd/test_production_inputs.py tests/safebox/consent tests/safebox/frozen tests/safebox/gate tests/safebox/guard tests/safebox/test_bound_start.py tests/safebox/test_charter.py tests/safebox/test_existing_state_startup.py tests/safebox/test_ledger_genesis.py tests/safebox/test_root_initialization_transport.py tests/safebox/test_unrestored_root_runtime.py tests/safebox/vault/test_init_owner.py tests/safebox/vault/test_state_binding.py tests/safebox/vault/test_state_binding_custody.py tests/unit/adapters/binance/test_recon_reads.py tests/unit/adapters/binance/test_user_stream.py tests/unit/deploy/test_account_operation_policy_projection.py tests/unit/deploy/test_adv12_keyowner.py tests/unit/deploy/test_adv12_pins.py tests/unit/deploy/test_brain_child_census.py tests/unit/deploy/test_brain_clock_daemon_relay.py tests/unit/deploy/test_brain_clock_observer.py tests/unit/deploy/test_brain_clock_observer_lifecycle.py tests/unit/deploy/test_brain_helper_barrier.py tests/unit/deploy/test_brain_image.py tests/unit/deploy/test_brain_installation_owner.py tests/unit/deploy/test_brain_native_census_diagnostic.py tests/unit/deploy/test_brain_runner_release_access.py tests/unit/deploy/test_brain_runtime_policy.py tests/unit/deploy/test_brain_status_cancel_native.py tests/unit/deploy/test_brain_version_cold_start.py tests/unit/deploy/test_brain_version_startup.py tests/unit/deploy/test_brain_worker_parent_death.py tests/unit/deploy/test_container_checks.py tests/unit/deploy/test_entrypoint_static.py tests/unit/deploy/test_image_channel_profile.py tests/unit/deploy/test_image_context.py tests/unit/deploy/test_image_registry_metadata.py tests/unit/deploy/test_image_release_coupling.py tests/unit/deploy/test_image_role_kernel_view.py tests/unit/deploy/test_image_supervisor.py tests/unit/deploy/test_safebox_init_custody.py tests/unit/deploy/test_safebox_init_root.py tests/unit/deploy/test_safebox_initialization.py tests/unit/deploy/test_safebox_pair_client.py tests/unit/deploy/test_safebox_proc_metadata.py tests/unit/deploy/test_safebox_role.py tests/unit/deploy/test_sbox_health.py tests/unit/deploy/test_sbox_source_preparation_kit.py tests/unit/deploy/test_si9_native_controls.py tests/unit/deploy/test_si9_route_b_controls.py tests/unit/deploy/test_si9b_no_healthcheck.py tests/unit/deploy/test_supervisor.py tests/unit/deploy/test_wrappers_static.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_retire.py tests/unit/scaffold/test_linux_gate_retire_program.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_root_namespace_view.py tests/unit/scaffold/test_sync_state.py tests/unit/test_laptop_consolidation.py
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+..............................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "f98c580a40ad10698a2ca327b2a49128dc324c301a0befbc7659309ec337b5bc", "lines": ["E       assert [\"tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []", "E", "E         Left contains one more item: \"tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] .read_text(): encoding 'ascii'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] '", "E         +     \".read_text(): encoding 'ascii'\",", "E         + ]"]}
+......................... [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+..............................................................Timeout (0:02:00)!
+Thread 0x00007eeb71d59380 [python] (most recent call first):
+  File "/work/tests/architecture/rules/exec_static.py", line 329 in scan_exec_boundaries
+  File "/work/tests/architecture/test_exec_static.py", line 484 in test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner
+  File "/work/tests/hardening/h3/test_tripwire_mutations.py", line 212 in _assert_bites
+  File "/work/tests/hardening/h3/test_tripwire_mutations.py", line 247 in test_m02_the_whole_src_guards_fail_on_a_write_in_recon
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.......... [ 22%]
+...........................

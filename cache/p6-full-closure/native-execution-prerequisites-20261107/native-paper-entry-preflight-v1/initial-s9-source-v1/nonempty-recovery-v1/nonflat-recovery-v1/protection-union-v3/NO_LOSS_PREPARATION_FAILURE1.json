@@ -1,0 +1,5 @@
+{
+  "status": "PROOF_PREPARATION_FAILURE_NO_SOURCE_CHANGE",
+  "failure": "Whole ImportFrom node-set comparison rejected Source after all method comparisons passed. Ruff grouping combines symbol lists into a different AST node while individual import bindings remain.",
+  "repair": "Compare each actual import binding module/relative-level/name/alias; keep whole function/method AST equality and independent full byte inverse to previous union. No runtime or source mutation."
+}

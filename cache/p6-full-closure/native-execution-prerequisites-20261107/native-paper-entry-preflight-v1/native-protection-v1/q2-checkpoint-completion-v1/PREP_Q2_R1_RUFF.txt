@@ -1,0 +1,154 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\store\repos\paper_protection.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from __future__ import annotations
+ 9 | |
+10 | | # ruff: noqa: SLF001 -- Same-package original PAPER replay, on its owned Writer.
+11 | | from dataclasses import dataclass
+12 | | from decimal import Decimal
+13 | | from fractions import Fraction
+14 | | from hashlib import sha256
+15 | | from heapq import heappop, heappush
+16 | | from typing import TYPE_CHECKING, Literal, cast
+17 | |
+18 | | from pydantic import TypeAdapter
+19 | |
+20 | | from trader.risk.native_paper import (
+21 | |     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION as _ACCESS_TOKEN,
+22 | | )
+23 | | from trader.risk.native_paper import (
+24 | |     _require_native_paper_system_execution as _access_require,
+25 | | )
+26 | | from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+27 | | from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
+28 | | from trader.store.repos.base import RepositoryConflictError, outbox_pending
+29 | | from trader.store.repos.paper_risk import (
+30 | |     PAPER_RISK_EVENT_KIND,
+31 | |     PaperRiskEvent,
+32 | |     _native_primary_observed_origin,
+33 | | )
+34 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+35 | | from trader_domain.exec_ids import DispatchPurpose, Ownership
+36 | | from trader_domain.exec_journal import DispatchRecord, note_payload
+37 | | from trader_domain.exec_machine import (
+38 | |     AlgoRecord,
+39 | |     AlgoState,
+40 | |     EffectKind,
+41 | |     LocalAction,
+42 | |     LocalEvidence,
+43 | |     OrderEvidence,
+44 | |     OrderRecord,
+45 | |     PendingOp,
+46 | |     TradeRecord,
+47 | |     TradeState,
+48 | | )
+49 | | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+50 | | from trader_domain.guard_wire import GateOrigin
+51 | | from trader_domain.exec_plan import PlanFacts
+52 | | from trader_domain.paper_financial import encode_financial
+53 | | from trader_domain.paper_ports import PaperSaved, encode_transition
+54 | | from trader_domain.paper_protection import protection_journal_data
+55 | | from trader_domain.risk_inputs import InstrumentRiskSpec
+56 | | from trader_domain.risk_intent import NEW_TRADE, RiskBook
+57 | | from trader_domain.risk_verdict import ApprovedOrderIntent
+58 | | from trader_domain.user_events import AlgoEvent, OrderEvent
+59 | | from trader_domain.venue_models import CancelRequest, OrderRequest, VenueFill
+   | |_____________________________________________________________________________^
+60 |
+61 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+34 | from trader_domain.canonical_json import canonical_bytes, loads_strict
+35 + from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+36 | from trader_domain.exec_ids import DispatchPurpose, Ownership
+--------------------------------------------------------------------------------
+49 | )
+   - from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+50 + from trader_domain.exec_plan import PlanFacts
+51 | from trader_domain.guard_wire import GateOrigin
+   - from trader_domain.exec_plan import PlanFacts
+52 | from trader_domain.paper_financial import encode_financial
+   |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\repos\paper_protection.py:710:101
+    |
+708 |         or not (
+709 |             stop.close_position
+710 |             or (stop.reduce_only and stop.quantity is not None and stop.quantity >= trade.open_quantity)
+    |                                                                                                     ^^^^
+711 |         )
+712 |     ):
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\repos\paper_protection.py:757:101
+    |
+755 |     """Replay proof from durable rows; no live capture, authority or effect mutation."""
+756 |     _checkpoint_row(paper, writer, checkpoint)
+757 |     image = _checkpoint_image(paper, writer, _checkpoint_text(checkpoint, "cover_json").encode("ascii"))
+    |                                                                                                     ^^^^
+758 |     current = _checkpoint_saved(paper, writer, checkpoint, image.trade.scope)
+759 |     if saved != current or image.unsettled:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\store\repos\paper_protection.py:834:101
+    |
+832 | ) -> DispatchKey:
+833 |     engines = tuple(
+834 |         row for row in read_items(writer, saved.transition.state.engines) if row.profile.key == event.key
+    |                                                                                                     ^^^^^
+835 |     )
+836 |     if len(engines) != 1 or event.stamp.scope != saved.transition.scope:
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\repos\paper_protection.py:925:101
+    |
+923 |     """Replay the durable delivered Saved/parent/trade joins; never advance a cursor."""
+924 |     _checkpoint_row(paper, writer, checkpoint)
+925 |     image = _checkpoint_image(paper, writer, _checkpoint_text(checkpoint, "cover_json").encode("ascii"))
+    |                                                                                                     ^^^^
+926 |     current = _checkpoint_saved(paper, writer, checkpoint, image.trade.scope)
+927 |     _saved_ancestor(paper, writer, saved, current)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\repos\paper_protection.py:951:101
+    |
+949 |     if not operations["protection_delivery_lent"](source, data.delivery):
+950 |         return None
+951 |     image = _checkpoint_image(paper, writer, _checkpoint_text(checkpoint, "cover_json").encode("ascii"))
+    |                                                                                                     ^^^^
+952 |     current = _checkpoint_saved(paper, writer, checkpoint, image.trade.scope)
+953 |     if data.scope != image.trade.scope or data.saved.transition.scope != data.scope:
+    |
+
+line-too-long: Line too long (128 > 100)
+   --> src\trader\store\repos\paper_protection.py:955:101
+    |
+953 |     if data.scope != image.trade.scope or data.saved.transition.scope != data.scope:
+954 |         raise AuditIntegrityError("PAPER_PROTECTION_TERMINAL_DELIVERY_SCOPE_CHANGED")
+955 |     record = _delivery_record(paper, writer, _delivery_key(writer, data.saved, _delivery_event(data.saved, data.event_ordinal)))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+956 |     check_delivery_consumption_owner(paper, writer, checkpoint, record, data.saved, data.event_ordinal)
+957 |     return ProtectionDeliveryConsumption(
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\store\repos\paper_protection.py:956:101
+    |
+954 |         raise AuditIntegrityError("PAPER_PROTECTION_TERMINAL_DELIVERY_SCOPE_CHANGED")
+955 |     record = _delivery_record(paper, writer, _delivery_key(writer, data.saved, _delivery_event(data.saved, data.event_ordinal)))
+956 |     check_delivery_consumption_owner(paper, writer, checkpoint, record, data.saved, data.event_ordinal)
+    |                                                                                                     ^^^
+957 |     return ProtectionDeliveryConsumption(
+958 |         data.scope,
+    |
+
+Found 8 errors.
+[*] 1 fixable with the `--fix` option.

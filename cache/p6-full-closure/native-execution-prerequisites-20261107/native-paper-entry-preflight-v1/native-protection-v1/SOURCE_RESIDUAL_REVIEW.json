@@ -1,0 +1,108 @@
+{
+  "status": "SAME_INTEGRATED_SOURCE_REPAIR_REVIEW_CLOSED_RUNTIME_AND_ACCEPTANCE_DEBT_REMAINS",
+  "utc": "2026-11-12T15:15:24.514827+00:00",
+  "reviewer": "Root / final_train_prepare",
+  "source": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+  "tree": "b03a8235effe1f7696fc1d5b2e44b558b56a9859",
+  "integration_patch_sha256": "7d3cab033b4fba1fa6b95dcd1ff088b54c8f27c6c19a422d711e755f0fa950da",
+  "source_packet_sha256": "6ce4d479a3e60beff6aac8d72fc9023c561cbea32929ceb3ac01d4987927b55c",
+  "identity_proof_sha256": "43c6722b0dd52b180a6dd9c5f7f4bbe5bd0aca4373e831355fd43757814c3a94",
+  "prior_review_sha256": "3b0ee23da3829a2fb2fadb36d8219828aacf40f93936720b029f2e68b6790d44",
+  "scope": "Bounded successor of the same original integrated protection review; exact two remaining source findings, four changed input files, retained prior closed decisions. No new source, runtime, imports, tests, native effects or independent review lane.",
+  "dispositions": [
+    {
+      "id": "PROTECTION_HEALTH_CALLBACK_ORIGIN_02",
+      "prior": "OPEN_P1",
+      "current": "CLOSED_IN_REVIEWED_SOURCE",
+      "references": [
+        "proposed src/trader/store/repos/paper.py:3884-3986",
+        "src/trader/store/repos/paper_protection.py:110-124",
+        "proposed src/trader/store/repos/paper.py:2588-2631",
+        "src/trader/store/connection.py:404-459"
+      ],
+      "reason": "The original Store helper factory now independently captures its actual defining namespace imported _NATIVE_STORE_HEALTH_CONNECTION function alongside code/globals and checks those plus alias identity before returning read_check. Therefore alias or Code donation is refused before helper invocation. Original health function is a plain class function with no decorator/default operands or nested defining closure. The unrelated risk-namespace filter entry is removed; its original captured risk functions remain unchanged. Original resolver/cell/token fence remains held.",
+      "control": "New parametrized alias/Code control performs mutation only inside the genuine already-admitted Writer, invokes the actual repository census wrapper, requires the precise ORIGINAL_STORE_OPERATION_CHANGED refusal and zero donor calls, then restores/repeats genuine census with physical state unchanged. Two literal cases; authored UNRUN."
+    },
+    {
+      "id": "PROTECTION_WRITER_READ_BUDGET_01",
+      "prior": "OPEN_P2_REMAINING_IN_MEMORY_GROWTH_LOOPS",
+      "current": "CLOSED_IN_REVIEWED_SOURCE",
+      "references": [
+        "src/trader/store/repos/paper_protection.py:88-107",
+        "src/trader/store/repos/paper_protection.py:152-195,263-269,285-319,332-367,476-493,628-634",
+        "proposed src/trader/store/repos/paper.py:3905,3944-3947",
+        "src/trader/store/connection.py:639-715"
+      ],
+      "reason": "All measured variable-size census/dispatch/debt/effect, order/reservation/chain/fill, checkpoint and Saved-ancestry traversals now use read_items on the same original Writer budget. It checks before iteration, before and after each yielded item, and after exhaustion. Existing SQL progress/decoder budget and transaction restoration are unchanged. No new deadline, truncation, altered census lineage, empty fallback or fresh authority is introduced. The entire helper inverse restores exact8ba AST when only the two iterators/imports/wrappers and three original row checks are reversed.",
+      "ordering": "ordered_keys retains exact lexical key ordering by checked per-item heap build and drain; it does not call whole-size sorted or heapify. Original heappush/heappop identities are captured by the defining Store factory and checked before helpers. Each primitive handles one item, and deadline checks surround advancement and normal exhaustion. Duplicate keys retain normal heap ordering in the helper control; census dict keys remain unique.",
+      "controls": "Actual Store Writer and real SystemClock with 100000 SQL fixture DATA rows, no manufactured PAPER authority/fills. Iterator control requires an original TimeoutError before full decode, unchanged health/audit observer, readable original table and later exact small iteration. Ordering control measures combined build/drain under real clock, retains observer/health and exact lexical duplicate output, and separately forces drain refusal only after a genuine first result. Two literal cases; authored UNRUN."
+    }
+  ],
+  "source_findings_open": [],
+  "test_evidence_limitations": [
+    {
+      "kind": "NONBLOCKING_COVERAGE_LIMITATION",
+      "source": "test_actual_protection_census_ordering_checks_both_heap_phases_on_real_clock",
+      "detail": "The100000-key real-clock timeout is for combined build/drain; there is no stage witness proving timeout during build. If build checks were removed but build completed before20ms, drain checks could still satisfy that first refusal. The later expired flag independently isolates drain. Do not label the first case an independently isolated build-timeout or mutation result. Source inspection proves build checks are present; no test run or timing result is claimed.",
+      "minimal_future_control_if_needed": "Preserve real-clock production-size control; an additional controlled same-Writer callback refusal while consuming the original key iterator and before any ordered result can isolate build checkpoints without weakening the clock or deadline. Root owns any later change/release."
+    }
+  ],
+  "new_control_locations": {
+    "test_actual_store_fences_imported_health_callback_before_invocation": [
+      382,
+      441
+    ],
+    "test_actual_protection_data_iteration_obeys_real_clock_on_production_size_rows": [
+      444,
+      493
+    ],
+    "test_actual_protection_census_ordering_checks_both_heap_phases_on_real_clock": [
+      496,
+      556
+    ]
+  },
+  "cases": {
+    "old_protection": 17,
+    "old_writer": 8,
+    "new": 4,
+    "total": 29,
+    "status": "ALL_UNRUN"
+  },
+  "reused_source_dispositions": [
+    "Original accessor resolver/token/callee donation boundary repaired in8ba; unchanged here.",
+    "Original pending-origin caller ownership/retire/quiesce source repair unchanged.",
+    "Same Writer read-only transaction and SQL-progress API plus PR165 health inverse unchanged.",
+    "Original native market provider/Source binding and lower original first-fill stop deadline held.",
+    "Guard VERIFIED/FLAT and reducing-only semantics unchanged; returnNone remains no effect ACK."
+  ],
+  "remaining_acceptance": [
+    "Claude six-file shared integration; branch alone is not runnable",
+    "Recompose nonflat v5 union against this exact successor (8ba union statics retained only historical)",
+    "Original startup constructor replay deadline wiring",
+    "Genuine filled PRIMARY/receiver and issued-origin transfer/failure positive",
+    "Before-S9/ACTIVE market sequencing",
+    "PartialADD/continuous polling/changed-boot/emergency restart/nonflat/midnight acceptance",
+    "Root-only current qualification/runtime/native/full gates/verified merges/deploy"
+  ],
+  "genuine_origin_dependency": "FILLED_ORIGIN_FIXTURE_PREREQUISITE.json SHA7dde775ec39a150ce462cdc57c4ff8e4c8b06424b8cdf5a09ca563a062982b21 remains applicable: real MARKET fills alone do not publish the original PRIMARY_OBSERVED/H1/PROTECT_FILL reception chain. Claude owns actual retained QUERY/reception producer. No issued-origin transfer/pre-stage positive is fabricated.",
+  "static_only": {
+    "ruff": {
+      "receipt_sha256": "d7db0737ab24ef26a3a610421b7f3fe0d32c8515258a67b3022fa003396d39fe",
+      "log_sha256": "6fd34a7ac10eec5af137354f7e7397735865d8a8d2c8703d8b8ed028f13778aa",
+      "exit": 0,
+      "input_count": 19,
+      "qualification": "STATIC_PREPARATION_ONLY"
+    },
+    "mypy": {
+      "receipt_sha256": "717287cd77395e08dc63ac7477bd128dae8d78eaa82c1ccbd3b038b5f8e66657",
+      "log_sha256": "6b17fb6a37a46097878dda7d24d47ea3abd7a26d94efdbf8f17ad1c639872d16",
+      "exit": 0,
+      "input_count": 19,
+      "qualification": "STATIC_PREPARATION_ONLY"
+    }
+  },
+  "input_identity": "19 exact current inputs; six complete patch files reconstructed from04e; physical six held04e;15 inputs byte-held from8ba, four changed; original25 tests AST held; no protected-file physical access.",
+  "next": "Root may integrate the exact reviewed supplier/proposed six-file patch, regenerate nonflat union against this successor, qualify actual integrated source and release only the required bounded runtime scope. This closes review source defects, not whole protection acceptance, phase5/6 or merge/deploy readiness.",
+  "runtime_executed": false,
+  "no_source_or_router_changes": true
+}

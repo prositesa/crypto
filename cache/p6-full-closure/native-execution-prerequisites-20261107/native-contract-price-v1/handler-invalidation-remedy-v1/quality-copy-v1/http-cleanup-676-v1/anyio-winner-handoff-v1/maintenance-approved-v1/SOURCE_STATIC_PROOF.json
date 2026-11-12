@@ -1,0 +1,86 @@
+{
+  "status": "SOURCE_AND_STATIC_ONLY_RUNTIME_UNRUN",
+  "prepared_utc": "2026-11-12T10:21:39.918936+00:00",
+  "base": "e872efb497431c7f4799a969863b6d7f1c9c26ec",
+  "old_test_functions_exact": 82,
+  "new_controls": [
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_holds_other_versions_hashes_and_records_the_change",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_refuses_invalid_request_before_pip",
+      "cases": 10
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_requires_the_held_lock",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_refuses_closure_version_or_hash_drift",
+      "cases": 7
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_keeps_the_real_platform_guard",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_cli_cannot_hide_repeated_overrides",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_merge_refuses_conflicting_provenance_before_writes",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/scaffold/test_lock.py::test_single_pin_maintenance_merge_preserves_the_matching_provenance",
+      "cases": 1
+    }
+  ],
+  "new_case_count": 23,
+  "all_actual_locks_and_policy_unchanged": [
+    "deps/lock-manifest.json",
+    "deps/locks/core.lock",
+    "deps/locks/ctl.lock",
+    "deps/locks/dash.lock",
+    "deps/locks/harness.lock",
+    "deps/locks/lab.lock",
+    "deps/locks/safebox.lock",
+    "deps/locks/shim.lock",
+    "deps/release-ages.json",
+    "deps/release-policy.json",
+    "pyproject.toml",
+    "requirements-dev.lock",
+    "requirements.lock"
+  ],
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "protected_name": "deploy/router/bootstrap.toml",
+  "protected_status": "NAME_ONLY_NOT_OPENED_STAT_OR_HASHED",
+  "source_files": {
+    "AGENTS.md": "4fea44a7c84b6e6b45473da707793776f8088e45bb1e49e90ca6f77b94b2f4ab",
+    "deps/README.md": "50bf319ac940303888ad9477a441e9cd0f57fe0133682b65e722863fd5c9f939",
+    "docs/spec/mistakes-ledger.md": "cc72860d78ef0d0cdfa009c0413dec600e36ce3c6d35a91a57eb3728229bce25",
+    "scripts/lock.py": "04e9288eeeb9d1fb1977c42e5012c473a431ad291bb70b4e1610b9ebebd94f4b",
+    "tests/unit/scaffold/test_lock.py": "3e4748527f18db65a5edd35d7da605dd54c93a514da3035017673dd4a3ec7db4"
+  },
+  "source_qualification": "No tests, native resolution, install, current PG or phase acceptance yet"
+}

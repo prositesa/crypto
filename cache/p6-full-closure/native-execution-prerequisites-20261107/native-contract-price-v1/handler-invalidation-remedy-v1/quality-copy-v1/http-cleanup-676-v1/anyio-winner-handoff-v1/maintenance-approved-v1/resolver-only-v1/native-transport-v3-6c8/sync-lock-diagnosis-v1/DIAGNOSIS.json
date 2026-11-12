@@ -1,0 +1,180 @@
+{
+  "format": "root.sync-lock-readonly-diagnosis.v1",
+  "time_utc": "2026-11-12T21:23:33.946533+00:00",
+  "status": "LIVE_OWNER_PROGRESS_OBSERVED_NOT_STALE; no lock/process/task mutations",
+  "lock": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock",
+    "first_sha256": "fe2c34fa53c8a348227e1307058f6641a49d1cc5c3031c958dc2e0898bc14e12",
+    "bytes": 102,
+    "write_utc": "2026-11-12T20:30:27.6959535Z",
+    "holder": {
+      "Pid": 85640,
+      "Machine": "win-naji",
+      "Image": "python.exe",
+      "Start": ""
+    },
+    "latest": {
+      "exists": true,
+      "sha256": "fe2c34fa53c8a348227e1307058f6641a49d1cc5c3031c958dc2e0898bc14e12",
+      "owner": {
+        "pid": 85640,
+        "machine": "win-naji",
+        "image": "python.exe",
+        "start": ""
+      }
+    }
+  },
+  "owner_created_utc": "2026-11-12T20:29:10.9845850Z",
+  "owner_parent": [
+    {
+      "ProcessId": 87884,
+      "ParentProcessId": 21336,
+      "Name": "pwsh.exe",
+      "CreationDate": "2026-11-12T23:29:10.620265+03:00"
+    }
+  ],
+  "source_command": "sync_state.py sync",
+  "progress": {
+    "snapshot1": "2026-11-12T21:17:09.8562781Z",
+    "snapshot2": "2026-11-12T21:19:01.8432213Z",
+    "same_process_identity_and_command": true,
+    "counter_deltas": {
+      "UserTicks": 468750,
+      "KernelTicks": 1406250,
+      "ReadBytes": 8218,
+      "WriteBytes": 0,
+      "ReadOps": 98,
+      "WriteOps": 0
+    },
+    "CPU_seconds_delta": 0.1875,
+    "direct_git_child_before": {
+      "pid": 59724,
+      "created": "2026-11-12T21:17:02.8360170Z"
+    },
+    "direct_git_child_after": {
+      "pid": 51332,
+      "created": "2026-11-12T21:18:56.0975210Z",
+      "canonical_root": "C:/Users/NSDAA/CRYPTO",
+      "operation": "git push",
+      "refs": [
+        "refs/heads/sync-backup/win-naji/worktree-wf_1113ccb0-cc2-13"
+      ]
+    },
+    "interpretation": "Owner is advancing through fresh Git push subprocesses. This is evidence of live work, not proof every push succeeded or the sync completed."
+  },
+  "competing_processes": {
+    "confirmed_watchers": [
+      4920,
+      15144
+    ],
+    "confirmed_owner": 85640,
+    "initial_broad_matches_excluded": [
+      78960,
+      40772
+    ],
+    "excluded_reason": "These command lines referenced test_sync_state.py, not the exact synchronizer filename. First snapshot preserves potential classification; exact supplement corrects it.",
+    "watcher_wait_state_not_assumed": "Both watch processes exist on canonical path. Their instantaneous wait/sleep state was not measured; watch log separately contains real LOCK_HELD entries.",
+    "known_completed_contender": {
+      "exec_session": 25862,
+      "exit": 1,
+      "result": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)"
+    },
+    "known_prior_sync_exec_session": 83940
+  },
+  "source_semantics": {
+    "canonical_sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+    "qualified_deployer_sha256": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+    "canonical_lines": {
+      "all_sync_work_under_lock": [
+        3690,
+        3708,
+        3709
+      ],
+      "print_report_only_after_completion": [
+        3726,
+        3735,
+        3750
+      ],
+      "full_worktree_scan": [
+        2876,
+        2881,
+        2883,
+        2885
+      ],
+      "push_per_ref_fallback": [
+        1364,
+        1373,
+        1385,
+        1387
+      ],
+      "backup_single_ref_retries": [
+        2897,
+        2909,
+        2910
+      ],
+      "windows_liveness": [
+        737,
+        740,
+        741,
+        743,
+        745,
+        746,
+        774,
+        787,
+        790,
+        791
+      ],
+      "canonical_wait": [
+        838,
+        852,
+        870,
+        873
+      ],
+      "release_original_token_only": [
+        877,
+        883,
+        887
+      ]
+    },
+    "canonical_wait_s_60": "60 poll sleeps plus liveness probes, not a 60-second wall limit. Each original Windows tasklist probe uses default120s bound. Unknown liveness is treated alive.",
+    "qualified_c444_wait": "Elapsed Timer/Event with dedicated probe timeout; same original exclusive lock and release. Original observe caller uses this qualified API.",
+    "network_bound": "600s per Git push request; no one global full-sync deadline. Single-ref fallback/retries can extend total time.",
+    "current_stage": "Observed single canonical sync-backup ref pushes; exact initial reason for entering single-ref path remains UNKNOWN until original terminal report. No guess of credential failure or network policy.",
+    "no_age_override": "Recorded start is empty on Windows by original implementation. Presence of current matching PID/image and fresh canonical children provides positive live-work evidence; age alone never permits takeover."
+  },
+  "safe_next_step": [
+    "Do not start additional sync/status contenders while this actual owner advances. Preserve old LOCK_HELD outputs.",
+    "Wait for the original active sync owner to exit normally and its original release_lock to remove its matching token; observe owner/lock metadata again before consuming a one-shot read-only observation.",
+    "Do not issue actual observe ACK solely from source qualification. Root must retain the scoped hardware release and original c444 held_lock; it is not FIFO, so watcher competition can still cause a safe HOLD. No remote call on lock failure.",
+    "If original operation reports timeout/failure or owner ceases progressing, preserve its actual terminal output and reassess that measured condition. No force unlink, process kill, scheduled-task stop or private transport bypass."
+  ],
+  "limits": [
+    "No total remaining-time estimate: original update set and final per-ref results are not yet available.",
+    "No proof of original bulk-push failure cause; per-ref stage observed only.",
+    "No inference that Git sync contention caused any earlier product/test failures.",
+    "No credential/config/env content, protected bootstrap content, remote action or new sync command was read/executed during this diagnosis."
+  ],
+  "evidence": {
+    "SNAPSHOT_1.json": {
+      "sha256": "7689292500c91be1c5e773067bdfb84c45c42b83c9a55aa89e4009eec28d8dcd",
+      "bytes": 2455
+    },
+    "SNAPSHOT_2.json": {
+      "sha256": "6169a34be099270334e0dff7e22405ee8302a916b80e00ea5f39ed23910d60c0",
+      "bytes": 5182
+    },
+    "EXACT_SYNC_PROCESS_CLASSIFICATION.json": {
+      "sha256": "5727a4234446214cd1c818b536b103901dadcdc1ab11843219321c0029daea0c",
+      "bytes": 759
+    },
+    "WATCH_LOCK_MATCHES.json": {
+      "sha256": "245e359d206ef20f3dae0695b15849f3de3bf34e9e64762fcf24c10697c27bf4",
+      "bytes": 1857
+    },
+    "SOURCE_LOCK_SEMANTICS.json": {
+      "sha256": "1dffbb76d3755da3f873eea4f363effd959f8ff535db70b30a8ffbfbe502af4d",
+      "bytes": 1709
+    }
+  },
+  "actual_mutations": []
+}

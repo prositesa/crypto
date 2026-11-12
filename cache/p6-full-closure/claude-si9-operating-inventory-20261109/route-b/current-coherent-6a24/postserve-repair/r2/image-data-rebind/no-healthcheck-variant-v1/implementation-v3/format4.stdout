@@ -1,0 +1,2142 @@
+unformatted: File would be reformatted
+    --> scripts\deploy\build_si9b_no_healthcheck.py:1:65
+     |
+     - """Finite SI9-only metadata derivative of the reviewed c4 image.
+     -
+     - This development tool neither runs an image nor changes a router. Its build still
+     - needs an explicit operational release and actual qualification of the local OCI
+     - context on the selected builder. No registry/tag fallback is implemented. Failed
+     - work is retained in its newly owned directory; this tool never removes resources.
+     - The original general image and its 23-control CMD oracle remain unchanged.
+     - """
+     -
+     - from __future__ import annotations
+     -
+     - import argparse
+     - import ctypes
+     - import hashlib
+     - import json
+     - import os
+     - import re
+     - import shutil
+     - import signal
+     - import stat
+     - import subprocess
+     - import sys
+     - import tarfile
+     - import threading
+     - from contextlib import contextmanager, suppress
+     - from dataclasses import dataclass, field
+     - from pathlib import Path
+     - from typing import TYPE_CHECKING, Final, Protocol, cast
+     -
+     - if TYPE_CHECKING:
+     -     from collections.abc import Iterator, Sequence
+     -     from typing import IO
+     -
+     - if __package__ in {None, ""}:
+     -     sys.path.insert(0, str(Path(__file__).resolve(strict=True).parents[2]))
+     -
+     - from scripts import container_checks as checks
+     - from scripts import linux_gate as process_owner
+     - from scripts import router_test_image as reader
+     - from scripts.deploy import build_image_context as custody
+     -
+     - ROOT: Final = Path(__file__).resolve(strict=True).parents[2]
+     - PARENT_MANIFEST: Final = "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4"
+     - PARENT_CONFIG: Final = "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521"
+     - PARENT_SHA256: Final = "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c"
+     - PARENT_SIZE: Final = 168741376
+     - LAYER_COUNT: Final = 31
+     - RECIPE: Final = b"FROM si9b-parent\nHEALTHCHECK NONE\n"
+     - IGNORE: Final = b"*\n!Dockerfile\n"
+     - RECIPE_PATH: Final = "deploy/router/Dockerfile.si9b-no-healthcheck"
+     - SCRIPT_PATH: Final = "scripts/deploy/build_si9b_no_healthcheck.py"
+     - PARENT_HEALTHCHECK: Final = {
+     -     "Test": ["CMD", "/usr/local/bin/trader-vps-health"],
+     -     "Interval": 10000000000,
+     -     "Timeout": 5000000000,
+     -     "Retries": 3,
+     - }
+     - NONE_HISTORY: Final = (
+     -     "HEALTHCHECK {Test:[NONE] Interval:0s Timeout:0s StartPeriod:0s StartInterval:0s Retries:0}"
+     - )
+     - READER_PINS: Final = {
+     -     "scripts/linux_gate.py": ("19c4bc4742362b5d0d3f6852cfd39ab313c551c5a0ae281e961ffd8a4f1ecb69"),
+     -     "scripts/container_checks.py": (
+     -         "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f"
+     -     ),
+     -     "scripts/router_test_image.py": (
+     -         "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f"
+     -     ),
+     -     "scripts/deploy/build_image_context.py": (
+     -         "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123"
+     -     ),
+     -     "scripts/deploy/build_sbox_bootstrap.py": (
+     -         "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+     -     ),
+     -     "deploy/router/release_manifest.py": (
+     -         "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+     -     ),
+     - }
+     - CHUNK: Final = 1024 * 1024
+     - SCAN_SECONDS: Final = 90
+     - BUILD_SECONDS: Final = 600
+     - COMMAND_SECONDS: Final = 120
+     - BUILDER_QUERY_SECONDS: Final = 20
+     - BUILDER: Final = "desktop-linux"
+     - BUILDX_VERSION: Final = "v0.38.1"
+     - BUILDKIT_VERSION: Final = "v0.34.0"
+     - VERSION_FIELD_COUNT: Final = 3
+     - MINIMUM_FREE_BYTES: Final = 5 * 1024**3
+     - MAX_OUTPUT: Final = 4 * CHUNK
+     - MAX_ARCHIVE: Final = PARENT_SIZE * 2
+     - HEAD_RE: Final = re.compile(r"[0-9a-f]{40}")
+     - WORK_RE: Final = re.compile(r"si9b-nohc-[a-z0-9][a-z0-9-]{7,48}")
+     - PIPE_CHUNK: Final = 16384
+     - GATE_LIMIT: Final = 4096
+     - POLL_SECONDS: Final = 0.01
+     - RETIRE_SECONDS: Final = 15
+     - CREATE_NO_WINDOW: Final = 0x08000000
+     - KILL_ON_JOB_CLOSE: Final = 0x2000
+     - JOB_EXTENDED_LIMIT: Final = 9
+     - JOB_ACCOUNTING: Final = 1
+     - RETIRE_EXIT: Final = 125
+     - # No site/user code and no original command before the parent's ownership gate.
+     - # The command's stdin is DEVNULL; stdout/stderr inherit only the owned pipes.
+     - _BOOTSTRAP: Final = (
+     -     "import json,subprocess,sys\n"
+     -     "raw=sys.stdin.buffer.readline(4097)\n"
+     -     "if not raw.endswith(b'\\n') or len(raw)>4096: sys.exit(125)\n"
+     -     "args=json.loads(raw)\n"
+     -     "if not isinstance(args,list) or not args: sys.exit(125)\n"
+     -     "if any(type(x) is not str for x in args): sys.exit(125)\n"
+     -     "sys.exit(subprocess.call(args,stdin=subprocess.DEVNULL))\n"
+     - )
+     -
+     -
+     - class VariantError(RuntimeError):
+     -     """Unqualified artifact; existing inputs and partial owned outputs are retained."""
+     -
+     -     def __init__(self, message: str, *, stdout_bytes: int = 0, stderr_bytes: int = 0) -> None:
+     -         super().__init__(message)
+     -         self.stdout_bytes = stdout_bytes
+     -         self.stderr_bytes = stderr_bytes
+     -         self.owned_retired = False
+     -
+     -
+     - class _JobLimits(ctypes.Structure):
+     -     _fields_ = [
+     -         ("process_time", ctypes.c_int64),
+     -         ("job_time", ctypes.c_int64),
+     -         ("flags", ctypes.c_uint32),
+     -         ("minimum_working_set", ctypes.c_size_t),
+     -         ("maximum_working_set", ctypes.c_size_t),
+     -         ("active_limit", ctypes.c_uint32),
+     -         ("affinity", ctypes.c_size_t),
+     -         ("priority", ctypes.c_uint32),
+     -         ("scheduling", ctypes.c_uint32),
+     -     ]
+     -
+     -
+     - class _ExtendedJobLimits(ctypes.Structure):
+     -     _fields_ = [
+     -         ("basic", _JobLimits),
+     -         ("io", ctypes.c_uint64 * 6),
+     -         ("process_memory", ctypes.c_size_t),
+     -         ("job_memory", ctypes.c_size_t),
+     -         ("peak_process_memory", ctypes.c_size_t),
+     -         ("peak_job_memory", ctypes.c_size_t),
+     -     ]
+     -
+     -
+     - class _JobAccounting(ctypes.Structure):
+     -     _fields_ = [
+     -         ("times", ctypes.c_int64 * 4),
+     -         ("page_faults", ctypes.c_uint32),
+     -         ("total", ctypes.c_uint32),
+     -         ("active", ctypes.c_uint32),
+     -         ("terminated", ctypes.c_uint32),
+     -     ]
+     -
+     -
+     - def _kernel() -> ctypes.CDLL:
+     -     if sys.platform == "win32":
+     -         library = ctypes.WinDLL("kernel32", use_last_error=True)
+     -         handle, integer, pointer = ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p
+     -         declarations = (
+     -             ("CreateJobObjectW", [pointer, ctypes.c_wchar_p], handle),
+     -             ("SetInformationJobObject", [handle, ctypes.c_int, pointer, integer], ctypes.c_int),
+     -             ("AssignProcessToJobObject", [handle, handle], ctypes.c_int),
+     -             (
+     -                 "QueryInformationJobObject",
+     -                 [handle, ctypes.c_int, pointer, integer, pointer],
+     -                 ctypes.c_int,
+     -             ),
+     -             ("TerminateJobObject", [handle, integer], ctypes.c_int),
+     -             ("CloseHandle", [handle], ctypes.c_int),
+     -             (
+     -                 "CreateFileW",
+     -                 [ctypes.c_wchar_p, integer, integer, pointer, integer, integer, handle],
+     -                 handle,
+     -             ),
+     -             (
+     -                 "GetFileInformationByHandleEx",
+     -                 [handle, ctypes.c_int, pointer, integer],
+     -                 ctypes.c_int,
+     -             ),
+     -         )
+     -         for name, arguments, result in declarations:
+     -             function = getattr(library, name)
+     -             function.argtypes, function.restype = arguments, result
+     -         return library
+     -     raise VariantError("WINDOWS_API_UNSUPPORTED_HOST")
+     -
+     -
+     - class _ProcessOwner(Protocol):
+     -     def assign(self, process: subprocess.Popen[bytes]) -> None: ...
+     -     def active(self) -> bool: ...
+     -     def terminate(self) -> None: ...
+     -     def close(self) -> None: ...
+     -
+     -
+     - class _WindowsJob:
+     -     """Kernel-owned handle, not a PID; descendants cannot break away from this job."""
+     -
+     -     def __init__(self) -> None:
+     -         self.library = _kernel()
+     -         self.handle = self.library.CreateJobObjectW(None, None)
+     -         if not self.handle:
+     -             raise VariantError("JOB_CREATE_REFUSED")
+     -         limit = _ExtendedJobLimits()
+     -         limit.basic.flags = KILL_ON_JOB_CLOSE
+     -         if not self.library.SetInformationJobObject(
+     -             self.handle, JOB_EXTENDED_LIMIT, ctypes.byref(limit), ctypes.sizeof(limit)
+     -         ):
+     -             self.close()
+     -             raise VariantError("JOB_LIMIT_REFUSED")
+     -
+     -     def assign(self, process: subprocess.Popen[bytes]) -> None:
+     -         # CPython's original Popen owns this process HANDLE throughout the run.
+     -         handle = int(getattr(process, "_handle"))  # noqa: B009 - platform-specific Popen handle.
+     -         if not self.library.AssignProcessToJobObject(self.handle, handle):
+     -             raise VariantError("JOB_ASSIGN_REFUSED_BEFORE_GATE")
+     -
+     -     def active(self) -> bool:
+     -         result = _JobAccounting()
+     -         if not self.library.QueryInformationJobObject(
+     -             self.handle, JOB_ACCOUNTING, ctypes.byref(result), ctypes.sizeof(result), None
+     -         ):
+     -             raise VariantError("JOB_QUERY_HOLD")
+     -         return bool(result.active)
+     -
+     -     def terminate(self) -> None:
+     -         if not self.library.TerminateJobObject(self.handle, RETIRE_EXIT):
+     -             raise VariantError("JOB_TERMINATE_HOLD")
+     -
+     -     def close(self) -> None:
+     -         if self.handle:
+     -             if not self.library.CloseHandle(self.handle):
+     -                 raise VariantError("JOB_HANDLE_CLOSE_HOLD")
+     -             self.handle = None
+     -
+     -
+     - class _LinuxSession:
+     -     """Reuse the original gate's leader-start/group census; never signal a stale PID."""
+     -
+     -     def __init__(self) -> None:
+     -         self.record: dict[str, int] = {}
+     -
+     -     def assign(self, process: subprocess.Popen[bytes]) -> None:
+     -         if sys.platform == "linux":
+     -             start = process_owner.process_start(process.pid)
+     -             if start is None or os.getsid(process.pid) != process.pid:
+     -                 raise VariantError("OWNED_SESSION_REFUSED_BEFORE_GATE")
+     -             self.record = {"pgid": process.pid, "leader_start": start}
+     -         else:
+     -             raise VariantError("LINUX_SESSION_UNSUPPORTED_HOST")
+     -
+     -     def active(self) -> bool:
+     -         return bool(self.record) and process_owner.group_alive(self.record)
+     -
+     -     def terminate(self) -> None:
+     -         if sys.platform == "linux":
+     -             if self.active():
+     -                 with suppress(ProcessLookupError):
+     -                     os.killpg(self.record["pgid"], signal.SIGKILL)
+     -         else:
+     -             raise VariantError("LINUX_SESSION_UNSUPPORTED_HOST")
+     -
+     -     def close(self) -> None:
+     -         self.record = {}
+     -
+     -
+     - def _pipe(stream: IO[bytes] | None) -> IO[bytes]:
+     -     if stream is None:
+     -         raise VariantError("OWNED_PIPE_MISSING")
+     -     return stream
+     -
+     -
+     - @contextmanager
+     - def _deadline(seconds: float) -> Iterator[threading.Event]:
+     -     expired = threading.Event()
+     -     timer = threading.Timer(seconds, expired.set)
+     -     timer.daemon = True
+     -     timer.start()
+     -     try:
+     -         yield expired
+     -     finally:
+     -         timer.cancel()
+     -         timer.join()
+     -
+     -
+     - def _read_pipe(stream: IO[bytes]) -> bytes | None:
+     -     try:
+     -         return os.read(stream.fileno(), PIPE_CHUNK)
+     -     except BlockingIOError:
+     -         return None
+     -
+     -
+     - def _open_gate(process: subprocess.Popen[bytes], payload: bytes, expired: threading.Event) -> None:
+     -     stream = _pipe(process.stdin)
+     -     os.set_blocking(stream.fileno(), False)
+     -     written = 0
+     -     while written < len(payload):
+     -         if expired.is_set():
+     -             raise VariantError("COMMAND_TIMEOUT_BEFORE_GATE_HOLD")
+     -         try:
+     -             written += os.write(stream.fileno(), payload[written:])
+     -         except BlockingIOError:
+     -             expired.wait(POLL_SECONDS)
+     -     stream.close()
+     -
+     -
+     - def _retire(process: subprocess.Popen[bytes], owner: _ProcessOwner, *, assigned: bool) -> bool:
+     -     """One budget for owned-process termination and physical pipe EOF, no communicate."""
+     -     pipes = [_pipe(process.stdout), _pipe(process.stderr)]
+     -     with _deadline(RETIRE_SECONDS) as expired:
+     -         if assigned:
+     -             owner.terminate()
+     -         else:
+     -             # Fixed bootstrap has never received argv and cannot have launched the command.
+     -             process.kill()
+     -         while not expired.is_set():
+     -             for stream in list(pipes):
+     -                 if _read_pipe(stream) == b"":
+     -                     pipes.remove(stream)
+     -             if not pipes and process.poll() is not None and (not assigned or not owner.active()):
+     -                 return True
+     -             expired.wait(POLL_SECONDS)
+     -     return False
+     -
+     -
+     - def _capture_chunk(
+     -     name: str,
+     -     chunk: bytes,
+     -     counts: dict[str, int],
+     -     result: bytearray,
+     -     sink: IO[bytes] | None,
+     -     stdout_limit: int,
+     - ) -> None:
+     -     counts[name] += len(chunk)
+     -     if (
+     -         counts["stderr"] > MAX_OUTPUT
+     -         or counts["stdout"] > stdout_limit
+     -         or (sink is None and sum(counts.values()) > MAX_OUTPUT)
+     -     ):
+     -         raise VariantError(
+     -             "COMMAND_OUTPUT_LIMIT_HOLD",
+     -             stdout_bytes=counts["stdout"],
+     -             stderr_bytes=counts["stderr"],
+     -         )
+     -     if name == "stdout":
+     -         if sink is None:
+     -             result.extend(chunk)
+     -         elif sink.write(chunk) != len(chunk):
+     -             raise VariantError("OUTPUT_SHORT_WRITE_HOLD")
+     -
+     -
+     - def _collect(
+     -     process: subprocess.Popen[bytes],
+     -     owner: _ProcessOwner,
+     -     expired: threading.Event,
+     -     sink: IO[bytes] | None,
+     -     stdout_limit: int,
+     - ) -> bytes:
+     -     pipes = {"stdout": _pipe(process.stdout), "stderr": _pipe(process.stderr)}
+     -     counts = {"stdout": 0, "stderr": 0}
+     -     result = bytearray()
+     -     while True:
+     -         if expired.is_set():
+     -             raise VariantError(
+     -                 "COMMAND_TIMEOUT_HOLD", stdout_bytes=counts["stdout"], stderr_bytes=counts["stderr"]
+     -             )
+     -         progress = False
+     -         for name, stream in list(pipes.items()):
+     -             chunk = _read_pipe(stream)
+     -             if chunk is None:
+     -                 continue
+     -             progress = True
+     -             if not chunk:
+     -                 del pipes[name]
+     -                 continue
+     -             _capture_chunk(name, chunk, counts, result, sink, stdout_limit)
+     -         if not pipes and not owner.active():
+     -             code = process.wait(timeout=0)
+     -             if code:
+     -                 raise VariantError(f"COMMAND_FAILED_HOLD:{code}")
+     -             return bytes(result)
+     -         if not progress:
+     -             expired.wait(POLL_SECONDS)
+     -
+     -
+     - def _finish_process(
+     -     process: subprocess.Popen[bytes] | None, owner: _ProcessOwner, *, assigned: bool
+     - ) -> bool:
+     -     retired = process is None
+     -     try:
+     -         if process is not None:
+     -             retired = _retire(process, owner, assigned=assigned)
+     -     finally:
+     -         if process is not None:
+     -             for stream in (process.stdin, process.stdout, process.stderr):
+     -                 if stream is not None:
+     -                     stream.close()
+     -             if retired and sys.platform == "win32":
+     -                 getattr(process, "_handle").Close()  # noqa: B009 - original Popen HANDLE.
+     -         owner.close()
+     -     return retired
+     -
+     -
+     - def _run_command(
+     -     argv: Sequence[str],
+     -     cwd: Path,
+     -     *,
+     -     timeout: float,
+     -     sink: IO[bytes] | None = None,
+     -     stdout_limit: int = MAX_OUTPUT,
+     - ) -> bytes:
+     -     payload = json.dumps(list(argv), ensure_ascii=True).encode("ascii") + b"\n"
+     -     if not argv or len(payload) > GATE_LIMIT or timeout <= 0:
+     -         raise VariantError("COMMAND_ADMISSION_REFUSED")
+     -     if sys.platform not in {"win32", "linux"}:
+     -         raise VariantError("PROCESS_OWNER_PLATFORM_UNSUPPORTED")
+     -     owner: _ProcessOwner = _WindowsJob() if sys.platform == "win32" else _LinuxSession()
+     -     process: subprocess.Popen[bytes] | None = None
+     -     assigned = False
+     -     failure: BaseException | None = None
+     -     try:
+     -         with _deadline(timeout) as expired:
+     -             process = subprocess.Popen(
+     -                 (sys.executable, "-I", "-S", "-B", "-c", _BOOTSTRAP),
+     -                 cwd=cwd,
+     -                 stdin=subprocess.PIPE,
+     -                 stdout=subprocess.PIPE,
+     -                 stderr=subprocess.PIPE,
+     -                 close_fds=True,
+     -                 bufsize=0,
+     -                 start_new_session=sys.platform != "win32",
+     -                 creationflags=CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+     -             )
+     -             for stream in (process.stdout, process.stderr):
+     -                 os.set_blocking(_pipe(stream).fileno(), False)
+     -             owner.assign(process)
+     -             assigned = True
+     -             _open_gate(process, payload, expired)
+     -             return _collect(process, owner, expired, sink, stdout_limit)
+     -     except BaseException as error:
+     -         failure = error
+     -         raise
+     -     finally:
+     -         retired = _finish_process(process, owner, assigned=assigned)
+     -         if isinstance(failure, VariantError):
+     -             failure.owned_retired = retired
+     -         if not retired:
+     -             raise VariantError("COMMAND_RETIREMENT_HOLD") from failure
+     -
+     -
+     - def _object(value: object) -> dict[str, object]:
+     -     if type(value) is not dict or any(type(key) is not str for key in value):
+     -         raise VariantError("IMAGE_OBJECT_SHAPE")
+     -     return cast("dict[str, object]", value)
+     -
+     -
+     - def require_parent(config: object) -> None:
+     -     """Run BEFORE build: FROM must not execute an inherited ONBUILD instruction."""
+     -     value = _object(config)
+     -     if value.get("architecture") != "arm64" or value.get("os") != "linux":
+     -         raise VariantError("PARENT_PLATFORM")
+     -     runtime = _object(value.get("config"))
+     -     if runtime.get("Healthcheck") != PARENT_HEALTHCHECK:
+     -         raise VariantError("PARENT_HEALTHCHECK")
+     -     if "OnBuild" in runtime and runtime["OnBuild"] != []:
+     -         raise VariantError("PARENT_ONBUILD")
+     -
+     -
+     - def require_variant(parent: object, child: object) -> None:
+     -     """Compare already strictly decoded configurations; disclose no Env values."""
+     -     require_parent(parent)
+     -     old, new = _object(parent), _object(child)
+     -     previous, current = _object(old.get("config")), _object(new.get("config"))
+     -     if current.get("Healthcheck") != {"Test": ["NONE"]}:
+     -         raise VariantError("VARIANT_HEALTHCHECK")
+     -     if {k: v for k, v in previous.items() if k != "Healthcheck"} != {
+     -         k: v for k, v in current.items() if k != "Healthcheck"
+     -     }:
+     -         raise VariantError("RUNTIME_CONFIG_CHANGED")
+     -     if old.get("rootfs") != new.get("rootfs"):
+     -         raise VariantError("ROOTFS_CHANGED")
+     -     if {k: v for k, v in old.items() if k not in {"config", "created", "history"}} != {
+     -         k: v for k, v in new.items() if k not in {"config", "created", "history"}
+     -     }:
+     -         raise VariantError("CONFIG_CHANGED")
+     -     before, after = old.get("history"), new.get("history")
+     -     if type(before) is not list or type(after) is not list or len(after) != len(before) + 1:
+     -         raise VariantError("HISTORY_SHAPE")
+     -     if after[:-1] != before:
+     -         raise VariantError("PARENT_HISTORY_CHANGED")
+     -     tail = _object(after[-1])
+     -     if (
+     -         set(tail) - {"created", "created_by", "comment", "empty_layer"}
+     -         or tail.get("created_by") != NONE_HISTORY
+     -         or tail.get("comment") != "buildkit.dockerfile.v0"
+     -         or tail.get("empty_layer") is not True
+     -     ):
+     -         raise VariantError("HISTORY_NOT_METADATA_ONLY")
+     -
+     -
+     - def require_layers(parent: reader.Base, child: reader.Base) -> None:
+     -     if len(parent.layers) != LAYER_COUNT or child.layers != parent.layers:
+     -         raise VariantError("LAYER_DESCRIPTORS_CHANGED")
+     -     require_variant(parent.config, child.config)
+     -
+     -
+     - def _file_id(stream: IO[bytes]) -> object:
+     -     if sys.platform == "win32":
+     -         identity: object = custody._windows_identity(stream.fileno(), MAX_ARCHIVE)  # noqa: SLF001
+     -     else:
+     -         info = os.fstat(stream.fileno())
+     -         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_ARCHIVE:
+     -             raise VariantError("INPUT_FILE_SHAPE")
+     -         identity = custody._identity(info)  # noqa: SLF001
+     -     return identity
+     -
+     -
+     - def _path_id(path: Path) -> object:
+     -     if sys.platform == "win32":
+     -         identity: object = custody._windows_path_identity(path, MAX_ARCHIVE)  # noqa: SLF001
+     -     else:
+     -         identity = custody._identity(path.lstat())  # noqa: SLF001
+     -     return identity
+     -
+     -
+     - def _hash(stream: IO[bytes]) -> tuple[str, int]:
+     -     stream.seek(0)
+     -     digest, size = hashlib.sha256(), 0
+     -     while chunk := stream.read(CHUNK):
+     -         size += len(chunk)
+     -         if size > MAX_ARCHIVE:
+     -             raise VariantError("ARCHIVE_LIMIT")
+     -         digest.update(chunk)
+     -     stream.seek(0)
+     -     return digest.hexdigest(), size
+     -
+     -
+     - @contextmanager
+     - def held_file(path: Path) -> Iterator[IO[bytes]]:
+     -     """Original no-follow, Windows deny-write/delete input handle, joined to path."""
+     -     custody._directory(path.absolute().parent)  # noqa: SLF001
+     -     descriptor = custody._open_read(path.absolute())  # noqa: SLF001
+     -     with os.fdopen(descriptor, "rb") as stream:
+     -         identity = _file_id(stream)
+     -         if _path_id(path) != identity:
+     -             raise VariantError("INPUT_PATH_REPLACED")
+     -         try:
+     -             yield stream
+     -         finally:
+     -             if _file_id(stream) != identity or _path_id(path) != identity:
+     -                 raise VariantError("INPUT_CHANGED")
+     -
+     -
+     - def strict_base(stream: IO[bytes], manifest: str) -> reader.Base:
+     -     """Reuse the original closed graph/descriptor/decoded-layer readers on one FD."""
+     -     deadline = threading.Event()
+     -     timer = threading.Timer(SCAN_SECONDS, deadline.set)
+     -     timer.daemon = True
+     -     timer.start()
+     -     try:
+     -         stream.seek(0)
+     -         with tarfile.open(fileobj=stream, mode="r:") as archive:
+     -             names = checks._archive_names(archive)  # noqa: SLF001
+     -             graph = checks._ArchiveGraph(archive, (), deadline)  # noqa: SLF001
+     -             config, layers = checks._docker_manifest(graph.document("manifest.json"))  # noqa: SLF001
+     -             _, runtime = checks._oci_root(graph, manifest)  # noqa: SLF001
+     -             data = checks._oci_layers(graph, runtime, config, layers)  # noqa: SLF001
+     -             if graph.document("oci-layout") != {"imageLayoutVersion": "1.0.0"}:
+     -                 raise VariantError("OCI_LAYOUT")
+     -             diff_ids = checks._image_configuration(checks.strict_json(data), layers)  # noqa: SLF001
+     -             graph.seen.update(cast("list[str]", layers))
+     -             if graph.seen != names:
+     -                 raise VariantError("EXTRA_ARCHIVE_ENTRIES")
+     -             checks._scan_layers(  # noqa: SLF001
+     -                 archive, list(zip(layers, diff_ids, strict=True)), (), deadline
+     -             )
+     -             result = reader.read_base(archive, manifest)
+     -             if deadline.is_set():
+     -                 raise VariantError("SCAN_DEADLINE")
+     -             return result
+     -     finally:
+     -         timer.cancel()
+     -         timer.join()
+     -
+     -
+     - @dataclass
+     - class OwnedDirectory:
+     -     """Fresh finite workspace. Preserve every entry on failure; no recursive cleanup."""
+     -
+     -     root: Path
+     -     directories: dict[str, tuple[int, int]] = field(default_factory=dict)
+     -     files: dict[str, tuple[object, str, int]] = field(default_factory=dict)
+     -
+     -     @classmethod
+     -     def create(cls, root: Path) -> OwnedDirectory:
+     -         root = root.absolute()
+     -         custody._directory(root.parent)  # noqa: SLF001
+     -         if WORK_RE.fullmatch(root.name) is None:
+     -             raise VariantError("OWNED_NAME_REQUIRED")
+     -         root.mkdir(mode=0o700)
+     -         owned = cls(root)
+     -         owned._remember_directory("")
+     -         return owned
+     -
+     -     def _remember_directory(self, name: str) -> None:
+     -         path = custody._directory(self.root / name)  # noqa: SLF001
+     -         info = path.lstat()
+     -         self.directories[name] = (info.st_dev, info.st_ino)
+     -
+     -     def check_directories(self) -> None:
+     -         for name, identity in self.directories.items():
+     -             path = custody._directory(self.root / name)  # noqa: SLF001
+     -             info = path.lstat()
+     -             if (info.st_dev, info.st_ino) != identity:
+     -                 raise VariantError("OWNED_DIRECTORY_REPLACED")
+     -
+     -     def mkdir(self, name: str) -> None:
+     -         self.check_directories()
+     -         (self.root / name).mkdir(mode=0o700)
+     -         self._remember_directory(name)
+     -
+     -     def write(self, name: str, data: bytes) -> None:
+     -         self.check_directories()
+     -         target = self.root / name
+     -         with target.open("xb") as stream:
+     -             stream.write(data)
+     -             stream.flush()
+     -             os.fsync(stream.fileno())
+     -         self.record(name, hashlib.sha256(data).hexdigest(), len(data))
+     -
+     -     def record(self, name: str, expected: str, size: int) -> None:
+     -         self.check_directories()
+     -         target = self.root / name
+     -         with held_file(target) as stream:
+     -             if _hash(stream) != (expected, size):
+     -                 raise VariantError("OWNED_FILE_CHANGED")
+     -             self.files[name] = (_file_id(stream), expected, size)
+     -
+     -     def verify(self) -> None:
+     -         self.check_directories()
+     -         for name, (identity, digest, size) in self.files.items():
+     -             with held_file(self.root / name) as stream:
+     -                 if _file_id(stream) != identity or _hash(stream) != (digest, size):
+     -                     raise VariantError("OWNED_FILE_REPLACED")
+     -         expected = set(self.directories) | set(self.files)
+     -         actual = {""}
+     -         for parent, directories, files in os.walk(self.root, followlinks=False):
+     -             for name in (*directories, *files):
+     -                 actual.add((Path(parent) / name).relative_to(self.root).as_posix())
+     -         if actual != expected:
+     -             raise VariantError("UNKNOWN_OWNED_ENTRY_HOLD")
+     -
+     -
+     - def materialize(stream: IO[bytes], base: reader.Base, owned: OwnedDirectory) -> None:
+     -     """Copy descriptor-bound OCI bytes; never extract the image's root filesystem."""
+     -     require_parent(base.config)
+     -     if len(base.layers) != LAYER_COUNT or base.manifest["config"]["digest"] != PARENT_CONFIG:
+     -         raise VariantError("PARENT_GRAPH")
+     -     for name in ("parent", "parent/blobs", "parent/blobs/sha256", "context"):
+     -         owned.mkdir(name)
+     -     stream.seek(0)
+     -     with tarfile.open(fileobj=stream, mode="r:") as archive:
+     -         descriptors = [*base.layers, base.manifest["config"]]
+     -         manifest = archive.getmember(reader.blob_path(PARENT_MANIFEST))
+     -         descriptors.append({"digest": PARENT_MANIFEST, "size": manifest.size})
+     -         for descriptor in descriptors:
+     -             name = reader.blob_path(descriptor["digest"])
+     -             member = archive.extractfile(name)
+     -             if member is None:
+     -                 raise VariantError("PARENT_BLOB_MISSING")
+     -             owned.check_directories()
+     -             digest, size = hashlib.sha256(), 0
+     -             with member, (owned.root / "parent" / name).open("xb") as out:
+     -                 while chunk := member.read(CHUNK):
+     -                     size += len(chunk)
+     -                     if size > descriptor["size"]:
+     -                         raise VariantError("PARENT_BLOB_SIZE")
+     -                     out.write(chunk)
+     -                     digest.update(chunk)
+     -                 out.flush()
+     -                 os.fsync(out.fileno())
+     -             if size != descriptor["size"] or "sha256:" + digest.hexdigest() != descriptor["digest"]:
+     -                 raise VariantError("PARENT_BLOB_CHANGED")
+     -             owned.record("parent/" + name, digest.hexdigest(), size)
+     -         for name in ("index.json", "oci-layout"):
+     -             member = archive.extractfile(name)
+     -             if member is None:
+     -                 raise VariantError("PARENT_DOCUMENT_MISSING")
+     -             with member:
+     -                 data = member.read(checks.MAX_REPLY + 1)
+     -             if len(data) > checks.MAX_REPLY:
+     -                 raise VariantError("PARENT_DOCUMENT_LIMIT")
+     -             owned.write("parent/" + name, data)
+     -     owned.write("context/Dockerfile", RECIPE)
+     -     owned.write("context/.dockerignore", IGNORE)
+     -     owned.verify()
+     -
+     -
+     - def _command(argv: Sequence[str], cwd: Path, *, timeout: int = COMMAND_SECONDS) -> bytes:
+     -     """Live bounded capture; CLI retirement never proves Docker daemon cancellation."""
+     -     return _run_command(argv, cwd, timeout=timeout)
+     -
+     -
+     - def _stream_command(argv: Sequence[str], cwd: Path, sink: IO[bytes]) -> None:
+     -     _run_command(argv, cwd, timeout=COMMAND_SECONDS, sink=sink, stdout_limit=MAX_ARCHIVE)
+     -
+     -
+     - FILE_READ_ATTRIBUTES: Final = 0x80
+     - FILE_SHARE_READ_WRITE: Final = 3
+     - OPEN_EXISTING: Final = 3
+     - CREATE_NEW: Final = 1
+     - OPEN_REPARSE_POINT: Final = 0x00200000
+     - BACKUP_SEMANTICS: Final = 0x02000000
+     - FILE_ATTRIBUTE_DIRECTORY: Final = 0x10
+     - FILE_ATTRIBUTE_REPARSE_POINT: Final = 0x400
+     - FILE_ATTRIBUTE_TAG_INFO: Final = 9
+     - FILE_ID_INFO: Final = 18
+     - FILE_ID_BYTES: Final = 24
+     - GENERIC_READ_WRITE: Final = 0xC0000000
+     -
+     -
+     - def _directory_handle(library: ctypes.CDLL, path: Path) -> int:
+     -     handle = library.CreateFileW(
+     -         str(path),
+     -         FILE_READ_ATTRIBUTES,
+     -         FILE_SHARE_READ_WRITE,
+     -         None,
+     -         OPEN_EXISTING,
+     -         OPEN_REPARSE_POINT | BACKUP_SEMANTICS,
+     -         None,
+     -     )
+     -     if handle in (None, ctypes.c_void_p(-1).value):
+     -         raise VariantError("OUTPUT_PARENT_HOLD_REFUSED")
+     -     attributes = (ctypes.c_uint32 * 2)()
+     -     if (
+     -         not library.GetFileInformationByHandleEx(
+     -             handle, FILE_ATTRIBUTE_TAG_INFO, ctypes.byref(attributes), ctypes.sizeof(attributes)
+     -         )
+     -         or attributes[0] & FILE_ATTRIBUTE_REPARSE_POINT
+     -         or not attributes[0] & FILE_ATTRIBUTE_DIRECTORY
+     -     ):
+     -         library.CloseHandle(handle)
+     -         raise VariantError("OUTPUT_PARENT_REPARSE_REFUSED")
+     -     return int(handle)
+     -
+     -
+     - def _directory_handle_id(library: ctypes.CDLL, handle: int) -> bytes:
+     -     identity = ctypes.create_string_buffer(FILE_ID_BYTES)
+     -     if not library.GetFileInformationByHandleEx(
+     -         handle, FILE_ID_INFO, identity, ctypes.sizeof(identity)
+     -     ):
+     -         raise VariantError("OUTPUT_PARENT_ID_REFUSED")
+     -     return identity.raw
+     -
+     -
+     - @contextmanager
+     - def _windows_parent_hold(path: Path) -> Iterator[None]:
+     -     """Deny-delete handles on every ancestor, retained through output acceptance."""
+     -     library = _kernel()
+     -     handles: list[tuple[Path, int, bytes]] = []
+     -     try:
+     -         for parent in (*reversed(path.parents), path):
+     -             handle = _directory_handle(library, parent)
+     -             try:
+     -                 identity = _directory_handle_id(library, handle)
+     -             except BaseException:
+     -                 library.CloseHandle(handle)
+     -                 raise
+     -             handles.append((parent, handle, identity))
+     -         yield
+     -         for parent, handle, identity in handles:
+     -             current = _directory_handle(library, parent)
+     -             try:
+     -                 if (
+     -                     _directory_handle_id(library, current) != identity
+     -                     or _directory_handle_id(library, handle) != identity
+     -                 ):
+     -                     raise VariantError("OUTPUT_PARENT_REPLACED")
+     -             finally:
+     -                 library.CloseHandle(current)
+     -     finally:
+     -         close_failed = False
+     -         for _, handle, _ in reversed(handles):
+     -             if not library.CloseHandle(handle):
+     -                 close_failed = True
+     -         if close_failed:
+     -             raise VariantError("OUTPUT_PARENT_HANDLE_CLOSE_HOLD")
+     -
+     -
+     - def _new_windows_output(path: Path) -> int:
+     -     if sys.platform == "win32":
+     -         import msvcrt  # noqa: PLC0415 - actual Windows dev host; never product runtime.
+     -
+     -         library = _kernel()
+     -         handle = library.CreateFileW(
+     -             str(path), GENERIC_READ_WRITE, 1, None, CREATE_NEW, OPEN_REPARSE_POINT, None
+     -         )
+     -         if handle in (None, ctypes.c_void_p(-1).value):
+     -             raise VariantError("EXCLUSIVE_OUTPUT_REFUSED")
+     -         try:
+     -             return msvcrt.open_osfhandle(handle, os.O_RDWR | os.O_BINARY)
+     -         except OSError:
+     -             library.CloseHandle(handle)
+     -             raise
+     -     raise VariantError("WINDOWS_API_UNSUPPORTED_HOST")
+     -
+     -
+     - def _output_identity(info: os.stat_result) -> tuple[int, int, int, int]:
+     -     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or custody._reparse(info):  # noqa: SLF001
+     -         raise VariantError("OUTPUT_FILE_SHAPE")
+     -     return info.st_dev, info.st_ino, info.st_mode, info.st_nlink
+     -
+     -
+     - @contextmanager
+     - def _output_descriptor(owned: OwnedDirectory) -> Iterator[int]:
+     -     if sys.platform == "win32":
+     -         with _windows_parent_hold(owned.root):
+     -             owned.check_directories()
+     -             yield _new_windows_output(owned.root / "variant.tar")
+     -     else:
+     -         descriptor = os.open(
+     -             owned.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+     -         )
+     -         try:
+     -             info = os.fstat(descriptor)
+     -             if (info.st_dev, info.st_ino) != owned.directories[""]:
+     -                 raise VariantError("OUTPUT_PARENT_REPLACED")
+     -             yield os.open(
+     -                 "variant.tar",
+     -                 os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+     -                 0o600,
+     -                 dir_fd=descriptor,
+     -             )
+     -         finally:
+     -             os.close(descriptor)
+     -
+     -
+     - @contextmanager
+     - def exclusive_output(owned: OwnedDirectory) -> Iterator[IO[bytes]]:
+     -     """Original exclusive sink FD survives stream generation and every child oracle."""
+     -     owned.verify()
+     -     path = owned.root / "variant.tar"
+     -     with (
+     -         _output_descriptor(owned) as descriptor,
+     -         os.fdopen(descriptor, "w+b", buffering=0) as stream,
+     -     ):
+     -         identity = _output_identity(os.fstat(descriptor))
+     -         if _output_identity(path.lstat()) != identity:
+     -             raise VariantError("OUTPUT_PATH_REPLACED_BEFORE_WRITE")
+     -         yield stream
+     -         stream.flush()
+     -         os.fsync(descriptor)
+     -         owned.check_directories()
+     -         if (
+     -             _output_identity(os.fstat(descriptor)) != identity
+     -             or _output_identity(path.lstat()) != identity
+     -         ):
+     -             raise VariantError("OUTPUT_PATH_REPLACED_HOLD")
+     -
+     -
+     - def source_identity(expected_head: str) -> dict[str, str]:
+     -     if HEAD_RE.fullmatch(expected_head) is None:
+     -         raise VariantError("SOURCE_HEAD")
+     -     head = _command(("git", "rev-parse", "HEAD"), ROOT).decode("ascii").strip()
+     -     dirty = _command(
+     -         ("git", "--no-optional-locks", "status", "--porcelain", "--untracked-files=no"), ROOT
+     -     )
+     -     if head != expected_head or dirty:
+     -         raise VariantError("FROZEN_SOURCE_REQUIRED")
+     -     tree = _command(("git", "rev-parse", "HEAD^{tree}"), ROOT).decode("ascii").strip()
+     -     index_name = _command(("git", "rev-parse", "--git-path", "index"), ROOT).decode("utf-8").strip()
+     -     index = Path(index_name)
+     -     if not index.is_absolute():
+     -         index = ROOT / index
+     -     with held_file(index) as stream:
+     -         index_digest, _ = _hash(stream)
+     -     result = {"head": head, "tree": tree, "index_sha256": index_digest}
+     -     for name in (*READER_PINS, RECIPE_PATH, SCRIPT_PATH):
+     -         with held_file(ROOT / name) as stream:
+     -             digest, _ = _hash(stream)
+     -         committed = _command(("git", "show", f"{expected_head}:{name}"), ROOT)
+     -         if hashlib.sha256(committed).hexdigest() != digest:
+     -             raise VariantError("RAW_SOURCE_CHANGED")
+     -         if name in READER_PINS and digest != READER_PINS[name]:
+     -             raise VariantError("ORIGINAL_READER_CHANGED")
+     -         result[name] = digest
+     -     if (ROOT / RECIPE_PATH).read_bytes() != RECIPE:
+     -         raise VariantError("RECIPE_CHANGED")
+     -     return result
+     -
+     -
+     - def build_argv(tag: str) -> tuple[str, ...]:
+     -     return (
+     -         "docker",
+     -         "buildx",
+     -         "build",
+     -         "--builder",
+     -         BUILDER,
+     -         "--platform",
+     -         "linux/arm64",
+     -         "--provenance=false",
+     -         "--sbom=false",
+     -         "--network=none",
+     -         "--load",
+     -         "--build-context",
+     -         f"si9b-parent=oci-layout://./parent@{PARENT_MANIFEST}",
+     -         "--tag",
+     -         tag,
+     -         "context",
+     -     )
+     -
+     -
+     - def require_space(parent: Path) -> int:
+     -     """Retain the original si9b_build.py 5 GiB precondition before new files."""
+     -     free = shutil.disk_usage(custody._directory(parent)).free  # noqa: SLF001
+     -     if free < MINIMUM_FREE_BYTES:
+     -         raise VariantError("FREE_DISK_BELOW_ORIGINAL_FIVE_GIB")
+     -     return free
+     -
+     -
+     - def builder_facts(cwd: Path) -> dict[str, str]:
+     -     """Source-defined Buildx 0.38.1 inspect fields, measured afresh, never inferred.
+     -
+     -     inspect.go emits an Error field even on exit zero. No --bootstrap or context
+     -     switch is used. Unrecognized/multiple nodes refuse; raw output is not stored.
+     -     This does not prove the Windows OCI named-context transport works.
+     -     """
+     -     version = _command(("docker", "buildx", "version"), cwd, timeout=BUILDER_QUERY_SECONDS)
+     -     parts = version.decode("utf-8", errors="strict").strip().split()
+     -     if len(parts) != VERSION_FIELD_COUNT or parts[:2] != [
+     -         "github.com/docker/buildx",
+     -         BUILDX_VERSION,
+     -     ]:
+     -         raise VariantError("BUILDX_VERSION_UNQUALIFIED")
+     -     inspected = _command(
+     -         ("docker", "buildx", "inspect", BUILDER, "--timeout=20s"),
+     -         cwd,
+     -         timeout=BUILDER_QUERY_SECONDS,
+     -     )
+     -     fields: dict[str, list[str]] = {}
+     -     for line in inspected.decode("utf-8", errors="strict").splitlines():
+     -         if ":" in line and not line[:1].isspace():
+     -             key, value = line.split(":", 1)
+     -             fields.setdefault(key, []).append(value.strip())
+     -     if (
+     -         fields.get("Driver") != ["docker"]
+     -         or fields.get("Status") != ["running"]
+     -         or fields.get("BuildKit version") != [BUILDKIT_VERSION]
+     -         or fields.get("Error")
+     -         or len(fields.get("Name", [])) != 2  # noqa: PLR2004 - builder + its one node.
+     -         or fields["Name"][0] != BUILDER
+     -         or len(fields.get("Platforms", [])) != 1
+     -         or "linux/arm64" not in fields["Platforms"][0].split(", ")
+     -     ):
+     -         raise VariantError("BUILDER_UNQUALIFIED")
+     -     return {
+     -         "builder": BUILDER,
+     -         "driver": "docker",
+     -         "buildx": parts[1],
+     -         "buildx_revision": parts[2],
+     -         "buildkit": BUILDKIT_VERSION,
+     -         "version_output_sha256": hashlib.sha256(version).hexdigest(),
+     -         "inspect_output_sha256": hashlib.sha256(inspected).hexdigest(),
+     -     }
+     -
+     -
+     - INSPECT_FORMAT: Final = (
+     -     '{"Id":{{json .Id}},"Os":{{json .Os}},"Architecture":{{json .Architecture}},'
+     -     '"RootFS":{{json .RootFS}},"Descriptor":{{json .Descriptor}}}'
+     - )
+     -
+     -
+     - def inspect_image(tag: str, cwd: Path) -> dict[str, object]:
+     -     value = _object(
+     -         checks.strict_json(
+     -             _command(("docker", "image", "inspect", "--format", INSPECT_FORMAT, tag), cwd)
+     -         )
+     -     )
+     -     if value.get("Os") != "linux" or value.get("Architecture") != "arm64":
+     -         raise VariantError("CHILD_PLATFORM")
+     -     reader.digest_hex(value.get("Id"))
+     -     return value
+     -
+     -
+     - def _build_child(owned: OwnedDirectory, parent: reader.Base) -> dict[str, object]:
+     -     tag = "trader-si9-nohc:" + owned.root.name
+     -     # A fresh unique tag is required. Querying an exact reference is read-only.
+     -     if _command(
+     -         ("docker", "image", "ls", "--quiet", "--filter", f"reference={tag}"), owned.root
+     -     ).strip():
+     -         raise VariantError("CHILD_TAG_ALREADY_PRESENT")
+     -     owned.verify()
+     -     _command(build_argv(tag), owned.root, timeout=BUILD_SECONDS)
+     -     owned.verify()
+     -     inspection = inspect_image(tag, owned.root)
+     -     image_id = cast("str", inspection["Id"])
+     -     descriptor = _object(inspection.get("Descriptor"))
+     -     manifest = cast("str", descriptor.get("digest"))
+     -     reader.digest_hex(manifest)
+     -     with exclusive_output(owned) as stream:
+     -         _stream_command(("docker", "image", "save", image_id), owned.root, stream)
+     -         stream.flush()
+     -         os.fsync(stream.fileno())
+     -         digest, size = _hash(stream)
+     -         child = strict_base(stream, manifest)
+     -         checks._inspection_binding(  # noqa: SLF001
+     -             inspection,
+     -             manifest,
+     -             descriptor,
+     -             cast("list[str]", child.config["rootfs"]["diff_ids"]),
+     -         )
+     -         require_layers(parent, child)
+     -         if _hash(stream) != (digest, size):
+     -             raise VariantError("CHILD_ARCHIVE_CHANGED")
+     -         if inspect_image(tag, owned.root) != inspection:
+     -             raise VariantError("CHILD_TAG_REPLACED")
+     -         # Keep the original sink through all oracles; no output pathname reopening.
+     -         identity = _file_id(stream)
+     -     owned.files["variant.tar"] = (identity, digest, size)
+     -     owned.verify()
+     -     return {"archive_sha256": digest, "archive_bytes": size, "inspection": inspection}
+     -
+     -
+     - def build(parent_archive: Path, destination: Path, *, source_head: str) -> dict[str, object]:
+     -     before = source_identity(source_head)
+     -     with held_file(parent_archive) as stream:
+     -         if _hash(stream) != (PARENT_SHA256, PARENT_SIZE):
+     -             raise VariantError("PINNED_PARENT_ARCHIVE_REQUIRED")
+     -         parent = strict_base(stream, PARENT_MANIFEST)
+     -         require_parent(parent.config)
+     -         free_bytes = require_space(destination.absolute().parent)
+     -         measured_builder = builder_facts(destination.absolute().parent)
+     -         owned = OwnedDirectory.create(destination)
+     -         materialize(stream, parent, owned)
+     -         if _hash(stream) != (PARENT_SHA256, PARENT_SIZE) or source_identity(source_head) != before:
+     -             raise VariantError("PREBUILD_INPUT_CHANGED")
+     -         result = _build_child(owned, parent)
+     -         if _hash(stream) != (PARENT_SHA256, PARENT_SIZE) or source_identity(source_head) != before:
+     -             raise VariantError("POSTBUILD_INPUT_CHANGED")
+     -     result.update(
+     -         {"source_head": source_head, "source": before, "parent_manifest": PARENT_MANIFEST}
+     -     )
+     -     result["builder"] = measured_builder
+     -     result["free_bytes_before_materialization"] = free_bytes
+     -     owned.write(
+     -         "VARIANT.json", json.dumps(result, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+     -     )
+     -     owned.verify()
+     -     return result
+     -
+     -
+     - def main(argv: Sequence[str] | None = None) -> int:
+     -     parser = argparse.ArgumentParser(description=__doc__)
+     -     parser.add_argument("--parent", required=True, type=Path)
+     -     parser.add_argument("--destination", required=True, type=Path)
+     -     parser.add_argument("--source-head", required=True)
+     -     args = parser.parse_args(argv)
+     -     build(args.parent, args.destination, source_head=args.source_head)
+     -     print("SI9_NOHC_VARIANT_VERIFIED; router qualification remains separate")
+     -     return 0
+     -
+     -
+     - if __name__ == "__main__":
+     -     raise SystemExit(main())
+1    + """Finite SI9-only metadata derivative of the reviewed c4 image.
+2    +
+3    + This development tool neither runs an image nor changes a router. Its build still
+4    + needs an explicit operational release and actual qualification of the local OCI
+5    + context on the selected builder. No registry/tag fallback is implemented. Failed
+6    + work is retained in its newly owned directory; this tool never removes resources.
+7    + The original general image and its 23-control CMD oracle remain unchanged.
+8    + """
+9    +
+10   + from __future__ import annotations
+11   +
+12   + import argparse
+13   + import ctypes
+14   + import hashlib
+15   + import json
+16   + import os
+17   + import re
+18   + import shutil
+19   + import signal
+20   + import stat
+21   + import subprocess
+22   + import sys
+23   + import tarfile
+24   + import threading
+25   + from contextlib import contextmanager, suppress
+26   + from dataclasses import dataclass, field
+27   + from pathlib import Path
+28   + from typing import TYPE_CHECKING, Final, Protocol, cast
+29   +
+30   + if TYPE_CHECKING:
+31   +     from collections.abc import Iterator, Sequence
+32   +     from typing import IO
+33   +
+34   + if __package__ in {None, ""}:
+35   +     sys.path.insert(0, str(Path(__file__).resolve(strict=True).parents[2]))
+36   +
+37   + from scripts import container_checks as checks
+38   + from scripts import linux_gate as process_owner
+39   + from scripts import router_test_image as reader
+40   + from scripts.deploy import build_image_context as custody
+41   +
+42   + ROOT: Final = Path(__file__).resolve(strict=True).parents[2]
+43   + PARENT_MANIFEST: Final = "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4"
+44   + PARENT_CONFIG: Final = "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521"
+45   + PARENT_SHA256: Final = "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c"
+46   + PARENT_SIZE: Final = 168741376
+47   + LAYER_COUNT: Final = 31
+48   + RECIPE: Final = b"FROM si9b-parent\nHEALTHCHECK NONE\n"
+49   + IGNORE: Final = b"*\n!Dockerfile\n"
+50   + RECIPE_PATH: Final = "deploy/router/Dockerfile.si9b-no-healthcheck"
+51   + SCRIPT_PATH: Final = "scripts/deploy/build_si9b_no_healthcheck.py"
+52   + PARENT_HEALTHCHECK: Final = {
+53   +     "Test": ["CMD", "/usr/local/bin/trader-vps-health"],
+54   +     "Interval": 10000000000,
+55   +     "Timeout": 5000000000,
+56   +     "Retries": 3,
+57   + }
+58   + NONE_HISTORY: Final = (
+59   +     "HEALTHCHECK {Test:[NONE] Interval:0s Timeout:0s StartPeriod:0s StartInterval:0s Retries:0}"
+60   + )
+61   + READER_PINS: Final = {
+62   +     "scripts/linux_gate.py": ("19c4bc4742362b5d0d3f6852cfd39ab313c551c5a0ae281e961ffd8a4f1ecb69"),
+63   +     "scripts/container_checks.py": (
+64   +         "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f"
+65   +     ),
+66   +     "scripts/router_test_image.py": (
+67   +         "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f"
+68   +     ),
+69   +     "scripts/deploy/build_image_context.py": (
+70   +         "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123"
+71   +     ),
+72   +     "scripts/deploy/build_sbox_bootstrap.py": (
+73   +         "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+74   +     ),
+75   +     "deploy/router/release_manifest.py": (
+76   +         "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+77   +     ),
+78   + }
+79   + CHUNK: Final = 1024 * 1024
+80   + SCAN_SECONDS: Final = 90
+81   + BUILD_SECONDS: Final = 600
+82   + COMMAND_SECONDS: Final = 120
+83   + BUILDER_QUERY_SECONDS: Final = 20
+84   + BUILDER: Final = "desktop-linux"
+85   + BUILDX_VERSION: Final = "v0.38.1"
+86   + BUILDKIT_VERSION: Final = "v0.34.0"
+87   + VERSION_FIELD_COUNT: Final = 3
+88   + MINIMUM_FREE_BYTES: Final = 5 * 1024**3
+89   + MAX_OUTPUT: Final = 4 * CHUNK
+90   + MAX_ARCHIVE: Final = PARENT_SIZE * 2
+91   + HEAD_RE: Final = re.compile(r"[0-9a-f]{40}")
+92   + WORK_RE: Final = re.compile(r"si9b-nohc-[a-z0-9][a-z0-9-]{7,48}")
+93   + PIPE_CHUNK: Final = 16384
+94   + GATE_LIMIT: Final = 4096
+95   + POLL_SECONDS: Final = 0.01
+96   + RETIRE_SECONDS: Final = 15
+97   + CREATE_NO_WINDOW: Final = 0x08000000
+98   + KILL_ON_JOB_CLOSE: Final = 0x2000
+99   + JOB_EXTENDED_LIMIT: Final = 9
+100  + JOB_ACCOUNTING: Final = 1
+101  + RETIRE_EXIT: Final = 125
+102  + # No site/user code and no original command before the parent's ownership gate.
+103  + # The command's stdin is DEVNULL; stdout/stderr inherit only the owned pipes.
+104  + _BOOTSTRAP: Final = (
+105  +     "import json,subprocess,sys\n"
+106  +     "raw=sys.stdin.buffer.readline(4097)\n"
+107  +     "if not raw.endswith(b'\\n') or len(raw)>4096: sys.exit(125)\n"
+108  +     "args=json.loads(raw)\n"
+109  +     "if not isinstance(args,list) or not args: sys.exit(125)\n"
+110  +     "if any(type(x) is not str for x in args): sys.exit(125)\n"
+111  +     "sys.exit(subprocess.call(args,stdin=subprocess.DEVNULL))\n"
+112  + )
+113  +
+114  +
+115  + class VariantError(RuntimeError):
+116  +     """Unqualified artifact; existing inputs and partial owned outputs are retained."""
+117  +
+118  +     def __init__(self, message: str, *, stdout_bytes: int = 0, stderr_bytes: int = 0) -> None:
+119  +         super().__init__(message)
+120  +         self.stdout_bytes = stdout_bytes
+121  +         self.stderr_bytes = stderr_bytes
+122  +         self.owned_retired = False
+123  +
+124  +
+125  + class _JobLimits(ctypes.Structure):
+126  +     _fields_ = [
+127  +         ("process_time", ctypes.c_int64),
+128  +         ("job_time", ctypes.c_int64),
+129  +         ("flags", ctypes.c_uint32),
+130  +         ("minimum_working_set", ctypes.c_size_t),
+131  +         ("maximum_working_set", ctypes.c_size_t),
+132  +         ("active_limit", ctypes.c_uint32),
+133  +         ("affinity", ctypes.c_size_t),
+134  +         ("priority", ctypes.c_uint32),
+135  +         ("scheduling", ctypes.c_uint32),
+136  +     ]
+137  +
+138  +
+139  + class _ExtendedJobLimits(ctypes.Structure):
+140  +     _fields_ = [
+141  +         ("basic", _JobLimits),
+142  +         ("io", ctypes.c_uint64 * 6),
+143  +         ("process_memory", ctypes.c_size_t),
+144  +         ("job_memory", ctypes.c_size_t),
+145  +         ("peak_process_memory", ctypes.c_size_t),
+146  +         ("peak_job_memory", ctypes.c_size_t),
+147  +     ]
+148  +
+149  +
+150  + class _JobAccounting(ctypes.Structure):
+151  +     _fields_ = [
+152  +         ("times", ctypes.c_int64 * 4),
+153  +         ("page_faults", ctypes.c_uint32),
+154  +         ("total", ctypes.c_uint32),
+155  +         ("active", ctypes.c_uint32),
+156  +         ("terminated", ctypes.c_uint32),
+157  +     ]
+158  +
+159  +
+160  + def _kernel() -> ctypes.CDLL:
+161  +     if sys.platform == "win32":
+162  +         library = ctypes.WinDLL("kernel32", use_last_error=True)
+163  +         handle, integer, pointer = ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p
+164  +         declarations = (
+165  +             ("CreateJobObjectW", [pointer, ctypes.c_wchar_p], handle),
+166  +             ("SetInformationJobObject", [handle, ctypes.c_int, pointer, integer], ctypes.c_int),
+167  +             ("AssignProcessToJobObject", [handle, handle], ctypes.c_int),
+168  +             (
+169  +                 "QueryInformationJobObject",
+170  +                 [handle, ctypes.c_int, pointer, integer, pointer],
+171  +                 ctypes.c_int,
+172  +             ),
+173  +             ("TerminateJobObject", [handle, integer], ctypes.c_int),
+174  +             ("CloseHandle", [handle], ctypes.c_int),
+175  +             (
+176  +                 "CreateFileW",
+177  +                 [ctypes.c_wchar_p, integer, integer, pointer, integer, integer, handle],
+178  +                 handle,
+179  +             ),
+180  +             (
+181  +                 "GetFileInformationByHandleEx",
+182  +                 [handle, ctypes.c_int, pointer, integer],
+183  +                 ctypes.c_int,
+184  +             ),
+185  +         )
+186  +         for name, arguments, result in declarations:
+187  +             function = getattr(library, name)
+188  +             function.argtypes, function.restype = arguments, result
+189  +         return library
+190  +     raise VariantError("WINDOWS_API_UNSUPPORTED_HOST")
+191  +
+192  +
+193  + class _ProcessOwner(Protocol):
+194  +     def assign(self, process: subprocess.Popen[bytes]) -> None: ...
+195  +     def active(self) -> bool: ...
+196  +     def terminate(self) -> None: ...
+197  +     def close(self) -> None: ...
+198  +
+199  +
+200  + class _WindowsJob:
+201  +     """Kernel-owned handle, not a PID; descendants cannot break away from this job."""
+202  +
+203  +     def __init__(self) -> None:
+204  +         self.library = _kernel()
+205  +         self.handle = self.library.CreateJobObjectW(None, None)
+206  +         if not self.handle:
+207  +             raise VariantError("JOB_CREATE_REFUSED")
+208  +         limit = _ExtendedJobLimits()
+209  +         limit.basic.flags = KILL_ON_JOB_CLOSE
+210  +         if not self.library.SetInformationJobObject(
+211  +             self.handle, JOB_EXTENDED_LIMIT, ctypes.byref(limit), ctypes.sizeof(limit)
+212  +         ):
+213  +             self.close()
+214  +             raise VariantError("JOB_LIMIT_REFUSED")
+215  +
+216  +     def assign(self, process: subprocess.Popen[bytes]) -> None:
+217  +         # CPython's original Popen owns this process HANDLE throughout the run.
+218  +         handle = int(getattr(process, "_handle"))  # noqa: B009 - platform-specific Popen handle.
+219  +         if not self.library.AssignProcessToJobObject(self.handle, handle):
+220  +             raise VariantError("JOB_ASSIGN_REFUSED_BEFORE_GATE")
+221  +
+222  +     def active(self) -> bool:
+223  +         result = _JobAccounting()
+224  +         if not self.library.QueryInformationJobObject(
+225  +             self.handle, JOB_ACCOUNTING, ctypes.byref(result), ctypes.sizeof(result), None
+226  +         ):
+227  +             raise VariantError("JOB_QUERY_HOLD")
+228  +         return bool(result.active)
+229  +
+230  +     def terminate(self) -> None:
+231  +         if not self.library.TerminateJobObject(self.handle, RETIRE_EXIT):
+232  +             raise VariantError("JOB_TERMINATE_HOLD")
+233  +
+234  +     def close(self) -> None:
+235  +         if self.handle:
+236  +             if not self.library.CloseHandle(self.handle):
+237  +                 raise VariantError("JOB_HANDLE_CLOSE_HOLD")
+238  +             self.handle = None
+239  +
+240  +
+241  + class _LinuxSession:
+242  +     """Reuse the original gate's leader-start/group census; never signal a stale PID."""
+243  +
+244  +     def __init__(self) -> None:
+245  +         self.record: dict[str, int] = {}
+246  +
+247  +     def assign(self, process: subprocess.Popen[bytes]) -> None:
+248  +         if sys.platform == "linux":
+249  +             start = process_owner.process_start(process.pid)
+250  +             if start is None or os.getsid(process.pid) != process.pid:
+251  +                 raise VariantError("OWNED_SESSION_REFUSED_BEFORE_GATE")
+252  +             self.record = {"pgid": process.pid, "leader_start": start}
+253  +         else:
+254  +             raise VariantError("LINUX_SESSION_UNSUPPORTED_HOST")
+255  +
+256  +     def active(self) -> bool:
+257  +         return bool(self.record) and process_owner.group_alive(self.record)
+258  +
+259  +     def terminate(self) -> None:
+260  +         if sys.platform == "linux":
+261  +             if self.active():
+262  +                 with suppress(ProcessLookupError):
+263  +                     os.killpg(self.record["pgid"], signal.SIGKILL)
+264  +         else:
+265  +             raise VariantError("LINUX_SESSION_UNSUPPORTED_HOST")
+266  +
+267  +     def close(self) -> None:
+268  +         self.record = {}
+269  +
+270  +
+271  + def _pipe(stream: IO[bytes] | None) -> IO[bytes]:
+272  +     if stream is None:
+273  +         raise VariantError("OWNED_PIPE_MISSING")
+274  +     return stream
+275  +
+276  +
+277  + @contextmanager
+278  + def _deadline(seconds: float) -> Iterator[threading.Event]:
+279  +     expired = threading.Event()
+280  +     timer = threading.Timer(seconds, expired.set)
+281  +     timer.daemon = True
+282  +     timer.start()
+283  +     try:
+284  +         yield expired
+285  +     finally:
+286  +         timer.cancel()
+287  +         timer.join()
+288  +
+289  +
+290  + def _read_pipe(stream: IO[bytes]) -> bytes | None:
+291  +     try:
+292  +         return os.read(stream.fileno(), PIPE_CHUNK)
+293  +     except BlockingIOError:
+294  +         return None
+295  +
+296  +
+297  + def _open_gate(process: subprocess.Popen[bytes], payload: bytes, expired: threading.Event) -> None:
+298  +     stream = _pipe(process.stdin)
+299  +     os.set_blocking(stream.fileno(), False)
+300  +     written = 0
+301  +     while written < len(payload):
+302  +         if expired.is_set():
+303  +             raise VariantError("COMMAND_TIMEOUT_BEFORE_GATE_HOLD")
+304  +         try:
+305  +             written += os.write(stream.fileno(), payload[written:])
+306  +         except BlockingIOError:
+307  +             expired.wait(POLL_SECONDS)
+308  +     stream.close()
+309  +
+310  +
+311  + def _retire(process: subprocess.Popen[bytes], owner: _ProcessOwner, *, assigned: bool) -> bool:
+312  +     """One budget for owned-process termination and physical pipe EOF, no communicate."""
+313  +     pipes = [_pipe(process.stdout), _pipe(process.stderr)]
+314  +     with _deadline(RETIRE_SECONDS) as expired:
+315  +         if assigned:
+316  +             owner.terminate()
+317  +         else:
+318  +             # Fixed bootstrap has never received argv and cannot have launched the command.
+319  +             process.kill()
+320  +         while not expired.is_set():
+321  +             for stream in list(pipes):
+322  +                 if _read_pipe(stream) == b"":
+323  +                     pipes.remove(stream)
+324  +             if not pipes and process.poll() is not None and (not assigned or not owner.active()):
+325  +                 return True
+326  +             expired.wait(POLL_SECONDS)
+327  +     return False
+328  +
+329  +
+330  + def _capture_chunk(
+331  +     name: str,
+332  +     chunk: bytes,
+333  +     counts: dict[str, int],
+334  +     result: bytearray,
+335  +     sink: IO[bytes] | None,
+336  +     stdout_limit: int,
+337  + ) -> None:
+338  +     counts[name] += len(chunk)
+339  +     if (
+340  +         counts["stderr"] > MAX_OUTPUT
+341  +         or counts["stdout"] > stdout_limit
+342  +         or (sink is None and sum(counts.values()) > MAX_OUTPUT)
+343  +     ):
+344  +         raise VariantError(
+345  +             "COMMAND_OUTPUT_LIMIT_HOLD",
+346  +             stdout_bytes=counts["stdout"],
+347  +             stderr_bytes=counts["stderr"],
+348  +         )
+349  +     if name == "stdout":
+350  +         if sink is None:
+351  +             result.extend(chunk)
+352  +         elif sink.write(chunk) != len(chunk):
+353  +             raise VariantError("OUTPUT_SHORT_WRITE_HOLD")
+354  +
+355  +
+356  + def _collect(
+357  +     process: subprocess.Popen[bytes],
+358  +     owner: _ProcessOwner,
+359  +     expired: threading.Event,
+360  +     sink: IO[bytes] | None,
+361  +     stdout_limit: int,
+362  + ) -> bytes:
+363  +     pipes = {"stdout": _pipe(process.stdout), "stderr": _pipe(process.stderr)}
+364  +     counts = {"stdout": 0, "stderr": 0}
+365  +     result = bytearray()
+366  +     while True:
+367  +         if expired.is_set():
+368  +             raise VariantError(
+369  +                 "COMMAND_TIMEOUT_HOLD", stdout_bytes=counts["stdout"], stderr_bytes=counts["stderr"]
+370  +             )
+371  +         progress = False
+372  +         for name, stream in list(pipes.items()):
+373  +             chunk = _read_pipe(stream)
+374  +             if chunk is None:
+375  +                 continue
+376  +             progress = True
+377  +             if not chunk:
+378  +                 del pipes[name]
+379  +                 continue
+380  +             _capture_chunk(name, chunk, counts, result, sink, stdout_limit)
+381  +         if not pipes and not owner.active():
+382  +             code = process.wait(timeout=0)
+383  +             if code:
+384  +                 raise VariantError(f"COMMAND_FAILED_HOLD:{code}")
+385  +             return bytes(result)
+386  +         if not progress:
+387  +             expired.wait(POLL_SECONDS)
+388  +
+389  +
+390  + def _finish_process(
+391  +     process: subprocess.Popen[bytes] | None, owner: _ProcessOwner, *, assigned: bool
+392  + ) -> bool:
+393  +     retired = process is None
+394  +     try:
+395  +         if process is not None:
+396  +             retired = _retire(process, owner, assigned=assigned)
+397  +     finally:
+398  +         if process is not None:
+399  +             for stream in (process.stdin, process.stdout, process.stderr):
+400  +                 if stream is not None:
+401  +                     stream.close()
+402  +             if retired and sys.platform == "win32":
+403  +                 getattr(process, "_handle").Close()  # noqa: B009 - original Popen HANDLE.
+404  +         owner.close()
+405  +     return retired
+406  +
+407  +
+408  + def _run_command(
+409  +     argv: Sequence[str],
+410  +     cwd: Path,
+411  +     *,
+412  +     timeout: float,
+413  +     sink: IO[bytes] | None = None,
+414  +     stdout_limit: int = MAX_OUTPUT,
+415  + ) -> bytes:
+416  +     payload = json.dumps(list(argv), ensure_ascii=True).encode("ascii") + b"\n"
+417  +     if not argv or len(payload) > GATE_LIMIT or timeout <= 0:
+418  +         raise VariantError("COMMAND_ADMISSION_REFUSED")
+419  +     if sys.platform not in {"win32", "linux"}:
+420  +         raise VariantError("PROCESS_OWNER_PLATFORM_UNSUPPORTED")
+421  +     owner: _ProcessOwner = _WindowsJob() if sys.platform == "win32" else _LinuxSession()
+422  +     process: subprocess.Popen[bytes] | None = None
+423  +     assigned = False
+424  +     failure: BaseException | None = None
+425  +     try:
+426  +         with _deadline(timeout) as expired:
+427  +             process = subprocess.Popen(
+428  +                 (sys.executable, "-I", "-S", "-B", "-c", _BOOTSTRAP),
+429  +                 cwd=cwd,
+430  +                 stdin=subprocess.PIPE,
+431  +                 stdout=subprocess.PIPE,
+432  +                 stderr=subprocess.PIPE,
+433  +                 close_fds=True,
+434  +                 bufsize=0,
+435  +                 start_new_session=sys.platform != "win32",
+436  +                 creationflags=CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+437  +             )
+438  +             for stream in (process.stdout, process.stderr):
+439  +                 os.set_blocking(_pipe(stream).fileno(), False)
+440  +             owner.assign(process)
+441  +             assigned = True
+442  +             _open_gate(process, payload, expired)
+443  +             return _collect(process, owner, expired, sink, stdout_limit)
+444  +     except BaseException as error:
+445  +         failure = error
+446  +         raise
+447  +     finally:
+448  +         retired = _finish_process(process, owner, assigned=assigned)
+449  +         if isinstance(failure, VariantError):
+450  +             failure.owned_retired = retired
+451  +         if not retired:
+452  +             raise VariantError("COMMAND_RETIREMENT_HOLD") from failure
+453  +
+454  +
+455  + def _object(value: object) -> dict[str, object]:
+456  +     if type(value) is not dict or any(type(key) is not str for key in value):
+457  +         raise VariantError("IMAGE_OBJECT_SHAPE")
+458  +     return cast("dict[str, object]", value)
+459  +
+460  +
+461  + def require_parent(config: object) -> None:
+462  +     """Run BEFORE build: FROM must not execute an inherited ONBUILD instruction."""
+463  +     value = _object(config)
+464  +     if value.get("architecture") != "arm64" or value.get("os") != "linux":
+465  +         raise VariantError("PARENT_PLATFORM")
+466  +     runtime = _object(value.get("config"))
+467  +     if runtime.get("Healthcheck") != PARENT_HEALTHCHECK:
+468  +         raise VariantError("PARENT_HEALTHCHECK")
+469  +     if "OnBuild" in runtime and runtime["OnBuild"] != []:
+470  +         raise VariantError("PARENT_ONBUILD")
+471  +
+472  +
+473  + def require_variant(parent: object, child: object) -> None:
+474  +     """Compare already strictly decoded configurations; disclose no Env values."""
+475  +     require_parent(parent)
+476  +     old, new = _object(parent), _object(child)
+477  +     previous, current = _object(old.get("config")), _object(new.get("config"))
+478  +     if current.get("Healthcheck") != {"Test": ["NONE"]}:
+479  +         raise VariantError("VARIANT_HEALTHCHECK")
+480  +     if {k: v for k, v in previous.items() if k != "Healthcheck"} != {
+481  +         k: v for k, v in current.items() if k != "Healthcheck"
+482  +     }:
+483  +         raise VariantError("RUNTIME_CONFIG_CHANGED")
+484  +     if old.get("rootfs") != new.get("rootfs"):
+485  +         raise VariantError("ROOTFS_CHANGED")
+486  +     if {k: v for k, v in old.items() if k not in {"config", "created", "history"}} != {
+487  +         k: v for k, v in new.items() if k not in {"config", "created", "history"}
+488  +     }:
+489  +         raise VariantError("CONFIG_CHANGED")
+490  +     before, after = old.get("history"), new.get("history")
+491  +     if type(before) is not list or type(after) is not list or len(after) != len(before) + 1:
+492  +         raise VariantError("HISTORY_SHAPE")
+493  +     if after[:-1] != before:
+494  +         raise VariantError("PARENT_HISTORY_CHANGED")
+495  +     tail = _object(after[-1])
+496  +     if (
+497  +         set(tail) - {"created", "created_by", "comment", "empty_layer"}
+498  +         or tail.get("created_by") != NONE_HISTORY
+499  +         or tail.get("comment") != "buildkit.dockerfile.v0"
+500  +         or tail.get("empty_layer") is not True
+501  +     ):
+502  +         raise VariantError("HISTORY_NOT_METADATA_ONLY")
+503  +
+504  +
+505  + def require_layers(parent: reader.Base, child: reader.Base) -> None:
+506  +     if len(parent.layers) != LAYER_COUNT or child.layers != parent.layers:
+507  +         raise VariantError("LAYER_DESCRIPTORS_CHANGED")
+508  +     require_variant(parent.config, child.config)
+509  +
+510  +
+511  + def _file_id(stream: IO[bytes]) -> object:
+512  +     if sys.platform == "win32":
+513  +         identity: object = custody._windows_identity(stream.fileno(), MAX_ARCHIVE)  # noqa: SLF001
+514  +     else:
+515  +         info = os.fstat(stream.fileno())
+516  +         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_ARCHIVE:
+517  +             raise VariantError("INPUT_FILE_SHAPE")
+518  +         identity = custody._identity(info)  # noqa: SLF001
+519  +     return identity
+520  +
+521  +
+522  + def _path_id(path: Path) -> object:
+523  +     if sys.platform == "win32":
+524  +         identity: object = custody._windows_path_identity(path, MAX_ARCHIVE)  # noqa: SLF001
+525  +     else:
+526  +         identity = custody._identity(path.lstat())  # noqa: SLF001
+527  +     return identity
+528  +
+529  +
+530  + def _hash(stream: IO[bytes]) -> tuple[str, int]:
+531  +     stream.seek(0)
+532  +     digest, size = hashlib.sha256(), 0
+533  +     while chunk := stream.read(CHUNK):
+534  +         size += len(chunk)
+535  +         if size > MAX_ARCHIVE:
+536  +             raise VariantError("ARCHIVE_LIMIT")
+537  +         digest.update(chunk)
+538  +     stream.seek(0)
+539  +     return digest.hexdigest(), size
+540  +
+541  +
+542  + @contextmanager
+543  + def held_file(path: Path) -> Iterator[IO[bytes]]:
+544  +     """Original no-follow, Windows deny-write/delete input handle, joined to path."""
+545  +     custody._directory(path.absolute().parent)  # noqa: SLF001
+546  +     descriptor = custody._open_read(path.absolute())  # noqa: SLF001
+547  +     with os.fdopen(descriptor, "rb") as stream:
+548  +         identity = _file_id(stream)
+549  +         if _path_id(path) != identity:
+550  +             raise VariantError("INPUT_PATH_REPLACED")
+551  +         try:
+552  +             yield stream
+553  +         finally:
+554  +             if _file_id(stream) != identity or _path_id(path) != identity:
+555  +                 raise VariantError("INPUT_CHANGED")
+556  +
+557  +
+558  + def strict_base(stream: IO[bytes], manifest: str) -> reader.Base:
+559  +     """Reuse the original closed graph/descriptor/decoded-layer readers on one FD."""
+560  +     deadline = threading.Event()
+561  +     timer = threading.Timer(SCAN_SECONDS, deadline.set)
+562  +     timer.daemon = True
+563  +     timer.start()
+564  +     try:
+565  +         stream.seek(0)
+566  +         with tarfile.open(fileobj=stream, mode="r:") as archive:
+567  +             names = checks._archive_names(archive)  # noqa: SLF001
+568  +             graph = checks._ArchiveGraph(archive, (), deadline)  # noqa: SLF001
+569  +             config, layers = checks._docker_manifest(graph.document("manifest.json"))  # noqa: SLF001
+570  +             _, runtime = checks._oci_root(graph, manifest)  # noqa: SLF001
+571  +             data = checks._oci_layers(graph, runtime, config, layers)  # noqa: SLF001
+572  +             if graph.document("oci-layout") != {"imageLayoutVersion": "1.0.0"}:
+573  +                 raise VariantError("OCI_LAYOUT")
+574  +             diff_ids = checks._image_configuration(checks.strict_json(data), layers)  # noqa: SLF001
+575  +             graph.seen.update(cast("list[str]", layers))
+576  +             if graph.seen != names:
+577  +                 raise VariantError("EXTRA_ARCHIVE_ENTRIES")
+578  +             checks._scan_layers(  # noqa: SLF001
+579  +                 archive, list(zip(layers, diff_ids, strict=True)), (), deadline
+580  +             )
+581  +             result = reader.read_base(archive, manifest)
+582  +             if deadline.is_set():
+583  +                 raise VariantError("SCAN_DEADLINE")
+584  +             return result
+585  +     finally:
+586  +         timer.cancel()
+587  +         timer.join()
+588  +
+589  +
+590  + @dataclass
+591  + class OwnedDirectory:
+592  +     """Fresh finite workspace. Preserve every entry on failure; no recursive cleanup."""
+593  +
+594  +     root: Path
+595  +     directories: dict[str, tuple[int, int]] = field(default_factory=dict)
+596  +     files: dict[str, tuple[object, str, int]] = field(default_factory=dict)
+597  +
+598  +     @classmethod
+599  +     def create(cls, root: Path) -> OwnedDirectory:
+600  +         root = root.absolute()
+601  +         custody._directory(root.parent)  # noqa: SLF001
+602  +         if WORK_RE.fullmatch(root.name) is None:
+603  +             raise VariantError("OWNED_NAME_REQUIRED")
+604  +         root.mkdir(mode=0o700)
+605  +         owned = cls(root)
+606  +         owned._remember_directory("")
+607  +         return owned
+608  +
+609  +     def _remember_directory(self, name: str) -> None:
+610  +         path = custody._directory(self.root / name)  # noqa: SLF001
+611  +         info = path.lstat()
+612  +         self.directories[name] = (info.st_dev, info.st_ino)
+613  +
+614  +     def check_directories(self) -> None:
+615  +         for name, identity in self.directories.items():
+616  +             path = custody._directory(self.root / name)  # noqa: SLF001
+617  +             info = path.lstat()
+618  +             if (info.st_dev, info.st_ino) != identity:
+619  +                 raise VariantError("OWNED_DIRECTORY_REPLACED")
+620  +
+621  +     def mkdir(self, name: str) -> None:
+622  +         self.check_directories()
+623  +         (self.root / name).mkdir(mode=0o700)
+624  +         self._remember_directory(name)
+625  +
+626  +     def write(self, name: str, data: bytes) -> None:
+627  +         self.check_directories()
+628  +         target = self.root / name
+629  +         with target.open("xb") as stream:
+630  +             stream.write(data)
+631  +             stream.flush()
+632  +             os.fsync(stream.fileno())
+633  +         self.record(name, hashlib.sha256(data).hexdigest(), len(data))
+634  +
+635  +     def record(self, name: str, expected: str, size: int) -> None:
+636  +         self.check_directories()
+637  +         target = self.root / name
+638  +         with held_file(target) as stream:
+639  +             if _hash(stream) != (expected, size):
+640  +                 raise VariantError("OWNED_FILE_CHANGED")
+641  +             self.files[name] = (_file_id(stream), expected, size)
+642  +
+643  +     def verify(self) -> None:
+644  +         self.check_directories()
+645  +         for name, (identity, digest, size) in self.files.items():
+646  +             with held_file(self.root / name) as stream:
+647  +                 if _file_id(stream) != identity or _hash(stream) != (digest, size):
+648  +                     raise VariantError("OWNED_FILE_REPLACED")
+649  +         expected = set(self.directories) | set(self.files)
+650  +         actual = {""}
+651  +         for parent, directories, files in os.walk(self.root, followlinks=False):
+652  +             for name in (*directories, *files):
+653  +                 actual.add((Path(parent) / name).relative_to(self.root).as_posix())
+654  +         if actual != expected:
+655  +             raise VariantError("UNKNOWN_OWNED_ENTRY_HOLD")
+656  +
+657  +
+658  + def materialize(stream: IO[bytes], base: reader.Base, owned: OwnedDirectory) -> None:
+659  +     """Copy descriptor-bound OCI bytes; never extract the image's root filesystem."""
+660  +     require_parent(base.config)
+661  +     if len(base.layers) != LAYER_COUNT or base.manifest["config"]["digest"] != PARENT_CONFIG:
+662  +         raise VariantError("PARENT_GRAPH")
+663  +     for name in ("parent", "parent/blobs", "parent/blobs/sha256", "context"):
+664  +         owned.mkdir(name)
+665  +     stream.seek(0)
+666  +     with tarfile.open(fileobj=stream, mode="r:") as archive:
+667  +         descriptors = [*base.layers, base.manifest["config"]]
+668  +         manifest = archive.getmember(reader.blob_path(PARENT_MANIFEST))
+669  +         descriptors.append({"digest": PARENT_MANIFEST, "size": manifest.size})
+670  +         for descriptor in descriptors:
+671  +             name = reader.blob_path(descriptor["digest"])
+672  +             member = archive.extractfile(name)
+673  +             if member is None:
+674  +                 raise VariantError("PARENT_BLOB_MISSING")
+675  +             owned.check_directories()
+676  +             digest, size = hashlib.sha256(), 0
+677  +             with member, (owned.root / "parent" / name).open("xb") as out:
+678  +                 while chunk := member.read(CHUNK):
+679  +                     size += len(chunk)
+680  +                     if size > descriptor["size"]:
+681  +                         raise VariantError("PARENT_BLOB_SIZE")
+682  +                     out.write(chunk)
+683  +                     digest.update(chunk)
+684  +                 out.flush()
+685  +                 os.fsync(out.fileno())
+686  +             if size != descriptor["size"] or "sha256:" + digest.hexdigest() != descriptor["digest"]:
+687  +                 raise VariantError("PARENT_BLOB_CHANGED")
+688  +             owned.record("parent/" + name, digest.hexdigest(), size)
+689  +         for name in ("index.json", "oci-layout"):
+690  +             member = archive.extractfile(name)
+691  +             if member is None:
+692  +                 raise VariantError("PARENT_DOCUMENT_MISSING")
+693  +             with member:
+694  +                 data = member.read(checks.MAX_REPLY + 1)
+695  +             if len(data) > checks.MAX_REPLY:
+696  +                 raise VariantError("PARENT_DOCUMENT_LIMIT")
+697  +             owned.write("parent/" + name, data)
+698  +     owned.write("context/Dockerfile", RECIPE)
+699  +     owned.write("context/.dockerignore", IGNORE)
+700  +     owned.verify()
+701  +
+702  +
+703  + def _command(argv: Sequence[str], cwd: Path, *, timeout: int = COMMAND_SECONDS) -> bytes:
+704  +     """Live bounded capture; CLI retirement never proves Docker daemon cancellation."""
+705  +     return _run_command(argv, cwd, timeout=timeout)
+706  +
+707  +
+708  + def _stream_command(argv: Sequence[str], cwd: Path, sink: IO[bytes]) -> None:
+709  +     _run_command(argv, cwd, timeout=COMMAND_SECONDS, sink=sink, stdout_limit=MAX_ARCHIVE)
+710  +
+711  +
+712  + FILE_READ_ATTRIBUTES: Final = 0x80
+713  + FILE_SHARE_READ_WRITE: Final = 3
+714  + OPEN_EXISTING: Final = 3
+715  + CREATE_NEW: Final = 1
+716  + OPEN_REPARSE_POINT: Final = 0x00200000
+717  + BACKUP_SEMANTICS: Final = 0x02000000
+718  + FILE_ATTRIBUTE_DIRECTORY: Final = 0x10
+719  + FILE_ATTRIBUTE_REPARSE_POINT: Final = 0x400
+720  + FILE_ATTRIBUTE_TAG_INFO: Final = 9
+721  + FILE_ID_INFO: Final = 18
+722  + FILE_ID_BYTES: Final = 24
+723  + GENERIC_READ_WRITE: Final = 0xC0000000
+724  +
+725  +
+726  + def _directory_handle(library: ctypes.CDLL, path: Path) -> int:
+727  +     handle = library.CreateFileW(
+728  +         str(path),
+729  +         FILE_READ_ATTRIBUTES,
+730  +         FILE_SHARE_READ_WRITE,
+731  +         None,
+732  +         OPEN_EXISTING,
+733  +         OPEN_REPARSE_POINT | BACKUP_SEMANTICS,
+734  +         None,
+735  +     )
+736  +     if handle in (None, ctypes.c_void_p(-1).value):
+737  +         raise VariantError("OUTPUT_PARENT_HOLD_REFUSED")
+738  +     attributes = (ctypes.c_uint32 * 2)()
+739  +     if (
+740  +         not library.GetFileInformationByHandleEx(
+741  +             handle, FILE_ATTRIBUTE_TAG_INFO, ctypes.byref(attributes), ctypes.sizeof(attributes)
+742  +         )
+743  +         or attributes[0] & FILE_ATTRIBUTE_REPARSE_POINT
+744  +         or not attributes[0] & FILE_ATTRIBUTE_DIRECTORY
+745  +     ):
+746  +         library.CloseHandle(handle)
+747  +         raise VariantError("OUTPUT_PARENT_REPARSE_REFUSED")
+748  +     return int(handle)
+749  +
+750  +
+751  + def _directory_handle_id(library: ctypes.CDLL, handle: int) -> bytes:
+752  +     identity = ctypes.create_string_buffer(FILE_ID_BYTES)
+753  +     if not library.GetFileInformationByHandleEx(
+754  +         handle, FILE_ID_INFO, identity, ctypes.sizeof(identity)
+755  +     ):
+756  +         raise VariantError("OUTPUT_PARENT_ID_REFUSED")
+757  +     return identity.raw
+758  +
+759  +
+760  + @contextmanager
+761  + def _windows_parent_hold(path: Path) -> Iterator[None]:
+762  +     """Deny-delete handles on every ancestor, retained through output acceptance."""
+763  +     library = _kernel()
+764  +     handles: list[tuple[Path, int, bytes]] = []
+765  +     try:
+766  +         for parent in (*reversed(path.parents), path):
+767  +             handle = _directory_handle(library, parent)
+768  +             try:
+769  +                 identity = _directory_handle_id(library, handle)
+770  +             except BaseException:
+771  +                 library.CloseHandle(handle)
+772  +                 raise
+773  +             handles.append((parent, handle, identity))
+774  +         yield
+775  +         for parent, handle, identity in handles:
+776  +             current = _directory_handle(library, parent)
+777  +             try:
+778  +                 if (
+779  +                     _directory_handle_id(library, current) != identity
+780  +                     or _directory_handle_id(library, handle) != identity
+781  +                 ):
+782  +                     raise VariantError("OUTPUT_PARENT_REPLACED")
+783  +             finally:
+784  +                 library.CloseHandle(current)
+785  +     finally:
+786  +         close_failed = False
+787  +         for _, handle, _ in reversed(handles):
+788  +             if not library.CloseHandle(handle):
+789  +                 close_failed = True
+790  +         if close_failed:
+791  +             raise VariantError("OUTPUT_PARENT_HANDLE_CLOSE_HOLD")
+792  +
+793  +
+794  + def _new_windows_output(path: Path) -> int:
+795  +     if sys.platform == "win32":
+796  +         import msvcrt  # noqa: PLC0415 - actual Windows dev host; never product runtime.
+797  +
+798  +         library = _kernel()
+799  +         handle = library.CreateFileW(
+800  +             str(path), GENERIC_READ_WRITE, 1, None, CREATE_NEW, OPEN_REPARSE_POINT, None
+801  +         )
+802  +         if handle in (None, ctypes.c_void_p(-1).value):
+803  +             raise VariantError("EXCLUSIVE_OUTPUT_REFUSED")
+804  +         try:
+805  +             return msvcrt.open_osfhandle(handle, os.O_RDWR | os.O_BINARY)
+806  +         except OSError:
+807  +             library.CloseHandle(handle)
+808  +             raise
+809  +     raise VariantError("WINDOWS_API_UNSUPPORTED_HOST")
+810  +
+811  +
+812  + def _output_identity(info: os.stat_result) -> tuple[int, int, int, int]:
+813  +     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or custody._reparse(info):  # noqa: SLF001
+814  +         raise VariantError("OUTPUT_FILE_SHAPE")
+815  +     return info.st_dev, info.st_ino, info.st_mode, info.st_nlink
+816  +
+817  +
+818  + @contextmanager
+819  + def _output_descriptor(owned: OwnedDirectory) -> Iterator[int]:
+820  +     if sys.platform == "win32":
+821  +         with _windows_parent_hold(owned.root):
+822  +             owned.check_directories()
+823  +             yield _new_windows_output(owned.root / "variant.tar")
+824  +     else:
+825  +         descriptor = os.open(
+826  +             owned.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+827  +         )
+828  +         try:
+829  +             info = os.fstat(descriptor)
+830  +             if (info.st_dev, info.st_ino) != owned.directories[""]:
+831  +                 raise VariantError("OUTPUT_PARENT_REPLACED")
+832  +             yield os.open(
+833  +                 "variant.tar",
+834  +                 os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+835  +                 0o600,
+836  +                 dir_fd=descriptor,
+837  +             )
+838  +         finally:
+839  +             os.close(descriptor)
+840  +
+841  +
+842  + @contextmanager
+843  + def exclusive_output(owned: OwnedDirectory) -> Iterator[IO[bytes]]:
+844  +     """Original exclusive sink FD survives stream generation and every child oracle."""
+845  +     owned.verify()
+846  +     path = owned.root / "variant.tar"
+847  +     with (
+848  +         _output_descriptor(owned) as descriptor,
+849  +         os.fdopen(descriptor, "w+b", buffering=0) as stream,
+850  +     ):
+851  +         identity = _output_identity(os.fstat(descriptor))
+852  +         if _output_identity(path.lstat()) != identity:
+853  +             raise VariantError("OUTPUT_PATH_REPLACED_BEFORE_WRITE")
+854  +         yield stream
+855  +         stream.flush()
+856  +         os.fsync(descriptor)
+857  +         owned.check_directories()
+858  +         if (
+859  +             _output_identity(os.fstat(descriptor)) != identity
+860  +             or _output_identity(path.lstat()) != identity
+861  +         ):
+862  +             raise VariantError("OUTPUT_PATH_REPLACED_HOLD")
+863  +
+864  +
+865  + def source_identity(expected_head: str) -> dict[str, str]:
+866  +     if HEAD_RE.fullmatch(expected_head) is None:
+867  +         raise VariantError("SOURCE_HEAD")
+868  +     head = _command(("git", "rev-parse", "HEAD"), ROOT).decode("ascii").strip()
+869  +     dirty = _command(
+870  +         ("git", "--no-optional-locks", "status", "--porcelain", "--untracked-files=no"), ROOT
+871  +     )
+872  +     if head != expected_head or dirty:
+873  +         raise VariantError("FROZEN_SOURCE_REQUIRED")
+874  +     tree = _command(("git", "rev-parse", "HEAD^{tree}"), ROOT).decode("ascii").strip()
+875  +     index_name = _command(("git", "rev-parse", "--git-path", "index"), ROOT).decode("utf-8").strip()
+876  +     index = Path(index_name)
+877  +     if not index.is_absolute():
+878  +         index = ROOT / index
+879  +     with held_file(index) as stream:
+880  +         index_digest, _ = _hash(stream)
+881  +     result = {"head": head, "tree": tree, "index_sha256": index_digest}
+882  +     for name in (*READER_PINS, RECIPE_PATH, SCRIPT_PATH):
+883  +         with held_file(ROOT / name) as stream:
+884  +             digest, _ = _hash(stream)
+885  +         committed = _command(("git", "show", f"{expected_head}:{name}"), ROOT)
+886  +         if hashlib.sha256(committed).hexdigest() != digest:
+887  +             raise VariantError("RAW_SOURCE_CHANGED")
+888  +         if name in READER_PINS and digest != READER_PINS[name]:
+889  +             raise VariantError("ORIGINAL_READER_CHANGED")
+890  +         result[name] = digest
+891  +     if (ROOT / RECIPE_PATH).read_bytes() != RECIPE:
+892  +         raise VariantError("RECIPE_CHANGED")
+893  +     return result
+894  +
+895  +
+896  + def build_argv(tag: str) -> tuple[str, ...]:
+897  +     return (
+898  +         "docker",
+899  +         "buildx",
+900  +         "build",
+901  +         "--builder",
+902  +         BUILDER,
+903  +         "--platform",
+904  +         "linux/arm64",
+905  +         "--provenance=false",
+906  +         "--sbom=false",
+907  +         "--network=none",
+908  +         "--load",
+909  +         "--build-context",
+910  +         f"si9b-parent=oci-layout://./parent@{PARENT_MANIFEST}",
+911  +         "--tag",
+912  +         tag,
+913  +         "context",
+914  +     )
+915  +
+916  +
+917  + def require_space(parent: Path) -> int:
+918  +     """Retain the original si9b_build.py 5 GiB precondition before new files."""
+919  +     free = shutil.disk_usage(custody._directory(parent)).free  # noqa: SLF001
+920  +     if free < MINIMUM_FREE_BYTES:
+921  +         raise VariantError("FREE_DISK_BELOW_ORIGINAL_FIVE_GIB")
+922  +     return free
+923  +
+924  +
+925  + def builder_facts(cwd: Path) -> dict[str, str]:
+926  +     """Source-defined Buildx 0.38.1 inspect fields, measured afresh, never inferred.
+927  +
+928  +     inspect.go emits an Error field even on exit zero. No --bootstrap or context
+929  +     switch is used. Unrecognized/multiple nodes refuse; raw output is not stored.
+930  +     This does not prove the Windows OCI named-context transport works.
+931  +     """
+932  +     version = _command(("docker", "buildx", "version"), cwd, timeout=BUILDER_QUERY_SECONDS)
+933  +     parts = version.decode("utf-8", errors="strict").strip().split()
+934  +     if len(parts) != VERSION_FIELD_COUNT or parts[:2] != [
+935  +         "github.com/docker/buildx",
+936  +         BUILDX_VERSION,
+937  +     ]:
+938  +         raise VariantError("BUILDX_VERSION_UNQUALIFIED")
+939  +     inspected = _command(
+940  +         ("docker", "buildx", "inspect", BUILDER, "--timeout=20s"),
+941  +         cwd,
+942  +         timeout=BUILDER_QUERY_SECONDS,
+943  +     )
+944  +     fields: dict[str, list[str]] = {}
+945  +     for line in inspected.decode("utf-8", errors="strict").splitlines():
+946  +         if ":" in line and not line[:1].isspace():
+947  +             key, value = line.split(":", 1)
+948  +             fields.setdefault(key, []).append(value.strip())
+949  +     if (
+950  +         fields.get("Driver") != ["docker"]
+951  +         or fields.get("Status") != ["running"]
+952  +         or fields.get("BuildKit version") != [BUILDKIT_VERSION]
+953  +         or fields.get("Error")
+954  +         or len(fields.get("Name", [])) != 2  # noqa: PLR2004 - builder + its one node.
+955  +         or fields["Name"][0] != BUILDER
+956  +         or len(fields.get("Platforms", [])) != 1
+957  +         or "linux/arm64" not in fields["Platforms"][0].split(", ")
+958  +     ):
+959  +         raise VariantError("BUILDER_UNQUALIFIED")
+960  +     return {
+961  +         "builder": BUILDER,
+962  +         "driver": "docker",
+963  +         "buildx": parts[1],
+964  +         "buildx_revision": parts[2],
+965  +         "buildkit": BUILDKIT_VERSION,
+966  +         "version_output_sha256": hashlib.sha256(version).hexdigest(),
+967  +         "inspect_output_sha256": hashlib.sha256(inspected).hexdigest(),
+968  +     }
+969  +
+970  +
+971  + INSPECT_FORMAT: Final = (
+972  +     '{"Id":{{json .Id}},"Os":{{json .Os}},"Architecture":{{json .Architecture}},'
+973  +     '"RootFS":{{json .RootFS}},"Descriptor":{{json .Descriptor}}}'
+974  + )
+975  +
+976  +
+977  + def inspect_image(tag: str, cwd: Path) -> dict[str, object]:
+978  +     value = _object(
+979  +         checks.strict_json(
+980  +             _command(("docker", "image", "inspect", "--format", INSPECT_FORMAT, tag), cwd)
+981  +         )
+982  +     )
+983  +     if value.get("Os") != "linux" or value.get("Architecture") != "arm64":
+984  +         raise VariantError("CHILD_PLATFORM")
+985  +     reader.digest_hex(value.get("Id"))
+986  +     return value
+987  +
+988  +
+989  + def _build_child(owned: OwnedDirectory, parent: reader.Base) -> dict[str, object]:
+990  +     tag = "trader-si9-nohc:" + owned.root.name
+991  +     # A fresh unique tag is required. Querying an exact reference is read-only.
+992  +     if _command(
+993  +         ("docker", "image", "ls", "--quiet", "--filter", f"reference={tag}"), owned.root
+994  +     ).strip():
+995  +         raise VariantError("CHILD_TAG_ALREADY_PRESENT")
+996  +     owned.verify()
+997  +     _command(build_argv(tag), owned.root, timeout=BUILD_SECONDS)
+998  +     owned.verify()
+999  +     inspection = inspect_image(tag, owned.root)
+1000 +     image_id = cast("str", inspection["Id"])
+1001 +     descriptor = _object(inspection.get("Descriptor"))
+1002 +     manifest = cast("str", descriptor.get("digest"))
+1003 +     reader.digest_hex(manifest)
+1004 +     with exclusive_output(owned) as stream:
+1005 +         _stream_command(("docker", "image", "save", image_id), owned.root, stream)
+1006 +         stream.flush()
+1007 +         os.fsync(stream.fileno())
+1008 +         digest, size = _hash(stream)
+1009 +         child = strict_base(stream, manifest)
+1010 +         checks._inspection_binding(  # noqa: SLF001
+1011 +             inspection,
+1012 +             manifest,
+1013 +             descriptor,
+1014 +             cast("list[str]", child.config["rootfs"]["diff_ids"]),
+1015 +         )
+1016 +         require_layers(parent, child)
+1017 +         if _hash(stream) != (digest, size):
+1018 +             raise VariantError("CHILD_ARCHIVE_CHANGED")
+1019 +         if inspect_image(tag, owned.root) != inspection:
+1020 +             raise VariantError("CHILD_TAG_REPLACED")
+1021 +         # Keep the original sink through all oracles; no output pathname reopening.
+1022 +         identity = _file_id(stream)
+1023 +     owned.files["variant.tar"] = (identity, digest, size)
+1024 +     owned.verify()
+1025 +     return {"archive_sha256": digest, "archive_bytes": size, "inspection": inspection}
+1026 +
+1027 +
+1028 + def build(parent_archive: Path, destination: Path, *, source_head: str) -> dict[str, object]:
+1029 +     before = source_identity(source_head)
+1030 +     with held_file(parent_archive) as stream:
+1031 +         if _hash(stream) != (PARENT_SHA256, PARENT_SIZE):
+1032 +             raise VariantError("PINNED_PARENT_ARCHIVE_REQUIRED")
+1033 +         parent = strict_base(stream, PARENT_MANIFEST)
+1034 +         require_parent(parent.config)
+1035 +         free_bytes = require_space(destination.absolute().parent)
+1036 +         measured_builder = builder_facts(destination.absolute().parent)
+1037 +         owned = OwnedDirectory.create(destination)
+1038 +         materialize(stream, parent, owned)
+1039 +         if _hash(stream) != (PARENT_SHA256, PARENT_SIZE) or source_identity(source_head) != before:
+1040 +             raise VariantError("PREBUILD_INPUT_CHANGED")
+1041 +         result = _build_child(owned, parent)
+1042 +         if _hash(stream) != (PARENT_SHA256, PARENT_SIZE) or source_identity(source_head) != before:
+1043 +             raise VariantError("POSTBUILD_INPUT_CHANGED")
+1044 +     result.update(
+1045 +         {"source_head": source_head, "source": before, "parent_manifest": PARENT_MANIFEST}
+1046 +     )
+1047 +     result["builder"] = measured_builder
+1048 +     result["free_bytes_before_materialization"] = free_bytes
+1049 +     owned.write(
+1050 +         "VARIANT.json", json.dumps(result, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+1051 +     )
+1052 +     owned.verify()
+1053 +     return result
+1054 +
+1055 +
+1056 + def main(argv: Sequence[str] | None = None) -> int:
+1057 +     parser = argparse.ArgumentParser(description=__doc__)
+1058 +     parser.add_argument("--parent", required=True, type=Path)
+1059 +     parser.add_argument("--destination", required=True, type=Path)
+1060 +     parser.add_argument("--source-head", required=True)
+1061 +     args = parser.parse_args(argv)
+1062 +     build(args.parent, args.destination, source_head=args.source_head)
+1063 +     print("SI9_NOHC_VARIANT_VERIFIED; router qualification remains separate")
+1064 +     return 0
+1065 +
+1066 +
+1067 + if __name__ == "__main__":
+1068 +     raise SystemExit(main())
+     |
+
+1 file would be reformatted, 1 file already formatted

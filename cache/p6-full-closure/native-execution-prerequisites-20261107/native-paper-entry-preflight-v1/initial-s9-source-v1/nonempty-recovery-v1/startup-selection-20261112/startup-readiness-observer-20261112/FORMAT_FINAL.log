@@ -1,0 +1,298 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\paper_startup_observation.py:1:89
+    |
+    - """Failure-only observation of original code positions and frozen raising-frame DATA."""
+    -
+    - import ast
+    - import dis
+    - import inspect
+    - import json
+    - import textwrap
+    - import threading
+    - from dataclasses import dataclass
+    - from types import CodeType, FrameType, FunctionType, TracebackType
+    -
+    -
+    - @dataclass(frozen=True)
+    - class FailureSite:
+    -     code: CodeType
+    -     word: str
+    -     clauses: tuple[int, ...]
+    -     refusal_line: int
+    -     raise_offsets: tuple[int, ...]
+    -     assignment_line: int | None
+    -
+    -
+    - def original_failure_site(
+    -     function: object,
+    -     condition: str,
+    -     word: str,
+    -     *,
+    -     assignment: tuple[str, str] | None = None,
+    - ) -> FailureSite:
+    -     """Derive positions from actual source; assert its guard and original raise bytecode."""
+    -     assert type(function) is FunctionType
+    -     code = function.__code__
+    -     source, first = inspect.getsourcelines(function)
+    -     tree = ast.parse(textwrap.dedent("".join(source)))
+    -     wanted = ast.dump(ast.parse(condition, mode="eval").body, include_attributes=False)
+    -     candidates = [
+    -         node
+    -         for node in ast.walk(tree)
+    -         if isinstance(node, ast.If) and ast.dump(node.test, include_attributes=False) == wanted
+    -     ]
+    -     assert len(candidates) == 1, "original guard condition changed"
+    -     guard = candidates[0]
+    -     assert isinstance(guard.test, ast.BoolOp)
+    -     assert isinstance(guard.test.op, ast.Or)
+    -     assert len(guard.body) == 1
+    -     assert isinstance(guard.body[0], ast.Raise)
+    -     refusal = guard.body[0]
+    -     assert isinstance(refusal.exc, ast.Call)
+    -     assert len(refusal.exc.args) == 1
+    -     assert isinstance(refusal.exc.args[0], ast.Constant)
+    -     assert refusal.exc.args[0].value == word
+    -     clauses = tuple(first + item.lineno - 1 for item in guard.test.values)
+    -     refusal_line = first + refusal.lineno - 1
+    -     present = {line for _start, _end, line in code.co_lines()}
+    -     assert len(set(clauses)) == len(clauses)
+    -     assert set(clauses) <= present
+    -     offsets = tuple(
+    -         item.offset
+    -         for item in dis.get_instructions(code)
+    -         if item.opname == "RAISE_VARARGS"
+    -         and item.positions is not None
+    -         and item.positions.lineno == refusal_line
+    -     )
+    -     assert len(offsets) == 1, "source raise does not match original code positions"
+    -     assignment_line = None
+    -     if assignment is not None:
+    -         name, expression = assignment
+    -         expression_ast = ast.dump(ast.parse(expression, mode="eval").body, include_attributes=False)
+    -         assignments = [
+    -             node
+    -             for node in ast.walk(tree)
+    -             if isinstance(node, ast.Assign)
+    -             and len(node.targets) == 1
+    -             and isinstance(node.targets[0], ast.Name)
+    -             and node.targets[0].id == name
+    -             and ast.dump(node.value, include_attributes=False) == expression_ast
+    -         ]
+    -         assert len(assignments) == 1, "original observed assignment changed"
+    -         assignment_line = first + assignments[0].lineno - 1
+    -         assert assignment_line in present
+    -     return FailureSite(code, word, clauses, refusal_line, offsets, assignment_line)
+    -
+    -
+    - def _primitive(value: object, depth: int = 0) -> bool:
+    -     if depth > 6:
+    -         return False
+    -     if value is None or type(value) in (bool, int):
+    -         return True
+    -     if type(value) is str:
+    -         return len(value) <= 1024
+    -     if type(value) is list or type(value) is tuple:
+    -         return len(value) <= 32 and all(_primitive(item, depth + 1) for item in value)
+    -     if type(value) is dict:
+    -         return len(value) <= 32 and all(
+    -             type(key) is str and len(key) <= 128 and _primitive(item, depth + 1)
+    -             for key, item in value.items()
+    -         )
+    -     return False
+    -
+    -
+    - @dataclass(frozen=True)
+    - class FrozenFailure:
+    -     site: FailureSite
+    -     frame_id: int
+    -     thread_id: int
+    -     reached: tuple[int, ...]
+    -     facts_json: str
+    -
+    -     def matches(self, traceback: TracebackType, error: BaseException) -> bool:
+    -         return (
+    -             traceback.tb_frame.f_code is self.site.code
+    -             and id(traceback.tb_frame) == self.frame_id
+    -             and traceback.tb_lineno == self.site.refusal_line
+    -             and traceback.tb_lasti in self.site.raise_offsets
+    -             and error.args == (self.site.word,)
+    -         )
+    -
+    -     def report(self) -> dict[str, object]:
+    -         return {
+    -             "grade": "MATCHED_ORIGINAL_FAILED_FRAME",
+    -             "thread": self.thread_id,
+    -             "clause_index": len(self.reached) - 1,
+    -             "clause_line": self.reached[-1],
+    -             "stored": json.loads(self.facts_json),
+    -         }
+    -
+    -
+    - def freeze_original_raise(
+    -     site: FailureSite,
+    -     frame: FrameType,
+    -     reached: tuple[int, ...],
+    -     facts: dict[str, object],
+    - ) -> FrozenFailure | None:
+    -     """Called on LINE at the original raise, before unwind or a Future crosses threads."""
+    -     if (
+    -         frame.f_code is not site.code
+    -         or frame.f_lineno != site.refusal_line
+    -         or not reached
+    -         or reached != site.clauses[: len(reached)]
+    -         or not _primitive(facts)
+    -     ):
+    -         return None
+    -     encoded = json.dumps(facts, separators=(",", ":"), sort_keys=True, allow_nan=False)
+    -     if len(encoded.encode("utf-8")) > 8192:
+    -         return None
+    -     return FrozenFailure(site, id(frame), threading.get_ident(), reached, encoded)
+1   + """Failure-only observation of original code positions and frozen raising-frame DATA."""
+2   +
+3   + import ast
+4   + import dis
+5   + import inspect
+6   + import json
+7   + import textwrap
+8   + import threading
+9   + from dataclasses import dataclass
+10  + from types import CodeType, FrameType, FunctionType, TracebackType
+11  +
+12  +
+13  + @dataclass(frozen=True)
+14  + class FailureSite:
+15  +     code: CodeType
+16  +     word: str
+17  +     clauses: tuple[int, ...]
+18  +     refusal_line: int
+19  +     raise_offsets: tuple[int, ...]
+20  +     assignment_line: int | None
+21  +
+22  +
+23  + def original_failure_site(
+24  +     function: object,
+25  +     condition: str,
+26  +     word: str,
+27  +     *,
+28  +     assignment: tuple[str, str] | None = None,
+29  + ) -> FailureSite:
+30  +     """Derive positions from actual source; assert its guard and original raise bytecode."""
+31  +     assert type(function) is FunctionType
+32  +     code = function.__code__
+33  +     source, first = inspect.getsourcelines(function)
+34  +     tree = ast.parse(textwrap.dedent("".join(source)))
+35  +     wanted = ast.dump(ast.parse(condition, mode="eval").body, include_attributes=False)
+36  +     candidates = [
+37  +         node
+38  +         for node in ast.walk(tree)
+39  +         if isinstance(node, ast.If) and ast.dump(node.test, include_attributes=False) == wanted
+40  +     ]
+41  +     assert len(candidates) == 1, "original guard condition changed"
+42  +     guard = candidates[0]
+43  +     assert isinstance(guard.test, ast.BoolOp)
+44  +     assert isinstance(guard.test.op, ast.Or)
+45  +     assert len(guard.body) == 1
+46  +     assert isinstance(guard.body[0], ast.Raise)
+47  +     refusal = guard.body[0]
+48  +     assert isinstance(refusal.exc, ast.Call)
+49  +     assert len(refusal.exc.args) == 1
+50  +     assert isinstance(refusal.exc.args[0], ast.Constant)
+51  +     assert refusal.exc.args[0].value == word
+52  +     clauses = tuple(first + item.lineno - 1 for item in guard.test.values)
+53  +     refusal_line = first + refusal.lineno - 1
+54  +     present = {line for _start, _end, line in code.co_lines()}
+55  +     assert len(set(clauses)) == len(clauses)
+56  +     assert set(clauses) <= present
+57  +     offsets = tuple(
+58  +         item.offset
+59  +         for item in dis.get_instructions(code)
+60  +         if item.opname == "RAISE_VARARGS"
+61  +         and item.positions is not None
+62  +         and item.positions.lineno == refusal_line
+63  +     )
+64  +     assert len(offsets) == 1, "source raise does not match original code positions"
+65  +     assignment_line = None
+66  +     if assignment is not None:
+67  +         name, expression = assignment
+68  +         expression_ast = ast.dump(ast.parse(expression, mode="eval").body, include_attributes=False)
+69  +         assignments = [
+70  +             node
+71  +             for node in ast.walk(tree)
+72  +             if isinstance(node, ast.Assign)
+73  +             and len(node.targets) == 1
+74  +             and isinstance(node.targets[0], ast.Name)
+75  +             and node.targets[0].id == name
+76  +             and ast.dump(node.value, include_attributes=False) == expression_ast
+77  +         ]
+78  +         assert len(assignments) == 1, "original observed assignment changed"
+79  +         assignment_line = first + assignments[0].lineno - 1
+80  +         assert assignment_line in present
+81  +     return FailureSite(code, word, clauses, refusal_line, offsets, assignment_line)
+82  +
+83  +
+84  + def _primitive(value: object, depth: int = 0) -> bool:
+85  +     if depth > 6:
+86  +         return False
+87  +     if value is None or type(value) in (bool, int):
+88  +         return True
+89  +     if type(value) is str:
+90  +         return len(value) <= 1024
+91  +     if type(value) is list or type(value) is tuple:
+92  +         return len(value) <= 32 and all(_primitive(item, depth + 1) for item in value)
+93  +     if type(value) is dict:
+94  +         return len(value) <= 32 and all(
+95  +             type(key) is str and len(key) <= 128 and _primitive(item, depth + 1)
+96  +             for key, item in value.items()
+97  +         )
+98  +     return False
+99  +
+100 +
+101 + @dataclass(frozen=True)
+102 + class FrozenFailure:
+103 +     site: FailureSite
+104 +     frame_id: int
+105 +     thread_id: int
+106 +     reached: tuple[int, ...]
+107 +     facts_json: str
+108 +
+109 +     def matches(self, traceback: TracebackType, error: BaseException) -> bool:
+110 +         return (
+111 +             traceback.tb_frame.f_code is self.site.code
+112 +             and id(traceback.tb_frame) == self.frame_id
+113 +             and traceback.tb_lineno == self.site.refusal_line
+114 +             and traceback.tb_lasti in self.site.raise_offsets
+115 +             and error.args == (self.site.word,)
+116 +         )
+117 +
+118 +     def report(self) -> dict[str, object]:
+119 +         return {
+120 +             "grade": "MATCHED_ORIGINAL_FAILED_FRAME",
+121 +             "thread": self.thread_id,
+122 +             "clause_index": len(self.reached) - 1,
+123 +             "clause_line": self.reached[-1],
+124 +             "stored": json.loads(self.facts_json),
+125 +         }
+126 +
+127 +
+128 + def freeze_original_raise(
+129 +     site: FailureSite,
+130 +     frame: FrameType,
+131 +     reached: tuple[int, ...],
+132 +     facts: dict[str, object],
+133 + ) -> FrozenFailure | None:
+134 +     """Called on LINE at the original raise, before unwind or a Future crosses threads."""
+135 +     if (
+136 +         frame.f_code is not site.code
+137 +         or frame.f_lineno != site.refusal_line
+138 +         or not reached
+139 +         or reached != site.clauses[: len(reached)]
+140 +         or not _primitive(facts)
+141 +     ):
+142 +         return None
+143 +     encoded = json.dumps(facts, separators=(",", ":"), sort_keys=True, allow_nan=False)
+144 +     if len(encoded.encode("utf-8")) > 8192:
+145 +         return None
+146 +     return FrozenFailure(site, id(frame), threading.get_ident(), reached, encoded)
+    |
+
+1 file would be reformatted, 2 files already formatted

@@ -1,0 +1,86 @@
+{
+  "result": "CURRENT_TWO_DIAGNOSTIC_PASS_ORIGINAL_CAUSE_UNKNOWN",
+  "source": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "actual_result_sha256": "972151e4aafb1b15f7e4d0fcdeb156570efd8f1702468cea5e2ac75e0e506614",
+  "captured_report": {
+    "format": "test.cold-risk-gate-observation.v1",
+    "source_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "rows": [
+      {
+        "kind": "gate_report",
+        "codes": [],
+        "caller": {
+          "function": "evaluate_gates",
+          "line": 1904,
+          "file": "src/trader_domain/risk_evaluate.py",
+          "local_presence": {}
+        },
+        "consumed": {
+          "now_utc_ns": 1794501322787177828,
+          "spec": {
+            "present": true,
+            "as_of_utc_ns": 1794501321254182887,
+            "onboard_ms": 1567965300000
+          },
+          "market_present": true,
+          "mark": {
+            "present": true,
+            "as_of_utc_ns": 1794501321196963146,
+            "funding_rate": "0.0001"
+          },
+          "book_bounds": {
+            "present": true,
+            "max_price_age_ns": 4000000000,
+            "max_account_age_ns": 10000000000
+          },
+          "gate_bounds": {
+            "present": true,
+            "depth_snapshot_max_age_ns": 5000000000,
+            "operating_max_age_ns": 3000000000,
+            "instrument_max_age_ns": 3600000000000,
+            "fee_max_age_ns": null,
+            "bracket_max_age_ns": 3600000000000
+          },
+          "liquidity_source": "MARKET_VIEW",
+          "volume": {
+            "present": true,
+            "as_of_utc_ns": 1794501321463530117
+          },
+          "top": {
+            "present": true,
+            "as_of_utc_ns": 1794501321162415507
+          },
+          "depth": {
+            "present": true,
+            "as_of_utc_ns": 1794501321272576006,
+            "band_fraction": "0.005"
+          }
+        }
+      }
+    ],
+    "frame_counts": {
+      "require": 43,
+      "fresh": 12,
+      "run": 1
+    },
+    "errors": [],
+    "valid": true,
+    "limits": "Local original-Code monitoring; overhead, no performance qualification.",
+    "global_events_unchanged": true,
+    "tool_owners_restored": true
+  },
+  "derived_age_ns_from_same_consumed_now": {
+    "spec": 1532994941,
+    "mark": 1590214682,
+    "volume": 1323647711,
+    "top": 1624762321,
+    "depth": 1514601822
+  },
+  "limits": [
+    "not a source qualification",
+    "not a product repair",
+    "previous cold-risk failure lacks captured original gate inputs",
+    "same deadline and assertions unchanged",
+    "observer overhead not a performance result"
+  ]
+}

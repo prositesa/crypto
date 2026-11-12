@@ -1,0 +1,36 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--no-incremental",
+    "--cache-dir",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\initial-s9-source-v1\\nonempty-recovery-v1\\nonflat-recovery-v1\\q3-working-order-design-v1\\additive-v1\\mypy-cache",
+    "--shadow-file",
+    "src/trader/sys/service/paper_recovery.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\initial-s9-source-v1\\nonempty-recovery-v1\\nonflat-recovery-v1\\q3-working-order-design-v1\\additive-v1\\source-shadow\\src\\trader\\sys\\service\\paper_recovery.py",
+    "--shadow-file",
+    "tests/unit/service/test_native_paper_nonflat_recovery.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\initial-s9-source-v1\\nonempty-recovery-v1\\nonflat-recovery-v1\\q3-working-order-design-v1\\additive-v1\\source-shadow\\tests\\unit\\service\\test_native_paper_nonflat_recovery.py",
+    "src/trader/sys/service/paper_recovery.py",
+    "tests/unit/service/test_native_paper_nonflat_recovery.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-prim-1b8h",
+  "inputs": {
+    "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+    "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+    "git_metadata_sha256": "057bb10ffd6dea6ae1266e2bdefdd4b18a632600ba24b020d36f16143c531acd",
+    "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "target_source": {
+      "src/trader/sys/service/paper_recovery.py": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "tests/unit/service/test_native_paper_nonflat_recovery.py": "160ebdc353d092ac9f9ae41faf5603c52a324da25eb35a91b3b55e465d8e1a72"
+    }
+  },
+  "exit": 1,
+  "inputs_held": true,
+  "stdout_sha256": "66af001ec87d27a32fd2004d221557cf32c346bcd40a408cd6f767f4f20376d5",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "Strict static only on two additive source shadows against original frozen1b8. No product/test import/runtime; no source mutation in F; protected name metadata only."
+}

@@ -1,0 +1,86 @@
+{
+  "format": "s9.readiness-frontier-readonly.v1",
+  "status": "READ_ONLY_DIAGNOSIS_NO_REPAIR_OR_RUNTIME_ACCEPTANCE",
+  "source_head": "1cd8ba237acdd12d6e01161c46ec956bde490765",
+  "source_tree": "b5d7a73529e7a246865b39898f02ba2ed89e8a9d",
+  "actual_result_sha256": "35c18c1c82509f29853625bd1edb04b66d420fb60e22444418f2edd1422ef282",
+  "actual_log_sha256": "7fb70491e9d770fe1170f05d43f6644e9c605d3159eba242f81f3140e4f47b8f",
+  "actual_run": "DIAG-S9-NEW2-1CD-X86-A",
+  "scope": "Real failing NOT_SENT/reopen case at its shared P5 market-readiness precondition. No Docker/native/profiling/test rerun and no product/test/helper/lock edits.",
+  "conclusion": "The current measured blocker is failure to make live market/history progress while the event loop is severely delayed and shared HTTP attempts expire. No evidence in this run attributes a measured duration to the typed quality-copy path; its one stack sample makes it a concrete measurement target, not a proved sole cause. The S9 NOT_SENT/reopen behavior was never reached. A separate child-task error-retirement defect is visible in source and consistent with the teardown warning.",
+  "measured_facts": [
+    {
+      "fact": "Only the cancellation case passed. The actual NOT_SENT case failed before _complete_actual_not_sent or _actual_completed_s9; reopen after asyncio.run was never reached.",
+      "source": "test_native_paper_operating_recovery.py:310-325; pytest-A.log:387-389"
+    },
+    {
+      "fact": "D1 coverage count0, incomplete true; required30 days. Handler generated four pages (1m/3m/5m/15m), exactly499 bars each. 15m coverage499 incomplete; 1h/4h coverage0. This is not evidence of a malformed499-vs500 page.",
+      "source": "pytest-A.log:387; test_native_paper_order_records.py:439-494"
+    },
+    {
+      "fact": "Bootstrap started1, completed0, partial0, crashes0 at the snapshot. bootstrap_pages0 is accumulated only from a finished bootstrap report, so it cannot mean zero ingestion; the same snapshot has15m499 bars.",
+      "source": "candle_keeper.py:293-322; pytest-A.log:387"
+    },
+    {
+      "fact": "Stored symbol and global judgments are from the same published pass. Both are UNKNOWN, with clock unusable/invalidated, resync pending, link disconnected and book buffering. The observation grade BOUNDED_SAME_PUBLISHED_PASS is a coherence grade, not a ready quality PASS.",
+      "source": "pytest-A.log:387; test_native_paper_order_records.py:1873-1968"
+    },
+    {
+      "fact": "Same-pass loop p99=7339ms (14 samples), lag p95=10782ms (138 samples), excess7251ms; REST RTT sample289ms. HTTP trace contains nine CONNECT/TIMEOUT/deadline_expired faults from14.419s through26.890s. It records128 events and overflow=true; max concurrency4, entry inflight0, failure inflight2/holders0.",
+      "source": "pytest-A.log:387"
+    },
+    {
+      "fact": "The scheduled10s faulthandler sample caught the event-loop thread at QualityPassPublication.__post_init__ line393 through copy_quality_pass -> MarketSource._clone -> _copy_market_value -> OwnedMarketController._publish -> source completion -> publisher.run_pass. Store-writer and retained-job thread samples were idle in executor workers.",
+      "source": "pytest-A.log:404-426,461-485; test_native_paper_order_records.py:1590,1629"
+    },
+    {
+      "fact": "Cost, page-path and typed-copy contributor observations are explicitly UNMEASURED for this invocation: the test passes observe_cost=False and leaves observe_pages=False. Transport event ordinals identify asyncio tasks, not request URLs/endpoints; the prefix cannot map each timeout to a specific history or book request.",
+      "source": "test_native_paper_operating_recovery.py:316-318; test_native_paper_order_records.py:1483-1549; pytest-A.log:387"
+    },
+    {
+      "fact": "A candles bootstrap task finished with an un-retrieved ExceptionGroup containing four PAPER_CLOCK_LIFETIME_CLOSED failures through fetch_klines -> exchange_now -> require_current_metadata line379. The log contains no clock-close timestamp/task ownership join establishing its order relative to hub shutdown and the readiness timeout.",
+      "source": "pytest-A.log:519-697; paper_clock.py:354-379"
+    }
+  ],
+  "source_invariant_finding": {
+    "owner": "Root market-data/session owner; coordinate lifetime ordering with Claude runtime/service owner",
+    "finding": "CandleKeeper._end_tasks snapshots only unfinished child tasks, cancels them, awaits asyncio.wait, then clears _reads/_boot_task. asyncio.wait does not retrieve child exceptions, and already-finished children are omitted entirely. Therefore the owner can report no live tasks while still losing a finished bootstrap error. The observed un-retrieved named task is consistent with this concrete source defect; it does not establish the cause of the earlier readiness failure.",
+    "source": "src/trader/marketdata/candle_keeper.py:162-165,191-202,293-304",
+    "narrow_correction_proposal": "Retain the exact owned task set including already-terminal tasks; cancel only unfinished originals; join all originals and consume/record each non-cancellation failure through the existing error owner before clearing references. Preserve error identity and repeated-cancellation ownership. Do not merely suppress warnings, relax the Clock closed guard, or claim a live-task count alone proves error retirement.",
+    "qualification_needed": "An owner-authored focused control for a bootstrap already failed before shutdown and one failing during cancellation; original error stays reported and no un-retrieved task remains. This child has not edited or run those controls."
+  },
+  "readiness_correction_frontier": {
+    "not_yet_justified": "No readiness source patch can be selected causally from this run alone. Do not increase30s wait, lower30-day coverage, skip quality copies/validation, disable freshness checks, inject prices or borrow another Clock. Do not relabel the499-bar valid first page as a parser/off-by-one defect.",
+    "smallest_next_measurement_proposal": "Root may reuse the existing exact-source page and cost observation paths on this same failing entry to join actual PAGE_FETCH/HTTP/STORE/ADD/PUBLISH boundaries and identify actual copy contributor count/duration. The currently saved10s stack only identifies a path to measure. Preserve any observer overhead/overflow qualification and avoid treating inclusive prefix timings as exclusive CPU attribution. No such run was launched here.",
+    "decision_rule": "If measured repeated validated graph copying dominates the real event-loop window, optimize only that measured redundant work while preserving fresh graph ownership, original row/time association and all validation. If the page frontier instead shows refusal/parser/store/producer failure, repair that actual boundary. Source inspection alone does not decide between them or quantify concurrent host scheduling effects.",
+    "existing_work": "The delivered eae supplier changes already present at1cd are retained. This report requests no replay of their passed controls or another stale fix."
+  },
+  "source_hashes": {
+    "tests/unit/service/test_native_paper_operating_recovery.py": "5d19f5d03e2091fd3580543edb0e20f2eb1ab3d692df35a4163888c948756ae9",
+    "tests/unit/service/test_native_paper_order_records.py": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+    "tests/unit/service/test_native_paper_read_data.py": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+    "tests/unit/service/test_native_paper_initial_state.py": "b3761b281a1a352d5ea4a4e3c19c0dfda7002ec93980b4b34c653a439c1ee3e3",
+    "tests/support/journal_wait.py": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+    "src/trader_domain/quality_publication.py": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "src/trader/marketdata/session.py": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3",
+    "src/trader/marketdata/history.py": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+    "src/trader/marketdata/candle_keeper.py": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+    "src/trader/sys/service/paper_clock.py": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+    "src/trader/admin/ctl/market_real_wiring.py": "2b1dbd2e416ddbe98608299b84595df47730f48000710db02e500f698aaa1eb4"
+  },
+  "remaining_unknowns": [
+    "Actual duration/contribution of the sampled copy path and other synchronous work",
+    "Exact request/page mapping beyond the128-event prefix",
+    "Clock-close versus last bootstrap-child access ordering",
+    "Whether host scheduling/load materially contributed during this particular run",
+    "Whether AnyIO4.16 fixes the separate unclosed-socket warning here; current causality remains unproven"
+  ],
+  "actions_performed": {
+    "source_edits": [],
+    "tests": [],
+    "runtime_probes": [],
+    "native_or_ssh": [],
+    "report_only": true
+  },
+  "handoff": "Root owns canonical HANDOFF. S9/recovery behavior remains UNRUN beyond readiness; source/helper/dependency packets for AnyIO remain frozen. Earlier end sync44062 ended1 LOCK_HELD; no override/retry."
+}

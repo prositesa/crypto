@@ -1,0 +1,16 @@
+{
+  "reviewer": "Root nonauthor",
+  "head": "4ab273cd44cfffad6c07b449b8f8159555cca666",
+  "status": "OPEN1_SOURCE_ONLY",
+  "findings": [
+    {
+      "id": "PIN-CHANGE-PROVENANCE-01",
+      "source": "scripts/lock.py _targets/merge/check_manifest",
+      "finding": "Two identically malformed or wrong pin_change declarations can be copied into manifest; equality is not actual pin binding, and verify ignores added field",
+      "required": "Exact schema/name/from-to/SHA validated, actual target exists and rows match targetversion/singlepurewheel/hash before writes; verify same binding when field present; malformed pair/manifest tamper controls; legacy absentfield unchanged"
+    }
+  ],
+  "native_resolution": "NOT_RUN",
+  "locks": "UNCHANGED",
+  "approval": "ANYIO-4.16-20261112 retained"
+}

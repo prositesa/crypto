@@ -1,0 +1,7 @@
+{
+  "status": "PREPARATION_ONLY_FAILURE",
+  "source": "de332f25e",
+  "error": "ast.literal_eval of parameter expression 5*1024**3 failed before freeze emission",
+  "repair": "count exact literal List/Tuple AST elements without evaluating values; no imports/runtime or test changes",
+  "runtime": "UNRUN"
+}

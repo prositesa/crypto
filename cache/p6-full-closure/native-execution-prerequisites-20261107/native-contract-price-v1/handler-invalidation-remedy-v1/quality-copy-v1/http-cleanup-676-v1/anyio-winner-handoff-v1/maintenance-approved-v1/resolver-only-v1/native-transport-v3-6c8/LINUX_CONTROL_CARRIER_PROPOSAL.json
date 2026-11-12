@@ -1,0 +1,40 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_IMPLEMENTED; capability extension awaits Root lease",
+  "source_rebind_frozen_sha256": "247132723cb6bfc48f08d9ed4e154c717562ede6089b2e6b9970431c52c64715",
+  "measured_blocker": {
+    "checker_lines": "R line18 is a Windows-root literal; B line20 unconditionally prefixes \\\\?\\; load lines24-28 reads helpers from B; main lines321-340 emits Windows-local evidence.",
+    "host_lines": "R line13 and CLI line16 select canonical Windows paths. Original pinned()->io() lines28-41 requires an absolute path below R. The literal C:/ path is relative on POSIX and cannot satisfy that guard.",
+    "snapshot": "The official frozen source snapshot does not carry ignored .cache/_wf inputs. No direct ignored-file pytest selector is proposed.",
+    "source_functions": "These are carrier-location inputs; the20 test bodies and all original helper function/class AST remain reusable. This is not a reason to change original receiver/deployer/resolver capabilities."
+  },
+  "minimum_proposed_tracked_carrier_paths": {
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py": "Copy current checker with the20 test method ASTs unchanged; adapt only module-level fixture locations and explicit model H path inputs as detailed below. Original standalone main need not execute under pytest.",
+    "tests/data/anyio_native_transport_6c8/native_maintenance_DRAFT.py": "Exact c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084",
+    "tests/data/anyio_native_transport_6c8/after_file_DRAFT.py": "Exact0dbc954d13d7adcc9ff22530e01e67af3ab347b0ce66375a43be601b5cbdbd24",
+    "tests/data/anyio_native_transport_6c8/transport_host_DRAFT.py": "Exact4fcdc3ad3b37beb88322e8bd476731307c6b2db0b44896c5529cd451e9c0a776",
+    "tests/data/anyio_native_transport_6c8/sync_state_original_3a8.py": "Exactc44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247; only stdlib imports; parse_manifest/Done/Context/ssh_argv data operations used by existing controls, no original deployment execution.",
+    "tests/data/anyio_native_transport_6c8/inputs/requirements.lock": "Exactec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9; the only physical resolver input read by these20 models. The real transport still uses all10 original assets unchanged."
+  },
+  "proposed_test_only_delta": [
+    "R = Path(__file__).resolve().parents[3]; REL = tests/data/anyio_native_transport_6c8; B = R / REL. These paths are inside the actual held snapshot.",
+    "Before loading helpers, assert exact physical fixture hashes above. Keep raw/load and every existing Checks method body unchanged.",
+    "After loading the byte-exact original H module, explicitly bind its model R to the actual frozen snapshot root, BASE to R/H.REL and CLI to the held c444 fixture path. H.REL/HEAD/SELECTED and original manifest/custody/deadline/ACK/retirement function bodies remain unchanged. Record these model-path substitutions in the source proof; do not pretend actual canonical Windows path qualification.",
+    "Run through pytest collection of the existing unittest Checks class: all20 methods, no selection/filtering or strict-config overrides. Original __main__ never runs, so it cannot mint LOCAL_CONTROLS.json.",
+    "The existing string-only Windows ssh argv length model remains valid as input data on Linux. It neither runs Windows code nor launches ssh/subprocesses. Original mocked subprocess/signal/FD effects remain mocks, and the outcome is preparation-model evidence only."
+  ],
+  "minimal_runtime_route_after_lease_source_freeze_review_and_current_PG": {
+    "owner": "Root, not this preparation agent",
+    "route": "Existing frozen run_with_receipt.py -> original scripts/linux_gate.py pytest --leg A --label DIAG-ANYIO-TRANSPORT6C8-LINUX-A -- tests/unit/scaffold/test_anyio_native_transport_controls.py",
+    "scope": "One Linux x86 full file,20 existing controls; native resolution not required for these model controls and .3 hold stays untouched.",
+    "preflight": "Root verifies exact new carrier source/head/tree and full public before/after inventory; literal AST confirms20methods and no reserved request parameter; original pyproject addopts/strict judging retained.",
+    "source_identity": "Carrier source is distinct from qualified resolver6c8. Exact helper bytes and all20 body AST inverses bind the model evidence to this constant-rebound transport, not to arbitrary carrier code.",
+    "receipt": "Archive authentic Linux machine/Python/pytest/source/cleanup outputs. Root may then create its existing bound local-controls aggregate only from the actual complete Linux outcome plus this explicit fixture-path proof; no old HOST passes are promoted and no receipt exists now.",
+    "no_effects": "No Docker image build, resolver, pip, install, network operation from tests, RouterOS, SSH, bootstrap, deploy, native directory creation or cleanup of existing remote files."
+  },
+  "responsibility_boundary": {
+    "resolver": "scripts/lock.py816ef17c... from qualified6c8/old63 is original native resolution code; it is not replaced by the helper or tests.",
+    "deployer": "Governed sync_state.py3a8/c444 remains the original deploy --manifest API with tests-before-copy, after-file validation, mutex and rollback. No alternate uploader or new runner API.",
+    "operational_receiver": "The whole existing transport_host_DRAFT/native_maintenance_DRAFT receiver remains required: actual directory/runner-lock/current image identity, bound source and Linux controls, Root one-attempt ACK, per-file original ID join,600s+15s retirement, actual pipe EOF, HOLD on unknown/partial namespace, no recursive delete.",
+    "unrun": "All20 current Linux controls, actual native qualification, ARM resolution, coherent lock adoption and regression remain unrun/pending their existing separate releases."
+  }
+}

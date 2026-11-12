@@ -1,0 +1,54 @@
+{
+  "time": "2026-11-12 11:08 UTC",
+  "source": "User terminal output, actual RouterOS",
+  "copy_retry_result": "failure: file already exists",
+  "prior_destination_exact_size": 168741376,
+  "import_result": "Script Error: SI9B_IFACE_COLLISION veth-si9b-ws (:error; line 5)",
+  "source_setup_sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+  "interpretation": "This attempt stopped in the interface collision guard before its mutation lines. The preceding four exact container-name absence guards passed. Existing interfaces cannot be adopted from matching names/comments alone. Origin/time of earlier creation remains unmeasured.",
+  "observed_veth": [
+    {
+      "name": "veth-si9b-ws",
+      "comment": "trader:SI9B:9d92eeda:ws",
+      "address": "172.31.8.2/24",
+      "gateway": "172.31.8.1",
+      "mac-address": "00:00:00:00:00:00",
+      "container-mac-address": "00:00:00:00:00:00",
+      "dhcp": false,
+      "running_flag": false
+    },
+    {
+      "name": "veth-si9b-wsx",
+      "comment": "trader:SI9B:9d92eeda:wsx",
+      "address": "172.31.8.3/24",
+      "gateway": "172.31.8.1",
+      "mac-address": "00:00:00:00:00:00",
+      "container-mac-address": "00:00:00:00:00:00",
+      "dhcp": false,
+      "running_flag": false
+    },
+    {
+      "name": "veth-si9b-sbox",
+      "comment": "trader:SI9B:9d92eeda:sbox",
+      "address": "172.31.8.4/24",
+      "gateway": "172.31.8.1",
+      "mac-address": "00:00:00:00:00:00",
+      "container-mac-address": "00:00:00:00:00:00",
+      "dhcp": false,
+      "running_flag": false
+    },
+    {
+      "name": "veth-si9b-probe",
+      "comment": "trader:SI9B:9d92eeda:probe",
+      "address": "172.31.8.5/24",
+      "gateway": "172.31.8.1",
+      "mac-address": "00:00:00:00:00:00",
+      "container-mac-address": "00:00:00:00:00:00",
+      "dhcp": false,
+      "running_flag": false
+    }
+  ],
+  "disposition": "HOLD import/retry/start/cleanup. Read-only remaining namespace/config/identity inventory first; no ownership inferred, no known cause of partial setup.",
+  "next_command_pending": "/container/mounts/print detail where list~\"^si9b-\"",
+  "target_healthcheck": "Still unmeasured; separate HOLD before any start. DISPOSITION.json SHA256 2d93b1be252b8476d8f439c433e98153cb47a5c17781290db297ffba313e8a19."
+}

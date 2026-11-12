@@ -1,0 +1,39 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_si9b_no_healthcheck.py:4:1
+   |
+ 2 |   """Synthetic controls only: no Docker, actual image, protected file or router access."""
+ 3 |
+ 4 | / from __future__ import annotations
+ 5 | |
+ 6 | | import copy
+ 7 | | import gzip
+ 8 | | import hashlib
+ 9 | | import io
+10 | | import json
+11 | | import os
+12 | | import shutil
+13 | | import sys
+14 | | import threading
+15 | | import tarfile
+16 | | from types import SimpleNamespace
+17 | | from typing import TYPE_CHECKING, Any
+18 | |
+19 | | import pytest
+20 | | from scripts import container_checks as checks
+21 | | from scripts import router_test_image as reader
+22 | | from scripts.deploy import build_si9b_no_healthcheck as subject
+   | |_______________________________________________________________^
+23 |
+24 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+13 | import sys
+14 + import tarfile
+15 | import threading
+   - import tarfile
+16 | from types import SimpleNamespace
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

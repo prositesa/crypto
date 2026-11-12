@@ -48,7 +48,7 @@ N.mkdir()
 subprocess.run(['git', '-c', 'core.fsmonitor=false', 'worktree', 'add', '--detach', str(F), HEAD], cwd=R, env=env, check=True, stdout=subprocess.DEVNULL)
 
 page_preflight = None
-page_importers = {'tests/unit/service/test_native_paper_market_refresh.py', 'tests/unit/service/test_native_paper_order_records.py', 'tests/unit/service/test_native_paper_primary_observed.py'}
+page_importers = {'tests/unit/service/test_native_paper_market_refresh.py', 'tests/unit/service/test_native_paper_order_records.py', 'tests/unit/service/test_native_paper_primary_observed.py', 'tests/unit/service/test_native_paper_operating_recovery.py'}
 if any(selector.split('::')[0] in page_importers for selector in selectors):
     page_guard = R / '_wf/codex-01a187fc/page_source_pin_preflight.py'
     page_namespace = {'__name__': '_root_frozen_page_preflight'}

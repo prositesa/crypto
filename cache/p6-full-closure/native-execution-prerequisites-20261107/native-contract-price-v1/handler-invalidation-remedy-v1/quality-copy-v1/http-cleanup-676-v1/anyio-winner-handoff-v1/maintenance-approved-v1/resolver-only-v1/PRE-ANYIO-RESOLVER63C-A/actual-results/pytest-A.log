@@ -1,0 +1,237 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/safebox/gate/test_si5c_system.py tests/unit/deploy/test_brain_worker_parent_death.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_root_namespace_view.py tests/unit/scaffold/test_sync_state.py tests/unit/test_laptop_consolidation.py
+..................................F..................................... [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+..............................................F..Timeout (0:02:00)!
+Thread 0x0000796f3c34f380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/ast.py", line 275 in iter_fields
+  File "/usr/local/lib/python3.14/ast.py", line 285 in iter_child_nodes
+  File "/usr/local/lib/python3.14/ast.py", line 396 in walk
+  File "/work/tests/architecture/rules/imports.py", line 94 in collect_imports
+  File "/work/tests/architecture/rules/scope.py", line 1707 in scan_scope_law
+  File "/work/tests/architecture/rules/sources.py", line 69 in scan_files
+  File "/work/tests/architecture/test_tripwires.py", line 345 in test_step_1b_scope_law_holds_in_src
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x0000796f3c34f380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/ast.py", line 273 in iter_fields
+  File "/usr/local/lib/python3.14/ast.py", line 285 in iter_child_nodes
+  File "/usr/local/lib/python3.14/ast.py", line 396 in walk
+  File "/work/tests/architecture/rules/scope.py", line 1325 in _dynamic_project_findings
+  File "/work/tests/architecture/rules/scope.py", line 1709 in scan_scope_law
+  File "/work/tests/architecture/rules/sources.py", line 69 in scan_files
+  File "/work/tests/architecture/test_tripwires.py", line 354 in test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..Timeout (0:02:00)!
+Thread 0x0000796f3c34f380 [python] (most recent call first):
+  File "/work/tests/architecture/rules/scope.py", line 1345 in _docstring_ids
+  File "/work/tests/architecture/rules/scope.py", line 1353 in _literal_findings
+  File "/work/tests/architecture/rules/scope.py", line 1710 in scan_scope_law
+  File "/work/tests/architecture/rules/sources.py", line 69 in scan_files
+  File "/work/tests/architecture/test_tripwires.py", line 382 in test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.................... [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................s............... [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+___ test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter ___
+
+    def test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter() -> None:
+>       code, loaded = _runtime_probe(
+            "from pathlib import Path\n"
+            "from tempfile import TemporaryDirectory\n"
+            "from tests.unit.ctl.risk_support import "
+            "ScenarioRiskWiring,run_risk_check,scenario_intent\n"
+            "with TemporaryDirectory() as directory:\n"
+            "    path=Path(directory)/'intent.json'\n"
+            "    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n"
+            "    wiring=ScenarioRiskWiring()\n"
+            "    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),"
+            "'--wait-s','10','--equity','10000'])\n"
+            "    assert result_code==0,(result_code,out,err,wiring.results)\n"
+            "    assert wiring.runtime is not None and wiring.hub is not None\n"
+            "    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n"
+            "    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n"
+        )
+
+tests/architecture/test_ctl_risk_scope.py:501: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+script = 'from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRi...ub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n'
+
+    def _runtime_probe(script: str) -> tuple[int, list[str]]:
+        """Cold interpreter evidence; never clear, stub or remove credential sys.modules entries."""
+        marker = "CTL_RISK_CLOSURE="
+        code = (
+            "import json, sys\n"
+            f"sys.path[:0] = {[str(SRC_ROOT), str(SRC_ROOT.parent)]!r}\n"
+            "result_code = 0\n"
+            f"{script}\n"
+            f"print({marker!r} + json.dumps([result_code, sorted(sys.modules)]))\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", code],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            stdin=subprocess.DEVNULL,
+            timeout=60,
+            check=False,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 12, in <module>
+E             assert result_code==0,(result_code,out,err,wiring.results)
+E                    ^^^^^^^^^^^^^^
+E         AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)\nguard facts: OFFLINE (dry run)\nbook: PAPER\ndecision: REJECTED\ncodes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN\nbinding constraint: none\n  quantity                    unknown\n  notional USD                unknown\n  effective leverage          unknown\n  margin                      unknown\n  liquidation price estimate  unknown\n  liquidation distance        unknown\n  required liquidation distance unknown\nrequest weight used: 184\n', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a7cd080851eb132d48e46d42e3bbc3e4b121024974a58380a763fb164e12d3d0', derived_hash='b0977573ccecb0ba1da2a4474e1c736e74185d004f43e2673febe87d52e114e5', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='8c510f3c7718d3c192f86aacc832bf1cd6221d05f373655ef8cab6ffbf60a722', gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), used_request_weight=184, public_data_gaps=(), guard_note='guard facts: OFFLINE (dry run)')])
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', "import json, sys\nsys.path[:0] = ['/work/src', '/work']\nresult_code = 0\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n\nprint('CTL_RISK_CLOSURE=' + json.dumps([result_code, sorted(sys.modules)]))\n"], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 12, in <module>\n    assert result_code==0,(result_code,out,err,wiring.results)\n           ^^^^^^^^^^^^^^\nAssertionError: (1, \'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liquidation distance        unknown\\n  required liquidation distance unknown\\nrequest weight used: 184\\n\', \'\', [CheckResult(verdict=RiskVerdict(intent_id=\'ti_J02WC314PP7HE3S7PNVZS58E0F\', book=<RiskBook.PAPER: \'PAPER\'>, venue=<ContractVenue.USD_M: \'USD_M\'>, effect=<IntentEffect.RISK_INCREASING: \'RISK_INCREASING\'>, decision=<VerdictDecision.REJECTED: \'REJECTED\'>, reason_codes=(<RiskCode.CALC_FAILURE: \'RISK.CALC_FAILURE\'>, <RiskCode.LIQUIDITY_UNKNOWN: \'RISK.LIQUIDITY_UNKNOWN\'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=\'b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: \'REGISTRY_DEFAULT\'>, valid_until_utc_ns=None, inputs_hash=\'a7cd080851eb132d48e46d42e3bbc3e4b121024974a58380a763fb164e12d3d0\', derived_hash=\'b0977573ccecb0ba1da2a4474e1c736e74185d004f43e2673febe87d52e114e5\', engine_version=\'p4-r11\', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=\'8c510f3c7718d3c192f86aacc832bf1cd6221d05f373655ef8cab6ffbf60a722\', gates=GateReport(codes=(<RiskCode.CALC_FAILURE: \'RISK.CALC_FAILURE\'>, <RiskCode.LIQUIDITY_UNKNOWN: \'RISK.LIQUIDITY_UNKNOWN\'>), notes=(\'guard facts: PAPER\', \'guard facts: PAPER (sbox unavailable)\', \'market integrity: INACTIVE (explicit HUMAN policy)\'))), used_request_weight=184, public_data_gaps=(), guard_note=\'guard facts: OFFLINE (dry run)\')])\n').returncode
+
+tests/architecture/test_ctl_risk_scope.py:463: AssertionError
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       assert ["tests/unit/deploy/test_brain_worker_parent_death.py:364 [ENC-3] .read_text(): encoding 'ascii'"] == []
+E         
+E         Left contains one more item: "tests/unit/deploy/test_brain_worker_parent_death.py:364 [ENC-3] .read_text(): encoding 'ascii'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/deploy/test_brain_worker_parent_death.py:364 [ENC-3] '
+E         +     ".read_text(): encoding 'ascii'",
+E         + ]
+
+tests/architecture/test_tripwires.py:316: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+FAILED tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+2 failed, 2392 passed, 1 skipped in 2280.73s (0:38:00)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T14:48:07.628348+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 339988, "steps": {"snapshot": {"exit": 0, "seconds": 101.5, "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}", "files": 2489, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 7.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2287.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2392, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter", "kind": "failed", "fingerprint": "b7b7264eedb863090206f6f866a08f485bd087a690285a3539ad0fe13e5d6444", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert result_code==0,(result_code,out,err,wiring.results)", "E                    ^^^^^^^^^^^^^^", "E         AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estima", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    p"]}, {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "f98c580a40ad10698a2ca327b2a49128dc324c301a0befbc7659309ec337b5bc", "lines": ["E       assert [\"tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []", "E", "E         Left contains one more item: \"tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] .read_text(): encoding 'ascii'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/deploy/test_brain_worker_parent_death.py:N [ENC-3] '", "E         +     \".read_text(): encoding 'ascii'\",", "E         + ]"]}], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}

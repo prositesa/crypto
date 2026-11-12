@@ -1,0 +1,30 @@
+{
+  "base": "c7afd71e5c1feeba43645443c53bc3396a51f53b",
+  "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+  "old_definitions_exact": [
+    "_hold_original_operating_read",
+    "test_actual_genesis_census_cannot_stand_in_for_completed_order_recovery",
+    "test_actual_operating_bridge_reads_genesis_without_inventing_completed_primary",
+    "test_actual_operating_runtime_requires_original_constructor_before_callback",
+    "test_actual_source_refuses_unissued_recovery_before_donated_fields",
+    "test_cancelled_operating_census_keeps_original_writer_and_locks_until_return",
+    "test_native_recovery_math_defining_completion_before_first_consumer",
+    "test_operating_capture_defining_origin_before_source_consumer",
+    "test_operating_execution_origin_before_first_preparation_import",
+    "test_operating_runtime_defining_completion_before_callbacks",
+    "test_unknown_inventory_is_never_an_empty_recovery_census"
+  ],
+  "new_definitions": [
+    "_CompletedNotSent",
+    "_actual_completed_s9",
+    "_complete_actual_not_sent",
+    "_reopen_completed_not_sent",
+    "test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph"
+  ],
+  "sha256": "5d19f5d03e2091fd3580543edb0e20f2eb1ab3d692df35a4163888c948756ae9",
+  "runtime": "UNRUN",
+  "scope": "GENUINE_P4_TX1_O2_NOT_SENT_TERMINAL_FLAT_S9_REOPEN_ONLY",
+  "product_change": false,
+  "native_mutants": "UNRUN; remove original pending.revoked assignment for cancel control; suppress original operating STATE publication for new positive",
+  "supplier_requirement": "Root eae current market/source inputs must be integrated/qualified before actual financial positive; original ancestor readiness failure retained; no failed unchanged run here"
+}

@@ -1,0 +1,62 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-anyio-observer6c8-affected-a",
+ "label": "PRE-ANYIO-OBSERVER6C8-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-ANYIO-OBSERVER6C8-A",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/deploy/test_brain_worker_parent_death.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_lock.py",
+  "tests/unit/scaffold/test_root_namespace_view.py",
+  "tests/unit/scaffold/test_sync_state.py",
+  "tests/unit/test_laptop_consolidation.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T16:42:54Z",
+  "head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "tree": "5ca4f7b21a5bbff2bb03505470eb0e504b066d45",
+  "status_porcelain": [],
+  "tracked_files": 2489,
+  "tracked_index_sha256": "8aa59c4a75d1f8b5efdcda71a4bfb6debc4c53d98bb7b2bdb76bff3f1a8b83a5"
+ },
+ "after": {
+  "utc": "2026-11-12T17:18:31Z",
+  "head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "tree": "5ca4f7b21a5bbff2bb03505470eb0e504b066d45",
+  "status_porcelain": [],
+  "tracked_files": 2489,
+  "tracked_index_sha256": "8aa59c4a75d1f8b5efdcda71a4bfb6debc4c53d98bb7b2bdb76bff3f1a8b83a5"
+ },
+ "scope": {
+  "base": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/deploy/test_brain_worker_parent_death.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_lock.py",
+   "tests/unit/scaffold/test_root_namespace_view.py",
+   "tests/unit/scaffold/test_sync_state.py",
+   "tests/unit/test_laptop_consolidation.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-ANYIO-OBSERVER6C8-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

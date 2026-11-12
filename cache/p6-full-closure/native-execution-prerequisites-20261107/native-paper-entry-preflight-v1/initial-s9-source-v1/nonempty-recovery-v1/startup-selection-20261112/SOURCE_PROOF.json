@@ -1,0 +1,95 @@
+{
+  "base": "1cd8ba237acdd12d6e01161c46ec956bde490765",
+  "runtime": "UNRUN",
+  "old_functions": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "count": 153,
+      "changed": []
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "count": 28,
+      "changed": []
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "count": 38,
+      "changed": [
+        "NativePaperService._start"
+      ]
+    },
+    "tests/unit/service/test_native_paper_operating_recovery.py": {
+      "count": 26,
+      "changed": []
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "count": 25,
+      "changed": []
+    }
+  },
+  "new_functions": {
+    "src/trader/sys/service/paper_financial_source.py": [
+      "NativePaperFinancialSource._read_startup_mode",
+      "NativePaperFinancialSource._read_startup_mode.read",
+      "NativePaperFinancialSource._select_startup_owned",
+      "NativePaperFinancialSource.restore_startup_state"
+    ],
+    "src/trader/sys/service/paper_runtime.py": [
+      "NativePaperRuntime.restore_startup_risk"
+    ],
+    "src/trader/sys/service/paper_service.py": [],
+    "tests/unit/service/test_native_paper_operating_recovery.py": [
+      "_assert_startup_unchanged",
+      "_observe_startup_route",
+      "_observe_startup_route.entered",
+      "_observe_startup_route.returned",
+      "test_cancelled_startup_selector_retains_writer_until_original_quiescence",
+      "test_cancelled_startup_selector_retains_writer_until_original_quiescence.scenario",
+      "test_original_startup_selector_uses_initial_full_on_actual_pristine_store",
+      "test_original_startup_selector_uses_initial_full_on_actual_pristine_store.scenario",
+      "test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback",
+      "test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback.scenario"
+    ],
+    "tests/unit/service/test_native_paper_service.py": [
+      "_completed_service_predecessor",
+      "_original_recovery_modes",
+      "test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+      "test_default_service_restores_actual_completed_not_sent_from_same_physical_database.scenario"
+    ]
+  },
+  "raw_inverses": {
+    "src/trader/sys/service/paper_financial_source.py": "EXACT after removing only3newmethods",
+    "src/trader/sys/service/paper_runtime.py": "EXACT after removing onlynewmethod",
+    "src/trader/sys/service/paper_service.py": "EXACT after finite2line dispatch inverse"
+  },
+  "selected_cases": [
+    {
+      "selector": "tests/unit/service/test_native_paper_operating_recovery.py::test_original_startup_selector_uses_initial_full_on_actual_pristine_store",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_startup_selector_retains_writer_until_original_quiescence",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+      "literal_cases": 1
+    }
+  ],
+  "new_case_count": 5,
+  "protected": {
+    "name": "deploy/router/bootstrap.toml",
+    "git_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "physical": "UNREAD_UNQUALIFIED"
+  },
+  "claude_receiver_files": "both actualraw exact frozen1cd, no edits",
+  "files": {
+    "src/trader/sys/service/paper_financial_source.py": "80647553f9861f6583740494ee230add77e3abb986369f0721216ec2ed1d11ef",
+    "src/trader/sys/service/paper_runtime.py": "dec647dfdb02eeb4f0e28a96d6bf5fb07b99d2b56e1282908f4dbae22946aeea",
+    "src/trader/sys/service/paper_service.py": "729390f30fcb1de74e4ef4b4ec585395b22e05c5f748e92f0741eec8bfd6b4ec",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "1baa9ba6ccb5a2ea89a4b30b26e46c6fccb00f4904272ac940682df90b0c3307",
+    "tests/unit/service/test_native_paper_service.py": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4"
+  }
+}

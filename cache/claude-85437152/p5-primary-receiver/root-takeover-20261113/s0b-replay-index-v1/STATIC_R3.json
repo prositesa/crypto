@@ -1,0 +1,24 @@
+[
+  {
+    "rel": "src/trader/store/repos/paper_risk.py",
+    "args": [
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\src\\trader\\store\\repos\\paper_risk.py"
+    ],
+    "exit": 0,
+    "output": "1 file left unchanged\n"
+  },
+  {
+    "rel": "src/trader/store/repos/paper_risk.py",
+    "args": [
+      "check",
+      "--stdin-filename",
+      "src/trader/store/repos/paper_risk.py",
+      "-"
+    ],
+    "exit": 1,
+    "output": "runtime-import-in-type-checking-block: Move import `collections.abc.Iterator` out of type-checking block. Import is used for more than type hinting.\n    --> src\\trader\\store\\repos\\paper_risk.py:96:33\n     |\n  95 | if TYPE_CHECKING:\n  96 |     from collections.abc import Iterator\n     |                                 ^^^^^^^^\n     |\n    ::: src\\trader\\store\\repos\\paper_risk.py:1498:79\n     |\n1497 |     @contextmanager\n1498 |     def replay_primary_effects(self, writer: WriterConnection, after: int) -> Iterator[None]:\n     |                                                                               -------- Used at runtime here\n1499 |         \"\"\"The original Store owns this whole replay frame, including terminal checks.\"\"\"\n1500 |         try:\n     |\nhelp: Move out of type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  }
+]

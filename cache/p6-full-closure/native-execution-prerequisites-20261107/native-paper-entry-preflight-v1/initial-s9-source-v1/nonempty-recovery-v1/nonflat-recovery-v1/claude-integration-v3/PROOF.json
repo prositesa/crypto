@@ -1,0 +1,62 @@
+{
+  "base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "claim": "5487f0ba2da4cef1e2475aa4e3a097f30d32506a",
+  "deadline_flow_static_assertions": "2 committed Source reads use pending.deadline_ns; pre-FULL uses captured.deadline_ns; Store forwards unchanged keyword to both original protection wrappers and own recheck. No Clock read, fresh arithmetic, callback or authority flag added.",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "base_sha256": "5edcd25cb1d4308fd2668c1185bbe46af0cd730712fc18f0e5809d487f673a5a",
+      "candidate_sha256": "6ba0f8f2af16c0cbfec8e666e08acbd922e4fd3d0eaf06cec8e4886ec2e4ea70",
+      "changed_methods": [
+        "PaperRepository._read_native_operating_recovery",
+        "PaperRepository._check_native_operating_recovery"
+      ],
+      "inverse_to_v2_exact": true,
+      "prior_v2_sha256": "2af2e0dc42e6f2132bf59bb85a24aad9bf115896402474080fd288b8f18be144"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "base_sha256": "80647553f9861f6583740494ee230add77e3abb986369f0721216ec2ed1d11ef",
+      "candidate_sha256": "86f3df5370cfe24b42101b3cd520703fb7b9a2c22cfed00bc468b5020a2b5ab2",
+      "changed_methods": [
+        "NativePaperFinancialSource._read_startup_mode",
+        "NativePaperFinancialSource._read_operating_recovery",
+        "NativePaperFinancialSource.operating_state_unit"
+      ],
+      "inverse_to_v2_exact": true,
+      "prior_v2_sha256": "43dbecb04f6aee90f1dd9cb1b86976810a3388e4c4e52729ca86fe165404f4b3"
+    }
+  },
+  "not_run": [
+    "product imports",
+    "tests",
+    "Docker",
+    "native",
+    "SSH",
+    "deploy"
+  ],
+  "patch_sha256": "31bac98299dee35cc816b2bda1cffea1cda05abadff22e967daf84049e0a1056",
+  "prior_patch_sha256": "a6fcbe0ecf6913481e416eedc1cf30ac391439776a652b917755d990648cdc6f",
+  "selector_shape_static_assertions": "Nested committed reader annotation and actual startup-selector unpack both contain four fields; original INITIAL/OPERATING predicate held. Fourth DATA is not an acknowledgement and the chosen operating restore recaptures it.",
+  "status": "SOURCE_PROPOSAL_UNAPPLIED_UNRUN; exact supplier bodies still WIP",
+  "supplier_abi": {
+    "_read_native_protection_census": {
+      "args_ast": "arguments(args=[arg(arg='self'), arg(arg='writer', annotation=Name(id='WriterConnection', ctx=Load()))], kwonlyargs=[arg(arg='deadline_ns', annotation=Name(id='int', ctx=Load()))], kw_defaults=[None])",
+      "returns": "object",
+      "source_sha256": "130fdb754686835e419382a27e85c926bfd861965ac5043c1724d4d236f6937d"
+    },
+    "_recheck_native_protection_census": {
+      "args_ast": "arguments(args=[arg(arg='self'), arg(arg='writer', annotation=Name(id='WriterConnection', ctx=Load()))], kwonlyargs=[arg(arg='deadline_ns', annotation=Name(id='int', ctx=Load()))], kw_defaults=[None])",
+      "returns": "object",
+      "source_sha256": "3e287297e4a4fc775a7565bcf0f4a4af99453c5dcc5fca2daa7baaf200a88abb"
+    }
+  },
+  "supplier_observed_wip_paper_sha256": "4bf7cb36f92b558c548d9daab1c10a82a8f153f13057b3740886890518b19759",
+  "supplier_status": "Actual headers and object return read from WIP source; NOT a supplier freeze or runtime qualification. Final exact source/hash still required.",
+  "unchanged": [
+    "source471 recovery.py",
+    "all seven original recovery functions",
+    "four protection census DATA fields",
+    "filled reservation/financial/current-day/midnight semantics",
+    "old operating/cancellation tests",
+    "shared Claude originals"
+  ]
+}

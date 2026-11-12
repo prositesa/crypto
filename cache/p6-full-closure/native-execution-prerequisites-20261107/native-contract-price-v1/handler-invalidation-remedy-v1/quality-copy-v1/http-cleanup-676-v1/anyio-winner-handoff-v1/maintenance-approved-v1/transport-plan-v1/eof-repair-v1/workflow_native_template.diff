@@ -1,0 +1,22 @@
+--- original/wf-native-template
++++ current/wf-native-template
+@@ -386,9 +386,10 @@
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                start_new_session=True, pass_fds=(lockfd,))
+     pidfd = None
++    eof = False
+     buffers = {"stdout": bytearray(), "stderr": bytearray()}
+     report["resolver"] = {"pid": process.pid, "pgid": process.pid, "reaped": False,
+-                          "group_empty": False, "bounded": False}
++                          "group_empty": False, "bounded": False, "pipes_eof": False}
+     try:
+         pidfd = os.pidfd_open(process.pid)
+         require(os.getpgid(process.pid) == process.pid and os.getsid(process.pid) == process.pid,
+@@ -423,6 +424,7 @@
+         report["resolver"]["stdout_sha256"] = digest(buffers["stdout"])
+         report["resolver"]["stderr_sha256"] = digest(buffers["stderr"])
+         report["resolver"]["output_limit_hit"] = bool(buffers.get("overflow"))
++        report["resolver"]["pipes_eof"] = eof
+         process.stdout.close()
+         process.stderr.close()
+         if pidfd is not None:

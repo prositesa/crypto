@@ -1,0 +1,82 @@
+{
+  "base": "60e0896b13fae89bb21b88bd97d6e6f29c2a4b03",
+  "proof": {
+    "scripts/linux_gate.py": {
+      "sha256": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+      "changed_existing": [],
+      "added": [],
+      "unchanged_existing": 269,
+      "byte_held": true
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+      "changed_existing": [
+        "_derivative_output",
+        "run_derivative"
+      ],
+      "added": [
+        "_derivative_output_data",
+        "_derivative_retire"
+      ],
+      "unchanged_existing": 71,
+      "byte_held": false
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+      "changed_existing": [],
+      "added": [],
+      "unchanged_existing": 156,
+      "byte_held": true
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798",
+      "changed_existing": [],
+      "added": [
+        "actual_derivative_output",
+        "test_derivative_output_reads_actual_held_bytes_and_receipt",
+        "test_derivative_output_refuses_actual_custody_or_receipt_change",
+        "test_derivative_output_rejects_replacement_after_actual_hash",
+        "test_derivative_terminal_decision_follows_actual_non_timer_closes",
+        "test_derivative_cleanup_failure_preserves_original_error_and_never_retries",
+        "test_derivative_failed_body_retires_actual_original_child"
+      ],
+      "unchanged_existing": 82,
+      "byte_held": false
+    }
+  },
+  "new_selectors": [
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_reads_actual_held_bytes_and_receipt",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_refuses_actual_custody_or_receipt_change",
+      "cases": 6,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_output_rejects_replacement_after_actual_hash",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_terminal_decision_follows_actual_non_timer_closes",
+      "cases": 2,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_cleanup_failure_preserves_original_error_and_never_retries",
+      "cases": 4,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_failed_body_retires_actual_original_child",
+      "cases": 1,
+      "status": "UNRUN"
+    }
+  ],
+  "new_cases": 15,
+  "prior39": "AST exact and UNRUN; not replayed",
+  "total_new_since_original": 54
+}

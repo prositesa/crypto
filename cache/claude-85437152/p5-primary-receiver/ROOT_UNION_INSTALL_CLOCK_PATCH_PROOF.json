@@ -1,0 +1,42 @@
+{
+  "format": "root.union.install-clock.minimal-patch.v1",
+  "utc": "2026-11-12T19:56:30.989894+00:00",
+  "status": "SOURCE-ONLY PATCH CANDIDATE; NOT APPLIED, IMPORTED OR TESTED",
+  "base_head": "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0",
+  "path": "src/trader/sys/service/paper_financial_source.py",
+  "base_sha256": "b2639fc3257c2b1142f7fa5a1e932b3b06da8498a24cfe7778a97946f52f080b",
+  "base_blob": "efdc8bdd806babc009206e608c69f0f76c54e2e6",
+  "candidate_sha256": "180b4b77c191e64991e5018e91c98b46b182f62e70b7c78b2356cb7f934dc5b1",
+  "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\ROOT_UNION_INSTALL_CLOCK_MINIMAL.patch",
+  "patch_sha256": "385aff29027ee68aa700360774a28ba4c83340a269f97671ea6cbb161fdda23b",
+  "whole_AST_inverse": true,
+  "only_changed_method": "NativePaperFinancialSource.economic_install_clock",
+  "change": "Two-line zero-original-binding return via EXISTING pinned economic_bindings operation, before selecting actual saved owner. No new helper/class/authority.",
+  "lost_guard_reason": "Union5477 replaced the original single ENTRY binding selector with selection over ENTRY plus protection bindings; in the same hunk it removed the old binding.economic-is-None early return. It did not replace that startup absence case with the complete zero-binding inventory case. Returning only on absent primary binding would be wrong for protection-only operation; the proposed inventory guard preserves both original categories.",
+  "strict_refusals_held": [
+    "Nonempty inventory: same original select_economic saved-owner selection",
+    "Selected None or wrong venue still original INSTALL_VENUE_REQUIRED",
+    "Unique exact issued _NativeEconomicCommit Saved remains required",
+    "Original _economic_issued and PaperOperationClock class checks retained",
+    "All Source/venue/current Saved/Writer bootstrap guards unchanged"
+  ],
+  "controls": [
+    {
+      "kind": "genuine pre-economic bootstrap",
+      "reuse": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation (3fa2223), one of Claude actual six RED. Its original read_cases._active_case invokes actual_initial_case -> native bootstrap/Source install, and later _controlled_manual_chain creates the actual ENTRY binding. No new fake Source/bootstrap fixture needed.",
+      "causal_assertion": "Repair allows that original zero-binding bootstrap to reach its real P4/TX1/TX2 assertions; reverting only this two-line guard reproduces observed setup failure. This is not a promise that independent retained market/funding readiness debt will pass.",
+      "status": "existing case changed-scope run owned by Claude/Root, not run here"
+    },
+    {
+      "kind": "bound wrong-venue refusal",
+      "proposed_selector": "tests/unit/service/test_native_paper_order_records.py::test_actual_bound_economic_install_refuses_other_original_venue",
+      "genuine_setup": "Reuse read_cases._active_case + _controlled_manual_chain to construct a real bound original Source and ENTRY actor. Obtain a different REAL original venue from that Source binding.venues (same original multi-scope fixture), assert it differs from the actual economic venue, and use actual persisted Saved from the owning venue. Do not donate an EconomicBinding, fake Saved, selector or clock.",
+      "assertion": "Direct original Source.economic_install_clock(other_original_venue, actual_saved) raises NativePaperFinancialUnavailableError with PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED; source/current machine/Saved unchanged. An overbroad return-None/fallback mutant at the selected-owner refusal must make the control fail.",
+      "existing_exact_case_search": "No test text contains economic_install_clock or PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED on exact3fa; this negative is a new focused control rather than falsely claimed existing coverage.",
+      "status": "proposed; author must claim test file and implement with original functional waits; no Windows runtime"
+    }
+  ],
+  "owner": "Claude applies this finite shared PFS patch in his existing lease; Root authored supplier hunk and supplies diagnosis. No changes to Root protection selector or risk three closed origin arms.",
+  "evidence": "ROOT_UNION_INSTALL_CLOCK_DIAGNOSIS.json SHAacdcdd9feca716cf292555b295488b114f4ad17e561efef3113a5159db1829db; exact cc4 predecessor cc4be4577f8efd627641cc138311fae6d49e3bee. Claude differential runtime remains his work.",
+  "not_done": "No git apply, source edit, import, tests, router actions, protected-path access or qualification claim."
+}

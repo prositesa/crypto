@@ -1,0 +1,115 @@
+--- original/checker
++++ current/checker
+@@ -3,6 +3,7 @@
+ import ast
+ import base64
+ import copy
++from contextlib import ExitStack
+ from dataclasses import fields, replace
+ import hashlib
+ import io
+@@ -17,6 +18,7 @@
+ R = Path("C:/Users/NSDAA/CRYPTO")
+ REL = ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/transport-plan-v1"
+ B = Path("\\\\?\\"+str(R/REL))
++OUTPUT = B/"eof-repair-v1"
+ def raw(name): return (B/name).read_bytes()
+ def sha(value): return hashlib.sha256(value).hexdigest()
+ def load(name):
+@@ -239,16 +241,80 @@
+         self.assertFalse(lockcall[2]&(N.os.O_CREAT|N.os.O_TRUNC|N.os.O_WRONLY|N.os.O_RDWR))
+         self.assertEqual(calls[2],("flock",50,6));self.assertEqual(fds,[40,50])
+ 
++    def _original_resolution_capture(self, *, pipes_eof, exit_code):
++        # Model only the OS/filesystem boundaries. Keep original run, resolve_owned and
++        # retire_owned so report status and cleanup admission follow the real helper path.
++        joined=valid(files=True);calls=[]
++        process=SimpleNamespace(pid=42,returncode=None)
++        process.stdout=SimpleNamespace(fileno=lambda:10,close=lambda:calls.append(("close","stdout")))
++        process.stderr=SimpleNamespace(fileno=lambda:11,close=lambda:calls.append(("close","stderr")))
++        def wait(timeout):
++            self.assertEqual(timeout,0);calls.append(("wait",timeout))
++            process.returncode=exit_code
++            return exit_code
++        process.wait=wait
++        def drain(actual,pidfd,seconds,buffers):
++            self.assertIs(actual,process);self.assertEqual(pidfd,12)
++            if not buffers["stdout"]:
++                buffers["stdout"].extend(b"original stdout")
++                buffers["stderr"].extend(b"original stderr")
++            calls.append(("drain",seconds,pipes_eof))
++            return pipes_eof,pipes_eof
++        with ExitStack() as stack:
++            for owner,name,kwargs in [
++                (N,"header",{"return_value":{"model_only":True}}),
++                (N,"open_dirs",{"return_value":(90,{n:100+i for i,n in enumerate(N.DIRS)})}),
++                (N,"census",{}),
++                (N,"file_check",{"side_effect":lambda value,opened,name:value["files"][name]}),
++                (N,"runner_lock",{"return_value":13}),
++                (N,"dirs_current",{}),
++                (N.subprocess,"Popen",{"return_value":process}),
++                (N.os,"pidfd_open",{"return_value":12,"create":True}),
++                (N.os,"getpgid",{"return_value":42,"create":True}),
++                (N.os,"getsid",{"return_value":42,"create":True}),
++                (N,"process_members",{"return_value":[]}),
++                (N.select,"select",{"return_value":([12],[],[])}),
++                (N.os,"killpg",{"side_effect":AssertionError("NO_REAL_SIGNAL"),"create":True}),
++                (N.os,"close",{"side_effect":lambda fd:calls.append(("close_fd",fd))}),
++                (N,"drain_owned",{"side_effect":drain}),
++            ]:
++                stack.enter_context(patch.object(owner,name,**kwargs))
++            report=N.run("resolve",json.dumps(joined))
++        self.assertEqual(report["status"],"PARTIAL_HOLD")
++        self.assertEqual(report["failure_word"],"ORIGINAL_RESOLUTION_FAILED")
++        self.assertTrue(report["resolver"]["session_verified"])
++        self.assertTrue(report["resolver"]["reaped"])
++        self.assertTrue(report["resolver"]["group_empty"])
++        self.assertEqual(report["resolver"]["exit"],exit_code)
++        self.assertEqual(calls.count(("wait",0)),1)
++        self.assertEqual(calls[-3:],[("close","stdout"),("close","stderr"),("close_fd",12)])
++        for stream,payload in [("stdout",b"original stdout"),("stderr",b"original stderr")]:
++            self.assertEqual(base64.b64decode(report["resolver"][stream+"_b64"]),payload)
++            self.assertEqual(report["resolver"][stream+"_sha256"],sha(payload))
++        return joined,report,calls
++
++    def test_original_resolution_missing_eof_holds_and_refuses_cleanup(self):
++        joined,report,calls=self._original_resolution_capture(pipes_eof=False,exit_code=0)
++        self.assertEqual([c for c in calls if c[0]=="drain"],[("drain",600,False),("drain",5,False)])
++        self.assertTrue(report["resolver"]["retirement_attempted"])
++        with self.assertRaisesRegex(ValueError,"OWN_RESOLVER_PIPE_EOF_REQUIRED"):
++            H.validate_cleanup_capture(N,joined,json.dumps(report).encode())
++        self.assertIs(report["resolver"]["pipes_eof"],False)
++
+     def test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes(self):
+-        joined=valid(files=True)
+-        state={"session_verified":True,"reaped":True,"group_empty":True,"exit":0,"pid":42,"pgid":42}
+-        for stream,payload in [("stdout",b"original stdout"),("stderr",b"original stderr")]:
+-            state[stream+"_b64"]=base64.b64encode(payload).decode();state[stream+"_sha256"]=sha(payload)
+-        report={"format":"anyio.native-observation.v1","mode":"resolve","source_head":N.HEAD,"files":joined["files"],"resolver":state}
++        joined,report,calls=self._original_resolution_capture(pipes_eof=True,exit_code=1)
++        self.assertEqual([c for c in calls if c[0]=="drain"],[("drain",600,True)])
++        self.assertIs(report["resolver"]["pipes_eof"],True)
+         encoded=json.dumps(report).encode();self.assertEqual(H.validate_cleanup_capture(N,joined,encoded),sha(encoded))
+-        for key,bad in [("reaped",False),("group_empty",False),("pid",41),("stdout_sha256","f"*64)]:
++        # Fully drained failed resolution may be cleaned; it is never promoted to success.
++        self.assertEqual(report["status"],"PARTIAL_HOLD")
++        for key,bad in [("reaped",False),("group_empty",False),("pid",41),("stdout_sha256","f"*64),
++                        ("pipes_eof",False),("pipes_eof",None),("pipes_eof",1)]:
+             wrong=copy.deepcopy(report);wrong["resolver"][key]=bad
+-            with self.subTest(key=key),self.assertRaises(ValueError):H.validate_cleanup_capture(N,joined,json.dumps(wrong).encode())
++            with self.subTest(key=key,bad=bad),self.assertRaises(ValueError):H.validate_cleanup_capture(N,joined,json.dumps(wrong).encode())
++        wrong=copy.deepcopy(report);del wrong["resolver"]["pipes_eof"]
++        with self.assertRaisesRegex(ValueError,"OWN_RESOLVER_PIPE_EOF_REQUIRED"):
++            H.validate_cleanup_capture(N,joined,json.dumps(wrong).encode())
+         wrong=copy.deepcopy(report);wrong["files"]["requirements.lock"][1]+=1
+         with self.assertRaisesRegex(ValueError,"ORIGINAL_RESOLVER_FILE_JOIN_REQUIRED"):H.validate_cleanup_capture(N,joined,json.dumps(wrong).encode())
+ 
+@@ -265,6 +331,6 @@
+            "selected":selected,
+            "scope":"Local stdlib/model/refusal controls only; no actual remote/native/runtime acceptance, no real subprocess/signal.","remote_operations":0}
+     stamp=("LOCAL_CONTROLS_REPAIRED" if selected else "LOCAL_CONTROLS") if result.wasSuccessful() else "LOCAL_CONTROLS_FAILED"
+-    with (B/(stamp+".json")).open("x",encoding="utf-8") as target:json.dump(proof,target,indent=2)
+-    with (B/(stamp+".log")).open("x",encoding="utf-8") as target:target.write(output)
++    with (OUTPUT/(stamp+".json")).open("x",encoding="utf-8") as target:json.dump(proof,target,indent=2)
++    with (OUTPUT/(stamp+".log")).open("x",encoding="utf-8") as target:target.write(output)
+     raise SystemExit(0 if result.wasSuccessful() else 1)

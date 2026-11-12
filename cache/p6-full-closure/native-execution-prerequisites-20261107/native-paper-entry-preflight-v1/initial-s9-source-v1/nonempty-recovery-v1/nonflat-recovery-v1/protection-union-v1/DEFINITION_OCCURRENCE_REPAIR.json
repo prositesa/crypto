@@ -1,0 +1,17 @@
+{
+  "status": "PRE_MYPY_PROOF_REFUSAL",
+  "script_sha256": "1d208c4bd59d56200b118c031b2538a84acba2bd3495677b6f3c573d0f9965eb",
+  "error": "definitions() assumed unique declaration name; immutable original module intentionally redeclares same top-level names; no Mypy/test/runtime launched",
+  "source_unchanged": true,
+  "next": "Index all repeated declarations by source-order occurrence and require entire declaration sequence union; never collapse to last arbitrary declaration",
+  "actual_repeated_declaration": {
+    "name": "_economic_issued",
+    "shape": "three overload declarations plus original implementation",
+    "lines": [
+      5002,
+      5008,
+      5014,
+      5019
+    ]
+  }
+}

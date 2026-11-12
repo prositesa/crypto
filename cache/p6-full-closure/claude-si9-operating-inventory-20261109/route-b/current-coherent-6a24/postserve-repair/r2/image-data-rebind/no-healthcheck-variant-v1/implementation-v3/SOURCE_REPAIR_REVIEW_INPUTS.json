@@ -1,0 +1,262 @@
+{
+  "schema": "p6-nohc-same-source-repair-review-inputs-v1",
+  "created_utc": "2026-11-12T16:43:52.890049+00:00",
+  "reviewer": "Codex /root/s9_completion",
+  "source_head": "79c78ac1a3c67187a3f61581831f5912e3eb77a7",
+  "source_tree": "bb11e62ac9bd151f780350a3b354bb00682ea3f2",
+  "prior_source": "de332f25ef900472bd7d163cff75cbabdac3097f",
+  "original_base": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "entry_count": 2515,
+  "changed_from_base": [
+    "AGENTS.md",
+    "deploy/router/Dockerfile.si9b-no-healthcheck",
+    "docs/HANDOFF.md",
+    "scripts/deploy/build_si9b_no_healthcheck.py",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py"
+  ],
+  "changed_from_prior": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "scripts/deploy/build_si9b_no_healthcheck.py",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py"
+  ],
+  "base_unchanged_entries": 2510,
+  "prior_unchanged_entries": 2511,
+  "protected_name": "deploy/router/bootstrap.toml",
+  "protected_git_metadata_absent_all_three": true,
+  "protected_physical_access": "NONE",
+  "inputs": {
+    "deploy/router/Dockerfile.si9b-no-healthcheck": {
+      "sha256": "625971b5fed082378ce2251592d54f8c25ebdadf9c69444da355e0fb3ea85f9a",
+      "size": 34,
+      "git_entry": "100644 blob d107243b20640bfa9983131abdf0cf2439436d8b"
+    },
+    "scripts/deploy/build_si9b_no_healthcheck.py": {
+      "sha256": "8e7f4562e634257142643ea335d19c5b2febadd104a8fa76bcfc3f413df8ce90",
+      "size": 41938,
+      "git_entry": "100644 blob 6de5767d5eead487fba58a246c5efafa5a0632d9"
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "sha256": "3cadf8f0f0b6210c11ccc14d6f41a8f6e2a2384facc94ca33b4b797baa8c3e32",
+      "size": 26102,
+      "git_entry": "100644 blob a443a526a0e0737e63139031111ce7ab5f3c3d3a"
+    }
+  },
+  "six_original_reader_pins": {
+    "scripts/linux_gate.py": {
+      "sha256": "19c4bc4742362b5d0d3f6852cfd39ab313c551c5a0ae281e961ffd8a4f1ecb69",
+      "git_entry": "100644 blob a464a54c806c677bff139148fd5943915edaf44e"
+    },
+    "scripts/container_checks.py": {
+      "sha256": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+      "git_entry": "100644 blob 0a912018d95dc832d6abbd1c3bb123c5ffe29094"
+    },
+    "scripts/router_test_image.py": {
+      "sha256": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+      "git_entry": "100644 blob c95d5785ae12550380a34f068bedd23a1fb75ed3"
+    },
+    "scripts/deploy/build_image_context.py": {
+      "sha256": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+      "git_entry": "100644 blob cf25691b677ffd3a15e6291e4051f03660ce76b5"
+    },
+    "scripts/deploy/build_sbox_bootstrap.py": {
+      "sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "git_entry": "100644 blob aa92ac14af91000e36b1213a2322285eb85cb5ca"
+    },
+    "deploy/router/release_manifest.py": {
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "git_entry": "100644 blob ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8"
+    }
+  },
+  "whole_ast_held_product_definitions": [
+    "OwnedDirectory",
+    "_object",
+    "build",
+    "build_argv",
+    "builder_facts",
+    "inspect_image",
+    "main",
+    "require_layers",
+    "require_parent",
+    "require_space",
+    "require_variant",
+    "source_identity"
+  ],
+  "annotation_only_product_definitions": [
+    "_hash",
+    "held_file",
+    "strict_base",
+    "materialize"
+  ],
+  "whole_ast_held_original_test_functions": [
+    "test_all_other_runtime_configuration_is_held",
+    "test_builder_facts_require_actual_supported_single_node",
+    "test_exact_offline_build_has_no_image_execution_or_registry_fallback",
+    "test_failed_build_never_runs_inspect_save_or_acceptance",
+    "test_materialization_copies_exact_graph_not_rootfs",
+    "test_metadata_derivative_refuses_non_healthcheck_change",
+    "test_none_is_exact_not_empty_or_noop",
+    "test_onbuild_refuses_before_any_build",
+    "test_ordered_compressed_layers_are_exact",
+    "test_original_closed_graph_readers_refuse_hostile_archive",
+    "test_original_five_gib_threshold_is_retained",
+    "test_original_owned_file_identity_and_unknown_entries_hold",
+    "test_parent_archive_pin_refuses_before_workspace_or_docker",
+    "test_workspace_never_overwrites_existing_directory"
+  ],
+  "case_count": 62,
+  "selectors": [
+    {
+      "name": "test_onbuild_refuses_before_any_build",
+      "line": 68,
+      "cases": 4
+    },
+    {
+      "name": "test_none_is_exact_not_empty_or_noop",
+      "line": 89,
+      "cases": 6
+    },
+    {
+      "name": "test_all_other_runtime_configuration_is_held",
+      "line": 112,
+      "cases": 9
+    },
+    {
+      "name": "test_metadata_derivative_refuses_non_healthcheck_change",
+      "line": 133,
+      "cases": 7
+    },
+    {
+      "name": "test_original_closed_graph_readers_refuse_hostile_archive",
+      "line": 227,
+      "cases": 5
+    },
+    {
+      "name": "test_parent_archive_pin_refuses_before_workspace_or_docker",
+      "line": 243,
+      "cases": 1
+    },
+    {
+      "name": "test_materialization_copies_exact_graph_not_rootfs",
+      "line": 255,
+      "cases": 1
+    },
+    {
+      "name": "test_original_owned_file_identity_and_unknown_entries_hold",
+      "line": 281,
+      "cases": 3
+    },
+    {
+      "name": "test_workspace_never_overwrites_existing_directory",
+      "line": 297,
+      "cases": 1
+    },
+    {
+      "name": "test_exact_offline_build_has_no_image_execution_or_registry_fallback",
+      "line": 307,
+      "cases": 1
+    },
+    {
+      "name": "test_failed_build_never_runs_inspect_save_or_acceptance",
+      "line": 329,
+      "cases": 1
+    },
+    {
+      "name": "test_command_failure_does_not_expose_output",
+      "line": 353,
+      "cases": 1
+    },
+    {
+      "name": "test_builder_facts_require_actual_supported_single_node",
+      "line": 370,
+      "cases": 5
+    },
+    {
+      "name": "test_ordered_compressed_layers_are_exact",
+      "line": 405,
+      "cases": 4
+    },
+    {
+      "name": "test_full_synthetic_build_uses_actual_readers_and_child_oracle",
+      "line": 430,
+      "cases": 1
+    },
+    {
+      "name": "test_original_five_gib_threshold_is_retained",
+      "line": 489,
+      "cases": 2
+    },
+    {
+      "name": "test_live_noisy_child_is_refused_before_unbounded_capture",
+      "line": 504,
+      "cases": 1
+    },
+    {
+      "name": "test_descendant_retaining_pipes_retires_in_the_original_owner",
+      "line": 518,
+      "cases": 1
+    },
+    {
+      "name": "test_assignment_refusal_never_releases_original_argv",
+      "line": 546,
+      "cases": 1
+    },
+    {
+      "name": "test_live_capture_returns_exact_stdout_bytes",
+      "line": 572,
+      "cases": 1
+    },
+    {
+      "name": "test_dangling_export_link_refuses_before_child_write",
+      "line": 587,
+      "cases": 1
+    },
+    {
+      "name": "test_stream_sink_survives_path_substitution_without_external_write",
+      "line": 605,
+      "cases": 1
+    },
+    {
+      "name": "test_live_stream_writes_only_held_sink_and_enforces_limit",
+      "line": 632,
+      "cases": 3
+    },
+    {
+      "name": "test_export_registration_cannot_adopt_same_byte_replacement",
+      "line": 670,
+      "cases": 1
+    }
+  ],
+  "small_evidence": {
+    "FROZEN_SOURCE.json": {
+      "sha256": "9a5d81d272f0f35d996a4218d3726e5d5fee01245724eea5816a63abbf009424",
+      "size": 3386
+    },
+    "COMMITTED_SOURCE.json": {
+      "sha256": "f5eb89896da28f84e223a0b9d76f75c665ca66c65fd6a748b7d735a565d2210b",
+      "size": 509
+    },
+    "SOURCE_REPAIR_PROOF.json": {
+      "sha256": "172a22c47e6867bbc9c4017ff41eb459e98978a981fe828c7485b8957ca81c40",
+      "size": 3657
+    },
+    "STATIC.json": {
+      "sha256": "103cc1494ed1b872e0fb8272cf09b0bdadeb51c28e827e2de268a45ae15807e8",
+      "size": 4330
+    },
+    "AST_SELECTORS.json": {
+      "sha256": "f1feedf0868c3bbbf28530e1057c6fe515796d93629ecc47433a7cfa365ebb93",
+      "size": 7060
+    },
+    "LOCAL_CONTROL_PLAN.json": {
+      "sha256": "d234acfd8da1e78cebb13322b880f38b89e9edc2839658fe785cb15830bbbcf2",
+      "size": 7178
+    },
+    "PRIMARY_API_SUPPORT.json": {
+      "sha256": "0875292852eddc2819d09b5ec5f8ed1ad0d660b285f7f5d92d5f340a04dd2d4d",
+      "size": 3341
+    }
+  },
+  "runtime": "UNRUN BY REVIEWER",
+  "effects": "No product imports/tests/Docker/actual image read/materialization/router/source edits."
+}

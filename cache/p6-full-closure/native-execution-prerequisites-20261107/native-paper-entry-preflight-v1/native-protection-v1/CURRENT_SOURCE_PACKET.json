@@ -1,0 +1,105 @@
+{
+  "status": "FROZEN_RESIDUAL_REPAIR_SOURCE_REQUIRES_SAME_REVIEW_AND_INTEGRATION_RUNTIME",
+  "source_commit": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+  "branch": "codex/p5-native-paper-protection",
+  "parent_merge": "30de7d666e9653c1c213df3a26a68218d88f989a",
+  "merge_parents": [
+    "f8d3d52ed2e601d1cfe717759e20931516cfa094",
+    "13884aa109eb6c4c7a7218b44980507086ef7119"
+  ],
+  "original_frozen": "74f3eab95fb155eafe51abe885db1b5e41d62db0",
+  "integration_base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "integration_patch_sha256": "7d3cab033b4fba1fa6b95dcd1ff088b54c8f27c6c19a422d711e755f0fa950da",
+  "checks": {
+    "ruff": {
+      "receipt_sha256": "d7db0737ab24ef26a3a610421b7f3fe0d32c8515258a67b3022fa003396d39fe",
+      "count": 19,
+      "exit": 0
+    },
+    "mypy": {
+      "receipt_sha256": "717287cd77395e08dc63ac7477bd128dae8d78eaa82c1ccbd3b038b5f8e66657",
+      "count": 19,
+      "exit": 0
+    }
+  },
+  "proofs": {
+    "SOURCE_PROOF.json": "ebbffdec56d72fae522a91899953335d4537e0077fd0648d6535cac1f31bce9c",
+    "REPAIR_INVERSE_PROOF.json": "35c568e6b4a3ae6cc2cf977756442b759ad127c98c379aa6375b096c83b3a785",
+    "RESIDUAL_SOURCE_PROOF.json": "694e6ab8acbf97e40d14bfcb85f2b9a0a4f4eb18074d04e8c0ee42b8ec528baa",
+    "PR165_MERGE_PROOF.json": "6cfe29f93ff1d1bca5c5f36ebc02bf47a2a7c4beac44d839da42173310ce9d13"
+  },
+  "proposed_files": {
+    "src/trader/risk/native_paper.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "7e8a804c93592bfe6696906cdfea780c2c61a931ef3100965e083098de0c7310"
+    },
+    "src/trader/store/repos/paper.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "296c847c0f8133c7f279e1dd98b55f68f5b59d4d3ee7ed4732cc54075093a23f"
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "aa23126cacf26f37a68310bb1c8e43218bd7d73f6fdd020946dacdeb5ab7cbe3"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098"
+    }
+  },
+  "literal_cases": {
+    "protection": 21,
+    "writer_new": 8,
+    "retained_prior_cases": 25,
+    "new_cases": 4,
+    "runtime": "UNRUN"
+  },
+  "abi": {
+    "census": "NativePaperProtectionCensus(publication_id, checkpoints, pending_primary, unresolved_dispatches)",
+    "read_census": "_read_native_protection_census(writer, *, deadline_ns: int) -> object",
+    "recheck_census": "_recheck_native_protection_census(writer, *, deadline_ns: int) -> object",
+    "origin": "_read_native_protection_origin(writer, publication_id, event_ordinal, *, deadline_ns: int) -> object",
+    "checkpoint": "_read_native_protection_checkpoint(writer, origin, *, deadline_ns: int) -> object",
+    "native_market": "original provider native_source(declaration, actual MarketRuntime) -> actual native Source DATA",
+    "protection": "bind_native_protection(*, clock_bundle, market); require_native_protection(); await protect_primary(publication_id, event_ordinal, *, deadline_ns)"
+  },
+  "remaining": [
+    "Same integrated review disposition for exact residual repair successor",
+    "Claude six-file shared integration; branch alone is not runnable",
+    "Recompose nonflat v5 union against this exact successor (8ba union statics retained only historical)",
+    "Original startup constructor replay deadline wiring",
+    "Genuine filled PRIMARY/receiver and issued-origin transfer/failure positive",
+    "Before-S9/ACTIVE market sequencing",
+    "PartialADD/continuous polling/changed-boot/emergency restart/nonflat/midnight acceptance",
+    "Root-only current qualification/runtime/native/full gates/verified merges/deploy"
+  ],
+  "protected_git_metadata_only": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+  "runtime_executed": false,
+  "time_utc": "2026-11-12T15:09:00.511370+00:00",
+  "source_parents": [
+    "063105efbd72b4960273cc62ceb1be8d2867fbd6"
+  ],
+  "prior_repair_frozen": "8ba16f241c27131a38611abfebe32203955d3132",
+  "prior_patch_sha256": "21668fdabaa13d935bd5e1c535af38cd328e2fbabe6fa206f6a2546f3cf8cb0f",
+  "prior_review_sha256": "3b0ee23da3829a2fb2fadb36d8219828aacf40f93936720b029f2e68b6790d44",
+  "repair_scope": [
+    "Pin imported health callback in actual Store helper completion; remove unrelated risk helper entry.",
+    "Complete same-original-Writer budget checks across new in-memory history loops; checked lexical heap build/drain with original primitive identities."
+  ],
+  "source_push": "PASS after one preserved GitHub Internal Server Error",
+  "PR": {
+    "number": 174,
+    "state": "OPEN",
+    "isDraft": true,
+    "head": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+    "url": "https://github.com/prositesa/crypto/pull/174"
+  },
+  "normal_sync": "end sync pending session30096; prior claim sync LOCK_HELD, no override/mirror success claim"
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "si9b-partial-u1-readonly-diagnosis-v1",
+  "date": "2026-11-12",
+  "owner": "Codex /root/final_train_prepare, Root read-only lease",
+  "status": "BOUNDARY_IDENTIFIED; ORIGINAL_CREATION_AND_ABORT_CAUSE_UNKNOWN; NO_MUTATION_RELEASE",
+  "source": {
+    "file": "../stage1-actual-u0-prepared-9d92eeda/01-setup.rsc",
+    "sha256": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+    "bytes": 15257,
+    "source_head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea"
+  },
+  "observations": {
+    "archived": "USER_U1_INTERFACE_COLLISION.json: current import raised SI9B_IFACE_COLLISION veth-si9b-ws at line5. Its preceding four exact container-name absence checks passed. This attempt stopped before any mutation line.",
+    "veth": "Four declared names/comments/172.31.8.2-.5 addresses/gateway .1, no R flag and zero MACs were observed. These properties are compatible with the declared objects but do not prove their creation origin or exclusive ownership.",
+    "reported_by_root_not_yet_bound_to_raw_archive": ["mount prefix si9b- has zero rows", "env prefix si9b- count is five", "SI9B-filtered script log is empty", "Root sent the exact16 repeated-layout path-count probe; output pending at this note"],
+    "not_inferred": ["The earlier import created these objects", "The earlier import failed at first mount", "A missing log proves no error", "Count five proves the correct environment rows or values", "No R/zero MAC proves exclusive ownership"]
+  },
+  "exact_sequence": [
+    {"lines": "4-8", "operation": "Four role-container names absent, four interface names absent, subnet absent, mount prefix absent, env prefix absent."},
+    {"lines": "9-38", "operation": "Legacy run-dir absent, exact prepared run directory and image-size checks, then prepared layout checks."},
+    {"lines": "39-42", "operation": "Four veth additions."},
+    {"lines": "43-47", "operation": "Five environment additions."},
+    {"lines": "48-63", "operation": "Sixteen repeated exact layout-existence checks; no mutations."},
+    {"line": 64, "operation": "First mount addition", "tuple": {"list": "si9b-ws", "src": "nvme1/test/data/si9b/ws-si", "dst": "/data/si", "mode": "rw"}},
+    {"lines": "64-104", "operation": "Exactly41 mount additions across11 lists."},
+    {"lines": "105-108", "operation": "Four container additions, start-on-boot=no, restart-policy=no; no starts."},
+    {"lines": "109-110", "operation": "Created marker and created-not-started output."}
+  ],
+  "first_unmeasured_boundary": "Conditional on the observed resources coming from this source, the unresolved interval is lines48-63 through the attempt at line64. Counts alone cannot distinguish a repeated-layout refusal, interruption, runtime mount-value refusal, or another earlier execution history. The current line5 collision is independently established and does not identify the previous abort.",
+  "syntax_disposition": {
+    "actual_U0": "User RouterOS7.25 syntax included container/mounts/add list,src,dst,mode; mode completion included rw and ro. Existing actual file/find predicates and dual leading-slash NAME alternatives are already measured. No new broad syntax inventory is needed.",
+    "first_mount": "No source/runtime evidence establishes a syntax defect in line64. Do not guess a slash/property/mode fix. A command-time validation failure before a mount row is created is possible but not proven. Parse-time execution boundaries for this whole braced import are not measured here.",
+    "log_limit": "The narrow empty SI9B script-log filter excludes only matching retained log lines. It does not exclude generic parser/runtime messages, overwritten logs or interruption.",
+    "official_sources": [
+      {"url": "https://help.mikrotik.com/docs/spaces/ROS/pages/328155/Configuration%2BManagement", "meaning": "Official frozen manual documents that from-line and dry-run require verbose import, which executes individual lines. This is not evidence for atomic rollback or permission to bypass the reviewed guards. No verbose/from-line/dry-run import is proposed."},
+      {"url": "https://manual.mikrotik.com/docs/cli-reference/container/mounts/", "version": "7.26; actual7.25 evidence wins", "meaning": "Current official schema lists list/src/dst/mode and rw/ro modes, consistent with actual U0. It does not identify this earlier failure."}
+    ]
+  },
+  "minimal_readonly_discrimination": {
+    "already_in_flight": "Do not resend Root's16path count command. Bind its returned rows to lines48-63 in order; every count must be exactly one. A current failed count identifies a current guard blocker, not necessarily the historic first abort.",
+    "next_single_inventory_block": "{ :foreach v in=[/interface/veth/find where name~\"^veth-si9b-\"] do={ :put (\"V id=\" . [:tostr $v] . \" name=\" . [/interface/veth/get $v name]) }; :foreach e in=[/container/envs/find where list~\"^si9b-\"] do={ :put (\"E id=\" . [:tostr $e] . \" list=\" . [/container/envs/get $e list] . \" key=\" . [/container/envs/get $e key]) }; :foreach c in=[/container/find] do={ :put (\"C id=\" . [:tostr $c] . \" name=\" . [/container/get $c name] . \" interface=\" . [:tostr [/container/get $c interface]] . \" envlists=\" . [:tostr [/container/get $c envlists]] . \" mounts=\" . [:tostr [/container/get $c mountlists]] . \" root=\" . [/container/get $c root-dir] . \" layers=\" . [/container/get $c layer-dir]) } }",
+    "privacy": "Outputs only named identity/configuration fields, never env values, env-current, config-json or full container details. This is a proposed read-only command, not executed by the child.",
+    "expected_env_key_multiset": [["si9b-ws", "ROLE"], ["si9b-wsk", "ROLE"], ["si9b-wsk", "TRADER_VAULT_KEY"], ["si9b-sbox", "ROLE"], ["si9b-sbox", "TRADER_VAULT_KEY"]],
+    "interpretation": "Match exactly four veth IDs/names and five distinct env IDs/list/key pairs; reject extras, duplicates or any current container reference to these resources. Reuse the just-measured veth properties, but recheck the bound IDs immediately before any eventual act. Preserve all original containers' identities/config fields, including trader-vps/test/test2/test3.",
+    "only_if_needed_next": "If all16paths exist and identity rows match, first obtain a scoped generic import-error record or targeted console completion of the exact first mount value where available; do not infer a defect merely because it is unmeasured. Do not broaden to credential-bearing logs or import verbose. An empty result keeps historical cause UNKNOWN."
+  },
+  "finite_partial_recovery_design_NOT_RELEASED": [
+    {
+      "step": 1,
+      "action": "Bind current-state witness",
+      "requirements": "Archive actual16path, stable veth/env IDs, exact allowed properties, zero mount rows, all four role names still absent, and unchanged four pre-existing container identities/configuration. Confirm no container consumes the candidate interfaces/env/mount scopes. Keep original subnet isolation: no bridge/list membership or host address/route newly attaches these veths; use scoped read-only checks if continuity does not already establish this. No whole-router dump."
+    },
+    {
+      "step": 2,
+      "action": "Explicit current resource adoption, not historical attribution",
+      "requirements": "Root may review a narrowly bounded current-object lease under the existing SI9 test authorization only after exact ID/property/no-consumer evidence. Names/comments/counts are insufficient. Preserve existing env rows; keys alone do not qualify their contents. Before any new container references them, require a nonrevealing on-router equality predicate against each source-declared PUBLIC test value, yielding only MATCH/REFUSE/count and never the stored value. No such predicate or mutation is released by this note. Any mismatch/extra/foreign consumer stays HOLD; do not overwrite or remove the object."
+    },
+    {
+      "step": 3,
+      "action": "Prepare one reviewed continuation artifact from immutable c76",
+      "requirements": "Leave original01 bytes untouched. Retain all original container-name, mount-prefix, prepared-layout, legacy-dir, tar-size and isolation guards. Replace only the veth/env ABSENT prerequisites with exact equality to the frozen adopted ID/property/key/public-value witness and no-extra/no-reference checks. Omit only the already-accounted four veth and five env additions at39-47. Do not weaken prefix collisions into skip-if-exists. Bind every expected source path/row and current ID in the new operator artifact; Root owns source proof/review and release. Original135/335 evidence does not silently qualify the amendment."
+    },
+    {
+      "step": 4,
+      "action": "Resume the original unpublished operations without guessed fixes",
+      "requirements": "Only after Root release, the user executes the guarded continuation. Preserve literal mount tuples64-104 and container-add arguments105-108. The first mount is the next mutating boundary and must retain its actual error/output; if it fails, stop, preserve partial state and do not retry. If later work fails, take the same exact current-state inventory before another continuation. No blanket01 re-import, from-line, reset, removal, network changes or production-container changes."
+    },
+    {
+      "step": 5,
+      "action": "Verify exact postconditions and continue original U1",
+      "requirements": "Require exactly41 mount tuples in11 declared lists and four uniquely identified stopped target containers, correct image/root/layers/interface/env/mount mapping and unchanged original four containers. Then perform the original post-extraction continuity/ownership observation and KIT binding under Root. Every future start remains separately HELD for actual target default/override healthcheck disposition. Creation is not acceptance."
+    }
+  ],
+  "mount_list_counts": {"si9b-ws": 3, "si9b-ws3": 3, "si9b-wsxpos": 3, "si9b-v2a": 2, "si9b-v2b": 3, "si9b-v2c": 3, "si9b-v2d": 4, "si9b-fresh": 3, "si9b-sbun": 5, "si9b-sbrw": 6, "si9b-sb": 6},
+  "health_hold": "Retain ../target-healthcheck-disposition-20261112/DISPOSITION.json SHA2562d93b1be252b8476d8f439c433e98153cb47a5c17781290db297ffba313e8a19: no role/probe start before actual target HC/default/effective disposition.",
+  "child_actions": "Read named source/evidence, inspect official documentation, count exact mount source rows, write this note. No source/RSC edit, RouterOS/SSH, test, retry, cleanup, start or deployment."
+}

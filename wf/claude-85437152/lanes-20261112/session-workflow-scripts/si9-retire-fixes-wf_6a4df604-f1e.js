@@ -1,0 +1,34 @@
+export const meta = {
+  name: 'si9-retire-fixes',
+  description: 'Fix the retirement review findings and the SI9 lesson-6 subprocess timeout, then re-review',
+  phases: [
+    { title: 'Fix', detail: 'one implementer in the session worktree, two commits' },
+    { title: 'Review', detail: 'one independent skeptical re-review, read-only' },
+  ],
+}
+const W = 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f'
+const B = 'C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/claude-si9-operating-inventory-20261109'
+const IMPL_SCHEMA = { type: 'object', properties: {
+  commits: { type: 'array', items: { type: 'string' } }, head: { type: 'string' }, fixed: { type: 'array', items: { type: 'string' } },
+  local_checks: { type: 'string' }, pregate: { type: 'string' }, open_items: { type: 'array', items: { type: 'string' } } },
+  required: ['commits', 'head', 'fixed', 'local_checks', 'pregate', 'open_items'] }
+const REVIEW_SCHEMA = { type: 'object', properties: {
+  verdict: { type: 'string', enum: ['PASS', 'BLOCKING'] },
+  findings: { type: 'array', items: { type: 'object', properties: {
+    severity: { type: 'string', enum: ['blocking', 'non-blocking', 'note'] }, file: { type: 'string' }, claim: { type: 'string' }, evidence: { type: 'string' } },
+    required: ['severity', 'file', 'claim', 'evidence'] } } },
+  required: ['verdict', 'findings'] }
+phase('Fix')
+const impl = await agent(`Work ONLY in ${W} on branch claude/p6-si9-init (head b0fb9242c, clean). Local commits only (messages end with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"); no push, branch switch, Docker, ssh, router or linux_gate legs. Tools: C:/Users/NSDAA/CRYPTO/.venv/Scripts/{ruff,mypy,lint-imports}.exe; host pytest with C:/Python314/python.exe -I and site.addsitedir('C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages'), sys.path[:0]=['src','.'], ALWAYS --basetemp=C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/pt-tmp (create it; never inside the worktree), and stage explicit paths only (never git add -A). AGENTS lessons 73-77 and the golden rules in section 1b apply.
+
+READ: the review of the router-role-retire implementation in ${B}/SI9_RETIRE_IMPL_AND_REVIEW.json ("result" JSON: impl + review), Root's ACK ${B}/ROOT_ADV12_FAILURE_DESIGN_ACK.json, and git show b0fb9242c / 2e3a2882d.
+
+COMMIT 1 (retirement hardening; this program deletes on the router, so every point matters): (a) removal progress must never claim 'untouched' when an unlink/rmdir already succeeded: record each successful removal BEFORE any later step that can fail (fsync, finally/FD retirement) and make the laptop report exactly the removed rows and the marker state the router actually observed; an FD_RETIREMENT or fsync failure after successful removals reports them as removed plus the failure word. (b) Phase retire refuses unless the recovery source identity (program sha256 of _ROOT_ROLE_RETIRE and the git head/tree) equals the one recorded in census-report.json. (c) Bind Root's census ACK to a record: phase retire requires an ACK file ${B}/native-adv12-d856-retire/ROOT_CENSUS_ACK.json (written by Root, not by the tool) whose canonical content names the exact census_sha256, run name and program sha256; the CLI --census-sha256 must equal it; missing/mismatched -> refuse before any router contact; document that Root writes it. (d) Ordering: capture the remaining namespace census BEFORE removing the uncertainty marker, and remove the marker only as the very last router step after every other step succeeded within the timer; a TIMER/NAMESPACE refusal must leave the marker in place. (e) Strengthen the static AST fence: forbid os.remove, os.removedirs, shutil.* and any os.open on a layout name outside the existing directory-flag uses (cover module-level code, not only top-level functions); add the uid-check test that runs under any Python version (monkeypatch the version check rather than relying on 3.14.8). Keep everything else (8-entry grammar, literals, copied CLEAN helpers equality, unchanged CLEAN/fence/success path/other cases) byte-identical where not required to change; update tests accordingly, including new tests for (a)-(e).
+
+COMMIT 2 (separate, lesson 6, found by the new pre-gate guard): tests/unit/deploy/test_sbox_health.py around line 545 runs health.sh with subprocess.run(..., capture_output=True, timeout=30), which waits forever when a grandchild holds the pipes. Replace it with the project's bounded-session pattern (read run_bounded in tests/unit/scaffold/test_hypothesis.py and reuse it or an equivalent own-session + killpg-at-bound helper that the project already uses elsewhere; do not import a test module if the project has a support helper); keep the exact same assertions. Check every other ADDED subprocess.run(timeout=...) in the PR166 diff against origin/main (git diff $(git merge-base origin/main HEAD)..HEAD -- tests) and fix them the same way in this commit. If test_sbox_health.py or any changed file is a safe-box MANIFEST file, update its row (lesson 33).
+
+BEFORE FINISHING: ruff/format/mypy on changed files; lint-imports; GIT_OPTIONAL_LOCKS=0 C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py ${W} --base $(git merge-base origin/main HEAD) must be GREEN (it now includes the lesson-6/5/1 guards on added test lines); host tests of the changed files. Report commits, head, what was fixed, checks, the pregate line and open items.`, { label: 'fix:si9-retire', phase: 'Fix', schema: IMPL_SCHEMA })
+if (!impl) return { impl: null }
+phase('Review')
+const review = await agent(`Independent skeptical re-reviewer. READ ONLY in ${W} (GIT_OPTIONAL_LOCKS=0 git show/diff/log and cat only); no Docker, ssh, router, pytest legs. Review git diff b0fb9242c..${impl.head} on claude/p6-si9-init: fixes to a router deletion program (router-role-retire) for findings (a) false 'untouched' progress after real removals, (b) recovery source identity not bound to the census, (c) Root's census ACK not bound to a record, (d) marker removed before the namespace capture under one 2 s timer, (e) weak static AST fence; plus a lesson-6 fix replacing subprocess.run(timeout=) with a bounded own-session runner in tests. Read ${B}/SI9_RETIRE_IMPL_AND_REVIEW.json for the original findings. Verify each finding is actually closed with file:line evidence, that nothing else changed (grammar, literals, CLEAN copy equality, CLEAN/fence/success path), that the new tests would fail on the old code, and that the bounded runner keeps the old assertions and really kills the whole session at the bound. BLOCKING only for concrete defects; otherwise PASS with notes.`, { label: 'review:si9-retire-fixes', phase: 'Review', schema: REVIEW_SCHEMA })
+return { impl, review }

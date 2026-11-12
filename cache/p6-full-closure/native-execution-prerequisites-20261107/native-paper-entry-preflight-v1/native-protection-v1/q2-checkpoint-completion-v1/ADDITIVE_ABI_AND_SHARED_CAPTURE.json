@@ -1,0 +1,54 @@
+{
+  "status": "ADDITIVE_SOURCE_ABI_STATIC_ONLY",
+  "shared_basis": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "shared_file": "src/trader/store/repos/paper.py",
+  "shared_original_sha256": "12ca00058be230c5222d95ff1254b315530646cf9a616b25632084680d92b66f",
+  "shared_patch_sha256": "b0f0ac069055b07db426b3b2ff3ee94da166d31bc67c8f0c17d0cf62ed527fd9",
+  "patch_applied": false,
+  "owned_source_sha256": "38dc52fe04296a4a92cb495a3a4d5e6af5328b7436e6e18bad06ac86e6d35f7c",
+  "contracts": {
+    "ProtectionCheckpointClosure": {
+      "origin": "PaperProtectionOrigin",
+      "checkpoint_event_id": "str",
+      "checkpoint_sequence": "int",
+      "checkpoint_audit_sequence": "int",
+      "source_publication_id": "str",
+      "saved": "PaperSaved",
+      "cover_json": "bytes",
+      "rule": "Literal['PROTECTION_CHECKPOINT_VERIFIED', 'PROTECTION_CHECKPOINT_FLAT']",
+      "trade_id": "str"
+    },
+    "ProtectionCheckpointDeliveryData": {
+      "delivery": "object",
+      "scope": "VenueScope",
+      "saved": "PaperSaved",
+      "event_ordinal": "int",
+      "received_event_json": "bytes",
+      "deadline_ns": "int"
+    },
+    "ProtectionDeliveryConsumption": {
+      "scope": "VenueScope",
+      "transition_event_id": "str",
+      "event_ordinal": "int",
+      "received_event_json": "bytes",
+      "dispatch_key": "DispatchKey",
+      "trade_id": "str",
+      "checkpoint_event_id": "str",
+      "processing_saved": "PaperSaved",
+      "delivery": "object",
+      "deadline_ns": "int"
+    },
+    "check_checkpoint_closure": "def check_checkpoint_closure(paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent, rule: str, saved: PaperSaved) -> None:",
+    "checkpoint_completion_candidate": "def checkpoint_completion_candidate(paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent, captured: object) -> ProtectionCheckpointClosure | None:",
+    "check_delivery_consumption_owner": "def check_delivery_consumption_owner(paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent, record: DispatchRecord, saved: PaperSaved, event_ordinal: int) -> None:",
+    "checkpoint_consumption_candidate": "def checkpoint_consumption_candidate(paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent, captured: object) -> ProtectionDeliveryConsumption | None:"
+  },
+  "dependency_note": "OrderEffect reserved for historical split; helpers not yet used by original callback. Defining capture is made once with original Store module completion, never captured dynamically at first use.",
+  "remaining": [
+    "Current coordinated H1-H5 baseline then historical versus pending split",
+    "Original Store checkpoint FULL callback capture and implementation by Claude",
+    "Original terminal Source accessor and returned-capture predicate by Root/Claude",
+    "Genuine filled PRIMARY completion/replay/cursor positive and negative tests; current DATA15 UNRUN",
+    "Current complete graph and authoritative native gates"
+  ]
+}

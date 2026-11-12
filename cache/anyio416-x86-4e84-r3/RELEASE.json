@@ -1,0 +1,42 @@
+{
+  "time": "2026-11-12T13:01:08.287261+00:00",
+  "operation": "R3 original complete lock.py resolution after actual failed DEV scope now resolves all57 held pins; R1/R2 and unknown original refusal cause preserved",
+  "argv": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "/input/scripts/lock.py",
+    "--root",
+    "/input",
+    "resolve",
+    "--arch",
+    "x86_64",
+    "--python",
+    "/opt/venv/bin/python",
+    "--hold-from",
+    "/input/requirements-dev.lock",
+    "--change-pin",
+    "anyio==4.16.0",
+    "--change-pin-sha256",
+    "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    "--uploaded-prior-to",
+    "2026-11-09T00:00:00Z",
+    "--image",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "--out",
+    "/output/resolution.json"
+  ],
+  "test_receipt": "bce39ad7a498627047afe686d08e0e6e6d7f8ed5948661f045bc21f3b517540a",
+  "scope": "No install, no target adoption, no router/ARM, all other versions and wheel hashes held by original resolver",
+  "bound_seconds": 600,
+  "previous_failed_resolution": "10f786489af8876dbe2aa4f7866ce9094f9f67d5c7a9f7867ade8b2c79eb6979",
+  "failed_dev_diagnostic_join": "974dcba9419c903efe3a54940f39be3f5fdcad1491033359f016f026bf03acb6",
+  "network_proof_sha256": "d5816fdeb51c476b34966d47f8ee7c39c9cdf2a8b767e489fe27ddf54c792148",
+  "network_options": [
+    "--dns=8.8.8.8",
+    "--add-host",
+    "pypi.org:151.101.0.223"
+  ],
+  "network_expiry": "2026-11-12T16:51:23.039157+00:00",
+  "cleanup": "Only created exact Docker ID after terminal state; all local inputs/evidence retained"
+}

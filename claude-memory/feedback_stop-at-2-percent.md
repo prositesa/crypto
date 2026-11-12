@@ -1,16 +1,28 @@
 ---
 name: feedback_stop-at-2-percent
-description: "At 98% weekly used: stop all work, write a wrap-up, tell Codex in HANDOFF that Claude hit the limit and he continues everything alone, with that wrap-up"
+description: "Weekly quota: agents at full speed; at 98% of the all-models window hand EVERYTHING to Codex in one HANDOFF entry and stop all work (user 2026-11-12, HANDOVER-AT-98-20261112)"
 metadata:
   node_type: memory
   type: feedback
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-10T00:20:00.000Z
+  modified: 2026-11-12T11:00:18.541Z
 ---
 
 User 2026-10-31: «لما يبقى من رصيدك الأسبوعي ٢ بالميه فقط وقف كل شي وسو ورابين وتسليم واضح وضوح الشمس لكوديكس مع برومبت واضح لكوديكس عشان مايعيد الفحوصات».
-User 2026-11-04: threshold 99%. User 2026-11-10 (supersedes both): «بما تكون ٩٨٪ من الحد الأسبوعي وقف كل شغلك وسو وراب اب وعلم كوديكس انك وصلت حد الاستهلاك وهو يكمل كل شي من حاله وعطه الوارب اب اللي سويته».
+User 2026-11-04: threshold 99%. User 2026-11-10: threshold 98% («بما تكون ٩٨٪ من الحد الأسبوعي وقف كل شغلك وسو وراب اب وعلم كوديكس...»).
+User 2026-11-12 (latest, supersedes the threshold): asked whether to slow the agent lanes down, he answered «كمل نبهني على ٩٩٪» (readme-answers ALERT99-20261112).
 
-**Why:** work must not stop mid-way without a precise handover; Codex continues ALL of Claude's open work on his own and must reuse every passed check instead of re-running it (quota and time).
+**Why:** he wants the quota spent on agents at full speed («احرق ام الكريديت بالوكلاء»), but work must not stop mid-way without a precise handover; Codex continues ALL of Claude's open work alone and must reuse every passed check instead of re-running it.
 
-**How to apply:** check get_usage after every step; at 98% weekly used: stop launching agents/workflows/gates (stop running ones only if they would spend more quota), commit what is finished (nothing half-written uncommitted; push branches), then write ONE wrap-up: in docs/HANDOFF.md a 'TO CODEX ... CLAUDE AT WEEKLY LIMIT, CODEX CONTINUES ALL' entry naming every open Claude item (branch, PR heads, frozen worktrees, which gates/router runs PASSED on which exact tree so they are not repeated, what failed and why, running agents' outputs and where they land, the exact next command), plus the board rows reassigned to Codex; give the same wrap-up to the user in Arabic. The weekly quota resets each Thursday ~07:00 UTC; after a reset continue normally. Related: [[feedback_lean-agent-use]], [[project_pr-workflow]].
+**How to apply:** do not slow agents down to save quota. Check get_usage on every wake-up; there are two weekly windows (Fable and all models), and the alert fires when either reaches 99%: push notification plus a short Arabic message. Then stop launching agents, commit and push what is finished, write ONE wrap-up in docs/HANDOFF.md ('TO CODEX ... CLAUDE AT WEEKLY LIMIT, CODEX CONTINUES ALL': every open item, branch, PR head, frozen worktree, which checks PASSED on which exact tree, what failed and why, where running agents' outputs land, the exact next command), reassign the board rows, and wait for the user's word. The weekly quota resets each Thursday ~07:00 UTC. Related: [[feedback_lean-agent-use]], [[project_pr-workflow]].
+
+User 2026-11-12 (later, after using a free quota reset; readme-answers FABLE99-TO-OPUS-20261112): «يوم يوصل فيبل ٩٩٪ غير كل الايجنتات إلى opus 5.5 ألترا كود». When the weekly FABLE window nears 99%: alert him, then move every agent lane to Opus 5.5 and keep working through workflows; do not stop. The stop-and-wrap-up applies only when the weekly ALL-MODELS window reaches 99%.
+Mechanics measured that day: the workflow resume cache is a prefix and the model is part of its key, so a model switch must not use resume. Use the generator that embeds finished agents' results by label and runs only unfinished labels on the new model (session scratchpad gen_switch.py; keep a copy with the lane scripts). The coordinating session cannot change its own model (set_session_model refuses the calling session): the user picks the model in the app's model menu. Start the switch a little before 99% because the switch itself spends the same quota.
+
+User 2026-11-12 (readme-answers NO-HANDOVER-NOW-20261112): «لاتسلم كوديكس شي الحين كمل واحفظ وسجل كل شغلك». Do not hand work to Codex unless he says so; keep every lane and lease, keep working, and save and record everything continuously (push each finished piece, refresh .cache/claude-85437152/lanes-20261112/LANES_STATE.json and the HANDOFF record entry, which is a record and not a handover).
+
+User 2026-11-12 (readme-answers RESET-AT-99-20261112): «عندي ريسيت مجاني لاتخاف قلس استعمله على ٩٩٪». At 99% of the all-models window: alert him and refresh the HANDOFF record, but do NOT stop the agent lanes; he applies his free reset.
+
+User 2026-11-12 (LATEST, readme-answers HANDOVER-AT-98-20261112, supersedes RESET-AT-99 and ends NO-HANDOVER-NOW at that point): «لما توصل ٩٨٪ سلم كل شي سويته لكوديكس ووقف كل شي وصلت له». At 98% of the weekly all-models window: write ONE handover entry in docs/HANDOFF.md (every lane and branch, the PRIMARY receiver branch and its leases, design rounds, measurements with receipts, open questions, exact next step of each item), push what is finished, then stop every workflow, Docker leg and background job, and stop. Check usage often as it nears 98% (about 21%/hour with all lanes running).
+
+User 2026-11-13 (readme-answers SAVE-EVERY-LETTER-20261113): «لازم ماينعاد كل شي سويته تحفظه كل حرف». Before the handover stop, put EVERY piece of work on GitHub so nothing is redone: every commit on a claude/* branch (diagnostic or superseded ones under names that say so), the lanes record branch with agent results and cut-off WIP, design/decision files, receipts and the run logs copied from frozen worktrees into the canonical .cache (worktree .cache does not sync), workflow scripts copied into _wf (the session folder does not sync), memory; then run sync_state.py sync and name every location in the handover entry.

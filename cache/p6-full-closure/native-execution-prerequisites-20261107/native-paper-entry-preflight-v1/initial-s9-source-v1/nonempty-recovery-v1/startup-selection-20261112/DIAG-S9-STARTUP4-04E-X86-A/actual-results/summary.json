@@ -1,0 +1,64 @@
+{
+ "label": "DIAG-S9-STARTUP4-04E-X86-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_startup_selector_retains_writer_until_original_quiescence"
+ ],
+ "started_utc": "2026-11-12T12:28:33.685458+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 275784,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 96.2,
+   "tail": "{\"files\": 2566, \"directories\": 203, \"skipped\": 1}",
+   "files": 2566,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 9.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 131.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]",
+      "kind": "failed",
+      "fingerprint": "ebf7e3e83e3bee13f8f24693287ed0def828a9457ee0264105cb8e2a5ab54baa",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT",
+       "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5413278361,\"events\":[[\"DRAIN\",\"START\",134369106338688,1008270],[\"BOOTSTRAP\",\"START\",134369106338688,3885177989],[\"FUNDING_REFRESH\",\"START\",134369106338688,3932544521],[\"OWNED_POINT\",\"START\",134369106338688,3932879909],[\"OWNED_POINT\",\"RETURN\",134369106338688,3933789376],[\"HISTORY_IO"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_startup_selector_retains_writer_until_original_quiescence",
+      "kind": "failed",
+      "fingerprint": "83ff7bb5b422fd2c0d4abcde60caf49e91c3d668c0f2da87d4d3ea9564782e85",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",
+       "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":3293691958,\"events\":[[\"DRAIN\",\"START\",134369106338688,64560045],[\"BOOTSTRAP\",\"START\",134369106338688,3173108716],[\"FUNDING_REFRESH\",\"START\",134369106338688,3290873471],[\"OWNED_POINT\",\"START\",134369106338688,3291142532]],\"point\":{\"grade\":\"MATCHED_ORIGINAL_FAILED_FRAME\",\"thread\":1343"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

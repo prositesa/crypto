@@ -1,0 +1,146 @@
+{
+  "base": "f9d607fc0dc15fea2d7f17c4ee17afb86914f405",
+  "proof": {
+    "scripts/linux_gate.py": {
+      "changed_existing": [
+        "RouterJob",
+        "job_document",
+        "load_job",
+        "_router_root_control",
+        "root_control_findings",
+        "_parser",
+        "_router_job_of"
+      ],
+      "added": [
+        "_DerivativeControl",
+        "_derivative_control",
+        "_si9b_derivative_inputs",
+        "_read_si9b_derivative_inputs",
+        "_derivative_findings"
+      ],
+      "unchanged_existing": 257
+    },
+    "scripts/linux_si9_root_control.py": {
+      "changed_existing": [
+        "main"
+      ],
+      "added": [
+        "_derivative_canonical",
+        "_derivative_id",
+        "_derivative_identity",
+        "derivative_inputs",
+        "derivative_context",
+        "_derivative_live",
+        "_derivative_hash",
+        "_DerivativeFiles",
+        "_derivative_sources",
+        "_derivative_source_hashes",
+        "_derivative_child",
+        "_derivative_data",
+        "_derivative_output",
+        "_derivative_builder_valid",
+        "_derivative_output_valid",
+        "derivative_findings",
+        "_derivative_parent",
+        "_derivative_fork_entry",
+        "run_derivative"
+      ],
+      "unchanged_existing": 53
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "changed_existing": [],
+      "added": [
+        "test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path",
+        "test_derivative_inputs_never_expand_another_job",
+        "test_derivative_requires_inputs_and_refuses_legacy_acceptance",
+        "test_derivative_local_symlink_is_refused_before_open",
+        "test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest",
+        "test_derivative_judge_rechecks_current_public_source"
+      ],
+      "unchanged_existing": 150
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "changed_existing": [],
+      "added": [
+        "derivative_fixture",
+        "test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance",
+        "test_derivative_inputs_refuse_open_or_nonphysical_data",
+        "test_derivative_judge_refuses_each_changed_join",
+        "test_derivative_destination_joins_run_inode_and_root_input",
+        "test_derivative_held_files_reject_replacement_and_never_delete_it",
+        "test_derivative_final_read_keeps_the_original_expired_kernel_timer",
+        "test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess"
+      ],
+      "unchanged_existing": 74
+    }
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_inputs_never_expand_another_job",
+      "cases": 6,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_requires_inputs_and_refuses_legacy_acceptance",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_local_symlink_is_refused_before_open",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_judge_rechecks_current_public_source",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_inputs_refuse_open_or_nonphysical_data",
+      "cases": 7,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_judge_refuses_each_changed_join",
+      "cases": 16,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_destination_joins_run_inode_and_root_input",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_held_files_reject_replacement_and_never_delete_it",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_final_read_keeps_the_original_expired_kernel_timer",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess",
+      "cases": 1,
+      "status": "UNRUN"
+    }
+  ],
+  "new_cases": 39,
+  "collector_note": "An initial nonexecuting collector used literal_eval on parameter payloads containing stat constants and failed before writing any proof. Corrected collector counts literal AST list elements, never evaluates payloads/imports."
+}

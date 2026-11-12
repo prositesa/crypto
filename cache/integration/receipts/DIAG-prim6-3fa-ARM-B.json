@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-s0f",
+ "label": "DIAG-prim6-3fa-ARM-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-prim6-3fa-ARM-B",
+  "--",
+  "-v",
+  "tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-12T19:33:13Z",
+  "head": "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0",
+  "tree": "95ff05281ea60f81fdaf75862199aedd4e3886d9",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "5c86ef8e98300e209cf6936f79f7521eed250b4afeecb27f0cdb13e63c5202e8"
+ },
+ "after": {
+  "utc": "2026-11-12T19:36:25Z",
+  "head": "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0",
+  "tree": "95ff05281ea60f81fdaf75862199aedd4e3886d9",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "5c86ef8e98300e209cf6936f79f7521eed250b4afeecb27f0cdb13e63c5202e8"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "  - new pytest failed in leg B: tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion]",
+  "RED DIAG-prim6-3fa-ARM-B: router pytest-B: 7 strict finding(s); pytest-B {'failed': 6}; .cache/linux-gate/DIAG-prim6-3fa-ARM-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-startup-failed2-6d40-x86",
+ "label": "DIAG-STARTUP-FAILED2-6D40-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-STARTUP-FAILED2-6D40-X86-A",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_startup_selector_retains_writer_until_original_quiescence"
+ ],
+ "before": {
+  "utc": "2026-11-12T14:05:37Z",
+  "head": "6d40ccd186413e6744002ca1bde59da0c3d54069",
+  "tree": "f05b86fc7b8ef3f59990c9a805908b1d9be96636",
+  "status_porcelain": [],
+  "tracked_files": 2568,
+  "tracked_index_sha256": "90e45e0aa6cd050d3fa6fba0227eefc6099647c7c8101f13be65cbb9dbb835ff"
+ },
+ "after": {
+  "utc": "2026-11-12T14:08:59Z",
+  "head": "6d40ccd186413e6744002ca1bde59da0c3d54069",
+  "tree": "f05b86fc7b8ef3f59990c9a805908b1d9be96636",
+  "status_porcelain": [],
+  "tracked_files": 2568,
+  "tracked_index_sha256": "90e45e0aa6cd050d3fa6fba0227eefc6099647c7c8101f13be65cbb9dbb835ff"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-STARTUP-FAILED2-6D40-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

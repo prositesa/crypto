@@ -1,0 +1,128 @@
+{
+  "format": "si9.transport.same-residual.identity.v1",
+  "head": "ea422bc04611e80348d08a5cd76aeffbcb14367e",
+  "tree": "8b8d48d5a6e8a274d60d1bb64c79fcd23f53dd22",
+  "frozen_packet_sha256": "f85853e8d092ac102970417340b2a5e6463c3a470e3bd4e8a325c6fc70301f08",
+  "metadata_entries": 2515,
+  "protected_name": "ABSENT by Git metadata; no physical access",
+  "inputs": [
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+      "size": 378825,
+      "git_entry": "100644 blob 3969fb8fc0171818b42503651101d80bdb8ddeb6",
+      "physical_author_bytes_held": true,
+      "old_byte_held": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "e4c9ff862c6da73c81055f85026644c0fbe999201820cd62afa8b30ccbc2c1f2",
+      "size": 121720,
+      "git_entry": "100644 blob 160777e0c9aa5c5ba9d67d4dcfd7aa2158043fdb",
+      "physical_author_bytes_held": true,
+      "old_byte_held": false
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "sha256": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+      "size": 148646,
+      "git_entry": "100644 blob 31f8c477c89ab352d103b374c759336c7eaee45d",
+      "physical_author_bytes_held": true,
+      "old_byte_held": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "sha256": "1ea89b0a9378922b6f671539ab772fbf6a121b88be81fd9556b58dd36a130798",
+      "size": 77055,
+      "git_entry": "100644 blob dfb32dedcc7efe17c3bbfd932817309cb1a1ca7e",
+      "physical_author_bytes_held": true,
+      "old_byte_held": false
+    }
+  ],
+  "only_non_doc_changes": [
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py"
+  ],
+  "whole_source_AST_inverse": true,
+  "whole_test_AST_inverse": true,
+  "retained_top_level_source_definitions": 71,
+  "original_retire_AST_held": true,
+  "retained_top_level_test_definitions": 82,
+  "added_test_fixture_and_functions": [
+    "actual_derivative_output",
+    "test_derivative_cleanup_failure_preserves_original_error_and_never_retries",
+    "test_derivative_failed_body_retires_actual_original_child",
+    "test_derivative_output_reads_actual_held_bytes_and_receipt",
+    "test_derivative_output_refuses_actual_custody_or_receipt_change",
+    "test_derivative_output_rejects_replacement_after_actual_hash",
+    "test_derivative_terminal_decision_follows_actual_non_timer_closes"
+  ],
+  "new_controls": [
+    {
+      "name": "test_derivative_output_reads_actual_held_bytes_and_receipt",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "name": "test_derivative_output_refuses_actual_custody_or_receipt_change",
+      "cases": 6,
+      "status": "UNRUN"
+    },
+    {
+      "name": "test_derivative_output_rejects_replacement_after_actual_hash",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "name": "test_derivative_terminal_decision_follows_actual_non_timer_closes",
+      "cases": 2,
+      "status": "UNRUN"
+    },
+    {
+      "name": "test_derivative_cleanup_failure_preserves_original_error_and_never_retries",
+      "cases": 4,
+      "status": "UNRUN"
+    },
+    {
+      "name": "test_derivative_failed_body_retires_actual_original_child",
+      "cases": 1,
+      "status": "UNRUN"
+    }
+  ],
+  "new_cases": 15,
+  "prior39": "original AST held; UNRUN retained",
+  "total54": "UNRUN",
+  "supplier_inputs_held": [
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "sha256": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+      "held": true
+    },
+    {
+      "path": "scripts/container_checks.py",
+      "sha256": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+      "held": true
+    },
+    {
+      "path": "scripts/router_test_image.py",
+      "sha256": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+      "held": true
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "sha256": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+      "held": true
+    },
+    {
+      "path": "scripts/deploy/build_sbox_bootstrap.py",
+      "sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "held": true
+    },
+    {
+      "path": "deploy/router/release_manifest.py",
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "held": true
+    }
+  ],
+  "no_product_import_or_runtime": true
+}

@@ -1,0 +1,27 @@
+{
+  "inputs": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": "1c54b3cd9a74a13f24a8fd88a9d58f0800347be6553f30aae42788e56f9cec0e"
+  },
+  "old_source": "05d9cc60d360168b2c1d08042c838f3f646d69f1",
+  "review_sha256": "297eac45fb269c657b1bb167bfb1340c3870be7ca75db0d6fbf6662f5bba36dc",
+  "ast": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": {
+      "changed_original": [
+        "Budget",
+        "held_file"
+      ],
+      "added": [],
+      "other_original_AST_exact": true
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "changed_original": [],
+      "added": [
+        "test_real_fifo_refuses_at_nonblocking_open_shape_and_closes_original_fd",
+        "test_real_timer_expiry_after_body_check_refuses_success_after_retirement"
+      ],
+      "other_original_AST_exact": true
+    }
+  },
+  "runtime": "UNRUN"
+}

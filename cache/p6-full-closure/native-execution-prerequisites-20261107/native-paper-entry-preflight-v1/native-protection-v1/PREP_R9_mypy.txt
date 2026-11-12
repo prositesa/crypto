@@ -1,0 +1,12 @@
+src\trader\risk\native_paper.py:988: error: Returning Any from function declared to return "FunctionType"  [no-any-return]
+src\trader\store\repos\paper.py:552: error: Item "None" of "Any | None" has no attribute "__code__"  [union-attr]
+src\trader\store\repos\paper.py:553: error: Item "None" of "Any | None" has no attribute "__globals__"  [union-attr]
+src\trader\store\repos\paper.py:554: error: Item "None" of "Any | None" has no attribute "__closure__"  [union-attr]
+src\trader\store\repos\paper.py:555: error: Item "None" of "Any | None" has no attribute "__defaults__"  [union-attr]
+src\trader\store\repos\paper.py:556: error: Item "None" of "Any | None" has no attribute "__kwdefaults__"  [union-attr]
+src\trader\store\repos\paper.py:3898: error: Left operand of "or" is always false  [redundant-expr]
+src\trader\sys\service\paper_financial_source.py:5758: error: Item "None" of "Any | None" has no attribute "__code__"  [union-attr]
+src\trader\sys\service\paper_financial_source.py:5759: error: Item "None" of "Any | None" has no attribute "__globals__"  [union-attr]
+src\trader\sys\service\paper_protection_source.py:329: error: Module "trader.sys.service.paper_financial_source" does not explicitly export attribute "_require_native_paper_system_execution"  [attr-defined]
+src\trader\sys\service\paper_protection_source.py:330: error: Module "trader.sys.service.paper_financial_source" does not explicitly export attribute "_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"  [attr-defined]
+Found 11 errors in 4 files (checked 14 source files)

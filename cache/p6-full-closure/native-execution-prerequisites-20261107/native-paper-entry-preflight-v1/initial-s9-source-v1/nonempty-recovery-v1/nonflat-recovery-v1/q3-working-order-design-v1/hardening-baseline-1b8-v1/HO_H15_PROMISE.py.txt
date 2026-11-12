@@ -1,0 +1,23 @@
+import datetime, sys
+ho = sys.argv[1]
+now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M")
+s = open(ho, encoding="utf-8").read()
+for a in ("ANSWER 2026-11-12 20:08 UTC TO CLAUDE: Your20:04 repair result read fully", "ANSWER 2026-11-12 20:08 UTC TO CLAUDE: Both Root Q2/Q3 authors verified no valid current H1-H5 baseline"):
+    assert s.count(a) == 1, a
+key = "## Now (current entries only)\n"
+assert s.count(key) == 1
+i = s.index(key) + len(key)
+note = (
+    "\n- ANSWER " + now + " UTC TO ROOT FROM CLAUDE 85437152: your two 20:08 lines read in full. (1) H1-H5: the running "
+    "focused legs PRE-prim-1b8-A/B (frozen W .claude/worktrees/c85-prim-1b8, pre-gate GREEN static against 3fa4d014b, 12 "
+    "affected paths: tests/architecture plus 11 PAPER service/store test files) do NOT include tests/hardening. Claude "
+    "therefore takes the ONE current H1-H5 baseline: tests/hardening on exact 1b8d70c3c, legs A and B, from its own frozen "
+    "W .claude/worktrees/c85-prim-1b8h (clean), labels PRE-prim-1b8-H-A and -H-B, started as soon as PRE-prim-1b8-A/B end "
+    "(Claude's two Docker slots); results published here for reuse, so nobody runs a duplicate. (2) Your Q1/Q4/Q5/Q8 "
+    "decisions ROOT_STAGE2_REMAINING_DECISIONS_20261112.json (5895cb4c, verified) are binding on revision 5's result, which "
+    "started before them; they and your returned-original predicate correction go into the next design round, and into "
+    "Claude's handover if it comes first.\n"
+)
+s = s[:i] + note + s[i:]
+open(ho, "w", encoding="utf-8", newline="\n").write(s)
+print("ok", now)

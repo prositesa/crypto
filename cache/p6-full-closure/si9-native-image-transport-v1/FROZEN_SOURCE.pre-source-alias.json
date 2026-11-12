@@ -1,0 +1,139 @@
+{
+  "format": "si9.native-image-transport.source.v1",
+  "head": "60e0896b13fae89bb21b88bd97d6e6f29c2a4b03",
+  "tree": "a4ea569f29143c5a738dd2053cbf563ecf89e321",
+  "branch": "codex/p6-si9-native-image-transport",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-si9-native-image-transport",
+  "parents": [
+    "5345e3b35e4889b2d306df780dfe495978e0a531"
+  ],
+  "original_route_b": "Existing prepare/observe/retire schemas/oracles and135assertions unchanged, Q7 HOLD persists before role starts",
+  "reporting_supplier": "007e4ba37917227ce4703787a4f39868f33004d2",
+  "builder_supplier": "ea89db6b6e3a126696b842ac011e70bf0e005450",
+  "supplier_builder66": "RETAINED Root actual PASS66 archive8f8b18d821ce423ce227179bffb5c6cff6557752302c1271b0b55d5601809356; not rerun here",
+  "tracked_count": 2515,
+  "tracked_metadata_sha256": "26388ce4f0ea46542829253cef6c3af3386135dfacbf708cd934dbf438969a7a",
+  "protected_name": {
+    "name": "deploy/router/bootstrap.toml",
+    "metadata_status": "ABSENT",
+    "physical_access": false
+  },
+  "source_files": {
+    "scripts/linux_gate.py": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+    "scripts/linux_si9_root_control.py": "6a71b4962619543aa6c0322b9e2046716d2859468cbfb1242cde6511416f615f",
+    "tests/unit/scaffold/test_linux_gate_router.py": "10bf6150031f982f11c332fcd74d2726de483afe2ac3a65dae150bb82ed109e2",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "290cedb23166db4e7a705efff4a8cd897baa9bb0025ff7f183319535c345bfaa"
+  },
+  "source_proof_sha256": "93a61911e2ee9b650ff55882ae996e83474152b4319c6a7258f9467812b7770b",
+  "patch_sha256": "407a9f1c447a344e158cecf295fa4e35c19893384709fee62a651ac3aeeb1d91",
+  "new_controls": [
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_inputs_never_expand_another_job",
+      "cases": 6,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_requires_inputs_and_refuses_legacy_acceptance",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_local_symlink_is_refused_before_open",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_derivative_judge_rechecks_current_public_source",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_inputs_refuse_open_or_nonphysical_data",
+      "cases": 7,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_judge_refuses_each_changed_join",
+      "cases": 16,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_destination_joins_run_inode_and_root_input",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_held_files_reject_replacement_and_never_delete_it",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_final_read_keeps_the_original_expired_kernel_timer",
+      "cases": 1,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess",
+      "cases": 1,
+      "status": "UNRUN"
+    }
+  ],
+  "new_literal_case_count": 39,
+  "runtime": "UNRUN",
+  "review": "PENDING integrated source review",
+  "current_pregate": "PENDING Root current default affected qualification",
+  "source_inputs": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f0dc5b7f82b84fcb4b39f0d6a0b85a618ba1150a6fffcbb1090302ed56b12346",
+    "scripts/container_checks.py": "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f",
+    "scripts/router_test_image.py": "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f",
+    "scripts/deploy/build_image_context.py": "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "source_inputs_canonical_sha256": "b143df585a697ac91105070157ce0730cba668986e6e321fd1bcc44adde2737f",
+  "original_physical_budget_seconds": 600,
+  "output": "/data/si9b-nohc-<32hex from original run name/ID5 and canonical input SHA>; retained outside scratch, never deleted by this operation",
+  "required_root_input": {
+    "format": "linux-gate.si9b-image-derivative-inputs.v1",
+    "exact_keys": [
+      "format",
+      "observation_sha256",
+      "source_inputs",
+      "data_id5",
+      "xfer_id9",
+      "parent_id9"
+    ],
+    "must_be_canonical_ascii_json": true,
+    "authority": "Root supplies accepted original observation/input under existing governed release; old capture does not prove current state. Worker rechecks actual nofollow FD IDs/bytes before and after."
+  },
+  "proposed_governed_command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "A",
+    "--root-control",
+    "si9b-nohc-build",
+    "--si9b-derivative-inputs",
+    "<Root accepted canonical public input JSON>",
+    "--label",
+    "<Root owned label>"
+  ],
+  "command_status": "PROPOSAL ONLY; original qualification/source-receipt/owner wrapper must release; no image/runtime command executed"
+}

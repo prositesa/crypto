@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-s0g",
+ "label": "DIAG-mem-3fa-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-mem-3fa-A",
+  "--",
+  "-vv",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]"
+ ],
+ "before": {
+  "utc": "2026-11-12T19:33:39Z",
+  "head": "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0",
+  "tree": "95ff05281ea60f81fdaf75862199aedd4e3886d9",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "5c86ef8e98300e209cf6936f79f7521eed250b4afeecb27f0cdb13e63c5202e8"
+ },
+ "after": {
+  "utc": "2026-11-12T19:38:26Z",
+  "head": "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0",
+  "tree": "95ff05281ea60f81fdaf75862199aedd4e3886d9",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "5c86ef8e98300e209cf6936f79f7521eed250b4afeecb27f0cdb13e63c5202e8"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]",
+  "RED DIAG-mem-3fa-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

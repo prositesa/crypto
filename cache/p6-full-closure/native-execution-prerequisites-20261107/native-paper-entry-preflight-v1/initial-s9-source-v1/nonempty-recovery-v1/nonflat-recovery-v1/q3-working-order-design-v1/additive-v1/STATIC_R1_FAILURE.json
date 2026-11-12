@@ -1,0 +1,15 @@
+{
+  "tool": "ruff check",
+  "exit": 1,
+  "source_sha256": {
+    "src/trader/sys/service/paper_recovery.py": "c8f2ad42e6ef0d481b7cb03ba3513bc51ab3c7a09884f88de759fb20a16b3a63",
+    "tests/unit/service/test_native_paper_nonflat_recovery.py": "b6be9e564fdde6690b191708ac8f51708674c7bcc0f4e93f37283b4423f1b9d2"
+  },
+  "observed_errors": {
+    "unsorted-imports": 1,
+    "verbose-decimal-constructor": 8,
+    "line-too-long": 1
+  },
+  "result_origin": "Actual prior tool invocation; full terminal output retained in tool record, no invented raw log/hash.",
+  "runtime": false
+}

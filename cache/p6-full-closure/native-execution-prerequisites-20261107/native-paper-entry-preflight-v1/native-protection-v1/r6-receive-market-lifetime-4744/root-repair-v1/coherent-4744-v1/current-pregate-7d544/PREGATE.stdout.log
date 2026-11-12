@@ -1,0 +1,7 @@
+base origin/main merge-base 3283c6056, HEAD 7d544be38, 563 changed files (538 .py)
+note: pin of src/trader/adapters/binance/client.py in tests/architecture/rules/exec_static.py is not a whole-file sha256 (other digest at the merge-base too); judged by its own test
+note: pin of src/trader/adapters/binance/client.py in tests/architecture/test_exec_static.py is not a whole-file sha256 (other digest at the merge-base too); judged by its own test
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - guard (lesson 5): tests/unit/service/test_native_protection_market_retirement.py:29 asyncio.sleep(0) inside a loop spins and starves the waited thread on arm64
+ - guard (lesson 5): tests/unit/service/test_native_protection_market_retirement.py:31 asyncio.sleep(0) inside a loop spins and starves the waited thread on arm64

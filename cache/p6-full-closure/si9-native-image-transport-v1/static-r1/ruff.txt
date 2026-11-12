@@ -1,0 +1,909 @@
+line-too-long: Line too long (101 > 100)
+    --> scripts\linux_gate.py:2058:101
+     |
+2056 |     fd = os.open(path, flags)
+2057 |     try:
+2058 |         fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+     |                                                                                                     ^
+2059 |         if tuple(getattr(os.fstat(fd), name) for name in fields) != tuple(
+2060 |             getattr(before, name) for name in fields
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> scripts\linux_gate.py:7788:101
+     |
+7786 |         info = base.lstat()
+7787 |         identity = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
+7788 |         context = control.derivative_context(validate_run(base.name), identity, job.si9b_derivative_json)
+     |                                                                                                     ^^^^^
+7789 |         environment["SI9B_DERIVATIVE_INPUTS"] = job.si9b_derivative_json
+7790 |         environment["SI9B_DERIVATIVE_CONTEXT"] = _role_canonical(context).decode("ascii")
+     |
+
+line-too-long: Line too long (120 > 100)
+    --> scripts\linux_gate.py:7837:101
+     |
+7835 |             for name in inputs["source_inputs"]
+7836 |         }
+7837 |         if result.get("root_control_source") != source or result.get("root_control_derivative_source") != source_inputs:
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+7838 |             return failure
+7839 |         return control.derivative_findings(result.get("root_control"), raw, context, source, source_inputs)
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> scripts\linux_gate.py:7839:101
+     |
+7837 |         if result.get("root_control_source") != source or result.get("root_control_derivative_source") != source_inputs:
+7838 |             return failure
+7839 |         return control.derivative_findings(result.get("root_control"), raw, context, source, source_inputs)
+     |                                                                                                     ^^^^^^^
+7840 |     except (control.ControlError, OSError, ValueError, TypeError):
+7841 |         return failure
+     |
+
+too-many-statements: Too many statements (51 > 50)
+    --> scripts\linux_gate.py:7844:5
+     |
+7844 | def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901, PLR0911, PLR0912 - closed grammar
+     |     ^^^^^^^^^^^^^^^^^^^^^
+7845 |     """A separate finite native-control grammar, never a pytest/JUnit result."""
+7846 |     failure = ["the closed SI9 Root control did not provide exact native evidence"]
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> scripts\linux_gate.py:7859:101
+     |
+7857 |         return failure
+7858 |     report = result.get("root_control")
+7859 |     if isinstance(report, dict) and report.get("format") == "linux-gate.root-control.si9b-nohc-build.v1":
+     |                                                                                                     ^^^^^
+7860 |         return _derivative_findings(result)
+7861 |     if isinstance(report, dict) and report.get("format") == "linux-gate.root-control.si9b.v1":
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> scripts\linux_si9_root_control.py:2407:101
+     |
+2405 |     "parent_manifest_digest", "parent_config_digest", "config_digest", "manifest_digest",
+2406 |     "index_sha256", "docker_manifest_sha256", "archive_sha256", "archive_bytes", "archive_file",
+2407 |     "output_identity", "layer_count", "layers_sha256", "diff_ids_sha256", "free_bytes_before_generation",
+     |                                                                                                     ^^^^^
+2408 | })
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> scripts\linux_si9_root_control.py:2412:101
+     |
+2411 | def _derivative_canonical(value: object) -> bytes:
+2412 |     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+     |                                                                                                     ^^
+
+line-too-long: Line too long (117 > 100)
+    --> scripts\linux_si9_root_control.py:2416:101
+     |
+2415 | def _derivative_id(value: os.stat_result, count: int = 9) -> list[int]:
+2416 |     fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+2417 |     return [getattr(value, name) for name in fields[:count]]
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> scripts\linux_si9_root_control.py:2421:101
+     |
+2420 | def _derivative_identity(value: object, count: int) -> bool:
+2421 |     return type(value) is list and len(value) == count and all(type(item) is int and item >= 0 for item in value)
+     |                                                                                                     ^^^^^^^^^^^^^
+
+magic-value-comparison: Magic value used in comparison, consider replacing `65536` with a constant variable
+    --> scripts\linux_si9_root_control.py:2426:50
+     |
+2424 | def derivative_inputs(raw: str) -> dict[str, Any]:
+2425 |     """Closed public DATA only; the original transport supplies source and ownership."""
+2426 |     require(type(raw) is str and 0 < len(raw) <= 65536)
+     |                                                  ^^^^^
+2427 |     try:
+2428 |         body = json.loads(raw, object_pairs_hook=_role_pairs)
+     |
+
+line-too-long: Line too long (117 > 100)
+    --> scripts\linux_si9_root_control.py:2430:101
+     |
+2428 |         body = json.loads(raw, object_pairs_hook=_role_pairs)
+2429 |         require(type(body) is dict and _derivative_canonical(body).decode("ascii") == raw)
+2430 |         require(set(body) == {"format", "observation_sha256", "source_inputs", "data_id5", "xfer_id9", "parent_id9"})
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+2431 |         require(body["format"] == DERIVATIVE_INPUT_FORMAT)
+2432 |         require(_role_hex(body["observation_sha256"]))
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> scripts\linux_si9_root_control.py:2451:101
+     |
+2449 |     require(type(run) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", run) is not None)
+2450 |     require(_derivative_identity(identity, 5) and stat.S_ISDIR(identity[2]))
+2451 |     source = {"run": run, "run_id5": identity, "inputs_sha256": hashlib.sha256(raw.encode("ascii")).hexdigest()}
+     |                                                                                                     ^^^^^^^^^^^^
+2452 |     token = hashlib.sha256(_derivative_canonical(source)).hexdigest()[:32]
+2453 |     return {**source, "destination": "/data/si9b-nohc-" + token}
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> scripts\linux_si9_root_control.py:2484:101
+     |
+2482 |         self.rows: list[tuple[int, int | None, str, list[int]]] = []
+2483 |
+2484 |     def open(self, name: str, parent: int | None = None, *, directory: bool = False, count: int = 9) -> int:
+     |                                                                                                     ^^^^^^^^
+2485 |         _derivative_live(self.timer)
+2486 |         flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> scripts\linux_si9_root_control.py:2493:101
+     |
+2491 |         identity = _derivative_id(info, count)
+2492 |         self.rows.append((fd, parent, name, identity))
+2493 |         require(_derivative_id(os.stat(name, dir_fd=parent, follow_symlinks=False), count) == identity)
+     |                                                                                                     ^^^
+2494 |         _derivative_live(self.timer)
+2495 |         return fd
+     |
+
+line-too-long: Line too long (115 > 100)
+    --> scripts\linux_si9_root_control.py:2501:101
+     |
+2499 |             _derivative_live(self.timer)
+2500 |             require(_derivative_id(os.fstat(fd), len(identity)) == identity)
+2501 |             require(_derivative_id(os.stat(name, dir_fd=parent, follow_symlinks=False), len(identity)) == identity)
+     |                                                                                                     ^^^^^^^^^^^^^^^
+2502 |         _derivative_live(self.timer)
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> scripts\linux_si9_root_control.py:2522:101
+     |
+2521 | def _derivative_source_hashes(sources: dict[str, int], timer: int) -> dict[str, str]:
+2522 |     return {name: _derivative_hash(fd, timer, ROLE_ARTIFACT_LIMIT)[0] for name, fd in sources.items()}
+     |                                                                                                     ^^
+
+line-too-long: Line too long (128 > 100)
+    --> scripts\linux_si9_root_control.py:2552:101
+     |
+2552 | def _derivative_output(held: _DerivativeFiles, data_fd: int, context: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2553 |     leaf = PurePosixPath(context["destination"]).name
+2554 |     directory = held.open(leaf, data_fd, directory=True)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o700` with a constant variable
+    --> scripts\linux_si9_root_control.py:2557:53
+     |
+2555 |     directory_info = os.fstat(directory)
+2556 |     require(directory_info.st_uid == 0 and directory_info.st_gid == 0)
+2557 |     require(stat.S_IMODE(directory_info.st_mode) == 0o700)
+     |                                                     ^^^^^
+2558 |     require(sorted(os.listdir(directory)) == ["VARIANT.json", "variant.tar"])
+2559 |     archive = held.open("variant.tar", directory)
+     |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> scripts\linux_si9_root_control.py:2558:20
+     |
+2556 |     require(directory_info.st_uid == 0 and directory_info.st_gid == 0)
+2557 |     require(stat.S_IMODE(directory_info.st_mode) == 0o700)
+2558 |     require(sorted(os.listdir(directory)) == ["VARIANT.json", "variant.tar"])
+     |                    ^^^^^^^^^^
+2559 |     archive = held.open("variant.tar", directory)
+2560 |     receipt = held.open("VARIANT.json", directory)
+     |
+help: Replace with `Path(...).iterdir()`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o600` with a constant variable
+    --> scripts\linux_si9_root_control.py:2564:47
+     |
+2562 |         info = os.fstat(fd)
+2563 |         require(info.st_uid == 0 and info.st_gid == 0 and info.st_nlink == 1)
+2564 |         require(stat.S_IMODE(info.st_mode) == 0o600)
+     |                                               ^^^^^
+2565 |     archive_info = _derivative_id(os.fstat(archive))
+2566 |     require(result["output_identity"] == [archive_info[i] for i in (0, 1, 2, 5)])
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> scripts\linux_si9_root_control.py:2571:101
+     |
+2569 |     expected_receipt = json.dumps(result, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+2570 |     receipt_hash, receipt_size = _derivative_hash(receipt, held.timer, 65536)
+2571 |     require((receipt_hash, receipt_size) == (hashlib.sha256(expected_receipt).hexdigest(), len(expected_receipt)))
+     |                                                                                                     ^^^^^^^^^^^^^^
+2572 |     held.verify()
+2573 |     return {
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> scripts\linux_si9_root_control.py:2586:101
+     |
+2584 |     fixed = {
+2585 |         "format": "si9b.native-metadata-derivative.v1", "source_inputs": inputs["source_inputs"],
+2586 |         "parent_archive_sha256": DERIVATIVE_PARENT_SHA256, "parent_archive_bytes": DERIVATIVE_PARENT_BYTES,
+     |                                                                                                     ^^^^^^^
+2587 |         "parent_manifest_digest": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+2588 |         "parent_config_digest": "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> scripts\linux_si9_root_control.py:2587:101
+     |
+2585 |         "format": "si9b.native-metadata-derivative.v1", "source_inputs": inputs["source_inputs"],
+2586 |         "parent_archive_sha256": DERIVATIVE_PARENT_SHA256, "parent_archive_bytes": DERIVATIVE_PARENT_BYTES,
+2587 |         "parent_manifest_digest": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+     |                                                                                                     ^^^^^^^^
+2588 |         "parent_config_digest": "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+2589 |         "archive_file": "variant.tar", "layer_count": 31,
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> scripts\linux_si9_root_control.py:2588:101
+     |
+2586 |         "parent_archive_sha256": DERIVATIVE_PARENT_SHA256, "parent_archive_bytes": DERIVATIVE_PARENT_BYTES,
+2587 |         "parent_manifest_digest": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+2588 |         "parent_config_digest": "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+     |                                                                                                     ^^^^^^
+2589 |         "archive_file": "variant.tar", "layer_count": 31,
+2590 |     }
+     |
+
+line-too-long: Line too long (118 > 100)
+    --> scripts\linux_si9_root_control.py:2591:101
+     |
+2589 |         "archive_file": "variant.tar", "layer_count": 31,
+2590 |     }
+2591 |     require(all(_derivative_canonical(result[name]) == _derivative_canonical(value) for name, value in fixed.items()))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^
+2592 |     for name in ("config_digest", "manifest_digest"):
+2593 |         value = result[name]
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> scripts\linux_si9_root_control.py:2596:101
+     |
+2594 |         require(type(value) is str and re.fullmatch(r"sha256:[0-9a-f]{64}", value) is not None)
+2595 |         require(value != result["parent_" + name])
+2596 |     for name in ("index_sha256", "docker_manifest_sha256", "archive_sha256", "layers_sha256", "diff_ids_sha256"):
+     |                                                                                                     ^^^^^^^^^^^^^
+2597 |         require(_role_hex(result[name]))
+2598 |     require(type(result["archive_bytes"]) is int and 0 < result["archive_bytes"] <= 2 * DERIVATIVE_PARENT_BYTES)
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> scripts\linux_si9_root_control.py:2598:101
+     |
+2596 |     for name in ("index_sha256", "docker_manifest_sha256", "archive_sha256", "layers_sha256", "diff_ids_sha256"):
+2597 |         require(_role_hex(result[name]))
+2598 |     require(type(result["archive_bytes"]) is int and 0 < result["archive_bytes"] <= 2 * DERIVATIVE_PARENT_BYTES)
+     |                                                                                                     ^^^^^^^^^^^^
+2599 |     require(type(result["free_bytes_before_generation"]) is int and result["free_bytes_before_generation"] >= 5 * 1024**3)
+2600 |     require(_derivative_identity(result["output_identity"], 4))
+     |
+
+line-too-long: Line too long (122 > 100)
+    --> scripts\linux_si9_root_control.py:2599:101
+     |
+2597 |         require(_role_hex(result[name]))
+2598 |     require(type(result["archive_bytes"]) is int and 0 < result["archive_bytes"] <= 2 * DERIVATIVE_PARENT_BYTES)
+2599 |     require(type(result["free_bytes_before_generation"]) is int and result["free_bytes_before_generation"] >= 5 * 1024**3)
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+2600 |     require(_derivative_identity(result["output_identity"], 4))
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> scripts\linux_si9_root_control.py:2603:101
+     |
+2603 | def _derivative_output_valid(output: dict[str, Any], builder: dict[str, Any], inputs: dict[str, Any]) -> None:
+     |                                                                                                     ^^^^^^^^^^
+2604 |     require(set(output) == {"directory_id9", "archive_id9", "receipt_id9", "archive_sha256", "archive_bytes", "receipt_sha256", "rec…
+2605 |     for name in ("directory_id9", "archive_id9", "receipt_id9"):
+     |
+
+line-too-long: Line too long (145 > 100)
+    --> scripts\linux_si9_root_control.py:2604:101
+     |
+2603 | …der: dict[str, Any], inputs: dict[str, Any]) -> None:
+2604 | …", "receipt_id9", "archive_sha256", "archive_bytes", "receipt_sha256", "receipt_bytes"})
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2605 | …_id9"):
+2606 | …
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> scripts\linux_si9_root_control.py:2609:101
+     |
+2607 |         require(output[name][0] == inputs["data_id5"][0] and output[name][1] > 0)
+2608 |         require(output[name][3:5] == [0, 0])
+2609 |     directory, archive, receipt = (output[name] for name in ("directory_id9", "archive_id9", "receipt_id9"))
+     |                                                                                                     ^^^^^^^^
+2610 |     require(directory[2] == stat.S_IFDIR | 0o700 and directory[5] == 2)
+2611 |     require(all(row[2] == stat.S_IFREG | 0o600 and row[5] == 1 for row in (archive, receipt)))
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> scripts\linux_si9_root_control.py:2610:70
+     |
+2608 |         require(output[name][3:5] == [0, 0])
+2609 |     directory, archive, receipt = (output[name] for name in ("directory_id9", "archive_id9", "receipt_id9"))
+2610 |     require(directory[2] == stat.S_IFDIR | 0o700 and directory[5] == 2)
+     |                                                                      ^
+2611 |     require(all(row[2] == stat.S_IFREG | 0o600 and row[5] == 1 for row in (archive, receipt)))
+2612 |     require(len({directory[1], archive[1], receipt[1]}) == 3)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+    --> scripts\linux_si9_root_control.py:2612:60
+     |
+2610 |     require(directory[2] == stat.S_IFDIR | 0o700 and directory[5] == 2)
+2611 |     require(all(row[2] == stat.S_IFREG | 0o600 and row[5] == 1 for row in (archive, receipt)))
+2612 |     require(len({directory[1], archive[1], receipt[1]}) == 3)
+     |                                                            ^
+2613 |     require(builder["output_identity"] == [archive[i] for i in (0, 1, 2, 5)])
+2614 |     require(type(output["archive_bytes"]) is int and output["archive_bytes"] == builder["archive_bytes"] == archive[6])
+     |
+
+line-too-long: Line too long (119 > 100)
+    --> scripts\linux_si9_root_control.py:2614:101
+     |
+2612 |     require(len({directory[1], archive[1], receipt[1]}) == 3)
+2613 |     require(builder["output_identity"] == [archive[i] for i in (0, 1, 2, 5)])
+2614 |     require(type(output["archive_bytes"]) is int and output["archive_bytes"] == builder["archive_bytes"] == archive[6])
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+2615 |     require(output["archive_sha256"] == builder["archive_sha256"])
+2616 |     encoded = json.dumps(builder, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> scripts\linux_si9_root_control.py:2617:101
+     |
+2615 |     require(output["archive_sha256"] == builder["archive_sha256"])
+2616 |     encoded = json.dumps(builder, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+2617 |     require(type(output["receipt_bytes"]) is int and output["receipt_bytes"] == len(encoded) == receipt[6])
+     |                                                                                                     ^^^^^^^
+2618 |     require(output["receipt_sha256"] == hashlib.sha256(encoded).hexdigest())
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> scripts\linux_si9_root_control.py:2634:101
+     |
+2632 |         require(_derivative_canonical(context) == _derivative_canonical(wanted_context))
+2633 |         require(type(report) is dict and set(report) == {
+2634 |             "format", "case", "qualification", "source", "source_inputs", "context", "root_uid", "root_gid",
+     |                                                                                                     ^^^^^^^^
+2635 |             "python_version", "machine", "seconds", "elapsed_ns", "child_pid", "wait_status", "reaped",
+2636 |             "before", "after", "builder", "output",
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> scripts\linux_si9_root_control.py:2635:101
+     |
+2633 |         require(type(report) is dict and set(report) == {
+2634 |             "format", "case", "qualification", "source", "source_inputs", "context", "root_uid", "root_gid",
+2635 |             "python_version", "machine", "seconds", "elapsed_ns", "child_pid", "wait_status", "reaped",
+     |                                                                                                     ^^^
+2636 |             "before", "after", "builder", "output",
+2637 |         })
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> scripts\linux_si9_root_control.py:2644:101
+     |
+2642 |         identities = {name: inputs[name] for name in ("data_id5", "xfer_id9", "parent_id9")}
+2643 |         fixed = {
+2644 |             "format": DERIVATIVE_FORMAT, "case": DERIVATIVE_CASE, "qualification": DERIVATIVE_QUALIFICATION,
+     |                                                                                                     ^^^^^^^^
+2645 |             "source": dict(source), "source_inputs": dict(source_inputs), "context": wanted_context,
+2646 |             "root_uid": [0, 0, 0], "root_gid": [0, 0, 0], "python_version": "3.14.8", "machine": "aarch64",
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> scripts\linux_si9_root_control.py:2646:101
+     |
+2644 |             "format": DERIVATIVE_FORMAT, "case": DERIVATIVE_CASE, "qualification": DERIVATIVE_QUALIFICATION,
+2645 |             "source": dict(source), "source_inputs": dict(source_inputs), "context": wanted_context,
+2646 |             "root_uid": [0, 0, 0], "root_gid": [0, 0, 0], "python_version": "3.14.8", "machine": "aarch64",
+     |                                                                                                     ^^^^^^^
+2647 |             "seconds": DERIVATIVE_SECONDS, "wait_status": 0, "reaped": True, "before": identities, "after": identities,
+2648 |         }
+     |
+
+line-too-long: Line too long (119 > 100)
+    --> scripts\linux_si9_root_control.py:2647:101
+     |
+2645 |             "source": dict(source), "source_inputs": dict(source_inputs), "context": wanted_context,
+2646 |             "root_uid": [0, 0, 0], "root_gid": [0, 0, 0], "python_version": "3.14.8", "machine": "aarch64",
+2647 |             "seconds": DERIVATIVE_SECONDS, "wait_status": 0, "reaped": True, "before": identities, "after": identities,
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+2648 |         }
+2649 |         require(all(_derivative_canonical(report[name]) == _derivative_canonical(value) for name, value in fixed.items()))
+     |
+
+line-too-long: Line too long (122 > 100)
+    --> scripts\linux_si9_root_control.py:2649:101
+     |
+2647 |             "seconds": DERIVATIVE_SECONDS, "wait_status": 0, "reaped": True, "before": identities, "after": identities,
+2648 |         }
+2649 |         require(all(_derivative_canonical(report[name]) == _derivative_canonical(value) for name, value in fixed.items()))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+2650 |         require(type(report["elapsed_ns"]) is int and 0 <= report["elapsed_ns"] < DERIVATIVE_SECONDS * 1_000_000_000)
+2651 |         require(type(report["child_pid"]) is int and report["child_pid"] > 0)
+     |
+
+line-too-long: Line too long (117 > 100)
+    --> scripts\linux_si9_root_control.py:2650:101
+     |
+2648 |         }
+2649 |         require(all(_derivative_canonical(report[name]) == _derivative_canonical(value) for name, value in fixed.items()))
+2650 |         require(type(report["elapsed_ns"]) is int and 0 <= report["elapsed_ns"] < DERIVATIVE_SECONDS * 1_000_000_000)
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+2651 |         require(type(report["child_pid"]) is int and report["child_pid"] > 0)
+2652 |         require(type(report["builder"]) is dict and type(report["output"]) is dict)
+     |
+
+too-many-statements: Too many statements (68 > 50)
+    --> scripts\linux_si9_root_control.py:2660:5
+     |
+2660 | def run_derivative() -> dict[str, Any]:
+     |     ^^^^^^^^^^^^^^
+2661 |     """One original physical timer, fork/drain/reap and retained output; DATA only."""
+2662 |     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0) and os.getresgid() == (0, 0, 0))
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> scripts\linux_si9_root_control.py:2676:101
+     |
+2674 |         run_fd = held.open(str(work.parent), directory=True, count=5)
+2675 |         context = derivative_context(work.parent.name, _derivative_id(os.fstat(run_fd), 5), raw)
+2676 |         require(os.environ.get("SI9B_DERIVATIVE_CONTEXT", "") == _derivative_canonical(context).decode("ascii"))
+     |                                                                                                     ^^^^^^^^^^^^
+2677 |         sources = _derivative_sources(work, held)
+2678 |         source_before = _derivative_source_hashes(sources, timer)
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> scripts\linux_si9_root_control.py:2679:101
+     |
+2677 |         sources = _derivative_sources(work, held)
+2678 |         source_before = _derivative_source_hashes(sources, timer)
+2679 |         require({name: source_before[name] for name in DERIVATIVE_SOURCE_NAMES} == inputs["source_inputs"])
+     |                                                                                                     ^^^^^^^
+2680 |         data_fd = held.open("/data", directory=True, count=5)
+2681 |         xfer_fd = held.open("si9b-xfer", data_fd, directory=True)
+     |
+
+line-too-long: Line too long (131 > 100)
+    --> scripts\linux_si9_root_control.py:2689:101
+     |
+2687 |         }
+2688 |         require(all(before[name] == inputs[name] for name in before))
+2689 |         require(_derivative_hash(parent_fd, timer, DERIVATIVE_PARENT_BYTES) == (DERIVATIVE_PARENT_SHA256, DERIVATIVE_PARENT_BYTES))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2690 |         try:
+2691 |             os.stat(PurePosixPath(context["destination"]).name, dir_fd=data_fd, follow_symlinks=False)
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> scripts\linux_si9_root_control.py:2691:101
+     |
+2689 |         require(_derivative_hash(parent_fd, timer, DERIVATIVE_PARENT_BYTES) == (DERIVATIVE_PARENT_SHA256, DERIVATIVE_PARENT_BYTES))
+2690 |         try:
+2691 |             os.stat(PurePosixPath(context["destination"]).name, dir_fd=data_fd, follow_symlinks=False)
+     |                                                                                                     ^^
+2692 |         except FileNotFoundError:
+2693 |             pass
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> scripts\linux_si9_root_control.py:2706:101
+     |
+2704 |                 os.close(timer)
+2705 |                 os.close(reader)
+2706 |                 _derivative_child(work, Path(context["destination"]), inputs["source_inputs"], writer)
+     |                                                                                                     ^^
+2707 |                 status = 0
+2708 |             finally:
+     |
+
+line-too-long: Line too long (131 > 100)
+    --> scripts\linux_si9_root_control.py:2718:101
+     |
+2716 |         result = _derivative_data(response)
+2717 |         output = _derivative_output(held, data_fd, context, result)
+2718 |         require(_derivative_hash(parent_fd, timer, DERIVATIVE_PARENT_BYTES) == (DERIVATIVE_PARENT_SHA256, DERIVATIVE_PARENT_BYTES))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2719 |         require(_derivative_source_hashes(sources, timer) == source_before)
+2720 |         held.verify()
+     |
+
+line-too-long: Line too long (145 > 100)
+    --> scripts\linux_si9_root_control.py:2733:101
+     |
+2731 | …VE_CASE,
+2732 | …
+2733 | …efore[name] for name in ("scripts/linux_gate.py", "scripts/linux_si9_root_control.py")},
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2734 | …ntext": context,
+2735 | … list(os.getresgid()),
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> scripts\linux_si9_root_control.py:2742:101
+     |
+2740 |             "before": before, "after": after, "builder": result, "output": output,
+2741 |         }
+2742 |         require(not derivative_findings(report, raw, context, report["source"], inputs["source_inputs"]))
+     |                                                                                                     ^^^^^
+2743 |         _derivative_live(timer)
+2744 |         return report
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> scripts\linux_si9_root_control.py:2746:101
+     |
+2744 |         return report
+2745 |     finally:
+2746 |         _retire((*(held.fds if held is not None else ()), reader, writer, timer), pid, reaped=reaped)
+     |                                                                                                     ^
+
+line-too-long: Line too long (111 > 100)
+    --> scripts\linux_si9_root_control.py:2751:101
+     |
+2749 | def main() -> int:
+2750 |     arguments = sys.argv[1:]
+2751 |     require(arguments == [CASE] or (len(arguments) == 1 and arguments[0] in (*ROUTE_B_CASES, DERIVATIVE_CASE)))
+     |                                                                                                     ^^^^^^^^^^^
+2752 |     if arguments == [DERIVATIVE_CASE]:
+2753 |         report = run_derivative()
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\scaffold\test_linux_gate_router.py:15:1
+   |
+13 |   """
+14 |
+15 | / import ast
+16 | | import gzip
+17 | | import hashlib
+18 | | import importlib.util
+19 | | import io
+20 | | import itertools
+21 | | import json
+22 | | import os
+23 | | import py_compile
+24 | | import shlex
+25 | | import shutil
+26 | | import signal
+27 | | import socket
+28 | | import stat
+29 | | import subprocess
+30 | | import sys
+31 | | import tarfile
+32 | | from collections.abc import Mapping, Sequence
+33 | | from dataclasses import replace
+34 | | from pathlib import Path
+35 | | from types import ModuleType, SimpleNamespace
+36 | | from typing import Any, cast
+37 | |
+38 | | import pytest
+39 | | from scripts import linux_gate as gate
+40 | | from scripts import linux_si9_root_control as control
+41 | | from scripts import linux_uid_peer_fixture as fixture
+42 | | from scripts import sync_state
+43 | | from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
+44 | | from scripts.linux_gate import (
+45 | |     BUSY_MARKER,
+46 | |     EXIT_GREEN,
+47 | |     EXIT_INFRA,
+48 | |     EXIT_RED,
+49 | |     EXIT_USAGE,
+50 | |     PASSED_FLOOR,
+51 | |     RESULT_MARKER,
+52 | |     ROUTER_BUSY_EXIT,
+53 | |     ContainerSpec,
+54 | |     RouterBusyError,
+55 | |     RouterJob,
+56 | |     RouterLink,
+57 | |     RouterLock,
+58 | |     RouterTarget,
+59 | |     UsageError,
+60 | | )
+61 | |
+62 | | from tests.conftest import PROJECT_ROOT
+   | |_______________________________________^
+63 |
+64 |   LABEL = "L1"
+   |
+help: Organize imports
+   |
+42 | from scripts import sync_state
+   - from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
+43 | from scripts.linux_gate import (
+--------------------------------------------------------------------------------
+61 | from tests.conftest import PROJECT_ROOT
+62 + from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
+63 |
+   |
+
+line-too-long: Line too long (105 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3244:101
+     |
+3244 | def test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path(tmp_path: Path) -> None:
+     |                                                                                                     ^^^^^
+3245 |     raw, _result = derivative_fixture()
+3246 |     inputs = tmp_path / "inputs.json"
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3254:101
+     |
+3252 |     job = gate._router_job_of(parsed)
+3253 |     assert job is not None
+3254 |     assert job == RouterJob("pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw)
+     |                                                                                                     ^^^^^^
+3255 |     target = tmp_path / "job.json"
+3256 |     target.write_text(json.dumps(gate.job_document(LABEL, job, venv=KEY) | {"files": 2}), encoding="utf-8")
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3256:101
+     |
+3254 |     assert job == RouterJob("pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw)
+3255 |     target = tmp_path / "job.json"
+3256 |     target.write_text(json.dumps(gate.job_document(LABEL, job, venv=KEY) | {"files": 2}), encoding="utf-8")
+     |                                                                                                     ^^^^^^^
+3257 |     assert gate.load_job(target) == (job, 2, KEY)
+3258 |     assert job.si9b_acceptance_json == ""
+     |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+    --> tests\unit\scaffold\test_linux_gate_router.py:3261:26
+     |
+3261 | @pytest.mark.parametrize("mode,leg,args,case", [
+     |                          ^^^^^^^^^^^^^^^^^^^^
+3262 |     ("pytest", "A", (), "si9b-prepare"), ("pytest", "B", (), "si9b-observe"),
+3263 |     ("pytest", "A", ("tests/unit/x.py",), "si9b-nohc-build"),
+     |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (115 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3267:101
+     |
+3265 |     ("pytest", "A", (), "si9b-nohc-exec"),
+3266 | ])
+3267 | def test_derivative_inputs_never_expand_another_job(mode: str, leg: str, args: tuple[str, ...], case: str) -> None:
+     |                                                                                                     ^^^^^^^^^^^^^^^
+3268 |     raw, _result = derivative_fixture()
+3269 |     with pytest.raises(UsageError):
+     |
+
+line-too-long: Line too long (146 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3278:101
+     |
+3276 | …VATIVE_CASE)
+3277 | …
+3278 | …VATIVE_CASE, si9b_acceptance_json=_route_b_ack("si9b-retire"), si9b_derivative_json=raw)
+     |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3279 | …
+3280 | …nore[arg-type] -- hostile job DATA
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3284:101
+     |
+3283 | @pytest.mark.skipif(not hasattr(os, "O_NOFOLLOW"), reason="native nofollow input admission")
+3284 | def test_derivative_local_symlink_is_refused_before_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+     |                                                                                                     ^^^^^^^^^^^^^^
+3285 |     raw, _result = derivative_fixture()
+3286 |     target, link = tmp_path / "target", tmp_path / "link"
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3302:101
+     |
+3301 | @pytest.mark.skipif(not hasattr(os, "uname"), reason="native router identity")
+3302 | def test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest(tmp_path: Path) -> None:
+     |                                                                                                     ^^^^^^
+3303 |     raw, _result = derivative_fixture()
+3304 |     base = tmp_path / RUN
+     |
+
+line-too-long: Line too long (138 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3311:101
+     |
+3309 | … tuple[int, ...]]] = []
+3310 | …
+3311 | …g[str, str], cwd: Path, keep_fds: Sequence[int]) -> tuple[int, dict[str, Any], str]:
+     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3312 | …wd, tuple(keep_fds)))
+3313 | …}, ""
+     |
+
+line-too-long: Line too long (236 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3318:101
+     |
+3316 | …
+3317 | …
+3318 | …ASE, si9b_derivative_json=raw), 2, KEY), venvs=tmp_path / "venvs", private=tmp_path / "private", build=no_build, child=child, keep_fds=(77,))
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3319 | …
+3320 | …
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3321:101
+     |
+3319 |     assert len(calls) == 1
+3320 |     argv, environment, cwd, keep_fds = calls[0]
+3321 |     assert argv == [gate.ROUTER_PYTHON, "-I", str(scripts / "linux_si9_root_control.py"), control.DERIVATIVE_CASE]
+     |                                                                                                     ^^^^^^^^^^^^^^
+3322 |     assert cwd == base
+3323 |     assert keep_fds == (77,)
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3332:101
+     |
+3330 |     assert context == result["root_control_derivative_context"]
+3331 |     assert set(result["steps"]) == {"snapshot", "root-control", "snapshot-after"}
+3332 |     assert gate.root_control_findings(result)  # A DATA transport fixture cannot become image acceptance.
+     |                                                                                                     ^^^^^
+
+line-too-long: Line too long (114 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3335:101
+     |
+3335 | def test_derivative_judge_rechecks_current_public_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+     |                                                                                                     ^^^^^^^^^^^^^^
+3336 |     _raw, result = derivative_fixture()
+3337 |     paths = (*control.DERIVATIVE_SOURCE_NAMES, "scripts/linux_gate.py", "scripts/linux_si9_root_control.py")
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:3337:101
+     |
+3335 | def test_derivative_judge_rechecks_current_public_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+3336 |     _raw, result = derivative_fixture()
+3337 |     paths = (*control.DERIVATIVE_SOURCE_NAMES, "scripts/linux_gate.py", "scripts/linux_si9_root_control.py")
+     |                                                                                                     ^^^^^^^^
+3338 |     for name in paths:
+3339 |         target = tmp_path / name
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1512:101
+     |
+1510 |         "data_id5": [1, 2, stat.S_IFDIR | 0o750, 1000, 1000],
+1511 |         "xfer_id9": [1, 3, stat.S_IFDIR | 0o755, 1000, 1000, 3, 4096, 1, 1],
+1512 |         "parent_id9": [1, 4, stat.S_IFREG | 0o644, 1000, 1000, 1, control.DERIVATIVE_PARENT_BYTES, 1, 1],
+     |                                                                                                     ^^^^^
+1513 |     }
+1514 |     raw = control._derivative_canonical(inputs).decode("ascii")
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1515:101
+     |
+1513 |     }
+1514 |     raw = control._derivative_canonical(inputs).decode("ascii")
+1515 |     context = control.derivative_context("native-20261112-000000", [1, 8, stat.S_IFDIR | 0o700, 0, 0], raw)
+     |                                                                                                     ^^^^^^^
+1516 |     builder = {
+1517 |         "format": "si9b.native-metadata-derivative.v1", "source_inputs": inputs["source_inputs"],
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1520:101
+     |
+1518 |         "parent_archive_sha256": control.DERIVATIVE_PARENT_SHA256,
+1519 |         "parent_archive_bytes": control.DERIVATIVE_PARENT_BYTES,
+1520 |         "parent_manifest_digest": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+     |                                                                                                     ^^^^^^^^
+1521 |         "parent_config_digest": "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+1522 |         "config_digest": "sha256:" + "b" * 64, "manifest_digest": "sha256:" + "c" * 64,
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1521:101
+     |
+1519 |         "parent_archive_bytes": control.DERIVATIVE_PARENT_BYTES,
+1520 |         "parent_manifest_digest": "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
+1521 |         "parent_config_digest": "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521",
+     |                                                                                                     ^^^^^^
+1522 |         "config_digest": "sha256:" + "b" * 64, "manifest_digest": "sha256:" + "c" * 64,
+1523 |         "index_sha256": "d" * 64, "docker_manifest_sha256": "e" * 64,
+     |
+
+line-too-long: Line too long (138 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1567:101
+     |
+1565 | …
+1566 | …
+1567 | …e_canonical(result["root_control"]["builder"])) == result["root_control"]["builder"]
+     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1568 | … control.ROUTE_B_RECEIPT_FORMAT
+1569 | …si9b-observe", "si9b-retire")
+     |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1572:26
+     |
+1572 | @pytest.mark.parametrize("field,bad", [
+     |                          ^^^^^^^^^^^
+1573 |     ("format", "READY"), ("source_inputs", {}), ("observation_sha256", "a"),
+1574 |     ("data_id5", [True, 2, stat.S_IFDIR | 0o750, 1000, 1000]),
+     |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (103 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1575:101
+     |
+1573 |     ("format", "READY"), ("source_inputs", {}), ("observation_sha256", "a"),
+1574 |     ("data_id5", [True, 2, stat.S_IFDIR | 0o750, 1000, 1000]),
+1575 |     ("parent_id9", [1, 4, stat.S_IFIFO | 0o644, 1000, 1000, 1, control.DERIVATIVE_PARENT_BYTES, 1, 1]),
+     |                                                                                                     ^^^
+1576 |     ("destination", "/data/si9b-xfer"), ("command", "build"),
+1577 | ])
+     |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1586:26
+     |
+1586 | @pytest.mark.parametrize("path,bad", [
+     |                          ^^^^^^^^^^
+1587 |     (("elapsed_ns",), 600_000_000_000), (("reaped",), 1), (("wait_status",), 1),
+1588 |     (("qualification",), "READY"), (("context", "destination"), "/data/si9b-xfer"),
+     |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (127 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1614:101
+     |
+1612 |     body = json.loads(raw)
+1613 |     body["observation_sha256"] = "f" * 64
+1614 |     third = control.derivative_context(context["run"], context["run_id5"], control._derivative_canonical(body).decode("ascii"))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1615 |     assert same == context
+1616 |     assert len({context["destination"], other["destination"], third["destination"]}) == 3
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1617:101
+     |
+1615 |     assert same == context
+1616 |     assert len({context["destination"], other["destination"], third["destination"]}) == 3
+1617 |     assert all(Path(value["destination"]).parent == Path("/data") for value in (context, other, third))
+     |                                                                                                     ^^^
+1618 |     with pytest.raises(control.ControlError):
+1619 |         control.derivative_context("../foreign", context["run_id5"], raw)
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1631:101
+     |
+1629 |         parent = held.open(str(tmp_path), directory=True, count=5)
+1630 |         fd = held.open(path.name, parent)
+1631 |         assert control._derivative_hash(fd, timer, 1024) == (hashlib.sha256(b"original").hexdigest(), 8)
+     |                                                                                                     ^^^^
+1632 |         held.verify()
+1633 |         path.rename(displaced)
+     |
+
+line-too-long: Line too long (145 > 100)
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:1684:101
+     |
+1682 | …
+1683 | …
+1684 | …(path)], cwd=gate.ROOT, env={**os.environ, "PYTHONUTF8": "1"}, timeout_s=REAP_TIMEOUT_S)
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1685 | …r
+1686 | …"
+     |
+
+Found 81 errors.
+[*] 1 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

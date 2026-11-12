@@ -1,0 +1,49 @@
+{
+  "format": "q3.additive-working-data-source.v1",
+  "status": "FROZEN_ADDITIVE_WIP_ALL39_RUNTIME_UNRUN",
+  "branch": "codex/p5-paper-nonflat-recovery",
+  "head": "f305ffc23e552ae141b997b5ddc8656b64d8559b",
+  "tree": "66bfdafc595bb187446d4d1d21e6f84250caeef7",
+  "claim": "f66d9f1ea72c282eef28fecf1d756b24029e6110",
+  "source": {
+    "src/trader/sys/service/paper_recovery.py": {
+      "sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "git_blob": "fde9bd5fb4c064e9b5b308a529d0dfeb310b73f6"
+    },
+    "tests/unit/service/test_native_paper_nonflat_recovery.py": {
+      "sha256": "d1f127c93138b84804d928208c17668f198a8f339725da9ecc87ccafbd8a2383",
+      "git_blob": "b2a749fe2bd30fc52b4384ddd633ac2b01184b02"
+    },
+    "docs/HANDOFF.md": {
+      "sha256": "fb9948c4f93a8121b98832478398a41729f416f05ae81b3952941bff84ab8a74",
+      "git_blob": "c067f354bdfca9ebc660158224d8463b8650829f"
+    }
+  },
+  "metadata_sha256": "f65335850c71645c20a058a11ee65092307c2df73ef7a4e573871a18eeaf9d40",
+  "tracked_metadata_count": 2567,
+  "protected_name": {
+    "name": "deploy/router/bootstrap.toml",
+    "row": "100644 blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f\tdeploy/router/bootstrap.toml",
+    "content": "NEVER_READ_STAT_HASHED_OR_QUALIFIED"
+  },
+  "coherent_static_base": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "statics": {
+    "RUFF3.json": "f181af3bb4ccb3ef50852452a79cf125c91bdfda1707cd6c887a78cfd12ee86f",
+    "FORMAT_CHECK3.json": "eb7df62e5c38a7a6df5f486adf6e8127b3db6ebab0e9d02355da8a88d1eb286e",
+    "MYPY2.json": "372862a71c9b12aa49ad6f48be8fe375f8d843934f9125fdcaa4d797f6ae6801"
+  },
+  "inverse_sha256": "631d9242261be8136e8ffd638b688a3e4a6a4e440007b17f1ed79a23ac4782fb",
+  "baseline_requirement_sha256": "f0d0f5f27ecd96c87bffba35f2b5a9402427b5839a3e2dbe77225963ffe7839f",
+  "lesson_sha256": "1324a2932e92683b1f254ce91feeeaf2769239751e21d23a59a34412aca355b4",
+  "original_cases": 16,
+  "new_cases": 23,
+  "total_cases": 39,
+  "unmet": [
+    "H1-H5 current integrated baseline reuse",
+    "Claude genuine current QUERY Store-read/pre-FULL producer",
+    "complete native/SENT/context/working/reservation census integration",
+    "partial-fill original Cover/effect closure integration",
+    "all runtime/acceptance"
+  ],
+  "no_authority": "Helper is DATA refusal only and not called by existing recovery functions. Current supplier branch is not a coherent runtime tree."
+}

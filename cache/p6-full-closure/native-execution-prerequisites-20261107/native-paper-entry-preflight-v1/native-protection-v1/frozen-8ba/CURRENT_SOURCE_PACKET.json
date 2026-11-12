@@ -1,0 +1,82 @@
+{
+  "status": "FROZEN_REPAIR_SOURCE_REQUIRES_DELTA_REVIEW_INTEGRATION_RUNTIME",
+  "source_commit": "8ba16f241c27131a38611abfebe32203955d3132",
+  "branch": "codex/p5-native-paper-protection",
+  "parent_merge": "30de7d666e9653c1c213df3a26a68218d88f989a",
+  "merge_parents": [
+    "f8d3d52ed2e601d1cfe717759e20931516cfa094",
+    "13884aa109eb6c4c7a7218b44980507086ef7119"
+  ],
+  "original_frozen": "74f3eab95fb155eafe51abe885db1b5e41d62db0",
+  "integration_base": "04e44aca2cf5d8800bfcb067523dabd0cea14058",
+  "integration_patch_sha256": "21668fdabaa13d935bd5e1c535af38cd328e2fbabe6fa206f6a2546f3cf8cb0f",
+  "checks": {
+    "ruff": {
+      "receipt_sha256": "d769950f876cfc13af1b32e18272ef8d02ac9538be6a18182dc5efcd026b673f",
+      "count": 19,
+      "exit": 0
+    },
+    "mypy": {
+      "receipt_sha256": "f253bd3c0c02685006a9e662c79963bc1d3d9d58a1ee2a860fcf9a8e306cb7ad",
+      "count": 19,
+      "exit": 0
+    }
+  },
+  "proofs": {
+    "SOURCE_PROOF.json": "ee2c47f0a8ed2a4b7ffe989ce205fa8a9b66b2d2b626785167a61eb87cecfe55",
+    "REPAIR_INVERSE_PROOF.json": "671fad810bf7b33335949e0fbaa2b981b609325658349f1aeac9a38f5f227f1b",
+    "PR165_MERGE_PROOF.json": "6cfe29f93ff1d1bca5c5f36ebc02bf47a2a7c4beac44d839da42173310ce9d13"
+  },
+  "proposed_files": {
+    "src/trader/risk/native_paper.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "85bc046aebed1bc375c04b938a6c9da21543408f35036d985b71da9a8c98c1cb"
+    },
+    "src/trader/store/repos/paper.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "988d32a8452e7610bdfd23a137f20fc491c151a619b3b7987cc8923edabb69da"
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "593b4dd5d903a83c61e5895583d6201456dd0d7dbc4b1cabb845b6aaee753529"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "aa23126cacf26f37a68310bb1c8e43218bd7d73f6fdd020946dacdeb5ab7cbe3"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "physical_unchanged": true,
+      "proposed_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098"
+    }
+  },
+  "literal_cases": {
+    "protection": 17,
+    "writer_new": 8,
+    "runtime": "UNRUN"
+  },
+  "abi": {
+    "census": "NativePaperProtectionCensus(publication_id, checkpoints, pending_primary, unresolved_dispatches)",
+    "read_census": "_read_native_protection_census(writer, *, deadline_ns: int) -> object",
+    "recheck_census": "_recheck_native_protection_census(writer, *, deadline_ns: int) -> object",
+    "origin": "_read_native_protection_origin(writer, publication_id, event_ordinal, *, deadline_ns: int) -> object",
+    "checkpoint": "_read_native_protection_checkpoint(writer, origin, *, deadline_ns: int) -> object",
+    "native_market": "original provider native_source(declaration, actual MarketRuntime) -> actual native Source DATA",
+    "protection": "bind_native_protection(*, clock_bundle, market); require_native_protection(); await protect_primary(publication_id, event_ordinal, *, deadline_ns)"
+  },
+  "remaining": [
+    "Independent repair delta review",
+    "Claude six-file shared integration; branch alone is not runnable",
+    "Nonflat v4 actual union static",
+    "Original startup constructor replay deadline wiring",
+    "Genuine filled PRIMARY/receiver and issued-origin transfer/failure positive",
+    "Before-S9/ACTIVE market sequencing",
+    "PartialADD/continuous polling/changed-boot/emergency restart/nonflat/midnight acceptance",
+    "Root only current qualification/runtime/native/full gates/verified merges/deploy"
+  ],
+  "protected_git_metadata_only": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+  "runtime_executed": false
+}

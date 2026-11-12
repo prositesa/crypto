@@ -1,0 +1,28 @@
+{
+  "status": "SOURCE_REPAIR_REVIEWED_STATIC_ONLY",
+  "utc": "2026-11-12 21:46 UTC",
+  "parent": "121a0d56ef9928f42bdfde9f5e0d75f647776a5b",
+  "source_pins": {
+    "src/trader/sys/service/paper_protection.py": "94dd223ddcb3eff60bac1f671cb3f8be23461331eab1b34ccc84b03243c42742",
+    "tests/unit/service/test_native_protection_market_retirement.py": "89686b5dc0a13791ae1444a63ea422499330b3b1ba705ca544fd17cdf7d89c98"
+  },
+  "evidence_pins": {
+    "SOURCE_REPAIR_REVIEW.json": "cdb40adabe18c8a90c07f09c47677e499224ce387cb7a11c0a4e388ccf1d81c0",
+    "SOURCE_REPAIR_PROOF.json": "179835f993e011f6c3a6dada8bb98d54a48f77d06c1daf79d76d577138e87df1",
+    "FROZEN_REPAIR.json": "c26c90078ad1be9470b11d9bfe3170c17e70a28815179acb31e87fe681e802c0"
+  },
+  "runtime_cases": 5,
+  "runtime": "UNRUN",
+  "format_check": {
+    "command": ".venv/Scripts/ruff.exe format --check <service> <new-test>",
+    "observed_exit": 0,
+    "observed_stdout": "2 files already formatted"
+  },
+  "files_to_commit": [
+    "src/trader/sys/service/paper_protection.py",
+    "tests/unit/service/test_native_protection_market_retirement.py",
+    "docs/HANDOFF.md",
+    "AGENTS.md",
+    "docs/spec/mistakes-ledger.md"
+  ]
+}

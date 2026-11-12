@@ -1,0 +1,276 @@
+{
+  "status": "PREPARED_SOURCE_ONLY_UNQUALIFIED_COMPOSITION",
+  "head": "48fbe0fff492b8b35ea62d6955f0bc4a6d7c2e54",
+  "tree": "dfce508a615243cf89b1f2e636951d7454b509ed",
+  "branch": "codex/p56-final-integration",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p56-final-integration",
+  "base_main": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+  "latest_main_observed": "dc9808f49a4fbebe1edaa8e76d535a7dcc2fec9d",
+  "latest_main_drift_docs_only": [
+    "docs/HANDOFF.md"
+  ],
+  "supplier_heads": {
+    "170": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+    "171": "2e7f96937bb7b7a531101912c71a582917eceb63",
+    "172": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0"
+  },
+  "supplier_qualified_heads": {
+    "170": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+    "171": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+    "172": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0"
+  },
+  "ordinary_merge_commits": {
+    "170": "4803a46cede37432ec0891cd2f6b1c292741badd",
+    "171": "3ee93735dcab7f36159599039f38067fed591657",
+    "172": "b246bc9ff0c41594c800347717b0b039275d1dd1"
+  },
+  "source_files": {
+    "scripts/sync_state.py": {
+      "bytes": 157000,
+      "sha256": "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+      "git": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "366c630dc805eb800f6d9661d0c5c5771f4203af"
+      },
+      "supplier_pr": 170,
+      "supplier_head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e"
+    },
+    "tests/unit/scaffold/test_sync_state.py": {
+      "bytes": 118205,
+      "sha256": "bfa4c2d5687b4837301d512c2e2bd5e2b12d816e4b16bd58c3cdd55b8d23477a",
+      "git": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "2c582e5a1bc946c3af2de167f291a33ea0dd10da"
+      },
+      "supplier_pr": 170,
+      "supplier_head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e"
+    },
+    "scripts/linux_gate.py": {
+      "bytes": 246549,
+      "sha256": "c94041deb3115c197669714725add970f99c7ce0a030bda51e1b2271b2225432",
+      "git": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "bf8ee9cea484185c478a3ec3b936d06a128ebfed"
+      },
+      "supplier_pr": 171,
+      "supplier_head": "2e7f96937bb7b7a531101912c71a582917eceb63"
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "bytes": 62203,
+      "sha256": "f7e72aa846943a593c76bb3c072f27de2ffd66b9a2b45418c8359cf807ad2854",
+      "git": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "b56a98be063092d70aee11b043f75f394dac865a"
+      },
+      "supplier_pr": 171,
+      "supplier_head": "2e7f96937bb7b7a531101912c71a582917eceb63"
+    },
+    "tests/unit/deploy/test_brain_worker_parent_death.py": {
+      "bytes": 22235,
+      "sha256": "e0b09203d512bcd536a0fb47b32abcf3b189471b4b10593c6598d2a476b05b1b",
+      "git": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "ada0af2b147ff498ea53dbb110ae35bae9d076c4"
+      },
+      "supplier_pr": 172,
+      "supplier_head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0"
+    }
+  },
+  "all_other_non_doc_git_entries_exact_base": true,
+  "tracked_count": 2488,
+  "protected_name": "ABSENT_IN_ALL_ACTUAL_INPUT_TREES; never physical inspected",
+  "supplier_evidence": {
+    "170": {
+      "review": {
+        "path": ".cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/governed-stage1-transport-v1/sync-deploy-mutex-lifecycle-v1/elapsed-wait-proposal-v1/ROOT_ELAPSED_WAIT_SOURCE_REVIEW.json",
+        "sha256": "f19807731b04b9821a489a7b29af269e2cb9f25d8a8039d6bc541644f4ad9d09",
+        "qualified_head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+        "status": "CLOSED0_SOURCE_ONLY",
+        "outcomes": null,
+        "scope": null
+      },
+      "pregate": {
+        "path": ".cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/governed-stage1-transport-v1/sync-deploy-mutex-lifecycle-v1/elapsed-wait-proposal-v1/current-pregate/RESULT.json",
+        "sha256": "5c605cd9868eaa404607efae64f4ada89969bda98e9352f957d9512ddcc9a6f7",
+        "qualified_head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+        "status": "TERMINAL_STATIC_ONLY_NO_RUNTIME_READY_OR_PHASE_ACCEPTANCE",
+        "outcomes": null,
+        "scope": null
+      },
+      "local": {
+        "path": ".cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/governed-stage1-transport-v1/sync-deploy-mutex-lifecycle-v1/elapsed-wait-proposal-v1/PRE-P6-LOCK3A8-A/ROOT_ACTUAL_RESULT.json",
+        "sha256": "3864d43d1cf188af6c175508b42cc388451958ed13c5c2ffd2f280f0f5cae085",
+        "qualified_head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+        "status": "GREEN",
+        "outcomes": {
+          "passed": 1914
+        },
+        "scope": {
+          "base": "06add968e5ae974cafa82b1bfdfe6585fe7a7469",
+          "delta": false,
+          "required": [
+            "tests/architecture",
+            "tests/unit/scaffold/test_linux_gate_router.py",
+            "tests/unit/scaffold/test_sync_state.py",
+            "tests/unit/test_laptop_consolidation.py"
+          ]
+        }
+      },
+      "native": {
+        "path": ".cache/p6-full-closure/claude-si9-operating-inventory-20261109/route-b/governed-stage1-transport-v1/sync-deploy-mutex-lifecycle-v1/elapsed-wait-proposal-v1/DIAG-P6-LOCK3A8-ARM-A/ROOT_ACTUAL_RESULT.json",
+        "sha256": "f2beed5ba4a133d23e6029728ea61636a0aa5a8a061e2ff46a192e4433303488",
+        "qualified_head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+        "status": "GREEN",
+        "outcomes": {
+          "passed": 20
+        },
+        "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+      },
+      "changed_inputs_in_composition": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "docs/spec/readme-answers.md",
+        "scripts/linux_gate.py",
+        "tests/unit/deploy/test_brain_worker_parent_death.py",
+        "tests/unit/scaffold/test_linux_gate.py"
+      ]
+    },
+    "171": {
+      "review": {
+        "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/local-snapshot-name-v1/RECON_LOCAL_SNAPSHOT_NAME_INTEGRATED_SOURCE_REVIEW.json",
+        "sha256": "c327a1e0e83dcf8bb39ed69932e09c6d1aa179a8ad56e3fefcbe5a6afa1d0b7e",
+        "qualified_head": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+        "status": "CLOSED0_SOURCE_ONLY",
+        "outcomes": null,
+        "scope": "LOCAL-SNAPSHOT-NAME-01 only"
+      },
+      "pregate": {
+        "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/local-snapshot-name-v1/current-pregate/RESULT.json",
+        "sha256": "a68a1fdb433d6f81e036ffc08b7a20766081678d6222bf37513740a3ff6a92fe",
+        "qualified_head": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+        "status": "TERMINAL_STATIC_ONLY_NO_RUNTIME_READY_OR_PHASE_ACCEPTANCE",
+        "outcomes": null,
+        "scope": null
+      },
+      "local": {
+        "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/local-snapshot-name-v1/PRE-P56-SNAPSHOTF407-A/ROOT_ACTUAL_RESULT.json",
+        "sha256": "8cc807eb34d235e3cab96e1f53f2a240f98bceb5b150e89c9054be80a85f9934",
+        "qualified_head": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+        "status": "GREEN",
+        "outcomes": {
+          "passed": 1923,
+          "skipped": 1
+        },
+        "scope": {
+          "base": "6de3b3e9d61be2d2c762b2bdfd7689d049166c59",
+          "delta": false,
+          "required": [
+            "tests/architecture",
+            "tests/safebox/gate/test_si5c_system.py",
+            "tests/unit/scaffold/test_linux_gate.py",
+            "tests/unit/scaffold/test_linux_gate_router.py",
+            "tests/unit/scaffold/test_linux_gate_serial.py",
+            "tests/unit/scaffold/test_linux_si9_root_control.py",
+            "tests/unit/scaffold/test_root_namespace_view.py"
+          ]
+        }
+      },
+      "native": {
+        "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/local-snapshot-name-v1/DIAG-P56-SNAPSHOTF407-ARM-A/ROOT_ACTUAL_RESULT.json",
+        "sha256": "81d490c2721c18e57290d75614b9f15babb7db227672a03b848df6feff80fa9e",
+        "qualified_head": "f40793de6c6c00f651ea9d349cb62be04cc7942d",
+        "status": "GREEN",
+        "outcomes": {
+          "passed": 7
+        },
+        "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+      },
+      "changed_inputs_in_composition": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "docs/spec/readme-answers.md",
+        "scripts/sync_state.py",
+        "tests/unit/deploy/test_brain_worker_parent_death.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ]
+    },
+    "172": {
+      "review": {
+        "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/worker-parent-death-current-input-v1/source-current-v1/outer-runner-remedy-v1/ROOT_OUTER_RUNNER_FIXED_SOURCE_REVIEW.json",
+        "sha256": "2d0224dd3e4e782d54057ed79ca054a7efcc78c7ffe4b9e3e7c5336940624c59",
+        "qualified_head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+        "status": "CLOSED0_SOURCE_ONLY",
+        "outcomes": null,
+        "scope": null
+      },
+      "pregate": {
+        "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/worker-parent-death-current-input-v1/source-current-v1/outer-runner-remedy-v1/current-pregate/RESULT.json",
+        "sha256": "a38513b5889979539b6aefc560f6ee7b9c9102c86b7f92ecdfc8f5b95de65ca7",
+        "qualified_head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+        "status": "TERMINAL_STATIC_ONLY_NO_RUNTIME_READY_OR_PHASE_ACCEPTANCE",
+        "outcomes": null,
+        "scope": null
+      },
+      "local": {
+        "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/worker-parent-death-current-input-v1/source-current-v1/outer-runner-remedy-v1/PRE-P6-PARENTD1B-A/ROOT_ACTUAL_RESULT.json",
+        "sha256": "59e6f9afb38726d76bab04ec39e10fac1f3620531510dd7f0cf37656630cfc3b",
+        "qualified_head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+        "status": "GREEN",
+        "outcomes": {
+          "passed": 10
+        },
+        "scope": {
+          "base": "f65a5d2b15b01f15bb7f6f2646aa9991fb8db2bf",
+          "delta": false,
+          "required": [
+            "tests/unit/deploy/test_brain_worker_parent_death.py"
+          ]
+        }
+      },
+      "native": {
+        "path": ".cache/p6-full-closure/native-execution-prerequisites-20261107/worker-parent-death-current-input-v1/source-current-v1/outer-runner-remedy-v1/DIAG-P6-PARENTD1B-ARM-A/ROOT_ACTUAL_RESULT.json",
+        "sha256": "5a445ac9c24d6a77aa61b12804c3b68569bc2fb45d0d311ae6e152338eb2195d",
+        "qualified_head": "d1b51a108fbb8ebe8db69961a63ce69531cfe8a0",
+        "status": "GREEN",
+        "outcomes": {
+          "passed": 10
+        },
+        "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+      },
+      "changed_inputs_in_composition": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "docs/spec/readme-answers.md",
+        "scripts/linux_gate.py",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ]
+    }
+  },
+  "pending_refs_observed_not_integrated": {
+    "codex/p5-quality-copy-baseline": "eae54604ba0a76d98cd2897780d19307d8a01311",
+    "codex/p5-http-cleanup-676": "63f025fa75baa8a9f106adc6677ce700eefa991f",
+    "codex/p5-paper-operating-recovery": "1cd8ba237acdd12d6e01161c46ec956bde490765",
+    "claude/p5-primary-receiver": null,
+    "claude/p6-si9-init": "a1cadf7ad86d9b8080318a4dd740631380f772b1"
+  },
+  "remaining": [
+    "Root current-composition pregate and actual affected checks",
+    "Inflight quality/AnyIO/S9/PRIMARY/RouteB and remaining owner inputs not accepted by this foundation",
+    "ONE final complete carrier x86 and nativeA/B whole gates, integrated review",
+    "Exact-head ordinary PR merges verified on GitHub",
+    "Required deployment/release/user acceptance and full phase scope"
+  ],
+  "tests_or_gates_run_here": false,
+  "no_main_or_router_change": true,
+  "created_utc": "2026-11-12T10:30:24.072543+00:00"
+}

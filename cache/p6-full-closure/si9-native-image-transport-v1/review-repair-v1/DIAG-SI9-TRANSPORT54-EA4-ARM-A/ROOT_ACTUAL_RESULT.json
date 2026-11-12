@@ -1,0 +1,87 @@
+{
+  "head": "ea422bc04611e80348d08a5cd76aeffbcb14367e",
+  "tree": "8b8d48d5a6e8a274d60d1bb64c79fcd23f53dd22",
+  "label": "DIAG-SI9-TRANSPORT54-EA4-ARM-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 54
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "seconds": 5.4,
+  "machine": "aarch64",
+  "python": "3.14.8",
+  "complete": true,
+  "router": {
+    "run": "/data/test-runs/DIAG-SI9-TRANSPORT54-EA4-ARM-A-20261112T191224Z",
+    "stale_lock": "",
+    "swept": [],
+    "host": "root@172.31.0.3",
+    "removed": true
+  },
+  "pack": {
+    "files": 2515,
+    "directories": 203,
+    "skipped": 0,
+    "refused": {}
+  },
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "failures.json": {
+      "bytes": 110,
+      "sha256": "68d321fa60173a3e6ff0b1577316037d644a19e4c56aee777c6d29e29cf01249"
+    },
+    "observed-results.json": {
+      "bytes": 335,
+      "sha256": "b661c5c70ea97ce5e8c3ceef643a92da1f00d744cdcd94477b59483305a36be1"
+    },
+    "router-pytest-A.log": {
+      "bytes": 3783,
+      "sha256": "1824c5a9655647783f6430f8ce104d15ffb36e6ed6ec832ab474e2c1ce56c24c"
+    },
+    "router-result.json": {
+      "bytes": 1090,
+      "sha256": "f5a9276d58c366f09e0b12f9dcec4c8f8b0ed071207c22fbb7ca10bc30333f4b"
+    },
+    "summary.json": {
+      "bytes": 3852,
+      "sha256": "bf8fbc38bbb3c32a8e4ef566f30129b01532e345fca0767bf9e1ecbff7d0191e"
+    },
+    "receipt.json": {
+      "bytes": 3463,
+      "sha256": "861ac19a0b08d3cec38e6dbf99b386033442da2df6961e8d2861d0e2d06f84eb"
+    },
+    "ROOT_START.json": {
+      "bytes": 3105,
+      "sha256": "cacce24a6521f464802ca22f1529a7ef8deb97ba7c67af63ceb55df62ce4ba39"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 762956,
+      "sha256": "b3418d6a5f7baedf9b145c6cec6b8c843edec7af9b728115e62955d5c5ec2b16"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 762956,
+      "sha256": "b3418d6a5f7baedf9b145c6cec6b8c843edec7af9b728115e62955d5c5ec2b16"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 462,
+      "sha256": "affe587a12b31a3f077c98346460fbb54bb303229a25694b2638e702a43935bb"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3113,
+      "sha256": "615a4cbdf55c281be2497caa4b34daa9808abf2912aed49ad8377d134c3ac172"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

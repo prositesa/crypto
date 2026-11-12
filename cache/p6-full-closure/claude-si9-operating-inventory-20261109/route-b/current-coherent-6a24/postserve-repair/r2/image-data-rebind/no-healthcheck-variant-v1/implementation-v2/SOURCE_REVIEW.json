@@ -1,0 +1,79 @@
+{
+  "schema": "p6-nohc-independent-source-review-v1",
+  "created_utc": "2026-11-12T15:59:42.602472+00:00",
+  "reviewer": "Codex /root/s9_completion",
+  "source_head": "de332f25ef900472bd7d163cff75cbabdac3097f",
+  "source_tree": "2b3b2a82b57e154b0f37cda337945d280e21bdd8",
+  "frozen_packet_sha256": "94226a2c5d54e1d16e75ad01e4c47bb7d7563198345414353c580b982d117291",
+  "status": "OPEN2_SOURCE_REVIEW_ONLY",
+  "input_proof": {
+    "file": "SOURCE_REVIEW_INPUTS.json",
+    "sha256": "c65045b4971d5b31bd773423c466ffdad0c88f08fcc23c45a7a9c1879cf508ed"
+  },
+  "findings": [
+    {
+      "id": "NOHC_COMMAND_PHYSICAL_BOUNDS_01",
+      "priority": "P2",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "lines": [
+        339,
+        347
+      ],
+      "problem": "MAX_OUTPUT is checked only after subprocess.run(capture_output=True) has accumulated all output. On this Windows CPython path, TimeoutExpired kills only the direct process, then calls communicate() again without a timeout. A descendant retaining an inherited pipe can prevent that second call from retiring. The configured timeout and 4 MiB constant therefore do not bound physical command memory/lifetime.",
+      "source_chain": [
+        "builder _command line341 captures both complete streams; line342 is post-hoc",
+        "CPython run lines513-580: TimeoutExpired -> process.kill -> Windows process.communicate() without deadline",
+        "Windows _readerthread lines1613-1615 appends fh.read(); terminate lines1701-1714 calls TerminateProcess on direct process handle"
+      ],
+      "impact": "A failed or noisy child can continue occupying the builder or unbounded capture memory before the intended HOLD is returned. No actual hang, overrun or Docker descendant behavior was executed or measured by this review.",
+      "minimal_repair_contract": "Enforce output size while collecting and retain one finite physical child/pipe cleanup budget. Reuse a genuine supported subprocess lifecycle implementation; a timeout observer or direct CLI kill alone is insufficient. Keep Docker daemon/build resources explicitly HOLD until separately proven retired; do not claim CLI retirement proves daemon cancellation. Do not disclose arbitrary child output.",
+      "causal_controls": [
+        "A local synthetic subprocess emits beyond MAX_OUTPUT before exit; enforce refusal before full accumulation and preserve no-downstream behavior.",
+        "A local synthetic direct child starts a descendant retaining stdout/stderr, then exceeds deadline; prove the actual supported Windows control path retires its owned process/pipe resources within a bounded cleanup budget or explicitly refuses launch on an unsupported host.",
+        "Retain existing return-code/no-disclosure and failed-build/no-inspect/no-save controls."
+      ],
+      "existing_test_gap": "test_command_failure_does_not_expose_output mocks subprocess.run with a completed result; full-build test mocks _command. Neither exercises live output collection or timeout retirement.",
+      "existing_pattern_note": "Original linux_gate.py stop_group lines2273-2288 proves an existing Linux process-group pattern, not a reusable Windows ownership proof. No guessed Windows job API is prescribed."
+    },
+    {
+      "id": "NOHC_OUTPUT_PATH_CUSTODY_01",
+      "priority": "P1",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "lines": [
+        489,
+        493
+      ],
+      "problem": "variant.tar is checked only with Path.exists(), then Docker opens --output by pathname. Path.exists follows links, so a dangling link can pass the check, and substitution after the check is also possible. held_file and owned.record validate only after Docker has written. Post-write refusal cannot undo an overwrite outside the owned artifact.",
+      "source_chain": [
+        "OwnedDirectory.check_directories/verify recheck path identities but do not hold a directory lock/handle excluding pathname replacement through the child write.",
+        "_build_child lines489-492 checks exists then passes the output pathname to the child.",
+        "held_file starts only at line493; owned.record is later, after oracle checks.",
+        "Original custody._directory resolves and checks components, while _open_read protects a file only once it is opened for read; neither dominates this output creation."
+      ],
+      "impact": "The no-overwrite/owned-output guarantee is absent at the write boundary. Existing fresh-workspace checks and later identity checks can detect the mutation but cannot prevent a pathname-following child from modifying a different destination. No external file or symlink was created or modified during this review.",
+      "minimal_repair_contract": "Create the artifact exclusively with no-follow/link and identity checks before the child can write, retain the owned output handle throughout generation, and have Docker save stream to that already-owned sink rather than open an unheld destination pathname. Enforce the archive byte limit while writing, preserve source/tag/config/layer checks and leave failed artifacts as HOLD. A second exists/lstat check alone does not close the race.",
+      "causal_controls": [
+        "Pre-place a dangling output link and verify refusal before any child write and no external target creation.",
+        "Inject output-path substitution between admission and child output; prove an external sentinel is unchanged and no downstream acceptance occurs.",
+        "Exercise the held-output stream with synthetic child bytes for exact success, overflow and child failure; preserve every earlier original-reader/oracle case."
+      ],
+      "existing_test_gap": "Current owned-file tests mutate files before owned.verify, and the synthetic save callback uses Path.write_bytes. Neither proves ownership before the child output opens."
+    }
+  ],
+  "verified_source_properties": [
+    "Exactly three new non-doc product/test files; all other non-doc tree entries match original 1d1d08a8. All five defining reader pins match immutable source bytes.",
+    "Exact c4 parent size/hash/manifest/config constants, arm64/Linux, original nonempty healthcheck, and absent/empty ONBUILD precondition are retained.",
+    "Original strict closed-graph readers, original per-layer bytes/diff ID readers, exact ordered 31 descriptors, held parent file identity and before/after hashes are used; no rootfs extraction.",
+    "Materialized Docker context contains only exact Dockerfile FROM si9b-parent / HEALTHCHECK NONE and its ignore file; named OCI parent graph is separate and finite.",
+    "5 GiB original free-space threshold precedes workspace/materialization/build; no RUN, registry fallback, bootstrap, image execution or router operation is introduced.",
+    "Child oracle preserves entire runtime config except exact Healthcheck NONE, rootfs and ordered layers, all other top-level fields except allowed created/history metadata, and exactly one metadata-only history entry.",
+    "Failing build stops before inspect/save; source/head/tree/index and original reader bytes are checked around the workflow. These source properties do not close the two physical child/output boundary findings.",
+    "Synthetic archive/control cases meaningfully exercise original reader failures, variant invariants, disk threshold and failure sequencing. They remain UNRUN."
+  ],
+  "retained_open_acceptance_debts": [
+    "52 synthetic controls and current authoritative gates/native qualification are not accepted by this source review.",
+    "Actual Windows OCI-layout named-context transport and Docker builder availability remain unqualified.",
+    "No actual c4 archive read, derivative build, output image check, transfer, RouterOS NONE check, deployment or phase closure was performed."
+  ],
+  "next_step": "Author repairs the two exact findings in the same branch, preserves this frozen input/failures, adds causal controls, and returns a successor for this same source review. Root owns check/build dispatch."
+}

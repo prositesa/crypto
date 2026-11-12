@@ -1,0 +1,63 @@
+{
+  "status": "SOURCE_SEMANTICS_ONLY_NOT_RUNTIME_QUALIFICATION",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "basis": "Job descendants/no breakaway, nested jobs and kill-on-job-close semantics; actual caller compatibility still requires Windows controls."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject",
+      "basis": "Assignment uses original process HANDLE before bootstrap stdin release."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-queryinformationjobobject",
+      "basis": "Original Job basic accounting ActiveProcesses, not direct child exit alone."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information",
+      "basis": "Exact Job limit structure and kill-on-close flag."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information",
+      "basis": "Exact Job accounting structure."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-terminatejobobject",
+      "basis": "Termination targets original Job handle; actual retirement still requires accounting and EOF."
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/os.html#os.set_blocking",
+      "basis": "Windows nonblocking pipe support from Python3.12; source uses3.14."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Lib/subprocess.py",
+      "basis": "Original Popen._handle and Handle.Close ownership; no PID rediscovery."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+      "basis": "CREATE_NEW and explicit sharing modes; ancestor open-reparse-point and deny-delete handles."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex",
+      "basis": "FileAttributeTagInfo and FileIdInfo for held handles."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info",
+      "basis": "Original volume/file identity for ancestor handles."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/file-times",
+      "basis": "Final write timestamps guaranteed after writing handles close; read-only same-original-ID/hash join afterward."
+    },
+    {
+      "url": "https://docs.docker.com/reference/cli/docker/buildx/build/#build-context",
+      "basis": "Intended pinned OCI-layout named-context semantics only, actual Windows delivery unqualified."
+    },
+    {
+      "url": "https://docs.docker.com/reference/dockerfile/#healthcheck",
+      "basis": "HEALTHCHECK NONE disables inherited Docker image healthcheck; RouterOS actual observation remains required."
+    }
+  ],
+  "bootstrap_trust": "fixed CPython isolated -I -S -B bootstrap waits bounded stdin; only original assigned Job/session releases intended argv; failed assignment kills original bootstrap without release",
+  "limits": "CLI Job/session retirement does not cancel a Docker daemon build; failures retain HOLD; source never claims otherwise"
+}

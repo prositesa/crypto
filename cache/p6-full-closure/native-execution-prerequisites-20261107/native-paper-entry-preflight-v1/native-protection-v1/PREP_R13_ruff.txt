@@ -1,0 +1,52 @@
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+too-many-statements: Too many statements (54 > 50)
+    --> src\trader\store\repos\paper.py:1972:13
+     |
+1970 |             configured.check_generation(deadline_ns=deadline)
+1971 |
+1972 |         def publish(writer: WriterConnection) -> PaperSystemCalculation:
+     |             ^^^^^^^
+1973 |             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+1974 |                 raise RepositoryError("PAPER_SYSTEM_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+     |
+
+complex-structure: `publish` is too complex (14 > 12)
+    --> src\trader\store\repos\paper.py:1972:13
+     |
+1970 |             configured.check_generation(deadline_ns=deadline)
+1971 |
+1972 |         def publish(writer: WriterConnection) -> PaperSystemCalculation:
+     |             ^^^^^^^
+1973 |             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+1974 |                 raise RepositoryError("PAPER_SYSTEM_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+     |
+
+too-many-branches: Too many branches (15 > 12)
+    --> src\trader\store\repos\paper.py:1972:13
+     |
+1970 |             configured.check_generation(deadline_ns=deadline)
+1971 |
+1972 |         def publish(writer: WriterConnection) -> PaperSystemCalculation:
+     |             ^^^^^^^
+1973 |             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+1974 |                 raise RepositoryError("PAPER_SYSTEM_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+     |
+
+Found 3 errors.
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!

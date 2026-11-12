@@ -1,0 +1,69 @@
+{
+  "status": "ROOT_REUSE_PENDING_NOT_DISPATCHED",
+  "source": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "paths": {
+    "1": [
+      "tests/hardening/h1/__init__.py",
+      "tests/hardening/h1/support.py",
+      "tests/hardening/h1/test_concurrency.py",
+      "tests/hardening/h1/test_crash_matrix.py",
+      "tests/hardening/h1/test_gate_path.py",
+      "tests/hardening/h1/test_instances.py",
+      "tests/hardening/h1/test_mutations.py",
+      "tests/hardening/h1/test_paper.py"
+    ],
+    "2": [
+      "tests/hardening/h2/__init__.py",
+      "tests/hardening/h2/cp_pwr_child.py",
+      "tests/hardening/h2/mutants.py",
+      "tests/hardening/h2/test_ejournal_tail.py",
+      "tests/hardening/h2/test_emergency_store.py",
+      "tests/hardening/h2/test_kill_loop.py",
+      "tests/hardening/h2/test_lying_flush.py",
+      "tests/hardening/h2/test_mutations.py",
+      "tests/hardening/h2/test_paper_gap.py",
+      "tests/hardening/h2/test_power_cut.py",
+      "tests/hardening/h2/test_safebox_boot.py"
+    ],
+    "3": [
+      "tests/hardening/h3/__init__.py",
+      "tests/hardening/h3/spies.py",
+      "tests/hardening/h3/test_gate_adversary.py",
+      "tests/hardening/h3/test_secret_canary.py",
+      "tests/hardening/h3/test_spies.py",
+      "tests/hardening/h3/test_tripwire_mutations.py",
+      "tests/hardening/h3/test_write_paths.py"
+    ],
+    "4": [
+      "tests/hardening/h4/__init__.py",
+      "tests/hardening/h4/catalogue.py",
+      "tests/hardening/h4/drift.py",
+      "tests/hardening/h4/test_divergences.py",
+      "tests/hardening/h4/test_drift_mutations.py",
+      "tests/hardening/h4/test_failed_reads.py",
+      "tests/hardening/h4/test_guard_backstop.py"
+    ],
+    "5": [
+      "tests/hardening/h5/__init__.py",
+      "tests/hardening/h5/catalogue.py",
+      "tests/hardening/h5/fixtures/__init__.py",
+      "tests/hardening/h5/fixtures/target.py",
+      "tests/hardening/h5/fixtures/test_target.py",
+      "tests/hardening/h5/plugin.py",
+      "tests/hardening/h5/runner.py",
+      "tests/hardening/h5/test_assembly_kills.py",
+      "tests/hardening/h5/test_clock_cap_kills.py",
+      "tests/hardening/h5/test_exec_kills.py",
+      "tests/hardening/h5/test_gate_kills.py",
+      "tests/hardening/h5/test_harness_self.py",
+      "tests/hardening/h5/test_hsuites_kills.py",
+      "tests/hardening/h5/test_mutation_round.py",
+      "tests/hardening/h5/test_patient_kills.py",
+      "tests/hardening/h5/test_protect_kills.py",
+      "tests/hardening/h5/test_recon_kills.py"
+    ]
+  },
+  "required": "Reuse actual included H1-H5 from Claude current1b8 affected baseline. No rename/split or edits to original function AST before qualified baseline; no duplicate run.",
+  "supplier_not_runtime": "Original471 branch lacks integrated paper_protection; qualify coherent input before runtime.",
+  "correction": "Initial static path grouping used h1_ instead of actual h1/; retained initial JSON. Current groups derived from exact Git names, no runtime or missing-baseline inference."
+}

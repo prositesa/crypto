@@ -1,0 +1,58 @@
+{
+  "before": {
+    "src/trader/store/repos/paper_protection.py": "db9a1ed2af2da1da2e870db331b12c135d9d6ec5d7a5f1f28ff50994be7fbbc6",
+    "src/trader/sys/service/paper_protection_source.py": "a38ee425e91841442e46069904f1327cf6e47fcdbd11017729ed97283dfa70eb",
+    "src/trader/sys/service/paper_protection.py": "29df394280f9f5e35983dfbad43f59631a86aed18dae7060b49c82ff6902955e",
+    "src/trader/execution/protection.py": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+    "tests/unit/store/test_paper_protection_checkpoint.py": "f7b74d5845b8b67942edcead2294164f3dc58ee789303958eaa3f4ca0b39190f",
+    "tests/unit/execution/test_native_protection_events.py": "3fc876caa78c07a21b1c08450c76722c0788120275f3461c3462bb95dd5930f0"
+  },
+  "after": {
+    "src/trader/store/repos/paper_protection.py": "db9a1ed2af2da1da2e870db331b12c135d9d6ec5d7a5f1f28ff50994be7fbbc6",
+    "src/trader/sys/service/paper_protection_source.py": "a38ee425e91841442e46069904f1327cf6e47fcdbd11017729ed97283dfa70eb",
+    "src/trader/sys/service/paper_protection.py": "29df394280f9f5e35983dfbad43f59631a86aed18dae7060b49c82ff6902955e",
+    "src/trader/execution/protection.py": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+    "tests/unit/store/test_paper_protection_checkpoint.py": "f7b74d5845b8b67942edcead2294164f3dc58ee789303958eaa3f4ca0b39190f",
+    "tests/unit/execution/test_native_protection_events.py": "3fc876caa78c07a21b1c08450c76722c0788120275f3461c3462bb95dd5930f0"
+  },
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/store/repos/paper_protection.py",
+        "src/trader/sys/service/paper_protection_source.py",
+        "src/trader/sys/service/paper_protection.py",
+        "src/trader/execution/protection.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py",
+        "tests/unit/execution/test_native_protection_events.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/store/repos/paper_protection.py",
+        "src/trader/sys/service/paper_protection_source.py",
+        "src/trader/sys/service/paper_protection.py",
+        "src/trader/execution/protection.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py",
+        "tests/unit/execution/test_native_protection_events.py"
+      ],
+      "exit": 0,
+      "output": "6 files already formatted\n"
+    }
+  ],
+  "runtime": "UNRUN-PENDING-LINUX"
+}

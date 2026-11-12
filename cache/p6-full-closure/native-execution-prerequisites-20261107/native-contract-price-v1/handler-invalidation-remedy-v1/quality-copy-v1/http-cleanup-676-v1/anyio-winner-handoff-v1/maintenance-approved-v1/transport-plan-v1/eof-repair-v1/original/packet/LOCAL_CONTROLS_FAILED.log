@@ -1,0 +1,108 @@
+test_bounded_drain_keeps_exact_prefix_and_never_signals_or_reaps (__main__.Checks.test_bounded_drain_keeps_exact_prefix_and_never_signals_or_reaps) ... ok
+test_census_tmp_and_sidecars_are_not_owned (__main__.Checks.test_census_tmp_and_sidecars_are_not_owned) ... ok
+test_cleanup_does_not_unlink_changed_original (__main__.Checks.test_cleanup_does_not_unlink_changed_original) ... ok
+test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes (__main__.Checks.test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes) ... ok
+test_envelope_hostile_inputs (__main__.Checks.test_envelope_hostile_inputs) ... ok
+test_envelope_positive_and_bootstrap (__main__.Checks.test_envelope_positive_and_bootstrap) ... ok
+test_exact_after_subset (__main__.Checks.test_exact_after_subset) ... ok
+test_file_check_first_id_original_id_and_mismatch (__main__.Checks.test_file_check_first_id_original_id_and_mismatch) ... ERROR
+test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) ... 
+  test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) (index=2) ... ERROR
+  test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) (index=5) ... ERROR
+  test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) (index=4) ... ERROR
+  test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) (index=6) ... ERROR
+test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) ... ERROR
+test_first_after_ids_cannot_be_freshly_adopted_or_duplicated (__main__.Checks.test_first_after_ids_cannot_be_freshly_adopted_or_duplicated) ... ok
+test_frozen_context_all_other_identities_held (__main__.Checks.test_frozen_context_all_other_identities_held) ... ok
+test_invalid_asset_refuses_before_open (__main__.Checks.test_invalid_asset_refuses_before_open) ... ok
+test_manifest_exact_original_parser_and_windows_command_bound (__main__.Checks.test_manifest_exact_original_parser_and_windows_command_bound) ... ok
+test_observer_original_done_failure_exception_and_wrong_argv (__main__.Checks.test_observer_original_done_failure_exception_and_wrong_argv) ... ok
+test_owned_retire_signals_only_original_group_then_reaps (__main__.Checks.test_owned_retire_signals_only_original_group_then_reaps) ... ERROR
+test_retire_requires_verified_original_unreaped_session (__main__.Checks.test_retire_requires_verified_original_unreaped_session) ... ERROR
+test_root_release_refuses_wrong_action_binding_window (__main__.Checks.test_root_release_refuses_wrong_action_binding_window) ... ok
+test_unknown_namespace_stops_cleanup_before_unlink (__main__.Checks.test_unknown_namespace_stops_cleanup_before_unlink) ... ok
+
+======================================================================
+ERROR: test_file_check_first_id_original_id_and_mismatch (__main__.Checks.test_file_check_first_id_original_id_and_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 89, in test_file_check_first_id_original_id_and_mismatch
+    self.assertEqual(N.file_check(value,opened,name),record)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-contract-price-v1\handler-invalidation-remedy-v1\quality-copy-v1\http-cleanup-676-v1\anyio-winner-handoff-v1\maintenance-approved-v1\transport-plan-v1\native_maintenance_DRAFT.py", line 119, in file_check
+AttributeError: module 'os' has no attribute 'O_NOFOLLOW'
+
+======================================================================
+ERROR: test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) (index=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 103, in test_file_check_rejects_symlink_multiple_links_and_changed_named_file
+    N.file_check(value,{"inputs":40},name)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-contract-price-v1\handler-invalidation-remedy-v1\quality-copy-v1\http-cleanup-676-v1\anyio-winner-handoff-v1\maintenance-approved-v1\transport-plan-v1\native_maintenance_DRAFT.py", line 119, in file_check
+AttributeError: module 'os' has no attribute 'O_NOFOLLOW'
+
+======================================================================
+ERROR: test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) (index=5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 103, in test_file_check_rejects_symlink_multiple_links_and_changed_named_file
+    N.file_check(value,{"inputs":40},name)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-contract-price-v1\handler-invalidation-remedy-v1\quality-copy-v1\http-cleanup-676-v1\anyio-winner-handoff-v1\maintenance-approved-v1\transport-plan-v1\native_maintenance_DRAFT.py", line 119, in file_check
+AttributeError: module 'os' has no attribute 'O_NOFOLLOW'
+
+======================================================================
+ERROR: test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) (index=4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 103, in test_file_check_rejects_symlink_multiple_links_and_changed_named_file
+    N.file_check(value,{"inputs":40},name)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-contract-price-v1\handler-invalidation-remedy-v1\quality-copy-v1\http-cleanup-676-v1\anyio-winner-handoff-v1\maintenance-approved-v1\transport-plan-v1\native_maintenance_DRAFT.py", line 119, in file_check
+AttributeError: module 'os' has no attribute 'O_NOFOLLOW'
+
+======================================================================
+ERROR: test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file) (index=6)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 103, in test_file_check_rejects_symlink_multiple_links_and_changed_named_file
+    N.file_check(value,{"inputs":40},name)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-contract-price-v1\handler-invalidation-remedy-v1\quality-copy-v1\http-cleanup-676-v1\anyio-winner-handoff-v1\maintenance-approved-v1\transport-plan-v1\native_maintenance_DRAFT.py", line 119, in file_check
+AttributeError: module 'os' has no attribute 'O_NOFOLLOW'
+
+======================================================================
+ERROR: test_file_check_rejects_symlink_multiple_links_and_changed_named_file (__main__.Checks.test_file_check_rejects_symlink_multiple_links_and_changed_named_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 106, in test_file_check_rejects_symlink_multiple_links_and_changed_named_file
+    N.file_check(value,{"inputs":40},name)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-contract-price-v1\handler-invalidation-remedy-v1\quality-copy-v1\http-cleanup-676-v1\anyio-winner-handoff-v1\maintenance-approved-v1\transport-plan-v1\native_maintenance_DRAFT.py", line 119, in file_check
+AttributeError: module 'os' has no attribute 'O_NOFOLLOW'
+
+======================================================================
+ERROR: test_owned_retire_signals_only_original_group_then_reaps (__main__.Checks.test_owned_retire_signals_only_original_group_then_reaps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 219, in test_owned_retire_signals_only_original_group_then_reaps
+    N.retire_owned(process,12,{},state)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-contract-price-v1\handler-invalidation-remedy-v1\quality-copy-v1\http-cleanup-676-v1\anyio-winner-handoff-v1\maintenance-approved-v1\transport-plan-v1\native_maintenance_DRAFT.py", line 285, in retire_owned
+AttributeError: module 'signal' has no attribute 'SIGKILL'. Did you mean: 'SIGILL'?
+
+======================================================================
+ERROR: test_retire_requires_verified_original_unreaped_session (__main__.Checks.test_retire_requires_verified_original_unreaped_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\codex-01a187fc\check_anyio_transport_preparation.py", line 212, in test_retire_requires_verified_original_unreaped_session
+    N.retire_owned(process,12,{},state)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-contract-price-v1\handler-invalidation-remedy-v1\quality-copy-v1\http-cleanup-676-v1\anyio-winner-handoff-v1\maintenance-approved-v1\transport-plan-v1\native_maintenance_DRAFT.py", line 285, in retire_owned
+AttributeError: module 'signal' has no attribute 'SIGKILL'. Did you mean: 'SIGILL'?
+
+----------------------------------------------------------------------
+Ran 18 tests in 4.657s
+
+FAILED (errors=8)

@@ -1,0 +1,19 @@
+--- original/transport_host_DRAFT.py
++++ current/transport_host_DRAFT.py
+@@ -144,6 +144,7 @@
+             and state.get("group_empty") is True and type(state.get("exit")) is int
+             and type(state.get("pid")) is int and state["pid"] > 0 and state.get("pgid") == state["pid"],
+             "OWN_RESOLVER_REAP_AND_EMPTY_GROUP_REQUIRED")
++    require(state.get("pipes_eof") is True, "OWN_RESOLVER_PIPE_EOF_REQUIRED")
+     for stream in ("stdout","stderr"):
+         output = base64.b64decode(state[stream+"_b64"],validate=True)
+         require(len(output) <= LIMIT and digest(output) == state[stream+"_sha256"],
+@@ -205,7 +206,7 @@
+     for field,name in [("bootstrap_receipt_sha256","ACTUAL_BOOTSTRAP.json"),
+                        ("image_receipt_sha256","ACTUAL_IMAGE_JOIN.json"),
+                        ("source_qualification_sha256","ROOT_SOURCE_QUALIFICATION.json"),
+-                       ("local_controls_sha256","LOCAL_CONTROLS.json")]:
++                       ("local_controls_sha256","eof-repair-v1/LOCAL_CONTROLS.json")]:
+         receipts[field] = json.loads(pinned(BASE/name,document[field]))
+     helper = load_helper(native)
+     bound = helper.envelope(envelope.decode("utf-8"), True)

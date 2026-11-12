@@ -1,0 +1,111 @@
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\store\repos\paper.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\store\repos\paper.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\store\repos\paper.py:170:5
+    |
+169 |   if TYPE_CHECKING:
+170 | /     from trader.store.repos.paper_protection import NativePaperProtectionCensus
+171 | |     from collections.abc import Callable, Iterable, Mapping
+172 | |
+173 | |     from trader.adapters.paper.venue import PaperVenue
+174 | |     from trader.store.connection import WriterConnection
+175 | |     from trader_domain.exec_ids import DispatchKey
+176 | |     from trader_domain.paper_financial import (
+177 | |         PaperFinancialCut,
+178 | |         PaperFinancialInputs,
+179 | |         PaperFinancialPolicy,
+180 | |         PaperFinancialSource,
+181 | |     )
+    | |_____^
+182 |
+183 |   _KIND = "PAPER_TRANSITION_V1"
+    |
+help: Organize imports
+    |
+169 | if TYPE_CHECKING:
+    -     from trader.store.repos.paper_protection import NativePaperProtectionCensus
+170 |     from collections.abc import Callable, Iterable, Mapping
+171 |
+172 |     from trader.adapters.paper.venue import PaperVenue
+173 |     from trader.store.connection import WriterConnection
+174 +     from trader.store.repos.paper_protection import NativePaperProtectionCensus
+175 |     from trader_domain.exec_ids import DispatchKey
+    |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\store\repos\paper.py:1115:9
+     |
+1113 |         return machine, effects, result, protection
+1114 |
+1115 |     def _check_native_operating_recovery(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1116 |         self,
+1117 |         writer: WriterConnection,
+     |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\sys\service\paper_financial_source.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\sys\service\paper_financial_source.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\sys\service\paper_financial_source.py:180:5
+    |
+179 |   if TYPE_CHECKING:
+180 | /     from trader.store.repos.paper_protection import NativePaperProtectionCensus
+181 | |     from collections.abc import Callable
+182 | |
+183 | |     from trader.execution.engine import ExecEngine
+184 | |     from trader.execution.intake import IntakeResult
+185 | |     from trader.execution.settings_writes import SettingAuditEntry
+186 | |     from trader.risk.memory_store import _Root
+187 | |     from trader.risk.native_paper import (
+188 | |         NativePaperMachineSnapshot,
+189 | |         NativePaperRiskRepository,
+190 | |         NativePaperWork,
+191 | |         PaperPrimaryEffectDebt,
+192 | |     )
+193 | |     from trader.risk.paper_prepared import _RuntimeMetadata
+194 | |     from trader.store.connection import WriterConnection
+195 | |     from trader.store.repos.paper_financial import PaperFinancialRepository
+196 | |     from trader.store.writer_thread import WriterThread
+197 | |     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
+198 | |     from trader.sys.service.paper_plans import _Owners
+199 | |     from trader.sys.service.retained_job import RetainedJob
+200 | |     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
+    | |___________________________________________________________________________^
+help: Organize imports
+    |
+179 | if TYPE_CHECKING:
+    -     from trader.store.repos.paper_protection import NativePaperProtectionCensus
+180 |     from collections.abc import Callable
+--------------------------------------------------------------------------------
+194 |     from trader.store.repos.paper_financial import PaperFinancialRepository
+195 +     from trader.store.repos.paper_protection import NativePaperProtectionCensus
+196 |     from trader.store.writer_thread import WriterThread
+    |
+
+line-too-long: Line too long (101 > 100)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\sys\service\paper_financial_source.py:4035:101
+     |
+4033 |         cover_kind = _economic_store_method(paper, "_native_protection_cover_type")(paper)
+4034 |         if paper_recovery.Cover is not cover_kind:
+4035 |             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_COVER_KIND_REQUIRED")
+     |                                                                                                     ^
+4036 |         candidate = operations.cut(*arguments, b"", pending.deadline_ns)
+4037 |         unit = operations.prepare(candidate)
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\initial-s9-source-v1\nonempty-recovery-v1\nonflat-recovery-v1\claude-integration-v3\candidate\src\trader\sys\service\paper_financial_source.py:4304:101
+     |
+4302 |         cover_kind = _economic_store_method(paper, "_native_protection_cover_type")(paper)
+4303 |         if paper_recovery.Cover is not cover_kind:
+4304 |             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_COVER_KIND_REQUIRED")
+     |                                                                                                     ^
+4305 |         unit = operations.prepare(captured)
+4306 |         raw = canonical_bytes(
+     |
+
+Found 7 errors.
+[*] 2 fixable with the `--fix` option.

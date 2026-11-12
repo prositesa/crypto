@@ -1,0 +1,92 @@
+{
+  "status": "READ_ONLY_SOURCE_PLAN_NO_RELEASE_OR_EXECUTION",
+  "utc": "2026-11-12T15:06:33.682962+00:00",
+  "retained_launcher": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_si9b_continuity_current_once.py",
+    "sha256": "31af8c036e9d2bb2d6306b1b47f81145e4e19e21474258b825ea147b3ea29cd0",
+    "used_label": "ACTUAL-SI9B-CONTINUITY1D-ARM-A",
+    "reuse_constraint": "Historical output exists. Launcher asserts evidence and gate output paths absent; use a separately reviewed successor with fresh label/purpose and current actual U1 references, preserving original source capture/wrapper checks. Do not rerun or overwrite historical launcher."
+  },
+  "argv_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-image1d-diag-arm",
+    "<fresh label>",
+    "--diagnostic",
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "<same fresh label>",
+    "--root-control",
+    "si9b-observe"
+  ],
+  "pins": {
+    "head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+    "tree": "d6c0a47fe1359a09617b5c43b9a33e155cdbc46b",
+    "public_count": 2512,
+    "pregate": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "wrapper": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "O0": "e15aacdf9a32605f968dc3c1af02464c4418e84ad2cba9a58f5b90720a41a25e",
+    "original_stage1_kit": "f4b8ae916c4d503ae03174aba8c679def5112b445cce655159afd69b794fad2f",
+    "original_01": "c76bc8e6820afe8720a171452be08597c802022cc13bc823aaf0ae64419a00cb",
+    "owned": "445472ee41841ac50cc2ada4a3d14bb9d84365dc68ef39e6946822d9f48f8462",
+    "source_oracle": "c788d88fc75de6063faf17bfefb5c4235469102e90af7b4389f37647f1d49e7b",
+    "source_control": "704ecd32e8e6448d74562569ef85637acbfdd445392ed04e1a6bd26a9722d114",
+    "source_gate": "19c4bc4742362b5d0d3f6852cfd39ab313c551c5a0ae281e961ffd8a4f1ecb69",
+    "oracle_ast": "70b99d093c8a77e5de3b569a56967779d326575c9141ac0cc14b69b676c64257"
+  },
+  "qualification": "Reuse retained exact original source review/current PG/335 local plus 335 native. Fresh pre/post public capture must equal retained PG AFTER; shared pregate/wrapper unchanged. Changed router filesystem justifies new observation, not repeated source tests.",
+  "scope": {
+    "name": "ROUTE_B_NATIVE_OBSERVATION_ONLY",
+    "timeout_seconds": 90,
+    "native_assertions": 135,
+    "stage_free": true,
+    "initial_acceptance_option": null,
+    "no_role_start": true,
+    "no_prepare": true,
+    "no_tar_hash_or_transfer": true,
+    "no_routeros_act": true,
+    "no_full_phase_or_native_acceptance": true
+  },
+  "receipt_contract": {
+    "save": [
+      "BEFORE.json",
+      "START.json",
+      "PROCESS.json",
+      "OUTER.stdout.log",
+      "OUTER.stderr.log",
+      "AFTER.json",
+      "OUTER_RESULT.json"
+    ],
+    "archive_originals": [
+      "router-pytest-A.log",
+      "router-result.json",
+      "summary.json",
+      "receipt.json"
+    ],
+    "required": "Examine original governed receipt/summary source identities, exit and actual native classification after termination. Root independently joins original owned record/O0 full native IDs to current capture. Generic OBSERVED is not ownership acceptance. Preserve original01/STAGE1/O0/owned. Only original supported opaque-parent ID5 transitions apply; never fresh adoption."
+  },
+  "source_refs": [
+    "scripts/linux_gate.py:8366-8384",
+    "scripts/linux_si9_root_control.py:2092-2099,2131-2135",
+    "tests/unit/deploy/test_si9_route_b_controls.py:965-969,1152-1234,1582-1598"
+  ],
+  "routeros_one_readonly_block": "{ /file/print detail where (name=\"nvme1/test/data/si9b-9d92eeda\" or name=\"/nvme1/test/data/si9b-9d92eeda\"); :put [/file/find where (name=\"nvme1/test/data/si9b-9d92eeda\" or name=\"/nvme1/test/data/si9b-9d92eeda\")] }",
+  "id5_clarification": "Native ID5 = [dev,ino,mode,uid,gid]. Earlier workflow compact O0 field [66304,22549396,1000,1000,488] is [dev,ino,uid,gid,permissions], not native ID5; use actual original O0 full observation.",
+  "latest_root_facts": "Four *C/*D/*E/*F stopped at corrected /rootfs roots. Healthcheck completion returned generic expressions only; suppression semantics UNKNOWN. Root chose dedicated no-HC image candidate preparation/review; no transfer/replacement. Q7 HOLD before any role start, independent of this observation.",
+  "previous_workflow_sha256": "7384be421833af60fc56ed28a2ffc4e6d4ffb8548d6333cee2450345aa752c4c",
+  "historical_continuity_root_receipt_sha256": "6b092feaef8dc89b92a8aab0f2cf2df8bd35c5494c514e8ae431724d22f1fed4",
+  "evidence_packaging_failure": {
+    "tool_chunk": "07dcf4",
+    "exit": 1,
+    "error": "Invalid argument constructing extended Windows path with one leading slash instead of two",
+    "effects": "File open failed before creation; no router/source/helper execution occurred",
+    "correction": "Construct explicit two-backslash extended prefix using chr(92), then re-read persisted evidence bytes to hash. This is an evidence-path correction, not repeated source/runtime verification."
+  },
+  "effects": "No source edits, helper executions, tests, SSH/native, image operations, RouterOS changes, final-kit generation or starts performed."
+}

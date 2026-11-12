@@ -1,0 +1,59 @@
+{
+  "status": "ADDITIVE_WIP_STATIC_ONLY",
+  "checks": [
+    {
+      "tool": "RUFF",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/store/repos/paper_protection.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py"
+      ]
+    },
+    {
+      "tool": "FORMAT",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/store/repos/paper_protection.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py"
+      ]
+    },
+    {
+      "tool": "MYPY",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "src/trader/store/repos/paper_protection.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py"
+      ]
+    }
+  ],
+  "inputs": {
+    "src/trader/store/repos/paper_protection.py": "81be81c5c9777728823c06649c3cab904f2e046a7b928f8a145b2025f2672c69",
+    "tests/unit/store/test_paper_protection_checkpoint.py": "f7b74d5845b8b67942edcead2294164f3dc58ee789303958eaa3f4ca0b39190f"
+  },
+  "unchanged_during_checks": true,
+  "case_count": 18,
+  "runtime": "UNRUN",
+  "shared_basis": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "shared_capture_patch_sha256": "4f887ca5628e02310549889c9d0374e98cc6cad459a3a3fdf955bce333f3525b",
+  "own_split_patch_sha256": "1c71dcbd70312f289abff092e39d9a249366f0f79d13720395799b87fe01b972",
+  "split_applied": false,
+  "remaining": "Current H1-H5 before structural split; Claude callback; Root terminal Source; real producer/replay tests"
+}

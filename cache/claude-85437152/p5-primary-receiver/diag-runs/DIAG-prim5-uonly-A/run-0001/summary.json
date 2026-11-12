@@ -1,0 +1,94 @@
+{
+ "label": "DIAG-prim5-uonly-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health",
+  "failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion]"
+ ],
+ "started_utc": "2026-11-12T19:49:26.116561+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 289804,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 129.5,
+   "tail": "{\"files\": 2576, \"directories\": 203, \"skipped\": 1}",
+   "files": 2576,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 21.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 120.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health",
+      "kind": "failed",
+      "fingerprint": "a5fa19eb77f313120a54ef9d4bb57eaa97d099b99e7f5f7df48dac8643d895e5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":2645619988,\"events\":[[\"DRAIN\",\"START\",130079001830272,1147477],[\"BOOTSTRAP\",\"START\",130079001830272,1041697583],[\"FUNDING_REFRESH\",\"START\",130079001830272,1070470359],[\"OWNED_POINT\",\"START\",130079001830272,1070636896],[\"OWNED_POINT\",\"RETURN\",130079001830272,1071086529],[\"HISTORY_IO\",\"START"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+      "kind": "failed",
+      "fingerprint": "129a47cd0c561e3466b1134ddbeabce14838819408885b198d2fa20e99b0743e",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":6042229088,\"events\":[[\"DRAIN\",\"START\",130079001830272,103405423],[\"BOOTSTRAP\",\"START\",130079001830272,3953274600],[\"FUNDING_REFRESH\",\"START\",130079001830272,4011838665],[\"OWNED_POINT\",\"START\",130079001830272,4012117928],[\"OWNED_POINT\",\"RETURN\",130079001830272,4013081743],[\"HISTORY_IO\",\"STA"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+      "kind": "failed",
+      "fingerprint": "703b81aa89f1e9eebe4671e4aa435565073edd2579e215dd2306edfef2f6ff4d",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":6917798361,\"events\":[[\"DRAIN\",\"START\",130079001830272,1231264],[\"BOOTSTRAP\",\"START\",130079001830272,3756310943],[\"FUNDING_REFRESH\",\"START\",130079001830272,3865191715],[\"OWNED_POINT\",\"START\",130079001830272,3865489844],[\"OWNED_POINT\",\"RETURN\",130079001830272,3866416539],[\"HISTORY_IO\",\"START"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+      "kind": "failed",
+      "fingerprint": "88b419c1d7a564ef2b57388d2661052cf058b9c373e9ed6dcce8cc90ef0fea71",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4903747015,\"events\":[[\"DRAIN\",\"START\",130079001830272,1063019],[\"BOOTSTRAP\",\"START\",130079001830272,3178671217],[\"FUNDING_REFRESH\",\"START\",130079001830272,3215190997],[\"OWNED_POINT\",\"START\",130079001830272,3215453581],[\"OWNED_POINT\",\"RETURN\",130079001830272,3216440517],[\"HISTORY_IO\",\"START"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion]",
+      "kind": "failed",
+      "fingerprint": "794970849b5d790d5255cc139ec00af68dfbc431d9a3475e248984d4e4702241",
+      "lines": [
+       "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",
+       "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":3766003247,\"events\":[[\"DRAIN\",\"START\",130079001830272,962781],[\"BOOTSTRAP\",\"START\",130079001830272,2249434163],[\"FUNDING_REFRESH\",\"START\",130079001830272,2300362468],[\"OWNED_POINT\",\"START\",130079001830272,2300698278],[\"OWNED_POINT\",\"RETURN\",130079001830272,2301675751],[\"HISTORY_IO\",\"START\""
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

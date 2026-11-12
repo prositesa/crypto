@@ -1,0 +1,211 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\sys\service\paper_recovery.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | from dataclasses import dataclass
+12 | | from fractions import Fraction
+13 | | from hashlib import sha256
+14 | | from types import FunctionType
+15 | | from typing import TYPE_CHECKING, cast
+16 | |
+17 | | from pydantic import TypeAdapter
+18 | |
+19 | | from trader.execution.protection import Cover, ProtectionStatus
+20 | | from trader.recon.recovery import (
+21 | |     _NATIVE_PAPER_RECOVERY_MATH_COMPLETION,
+22 | |     _PAPER_RECOVERY_MATH_CHECK_ROLE,
+23 | |     _PAPER_RECOVERY_MATH_CHECK_SLOT,
+24 | |     _PAPER_RECOVERY_MATH_KIND,
+25 | |     _PaperRecoveryMathOriginals,
+26 | | )
+27 | | from trader.risk.memory_store import PreparedStateEvents
+28 | | from trader.risk.native_paper import (
+29 | |     NativePaperMachineSnapshot,
+30 | |     _economic_backend_originals,
+31 | |     _native_paper_issuer,
+32 | | )
+33 | | from trader.store.repos.paper import _NativeFlatHistory
+34 | | from trader_domain.contract_family import ContractVenue
+35 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+36 | | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+37 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+38 | | from trader_domain.exec_machine import TERMINAL, AlgoState, OrderRecord, PendingOp, TradeState
+39 | | from trader_domain.paper_financial import native_paper_projection
+40 | | from trader_domain.paper_ports import PaperSaved, encode_state
+41 | | from trader_domain.risk_book import RiskScope, _down
+42 | | from trader_domain.risk_intent import RiskBook
+43 | | from trader_domain.risk_reservations import ReservationPhase, reservation_views
+44 | | from trader_domain.risk_state import RiskState, StateTransition, transition_records
+45 | | from trader_domain.venue_models import VenueIncome
+   | |__________________________________________________^
+46 |
+47 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+33 | from trader.store.repos.paper import _NativeFlatHistory
+34 + from trader_domain.canonical_json import canonical_bytes, loads_strict
+35 | from trader_domain.contract_family import ContractVenue
+   - from trader_domain.canonical_json import canonical_bytes, loads_strict
+36 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> src\trader\sys\service\paper_recovery.py:294:29
+    |
+292 |         if (
+293 |             type(cell) is not tuple
+294 |             or len(cell) != 3
+    |                             ^
+295 |             or type(cell[0]) is not str
+296 |             or type(cell[1]) is not str
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\sys\service\paper_recovery.py:347:101
+    |
+345 |             or {row.client_id for _, row in entries} != set(trade.entry_client_ids)
+346 |             or any(key in covered for key, _ in entries)
+347 |             or any(row.state not in TERMINAL or row.pending_op is not PendingOp.NONE for _, row in entries)
+    |                                                                                                     ^^^^^^^
+348 |             or sum((Fraction(row.cumulative_quantity) for _, row in entries), Fraction(0))
+349 |             != Fraction(trade.filled_quantity)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_recovery.py:351:101
+    |
+349 |             != Fraction(trade.filled_quantity)
+350 |         ):
+351 |             raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_FILLED_PRIMARY_REQUIRED")
+    |                                                                                                     ^^^^
+352 |         retained = tuple(
+353 |             item for item in ledger.items if item.spec.original.intent_id == cover.binding.intent_id
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\sys\service\paper_recovery.py:367:101
+    |
+365 |             or retained[0].spec.original.direction is not trade.entry_side
+366 |         ):
+367 |             raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED")
+    |                                                                                                     ^^^^^^^^
+368 |         native = tuple(
+369 |             row.fill
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\sys\service\paper_recovery.py:382:101
+    |
+380 |             != sorted(native, key=lambda row: (row.order_id, row.trade_id))
+381 |             or set(trade.fill_ids) != {(row.order_id, row.trade_id) for row in native}
+382 |             or any(row.ownership is not Ownership.OWN or row.side is not trade.entry_side for row in native)
+    |                                                                                                     ^^^^^^^^
+383 |             or sum((Fraction(row.quantity) for row in native), Fraction(0))
+384 |             != Fraction(trade.filled_quantity)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_recovery.py:386:101
+    |
+384 |             != Fraction(trade.filled_quantity)
+385 |         ):
+386 |             raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COMPLETE_NATIVE_FILLS_REQUIRED")
+    |                                                                                                     ^^
+387 |         covered.update(key for key, _ in entries)
+388 |     filled = {
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_recovery.py:425:101
+    |
+423 |         )
+424 |     ):
+425 |         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_NATIVE_PROTECTION_REQUIRED")
+    |                                                                                                     ^^
+426 |     actual = tuple(row for row in engine.algos if row.request.client_id == algo.client_id)
+427 |     # The saved native request has already consumed its authority. Compare the
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_recovery.py:450:101
+    |
+448 |             own = tuple(
+449 |                 cover for cover in covers
+450 |                 if cover.trade.scope == saved.transition.scope and cover.trade.key == engine.profile.key
+    |                                                                                                     ^^^^
+451 |             )
+452 |             matched.update(cover.trade.trade_id for cover in own)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\sys\service\paper_recovery.py:461:101
+    |
+459 |                 Fraction(0),
+460 |             )
+461 |             native = tuple(row.fill for row in saved.transition.fills if row.fill.key == engine.profile.key)
+    |                                                                                                     ^^^^^^^^
+462 |             native_net = sum(
+463 |                 (Fraction(row.quantity) * (1 if row.side is Side.BUY else -1) for row in native),
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\sys\service\paper_recovery.py:467:101
+    |
+465 |             )
+466 |             if signed != Fraction(engine.quantity) or native_net != signed:
+467 |                 raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_NATIVE_POSITION_QUANTITY_CHANGED")
+    |                                                                                                     ^^^^^^^^
+468 |             active: set[str] = set()
+469 |             for cover in own:
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\sys\service\paper_recovery.py:471:101
+    |
+469 |             for cover in own:
+470 |                 if cover.trade.open_quantity == 0:
+471 |                     if cover.status is not ProtectionStatus.FLAT or cover.trade.state is not TradeState.CLOSED:
+    |                                                                                                     ^^^^^^^^^^^
+472 |                         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_CLOSED_TRADE_REQUIRED")
+473 |                 else:
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> src\trader\sys\service\paper_recovery.py:472:101
+    |
+470 |                 if cover.trade.open_quantity == 0:
+471 |                     if cover.status is not ProtectionStatus.FLAT or cover.trade.state is not TradeState.CLOSED:
+472 |                         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_CLOSED_TRADE_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^
+473 |                 else:
+474 |                     active.add(_nonflat_open_cover(cover, engine))
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_recovery.py:475:101
+    |
+473 |                 else:
+474 |                     active.add(_nonflat_open_cover(cover, engine))
+475 |             working = {row.request.client_id for row in engine.algos if row.status is AlgoStatus.NEW}
+    |                                                                                                     ^
+476 |             if active != working or any(
+477 |                 row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\sys\service\paper_recovery.py:480:101
+    |
+478 |                 for row in engine.orders
+479 |             ):
+480 |                 raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COMPLETE_WORKING_CENSUS_REQUIRED")
+    |                                                                                                     ^^^^^^^^
+481 |     if matched != {cover.trade.trade_id for cover in covers}:
+482 |         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COVER_POSITION_SCOPE_CHANGED")
+    |
+
+Found 15 errors.
+[*] 1 fixable with the `--fix` option.

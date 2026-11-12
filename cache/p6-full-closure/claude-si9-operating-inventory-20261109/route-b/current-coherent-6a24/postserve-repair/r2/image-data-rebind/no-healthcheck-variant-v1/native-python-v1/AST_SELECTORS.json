@@ -1,0 +1,121 @@
+{
+  "inputs": {
+    "scripts/deploy/build_si9b_no_healthcheck.py": "f171678ebc409eb9cd3de725414b5557d25c8c32ad7d9e9b08643127abccdc82",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": "2b441e2b7daf4ed5d24c4c2cc5d9c59a81990c0296df40e8a978f3059fac491e"
+  },
+  "functions": 22,
+  "cases": 63,
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_onbuild_refuses_before_any_build",
+      "line": 57,
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_none_is_exact_not_empty_or_noop",
+      "line": 78,
+      "cases": 6
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_all_other_runtime_configuration_is_held",
+      "line": 101,
+      "cases": 9
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_metadata_derivative_refuses_non_healthcheck_change",
+      "line": 123,
+      "cases": 8
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_closed_graph_readers_refuse_hostile_archive",
+      "line": 219,
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_owned_file_identity_and_unknown_entries_hold",
+      "line": 236,
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_workspace_never_overwrites_existing_directory",
+      "line": 252,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_ordered_compressed_layers_are_exact",
+      "line": 263,
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_five_gib_threshold_is_retained",
+      "line": 289,
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_dangling_export_link_refuses_before_child_write",
+      "line": 301,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_export_registration_cannot_adopt_same_byte_replacement",
+      "line": 319,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace",
+      "line": 352,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config",
+      "line": 361,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_original_source_data_mismatch_refuses_before_output",
+      "line": 428,
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output",
+      "line": 464,
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance",
+      "line": 494,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_stream_sink_survives_path_substitution_without_external_write",
+      "line": 524,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_stream_output_bound_deadline_and_physical_short_write",
+      "line": 543,
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_expired_generation_retains_empty_owned_output",
+      "line": 563,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_layer_copy_reader_bounds_before_delivering_extra_bytes",
+      "line": 581,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected",
+      "line": 588,
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt",
+      "line": 616,
+      "cases": 1
+    }
+  ],
+  "runtime": "UNRUN"
+}

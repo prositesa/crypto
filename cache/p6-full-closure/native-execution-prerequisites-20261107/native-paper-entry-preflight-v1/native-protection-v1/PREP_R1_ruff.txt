@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\paper_protection.py:144:101
+    |
+142 |     if type(document) is not dict:
+143 |         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+144 |     approval = TypeAdapter(ApprovedOrderIntent).validate_json(document["approval_json"], strict=True)
+    |                                                                                                     ^
+145 |     spec = TypeAdapter(InstrumentRiskSpec).validate_json(document["spec_json"], strict=True)
+146 |     facts = TypeAdapter(PlanFacts).validate_json(document["facts_json"], strict=True)
+    |
+
+Found 1 error.

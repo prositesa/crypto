@@ -1,0 +1,96 @@
+{
+  "head": "121a0d56ef9928f42bdfde9f5e0d75f647776a5b",
+  "status": "AST_ONLY_ALL27_UNRUN_PENDING_LINUX",
+  "inventory": [
+    {
+      "path": "tests/unit/store/test_paper_protection_checkpoint.py",
+      "sha256": "f7b74d5845b8b67942edcead2294164f3dc58ee789303958eaa3f4ca0b39190f",
+      "tests": [
+        {
+          "selector": "tests/unit/store/test_paper_protection_checkpoint.py::test_actual_native_working_stop_and_complete_fill_position_data",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_protection_checkpoint.py::test_historical_verified_does_not_replace_current_saved_stop",
+          "cases": 5,
+          "parameters": [
+            "mutation"
+          ]
+        },
+        {
+          "selector": "tests/unit/store/test_paper_protection_checkpoint.py::test_cover_machine_cannot_donate_stop_coverage",
+          "cases": 6,
+          "parameters": [
+            "mutation"
+          ]
+        },
+        {
+          "selector": "tests/unit/store/test_paper_protection_checkpoint.py::test_complete_position_join_rejects_missing_or_donated_fill_data",
+          "cases": 3,
+          "parameters": [
+            "mutation"
+          ]
+        },
+        {
+          "selector": "tests/unit/store/test_paper_protection_checkpoint.py::test_actual_native_stop_child_flattens_and_matches_reducing_fill_data",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_protection_checkpoint.py::test_flat_label_without_reducing_fills_cannot_close_obligation",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_protection_checkpoint.py::test_flat_native_position_with_leftover_working_algo_is_not_closed",
+          "cases": 1,
+          "parameters": []
+        }
+      ],
+      "cases": 18
+    },
+    {
+      "path": "tests/unit/execution/test_native_protection_events.py",
+      "sha256": "3fc876caa78c07a21b1c08450c76722c0788120275f3461c3462bb95dd5930f0",
+      "tests": [
+        {
+          "selector": "tests/unit/execution/test_native_protection_events.py::test_child_before_parent_applies_actual_reduction_before_reconciliation",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/execution/test_native_protection_events.py::test_repeated_actual_child_does_not_reduce_twice_or_resend",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/execution/test_native_protection_events.py::test_other_child_or_incomplete_fill_window_cannot_change_cover",
+          "cases": 3,
+          "parameters": [
+            "changed"
+          ]
+        },
+        {
+          "selector": "tests/unit/execution/test_native_protection_events.py::test_failed_actual_flat_read_keeps_the_reductions_but_never_closes",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/execution/test_native_protection_events.py::test_actual_algo_progress_retains_receiver_stamp_and_duplicate_is_held",
+          "cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress",
+          "cases": 2,
+          "parameters": [
+            "changed"
+          ]
+        }
+      ],
+      "cases": 9
+    }
+  ],
+  "limits": "These literal selectors do not fabricate Source/PRIMARY/terminal reception or durable completion. Root must qualify integrated dependencies before any native execution."
+}

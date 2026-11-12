@@ -1,0 +1,74 @@
+{
+  "config_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\native-risk-reads-nonblocking",
+      "config",
+      "--worktree",
+      "--no-includes",
+      "--null",
+      "--get-all",
+      "core.fsmonitor"
+    ],
+    "exit": 1,
+    "seconds": 1.2692590999940876,
+    "stderr": "",
+    "stdout": ""
+  },
+  "daemon_before": {
+    "argv": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\native-risk-reads-nonblocking",
+      "fsmonitor--daemon",
+      "status"
+    ],
+    "exit": 0,
+    "seconds": 0.48060150002129376,
+    "stderr": "",
+    "stdout": "fsmonitor-daemon is watching 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/native-risk-reads-nonblocking'\n"
+  },
+  "effects": [],
+  "explicit_core_fsmonitor_before": [],
+  "identity_before": {
+    "common_git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git",
+    "git_dir": "C:\\Users\\NSDAA\\CRYPTO\\.git\\worktrees\\native-risk-reads-nonblocking",
+    "git_dir_id": [
+      6829146060074517327,
+      14073748838936494
+    ],
+    "metadata_command": {
+      "argv": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\native-risk-reads-nonblocking",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--git-dir",
+        "--show-toplevel"
+      ],
+      "exit": 0,
+      "seconds": 0.17162690000259317,
+      "stderr": "",
+      "stdout": "C:/Users/NSDAA/CRYPTO/.git\nC:/Users/NSDAA/CRYPTO/.git/worktrees/native-risk-reads-nonblocking\nC:/Users/NSDAA/CRYPTO/.claude/worktrees/native-risk-reads-nonblocking\n"
+    },
+    "registered_path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/native-risk-reads-nonblocking",
+    "resolved_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\native-risk-reads-nonblocking",
+    "root_id": [
+      6829146060074517327,
+      1407374886957182
+    ]
+  },
+  "registered": {
+    "fields": [
+      "worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/native-risk-reads-nonblocking",
+      "HEAD b94d39c12119533c6322a6996bd8ffd53fc53572",
+      "branch refs/heads/codex/p5-native-risk-reads-nonblocking"
+    ],
+    "key": "c:\\users\\nsdaa\\crypto\\.claude\\worktrees\\native-risk-reads-nonblocking",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/native-risk-reads-nonblocking"
+  },
+  "status": "OWNERSHIP_PENDING"
+}

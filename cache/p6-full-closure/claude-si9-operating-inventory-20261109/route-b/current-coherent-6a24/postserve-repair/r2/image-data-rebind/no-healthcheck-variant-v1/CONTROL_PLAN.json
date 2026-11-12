@@ -1,0 +1,24 @@
+{
+  "cases": [
+    "exact_two_line_recipe_only_no_added_instruction_or_syntax_fetch",
+    "parent_manifest_required_not_runtime_config_id_or_tag",
+    "parent_archive_hash_size_and_live_file_identity_required",
+    "wrong_parent_platform_or_inherited_OnBuild_refused_before_build",
+    "archive_links_traversal_duplicates_extra_graph_nodes_refused_by_original_reader",
+    "materialization_only_verified_graph_fresh_output_no_reparse_overwrite_or_partial_adoption",
+    "named_context_argument_exact_alias_digest_and_measured_windows_path_no_registry_fallback",
+    "source_or_recipe_mutation_refuses_before_subprocess",
+    "child_NONE_accepted_only_with_original_parent_CMD",
+    "child_absent_empty_CMD_SHELL_noop_or_lookalike_NONE_refused",
+    "child_extra_missing_reordered_recompressed_or_changed_layer_refused",
+    "all_other_runtime_config_fields_equal_including_OnBuild_and_env_without_dump",
+    "original_history_prefix_and_one_empty_healthcheck_metadata_entry",
+    "wrong_child_config_manifest_descriptor_size_or_digest_refused_by_original_reader",
+    "first_subprocess_failure_stops_export_no_retry_or_cleanup",
+    "original23_and_general_Dockerfile_source_AST_bytes_held",
+    "actual_child_receipts_cannot_reuse_parent_config_tar_size_or_source_identity"
+  ],
+  "positive": "Actual fixed c4 parent read by original strict graph validators; actual derivative from the exact frozen recipe/builder; original31 layer bytes + rootfs + allowed metadata delta. Synthetic unit DATA does not establish build/router acceptance.",
+  "scope": "Only meaningful variant/source/materializer controls after Root lease; do not replay old23 merely for a different count label.",
+  "status": "PROPOSED_UNRUN"
+}

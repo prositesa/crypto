@@ -1,0 +1,8 @@
+{
+  "error": "IndexError indexing empty protected ls-tree row",
+  "stage": "pre-claim before any worktree/branch/source mutation",
+  "cause": "OID expected from another supplier incorrectly implied presence in main",
+  "actual": "Protected name absent from main and PR170/171/172 Git trees",
+  "repair": "Exact per-tree absence assertion, no physical probe",
+  "effects": "No branch/worktree/source changes in failed attempt"
+}

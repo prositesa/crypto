@@ -1,0 +1,91 @@
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -171,7 +171,11 @@
+ 
+     from trader.adapters.paper.venue import PaperVenue
+     from trader.store.connection import WriterConnection
+-    from trader.store.repos.paper_protection import NativePaperProtectionCensus
++    from trader.store.repos.paper_protection import (
++        NativePaperProtectionCensus,
++        PaperProtectionOrigin,
++        ProtectionCheckpointDeliveryData,
++    )
+     from trader_domain.exec_ids import DispatchKey
+     from trader_domain.paper_financial import (
+         PaperFinancialCut,
+@@ -2623,6 +2627,36 @@
+             self._configuration_publication,
+         )
+ 
++    def _read_native_protection_delivery(
++        self, writer: WriterConnection, captured: object
++    ) -> tuple[PaperProtectionOrigin, ProtectionCheckpointDeliveryData]:
++        """Original borrowed reception, then historical DATA on this physical Writer."""
++        self._verify_native_owner()
++        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
++            raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
++        source, methods = _native_economic_source_for(self)
++        if source is None:
++            raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
++        helper = _protection_store_operation("capture_delivery_protection_origin")
++        # The defining Source validates its original closed holder before return.
++        # It owns this first read budget; do not nest the later Store budget.
++        observed = methods["check_protection_delivery"](source, captured, writer)
++        kind = helper.__globals__["ProtectionCheckpointDeliveryData"]
++        data = kind(
++            captured,
++            observed.scope,
++            observed.saved,
++            observed.event_ordinal,
++            observed.received_event_json,
++            observed.deadline_ns,
++        )
++        with writer.read_budget(
++            _protection_store_operation("read_check")(self, writer, data.deadline_ns)
++        ):
++            self._sync(writer, self._financial_scopes)
++            origin = helper(self, writer, data)
++        return origin, data
++
+     def _read_native_protection_origin(
+         self, writer: WriterConnection, publication_id: str, event_ordinal: int, *, deadline_ns: int
+     ) -> object:
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -4603,6 +4603,7 @@
+         ("_check_native_restored_history", True),
+         ("_read_native_operating_recovery", True),
+         ("_read_native_protection_origin", True),
++        ("_read_native_protection_delivery", True),
+         ("_read_native_protection_checkpoint", True),
+         ("_publish_native_protection_checkpoint", True),
+         ("_read_native_protection_census", True),
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -194,7 +194,10 @@
+     from trader.risk.paper_prepared import _RuntimeMetadata
+     from trader.store.connection import WriterConnection
+     from trader.store.repos.paper_financial import PaperFinancialRepository
+-    from trader.store.repos.paper_protection import NativePaperProtectionCensus
++    from trader.store.repos.paper_protection import (
++        NativePaperProtectionCensus,
++        ProtectionCheckpointDeliveryData,
++    )
+     from trader.store.writer_thread import WriterThread
+     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
+     from trader.sys.service.paper_plans import _Owners
+@@ -1302,6 +1305,14 @@
+         return cast(
+             "dict[str, Any]",
+             _protection_operation("require_protection_checkpoint")(self, captured, writer),
++        )
++
++    def protection_checkpoint_delivery(
++        self, captured: object, writer: WriterConnection
++    ) -> ProtectionCheckpointDeliveryData | None:
++        return cast(
++            "ProtectionCheckpointDeliveryData | None",
++            _protection_operation("checkpoint_delivery")(self, captured, writer),
+         )
+ 
+     def protection_checkpoint_read_deadline(

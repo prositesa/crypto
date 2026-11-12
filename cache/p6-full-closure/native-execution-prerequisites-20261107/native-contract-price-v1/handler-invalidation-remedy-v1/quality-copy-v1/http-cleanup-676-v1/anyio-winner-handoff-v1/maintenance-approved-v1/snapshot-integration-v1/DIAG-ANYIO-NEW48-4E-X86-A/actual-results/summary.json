@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-ANYIO-NEW48-4E-X86-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-12T11:19:44.851157+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67852,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 94.0,
+   "tail": "{\"files\": 2564, \"directories\": 203, \"skipped\": 1}",
+   "files": 2564,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 13.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 8.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 48
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

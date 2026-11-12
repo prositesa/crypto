@@ -1,0 +1,100 @@
+{
+  "status": "SOURCE_ONLY_READY_FOR_ROOT_REVIEW_NO_RUNTIME",
+  "utc": "2026-11-12T15:57:51.772784+00:00",
+  "source": "2f4a04ed755e2d2b93c4d14df18d357da5033078",
+  "tree": "9a81a5fa79dba350522f47606c3bf13fb2fdcfed",
+  "base": "c7a62859709f6d06d2e86ebb8f0f15f483a7f02d",
+  "source_paths": {
+    "tests/architecture/test_ctl_risk_scope.py": "0892a2f713b8de0c561fad8399fe26394f1a572e1c48aea976f45806990904a3",
+    "tests/unit/ctl/risk_gate_observer.py": "fb5549181b1f21e3576a35df38f58338cbb1e46ddf67e022705e4e456ba6efb8"
+  },
+  "changed_tracked_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/unit/ctl/risk_gate_observer.py"
+  ],
+  "tracked_file_count": 2489,
+  "protected_name": "ABSENT_IN_BASE_AND_SUCCESSOR_METADATA_ONLY",
+  "all_product_metadata_held": true,
+  "whole_architecture_AST_inverse_exact": true,
+  "inner_original_cold_script_AST_inverse_exact": true,
+  "only_delta": "new original-Code local observer; original call context/report/validity assertion; pass-only marker forwarding after original returncode assertion",
+  "source_required_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+  "statics": {
+    "R3_ruff": {
+      "receipt_sha256": "4ca805ad16acf43fb582c32b657c3810f0ce12af0ff8ea168fe32ee7784699ab",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "retained_current_paths": [
+        "tests/unit/ctl/risk_gate_observer.py"
+      ],
+      "exit": 0
+    },
+    "R3_format": {
+      "receipt_sha256": "b6f86743a4ce3e41503ffdca95e9dca3f87d88d8f983024442c25de293f217a3",
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "retained_current_paths": [
+        "tests/unit/ctl/risk_gate_observer.py"
+      ],
+      "exit": 0
+    },
+    "R3_mypy": {
+      "receipt_sha256": "91717129dc599dc8dc9a51f7a836a686fdcd3a3c8136fc4264f7a384c2932eda",
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "retained_current_paths": [
+        "tests/unit/ctl/risk_gate_observer.py"
+      ],
+      "exit": 0
+    },
+    "R4_ruff": {
+      "receipt_sha256": "50bb1bc0551a609c14751eeb3d6d8ec081941467a07c728ebd860d50b8e61830",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "retained_current_paths": [
+        "tests/architecture/test_ctl_risk_scope.py"
+      ],
+      "exit": 0
+    },
+    "R4_format": {
+      "receipt_sha256": "58ddf67e22b8f5821038a258f3a599b28c647defbcb3457552ee253e8d278f4a",
+      "log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "retained_current_paths": [
+        "tests/architecture/test_ctl_risk_scope.py"
+      ],
+      "exit": 0
+    },
+    "R4_mypy": {
+      "receipt_sha256": "d2ce500966c9d3ce6f1cf0598db89a45d8412601710e2c07667630a69f43b81d",
+      "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "retained_current_paths": [
+        "tests/architecture/test_ctl_risk_scope.py"
+      ],
+      "exit": 0
+    }
+  },
+  "selectors": [
+    {
+      "selector": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+      "line": 503,
+      "source_sha256": "0892a2f713b8de0c561fad8399fe26394f1a572e1c48aea976f45806990904a3",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "line": 315,
+      "source_sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+      "literal_cases": 1
+    }
+  ],
+  "literal_selector_count": 2,
+  "runtime_executed": false,
+  "original_red_result": "7b3a1875a54ffecd46769eaf1ca3f5a98590266fd8afe518be8b91d1f6628313",
+  "diagnosis_sha256": "ff4bb62cba8a135a462515e4a8f8624943f465df3c8a6bda8567f70c69ea0b59",
+  "retained_history": [
+    "UNEXECUTED_GLOBAL_TRACE_DRAFT.py SHA355dbfc70ef1add96bfbb2244364eab6aa45620530d77ed81c112e1dd484558b",
+    "PREP_R1_ruff RED4 and PREP_R2_ruff RED1; corrected before source readiness",
+    "source71430405c16ad537b871df335e6c5bd29af75ec1 unexecuted; pass-child output correction preserved by ordinary successor",
+    "start normal sync89677 LOCK_HELD; no override or mirrored-state claim"
+  ],
+  "limits": "No identified original cause, no fixed verdict, no guessed deadline, no whole affected/native/phase acceptance. Root owns source review/current qualification and two-selector diagnostic release."
+}

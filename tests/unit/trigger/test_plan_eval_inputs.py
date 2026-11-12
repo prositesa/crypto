@@ -10,6 +10,9 @@ and the tape's retention.
 OP6-R part 1 (PLAN amendment LR-7 items 1 and 4 with LR-10): the calendar's coverage end for C5,
 the lower-bound rule of V5 and V6, the window reference without an age on an illiquid stream, the
 retention's hour of margin and the BTC state age's upper bound.
+
+OP6-R part 2a (LR-1, LR-2): a B2 VOLUME_RATIO migrated to V1 decides like V1 on skewed volume;
+C6 reads its session token within the five session types.
 """
 
 import hashlib
@@ -25,6 +28,15 @@ import pytest
 from tests.unit.trigger.oracles import fraction_eval as oracle
 from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, pred, spec
 from trader_domain.arming import ArmingParams
+from trader_domain.brain_outputs import BtcState as B2BtcState
+from trader_domain.brain_outputs import (
+    CrossConfirm,
+    CrossDirection,
+    Trigger,
+    TriggerKind,
+    VolumeFrame,
+)
+from trader_domain.brain_outputs import PriceSource as B2Source
 from trader_domain.btc_state import BtcReading, BtcState, btc_vetoes_entry
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.plan_eval import (
@@ -72,6 +84,7 @@ from trader_domain.plan_eval import (
 )
 from trader_domain.plan_vocab import (
     AdmittedPlan,
+    B2Migration,
     BarFrame,
     Block,
     Predicate,
@@ -79,6 +92,7 @@ from trader_domain.plan_vocab import (
     PredicateOp,
     PredicateUnit,
     PriceSource,
+    migrate_b2_triggers,
 )
 
 K = PredicateKind
@@ -343,15 +357,43 @@ def test_volume_ratio_over_the_longest_window_keeps_enough_bars() -> None:
     assert tape.bar(T0 + 299 * 60_000, "2999").value(longest) is Tri.FALSE
 
 
-def test_v1s_median_baseline_and_b2s_mean_answer_differently_on_skewed_volume() -> None:
-    """Why the B2 VOLUME_RATIO migration is refused (B2_SEMANTICS) until the lead decides: 31
-    bars of 1,000 and 29 of 9,000 have a median of 1,000 and a mean of 4,866.67, so a 3,000 bar
-    is 3x the median (V1 TRUE) and 0.62x the mean."""
-    skewed = Tape()
+def _b2_volume_ratio(ratio_min: str) -> Predicate:
+    """The V1 predicate migrated from a B2 VOLUME_RATIO trigger on 1m bars (PLAN amendment LR-1)."""
+    trigger = Trigger(
+        kind=TriggerKind.VOLUME_RATIO,
+        direction=CrossDirection.NONE,
+        level="",
+        price_source=B2Source.NONE,
+        confirm=CrossConfirm.NONE,
+        timeframe=VolumeFrame.M1,
+        ratio_min=ratio_min,
+        btc_state=B2BtcState.NONE,
+        funding_min="",
+        funding_max="",
+        start_min=0,
+        end_min=0,
+    )
+    migrated = migrate_b2_triggers([trigger])
+    assert isinstance(migrated, B2Migration)
+    (volume,) = migrated.predicates
+    return volume
+
+
+def test_a_migrated_b2_trigger_and_v1_decide_alike_on_the_skewed_series() -> None:
+    """LR-1: B2's VOLUME_RATIO means V1's median baseline. 31 bars of 1,000 and 29 of 9,000 have
+    a median of 1,000 and a mean of 4,866.67: a 3,000 bar is 3x the median and 0.62x the mean.
+    The migrated B2 trigger is V1 itself and answers TRUE (a mean baseline would answer FALSE);
+    a 2,999 bar gives FALSE for both."""
+    migrated = _b2_volume_ratio("3")
+    assert migrated == VR3
     volumes = [1000] * 31 + [9000] * 29
-    for i, volume in enumerate(volumes):
-        skewed.bar(T0 + i * 60_000, str(volume))
-    assert skewed.bar(T0 + 60 * 60_000, "3000").value(VR3) is Tri.TRUE
+    for last, expected in (("3000", Tri.TRUE), ("2999", Tri.FALSE), ("27000", Tri.TRUE)):
+        skewed = Tape()
+        for i, volume in enumerate(volumes):
+            skewed.bar(T0 + i * 60_000, str(volume))
+        skewed.bar(T0 + 60 * 60_000, last)
+        assert skewed.value(migrated) is expected, last
+        assert skewed.value(VR3) is expected, last
     mean = Fraction(sum(volumes), len(volumes))
     assert Fraction(3000) / mean < Fraction(1)
 
@@ -595,6 +637,17 @@ def test_a_token_outside_its_kinds_vocabulary_is_unknown(
     predicate: Predicate, token: str, expected: Tri
 ) -> None:
     assert Tape().state(T0, predicate.kind, token).value(predicate) is expected
+
+
+def test_c6_reads_its_session_token_and_a_crypto_symbols_c6_is_unknown() -> None:
+    """LR-2 and LR-10 item 9 (c): C6 compares within the five session types; a published
+    UNKNOWN, or a symbol without a session group (crypto: no C6 state at all), reads UNKNOWN."""
+    regular = pred(K.SESSION_STATE, IS, "1", U.STATE, ref="REGULAR")
+    assert Tape().state(T0, K.SESSION_STATE, "REGULAR").value(regular) is Tri.TRUE
+    assert Tape().state(T0, K.SESSION_STATE, "OVERNIGHT").value(regular) is Tri.FALSE
+    assert Tape().state(T0, K.SESSION_STATE, "UNKNOWN").value(regular) is Tri.UNKNOWN
+    assert Tape().state(T0, K.SESSION_STATE, "LUNCH").value(regular) is Tri.UNKNOWN
+    assert Tape().tick(T0).value(regular) is Tri.UNKNOWN
 
 
 @pytest.mark.parametrize(

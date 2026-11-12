@@ -140,7 +140,8 @@ PERCENT_SUM_HIGH: Final = 102
 """Brain plan task B2: a percent triplet sums to 100 plus or minus 2, then is renormalised."""
 MIN_VOLUME_RATIO: Final = Decimal(1)
 MAX_VOLUME_RATIO: Final = Decimal(50)
-"""Engineering bound, no document id: a VOLUME_RATIO trigger asks for 1 to 50 times the mean."""
+"""Engineering bound, no document id: a VOLUME_RATIO trigger asks for 1 to 50 times the median
+quote volume of the 60 closed bars before it (PLAN amendment LR-1: V1's baseline)."""
 MAX_TRIGGER_FUNDING: Final = Decimal("0.05")
 """Engineering bound, no document id: a FUNDING_RANGE bound is within plus or minus 5 percent."""
 MAX_SIZING_FRACTION: Final = Decimal(1)
@@ -379,7 +380,8 @@ class CrossConfirm(StrEnum):
 
 
 class VolumeFrame(StrEnum):
-    """VOLUME_RATIO: the bar whose volume is compared with its recent mean."""
+    """VOLUME_RATIO: the bar whose quote volume is compared with the median quote volume of the
+    60 closed bars before it."""
 
     M1 = "1m"
     M5 = "5m"

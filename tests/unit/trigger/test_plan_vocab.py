@@ -9,6 +9,13 @@ from the code under test. The B2 migration is fed real ``brain_outputs.Trigger``
 OP6-R part 1 (PLAN amendment LR-10 items 5 (b) and 8 (a)): V6 LIQ_FLOW takes GE only and never
 stands in an INVALIDATION; the re-pinned kind table differs from lane E's (kept as test data in
 ``data/kind_table_lane_e.json``) in the V6 row alone; a ref-less S1 is refused in every block.
+
+OP6-R part 2a (PLAN amendment LR-1, LR-2, LR-6, LR-10 item 8 (a)): B2's VOLUME_RATIO migrates to
+V1 over one bar of its timeframe; C6 names the five session types (never UNKNOWN); S5 needs a ref
+and a timeframe and stays refused until its producer lands; every SAMPLE or ESTIMATE kind is a
+market condition (an ARM of S11 alone is refused). The re-pinned kind table differs from lane
+E's in exactly C6, S5 and V6, and from round 1's (``data/kind_table_op6r1.json``) in exactly C6's
+refs and S5's tf, ref and refs. Product and oracle agree on every vocabulary case.
 """
 
 import base64
@@ -22,6 +29,7 @@ from typing import Final
 import pytest
 
 from tests.unit.trigger.oracles import fraction_eval as oracle
+from tests.unit.trigger.support.bridge import product_predicate, product_spec
 from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, ocross, oplan, pred, spec
 from trader_domain.brain_outputs import (
     BtcState,
@@ -34,7 +42,9 @@ from trader_domain.brain_outputs import (
 from trader_domain.brain_outputs import PriceSource as B2Source
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.market_models import SessionType
 from trader_domain.plan_vocab import (
+    DATA_PRICE_KINDS,
     KIND_RULES,
     PLAN_KEYS,
     PREDICATE_KEYS,
@@ -46,6 +56,7 @@ from trader_domain.plan_vocab import (
     Block,
     DataGrade,
     FaultCode,
+    FieldUse,
     KindGroup,
     PlanAction,
     PlanOrigin,
@@ -90,12 +101,20 @@ GRADE_OF_ORACLE: Final = {
     "SAMPLE": DataGrade.SAMPLE,
     "SCAN": DataGrade.SCAN,
 }
-KIND_TABLE_SHA256: Final = "d37197969522347c8f06b93209ef84a34d4f6e10ba93b236d030cf467eddbe29"
+KIND_TABLE_SHA256: Final = "8d684a92845668094f194b9d46d32a81558806491b31c75bc12ab5070cf3f0ab"
 LANE_E_TABLE_SHA256: Final = "53a73559ba3e42158fbdfad2a9080ac2211cbda2625ef6ca2f172112b0b3a31a"
 """The digest pinned by lane E (PR24), before the lead readings of 2026-10-29."""
 LANE_E_TABLE_PATH: Final = Path(__file__).resolve().parent / "data" / "kind_table_lane_e.json"
+OP6R1_TABLE_SHA256: Final = "d37197969522347c8f06b93209ef84a34d4f6e10ba93b236d030cf467eddbe29"
+"""The digest pinned by OP6-R part 1 (V6 GE only, never in an INVALIDATION)."""
+OP6R1_TABLE_PATH: Final = Path(__file__).resolve().parent / "data" / "kind_table_op6r1.json"
 OPS_COLUMN: Final = 4
+FRAME_COLUMN: Final = 8
+REF_COLUMN: Final = 10
 BLOCKS_COLUMN: Final = 11
+REFS_COLUMN: Final = 16
+SESSION_TOKENS: Final = ("PRE_MARKET", "REGULAR", "AFTER_MARKET", "OVERNIGHT", "NO_TRADING")
+"""PLAN amendment LR-2: C6's refs, spelled here (the Phase 3 SessionType without UNKNOWN)."""
 
 
 def _kind_table() -> list[list[object]]:
@@ -145,23 +164,62 @@ def test_the_kind_table_is_pinned_append_only() -> None:
     assert _table_digest(_kind_table()) == KIND_TABLE_SHA256
 
 
-def test_the_repinned_kind_table_differs_from_lane_es_in_the_v6_row_alone() -> None:
-    """LR-10 item 8 (a): the re-pin cannot absorb another row. The previous table is test data
-    (its own digest is lane E's pin); in this slice only V6 changed: its ops and its blocks."""
-    previous: list[list[object]] = json.loads(LANE_E_TABLE_PATH.read_text(encoding="utf-8"))
-    assert _table_digest(previous) == LANE_E_TABLE_SHA256
-    current = _kind_table()
+def _changed_rows(
+    previous: list[list[object]], current: list[list[object]]
+) -> dict[str, list[int]]:
+    """The kinds whose row changed, with the indices of their changed columns."""
     assert [row[0] for row in current] == [row[0] for row in previous]
-    changed = {
-        str(new[0]): (old, new) for old, new in zip(previous, current, strict=True) if old != new
+    return {
+        str(new[0]): [i for i, (a, b) in enumerate(zip(old, new, strict=True)) if a != b]
+        for old, new in zip(previous, current, strict=True)
+        if old != new
     }
-    assert set(changed) == {"LIQ_FLOW"}
-    old, new = changed["LIQ_FLOW"]
-    columns = [i for i, (a, b) in enumerate(zip(old, new, strict=True)) if a != b]
-    assert columns == [OPS_COLUMN, BLOCKS_COLUMN]
+
+
+def _table(path: Path, digest: str) -> list[list[object]]:
+    table: list[list[object]] = json.loads(path.read_text(encoding="utf-8"))
+    assert _table_digest(table) == digest
+    return table
+
+
+def test_the_repinned_kind_table_differs_from_lane_es_in_c6_s5_and_v6_only() -> None:
+    """LR-10 item 8 (a): the re-pin cannot absorb another row. Lane E's table is test data (its
+    own digest is lane E's pin); since then exactly C6, S5 and V6 changed."""
+    previous = _table(LANE_E_TABLE_PATH, LANE_E_TABLE_SHA256)
+    current = _kind_table()
+    changed = _changed_rows(previous, current)
+    assert set(changed) == {"SESSION_STATE", "DONCHIAN_BREAK", "LIQ_FLOW"}
+    old, new = next((o, n) for o, n in zip(previous, current, strict=True) if n[0] == "LIQ_FLOW")
+    assert changed["LIQ_FLOW"] == [OPS_COLUMN, BLOCKS_COLUMN]
     assert (old[OPS_COLUMN], new[OPS_COLUMN]) == (["GE", "LE"], ["GE"])
     assert old[BLOCKS_COLUMN] == ["arm", "invalidation", "trigger.all", "trigger.any"]
     assert new[BLOCKS_COLUMN] == ["arm", "trigger.all", "trigger.any"]
+
+
+def test_the_repinned_kind_table_differs_from_round_1s_in_c6s_refs_and_s5s_tf_ref_refs() -> None:
+    """LR-10 item 8 (a) for this slice (LR-2): round 1's table is test data; C6 gained its refs,
+    S5 a required tf and a required ref with refs UP and DOWN; nothing else changed."""
+    previous = _table(OP6R1_TABLE_PATH, OP6R1_TABLE_SHA256)
+    current = _kind_table()
+    changed = _changed_rows(previous, current)
+    assert changed == {
+        "SESSION_STATE": [REFS_COLUMN],
+        "DONCHIAN_BREAK": [FRAME_COLUMN, REF_COLUMN, REFS_COLUMN],
+    }
+    rows = {str(row[0]): (old, row) for old, row in zip(previous, current, strict=True)}
+    c6_old, c6_new = rows["SESSION_STATE"]
+    assert (c6_old[REFS_COLUMN], c6_new[REFS_COLUMN]) == ([], sorted(SESSION_TOKENS))
+    s5_old, s5_new = rows["DONCHIAN_BREAK"]
+    assert [s5_old[i] for i in (FRAME_COLUMN, REF_COLUMN, REFS_COLUMN)] == [
+        "OPTIONAL",
+        "OPTIONAL",
+        [],
+    ]
+    assert [s5_new[i] for i in (FRAME_COLUMN, REF_COLUMN, REFS_COLUMN)] == [
+        "REQUIRED",
+        "REQUIRED",
+        ["DOWN", "UP"],
+    ]
 
 
 def test_the_record_enumerations_are_plan_6_6s() -> None:
@@ -214,10 +272,10 @@ VALID: Final = {
     K.DAY_OF_WEEK: (pred(K.DAY_OF_WEEK, GE, "1", U.RATIO), Block.ALL),
     K.TIME_TO_HOUR_CLOSE: (pred(K.TIME_TO_HOUR_CLOSE, LE, "600", U.SECONDS), Block.ALL),
     K.EVENT_WINDOW: (pred(K.EVENT_WINDOW, IS, "0", U.STATE), Block.ALL),
+    K.SESSION_STATE: (pred(K.SESSION_STATE, IS, "1", U.STATE, ref="REGULAR"), Block.ARM),
     K.BTC_SHOCK: (pred(K.BTC_SHOCK, IS, "0", U.STATE, ref="SHOCK_DOWN"), Block.ARM),
     K.BTC_CALM: (pred(K.BTC_CALM, IS, "1", U.STATE), Block.ALL),
     K.REGIME_IS: (pred(K.REGIME_IS, IS, "0", U.STATE, ref="STRESS"), Block.ALL),
-    K.DONCHIAN_BREAK: (pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1), Block.ALL),
     K.COMPRESSION: (pred(K.COMPRESSION, IS, "1", U.STATE, tf=BarFrame.M5), Block.ARM),
     K.CHANGE_ALARM: (pred(K.CHANGE_ALARM, IS, "1", U.STATE), Block.INVALIDATION),
     K.BREADTH: (pred(K.BREADTH, GE, "0.6", U.FRACTION), Block.ARM),
@@ -227,19 +285,102 @@ VALID: Final = {
 
 
 def test_every_kind_has_a_valid_example_but_those_whose_ref_enum_is_not_pinned() -> None:
-    unpinned = {K.SESSION_STATE, K.TREND_STATE, K.RANGE_STATE, K.VOL_REGIME}
+    unpinned = {K.TREND_STATE, K.DONCHIAN_BREAK, K.RANGE_STATE, K.VOL_REGIME}
     assert set(UNPINNED_REF_KINDS) == unpinned
     assert set(VALID) == set(PredicateKind) - UNPINNED_REF_KINDS
 
 
 @pytest.mark.parametrize("kind", sorted(UNPINNED_REF_KINDS))
-def test_a_kind_without_a_pinned_ref_enum_is_refused_with_any_ref(kind: PredicateKind) -> None:
-    """Plan 6.6: "ref: a state enum or NONE"; no task has pinned these enums yet."""
-    for ref in ("UP", "OPEN", "INSIDE", "LOW"):
-        faults = validate_predicate(pred(kind, IS, "1", U.STATE, ref=ref), Block.ALL, "p")
-        assert {fault.code for fault in faults} == {FaultCode.REF_NOT_FOR_KIND}
-    faults = validate_predicate(pred(kind, IS, "1", U.STATE), Block.ALL, "p")
-    assert {fault.code for fault in faults} == {FaultCode.REF_REQUIRED}
+def test_a_kind_without_an_admissible_ref_is_refused_with_any_ref(kind: PredicateKind) -> None:
+    """Plan 6.6: "ref: a state enum or NONE"; S4, S6 and S8 have no pinned enum, S5 no producer
+    on main (LR-2): every ref is refused and so is the ref-less form (S5 with its timeframe)."""
+    for ref in ("UP", "DOWN", "OPEN", "INSIDE", "LOW"):
+        named = pred(kind, IS, "1", U.STATE, tf=BarFrame.H1, ref=ref)
+        assert _fault_codes(named, Block.ALL) == {FaultCode.REF_NOT_FOR_KIND}, ref
+        oracle_errs = oracle.validate_predicate(_oracle_pred(named), "p")
+        assert oracle_errs == [f"p: {kind.value} ref {ref} is not in its pinned enum"]
+    bare = pred(kind, IS, "1", U.STATE, tf=BarFrame.H1)
+    assert _fault_codes(bare, Block.ALL) == {FaultCode.REF_REQUIRED}
+    assert oracle.validate_predicate(_oracle_pred(bare), "p") == [f"p: {kind.value} needs a ref"]
+
+
+def _oracle_pred(predicate: Predicate) -> oracle.Pred:
+    """The oracle's record of a product predicate (the bridge maps it back exactly)."""
+    record = oracle.Pred(
+        predicate.kind.value,
+        predicate.op.value,
+        str(predicate.value),
+        predicate.unit.value,
+        symbol=predicate.symbol,
+        source=predicate.source.value,
+        tf=predicate.tf.value,
+        window_s=predicate.window_s,
+        ref=predicate.ref,
+    )
+    assert product_predicate(record) == predicate
+    return record
+
+
+@pytest.mark.parametrize("block", [Block.ARM, Block.ALL, Block.ANY, Block.INVALIDATION])
+@pytest.mark.parametrize("ref", SESSION_TOKENS)
+def test_c6_names_each_of_the_five_session_types(ref: str, block: Block) -> None:
+    """LR-2: C6 SESSION_STATE is pinned to the Phase 3 session types without UNKNOWN."""
+    session = pred(K.SESSION_STATE, IS, "1", U.STATE, ref=ref)
+    assert _fault_codes(session, block) == set()
+    assert oracle.validate_predicate(_oracle_pred(session), "p") == []
+    assert isinstance(admit_plan(spec((cross_up("2000"), session))), AdmittedPlan)
+    assert oracle.validate_plan(oplan("c6", (ocross("2000"), _oracle_pred(session)))) == []
+
+
+@pytest.mark.parametrize("ref", ["UNKNOWN", "OPEN", "ASIA", "REGULAR_HOURS", "NONE"])
+def test_c6_refuses_unknown_an_invented_token_and_no_ref(ref: str) -> None:
+    session = pred(K.SESSION_STATE, IS, "1", U.STATE, ref=ref)
+    code = FaultCode.REF_REQUIRED if ref == "NONE" else FaultCode.REF_NOT_FOR_KIND
+    assert _fault_codes(session, Block.ALL) == {code}
+    errs = oracle.validate_predicate(_oracle_pred(session), "p")
+    if ref == "NONE":
+        assert errs == ["p: SESSION_STATE needs a ref"]
+    else:
+        assert errs == [f"p: SESSION_STATE ref {ref} is not in its pinned enum"]
+    refused = admit_plan(spec((cross_up("2000"), session)))
+    assert isinstance(refused, PlanRefusal)
+    assert refused.codes == {code}
+    assert oracle.validate_plan(oplan("c6", (ocross("2000"), _oracle_pred(session)))) != []
+
+
+def test_c6s_refs_are_the_phase_3_session_types_without_unknown() -> None:
+    """The product derives C6's refs from market_models.SessionType; this spelling pins them."""
+    assert {s.value for s in SessionType} - {"UNKNOWN"} == set(SESSION_TOKENS)
+    assert KIND_RULES[K.SESSION_STATE].refs == set(SESSION_TOKENS)
+    assert "UNKNOWN" not in KIND_RULES[K.SESSION_STATE].refs
+
+
+@pytest.mark.parametrize("block", [Block.ARM, Block.ALL, Block.ANY, Block.INVALIDATION])
+def test_s5_needs_a_ref_and_a_timeframe_and_is_refused_until_its_producer(block: Block) -> None:
+    """LR-2: S5's ref (UP or DOWN) and its tf are required; until OP7-C lands its producer, S5 is
+    refused with or without a ref (REF_REQUIRED without, REF_NOT_FOR_KIND with)."""
+    rule = KIND_RULES[K.DONCHIAN_BREAK]
+    assert (rule.ref, rule.frame, rule.refs) == (
+        FieldUse.REQUIRED,
+        FieldUse.REQUIRED,
+        frozenset({"UP", "DOWN"}),
+    )
+    bare = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1)
+    assert _fault_codes(bare, block) == {FaultCode.REF_REQUIRED}
+    for ref in ("UP", "DOWN"):
+        up = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1, ref=ref)
+        assert _fault_codes(up, block) == {FaultCode.REF_NOT_FOR_KIND}, ref
+    no_tf = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, ref="UP")
+    assert _fault_codes(no_tf, block) == {FaultCode.FRAME_REQUIRED, FaultCode.REF_NOT_FOR_KIND}
+    assert oracle.validate_predicate(_oracle_pred(no_tf), "p") == [
+        "p: DONCHIAN_BREAK ref UP is not in its pinned enum",
+        "p: DONCHIAN_BREAK needs a timeframe",
+    ]
+    for refused_pred in (bare, no_tf):
+        refused = admit_plan(spec((refused_pred,)))
+        assert isinstance(refused, PlanRefusal)
+        assert FaultCode.NO_DATA_PRICE_PREDICATE not in refused.codes
+        assert oracle.validate_plan(oplan("s5", (_oracle_pred(refused_pred),))) != []
 
 
 def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> None:
@@ -253,9 +394,18 @@ def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> Non
         "EVENT",
         "THIN",
     }
-    assert {kind for kind, rule in KIND_RULES.items() if rule.refs} == {K.BTC_SHOCK, K.REGIME_IS}
+    assert KIND_RULES[K.SESSION_STATE].refs == set(SESSION_TOKENS)
+    assert KIND_RULES[K.DONCHIAN_BREAK].refs == {"UP", "DOWN"}
+    assert {kind for kind, rule in KIND_RULES.items() if rule.refs} == {
+        K.BTC_SHOCK,
+        K.REGIME_IS,
+        K.SESSION_STATE,
+        K.DONCHIAN_BREAK,
+    }
     for kind, refs in oracle.REF_LISTS.items():
         assert KIND_RULES[PredicateKind(kind)].refs == set(refs)
+    admissible = {kind for kind, rule in KIND_RULES.items() if rule.refs} - UNPINNED_REF_KINDS
+    assert admissible == {PredicateKind(kind) for kind in oracle.REF_LISTS}
 
 
 @pytest.mark.parametrize("kind", [k for k in PredicateKind if k not in UNPINNED_REF_KINDS])
@@ -378,8 +528,8 @@ BAD: Final = [
         FaultCode.REF_NOT_FOR_KIND,
     ),
     (
-        "a ref on DONCHIAN_BREAK (its enum is not pinned)",
-        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, ref="UP"),
+        "a ref on DONCHIAN_BREAK (its producer is not on main)",
+        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1, ref="UP"),
         Block.ALL,
         FaultCode.REF_NOT_FOR_KIND,
     ),
@@ -765,9 +915,10 @@ def test_every_trigger_holds_a_data_price_predicate_in_its_all_part() -> None:
         cross_up("1"),
         pred(K.RETURN, GE, "0", U.BPS, source=PriceSource.LAST, window_s=1),
         pred(K.HOUR_TO_DATE, GE, "10", U.BPS),
-        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE),
     ):
         assert _codes(spec((price,))) == set(), price.kind
+    assert set(DATA_PRICE_KINDS) == {K.PRICE_CROSS, K.RETURN, K.HOUR_TO_DATE, K.DONCHIAN_BREAK}
+    assert set(oracle.PRICE_DATA) == {kind.value for kind in DATA_PRICE_KINDS}
 
 
 def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None:
@@ -784,13 +935,77 @@ def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None
     assert FaultCode.ONLY_SAMPLE_OR_ESTIMATE in armed(liq, book)
 
 
-def test_s5_is_a_market_condition_so_adding_a_labelled_kind_to_it_stays_valid() -> None:
-    """Plan 6.6 names S5 a DATA price predicate: S5 alone is valid, and so is S5 with V3 or V6
-    (the rule is monotone: adding a condition never makes a valid trigger invalid)."""
-    donchian = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE)
-    assert _codes(spec((donchian,))) == set()
-    assert _codes(spec((donchian, pred(K.BOOK_IMBALANCE, GE, "0.2", U.RATIO)))) == set()
-    assert _codes(spec((donchian, pred(K.LIQ_FLOW, GE, "1000", U.USD)))) == set()
+def test_s5_stays_a_data_price_predicate_but_every_s5_trigger_is_refused_until_its_producer() -> (
+    None
+):
+    """Plan 6.6 names S5 a DATA price predicate (it stays one, so OP7-C only has to admit its
+    ref); until then a trigger on S5, alone or beside V3 or V6, is refused for S5 itself, never
+    for a missing price predicate or a labelled-only trigger (LR-2)."""
+    for ref in ("NONE", "UP", "DOWN"):
+        donchian = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.M5, ref=ref)
+        code = FaultCode.REF_REQUIRED if ref == "NONE" else FaultCode.REF_NOT_FOR_KIND
+        for others in (
+            (),
+            (pred(K.BOOK_IMBALANCE, GE, "0.2", U.RATIO),),
+            (pred(K.LIQ_FLOW, GE, "1000", U.USD),),
+        ):
+            plan = spec((donchian, *others))
+            assert _codes(plan) == {code}, (ref, others)
+            oplan_ = oplan("s5", tuple(_oracle_pred(p) for p in plan.trigger_all))
+            assert oracle.validate_plan(oplan_) != [], (ref, others)
+
+
+S11: Final = pred(K.LIQ_CLUSTER_DIST, LE, "50", U.BPS)
+REGIME_UP: Final = pred(K.REGIME_IS, IS, "1", U.STATE, ref="TREND_UP")
+CLOCK_EARLY: Final = pred(K.MINUTE_OF_HOUR, LE, "10", U.RATIO)
+
+
+@pytest.mark.parametrize(
+    ("arm", "refused"),
+    [
+        ((S11,), True),
+        ((S11, REGIME_UP), True),
+        ((S11, CLOCK_EARLY, REGIME_UP), True),
+        ((S11, cross_up("2000")), False),
+        ((S11, SPREAD_OK), False),
+        ((REGIME_UP,), False),
+        ((SURGE,), False),
+        ((SURGE, S11), True),
+    ],
+    ids=[
+        "S11 alone",
+        "S11 + S3",
+        "S11 + clock + S3",
+        "S11 + P1",
+        "S11 + V4",
+        "S3 alone (no market condition)",
+        "S12 alone (unchanged)",
+        "S12 + S11",
+    ],
+)
+def test_an_arm_holding_only_s11_among_its_market_conditions_is_refused(
+    arm: tuple[Predicate, ...], refused: bool
+) -> None:
+    """LR-6: every SAMPLE or ESTIMATE kind is a market condition whatever its group, so S11
+    (MODEL ESTIMATE, STATE group) never opens the window alone; S12 (SCAN) is unchanged."""
+    plan = spec(arm=arm, arm_window_s=60, origin=PlanOrigin.FAST, until=T0 + 60_000)
+    codes = _codes(plan)
+    assert codes == ({FaultCode.ONLY_SAMPLE_OR_ESTIMATE} if refused else set()), codes
+    if refused:
+        assert [f.where for f in validate_plan(plan)] == [Block.ARM.value]
+    mirror = replace(
+        oplan("s11", (ocross("2000"),)),
+        arm=tuple(_oracle_pred(p) for p in arm),
+        arm_window_s=60,
+        origin="FAST",
+        authority="ARMING",
+        created_at=T0,
+        valid_until=T0 + 60_000,
+    )
+    assert product_spec(mirror) == plan
+    errs = oracle.validate_plan(mirror)
+    expected = ["arm: SAMPLE or ESTIMATE kinds are the only market condition"] if refused else []
+    assert errs == expected
 
 
 def test_max_entries_side_ids_and_authority() -> None:
@@ -986,14 +1201,51 @@ def test_b2_price_cross_becomes_p1() -> None:
     assert validate_plan(spec(migrated.predicates)) == ()
 
 
-@pytest.mark.parametrize("frame", [VolumeFrame.M1, VolumeFrame.M5, VolumeFrame.H1])
-def test_b2_volume_ratio_is_refused_until_the_lead_settles_v1s_baseline(frame: VolumeFrame) -> None:
-    """B2 compares with the recent MEAN, V1 with the MEDIAN of 60 bars (they disagree on skewed
-    volume: test_plan_eval_inputs.py); migrating would loosen the brain's trigger (HB-01)."""
-    volume = _b2(TriggerKind.VOLUME_RATIO, timeframe=frame, ratio_min="2.5")
-    refused = migrate_b2_triggers([CROSS_B2, volume])
-    assert isinstance(refused, PlanRefusal)
-    assert [(f.code, f.where) for f in refused.faults] == [(FaultCode.B2_SEMANTICS, "triggers[1]")]
+@pytest.mark.parametrize(
+    ("frame", "ratio", "tf", "window_s"),
+    [
+        (VolumeFrame.M1, "2.5", BarFrame.M1, 60),
+        (VolumeFrame.M5, "1", BarFrame.M5, 300),
+        (VolumeFrame.M15, "3", BarFrame.M15, 900),
+        (VolumeFrame.H1, "50", BarFrame.H1, 3600),
+    ],
+)
+def test_b2_volume_ratio_migrates_to_v1_over_one_bar_of_its_timeframe(
+    frame: VolumeFrame, ratio: str, tf: BarFrame, window_s: int
+) -> None:
+    """LR-1: B2's VOLUME_RATIO and V1 share one baseline (the median quote volume of the 60
+    closed bars before the window), so the B2 frame becomes V1 GE ratio_min, tf the B2
+    timeframe, window_s one bar of it; every B2 frame but NONE is covered."""
+    volume = _b2(TriggerKind.VOLUME_RATIO, timeframe=frame, ratio_min=ratio)
+    migrated = migrate_b2_triggers([CROSS_B2, volume])
+    assert migrated == B2Migration(
+        (
+            pred(K.PRICE_CROSS, OP.CROSS_UP, "2010.5", U.PRICE, source=PriceSource.MARK),
+            pred(K.VOLUME_RATIO, GE, ratio, U.RATIO, tf=tf, window_s=window_s),
+        ),
+        0,
+        None,
+    )
+    assert validate_plan(spec(migrated.predicates)) == ()
+    assert {f for f in VolumeFrame if f is not VolumeFrame.NONE} == {
+        VolumeFrame.M1,
+        VolumeFrame.M5,
+        VolumeFrame.M15,
+        VolumeFrame.H1,
+    }
+
+
+def test_a_b2_volume_ratio_without_a_frame_or_a_decimal_ratio_is_a_field_fault() -> None:
+    """The migration fails closed on the B2 fields it reads (the Trigger model refuses them
+    first; a protocol reader that passes them is refused here)."""
+    no_frame = _b2(TriggerKind.VOLUME_RATIO, timeframe=VolumeFrame.M1, ratio_min="2")
+    no_frame = no_frame.model_copy(update={"timeframe": VolumeFrame.NONE})
+    bad_ratio = _b2(TriggerKind.VOLUME_RATIO, timeframe=VolumeFrame.M1, ratio_min="2")
+    bad_ratio = bad_ratio.model_copy(update={"ratio_min": "2e1"})
+    for trigger in (no_frame, bad_ratio):
+        refused = migrate_b2_triggers([CROSS_B2, trigger])
+        assert isinstance(refused, PlanRefusal)
+        assert [(f.code, f.where) for f in refused.faults] == [(FaultCode.B2_FIELD, "triggers[1]")]
 
 
 @pytest.mark.parametrize(

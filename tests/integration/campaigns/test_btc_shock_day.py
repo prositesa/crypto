@@ -21,7 +21,11 @@ Inputs (CAPTURED, read-only; nothing is copied and no data file is added):
 
 SYNTHETIC (labelled): the positions, their entries, stops, quantities and ATR (1.5 % of the entry),
 and the marks. The marks are the CAPTURED 1m trade closes, a simplification: the tracked fixture
-has no alt markPriceKlines. Each day holds, at the real price scale of its coins:
+has no alt markPriceKlines. The liquidation facts are absent on purpose: each evaluation's facts
+are ``make_facts`` plus ``ClusterBinding.manage_facts`` (SYNTHETIC), not the product
+``manage_facts.assemble_facts``, so PM-1 sees no liquidation price and notes LIQUIDATION_UNKNOWN at
+every evaluation (PM-1 is not in scope here; PM-7 does not read it). Each day holds, at the real
+price scale of its coins:
 
 * AHEAD longs: at +1R or better at the first SHOCK_DOWN, their MFE below the 2R plain break-even
   trigger until then, so a move is PM-7's alone (entries below the window: carried in);
@@ -33,7 +37,10 @@ has no alt markPriceKlines. Each day holds, at the real price scale of its coins
 
 X-M1 lists two alts of the P4 test matrix (ETH, XRP), so its cluster holds two alt longs (PM-7's
 boundary); X-M2 and X-M3 hold four (AVAX, ETH, SOL, XRP). BNB, LINK and DOGE have no cluster in that
-matrix (``book_support.CLUSTERS``) and hold no position here.
+matrix (``book_support.CLUSTERS``) and hold no position here. Declared deviation: the slice asked
+for at least three alt longs on every day; X-M1 has two because the data forces it (SOL and AVAX
+are not in the 2020-03-12 fixture, and BNB and LINK are outside the matrix,
+``book_support.CRYPTO``), which gives PM-7's exact boundary, a cluster of two longs.
 
 Cluster facts come from ``manage_cluster.bind_cluster`` on real P4 books built with the builders of
 ``test_cluster_binding`` (``Leg``, ``book_of``, ``bound``): book A holds the AHEAD and BEHIND longs
@@ -53,15 +60,28 @@ the captured day).
   ``btc_shock_down`` from the product reading.
 * The review day: the queue observes each holding at the fill, gets a BTC_SHOCK notice for every
   open holding at every SHOCK_DOWN minute and a REGIME_FLIP notice at every STRESS transition, until
-  the 24 h hold ends; a holding whose exchange stop the captured mark reaches is filled by the venue
-  and observed closed. ``run_once`` is never called: no review is reserved and no quota is spent
-  (the miss and alert paths belong to another slice).
+  the earlier of the end of the 24 h hold and the end of the captured window (X-M1: the hold, 24 h;
+  X-M2 and X-M3: the window, 16 h and 10 h 10 min after the fill); a holding whose exchange stop
+  the captured mark reaches is filled by the venue and observed closed. ``run_once`` is never
+  called: no review is reserved and no quota is spent (the miss and alert paths belong to another
+  slice).
+
+SYNTHETIC driver simplifications (labelled; the driver, not product code, picks who gets which
+notice):
+
+* A STRESS flip of BTCUSDT (the only regime stepped here) is noticed to every open holding, while
+  OP17 wakes a position when "the symbol's regime flips"; no alt regime is read. On all three days
+  only the BTCUSDT short is still open at a flip (see PINS), so the flips reach the short alone.
+* Only SHOCK_DOWN minutes send BTC_SHOCK notices; SHOCK_UP minutes (X-M1 has some in its review
+  day) send none, while OP17 says "a BTC shock".
 
 Assertions, each a plain ``check_*`` with an in-test mutant below that turns it RED (lesson 81):
-``check_btc_inputs``, ``check_regime_inputs``, ``check_stress_hysteresis``,
-``check_pm7_shock_tightens``, ``check_others_unchanged``, ``check_never_widens``,
+``check_btc_inputs``, ``check_regime_inputs``, ``check_stress_hysteresis`` (its mutant is the
+product classifier with a shorter ``RegimeParams.min_dwell_ms``; two edits of the product's output
+are extra cases), ``check_pm7_shock_tightens``, ``check_others_unchanged``, ``check_never_widens``,
 ``check_review_wakes``, ``check_regime_flip_notices`` and ``check_exercised`` (the pins of what each
-day exercised, so no check passes vacuously).
+day exercised, so no check passes vacuously). Lines that hold by construction of the driver are
+labelled invariants in their check, not controls.
 
 Not here: the BTC-shock veto on new alt longs is entry-side (Phase 10 OP2/OP11) and is NOT built
 here. HOST evidence only: no SimExchange, no router, not OP18 acceptance.
@@ -159,7 +179,8 @@ SHORT_ROLE: Final = "SHORT"
 FILL_LEAD_MS: Final = 8 * MINUTE_MS
 """The fill: 8 minutes before the first SHOCK_DOWN (where X-M1's captured window opens)."""
 HOLD_NS: Final = 24 * 3600 * NS_PER_S
-"""SYNTHETIC day-long hard hold, so the review day covers the STRESS transitions."""
+"""SYNTHETIC day-long hard hold, so the review day covers the STRESS transitions; the review day
+runs to the earlier of its end and the end of the captured window (module docstring)."""
 HOLD_MS: Final = HOLD_NS // NS_PER_MS
 DAY_HOLD: Final = TimeStopSpec(
     hard_hold_ns=HOLD_NS, soft_fraction=D("0.5"), soft_mfe_r=D("0.5"), expiry_close_ns=None
@@ -311,7 +332,11 @@ PINS: Final[dict[str, dict[str, object]]] = {
 }
 """What each day exercises (``check_exercised``): the shock minutes the drive used, the cluster
 sizes, who was at +1R at the first shock and who moved, the venue stops, the notices, the wakes and
-the STRESS flips. Worked out from the tracked fixture and the expected BTC and regime files."""
+the STRESS flips. Worked out from the tracked fixture and the expected BTC and regime files.
+
+On all three days only the BTCUSDT short receives the REGIME_FLIP notices: every long's venue stop
+has filled before the first flip (``venue_stop_closes``) and the short's never does, so
+``flip_notices`` equals the number of ``flips`` (2/1/1) and no alt long is ever noticed a flip."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1104,10 +1129,21 @@ def _dedupe(times_ms: Sequence[int]) -> list[int]:
 
 
 def check_review_wakes(run: DayRun) -> None:
-    """OP17: every notice is consumed in order; a holding wakes at most once per 30 min (its wakes
-    are exactly the plan's dedupe of its notices); the queue reserved no review."""
+    """OP17: a holding wakes at most once per 30 min (its wakes are exactly the plan's dedupe of its
+    notices); these two lines are the controls (the no-dedupe mutant turns them RED).
+
+    INVARIANTS, not controls (they hold by construction of the driver and cannot fail here): every
+    notice is consumed (the driver gives each notice the next sequence of one ordered counter), the
+    queue reserved no review and holds no pending call (``run_once`` is never called). The dedupe
+    is seen only through the slot's event stamp: since no review runs, no slot is ever reviewed
+    and cleared, so the cleared-slot dedupe path of ``ReviewDue._wake`` (a slot reviewed and
+    cleared gets no new wake inside 30 min) is NOT tested by this campaign. The ReviewDue unit
+    goldens test it: in ``test_review_due``,
+    ``test_event_dedupe_is_per_position_across_event_kinds_and_exact_at_30_minutes`` reviews a slot
+    with ``run_once`` and then sends a notice 1 ns later that wakes no review."""
     for holding in run.holdings:
         mine = [notice for notice in run.notices if notice.label == holding.label]
+        # Invariant (by construction, not a control): one ordered sequence counter.
         assert all(notice.consumed for notice in mine), f"WAKES: {holding.label} notice dropped"
         woke = [notice.at_ms for notice in mine if notice.woke]
         assert woke == _dedupe([notice.at_ms for notice in mine]), (
@@ -1115,19 +1151,29 @@ def check_review_wakes(run: DayRun) -> None:
         )
         gaps = [(b - a) * NS_PER_MS for a, b in pairwise(woke)]
         assert all(gap >= DEDUPE_NS for gap in gaps), f"WAKES: {holding.label} gaps {gaps}"
+    # Invariants (by construction, not controls): run_once is never called.
     assert run.queue.reserved_today == 0, f"WAKES: {run.day} reserved {run.queue.reserved_today}"
     assert not run.queue.pending, f"WAKES: {run.day} a review call is pending"
 
 
 def check_regime_flip_notices(run: DayRun) -> None:
     """OP17: a REGIME_FLIP notice reaches every open holding at each CAPTURED STRESS transition of
-    the hold, and the queue keeps REGIME_FLIP among its wakes from then on (never before)."""
+    the hold, and the queue keeps REGIME_FLIP among its wakes from then on (never before). The
+    kept-wake line is the control (the deaf-queue mutant turns it RED); the notices-per-open-holding
+    line checks the driver's own bookkeeping (``_flip`` notices exactly the seats it holds open).
+
+    INVARIANTS, not controls (they hold by construction and cannot fail here): ``run.flips`` equals
+    the expected transitions (the driver notices exactly the product transitions, which
+    ``check_regime_inputs`` already pinned to ``regime_fx4_expected.json`` in ``_Day``), and the
+    'early' line (REGIME_FLIP enters a slot only through a REGIME_FLIP notice, and the driver sends
+    none before the first transition)."""
     end = run.fill_ms + HOLD_MS
     expected = [
         (at, change)
         for at, change, _ in _decisions("regime_fx4_expected.json")[run.day]["transitions"]
         if run.fill_ms <= at < end
     ]
+    # Invariant (by construction, not a control): the timeline replays the pinned transitions.
     assert list(run.flips) == expected, f"FLIPS: {run.day} noticed {run.flips}, not {expected}"
     flips = [notice for notice in run.notices if notice.reason is ReviewWake.REGIME_FLIP]
     for at, _ in run.flips:
@@ -1138,6 +1184,7 @@ def check_regime_flip_notices(run: DayRun) -> None:
     for notice in flips:
         kept = notice.consumed and ReviewWake.REGIME_FLIP in notice.wakes
         assert kept, f"FLIPS: {run.day} {notice.label} at {notice.at_ms} holds {notice.wakes}"
+    # Invariant (by construction, not a control): no REGIME_FLIP notice comes before the first flip.
     first = run.flips[0][0] if run.flips else end
     early = [n for n in run.notices if n.at_ms < first and ReviewWake.REGIME_FLIP in n.wakes]
     assert not early, f"FLIPS: {run.day} REGIME_FLIP before any transition: {early[:1]}"
@@ -1202,6 +1249,7 @@ def test_btc_shock_day_moves_ahead_longs_to_break_even_and_wakes_reviews(day: st
 
 # ---------------------------------------------------------------------------------------------
 # One mutant per check (lesson 81): each runs the same subject and turns exactly its check RED
+# (the two hysteresis output edits are extra cases beside the product-level dwell mutant)
 # ---------------------------------------------------------------------------------------------
 
 
@@ -1218,8 +1266,58 @@ def test_mutant_slower_stress_entry_turns_the_regime_input_check_red() -> None:
         check_regime_inputs(MUTANT_DAY, run)
 
 
+X_M1_STRESS_ENTER_MS: Final = 1_584_011_700_000
+"""X-M1's CAPTURED STRESS ENTER (``regime_fx4_expected.json``)."""
+X_M1_STRESS_EXIT_MS: Final = 1_584_026_100_000
+"""X-M1's CAPTURED STRESS EXIT: ENTER + 4 h, exactly the dwell of the classifier in force."""
+X_M1_FIRST_CALM_CLOSE_MS: Final = 1_584_017_100_000
+"""ENTER + 90 min: the first 15m close after X-M1's ENTER whose STRESS membership is at most the
+0.40 exit threshold (static read, see the dwell mutant)."""
+
+
+@pytest.mark.parametrize(
+    ("dwell_ms", "exit_ms"),
+    [
+        (RegimeParams().min_dwell_ms - QUARTER_MS, X_M1_STRESS_EXIT_MS - QUARTER_MS),
+        (0, X_M1_FIRST_CALM_CLOSE_MS),
+    ],
+    ids=["dwell-one-close-short", "no-dwell"],
+)
+def test_mutant_shorter_product_dwell_turns_the_hysteresis_check_red(
+    dwell_ms: int, exit_ms: int
+) -> None:
+    """The subject mutated (lesson 81): the product STRESS steps with a shorter
+    ``RegimeParams.min_dwell_ms``, the way the regime-input mutant changes ``enter_bars``.
+
+    Static read that the dwell decides X-M1's EXIT (no product code run; a stdlib-only read of the
+    tracked ``fx4_crash.json.gz`` with the written formulas of ``oracles/regime_reference`` on the
+    feed of ``runs.regime_fx4_stress``: 1h indicators missing, no context, STRESS = max(PANIC,
+    SHORT_SQUEEZE, LONG_SQUEEZE); that read reproduces ``regime_fx4_expected.json`` on all three
+    days): X-M1's STRESS membership is 1, 1, 0.66, 0.56, 0.50 and 0.50 at the closes from ENTER to
+    ENTER + 75 min and 0 at every 15m close from ENTER + 90 min to the CAPTURED EXIT at ENTER + 4 h,
+    with the same evidence (PANIC, SHORT_SQUEEZE, LONG_SQUEEZE) at each. So only the dwell
+    (``regime_v1._advance_track``: exit at a membership <= 0.40 once ``close - since >= dwell``)
+    holds the EXIT at ENTER + 4 h: a dwell one 15m close shorter moves it one close earlier, no
+    dwell moves it to ENTER + 90 min, and STRESS does not enter again in the window. Each mutant
+    run thus keeps its ENTER and fails the dwell line of ``check_stress_hysteresis``, which reads
+    the dwell of the classifier in force. UNRUN-PENDING-LINUX: the Linux run of the product
+    decides."""
+    expected = _decisions("regime_fx4_expected.json")[X_M1]["transitions"]
+    assert expected == [
+        [X_M1_STRESS_ENTER_MS, ENTER, STRESS],
+        [X_M1_STRESS_EXIT_MS, EXIT, STRESS],
+    ], f"fixture: X-M1 STRESS transitions {expected}"
+    run = _stress_run(X_M1, replace(RegimeParams(), min_dwell_ms=dwell_ms))
+    dwell = RegimeParams().min_dwell_ms
+    gap = exit_ms - X_M1_STRESS_ENTER_MS
+    pattern = rf"^HYSTERESIS: {X_M1}: EXIT at {exit_ms} is {gap} ms after ENTER, dwell {dwell}\b"
+    with pytest.raises(AssertionError, match=pattern):
+        check_stress_hysteresis(X_M1, run)
+
+
 def _exit_inside_the_dwell(run: StressRun) -> StressRun:
-    """What a hysteresis without the dwell would give: X-M1's EXIT one 15m close earlier."""
+    """An edit of the product's output (an extra case, not a mutant of the subject): X-M1's EXIT
+    one 15m close earlier, what a hysteresis without the dwell would give."""
     moved = tuple(
         (at - QUARTER_MS if change == EXIT else at, change, group)
         for at, change, group in run.transitions
@@ -1228,7 +1326,8 @@ def _exit_inside_the_dwell(run: StressRun) -> StressRun:
 
 
 def _enter_while_active(run: StressRun) -> StressRun:
-    """A flapping STRESS: a second ENTER one 15m close after the first, while it is active."""
+    """An edit of the product's output (an extra case, not a mutant of the subject): a flapping
+    STRESS, a second ENTER one 15m close after the first, while it is active."""
     first = run.transitions[0]
     return replace(
         run, transitions=(first, (first[0] + QUARTER_MS, ENTER, STRESS), *run.transitions[1:])
@@ -1241,6 +1340,7 @@ def _enter_while_active(run: StressRun) -> StressRun:
 def test_mutant_stress_without_hysteresis_turns_the_hysteresis_check_red(
     mutate: Callable[[StressRun], StressRun],
 ) -> None:
+    """Extra cases beside the product-level dwell mutant: edits of the product's X-M1 output."""
     run = mutate(_stress_run(X_M1, RegimeParams()))
     with pytest.raises(AssertionError, match=r"^HYSTERESIS"):
         check_stress_hysteresis(X_M1, run)
@@ -1280,10 +1380,24 @@ def test_mutant_shock_tightening_a_short_turns_the_unchanged_check_red(
         check_others_unchanged(run)
 
 
-def test_mutant_loosening_break_even_turns_the_never_widens_check_red(
+def test_mutant_non_tightening_break_even_request_turns_the_never_widens_check_red(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def loosening(
+    """A break-even candidate without its guards (strictly tighter than the stop in force, and
+    admissible): it asks for the break-even level whatever the stop in force is.
+
+    In this campaign no stop in force is ever beyond break-even (PM-2 never reaches its 2R trigger
+    and the trail only notes, so the only move is PM-7's), so the mutant cannot ask for a looser
+    stop: it bites on a NON-TIGHTENING request, the break-even level already in force, sent at a
+    later SHOCK_DOWN minute while a moved AHEAD long is still at +1R (on X-M3 the second shock
+    minute, 1760108339999, has both AHEAD longs above +1R by the captured closes, 60 s after the
+    move, when the 60 s stop-move interval allows a move again). A stop already beyond break-even
+    when the shock comes is the break-even
+    golden of ``test_manager_scenarios``
+    (``test_btc_shock_moves_a_long_at_one_r_to_break_even_and_never_widens``, its 101.50
+    chandelier case, with its own mutant)."""
+
+    def non_tightening(
         ctx: Any, reason: ManageReason, steps: list[ManageStep], _notes: set[HoldNote]
     ) -> None:
         level = manage_eval.break_even_level(
@@ -1291,7 +1405,7 @@ def test_mutant_loosening_break_even_turns_the_never_widens_check_red(
         )
         steps.append(manage_eval._stop_step(ctx, reason, level, REASON_CATEGORY.get(reason)))
 
-    monkeypatch.setattr(manage_eval, "_break_even_candidate", loosening)
+    monkeypatch.setattr(manage_eval, "_break_even_candidate", non_tightening)
     run = _day(MUTANT_DAY)
     with pytest.raises(AssertionError, match=r"^WIDEN"):
         check_never_widens(run)

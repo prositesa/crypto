@@ -246,3 +246,95 @@ OPEN after this round: clean pre-gate focused legs on Linux x86 and native route
 publication of the tree pin in deciders.toml; cli-activate, account custody, official
 sign-in and canary; B12 and the phase gates, integrated review, merge and release listed
 above. No phase or gate GREEN is claimed here.
+
+
+## Claude lane p07 round 2, 2026-11-12
+
+Base: lane head `a4f6a98b7a7c513fc056a50cda0bfb471fdc2f8c`; slice branch
+`claude/p07-bundle-identity-r2a`, source commit `034d6395d956018deac53ed4df15cc68abc23f07`.
+
+Verifier (round 1, slice r1b, commits ba1148336 and 0597ffa88).
+`scripts/deploy/verify_claude_bundle.py` reads one bounded no-follow snapshot and refuses
+with fixed codes: GZIP_INVALID, GZIP_TRUNCATED, GZIP_TRAILING_BYTES, GZIP_SECOND_MEMBER,
+GZIP_ENVELOPE (header other than CM 8, FLG 0, MTIME 0, XFL 2, OS 255), TAR_SIZE,
+TAR_TRUNCATED, TAR_TRAILING_DATA, TAR_HEADER, TAR_NOT_USTAR, TAR_PAX_HEADER, TAR_LINK,
+TAR_DEVICE, TAR_MEMBER_TYPE, TAR_MEMBER_NAME, TAR_DUPLICATE_MEMBER, TAR_MEMBER_SET,
+TAR_MEMBER_ORDER, TAR_MEMBER_MODE, TAR_MEMBER_OWNER, TAR_MEMBER_OWNER_NAME,
+TAR_MEMBER_MTIME, MANIFEST_SIZE, MANIFEST_JSON, MANIFEST_DUPLICATE_KEY, MANIFEST_SHAPE,
+MANIFEST_NOT_CANONICAL, MANIFEST_SOURCE_DIGEST, MANIFEST_FIELDS, MANIFEST_FLAG,
+MANIFEST_TREE_DIGEST, MANIFEST_INSTALLED_TREE_DIGEST, MANIFEST_MISMATCH, plus the builder's
+ARTIFACT_PIN, ELF_HEADER, ELF_TARGET, INPUT_NOT_REGULAR, INPUT_SIZE and INPUT_CHANGED, and
+BUNDLE_NOT_CANONICAL when the builder does not reproduce the tar. Success is
+BUNDLE_VERIFIED_RUNTIME_OPEN with a DATA-only install plan; nothing is extracted, installed
+or executed, and wiring into trader_release.py stays blocked for this lane.
+
+zlib measurement (0597ffa88, scratch probe on one 200000-byte synthetic artifact): the same
+tar deflates to 101014 bytes under C:/Python314 3.14.6 (zlib 1.3.1.zlib-ng) and to 100989
+bytes under Python 3.12.10 (classic zlib 1.3.1). The gzip bytes therefore depend on the
+encoder; the decompressed tar does not.
+
+New producer identity (this round). `build_bundle` now serialises the tar once
+(`_tar_bytes`), gzips it (`_gzip`, same fixed header) and reports `tar_bytes` and
+`tar_sha256` (SHA256 of the uncompressed USTAR) beside the kept `bundle_bytes` and
+`bundle_sha256`. `tar_sha256` is the cross-host pin; `bundle_sha256` identifies one file.
+A scratch probe showed the old streaming gzip and the new single-write gzip give identical
+bytes for the same tar (128, 200000 and 3000000-byte inputs). Tests bind builder
+`tar_sha256` to the verifier's for the built bundle and for its stored and level-1
+re-encodings, and the verifier's whole-report control now checks every builder report
+field.
+
+Logical inventory mode. The `trader.cli-tree.v1` inventory said `bin/claude` mode "0755".
+Measured: `deploy/router/brain_root_policy.py::tree_sha256` (lane copy, read only) admits
+files only at 0o444 or 0o555 and refuses anything else ("CLI tree entry refused"); the
+candidate installed row and the verifier install plan already use 0o555; grep finds no
+consumer of `trader.cli-tree.v1` outside the builder and verifier. The field is therefore
+corrected to the installed mode "0555" (`INSTALLED_FILE_MODE`), which changes `tree_sha256`.
+A test reads the admitted set from the consumer's source by AST (the module needs fcntl, so
+it is not imported on Windows); a round-1 bundle with "0755" is refused MANIFEST_MISMATCH.
+
+Lesson 81 mutants (scratch, builder restored, its SHA256 identical before and after):
+builder hashes the gzip bytes instead of the tar -> 6 tests RED; inventory mode back to
+"0755" -> 4 RED; report without the tar fields -> 6 RED. One of them (gzip hashing) is also
+kept as a permanent source-mutant test.
+
+Host result (Windows, HOST evidence only; import origin proven inside the slice worktree;
+C:/Python314/python.exe with the venv site-packages on PYTHONPATH, as in round 1):
+`2 failed, 111 passed` for both modules. The 2 failures are the baseline
+`test_symlink_inputs_are_refused[manifest]` and `[artifact]` (WinError 1314 at fixture
+setup). Ruff, format check and mypy clean on the four files. No Docker or router leg ran.
+
+Source pins at 034d6395d: builder SHA256
+bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef (blob 933947b3a0), which
+supersedes the earlier d556f39f pin; verifier SHA256
+7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a; test modules SHA256
+0db5e92ac3cafe98af922f92822691af6819b10dcccbed5388fdb0203facb65e (builder) and
+3e3955201fd41dfdc10a721edba3f59028aa7244b59a1d16d61d8026c4dc5a14 (verifier).
+
+Real offline two-build proof, rerun because the builder changed. Source HEAD
+034d6395d956018deac53ed4df15cc68abc23f07, tree d691d329c4, clean status, index SHA256
+3e700ade, read with GIT_OPTIONAL_LOCKS=0 before and after and unchanged. Inputs, read only
+from `.cache/p7-claude-provider/continuation-20261108/artifact/` and never executed:
+artifact 250798072 bytes SHA256 24caa9e6...67e0, vendor manifest 2093 bytes SHA256
+64f5abe0...2b1, both unchanged afterwards. Two runs of
+`C:/Python314/python.exe -I scripts/deploy/build_claude_bundle.py`, exit 0, 25.0 s and
+25.9 s; reports equal; output files byte-identical:
+
+- tar_bytes 250808320, tar_sha256
+  ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576, equal to an
+  independent gunzip-and-hash of each output;
+- bundle_bytes 110264204, bundle_sha256
+  96eea60040441048220f1514560de0f9f49bcca26cf3f10fe5386d90ef30f72e (zlib-ng host; the
+  round-1 927905999a... value is superseded by the manifest change);
+- tree_sha256 d7cf1ba0b64490b1e8a918db40eb8c17f701c858a4ec35fe0b53ba109e71c144 (round-1
+  63f144ae... superseded by the 0555 correction); candidate_installed_tree_sha256
+  4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238, unchanged;
+- `verify_claude_bundle.py --bundle bundle1.tar.gz` exit 0, BUNDLE_VERIFIED_RUNTIME_OPEN,
+  same tar_sha256 and bundle_sha256.
+
+Bundles and the evidence JSON stay in the session scratchpad (`p07r2/proof/`). This is a
+Windows x86_64 host measurement only. OPEN, unchanged from round 1: Linux x86 focused legs
+and native router legs (including the 2 symlink tests and the verifier's decompression on
+the router's Python), a Linux build compared by tar_sha256, cli-install and a measured
+installed tree with the Root-accepted tree pin, cli-activate, account custody, sign-in,
+canary, B12, phase gates, integrated review, merge and release. No phase or gate GREEN is
+claimed.

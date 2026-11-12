@@ -16,7 +16,8 @@ host. The gzip envelope is instead checked explicitly: the builder's fixed ten-b
 (deflate, FLG 0 so no name, comment, extra field or header CRC, MTIME 0, XFL 2, OS 255),
 exactly one member, CRC32 and ISIZE checked by zlib, nothing after it. Any deflate encoding
 of the canonical tar inside that envelope is accepted, so ``bundle_sha256`` identifies this
-file only and ``tar_sha256`` is the encoder-independent identity. The header constant is
+file only and ``tar_sha256`` is the encoder-independent identity, the same digest the
+builder reports for the tar it serialised (``build_bundle`` ``tar_sha256``). The header constant is
 what CPython's gzip module writes itself; it and the decompression have NOT been measured
 on the router's Python, which stays an open item before any wiring.
 

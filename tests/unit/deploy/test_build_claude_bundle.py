@@ -1,6 +1,8 @@
 # ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 """Offline Claude bundle controls; synthetic bytes never qualify a native release."""
 
+import ast
+import gzip
 import hashlib
 import json
 import os
@@ -113,7 +115,7 @@ def test_two_builds_bind_original_bytes_and_tree(
     row = {
         "path": "bin/claude",
         "bytes": len(_elf()),
-        "mode": "0755",
+        "mode": "0555",
         "sha256": hashlib.sha256(_elf()).hexdigest(),
     }
     tree = (
@@ -132,6 +134,10 @@ def test_two_builds_bind_original_bytes_and_tree(
     assert result["source_manifest_sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
     assert result["signature_verified"] is result["executed"] is result["installed"] is False
     assert one["bundle_sha256"] == hashlib.sha256(first.read_bytes()).hexdigest()
+    # The encoder-independent identity is the uncompressed tar, hashed by the builder.
+    serialised = gzip.decompress(first.read_bytes())
+    assert one["tar_bytes"] == len(serialised)
+    assert one["tar_sha256"] == hashlib.sha256(serialised).hexdigest() != one["bundle_sha256"]
     with tarfile.open(first, mode="r:gz") as archive:
         stream = archive.extractfile("artifact/claude_linux_arm64")
         assert stream is not None
@@ -347,3 +353,51 @@ def test_candidate_install_matches_safebox_decider_profile(
         ["bin", "dir", 0o755, 0, None],
         [member, "file", 0o555, len(_elf()), hashlib.sha256(_elf()).hexdigest()],
     ]
+
+
+def _admitted_tree_file_modes() -> frozenset[int]:
+    """File modes IMAGE brain_root_policy.tree_sha256 admits, read from its source (no import:
+    the module needs fcntl). The one ``mode in {...}`` set literal of that function."""
+    source = Path(__file__).resolve().parents[3] / "deploy/router/brain_root_policy.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    functions = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "tree_sha256"
+    ]
+    assert len(functions) == 1
+    sets = [
+        node.comparators[0]
+        for node in ast.walk(functions[0])
+        if isinstance(node, ast.Compare)
+        and isinstance(node.left, ast.Name)
+        and node.left.id == "mode"
+        and isinstance(node.ops[0], ast.In)
+        and isinstance(node.comparators[0], ast.Set)
+    ]
+    assert len(sets) == 1
+    modes = frozenset(ast.literal_eval(sets[0]))
+    assert all(type(mode) is int for mode in modes)
+    return modes
+
+
+def test_logical_inventory_mode_is_the_installed_admitted_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # trader.cli-tree.v1 has no consumer outside builder/verifier; its file mode means the
+    # mode after installation, which must be one the IMAGE tree measurement accepts.
+    admitted = _admitted_tree_file_modes()
+    assert admitted == {0o444, 0o555}
+    manifest, artifact = _inputs(tmp_path, monkeypatch)
+    output = tmp_path / "modes.tar.gz"
+    builder.build_bundle(manifest, artifact, output)
+    data = _read_manifest(output)
+    inventory = data["tree_inventory"]
+    candidate = data["candidate_installed_tree_inventory"]
+    assert type(inventory) is list
+    assert type(candidate) is list
+    files = [row for row in candidate if type(row) is list and row[1] == "file"]
+    assert [row["path"] for row in inventory] == [row[0] for row in files] == ["bin/claude"]
+    modes = [int(row["mode"], 8) for row in inventory]
+    assert modes == [row[2] for row in files] == [builder.INSTALLED_FILE_MODE] == [0o555]
+    assert set(modes) <= admitted

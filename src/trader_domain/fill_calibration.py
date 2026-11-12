@@ -9,6 +9,10 @@ Owner document: the Phase 12/13 plan (.cache/p12-design/PLAN.md), task BT19 "Fil
     and section 4.4 (fill model FM2: BASE and STRESS, the queue model, the fill-realism criteria).
 Filled in: Phase 13 (AR-P-13), task BT19a: the kernel only. The shell (``FillCalibrator``), the
     ``learn_realism`` extension, the store and the L8 approval path are later BT19 slices.
+    Corrected 2026-11-12 (r4d, the r1b review): ``next_label`` takes the pre-live book-walk and
+    the LIVE real-fill reference counts separately (``ReferenceFills``), so the pre-live samples
+    never carry a bucket to CALIBRATED_LIVE; a lowering is read against the model IN FORCE and
+    is never below the evidence bound (``decide_cost_change``).
 
 What is deliberately NOT here (recorded debt, never invented):
 
@@ -83,6 +87,9 @@ class CalibRefusal(StrEnum):
     VERSION_REGRESSED = "VERSION_REGRESSED"
     VERSION_BUMP_WITHOUT_RESET = "VERSION_BUMP_WITHOUT_RESET"
     AHEAD_FACTOR_LOWERED_BEFORE_LIVE = "AHEAD_FACTOR_LOWERED_BEFORE_LIVE"
+    TOO_FEW_LIVE_FILLS = "TOO_FEW_LIVE_FILLS"
+    MODEL_NOT_IN_FORCE = "MODEL_NOT_IN_FORCE"
+    PROPOSED_BELOW_BOUND = "PROPOSED_BELOW_BOUND"
 
 
 class FillCalibrationError(ValueError):
@@ -389,7 +396,9 @@ def haircut_bps(
 @dataclass(frozen=True, slots=True)
 class LoweringEvidence:
     """What a lowering must show: the fills of the bucket, the confidence-sequence upper bound
-    and the model value it is compared with (same unit), and the exchange clock in ms."""
+    of the cost and the model cost it was compared with (both in bps), and the exchange clock in
+    ms. ``model_bps`` is the model cost the evidence was formed against: a lowering reads it only
+    when it is the cost value IN FORCE (``decide_cost_change``)."""
 
     n_fills: int
     cs_upper_bound_bps: Decimal
@@ -417,14 +426,29 @@ class CostChange:
     refusal: CalibRefusal | None
 
 
+def _evidence_refusal(
+    current: Decimal, proposed: Decimal, evidence: LoweringEvidence, limits: CalibThresholds
+) -> CalibRefusal | None:
+    """The first evidence rule a lowering breaks, or ``None``: enough fills, evidence formed
+    against the model IN FORCE, its bound below that model, and no value below the bound."""
+    if evidence.n_fills < limits.lower_min_fills:
+        return CalibRefusal.TOO_FEW_FILLS
+    if evidence.model_bps != current:
+        return CalibRefusal.MODEL_NOT_IN_FORCE
+    if not evidence.cs_upper_bound_bps < evidence.model_bps:
+        return CalibRefusal.BOUND_NOT_BELOW_MODEL
+    if proposed < evidence.cs_upper_bound_bps:
+        return CalibRefusal.PROPOSED_BELOW_BOUND
+    return None
+
+
 def _lowering_refusal(
     current: Decimal, proposed: Decimal, evidence: LoweringEvidence, limits: CalibThresholds
 ) -> CalibRefusal | None:
-    """The first rule a lowering breaks, in the plan's order, or ``None``."""
-    if evidence.n_fills < limits.lower_min_fills:
-        return CalibRefusal.TOO_FEW_FILLS
-    if not evidence.cs_upper_bound_bps < evidence.model_bps:
-        return CalibRefusal.BOUND_NOT_BELOW_MODEL
+    """The first rule a lowering breaks, in the order of ``decide_cost_change``, or ``None``."""
+    refusal = _evidence_refusal(current, proposed, evidence, limits)
+    if refusal is not None:
+        return refusal
     if _EXACT.subtract(current, proposed) > _EXACT.multiply(limits.lower_max_step, current):
         return CalibRefusal.STEP_TOO_LARGE
     last = evidence.last_lowering_ms
@@ -444,12 +468,25 @@ def decide_cost_change(
 ) -> CostChange:
     """Whether ``proposed_bps`` replaces ``current_bps`` (both non-negative cost values in bps).
 
-    A raise applies at once (TIGHTEN) and needs no evidence. A lowering is allowed only when ALL
-    hold: at least ``lower_min_fills`` fills, the confidence-sequence upper bound strictly below
-    the model, a step of at most ``lower_max_step`` of the current value, and the last lowering at
-    least ``lower_period_days`` ago on the exchange clock. Otherwise the change is ``REFUSED``
-    with the first broken rule and the current value stays (kills M13-03). A lowering without
-    evidence is ``BAD_INPUT``. An allowed lowering still needs L8 (module docstring).
+    ``current_bps`` is the model cost IN FORCE for the bucket; ``proposed_bps`` is the value that
+    would replace it. A raise applies at once (TIGHTEN) and needs no evidence. A lowering is
+    allowed only when ALL hold, checked in this order:
+
+    1. at least ``lower_min_fills`` fills (``TOO_FEW_FILLS``);
+    2. the evidence was formed against the model in force: ``evidence.model_bps`` equals
+       ``current_bps`` by value (``MODEL_NOT_IN_FORCE``), so the plan's "CS upper bound below the
+       model" (BT19 line 1269) is read against the model IN FORCE, never another one;
+    3. the confidence-sequence upper bound strictly below that model (``BOUND_NOT_BELOW_MODEL``);
+    4. ``proposed_bps`` at or above the confidence-sequence upper bound
+       (``PROPOSED_BELOW_BOUND``): a cost is never lowered below what the evidence supports. The
+       plan does not define this rule; it is THIS kernel's choice, the fail-safe default;
+    5. a step of at most ``lower_max_step`` of the current value (``STEP_TOO_LARGE``);
+    6. the last lowering at least ``lower_period_days`` ago on the exchange clock
+       (``CLOCK_REGRESSED`` when the clock went back, else ``INSIDE_PERIOD``).
+
+    Otherwise the change is ``REFUSED`` with the first broken rule and the current value stays
+    (kills M13-03). A lowering without evidence is ``BAD_INPUT``. An allowed lowering still needs
+    L8 (module docstring).
     """
     limits = _thresholds(thresholds)
     current = _non_negative(current_bps, "current_bps")
@@ -467,8 +504,39 @@ def decide_cost_change(
     return CostChange(CostAction.LOWERED, proposed, None)
 
 
+@dataclass(frozen=True, slots=True)
+class ReferenceFills:
+    """The fills of one bucket at ONE cost-model version, counted by their reference (plan BT19:
+    "the recorded-book walk at t_m before GO LIVE, and the real fill against its PAPER twin after
+    GO LIVE").
+
+    ``prelive`` counts the pre-live book-walk reference fills; ``live`` counts the LIVE real-fill
+    reference fills. Both are explicit (no default) and one never stands in for the other.
+    """
+
+    prelive: int
+    live: int
+
+    def __post_init__(self) -> None:
+        """Refuse a count that is not a whole number of at least 0."""
+        _whole(self.prelive, "prelive", 0)
+        _whole(self.live, "live", 0)
+
+
+def _reference_fills(value: object) -> ReferenceFills:
+    if type(value) is not ReferenceFills:
+        raise _bad("reference_fills must be a ReferenceFills record")
+    value.__post_init__()
+    return value
+
+
 def _label_refusal(
-    current: CalibrationLabel, requested: CalibrationLabel, fills: int, limit: int, *, live: bool
+    current: CalibrationLabel,
+    requested: CalibrationLabel,
+    fills: ReferenceFills,
+    limit: int,
+    *,
+    live: bool,
 ) -> CalibRefusal | None:
     """The rule a same-version label step breaks, or ``None``."""
     step = _LABEL_RANK[requested] - _LABEL_RANK[current]
@@ -476,11 +544,15 @@ def _label_refusal(
         return CalibRefusal.LABEL_DOWNGRADE
     if step > 1:
         return CalibRefusal.LABEL_SKIPPED
-    if step == 1 and fills < limit:
-        return CalibRefusal.TOO_FEW_FILLS
-    if step == 1 and requested is CalibrationLabel.CALIBRATED_LIVE and not live:
-        return CalibRefusal.LABEL_NOT_LIVE
-    return None
+    if step == 0:
+        return None
+    to_live = requested is CalibrationLabel.CALIBRATED_LIVE
+    rules = (
+        (not to_live and fills.prelive < limit, CalibRefusal.TOO_FEW_FILLS),
+        (to_live and fills.live < limit, CalibRefusal.TOO_FEW_LIVE_FILLS),
+        (to_live and not live, CalibRefusal.LABEL_NOT_LIVE),
+    )
+    return next((reason for broken, reason in rules if broken), None)
 
 
 def next_label(
@@ -489,7 +561,7 @@ def next_label(
     *,
     current_version: int,
     requested_version: int,
-    n_fills: int,
+    reference_fills: ReferenceFills,
     live: bool,
     thresholds: CalibThresholds,
 ) -> CalibrationLabel:
@@ -497,9 +569,20 @@ def next_label(
 
     Under one ``cost_model_version`` the label only stays or moves ONE step up
     (UNCALIBRATED, CALIBRATED_PRELIVE, CALIBRATED_LIVE): no step is skipped and none goes down.
-    A step up needs ``min_fills`` fills of that version, and CALIBRATED_LIVE needs GO LIVE
-    (its reference is the real fill). A version bump is the only way down: it resets the label to
-    UNCALIBRATED and nothing else, because the fills of the old version are never pooled.
+    ``reference_fills`` holds the two counts of that version. The step to CALIBRATED_PRELIVE
+    needs ``min_fills`` pre-live book-walk fills (``TOO_FEW_FILLS``); the step to
+    CALIBRATED_LIVE needs ``min_fills`` LIVE real-fill reference fills (``TOO_FEW_LIVE_FILLS``)
+    and GO LIVE (``LABEL_NOT_LIVE``), because its reference is the real fill: the pre-live
+    samples never carry a bucket to CALIBRATED_LIVE. A version bump is the only way down: it
+    resets the label to UNCALIBRATED and nothing else, because the fills of the old version are
+    never pooled.
+
+    Open (not decided here): no step is skipped, so a bucket reaches CALIBRATED_LIVE only through
+    ``min_fills`` book-walk fills of its version. P12 AMENDMENT 1 allows GO LIVE before any paper
+    period, and a version bump after GO LIVE resets the label. Whether the book walk keeps
+    feeding such a bucket beside live, or the label order changes, is the shell's design item.
+    Until then such a bucket stays UNCALIBRATED and its gates use the STRESS costs: the fail-safe
+    side.
 
     Raises:
         FillCalibrationError: the broken rule, or ``BAD_INPUT``.
@@ -509,7 +592,7 @@ def next_label(
         raise _bad("labels must be CalibrationLabel members")
     old = _whole(current_version, "current_version", 1)
     new = _whole(requested_version, "requested_version", 1)
-    fills = _whole(n_fills, "n_fills", 0)
+    fills = _reference_fills(reference_fills)
     is_live = _flag(live, "live")
     if new < old:
         raise FillCalibrationError(CalibRefusal.VERSION_REGRESSED, "a version never goes back")

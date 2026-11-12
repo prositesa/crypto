@@ -9,38 +9,68 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
   capital, the first ladder fraction)``; no amount is formed here. ``decide_step`` reads one
   frozen ``StepFacts`` record of the CURRENT step and three explicit gate inputs, none of them
   with a default: ``demotion`` (the demotion condition the caller observed, or None),
-  ``brains_object`` (the outcome of the brains' discussion as a whole, read by the caller,
-  objects to a step up) and ``frozen`` (the Freeze switch is on). It returns a
-  ``LadderDecision``:
+  ``brains_review`` (the closed ``BrainsReview`` outcome of the brains' discussion of a step up)
+  and ``frozen`` (the Freeze switch is on). It returns a ``LadderDecision``:
 
   - STEP_UP to the step directly above the current one, only when ALL hold: whole days at the
     step (exchange-clock milliseconds, floor) >= ``step_min_days``; live trades at the step >=
     ``step_min_trades``; the live LCB95 at real costs >= 0; the drawdown as a fraction of E_base
     <= ``step_max_dd_of_base``; the slippage model error <= ``step_slip_model_error_max``; zero
-    incidents; no loss event; the brains do not object; the ladder is not frozen. A step is never
-    skipped and nothing lies above the top step.
+    incidents; no loss event; the brains' review is NO_OBJECTION; the ladder is not frozen. A
+    step is never skipped and nothing lies above the top step.
   - HOLD otherwise, with EVERY withholding reason in the fixed order of ``LadderReason``: the
-    failing code criteria, then BRAINS_OBJECT, then FROZEN, then TOP_STEP at the last step. The
-    objection and the switch can only WITHHOLD a step up: they never grant or force one, and with
-    a failing criterion the verdict and the other reasons are the same whatever they say.
-  - DEMOTE at once when a ``DemotionCondition`` is given, whatever the objection or the switch
-    say (steps down are immediate): no waiting condition is read and no step up is returned with
-    it. Its ``DemotionKind`` sets the target: ONE_STEP lands on the step directly below (None at
-    the first step: the caller decides what leaving the first step means); DRAWDOWN_RESTART (the
+    failing code criteria, then BRAINS_OBJECT or BRAINS_UNAVAILABLE, then FROZEN, then TOP_STEP
+    at the last step. The review and the switch can only WITHHOLD a step up: they never grant or
+    force one, and with a failing criterion the verdict and the other reasons are the same
+    whatever they say.
+  - DEMOTE at once when a ``DemotionCondition`` is given, whatever the review or the switch say
+    (steps down are immediate): no waiting condition is read and no step up is returned with it.
+    Its ``DemotionKind`` sets the target: ONE_STEP lands on the step directly below (None at the
+    first step: the caller decides what leaving the first step means); DRAWDOWN_RESTART (the
     resume after a DRAWDOWN flatten) lands on the FIRST step from any step, the first step itself
     included, and the ladder climbs again only by the criteria above.
+
+* The brains' review is fail-safe (docs/spec/readme-answers.md lines 195-197: nothing trades
+  without the brains, the bot never increases risk on its own, the brains can delay a step up and
+  never force one; .cache/p12-design/PLAN.md AMENDMENT 1, Q15). ``BrainsReview`` is closed:
+  NO_OBJECTION (the discussion took place and does not object), OBJECTS, and UNAVAILABLE. The
+  caller passes UNAVAILABLE for a discussion that is absent, failed or timed out, never
+  NO_OBJECTION. Only NO_OBJECTION lets a step up through: OBJECTS withholds it as BRAINS_OBJECT
+  and every other outcome as BRAINS_UNAVAILABLE. No review changes a DEMOTE.
 
 * The decision is the SYSTEM's, under the pre-authorisation the user gives once at the single
   GO LIVE press: there is no tap per step and no step-up verb (the portal's ladder verbs are
   freeze and step down, both risk-reducing, and the typed unfreeze). The shell that calls this
   kernel writes the step it returns and sends the user the notice with Undo. This kernel has no
-  writer and no port, names no settings key as an output target, writes nothing and returns no
-  HUMAN row. A ladder fraction is validated to the (0, 1] domain of the controlled live capital
+  writer and no port, names no settings key in its code, writes nothing and returns no HUMAN
+  row. A ladder fraction is validated to the (0, 1] domain of the controlled live capital
   fraction limit (``trader_domain.risk_limits.Share``).
 
+* Open debts of the shell that calls this kernel (recorded here; the kernel decides none of them
+  and its behaviour does not depend on them):
+
+  - Demotion mapping: the shell maps the failed quality criteria (LCB95_NEGATIVE,
+    DRAWDOWN_ABOVE_MAX, SLIP_MODEL_ERROR_ABOVE_MAX, INCIDENTS_PRESENT, LOSS_EVENT) and the
+    drawdown to a ``DemotionCondition`` and chooses its ``DemotionKind`` (readme-answers line
+    196: steps DOWN are immediate and automatic on drawdown or failed criteria). DAYS_BELOW_MIN
+    and TRADES_BELOW_MIN never demote: they only say the step is still young. Gating that mapping
+    on sample size (an LCB95 over a handful of trades) is the shell's open design item. Without a
+    ``DemotionCondition`` this kernel HOLDs on a failed criterion.
+  - New window: every DEMOTE, the same-step DRAWDOWN_RESTART at the first step included, opens a
+    new ``StepFacts`` window (``step_started_exchange_ms`` at the demotion, live trades 0), so the
+    days and trades of the old window never count toward the next step up (P4 AMENDMENT 4: the
+    ladder climbs again only by the ladder criteria).
+  - Consumed key: the step the shell applies feeds risk.limits.controlled_live_capital_fraction
+    (``RISK_CONTROLLED_LIVE_CAPITAL_FRACTION`` in src/trader/config/keys.py, a ``_share_key``
+    with the default ``KeyClass.H``: a HUMAN-class key). A SYSTEM write of it under the GO LIVE
+    pre-authorisation therefore needs an actor or key-class decision; that decision is open.
+  - Learning gates: Q15's "the learning gates passed" (readme-answers line 196) is a caller
+    input. This kernel has no field for it, so the shell must not apply a STEP_UP while it does
+    not hold.
+
 * Not this kernel's: the small-account rule (the bot trades the whole available balance with no
-  ladder fraction below 1,000 USD; P4 Q-KR19 returns to the full balance only below 950) is P4
-  risk sizing. The kernel reads only the step it is given.
+  ladder fraction below 1,000 USD) is P4 risk sizing; the return to the full balance below 950 is
+  P4 Q-KR19's stated default, not a settled rule. The kernel reads only the step it is given.
 
 * Lineage start (BT21): each lineage starts at a multiplier (0.5) until it has BOTH the minimum
   trades (100) and the minimum whole days (14), i.e. for the longer of the two. ``LineageStart``
@@ -75,13 +105,16 @@ Owner document: .cache/p12-design/PLAN.md, the Live ladder paragraph of BT21 and
     runs everything", which supersede the same day's "each step up ... is his tap".
 Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12; corrected the same day to the
     automatic ladder (the first version modelled the superseded tap per step and had no input
-    for the brains' objection or the Freeze switch and no DRAWDOWN restart). Decisions taken
-    here (the plan gives the conditions and the formula): days are WHOLE days (floor) between
-    two exchange-clock millisecond readings; the ONE_STEP target is the step directly below and
-    None at the first step; a DRAWDOWN_RESTART at the first step stays there with the verdict
-    DEMOTE; the objection and the switch are reported after the code criteria and never change a
-    DEMOTE; a held top step reports TOP_STEP last, after its other reasons; zero variance means
-    the whole variance term is zero; UNKNOWN below ``min_n_eff`` in both directions.
+    for the brains' objection or the Freeze switch and no DRAWDOWN restart); corrected again
+    the same day (r4d, the r3d review): the brains' input is the closed ``BrainsReview`` instead
+    of a bool that could not say "no discussion", and the shell's open debts above are recorded.
+    Decisions taken here (the plan gives the conditions and the formula): days are WHOLE days
+    (floor) between two exchange-clock millisecond readings; the ONE_STEP target is the step
+    directly below and None at the first step; a DRAWDOWN_RESTART at the first step stays there
+    with the verdict DEMOTE; the review and the switch are reported after the code criteria
+    (BRAINS_OBJECT or BRAINS_UNAVAILABLE, then FROZEN) and never change a DEMOTE; a held top step
+    reports TOP_STEP last, after its other reasons; zero variance means the whole variance term
+    is zero; UNKNOWN below ``min_n_eff`` in both directions.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -130,8 +163,21 @@ class LadderReason(StrEnum):
     INCIDENTS_PRESENT = "INCIDENTS_PRESENT"
     LOSS_EVENT = "LOSS_EVENT"
     BRAINS_OBJECT = "BRAINS_OBJECT"
+    BRAINS_UNAVAILABLE = "BRAINS_UNAVAILABLE"
     FROZEN = "FROZEN"
     TOP_STEP = "TOP_STEP"
+
+
+class BrainsReview(StrEnum):
+    """The outcome of the brains' discussion of a step up, as the caller read it.
+
+    UNAVAILABLE is the outcome of a discussion that is absent, failed or timed out: it is never
+    passed as NO_OBJECTION. Only NO_OBJECTION lets a step up through.
+    """
+
+    NO_OBJECTION = "NO_OBJECTION"
+    OBJECTS = "OBJECTS"
+    UNAVAILABLE = "UNAVAILABLE"
 
 
 class DemotionKind(StrEnum):
@@ -382,10 +428,22 @@ def _conditions(
     )
 
 
-def _withheld(*, brains_object: bool, frozen: bool) -> tuple[LadderReason, ...]:
-    """The reasons the brains' objection and the Freeze switch add, in the fixed order of
-    ``LadderReason``. Each can only withhold a step up; neither ever grants one."""
-    inputs = ((brains_object, LadderReason.BRAINS_OBJECT), (frozen, LadderReason.FROZEN))
+def _withheld(*, brains_review: BrainsReview, frozen: bool) -> tuple[LadderReason, ...]:
+    """The reasons the brains' review and the Freeze switch add, in the fixed order of
+    ``LadderReason``. Each can only withhold a step up; neither ever grants one.
+
+    Only NO_OBJECTION adds nothing: OBJECTS adds BRAINS_OBJECT and every other outcome (the
+    closed member UNAVAILABLE) adds BRAINS_UNAVAILABLE, so an outcome that is not a recognised
+    "no objection" never lets a step up through.
+    """
+    unheard = (
+        brains_review is not BrainsReview.NO_OBJECTION and brains_review is not BrainsReview.OBJECTS
+    )
+    inputs = (
+        (brains_review is BrainsReview.OBJECTS, LadderReason.BRAINS_OBJECT),
+        (unheard, LadderReason.BRAINS_UNAVAILABLE),
+        (frozen, LadderReason.FROZEN),
+    )
     return tuple(reason for withholds, reason in inputs if withholds)
 
 
@@ -398,15 +456,17 @@ def _demotion_target(ladder: tuple[Decimal, ...], index: int, kind: DemotionKind
 
 
 def _check_inputs(
-    thresholds: object, facts: object, demotion: object, *, brains_object: object, frozen: object
+    thresholds: object, facts: object, demotion: object, *, brains_review: object, frozen: object
 ) -> None:
     """Refuse an argument of ``decide_step`` that is not of its declared type."""
     if not _is(thresholds, LadderThresholds) or not _is(facts, StepFacts):
         raise LadderError("decide_step reads a LadderThresholds and a StepFacts")
     if demotion is not None and not _is(demotion, DemotionCondition):
         raise LadderError("a demotion is a DemotionCondition or None")
-    if not _is(brains_object, bool) or not _is(frozen, bool):
-        raise LadderError("brains_object and frozen are bools")
+    if not _is(brains_review, BrainsReview):
+        raise LadderError("a brains review is a BrainsReview")
+    if not _is(frozen, bool):
+        raise LadderError("frozen is a bool")
 
 
 def decide_step(
@@ -414,19 +474,20 @@ def decide_step(
     facts: StepFacts,
     *,
     demotion: DemotionCondition | None,
-    brains_object: bool,
+    brains_review: BrainsReview,
     frozen: bool,
 ) -> LadderDecision:
     """Step up to the step directly above the current one, hold and say why, or demote at once.
 
     ``demotion`` is the demotion condition the caller observed (None when there is none);
-    ``brains_object`` is True while the brains' discussion objects to a step up; ``frozen`` is
-    True while the Freeze switch is on. All three are explicit (no default); see the module text.
+    ``brains_review`` is the outcome of the brains' discussion of a step up (UNAVAILABLE when the
+    discussion is absent, failed or timed out); ``frozen`` is True while the Freeze switch is on.
+    All three are explicit (no default); see the module text.
 
     Raises:
         LadderError: an argument of the wrong type, or a ``current_fraction`` off the ladder.
     """
-    _check_inputs(thresholds, facts, demotion, brains_object=brains_object, frozen=frozen)
+    _check_inputs(thresholds, facts, demotion, brains_review=brains_review, frozen=frozen)
     ladder = thresholds.ladder
     index = _step_index(ladder, facts.current_fraction)
     current = ladder[index]
@@ -442,7 +503,7 @@ def decide_step(
             demotion_kind=demotion.kind,
         )
     failing = tuple(reason for holds, reason in _conditions(thresholds, facts) if not holds)
-    withheld = _withheld(brains_object=brains_object, frozen=frozen)
+    withheld = _withheld(brains_review=brains_review, frozen=frozen)
     above = ladder[index + 1] if index + 1 < len(ladder) else None
     if above is not None and not failing and not withheld:
         return LadderDecision(

@@ -31,6 +31,10 @@ owners' runs changes the SCORE bytes and must not block the day's weights. Polic
 and half-life are injected (``ScorePolicy``); nothing is read from a configuration.
 ``ScoreBook`` and ``WeightBook`` are the thin journal owners.
 
+``scored_join`` gives the same join to the read-only provider performance view (``provperf``,
+AR-P-09): the rows this kernel scores at ``as_of_ms``, each with the prediction, the call and the
+pack statistics it was joined to, and every journaled call. It computes no book and writes nothing.
+
 Not produced here, by contract: FAILED rows (a failed call has no journaled label, so it has no
 label status or resolve time to score with) and the CLIMATOLOGY / NAIVE MOMENTUM code baselines
 (``ScoreCell.provider`` is the closed ``ProviderId`` of real service channels; no baseline
@@ -95,6 +99,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterable, Sequence
 
     from trader.agent.brain.journal import BrainJournal
+    from trader_domain.brain_pack import SymbolStats
     from trader_domain.brain_records import JournalRecord, PoolView
     from trader_domain.brain_scoring import CellScore, Probs
     from trader_domain.brain_weights import WeightSnapshot
@@ -170,11 +175,27 @@ class BookRun:
 
 
 @dataclass(frozen=True, slots=True)
-class _Scored:
+class ScoredRow:
+    """One row the kernel scores: its cell and ``ScoredForecast``, and what the join bound it to
+    (the FORECASTER prediction, the parsed DECISION call and the symbol's statistics frozen into
+    the call's original pack)."""
+
     cell: ScoreCell
     cycle_id: str
     pack_ref: str
     row: ScoredForecast
+    prediction: PredictionRecord
+    call: AiCallRecord
+    stats: SymbolStats
+
+
+@dataclass(frozen=True, slots=True)
+class ScoredJoin:
+    """``scored_join``: the scored rows (by cell, then label id) and every journaled call (by
+    request id)."""
+
+    rows: tuple[ScoredRow, ...]
+    calls: tuple[AiCallRecord, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,6 +285,11 @@ class _Packs:
         self._seen: dict[str, EvidencePack] = {}
 
     def clim(self, pack_sha256: str, prediction: PredictionRecord, horizon_s: int) -> Probs:
+        stats = self.stats(pack_sha256, prediction)
+        return probs_of_counts(stats.clim_1h if horizon_s == _HOUR else stats.clim_4h)
+
+    def stats(self, pack_sha256: str, prediction: PredictionRecord) -> SymbolStats:
+        """The statistics of the prediction's symbol in its original pack."""
         pack = self._seen.get(pack_sha256)
         if pack is None:
             pack = self._load(pack_sha256)
@@ -275,7 +301,7 @@ class _Packs:
         facts = pack.facts_of(prediction.symbol)
         if facts is None or facts.stats is None:
             raise ScoreRefusedError("SCORE_CLIMATOLOGY_UNAVAILABLE")
-        return probs_of_counts(facts.stats.clim_1h if horizon_s == _HOUR else facts.stats.clim_4h)
+        return facts.stats
 
 
 def _call_of(prediction: PredictionRecord, calls: dict[str, AiCallRecord]) -> AiCallRecord:
@@ -308,7 +334,7 @@ def _call_of(prediction: PredictionRecord, calls: dict[str, AiCallRecord]) -> Ai
     return call
 
 
-def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> _Scored | None:
+def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> ScoredRow | None:
     """The scored row of a final DIRECTION label of a FORECASTER prediction (else None)."""
     prediction = journal.predictions.get(label.subject_id)
     if prediction is None:
@@ -345,11 +371,12 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> _Sco
         outcome=label.direction.outcome,
         confidence_pct=prediction.confidence_pct,
     )
-    return _Scored(cell, prediction.cycle_id, prediction.pack_ref, row)
+    stats = packs.stats(call.pack_sha256, prediction)
+    return ScoredRow(cell, prediction.cycle_id, prediction.pack_ref, row, prediction, call, stats)
 
 
-def _rows(journal: _Journal, packs: _Packs, as_of_ms: int) -> dict[_CellKey, list[_Scored]]:
-    by_cell: dict[_CellKey, list[_Scored]] = {}
+def _rows(journal: _Journal, packs: _Packs, as_of_ms: int) -> dict[_CellKey, list[ScoredRow]]:
+    by_cell: dict[_CellKey, list[ScoredRow]] = {}
     for label in journal.labels:
         if (
             label.label_kind is not LabelKind.DIRECTION
@@ -363,7 +390,7 @@ def _rows(journal: _Journal, packs: _Packs, as_of_ms: int) -> dict[_CellKey, lis
     return by_cell
 
 
-def _seen(journal: _Journal, by_cell: dict[_CellKey, list[_Scored]], as_of_ms: int) -> _Seen:
+def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms: int) -> _Seen:
     """Every cell known at ``as_of_ms`` with its newest cycle: the labelled cells, and for both
     horizons the cell of every FORECAST journaled by then (the pool looks up the member and the
     map of the brain that forecasts now, labelled or not)."""
@@ -431,7 +458,7 @@ def _served(view: PoolView) -> Probs | None:
     return up, flat, down
 
 
-def _pool_row(members: Sequence[_Scored], served: PoolRecord) -> PoolRow | None:
+def _pool_row(members: Sequence[ScoredRow], served: PoolRecord) -> PoolRow | None:
     """The pool row of one (cycle, symbol): the brains' part of the pool that cycle journaled,
     bound to the cycle's labels. None when no brain carried weight or the labels do not give
     one outcome."""
@@ -458,12 +485,12 @@ def _pool_row(members: Sequence[_Scored], served: PoolRecord) -> PoolRow | None:
     )
 
 
-def _pool_rows(journal: _Journal, pool_key: _PoolKey, scored: Sequence[_Scored]) -> list[PoolRow]:
+def _pool_rows(journal: _Journal, pool_key: _PoolKey, scored: Sequence[ScoredRow]) -> list[PoolRow]:
     """The walk-forward rows of a pool: one per labelled (cycle, symbol) whose pool is journaled.
     A cycle without a ``PoolRecord`` (the pool was refused) gives no row."""
     if pool_key[1] != TARGET_VERSION:
         return []
-    groups: dict[tuple[int, str, str], list[_Scored]] = {}
+    groups: dict[tuple[int, str, str], list[ScoredRow]] = {}
     for item in scored:
         groups.setdefault((item.row.cycle_ms, item.row.symbol, item.cycle_id), []).append(item)
     rows: list[PoolRow] = []
@@ -532,7 +559,7 @@ def _w_clim(
 
 def _weights(
     journal: _Journal,
-    by_cell: dict[_CellKey, list[_Scored]],
+    by_cell: dict[_CellKey, list[ScoredRow]],
     seen: _Seen,
     scores: dict[_CellKey, CellScore],
     as_of_ms: int,
@@ -572,7 +599,7 @@ def _weights(
 
 
 def _calibrations(
-    by_cell: dict[_CellKey, list[_Scored]],
+    by_cell: dict[_CellKey, list[ScoredRow]],
     seen: _Seen,
     scores: dict[_CellKey, CellScore],
     as_of_ms: int,
@@ -721,6 +748,29 @@ def score_books(
         weights=weight_records,
         calibration=calibration,
         pending=_pending(journal, computed, as_of_ms, kinds),
+    )
+
+
+def scored_join(
+    entries: Sequence[JournalEntry],
+    *,
+    load_pack: Callable[[str], EvidencePack | None],
+    as_of_ms: int,
+) -> ScoredJoin:
+    """The rows ``score_books`` scores at ``as_of_ms`` (exchange time): the same join, the same
+    cut and the same refusals; and every journaled call. Read only: no book, no record.
+
+    Raises:
+        ScoreRefusedError: as ``score_books`` refuses the entries, a pack or a binding.
+        ValueError: a domain rule refuses a row.
+    """
+    if type(as_of_ms) is not int or not 0 <= as_of_ms <= MAX_INT64:
+        raise ScoreRefusedError("SCORE_AS_OF_REQUIRED")
+    journal = _journal(entries)
+    by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
+    return ScoredJoin(
+        rows=tuple(item for key in sorted(by_cell) for item in by_cell[key]),
+        calls=tuple(journal.calls[request_id] for request_id in sorted(journal.calls)),
     )
 
 

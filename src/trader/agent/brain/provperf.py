@@ -1,0 +1,509 @@
+"""M§9 provider performance (ProvPerf): how each brain does, per regime, horizon, role and symbol.
+
+"Which brain forecasts best in which market regime, how often does it abstain or take a side, how
+fast does it answer, why does it fail, and is one of them demonstrably the strongest?"
+``provider_performance`` answers that as a pure READ of the journal's entries: no I/O, no clock,
+no settings, no journal write (AR-P-09 ``ProvPerf`` recording; master prompt M§8 and M§9). It
+changes no weight and no routing: ``routing.mode`` AUTO comes later (brain plan L9) and the B8
+weights stay ``ScoreBook``'s and ``WeightBook``'s.
+
+THE ROWS. Every row comes from ``scores.scored_join``: the join ScoreBook scores (a final
+DIRECTION label of a FORECASTER prediction, the parsed DECISION call that produced it and the
+cycle's original pack), its exchange-time cut (a label final after ``as_of_ms`` is left out,
+mutation M54) and its refusals, raised as ScoreBook raises them. Each row is put in two views of
+its learning cell (``ScoreCell``: provider, model, CLI major version, role, target version,
+horizon; two accounts of one provider are one voter, C12):
+
+* REGIME: the regime bucket v0 of the symbol in the original pack,
+  ``brain_targets.regime_of(z24, vol_ratio)`` (brain plan B3);
+* SYMBOL: the symbol.
+
+Per (cell, view, bucket) a ``PerfRow`` gives:
+
+* counts: labelled rows, RESOLVED, VOID and EXCLUDED_LATE labels; FORECAST and ABSTAIN rows; the
+  plan sides NONE, LONG and SHORT of the FORECAST rows. M§9's "too conservative" and "overtrades"
+  are these counts and their shares; no verdict word is given;
+* ``brain_scoring.cell_score`` over the rows of the slice: the mean 3-class Brier and log loss and
+  those of the pack's climatology, and the paired skill ``d = BS_clim - BS`` all-time and recent
+  (n_eff with the HAC factor, lcb90 and ucb90). An ABSTAIN scores as climatology (C20);
+* correct and incorrect: a RESOLVED FORECAST row whose outcome is its unique top class, or not;
+  the hit rate and its Wilson interval are for display only (C10). A VOID or EXCLUDED_LATE label is
+  counted and is never a miss;
+* ``stated_adequacy_pct``: the mean ``confidence_pct`` of the FORECAST rows. It is the brain's
+  self-rated data adequacy in percentage points: never a probability, never scored, never
+  compared with a hit rate (C7, BR-REF-20261026-5).
+
+THE STRONGEST. Per (role, target version, horizon) seen, every regime bucket gets a
+``Strongest``. Its candidate is the cell of that regime with the largest all-time paired skill
+(content order breaks a tie). The candidate is NAMED only when its n_eff reaches ``min_n_eff``
+(the injected ``ensemble.weights.min_n_eff``, default 150), its lcb90 against the climatology is
+above 0, and against every other cell of that regime the paired Brier difference on the shared
+(cycle, symbol) rows has its one-sided 90% lower bound above 0: ``mean - 1.2816 se > 0`` with the
+Newey-West se of ``brain_scoring.diebold_mariano`` (the skill's HAC lag), that is a statistic
+above 1.2816. Otherwise the bucket is INSUFFICIENT_DATA (M§9: never promote a brain on a tiny
+sample; the B11 regime heatmap greys it).
+
+THE CALLS. Per (provider, model, role), over the DECISION calls of the cycles whose boundary
+(exchange time, from the cycle's start record) is at or before ``as_of_ms``: the calls, the
+answered and the parsed ones, the latency order statistics of the answered calls (integer ms,
+nearest rank: min, p50, p95, max), the failures by ``BrainReason`` (``result.reason``) and core's
+check refusals by theirs. A DECISION call whose cycle has no start record is refused. PROBE calls
+(the canary) are health checks, not tasks: they are left out.
+
+Output order is by content (cell, view, bucket; role, target version, horizon, regime; provider,
+model, role): the order of the entries changes no value.
+
+Owner document: master prompt M§8 and M§9; ARCHITECTURE AR-P-09 (``ProvPerf`` recording); the
+    brain plan of 2026-10-15, task B3 (scores, regime bucket v0), B11 (the compare page: latency
+    p50/p95, the regime heatmap greyed while INSUFFICIENT_DATA), section 5.4 (``routing.mode``
+    AUTO later, L9), C7, C10, C12, C20 and BR-REF-20261026-5.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Context, Decimal, localcontext
+from enum import StrEnum
+from fractions import Fraction
+from typing import TYPE_CHECKING, Final, Literal
+
+from trader.agent.brain.scores import ScoredRow, ScorePolicy, ScoreRefusedError, scored_join
+from trader_domain.brain_outputs import PlanSide
+from trader_domain.brain_pack import INSUFFICIENT_DATA, EvidencePack, RegimeBucket
+from trader_domain.brain_records import (
+    AiCallRecord,
+    CheckStatus,
+    CycleStartedRecord,
+    CycleStartedRecordV2,
+    JournalEntry,
+)
+from trader_domain.brain_scoring import (
+    Z_ONE_SIDED_90,
+    LossPoint,
+    ScoreCell,
+    ScoredForecast,
+    ScoreKind,
+    SkillEstimate,
+    brier3,
+    cell_score,
+    diebold_mariano,
+    hac_lag,
+    is_hit,
+    wilson_interval,
+)
+from trader_domain.brain_targets import LabelStatus, regime_of
+from trader_domain.brain_wire import BrainReason, CallOutcome, CallPurpose
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Sequence
+
+    from trader_domain.brain_catalog import ProviderId, Role
+
+_CTX: Final = Context(prec=50)
+"""A paired Brier loss as a Decimal in the 50-digit context of ``brain_scoring``."""
+_PERCENT: Final = 100
+_P50: Final = 50
+_P95: Final = 95
+
+type _CellOrder = tuple[str, str, str, int, int, int]
+type _GroupKey = tuple[_CellOrder, str, str]
+type _Pool = tuple[Role, int, int]
+type _Counted = tuple[tuple[BrainReason, int], ...]
+
+
+class PerfView(StrEnum):
+    """How the rows of a cell are cut: by the regime bucket v0 of the pack, or by symbol."""
+
+    REGIME = "REGIME"
+    SYMBOL = "SYMBOL"
+
+
+@dataclass(frozen=True, slots=True)
+class PerfRow:
+    """The performance of one cell on one slice (``bucket``: a regime bucket or a symbol).
+
+    ``stated_adequacy_pct`` is the brain's self-rated data adequacy in percentage points (the mean
+    ``confidence_pct`` of its FORECAST rows): never a probability (C7, BR-REF-20261026-5).
+    """
+
+    cell: ScoreCell
+    view: PerfView
+    bucket: str
+    labelled: int
+    resolved: int
+    void: int
+    excluded_late: int
+    forecasts: int
+    abstains: int
+    plan_none: int
+    plan_long: int
+    plan_short: int
+    correct: int
+    incorrect: int
+    hit_low: Decimal | None
+    hit_high: Decimal | None
+    mean_brier: Decimal | None
+    mean_brier_clim: Decimal | None
+    mean_log_loss: Decimal | None
+    mean_log_loss_clim: Decimal | None
+    skill_all: SkillEstimate
+    skill_recent: SkillEstimate
+    stated_adequacy_pct: Fraction | None
+
+    @property
+    def hit_rate(self) -> Fraction | None:
+        """Correct over judged (RESOLVED FORECAST rows), display only (C10)."""
+        judged = self.correct + self.incorrect
+        return Fraction(self.correct, judged) if judged else None
+
+    @property
+    def abstain_share(self) -> Fraction | None:
+        """ABSTAIN rows over labelled rows."""
+        return Fraction(self.abstains, self.labelled) if self.labelled else None
+
+    def plan_share(self, side: PlanSide) -> Fraction | None:
+        """The FORECAST rows whose plan takes ``side``, over the FORECAST rows."""
+        counts = {
+            PlanSide.NONE: self.plan_none,
+            PlanSide.LONG: self.plan_long,
+            PlanSide.SHORT: self.plan_short,
+        }
+        return Fraction(counts[side], self.forecasts) if self.forecasts else None
+
+
+@dataclass(frozen=True, slots=True)
+class Strongest:
+    """The strongest cell of one regime at one (role, target version, horizon), or
+    INSUFFICIENT_DATA. ``candidate`` is the cell with the largest skill, named or not; ``beaten``
+    counts the other cells whose paired difference it clears."""
+
+    role: Role
+    target_version: int
+    horizon_s: int
+    regime: RegimeBucket
+    leader: ScoreCell | Literal["INSUFFICIENT_DATA"]
+    candidate: ScoreCell | None
+    n_eff: Decimal | None
+    lcb90: Decimal | None
+    rivals: int
+    beaten: int
+
+
+@dataclass(frozen=True, slots=True)
+class LatencyStats:
+    """Order statistics of the answered calls' ``latency_ms`` (nearest rank, integers)."""
+
+    n: int
+    min_ms: int
+    p50_ms: int
+    p95_ms: int
+    max_ms: int
+
+
+@dataclass(frozen=True, slots=True)
+class CallRow:
+    """The DECISION calls of one (provider, model, role)."""
+
+    provider: ProviderId
+    model_id: str
+    role: Role
+    calls: int
+    answered: int
+    parsed: int
+    latency: LatencyStats | None
+    failures: _Counted
+    check_refusals: _Counted
+
+
+@dataclass(frozen=True, slots=True)
+class ProvPerf:
+    """``provider_performance`` at ``as_of_ms`` (exchange time)."""
+
+    as_of_ms: int
+    min_n_eff: int
+    rows: tuple[PerfRow, ...]
+    strongest: tuple[Strongest, ...]
+    calls: tuple[CallRow, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _Member:
+    row: PerfRow
+    losses: tuple[LossPoint, ...]
+
+
+def _cell_order(cell: ScoreCell) -> _CellOrder:
+    return (
+        cell.provider.value,
+        cell.role.value,
+        cell.model_id,
+        cell.cli_major,
+        cell.target_version,
+        cell.horizon_s,
+    )
+
+
+def _pool_of(cell: ScoreCell) -> _Pool:
+    return cell.role, cell.target_version, cell.horizon_s
+
+
+def _pool_order(pool: _Pool) -> tuple[str, int, int]:
+    return pool[0].value, pool[1], pool[2]
+
+
+def _counted(reasons: Iterable[BrainReason]) -> _Counted:
+    found: dict[BrainReason, int] = {}
+    for reason in reasons:
+        found[reason] = found.get(reason, 0) + 1
+    return tuple(sorted(found.items(), key=lambda item: item[0].value))
+
+
+def _hit(row: ScoredForecast) -> bool:
+    return row.probs is not None and row.outcome is not None and is_hit(row.probs, row.outcome)
+
+
+def _labels(rows: Sequence[ScoredForecast], status: LabelStatus) -> int:
+    return sum(1 for row in rows if row.label is status)
+
+
+def _perf_row(
+    cell: ScoreCell,
+    view: PerfView,
+    bucket: str,
+    items: Sequence[ScoredRow],
+    *,
+    as_of_ms: int,
+    policy: ScorePolicy,
+) -> PerfRow:
+    rows = [item.row for item in items]
+    score = cell_score(
+        cell,
+        rows,
+        as_of_ms=as_of_ms,
+        cadence_s=policy.cadence_s,
+        half_life_days=policy.weights.half_life_days,
+    )
+    forecasts = [row for row in rows if row.kind is ScoreKind.FORECAST]
+    judged = [row for row in forecasts if row.label is LabelStatus.RESOLVED]
+    correct = sum(1 for row in judged if _hit(row))
+    interval = wilson_interval(correct, len(judged))
+    levels = [row.confidence_pct for row in forecasts if row.confidence_pct is not None]
+    sides = [item.prediction.plan.side for item in items if item.prediction.plan is not None]
+    return PerfRow(
+        cell=cell,
+        view=view,
+        bucket=bucket,
+        labelled=len(rows),
+        resolved=_labels(rows, LabelStatus.RESOLVED),
+        void=_labels(rows, LabelStatus.VOID),
+        excluded_late=_labels(rows, LabelStatus.EXCLUDED_LATE),
+        forecasts=len(forecasts),
+        abstains=sum(1 for row in rows if row.kind is ScoreKind.ABSTAIN),
+        plan_none=sides.count(PlanSide.NONE),
+        plan_long=sides.count(PlanSide.LONG),
+        plan_short=sides.count(PlanSide.SHORT),
+        correct=correct,
+        incorrect=len(judged) - correct,
+        hit_low=None if interval is None else interval[0],
+        hit_high=None if interval is None else interval[1],
+        mean_brier=score.mean_brier,
+        mean_brier_clim=score.mean_brier_clim,
+        mean_log_loss=score.mean_log_loss,
+        mean_log_loss_clim=score.mean_log_loss_clim,
+        skill_all=score.skill_all,
+        skill_recent=score.skill_recent,
+        stated_adequacy_pct=Fraction(sum(levels), len(levels)) if levels else None,
+    )
+
+
+def _losses(items: Sequence[ScoredRow]) -> tuple[LossPoint, ...]:
+    """The Brier loss of every scored row (an ABSTAIN as climatology, C20), for the paired test."""
+    points: list[LossPoint] = []
+    for item in items:
+        row = item.row
+        if not row.scored or row.outcome is None:
+            continue
+        brier = brier3(row.effective_probs, row.outcome)
+        with localcontext(_CTX):
+            loss = Decimal(brier.numerator) / Decimal(brier.denominator)
+        points.append(LossPoint(row.cycle_ms, row.symbol, loss))
+    return tuple(points)
+
+
+def _clears(best: Sequence[LossPoint], rival: Sequence[LossPoint], lag: int) -> bool:
+    """True when ``rival - best`` (paired Brier) has its one-sided 90% lower bound above 0."""
+    test = diebold_mariano(rival, best, lag)
+    return test is not None and test.stat > Z_ONE_SIDED_90
+
+
+def _strongest(
+    pool: _Pool, regime: RegimeBucket, members: Sequence[_Member], *, min_n_eff: int, lag: int
+) -> Strongest:
+    role, target_version, horizon_s = pool
+    if not members:
+        return Strongest(
+            role=role,
+            target_version=target_version,
+            horizon_s=horizon_s,
+            regime=regime,
+            leader=INSUFFICIENT_DATA,
+            candidate=None,
+            n_eff=None,
+            lcb90=None,
+            rivals=0,
+            beaten=0,
+        )
+    ranked = sorted(
+        members,
+        key=lambda member: (-member.row.skill_all.mean, _cell_order(member.row.cell)),
+    )
+    best, rivals = ranked[0], ranked[1:]
+    beaten = sum(1 for rival in rivals if _clears(best.losses, rival.losses, lag))
+    skill = best.row.skill_all
+    named = (
+        skill.n_eff >= min_n_eff
+        and skill.lcb90 is not None
+        and skill.lcb90 > 0
+        and beaten == len(rivals)
+    )
+    return Strongest(
+        role=role,
+        target_version=target_version,
+        horizon_s=horizon_s,
+        regime=regime,
+        leader=best.row.cell if named else INSUFFICIENT_DATA,
+        candidate=best.row.cell,
+        n_eff=skill.n_eff,
+        lcb90=skill.lcb90,
+        rivals=len(rivals),
+        beaten=beaten,
+    )
+
+
+def _groups(rows: Sequence[ScoredRow]) -> dict[_GroupKey, list[ScoredRow]]:
+    groups: dict[_GroupKey, list[ScoredRow]] = {}
+    for item in rows:
+        regime = regime_of(item.stats.z24, item.stats.vol_ratio)
+        order = _cell_order(item.cell)
+        groups.setdefault((order, PerfView.REGIME.value, regime.value), []).append(item)
+        groups.setdefault((order, PerfView.SYMBOL.value, item.row.symbol), []).append(item)
+    return groups
+
+
+def _leaders(members: Sequence[_Member], policy: ScorePolicy) -> tuple[Strongest, ...]:
+    """Every regime bucket of every (role, target version, horizon) that has a REGIME row."""
+    pools = sorted({_pool_of(member.row.cell) for member in members}, key=_pool_order)
+    return tuple(
+        _strongest(
+            pool,
+            regime,
+            [
+                member
+                for member in members
+                if _pool_of(member.row.cell) == pool and member.row.bucket == regime.value
+            ],
+            min_n_eff=policy.weights.min_n_eff,
+            lag=hac_lag(pool[2], policy.cadence_s),
+        )
+        for pool in pools
+        for regime in sorted(RegimeBucket, key=lambda bucket: bucket.value)
+    )
+
+
+def _latency(values: Sequence[int]) -> LatencyStats | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+
+    def rank(percent: int) -> int:
+        return ordered[-(-percent * len(ordered) // _PERCENT) - 1]
+
+    return LatencyStats(
+        n=len(ordered),
+        min_ms=ordered[0],
+        p50_ms=rank(_P50),
+        p95_ms=rank(_P95),
+        max_ms=ordered[-1],
+    )
+
+
+def _call_row(calls: Sequence[AiCallRecord]) -> CallRow:
+    first = calls[0]
+    answered = [call for call in calls if call.result.outcome is CallOutcome.OK]
+    return CallRow(
+        provider=first.result.provider_id,
+        model_id=first.result.model,
+        role=first.role,
+        calls=len(calls),
+        answered=len(answered),
+        parsed=sum(1 for call in calls if call.check is CheckStatus.PARSED),
+        latency=_latency([call.result.latency_ms for call in answered]),
+        failures=_counted(call.result.reason for call in calls if call.result.reason is not None),
+        check_refusals=_counted(
+            call.check_reason for call in calls if call.check_reason is not None
+        ),
+    )
+
+
+def _boundaries(entries: Sequence[JournalEntry]) -> dict[str, int]:
+    """The boundary (exchange ms) of every started cycle; a cycle id is the id of its boundary."""
+    return {
+        entry.record.cycle_id: entry.record.boundary_exch_ms
+        for entry in entries
+        if isinstance(entry.record, (CycleStartedRecord, CycleStartedRecordV2))
+    }
+
+
+def _call_rows(
+    calls: Sequence[AiCallRecord], boundaries: dict[str, int], as_of_ms: int
+) -> tuple[CallRow, ...]:
+    groups: dict[tuple[str, str, str], list[AiCallRecord]] = {}
+    for call in calls:
+        if call.purpose is not CallPurpose.DECISION:
+            continue
+        boundary = boundaries.get(call.cycle_id)
+        if boundary is None:
+            raise ScoreRefusedError("PROVPERF_CYCLE_UNAVAILABLE")
+        if boundary > as_of_ms:
+            continue
+        key = (call.result.provider_id.value, call.result.model, call.role.value)
+        groups.setdefault(key, []).append(call)
+    return tuple(_call_row(groups[key]) for key in sorted(groups))
+
+
+def provider_performance(
+    entries: Sequence[JournalEntry],
+    *,
+    load_pack: Callable[[str], EvidencePack | None],
+    as_of_ms: int,
+    policy: ScorePolicy,
+) -> ProvPerf:
+    """The provider performance of the journal's ``entries`` at ``as_of_ms`` (exchange time).
+
+    Raises:
+        ScoreRefusedError: the policy is not a ``ScorePolicy``, ScoreBook's join refuses (the
+            same code), or a DECISION call's cycle has no start record
+            (``PROVPERF_CYCLE_UNAVAILABLE``).
+        ValueError: a domain rule refuses a row (for example a (cycle, symbol) twice in a cell).
+    """
+    if type(policy) is not ScorePolicy:
+        raise ScoreRefusedError("SCORE_POLICY_REQUIRED")
+    joined = scored_join(entries, load_pack=load_pack, as_of_ms=as_of_ms)
+    groups = _groups(joined.rows)
+    rows: list[PerfRow] = []
+    members: list[_Member] = []
+    for key in sorted(groups):
+        items = groups[key]
+        row = _perf_row(
+            items[0].cell, PerfView(key[1]), key[2], items, as_of_ms=as_of_ms, policy=policy
+        )
+        rows.append(row)
+        if row.view is PerfView.REGIME:
+            members.append(_Member(row, _losses(items)))
+    return ProvPerf(
+        as_of_ms=as_of_ms,
+        min_n_eff=policy.weights.min_n_eff,
+        rows=tuple(rows),
+        strongest=_leaders(members, policy),
+        calls=_call_rows(joined.calls, _boundaries(entries), as_of_ms),
+    )

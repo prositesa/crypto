@@ -205,7 +205,9 @@ class PaperEpisode:
 
 
 def _check_episodes(lineage_ref: str, episodes: object) -> tuple[PaperEpisode, ...]:
-    """A non-empty tuple of the lineage's own valid episodes, each key once, in key order."""
+    """A non-empty tuple of the lineage's own valid episodes, each key once, in key order.
+
+    The empty check is the first fence of an empty lineage; ``_check_span`` holds the second."""
     if type(episodes) is not tuple or not episodes:
         raise ValueError("a lineage holds a non-empty tuple of its episodes")
     for episode in episodes:
@@ -225,7 +227,12 @@ def _check_span(
     first_exchange_ms: int, last_exchange_ms: int, paper_days: object, hours: list[int]
 ) -> None:
     """The exchange span starts in the first and ends in the last episode hour, and
-    ``paper_days`` are its whole exchange days."""
+    ``paper_days`` are its whole exchange days.
+
+    ``hours`` is not empty: ``_check_episodes`` refuses an empty lineage first. ``min`` and
+    ``max`` are the second fence: an empty list that reached them is refused with their own
+    ValueError, so through ``LineageEvidence`` a mutant without the first fence is told apart by
+    the refusal text only (tests/unit/domain/test_paper_evidence.py)."""
     days = paper_days_between(first_exchange_ms, last_exchange_ms)
     if first_exchange_ms // EPISODE_BUCKET_MS != min(hours):
         raise ValueError("the exchange span must start in the first episode hour")

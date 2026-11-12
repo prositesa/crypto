@@ -49,8 +49,10 @@ another lineage's LE1 or LE13 outputs are never judged here. The ``LineageEviden
 in the episode hours, paper days of that span, counts of those episodes) and the
 ``PaperEvidence`` invariants (lineages in strictly increasing ref order, a valid
 ``excluded_hypothetical``) are checked again at the call boundary, so a record forged after its
-constructor is refused too; every evidence lineage ref is checked as text before the refs are
-compared, so a forged ref is a ``PaperGateError``, never a ``TypeError``.
+constructor is refused too. The ``PaperEvidence`` check runs right after the book check, before
+any lineage ref is read: it checks every evidence lineage ref as text before the refs are
+compared, so a forged ref is a ``PaperGateError``, never a ``TypeError``, and its strict order
+refuses a lineage held twice; the gate repeats none of these checks.
 
 R, basis points and counts only: no USD and no equity field. No clock is read: there is no "now"
 parameter; the days come from the exchange-clock span of the evidence (M13-08). Every comparison
@@ -80,6 +82,8 @@ judged as meeting both e-process tests, not refused. Derivation: such an e-value
 is decided by ``adjusted()`` alone, never by building a ``Fraction`` of the huge value (an
 integer with as many digits as its exponent). A zero above the magnitude bound (``0E+1001``) is
 not large and stays refused; a negative, non-finite or too-small-exponent e-value stays refused.
+Only the e-value has this exception: every other input above the bound is refused, the e-LOND
+threshold included, and the derivation above relies on that.
 
 Caller obligations (stated, not hidden; for the composition owner):
 
@@ -389,6 +393,8 @@ class PaperGateFacts:
         _decimal(self.n_eff, "n_eff", minimum=_ZERO)
         _count(self.distinct_regimes, "distinct_regimes")
         _decimal(self.e_value, "e_value", minimum=_ZERO, judged_above_bound=True)
+        # Never judged above the bound: an e-value above it meets the e-LOND test only because
+        # every threshold is below 10**(DECIMAL_EXPONENT_LIMIT + 1) (module docstring).
         _decimal(self.elond_threshold, "elond_threshold", positive=True)
         if self.champion_ref is None:
             if self.vetoes_hold is not None or self.paired_lcb_r is not None:
@@ -556,9 +562,10 @@ def _check_lineage(lineage: LineageEvidence) -> None:
 
 
 def _check_evidence(evidence: PaperEvidence) -> None:
-    """The ``PaperEvidence`` invariants (lineages in strictly increasing ref order, each once, and
-    a valid ``excluded_hypothetical``), checked again at the call boundary, even for a record
-    changed after its constructor."""
+    """The ``PaperEvidence`` invariants (a tuple of exact ``LineageEvidence``, each ref checked as
+    text before the refs are compared, the refs in strictly increasing order, so each lineage
+    once, and a valid ``excluded_hypothetical``), checked again at the call boundary, even for a
+    record changed after its constructor."""
     try:
         PaperEvidence.__post_init__(evidence)
     except ValueError as error:
@@ -573,19 +580,13 @@ def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
         raise PaperGateError(
             f"books are never pooled: the PaperGate reads PAPER evidence, not {evidence.book!r}"
         )
+    # Before any lineage ref is read: the evidence check refuses a forged lineages container, a
+    # forged ref (as text, before the refs are compared: a PaperGateError, never a TypeError) and
+    # a lineage held twice (the strict ref order). The gate repeats none of it (lesson 46: a
+    # second, equivalent check has no mutant that bites).
+    _check_evidence(evidence)
     _text(lineage_ref, "lineage_ref")
     lineages = evidence.lineages
-    if type(lineages) is not tuple or any(
-        type(lineage) is not LineageEvidence for lineage in lineages
-    ):
-        raise PaperGateError("evidence lineages must be a tuple of LineageEvidence")
-    refs = [lineage.lineage_ref for lineage in lineages]
-    for ref in refs:
-        # Before the set below: a forged unhashable ref is a PaperGateError, never a TypeError.
-        _text(ref, "evidence lineage_ref")
-    if len(set(refs)) != len(refs):
-        raise PaperGateError("a lineage appears twice in the evidence")
-    _check_evidence(evidence)
     found = [lineage for lineage in lineages if lineage.lineage_ref == lineage_ref]
     if not found:
         raise PaperGateError(

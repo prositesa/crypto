@@ -783,6 +783,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Gate failure evidence must survive termination before pytest_sessionfinish. Flush each existing bounded failure row through the original output stream when the collection/test report arrives, temporarily suspending capture only for that emission. Use a distinct non-final progress marker; preserve the final report schema and strict missing-report/nonzero verdict. Prove this with an actual subprocess aborted before sessionfinish under active fd/sys capture, plus disabled-plugin and passing silence; a progress row is never acceptance.
 
+- Native image derivation is an explicit governed operation, never a pytest fixture, private SSH command or host-side builder. Bind its fixed parent archive and source to the original frozen runner pack, hold nofollow/nonblocking descriptor identities before and after, create only a fresh run-derived sibling directory, and keep the SAME outer physical deadline active through child retirement and parent validation. Preserve failed output as HOLD; a library DATA receipt alone is not release or cleanup authority.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

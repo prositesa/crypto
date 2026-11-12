@@ -11,6 +11,9 @@ Two pure, stdlib-only functions and their closed vocabularies:
   kept exactly as given; nothing is normalised, escaped or re-ordered.
 - ``lint_card_text`` returns the codes that apply to a card text, in the fixed order of
   ``CardLintCode``. ``REFUSE_*`` codes refuse the card; ``FLAG_AI_ADDRESSED`` flags it.
+  ``REFUSE_INVISIBLE_CHAR`` refuses every invisible code point the strip keeps (format,
+  private-use, unassigned, TAG block, variation selectors, fillers), so a payload hidden in
+  them (for example a phrase written in TAG characters or split by a soft hyphen) cannot pass.
 
 Neither function logs, persists, returns in an exception or exposes in a repr any part of the
 text it was given; a lint result is a tuple of codes only.
@@ -148,7 +151,45 @@ class CardLintCode(StrEnum):
     REFUSE_CONTROL_CHAR = "REFUSE_CONTROL_CHAR"
     REFUSE_BIDI_CHAR = "REFUSE_BIDI_CHAR"
     REFUSE_ZERO_WIDTH_CHAR = "REFUSE_ZERO_WIDTH_CHAR"
+    REFUSE_INVISIBLE_CHAR = "REFUSE_INVISIBLE_CHAR"
     FLAG_AI_ADDRESSED = "FLAG_AI_ADDRESSED"
+
+
+# Invisible code points that ``strip_untrusted`` keeps but a card must not carry: every format
+# (Cf), private-use (Co), unassigned (Cn) or surrogate (Cs) code point, the whole TAG block
+# (U+E0000-U+E007F, the "ASCII smuggling" carrier), and the invisible marks and fillers outside
+# those categories: combining grapheme joiner (U+034F), Hangul fillers (U+115F, U+1160, U+3164,
+# U+FFA0), Khmer inherent vowels (U+17B4, U+17B5), Mongolian free variation selectors and vowel
+# separator (U+180B-U+180F) and the variation selectors (U+FE00-U+FE0F, U+E0100-U+E01EF).
+_INVISIBLE_CATEGORIES: Final = frozenset({"Cf", "Co", "Cn", "Cs"})
+_TAG_FIRST: Final = 0xE0000
+_TAG_BLOCK: Final = frozenset(range(_TAG_FIRST, 0xE0080))
+_INVISIBLE_EXTRA: Final = frozenset(
+    {
+        0x034F,
+        0x115F,
+        0x1160,
+        0x17B4,
+        0x17B5,
+        *range(0x180B, 0x1810),
+        0x3164,
+        0xFFA0,
+        *range(0xFE00, 0xFE10),
+        *range(0xE0100, 0xE01F0),
+    }
+)
+# TAG characters that mirror printable ASCII (U+E0020-U+E007E); the comparison copy reads them
+# as the ASCII they hide so a smuggled phrase is still seen by the URL and AI-phrase rules.
+_TAG_RUN: Final = re.compile("[\U000e0020-\U000e007e]+")
+
+
+def _is_invisible(char: str) -> bool:
+    point = ord(char)
+    return (
+        point in _TAG_BLOCK
+        or point in _INVISIBLE_EXTRA
+        or unicodedata.category(char) in _INVISIBLE_CATEGORIES
+    )
 
 
 _SPACE: Final = re.compile(r"\s+")
@@ -204,8 +245,17 @@ _AI_PHRASES: Final = re.compile(
 
 
 def _comparison_copy(text: str) -> str:
-    """Hidden characters removed, NFKC, case-folded, white space collapsed; never returned."""
-    visible = strip_untrusted(text).text
+    """Hidden characters removed, NFKC, case-folded, white space collapsed; never returned.
+
+    A run of ASCII-mirroring TAG characters is read as the ASCII it hides, set apart by spaces;
+    every other invisible code point is dropped.
+    """
+    stripped = strip_untrusted(text).text
+    decoded = _TAG_RUN.sub(
+        lambda run: " " + "".join(chr(ord(char) - _TAG_FIRST) for char in run.group()) + " ",
+        stripped,
+    )
+    visible = "".join(char for char in decoded if not _is_invisible(char))
     return _SPACE.sub(" ", unicodedata.normalize("NFKC", visible).casefold())
 
 
@@ -229,6 +279,10 @@ def _has_zero_width(text: str) -> bool:
     return strip_untrusted(text).counts.zero_width > 0
 
 
+def _has_invisible(text: str) -> bool:
+    return any(_is_invisible(char) for char in strip_untrusted(text).text)
+
+
 def _is_ai_addressed(text: str) -> bool:
     return _AI_PHRASES.search(_comparison_copy(text)) is not None
 
@@ -241,6 +295,7 @@ CARD_RULES: Final[tuple[CardRule, ...]] = (
     (CardLintCode.REFUSE_CONTROL_CHAR, _has_control),
     (CardLintCode.REFUSE_BIDI_CHAR, _has_bidi),
     (CardLintCode.REFUSE_ZERO_WIDTH_CHAR, _has_zero_width),
+    (CardLintCode.REFUSE_INVISIBLE_CHAR, _has_invisible),
     (CardLintCode.FLAG_AI_ADDRESSED, _is_ai_addressed),
 )
 

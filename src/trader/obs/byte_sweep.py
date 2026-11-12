@@ -13,6 +13,10 @@ For each canary the needle set is, for the value itself and for each decoded for
   with ``\uXXXX`` escapes as ASCII (``ensure_ascii=True``, ``JSON_ASCII``) and with the
   characters kept as UTF-8 (``ensure_ascii=False``, ``JSON_UTF8``); each is registered only where
   it differs from the plain text, so a text JSON leaves as it is keeps its one ``UTF8`` label;
+  for ASCII text that JSON escapes (a control character such as a line break, a quote or a
+  backslash) the two bodies are the same bytes, so that one needle is registered under both
+  labels and each occurrence of it is reported twice, once as ``JSON_ASCII`` and once as
+  ``JSON_UTF8``;
 * lower and upper hex;
 * base64 and base64url: the value's own encoding with and without padding, and the fragment
   that is the same whatever precedes and follows it when the value sits at byte offset 0, 1 or
@@ -197,6 +201,8 @@ def _json_body(raw: bytes, *, ensure_ascii: bool) -> bytes:
 
 
 # Read at call time by CanaryNeedles: every label here yields one needle per applicable form.
+# Two labels can yield the same bytes (JSON_ASCII and JSON_UTF8 of ASCII text that JSON escapes):
+# that needle then holds both owners and each occurrence is reported under both labels.
 _ENCODERS: Final[dict[SweepEncoding, Callable[[bytes], bytes]]] = {
     SweepEncoding.RAW: bytes,
     SweepEncoding.UTF8: bytes,
@@ -230,7 +236,8 @@ _TEXT_ONLY: Final = frozenset(
 )
 _BINARY_ONLY: Final = frozenset({SweepEncoding.RAW})
 # Read at call time by CanaryNeedles: a label here is registered only where its needle differs
-# from the plain UTF-8 bytes, so a text JSON leaves as it is is not reported twice.
+# from the plain UTF-8 bytes, so a text JSON leaves as it is is not reported twice. ASCII text
+# that JSON escapes has one body under both labels: one needle, each occurrence reported twice.
 _ONLY_WHEN_ESCAPED: Final = frozenset({SweepEncoding.JSON_ASCII, SweepEncoding.JSON_UTF8})
 
 

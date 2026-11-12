@@ -1,19 +1,27 @@
-"""FN15 /proc sweep: synthetic canaries in fake proc roots and in a real child's own /proc files.
+"""FN15 /proc sweep: synthetic canaries in fake proc roots and in real children's /proc files.
 
 Every canary is the synthetic text of tests/security/test_secret_sinks.py; no real secret. Fake
-proc roots under tmp_path drive the parser, the byte cap and every error branch; a real child
-started through run_bounded (own session, killed with its session at the bound) sweeps its own
-/proc/<pid>/cmdline and environ and prints only indexes and labels. Two mutants of the sweep (the
-environ not read, the NUL split skipped) turn the location checks RED. Linux only.
+proc roots under tmp_path drive the parser, the byte and row caps and every error branch; a real
+child started through run_bounded (own session, killed with its session at the bound) sweeps its
+own /proc/<pid>/cmdline and environ and prints only indexes and labels. A second real child runs
+the product guard (``process_guard.guard_process``) and waits on a bounded signal while this
+test process sweeps it: its environ is PERMISSION, never absent, and its cmdline is swept. Each
+check has a mutant that turns it RED (the environ not read, the NUL split skipped, an entry's cut
+marked before its rows, a listing that swept nothing left clean, an empty pid list accepted, the
+child left unguarded). Linux only.
 """
 
 import ast
+import contextlib
 import dataclasses
 import errno
 import json
 import os
 import re
+import signal
 import sys
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Any, cast
 
@@ -21,9 +29,10 @@ import pytest
 
 from tests.conftest import PROJECT_ROOT
 from tests.security.test_secret_sinks import CANARIES
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.scaffold.test_hypothesis import run_bounded
-from trader.obs import proc_sweep
-from trader.obs.byte_sweep import CanaryForm, CanaryNeedles, SweepEncoding
+from trader.obs import byte_sweep, proc_sweep
+from trader.obs.byte_sweep import CanaryForm, CanaryNeedles, SweepEncoding, sweep_bytes
 from trader.obs.proc_sweep import (
     PID_MAX_LIMIT,
     ProcCanaryFinding,
@@ -64,8 +73,8 @@ def _fragments(text: str) -> tuple[str, ...]:
     return (text, *long_pieces)
 
 
-def _root(tmp_path: Path) -> Path:
-    root = tmp_path / "proc"
+def _root(tmp_path: Path, name: str = "proc") -> Path:
+    root = tmp_path / name
     root.mkdir()
     return root
 
@@ -227,6 +236,53 @@ def test_a_root_that_is_no_proc_root_is_malformed_never_clean(shape: str, tmp_pa
     assert not result.clean
 
 
+def _vanished_files(pids: tuple[int, ...]) -> tuple[ProcError, ...]:
+    return tuple(ProcError(pid, file, R.VANISHED) for pid in pids for file in (CMDLINE, ENVIRON))
+
+
+def _assert_listing_swept_nothing(result: ProcSweepResult, pids: tuple[int, ...]) -> None:
+    """Every listed process VANISHED: each file is reported and the root is MALFORMED."""
+    assert result.errors == (*_vanished_files(pids), ProcError(None, None, R.MALFORMED))
+    assert result.vanished == pids
+    assert result.swept == ()
+    assert not result.clean
+
+
+def _no_listing_check(_state: object, _listed: object, _swept: object) -> None:
+    """Mutant of proc_sweep._listing_swept: a listing that swept nothing is not reported."""
+
+
+def test_a_listing_that_swept_no_process_is_malformed_never_clean(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Lesson 75: digit directories without either file read as VANISHED, which alone is clean."""
+    root = _root(tmp_path)
+    for pid in (5, 6):
+        _process(root, pid, cmdline=None, environ=None)
+    _assert_listing_swept_nothing(sweep_processes(NEEDLES, proc_root=root), (5, 6))
+    # Given explicitly, the same pids stay clean and unswept: the caller checks swept.
+    given = sweep_processes(NEEDLES, [5, 6], proc_root=root)
+    assert given.errors == _vanished_files((5, 6))
+    assert given.swept == ()
+    assert given.clean
+    # One process swept in the same kind of listing: no root error, VANISHED alone stays clean.
+    mixed = _root(tmp_path, "mixed")
+    for pid in (5, 6):
+        _process(mixed, pid, cmdline=None, environ=None)
+    _process(mixed, 7, cmdline=b"p\0", environ=b"A=1\0")
+    partial = sweep_processes(NEEDLES, proc_root=mixed)
+    assert partial.errors == _vanished_files((5, 6))
+    assert partial.swept == (7,)
+    assert partial.clean
+    # Mutant (lesson 81): without the listing's check the empty sweep reads clean.
+    monkeypatch.setattr(proc_sweep, "_listing_swept", _no_listing_check)
+    mutated = sweep_processes(NEEDLES, proc_root=root)
+    assert mutated.errors == _vanished_files((5, 6))
+    assert mutated.clean
+    with pytest.raises(AssertionError):
+        _assert_listing_swept_nothing(mutated, (5, 6))
+
+
 # --- fake proc roots: the closed error set --------------------------------------------------
 
 
@@ -357,6 +413,47 @@ def test_findings_are_capped_and_a_cut_sweep_is_not_clean(
     assert not cut.clean
 
 
+# One canary written this many times in one entry, against a byte-sweep cap below that count.
+_REPEATS = 4
+_BYTE_CAP = 2
+
+
+def test_an_entry_that_cuts_its_byte_sweep_keeps_its_canary_row(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The entry whose own byte sweep stopped at byte_sweep.MAX_FINDINGS still names its canary."""
+    root = _root(tmp_path)
+    entry = b" ".join([_encoded(TVK1)] * _REPEATS)
+    _process(root, 52, cmdline=b"prog\0" + entry + b"\0", environ=b"A=1\0")
+    whole = sweep_processes(NEEDLES, [52], proc_root=root)
+    _assert_found(whole, 52, CMDLINE, 1, TVK1)
+    assert not whole.truncated
+    monkeypatch.setattr(byte_sweep, "MAX_FINDINGS", _BYTE_CAP)
+    # Precondition (lesson 75): this one entry reaches the patched cap, with this canary alone.
+    alone = sweep_bytes(NEEDLES, entry)
+    assert alone.truncated
+    assert {row.canary for row in alone.findings} == {TVK1}
+    cut = sweep_processes(NEEDLES, [52], proc_root=root)
+    _assert_found(cut, 52, CMDLINE, 1, TVK1)
+    assert cut.truncated
+    assert not cut.clean
+    # Mutant (lesson 81): the order before this fix marked the entry's own cut before its rows.
+    real = proc_sweep._sweep_entry
+
+    def marked_first(
+        state: proc_sweep._Sweep, pid: int, file: ProcFile, index: int, content: bytes
+    ) -> None:
+        if sweep_bytes(state.needles, content, label=file.value).truncated:
+            state.truncated = True
+        real(state, pid, file, index, content)
+
+    monkeypatch.setattr(proc_sweep, "_sweep_entry", marked_first)
+    mutated = sweep_processes(NEEDLES, [52], proc_root=root)
+    assert mutated.truncated
+    with pytest.raises(AssertionError):
+        _assert_found(mutated, 52, CMDLINE, 1, TVK1)
+
+
 # --- fake proc roots: every canary, no value in any record ----------------------------------
 
 
@@ -450,6 +547,35 @@ def test_bad_arguments_are_refused(tmp_path: Path) -> None:
         sweep_processes(NEEDLES, [1], proc_root=cast("Any", b"/proc"))
     with pytest.raises(ValueError, match="proc_root must not be empty"):
         sweep_processes(NEEDLES, [1], proc_root="")
+
+
+def _assert_empty_pids_refused(root: Path) -> None:
+    empties: tuple[Iterable[int], ...] = ([], (), set(), iter(()))
+    for pids in empties:
+        with pytest.raises(ValueError, match="pids must hold at least one value"):
+            sweep_processes(NEEDLES, pids, proc_root=root)
+
+
+def test_an_empty_explicit_pid_list_is_refused_never_a_clean_sweep(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _root(tmp_path)
+    _process(root, 8, cmdline=b"p\0", environ=b"A=1\0")
+    _assert_empty_pids_refused(root)
+    assert sweep_processes(NEEDLES, [8], proc_root=root).swept == (8,)
+    # Mutant (lesson 81): without the refusal a sweep of no process reads clean, nothing swept.
+    real = proc_sweep._chosen
+
+    def chosen_without_refusal(pids: Iterable[int], most: int) -> list[int]:
+        values = list(pids)
+        return real(values, most) if values else []
+
+    monkeypatch.setattr(proc_sweep, "_chosen", chosen_without_refusal)
+    mutated = sweep_processes(NEEDLES, [], proc_root=root)
+    assert mutated == ProcSweepResult((), (), (), (), truncated=False)
+    assert mutated.clean
+    with pytest.raises(pytest.fail.Exception):
+        _assert_empty_pids_refused(root)
 
 
 def test_records_refuse_values_outside_their_closed_domain() -> None:
@@ -663,3 +789,170 @@ def test_a_reaped_child_is_vanished_never_a_finding(tmp_path: Path) -> None:
     assert result.shapes == ()
     assert result.swept == ()
     assert result.clean
+
+
+# --- a guarded child, swept from this process: environ refused, never absent ------------------
+
+# Bits of the CapEff mask in /proc/<pid>/status (include/uapi/linux/capability.h).
+_CAP_DAC_OVERRIDE = 1
+_CAP_DAC_READ_SEARCH = 2
+_GUARD_SPEC = "guard.json"
+_READY = "ready.json"
+# A plain argument of the child: found in its cmdline, it proves that file was read and swept.
+_MARKER = "p18.guarded.child.marker"
+# The child's own bound on its wait for the release signal (lesson 4). A healthy run releases it
+# as soon as the two sweeps are done; run_bounded's limit (_CHILD_TIMEOUT_S) is above this one.
+_RELEASE_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+# How long one look for the ready file waits on the child itself before looking again.
+_READY_TICK_S = 0.01
+
+# The child reads its spec from a file, so its argv holds no path and its environment only the
+# one canary. It blocks SIGUSR1 first, runs the product guard (unless it is the mutant), writes
+# its pid and the dumpable flag it then has, and waits for SIGUSR1 for at most its bound.
+_GUARDED_CHILD = r"""
+import ctypes, json, os, signal, sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    spec = json.load(handle)
+sys.path.insert(0, spec["src"])
+import trader
+from trader.admin.vault.process_guard import guard_process
+signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR1})
+if spec["guarded"]:
+    guard_process()
+PR_GET_DUMPABLE = 3
+prctl = ctypes.CDLL(None, use_errno=True).prctl
+prctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
+prctl.restype = ctypes.c_int
+state = {
+    "pid": os.getpid(),
+    "dumpable": prctl(PR_GET_DUMPABLE, 0, 0, 0, 0),
+    "origin": trader.__file__,
+}
+with open("ready.tmp", "w", encoding="utf-8") as handle:
+    json.dump(state, handle)
+os.replace("ready.tmp", spec["ready"])
+released = signal.sigtimedwait({signal.SIGUSR1}, spec["wait_s"])
+print(json.dumps({"released": released is not None}))
+"""
+
+
+def _effective_capabilities() -> int:
+    """The CapEff mask of this process, read from /proc/self/status."""
+    for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
+        name, _, value = line.partition(":")
+        if name == "CapEff":
+            return int(value.strip(), 16)
+    pytest.fail("precondition: /proc/self/status names no CapEff")
+
+
+def _assert_unprivileged_sweeper(tmp_path: Path) -> None:
+    """Lesson 75, measured before the child starts: this process cannot read a root-owned file.
+
+    A non-dumpable process has its /proc environ (mode 0400) owned by root, so only a sweeper
+    that is root or holds CAP_DAC_OVERRIDE or CAP_DAC_READ_SEARCH could open it. The ids, the
+    effective mask and a mode-0 file this process owns (the _assert_refused pattern) say it
+    holds none of them.
+    """
+    assert os.geteuid() != 0, "precondition: the sweep runs as root"
+    capabilities = _effective_capabilities()
+    for bit in (_CAP_DAC_OVERRIDE, _CAP_DAC_READ_SEARCH):
+        assert not (capabilities >> bit) & 1, f"precondition: capability {bit} is effective"
+    probe = tmp_path / "mode-0"
+    probe.write_bytes(b"")
+    probe.chmod(0)
+    try:
+        _assert_refused(probe)
+    finally:
+        probe.chmod(0o600)
+
+
+@dataclasses.dataclass(frozen=True)
+class _GuardedRun:
+    pid: int
+    dumpable: int
+    result: ProcSweepResult
+    marked: ProcSweepResult
+    marker_entry: int
+
+
+def _guarded_child(tmp_path: Path, *, guarded: bool) -> _GuardedRun:
+    """Start the child, sweep its pid twice while it waits, then release it with SIGUSR1.
+
+    The first sweep looks for every canary, the second for the marker argument only. With
+    ``guarded`` False (the mutant) the child skips guard_process and stays dumpable.
+    """
+    command = [sys.executable, "-I", "-B", "-c", _GUARDED_CHILD, _GUARD_SPEC, _MARKER]
+    marker_entry = command.index(_MARKER)
+    environment = {"P18_CANARY": TEXTS[TVK1]}
+    # Preconditions (lesson 75): no argument is secret-shaped or holds a canary, so a finding
+    # in this child can only come from its environment.
+    for argument in command:
+        assert scan_text(argument) == (), argument[:40]
+        assert sweep_bytes(NEEDLES, argument.encode("utf-8")).findings == (), argument[:40]
+    spec = {"src": _SRC, "guarded": guarded, "ready": _READY, "wait_s": _RELEASE_WAIT_S}
+    (tmp_path / _GUARD_SPEC).write_text(json.dumps(spec), encoding="utf-8")
+    ready = tmp_path / _READY
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        running = executor.submit(
+            run_bounded, command, cwd=tmp_path, env=environment, timeout_s=_CHILD_TIMEOUT_S
+        )
+        handle: int | None = None
+        try:
+            # Each look waits on the child's own end, and run_bounded bounds the whole wait.
+            while not ready.exists():
+                if wait([running], timeout=_READY_TICK_S).done:
+                    pytest.fail(f"the child ended before it was ready: {running.result()!r}")
+            state = json.loads(ready.read_text(encoding="utf-8"))
+            pid = state["pid"]
+            handle = os.pidfd_open(pid)
+            # The pid is this child's: the child was not reaped yet when the handle was taken.
+            assert not running.done()
+            result = sweep_processes(NEEDLES, [pid])
+            marked = sweep_processes(CanaryNeedles((_MARKER,)), [pid])
+        finally:
+            if handle is not None:
+                with contextlib.suppress(ProcessLookupError):
+                    signal.pidfd_send_signal(handle, signal.SIGUSR1)
+                os.close(handle)
+        done = running.result()
+    assert done.returncode == 0, done.stderr[-4000:]
+    # Released by this test's signal, not by its own bound: it lived through both sweeps.
+    assert json.loads(done.stdout) == {"released": True}
+    # The child imported this tree's trader (lesson 36).
+    assert Path(state["origin"]).is_relative_to(_SRC)
+    return _GuardedRun(pid, state["dumpable"], result, marked, marker_entry)
+
+
+def _assert_environ_refused(run: _GuardedRun) -> None:
+    """The environ is PERMISSION, never absence, and the cmdline was read and swept in full."""
+    refused = (ProcError(run.pid, ENVIRON, R.PERMISSION),)
+    assert run.result.errors == refused
+    assert run.result.findings == ()
+    assert run.result.shapes == ()
+    assert run.result.swept == ()
+    assert run.result.vanished == ()
+    assert not run.result.clean
+    # The marker is found in its own cmdline entry and nowhere else.
+    assert run.marked.errors == refused
+    found = {(row.file, row.entry, row.canary) for row in run.marked.findings}
+    assert found == {(CMDLINE, run.marker_entry, 0)}
+
+
+def test_a_guarded_child_has_its_environ_refused_and_its_cmdline_swept(tmp_path: Path) -> None:
+    _assert_unprivileged_sweeper(tmp_path)
+    run = _guarded_child(tmp_path, guarded=True)
+    # Measured by the child after the guard and before the sweeps: it is not dumpable.
+    assert run.dumpable == 0
+    _assert_environ_refused(run)
+
+
+def test_an_unguarded_child_mutant_has_its_environ_read(tmp_path: Path) -> None:
+    """Mutant (lesson 81): without guard_process the same child is dumpable and its environ read."""
+    _assert_unprivileged_sweeper(tmp_path)
+    run = _guarded_child(tmp_path, guarded=False)
+    assert run.dumpable == 1
+    with pytest.raises(AssertionError):
+        _assert_environ_refused(run)
+    assert run.result.errors == ()
+    _assert_found(run.result, run.pid, ENVIRON, 0, TVK1)
+    assert run.result.swept == (run.pid,)

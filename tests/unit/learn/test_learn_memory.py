@@ -773,10 +773,9 @@ def test_v1_counts_a_draw_equal_to_the_exact_mean() -> None:
     assert exact_mean_control() == EXACT_MEAN_GOLDEN
     # Mutant: V1 compares with the quantized mean, which lies above every tied draw, so p falls
     # to 1/1001 (anti-conservative) and the 50-tie candidate is wrongly confirmed.
+    row = (PatternVerdict.VALIDATED, "V5", F(1, 1001), F(1, 1001), ROUNDED_MEAN, ROUNDED_MEAN)
     with patched("_exact_mean", learn_memory._mean):
-        assert exact_mean_control() == (
-            (PatternVerdict.VALIDATED, "V5", F(1, 1001), F(1, 1001), ROUNDED_MEAN, ROUNDED_MEAN),
-        ) * 2
+        assert exact_mean_control() == (row, row)
 
 
 def test_empirical_p_compares_the_exact_value() -> None:

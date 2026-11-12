@@ -1269,6 +1269,54 @@
    "The HANDOFF Phase 9 board row is not updated: HANDOFF is forbidden for this lane, so the coordinator must update it."
   ]
  },
+ "review:p09:r3:p09-phase-evidence-r3d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "docs/evidence/phase-9/report.md",
+    "issue": "Some lease blockers were already out of date when the report was committed. The report pins origin/main 6b5d9a35e (line 37). Root's ANSWER 2026-11-12 18:51 UTC (origin/main ecb2415e5, docs/HANDOFF.md) RELEASED src/trader/agent/brain/ and src/trader/sys/service/brain_*.py to Claude's P7/8/9 lanes. Claude's ANSWER at 18:56 UTC (bc387cdd0) accepted it: the Phase 9 lane is the one writer of src/trader/agent/brain/** and the Phase 7 lane writes brain_*.py additively. Both were on origin/main before commit 113ea19e0 (22:05:30 +0300 = 19:05 UTC). The report still blames these files: line 95 says 'composition files leased'; line 147 says composition wiring is BLOCKED because 'src/trader/sys/service/brain*.py ... are Root's composition files on open branches'; line 183 lists journal.py and runtime.py among the BR-REF-1/2 runtime blockers; lines 276-277 say the worker-identity runtime's 'files are on open Codex branches'. As written, the map defers work that Root has released.",
+    "fix": "Re-anchor the source identity on current origin/main (its src and tests are still equal to 8e709fbb4). Cite the release (ecb2415e5) and the acceptance (bc387cdd0), then restate each blocker file by file. Released to the P9 lane: runtime.py, journal.py, cycle.py, budget.py and the rest of src/trader/agent/brain/**. Released, with the Phase 7 lane as writer: sys/service/brain_*.py. Still on codex/p5-native-contract-price and codex/p5-store-health: src/trader_domain/brain_records.py, brain_work.py, brain_wire.py, brain_adminwire.py and src/trader/config/brain_keys.py. Root HOLDs src/trader/config/keys.py and takes changes only as additive hunks in lane evidence. Update rows 95, 147, 183-184 and 276-277 and the 'Required before Phase 9 acceptance' list."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "docs/evidence/phase-9/report.md",
+    "issue": "Several B8/B9 plan behaviour items are missing from the map, so unbuilt work does not appear in sections 3 or 'Required before acceptance'. (a) B9 (PLAN.md:1070): FINAL reads 'the calibration status' and writes brain.decision.v1 'with the dissent recorded'. Neither exists. The FINAL VISIBILITY row and pool_numbers (discussion.py:494-560) carry no calibration status, and 'dissent' appears in src only in candidate role-card prose (prompts.py:198). (b) B8 (PLAN.md:1036): 'The portal is told of any weight change above 0.05' is unbuilt and has no row. (c) B8 (PLAN.md:1028): 'A canary scan of the prompt ... gives PROMPT_REFUSED' is built but not mapped. The Core guard is runtime.py:1991-1998 (SECRET_IN_PROMPT, wired to looks_like_secret at sys/service/brain.py:521); the runner guard is runner.py:122-127, tested by tests/unit/brain/test_runner.py:122-133. Every Core test injects prompt_guard=lambda _text: False, so the Core refusal path has no test. The T-S8 row (line 153) says 'none' and gives the blocker 'until a prompt is assembled', but the Core guard can be tested now.",
+    "fix": "Add B9 rows for the FINAL calibration-status input and the recorded dissent, both state MISSING, each with its owner. Add a B8 row for the weight-change notice above 0.05, state MISSING (composition owner). Add a B8 row for the canary scan citing runtime.py:1991-1998, sys/service/brain.py:521, runner.py:122-127 and test_runner.py:122-133, noting that no test exercises the Core PROMPT_REFUSED path. Correct the T-S8 row: a runner-level control exists, the Core-guard test is buildable now, and only the end-to-end poisoned-config test waits for prompt assembly. Carry all of these into the 'Required before Phase 9 acceptance' list."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-9/report.md",
+    "issue": "Wrong citation at line 145: 'baselines not produced by contract (scores.py:41-44)'. On the lane, scores.py:41-44 are imports (from __future__, import re, import sys, from dataclasses). The contract text about FAILED rows and the CLIMATOLOGY / NAIVE MOMENTUM baselines is in the module docstring at scores.py:34-37.",
+    "fix": "Change the citation to src/trader/agent/brain/scores.py:34-37."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-9/report.md",
+    "issue": "Some mutation-map rows marked EXECUTED (lines 214-231) cover only part of the plan mutation. M40 ('the FINAL or RISK quorum removed'): the mutant M40_QUORUM_REMOVED (test_ensemble_units.py:209-213) keeps the FINAL check and removes only the RISK and side requirement, so FINAL-quorum removal is NAMED only (test_ensemble.py:790). M45 for B8 (forecast pool): the executed mutant edits the discussion-side _counts (test_ensemble_units.py:220-224); the pool side (pool()/ForecastPool, test_ensemble.py:177) is NAMED only. M56 ('the step cap removed') runs through the book as previous=None (test_scores.py:848-852), not by removing the cap in brain_weights. Also, 'EXECUTED' reads like a run result even though every row is UNRUN-PENDING-LINUX.",
+    "fix": "Split these rows into an executed part and a named-only part (M40 FINAL half, M45 pool side, M56 cap in brain_weights) and adjust the 13/8/2/1 counts. Consider renaming the kind to 'IN-TEST MUTANT' so it cannot be read as a run."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-9/report.md",
+    "issue": "Section 4 drops two explicit acceptance bullets of the BRAIN AMENDMENT (PLAN.md:1782-1790): 'Wrong account/context/model/pack/deadline receipts rejected; authenticated delivery remains separate mandatory consumer' and 'Exhausted quotas yield logged skips/expiry; no account rotation or hidden vendor subagents'. Neither has a row. The closed-judge, audit-trail and portal groups are folded into single BLOCKED rows without per-bullet state.",
+    "fix": "Add one row per missing bullet, with the code path and tests on main: the runtime refusals such as CONFIGURED_MODEL_REQUIRED and the account and pack checks in runtime.py, and the budget/QUOTA handling in budget.py with its tests. Give each its state; otherwise state explicitly which bullets each folded row covers."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-9/report.md",
+    "issue": "The AR-P-09 row 'Test: coalescing, TTL' (line 115) says only 'none found / none recorded'. These are W-03's episode.coalesce_ms and episode.event_ttl_s (docs/AI_AGENT.md:108, :323), consumed by the Trigger-to-Scheduler path (docs/ARCHITECTURE.md:428, AR-TR-02). The row names no source, owner or seam, so whoever closes the gap has nothing to start from.",
+    "fix": "Cite AI_AGENT.md:108 and :323 and ARCHITECTURE.md:428. Say that no episode.coalesce_ms or event_ttl_s key or consumer exists in src, and name the owning seam: the Phase 9 Scheduler, or Phase 10 OP if a recorded plan places it there."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-9/report.md",
+    "issue": "Section 6 item 3 (line 257) calls claude/agy/codex/grok 'Callable today'. The code only proves they have a ProviderSpec. A route also needs an enabled HUMAN row, a session, an account, a model, passing native status and a canary (runtime.py:1311-1333), and the provider sign-ins and canaries are Phase 6-8 and user acts, so the wording overstates readiness for Gemini and Codex, which the user asked about. Separately, line 384 plans a Root/user question about default discussion seats for Copilot, Kimi and Mistral. Under golden rule 8 and lesson 66, existing answers and delegations must be qualified first, and B4's default chains (PLAN.md:777-781) are a plan item that changes through a plan amendment.",
+    "fix": "Reword to 'have a ProviderSpec (route-eligible once enabled, signed in and canaried; none is proven READY)'. Frame the default-seat item as a proposed B4 plan amendment for Root; ask the user only if no recorded answer or delegation covers it."
+   }
+  ],
+  "tests_rerun": "Pre-gate only, on the reviewed head 113ea19e0 in the isolated worktree (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base d7ba4fbbc91a09e71f939242c710a4751ee8ca18): GREEN (static), 1 changed file, 0 .py, PREGATE-AFFECTED []. No tests were run (docs-only slice, NO-WINDOWS-TESTS-20261112). Tests were reviewed by reading them against the lane and main sources at d7ba4fbbc and 8e709fbb4. Line references were checked with git show; PLAN.md, ROADMAP.md, the lane record p9.json and ANALYSIS.md were read from the canonical .cache. File bytes match the claim (40603 bytes, sha256 ae38052c6b9f5bf1cdaa45cfb295fcb1da26e8fa566faebc11d169d0d0adefe5, LF). Scope is clean: only docs/evidence/phase-9/report.md changed."
+ },
  "review:p09:r3:p09-provider-performance-r3c": {
   "verdict": "FINDINGS",
   "findings": [
@@ -1310,5 +1358,47 @@
    }
   ],
   "tests_rerun": "No tests run on this Windows host (lesson 82). The pre-gate (pregate.py --base d7ba4fbbc on HEAD 8178b4bce) is GREEN (static): ruff, format, mypy, MANIFEST and pins. Its affected set is tests/architecture, tests/unit/brain/test_provperf.py and tests/unit/brain/test_scores.py; the focused legs are UNRUN-PENDING-LINUX. Static checks done: each of the 9 mutant anchors occurs exactly once in its target file, and no string literal in test_scores.py changed its occurrence count in scores.py in a way that would break a test_scores mutant."
+ },
+ "review:p09:r3:p09-candidate-gate-r3b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/candidates.py",
+    "issue": "The debate counters come only from the CANDIDATE records journaled before this cycle's START (debate_history(cycle.prefix), lines 411-418; the design decision in the docstring at lines 20-23). The slice asks for something wider: started_today = the CANDIDATE verdicts of earlier cycles on the same UTC day, and last_side/last_start_ms = the symbol's latest CANDIDATE. If an earlier cycle is gated after a later cycle's START, the later cycle silently undercounts, so the B9 rules (debate.max_per_day 12, dedupe 3600 s unless the side flips; PLAN.md:1059-1067) are bypassed. The owner's own recover() causes this. Concrete case: the journal holds START A, FINISH A, POOLs A, START B (A+15 min), FINISH B, POOLs B, because A's gating was refused transiently or a crash came before CandidateBook ran. recover() then gates A (BTC LONG) and then B. B's prefix does not contain A's CANDIDATE, so B admits a second BTC LONG 15 minutes later, and A's discussions never count toward B's cap. The stated reason (a late-gated earlier cycle must never change a replay) does not need the prefix-only rule: a deterministic cut can count the earlier cycles and still replay the same way. No test covers the recover() path with two cycles that were not yet gated.",
+    "fix": "Take the history as the CANDIDATE records of cycles whose boundary_exch_ms is earlier than this cycle's. Cut the journal just before this cycle's first own CANDIDATE/SKIP record, or use the whole journal when the cycle has none yet. That is deterministic: the first gating and every replay, including after a partial publish, read the same set. A CANDIDATE of a later-boundary cycle is filtered out instead of refused. Keep the in-cycle counters_after updates. Add an owner control: two finished cycles 15 minutes apart, pooled and not gated, then recover(); B's BTC must be DEDUPED, and a cap of 1 must give DEBATE_CAP. Add a named mutant (the old prefix-only history) that turns the control RED. Update the module docstring and the commit claim to match."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/candidates.py",
+    "issue": "The gate policy is injected and not journaled (the known limit the author reports). A legitimate human change to ensemble.candidate.min_edge or debate.* (class H, BRAIN_ADMIN) makes recover() report CANDIDATE_REPLAY_BINDING_REFUSED for every historical cycle whose verdict would now differ. The same change leaves a partly published cycle unable to complete. A tamper and a settings change then look the same, which goes against the principle pool.py follows for START/v2 ('current settings cannot change replay').",
+    "fix": "Record this as an explicit open obligation for the composition/B7 slice: journal the gate policy with the cycle (for example a policy digest in a v2 record owned by brain_records), or bind the replay to the BRAIN_ADMIN history. Meanwhile the composition must not treat recover()'s last_refusal as a health verdict after a policy change."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_candidates.py",
+    "issue": "The 'pool-binding' mutant (line 938, matches = ()) does not turn the control RED because a foreign pool is accepted. It turns it RED through an incidental ValueError from zip(strict=True) in _bound_pools, which refusal() does not catch. So it does not show that check_a_foreign_pool_is_refused would catch a mutant that silently accepts a foreign pool_sha256 (lessons 46 and 81).",
+    "fix": "Use a mutant that swallows the binding refusal semantically, for example replace the except branch with 'matches = tuple(None for _ in results)'. The kernel then answers CANDIDATE_POOL_REQUIRED instead of CANDIDATE_POOL_BINDING_REFUSED, so the control goes RED on the exact code. Do not rely on a crash."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_candidates.py",
+    "issue": "Several typed refusals in candidates.py have no control and no RED mutant: CANDIDATE_POLICY_REQUIRED (candidate_plan, gate_pools), CANDIDATE_MARKET_UNAVAILABLE (gate_pools, _gate_facts), CANDIDATE_NATIVE_DATA_REFUSED (CandidateBook.persist), the duplicate-subject and multi-pack_ref check of gate_pools, _journaled's 'record.at_utc_ns < cycle.finish.at_utc_ns', and debate_history's START-before-CANDIDATE check ('cycle[0][0] >= index'). If any one of these guards is deleted, every test stays GREEN.",
+    "fix": "Add small kernel controls on concrete inputs for each guard, each with a named mutant that removes it: a non-EnsemblePolicy policy, a facts map missing a symbol, two pools with one subject or two pack_refs, a journaled CANDIDATE dated before the finish but placed after its pool, a historical CANDIDATE placed before its cycle's START, and an owner run whose load_pack returns a malformed value."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/candidates.py",
+    "issue": "The new public dataclass CandidatePlan (line 165) has the same name as the existing B9 discussion.CandidatePlan in the same package. That class is the median plan of the forecasters on the pooled side, and debate.Episode consumes it as 'plan'. The discussion owner will import both modules, so the shared name invites a wrong import.",
+    "fix": "Rename it, for example to GatePlan or CandidateGatePlan, along with its uses in candidates.py and the tests."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/candidates.py",
+    "issue": "The time binding of a CANDIDATE record checks only at_utc_ns >= the cycle's FINISH (_now and _journaled). A record dated before its own POOL record's at_utc_ns, but journaled after it, is accepted on write and on replay.",
+    "fix": "In _journaled, and in _now through the bound pool entries, also require at_utc_ns >= the at_utc_ns of the subject's POOL record. Add a control with a mutant that removes the check."
+   }
+  ],
+  "tests_rerun": "No test was run (Windows host, lesson 82). The pre-gate ran on 493be7960 against base d7ba4fbbc: PREGATE GREEN (static), exit 0, affected set [\"tests/architecture\", \"tests/unit/brain\"]. The focused Linux leg on those two paths is still UNRUN-PENDING-LINUX."
  }
 }

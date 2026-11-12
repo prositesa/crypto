@@ -1,6 +1,6 @@
 diff --git a/src/trader_domain/lab_retune_plan.py b/src/trader_domain/lab_retune_plan.py
 new file mode 100644
-index 000000000..e7c8b3201
+index 000000000..6486509cc
 --- /dev/null
 +++ b/src/trader_domain/lab_retune_plan.py
 @@ -0,0 +1,367 @@
@@ -363,9 +363,9 @@ index 000000000..e7c8b3201
 +            raise TypeError(f"a candidate id must be a str, not {type(candidate_id).__name__}")
 +    planned = frozenset(plan.candidate_ids)
 +    counts = Counter(given)
-+    missing = tuple(candidate_id for candidate_id in plan.candidate_ids if candidate_id not in counts)
-+    foreign = tuple(candidate_id for candidate_id in counts if candidate_id not in planned)
-+    duplicates = tuple(candidate_id for candidate_id, seen in counts.items() if seen > 1)
++    missing = tuple(name for name in plan.candidate_ids if name not in counts)
++    foreign = tuple(name for name in counts if name not in planned)
++    duplicates = tuple(name for name, seen in counts.items() if seen > 1)
 +    if missing or foreign or duplicates:
 +        raise RetuneRosterError(
 +            study_id=plan.study_id, missing=missing, foreign=foreign, duplicates=duplicates

@@ -40,6 +40,11 @@ URL = (
 )
 # A small qualifier archive bound keeps every size refusal cheap; one test restores the real one.
 SMALL_ARCHIVE_LIMIT = 4096
+# RFC 1952 member header as gzip.GzipFile writes it with no file name, MTIME 0 and level 9
+# (FLG 0, MTIME 0, XFL 2, OS 255): the builder's fixed envelope, the same bytes
+# test_build_cli_bundle compares with the built bundle. The fixtures and oracles below use this
+# literal, never verifier.GZIP_HEADER, which is pinned to it (gzip-header-xfl0, executed below).
+FIXED_GZIP_HEADER = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
 ZERO_DIGEST = "0" * 64
 # Every refusal code the verifier source raises itself; each is asserted below.
 VERIFIER_CODES = frozenset(
@@ -145,7 +150,7 @@ def _reencoded(
     *,
     level: int = 9,
     split: bool = False,
-    header: bytes = verifier.GZIP_HEADER,
+    header: bytes = FIXED_GZIP_HEADER,
     optional: bytes = b"",
 ) -> bytes:
     """One gzip member built by hand: any deflate encoding, any header bytes."""
@@ -237,7 +242,7 @@ def test_mutation_helpers_are_identities_on_the_built_bundle(built: Built) -> No
     assert _pack(entries) == archive
     assert _gz(archive) == built.bundle
     assert _reencoded(archive) == built.bundle
-    assert built.bundle[:10] == verifier.GZIP_HEADER
+    assert built.bundle[:10] == FIXED_GZIP_HEADER == verifier.GZIP_HEADER
     data = json.loads(entries[1][1])
     assert _canonical(data) == entries[1][1]
 
@@ -572,7 +577,7 @@ def test_gzip_header_is_the_fixed_builder_envelope(
     bundle = _reencoded(archive, header=header, optional=optional)
     # A well-formed member with the canonical payload: only the header differs.
     assert gzip.decompress(bundle) == archive
-    assert sum(left != right for left, right in zip(header, verifier.GZIP_HEADER, strict=True)) == 1
+    assert sum(left != right for left, right in zip(header, FIXED_GZIP_HEADER, strict=True)) == 1
     assert _refused(_write(built, bundle)) == "GZIP_ENVELOPE"
 
 
@@ -1116,6 +1121,26 @@ def test_each_guard_has_a_biting_mutant(
     # The unmutated bundle still verifies under the mutant: only the one guard was removed.
     assert _verify_code(mutant, built.path) == STATUS
     assert _verify_code(mutant, path) != code
+
+
+def test_gzip_header_literal_bites_the_header_constant_mutant(built: Built) -> None:
+    # Lessons 46 and 81, mutant gzip-header-xfl0 (XFL 0 in verifier.GZIP_HEADER): the built
+    # bundle and the literal-header re-encoding are refused, while a re-encoding that follows the
+    # mutant's own constant (the old _reencoded default) verifies and so could not see it.
+    archive = gzip.decompress(built.bundle)
+    literal = _write(built, _reencoded(archive, level=1))
+    assert _verify_code(verifier, built.path) == STATUS
+    assert _verify_code(verifier, literal) == STATUS
+    mutant = _mutant_verifier(
+        r'GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"',
+        r'GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff"',
+    )
+    assert mutant.GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff"
+    assert _verify_code(mutant, built.path) == "GZIP_ENVELOPE"
+    assert _verify_code(mutant, literal) == "GZIP_ENVELOPE"
+    followed = built.root / "followed.tar.gz"
+    followed.write_bytes(_reencoded(archive, level=1, header=mutant.GZIP_HEADER))
+    assert _verify_code(mutant, followed) == STATUS
 
 
 def test_every_verifier_refusal_code_is_exercised() -> None:

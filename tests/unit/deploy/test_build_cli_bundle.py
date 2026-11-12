@@ -4,6 +4,11 @@
 
 Each control below names the mutant of its subject that turns it RED (AGENTS lesson 81);
 the tar-identity and installed-mode controls also execute that mutant of the builder source.
+The member names, the two format names, the tree digest and the bundle tar are compared with
+literals measured independently of the builder (or recomputed here with hashlib and tarfile),
+never with the builder's own constants or functions; test_named_mutant_turns_its_control_red
+executes one mutant of each and shows the old self-referential oracle still agreeing with it
+(lesson 46).
 """
 
 import ast
@@ -14,16 +19,14 @@ import json
 import struct
 import tarfile
 import types
+from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
 import pytest
 from scripts.deploy import build_cli_bundle as builder
 from scripts.deploy.build_cli_bundle import (
-    ARTIFACT_MEMBER,
-    BUNDLE_FORMAT,
     INSTALLED_TREE_FORMAT,
-    MANIFEST_MEMBER,
-    TREE_FORMAT,
     build_bundle,
     installed_tree_sha256,
     main,
@@ -32,6 +35,27 @@ from scripts.deploy.build_cli_bundle import (
 from scripts.qualify_agy_artifact import QualificationError, qualify
 
 VERSION = "9.9.9"
+# Measured independently of the builder: the member names and the format names of the common
+# trader.cli-bundle.v1 envelope, as the verifier test (ARTIFACT, MANIFEST) and the pinned and
+# Ollama bundle tests write them. test_builder_names_are_the_measured_literals pins the
+# builder's constants to them; no other control reads those constants.
+ARTIFACT_NAME = "artifact/cli_linux_arm64.tar.gz"
+MANIFEST_NAME = "manifest.json"
+BUNDLE_FORMAT_NAME = "trader.cli-bundle.v1"
+TREE_FORMAT_NAME = "trader.cli-tree.v1"
+# SHA256 of the 64-byte synthetic ELF header _input packs (hashlib over those literal bytes; the
+# same digest as the candidate-row golden below).
+BINARY_SHA256 = "921fd062ebe283675d4563a782931a7af3b08b48261e9a8c1ff6a0192e4ecbeb"
+# The documented trader.cli-tree.v1 serialisation of that one installed row, written out here:
+# compact sorted-key ASCII JSON followed by LF. Its SHA256 is the expected tree digest.
+TREE_CANONICAL = (
+    b'{"files":[{"bytes":64,"mode":"0555","path":"bin/agy","sha256":"'
+    + BINARY_SHA256.encode("ascii")
+    + b'"}],"format":"trader.cli-tree.v1"}\n'
+)
+TREE_ROWS: list[dict[str, object]] = [
+    {"path": "bin/agy", "bytes": 64, "mode": "0555", "sha256": BINARY_SHA256}
+]
 # The common trader.cli-bundle.v1 envelope of the Phase 7 Claude bundle, with the agy
 # vendor checksum (vendor_sha512) in place of Claude's vendor_sha256.
 ENVELOPE_KEYS = frozenset(
@@ -120,7 +144,8 @@ def _input(root: Path) -> tuple[Path, Path]:
 def _read_bundle(path: Path) -> tuple[dict[str, object], bytes]:
     with tarfile.open(path, "r:gz") as archive:
         members = archive.getmembers()
-        assert [member.name for member in members] == [ARTIFACT_MEMBER, MANIFEST_MEMBER]
+        # The literal names: a renamed builder member turns this RED (executed below).
+        assert [member.name for member in members] == [ARTIFACT_NAME, MANIFEST_NAME]
         assert all(
             member.isfile()
             and member.mode == 0o644
@@ -129,8 +154,8 @@ def _read_bundle(path: Path) -> tuple[dict[str, object], bytes]:
             and member.uname == member.gname == ""
             for member in members
         )
-        manifest_file = archive.extractfile(MANIFEST_MEMBER)
-        artifact_file = archive.extractfile(ARTIFACT_MEMBER)
+        manifest_file = archive.extractfile(MANIFEST_NAME)
+        artifact_file = archive.extractfile(ARTIFACT_NAME)
         assert manifest_file is not None
         assert artifact_file is not None
         manifest = json.loads(manifest_file.read())
@@ -168,7 +193,7 @@ def test_bundle_is_reproducible_and_binds_the_qualified_snapshot(
     assert second_report["bundle_bytes"] == len(second.read_bytes())
     assert second_report["bundle_sha256"] == hashlib.sha256(second.read_bytes()).hexdigest()
     bundle_manifest, bundled_artifact = _read_bundle(second)
-    assert bundle_manifest["format"] == BUNDLE_FORMAT
+    assert bundle_manifest["format"] == BUNDLE_FORMAT_NAME
     assert bundle_manifest["provider"] == "agy_cli"
     assert bundle_manifest["version"] == VERSION
     assert bundle_manifest["vendor_sha512"] == hashlib.sha512(artifact.read_bytes()).hexdigest()
@@ -178,11 +203,15 @@ def test_bundle_is_reproducible_and_binds_the_qualified_snapshot(
     assert bundle_manifest["installed"] is False
     assert bundled_artifact == artifact.read_bytes()
     inventory = bundle_manifest["tree_inventory"]
-    assert bundle_manifest["tree_format"] == TREE_FORMAT
-    assert bundle_manifest["tree_sha256"] == tree_sha256(inventory)
+    assert inventory == TREE_ROWS
+    assert bundle_manifest["tree_format"] == TREE_FORMAT_NAME
+    # The digest is recomputed here over the written-out canonical bytes, not by tree_sha256,
+    # whose own result is then required to agree (a mutant of it would agree with itself).
+    expected_tree = hashlib.sha256(TREE_CANONICAL).hexdigest()
+    assert bundle_manifest["tree_sha256"] == expected_tree == tree_sha256(inventory)
     assert second_report["tree_sha256"] == bundle_manifest["tree_sha256"]
     # Common envelope fields of the Claude bundle; no signature or measured tree is claimed.
-    assert bundle_manifest["artifact_path"] == ARTIFACT_MEMBER
+    assert bundle_manifest["artifact_path"] == ARTIFACT_NAME
     assert bundle_manifest["artifact_format"] == "tar-gz"
     assert bundle_manifest["signature_verified"] is second_report["signature_verified"] is False
     assert (
@@ -437,9 +466,12 @@ def test_report_carries_the_encoder_independent_tar_identity(tmp_path: Path) -> 
     assert report["tar_bytes"] == len(archive)
     assert report["tar_sha256"] == hashlib.sha256(archive).hexdigest()
     assert report["tar_sha256"] != report["bundle_sha256"]
-    # The tar is the builder's own canonical serialisation of the embedded members, and the
-    # bundle is that tar inside the builder's fixed gzip envelope.
+    # The tar is the builder's own canonical serialisation of the embedded members (the fixed
+    # point the verifier's rebuild comparison relies on), and the bundle is that tar inside the
+    # builder's fixed gzip envelope. The independent tarfile serialisation below is the oracle;
+    # the builder's own _tar_bytes would agree with a mutant of itself (bundle-gnu-format).
     metadata, bundled = _read_bundle(output)
+    assert archive == _expected_tar(bundled, metadata)
     assert builder._tar_bytes(metadata, bundled) == archive
     assert builder._gzip(archive) == bundle
     assert builder._bundle_bytes(metadata, bundled) == bundle
@@ -478,3 +510,179 @@ def test_manifest_and_report_use_the_common_envelope_keys(tmp_path: Path) -> Non
     assert metadata["vendor_sha512"] == hashlib.sha512(artifact.read_bytes()).hexdigest()
     assert metadata["source_manifest_sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
     assert metadata["source_url"] == json.loads(manifest.read_text(encoding="utf-8"))["url"]
+
+
+# --- literal controls and the named mutants their old self-referential oracles missed ---------
+
+
+def _expected_tar(artifact: bytes, manifest: dict[str, object]) -> bytes:
+    """The bundle tar written here with tarfile, independent of the builder: the artifact and
+    the manifest (canonical compact sorted-key ASCII JSON and LF) under the literal names, in
+    that order, regular files of mode 0644, owner 0/0 with empty names, mtime 0, POSIX ustar."""
+    manifest_bytes = (
+        json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+            "ascii"
+        )
+        + b"\n"
+    )
+    output = io.BytesIO()
+    with tarfile.open(fileobj=output, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for name, payload in ((ARTIFACT_NAME, artifact), (MANIFEST_NAME, manifest_bytes)):
+            entry = tarfile.TarInfo(name)
+            entry.type = tarfile.REGTYPE
+            entry.size = len(payload)
+            entry.mode = 0o644
+            entry.mtime = 0
+            entry.uid = entry.gid = 0
+            entry.uname = entry.gname = ""
+            archive.addfile(entry, io.BytesIO(payload))
+    return output.getvalue()
+
+
+def test_builder_names_are_the_measured_literals() -> None:
+    # Mutant: a renamed member or format constant (the four renames executed below) turns this
+    # RED; INSTALLED_TREE_FORMAT keeps its chained literal pin in the candidate test above.
+    assert builder.ARTIFACT_MEMBER == ARTIFACT_NAME
+    assert builder.MANIFEST_MEMBER == MANIFEST_NAME
+    assert builder.BUNDLE_FORMAT == BUNDLE_FORMAT_NAME
+    assert builder.TREE_FORMAT == TREE_FORMAT_NAME
+
+
+class Built(NamedTuple):
+    """One build by the builder or an in-memory mutant of its text, read without its names."""
+
+    names: list[str]
+    data: dict[str, object]
+    archive: bytes
+    artifact: bytes
+
+
+def _built(module: types.ModuleType, root: Path) -> Built:
+    manifest, artifact = _input(root)
+    output = root / "observed.tar.gz"
+    module.build_bundle(manifest, artifact, output)
+    archive = gzip.decompress(output.read_bytes())
+    payloads: dict[str, bytes] = {}
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as bundle:
+        for member in bundle.getmembers():
+            stream = bundle.extractfile(member)
+            assert stream is not None
+            payloads[member.name] = stream.read()
+    names = list(payloads)
+    # The manifest sorts last under every name the mutants below give it.
+    data = json.loads(payloads[names[-1]])
+    assert type(data) is dict
+    return Built(names, data, archive, artifact.read_bytes())
+
+
+def _literal_view(built: Built) -> dict[str, object]:
+    """What the literal controls compare: the member names (_read_bundle), the two format names
+    and the tree digest (the reproducibility control) and the independent tar (the tar-identity
+    control)."""
+    return {
+        "names": built.names,
+        "format": built.data["format"],
+        "tree_format": built.data["tree_format"],
+        "tree_sha256": built.data["tree_sha256"],
+        "independent_tar": built.archive == _expected_tar(built.artifact, built.data),
+    }
+
+
+EXPECTED_VIEW: dict[str, object] = {
+    "names": [ARTIFACT_NAME, MANIFEST_NAME],
+    "format": BUNDLE_FORMAT_NAME,
+    "tree_format": TREE_FORMAT_NAME,
+    "tree_sha256": hashlib.sha256(TREE_CANONICAL).hexdigest(),
+    "independent_tar": True,
+}
+
+
+def _old_names(module: types.ModuleType, built: Built) -> bool:
+    # The old _read_bundle oracle: [ARTIFACT_MEMBER, MANIFEST_MEMBER] of the builder.
+    return bool(built.names == [module.ARTIFACT_MEMBER, module.MANIFEST_MEMBER])
+
+
+def _old_format(module: types.ModuleType, built: Built) -> bool:
+    return bool(built.data["format"] == module.BUNDLE_FORMAT)
+
+
+def _old_tree_digest(module: types.ModuleType, built: Built) -> bool:
+    return bool(built.data["tree_sha256"] == module.tree_sha256(built.data["tree_inventory"]))
+
+
+def _old_tree_format(module: types.ModuleType, built: Built) -> bool:
+    return bool(built.data["tree_format"] == module.TREE_FORMAT) and _old_tree_digest(module, built)
+
+
+def _old_tar(module: types.ModuleType, built: Built) -> bool:
+    # The old tar-identity oracle: the builder's own _tar_bytes of the embedded members.
+    return bool(module._tar_bytes(built.data, built.artifact) == built.archive)
+
+
+OldOracle = Callable[[types.ModuleType, Built], bool]
+# Named mutant: (exact unique original in the builder text, replacement, the observations of
+# EXPECTED_VIEW it changes, the old oracle that read the same builder constant or function).
+NAMED_MUTANTS: dict[str, tuple[str, str, frozenset[str], OldOracle]] = {
+    "manifest-member-rename": (
+        'MANIFEST_MEMBER: Final = "manifest.json"',
+        'MANIFEST_MEMBER: Final = "bundle.json"',
+        frozenset({"names", "independent_tar"}),
+        _old_names,
+    ),
+    "artifact-member-rename": (
+        'ARTIFACT_MEMBER: Final = "artifact/cli_linux_arm64.tar.gz"',
+        'ARTIFACT_MEMBER: Final = "artifact/agy.tar.gz"',
+        frozenset({"names", "independent_tar"}),
+        _old_names,
+    ),
+    "bundle-format-rename": (
+        'BUNDLE_FORMAT: Final = "trader.cli-bundle.v1"',
+        'BUNDLE_FORMAT: Final = "trader.cli-bundle.v2"',
+        frozenset({"format"}),
+        _old_format,
+    ),
+    "tree-format-rename": (
+        'TREE_FORMAT: Final = "trader.cli-tree.v1"',
+        'TREE_FORMAT: Final = "trader.cli-tree.v2"',
+        frozenset({"tree_format", "tree_sha256"}),
+        _old_tree_format,
+    ),
+    "tree-digest-without-format": (
+        '_canonical({"format": TREE_FORMAT, "files": files})',
+        '_canonical({"files": files})',
+        frozenset({"tree_sha256"}),
+        _old_tree_digest,
+    ),
+    "bundle-gnu-format": (
+        'mode="w", format=tarfile.USTAR_FORMAT) as bundle:',
+        'mode="w", format=tarfile.GNU_FORMAT) as bundle:',
+        frozenset({"independent_tar"}),
+        _old_tar,
+    ),
+}
+
+
+def test_built_bundle_matches_the_independent_literals(tmp_path: Path) -> None:
+    # The literal controls of this file in one comparison; each named mutant below changes
+    # exactly the observations its row names.
+    assert _literal_view(_built(builder, tmp_path)) == EXPECTED_VIEW
+
+
+@pytest.mark.parametrize("mutant", sorted(NAMED_MUTANTS))
+def test_named_mutant_turns_its_control_red(tmp_path: Path, mutant: str) -> None:
+    # Lessons 46 and 81: the same build and comparison on the real builder, then on its text
+    # with one named mutant. The literal control turns RED on exactly the named observations,
+    # while the old oracle, read from the same (now mutated) builder, still agrees: that old
+    # control was GREEN under this mutant.
+    original, replacement, changed, old_oracle = NAMED_MUTANTS[mutant]
+    healthy, mutated = tmp_path / "healthy", tmp_path / "mutant"
+    healthy.mkdir()
+    mutated.mkdir()
+    genuine = _built(builder, healthy)
+    assert _literal_view(genuine) == EXPECTED_VIEW
+    assert old_oracle(builder, genuine)
+    module = _mutant_builder(original, replacement)
+    built = _built(module, mutated)
+    view = _literal_view(built)
+    assert frozenset(key for key, value in EXPECTED_VIEW.items() if view[key] != value) == changed
+    assert old_oracle(module, built)

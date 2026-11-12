@@ -6,10 +6,12 @@ No .cache file is read: every size, SHA256, SRI, census and payload pin is monke
 synthetic bytes, except where the approved literals themselves are asserted. The installer
 statements, the launcher shebang, the npm end marker and the unmeasured field names are test
 literals measured independently of the builder, so no control draws its rows, its healthy
-fixture or its oracle from the constant it guards. Each control names one mutant of the
-builder that turns it RED (lesson 81); test_named_mutant_measurement executes the mutants of
-the controls whose fixtures used to follow the builder's own constants, in memory on the real
-builder text (lesson 46).
+fixture or its oracle from the constant it guards; the manifest member is read under the
+literal name "manifest.json", to which builder.MANIFEST_MEMBER is pinned. Each control names one
+mutant of the builder that turns it RED (lesson 81); test_named_mutant_measurement executes the
+mutants of the controls whose fixtures used to follow the builder's own constants, the
+manifest-member rename and the launcher containment mutant, in memory on the real builder text
+(lesson 46).
 """
 
 import ast
@@ -296,7 +298,10 @@ def _read(bundle: Path) -> tuple[list[str], dict[str, object], dict[str, bytes]]
             stream = archive.extractfile(member)
             assert stream is not None
             files[member.name] = stream.read()
-    data = json.loads(files[builder.MANIFEST_MEMBER])
+    # The manifest is read under the literal name; the builder's constant is pinned to it, so a
+    # renamed MANIFEST_MEMBER turns this RED (manifest-member-rename, measured below).
+    assert builder.MANIFEST_MEMBER == "manifest.json"
+    data = json.loads(files["manifest.json"])
     assert type(data) is dict
     return names, data, files
 
@@ -1115,14 +1120,36 @@ def test_each_installer_contract_marker_is_required_once(
     assert outcomes == ("VENDOR_CONTRACT", "VENDOR_CONTRACT")
 
 
-def test_wrapper_launcher_must_be_the_node_launcher(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Mutant: no launcher shebang check records a node launcher that was never seen.
-    body = b"#!/bin/sh\nexec ./grok-native\n"
+def _launcher_outcome(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, body: bytes) -> str:
+    """The outcome of a build whose package/bin/grok is ``body``; the census follows its size."""
     members = _with_member("wrapper", "package/bin/grok", body)
     wrapper, platform = _inputs(tmp_path, monkeypatch, members=members)
-    _refused("VENDOR_CONTRACT", wrapper, platform, tmp_path / "out.tar.gz")
+    return _outcome(wrapper, platform, tmp_path / "out.tar.gz")
+
+
+# A shell launcher with no node shebang at all.
+SHELL_LAUNCHER = b"#!/bin/sh\nexec ./grok-native\n"
+# The exact node shebang, but on the second line: a shell launcher still runs first.
+EMBEDDED_LAUNCHER = b"#!/bin/sh\n" + NODE_SHEBANG + b"require('./grok-bootstrap.js');\n"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        # Mutant: no launcher shebang check records a node launcher that was never seen.
+        pytest.param(SHELL_LAUNCHER, id="shell-launcher"),
+        # Mutant launcher-containment (startswith(LAUNCHER_SHEBANG) weakened to a containment
+        # check) builds this body; test_named_mutant_measurement executes it on this runner.
+        pytest.param(EMBEDDED_LAUNCHER, id="node-shebang-not-at-offset-0"),
+    ],
+)
+def test_wrapper_launcher_must_be_the_node_launcher(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, body: bytes
+) -> None:
+    # Fixture qualification: the second body holds the exact shebang once, not at offset 0.
+    assert EMBEDDED_LAUNCHER.count(NODE_SHEBANG) == 1
+    assert not EMBEDDED_LAUNCHER.startswith(NODE_SHEBANG)
+    assert _launcher_outcome(tmp_path, monkeypatch, body) == "VENDOR_CONTRACT"
 
 
 def test_payload_member_is_pinned(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1193,7 +1220,8 @@ def test_main_prints_closed_reports(
     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
 
 
-# --- named mutants of the controls that used to follow the builder's own constants --------
+# --- named mutants of the controls that followed the builder's own constants or could not -----
+# --- tell its prefix check from a containment check -------------------------------------------
 
 Runner = Callable[[Path, pytest.MonkeyPatch], object]
 
@@ -1212,6 +1240,19 @@ def _mutants() -> dict[str, tuple[tuple[str, str], ...]]:
             (
                 'LAUNCHER_SHEBANG: Final = b"#!/usr/bin/env node',
                 'LAUNCHER_SHEBANG: Final = b"#!/usr/bin/env python3',
+            ),
+        ),
+        # The launcher check of _vendor_contract weakened from a prefix to a containment check.
+        "launcher-containment": (
+            (
+                "not wrapper[WRAPPER_LAUNCHER].startswith(LAUNCHER_SHEBANG)",
+                "LAUNCHER_SHEBANG not in wrapper[WRAPPER_LAUNCHER]",
+            ),
+        ),
+        "manifest-member-rename": (
+            (
+                'MANIFEST_MEMBER: Final = "manifest.json"',
+                'MANIFEST_MEMBER: Final = "bundle.json"',
             ),
         ),
         "three-block-end-marker": (
@@ -1234,6 +1275,16 @@ def _healthy_outcome(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
     return _outcome(wrapper, platform, tmp_path / "out.tar.gz")
 
 
+def _bundle_member_names(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[str, ...]:
+    """The member names of one healthy build, read without any manifest name: what the
+    determinism control and _read compare with the literal "manifest.json"."""
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    output = tmp_path / "names.tar.gz"
+    assert _outcome(wrapper, platform, output) == "BUILT"
+    with tarfile.open(output, mode="r:gz") as archive:
+        return tuple(archive.getnames())
+
+
 def _cases() -> dict[str, tuple[Runner, object]]:
     """Each measured control's runner and its outcome on the real builder."""
     cases: dict[str, tuple[Runner, object]] = {
@@ -1242,6 +1293,15 @@ def _cases() -> dict[str, tuple[Runner, object]]:
             "DIGEST_WITHOUT_MEASUREMENT",
         ),
         "healthy-build": (_healthy_outcome, "BUILT"),
+        # The launcher control's own runner on its second body.
+        "launcher-embedded": (
+            functools.partial(_launcher_outcome, body=EMBEDDED_LAUNCHER),
+            "VENDOR_CONTRACT",
+        ),
+        "bundle-member-names": (
+            _bundle_member_names,
+            ("artifact/grok-1.0.52.tgz", "artifact/grok-linux-arm64-1.0.52.tgz", "manifest.json"),
+        ),
     }
     for index in range(len(POSTINSTALL_MARKERS)):
         runner = functools.partial(_marker_outcomes, index=index)
@@ -1268,6 +1328,14 @@ MEASURED: tuple[tuple[str, str, object], ...] = (
     ("manifest-decoded_elf_header", "drop-unmeasured-field", "BUILT"),
     ("healthy-build", "launcher-other-interpreter", "VENDOR_CONTRACT"),
     ("healthy-build", "three-block-end-marker", "TAR_TRAILER"),
+    # The containment check finds the node shebang on the second line, so the body builds.
+    ("launcher-embedded", "launcher-containment", "BUILT"),
+    # The renamed member sorts after both artifacts; _read's literal lookup then fails.
+    (
+        "bundle-member-names",
+        "manifest-member-rename",
+        ("artifact/grok-1.0.52.tgz", "artifact/grok-linux-arm64-1.0.52.tgz", "bundle.json"),
+    ),
 )
 
 
@@ -1300,8 +1368,13 @@ def test_every_named_mutant_and_control_is_measured() -> None:
 def test_named_mutant_measurement(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str, mutant: str, outcome: object
 ) -> None:
-    # Lessons 46 and 81: the control's runner gives its outcome on the real builder first, then
-    # the stated outcome on the mutant with the same inputs and the same comparison.
+    # Lessons 46 and 81: each row's runner gives its outcome on the real builder first, then the
+    # stated outcome on the mutant with the same inputs. The marker and launcher-embedded rows
+    # run the control's own runner and comparison. The manifest-decoded_elf_header,
+    # bundle-member-names and healthy-build rows are outcome proxies: their changed outcome
+    # implies that the control turns RED (its pytest.raises or code-path oracle, its literal
+    # member names, every positive control), but they do not run that control itself. The
+    # equality pins of the measured literals are not executed under their mutants.
     run, expected = CASES[case]
     healthy, changed = tmp_path / "healthy", tmp_path / "mutant"
     healthy.mkdir()

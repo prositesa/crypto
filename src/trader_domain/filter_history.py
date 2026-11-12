@@ -19,7 +19,6 @@ the sorted availability times. It is not an authenticated producer and grants no
 
 from bisect import bisect_right
 from dataclasses import dataclass, field
-from decimal import Decimal
 from enum import StrEnum
 from itertools import pairwise
 from typing import Self
@@ -28,7 +27,6 @@ from pydantic import StrictBool, model_validator
 
 from trader_domain.contract_family import ContractFamily
 from trader_domain.data_manifest import InstrumentEpoch
-from trader_domain.exchange_models import InstrumentSpec
 from trader_domain.lab_vocab import INT64_MAX, LabLabel, LabModel, Nanoseconds, Ref
 from trader_domain.replay_events import FilterSnapshot
 from trader_domain.venues import InstrumentKey
@@ -94,21 +92,15 @@ def _before_first_labels() -> tuple[LabLabel, ...]:
     return (LabLabel.FILTERS_CURRENT,)
 
 
-def _exact(first: object, second: object) -> bool:
-    """Exact representation: a Decimal keeps sign, digits and exponent (0.01 is not 0.010)."""
-    if isinstance(first, Decimal) and isinstance(second, Decimal):
-        return first.as_tuple() == second.as_tuple()
-    if isinstance(first, Decimal) or isinstance(second, Decimal):
-        return False
-    return type(first) is type(second) and first == second
-
-
 def _same_filters(first: FilterSnapshot, second: FilterSnapshot) -> bool:
-    """Every InstrumentSpec field equal in exact representation, not numeric equality."""
-    return all(
-        _exact(getattr(first.filters, name), getattr(second.filters, name))
-        for name in InstrumentSpec.model_fields
-    )
+    """The same trading rules by the record's content identity: every field, Decimal by value.
+
+    The snapshot's own BT1 codec (canonical_bytes -> plain -> decimal_text) drops trailing zeros,
+    so tick_size 0.10 parsed from exchangeInfo and the 0.1 read back from the wire are one
+    filter; the Decimal exponent is not part of its identity. A numerically different value in
+    any field stays a CONFLICTING_DUPLICATE.
+    """
+    return first.filters == second.filters
 
 
 def _time(value: object) -> int:
@@ -258,9 +250,9 @@ def build_filter_history(
     """Build from events ordered by (available_ns, seq), the BT1 order within one scope.
 
     Every event, a collapsed duplicate included, must belong to (key, epoch_id) and the family of
-    the first event. Same-time events with exactly equal filters collapse to the first (lowest
-    seq); same-time events with different filters are a CONFLICTING_DUPLICATE. Input order is
-    never repaired.
+    the first event. Same-time events with equal filters (every field equal, Decimal by value,
+    as the snapshot's own codec keeps them) collapse to the first (lowest seq); same-time events
+    whose filters differ in any value are a CONFLICTING_DUPLICATE. Input order is never repaired.
     """
     _scope(key, epoch_id)
     checked = _checked(events)

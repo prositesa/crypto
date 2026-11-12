@@ -26,7 +26,7 @@ from trader_domain.filter_history import (
     build_filter_history,
 )
 from trader_domain.lab_vocab import LabLabel
-from trader_domain.replay_events import FilterSnapshot
+from trader_domain.replay_events import FilterSnapshot, parse_event
 from trader_domain.venues import InstrumentKey
 
 EPOCH = "epoch-1"
@@ -40,14 +40,12 @@ PURE_IMPORTS = frozenset(
     {
         "bisect",
         "dataclasses",
-        "decimal",
         "enum",
         "itertools",
         "typing",
         "pydantic",
         "trader_domain.contract_family",
         "trader_domain.data_manifest",
-        "trader_domain.exchange_models",
         "trader_domain.lab_vocab",
         "trader_domain.replay_events",
         "trader_domain.venues",
@@ -69,10 +67,18 @@ BANNED_CALLS = frozenset(
 )
 
 
-def _filters(tick: str, symbol: str = "BTCUSDT") -> InstrumentSpec:
+CONFLICTS = (("tick_size", "0.1"), ("step_size", "0.01"), ("min_notional", "100"))
+"""One numerically different filter each, against make_filters (0.01 tick, 0.001 step, 5)."""
+
+
+def _filters(
+    tick: str, symbol: str = "BTCUSDT", changes: tuple[tuple[str, str], ...] = ()
+) -> InstrumentSpec:
     values = make_filters().model_dump(mode="python")
     values["tick_size"] = Decimal(tick)
     values["symbol"] = symbol
+    for name, text in changes:
+        values[name] = Decimal(text)
     return InstrumentSpec.model_validate(values)
 
 
@@ -84,6 +90,7 @@ def _snapshot(
     key: InstrumentKey = KEY,
     epoch_id: str = EPOCH,
     family: ContractFamily = FAMILY,
+    changes: tuple[tuple[str, str], ...] = (),
 ) -> FilterSnapshot:
     return FilterSnapshot(
         exchange_ns=available_ns - LAG,
@@ -93,8 +100,15 @@ def _snapshot(
         epoch_id=epoch_id,
         source_ref=f"synthetic snapshot {available_ns}/{seq}",
         seq=seq,
-        filters=_filters(tick, key.symbol),
+        filters=_filters(tick, key.symbol, changes),
     )
+
+
+def _wire_round_trip(event: FilterSnapshot) -> FilterSnapshot:
+    """The same snapshot read back through its own BT1 wire (canonical_bytes -> parse_event)."""
+    parsed = parse_event(event.canonical_bytes())
+    assert isinstance(parsed, FilterSnapshot)
+    return parsed
 
 
 def _three() -> tuple[FilterSnapshot, ...]:
@@ -191,8 +205,32 @@ def control_never_later_than_t_property() -> None:
 
 
 def control_conflicting_duplicate_refused() -> None:
-    events = (_snapshot(T1, "0.01"), _snapshot(T1, "0.1", seq=1), _snapshot(T2, "1"))
-    _refused(FilterHistoryCode.CONFLICTING_DUPLICATE, build_filter_history, KEY, EPOCH, events)
+    """A same-time duplicate whose filters differ in value in any one field is refused."""
+    for name, text in CONFLICTS:
+        first = _snapshot(T1, "0.01")
+        other = _snapshot(T1, "0.01", seq=1, changes=((name, text),))
+        assert getattr(other.filters, name) != getattr(first.filters, name), name
+        events = (first, other, _snapshot(T2, "1"))
+        _refused(FilterHistoryCode.CONFLICTING_DUPLICATE, build_filter_history, KEY, EPOCH, events)
+
+
+def control_wire_round_trip_duplicate_collapses() -> None:
+    """tick_size 0.10 as parsed from exchangeInfo and 0.1 read back from the BT1 wire are one
+    filter: the duplicate collapses to the lowest seq, keeping that event's own text."""
+    first = _snapshot(T1, "0.10")
+    parsed = _wire_round_trip(first)
+    assert str(first.filters.tick_size) == "0.10"
+    assert str(parsed.filters.tick_size) == "0.1"
+    assert parsed.canonical_bytes() == first.canonical_bytes()
+    again = parsed.model_copy(update={"seq": 1})
+    history = build_filter_history(KEY, EPOCH, (first, again, _snapshot(T2, "1")))
+    assert [event.available_ns for event in history.snapshots] == [T1, T2]
+    kept = history.snapshots[0]
+    assert kept.seq == 0
+    assert str(kept.filters.tick_size) == "0.10"
+    lookup = history.filters_at(KEY, EPOCH, T1)
+    assert lookup.snapshot.seq == 0
+    assert lookup.point_in_time is True
 
 
 def control_exact_boundary_at_available_ns() -> None:
@@ -225,6 +263,7 @@ CONTROLS: tuple[Callable[[], None], ...] = (
     control_before_first_is_filters_current,
     control_never_later_than_t_property,
     control_conflicting_duplicate_refused,
+    control_wire_round_trip_duplicate_collapses,
     control_exact_boundary_at_available_ns,
     control_module_is_pure_l0,
 )
@@ -262,9 +301,15 @@ def test_identical_duplicate_collapses_to_first_seq() -> None:
     assert history.snapshots[0].source_ref == "synthetic snapshot 1000/0"
 
 
-def test_same_value_other_decimal_text_is_a_conflict() -> None:
-    events = (_snapshot(T1, "0.01"), _snapshot(T1, "0.010", seq=1))
-    _refused(FilterHistoryCode.CONFLICTING_DUPLICATE, build_filter_history, KEY, EPOCH, events)
+def test_same_value_other_decimal_text_collapses_to_the_lowest_seq() -> None:
+    first = _snapshot(T1, "0.01")
+    again = _snapshot(T1, "0.010", seq=1)
+    assert str(again.filters.tick_size) == "0.010"
+    history = build_filter_history(KEY, EPOCH, (first, again))
+    assert len(history.snapshots) == 1
+    assert history.snapshots[0].seq == 0
+    assert history.snapshots[0].source_ref == "synthetic snapshot 1000/0"
+    assert str(history.snapshots[0].filters.tick_size) == "0.01"
 
 
 def test_unordered_input_is_refused_never_repaired() -> None:
@@ -470,18 +515,42 @@ def test_mutant_accepting_a_conflicting_duplicate_turns_its_control_red(
         control_conflicting_duplicate_refused()
 
 
-def test_mutant_numeric_filter_equality_accepts_a_text_conflict(
+def _tick_size_only(first: FilterSnapshot, second: FilterSnapshot) -> bool:
+    """Mutant: compares only some filter fields (tick_size), so a step/notional conflict passes."""
+    return first.filters.tick_size == second.filters.tick_size
+
+
+def _exact_representation(first: FilterSnapshot, second: FilterSnapshot) -> bool:
+    """Mutant: the rejected rule that counts the Decimal exponent as filter identity."""
+
+    def same(left: object, right: object) -> bool:
+        if isinstance(left, Decimal) and isinstance(right, Decimal):
+            return left.as_tuple() == right.as_tuple()
+        return left == right
+
+    return all(
+        same(getattr(first.filters, name), getattr(second.filters, name))
+        for name in InstrumentSpec.model_fields
+    )
+
+
+def test_mutant_comparing_only_tick_size_turns_the_conflict_control_red(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    events = (_snapshot(T1, "0.01"), _snapshot(T1, "0.010", seq=1))
-    _refused(FilterHistoryCode.CONFLICTING_DUPLICATE, build_filter_history, KEY, EPOCH, events)
-    monkeypatch.setattr(
-        history_module,
-        "_exact",
-        lambda first, second: type(first) is type(second) and first == second,
-    )
-    with pytest.raises(AssertionError):
-        _refused(FilterHistoryCode.CONFLICTING_DUPLICATE, build_filter_history, KEY, EPOCH, events)
+    control_conflicting_duplicate_refused()
+    monkeypatch.setattr(history_module, "_same_filters", _tick_size_only)
+    with pytest.raises(AssertionError, match="CONFLICTING_DUPLICATE was not refused"):
+        control_conflicting_duplicate_refused()
+
+
+def test_mutant_exact_decimal_representation_refuses_the_wire_round_trip(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    control_wire_round_trip_duplicate_collapses()
+    monkeypatch.setattr(history_module, "_same_filters", _exact_representation)
+    with pytest.raises(FilterHistoryError) as refused:
+        control_wire_round_trip_duplicate_collapses()
+    assert refused.value.code is FilterHistoryCode.CONFLICTING_DUPLICATE
 
 
 @_GUARDS

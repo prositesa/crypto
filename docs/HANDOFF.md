@@ -12,7 +12,7 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- استعادة PAPER: ضوابط المصدر السابقة٣٨ ناجحة على الراوتر؛ اختبار الإلغاء واختبار الأمر الحقيقي المنتهي قبل الإرسال ثم S9 وإعادة الفتح جاهزان على المصدر وفحوصهما الساكنة ناجحة، وتشغيلهما لم يبدأ. اكتمل دمج مدخلات السوق المصححة eae وأداة اللقطة المؤهلة في نفس الفرع مع تطابق المصدر؛ التشغيل الكامل والآثار الفعلية والنشر والقبول باقية.
+- استعادة PAPER: بدأ ربط الاختيار الفعلي لمسار الاستعادة عند بدء الخدمة؛ القبول التشغيلي ما زال مفتوحًا. ضوابط المصدر السابقة٣٨ ناجحة على الراوتر؛ اختبار الإلغاء واختبار الأمر الحقيقي المنتهي قبل الإرسال ثم S9 وإعادة الفتح جاهزان على المصدر وفحوصهما الساكنة ناجحة، وتشغيلهما لم يبدأ. اكتمل دمج مدخلات السوق المصححة eae وأداة اللقطة المؤهلة في نفس الفرع مع تطابق المصدر؛ التشغيل الكامل والآثار الفعلية والنشر والقبول باقية.
 
 - اجتازت اختبارات عميل اقتران Root الـ٩٨ واختبارات الصحة المتغيرة الـ١٨ على Linux التطوير، ونجحت الحزمة نفسها بـ١١٦ حالة على معمارية الراوتر؛ تطابقت ملفات المصدر الـ٢٥٠٧ واكتمل تنظيف الفحص. المراجعة المستقلة للمصدر والفحص الساكن ناجحان؛ الفحوص الشاملة والتشغيل الفعلي بصلاحيات Root وباقي الربط والنشر والقبول ما زالت باقية.
 
@@ -51,6 +51,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+- **CLAIM BEFORE SOURCE 2026-11-12 S9 default startup:** Root s9_completion / win-naji continues SAME author branch after frozen1cd8ba237 (Root current qualification independent). Root RELEASES src/trader/sys/service/paper_service.py and tests/unit/service/test_native_paper_service.py; original Source/runtime/operating-test lease retained. Effective P5 PLAN d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2 S9 E13 AM5. Add finite original Source same-Writer startup census/initial-versus-operating selection before operation; no caught-error fallback, donated ready/mode, resets or new grants. Preserve original initial/operating/admission/Clock/FULL/quiescence; actual nonempty effects/unresolved/nonflat/midnight still refuse. app.py/admin composition and Claude paper_risk/paper_order_records excluded, no edits. Exact existing startup/operating tests use original physical Source/Store and functional30s; no function moves/splits. Root owns current PG/runtime/native; child statics/proofs only. Current source NOT YET EDITED, default startup actual acceptance remains OPEN.
 
 - **CURRENT S9+EAE integration 2026-11-12:** Ordinary union exact24abad459 + eae54604 completed with ONLY AGENTS/HANDOFF/mistakes-ledger conflicts; all raw stages preserved. Supplier11 nondoc blobs exactEAE, own9 nondoc blobs exact75d including original38+new2 controls; allother modes/OIDs held, Claude paper_risk/paper_order_records exactbothparents/no edits. Actual2565 public physical files match index and all2566Git metadata; protected007735NAME excluded before Path/stat/read/hash, physicallyUNQUALIFIED. Sourceproof7b919d7d plus original4 helperAST/ABIs exact; inheritedsource reviews/PG/evidence retained on their own heads only. No current integratedPG/test/native/fullgate run by author; Root currentaffected qualification/firstnew controls next. New financial target remains UNRUN; no protectedfill/effectclosure/default/midnight/phase acceptance.
 

@@ -193,7 +193,9 @@ def _compose(
 
 
 def _outage(ns: Namespace, name: str) -> Any:
-    return _RECORD if name == "outage" else ns["RESTART_UNKNOWN"]
+    if name == "unknown":
+        return ns["RESTART_UNKNOWN"]
+    return _RECORD if name == "outage" else _UNRECOVERED
 
 
 def _signature(outcome: Any) -> tuple[tuple[EventKind, object], ...]:
@@ -224,6 +226,7 @@ def test_fixtures_are_the_intended_paths_and_decisions() -> None:
 # ---------------------------------------------------------------------------------------------
 
 type _Events = tuple[tuple[EventKind, str | None], ...]
+type _Reasons = tuple[tuple[ResumeBlock, ...], tuple[HumanResumeKind, ...]]
 
 _DONE: Final[_Events] = ((EventKind.RECOVERY_DONE, None),)
 _RESUMED: Final[_Events] = ((EventKind.AUTOMATIC_RESUME, None),)
@@ -239,21 +242,40 @@ _HOLDS: Final[dict[str, ReleaseProgress | None]] = {
     "PREDICATE": _ACTIVE,
     "HUMAN": _HUMAN_STOPPED,
 }
-_TABLE: Final[dict[tuple[str, bool], tuple[str, _Events]]] = {
-    ("none", True): ("LIVE_RESUMED", _RESUMED),
-    ("none", False): ("WAITING_FOR_YOU", _FAILED),
-    ("WAIT", True): ("UPDATE_HOLD", ()),
-    ("WAIT", False): ("UPDATE_HOLD", ()),
-    ("PREDICATE", True): ("LIVE_RESUMED", _RESUMED),
-    ("PREDICATE", False): ("WAITING_FOR_YOU", _FAILED),
-    ("HUMAN", True): ("WAITING_FOR_YOU", _HOLD_HUMAN),
-    ("HUMAN", False): ("WAITING_FOR_YOU", _FAILED + _HOLD_HUMAN),
+# What WAITING_FOR_YOU shows: the decision's non-HUMAN blocks and its pending HUMAN-only stops,
+# the same on every hold path (the WAIT/UPDATE_HOLD rows included).
+_NO_REASONS: Final[_Reasons] = ((), ())
+_BLOCKED_REASONS: Final[_Reasons] = (
+    (ResumeBlock.CLOCK, ResumeBlock.KEY),
+    (HumanResumeKind.STOP_LIVE, HumanResumeKind.LIQUIDATION),
+)
+_TABLE: Final[dict[tuple[str, bool], tuple[str, _Events, _Reasons]]] = {
+    ("none", True): ("LIVE_RESUMED", _RESUMED, _NO_REASONS),
+    ("none", False): ("WAITING_FOR_YOU", _FAILED, _BLOCKED_REASONS),
+    ("WAIT", True): ("UPDATE_HOLD", (), _NO_REASONS),
+    ("WAIT", False): ("UPDATE_HOLD", (), _BLOCKED_REASONS),
+    ("PREDICATE", True): ("LIVE_RESUMED", _RESUMED, _NO_REASONS),
+    ("PREDICATE", False): ("WAITING_FOR_YOU", _FAILED, _BLOCKED_REASONS),
+    ("HUMAN", True): ("WAITING_FOR_YOU", _HOLD_HUMAN, _NO_REASONS),
+    ("HUMAN", False): ("WAITING_FOR_YOU", _FAILED + _HOLD_HUMAN, _BLOCKED_REASONS),
+}
+# The outage dimension: its expected outage_id and its RECOVERY_DONE. An unrecovered record keeps
+# the identity of its window; only RESTART_UNKNOWN has no outage_id.
+_OUTAGES: Final[dict[str, tuple[str | None, _Events]]] = {
+    "outage": (_OUTAGE_ID, _DONE),
+    "unrecovered": (_OUTAGE_ID, ()),
+    "unknown": (None, ()),
 }
 
 
+def _names(rows: tuple[ResumeBlock, ...] | tuple[HumanResumeKind, ...]) -> str:
+    return ".".join(row.value for row in rows)
+
+
 def _check_case(ns: Namespace, hold: str, allowed: bool, outage: str) -> str | None:
-    state, events = _TABLE[hold, allowed]
-    expected = (_DONE if outage == "outage" else ()) + events
+    state, events, (blocks, stops) = _TABLE[hold, allowed]
+    outage_id, done = _OUTAGES[outage]
+    expected = done + events
     try:
         actual = _compose(ns, _outage(ns, outage), _ALLOWED if allowed else _BLOCKED, _HOLDS[hold])
     except (ValueError, TypeError) as error:
@@ -266,13 +288,17 @@ def _check_case(ns: Namespace, hold: str, allowed: bool, outage: str) -> str | N
     due = _NOW + _SIX_H if state == "WAITING_FOR_YOU" else None
     if actual.hold_path is not path or actual.next_urgent_due_utc_ms != due:
         return f"hold {actual.hold_path} next {actual.next_urgent_due_utc_ms}"
+    if actual.blocks != blocks or actual.human_stops != stops:
+        return f"blocks [{_names(actual.blocks)}] stops [{_names(actual.human_stops)}]"
+    if actual.outage_id != outage_id:
+        return f"outage_id {actual.outage_id}"
     return None
 
 
 def _check_truth_table(ns: Namespace) -> dict[str, str]:
     faults: dict[str, str] = {}
     for hold, allowed in _TABLE:
-        for outage in ("outage", "unknown"):
+        for outage in _OUTAGES:
             fault = _check_case(ns, hold, allowed, outage)
             if fault is not None:
                 verdict = "allowed" if allowed else "blocked"
@@ -282,7 +308,25 @@ def _check_truth_table(ns: Namespace) -> dict[str, str]:
 
 def test_truth_table_over_hold_path_decision_and_outage() -> None:
     assert len(_TABLE) == 8
+    assert tuple(_OUTAGES) == ("outage", "unrecovered", "unknown")
     assert _check_truth_table(_ORIGINAL) == {}
+
+
+def test_an_unrecovered_record_keeps_its_outage_id_without_recovery_done() -> None:
+    """The outage dimension reaches its subject: an unrecovered record is not RESTART_UNKNOWN."""
+    for decision in (_ALLOWED, _BLOCKED):
+        outcome = compose_resume_outcome(
+            outage=_UNRECOVERED,
+            decision=decision,
+            hold=None,
+            now_utc_ms=_NOW,
+            last_urgent_utc_ms=None,
+            include_amounts=False,
+        )
+        assert outcome.outage_id == _OUTAGE_ID
+        assert outcome.intents
+        assert all(intent.event is not EventKind.RECOVERY_DONE for intent in outcome.intents)
+        assert all(intent.fields["outage_id"] == _OUTAGE_ID for intent in outcome.intents)
 
 
 _PREDICATE_ANCHOR: Final = "if path is None or path is ResumePath.PREDICATE:"
@@ -302,11 +346,29 @@ _NO_RESUME_GUARD: Final = (
     "if waiting_reason or self.hold_path not in _RESUMING_PATHS:",
     "if False:",
 )
+_NO_BLOCKS: Final = ("blocks=_blocks(checked),", "blocks=(),")
+_NO_HUMAN_STOPS: Final = ("human_stops=checked.human_trips,", "human_stops=(),")
+_UNRECOVERED_LOSES_ID: Final = (
+    "outage_id=None if record is None else outage_identity(record),",
+    "outage_id=None if record is None or record.recovered_ms is None"
+    " else outage_identity(record),",
+)
 
 
 def _both(case: str, fault: str) -> dict[str, str]:
-    """The expected fault of one hold/decision case, with an outage record and without one."""
-    return {f"{case}/outage": fault, f"{case}/unknown": fault}
+    """The expected fault of one hold/decision case under every outage of ``_OUTAGES``."""
+    return {f"{case}/{outage}": fault for outage in _OUTAGES}
+
+
+def _every_row(outage: str, fault: str) -> dict[str, str]:
+    """The expected fault of every hold/decision case under one outage."""
+    rows = ((hold, "allowed" if allowed else "blocked") for hold, allowed in _TABLE)
+    return {f"{hold}/{verdict}/{outage}": fault for hold, verdict in rows}
+
+
+def _every_blocked(fault: str) -> dict[str, str]:
+    """The expected fault of every blocked case (every hold path, every outage)."""
+    return {key: fault for hold in _HOLDS for key in _both(f"{hold}/blocked", fault)}
 
 
 _REFUSED_RESUME: Final = f"refused: {_RESUME_GUARD}"
@@ -345,6 +407,26 @@ def test_a_blocked_decision_resumed_is_red() -> None:
         **_both("none/blocked", "LIVE_RESUMED"),
         **_both("PREDICATE/blocked", "LIVE_RESUMED"),
     }
+
+
+def test_dropped_blocks_are_red() -> None:
+    """WAITING_FOR_YOU shows its reason: the pending HUMAN stops alone satisfy the outcome guard,
+    so only the truth table's blocks column refuses an outcome without its non-HUMAN reasons."""
+    faults = _check_truth_table(_mutant(_NO_BLOCKS))
+    assert faults == _every_blocked("blocks [] stops [STOP_LIVE.LIQUIDATION]")
+
+
+def test_dropped_human_stops_are_red() -> None:
+    """The non-HUMAN blocks alone satisfy the outcome guard, so only the truth table's stops
+    column refuses an outcome without its pending HUMAN-only stops."""
+    faults = _check_truth_table(_mutant(_NO_HUMAN_STOPS))
+    assert faults == _every_blocked("blocks [CLOCK.KEY] stops []")
+
+
+def test_an_unrecovered_record_losing_its_outage_id_is_red() -> None:
+    """No RECOVERY_DONE ties an unrecovered outcome to its outage_id; the truth table does."""
+    faults = _check_truth_table(_mutant(_UNRECOVERED_LOSES_ID))
+    assert faults == _every_row("unrecovered", "outage_id None")
 
 
 @pytest.mark.parametrize("hold", [_HUMAN_STOPPED, _STUCK_SAFE, record_human_stop(_ROLLED_BACK)])

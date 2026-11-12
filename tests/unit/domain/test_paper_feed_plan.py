@@ -234,6 +234,7 @@ def test_closing_the_last_position_unsubscribes_its_streams() -> None:
     diff = plan_diff(before, after)
     assert diff.subscribe == ()
     assert diff.unsubscribe == (("BTCUSDT", DEPTH), ("BTCUSDT", AGG))
+    assert not diff.is_empty
 
 
 def test_order_closed_while_position_stays_open_changes_nothing() -> None:
@@ -252,6 +253,7 @@ def test_full_lifecycle_open_then_close() -> None:
     assert plan_diff(opened, filled).is_empty
     assert plan_diff(filled, closed).unsubscribe == (("SOLUSDT", DEPTH), ("SOLUSDT", AGG))
     assert plan_diff(filled, closed).subscribe == ()
+    assert not plan_diff(filled, closed).is_empty
 
 
 def test_swap_of_symbols_both_subscribes_and_unsubscribes() -> None:

@@ -15,9 +15,11 @@ the caller's decision time (``TimedRollbackDecision``). Every change in the wind
 ``changes`` with what changed (its typed scope payload, proposal and before/after hashes). A change
 that took effect lands in the learning sections by two closed, total tables (by ChangeKind and by
 ReasonCode); a PROPOSE or STAGE_* row took no effect, so it is listed in ``changes`` only, whatever
-its reason (``NO_EFFECT_KINDS``). A rollback decision is listed when any of its triggers FIRED,
-whatever that trigger targets (RB5-RB7 roll back other changes, RB10 pauses the probation clock),
-or when a fact was MISSING, so neither an acting trigger nor an absent fact reads as all clear.
+its reason (``NO_EFFECT_KINDS``), and an EXPIRE row is the L7 symbol-throttle release, filed by its
+kind alone (``KIND_DECIDES``), so its SYMBOL_THROTTLE reason never files the release as a
+degradation. A rollback decision is listed when any of its triggers FIRED, whatever that trigger
+targets (RB5-RB7 roll back other changes, RB10 pauses the probation clock), or when a fact was
+MISSING, so neither an acting trigger nor an absent fact reads as all clear.
 Every list has a canonical order (time, then identity), so the input order never changes the
 report bytes. A report is DATA: it publishes, schedules, persists and authenticates nothing; the
 Core ReportBuilder owns the clock, the tables and delivery.
@@ -94,22 +96,31 @@ KIND_SECTIONS: Final[Mapping[ChangeKind, frozenset[LearningSection]]] = MappingP
         ChangeKind.SAFE_CLEAR: frozenset({_R.FREEZES}),
         ChangeKind.PIN: _NONE,
         ChangeKind.UNPIN: _NONE,
-        ChangeKind.EXPIRE: frozenset({_R.DEGRADATIONS}),
+        ChangeKind.EXPIRE: frozenset({_R.PROMOTIONS}),
     }
 )
 """Closed and total over ChangeKind (a test pins that); an empty set means 'changes' only.
 
-PLAN 5.4 (rule-state machine): every move down (THROTTLE, OFF, DEMOTE, RETIRE) is a degradation
-and every way back is a promotion, so a reader sees each degradation's recovery: RECOVER is
-THROTTLED to ACTIVE or OFF to PROBATION (with RECOVERY_PROBATION below), PROBATION to ACTIVE is
-PROBATION_PASSED. EXPIRE ends a learned item's standing at the end of its term (the LE11 lesson
-ladder's EXPIRED, unobserved for 180 days), so it is a degradation."""
+Every move down (THROTTLE, OFF, DEMOTE, RETIRE) is a degradation and every way back is a
+promotion, so a reader sees each degradation's recovery. PLAN 5.4 (rule-state machine, L5):
+RECOVER is THROTTLED to ACTIVE or OFF to PROBATION (with RECOVERY_PROBATION below), PROBATION to
+ACTIVE is PROBATION_PASSED. EXPIRE is the L7 SYMBOL_THROTTLE release: PLAN table 3.1 L7 gives its
+LOOSEN as 'expiry only (no learned release)', 5.3 'at most 14 days, expiry only' and the LE6 tests
+'symbol throttle expiry only'; an expired throttle is m_symbol 1 (learn_adapt._symbol_in_force).
+So EXPIRE is the way back from the L7 degradation, a promotion. It is no lesson state: the LE11
+lesson ladder's EXPIRED is learn_memory.LessonState and never a ChangeRecord."""
 
 NO_EFFECT_KINDS: Final[frozenset[ChangeKind]] = frozenset(
     {ChangeKind.PROPOSE, ChangeKind.STAGE_ENTER, ChangeKind.STAGE_PASS, ChangeKind.STAGE_FAIL}
 )
 """Kinds that take no effect: their rows go to 'changes' only, whatever their reason, so a failed
 or pending stage with a promoting (or rolling back, or degrading) reason is never filed as one."""
+
+KIND_DECIDES: Final[frozenset[ChangeKind]] = frozenset({ChangeKind.EXPIRE})
+"""Kinds whose section their kind alone decides, whatever their reason. An L7 release carries the
+L7 reason SYMBOL_THROTTLE, which files the throttle itself as a degradation; without this override
+the union would list the release as a degradation too, and the L7 degradation would show no
+recovery."""
 
 REASON_SECTIONS: Final[Mapping[ReasonCode, frozenset[LearningSection]]] = MappingProxyType(
     {
@@ -146,13 +157,16 @@ REASON_SECTIONS: Final[Mapping[ReasonCode, frozenset[LearningSection]]] = Mappin
         ReasonCode.SAFE_HOLD: frozenset({_R.FREEZES}),
     }
 )
-"""Closed and total over ReasonCode (a test pins that). PLAN 5.4: RECOVERY_PROBATION (OFF to
-PROBATION) and REGIME_UP (the way back from REGIME_DOWN) are promotions."""
+"""Closed and total over ReasonCode (a test pins that). RECOVERY_PROBATION (PLAN 5.4, OFF to
+PROBATION) and REGIME_UP (PLAN table 3.1 L6, up one level, the way back from REGIME_DOWN) are
+promotions."""
 
 
 def _sections(kind: ChangeKind, reason: ReasonCode) -> frozenset[LearningSection]:
     if kind in NO_EFFECT_KINDS:
         return _NONE
+    if kind in KIND_DECIDES:
+        return KIND_SECTIONS[kind]
     return KIND_SECTIONS[kind] | REASON_SECTIONS[reason]
 
 

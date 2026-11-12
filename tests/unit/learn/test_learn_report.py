@@ -39,6 +39,7 @@ from trader_domain.learn_adapt import (
 )
 from trader_domain.learn_report import (
     DAY_NS,
+    KIND_DECIDES,
     KIND_SECTIONS,
     NO_EFFECT_KINDS,
     REASON_SECTIONS,
@@ -339,7 +340,8 @@ SPECS: Final[dict[str, Spec]] = {
         },
     ),
 }
-"""Change "7" lies at the end of both windows (excluded); "6" and "8" are in the week only."""
+"""Change "7" lies at the end of both windows (excluded); "6" and "8" are in the week only. "B" is
+the L7 SYMBOL_THROTTLE release at expiry (PLAN table 3.1 L7: 'expiry only'), with the L7 reason."""
 
 
 def hashes(digit: str) -> tuple[str, str]:
@@ -634,8 +636,8 @@ def expected_daily() -> dict[str, object]:
             "quarantine": quarantine_rows,
         },
         "freezes": rows("2"),
-        "promotions": rows("3", "A", "C"),
-        "degradations": rows("4", "B"),
+        "promotions": rows("3", "A", "B", "C"),
+        "degradations": rows("4"),
     }
 
 
@@ -652,8 +654,8 @@ def expected_weekly() -> dict[str, object]:
             "quarantine": quarantine_rows,
         },
         "freezes": rows("2"),
-        "promotions": rows("3", "A", "C"),
-        "degradations": rows("8", "4", "B"),
+        "promotions": rows("3", "A", "B", "C"),
+        "degradations": rows("8", "4"),
     }
 
 
@@ -719,16 +721,20 @@ def test_the_section_tables_are_total_and_closed() -> None:
     used = set().union(*KIND_SECTIONS.values(), *REASON_SECTIONS.values())
     assert used == set(LearningSection)
     assert all(not KIND_SECTIONS[kind] for kind in NO_EFFECT_KINDS)
+    assert all(KIND_SECTIONS[kind] for kind in KIND_DECIDES)
+    assert not NO_EFFECT_KINDS & KIND_DECIDES
 
 
 def test_the_section_tables_are_the_plan_reading() -> None:
-    """PLAN 5.4: each move down is a degradation and each way back a promotion."""
+    """Each move down is a degradation and each way back a promotion: PLAN 5.4 for the L5 states,
+    table 3.1 L6 for REGIME_UP and table 3.1 L7 ('expiry only') for EXPIRE, the L7 release."""
     assert set(NO_EFFECT_KINDS) == {
         ChangeKind.PROPOSE,
         ChangeKind.STAGE_ENTER,
         ChangeKind.STAGE_PASS,
         ChangeKind.STAGE_FAIL,
     }
+    assert set(KIND_DECIDES) == {ChangeKind.EXPIRE}
     assert members(KIND_SECTIONS) == {
         LearningSection.ROLLBACKS: {ChangeKind.ROLLBACK, ChangeKind.UNDO, ChangeKind.RESTORE},
         LearningSection.FREEZES: {
@@ -737,13 +743,12 @@ def test_the_section_tables_are_the_plan_reading() -> None:
             ChangeKind.SAFE_HOLD,
             ChangeKind.SAFE_CLEAR,
         },
-        LearningSection.PROMOTIONS: {ChangeKind.RECOVER},
+        LearningSection.PROMOTIONS: {ChangeKind.RECOVER, ChangeKind.EXPIRE},
         LearningSection.DEGRADATIONS: {
             ChangeKind.THROTTLE,
             ChangeKind.OFF,
             ChangeKind.DEMOTE,
             ChangeKind.RETIRE,
-            ChangeKind.EXPIRE,
         },
     }
     assert members(REASON_SECTIONS) == {
@@ -786,7 +791,7 @@ def test_the_section_tables_are_the_plan_reading() -> None:
 # maps to no section, so the named table entry alone decides.
 PLACEMENTS: Final[tuple[tuple[str, ChangeKind, ReasonCode, LearningSection], ...]] = (
     ("KIND_SECTIONS", ChangeKind.RECOVER, ReasonCode.WEIGHT_SNAPSHOT, LearningSection.PROMOTIONS),
-    ("KIND_SECTIONS", ChangeKind.EXPIRE, ReasonCode.WEIGHT_SNAPSHOT, LearningSection.DEGRADATIONS),
+    ("KIND_SECTIONS", ChangeKind.EXPIRE, ReasonCode.WEIGHT_SNAPSHOT, LearningSection.PROMOTIONS),
     (
         "REASON_SECTIONS",
         ChangeKind.EFFECT,
@@ -807,7 +812,7 @@ def check_placed(kind: ChangeKind, reason: ReasonCode, section: LearningSection)
 
 
 @pytest.mark.parametrize(("table", "kind", "reason", "section"), PLACEMENTS, ids=PLACEMENT_IDS)
-def test_plan_5_4_places_each_recovery_and_the_expiry(
+def test_the_plan_places_each_recovery_and_the_symbol_release(
     table: str, kind: ChangeKind, reason: ReasonCode, section: LearningSection
 ) -> None:
     assert table in {"KIND_SECTIONS", "REASON_SECTIONS"}
@@ -861,6 +866,64 @@ def test_the_union_rule_files_it_by_reason(
     monkeypatch.setattr(learn_report, "NO_EFFECT_KINDS", frozenset())
     with pytest.raises(AssertionError):
         check_changes_only(kind, reason)
+
+
+# --- the L7 symbol throttle and its release -----------------------------------------------------
+
+
+def symbol_pair() -> tuple[ChangeRecord, ChangeRecord]:
+    """PLAN table 3.1 L7: a throttle add (m_symbol 1 to 0.5, TIGHTEN) and its release at expiry,
+    fixture "B" (0.5 to 1, LOOSEN). Both carry the L7 reason SYMBOL_THROTTLE."""
+    add = Spec(
+        DAY_START + 5 * HOUR,
+        ChangeKind.EFFECT,
+        ReasonCode.SYMBOL_THROTTLE,
+        LearnLayer.SYMBOL_THROTTLE,
+        Direction.TIGHTEN,
+        SymbolChange(symbol="BTCUSDT", old=D(1), new=D("0.5"), until_ns=DAY_START + 6 * HOUR),
+        {},
+    )
+    return record("E", add), record("B", SPECS["B"])
+
+
+def check_the_release_is_the_throttle_recovery() -> None:
+    add, release = symbol_pair()
+    assert REASON_SECTIONS[ReasonCode.SYMBOL_THROTTLE] == {LearningSection.DEGRADATIONS}
+    assert sections_of(add) == {LearningSection.DEGRADATIONS}
+    assert sections_of(release) == {LearningSection.PROMOTIONS}
+    report = build_daily_report(at_ns=AT, changes=(release, add))
+    assert ids(report.changes) == ["E", "B"]
+    assert ids(report.degradations) == ["E"]
+    assert ids(report.promotions) == ["B"]
+    assert report.freezes == report.rollbacks.changes == ()
+
+
+def test_the_symbol_release_is_the_recovery_of_its_throttle() -> None:
+    check_the_release_is_the_throttle_recovery()
+
+
+def test_the_reason_union_files_the_release_as_a_degradation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mutant: without the kind override the SYMBOL_THROTTLE reason is unioned in, so the release
+    is listed as a degradation as well and the L7 degradation shows no clean recovery."""
+    monkeypatch.setattr(learn_report, "KIND_DECIDES", frozenset())
+    with pytest.raises(AssertionError):
+        check_the_release_is_the_throttle_recovery()
+    with pytest.raises(AssertionError):
+        check_golden(daily(), expected_daily())
+
+
+def test_the_expiry_as_a_degradation_turns_red(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mutant: the reading of r4c's first commit (96678d782): EXPIRE filed as a degradation."""
+    misread = MappingProxyType(
+        {**KIND_SECTIONS, ChangeKind.EXPIRE: frozenset({LearningSection.DEGRADATIONS})}
+    )
+    monkeypatch.setattr(learn_report, "KIND_SECTIONS", misread)
+    with pytest.raises(AssertionError):
+        check_the_release_is_the_throttle_recovery()
+    with pytest.raises(AssertionError):
+        check_golden(weekly(), expected_weekly())
 
 
 def test_a_change_lands_in_every_section_its_tables_name() -> None:

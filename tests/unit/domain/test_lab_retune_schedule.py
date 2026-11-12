@@ -352,12 +352,9 @@ def test_a_never_run_lineage_is_due_on_trades_only() -> None:
         due=False, reason=RetuneReason.NOT_ENOUGH, slot_start_ns=SLOT_NS
     )
     # the adjacent value: a known run 30 days before the slot start turns the same 99 trades due
-    assert _due(WEDNESDAY_NS, SLOT_NS - 30 * NS_PER_DAY, 99).reason is (
-        RetuneReason.QUIET_DAYS
-    )
-    assert _due(WEDNESDAY_NS, SLOT_NS - 30 * NS_PER_DAY + 1, 99).reason is (
-        RetuneReason.NOT_ENOUGH
-    )
+    run_30 = SLOT_NS - 30 * NS_PER_DAY
+    assert _due(WEDNESDAY_NS, run_30, 99).reason is RetuneReason.QUIET_DAYS
+    assert _due(WEDNESDAY_NS, run_30 + 1, 99).reason is RetuneReason.NOT_ENOUGH
 
 
 def test_before_the_first_slot_of_the_grid_nothing_is_due_without_a_throttle() -> None:

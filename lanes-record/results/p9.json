@@ -814,5 +814,41 @@
    "The x86 focused leg the pre-gate prints (tests/architecture plus tests/unit/brain/test_readviews.py via run_with_receipt from a detached worktree) and the router legs were not run: this task does not allow Docker or the router.",
    "Note for the coordinator: worktree wf_d02b348a-16c-10 still has claude/p09-read-views-r2a checked out at the old head 7dcbad2c. It is now behind origin by 1 commit."
   ]
+ },
+ "review:p09:r2:p09-debate-engine-r2c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "src/trader/agent/brain/debate.py",
+    "issue": "A seat that has already hopped still accepts a late answer from the provider it left. `_Board.failed` only looks at `now_ms > deadline` when no answer exists; once an answer to the old call arrives, that call counts as not failed. `_Board.latest()` then keeps both the old provider's answer and the hop target's answer, each as its own seat. I measured this with a probe script (scratchpad probe_debate.py) on head faaa142eb, using the step() contract as written ('every answer received so far'). (1) FINAL claude stays silent past its deadline, the engine hops to codex and codex answers. claude's answer then arrives before the next step. `step` raises ValueError 'two FINAL answers count in one discussion' from decide_quorum, so the engine crashes instead of ending. (2) BULL agy stays silent, the engine hops to grok and grok answers. agy's late answer arrives. The outcome then holds two BULL votes (agy and grok) for one seat. The same path lets a hopped RISK answer act as the second-family 'relief' that lifts a BLOCKING veto, which changes the decision. No test sends an answer after its hop (`_hops_to_the_next_brain` only uses SILENT and never delivers the late answer).",
+    "fix": "Once a later call of the same (round, role) has been issued, treat every earlier call of that seat as failed and ignore its answer. Do this in `failed`/`seat`, and make `latest()`/`counted_in` read only the answer `seat()` selected. Or refuse such answers with a clear ValueError, and say in the step contract that the runner drops them. Add tests that deliver a late answer after a hop for FINAL, BULL and RISK, each with a mutant (no supersession) that turns the test RED."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/debate.py",
+    "issue": "A round-2 ABSTAIN leaves the engine inconsistent with its own docstring. Measured: when RISK revises to ABSTAIN in round 2, the engine still issues the FINAL call (210 s of a paid subscription call) and then ends NO_DECISION AI_UNAVAILABLE. The docstring says a discussion without a counted RISK ends 'without calling the later roles'. FINAL's material also quotes RISK's round-1 answer, because quote_peers keeps the latest COUNTED round. The outcome instead treats the round-2 ABSTAIN as the seat's latest usable answer, so RISK is absent. The moderator is shown a RISK opinion that the decision then discards. The same happens when both BULL and BEAR abstain in round 2. The author marked this ABSTAIN reading as their own, beyond the plan, and nothing pins it down.",
+    "fix": "Pick one rule and apply it in both the material and the outcome. Either (a) a round-2 ABSTAIN does not replace a counted round-1 answer: `latest()` keeps the latest COUNTED answer, which matches quote_peers. Or (b) the ABSTAIN withdraws the answer: re-run the early AI_UNAVAILABLE checks after the round-2 stage, before FINAL is called, and leave the withdrawn answer out of FINAL's material. Test the chosen rule, with a mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/debate.py",
+    "issue": "FINAL can lose a fallback hop. RoleRouting.chain already cuts the chain to 1+MAX_HOPS before `_apart_from_risk` filters out the RISK family. With default routing and agy holding RISK, FINAL is tried only on claude and codex. grok is READY and of a different family, but it is never tried, and the discussion ends AI_UNAVAILABLE (measured). The author disclosed this. The result is still within 'at most 2 hops', but availability is lower than necessary.",
+    "fix": "Filter the RISK family before the cap: take the eligible ordered FINAL providers, then remove the RISK families, then cap at 1+MAX_HOPS. This needs a small public routing helper, which is another owner's file, so ask for it in HANDOFF. Otherwise record the 1-hop FINAL as an accepted limitation in the plan evidence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_debate.py",
+    "issue": "Every Episode in the tests has plan=None. As a result: (1) the round-1 blindness check `blind.plan is None` passes trivially; (2) no test shows the engine passing the candidate plan to RISK round 1 and FINAL; (3) Episode's refusal of a plan on the other side is never tested.",
+    "fix": "Build a CandidatePlan with discussion.candidate_plan in at least one engine test. Assert that the plan is absent from BULL/BEAR round 1 and round 2 and present for RISK round 1 and FINAL. Add a refusal test for a plan on the other side."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/debate.py",
+    "issue": "The engine has no answer receipt time. A step run after t0_next+300 s ends LATE even when the FINAL answer arrived before the deadline: `_late_strictly_after_the_deadline` asserts exactly that. Round-2 revisions are also sent to a provider that may have left READY since round 1. Both are design choices that the step contract does not spell out for the runner.",
+    "fix": "State in step()'s docstring that the runner must step as soon as each answer arrives, and must drop answers received after their call's deadline. Or take received_ms per answer, as DiscussionState.accepts does. Say explicitly whether a round-2 call goes to a provider that is no longer READY."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader -> C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d02b348a-16c-16\\src\\trader\\__init__.py (head faaa142eb). tests/unit/brain/test_debate.py: 44 passed in 6.79s. The pre-gate (--base 4d99736c9) reports PREGATE GREEN (static). Its affected set is tests/architecture plus tests/unit/brain/test_debate.py. Host run of tests/architecture: NOT QUALIFIED. The first attempt (-x) stopped at the first error, a basetemp PermissionError [WinError 5] in test_ctl_risk_scope (31 passed, 1 error). The second attempt was cut off by its 550 s timeout at about 70%; it produced many E (errors, not failures) and the output was cut before any error text was printed. The cause of those errors was not measured. The focused x86 leg still has to run with a receipt in a detached worktree. A probe script (scratchpad probe_debate.py, not committed) confirmed: the late-FINAL-after-hop ValueError, the two BULL votes after a late answer, FINAL still called after a round-2 RISK ABSTAIN, and FINAL tried only on claude and codex."
  }
 }

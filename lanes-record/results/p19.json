@@ -740,6 +740,36 @@
   ],
   "tests_rerun": "Checked out origin/claude/p19-alive-loop-r2a at b01256717a85a4f70f75f30b751a1951eed4c43d. Import-origin proof: trader is imported from <worktree>/src/trader/__init__.py. Ran pytest on test_alive_loop.py, test_restart.py and test_alive.py. With the scratchpad --basetemp: 44 passed, 20 skipped (POSIX-only), 8 setup errors. All 8 were WinError 5 from mkdir of the basetemp, an environment fault that also hit tests in test_alive.py, which this branch does not change. Rerun with sandbox disabled and the default temp root: 52 passed, 20 skipped, 0 failed. That includes all four controls and all four mutants turning RED for their intended reasons: sleeps-before-first-write fails the event-order assertion; swallows-write-errors fails with pytest DID NOT RAISE; glue-swaps-clocks raises ClockJumpError; window-for-None fails the RESTART_UNKNOWN identity assertion. Pre-gate against base ed9db45f8: GREEN (static); affected set is tests/architecture and tests/unit/sys/power/test_alive_loop.py. The focused receipt leg was not run (Docker is out of scope). The default-temp run left a pytest-of-NSDAA folder in the worktree; I removed it, and the worktree is clean. Behaviour checked against restart.py and alive.py: None reaches classify_restart and returns RESTART_UNKNOWN with the current boot id and stamps still validated; refusals pass through unchanged; the first write happens before the first pause; a write error is re-raised with no retry; stop ends the pause at once. The synchronous write on the event loop matches the existing app._pulse pattern. Scope: only the two owned new files."
  },
+ "review:p19:r2:p19-resume-gap-r2c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "gap_span ends coverage at the 1m bar that holds end_ms + precision_ms, and end_ms is this process's start. When S13 runs (soon after restart) that bar, and usually the one holding end_ms too, is still forming. KlinePage and MarkPriceKlinePage carry closed bars only (MarkPriceKlinePage refuses any bar not closed at the clock cut), so gap_coverage returns False and every plan becomes UNKNOWN, then INVALIDATED_IN_GAP. This happens even after a 30 s restart if the check runs less than about 70 s after start. It fails safe, but it can quietly defeat the reload rule for short gaps. Nothing in the module tells the caller when the gap can first be checked. Also, OutageWindow's own docstring says precision covers only the start uncertainty, so widening the end is the slice's choice and has no stated reason.",
+    "fix": "Expose the earliest exchange time at which coverage is possible (last_open_ms + MINUTE_MS plus the closed-bar uncertainty), for example as a GapSpan property, and document that the caller must wait until then before reading. Optionally record why the end is widened."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "gap_invalidation does not check that per_bar_crossed covers the gap. With coverage_ok=True, per_bar_crossed=(False,) returns NOT_CROSSED for a 6-bar gap, so a caller that drops crossing results for some bars (or for one of the two series) gets NOT_CROSSED. The dropped-bar mutant is controlled only at the coverage level.",
+    "fix": "Take the expected bar count (or the GapSpan) and return UNKNOWN when len(per_bar_crossed) != span.bars per series, with a control and a mutant that drops one crossing result."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "gap_coverage does not tie the evidence to a request. A MarkPriceKlinePage's symbol, venue and end_ms are never compared with the GapKlineRequest, and a KlineBar tuple has no symbol, so another symbol's page or bars can prove coverage. The LAST_PRICE and MARK_PRICE series are also not distinguished.",
+    "fix": "Have gap_coverage take the GapKlineRequest and check page.symbol, interval and request kind (the KlinePage/MarkPriceKlinePage type) against it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "restart_actions takes gap_s as a free int that is not derived from the OutageWindow. The rounding from duration_ms (and whether precision_ms counts) is left to the caller: 900.9 s floored to 900 would keep the plans, and 120.9 s floored to 120 would keep the armings.",
+    "fix": "Derive gap_s from the window inside the module (for example ceil((duration_ms + precision_ms) / 1000)) or document the required conservative rounding, and add a boundary control."
+   }
+  ],
+  "tests_rerun": "Import origin: trader.__file__ is C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_62d2dfa6-c5b-12\\src\\trader\\__init__.py, so imports come from this worktree. HEAD is 58db3c1fe as expected. tests/unit/domain/test_resume_gap.py plus test_resume_model.py: 163 passed. tests/architecture together with them on the Windows host: 3 failed, 1437 passed, 131 errors. Two causes, neither touching the diff: (a) test_venue_static binance-mapping failures that import fcntl, a Linux-only module (writer_lock.py, safebox gate server.py); (b) tmp_path setup errors, PermissionError [WinError 5] when creating basetemp, which reproduces under every basetemp location tried, including AppData/Local/Temp. ruff check, ruff format --check and mypy on the three changed files: clean. Pre-gate: the first attempt was RED only because my concurrent architecture run left transient tmp* dirs in the tree. The rerun on a clean tree was PREGATE GREEN (static), affected set [tests/architecture, test_resume_gap.py, test_resume_model.py]. The architecture leg still needs its Linux run via run_with_receipt from a detached worktree."
+ },
  "review:p19:r2:p19-crash-log-r2b": {
   "verdict": "FINDINGS",
   "findings": [

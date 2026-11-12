@@ -1034,6 +1034,30 @@
    "The tests/architecture failures on this Windows host need attention: 3 are confirmed to exist on base 8d87c81 without this slice (labdata contract, archive_paths branch, positions/manager PLN-5); 3 were not re-checked against the base; the ctl_risk_scope failure passes when run alone. The 130 basetemp PermissionError setup errors are host-side. None of them involve fill_model, but they will show up in any whole-architecture leg."
   ]
  },
+ "rereview:p12:r2:p12-importer-r2b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture (lane-level, not in this diff)",
+    "issue": "6 architecture tests fail at 34b9720ec: test_import_contracts phase_5 and phase_10 frontier ('trader.labdata' not covered), test_import_contracts_sb AR-SB-03 (extra 'trader.labdata', 'trader.positions'), test_plans_static guardrails, and test_venue_static binary-branch plus binance mapping (archive_paths.py:107, market_render_observe _REST_HOST). The same 6 tests were run on base 8d87c81bc and fail identically, so this slice inherits them and does not cause them. The 130 errors are host PermissionError/tempdir setup errors on --basetemp in this sandbox, not product failures.",
+    "fix": "Out of scope for this slice. Before the lane merges to main, the lane owner registers trader.labdata in the phase-5/10 frontier and AR-SB-03 contracts and resolves the inherited plan/venue static REDs."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/importer.py",
+    "issue": "Pause signals are checked before plan membership (lines 358-361). An untyped or stray file gets a PAUSED outcome while an alarm is raised: relative_path '<untyped>' or the stray path, and the probe confirmed Ref accepts '<untyped>'. Nothing is fetched or written, so the effect is benign. The ordering still lets a non-plan path appear in a typed outcome.",
+    "fix": "Optional: check membership (self._approved.require) before the pause check, or have the pause outcome use only planned paths."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/importer.py",
+    "issue": "Only ValueError from the injected parse_rows is mapped to ROWS_INVALID (line 382). A TypeError or KeyError from the parser adapter escapes untyped. This matches the documented RowParser contract ('raises ValueError'), so it is not wrong.",
+    "fix": "Optional: document it in the composition-root adapter, or keep as is."
+   }
+  ],
+  "tests_rerun": "Import origin: trader.__file__ points into the worktree (wf_fa724d37-ce8-16/src). tests/unit/lab/test_importer.py and test_import_plan.py: 64 passed. tests/architecture: 6 failed, 1177 passed, 130 errors. The 6 failures also fail on base 8d87c81bc (rerun there by checking out base in the same worktree, then returned to 34b9720ec, clean). The 130 errors are sandbox tmpdir PermissionError. Pre-gate --base 8d87c81bc: PREGATE GREEN (static), affected set [tests/architecture, tests/unit/lab/test_importer.py]. Local mutant: narrowing the encoding try's except ValueError to ZeroDivisionError turned both parametrizations of test_rows_off_the_target_price_scale_are_a_typed_rows_refusal RED (2 failed, 49 passed); the file was restored afterwards, with no commits or pushes."
+ },
  "rereview:p12:r2:p12-fill-model-r2a": {
   "verdict": "CLEAN",
   "findings": [

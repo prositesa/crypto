@@ -608,5 +608,35 @@
    "tests/architecture could not be qualified on the Windows host: fcntl is Linux-only, and the sandbox denies tmp_path basetemp creation under the scratchpad. The focused Docker legs A/B printed by the pre-gate still have to run on Linux and were not run here, as instructed.",
    "Debt carried: n_eff and the e-process inputs wait for LE1 learn_stats (origin/claude/p12-lane), which is not on the lane base."
   ]
+ },
+ "review:p13:r2:p13-paper-evidence-r2c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/paper_evidence.py",
+    "issue": "_mean() is not independent of the ambient decimal context. At line 199, `Decimal(floor) + tag` runs in the thread's current context; only quantize and scaleb get _CONTEXT. A caller whose localcontext has a lower precision therefore gets a different episode mean, so the 'rounded ONCE to 1E-12 half-even' contract is broken and the pure kernel is not deterministic. Measured: mean of [123.456789, 0] is 61.728394500000 at prec 28, 61.728400000000 at prec 6 and 61.700000000000 at prec 3. The tests only run under the default context, so they miss it.",
+    "fix": "Do the addition in the pinned context, for example `_CONTEXT.add(Decimal(floor), tag)`, or wrap the whole _mean in `with localcontext(_CONTEXT)`. Better still, compute the integer half-even rounding directly from the Fraction. Add a test that wraps build_episodes in localcontext(prec=3) and asserts the same exact mean."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_evidence.py",
+    "issue": "The net_r bound check at line 124 uses `abs(self.net_r)`, which rounds to the ambient context precision (28 by default). Decimal('1000000.0000000000000000000000001') is accepted even though its magnitude is above MAX_ABS_NET_R (probe confirmed).",
+    "fix": "Use `self.net_r.copy_abs() > MAX_ABS_NET_R`, which is exact and independent of the context, and add the 34-digit just-over-bound case to the refusal tests."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_evidence.py",
+    "issue": "net_r has no bound on its exponent or digit count. Fraction(Decimal('1E-10000000')) builds a 10**10**7 denominator: one such trade took 13 s in build_episodes, and a larger exponent hangs the kernel indefinitely. The magnitude bound alone does not bound the cost.",
+    "fix": "Refuse a net_r whose exponent is below a pinned floor (for example -28) or whose digit count is above a pinned maximum, and test it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_evidence.py",
+    "issue": "Building the episodes rescans and resorts all groups once per lineage (lines 237-249: `sorted(groups.items())` filtered by owner inside the lineage loop), which costs O(lineages x groups x log groups). MAX_TRADES allows 10M rows, so many lineages make this quadratic.",
+    "fix": "Sort groups once, or bucket groups by lineage while accumulating, then emit the episodes per lineage."
+   }
+  ],
+  "tests_rerun": "The import origin points into the review worktree (src/trader/__init__.py under wf_8c5ca986-6d4-13), and HEAD is 939709c811f2b3a0d904d0cf1f70f82c4896da91 as expected. tests/unit/domain/test_paper_evidence.py: 67 passed. The combined run with tests/architecture reported 3 failed, 1341 passed, 131 errors. I traced these to host conditions, not to this diff. The 3 test_venue_static FAILED cases import modules that reach trader.store.writer_lock, which does `import fcntl`, and that module does not exist on Windows. The test_venue_static ERROR I sampled was a pytest --basetemp PermissionError (WinError 5) at setup and passes when run alone without --basetemp. I did not inspect the other 130 errors one by one. The diff only adds the two owned files, and the architecture checks that scan new L0 files passed. Pre-gate: GREEN (static), affected set [tests/architecture, tests/unit/domain/test_paper_evidence.py]. Probes: the result changes with the ambient decimal precision (MAJOR), a value just over the abs() bound is accepted, and an exponent of -10^7 costs 13 s. The mean, the HYPOTHETICAL exclusion, the book refusal, the key fields, the days convention ((last-first)//EXCHANGE_DAY_MS, the same as paper_readiness._whole_days) and the design_effect(values, clusters) input shape all match the plan and the real contracts. The five required mutants are covered by concrete assertions: HYPOTHETICAL counted, book filter instead of refusal, key without cluster, mean rounding changed, host-clock days."
  }
 }

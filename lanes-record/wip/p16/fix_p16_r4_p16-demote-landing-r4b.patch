@@ -1,0 +1,310 @@
+From 98ccb1767cf5a44e114b299cd130bb4520a84aa9 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:20:01 +0300
+Subject: [PATCH] LE13d r4 fix: a refused LR 8.5 answer lands at the lowest
+ landing of both actions
+
+Review p16 r4 (MAJOR): reading 6 and the stage_demotion, stage_landing and
+demotion_policies_from_values docstrings told the desk to apply PAPER after a
+refusal. Measured cause, read from promo_stage.demotion_target (lines 313-334):
+PAPER returns UNCHANGED for every rung at or below PAPER, while ONE_RUNG moves
+OBSERVE to LAB and PAPER to OBSERVE. A refused answer landed with PAPER
+therefore stayed on PAPER (or OBSERVE) where one healthy DQ trigger lands on
+OBSERVE (or LAB): a refusal landed higher than a healthy trigger (fail-open,
+INV-05). "(PAPER)" in stage_landing could also be read as the stage PAPER,
+an upward move from LAB or OBSERVE.
+
+- New pure refused_landing(current): the lowest landing of every RungAction,
+  i.e. stage_landing(current, a result with one ONE_RUNG and one PAPER row
+  fired). LAB unchanged, OBSERVE to LAB, PAPER to OBSERVE, SHADOW,
+  CONTROLLED_LIVE and FULL_LIVE to PAPER, RETIRED terminal; never upward.
+  stage_landing and refused_landing share one _landing reducer.
+- Reading 6 and the three docstrings rewritten: PAPER stays the register
+  action of a refused stage_demotion or mapping; the version lands with
+  refused_landing(current). A current outside the closed Stage set has no
+  rung: the desk holds every upward move, stops new entries (OFF) and alerts.
+  This amends the slice's plain "(OFF, PAPER)" wording.
+- Tests: REFUSED_LANDINGS rows (mutant 'fail-closed landing =
+  demotion_target(current, PAPER)' turns observe and paper RED), a mutant
+  control computing that r4b landing on its concrete input, an exhaustive
+  stage x fired-action-set property (refusal never above a healthy answer,
+  never above current, equal to the both-fired landing), and the
+  closed-Stage refusal rows.
+
+Host result: static only (ruff format --check and ruff check clean on both
+files). Tests UNRUN-PENDING-LINUX (no test runs on Windows, lesson 82).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_demote.py     |  85 +++++++++++++++++----
+ tests/unit/promo/test_promo_demote.py | 106 ++++++++++++++++++++++++++
+ 2 files changed, 175 insertions(+), 16 deletions(-)
+
+diff --git a/src/trader_domain/promo_demote.py b/src/trader_domain/promo_demote.py
+index 50dfbdada..089d72959 100644
+--- a/src/trader_domain/promo_demote.py
++++ b/src/trader_domain/promo_demote.py
+@@ -65,6 +65,9 @@ persistence window, no clock (LR-27).
+   takes the decided stage with the lowest rung: MOVED when it lies below ``current``, UNCHANGED
+   at ``current`` when it does not (reading 4). RETIRED is RETIRED_TERMINAL; with no fired trigger
+   the version is UNCHANGED at ``current``.
++* ``refused_landing(current)`` is the rung the version lands on when the LR 8.5 answer itself is
++  refused: the lowest landing of both actions, never above the landing of a healthy single
++  trigger and never upward (reading 6).
+ 
+ Readings recorded here (not stated word for word by the owner documents):
+ 
+@@ -111,14 +114,31 @@ Readings recorded here (not stated word for word by the owner documents):
+    that ever had one emergency close and demote it in a loop until it is retired; a narrower
+    count would miss failures. Only an owner decision changes this period.
+ 6. A refusal is never an answer: the desk catches ``DemoteError`` and fails closed with the action
+-   each function's docstring names. A refused ``demotion_decision`` is OFF and a refused
+-   ``stage_demotion`` is PAPER, the strictest action of each table, because a demotion never
+-   waits (LR-27, LR-47). A refused ``stage_landing`` is landed as a refused ``stage_demotion``
+-   (PAPER). A refused ``demotion_policies_from_values`` leaves both tables without a policy, so
+-   both refuse (OFF, PAPER). A refused ``retire_due`` means no upward move and no re-promotion
+-   while demotions still apply; the version is never retired and its demotion count never
+-   cleared on a refusal, and the desk alerts. A refused ``repromotion_allowed`` is no
+-   re-promotion; a refused ``evidence_rows_after`` gives no evidence row.
++   each function's docstring names, and a fail-closed landing never lies above the landing of a
++   healthy single trigger (reading 4, INV-05). A demotion never waits (LR-27, LR-47).
++
++   - A refused ``demotion_decision`` is OFF, the strictest action of plan 5.9.
++   - A refused ``stage_demotion`` records PAPER, the strictest action of LR 8.5, as the register
++     action, but PAPER is not the landing: ``demotion_target(current, PAPER)`` leaves LAB,
++     OBSERVE and PAPER UNCHANGED while one ONE_RUNG trigger moves OBSERVE to LAB and PAPER to
++     OBSERVE, so a refusal landed with PAPER would stay higher than a healthy trigger (review
++     p16 r4). The version lands with ``refused_landing(current)``, the lowest landing of both
++     actions: ``stage_landing(current, r)`` for a result ``r`` with one ONE_RUNG row and one
++     PAPER row fired. LAB stays at LAB, OBSERVE lands on LAB, PAPER on OBSERVE, and SHADOW,
++     CONTROLLED_LIVE and FULL_LIVE on PAPER; RETIRED stays terminal; nothing moves up.
++   - A ``stage_landing`` refused for its ``result`` lands the same way, with
++     ``refused_landing(current)``. A ``stage_landing`` or ``refused_landing`` refused for
++     ``current`` (outside the closed ``Stage`` set) has no rung to land on: the desk holds every
++     upward move, stops new entries of the version (OFF, the strictest action of plan 5.9) and
++     alerts.
++   - A refused ``demotion_policies_from_values`` leaves both tables without a policy, so both
++     refuse: OFF for the size, PAPER in the register and ``refused_landing(current)`` for the
++     rung.
++   - A refused ``retire_due`` means no upward move and no re-promotion while demotions still
++     apply; the version is never retired and its demotion count never cleared on a refusal, and
++     the desk alerts.
++   - A refused ``repromotion_allowed`` is no re-promotion; a refused ``evidence_rows_after``
++     gives no evidence row.
+ 
+ Clock asymmetry. A time after ``now_ns`` (two clocks disagree) is counted as fired by
+ ``demotion_decision`` and ``stage_demotion``: the uncertain reading takes the stricter side. The
+@@ -158,8 +178,8 @@ Owner document: the learning plan of ``.cache/learning-design/PLAN.md`` section
+     ``promo.retire.*`` and ``promo.cooldown_s.after_demotion`` keys).
+ Filled in: Phase 16 (LE13d kernel, 2026-11-12; the LR 8.5 stage table, 2026-11-12; its AAL row
+     on every version, 2026-11-12; the landing, the one mapping reader and the real-fills fact,
+-    2026-11-12). The keys are plain parameters here; the desk that reads ``promo.*`` through the
+-    injected settings binds them (LE13).
++    2026-11-12; the fail-closed landing of a refusal, 2026-11-12). The keys are plain parameters
++    here; the desk that reads ``promo.*`` through the injected settings binds them (LE13).
+ 
+ Pure L0: no I/O, no clock, no randomness; the one project import is the sibling
+ ``trader_domain.promo_stage`` (the rung actions, the stages and ``demotion_target``).
+@@ -196,6 +216,8 @@ _INT64_MAX: Final = 2**63 - 1
+ _PAIR: Final = 2
+ _UNDECIDED_FLOOR: Final = Stage.PAPER
+ """Reading 4: an UNDECIDED_FIRST_LIVE landing lies at or above this rung."""
++_EVERY_RUNG_ACTION: Final = tuple(RungAction)
++"""Reading 6: a refused LR 8.5 answer lands as if every action of the table had fired."""
+ 
+ 
+ class DemotionTrigger(StrEnum):
+@@ -719,8 +741,9 @@ def demotion_policies_from_values(
+     record's domain; actions are ``RungAction`` text. A missing key, a value of another type or a
+     value outside its domain refuses with ``SYS.POLICY_INCOMPLETE`` naming the key (each key in
+     turn, then a hard drawdown fraction below the soft one, reading 2); nothing has a default. On
+-    a refusal both tables have no policy and the desk takes the fail-closed action of both, OFF
+-    and PAPER (reading 6).
++    a refusal both tables have no policy and both refuse: the desk applies OFF for the size,
++    records PAPER in the register and lands the version with ``refused_landing(current)``, never
++    with ``demotion_target(current, PAPER)`` (reading 6).
+     """
+     read: dict[str, object] = {}
+     for field, key in STAGE_POLICY_KEYS.items():
+@@ -765,9 +788,12 @@ def stage_demotion(facts: StageDemotionFacts, policy: StageDemotionPolicy) -> St
+     """LR 8.5: every fired trigger with its rung action and the strictest of them, at once.
+ 
+     The whole policy is read before any fact and every fact is checked before any trigger is
+-    decided, so a missing or bad value refuses even where its trigger would not have fired. On a
+-    refusal the desk applies PAPER, the strictest action of this table: a demotion never waits
+-    (LR-27, LR-47; reading 6). The version lands with ``stage_landing``.
++    decided, so a missing or bad value refuses even where its trigger would not have fired. A
++    result lands with ``stage_landing``. On a refusal the desk records PAPER, the strictest action
++    of this table, in the register and lands the version with ``refused_landing(current)``, the
++    lowest landing of both actions, never with ``demotion_target(current, PAPER)``, which would
++    leave OBSERVE and PAPER above a healthy ONE_RUNG landing: a demotion never waits (LR-27,
++    LR-47; reading 6).
+     """
+     limits = _read_stage_policy(policy)
+     now_ns = _time_ns(facts.now_ns, "now_ns")
+@@ -865,10 +891,37 @@ def stage_landing(current: Stage | str, result: StageDemotion) -> DemotionTarget
+     when it does not. An UNDECIDED_FIRST_LIVE never hides a decided PAPER, and a decided stage
+     above PAPER never hides an UNDECIDED_FIRST_LIVE. ``result.action`` (the register strictness)
+     is not the landing: PAPER is UNCHANGED at OBSERVE and PAPER while ONE_RUNG moves them down.
+-    On a refusal the desk lands the version as for a refused ``stage_demotion`` (PAPER; reading 6).
++    On a refusal for ``result`` the desk lands the version with ``refused_landing(current)``, the
++    lowest landing of both actions; on a refusal for ``current`` there is no rung to land on, and
++    the desk holds every upward move, stops new entries of the version (OFF, the strictest action
++    of plan 5.9) and alerts (reading 6).
+     """
+     here = _stage_of(current, "current")
+     actions = _fired_actions(result)
++    return _landing(here, actions)
++
++
++def refused_landing(current: Stage | str) -> DemotionTarget:
++    """The stage a version at ``current`` lands on when its LR 8.5 answer is refused (reading 6).
++
++    A refused ``stage_demotion``, a ``stage_landing`` refused for its ``result`` or a refused
++    ``demotion_policies_from_values`` gives no fired row to land with. The register records
++    PAPER, the strictest action, but the version lands at the lowest landing of every action of
++    the table: ``stage_landing(current, r)`` for a result ``r`` with one ONE_RUNG row and one
++    PAPER row fired. LAB is UNCHANGED at LAB, OBSERVE MOVED to LAB, PAPER MOVED to OBSERVE, and
++    SHADOW, CONTROLLED_LIVE and FULL_LIVE MOVED to PAPER; RETIRED is RETIRED_TERMINAL. So the
++    landing never lies above the landing of a healthy single trigger and never moves up, which
++    ``demotion_target(current, PAPER)`` alone breaks at OBSERVE and PAPER. ``current`` is parsed
++    through the closed ``Stage`` set: a stage outside it is refused with ``VALUE_INVALID``, and
++    with no rung to land on the desk holds every upward move, stops new entries of the version
++    (OFF, the strictest action of plan 5.9) and alerts.
++    """
++    here = _stage_of(current, "current")
++    return _landing(here, _EVERY_RUNG_ACTION)
++
++
++def _landing(here: Stage, actions: Sequence[RungAction]) -> DemotionTarget:
++    """The landing at ``here`` of the distinct fired ``actions`` (reading 4)."""
+     if here is Stage.RETIRED:
+         return DemotionTarget(DemotionOutcome.RETIRED_TERMINAL, None)
+     if not actions:
+diff --git a/tests/unit/promo/test_promo_demote.py b/tests/unit/promo/test_promo_demote.py
+index a0a02f64e..41c131c9c 100644
+--- a/tests/unit/promo/test_promo_demote.py
++++ b/tests/unit/promo/test_promo_demote.py
+@@ -42,6 +42,7 @@ from trader_domain.promo_demote import (
+     demotion_decision,
+     demotion_policies_from_values,
+     evidence_rows_after,
++    refused_landing,
+     repromotion_allowed,
+     retire_due,
+     stage_demotion,
+@@ -1528,6 +1529,111 @@ def test_the_landing_is_never_above_the_landing_of_any_single_fired_action(
+             assert landing.stage is min(decided, key=rung_index)
+ 
+ 
++# ---- The fail-closed landing of a refusal (review p16 r4, MAJOR) ------------------------------
++
++# Reading 6, written out by hand from LR 8.5 and promo_stage.demotion_target: the landing of a
++# refused LR 8.5 answer, the lowest landing of a ONE_RUNG and a PAPER action at each stage:
++# (id, current, outcome, stage).
++REFUSED_LANDINGS: Final[tuple[tuple[str, str, DemotionOutcome, Stage | None], ...]] = (
++    ("lab", "LAB", UNCHANGED, Stage.LAB),
++    ("observe", "OBSERVE", MOVED, Stage.LAB),
++    ("paper", "PAPER", MOVED, Stage.OBSERVE),
++    ("shadow", "SHADOW", MOVED, Stage.PAPER),
++    ("controlled-live", "CONTROLLED_LIVE", MOVED, Stage.PAPER),
++    ("full-live", "FULL_LIVE", MOVED, Stage.PAPER),
++    ("retired", "RETIRED", TERMINAL, None),
++)
++# Every set of distinct actions a healthy LR 8.5 answer can carry, fired by real facts.
++FIRED_SETS: Final[tuple[tuple[str, dict[str, Any]], ...]] = (
++    ("nothing", {}),
++    ("one-rung", DQ_FIRED),
++    ("paper", PROTECTION_FIRED),
++    ("both", BOTH_FIRED),
++)
++
++
++@pytest.mark.parametrize(
++    ("current", "outcome", "stage"),
++    [row[1:] for row in REFUSED_LANDINGS],
++    ids=[row[0] for row in REFUSED_LANDINGS],
++)
++def test_a_refused_answer_lands_on_the_lowest_landing_of_both_actions(
++    current: str, outcome: DemotionOutcome, stage: Stage | None
++) -> None:
++    """Reading 6. Mutant 'fail-closed landing = demotion_target(current, PAPER)' (the r4b
++    reading 6): ``observe`` and ``paper`` go RED (UNCHANGED at OBSERVE and PAPER). Also RED: the
++    landing taken from ONE_RUNG alone (``controlled-live`` lands on SHADOW, ``full-live`` is
++    undecided), or RETIRED not answered first (UNCHANGED at RETIRED).
++    """
++    assert refused_landing(current) == DemotionTarget(outcome, stage)
++    assert refused_landing(Stage(current)) == DemotionTarget(outcome, stage)
++
++
++@pytest.mark.parametrize("current", ["OBSERVE", "PAPER"])
++def test_the_paper_mutant_lands_a_refusal_above_a_healthy_one_rung_trigger(current: str) -> None:
++    """The mutant control of review p16 r4, run on its concrete input: at OBSERVE and PAPER the
++    fail-closed landing of r4b, ``demotion_target(current, PAPER)``, is UNCHANGED, one rung above
++    the landing of one healthy ONE_RUNG trigger (dq); ``refused_landing`` lies at that healthy
++    landing or below. Mutant: ``refused_landing`` replaced by the r4b landing (the last assertion
++    goes RED).
++    """
++    healthy = stage_landing(current, stage_demotion(replace(STAGE_QUIET, **DQ_FIRED), STAGE_POLICY))
++    assert healthy.outcome is MOVED
++    assert healthy.stage is not None
++    r4b = demotion_target(current, PAPER)
++    assert r4b == DemotionTarget(UNCHANGED, Stage(current))
++    assert r4b.stage is not None
++    assert rung_index(r4b.stage) > rung_index(healthy.stage)
++    landing = refused_landing(current)
++    assert landing.stage is not None
++    assert rung_index(landing.stage) <= rung_index(healthy.stage)
++
++
++@pytest.mark.parametrize(
++    "current", [*RUNGS, Stage.RETIRED], ids=[stage.value for stage in (*RUNGS, Stage.RETIRED)]
++)
++@pytest.mark.parametrize(("name", "change"), FIRED_SETS, ids=[row[0] for row in FIRED_SETS])
++def test_a_refusal_never_lands_above_a_healthy_answer_or_moves_up(
++    current: Stage, name: str, change: dict[str, Any]
++) -> None:
++    """INV-05, over every stage and every set of fired actions: whatever the healthy answer would
++    have been, the fail-closed landing lies at or below its landing (an undecided first-live
++    landing lies at or above PAPER, reading 4) and at or below ``current``; with both actions
++    fired it is that landing. Mutant 'fail-closed landing = demotion_target(current, PAPER)':
++    RED at OBSERVE and PAPER with ``one-rung`` and ``both``. Also RED: the landing taken from
++    ONE_RUNG alone (CONTROLLED_LIVE with ``paper``), or the highest landing of both actions taken
++    (PAPER with ``one-rung``).
++    """
++    healthy = stage_landing(current, stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY))
++    refused = refused_landing(current)
++    if name == "both":
++        assert refused == healthy
++    if current is Stage.RETIRED:
++        assert refused == healthy == DemotionTarget(TERMINAL, None)
++        return
++    assert refused.stage is not None
++    assert rung_index(refused.stage) <= rung_index(current)
++    if healthy.stage is None:
++        assert healthy.outcome is UNDECIDED
++        assert rung_index(refused.stage) <= rung_index(Stage.PAPER)
++    else:
++        assert rung_index(refused.stage) <= rung_index(healthy.stage)
++
++
++@pytest.mark.parametrize(
++    "current", [row[1] for row in _CURRENT_BAD], ids=[row[0] for row in _CURRENT_BAD]
++)
++def test_a_refused_landing_outside_the_closed_stage_set_is_refused(current: Any) -> None:
++    """No rung to land on: the desk holds every upward move, stops new entries (OFF) and alerts
++    (reading 6). Mutant: ``current`` parsed by case-folding, stripping or ``isinstance(str)`` (the
++    ``RungAction.PAPER`` member then lands as the stage PAPER), or not parsed at all (the
++    ``promo_stage`` refusal escapes as a ``StageError``).
++    """
++    with pytest.raises(DemoteError) as caught:
++        refused_landing(current)
++    assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, "current")
++
++
+ # ---- One promo.* mapping for both tables (review p16 r3, MINOR) -------------------------------
+ 
+ # The LR 8.5 keys and the template values as the promo.* mapping holds them (integral Decimal
+-- 
+2.56.0.windows.3
+

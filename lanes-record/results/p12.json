@@ -2047,6 +2047,48 @@
    "None for this slice. Two items are pending outside it: (1) all new tests are UNRUN-PENDING-LINUX, and the coordinator still has to run the focused Linux legs A/B and the router legs on tests/architecture and tests/unit/lab/test_lab_crash.py; (2) the BT13 'crash list frozen before any candidate run' ledger-order test needs BT8 and stays open."
   ]
  },
+ "review:p12:r4:p12-cost-table-l0-r4a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/cost_table.py",
+    "issue": "The tercile prior check is point-in-time for the epoch's own prior only, not for the table that classified the epoch. _own_prior (lines 527-545) compares just data.available_ns with spec.as_of_ns. Which tercile an epoch lands in, and which instruments make up its group, depends on EVERY cross-section sample in build_tercile_priors (the n//3 cut points). TercileTable keeps no as_of, so a table built later than the row's as_of is accepted whenever the epoch's own group happens to be old. Worked example (by reading the code, not run): A(vol 10, available T0, spread 9), B(20, T0, 5), C(30, T0, 2), plus D(25, T2, 7), E(1, T2, 20), F(2, T2, 15). build_tercile_priors(as_of_ns=T2) gives LOW=[E,F], MID=[A,B], HIGH=[D,C], and the MID prior has available_ns=T0. build_cost_row for A with as_of T1 (T0<T1<T2), prior=table.prior_for('A'), terciles=table, passes both checks and returns a TERCILE_PRIOR row with spread_p50 5. At T1, A is the LOW tercile alone, with p50 9. The cost is understated using rows that became available only after as_of. That breaks the plan's BT9 'Must NOT: fit a cost from future rows' and 'ESTIMATED when the current point-in-time tercile prior is used'. No test covers this case: every test table has all priors at AS_OF - DAY.",
+    "fix": "Make the whole table point-in-time. In _own_prior, refuse PRIOR_FUTURE when max(p.available_ns for p in terciles.priors) > spec.as_of_ns. This bound covers every sample that shaped the classification. Alternatively, give TercileTable an as_of_ns set by build_tercile_priors and check table.as_of_ns <= spec.as_of_ns. Add a control that runs the real build_tercile_priors on the A-F cross-section above, with a mutant (the check removed) that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/cost_table.py",
+    "issue": "1) The ROW_INVALID docstring (line 130, 'unreachable for validated inputs') is false. A valid TickerSample with bid=Decimal('1E-40') and ask=Decimal('1') gives spread_bps() exactly 20000 under LEARN_CTX prec 34, and CostTableRow (spread lt 20000) then refuses it as ROW_INVALID. When the same sample feeds a withheld SpreadEvidence (a plain unvalidated dataclass), the out-of-domain spread is reported beside the row with no refusal. 2) Of the DecimalException wraps, only the one in depth_bands_from_levels is covered. The ARITHMETIC wrap in build_cost_row (lines 638-639; reachable with prices such as bid 1E+999998 / ask 2E+999998, which overflow at *BPS), the ARITHMETIC wrap in effective_spreads (833-836) and the ROW_INVALID wrap (640-643) have no refusal case. Yet the test_every_refusal_is_the_typed_builder_error docstring claims that removing 'the DecimalException wrap' turns its case RED.",
+    "fix": "Correct the ROW_INVALID docstring. Add refusal cases that call the real builder: an overflow ticker for build_cost_row ARITHMETIC, an overflow print for effective_spreads ARITHMETIC, and the extreme-spread ticker for ROW_INVALID. Each needs its removed-wrap mutant. Either validate withheld spreads against the row's spread domain, or document that withheld evidence is unvalidated."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/cost_table.py",
+    "issue": "prior and terciles are redundant inputs that must agree, and leaving one out drops data silently. If terciles names the epoch's prior but prior=None, the prior is not consulted (docstring lines 620-622). build_cost_row then returns None ('nothing known'), or leaves the prior out of withheld_spread, even though the table holds the epoch's own prior. Review item 1 forbids exactly this kind of silent drop of a known lower-ranked spread.",
+    "fix": "Derive the prior from terciles.prior_for(epoch_id) and drop the separate prior argument. Alternatively, refuse with a typed reason when terciles names a prior for the epoch and prior is None. Add a control with a mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/cost_table.py",
+    "issue": "Every pydantic input is revalidated at use through _checked, but TercileTable (a frozen slots dataclass) is checked only in __post_init__. A table changed after construction with object.__setattr__ is not rechecked in _own_prior. Setting membership to None makes prior_for raise a raw TypeError out of build_cost_row, which contradicts the claim that every refusal is a CostTableError. Duplicate or unsorted members slip past the uniqueness and order contract the same way.",
+    "fix": "Re-run the TercileTable checks inside _own_prior (prior count and order, plus _membership_ids), mapping failures to TERCILES_INVALID, before calling prior_for. Add a forged-table refusal case."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_cost_table.py",
+    "issue": "The builder counts an identical observation supplied twice as two samples, both for min_samples and in the quantiles. The test codifies this: the min_samples fallback at lines 270-274 reaches min_samples=2 by passing the same archive ticker twice (*arc_t, *arc_t). An archive file and a REST backfill that overlap in the labdata shell would therefore inflate counts and skew p50/p90.",
+    "fix": "Decide the duplicate policy explicitly. Either refuse exact duplicate observations (same epoch, origin, timestamp and values) with a typed reason, or document that counting them is accepted. Make the min_samples fallback test use distinct observations."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/cost_table.py",
+    "issue": "The module docstring (lines 9-11) says the labdata shell stays BLOCKED only by BT4, the store and keys. Yet this module itself imports trader_domain.cost_model (line 60) and trader_domain.learn_records (line 73) directly. Any trader.labdata module that imports the builder therefore hits the same AR-P-12-LABDATA urllib chain (learn_records.py:27 -> brain_outputs.py:84 -> brain_wire.py:62), because allow_indirect_imports is false. The planned BT9 shell at src/trader/labdata/cost_table.py stays structurally blocked even after this move, and that blocker is not recorded.",
+    "fix": "Record the import chain as an explicit blocker of the BT9 labdata shell in the docstring and the lane or HANDOFF state. Name the follow-up: either cut the learn_records -> brain_outputs edge in an owned slice, or place the shell outside trader.labdata."
+   }
+  ],
+  "tests_rerun": "No test was run (Windows host, lesson 82). Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 28df70481f7e5ae93201935286f57f6e481436a7 on detached HEAD 183cdced7 -> exit 0, 'PREGATE GREEN (static)', 2 changed files, affected [tests/architecture, tests/unit/lab/test_cost_table.py]. Status: UNRUN-PENDING-LINUX for tests/unit/lab/test_cost_table.py and tests/architecture, together with every mutant named in the test docstrings (none executed). Reading every test against the source found no expected RED."
+ },
  "review:p12:r4:p12-crash-days-r4d": {
   "verdict": "FINDINGS",
   "findings": [

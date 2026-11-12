@@ -1,6 +1,54 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From 8442f47e14c5346a438b2b7b3f0335f8fca024e7 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:18:43 +0300
+Subject: [PATCH] FN25 S13 gap evidence: venue and symbol binding, budget in
+ the decision, early decisions refused
+
+Closes the five MINOR findings of rereview:p19:r3:p19-gap-evidence-r3b in
+src/trader_domain/resume_gap.py (pure L0, no I/O, clock or settings).
+
+Venue and symbol binding (finding 1, measured cause: GapKlineRequest had no
+venue, _bound_page never compared page.venue, restart_actions never compared
+the plan's symbol with its evidence):
+- GapKlineRequest carries venue: ContractVenue and calls require_binance_segment;
+  _bound_page calls it again and refuses page.venue != request.venue.
+- gap_kline_requests takes closed (venue, symbol) rows (InstrumentKey); only the
+  Binance rows are read and counted, other venues are listed in
+  GapRead.other_venues and never read (their plans stay UNKNOWN).
+- restart_actions takes PlanGapInput(instrument, GapEvidence | None) per plan id
+  and refuses evidence of another venue or symbol; gap_invalidation refuses two
+  series of different venues.
+
+Budget in the decision (findings 2 and 4, measured cause: the budget was only in
+gap_kline_requests via _read_status): GapKlineRequest refuses a request whose
+two series cost above 10 weight; _plan_invalidation gives UNKNOWN unless
+_read_status(gap_s, span, distinct evidence instruments) is READ. The
+all-or-nothing 40-symbol choice and its reason are stated in the GapRead
+docstring.
+
+NOT_READY at the decision (finding 3): evidence with a NOT_READY page is refused
+with a ValueError instead of becoming INVALIDATED_IN_GAP; None stays UNKNOWN.
+
+Fixtures (finding 5): FORMING and the cut-only mark page are labelled synthetic
+gate-isolation fixtures; producer-shaped NOT_READY klines and mark pages (last
+gap bar absent, forming_dropped=True, None on that bar) are added at coverage,
+invalidation and decision level. Each fix has a control and exact-replacement
+mutants (single and combined where guards overlap, lesson 46); the limit-bound
+mutant now reports the refusal reason through kline_weight's bound, and the
+combined bound+weight mutant shows the 1501-bar request accepted.
+
+Host result: no test was run on this Windows host (lesson 82). ruff check,
+ruff format and mypy --strict on both files are clean; every mutation anchor
+was counted once in the new source text. All tests UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/resume_gap.py      | 244 ++++++---
+ tests/unit/domain/test_resume_gap.py | 743 +++++++++++++++++++++++++--
+ 2 files changed, 870 insertions(+), 117 deletions(-)
+
 diff --git a/src/trader_domain/resume_gap.py b/src/trader_domain/resume_gap.py
-index 9c10d7f58..1e8baa09b 100644
+index 9c10d7f58..f53092dff 100644
 --- a/src/trader_domain/resume_gap.py
 +++ b/src/trader_domain/resume_gap.py
 @@ -1,7 +1,7 @@
@@ -181,7 +229,7 @@ index 9c10d7f58..1e8baa09b 100644
      if gap_s > PLAN_MAX_GAP_S or not symbols:
          return GapReadStatus.NOT_NEEDED
      if span.bars > GAP_MAX_BARS:
-@@ -236,34 +285,46 @@ def _read_status(gap_s: int, span: GapSpan, symbols: int) -> GapReadStatus:
+@@ -236,34 +285,47 @@ def _read_status(gap_s: int, span: GapSpan, symbols: int) -> GapReadStatus:
      return GapReadStatus.READ
  
  
@@ -203,9 +251,10 @@ index 9c10d7f58..1e8baa09b 100644
 -    if isinstance(symbols, str) or not isinstance(symbols, Collection):
 -        raise TypeError("symbols must be a collection of exchange symbols")
 -    unique = tuple(sorted({_symbol(symbol) for symbol in symbols}))
-+    if isinstance(instruments, str) or not isinstance(instruments, Collection):
++    given: object = instruments
++    if isinstance(given, str) or not isinstance(given, Collection):
 +        raise TypeError("instruments must be a collection of InstrumentKey rows")
-+    unique = sorted({_instrument(row) for row in instruments})
++    unique = sorted({_instrument(row) for row in given})
 +    binance = tuple(row for row in unique if _binance(row))
 +    other = tuple(row for row in unique if not _binance(row))
      gap_s = gap_seconds(window)
@@ -240,7 +289,7 @@ index 9c10d7f58..1e8baa09b 100644
  
  
  class GapCoverage(StrEnum):
-@@ -275,9 +336,10 @@ class GapCoverage(StrEnum):
+@@ -275,9 +337,10 @@ class GapCoverage(StrEnum):
  
  
  def _bound_page(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage) -> None:
@@ -252,7 +301,7 @@ index 9c10d7f58..1e8baa09b 100644
      if type(page) is not KlinePage and type(page) is not MarkPriceKlinePage:
          raise TypeError("page must be a KlinePage or a MarkPriceKlinePage")
      mark = type(page) is MarkPriceKlinePage
-@@ -285,6 +347,7 @@ def _bound_page(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage)
+@@ -285,6 +348,7 @@ def _bound_page(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage)
      if series is not request.kind:
          raise ValueError("the page's series differs from the request")
      for name, answered, asked in (
@@ -260,7 +309,7 @@ index 9c10d7f58..1e8baa09b 100644
          ("symbol", page.symbol, request.symbol),
          ("interval", page.interval, request.interval),
          ("end_ms", page.end_ms, request.end_ms),
-@@ -320,9 +383,10 @@ def gap_coverage(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage)
+@@ -320,9 +384,10 @@ def gap_coverage(request: GapKlineRequest, page: KlinePage | MarkPriceKlinePage)
      """COVERED only when every 1m bar of the request's gap is in its page, contiguous and 1m.
  
      ``page`` is the ``KlinePage`` (LAST_PRICE) or ``MarkPriceKlinePage`` (MARK_PRICE) answering
@@ -274,7 +323,7 @@ index 9c10d7f58..1e8baa09b 100644
      """
      _bound_page(request, page)
      span = request.span
-@@ -399,11 +463,11 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
+@@ -399,11 +464,11 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
      """CROSSED on any crossing; NOT_CROSSED only when both pages are COVERED and all bars False.
  
      Both series are required, each with exactly one result per gap bar in open order, for the same
@@ -291,7 +340,7 @@ index 9c10d7f58..1e8baa09b 100644
      """
      results: list[bool | None] = []
      coverages: list[GapCoverage] = []
-@@ -415,6 +479,8 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
+@@ -415,6 +480,8 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
          coverages.append(gap_coverage(series.request, series.page))
          results.extend(_page_results(series.page, rows))
      last, mark = last_price.request, mark_price.request
@@ -300,7 +349,7 @@ index 9c10d7f58..1e8baa09b 100644
      if (last.symbol, last.start_ms, last.end_ms) != (mark.symbol, mark.start_ms, mark.end_ms):
          raise ValueError("both series must be of the same symbol and gap")
      if any(value is True for value in results):
-@@ -427,25 +493,69 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
+@@ -427,25 +494,69 @@ def gap_invalidation(*, last_price: GapSeries, mark_price: GapSeries) -> Invalid
  
  @dataclass(frozen=True, slots=True)
  class GapEvidence:
@@ -375,7 +424,7 @@ index 9c10d7f58..1e8baa09b 100644
      return state
  
  
-@@ -466,21 +576,27 @@ class RestartActions:
+@@ -466,21 +577,27 @@ class RestartActions:
  
  
  def restart_actions(
@@ -410,7 +459,7 @@ index 9c10d7f58..1e8baa09b 100644
      if isinstance(armings, str) or not isinstance(armings, Collection):
          raise TypeError("armings must be a collection of arm ids")
      arm_ids = list(armings)
-@@ -492,9 +608,12 @@ def restart_actions(
+@@ -492,9 +609,12 @@ def restart_actions(
      for plan_id in plans:
          if type(plan_id) is not str or _PLAN_ID.fullmatch(plan_id) is None:
              raise ValueError("plans must be keyed by plan ids")
@@ -426,7 +475,7 @@ index 9c10d7f58..1e8baa09b 100644
      arming = evaluate_arming(gap_s)
      arming_rows = tuple((arm_id, arming) for arm_id in sorted(arm_ids))
 diff --git a/tests/unit/domain/test_resume_gap.py b/tests/unit/domain/test_resume_gap.py
-index b4734736a..8a1e4c5d5 100644
+index b4734736a..b44069ae3 100644
 --- a/tests/unit/domain/test_resume_gap.py
 +++ b/tests/unit/domain/test_resume_gap.py
 @@ -4,6 +4,11 @@ Each control runs its subject on concrete inputs; a mutation test beside it rewr
@@ -481,7 +530,7 @@ index b4734736a..8a1e4c5d5 100644
 -    """The LAST_PRICE and MARK_PRICE requests of one symbol over ``_WINDOW``, built by ``ns``."""
 -    last, mark = ns["gap_kline_requests"](_WINDOW, (symbol,)).requests
 +def _pair(ns: Namespace, key: InstrumentKey = _KEY) -> tuple[Any, Any]:
-+    """The LAST_PRICE and MARK_PRICE requests of one instrument over ``_WINDOW``, built by ``ns``."""
++    """The LAST_PRICE and MARK_PRICE requests of ``key`` over ``_WINDOW``, built by ``ns``."""
 +    last, mark = ns["gap_kline_requests"](_WINDOW, (key,)).requests
      return last, mark
  
@@ -662,7 +711,7 @@ index b4734736a..8a1e4c5d5 100644
  def test_bad_symbols_are_refused(symbols: object) -> None:
      with pytest.raises((TypeError, ValueError)):
          gap_kline_requests(_WINDOW, symbols)  # type: ignore[arg-type]
-@@ -339,7 +414,113 @@ def test_bad_symbols_are_refused(symbols: object) -> None:
+@@ -339,7 +414,115 @@ def test_bad_symbols_are_refused(symbols: object) -> None:
  
  def test_a_window_that_is_not_an_outage_window_is_refused() -> None:
      with pytest.raises(TypeError):
@@ -711,8 +760,10 @@ index b4734736a..8a1e4c5d5 100644
 +    """Alone, the request's own guard refuses the first foreign row; with it gone, it is read."""
 +    faults = _check_venue_read(_mutant_edits("resume_gap.py", (_BINANCE_FILTER,)))
 +    assert faults == [
-+        "refused: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: "
-+        "this path serves the Binance segments only"
++        (
++            "refused: the listing segment BYBIT_LINEAR belongs to BYBIT, not to Binance: "
++            "this path serves the Binance segments only"
++        )
 +    ]
 +    both = _check_venue_read(
 +        _mutant_edits("resume_gap.py", (_BINANCE_FILTER, _REQUEST_VENUE_GUARD))
@@ -777,7 +828,7 @@ index b4734736a..8a1e4c5d5 100644
  
  
  # ---------------------------------------------------------------------------------------------
-@@ -356,6 +537,9 @@ _BAD_REQUESTS: tuple[tuple[str, dict[str, Any], str], ...] = (
+@@ -356,6 +539,9 @@ _BAD_REQUESTS: tuple[tuple[str, dict[str, Any], str], ...] = (
      ("limit", {"limit": 5}, "bar count"),
      ("bool limit", {"limit": True}, "limit"),
      ("too long", {"end_ms": _FIRST + 1500 * _MIN, "limit": 1501}, "at most 1500"),
@@ -787,7 +838,7 @@ index b4734736a..8a1e4c5d5 100644
  )
  
  
-@@ -375,20 +559,47 @@ def _check_request_refusals(ns: Namespace) -> list[str]:
+@@ -375,20 +561,47 @@ def _check_request_refusals(ns: Namespace) -> list[str]:
  
  def test_a_request_that_disagrees_with_itself_is_refused() -> None:
      assert _check_request_refusals(_ORIGINAL) == []
@@ -837,7 +888,7 @@ index b4734736a..8a1e4c5d5 100644
  # ---------------------------------------------------------------------------------------------
  # gap_coverage: bound to its request, NOT_READY before the gap closed
  # ---------------------------------------------------------------------------------------------
-@@ -467,6 +678,14 @@ def test_minute_shape_control_is_red_without_the_shape_check() -> None:
+@@ -467,6 +680,14 @@ def test_minute_shape_control_is_red_without_the_shape_check() -> None:
  
  
  def _check_readiness(ns: Namespace) -> list[str]:
@@ -852,7 +903,7 @@ index b4734736a..8a1e4c5d5 100644
      faults: list[str] = []
      coverage = ns["gap_coverage"]
      last, mark = _pair(ns)
-@@ -474,7 +693,13 @@ def _check_readiness(ns: Namespace) -> list[str]:
+@@ -474,7 +695,13 @@ def _check_readiness(ns: Namespace) -> list[str]:
          (
              "klines page with the forming bar held back",
              last,
@@ -867,7 +918,7 @@ index b4734736a..8a1e4c5d5 100644
              "NOT_READY",
          ),
          (
-@@ -505,17 +730,22 @@ def test_a_page_read_before_the_gap_closed_is_not_ready_never_missing() -> None:
+@@ -505,17 +732,22 @@ def test_a_page_read_before_the_gap_closed_is_not_ready_never_missing() -> None:
      assert _check_readiness(_ORIGINAL) == []
  
  
@@ -894,7 +945,7 @@ index b4734736a..8a1e4c5d5 100644
              "mark page cut 1 ms before the gap closed: MISSING instead of NOT_READY",
          ),
          (
-@@ -530,6 +760,16 @@ def test_readiness_control_is_red_on_each_mutant(old: str, new: str, fault: str)
+@@ -530,6 +762,16 @@ def test_readiness_control_is_red_on_each_mutant(old: str, new: str, fault: str)
      assert fault in _check_readiness(_mutant("resume_gap.py", old, new))
  
  
@@ -911,7 +962,7 @@ index b4734736a..8a1e4c5d5 100644
  def _check_forming_flag(ns: Namespace) -> list[str]:
      last, _ = _pair(ns)
      page = _kline_page(last, _OPENS, forming_dropped=0)
-@@ -560,6 +800,9 @@ def _check_binding(ns: Namespace) -> list[str]:
+@@ -560,6 +802,9 @@ def _check_binding(ns: Namespace) -> list[str]:
      last, mark = _pair(ns)
      hourly = _mark_page(mark, (0,), interval="1h", bars=(_mark_bar(0, 60 * _MIN),))
      cases = (
@@ -921,7 +972,7 @@ index b4734736a..8a1e4c5d5 100644
          ("symbol", last, _kline_page(last, _OPENS, symbol="ETHUSDT")),
          ("interval", last, _kline_page(last, _OPENS, interval="3m")),
          ("interval", mark, hourly),
-@@ -587,6 +830,10 @@ def test_a_page_is_bound_to_its_request() -> None:
+@@ -587,6 +832,10 @@ def test_a_page_is_bound_to_its_request() -> None:
  @pytest.mark.parametrize(
      ("old", "fault"),
      [
@@ -932,7 +983,7 @@ index b4734736a..8a1e4c5d5 100644
          (
              '        ("symbol", page.symbol, request.symbol),\n',
              "symbol: a foreign page was read as",
-@@ -611,13 +858,43 @@ def test_a_page_is_bound_to_its_request() -> None:
+@@ -611,13 +860,43 @@ def test_a_page_is_bound_to_its_request() -> None:
              "series: a foreign page was read as",
          ),
      ],
@@ -977,7 +1028,7 @@ index b4734736a..8a1e4c5d5 100644
  def test_coverage_input_types_are_refused() -> None:
      last, mark = _pair(_ORIGINAL)
      klines = tuple(_kline(moment) for moment in _OPENS)
-@@ -674,9 +951,15 @@ _SHAPES: dict[str, str] = {
+@@ -674,9 +953,15 @@ _SHAPES: dict[str, str] = {
  def _shaped_page(request: Any, shape: str) -> Any:
      """A page answering ``request`` whose own coverage is ``_SHAPES[shape]``.
  
@@ -996,7 +1047,7 @@ index b4734736a..8a1e4c5d5 100644
      """
      if shape == "COVERED":
          return _full_page(request)
-@@ -765,6 +1048,8 @@ _INVALIDATION_TABLE: tuple[
+@@ -765,6 +1050,8 @@ _INVALIDATION_TABLE: tuple[
          _with(5, value=None),
          InvalidationState.UNKNOWN,
      ),
@@ -1005,7 +1056,7 @@ index b4734736a..8a1e4c5d5 100644
      ("last price not ready", "FORMING", _F, "COVERED", _F, InvalidationState.UNKNOWN),
      ("mark price not ready", "COVERED", _F, "FORMING", _F, InvalidationState.UNKNOWN),
  )
-@@ -788,20 +1073,25 @@ def test_invalidation_truth_table() -> None:
+@@ -788,20 +1075,25 @@ def test_invalidation_truth_table() -> None:
      assert _check_invalidation(_ORIGINAL) == []
  
  
@@ -1035,7 +1086,7 @@ index b4734736a..8a1e4c5d5 100644
              [
                  "last price not ready: NOT_CROSSED instead of UNKNOWN",
                  "mark price not ready: NOT_CROSSED instead of UNKNOWN",
-@@ -837,11 +1127,66 @@ def test_invalidation_control_is_red_on_each_mutant(old: str, new: str, faults:
+@@ -837,11 +1129,66 @@ def test_invalidation_control_is_red_on_each_mutant(old: str, new: str, faults:
      assert _check_invalidation(_mutant("resume_gap.py", old, new)) == faults
  
  
@@ -1103,7 +1154,7 @@ index b4734736a..8a1e4c5d5 100644
      pairs = tuple(zip(_OPENS, _F, strict=True))
      good_last = _series(ns, last, "COVERED", _F)
      good_mark = _series(ns, mark, "COVERED", _F)
-@@ -872,6 +1217,12 @@ def _check_bar_results(ns: Namespace) -> list[str]:
+@@ -872,6 +1219,12 @@ def _check_bar_results(ns: Namespace) -> list[str]:
              _series(ns, other_mark, "COVERED", _F),
              "same symbol",
          ),
@@ -1116,7 +1167,7 @@ index b4734736a..8a1e4c5d5 100644
      )
      for label, last_series, mark_series, fragment in cases:
          try:
-@@ -900,6 +1251,10 @@ _KIND_CHECK = (
+@@ -900,6 +1253,10 @@ _KIND_CHECK = (
      "    if series.request.kind is not kind:\n"
      '        raise ValueError(f"the {kind} series must carry a {kind} request")\n'
  )
@@ -1127,7 +1178,7 @@ index b4734736a..8a1e4c5d5 100644
  _SAME_GAP_CHECK = (
      "    if (last.symbol, last.start_ms, last.end_ms) != "
      "(mark.symbol, mark.start_ms, mark.end_ms):\n"
-@@ -919,8 +1274,9 @@ _LENGTH_ONLY_FAULT = (
+@@ -919,8 +1276,9 @@ _LENGTH_ONLY_FAULT = (
          (_ORDER_CHECK, "reversed last-price results: read as NOT_CROSSED"),
          (_KIND_CHECK, "two last-price series: read as NOT_CROSSED"),
          (_SAME_GAP_CHECK, "another symbol's mark series: read as NOT_CROSSED"),
@@ -1138,7 +1189,7 @@ index b4734736a..8a1e4c5d5 100644
  )
  def test_bar_results_control_is_red_on_each_mutant(old: str, fault: str) -> None:
      assert fault in _check_bar_results(_mutant("resume_gap.py", old, ""))
-@@ -968,7 +1324,7 @@ def _check_series_label(ns: Namespace) -> list[str]:
+@@ -968,7 +1326,7 @@ def _check_series_label(ns: Namespace) -> list[str]:
          label = build(request=last, page=_shaped_page(last, shape), crossed=crossed).coverage
          if label != _SHAPES[shape]:
              faults.append(f"a {shape} page labelled {label}")
@@ -1147,7 +1198,7 @@ index b4734736a..8a1e4c5d5 100644
      try:
          series = build(request=last, page=foreign, crossed=crossed)
      except ValueError as exc:
-@@ -1034,10 +1390,15 @@ def _forged(ns: Namespace, request: Any, page: Any) -> Any:
+@@ -1034,10 +1392,15 @@ def _forged(ns: Namespace, request: Any, page: Any) -> Any:
  def _forged_cases(ns: Namespace) -> tuple[tuple[str, Any, str], ...]:
      """(what the COVERED label lies over, that page, the refusal fragment or the outcome)."""
      last, mark = _pair(ns)
@@ -1164,7 +1215,7 @@ index b4734736a..8a1e4c5d5 100644
          ("another gap's page", _full_page(last, end_ms=_END + _MIN), "page's end_ms differs"),
          ("a mark page", _full_page(mark), "page's series differs"),
          ("a page with a two-minute bar", _two_minute_page(last), "UNKNOWN"),
-@@ -1079,6 +1440,7 @@ def test_decision_control_is_red_when_the_decision_reads_the_label() -> None:
+@@ -1079,6 +1442,7 @@ def test_decision_control_is_red_when_the_decision_reads_the_label() -> None:
          f"a COVERED label over {label}" for label in labels
      ]
      assert "a COVERED label over another symbol's page: read as NOT_CROSSED" in faults
@@ -1172,7 +1223,7 @@ index b4734736a..8a1e4c5d5 100644
      assert "a COVERED label over a page with a two-minute bar: read as NOT_CROSSED" in faults
  
  
-@@ -1164,17 +1526,21 @@ def test_the_page_result_check_keeps_reload_safe_when_coverage_is_weakened() ->
+@@ -1164,17 +1528,21 @@ def test_the_page_result_check_keeps_reload_safe_when_coverage_is_weakened() ->
  
  
  def _evidence(
@@ -1198,7 +1249,7 @@ index b4734736a..8a1e4c5d5 100644
              kind=ns["GapKlineKind"](kind),
              interval="1m",
              start_ms=span.first_open_ms,
-@@ -1190,7 +1556,7 @@ def _evidence(
+@@ -1190,7 +1558,7 @@ def _evidence(
  
  def test_the_gap_evidence_chains_from_the_read_to_the_reload() -> None:
      """gap_kline_requests, then bound pages, GapSeries, gap_invalidation and restart_actions."""
@@ -1207,7 +1258,7 @@ index b4734736a..8a1e4c5d5 100644
      assert read.status is GapReadStatus.READ
      built = tuple(
          GapSeries(
-@@ -1209,7 +1575,11 @@ def test_the_gap_evidence_chains_from_the_read_to_the_reload() -> None:
+@@ -1209,7 +1577,11 @@ def test_the_gap_evidence_chains_from_the_read_to_the_reload() -> None:
      assert state is InvalidationState.NOT_CROSSED
      evidence = GapEvidence(last_price=last_series, mark_price=mark_series)
      assert evidence == _evidence(_ORIGINAL, _WINDOW)
@@ -1220,7 +1271,7 @@ index b4734736a..8a1e4c5d5 100644
      assert actions.plans == (
          (_PLAN_A, PlanGapDecision.RELOADABLE),
          (_PLAN_B, PlanGapDecision.INVALIDATED_IN_GAP),
-@@ -1230,7 +1600,7 @@ def _check_reload_evidence(ns: Namespace) -> list[str]:
+@@ -1230,7 +1602,7 @@ def _check_reload_evidence(ns: Namespace) -> list[str]:
      )
      for label, window, evidence, fragment in cases:
          try:
@@ -1229,7 +1280,7 @@ index b4734736a..8a1e4c5d5 100644
          except (TypeError, ValueError) as exc:
              if fragment not in str(exc):
                  faults.append(f"{label}: refused for another reason: {exc}")
-@@ -1271,11 +1641,260 @@ def test_reload_evidence_control_is_red_on_each_mutant(old: str, new: str, fault
+@@ -1271,11 +1643,265 @@ def test_reload_evidence_control_is_red_on_each_mutant(old: str, new: str, fault
      assert _check_reload_evidence(_mutant("resume_gap.py", old, new)) == [fault]
  
  
@@ -1266,8 +1317,11 @@ index b4734736a..8a1e4c5d5 100644
 +
 +
 +_PLAN_BINDING_CHECK = (
-+    "    if any((series.request.venue, series.request.symbol) != plan_row for series in pair):\n"
-+    '        raise ValueError("the gap evidence must be of the plan\'s venue and symbol")\n',
++    (
++        "    if any((series.request.venue, series.request.symbol) != plan_row"
++        " for series in pair):\n"
++        '        raise ValueError("the gap evidence must be of the plan\'s venue and symbol")\n'
++    ),
 +    "",
 +)
 +_PLAN_VENUE_GUARD = ("    require_binance_segment(instrument.segment)\n", "")
@@ -1287,8 +1341,10 @@ index b4734736a..8a1e4c5d5 100644
 +            # The binding check also refuses the Bybit plan, for its venue: RED on the reason.
 +            (_PLAN_VENUE_GUARD,),
 +            [
-+                "a Bybit plan named like the evidence: refused for another reason: "
-+                "the gap evidence must be of the plan's venue and symbol"
++                (
++                    "a Bybit plan named like the evidence: refused for another reason: "
++                    "the gap evidence must be of the plan's venue and symbol"
++                )
 +            ],
 +        ),
 +        (
@@ -1384,7 +1440,7 @@ index b4734736a..8a1e4c5d5 100644
 +
 +
 +def _check_decision_budget(ns: Namespace) -> list[str]:
-+    """Evidence of more than 40 distinct instruments leaves every plan UNKNOWN; None never counts."""
++    """Evidence of over 40 distinct instruments leaves every plan UNKNOWN; None never counts."""
 +    faults: list[str] = []
 +    for label, keys, unread, expected in _BUDGET_CASES:
 +        actions = ns["restart_actions"](_WINDOW, _budget_plans(ns, keys, unread), ())
@@ -1491,7 +1547,7 @@ index b4734736a..8a1e4c5d5 100644
      if at.gap_s != 900 or at.all_plans_invalidated:
          faults.append("900 s must not invalidate all plans")
      if dict(at.plans) != {
-@@ -1285,7 +1904,8 @@ def _check_plan_boundary(ns: Namespace) -> list[str]:
+@@ -1285,7 +1911,8 @@ def _check_plan_boundary(ns: Namespace) -> list[str]:
          faults.append(f"900 s: {at.plans}")
      for duration in (900_001, 900_900):
          window = _outage(duration)
@@ -1501,7 +1557,7 @@ index b4734736a..8a1e4c5d5 100644
          if not above.all_plans_invalidated:
              faults.append(f"{duration} ms must invalidate all plans")
          if {row for _, row in above.plans} != {PlanGapDecision.INVALIDATED_IN_GAP}:
-@@ -1295,14 +1915,18 @@ def _check_plan_boundary(ns: Namespace) -> list[str]:
+@@ -1295,14 +1922,18 @@ def _check_plan_boundary(ns: Namespace) -> list[str]:
  
  def test_a_gap_above_900_s_invalidates_every_plan() -> None:
      assert _check_plan_boundary(_ORIGINAL) == []
@@ -1522,7 +1578,7 @@ index b4734736a..8a1e4c5d5 100644
      assert crossed.plans == ((_PLAN_A, PlanGapDecision.INVALIDATED_IN_GAP),)
  
  
-@@ -1368,6 +1992,8 @@ def test_restart_controls_are_red_when_the_gap_is_floored() -> None:
+@@ -1368,6 +1999,8 @@ def test_restart_controls_are_red_when_the_gap_is_floored() -> None:
          (_WINDOW, {_PLAN_A: "NOT_CROSSED"}, ()),
          (_WINDOW, {_PLAN_A: InvalidationState.NOT_CROSSED}, ()),
          (_WINDOW, [(_PLAN_A, InvalidationState.NOT_CROSSED)], ()),
@@ -1531,3 +1587,6 @@ index b4734736a..8a1e4c5d5 100644
          (_WINDOW, {}, (_ARM_A, _ARM_A)),
          (_WINDOW, {}, ("arm_bad",)),
          (_WINDOW, {}, _ARM_A),
+-- 
+2.56.0.windows.3
+

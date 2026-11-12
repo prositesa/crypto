@@ -1698,5 +1698,35 @@
    }
   ],
   "tests_rerun": "I ran no tests on this Windows host (lesson 82); I reviewed the tests by reading them against promo_demote.py and promo_stage.py at 21ed32eca. The pre-gate was the only thing run: `C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 0d46fe62e3ed34ef710b14c99bfe7e0744a471dc` returned PREGATE GREEN (static) with exit 0 on HEAD 21ed32eca (merge-base 0d46fe62e, 2 changed .py files). It printed the affected set [\"tests/architecture\", \"tests/unit/promo/test_promo_demote.py\"]; tests/unit/scaffold/test_hypothesis.py has to be added by hand. Scope is confirmed: `git diff --name-status 0d46fe62e..HEAD` shows only A src/trader_domain/promo_demote.py and A tests/unit/promo/test_promo_demote.py. The product imports only from promo_stage, with no promo_pin or promo_criteria. Every focused leg (x86 A/B and router A/B) is still UNRUN-PENDING-LINUX."
+ },
+ "review:p16:r4:p16-pin-waiver-r4a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_pin.py",
+    "issue": "A stale comment at line 131, in the RISES_PLAIN block, still says the members are waivable: '# number, not a criterion, so it is never waived (its members are, row 9)'. That contradicts the M§37 reading this round adopts. Lines 177-186 and both module docstrings now say the members cannot be waived. Grep finds no other leftover waiver wording in the 4 files.",
+    "fix": "Rewrite the comment to match the new reading, e.g. '(its members cannot be waived either: M§37; register row 9 removal only)'."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_pin.py",
+    "issue": "The author's summary does not report the pre-gate run or its affected set, which the slice required. The commit message mentions only ruff and mypy. I ran it: `pregate.py <worktree> --base 0d46fe62e` is PREGATE GREEN (static). The affected set it prints is tests/architecture, test_promo_alloc.py, test_promo_criteria.py, test_promo_gate.py and test_promo_pin.py. That set misses tests/unit/scaffold/test_hypothesis.py. That test finds every hypothesis-importing test by path (property_test_files) and runs its @given properties under seeds 1 and 2. test_promo_pin.py is new on the lane and imports hypothesis, so its four properties now run there; one of them, test_a_policy_is_classed_from_the_directions_of_its_keys, depends on the new approval ORDERED row. The import graph cannot see this edge (lesson 74; FINAL TRAIN 'a file another test reads by path'). The planner already listed test_hypothesis.py in host_test_paths.",
+    "fix": "Add tests/unit/scaffold/test_hypothesis.py to the focused leg, next to the 5 pre-gate paths, on both x86 legs. Record the pre-gate result and affected set in the slice evidence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_gate.py",
+    "issue": "No executed mutant shows the failure mode LM24 names in the plan, 'promotion despite the drawdown veto' (PLAN.md LE13). The executed LM24 mutant re-admits NOT_REQUIRED in _policy_member only. Since champion_vetoes no longer has a skip path, the golden on that mutant is still HOLD; the control itself asserts `_lm24_outcome(mutant) == ('built', 'HOLD')`. So the mutant turns only the refusal half RED. Nothing executed shows the golden's HOLD half (test_m37_golden_sharpe_up_return_up_drawdown_far_up_is_not_promoted, and the HOLD half of the LM24 test) going RED when the drawdown veto stops biting. The slice did define LM24's mutant as 'member waiver re-admitted', so this is not a defect against the instruction.",
+    "fix": "Add one source mutant through the existing _module_from pattern. Make the drawdown veto inert: for example, drop the (Criterion.DRAWDOWN, True) entry from _VETOES and the drawdown value from _veto_values, or replace `ok = observed <= bound` with `ok = True`. Assert that the golden is HOLD on the original build and PROMOTE on the mutant, so LM24 as the plan defines it is shown RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_pin.py",
+    "issue": "The docstring of test_a_waiver_refusal_counts_only_for_the_key_it_names (lines 1209-1228) describes its mutant wrongly: 'the error.key check removed (the helper then returns True ...)'. If only the pytest.fail guard is removed, _criteria_refuses_waiver still returns `named == key`, which is False for the foreign-key case, not True. The control still turns RED, because the pytest.raises(pytest.fail.Exception) expectation is not met. Only the stated mechanism is wrong, and the mutant is named but not executed. Note: the original-mode MINOR 3 requirement (catch WaiverRefusedError, require error.key == key, fail on a foreign key) is met.",
+    "fix": "Correct the mutant text, for example: 'the pytest.fail guard removed: the helper silently returns False and the pytest.raises(pytest.fail.Exception) expectation turns RED'. A second option is to name the 23cd45a75 helper, which counts any WaiverRefusedError as True."
+   }
+  ],
+  "tests_rerun": "I ran no test on this Windows host (lesson 82). Every added or changed test is still UNRUN-PENDING-LINUX.\n\nI ran only the pre-gate on detached HEAD 304d1532f0a7d417ec84475227e32c9217257f94 (clean tree), with `C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 0d46fe62e3ed34ef710b14c99bfe7e0744a471dc`:\n- Result: PREGATE GREEN (static); 4 changed .py files.\n- Affected set: tests/architecture, tests/unit/promo/test_promo_alloc.py, tests/unit/promo/test_promo_criteria.py, tests/unit/promo/test_promo_gate.py, tests/unit/promo/test_promo_pin.py.\n- tests/unit/scaffold/test_hypothesis.py must be added to the focused leg; see the findings.\n\nVerified by git:\n- Merge 124111471 is clean and touches only the 4 owned files; their content equals 23cd45a75.\n- Lane head 0d46fe62e is unchanged and an ancestor of HEAD.\n- Both commits carry the trailer.\n\nChecked by reading against the real sources (promo_gate and promo_pin at HEAD, promo_criteria and promo_alloc on the lane, promo_demote on r4b, master-prompt :115, RULES-PRECEDENCE, LEARNING_RESEARCH 8.3/LR-25/LR-32/section 9, readme-answers :159/:195):\n- The MAJOR is closed. _policy_member accepts exactly the str 'REQUIRED'. The PromoPolicy member fields, waived_vetoes, the champion_vetoes waived keyword, CriterionRow.waived and PromotionVerdict.waived are all removed. The promo_alloc and promo_criteria imports are intact. _MEMBER is not waivable, and removing a member is LOOSEN.\n- The approval ORDERED row (True, False) gives tighter-of at now_ns == horizon.\n- The WHOLE-vs-integral control is correct for all five gates, including ci_level's range and persistence >= 1.\n- The source-mutant controls (LM24, the approval row, leakage_flags WHOLE) and the monkeypatched member guards were traced by hand: each turns RED as claimed."
  }
 }

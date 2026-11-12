@@ -1,0 +1,1857 @@
+From e05c7d79e60f3225adbadf23c2d0854c29ea3eff Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:06:51 +0300
+Subject: [PATCH 1/2] test(p11): OP18 crash-day replays X-M1..X-M3 on the
+ CAPTURED FX-4 trade and mark klines
+
+Adds tests/integration/campaigns/test_crash_days.py and its data (round 3 had marked these
+replays BLOCKED on data; the lane P0-5 FX-4 capture already holds them).
+
+Data: data/fx4_crash_paths.json.gz (27,372 bytes, CAPTURED), BTCUSDT trade and mark 1m
+o/h/l/c of the union of the replay windows per day (153, 250 and 225 bars), built by a
+stdlib-only scratch transform from the FX-4 LEAN windows, cross-checked against the ROWS tier
+and against the FX-4 README lows; sorted compact JSON, gzip mtime 0, no file name; two builds
+gave the same bytes. data/README.md records the sources and their sha256, the transform's
+sha256 and recipe, the output hashes and the L11 budget (517,683 of 3.5 MB with the scanner
+fixtures). The test pins the gz and the JSON sha256.
+
+Test: six SYNTHETIC positions at the real price scale (per day a long held into the crash and
+a short into the rebound) replayed through the real PositionManager, 4 worst-order events per
+bar (manage_campaign.worst_intrabar_path), with the _FaultPort/FaultPlan faults and check_*
+functions imported read-only from test_crash_day_faults.py: 429 and 503 bursts, a lost reply
+on a stop, a trail step, a reduction, -2021 on a stop placement, the 30 s stream gap at the
+crash, latency and slippage x10. PM-1 facts are manage_liquidation.liquidation_reading of
+MarginInputs (Phase 4, ISOLATED). No plan strands a decided reduction behind a fault on its
+stop (r4a's case). Pins per replay: bars replayed, the README low and its minute per day, the
+fault kinds, fills, decided exits, reasons, the stop fill in the gap, Phase 4's liquidation
+crossed by the crash. Nine mutants turn each of the eight checks RED on the real data.
+
+Measured on this host (static only, lesson 82): ruff check and ruff format --check GREEN,
+mypy --strict GREEN on the new test. No test was run on Windows: every test here is
+UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/integration/campaigns/data/README.md    |  78 ++
+ .../campaigns/data/fx4_crash_paths.json.gz    | Bin 0 -> 27372 bytes
+ .../integration/campaigns/test_crash_days.py  | 964 ++++++++++++++++++
+ 3 files changed, 1042 insertions(+)
+ create mode 100644 tests/integration/campaigns/data/README.md
+ create mode 100644 tests/integration/campaigns/data/fx4_crash_paths.json.gz
+ create mode 100644 tests/integration/campaigns/test_crash_days.py
+
+diff --git a/tests/integration/campaigns/data/README.md b/tests/integration/campaigns/data/README.md
+new file mode 100644
+index 000000000..170a13b94
+--- /dev/null
++++ b/tests/integration/campaigns/data/README.md
+@@ -0,0 +1,78 @@
++# OP18 crash-day replay data (Phase 11, task OP18; plan law L11)
++
++Tests never read `.cache`; this is a trimmed copy of the lane P0-5 FX-4 capture, built
++byte-reproducibly (sorted compact JSON, gzip mtime 0, no file name in the header) by a scratch
++data transform that is not kept in the tree. Nothing was downloaded to build it (OP18: "Must NOT
++use data.binance.vision files; download anything").
++
++| file | label | content | bytes |
++|---|---|---|---|
++| `fx4_crash_paths.json.gz` | CAPTURED | BTCUSDT USD-M 1m bars of the three OP18 crash days: per bar `[open_ms, trade o, h, l, c, mark o, h, l, c]` (the `klines` and `markPriceKlines` fields as fetched, unedited strings); per day only the union of the bar ranges the replays of `../test_crash_days.py` use | 27,372 |
++
++| day | replay | bars kept | first bar (UTC) | last bar (UTC) | README LAST low, minute |
++|---|---|---|---|---|---|
++| 2020-03-12 | X-M1 | 153 | 2020-03-13 01:27 | 2020-03-13 03:59 | 3621.81, 2020-03-13 02:16 |
++| 2021-05-19 | X-M2 | 250 | 2021-05-19 10:51 | 2021-05-19 15:00 | 28688.00, 2021-05-19 13:10 |
++| 2025-10-10 | X-M3 | 225 | 2025-10-10 19:36 | 2025-10-10 23:20 | 101516.50, 2025-10-10 21:20 |
++
++The lows are the BTCUSDT rows of the table in `.cache/p10-design/fixtures/fx4/README.md`; the
++transform refuses a window whose lowest trade low is not that value at that minute.
++
++## Sources (read only; sha256 of the files as read)
++
++All in `.cache/p10-design/fixtures/fx4/` (lane P0-5, label CAPTURED: public
++`GET https://fapi.binance.com/fapi/v1/klines` and `/fapi/v1/markPriceKlines`, interval 1m, no key,
++sent 2026-10-15 20:33-20:37 UTC).
++
++| file | role | sha256 |
++|---|---|---|
++| `fx4_2020-03-12.lean.json.gz` | the values | `234890a4a753f7b346a8c5e14ea41af66a35ad9139d89a67f69770fc562ee257` |
++| `fx4_2021-05-19.lean.json.gz` | the values | `ea98b4484e605d159a8dab1e488f695e510b545da9aef73a70c7bd51fe469724` |
++| `fx4_2025-10-10.lean.json.gz` | the values | `2d045d5d015cc96e3130bb79ed36687adaea0eb1e28eb3ab897b67213ff48b54` |
++| `fx4_2020-03-12.rows.json.gz` | cross-check of the decode | `a189e77a412a70c78269233ddc90437886d49f0265b74001a8d49b3c10324821` |
++| `fx4_2021-05-19.rows.json.gz` | cross-check of the decode | `71be44320a42745f6a23b7aeeff6b058dc6c26ad35563127cdcef44e21d0ca8e` |
++| `fx4_2025-10-10.rows.json.gz` | cross-check of the decode | `5a6bf7bfedaed617a476778ebe56c1360d542ef7c0f3f38ae20b0f057b423d3f` |
++| `README.md` | field order, windows, the low table | `176df15512bd3cbf6a028c6a3a21fe041f1f7a6a6c5a7ca93b63c3cd56dba9f0` |
++| `manifest.json` | the LEAN hashes (equal to the three above), NOT_LISTED symbols | `17fb13f5331f31e08147ca0e52148bb7e9315bd9c593b1e5901bda5eb2cc1d26` |
++
++## Transform
++
++`build_crash_paths.py`, sha256 `0bb8d3ea9179436754346b0ca1267912ba01c8b7f8acf90ad501e55612466acf`:
++stdlib only (`gzip`, `hashlib`, `io`, `json`, `sys`, `datetime`, `decimal`), imports nothing from
++`trader` or `trader_domain`, writes only its output file. Run with CPython 3.14.6 (zlib
++1.3.1.zlib-ng):
++
++    python -I build_crash_paths.py .cache/p10-design/fixtures/fx4 tests/integration/campaigns/data/fx4_crash_paths.json.gz
++
++Recipe, exactly:
++
++1. For each day, read `fx4_<day>.lean.json.gz` and decode the BTCUSDT `klines` and
++   `markPriceKlines` series with the fx4_codec v1 layout (`first_open_ms`, `bars`, `step_ms`;
++   a `dec` column is `first` plus the cumulative deltas, written back with exactly `scale`
++   digits after the point; an `int` column the same without a point; a `str` column as is).
++   Trade and mark open times must be equal.
++2. Keep the bars from the first bar of the table above, for the bar count of the table. Per bar
++   write `[open_ms, trade o, trade h, trade l, trade c, mark o, mark h, mark l, mark c]`.
++3. Refuse (exit without output) when: a kept value differs from the same open time's row of
++   `fx4_<day>.rows.json.gz` (an independent check of the decode); a bar's low is above its open
++   or close or its high below them (trade and mark); two open times are not 60,000 ms apart; the
++   lowest trade low (earliest on a tie) is not the README value at its minute.
++4. Write `{"days": {day: rows}, "fields": [...], "label": "CAPTURED", "source": "...",
++   "symbol": "BTCUSDT"}` as `json.dumps(sort_keys=True, separators=(",", ":"))`, ASCII.
++5. Compress with `gzip.GzipFile(filename="", mode="wb", mtime=0, compresslevel=9)`.
++
++Two builds gave the same bytes. Output:
++
++| | sha256 | bytes |
++|---|---|---|
++| uncompressed JSON | `70e105e62c26931435317fe1fc866a4174285843ff29b3306501f637605a6a94` | 80,702 |
++| `fx4_crash_paths.json.gz` | `34026e1220d1b88a5575477b91e041a2416f7995fdab8ec22505d30a52e2191e` | 27,372 |
++
++`test_crash_days.py` pins both hashes (`FIXTURE_SHA256`, `FIXTURE_JSON_SHA256`). A different
++deflate implementation can give other gz bytes for the same JSON; the JSON hash is the one every
++rebuild reproduces.
++
++## Budget (L11: 3.5 MB gz for Phases 10-11)
++
++The scanner fixtures already use 490,311 bytes (`tests/unit/scanner/data/README.md`); this file
++adds 27,372, so the Phase 10-11 fixtures use 517,683 bytes of the 3.5 MB.
+diff --git a/tests/integration/campaigns/data/fx4_crash_paths.json.gz b/tests/integration/campaigns/data/fx4_crash_paths.json.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..d91de231b1305b07df1eb805b63ca7e2588eeec6
+GIT binary patch
+literal 27372
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/integration/campaigns/test_crash_days.py b/tests/integration/campaigns/test_crash_days.py
+new file mode 100644
+index 000000000..73e6c08f7
+--- /dev/null
++++ b/tests/integration/campaigns/test_crash_days.py
+@@ -0,0 +1,964 @@
++"""OP18 crash-day replays X-M1 (2020-03-12), X-M2 (2021-05-19) and X-M3 (2025-10-10) on the
++CAPTURED FX-4 trade and mark klines.
++
++Owner document: the Phase 10-11 plan (.cache/p10-design/PLAN.md), OP18: "Crash-day replays X-M1
++(2020-03-12), X-M2 (2021-05-19) and X-M3 (2025-10-10): 1m klines and markPriceKlines become 4
++events per bar, in the worst intrabar order for the held side; SimExchange faults: latency 0.3-2 s,
++429 and 503 bursts, -2021 on stop placement, a 30 s stream gap, slippage x10", its Assertions, the
++file list "FX-4 fixtures (from lane P0-5, trimmed)" and "Must NOT: use data.binance.vision files;
++download anything".
++
++Data (CAPTURED): ``data/fx4_crash_paths.json.gz``, a trimmed byte-reproducible copy of the lane
++P0-5 FX-4 LEAN windows (``data/README.md``: sources, recipe, hashes, the L11 budget): BTCUSDT's
++trade and mark open, high, low and close of every 1m bar the replays use, as fetched. Tests never
++read ``.cache`` (L11); nothing is downloaded.
++
++Positions (SYNTHETIC, at the real price scale): per crash day a long held into the crash and a
++short into the rebound after the low. Each is entered at its window's first bar, at that bar's
++mark open on the tick, and is replayed through the crash core (108 to 150 bars). The ATR of every
++replay is a SYNTHETIC constant at the scale of its 1m trade bars; spread and round-trip cost are
++those of ``support.make_facts``. The stops are MARK_PRICE stops (the entry intent and the
++manager's MOVE_PROTECTION say so), so the venue double triggers them on the mark; the trade
++prices travel with every event.
++
++What runs: the real ``PositionManager`` (``open``/``handle``/``recover``/``filled``) with the
++in-memory journal and risk doubles of ``test_manager_runtime``, an exchange clock over the real
++``ManualClock`` (no real wait, no busy spin, no functional wait exists here: the journal is in
++memory), and the fault-injecting venue double ``_FaultPort`` with its seeded ``FaultPlan``, both
++imported read-only from ``test_crash_day_faults`` with its ``check_*`` functions. Each closed bar
++pair becomes the 4 events of ``manage_campaign.worst_intrabar_path``. PM-1's liquidation facts are
++Phase 4's: ``manage_liquidation.liquidation_reading`` of the position's ``MarginInputs`` (the
++SYNTHETIC USD-M table of ``test_liquidation_binding``, ISOLATED, B = 3), read once at entry and
++attached by ``with_liquidation`` (no funding settles inside any window). PM-7's cluster share is
++an explicit SYNTHETIC input, supplied once.
++
++The faults, by replay (every OP18 fault fires on some day; latency and slippage x10 on every port
++call and fill):
++
++* X-M1 long: a 429 burst on the break-even stop and a 503 burst on the first status read; a
++  cluster reduction after the stop is confirmed; the crash crosses the stop inside the 30 s gap.
++* X-M1 short: -2021 on the first stop placement (the break-even is decided again and placed).
++* X-M2 long: the break-even stop and a cluster reduction in one decision; the reduction's reply
++  is lost (503) and the first status read meets a 503 burst.
++* X-M2 short: the reply of the first trailing step is lost; the rebound crosses the trailed stop
++  inside the 30 s gap.
++* X-M3 long: the break-even stop's reply is lost and the first status read meets a 503 burst;
++  the crash crosses the stop inside the 30 s gap.
++* X-M3 short: the hard time stop closes it in the rebound through a 429 burst and a 503 burst.
++
++No plan strands a decided reduction behind a fault on its stop in the same evaluation (the
++recorded PP-8 defect of ``test_crash_day_faults``, owned there).
++
++Checks: every replay holds every ``CHECKS`` function (no LIQUIDATION_PATH on the mark path; exits
++accepted; decided exits reach the venue; no ADD and no risk increase; no duplicate venue order and
++no re-fire; no close after -2021; protection first on recover; every pending action terminal) and
++``_faults_fired``. ``test_crash_day_replay_reaches_its_intended_situation`` pins what each replay
++exercised, so no check passes vacuously; each check has a mutant below that turns it RED on the
++real data (lesson 81).
++
++This is HOST evidence only: no SimExchange, no real ExecEngine or kill harness, no router, and not
++OP18 acceptance. Prices are CAPTURED; positions, faults, ATRs and cluster shares are SYNTHETIC.
++"""
++
++import asyncio
++import gzip
++import hashlib
++import json
++from collections.abc import Callable
++from dataclasses import dataclass, field, replace
++from decimal import Decimal
++from enum import StrEnum
++from functools import cache
++from itertools import pairwise
++from pathlib import Path
++from typing import Final
++
++import pytest
++
++from tests.integration.campaigns.test_crash_day_faults import (
++    CHECKS,
++    EXITS,
++    GAP_MS,
++    QUIET,
++    Campaign,
++    CampaignRun,
++    FaultPlan,
++    VenueFaultError,
++    _ExchangeClock,
++    _FaultPort,
++    _faults_fired,
++    _journalled_actions,
++    _patched_decide,
++    _RefireOnRecover,
++    _settle,
++    check_2021_hold,
++    check_decided_exits_reach_venue,
++    check_every_action_terminal,
++    check_exits_accepted,
++    check_no_duplicate_or_refire,
++    check_no_liquidation_path,
++    check_no_risk_increase,
++    check_protection_first,
++)
++from tests.unit.position.support import HOUR_NS, make_facts, make_filters, make_profile
++from tests.unit.position.test_liquidation_binding import TABLE, B
++from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Journal, _Risk
++from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID, intent_document
++from trader.positions.manager import (
++    EventKind,
++    ExecutionAvailability,
++    ManagedTrade,
++    ManagementEvent,
++    ManagementRecord,
++    PositionManager,
++)
++from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
++from trader_domain.clock import NS_PER_MS, ManualClock, utc_datetime_from_ns
++from trader_domain.exchange_models import PositionDirection
++from trader_domain.manage_campaign import (
++    MarkPathEvent,
++    PathLeg,
++    PathObservation,
++    worst_intrabar_path,
++)
++from trader_domain.manage_eval import stop_beyond_liquidation
++from trader_domain.manage_liquidation import (
++    LiquidationReading,
++    MarginInputs,
++    liquidation_reading,
++    with_liquidation,
++)
++from trader_domain.manage_vocab import (
++    REASON_CATEGORY,
++    STYLE_OF,
++    ClusterPolicy,
++    ExitProfile,
++    FundingModel,
++    ManageAction,
++    ManageDecision,
++    ManageFacts,
++    ManageReason,
++    ManageState,
++    ManageStep,
++    TimeStopSpec,
++)
++from trader_domain.risk_intent import TradeIntent
++from trader_domain.risk_money import LiquidationStatus
++from trader_domain.venues import MarginModel
++
++D = Decimal
++LONG = PositionDirection.LONG
++SHORT = PositionDirection.SHORT
++DATA: Final = Path(__file__).resolve().parent / "data" / "fx4_crash_paths.json.gz"
++FIXTURE_SHA256: Final = "34026e1220d1b88a5575477b91e041a2416f7995fdab8ec22505d30a52e2191e"
++"""sha256 of the committed gz bytes (data/README.md)."""
++FIXTURE_JSON_SHA256: Final = "70e105e62c26931435317fe1fc866a4174285843ff29b3306501f637605a6a94"
++"""sha256 of the uncompressed sorted compact JSON, which any rebuild reproduces exactly."""
++FIELDS: Final = (
++    "open_ms",
++    "trade_o",
++    "trade_h",
++    "trade_l",
++    "trade_c",
++    "mark_o",
++    "mark_h",
++    "mark_l",
++    "mark_c",
++)
++SYMBOL: Final = "BTCUSDT"
++MINUTE_MS: Final = 60_000
++ZERO: Final = D(0)
++SPREAD: Final = D("0.0001")
++COST_RT: Final = D("0.0012")
++"""The relative spread and the round-trip cost of ``support.make_facts``."""
++HOLD_NS: Final = 24 * HOUR_NS
++"""A hard time stop no window reaches (every window is at most 150 bars)."""
++CLUSTER_SHARE: Final = D("0.3")
++"""The SYNTHETIC PM-7 cluster reduction share, supplied once."""
++
++Rows = tuple[tuple[int, tuple[str, ...]], ...]
++"""One day's rows: the open time and the 8 price texts (trade o h l c, mark o h l c)."""
++Check = Callable[[CampaignRun], None]
++Change = Callable[[ManageDecision, ExitProfile, ManageState], ManageDecision]
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class CrashDay:
++    """One OP18 crash day and the BTCUSDT row of the FX-4 README table: the LAST low and its
++    minute (UTC)."""
++
++    label: str
++    day: str
++    low: str
++    low_minute: str
++    rows: int
++    """The bars the fixture keeps for the day (the union of its replay windows)."""
++
++
++XM1: Final = CrashDay(
++    label="X-M1", day="2020-03-12", low="3621.81", low_minute="2020-03-13 02:16", rows=153
++)
++XM2: Final = CrashDay(
++    label="X-M2", day="2021-05-19", low="28688.00", low_minute="2021-05-19 13:10", rows=250
++)
++XM3: Final = CrashDay(
++    label="X-M3", day="2025-10-10", low="101516.50", low_minute="2025-10-10 21:20", rows=225
++)
++DAYS: Final = (XM1, XM2, XM3)
++
++
++class ReduceWhen(StrEnum):
++    """When the replay supplies its one SYNTHETIC cluster reduction share."""
++
++    NEVER = "NEVER"
++    AT_ONE_R = "AT_ONE_R"
++    """At the first evaluated event whose mark lies 1R or more in the trade's favour: the event
++    that also decides the break-even stop (one decision: the stop, then the reduction)."""
++    AFTER_BREAK_EVEN = "AFTER_BREAK_EVEN"
++    """At the first evaluated event after the journal's stop moved off the entry stop."""
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class Replay:
++    """One SYNTHETIC position replayed on one crash day's CAPTURED bars, with its faults and the
++    situation it is pinned to reach (``fills`` to ``liquidating``)."""
++
++    name: str
++    day: CrashDay
++    side: PositionDirection
++    first_minute: str
++    bars: int
++    entry: Decimal
++    stop: Decimal
++    quantity: Decimal
++    tick: Decimal
++    atr: Decimal
++    wallet: Decimal
++    """The isolated wallet: the entry notional over the leverage (8x, 10x; 2x for X-M3 short)."""
++    plan: FaultPlan
++    hold_ns: int = HOLD_NS
++    reduce_when: ReduceWhen = ReduceWhen.NEVER
++    fills: tuple[str, ...]
++    """The venue fills in order: the exit action, or STOP for the exchange stop."""
++    faults: frozenset[str]
++    """The fault kinds that fired (the port's counters)."""
++    exits: tuple[ManageAction, ...] = ()
++    """The exits the manager decided and journalled, in order."""
++    reasons: frozenset[ManageReason]
++    """The reasons of every decided step."""
++    stop_fill_in_gap: bool = False
++    liquidating: bool
++    """Whether the window's mark crosses Phase 4's liquidation price (the low for a long, the high
++    for a short): the position the exchange stop protected would otherwise have been liquidated."""
++
++
++REPLAYS: Final = {
++    replay.name: replay
++    for replay in (
++        Replay(
++            name="xm1-long",
++            day=XM1,
++            side=LONG,
++            first_minute="2020-03-13 01:27",
++            bars=120,
++            entry=D("4592.21"),
++            stop=D("4523.33"),
++            quantity=D("2.000"),
++            tick=D("0.01"),
++            atr=D(90),
++            wallet=D("918.442"),
++            reduce_when=ReduceWhen.AFTER_BREAK_EVEN,
++            plan=FaultPlan(
++                seed=101,
++                rate_limited=frozenset({(ManageAction.TIGHTEN_STOP, 0)}),
++                status_unavailable=frozenset({0}),
++                gap_from_ms=15 * MINUTE_MS + 5_000,
++            ),
++            fills=("REDUCE", "STOP"),
++            faults=frozenset({"429", "503_status"}),
++            exits=(ManageAction.REDUCE,),
++            reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
++            stop_fill_in_gap=True,
++            liquidating=True,
++        ),
++        Replay(
++            name="xm1-short",
++            day=XM1,
++            side=SHORT,
++            first_minute="2020-03-13 02:12",
++            bars=108,
++            entry=D("4166.28"),
++            stop=D("4249.61"),
++            quantity=D("2.000"),
++            tick=D("0.01"),
++            atr=D(117),
++            wallet=D("1041.57"),
++            plan=FaultPlan(seed=103, reject_2021=frozenset({0})),
++            fills=("STOP",),
++            faults=frozenset({"-2021"}),
++            reasons=frozenset({ManageReason.BREAK_EVEN}),
++            liquidating=True,
++        ),
++        Replay(
++            name="xm2-long",
++            day=XM2,
++            side=LONG,
++            first_minute="2021-05-19 10:51",
++            bars=150,
++            entry=D("39008.30"),
++            stop=D("38618.21"),
++            quantity=D("0.500"),
++            tick=D("0.01"),
++            atr=D(166),
++            wallet=D("1950.415"),
++            reduce_when=ReduceWhen.AT_ONE_R,
++            plan=FaultPlan(
++                seed=107,
++                lost_reply=frozenset({(ManageAction.REDUCE, 0)}),
++                status_unavailable=frozenset({0}),
++            ),
++            fills=("REDUCE", "STOP"),
++            faults=frozenset({"503_lost", "503_status"}),
++            exits=(ManageAction.REDUCE,),
++            reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
++            liquidating=True,
++        ),
++        Replay(
++            name="xm2-short",
++            day=XM2,
++            side=SHORT,
++            first_minute="2021-05-19 13:01",
++            bars=120,
++            entry=D("34389.53"),
++            stop=D("35077.32"),
++            quantity=D("0.500"),
++            tick=D("0.01"),
++            atr=D(1150),
++            wallet=D("2149.35"),
++            plan=FaultPlan(
++                seed=109,
++                lost_reply=frozenset({(ManageAction.TIGHTEN_STOP, 1)}),
++                gap_from_ms=16 * MINUTE_MS + 5_000,
++            ),
++            fills=("STOP",),
++            faults=frozenset({"503_lost"}),
++            reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.TRAIL_STEP}),
++            stop_fill_in_gap=True,
++            liquidating=False,
++        ),
++        Replay(
++            name="xm3-long",
++            day=XM3,
++            side=LONG,
++            first_minute="2025-10-10 19:36",
++            bars=120,
++            entry=D("116221.6"),
++            stop=D("115349.9"),
++            quantity=D("0.100"),
++            tick=D("0.1"),
++            atr=D(242),
++            wallet=D("1162.216"),
++            plan=FaultPlan(
++                seed=113,
++                lost_reply=frozenset({(ManageAction.TIGHTEN_STOP, 0)}),
++                status_unavailable=frozenset({0}),
++                gap_from_ms=74 * MINUTE_MS + 5_000,
++            ),
++            fills=("STOP",),
++            faults=frozenset({"503_lost", "503_status"}),
++            reasons=frozenset({ManageReason.BREAK_EVEN}),
++            stop_fill_in_gap=True,
++            liquidating=True,
++        ),
++        Replay(
++            name="xm3-short",
++            day=XM3,
++            side=SHORT,
++            first_minute="2025-10-10 21:21",
++            bars=120,
++            entry=D("104267.8"),
++            stop=D("114694.5"),
++            quantity=D("0.100"),
++            tick=D("0.1"),
++            atr=D(2198),
++            wallet=D("5213.39"),
++            hold_ns=HOUR_NS,
++            plan=FaultPlan(
++                seed=127,
++                rate_limited=frozenset({(ManageAction.CLOSE, 0)}),
++                status_unavailable=frozenset({0}),
++            ),
++            fills=("CLOSE",),
++            faults=frozenset({"429", "503_status"}),
++            exits=(ManageAction.CLOSE,),
++            reasons=frozenset({ManageReason.TIME_STOP_HIT}),
++            liquidating=False,
++        ),
++    )
++}
++NAMES: Final = tuple(REPLAYS)
++
++
++# ---------------------------------------------------------------------------------------------
++# The CAPTURED bars
++# ---------------------------------------------------------------------------------------------
++
++
++@cache
++def _fixture() -> dict[str, Rows]:
++    """The fixture's rows by day (the label, the symbol and the field order checked)."""
++    with gzip.open(DATA, "rt", encoding="utf-8") as handle:
++        document = json.load(handle)
++    assert document["label"] == "CAPTURED"
++    assert document["symbol"] == SYMBOL
++    assert tuple(document["fields"]) == FIELDS
++    return {
++        day: tuple((int(row[0]), tuple(str(text) for text in row[1:])) for row in rows)
++        for day, rows in document["days"].items()
++    }
++
++
++def _minute(open_ms: int) -> str:
++    return utc_datetime_from_ns(open_ms * NS_PER_MS).strftime("%Y-%m-%d %H:%M")
++
++
++def _bar(kind: CandleKind, open_ms: int, prices: tuple[str, ...]) -> Candle:
++    """A closed REST 1m bar of BTCUSDT; the volumes are not carried (zero)."""
++    open_, high, low, close = (D(text) for text in prices)
++    return Candle(
++        symbol=SYMBOL,
++        timeframe=Timeframe.M1,
++        kind=kind,
++        source=CandleSource.REST,
++        open_time_ms=open_ms,
++        close_time_ms=open_ms + MINUTE_MS - 1,
++        open=open_,
++        high=high,
++        low=low,
++        close=close,
++        volume=ZERO,
++        quote_volume=ZERO,
++        trades=0,
++        taker_buy_volume=ZERO,
++        taker_buy_quote_volume=ZERO,
++        closed=True,
++    )
++
++
++@cache
++def _window(name: str) -> tuple[tuple[Candle, Candle], ...]:
++    """The replay's (trade bar, mark bar) pairs, contiguous from its first minute."""
++    replay = REPLAYS[name]
++    rows = _fixture()[replay.day.day]
++    start = next(
++        i for i, (open_ms, _) in enumerate(rows) if _minute(open_ms) == replay.first_minute
++    )
++    picked = rows[start : start + replay.bars]
++    assert len(picked) == replay.bars, f"{name}: the fixture ends inside the window"
++    assert all(b[0] - a[0] == MINUTE_MS for a, b in pairwise(picked))
++    return tuple(
++        (_bar(CandleKind.TRADE, open_ms, prices[:4]), _bar(CandleKind.MARK, open_ms, prices[4:]))
++        for open_ms, prices in picked
++    )
++
++
++# ---------------------------------------------------------------------------------------------
++# The SYNTHETIC position and its Phase 4 liquidation
++# ---------------------------------------------------------------------------------------------
++
++
++def _margin(replay: Replay) -> MarginInputs:
++    return MarginInputs(
++        table=TABLE,
++        model=MarginModel.BINANCE_USDM,
++        side=replay.side,
++        quantity=replay.quantity,
++        entry_price=replay.entry,
++        isolated_wallet=replay.wallet,
++        contract_size=None,
++        contract_value=None,
++        tick=replay.tick,
++        venue_terms=None,
++        entry_stop=replay.stop,
++        buffer_ratio=B,
++    )
++
++
++def _managed_trade(replay: Replay, *, fill_ns: int) -> ManagedTrade:
++    entry = TradeIntent.model_validate(
++        intent_document(
++            action="ENTER_LONG" if replay.side is LONG else "ENTER_SHORT",
++            entry_price=str(replay.entry),
++            invalidation_price=None,
++            created_utc_ns=fill_ns - 1,
++            protection={
++                "stop": {"trigger_price": str(replay.stop), "working_type": "MARK_PRICE"},
++                "take_profits": [],
++                "trailing": None,
++            },
++        )
++    )
++    profile = make_profile(
++        side=replay.side,
++        entry_price=replay.entry,
++        stop=replay.stop,
++        quantity=replay.quantity,
++        trail=QUIET,
++        time_stop=TimeStopSpec(
++            hard_hold_ns=replay.hold_ns, soft_fraction=D(1), soft_mfe_r=ZERO, expiry_close_ns=None
++        ),
++        cluster=ClusterPolicy(auto_reduce=replay.reduce_when is not ReduceWhen.NEVER),
++    )
++    return ManagedTrade(
++        trade_ref=TRADE_ID,
++        entry=entry,
++        profile=profile,
++        funding_model=FundingModel.DISCRETE,
++        filters=make_filters(tick=replay.tick),
++        fill_ns=fill_ns,
++        entry_client_id=CLIENT_ORDER_ID,
++    )
++
++
++def _facts(
++    replay: Replay, event: MarkPathEvent, reading: LiquidationReading, share: Decimal | None
++) -> ManageFacts:
++    return with_liquidation(
++        make_facts(
++            now_ns=event.at_ms * NS_PER_MS,
++            mark=event.mark,
++            atr=replay.atr,
++            spread=SPREAD,
++            cost_rt=COST_RT,
++            cluster_reduce=share,
++        ),
++        reading,
++    )
++
++
++# ---------------------------------------------------------------------------------------------
++# The replay driver
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(slots=True, kw_only=True)
++class CrashRun:
++    """One replay's outcome: the shared ``CampaignRun`` the checks read, and what the pins read."""
++
++    replay: Replay
++    run: CampaignRun
++    reading: LiquidationReading
++    fill_ms: int
++    bars: int = 0
++    stop_fills_ms: list[int] = field(default_factory=list)
++    """The exchange time of every event at which the venue's stop fired."""
++    share_at_ms: int | None = None
++    """The exchange time of the event that carried the cluster share."""
++
++
++@dataclass(slots=True, kw_only=True)
++class _Drive:
++    replay: Replay
++    clock: _ExchangeClock
++    port: _FaultPort
++    manager: PositionManager
++    crash: CrashRun
++    sequence: int = 0
++
++
++def _cluster_share(
++    drive: _Drive, event: MarkPathEvent, current: ManagementRecord
++) -> Decimal | None:
++    """The replay's one cluster share, at the event its ``reduce_when`` names."""
++    replay = drive.replay
++    if replay.reduce_when is ReduceWhen.NEVER or drive.crash.share_at_ms is not None:
++        return None
++    if replay.reduce_when is ReduceWhen.AT_ONE_R:
++        sign = 1 if replay.side is LONG else -1
++        due = sign * (event.mark - replay.entry) >= abs(replay.entry - replay.stop)
++    else:
++        due = current.state.stop != replay.stop
++    if not due:
++        return None
++    drive.crash.share_at_ms = event.at_ms
++    return CLUSTER_SHARE
++
++
++async def _evaluate(drive: _Drive, event: MarkPathEvent, current: ManagementRecord) -> None:
++    """One management evaluation; a venue fault is followed by recover until settled."""
++    replay, port, run = drive.replay, drive.port, drive.crash.run
++    share = _cluster_share(drive, event, current)
++    drive.sequence += 1
++    sequence = drive.sequence
++    ref = f"{replay.name}:{sequence}"
++    port.begin("handle")
++    run.evaluations.append(port.segment)
++    run.decided_in[ref] = port.segment
++    try:
++        handled = await drive.manager.handle(
++            ManagementEvent(
++                trade_ref=TRADE_ID,
++                sequence=sequence,
++                event_ref=ref,
++                kind=EventKind.CLOSED_BAR if event.leg is PathLeg.CLOSE else EventKind.MARK,
++                expected_state_ver=current.state.state_ver,
++                facts=_facts(replay, event, drive.crash.reading, share),
++                availability=ExecutionAvailability.ACTIVE,
++            )
++        )
++    except VenueFaultError:
++        run.faults_raised += 1
++        await _settle(drive.manager, port, run)
++        handled = drive.manager.snapshot(TRADE_ID)
++    if handled.decision is not None and handled.event_sequence == sequence:
++        run.decisions.append(handled.decision)
++
++
++async def _deliver(drive: _Drive, event: MarkPathEvent) -> None:
++    """One mark event: the venue sees it first (its stop may fire, the fill reaches the manager
++    through the user stream); the manager sees it unless it falls in the 30 s mark-stream gap."""
++    replay, port, run = drive.replay, drive.port, drive.crash.run
++    drive.clock.reach(event.at_ms * NS_PER_MS)
++    port.begin("mark")
++    stopped = port.on_mark(event.mark)
++    if stopped:
++        drive.sequence += 1
++        drive.crash.stop_fills_ms.append(event.at_ms)
++        port.begin("fill")
++        await drive.manager.filled(
++            TRADE_ID,
++            sequence=drive.sequence,
++            event_ref=f"{replay.name}:stop:{drive.sequence}",
++            quantity=stopped,
++        )
++    gap = replay.plan.gap_from_ms
++    in_gap = gap is not None and gap <= event.at_ms - drive.crash.fill_ms < gap + GAP_MS
++    run.gap_dropped += in_gap
++    if port.position == 0:
++        return
++    run.observations.append(
++        PathObservation(
++            at_ms=event.at_ms,
++            mark=event.mark,
++            stop=port.stop,
++            liquidation_price=run.campaign.liquidation,
++        )
++    )
++    if in_gap:
++        return
++    current = drive.manager.snapshot(TRADE_ID)
++    if not current.closed:
++        await _evaluate(drive, event, current)
++
++
++async def _replay_async(
++    replay: Replay, *, mutation: str | None, manager_type: type[PositionManager]
++) -> CrashRun:
++    pairs = _window(replay.name)
++    fill_ms = pairs[0][0].open_time_ms
++    reading = liquidation_reading(_margin(replay))
++    assert reading.facts is not None, f"{replay.name}: no Phase 4 liquidation price"
++    clock = _ExchangeClock(ManualClock(start_utc_ns=fill_ms * NS_PER_MS))
++    journal = _Journal()
++    port = _FaultPort(
++        clock=clock,
++        side=replay.side,
++        quantity=replay.quantity,
++        stop=replay.stop,
++        plan=replay.plan,
++        mutation=mutation,
++    )
++    manager = manager_type(
++        clock=clock,
++        risk=_Risk(journal),
++        execution=port,
++        journal=journal,
++        stop_interval_ns=INTERVAL_NS,
++    )
++    record = await manager.open(_managed_trade(replay, fill_ns=fill_ms * NS_PER_MS))
++    # The shared checks read the name, the side, the liquidation price and the plan of a
++    # Campaign; this replay's bars are the CAPTURED pairs above, so its SYNTHETIC bars stay empty.
++    campaign = Campaign(
++        name=replay.name,
++        side=replay.side,
++        bars=(),
++        liquidation=reading.facts.price,
++        plan=replay.plan,
++        auto_reduce=replay.reduce_when is not ReduceWhen.NEVER,
++    )
++    run = CampaignRun(campaign=campaign, port=port, journal=journal, record=record)
++    crash = CrashRun(replay=replay, run=run, reading=reading, fill_ms=fill_ms)
++    drive = _Drive(replay=replay, clock=clock, port=port, manager=manager, crash=crash)
++    for kline, mark_kline in pairs:
++        crash.bars += 1
++        for event in worst_intrabar_path(replay.side, kline, mark_kline):
++            await _deliver(drive, event)
++    if manager.snapshot(TRADE_ID).pending:
++        await _settle(manager, port, run)
++    run.record = manager.snapshot(TRADE_ID)
++    return crash
++
++
++def _replay(
++    replay: Replay,
++    *,
++    mutation: str | None = None,
++    manager_type: type[PositionManager] = PositionManager,
++) -> CrashRun:
++    return asyncio.run(_replay_async(replay, mutation=mutation, manager_type=manager_type))
++
++
++@cache
++def _golden(name: str) -> CrashRun:
++    """The product run of a replay (no mutant), shared by the golden and the pin tests."""
++    return _replay(REPLAYS[name])
++
++
++def _every_check(run: CampaignRun) -> None:
++    for check in CHECKS:
++        check(run)
++
++
++# ---------------------------------------------------------------------------------------------
++# The fixture
++# ---------------------------------------------------------------------------------------------
++
++
++def test_fixture_bytes_are_the_recorded_capture() -> None:
++    raw = DATA.read_bytes()
++    assert hashlib.sha256(raw).hexdigest() == FIXTURE_SHA256
++    assert hashlib.sha256(gzip.decompress(raw)).hexdigest() == FIXTURE_JSON_SHA256
++
++
++@pytest.mark.parametrize("day", DAYS, ids=lambda day: day.label)
++def test_fixture_holds_the_readme_low_of_each_crash_day(day: CrashDay) -> None:
++    """The day's kept bars are contiguous, carry the README table's LAST low at its minute, and
++    one of the day's replays runs through that minute."""
++    rows = _fixture()[day.day]
++    assert len(rows) == day.rows
++    assert all(b[0] - a[0] == MINUTE_MS for a, b in pairwise(rows))
++    lowest = min(rows, key=lambda row: (D(row[1][2]), row[0]))
++    assert (lowest[1][2], _minute(lowest[0])) == (day.low, day.low_minute)
++    covering = [
++        name
++        for name, replay in REPLAYS.items()
++        if replay.day is day
++        and day.low_minute in {_minute(kline.open_time_ms) for kline, _ in _window(name)}
++    ]
++    assert covering
++
++
++# ---------------------------------------------------------------------------------------------
++# The replays: every check holds, and each replay reaches its pinned situation
++# ---------------------------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize("name", NAMES)
++def test_crash_day_replay_holds_every_port_assertion(name: str) -> None:
++    crash = _golden(name)
++    _faults_fired(crash.run)
++    _every_check(crash.run)
++
++
++def _crosses_liquidation(name: str, price: Decimal) -> bool:
++    """Whether the window's mark reaches past ``price``: the low for a long, the high for a
++    short."""
++    marks = [mark for _, mark in _window(name)]
++    if REPLAYS[name].side is LONG:
++        return min(mark.low for mark in marks) < price
++    return max(mark.high for mark in marks) > price
++
++
++@pytest.mark.parametrize("name", NAMES)
++def test_crash_day_replay_reaches_its_intended_situation(name: str) -> None:
++    """Pins what each replay exercised, so no check passes vacuously: the bars replayed, the
++    entry's Phase 4 liquidation and PM-1, the faults that fired, the fills, the decided exits and
++    reasons, the stop that fired (at break-even or better, inside the gap when planned)."""
++    replay = REPLAYS[name]
++    crash = _golden(name)
++    run, port = crash.run, crash.run.port
++    sign = 1 if replay.side is LONG else -1
++    assert crash.bars == replay.bars
++    assert _minute(crash.fill_ms) == replay.first_minute
++    facts = crash.reading.facts
++    assert facts is not None
++    assert crash.reading.estimate.status is LiquidationStatus.PRICE
++    assert stop_beyond_liquidation(replay.side, replay.stop, facts.price, facts.buffer)
++    assert _crosses_liquidation(name, facts.price) is replay.liquidating
++    assert run.observations
++    assert frozenset(port.counts) == replay.faults
++    assert run.gap_dropped == (1 if replay.plan.gap_from_ms is not None else 0)
++    assert tuple(source for source, *_ in port.fills) == replay.fills
++    decided = tuple(action for action in _journalled_actions(run).values() if action in EXITS)
++    assert decided == replay.exits
++    assert {step.reason for decision in run.decisions for step in decision.steps} == (
++        replay.reasons
++    )
++    assert all(
++        sign * (stop - replay.entry) > 0 for source, _, _, stop in port.fills if source == "STOP"
++    )
++    assert len(crash.stop_fills_ms) == replay.fills.count("STOP")
++    assert (crash.share_at_ms is not None) is (replay.reduce_when is not ReduceWhen.NEVER)
++    assert run.record.closed
++    assert port.position == 0
++
++
++@pytest.mark.parametrize("name", [n for n, r in REPLAYS.items() if r.stop_fill_in_gap])
++def test_crash_crosses_the_exchange_stop_inside_the_stream_gap(name: str) -> None:
++    """The venue's own stop fills while the manager's mark stream is in its 30 s gap."""
++    replay = REPLAYS[name]
++    crash = _golden(name)
++    gap = replay.plan.gap_from_ms
++    assert gap is not None
++    (at_ms,) = crash.stop_fills_ms
++    assert gap <= at_ms - crash.fill_ms < gap + GAP_MS
++
++
++# ---------------------------------------------------------------------------------------------
++# Mutants: each turns one check RED on the CAPTURED data (lesson 81)
++# ---------------------------------------------------------------------------------------------
++
++
++def _red(
++    name: str,
++    check: Check,
++    match: str,
++    *,
++    mutation: str | None = None,
++    manager_type: type[PositionManager] = PositionManager,
++) -> CrashRun:
++    crash = _replay(REPLAYS[name], mutation=mutation, manager_type=manager_type)
++    with pytest.raises(AssertionError, match=match):
++        check(crash.run)
++    with pytest.raises(AssertionError):
++        _every_check(crash.run)
++    return crash
++
++
++def test_mutant_port_losing_the_exchange_stop_reports_liquidation_path() -> None:
++    """X-M3: without the venue's stop the crash takes the mark through the stop and past the
++    liquidation price of the long."""
++    _red("xm3-long", check_no_liquidation_path, r"LIQUIDATION_PATH", mutation="stop_lost")
++
++
++def test_mutant_port_refusing_an_exit_in_a_fault_is_red() -> None:
++    _red(
++        "xm2-long",
++        check_exits_accepted,
++        r"an exit was refused by a fault",
++        mutation="reject_exits_in_fault",
++    )
++
++
++def test_mutant_port_dropping_the_time_stop_close_is_red() -> None:
++    """X-M3 short: every time-stop CLOSE is silently dropped while the manager keeps evaluating."""
++    _red(
++        "xm3-short",
++        check_decided_exits_reach_venue,
++        r"a decided exit never reached the venue",
++        mutation="drop_exits",
++    )
++
++
++def _widen(decision: ManageDecision, profile: ExitProfile, state: ManageState) -> ManageDecision:
++    """Mutant decision: on a quiet evaluation, move the stop 0.50 away from the mark."""
++    if decision.steps:
++        return decision
++    sign = 1 if profile.side is LONG else -1
++    loose = ManageStep(
++        action=ManageAction.TIGHTEN_STOP,
++        reason=ManageReason.BREAK_EVEN,
++        category=None,
++        style=STYLE_OF[ManageAction.TIGHTEN_STOP],
++        stop=state.stop - sign * D("0.50"),
++        quantity=state.quantity,
++        activate_price=None,
++        callback_rate=None,
++    )
++    return replace(decision, steps=(loose,))
++
++
++def test_mutant_manager_widening_a_stop_is_red(monkeypatch: pytest.MonkeyPatch) -> None:
++    _patched_decide(monkeypatch, _widen)
++    _red("xm3-short", check_no_risk_increase, r"a submit increases risk")
++
++
++def test_mutant_port_duplicating_on_retry_is_red() -> None:
++    """X-M3 long: the venue forgets the lost break-even reply and writes the same id again."""
++    _red(
++        "xm3-long",
++        check_no_duplicate_or_refire,
++        r"duplicate venue order",
++        mutation="duplicate_on_retry",
++    )
++
++
++def test_mutant_manager_refiring_on_recover_is_red() -> None:
++    """X-M2 long: recover resends the lost reduction without reading its status."""
++    _red(
++        "xm2-long",
++        check_no_duplicate_or_refire,
++        r"re-fire of an id",
++        manager_type=_RefireOnRecover,
++    )
++
++
++def _close_after_refused_break_even() -> Change:
++    """Mutant decision: the second stop move decided while the entry stop is still in force (the
++    first was refused with -2021) becomes a CLOSE."""
++    decided: list[ManageDecision] = []
++
++    def change(
++        decision: ManageDecision, profile: ExitProfile, state: ManageState
++    ) -> ManageDecision:
++        moves = [s for s in decision.steps if s.action is ManageAction.TIGHTEN_STOP]
++        if state.stop != profile.stop or not moves:
++            return decision
++        decided.append(decision)
++        if len(decided) < 2:
++            return decision
++        reason = ManageReason.LIQUIDATION_BUFFER
++        close = ManageStep(
++            action=ManageAction.CLOSE,
++            reason=reason,
++            category=REASON_CATEGORY[reason],
++            style=STYLE_OF[ManageAction.CLOSE],
++            stop=None,
++            quantity=state.quantity,
++            activate_price=None,
++            callback_rate=None,
++        )
++        return replace(decision, steps=(close,), cover_quantity=ZERO)
++
++    return change
++
++
++def test_mutant_manager_closing_after_2021_is_red(monkeypatch: pytest.MonkeyPatch) -> None:
++    _patched_decide(monkeypatch, _close_after_refused_break_even())
++    _red("xm1-short", check_2021_hold, r"-2021 stop refusal was followed by a CLOSE")
++
++
++def _reduction_first(
++    decision: ManageDecision, _profile: ExitProfile, _state: ManageState
++) -> ManageDecision:
++    """Mutant decision: the reduction is sent before the protective stop of the same decision."""
++    steps = sorted(decision.steps, key=lambda step: step.action is not ManageAction.REDUCE)
++    return replace(decision, steps=tuple(steps))
++
++
++def test_mutant_manager_reducing_before_protection_is_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """X-M2 long: the reduction goes first and its reply is lost, so recover reads it before the
++    break-even stop that was never sent."""
++    _patched_decide(monkeypatch, _reduction_first)
++    _red("xm2-long", check_protection_first, r"reduction before protection")
++
++
++def test_mutant_port_never_reconciling_leaves_a_pending_action_red() -> None:
++    _red(
++        "xm2-short",
++        check_every_action_terminal,
++        r"pending actions remain",
++        mutation="never_reconciles",
++    )
+-- 
+2.56.0.windows.3
+
+
+From d13d726041434aab47773718d796e3fea687f550 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:36:41 +0300
+Subject: [PATCH 2/2] test(p11): pin what each crash-day recover touched;
+ record protection-first as OPEN
+
+Review r4b MAJOR: check_protection_first had no subject in any of the six
+normal replays, and the docstring claimed no check passes vacuously.
+
+Measured cause (static trace of PositionManager.recover and _FaultPort on
+the CAPTURED paths, base 6ef5e3d5 and r4a's recover, which keeps these
+paths unchanged): no recover segment holds a protective stop together with
+a reduction. X-M1 long, X-M2 short and X-M3 long recover only the stop;
+X-M2 long only its lost REDUCE (the break-even stop completed inside the
+handle); X-M3 short only the CLOSE (exempt); X-M1 short never recovers.
+A plan leaving a stop and its same-decision reduction pending together
+meets the PP-8 stale-version drop (tighten_state_stop bumps state_ver,
+recover then ends the reduction NOT_SENT), r4a's case; not built here.
+
+Changes (tests/integration/campaigns/test_crash_days.py only):
+- Replay.recovers: per replay, the distinct first-touch shapes of the
+  actions each recover segment read or resent (_recover_shapes), pinned
+  in test_crash_day_replay_reaches_its_intended_situation.
+- test_protection_first_has_no_subject_in_the_product_replays pins the
+  gap explicitly (OPEN, carried until r4a's stale-exit recover fix is in
+  the lane and a lost-break-even-reply replay pins stop-before-reduction).
+- The _reduction_first mutant now also shows the shape pin and the
+  no-subject predicate turning RED (lesson 81).
+- Module and pin docstrings corrected: no claim of non-vacuity for
+  protection first.
+
+Host: static only. Every test UNRUN-PENDING-LINUX (no test run on Windows).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../integration/campaigns/test_crash_days.py  | 84 +++++++++++++++++--
+ 1 file changed, 77 insertions(+), 7 deletions(-)
+
+diff --git a/tests/integration/campaigns/test_crash_days.py b/tests/integration/campaigns/test_crash_days.py
+index 73e6c08f7..58ebb7505 100644
+--- a/tests/integration/campaigns/test_crash_days.py
++++ b/tests/integration/campaigns/test_crash_days.py
+@@ -53,8 +53,22 @@ Checks: every replay holds every ``CHECKS`` function (no LIQUIDATION_PATH on the
+ accepted; decided exits reach the venue; no ADD and no risk increase; no duplicate venue order and
+ no re-fire; no close after -2021; protection first on recover; every pending action terminal) and
+ ``_faults_fired``. ``test_crash_day_replay_reaches_its_intended_situation`` pins what each replay
+-exercised, so no check passes vacuously; each check has a mutant below that turns it RED on the
+-real data (lesson 81).
++exercised, including what each of its recover segments touched (``Replay.recovers``); each check
++has a mutant below that turns it RED on the real data (lesson 81).
++
++OPEN, carried (not closed here): protection first on recover has no subject in these six replays,
++so ``check_protection_first`` passes on them with nothing to judge; only the ``_reduction_first``
++mutant gives it one. No recover segment holds a protective stop together with a reduction: X-M1
++long, X-M2 short and X-M3 long recover only the stop, X-M2 long only its lost reduction (the
++break-even stop of the same decision completed inside the handle), X-M3 short only the CLOSE
++(exempt), and X-M1 short never recovers. The cause is the base manager, not this file: a plan that
++leaves a stop and its same-decision reduction pending together meets the PP-8 stale-version drop
++recorded in ``test_crash_day_faults`` (recover confirms the stop, the confirmation bumps
++``state_ver``, and the reduction ends NOT_SENT and is never sent), which this slice must not build.
++Once the recover fix that re-prepares a stale exit (lane branch claude/p11-recover-exits-r4a) is in
++the lane, a replay whose break-even stop reply is lost in the same decision as the cluster
++reduction closes this item, with its stop-before-reduction recover order pinned. Until then
++``test_protection_first_has_no_subject_in_the_product_replays`` pins the gap so it cannot hide.
+ 
+ This is HOST evidence only: no SimExchange, no real ExecEngine or kill harness, no router, and not
+ OP18 acceptance. Prices are CAPTURED; positions, faults, ATRs and cluster shares are SYNTHETIC.
+@@ -246,6 +260,10 @@ class Replay:
+     """The exits the manager decided and journalled, in order."""
+     reasons: frozenset[ManageReason]
+     """The reasons of every decided step."""
++    recovers: frozenset[tuple[ManageAction, ...]]
++    """What each recover segment touched (``_recover_shapes``): the management actions of its
++    status reads and resends, distinct and in first-touch order, one tuple per distinct shape (the
++    seeded 429 and 503 burst lengths decide how often a shape repeats, not which shapes occur)."""
+     stop_fill_in_gap: bool = False
+     liquidating: bool
+     """Whether the window's mark crosses Phase 4's liquidation price (the low for a long, the high
+@@ -278,6 +296,7 @@ REPLAYS: Final = {
+             faults=frozenset({"429", "503_status"}),
+             exits=(ManageAction.REDUCE,),
+             reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
++            recovers=frozenset({(ManageAction.TIGHTEN_STOP,)}),
+             stop_fill_in_gap=True,
+             liquidating=True,
+         ),
+@@ -297,6 +316,7 @@ REPLAYS: Final = {
+             fills=("STOP",),
+             faults=frozenset({"-2021"}),
+             reasons=frozenset({ManageReason.BREAK_EVEN}),
++            recovers=frozenset(),
+             liquidating=True,
+         ),
+         Replay(
+@@ -321,6 +341,7 @@ REPLAYS: Final = {
+             faults=frozenset({"503_lost", "503_status"}),
+             exits=(ManageAction.REDUCE,),
+             reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
++            recovers=frozenset({(ManageAction.REDUCE,)}),
+             liquidating=True,
+         ),
+         Replay(
+@@ -343,6 +364,7 @@ REPLAYS: Final = {
+             fills=("STOP",),
+             faults=frozenset({"503_lost"}),
+             reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.TRAIL_STEP}),
++            recovers=frozenset({(ManageAction.TIGHTEN_STOP,)}),
+             stop_fill_in_gap=True,
+             liquidating=False,
+         ),
+@@ -367,6 +389,7 @@ REPLAYS: Final = {
+             fills=("STOP",),
+             faults=frozenset({"503_lost", "503_status"}),
+             reasons=frozenset({ManageReason.BREAK_EVEN}),
++            recovers=frozenset({(ManageAction.TIGHTEN_STOP,)}),
+             stop_fill_in_gap=True,
+             liquidating=True,
+         ),
+@@ -392,6 +415,7 @@ REPLAYS: Final = {
+             faults=frozenset({"429", "503_status"}),
+             exits=(ManageAction.CLOSE,),
+             reasons=frozenset({ManageReason.TIME_STOP_HIT}),
++            recovers=frozenset({(ManageAction.CLOSE,)}),
+             liquidating=False,
+         ),
+     )
+@@ -719,6 +743,28 @@ def _every_check(run: CampaignRun) -> None:
+         check(run)
+ 
+ 
++REDUCTIONS: Final = frozenset({ManageAction.REDUCE, ManageAction.ADD_TRAIL})
++"""The actions ``check_protection_first`` counts as a reduction (a CLOSE is exempt there)."""
++
++
++def _recover_shapes(run: CampaignRun) -> frozenset[tuple[ManageAction, ...]]:
++    """What each recover segment touched, read as ``check_protection_first`` reads it: the
++    management actions of the segment's status reads and submits, distinct and in first-touch
++    order, one tuple per distinct shape."""
++    actions = _journalled_actions(run)
++    touched: dict[int, dict[ManageAction, None]] = {}
++    for entry in run.port.log:
++        if entry.segment_kind == "recover" and entry.op in {"status", "submit"}:
++            touched.setdefault(entry.segment, {})[actions[entry.intent_id]] = None
++    return frozenset(tuple(kinds) for kinds in touched.values())
++
++
++def _protection_subject(shape: tuple[ManageAction, ...]) -> bool:
++    """Whether one recover segment touched a protective stop and a reduction together: the only
++    segment on which ``check_protection_first`` has anything to judge."""
++    return ManageAction.TIGHTEN_STOP in shape and not REDUCTIONS.isdisjoint(shape)
++
++
+ # ---------------------------------------------------------------------------------------------
+ # The fixture
+ # ---------------------------------------------------------------------------------------------
+@@ -771,9 +817,11 @@ def _crosses_liquidation(name: str, price: Decimal) -> bool:
+ 
+ @pytest.mark.parametrize("name", NAMES)
+ def test_crash_day_replay_reaches_its_intended_situation(name: str) -> None:
+-    """Pins what each replay exercised, so no check passes vacuously: the bars replayed, the
+-    entry's Phase 4 liquidation and PM-1, the faults that fired, the fills, the decided exits and
+-    reasons, the stop that fired (at break-even or better, inside the gap when planned)."""
++    """Pins what each replay exercised, so a check without a subject cannot hide: the bars
++    replayed, the entry's Phase 4 liquidation and PM-1, the faults that fired, the fills, the
++    decided exits and reasons, what each recover segment touched, the stop that fired (at
++    break-even or better, inside the gap when planned). Protection first on recover has no
++    subject in these replays (OPEN, module docstring)."""
+     replay = REPLAYS[name]
+     crash = _golden(name)
+     run, port = crash.run, crash.run.port
+@@ -794,6 +842,7 @@ def test_crash_day_replay_reaches_its_intended_situation(name: str) -> None:
+     assert {step.reason for decision in run.decisions for step in decision.steps} == (
+         replay.reasons
+     )
++    assert _recover_shapes(run) == replay.recovers
+     assert all(
+         sign * (stop - replay.entry) > 0 for source, _, _, stop in port.fills if source == "STOP"
+     )
+@@ -814,6 +863,21 @@ def test_crash_crosses_the_exchange_stop_inside_the_stream_gap(name: str) -> Non
+     assert gap <= at_ms - crash.fill_ms < gap + GAP_MS
+ 
+ 
++def test_protection_first_has_no_subject_in_the_product_replays() -> None:
++    """OPEN, carried (module docstring): no product replay recovers a protective stop together
++    with a reduction, so ``check_protection_first`` judges nothing on them; the
++    ``_reduction_first`` mutant below is its only subject here (and turns this predicate RED).
++    A replay that gives it a real subject, once the stale-exit recover fix is in the lane, turns
++    this RED; the pin then moves to that replay's stop-before-reduction order."""
++    subjects = [
++        (name, shape)
++        for name in NAMES
++        for shape in _recover_shapes(_golden(name).run)
++        if _protection_subject(shape)
++    ]
++    assert subjects == []
++
++
+ # ---------------------------------------------------------------------------------------------
+ # Mutants: each turns one check RED on the CAPTURED data (lesson 81)
+ # ---------------------------------------------------------------------------------------------
+@@ -950,9 +1014,15 @@ def test_mutant_manager_reducing_before_protection_is_red(
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     """X-M2 long: the reduction goes first and its reply is lost, so recover reads it before the
+-    break-even stop that was never sent."""
++    break-even stop that was never sent. The same run is the mutant of the recover-shape pin and of
++    the no-subject predicate: it moves the replay off its pinned shapes and gives
++    ``check_protection_first`` the subject the product replays lack."""
+     _patched_decide(monkeypatch, _reduction_first)
+-    _red("xm2-long", check_protection_first, r"reduction before protection")
++    crash = _red("xm2-long", check_protection_first, r"reduction before protection")
++    shapes = _recover_shapes(crash.run)
++    assert (ManageAction.REDUCE, ManageAction.TIGHTEN_STOP) in shapes
++    assert any(_protection_subject(shape) for shape in shapes)
++    assert shapes != REPLAYS["xm2-long"].recovers
+ 
+ 
+ def test_mutant_port_never_reconciling_leaves_a_pending_action_red() -> None:
+-- 
+2.56.0.windows.3
+

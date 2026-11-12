@@ -2136,5 +2136,290 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "RED (inherited, not caused by round 4). Run as pregate.py <worktree> --base 282b758e12c1769625e9f5b6a93113936d46dfda (the merge-base of HEAD and origin/main). On merged HEAD e05264475 it checked 91 changed files (89 .py) and printed exactly 4 RED lines, all for guard lesson 6 (subprocess.run(timeout=...) with captured pipes): tests/architecture/test_import_contracts.py:1073, tests/architecture/test_import_contracts.py:1152, tests/unit/lab/test_lab_records.py:93 and tests/unit/learn/test_seq.py:169. The tool collects all failures before printing, and it reported no ruff, ruff-format, mypy --strict, MANIFEST or sha-pin failures, so those checks passed on the changed files. To check the cause I ran the same pre-gate with the same base on the pre-merge lane head 6ef5e3d57 (clean detached tree, 88 changed files). It printed the same 4 RED lines. No round-4 slice touches those 3 files. They came onto the lane through its own base: commits b420c340d, 6fda52cd8, a5b595d87, 8efb7125b, 5c3011bb8 and e2ed29d72 from the Codex p11-position-management base and the lab/learn work. Because the pre-gate is RED it did not print the focused-leg affected set.",
   "summary": "Round 4 integration of the Phase 11 lane is done and pushed as a fast-forward: claude/p11-lane went from 6ef5e3d57 to e052644750dcea483256d7040d596ab4f376585c, and the remote head was checked to equal it. Another worktree (wf_4816961f-339-4) already has the local branch name claude/p11-lane checked out, so I worked on a detached HEAD at origin/claude/p11-lane in my own worktree and pushed HEAD:refs/heads/claude/p11-lane. I did not touch the other worktree. All three slices were merged in the given order with ordinary --no-ff merges, and none had a conflict. (1) claude/p11-recover-exits-r4a at 1fe7fc797 changes src/trader/positions/manager.py and src/trader_domain/manage_eval.py, extends tests/integration/campaigns/test_crash_day_faults.py and adds tests/unit/position/test_manager_recover.py. (2) claude/p11-power-cut-r4c at 5b34df2e3 adds tests/integration/campaigns/test_power_cut_day.py. (3) claude/p11-review-quota-r4d at be5e3699c changes src/trader/plans/review.py and adds tests/unit/position/test_review_quota_properties.py. manager.py, manage_eval.py and review.py are listed in open_branch_files.txt under codex/p11-position-management. That branch (a578b26f4) is an ancestor of the lane, so these files change only on the lane's own base, which the rule allows. Static pre-gate: RED. The 4 lesson-6 guard lines are in tests/architecture/test_import_contracts.py, tests/unit/lab/test_lab_records.py and tests/unit/learn/test_seq.py. I measured them as identical on the pre-merge lane head 6ef5e3d57, and no round-4 slice touches those files, so the combination did not cause them and reverting a merge would not change the result. I made no fix commit, because those files belong to other owners and areas: the Codex base, the shared architecture contracts, and the lab/learn tests. They are a blocker for their owner, who should move those subprocess.run(timeout=..., capture_output) calls to the bounded own-session runner. Until then the pre-gate cannot go GREEN on this lane and will not print the focused-leg list. No tests were run on this Windows host (lesson 82). Every test added or changed in these slices is UNRUN-PENDING-LINUX: test_manager_recover.py, test_crash_day_faults.py, test_power_cut_day.py and test_review_quota_properties.py, plus the importers of manager.py, manage_eval.py and review.py. The full pre-gate output is in C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_p11_r4_int.txt, and the pre-merge comparison run is in C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_p11_r4_prelane.txt."
+ },
+ "plan:p11:r5": {
+  "lane_head": "e052644750dcea483256d7040d596ab4f376585c",
+  "phase_area": "Phase 11 (OP15-OP18) only. The lane may edit: src/trader/positions/** (PositionManager); src/trader/plans/review.py, src/trader/plans/review_bridge.py and new OP17 files under src/trader/plans/ (AR-P-10 forbids trader.plans importing trader.positions, and AR-P-11 forbids the reverse: tests/architecture/rules/contracts.py:190-210 and 676-707); src/trader_domain/manage_*.py (L0); tests/unit/position/**; tests/integration/campaigns/** including its data/.\nChanges to these files are allowed because they change only on the lane's own base: manager.py, manage_eval.py, manage_vocab.py, review.py, test_manager_runtime.py, test_review_due.py and test_continuous_funding.py. They appear in open_branch_files.txt only under codex/p11-position-management a578b26f4, which is an ancestor of the lane head (git merge-base --is-ancestor gives 0), and claude/p12-lane holds byte-identical copies.\nRead-only for the lane: regime_v1.py and plan_vocab.py (claude/p10-lane changes them); btc_state.py, risk_*.py and the tests/unit/scanner and tests/unit/risk fixtures (other owners); tests/architecture/** (shared); learn_*.py (claude/le1-le2); src/trader/agent/**; keys.py and deferred.py; and every Root Phase 5/6 runtime file.",
+  "status_summary": "The lane head is e05264475 on origin/claude/p11-lane. Rounds 1-4 are merged on top of Codex's PR28 base a578b26f4. The lane has never been merged with main; its merge-base is 282b758e1 of 2026-10-27. This is component-level work only, with no phase acceptance.\n\nBuilt so far:\n- OP15 bindings: PM-1 liquidation with the M10-43 recompute, 5 ParamSpecs, PM-7 cluster with PP-9, facts assembly, and the ExitProfile fixed at entry.\n- OP16 exit-scenario goldens through PositionManager's ports.\n- OP17: ReviewV1 parser and validator, MANAGE pack, review bridge, and the quota properties (r4d).\n- OP18: worst-intrabar path, the SYNTHETIC fault campaign, the manage_record mapper, the PP-8 recover fix and the PLN-5 move (r4a: manager.py no longer constructs TradeIntent), and the virtual 24 h power-cut day (r4c).\n\nNot merged: claude/p11-crash-days-r4b at d13d72604. Its re-review still has a MAJOR finding: protection-first has no subject in any of the six replays, and the recorded cause is incomplete because a REJECTED stop does not bump state_ver. A read-only git merge-tree shows the branch merges cleanly into the lane head.\n\nDefects that are known but not yet fixed, all found by reading the source, none by a test run:\n- recover journals and sends the cancel first. If the cancel submit keeps failing, the re-prepared CLOSE waits indefinitely (manager.py _successors, around lines 904-923).\n- handle sends a CANCEL_ENTRY after its CLOSE. If that CLOSE fills fully, the cancel carries a stale state_ver (manager.py:581).\n- rebased_exit ignores min_qty dust (manage_eval.py:1332-1353).\n- In handle, any later step of a decision is sent with a stale version after an earlier step's confirmation bumps it (tighten_state_stop, manage_eval.py:695-703).\n- progress() and _submit end a decided exit on an external NOT_SENT.\n- ReviewDue: an unexpected prepare failure leaves a reserved batch that was never prepared, with no alert; and a MANAGE book whose cycle is missed while a FAST book is served gets no first-miss alert (review.py _begin 456-549, run_once 551-633).\n\nNo test result exists for this lane. Every test is UNRUN-PENDING-LINUX until the coordinator runs the Linux Docker legs and the router legs. Lesson 82 forbids test runs on Windows, and this planner ran none.\n\nThe lane-level pre-gate is RED for an inherited reason: 4 lesson-6 lines in other owners' files, measured by the round-4 integrator on both e05264475 and 6ef5e3d57. Slice pre-gates use the lane head as base and are not affected.\n\nThe relayed message about Gemini, Codex and Meta's model is for the main session, not this planner step. Its rule that no assistant or agent may repeat the mistake is applied here: no test runs on Windows anywhere in this round.",
+  "remaining": [
+   {
+    "task": "OP18 crash-day replays X-M1..X-M3 on CAPTURED FX-4 trade+mark 1m (branch claude/p11-crash-days-r4b d13d72604, unmerged). Open: the re-review MAJOR (protection-first is vacuous; a REJECTED-stop subject exists today, and after r4a a re-prepare subject exists too) and the README budget MINOR (490,311 + 5,507 + 27,372 = 523,190 bytes)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "PM-8/PP-8: one exit-before-cancel order in recover and handle (manager.py _successors ~904-923 sends the cancel first, so a failing cancel blocks the CLOSE; handle at 581 sends the cancel after a CLOSE fill with a stale state_ver); PP-4 min_qty dust in rebased_exit (manage_eval.py:1332-1353); a two-group recover golden with a _by_decision mutant",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP17 ReviewDue misses: an unexpected producer.prepare failure after the reservation commit spends a unit, clears wakes and raises no alert; a per-book first-missed-cycle alert for a MANAGE book when a FAST book is chosen (REQ-11-12); the REVIEW_QUOTA reason while units are held for FAST; weak oracles in test_review_quota_properties (check_p3 skip, P4 dedupe)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP18/PM-7 on CAPTURED FX-4: BTC SHOCK_DOWN break-even for a multi-long cluster through PositionManager, and regime v1 reaching STRESS with hysteresis (enter at 0.70 for 3 bars, exit at 0.40, 4 h dwell), with the ReviewDue BTC_SHOCK/REGIME_FLIP wakes and their 30-minute dedupe (PLAN 2163, PM-7 1972-1979, OP17 2106-2109)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP18 management-state read model: a pure projection of ManagementRecord and of ReviewQueueState into L0 rows for the Trading Center and 'ctl manage status' (M§ Trading Center: positions, orders, execution, entry, current price, PnL, risk, protection; no balance field, PLAN 556/2147). It is placed under AR-P-10/11 as trader/positions and trader/plans projections over a trader_domain row type",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "PP-8 in handle for every step: when an earlier step's confirmation (tighten_state_stop or trail_placed bumping state_ver) lands inside the same handle, the later steps of that decision (REDUCE, ADD_TRAIL) are submitted with a stale state_ver that P5 refuses (OP16 'a stale one is refused'); the port doubles do not model that refusal",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "progress() and _submit end a decided REDUCE, CLOSE or CANCEL_ENTRY on an external NOT_SENT while the position is open, and a time-windowed rule (funding window, invalidation fires once) may never decide it again; causal static trace first, fix only with a causal test",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "test_power_cut_day.py:1171: assert len(down)==1 is a schedule precondition that no variant can turn RED; move it into the downtime pin test or label it (optional MINOR)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Lane-level pre-gate GREEN: 4 inherited lesson-6 lines (subprocess.run(timeout=...) with captured pipes) at tests/architecture/test_import_contracts.py:1073 and :1152, tests/unit/lab/test_lab_records.py:93 and tests/unit/learn/test_seq.py:169",
+    "state": "BLOCKED",
+    "blocked_by": "These files belong to other owners: the shared architecture tests, the Phase 12 lab tests and claude/le1-le2's learn tests. Their owners must move these calls to run_bounded"
+   },
+   {
+    "task": "mistakes-ledger and AGENTS lesson entries for the PP-8 recover defect and the two review.py defects fixed in be5e3699c",
+    "state": "BLOCKED",
+    "blocked_by": "docs/spec/** and AGENTS.md are forbidden to lanes; the coordinator writes them"
+   },
+   {
+    "task": "Serve the management-state view through an admin verb / ctl manage status",
+    "state": "BLOCKED",
+    "blocked_by": "The E17 admin read surface and admin_composition.py are Root/Codex Phase 5 files, forbidden, on codex/p5-e17-admin-reads and other open branches"
+   },
+   {
+    "task": "Bring the lane's new L0 modules (manage_liquidation/params/cluster/facts/entry/review/pack/record/campaign) under the PLN-1/2/3 scans (L0_PLAN_FILES, tests/architecture/rules/plans_static.py:31-49)",
+    "state": "BLOCKED",
+    "blocked_by": "Shared OP0 architecture rule file; needs a HANDOFF notice and coordinator approval (PARALLEL WORK LAW item 4)"
+   },
+   {
+    "task": "OP15 remaining six tunables as ParamSpecs (trail.min_step_atr, trail.min_interval_s, time.soft_mu, funding.phi_hard, funding.phi, tradfi.pre_close_s)",
+    "state": "BLOCKED",
+    "blocked_by": "Decision: neither PLAN nor manage_vocab gives a closed range or grid (NO GUESSING)"
+   },
+   {
+    "task": "Register manage.* (class H) Settings keys and bind the ParamSpecs to the LE2 registry",
+    "state": "BLOCKED",
+    "blocked_by": "keys.py and deferred.py change on 11 open Phase 5 branches; learn_adapt.py is on claude/le1-le2"
+   },
+   {
+    "task": "Property file 3 runtime budget (at most 3 s at the dev profile, PLAN 2023)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs a Linux Docker measurement by the coordinator; no Windows figure is evidence"
+   },
+   {
+    "task": "Confirm or resolve the 2 test_import_contracts.py frontier failures seen on the lane base",
+    "state": "BLOCKED",
+    "blocked_by": "Seen only in a Windows run, so a Linux leg comes first; contracts.py is also on codex/p5-native-async-publication"
+   },
+   {
+    "task": "Isolated-funding drift golden (F18 still UNVERIFIED, PLAN 2536)",
+    "state": "BLOCKED",
+    "blocked_by": "P5 must read the positionRisk isolatedWallet around one funding time on the router (venue read by Root or the user)"
+   },
+   {
+    "task": "OP16 Store repos for manage_action and ReviewQueueStore over the E4 journal",
+    "state": "BLOCKED",
+    "blocked_by": "P5 Store schema and migrations are owned by Root (Phase 5/6 first)"
+   },
+   {
+    "task": "OP16 wiring of PositionManager and ReviewDue into the service composition",
+    "state": "BLOCKED",
+    "blocked_by": "app.py, execution_bootstrap.py and oms_runtime.py are Root-owned and forbidden; P5 E12 composition is incomplete"
+   },
+   {
+    "task": "OP16 goldens on SimExchange through the real ExecEngine, and the replace-gap campaign",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E12 and HO11-01..03; OP11 (Phase 10); the lane is not merged with main"
+   },
+   {
+    "task": "OP16 scope: PHASE_11_GRANTS SCOPE-LATER row and LATER_PHASE_CLASSES for ExitEngine; reconcile plan exits.py with trader/positions/manager.py",
+    "state": "BLOCKED",
+    "blocked_by": "tests/architecture/rules/scope.py is shared and changes on open branches; the naming is a decision"
+   },
+   {
+    "task": "OP17 brain ReviewV1 call (role POSITION_MANAGER, purposes FAST_REVIEW/MANAGE) and the real ReviewProducer",
+    "state": "BLOCKED",
+    "blocked_by": "OP10 (Phase 10) is not built; trader.agent.brain is the Phase 8 area with brain-lead review; PLN-10"
+   },
+   {
+    "task": "OP17 SET_TRAIL reading and MANAGE pack context records from Phase 10 producers",
+    "state": "BLOCKED",
+    "blocked_by": "Brain-lead decision; the OP4/OP7 producers are wired in Phase 10"
+   },
+   {
+    "task": "OP18 process kills TP-D, TP-E, TP-F (real SIGKILL)",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E19 real-kill harness (Root) and OP11; TP-D and TP-E are P5 E12 first-fill and replace-gap paths"
+   },
+   {
+    "task": "OP18 X-M4 real cascade replay from the router tape",
+    "state": "BLOCKED",
+    "blocked_by": "No cascade recorded on the router tape yet; router access is Root's capacity"
+   },
+   {
+    "task": "OP18 TrainingExample fields (manage_record SCHEMA_GAPS exit_source, partials)",
+    "state": "BLOCKED",
+    "blocked_by": "learn_records.py is on claude/le1-le2 (forbidden); learning lead HLE-01"
+   },
+   {
+    "task": "OP18 entry-side assertions: the BTC-shock veto blocks new alt longs; daily-loss, drawdown and fast-budget limits; missed records; protected within protect.verify_deadline_ms or closed by Guard",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 10 OP2/OP11/OP14 (risk files on claude/p10-op2 and claude/p10-lane) and P5 Guard/E12"
+   },
+   {
+    "task": "OP18 trailing state rebuilt from the exchange's algo orders on recovery",
+    "state": "BLOCKED",
+    "blocked_by": "Needs a P5 algo-order reconciliation read contract in ManagementExecutionPort (P5 owner decision)"
+   },
+   {
+    "task": "OP18 thorough exit (three property files at 10,000 examples, full crash days), arm64 and container acceptance; the Linux result of every lane test",
+    "state": "BLOCKED",
+    "blocked_by": "Linux Docker and router native runs by the coordinator or Root; no Windows test runs (lesson 82)"
+   },
+   {
+    "task": "Merge main into the lane",
+    "state": "BLOCKED",
+    "blocked_by": "Conflicts in forbidden shared files (pyproject.toml, docs/HANDOFF.md, tests/architecture/*); PR28 is held until Phase 5/6 close"
+   },
+   {
+    "task": "Hummingbot P10-11 component obligation",
+    "state": "BLOCKED",
+    "blocked_by": "Getting the upstream source needs a network download (not allowed); joint with the Phase 10 execution owners"
+   },
+   {
+    "task": "OP-H1..OP-H4 hardening adversaries and OP-H5 mutation testing",
+    "state": "BLOCKED",
+    "blocked_by": "Dependency order: after OP18 acceptance (PLAN 2209), which waits on E19, OP11, OP10 and native runs"
+   },
+   {
+    "task": "OP-V verifier and the user's ctl plans/manage/bench runs and approval",
+    "state": "BLOCKED",
+    "blocked_by": "OP-H5; router; user act"
+   }
+  ],
+  "slices": [
+   {
+    "title": "OP18 crash days: integrate r4b and give protection-first a real subject on the CAPTURED data",
+    "goal": "Close the OP18 crash-day replays left unmerged in round 4.\n\nFirst steps:\n1. Branch from the lane head e05264475.\n2. Make an ordinary merge (--no-ff) of origin/claude/p11-crash-days-r4b at d13d72604. A read-only git merge-tree shows it is clean; it brings only test_crash_days.py, data/fx4_crash_paths.json.gz and data/README.md.\n\nThen fix every open review finding in tests/integration/campaigns/test_crash_days.py.\n\n(1) Re-review MAJOR, REJECTED path. On the current manager, a stop that ends REJECTED does not bump state_ver, so the reduction decided with it is sent under its own id in recover.\n- Add a replay on the X-M2 long window: ReduceWhen.AT_ONE_R and FaultPlan(lost_reply={(TIGHTEN_STOP,0)}, reject_2021={0}). The reviewer's trace: -2021 is recorded, then the 503 loses the reply; recover reads REJECTED, then the REDUCE NOT_SENT at the same version is submitted.\n- Pin its recovers shape {(TIGHTEN_STOP, REDUCE)}, the faults fired, fills, exits and reasons, from a static trace of the lane's manager.py recover (773-819) and _FaultPort.\n\n(2) COMPLETED path. r4a's stale-exit re-prepare is now in the lane (manager.py _unsent_fate/_requeued 821-902), so build a second replay:\n- the break-even stop's reply is lost in the same handle as the cluster reduction, so the reduction stays PREPARED;\n- recover confirms the stop COMPLETED, which bumps state_ver;\n- the stale REDUCE NOT_SENT is re-prepared under a new leg id and sent after the stop.\nPin that order. Pick quantities whose remainder after the reduction is not below min_qty: r5b changes the dust rule of rebased_exit in parallel.\n\n(3) Replace test_protection_first_has_no_subject_in_the_product_replays with a test asserting that the golden replays include these stop-before-reduction subjects.\n\n(4) Lesson 81: a test running each new replay with _ReductionFirstOnRecover (imported read-only from test_crash_day_faults) must turn check_protection_first RED with 'reduction before protection'. The reviewer traced this mutant only on the REJECTED replay. On the COMPLETED replay it keeps the pre-r4a stale-drop rule, so trace that run first: if it fails before protection-first, give that replay its own mutant that reverses only the order, and never weaken the assertion.\n\n(5) Docstrings:\n- Remove the OPEN/wait-for-r4a text and the branch name.\n- Record the measured REJECTED-vs-COMPLETED cause.\n- If still present, correct the first review's MINORs: the X-M1/X-M2 shorts are held through the low and stopped by the rebound, and only X-M3's short enters after the low; and each 1m close stands in for the plan-bar close, with the ATR at 1m scale (SYNTHETIC, shared with r3d).\n\n(6) data/README.md budget line: also list tests/unit/trigger/data/gt01_btc_w1.json.gz (5,507 bytes); the total is 523,190 bytes of 3.5 MB. Do not rebuild the gz unless a new window is needed. If one is, rebuild with the recorded stdlib-only transform kept in the scratchpad, and update every sha256 in the README and the test in the same commit.\n\nRules:\n- Do NOT edit test_crash_day_faults.py, manager.py or manage_eval.py; import names read-only.\n- Every test is UNRUN-PENDING-LINUX; run nothing on Windows.\n- Static pre-gate GREEN with --base e052644750dcea483256d7040d596ab4f376585c.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP18 (2138-2170): crash days 2150-2152, assertions 'reductions are always accepted' 2162, 'no duplicate order and no re-fire' 2165, 'protection comes first on recovery' 2166; L11 budget (scanner README); results/p11.json rereview:p11:r4:p11-crash-days-r4b (MAJOR + MINOR) and review:p11:r4:p11-crash-days-r4b (README MINOR)",
+    "branch_name": "claude/p11-crash-days-r5a",
+    "owned_files": [
+     "tests/integration/campaigns/test_crash_days.py",
+     "tests/integration/campaigns/data/README.md",
+     "tests/integration/campaigns/data/fx4_crash_paths.json.gz"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/integration/campaigns/test_crash_days.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p11-crash-days-r4b:tests/integration/campaigns/test_crash_days.py (Replay 236, REPLAYS 273, _recover_shapes 750, _protection_subject 762, pins test 819, test 866, _reduction_first 1005-1027, docstring 1-75)",
+     "src/trader/positions/manager.py on the lane (recover 773-819, _unsent_fate 821-841, _requeued 843-902, _successors 904-923, _observed_state, _confirmed_protection 756-771, handle 512-583)",
+     "src/trader_domain/manage_eval.py (tighten_state_stop 695-703, rebased_exit 1332-1353, _assemble ~991)",
+     "tests/integration/campaigns/test_crash_day_faults.py (_FaultPort/FaultPlan, CHECKS, check_protection_first, _ReductionFirstOnRecover ~997-1012, CRASH_LONG)",
+     "tests/integration/campaigns/data/README.md (r4b) and tests/unit/scanner/data/README.md, tests/unit/trigger/data/README.md (budget figures)",
+     "results/p11.json labels rereview:p11:r4:p11-crash-days-r4b, fix:p11:r4:p11-crash-days-r4b, review:p11:r4:p11-crash-days-r4b"
+    ]
+   },
+   {
+    "title": "PM-8/PP-8/PP-4 follow-ups: exit before cancel on both paths, no stale cancel, no dust on re-prepare",
+    "goal": "Fix the PositionManager defects that round 4's re-review left open. The causes come from static reading; each fix lands with a causal test and a mutant.\n\n(1) recover order. _successors (manager.py ~904-923) journals and sends the cancel of a working entry BEFORE the re-prepared exit. A cancel submit that keeps raising (429, lost 503) therefore holds back the CLOSE on every later recover, against PP-8 ('reduce and close are never blocked').\n- Change to the re-reviewer's option A: exit successor first.\n- Then, once its fill bumps state_ver or closes the record, re-prepare the now-stale cancel at the post-fill version with the existing stale-cancel REPREPARE rule. The current-version path already works this way.\n- One commit per journal step, as today.\n- No id is ever sent twice; a stale version is never sent.\n\n(2) handle. handle submits the decision in order [CLOSE, CANCEL_ENTRY, stop] (manager.py:581). After the CLOSE's submit reports a full fill, _observed_state has closed the record and bumped state_ver, so the CANCEL_ENTRY goes out stale, the real P5 refuses it, and the entry order stays working with nothing managing it.\n- Before submitting a CANCEL_ENTRY whose command.state_ver differs from record.state.state_ver, re-prepare it at the current version (same rule) and submit that.\n- Change ONLY this cancel case. Leave the general 'later step after an in-decision stop/trail confirmation' to the next round: it moves campaign pins.\n\n(3) PP-4 dust. rebased_exit (manage_eval.py:1332-1353) skips the min_qty half of the minimum-remainder rule (_below_minimum ~289; _partial_exit ~828).\n- Pass the trade's ManageFilters. A REDUCE becomes a CLOSE when held - quantity < filters.min_qty.\n- Leave only the min_notional half, which needs a mark, to the next evaluation.\n- Fix the docstring and keep the L0 rules: no float, clock or I/O; TradeIntent only in its homes (PLN-5).\n\n(4) tests/unit/position/test_manager_recover.py:\n- Add a two-group golden: a stale REDUCE from E0 and a stale CLOSE from E1, with version bumps between them and before recover. Expect the REDUCE ended with no successor and one CLOSE successor sent.\n- Add a single-group _by_decision mutant that turns it RED.\n- Rewrite the section-7b goldens and the _CloseBeforeCancel/_StaleCancelDropped mutants for the new order, without weakening them.\n- Add the dust golden with its mutant.\n\n(5) New tests/unit/position/test_manager_exit_order.py:\n- A strict port double that REJECTS a stale state_ver exactly as OP16 states. Read test_manager_runtime's _Execution/_Journal/_Risk and reuse them read-only.\n- Goldens: the handle cancel after a closing fill (statically RED on the lane head, GREEN after); a cancel submit that keeps raising never holds back the re-prepared CLOSE in recover; no duplicate venue write per intent id.\n- Each control has an in-test mutant (lesson 81).\n\nKeep the private names and signatures the campaign mutants use: _lock, _load, _apply(record, progress, *, expected_intent_id=None), _submit(record, intent_id), _execution and recover(trade_ref).\n\nDo NOT edit test_manager_runtime.py, test_manager_scenarios.py, test_crash_day_faults.py, test_power_cut_day.py or test_crash_days.py. Statically confirm that their goldens and pins are unchanged: campaigns never set entry_working, and the dust rule acts only when held - q < min_qty. If one would change, STOP and report it rather than edit.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Static pre-gate GREEN with --base e052644750dcea483256d7040d596ab4f376585c.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP15 PM-8 (1980-1981), PP-4 (1990-1991), PP-8 (1995), M10-33 dust (2006), M10-37 (2010); OP16 'Each intent carries state_ver; a stale one is refused' and 'the ONLY submitter of management intents' (2044-2056); results/p11.json rereview:p11:r4:p11-recover-exits-r4a (MINORs 1, 2, 3b and 4) and fix:p11:r4:p11-recover-exits-r4a (blockers)",
+    "branch_name": "claude/p11-exit-order-r5b",
+    "owned_files": [
+     "src/trader/positions/manager.py",
+     "src/trader_domain/manage_eval.py",
+     "tests/unit/position/test_manager_recover.py",
+     "tests/unit/position/test_manager_exit_order.py"
+    ],
+    "new_files": [
+     "tests/unit/position/test_manager_exit_order.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position",
+     "tests/integration/campaigns",
+     "tests/architecture/test_plans_static.py",
+     "tests/architecture/test_import_contracts.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/positions/manager.py (handle 512-583, _prepare 585-630, _submit 632-658, progress 660-664, _applied 676-728, _observed_state 730-755, recover 773-819, _unsent_fate 821-841, _requeued 843-902, _successors 904-923, _by_decision 413-420)",
+     "src/trader_domain/manage_eval.py (_below_minimum 289, _partial_exit 828, _assemble 991-1030, management_intent 1247, rebased_exit 1332-1353, state transitions 649-745)",
+     "src/trader_domain/manage_vocab.py (ManageFilters 398-418, ManageStep, ManageAction, STYLE_OF)",
+     "tests/unit/position/test_manager_recover.py (section 7b, _StaleCancelDropped 304, _CloseBeforeCancel 318, _golden_rebase/test 1138)",
+     "tests/unit/position/test_manager_runtime.py (_Journal, _Risk, _Execution ~150-200, _trade, _runtime) read-only",
+     "tests/integration/campaigns/test_crash_day_faults.py (_RefireOnRecover/_ReductionFirstOnRecover/_StaleExitDroppedOnRecover 985-1035: private API they rely on) and test_power_cut_day.py, both read-only",
+     "tests/architecture/rules/plans_static.py (L0_PLAN_FILES 31-49, TRADE_INTENT_HOMES 53-61, PLN-5 786-795) read-only"
+    ]
+   },
+   {
+    "title": "OP17 ReviewDue: no silent reservation loss, and the first missed cycle alerted for every book",
+    "goal": "Fix the ReviewDue gaps that round 4's re-review left open. Causes come from static reading; each fix lands with a causal test and a mutant.\n\n(1) Lost reservation. In run_once (review.py ~551-633), anything other than ReviewUnavailableError raised by producer.prepare, or by run_once's own producer contract checks, after the reservation commit spends one quota unit and clears every wake of the book, FIRST_FILL included. The batch is never prepared, sits in pending until its deadline and gets only NO_REVIEW_REPLY, with no alert at all when the book is already in missed_books.\n- Make that failure durable and visible, like the UNAVAILABLE path. Decide by reading that path: remove the pending entry, record the miss with the first-cycle alert, and keep or restore the FIRST_FILL wake so the FAST review is not lost.\n- Then re-raise the original exception; never swallow it.\n- Causal test: OSError from prepare, RED on the lane head and GREEN after.\n\n(2) REQ-11-12 for every book. When the quota is spent and both a FAST book and a cadence-due MANAGE book are due, _begin (456-549) picks only the FAST book and alerts only it. Give the MANAGE book's first missed cycle its own alert, once per book until a delivery (_miss 443-454 semantics).\n\n(3) Quota reason. REVIEW_QUOTA is raised while units remain that are held for FAST. Either document that it includes held FAST units, or give it a distinct reason, but only if the alert reason domain and the public API allow it unchanged.\n\n(4) tests/unit/position/test_review_quota_properties.py:\n- limit the check_p3 skip to the chosen book;\n- model the 30-minute EVENT_DEDUPE_NS in the P4 cause model, or state the over-approximation in its docstring;\n- update every _Mutant anchor that the review.py change moves. Each must still match exactly once and still turn its property RED.\n\n(5) New tests/unit/position/test_review_due_misses.py: goldens for (1) and (2), each with an in-test ReviewDue mutant that turns it RED (lesson 81). Use the doubles of test_review_due.py read-only.\n\nKeep:\n- the public API and AR-P-10 (trader.plans imports no trader.positions);\n- the signatures _begin(self, state, now) and the static _miss(state, batch, reason), which the test_power_cut_day.py variants override;\n- the drain-before-reservation order of be5e3699c.\n\nDo NOT edit test_review_due.py, test_review_bridge.py, test_review_v1.py or test_power_cut_day.py. Statically confirm their pins (the power-cut 'first missed cycle alerted exactly once' included). If one would change, STOP and report.\n\nThe mistakes-ledger entries for be5e3699c's defects are docs/spec (forbidden): report them for the coordinator.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Static pre-gate GREEN with --base e052644750dcea483256d7040d596ab4f376585c.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP17 (2099-2133): 'No answer means HOLD ... An alert is raised at the first missed cycle (REQ-11-12)' 2118-2119, 'Quota purposes FAST_REVIEW and MANAGE; manage.review.max_per_day 24' 2120, tests 'quota properties: never above the cap, and FAST reviews are served first' 2125; results/p11.json rereview:p11:r4:p11-review-quota-r4d (MINORs 1-4)",
+    "branch_name": "claude/p11-review-misses-r5c",
+    "owned_files": [
+     "src/trader/plans/review.py",
+     "tests/unit/position/test_review_quota_properties.py",
+     "tests/unit/position/test_review_due_misses.py"
+    ],
+    "new_files": [
+     "tests/unit/position/test_review_due_misses.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_review_due.py",
+     "tests/unit/position/test_review_quota_properties.py",
+     "tests/unit/position/test_review_due_misses.py",
+     "tests/unit/position/test_review_bridge.py",
+     "tests/unit/position/test_review_v1.py",
+     "tests/integration/campaigns/test_power_cut_day.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/plans/review.py (module docstring 1-11, constants 30-35, ReviewWake 44-54, ReviewAlert ~198, ReviewQueueState ~221, ReviewUnavailableError 250, ReviewProducer 254-265, observe 350, notice 420-440, _miss 443-454, _begin 456-549, run_once 551-633, _finish 634, drain 692)",
+     "tests/unit/position/test_review_quota_properties.py (_Mutant 884, _mutated_method 896-916, mutant table 934-1020, check_p3 ~640-670, _Entry.caused)",
+     "tests/unit/position/test_review_due.py (_Store and producer/sink doubles) read-only",
+     "tests/integration/campaigns/test_power_cut_day.py (_ReservationNeverExpires 725, _RecallsUncertainCall 736, _AlertsEveryMiss 751, missed-cycle checks) read-only",
+     "tests/architecture/rules/contracts.py AR-P-10 (676-689) read-only",
+     "results/p11.json fix:p11:r4:p11-review-quota-r4d (the held/drain fixes and their anchors)"
+    ]
+   },
+   {
+    "title": "OP18/PM-7 BTC-shock day: break-even of a multi-long cluster and regime STRESS hysteresis on CAPTURED FX-4",
+    "goal": "Build tests/integration/campaigns/test_btc_shock_day.py. It drives the OP18 BTC-shock and regime assertions through the real PositionManager and the real ReviewDue on the CAPTURED FX-4 crash days.\n\nInputs:\n- Read-only from tracked fixtures: tests/unit/scanner/data/fx4_crash.json.gz holds the trade 1m [open_ms, c, q] of 8 USD-M symbols, read through tests.unit.scanner.oracles.goldens.fx4_rows and fx4_symbols. Do not copy it and add no new data file.\n- BTC state: the product BtcStateMachine readings, exactly as tests/unit/scanner/runs.btc_fx4 builds them. Assert they equal tests/unit/scanner/data/btc_fx4_expected.json, so the inputs are qualified before use.\n- Regime: STRESS ENTER/EXIT on BTCUSDT 15m from the product regime_v1, exactly as runs.regime_fx4_stress builds them, compared with regime_fx4_expected.json.\n- Positions are SYNTHETIC and labelled so, at the real price scale:\n  - at least three alt longs in one P4 cluster, some at +1R or better at the first SHOCK_DOWN and some not;\n  - a one-long control cluster;\n  - one short.\n  Marks are the CAPTURED 1m trade closes. Label this a SYNTHETIC simplification: the tracked fixture has no alt markPriceKlines.\n- Cluster fields come from manage_cluster.bind_cluster on a real P4 book. Read test_cluster_binding.py's builders and use them read-only. ManageFacts.btc_shock_down comes from the product reading (SHOCK_DOWN).\n\nAssertions, each a plain check_* with an in-test mutant that turns it RED (lesson 81):\n- PM-7: at a SHOCK_DOWN with at least 2 longs in the cluster, every long at +1R or better gets a BTC_SHOCK_TIGHTEN to break-even (manage_eval.py:922-923, MIN_CLUSTER_LONGS 187).\n- The other longs, the one-long cluster and the short are unchanged, and no stop ever widens.\n- ReviewDue: a BTC_SHOCK notice per position wakes at most once per 30 min (EVENT_DEDUPE_NS).\n- A REGIME_FLIP notice is sent at each STRESS transition.\n- The regime reaches STRESS with hysteresis: per day it enters where the CAPTURED expectation shows, never flaps, and X-M1's EXIT comes at least the 4 h dwell after its ENTER. Read the hysteresis parameters from regime_v1, never hard-code them.\n- Pin what each day exercised (shock minutes used, positions moved, wakes and flips seen), so no check passes vacuously.\n\nRules:\n- Use ManualClock and bounded event counts; no real wait and no busy spin.\n- Use FUNCTIONAL_JOURNAL_WAIT_MS where a functional wait is needed.\n- Never exhaust the review quota: r5c changes miss and alert behaviour in parallel.\n- Import read-only only, never edit: tests.unit.scanner.*, tests.unit.position.support, test_cluster_binding helpers, test_manager_runtime and test_review_due doubles, test_crash_day_faults ports.\n- Never edit btc_state.py or regime_v1.py: claude/p10-lane changes regime_v1.py. Use only the public functions tests/unit/scanner/runs.py already uses, and do not pin FORMULA_TAG.\n- The BTC-shock veto on new alt longs is entry-side (Phase 10 OP2/OP11) and is NOT built here. Say so in the docstring.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Static pre-gate GREEN with --base e052644750dcea483256d7040d596ab4f376585c.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP15 PM-7 (1972-1979), OP16 tests 'BTC-shock break-even' and 'cluster drift gives a review and break-even only' (2085-2086), OP17 ReviewDue events 'the symbol's regime flips; a BTC shock' and 30 min dedupe (2105-2109), OP18 assertion 'the regime reaches STRESS with hysteresis' (2163); regime_v1.py docstring LE8 hysteresis (29-58); tests/unit/scanner/data/README.md (FX-4 CAPTURED, expected decisions)",
+    "branch_name": "claude/p11-btc-shock-r5d",
+    "owned_files": [
+     "tests/integration/campaigns/test_btc_shock_day.py"
+    ],
+    "new_files": [
+     "tests/integration/campaigns/test_btc_shock_day.py"
+    ],
+    "host_test_paths": [
+     "tests/integration/campaigns/test_btc_shock_day.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/btc_state.py (BtcStateMachine, BtcState values) read-only",
+     "src/trader_domain/regime_v1.py (docstring 1-70, RegimeParams, classify_close, new_regime_state, new_quarter_series, quarter_moves_of) read-only",
+     "tests/unit/scanner/runs.py (btc_fx4 115-128, regime_fx4_stress 178-200) and tests/unit/scanner/oracles/goldens.py (fx4_rows 119, fx4_symbols 126, FX4_DAYS 132), tests/unit/scanner/support.py (minute_candle, candle)",
+     "tests/unit/scanner/data/btc_fx4_expected.json, regime_fx4_expected.json, README.md",
+     "src/trader_domain/manage_eval.py (BTC shock rule 920-925, MIN_CLUSTER_LONGS 187, _break_even_candidate) and manage_vocab.py (ManageFacts btc_shock_down 726, ManageReason.BTC_SHOCK_TIGHTEN 186)",
+     "src/trader_domain/manage_cluster.py (bind_cluster 205, ClusterBinding.manage_facts 147) and tests/unit/position/test_cluster_binding.py (P4 book builders)",
+     "src/trader_domain/manage_facts.py (MarketObservation 121, assemble_facts 282)",
+     "src/trader/plans/review.py (ReviewPosition 82, observe 350, notice 420-440, EVENT_DEDUPE_NS 33) and tests/unit/position/test_review_due.py doubles",
+     "src/trader/positions/manager.py (ManagedTrade 174, ManagementEvent 219, handle 512) and tests/unit/position/test_manager_scenarios.py:474-478 (the SYNTHETIC BTC-shock golden to mirror)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

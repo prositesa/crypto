@@ -519,7 +519,7 @@ def test_archive_size_must_equal_the_pin(
 
 
 @pytest.mark.parametrize("provider", PROVIDER_IDS)
-def test_archive_sha256_must_equal_the_pin_before_parsing(
+def test_archive_sha256_must_equal_the_pin(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
 ) -> None:
     # Same size, still a valid gzip of the same tar: only the gzip MTIME byte differs.
@@ -530,6 +530,37 @@ def test_archive_sha256_must_equal_the_pin_before_parsing(
     artifact.write_bytes(changed)
     output = tmp_path / "out.tar.gz"
     assert _reason(provider, artifact, output) == "ARCHIVE_SHA256"
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("provider", PROVIDER_IDS)
+def test_archive_sha256_is_checked_before_any_parsing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
+) -> None:
+    # Same size as the pinned archive, but neither the pin nor a gzip stream: all zero bytes.
+    # Mutant: in _qualify, move `size, digest, head = _member(archive, pin)` above
+    # `if archive_sha256 != pin.archive_sha256: raise` (then ARCHIVE_GZIP and one parser call).
+    # Parsing before the size check is refused by the archive[:-1] row of the size control.
+    artifact = _artifact(tmp_path, monkeypatch, provider)
+    zeros = bytes(len(artifact.read_bytes()))
+    original_member = builder._member
+    calls: list[int] = []
+
+    def counted_member(archive: bytes, pin: builder.ProviderPin) -> tuple[int, str, bytes]:
+        calls.append(len(archive))
+        return original_member(archive, pin)
+
+    monkeypatch.setattr(builder, "_member", counted_member)
+    artifact.write_bytes(zeros)
+    output = tmp_path / "out.tar.gz"
+    assert _reason(provider, artifact, output) == "ARCHIVE_SHA256"
+    assert calls == []
+    assert not output.exists()
+    # The same bytes with the pin moved onto them do reach the counted parser, which refuses
+    # them with the mutant's reason: the input fails the structure as well as the pin.
+    _write(tmp_path, monkeypatch, provider, zeros)
+    assert _reason(provider, artifact, output) == "ARCHIVE_GZIP"
+    assert calls == [len(zeros)]
     assert not output.exists()
 
 

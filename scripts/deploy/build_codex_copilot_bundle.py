@@ -5,8 +5,10 @@ Each provider is one pinned official linux-arm64 vendor archive (``tar.gz``) tha
 exactly one regular member, the native AArch64 ELF CLI. The pins are the approved download
 pins of .cache/ai-tools/install-ai-tools.sh:87-103 (2026-10-15), which PROVENANCE.json of
 .cache/p8-cli-artifacts confirms as ``pin_match`` for the archives fetched on 2026-11-12. The
-member size and SHA256 pins were measured by the planner with stdlib tarfile on 2026-11-12;
-the member was never executed. Nothing here runs, installs or unpacks a file to disk.
+member size and SHA256 pins are the planner's stated stdlib tarfile reading of 2026-11-12 (the
+member was never executed); PROVENANCE.json holds no member census for these two archives yet,
+so the pins stay unproven until a recorded census or a first qualify() report equals them.
+Nothing here runs, installs or unpacks a file to disk.
 
 Qualification order: one bounded no-follow snapshot of the archive with stat identity checks;
 archive size and SHA256 equal to the approved pin BEFORE any parsing; a bounded streaming
@@ -69,7 +71,11 @@ class ProviderPin:
 
 
 # Closed provider table, read at call time. Archive pins: install-ai-tools.sh:87-103 (CODEX_*,
-# COPILOT_*), PROVENANCE.json pin_match. Member pins: planner, stdlib tarfile, 2026-11-12.
+# COPILOT_*), PROVENANCE.json pin_match. Member pins: the planner's stated stdlib tarfile reading
+# of 2026-11-12, not yet recorded on disk (no PROVENANCE.json members row for codex or copilot).
+# The one-exact-name-regular-header layout is the spec, not a measurement; install-ai-tools.sh
+# also tolerates a "./" name prefix (codex) and a "./" directory entry (copilot). A real archive
+# laid out otherwise is refused fail-closed; the recorded census decides pins and spec.
 PROVIDERS: Final[dict[str, ProviderPin]] = {
     "codex_cli": ProviderPin(
         version="0.162.1",

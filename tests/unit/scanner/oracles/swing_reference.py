@@ -26,6 +26,25 @@ module pins):
     None without one;
   * the trend at a bar: the last two published highs and lows of its run confirmed at or before
     it, tol = the ATR of the last of them / 4: UP, DOWN, RANGE (inclusive), MIXED, else UNKNOWN.
+
+The WYK-F01 per-swing measures (BATCH-7 WYK-F01 "Per confirmed swing i", "Uptrend measures",
+"Strength score", "SOT", "Trend label"), restated per run over the published zigzag pivots with
+its own bookkeeping (``reference_measures``): each new pivot after the run's first ends one swing
+from the pivot before it. The swing is read in a frame where it rises: prices are multiplied by +1
+when it ends at a HIGH and by -1 when it ends at a LOW (the card's mirror). In that frame the
+pivots of the end's type are the impulse highs and the others the lows; then
+  * L = the end - the origin (the last frame low); D = the end - the previous frame high;
+    G = the origin - the frame low before it; the depths complete so far are, for each earlier
+    frame high, that high - the pivot right after it; the record's pull-back is the latest one;
+  * Len = |end price - origin price| / the ATR published with the origin; Dur = the bars between
+    their two pivot bars; Spd = Len / Dur; Len and Spd are kept rounded half-even to 1E-9;
+  * S compares with the readings kept for the previous swing of the same end type: +1, -1 or 0 for
+    L, D and Spd (greater is +1) and for the latest two complete depths (a smaller latest depth is
+    +1); None unless that swing, both thrusts and two complete depths exist;
+  * SOT: the thrusts kept for the swings of the same end type: D < the last < the one before it,
+    None without those two;
+  * the trend label: the last two published HIGH prices and LOW prices of the run so far (real
+    prices, no frame): UP when both rose, DOWN when both fell, else SIDEWAYS; None with fewer.
 """
 
 from collections.abc import Sequence
@@ -253,6 +272,136 @@ def trend_of(published: Sequence[RefPivot]) -> str:
     if abs(step_high) <= tol and abs(step_low) <= tol:
         return "RANGE"
     return "MIXED"
+
+
+@dataclass(frozen=True)
+class RefMeasure:
+    """The WYK-F01 measures of one swing, as the reference states them."""
+
+    kind: str
+    pivot_open_ms: int
+    confirm_open_ms: int
+    origin_open_ms: int
+    run_open_ms: int
+    length: Fraction
+    duration: int
+    speed: Fraction
+    projection: Fraction
+    thrust: Fraction | None
+    pullback: Fraction | None
+    origin_step: Fraction | None
+    strength: int | None
+    sot: bool | None
+    trend: str | None
+
+
+@dataclass
+class _Kept:
+    """The readings of one earlier swing that later swings of its end type compare with."""
+
+    projection: Fraction
+    thrust: Fraction | None
+    speed: Fraction
+
+
+def _nine(value: Fraction) -> Fraction:
+    return Fraction(round(value * PROMINENCE_SCALE), PROMINENCE_SCALE)
+
+
+def _sign(left: Fraction, right: Fraction) -> int:
+    if left == right:
+        return 0
+    return 1 if left > right else -1
+
+
+def _label(run: Sequence[RefPivot]) -> str | None:
+    highs = [pivot.price for pivot in run if pivot.kind == HIGH]
+    lows = [pivot.price for pivot in run if pivot.kind == LOW]
+    if len(highs) < 2 or len(lows) < 2:
+        return None
+    if highs[-1] > highs[-2] and lows[-1] > lows[-2]:
+        return "UP"
+    if highs[-1] < highs[-2] and lows[-1] < lows[-2]:
+        return "DOWN"
+    return "SIDEWAYS"
+
+
+def _one_measure(
+    run: Sequence[RefPivot], length_ms: int, kept: dict[str, list[_Kept]]
+) -> RefMeasure:
+    """The measures of the swing ending at the last pivot of ``run`` (the run so far)."""
+    end, origin = run[-1], run[-2]
+    frame = 1 if end.kind == HIGH else -1
+    tops = [index for index, pivot in enumerate(run) if pivot.kind == end.kind]
+    bottoms = [index for index, pivot in enumerate(run) if pivot.kind != end.kind]
+    projection = frame * end.price - frame * origin.price
+    thrust = frame * end.price - frame * run[tops[-2]].price if len(tops) >= 2 else None
+    origin_step = (
+        frame * run[bottoms[-1]].price - frame * run[bottoms[-2]].price
+        if len(bottoms) >= 2
+        else None
+    )
+    depths = [frame * run[index].price - frame * run[index + 1].price for index in tops[:-1]]
+    gap = end.pivot_open_ms - origin.pivot_open_ms
+    assert gap % length_ms == 0, (end, origin)
+    duration = gap // length_ms
+    length = abs(end.price - origin.price) / origin.atr
+    speed = length / duration
+    earlier = kept.get(end.kind, [])
+    previous = earlier[-1] if earlier else None
+    strength: int | None = None
+    if (
+        previous is not None
+        and previous.thrust is not None
+        and thrust is not None
+        and len(depths) >= 2
+    ):
+        strength = (
+            _sign(projection, previous.projection)
+            + _sign(thrust, previous.thrust)
+            + _sign(speed, previous.speed)
+            + _sign(depths[-2], depths[-1])
+        )
+    sot: bool | None = None
+    if len(earlier) >= 2:
+        before_last = earlier[-2].thrust
+        last = earlier[-1].thrust
+        if thrust is not None and last is not None and before_last is not None:
+            sot = thrust < last < before_last
+    kept.setdefault(end.kind, []).append(_Kept(projection=projection, thrust=thrust, speed=speed))
+    return RefMeasure(
+        kind=end.kind,
+        pivot_open_ms=end.pivot_open_ms,
+        confirm_open_ms=end.confirm_open_ms,
+        origin_open_ms=origin.pivot_open_ms,
+        run_open_ms=end.run_open_ms,
+        length=_nine(length),
+        duration=duration,
+        speed=_nine(speed),
+        projection=projection,
+        thrust=thrust,
+        pullback=depths[-1] if depths else None,
+        origin_step=origin_step,
+        strength=strength,
+        sot=sot,
+        trend=_label(run),
+    )
+
+
+def reference_measures(pivots: Sequence[RefPivot], length_ms: int) -> list[RefMeasure]:
+    """The WYK-F01 measures of every swing of ``pivots`` (the published zigzag pivots of one
+    series, in order), the history restarting at each new run."""
+    measures: list[RefMeasure] = []
+    run: list[RefPivot] = []
+    kept: dict[str, list[_Kept]] = {}
+    for pivot in pivots:
+        if run and pivot.run_open_ms != run[-1].run_open_ms:
+            run = []
+            kept = {}
+        run.append(pivot)
+        if len(run) >= 2:
+            measures.append(_one_measure(run, length_ms, kept))
+    return measures
 
 
 def reference_swings(

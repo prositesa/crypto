@@ -1099,6 +1099,21 @@
   ],
   "no_more_buildable_work": false
  },
+ "build:p16:r3:p16-pin-domain-r3a": {
+  "branch": "claude/p16-pin-domain-r3a",
+  "head_sha": "0eaf35fba959e1d82dd2dec8322a5dbbb345bb66",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/promo_gate.py",
+   "src/trader_domain/promo_pin.py (new on the lane via merge ed025b10a of 3822e2a94, then changed)",
+   "tests/unit/promo/test_promo_gate.py",
+   "tests/unit/promo/test_promo_pin.py (new on the lane via merge ed025b10a of 3822e2a94, then changed)"
+  ],
+  "host_tests": "No tests were run on the Windows host. Every test below is UNRUN-PENDING-LINUX. Linux focused leg (from pregate): tests/architecture, tests/unit/promo/test_promo_criteria.py, tests/unit/promo/test_promo_gate.py, tests/unit/promo/test_promo_pin.py.\n\nAdded in tests/unit/promo/test_promo_gate.py:\n- test_the_policy_keys_are_exactly_the_eleven_consumed_keys_in_reading_order (replaces ..._six_consumed_keys)\n- test_each_member_is_read_as_its_own_switch [x5]\n- test_a_required_member_grades_its_veto_and_a_waived_one_is_recorded_not_graded [x5]\n- test_m37_golden_is_held_by_the_required_drawdown_member_alone\n- test_without_a_champion_a_waived_member_is_still_recorded\n- test_every_member_waived_leaves_the_paired_primary_and_e_bh_to_decide\n- test_a_waived_minimum_improvement_records_the_paired_primary_as_waived\n- test_the_vetoes_refuse_a_waiver_set_that_is_not_veto_criteria [x5]\n- test_each_member_control_holds_on_the_real_kernel [x2]\n- test_each_member_control_goes_red_under_its_mutant [x2] (monkeypatched _policy_member mutants)\n\nChanged in test_promo_gate.py: the healthy control (now also checks nothing is waived), test_a_complete_policy_is_built_and_other_keys_are_ignored, test_each_missing_key_is_policy_incomplete_and_nothing_is_built (now 11 keys), test_a_wrongly_typed_or_out_of_domain_key_is_policy_incomplete (+16 cases: member text, NOT_REQUIRED on the non-waivable keys), test_a_policy_built_directly_is_held_to_the_same_checks.\n\nAdded in tests/unit/promo/test_promo_pin.py:\n- test_the_value_kinds_are_the_closed_per_key_type_table\n- test_each_value_kind_accepts_exactly_its_exact_type [x7]\n- test_the_challenger_count_is_an_int_ordered_by_its_number\n- test_the_approval_switch_is_an_unregistered_bool_and_any_change_is_a_loosen\n- test_an_invalid_pinned_value_is_refused_at_demote_and_never_stored [x6] (MINOR a)\n- test_an_unregistered_key_held_by_several_pins_takes_the_earliest_demotions_value (MINOR b)\n- test_the_register_and_the_gate_read_the_same_vs_champion_keys_with_one_spelling\n- test_the_pin_accepts_exactly_the_values_the_gate_reads [x11 POLICY_KEYS]\n- test_the_register_waives_exactly_what_promo_criteria_waives [x5 gates]\n- test_the_real_typed_policy_flows_through_the_pin_into_both_gate_kernels (the cross-module control that fails on 3822e2a94)\n\nChanged in test_promo_pin.py for the type table: policy_p1/policy_p2/moved/looser/tighter helpers, the hypothesis numeric test (it now draws per-kind values), equal-values-neutral, ordered-choice, member, margin (now never waived), waiver/non-waivable, unknown-key and value-refusal tests. The r1b test test_every_documented_key_the_gate_kernel_reads_has_a_register_row is replaced by the cross-module controls above.\n\nHost static result: ruff check, ruff format --check and mypy --strict are clean on all 4 files.",
+  "pregate": "GREEN (static). Run: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 6054e104a95561a7b06cfcf1c1b898387c8edec0, which reported merge-base 6054e104a, HEAD 0eaf35fba and 4 changed .py files. PREGATE-AFFECTED: [\"tests/architecture\", \"tests/unit/promo/test_promo_criteria.py\", \"tests/unit/promo/test_promo_gate.py\", \"tests/unit/promo/test_promo_pin.py\"]. The focused Linux leg it printed was NOT run, as instructed: run_with_receipt.py <dedicated detached worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/promo/test_promo_criteria.py tests/unit/promo/test_promo_gate.py tests/unit/promo/test_promo_pin.py, then leg B and the router legs.",
+  "summary": "Branch claude/p16-pin-domain-r3a: lane head 6054e104a, then merge ed025b10a of origin/claude/p16-direction-pin-r1b (3822e2a94, which only adds promo_pin.py and its test), then commit 0eaf35fba.\n\nMAJOR (value domain), with its measured cause. The _checked of 3822e2a94 accepted only Decimal | str (via isinstance). So the real typed policy, with an int challenger count and a bool approval switch as promo_gate reads them, raised TypeError at the first classify_policy_change. The same check accepted NOT_REQUIRED on the margin, which the gate refuses, and fractional or negative counts, which promo_criteria refuses.\n- promo_pin now has a closed per-key type table, VALUE_KINDS (enum ValueKind: DECIMAL, WHOLE, INT, BOOL, CHOICE). It covers every REGISTER key plus promo.require_user_approval:\n  - the challenger count is exactly int (bool refused) and is ordered by its number;\n  - the approval switch is exactly bool. It has no LR-32 row, so it stays unregistered and any change is a LOOSEN (fail-safe). This reading is recorded in the docstring.\n  - counts, seconds, hours and days are whole non-negative Decimal;\n  - other numbers are finite Decimal; choices, REQUIRED and NOT_REQUIRED are str;\n  - float, NaN, infinity and wrong exact types are refused.\n- Ranges inside a type (for example the ci_level unit interval) stay with the readers. This is documented, and the probes in the equality control are chosen so a range never decides one.\n- To make the domains equal, the no-worse margin is now a number that cannot be waived (register row _RISES). This is a reading recorded in both modules: the margin is not a criterion; its members are.\n\nMembers. promo_gate now reads the 5 member keys in LR 8.3 order, with the pin's spelling (NOWORSE_MEMBERS / NOWORSE_MEMBER_KEYS), mapped to the drawdown, cvar, cost_drag, stability and regime_robustness rows.\n- REQUIRED grades the veto.\n- NOT_REQUIRED gives a NOT_APPLIED row marked waived (new field CriterionRow.waived, default False, and new property PromotionVerdict.waived).\n- A missing or bad member value is SYS.POLICY_INCOMPLETE naming the key.\n- POLICY_KEYS now has 11 keys: the margin, the 5 members, min_improvement, tail_q, max challengers, ci_level and approval.\n- PromoPolicy gains 5 bool *_required fields, plus the properties members_required and waived_vetoes. Its min_improvement is now Decimal | None: the register marks it waivable, so for domain equality the gate also accepts NOT_REQUIRED there and records a waived paired-primary row.\n- champion_vetoes takes a keyword-only `waived` argument with a default, so existing calls are unchanged.\n- The public names imported by promo_criteria and promo_alloc are unchanged: KEY_MAX_CHALLENGERS, Criterion, CriterionRow, GateRefusal, PromoGateError, RowOutcome, Verdict. promo_alloc builds CriterionRow(criterion, outcome), which still works; I checked this against its branch r2d.\n- The M§37 golden and LM24 controls are kept.\n\nMINORs.\n- DemotionPin validates every pinned value with direction(key, v, v) at construction, through _valid. An invalid pin is now refused at DEMOTE instead of being stored unusable.\n- Documented rule for an unregistered key held by several binding pins: the earliest pin in demotion order gives the value. Refusing the conflict would block every evaluation of the version until the horizon, including demotion triggers.\n- The reading of the single promo.demote.drawdown.action key is recorded LR-A9 style: the key is the soft-threshold action, and a hard-threshold breach always goes to PAPER.\n\nControls. Each runs the real subject and names its mutant:\n- pin-vs-gate domain equality for each of the 11 POLICY_KEYS;\n- equality of the vs_champion key sets and of the member spelling;\n- REGISTER.waivable against promo_criteria's WaiverRefusedError for all 5 gates;\n- the typed TEMPLATE_LR83 plus gate policy through classify_policy_change and effective_values (with a pin), back into policy_from_values, promotion_verdict and evaluate_gate. This control fails on 3822e2a94.\n- executable monkeypatch mutants for the member reader.\n\nAll tests are UNRUN-PENDING-LINUX; the pre-gate is GREEN (static).",
+  "blockers": []
+ },
  "build:p16:r3:p16-demote-stage-r3b": {
   "branch": "claude/p16-demote-stage-r3b",
   "head_sha": "5546aa111a0637cdb5d63a4e59c4baf42107dc57",
@@ -1167,5 +1182,83 @@
    }
   ],
   "tests_rerun": "No tests were run (lesson 82: no test runs on this Windows host); I reviewed the tests by reading them against the source. The pre-gate passed (GREEN, static) on 627a58129 against base 6054e104a. It lists two affected paths: tests/architecture and tests/unit/promo/test_promo_alloc.py. A separate static check confirmed that each of the 12 GUARDS mutant snippets occurs exactly once in promo_alloc.py and that every mutated source compiles. By reading each guard control against the real and the mutated source, I confirmed that each one is True on the unchanged kernel and False under its mutant."
+ },
+ "review:p16:r3:p16-criteria-stage-r3d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_criteria.py",
+    "issue": "The recorded reason for keeping dsr_min as ANY rests on an outdated status. The module docstring and test_reading_the_ratios_without_a_documented_range_take_any_finite_value say no range is documented because LR-M03 marks the DSR formula REQUIRES_VERIFICATION. PLAN LE12 (.cache/learning-design/PLAN.md:1395) says otherwise: 'DSR >= 0.95. The formula and the paper's worked example (SR0 0.1132, DSR 0.9004) were verified and reproduced by the quant.' The Bailey/Lopez de Prado DSR is a probability, Phi of a z-statistic, so its documented range is [0,1]. The test now pins dsr_min as accepting -0.5 and 1.5 on that weak basis. Behaviour is the same as the r2-accepted state (ANY before and after), so there is no regression.",
+    "fix": "Choose one: (a) move dsr_min to _Domain.FRACTION, add out-of-domain rows to the bad-require-value test and drop it from ANY_READINGS; or (b) keep ANY but correct the docstring reason so it cites PLAN LE12's verified status and states why ANY is still kept. Hand the choice to the integrated review."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_criteria.py",
+    "issue": "Scope extension with an imprecise citation. max_drawdown_fraction (gate item) was moved from NONNEGATIVE to FRACTION, but it is not in the coordinator's list of five; the author flagged this. The cited source, RISK_PORTFOLIO RK-L13, is the account-wide (HWM_total - E)/HWM_total. The gate item is a stage-book drawdown: LR 8.1, and LR-45 'Stage-book drawdown ... taken on E_base plus the version's cumulative net PnL'. The [0,1] conclusion still holds for a share-of-peak bound and no template value changes, so behaviour is acceptable.",
+    "fix": "Cite LR-45/LR 8.1 (stage-book share of peak) as the source in the Domains docstring, with RK-L13 and the (0,1] domain of risk.limits.max_drawdown_fraction as the analogy. The integrated review then explicitly accepts or reverts the extra item."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_criteria.py",
+    "issue": "Same defect class as fix (2), in unchanged lines 404-415 of _gate_policy. The values of promo.min_dwell_s.<stage>, promo.cooldown_s.after_demotion and promo.persistence_windows only need to be >= 0 (>= 1 for persistence_windows) and integral before they are converted with int(). That conversion is unbounded. Host stdlib measurement: int(Decimal('1E+1000000')) took 33.5 s, and a larger exponent such as 1E+999999999 effectively hangs. The kernel stalls instead of refusing SYS.POLICY_INCOMPLETE naming the key. The new docstring sentence ('a value the exact context cannot hold is refused the same way, naming its key') covers only min_days and alpha, which is correct as written, but these three keys stay open. This was present before the diff.",
+    "fix": "Follow-up slice: bound each value before int(), for example refuse when value.adjusted() exceeds a fixed digit cap, or compare against a maximum seconds/window count, raising POLICY_INCOMPLETE with the key. Add a causal test with D('1E+999999999') inside the dwell and a named mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_criteria.py",
+    "issue": "In test_a_policy_value_the_exact_context_cannot_hold_is_refused_naming_its_key, the setup runs inside the with pytest.raises block: _policy(**{key: value}) and _at_bounds(PAPER, TEMPLATE_LR83) build the policy and evidence there. AGENTS.md says parametrized refusal controls choose the operation outside pytest.raises and put only the target call inside. The exact (code, key) == (POLICY_INCOMPLETE, key) assertion and the type check stop a setup refusal from passing the test, so this is a style deviation, not a false pass. The pre-existing refusal tests in the file use the same pattern.",
+    "fix": "Build values = _policy(**{key: value}) and evidence = _at_bounds(PAPER, TEMPLATE_LR83) before the with block, leaving only _evaluate(PAPER, values, evidence, timing=timing) inside it."
+   }
+  ],
+  "tests_rerun": "No tests were run (lesson 82, Windows host). The pre-gate (_wf/claude-85437152/pregate.py --base 6054e104a) is GREEN (static) on HEAD 61c33ec71 (4 changed .py files). Its affected set is tests/architecture, tests/unit/promo/test_promo_criteria.py and tests/unit/promo/test_promo_stage.py; the focused legs are UNRUN-PENDING-LINUX. Separately, these stdlib facts were measured on the host (not tests): 1E+999990 x DAY_NS traps Overflow, a 4090-digit value traps Rounded, 1 - 0.5{5000 zeros}1 traps Inexact, and Decimal(10**5000*DAY_NS) builds exactly. All four r3 controls and their mutants were checked by reading them against the source. The sibling r3 branches (alloc-inforce-r3c, demote-stage-r3b) import only Stage, LIVE_TIERS, rung_index and RungAction, all unchanged, and touch no file of this slice."
+ },
+ "review:p16:r3:p16-demote-stage-r3b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "stage_demotion limits the LR 8.5 AAL row to brain plan families (:606 `StageTrigger.AAL: brain and _lasted(...)`; reading 3 at :44-45 and :69-72). The test at tests/unit/promo/test_promo_demote.py:903 pins this behaviour. The LR 8.5 row 'Loss of provider diversity | aal.max_hours below AI_FULL' (LEARNING_RESEARCH.md:270) has no scope, and the slice listed it with no scope too. The narrowing is an implementer reading that the slice did not ask for, and it sits on the loose side: fewer demotions. That breaks the module's own rule that 'the uncertain reading takes the stricter side', as well as INV-05 and plan section 8 (fail closed). It matters in Phase 16. PLAN.md:235/:1088 make lineages brain plan families only until Phases 10-11, so the MAJOR versions LE13 governs can come from lineages that are not brain plan families. AAL also gates every entry (GL 2.4, ARCHITECTURE AR-M-03), and AI_SINGLE lowers diversity on every decision (AI_PROVIDERS.md:395), so loss of provider diversity is not a brain-only condition.",
+    "fix": "Apply the AAL row to every version: drop `brain and` from the stage table. Keep validating is_brain_plan_family, or remove it from StageDemotionFacts if nothing else uses it. Rewrite reading 3 so it covers only the shared 72 h key, and keep plan 5.9's own ROLE_QUORUM_LOST scope in demotion_decision unchanged. Flip test :903 so that a family without brain plans also fires (AAL, aal_action), and name its mutant ('brain-only condition re-added'). If the owner really wants brain-only, record that as an owner decision (readme-answers), not as an implementer reading."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "Reading 3 (:69-72) treats plan 5.9's 'role quorum lost' and LR 8.5's 'AAL below AI_FULL' as one condition. They are different conditions. The role quorum concerns the deciding roles being filled (FINAL + RISK + one BULL/BEAR; readme-answers 2026-10-15, decision-quality C22). AAL below AI_FULL means fewer than two provider families are READY (GLOSSARY D-13): roles can still be filled under AI_SINGLE. Only the 72 h value and the key promo.demote.aal.max_hours can be shared by reading.",
+    "fix": "State in reading 3 that the two conditions differ and that only the hour key is shared. Name the separate source of each fact: role_quorum_lost_since_ns comes from the role quorum, aal_below_full_since_ns from the AAL. Then the desk does not feed one fact into both."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_demote.py",
+    "issue": "The test module now imports hypothesis. tests/unit/scaffold/test_hypothesis.py (property_test_files) finds every test module that imports hypothesis by parsing it from its path, and replays it under seeds 1 and 2. The pre-gate's affected set (measured: tests/architecture and tests/unit/promo/test_promo_demote.py only) leaves that scaffold test out, so the focused leg would not cover it (lesson 74, and FINAL TRAIN 'a file another test reads by path').",
+    "fix": "Add tests/unit/scaffold/test_hypothesis.py to this slice's focused legs. Per the META RULE, teach pregate.py to select that scaffold test whenever an added or changed test file imports hypothesis."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "StageDemotionFacts.slip_error=None means 'no real fills exist' and never fires (:599, :608). A missing measurement on CONTROLLED_LIVE or FULL_LIVE, where real fills exist (LR 8.4), cannot be told apart from that and silently does not demote. This is fail-open on a demotion input.",
+    "fix": "Take a has_real_fills (or stage) fact and refuse slip_error=None with VALUE_INVALID when real fills exist. Or record the desk's duty explicitly and add a desk-side test. Add a refusal row with its named mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "Four promo.* keys are bound twice, once in DemotionPolicy and once in StageDemotionPolicy: exec_incidents.max, exec_incidents.window_days, dq.max_hours and aal.max_hours. Nothing checks that the two records carry the same value. The field names also disagree: exec_incident_window_days (:303) versus exec_incidents_window_days (:349) for the same key.",
+    "fix": "Build both records from one promo.* mapping through DEMOTION_POLICY_KEYS / STAGE_POLICY_KEYS, or add a consistency check that refuses two records that disagree on a shared key. Align the field name, or document why the r1c name stays."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_demote.py",
+    "issue": "The policy-domain bounds have refusal rows (:921 _FRACTION_BAD: 0, 1.0001, ...) but no row that accepts a value at the bound. A drawdown fraction of exactly 1 is accepted by `<= _ONE` (:425), and no test covers it, so the mutant `value < _ONE` survives. Likewise, no row accepts the smallest positive fraction or slip_error. The drawdown_fraction fact also has no upper bound.",
+    "fix": "Add accept rows at Decimal(1) and at a tiny positive value (e.g. Decimal('1E-34')), plus an hours/window value of 1, each with its named mutant (lesson 81). Decide whether a drawdown fact above 1 is valid."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_demote.py",
+    "issue": "The clock-asymmetry note (:74-78) says a refused retire_due 'is not \"not due\"' but leaves the fail-closed action for retirement undefined: retire, or hold? Retirement is terminal, so the desk needs an exact rule.",
+    "fix": "State the desk's action on a retire_due refusal (e.g. hold every move of the version and alert; never retire it and never clear it on a refusal), and mirror it in the retire_due docstring."
+   }
+  ],
+  "tests_rerun": "No test was run on this Windows host (lesson 82). Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 6054e104a gave PREGATE GREEN (static) at HEAD 5546aa111 (2 changed .py files). Its affected set was tests/architecture and tests/unit/promo/test_promo_demote.py; tests/unit/scaffold/test_hypothesis.py is missing from it (see the MINOR finding). All tests remain UNRUN-PENDING-LINUX. I read every test against the source and found no expected value that disagrees with the product. Scope: only the two new files changed. The merge 003423f8e adds only those two files. The lane head is still 6054e104a. The sibling branch r3d changes promo_stage.py but leaves RungAction and demotion_target alone."
  }
 }

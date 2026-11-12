@@ -832,5 +832,238 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static). Base a98aaf3d6cede39e3219c00a5f4e577632540a85 (merge-base of HEAD and origin/main), HEAD 004bf1fbf, 16 changed .py files. Affected set (9): tests/architecture, tests/unit/domain/test_fill_calibration.py, test_latency_measurement.py, test_live_ladder.py, test_paper_evidence.py, test_paper_readiness.py, test_paper_twin.py, test_phase13_exit.py, test_shadow_thinning.py. The focused Linux leg the pre-gate printed was NOT run (lesson 82): run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- with those 9 paths, from a detached worktree at 004bf1fbf, plus leg B and the router legs. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p13_lane_r2_pregate.txt",
   "summary": "Phase 13 lane, round 2: all three slices merged with no conflicts and pushed as a fast-forward. The lane moved from 1c9ce9039 to 004bf1fbf82e30dd607c4d1994be92adf0d606bd. No force was used, and a fetch afterwards showed origin/claude/p13-lane at 004bf1fbf.\n\nHow it was done: claude/p13-lane is already checked out in another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-6, still at 1c9ce9039 and not touched). So I built the merges on a local branch, p13-lane-r2-integrator, made from origin/claude/p13-lane, and pushed HEAD:refs/heads/claude/p13-lane. That other worktree's local branch is now behind the remote.\n\nMerges, in order, all ordinary --no-ff merges with messages in the form \"Merge branch '<slice>' into claude/p13-lane\":\n1. 5791d0b: shadow-thin-r2b at fcda3c964. Adds src/trader_domain/shadow_thinning.py and its test.\n2. Paper-evidence-r2c at acb12132c, which includes the fix commit \"make the episode mean and net_r bound independent of the decimal context\". Adds src/trader_domain/paper_evidence.py and its test.\n3. 004bf1fbf: twin-exit-keys-r2d at 9fd45f0bf. Adds src/trader_domain/paper_twin.py, phase13_exit.py and their tests.\n\nAll 8 files are new and different from each other. None is a forbidden file, and none appears in open_branch_files.txt. Every module they import (paper_readiness, risk_intent, canonical_json, clock, exchange_models, contract_family) is already on the lane. No fix commit was needed and nothing was skipped.\n\nThe working tree was clean before the pre-gate. The static pre-gate is GREEN on the committed tree. No tests or probes were run on this Windows host, so every test is UNRUN-PENDING-LINUX. The coordinator still has to run the focused Linux Docker legs A and B and the router legs on 004bf1fbf. claude/p13-feed-plan-r2a was not in this round's merge list and was not merged."
+ },
+ "plan:p13:r3": {
+  "lane_head": "004bf1fbf82e30dd607c4d1994be92adf0d606bd",
+  "phase_area": "The Phase 13 L0 modules in src/trader_domain/: latency_measurement.py, fill_calibration.py, shadow_thinning.py, paper_readiness.py, live_ladder.py, paper_evidence.py, paper_twin.py, phase13_exit.py, plus paper_feed_plan.py, which is still only on its own branch. New Phase 13 modules also go in src/trader_domain/. Each module's test is tests/unit/domain/test_<module>.py. Phase 13 also owns the shell files the plan names, but every one of them is BLOCKED now: src/trader/sys/latency_probe.py, src/trader/adapters/paper/broker.py and queue.py, src/trader/learn/{calib,shadow,paper}/, tests/security/test_paper_zero_writes.py, tests/integration/paper/ and docs/evidence/phase-13/. Never edit: src/trader/config/keys.py (open on 11 branches), the transport package, adapters/paper (Codex's open branches), store migrations, the tests/architecture rules or Root's Phase 5/6 runtime files.",
+  "status_summary": "Lane head is 004bf1fbf (base is main a98aaf3d6). It holds 8 pure L0 kernels plus their tests (6681 lines): BT17a latency measurement, BT19a fill calibration, BT20a shadow thinning and governor, BT21a readiness, BT21b live ladder and backtest consistency, BT21c paper evidence, BT21d PAPER twin, and BT22a exit-key evaluator. A ninth kernel, BT17b paper feed plan (commits 45046c28c and a2e99a9ef), is still only on origin/claude/p13-feed-plan-r2a. It is NOT merged into the lane: its MAJOR review fix (an unsubscribe-only is_empty control) is waiting for re-review and merge.\n\nNone of these tests has a Linux run. Lane tests and mutant counts so far were measured on the Windows host, which is HOST evidence only under lesson 82 (UNRUN-PENDING-LINUX). There are no router or arm64 runs, no Phase 13 shells (probe, PaperBroker, FillCalibrator, ShadowEngine, AdminApi verbs, security and separation tests) and no phase acceptance. Phase 13 also cannot be accepted before Phase 12 is accepted and P5 E15, E16 and E17 are done.\n\nDEFECTS FOUND THIS ROUND (spec conformance of merged code that review passed as CLEAN):\n(1) paper_readiness.py still reads promo.golive.min_paper_days and recon_clean_days (lines 147-152). Its docstring (lines 8-15) also makes readiness a live.go precondition and keeps the typed phrase. This contradicts three sources: P12 PLAN AMENDMENT 1 (.cache/p12-design/PLAN.md 1526-1529: no paper period, those keys removed, reconciliation clean NOW, readiness informational and not a lock), readme-answers.md line 193, and RULES-PRECEDENCE.md line 50 (one press, no typed phrase).\n(2) The live_ladder.py docstring (lines 25-29) says each step is the user's one tap that writes the HUMAN row, and DEMOTE only goes one step down. This contradicts four sources: readme-answers.md lines 196-197 (automatic ladder pre-authorised at GO LIVE; it steps up when the code criteria hold and the brains do not object; Freeze stops step-ups), PLAN.md line 1531 (Q15 LADDER IS AUTOMATIC), .cache/p4-design/PLAN.md line 1569 (after a DRAWDOWN resume the ladder restarts at the LOWEST step) and main's src/trader_domain/admin_wire.py lines 447-449 (only freeze, step_down and unfreeze verbs, no step-up tap).\nSlices r3c and r3d fix both. The reviewers did not check the amendments, which is the 'Effective task scope' rule of AGENTS.md. The coordinator should record this as a lesson; I cannot edit AGENTS.md.\n\nOther findings:\n- The PaperGate must be DATA, never a lock in front of LIVE probation. Sources: AMENDMENT 1 line 1528 and .cache/learning-design/PLAN.md line 1746.\n- Cross-lane overlap: origin/claude/p16-lane src/trader_domain/promo_criteria.py already grades the PAPER-forward test (e >= 1/alpha plus the 100 trades, 14 days and 2 regimes floors) under the LR 8.3 gate name paper_to_shadow. promo_gate.py also does the M§37 vetoes and e-BH. The integrating owner must decide which lane owns the absolute PAPER-forward test. r3a therefore takes the LE1 and LE13 outputs as inputs and does not recompute them.\n- There are two identical calibration-label enums (paper_readiness.FillCalibrationLabel and fill_calibration.CalibrationLabel); r3c may alias one to the other.\n- LE1 (learn_stats and learn_seq: CusumState, ELondBudget, EbEProcess), BT9 latency_model, BT10 fill_model and LE10 PairedEpisode exist only on claude/p12-lane and claude/p14-lane, not on this lane's base. Everything that needs them is BLOCKED.\n- This lane does not touch the E2E PAPER path (Root's Phase 5/6 work).\n\nRound 3 proposes 4 disjoint slices: r3a PaperGate, r3b exit-fact producers, r3c readiness amendment fix, r3d automatic-ladder fix. More buildable work remains for round 4: shadow work admission and the FORWARD_ONLY shadow-route gate.",
+  "remaining": [
+   {
+    "task": "BT21e: L0 PaperGate, the PAPER-forward evidence status (P12 PLAN 4.5 lines 559-566 and 1302; learning plan 5.9 lines 619-622). It takes LE1 and LE13 outputs as inputs and is DATA, not a lock.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT22b: L0 producers of the Phase 13 exit facts: audit of transport-spy requests (non-GET and order-creating counts per PAPER, SHADOW and CALIBRATION origin), census of paper-row calibration labels, void-soak check, and assembly into phase13_exit.Phase13ExitFacts",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT21a fix: paper_readiness conforms to P12 AMENDMENT 1: no paper-period item, no recon_clean_days (reconciliation clean NOW), informational and never a live.go precondition, no typed phrase",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT21b fix: live_ladder follows the automatic pre-authorised ladder: brains' objection and Freeze withhold a step-up and never force one; after a DRAWDOWN resume the ladder restarts at the lowest step; docstring corrected",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT20b: L0 shadow work admission. Tape replay only for SH_1 (champion twin) and SH_2 (challengers), per the BT20 and LE9 Must NOT. A governor PAUSE refuses all shadow work. Reuses shadow_thinning's ShadowInstance and GovernorVerdict",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FORWARD_ONLY shadow-route gate (P12 PLAN 4.5 lines 556-557: e-process at 2x stress, n_eff >= 300, 60 days, 3 regimes; evidence collected by BT20, PLAN line 1286; Phase 12 lab_gate refuses FORWARD_ONLY). Schedule it after r3a lands so it reuses r3a's criterion helpers",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT17b paper feed subscription plan kernel (src/trader_domain/paper_feed_plan.py and its test), already built on origin/claude/p13-feed-plan-r2a a2e99a9ef",
+    "state": "BLOCKED",
+    "blocked_by": "Coordinator: re-review of the MAJOR-finding fix a2e99a9ef, then merge into claude/p13-lane and Linux legs (the M13 mutant is expected RED in 2 tests; UNRUN-PENDING-LINUX)"
+   },
+   {
+    "task": "Linux Docker legs and router legs for every lane module and test, including rerunning the mutant controls measured earlier on Windows",
+    "state": "BLOCKED",
+    "blocked_by": "Coordinator's focused Linux legs and router legs (lesson 82: no test runs on Windows); router access is outside this lane"
+   },
+   {
+    "task": "BT17: src/trader/sys/latency_probe.py and the additive fresh-connection TransportSettings flag (connect, TLS and TTFB on a new TLS connection every 300 s), plus the arm64 measurement",
+    "state": "BLOCKED",
+    "blocked_by": "Transport package is shared: httpx2_transport.py is changed on 6 open branches and TransportSettings is in src/trader/adapters/base/transport/model.py. The latency numbers need a router native run"
+   },
+   {
+    "task": "BT17: D19 aggTrade route (H-8) and live depth@100ms and aggTrade subscriptions for symbols with paper orders or positions (HO13-03)",
+    "state": "BLOCKED",
+    "blocked_by": "market_source and the market hub are Root-owned core runtime; H-8 is shared with Phase 12 BT4"
+   },
+   {
+    "task": "BT17: weekly versioning of the measured distributions into latency_model_version",
+    "state": "BLOCKED",
+    "blocked_by": "BT9 src/trader_domain/latency_model.py exists only on claude/p12-lane: Phase 12 is not accepted and the file is not on this lane's base"
+   },
+   {
+    "task": "Register Phase 13 keys (paper.probe.interval_s, paper.feed.max_symbols, paper.latency.source, paper.fill.profile_for_gates, learn.calib.*, learn.shadow.*, promo.paper.*, promo.live.*) and the Phase 13 exit names in PHASE_EXIT_NAMES",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py is shared and changed on 11 open branches (forbidden file)"
+   },
+   {
+    "task": "BT18 PaperBroker = PaperVenue v2: broker.py, queue.py, paper_fill v2 migration, SCOPE-LATER PaperBroker grant, FM2 at T2 on the live book, gap_replay with adverse ordering, FillAudit, MEASURED_WRITE_PATH latency, arm64 kill test",
+    "state": "BLOCKED",
+    "blocked_by": "Several blockers. BT10 FM2 (fill_model.py exists only on claude/p12-lane). src/trader/adapters/paper is on Codex's open branches (codex/p5-native-contract-price, codex/p5-store-health). Store migrations are on open branches. The PaperBroker grant needs tests/architecture/rules/scope.py (shared). P5 signed brackets. Router run"
+   },
+   {
+    "task": "BT19 remaining: m_exec CUSUM (k 2 bps, ARL0 600), FillCalibrator shell, learn_realism (LE4), cost_model_version bump and re-screens, reference cost from the recorded-book walk",
+    "state": "BLOCKED",
+    "blocked_by": "LE1 learn_stats and learn_seq (CusumState, h_for_arl0) are not on this base (they are only on the p12 and p14 lanes and the PR44 stack). LE4 and LE6 are not on main. BT18. BT9 cost_model and BT10 book walk are on claude/p12-lane only"
+   },
+   {
+    "task": "BT20 ShadowEngine and ShadowLedger, shadow_run and shadow_obs tables, same-fill-model pairing with FM2 at STRESS on both sides",
+    "state": "BLOCKED",
+    "blocked_by": "BT18, LE5, router benchmark P3 (router), store migrations, LE10 PairedEpisode (claude/p14-lane learn_gate.py) and FM2 (claude/p12-lane)"
+   },
+   {
+    "task": "BT21: e-LOND budget per 90-day epoch across MAJOR candidates entering PAPER (C14 thresholds 40/120/240/400)",
+    "state": "BLOCKED",
+    "blocked_by": "LE1 ELondBudget (learn_seq.py) is not on this base; the plan forbids duplicating learn_stats and learn_seq"
+   },
+   {
+    "task": "BT21: live.go precondition hook (P5 E16). Under AMENDMENT 1 it is the phase gate plus one audited press, and readiness is not a lock",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 5 E16 (Root/Codex runtime)"
+   },
+   {
+    "task": "BT21: AdminApi verbs paper.report, paper.gate.status, golive.readiness, live.ladder.proposal",
+    "state": "BLOCKED",
+    "blocked_by": "E17 admin composition (Codex; admin_composition.py is forbidden) and the P17 verb schema contract"
+   },
+   {
+    "task": "BT22: tests/security/test_paper_zero_writes.py, tests/integration/paper/test_separation.py, the 24 h virtual-clock paper session with faults and restarts, the paper_to_account_paths measurement",
+    "state": "BLOCKED",
+    "blocked_by": "BT18, BT19 and BT20 shells (no PaperBroker or transport spy session exists)"
+   },
+   {
+    "task": "BT22: completeness of the pump catch-rate report (row 143 fields; 5 ms counterfactual labelled ESTIMATE)",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 10 OP14 views and the 5 ms counterfactual are not on main (p10 plan lines 1856-1905)"
+   },
+   {
+    "task": "BT22: retarget the AR-P-13 Deferred row (tests/architecture/rules/contracts.py lines 686-692) to 'paper zero non-GET (BT22)'",
+    "state": "BLOCKED",
+    "blocked_by": "Shared architecture rules file, on open branches (forbidden)"
+   },
+   {
+    "task": "BT22: docs/evidence/phase-13/report.md, arm64 and container acceptance, the user's acceptance check on the Lab and Validation pages",
+    "state": "BLOCKED",
+    "blocked_by": "Router and native runs, Phase 13 shells, user act"
+   },
+   {
+    "task": "BH1-BH7 hardening adversaries and the BHfix round",
+    "state": "BLOCKED",
+    "blocked_by": "BT22 complete; adversaries must be independent of the writers"
+   },
+   {
+    "task": "Phase 13 acceptance as a whole",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 accepted (M§84), P5 E15, E16 and E17 merged, plus all items above"
+   }
+  ],
+  "slices": [
+   {
+    "title": "BT21e: L0 PaperGate (PAPER-forward evidence status) kernel",
+    "goal": "Add a pure L0 module src/trader_domain/paper_gate.py and tests/unit/domain/test_paper_gate.py. The module judges the PAPER-forward criteria for ONE lineage of a trader_domain.paper_evidence.PaperEvidence whose book is RiskBook.PAPER. Evidence of another book is refused with an error, never filtered (books are never pooled), and so is an unknown lineage_ref.\n\nPattern: follow paper_readiness and phase13_exit. Reuse paper_readiness.ReadinessStatus (PASS/FAIL/UNKNOWN). Define the module's own reason enum; do not reuse ReadinessReason, because a parallel slice edits paper_readiness. Each item result carries a status and a reason. The verdict holds every item once, in fixed order, with overall = PASS only when every item is PASS, and cannot be forged (follow ReadinessVerdict.__post_init__).\n\nItems:\n- TRADES: LineageEvidence.trade_count >= min_trades.\n- N_EFF: an input Decimal n_eff >= min_n_eff. It comes from LE1, which is not on this base.\n- PAPER_DAYS: LineageEvidence.paper_days >= min_days, on the exchange clock only.\n- REGIMES: input count of distinct regime buckets >= min_regimes.\n- E_PROCESS: input e_value (LE1's e-process on clipped net R at 2x stress). With elond false the test is e_value*alpha >= 1, computed exactly. With elond true the e-LOND threshold 1/alpha_j is an INPUT (from LE1 ELondBudget); it is refused unless threshold*alpha >= 2, exactly, because every e-LOND threshold is at least 2/alpha.\n- CHAMPION: None means no champion, so the item is NOT_REQUIRED. Otherwise the inputs are vetoes_hold (bool|None; M§37 vetoes are computed by LE13, not here) and paired_lcb_r (Decimal|None), which must be strictly > 0.\n- SLIPPAGE: paper_slippage_bps <= slip_ratio_max x model_slippage_bps, exact.\n- PROTECTION_INCIDENTS: == 0.\n- BACKTEST_CONSISTENCY: consumes live_ladder.ConsistencyResult. CONSISTENT is PASS; BACKTEST_INCONSISTENT is FAIL and sets verdict.throttle; UNKNOWN is UNKNOWN.\n\nA value not measured (None) gives UNKNOWN, and UNKNOWN never passes.\n\nThresholds are promo.paper.min_trades, min_n_eff, min_days, min_regimes, eprocess_alpha, elond and slip_ratio_max. Pass them as an explicit, validated, frozen record with no defaults; the keys are unregistered, which is debt.\n\nDocstring must state:\n- P12 AMENDMENT 1 (.cache/p12-design/PLAN.md lines 1528-1529) and learning plan line 1746: the PaperGate is DATA (the PAPER-forward comparison status that LE13 consumes, plus the THROTTLE action), never a lock in front of GO LIVE or LIVE probation.\n- R, bps and counts only; no clock.\n- The LE1 and LE13 debts. Do NOT implement the e-process, n_eff, e-LOND or the vetoes.\n- The overlap with origin/claude/p16-lane promo_criteria.py (paper_to_shadow), flagged for the integrating owner.\n\nTests:\n- Boundary goldens for every item: just below, at and just above each threshold.\n- e-LOND thresholds 40, 120, 240 and 400 at alpha 0.05 accepted; 39.99 with elond true refused.\n- A HYPOTHETICAL PaperTrade built through paper_evidence.build_episodes does not count toward TRADES.\n- LIVE-book evidence refused; item order fixed; verdict invariants.\n- Each control has a mutant that turns it RED (lesson 81): >= changed to >, elond ignored, NOT_REQUIRED given with a champion present, UNKNOWN treated as PASS, episode_count used for TRADES, LIVE book accepted, throttle dropped.\n\nAll tests are UNRUN-PENDING-LINUX; run only the static pre-gate. Keep identifiers clear of SCOPE-TRADE (a trade verb followed within 4 words by an order, position, trade or intent noun) and of float for money-token names.",
+    "plan_reference": ".cache/p12-design/PLAN.md BT21 lines 1293-1335 (PaperGate, Keys promo.paper.*), section 4.5 PAPER forward lines 559-566, C14 lines 220-229, AMENDMENT 1 lines 1523-1531; .cache/learning-design/PLAN.md 495-509 (e-process, e-LOND), 605-623 (5.9), 1746 (live from the first day); .cache/ROADMAP.md row 142 BT-21",
+    "branch_name": "claude/p13-paper-gate-r3a",
+    "owned_files": [
+     "src/trader_domain/paper_gate.py",
+     "tests/unit/domain/test_paper_gate.py"
+    ],
+    "new_files": [
+     "src/trader_domain/paper_gate.py",
+     "tests/unit/domain/test_paper_gate.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_paper_gate.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/paper_evidence.py (PaperTrade, PaperOutcomeKind, LineageEvidence, PaperEvidence, build_episodes, paper_days_between)",
+     "src/trader_domain/paper_readiness.py lines 52-58, 292-357 (ReadinessStatus and the verdict pattern; do not edit, r3c owns it)",
+     "src/trader_domain/live_ladder.py lines 106-129, 436-544 (ConsistencyResult, ConsistencyVerdict, ConsistencyAction, backtest_consistency; do not edit, r3d owns it)",
+     "src/trader_domain/phase13_exit.py (pattern of the unforgeable verdict)",
+     "src/trader_domain/risk_intent.py (RiskBook)",
+     ".cache/p12-design/PLAN.md lines 220-232, 556-566, 1293-1335, 1523-1531",
+     ".cache/learning-design/PLAN.md lines 495-509, 605-623, 1746",
+     "origin/claude/p16-lane:src/trader_domain/promo_criteria.py and promo_gate.py headers (read only, to avoid duplicating LE13)",
+     "tests/architecture/rules/scope.py lines 189-230 (SCOPE-TRADE word rules) and tests/architecture/rules/money.py"
+    ]
+   },
+   {
+    "title": "BT22b: L0 producers of the Phase 13 exit facts",
+    "goal": "Add a pure L0 module src/trader_domain/phase13_exit_facts.py and tests/unit/domain/test_phase13_exit_facts.py. The module produces trader_domain.phase13_exit.Phase13ExitFacts from observed DATA. Do NOT edit phase13_exit.py.\n\nThe module provides:\n\n(1) RequestOrigin {PAPER, SHADOW, CALIBRATION}: the three parts of the BT22 session, 'zero non-GET over a paper, shadow and calibration session'.\n\n(2) A frozen SpyRequest(origin, method, path). method is exactly [A-Z]{1,16}. path starts with '/' and has no whitespace, '?', '#' or '..'; give it a bounded length.\n\n(3) audit_requests(requests, write_rows) -> RequestAudit, order-independent:\n- non-GET means method != 'GET'.\n- A request is order-creating when it is non-GET AND its path equals, or lies under (path + '/'), the path of a trader_domain.venue_write_binding.WriteRow whose operation creates an order (ORDER_NEW, ALGO_NEW). The sub-path rule refuses the test-order endpoint by name without naming it in src.\n- Per-origin counts.\n- Refuse an empty write_rows (cannot judge) and foreign types.\n\n(4) label_census(labels) -> (total, unlabelled). Labels are fill_calibration.CalibrationLabel | None; None counts as unlabelled.\n\n(5) void_soak_absent(setting_keys) -> bool. It is False when any dotted segment of any key contains 'soak' (case-insensitive), because AR-P-13 paper_soak_days is void (PLAN.md line 232, RULES-PRECEDENCE.md line 21).\n\n(6) assemble_exit_facts(...) -> Phase13ExitFacts:\n- paper_non_get_requests is the non-GET count over all three origins.\n- shadow_order_creating_requests is the SHADOW order-creating count.\n- twin_collisions comes from paper_twin.count_twin_collisions.\n- paper_rows_total and paper_rows_unlabelled come from label_census.\n- void_soak_absent comes from (5).\n- paper_to_account_paths, gap_replay_goldens_green and readiness_computed are explicit typed pass-through inputs: their producers are the blocked BT18/BT22 shells. Do NOT import paper_readiness; r3c edits it.\n- A source given as None gives a None fact (UNKNOWN), never 0.\n\nThe src file must contain NO HTTP write-verb string constant (POST, PUT, DELETE, PATCH) and NO REST write path, because SCOPE-STREAM forbids them (tests/architecture/rules/scope.py lines 278-305). It must also have no trade-verb plus noun identifier (lines 189-230). Read scan_scope_law before using WriteOperation members; if in doubt, take the order-creating (method, path) rows as an explicit caller argument instead.\n\nTests may name paths and verbs:\n- Feed the real trader.adapters.binance.trade_endpoints.WRITE_TABLE. Pin that POST /fapi/v1/order/test and /dapi/v1/order/test count as order-creating, that GET /fapi/v1/order is a read, and that a SHADOW-origin POST to leverage counts as non-GET but not as order-creating.\n- Assert void_soak_absent over the names in trader.config.keys.REGISTERED_KEYS is True, and False once 'paper_soak_days' is added.\n- Feed the assembled facts into phase13_exit.evaluate_exit end to end.\n- Mutants RED: case-insensitive GET, CALIBRATION dropped from the paper count, sub-path rule removed, GET order path counted as creating, None mapped to 0, unlabelled not counted, soak scan removed.\n\nAll tests are UNRUN-PENDING-LINUX; run only the static pre-gate.",
+    "plan_reference": ".cache/p12-design/PLAN.md BT22 lines 1337-1356 (exit keys, transport spy, /fapi/v1/order/test refused by name), C15 line 232, line 773/775 (AR-P-13 retarget); BT18 'v1 rows keep fill_model_version 1, label UNCALIBRATED until BT19' line 1246-1247; .cache/ROADMAP.md row 143 BT-22",
+    "branch_name": "claude/p13-exit-facts-r3b",
+    "owned_files": [
+     "src/trader_domain/phase13_exit_facts.py",
+     "tests/unit/domain/test_phase13_exit_facts.py"
+    ],
+    "new_files": [
+     "src/trader_domain/phase13_exit_facts.py",
+     "tests/unit/domain/test_phase13_exit_facts.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_phase13_exit_facts.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/phase13_exit.py lines 88-111 (Phase13ExitFacts fields and validation) and evaluate_exit",
+     "src/trader_domain/paper_twin.py (TwinPair, twin_pair, count_twin_collisions)",
+     "src/trader_domain/fill_calibration.py (CalibrationLabel)",
+     "src/trader_domain/venue_write_binding.py (WriteOperation, WriteRow)",
+     "src/trader/adapters/binance/trade_endpoints.py (WRITE_TABLE; test-only import)",
+     "src/trader/adapters/binance/endpoints.py (GET-only READ_ENDPOINTS; test-only)",
+     "src/trader/config/keys.py REGISTERED_KEYS (line ~2935; test-only import, never edit)",
+     "tests/architecture/rules/scope.py lines 1-80, 189-305 and scan_scope_law (SCOPE-TRADE and SCOPE-STREAM)",
+     "tests/architecture/rules/contracts.py lines 686-692 (the AR-P-13 Deferred row; read only)",
+     ".cache/p12-design/PLAN.md lines 232, 1337-1356; docs/spec/RULES-PRECEDENCE.md line 21"
+    ]
+   },
+   {
+    "title": "BT21a fix: readiness kernel conforms to P12 AMENDMENT 1 (informational, no paper period, reconciliation clean now)",
+    "goal": "Edit src/trader_domain/paper_readiness.py and tests/unit/domain/test_paper_readiness.py only.\n\nMeasured cause, read from source: ReadinessThresholds (lines 147-152) still carries promo.golive.min_paper_days and promo.golive.recon_clean_days. ReadinessItem PAPER_DAYS and RECON_CLEAN judge a paper period and a 7-day clean run. The module docstring (lines 8-15) makes readiness a live.go precondition ('LIVE_LOCKED until phase_gate rows 1..19 pass AND this readiness passes') and says the M§77 screen keeps its typed phrase. This contradicts:\n- P12 PLAN AMENDMENT 1 (.cache/p12-design/PLAN.md line 1526: those two keys are REMOVED and the reconciliation must be clean NOW, an instantaneous check; line 1529: the readiness record is an informational page, not a lock);\n- docs/spec/readme-answers.md line 193;\n- docs/spec/RULES-PRECEDENCE.md line 50 (one audited GO LIVE press, no typed phrase);\n- .cache/ROADMAP.md row 142 'informational, not a lock'.\n\nChanges:\n- Remove min_paper_days and recon_clean_days from ReadinessThresholds.\n- Drop PAPER_DAYS from the judged items. The verdict keeps paper_days as measured DATA from the first and last exchange-clock activity.\n- Replace the clean-run fields (recon_clean_since/last_clean_exchange_ms) and RECON_CLEAN with an instantaneous fact recon_clean_now: bool | None and an item RECON_CLEAN_NOW (PASS on True, FAIL on False, UNKNOWN on None).\n- Keep the other items and the 4.4 fill-realism items as informational criteria with their thresholds. AMENDMENT 1 removed them only as GO LIVE preconditions; state that.\n- Rewrite the docstring: an informational page; never a lock or precondition of live.go (which binds only on phase_gate rows 1..19 and the one audited press); no typed phrase.\n- Keep EXCHANGE_DAY_MS, MAX_EXCHANGE_MS and ReadinessStatus byte-identical in name and value. paper_evidence.py and phase13_exit.py import them, and paper_gate (r3a) imports ReadinessStatus.\n- Optional, only if every existing use stays valid: make FillCalibrationLabel an identity alias of fill_calibration.CalibrationLabel, which removes the duplicate enum.\n\nTests:\n- Remove the obsolete period and clean-run controls.\n- Add controls: no paper-period item exists and no threshold field accepts one; RECON_CLEAN_NOW PASS/FAIL/UNKNOWN; paper_days is reported but never judged; a verdict with all items PASS is still documented DATA (no unlock field).\n- Each new control has a mutant that turns it RED (reintroduce a min-days gate; treat recon None as PASS).\n\nAll tests are UNRUN-PENDING-LINUX; run only the static pre-gate. In the commit message, state the measured cause as the source lines above.",
+    "plan_reference": ".cache/p12-design/PLAN.md AMENDMENT 1 lines 1523-1531 (supersedes BT21 GoLiveReadiness lines 1304-1314 and the promo.golive keys of line 1324); docs/spec/readme-answers.md line 193; docs/spec/RULES-PRECEDENCE.md lines 21 and 50; .cache/ROADMAP.md row 142",
+    "branch_name": "claude/p13-readiness-amend-r3c",
+    "owned_files": [
+     "src/trader_domain/paper_readiness.py",
+     "tests/unit/domain/test_paper_readiness.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_paper_readiness.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/paper_readiness.py (whole file, especially lines 1-30, 145-290, 381-547)",
+     "tests/unit/domain/test_paper_readiness.py",
+     "src/trader_domain/paper_evidence.py line 48 and src/trader_domain/phase13_exit.py line 30 (importers that must keep working)",
+     "src/trader_domain/fill_calibration.py (CalibrationLabel, for the optional alias)",
+     ".cache/p12-design/PLAN.md lines 1293-1335 and 1523-1531",
+     "docs/spec/readme-answers.md line 193; docs/spec/RULES-PRECEDENCE.md lines 21, 50",
+     "src/trader/config/phase_gate.py live_lock_open (read only: the actual GO LIVE lock)"
+    ]
+   },
+   {
+    "title": "BT21b fix: live ladder kernel follows the automatic pre-authorised ladder",
+    "goal": "Edit src/trader_domain/live_ladder.py and tests/unit/domain/test_live_ladder.py only.\n\nMeasured cause, read from source: the module docstring (lines 25-29) says the kernel only proposes and that 'applying a step is the user's one tap in the shell, which writes the HUMAN row'. propose_step DEMOTEs only to the step directly below, and nothing models the brains' objection or the Freeze switch. This contradicts:\n- docs/spec/readme-answers.md lines 196-197: AUTOMATIC LADDER pre-authorised at the single GO LIVE press. It steps up by itself when the code criteria hold AND the brains' discussion does not object; the brains can delay a step, never force one. Steps down are immediate. A Freeze switch stops step-ups. Every step sends a notice with Undo.\n- .cache/p12-design/PLAN.md line 1531: Q15 LADDER IS AUTOMATIC; no tap per step; after a DRAWDOWN resume the ladder restarts at 10%.\n- .cache/p4-design/PLAN.md line 1569: the DRAWDOWN resume restarts the allocation at the LOWEST ladder step.\n- main src/trader_domain/admin_wire.py lines 447-449 and 541-549: portal verbs live.ladder.freeze, step_down and unfreeze only; there is no step-up tap.\n\nChanges:\n- Add explicit inputs (no defaults) brains_object: bool and frozen: bool. Either one withholds a step-up, with new LadderReason values (e.g. BRAINS_OBJECT, FROZEN) reported with the other failing reasons in fixed order. Neither can ever force a step: with failing criteria the verdict and reasons are unchanged apart from the added reason.\n- Add a typed demotion kind distinguishing one step down (current behaviour) from DRAWDOWN_RESTART, which targets ladder[0] from any step. A restart from ladder[0] stays at ladder[0].\n- Rewrite the docstring: the decision is the SYSTEM's under the GO LIVE pre-authorisation; the shell writes the step and sends the notice with Undo; this kernel writes nothing and returns no HUMAN row. The small-account full-balance rule (readme-answers.md line 182; P4 Q-KR19 at p4-design PLAN.md line 1906) is P4 risk sizing, not this kernel's.\n- LineageStart values stay explicit. Note that the learning plan line 1746 uses 50 trades and 5 days for probation to ACTIVE, while BT21 uses 100 and 14.\n- You may rename PROPOSE_STEP only if the rename is needed for truthfulness, with the tests updated in the same commit.\n- Keep the BACKTEST-consistency half (SampleSummary, ConsistencyThresholds, ConsistencyResult, ConsistencyVerdict, ConsistencyAction, ConsistencyReason, consistency_z, backtest_consistency) unchanged in API and behaviour. paper_gate (r3a) imports it in parallel.\n\nTests:\n- frozen withholds a step-up; an objection withholds it; neither forces a step-up when criteria fail.\n- DRAWDOWN_RESTART targets the first step from every step; one-step demotion is unchanged.\n- Each new control has a mutant that turns it RED (frozen ignored, objection ignored, restart to one step below).\n\nAll tests are UNRUN-PENDING-LINUX; run only the static pre-gate. In the commit message, state the measured cause as the source lines above.",
+    "plan_reference": ".cache/p12-design/PLAN.md BT21 Live ladder lines 1316-1322 as amended by AMENDMENT 1 line 1531; .cache/p4-design/PLAN.md AMENDMENT 4 lines 1563-1575; docs/spec/readme-answers.md lines 182, 196-197; .cache/learning-design/PLAN.md line 1746",
+    "branch_name": "claude/p13-ladder-auto-r3d",
+    "owned_files": [
+     "src/trader_domain/live_ladder.py",
+     "tests/unit/domain/test_live_ladder.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_live_ladder.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/live_ladder.py (whole file; lines 1-70 docstring, 81-130 enums, 206-395 ladder)",
+     "tests/unit/domain/test_live_ladder.py",
+     "origin/main src/trader_domain/admin_wire.py lines 440-450 and 536-552 (live.ladder.* portal verbs)",
+     "origin/main src/trader_domain/risk_book.py lines 571-590 (E_base sizing owned by P4) and src/trader/config/keys.py RISK_CONTROLLED_LIVE_CAPITAL_FRACTION (read only)",
+     "docs/spec/readme-answers.md lines 182, 195-197",
+     ".cache/p12-design/PLAN.md lines 1316-1322, 1531",
+     ".cache/p4-design/PLAN.md lines 1563-1575, 1906"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

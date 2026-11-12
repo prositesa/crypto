@@ -1,0 +1,841 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/positions/manager.py b/src/trader/positions/manager.py
+index b800a33bd..3dfe2d320 100644
+--- a/src/trader/positions/manager.py
++++ b/src/trader/positions/manager.py
+@@ -16,20 +16,23 @@ and these value objects do not authenticate their producer or grant LIVE access.
+ import asyncio
+ from copy import deepcopy
+ from dataclasses import dataclass, replace
+-from decimal import ROUND_DOWN, Context, Decimal, Inexact, localcontext
++from decimal import Context, Decimal, Inexact, localcontext
+ from enum import StrEnum
+-from typing import Protocol
++from typing import Final, Protocol
+ 
+-from pydantic import BaseModel, TypeAdapter
++from pydantic import TypeAdapter
+ from pydantic_core import PydanticSerializationError
+ 
+-from trader_domain.contract_family import decimal_text
+ from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
+ from trader_domain.manage_eval import (
+     after_reduce,
++    checked_trade_intent,
+     decide_manage,
+     manage_merge,
++    management_intent,
+     observe_mark,
++    rebased_exit,
++    same_native,
+     shorten_hold,
+     start_state,
+     tighten_state_stop,
+@@ -56,12 +59,9 @@ from trader_domain.risk_intent import (
+     IntentAction,
+     IntentEffect,
+     IntentOrigin,
+-    OrderKind,
+-    ProtectionSpec,
+     TargetRef,
+     TradeIntent,
+     TradeRef,
+-    WorkingType,
+ )
+ from trader_domain.risk_ports import GateAnswer, RiskGate
+ from trader_domain.risk_verdict import VerdictDecision
+@@ -131,44 +131,6 @@ def _quantity(value: Decimal) -> None:
+         raise ValueError("filled quantity must be a finite nonnegative Decimal")
+ 
+ 
+-def _same_native(left: object, right: object) -> bool:
+-    """A public-validator round-trip may not repair a different native type.
+-
+-    This compares shape only; all financial/schema validation remains in the
+-    existing public constructors. In particular str-enum equality and integral
+-    float/Decimal equality do not stand for identical native input types.
+-    """
+-    if type(left) is not type(right):
+-        return False
+-    if isinstance(left, BaseModel) and isinstance(right, BaseModel):
+-        return all(
+-            _same_native(getattr(left, name), getattr(right, name))
+-            for name in type(left).model_fields
+-        )
+-    if isinstance(left, tuple) and isinstance(right, tuple):
+-        return len(left) == len(right) and all(
+-            _same_native(a, b) for a, b in zip(left, right, strict=True)
+-        )
+-    if isinstance(left, dict) and isinstance(right, dict):
+-        return left.keys() == right.keys() and all(_same_native(left[k], right[k]) for k in left)
+-    return left == right
+-
+-
+-def _checked_intent(value: TradeIntent) -> TradeIntent:
+-    if type(value) is not TradeIntent:
+-        raise TypeError("native TradeIntent required")
+-    try:
+-        # JSON-mode is its official decimal-string representation. It is not
+-        # permission to normalise a corrupt native input into a valid one.
+-        document = value.model_dump(mode="json", warnings="error")
+-    except PydanticSerializationError as error:
+-        raise TypeError("native TradeIntent has corrupted field types") from error
+-    checked = TradeIntent.model_validate(document)
+-    if not _same_native(value, checked):
+-        raise TypeError("native TradeIntent has corrupted field types")
+-    return checked
+-
+-
+ def _checked_answer(value: GateAnswer) -> GateAnswer:
+     if type(value) is not GateAnswer:
+         raise TypeError("native GateAnswer required")
+@@ -176,7 +138,7 @@ def _checked_answer(value: GateAnswer) -> GateAnswer:
+         checked = GateAnswer.model_validate(value.model_dump(warnings="error"))
+     except PydanticSerializationError as error:
+         raise TypeError("native GateAnswer has corrupted field types") from error
+-    if not _same_native(value, checked):
++    if not same_native(value, checked):
+         raise TypeError("native GateAnswer has corrupted field types")
+     return checked
+ 
+@@ -226,7 +188,7 @@ class ManagedTrade:
+     def __post_init__(self) -> None:
+         if type(self.funding_model) is not FundingModel:
+             raise TypeError("native observed FundingModel required")
+-        entry = _checked_intent(self.entry)
++        entry = checked_trade_intent(self.entry)
+         object.__setattr__(self, "profile", _fresh_profile(self.profile))
+         object.__setattr__(self, "filters", replace(self.filters))
+         object.__setattr__(self, "entry", entry)
+@@ -309,7 +271,7 @@ class ManagementRequest:
+         _whole(self.created_ns, "request time")
+         _ref(self.event_ref)
+         _ref(self.parent_decision_id)
+-        object.__setattr__(self, "intent", _checked_intent(self.intent))
++        object.__setattr__(self, "intent", checked_trade_intent(self.intent))
+         object.__setattr__(self, "step", replace(self.step))
+         if self.source != "SYSTEM" or self.intent.action is not INTENT_ACTION_OF[self.step.action]:
+             raise ValueError("a management request carries its SYSTEM action")
+@@ -428,74 +390,8 @@ class ManagementExecutionPort(Protocol):
+         ...
+ 
+ 
+-def _fraction(quantity: Decimal, held: Decimal) -> Decimal:
+-    with localcontext(Context(prec=DECIMAL_MAX_DIGITS, rounding=ROUND_DOWN)):
+-        return quantity / held
+-
+-
+-def _intent(
+-    trade: ManagedTrade, state: ManageState, step: ManageStep, ref: str, now: int
+-) -> TradeIntent:
+-    """Translate OP15's bounded action set through the real TradeIntent validator."""
+-    action = INTENT_ACTION_OF[step.action]
+-    target = trade.entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
+-    if target is None:
+-        raise ValueError("a cancel needs the actual owned entry client id")
+-    protection = None
+-    if action is IntentAction.MOVE_PROTECTION:
+-        protection = ProtectionSpec.model_validate(
+-            {
+-                "stop": {
+-                    "trigger_price": decimal_text(
+-                        step.stop if step.stop is not None else state.stop
+-                    ),
+-                    "working_type": WorkingType.MARK_PRICE.value,
+-                },
+-                "take_profits": [],
+-                "trailing": {
+-                    "activation_price": decimal_text(step.activate_price)
+-                    if step.activate_price is not None
+-                    else None,
+-                    "callback_rate": decimal_text(step.callback_rate),
+-                }
+-                if step.callback_rate is not None
+-                else None,
+-            }
+-        )
+-    fraction = None
+-    if action is IntentAction.REDUCE:
+-        if step.quantity is None:
+-            raise ValueError("a reduction needs its OP15 quantity")
+-        fraction = _fraction(step.quantity, state.quantity)
+-    return TradeIntent.model_validate(
+-        trade.entry.model_dump(mode="json")
+-        | {
+-            "action": action,
+-            "trade_ref": trade.trade_ref,
+-            "target_ref": target,
+-            "trigger_ref": ref,
+-            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
+-            # Their existing IntentKey legs must remain distinct in this version.
+-            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
+-            "order_kind": OrderKind.MARKET
+-            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
+-            else None,
+-            "entry_price": None,
+-            "time_in_force": None,
+-            "sizing": None,
+-            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
+-            "leverage_request": None,
+-            "margin_type_pref": None,
+-            "protection": protection,
+-            "invalidation_price": None,
+-            "timeframe": trade.entry.timeframe if protection is not None else None,
+-            "authority_ref": None,
+-            "authority_kind": None,
+-            "authority_valid_until_utc_ns": None,
+-            "authority_scope": None,
+-            "created_utc_ns": now,
+-        }
+-    )
++_EXIT_ACTIONS: Final = frozenset({ManageAction.REDUCE, ManageAction.CLOSE})
++"""The decided exits PP-8 never drops: a recovery re-prepares a stale one (``recover``)."""
+ 
+ 
+ class PositionManager:
+@@ -547,7 +443,7 @@ class PositionManager:
+                 item,
+                 command=replace(
+                     item.command,
+-                    intent=_checked_intent(item.command.intent),
++                    intent=checked_trade_intent(item.command.intent),
+                     step=replace(item.command.step),
+                 ),
+             )
+@@ -683,7 +579,15 @@ class PositionManager:
+                 and now - record.last_stop_move_ns < self._stop_interval_ns
+             ):
+                 continue
+-            intent = _intent(record.trade, state, step, event.event_ref, now)
++            intent = management_intent(
++                record.trade.entry,
++                trade_ref=record.trade.trade_ref,
++                entry_client_id=record.trade.entry_client_id,
++                state=state,
++                step=step,
++                trigger_ref=event.event_ref,
++                now_ns=now,
++            )
+             parent = record.trade.entry.decision_id
+             if parent is None:
+                 raise ValueError("management lacks its original parent decision provenance")
+@@ -740,6 +644,18 @@ class PositionManager:
+         *,
+         expected_intent_id: str | None = None,
+     ) -> ManagementRecord:
++        updated = self._applied(record, progress, expected_intent_id=expected_intent_id)
++        return record if updated is record else self._save(record, updated)
++
++    def _applied(
++        self,
++        record: ManagementRecord,
++        progress: ExecutionProgress,
++        *,
++        expected_intent_id: str | None = None,
++    ) -> ManagementRecord:
++        """The record after one execution observation, not yet journalled; ``record`` itself when
++        the observation changes nothing (a completed id or an old sequence)."""
+         progress = replace(progress)
+         if expected_intent_id is not None and progress.intent_id != expected_intent_id:
+             raise ValueError("execution answered a different intent")
+@@ -773,18 +689,15 @@ class PositionManager:
+         if terminal:
+             rest = tuple(p for p in rest if p.command.intent.intent_id != progress.intent_id)
+         moved = step.action is ManageAction.TIGHTEN_STOP and progress.confirmed_stop is not None
+-        return self._save(
++        return replace(
+             record,
+-            replace(
+-                record,
+-                state=state,
+-                closed=closed,
+-                completed_ids=(*record.completed_ids, progress.intent_id)
+-                if terminal
+-                else record.completed_ids,
+-                pending=rest,
+-                last_stop_move_ns=record.last_clock_ns if moved else record.last_stop_move_ns,
+-            ),
++            state=state,
++            closed=closed,
++            completed_ids=(*record.completed_ids, progress.intent_id)
++            if terminal
++            else record.completed_ids,
++            pending=rest,
++            last_stop_move_ns=record.last_clock_ns if moved else record.last_stop_move_ns,
+         )
+ 
+     @staticmethod
+@@ -832,9 +745,19 @@ class PositionManager:
+         return state
+ 
+     async def recover(self, trade_ref: str) -> ManagementRecord:
+-        """Read status first; only proven NOT_SENT permits same-id idempotent retry."""
++        """Read status first; only proven NOT_SENT permits same-id idempotent retry.
++
++        A request proven NOT_SENT for an old state version ends NOT_SENT (P5 refuses a stale
++        ``state_ver``), except a decided REDUCE or CLOSE while the position is open (PP-8: a
++        decided exit is never silently dropped). Such an exit waits until every pending request
++        was read and resent (protection first on recovery); then it ends NOT_SENT and its
++        ``rebased_exit`` at the current state version is journalled PREPARED in the same commit,
++        under the new intent id of its leg, and only then submitted. The old id was proven never
++        sent and is never sent again, so no venue write repeats.
++        """
+         async with self._lock(trade_ref):
+             record = self._load(trade_ref)
++            stale: list[tuple[PendingAction, ExecutionProgress]] = []
+             for old in tuple(record.pending):
+                 intent_id = old.command.intent.intent_id
+                 progress = await self._execution.status(intent_id)
+@@ -850,13 +773,69 @@ class PositionManager:
+                     ):
+                         raise ValueError("NOT_SENT contradicts observed effects")
+                     if old.command.state_ver != record.state.state_ver or record.closed:
+-                        record = self._apply(record, progress)
++                        if old.command.step.action in _EXIT_ACTIONS and not record.closed:
++                            stale.append((old, progress))
++                        else:
++                            record = self._apply(record, progress)
+                     elif record.availability is ExecutionAvailability.ACTIVE:
+                         record = await self._submit(record, intent_id)
+                 else:
+                     record = self._apply(record, progress, expected_intent_id=intent_id)
++            for old, progress in stale:
++                record, again = self._requeued(record, old, progress)
++                if again is not None and record.availability is ExecutionAvailability.ACTIVE:
++                    record = await self._submit(record, again)
+             return deepcopy(record)
+ 
++    def _requeued(
++        self, record: ManagementRecord, old: PendingAction, progress: ExecutionProgress
++    ) -> tuple[ManagementRecord, str | None]:
++        """End a stale NOT_SENT exit and journal its re-prepared equivalent in ONE commit.
++
++        Returns the journalled record and the new intent id, or ``None`` when nothing is
++        re-prepared: the observation is old (the exit stays pending as it was), the position is
++        closed (the exit ends as before), or a pending exit already covers it (the rule of
++        ``_prepare``: one exit of each action, and a CLOSE covers every reduction).
++        """
++        retired = self._applied(record, progress)
++        if retired is record:
++            return record, None
++        if retired.closed:
++            return self._save(record, retired), None
++        step = rebased_exit(old.command.step, retired.state)
++        actions = {p.command.step.action for p in retired.pending}
++        if step.action in actions or ManageAction.CLOSE in actions:
++            return self._save(record, retired), None
++        now = self._clock.corrected_utc_ns()
++        _whole(now, "exchange time")
++        if now < record.last_clock_ns:
++            raise ValueError("regressed exchange clock")
++        # The same decimal context as ``handle`` prepares its requests in.
++        with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
++            intent = management_intent(
++                record.trade.entry,
++                trade_ref=record.trade.trade_ref,
++                entry_client_id=record.trade.entry_client_id,
++                state=retired.state,
++                step=step,
++                trigger_ref=old.command.event_ref,
++                now_ns=now,
++            )
++            command = ManagementRequest(
++                intent=intent,
++                parent_decision_id=old.command.parent_decision_id,
++                state_ver=retired.state.state_ver,
++                step=step,
++                event_ref=old.command.event_ref,
++                created_ns=now,
++            )
++        journalled = replace(
++            retired,
++            pending=(*retired.pending, PendingAction(command=command)),
++            last_clock_ns=now,
++        )
++        return self._save(record, journalled), intent.intent_id
++
+     async def filled(
+         self,
+         trade_ref: str,
+diff --git a/src/trader_domain/manage_eval.py b/src/trader_domain/manage_eval.py
+index f79e0d00b..abcbb1d2a 100644
+--- a/src/trader_domain/manage_eval.py
++++ b/src/trader_domain/manage_eval.py
+@@ -87,14 +87,21 @@ tightest admissible stop move of the same evaluation (a PM-1 restore included) f
+ fallback in case the close is refused (reduce-only acceptance in NO_TRADING is UNVERIFIED, so no
+ exit plan depends on it) and is dropped once the position is flat; ``stop_after`` names it.
+ 
+-Fail closed: a malformed input raises ``ValueError``. Exact rationals throughout, no float, no I/O,
+-no clock read.
++The P4 intent of a step (PLN-5: this module is OP15's ``TradeIntent`` home): ``management_intent``
++translates one step through the real ``TradeIntent`` validator, ``checked_trade_intent`` revalidates
++a native intent without repairing corrupted field types, and ``rebased_exit`` re-bases a decided
++REDUCE or CLOSE that was never sent on the state in force (PP-8: it is re-prepared, never silently
++dropped). ``trader.positions.manager`` (OP16) calls them; it builds no intent itself.
++
++Fail closed: a malformed input raises ``ValueError`` (a corrupted native intent ``TypeError``).
++Exact rationals throughout, no float, no I/O, no clock read.
+ """
+ 
+ import math
+ from collections.abc import Sequence
+ from dataclasses import dataclass, replace
+ from decimal import (
++    ROUND_DOWN,
+     ROUND_HALF_EVEN,
+     Context,
+     Decimal,
+@@ -102,14 +109,20 @@ from decimal import (
+     Inexact,
+     InvalidOperation,
+     Overflow,
++    localcontext,
+ )
+ from fractions import Fraction
+ from typing import Final
+ 
++from pydantic import BaseModel
++from pydantic_core import PydanticSerializationError
++
+ from trader_domain.clock import NS_PER_S
+-from trader_domain.exchange_models import PositionDirection
++from trader_domain.contract_family import decimal_text
++from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
+ from trader_domain.manage_vocab import (
+     BREAK_EVEN_MIN_R,
++    INTENT_ACTION_OF,
+     REASON_CATEGORY,
+     STYLE_OF,
+     ClusterMember,
+@@ -133,6 +146,14 @@ from trader_domain.manage_vocab import (
+     TrailSpec,
+     Truth,
+ )
++from trader_domain.risk_intent import (
++    NO_TARGET,
++    IntentAction,
++    OrderKind,
++    ProtectionSpec,
++    TradeIntent,
++    WorkingType,
++)
+ 
+ # ---------------------------------------------------------------------------------------------
+ # The rules designer's constants (OP15)
+@@ -1166,3 +1187,167 @@ def manage_merge(
+         requested=code.review_requested,
+         deadline_ns=code.hard_deadline_ns,
+     )
++
++
++# ---------------------------------------------------------------------------------------------
++# The P4 intent of a management step (OP16; PLN-5: this module is OP15's TradeIntent home)
++# ---------------------------------------------------------------------------------------------
++
++
++def same_native(left: object, right: object) -> bool:
++    """A public-validator round-trip may not repair a different native type.
++
++    This compares shape only; all financial/schema validation remains in the
++    existing public constructors. In particular str-enum equality and integral
++    float/Decimal equality do not stand for identical native input types.
++    """
++    if type(left) is not type(right):
++        return False
++    if isinstance(left, BaseModel) and isinstance(right, BaseModel):
++        return all(
++            same_native(getattr(left, name), getattr(right, name))
++            for name in type(left).model_fields
++        )
++    if isinstance(left, tuple) and isinstance(right, tuple):
++        return len(left) == len(right) and all(
++            same_native(a, b) for a, b in zip(left, right, strict=True)
++        )
++    if isinstance(left, dict) and isinstance(right, dict):
++        return left.keys() == right.keys() and all(same_native(left[k], right[k]) for k in left)
++    return left == right
++
++
++def checked_trade_intent(value: TradeIntent) -> TradeIntent:
++    """``value`` revalidated through the real ``TradeIntent`` validator (a fresh native copy).
++
++    Raises:
++        TypeError: ``value`` is not a native ``TradeIntent`` or carries corrupted field types
++            (the official JSON representation never normalises a corrupt input into a valid one).
++        ValueError: its document fails the validator.
++    """
++    if type(value) is not TradeIntent:
++        raise TypeError("native TradeIntent required")
++    try:
++        # JSON-mode is its official decimal-string representation. It is not
++        # permission to normalise a corrupt native input into a valid one.
++        document = value.model_dump(mode="json", warnings="error")
++    except PydanticSerializationError as error:
++        raise TypeError("native TradeIntent has corrupted field types") from error
++    checked = TradeIntent.model_validate(document)
++    if not same_native(value, checked):
++        raise TypeError("native TradeIntent has corrupted field types")
++    return checked
++
++
++def _fraction(quantity: Decimal, held: Decimal) -> Decimal:
++    with localcontext(Context(prec=DECIMAL_MAX_DIGITS, rounding=ROUND_DOWN)):
++        return quantity / held
++
++
++def management_intent(
++    entry: TradeIntent,
++    *,
++    trade_ref: str,
++    entry_client_id: str | None,
++    state: ManageState,
++    step: ManageStep,
++    trigger_ref: str,
++    now_ns: int,
++) -> TradeIntent:
++    """Translate OP15's bounded action set through the real ``TradeIntent`` validator.
++
++    ``entry`` is the trade's original entry intent (its decision, book, venue and symbol are
++    kept), ``entry_client_id`` the actual owned client id of its entry order (a CANCEL_ENTRY's
++    target), ``trigger_ref`` the event that decided ``step`` and ``now_ns`` the exchange time. The
++    leg is ``state_ver * len(ManageAction) + the action's index``: the stop tightening and the
++    additional trail both map to MOVE_PROTECTION and keep distinct ``IntentKey`` legs, and the
++    same decided step at a later state version is a new intent. A REDUCE carries
++    ``step.quantity / state.quantity`` rounded DOWN to ``DECIMAL_MAX_DIGITS`` digits.
++
++    Raises:
++        ValueError: a CANCEL_ENTRY without the owned entry client id, a REDUCE without its
++            quantity, or an intent the validator refuses.
++    """
++    action = INTENT_ACTION_OF[step.action]
++    target = entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
++    if target is None:
++        raise ValueError("a cancel needs the actual owned entry client id")
++    protection = None
++    if action is IntentAction.MOVE_PROTECTION:
++        protection = ProtectionSpec.model_validate(
++            {
++                "stop": {
++                    "trigger_price": decimal_text(
++                        step.stop if step.stop is not None else state.stop
++                    ),
++                    "working_type": WorkingType.MARK_PRICE.value,
++                },
++                "take_profits": [],
++                "trailing": {
++                    "activation_price": decimal_text(step.activate_price)
++                    if step.activate_price is not None
++                    else None,
++                    "callback_rate": decimal_text(step.callback_rate),
++                }
++                if step.callback_rate is not None
++                else None,
++            }
++        )
++    fraction = None
++    if action is IntentAction.REDUCE:
++        if step.quantity is None:
++            raise ValueError("a reduction needs its OP15 quantity")
++        fraction = _fraction(step.quantity, state.quantity)
++    return TradeIntent.model_validate(
++        entry.model_dump(mode="json")
++        | {
++            "action": action,
++            "trade_ref": trade_ref,
++            "target_ref": target,
++            "trigger_ref": trigger_ref,
++            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
++            # Their existing IntentKey legs must remain distinct in this version.
++            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
++            "order_kind": OrderKind.MARKET
++            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
++            else None,
++            "entry_price": None,
++            "time_in_force": None,
++            "sizing": None,
++            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
++            "leverage_request": None,
++            "margin_type_pref": None,
++            "protection": protection,
++            "invalidation_price": None,
++            "timeframe": entry.timeframe if protection is not None else None,
++            "authority_ref": None,
++            "authority_kind": None,
++            "authority_valid_until_utc_ns": None,
++            "authority_scope": None,
++            "created_utc_ns": now_ns,
++        }
++    )
++
++
++def rebased_exit(step: ManageStep, state: ManageState) -> ManageStep:
++    """A decided REDUCE or CLOSE re-based on the quantity ``state`` holds now (PP-8: an exit that
++    was never sent while the state version moved is re-prepared, never silently dropped).
++
++    A CLOSE covers the whole remaining quantity. A REDUCE keeps its decided quantity, clamped to
++    the remaining quantity: a clamp that reaches the whole remaining position is a CLOSE of it
++    (what a reduce-only order of the decided size does at the venue; a REDUCE intent is a strict
++    part of the position). It never adds and never exceeds the quantity held; the reason and the
++    category stay the decision's. The minimum-remainder rule of ``_partial_exit`` needs the mark
++    of an evaluation and is left to the next one.
++
++    Raises:
++        ValueError: ``step`` is not a REDUCE or a CLOSE.
++    """
++    if step.action is ManageAction.CLOSE or (
++        step.action is ManageAction.REDUCE and _amount(step.quantity) >= state.quantity
++    ):
++        close = ManageAction.CLOSE
++        return replace(step, action=close, style=STYLE_OF[close], quantity=state.quantity)
++    if step.action is not ManageAction.REDUCE:
++        raise ValueError("only a decided REDUCE or CLOSE is re-based")
++    return replace(step)
+diff --git a/tests/integration/campaigns/test_crash_day_faults.py b/tests/integration/campaigns/test_crash_day_faults.py
+index 75c7fd182..0082cd5cb 100644
+--- a/tests/integration/campaigns/test_crash_day_faults.py
++++ b/tests/integration/campaigns/test_crash_day_faults.py
+@@ -18,9 +18,12 @@ manager sees the marks outside the gap and the venue's stop fills (the user stre
+ Every assertion is a plain ``check_*`` function with its own message, and each has a mutant
+ port or manager variant below that turns exactly that check RED (lesson 81).
+ 
+-The crash-long campaign (a reduction stranded behind a 429 on its stop) turns the PP-8 decided-
+-exit check RED on the current PositionManager; it is recorded as a strict xfail (``PP8_DEFECT``)
+-for the manager's owner, never hidden by refeeding the cluster share until a fill appears.
++The crash-long campaign strands a reduction behind a 429 on its stop. Its PP-8 decided-exit check
++was RED on PositionManager (the strict xfail ``PP8_DEFECT`` of db3ad503d: recover ended the
++reduction NOT_SENT by version once the confirmed stop bumped ``state_ver``). recover now
++re-prepares that exit at the new version after the stop and sends it, so CRASH_LONG holds every
++check; the old drop survives only as the manager mutant ``_StaleExitDroppedOnRecover``. The
++cluster share is still supplied once, never refed until a fill appears.
+ 
+ This is HOST evidence only: no SimExchange, no real ExecEngine or kill harness, no router, no
+ X-M1..X-M3 data (BLOCKED; nothing is fetched or read from an archive), and not OP18 acceptance.
+@@ -429,9 +432,10 @@ CRASH_LONG = Campaign(
+ )
+ """SYNTHETIC crash-down long: a rally to +1.3R (break-even and a cluster reduction decided
+ together), then a crash through the break-even stop. A 429 burst refuses the stop, which
+-strands the reduction behind it; a 503 burst hits the first status read. Measured: recover
+-resends and confirms the stop, the confirmation bumps ``state_ver``, and recover then ends the
+-stranded reduction NOT_SENT by version; it is never sent (the PP-8 defect below)."""
++strands the reduction behind it; a 503 burst hits the first status read. recover resends and
++confirms the stop first (the confirmation bumps ``state_ver``), then ends the stranded reduction
++NOT_SENT, re-prepares it at the new version under a new intent id and sends it: it fills before
++the crash, and the exchange stop closes the rest (PP-8; the defect of db3ad503d before)."""
+ 
+ CRASH_LONG_DIRECT = Campaign(
+     name="crash-long-direct",
+@@ -490,9 +494,9 @@ GAP_LONG = Campaign(
+ unavailable; the crash low falls inside a 30 s mark-stream gap, where only the venue's own stop
+ protects the position."""
+ 
+-CAMPAIGNS = (CRASH_LONG_DIRECT, SQUEEZE_SHORT, GAP_LONG)
+-"""The campaigns on which the product holds every check (CRASH_LONG is the recorded PP-8
+-defect; see ``test_crash_long_stranded_reduction_pp8_defect``)."""
++CAMPAIGNS = (CRASH_LONG, CRASH_LONG_DIRECT, SQUEEZE_SHORT, GAP_LONG)
++"""The campaigns on which the product holds every check (CRASH_LONG since recover re-prepares a
++stale decided exit; see ``test_crash_long_stranded_reduction_reaches_the_venue_pp8``)."""
+ 
+ 
+ def _short_trade() -> ManagedTrade:
+@@ -666,28 +670,34 @@ def check_exits_accepted(run: CampaignRun) -> None:
+ 
+ 
+ def check_decided_exits_reach_venue(run: CampaignRun) -> None:
+-    """PP-8 for a DECIDED exit: every REDUCE or CLOSE the manager journalled either filled at the
+-    venue, or was superseded because the position went flat (a terminal close or the exchange
+-    stop) before the next evaluation. A decided exit that a fault or a recover drops while the
+-    manager keeps evaluating an open position is blocked."""
+-    decided = {
+-        p.command.intent.intent_id: p.command.event_ref
+-        for row in run.journal.writes
+-        for p in row.pending
+-        if p.command.step.action in EXITS
+-    }
++    """PP-8 for a DECIDED exit: the REDUCE or CLOSE each evaluation journalled (at most one per
++    deciding event; a stale NOT_SENT exit re-prepared by recover keeps its event under a new
++    intent id) filled at the venue under one of its journalled intent ids, or was superseded
++    because the position went flat (a terminal close or the exchange stop) before the next
++    evaluation. A decided exit that a fault or a recover drops while the manager keeps evaluating
++    an open position is blocked."""
++    decided: dict[str, list[str]] = {}
++    for row in run.journal.writes:
++        for p in row.pending:
++            if p.command.step.action not in EXITS:
++                continue
++            ids = decided.setdefault(p.command.event_ref, [])
++            if p.command.intent.intent_id not in ids:
++                ids.append(p.command.intent.intent_id)
+     dropped = []
+-    for intent_id, event_ref in decided.items():
+-        outcome = run.port.orders.get(intent_id)
+-        if (
++    for event_ref, intent_ids in decided.items():
++        outcomes = [run.port.orders.get(intent_id) for intent_id in intent_ids]
++        if any(
+             outcome is not None
+             and outcome.state is DispatchState.COMPLETED
+             and outcome.cumulative_filled > 0
++            for outcome in outcomes
+         ):
+             continue
+         segment = run.decided_in[event_ref]
+         if any(later > segment for later in run.evaluations):
+-            dropped.append((intent_id, outcome.state if outcome else DispatchState.NOT_SENT))
++            states = [outcome.state if outcome else DispatchState.NOT_SENT for outcome in outcomes]
++            dropped.append((event_ref, list(zip(intent_ids, states, strict=True))))
+     assert not dropped, f"a decided exit never reached the venue: {dropped}"
+ 
+ 
+@@ -820,52 +830,79 @@ def test_fault_campaign_holds_every_port_assertion(campaign: Campaign) -> None:
+     golden_campaign(campaign)
+ 
+ 
+-PP8_DEFECT = (
+-    "PositionManager PP-8 defect (measured on this branch): recover resends the stop stranded by "
+-    "a 429, the venue confirms it, tighten_state_stop bumps state_ver, and recover then applies "
+-    "NOT_SENT to the REDUCE prepared in the same handle (old state_ver): a decided reduction is "
+-    "dropped and never sent while the position stays open. Owner: PositionManager "
+-    "(src/trader/positions/manager.py recover); not fixable inside this test slice."
+-)
++def _journalled_commands(run: CampaignRun) -> dict[str, ManagementRequest]:
++    """The journalled command of every intent id, as first journalled (PREPARED)."""
++    commands: dict[str, ManagementRequest] = {}
++    for row in run.journal.writes:
++        for p in row.pending:
++            commands.setdefault(p.command.intent.intent_id, p.command)
++    return commands
+ 
+ 
+-def test_crash_long_holds_every_other_check() -> None:
+-    """CRASH_LONG still holds every check except the PP-8 decided-exit one (recorded below)."""
+-    run = _run(CRASH_LONG)
+-    _faults_fired(run)
+-    for check in CHECKS:
+-        if check is not check_decided_exits_reach_venue:
+-            check(run)
++def _first(log: list[PortEntry], **fields: object) -> int:
++    """The index of the first port observation with every given field value."""
++    return next(
++        index
++        for index, entry in enumerate(log)
++        if all(getattr(entry, name) == value for name, value in fields.items())
++    )
+ 
+ 
+-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=PP8_DEFECT)
+-def test_crash_long_stranded_reduction_pp8_defect() -> None:
+-    """The recorded product defect: strict, so a PositionManager fix turns this XPASS (RED) and
+-    CRASH_LONG then moves into CAMPAIGNS."""
+-    check_decided_exits_reach_venue(_run(CRASH_LONG))
++def test_crash_long_stranded_reduction_reaches_the_venue_pp8() -> None:
++    """PP-8 (formerly the strict xfail ``PP8_DEFECT`` of db3ad503d): the reduction stranded behind
++    the 429 on its stop reaches the venue and fills while the position is still open, before the
++    exchange stop closes the rest; nothing is written twice."""
++    run = _run(CRASH_LONG)
++    check_decided_exits_reach_venue(run)
++    check_no_duplicate_or_refire(run)
++    assert [source for source, *_ in run.port.fills] == ["REDUCE", "STOP"]
+ 
+ 
+ def test_fault_campaigns_reach_the_intended_situations() -> None:
+     """Pins what each SYNTHETIC campaign actually exercised, so a check cannot pass vacuously."""
+     crash = _run(CRASH_LONG)
+     actions = _journalled_actions(crash)
+-    # The 429 burst left the stop and the stranded reduction behind it pending; one recover
+-    # read and resent the stop first, then read the stranded reduction, which ended NOT_SENT by
+-    # version (never sent). The cluster share was supplied once, so nothing decides it again.
+-    recovered = [
+-        (e.op, actions[e.intent_id])
+-        for e in crash.port.log
+-        if e.segment_kind == "recover" and e.op in {"status", "submit"}
+-    ]
+-    stop, stranded = ("submit", ManageAction.TIGHTEN_STOP), ("status", ManageAction.REDUCE)
+-    assert stop in recovered
+-    assert stranded in recovered
+-    assert recovered.index(stop) < recovered.index(stranded)
++    commands = _journalled_commands(crash)
++    # The 429 burst left the stop and the reduction decided with it pending. The recover that got
++    # through read and resent the stop first (the venue placed it; its confirmation bumped
++    # state_ver), then read the stranded reduction (NOT_SENT at the old version), journalled its
++    # re-prepared equivalent at the new version under a new intent id and sent it: it filled. The
++    # cluster share was supplied once, so nothing decided it again.
+     reductions = [i for i, a in actions.items() if a is ManageAction.REDUCE]
+-    assert len(reductions) == 1
+-    assert reductions[0] not in crash.port.orders
++    assert len(reductions) == 2
++    stranded = [i for i in reductions if i not in crash.port.orders]
++    again = [i for i in reductions if i in crash.port.orders]
++    assert len(stranded) == len(again) == 1
++    assert stranded[0] not in crash.port.writes
++    assert crash.port.writes.count(again[0]) == 1
++    old, new = commands[stranded[0]], commands[again[0]]
++    assert new.step == old.step
++    assert new.event_ref == old.event_ref
++    assert new.state_ver == old.state_ver + 1
++    assert new.intent.reduce_fraction == old.intent.reduce_fraction == D("0.3")
++    assert stranded[0] in crash.record.completed_ids
++    # One commit ended the stranded id and journalled its successor PREPARED, before any submit.
++    swap = next(
++        row
++        for row in crash.journal.writes
++        if again[0] in {p.command.intent.intent_id for p in row.pending}
++    )
++    assert [p.state for p in swap.pending if p.command.intent.intent_id == again[0]] == [
++        DispatchState.PREPARED
++    ]
++    assert stranded[0] in swap.completed_ids
++    assert stranded[0] not in {p.command.intent.intent_id for p in swap.pending}
++    log = crash.port.log
++    placed = _first(log, op="outcome", action=ManageAction.TIGHTEN_STOP, detail="placed")
++    read = _first(log, op="status", intent_id=stranded[0])
++    sent = _first(log, op="submit", intent_id=again[0])
++    filled = _first(log, op="outcome", intent_id=again[0])
++    assert placed < read < sent < filled
++    assert log[filled].detail == "filled"
++    assert {log[i].segment for i in (placed, read, sent, filled)} == {log[sent].segment}
++    assert log[sent].segment_kind == "recover"
+     assert crash.port.counts == {"429": 3, "503_status": 1}
+-    assert [s for s, *_ in crash.port.fills] == ["STOP"]
++    assert [(s, q) for s, q, *_ in crash.port.fills] == [("REDUCE", D("3")), ("STOP", D("7"))]
+     assert crash.port.stop == D("100.27")
+     direct = _run(CRASH_LONG_DIRECT)
+     direct_actions = _journalled_actions(direct)
+@@ -976,6 +1013,38 @@ class _ReductionFirstOnRecover(PositionManager):
+             return deepcopy(record)
+ 
+ 
++class _StaleExitDroppedOnRecover(PositionManager):
++    """Mutant: the recover before the PP-8 fix, which ends a stale-version NOT_SENT exit by version
++    and never re-prepares it (the defect db3ad503d recorded)."""
++
++    async def recover(self, trade_ref: str) -> ManagementRecord:
++        async with self._lock(trade_ref):
++            record = self._load(trade_ref)
++            for old in tuple(record.pending):
++                intent_id = old.command.intent.intent_id
++                progress = await self._execution.status(intent_id)
++                if progress.state is DispatchState.NOT_SENT:
++                    if old.command.state_ver != record.state.state_ver or record.closed:
++                        record = self._apply(record, progress)
++                    elif record.availability is ExecutionAvailability.ACTIVE:
++                        record = await self._submit(record, intent_id)
++                else:
++                    record = self._apply(record, progress, expected_intent_id=intent_id)
++            return deepcopy(record)
++
++
++def test_mutant_manager_dropping_a_stale_exit_on_recover_is_red() -> None:
++    """The old drop strands CRASH_LONG's reduction again: only a stop fill, the PP-8 check RED."""
++    _red(
++        CRASH_LONG,
++        check_decided_exits_reach_venue,
++        r"a decided exit never reached the venue",
++        manager_type=_StaleExitDroppedOnRecover,
++    )
++    dropped = _run(CRASH_LONG, manager_type=_StaleExitDroppedOnRecover)
++    assert [source for source, *_ in dropped.port.fills] == ["STOP"]
++
++
+ def test_mutant_manager_refiring_on_recover_is_red() -> None:
+     _red(
+         GAP_LONG,

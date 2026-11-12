@@ -341,6 +341,8 @@ def _stamp(row: Event, seq: int, e: int, rx: int) -> Event:
         row.T,
         name=row.name,
         value=row.value,
+        exact=row.exact,
+        unit=row.unit,
     )
 
 

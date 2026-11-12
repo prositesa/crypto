@@ -726,7 +726,9 @@ UNPINNED_REF_KINDS: Final = frozenset(
 )
 """The kinds that need a ref no plan may name yet (S4, S6 and S8, whose state enums no task has
 pinned, PLAN amendment LR-2): every plan naming one is refused, with a ref (REF_NOT_FOR_KIND)
-and without one (REF_REQUIRED). S5 left this set when its producer landed (OP7-C)."""
+and without one (REF_REQUIRED). S5 left this set when its producer landed (OP7-C). The refusal
+follows from their empty ``refs`` alone (``_text_faults`` tests no membership of this set: a kind
+given refs leaves it by construction); the set names them for the census tests."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -876,9 +878,7 @@ def _text_faults(pred: Predicate, rule: KindRule, where: str) -> list[Fault]:
     if pred.ref != NONE:
         if not is_state_token(pred.ref):
             faults.append(Fault(FaultCode.REF_MALFORMED, where))
-        elif rule.ref is not FieldUse.UNUSED and (
-            pred.ref not in rule.refs or pred.kind in UNPINNED_REF_KINDS
-        ):
+        elif rule.ref is not FieldUse.UNUSED and pred.ref not in rule.refs:
             faults.append(Fault(FaultCode.REF_NOT_FOR_KIND, where))
     if pred.window_s not in WINDOWS_S:
         faults.append(Fault(FaultCode.OUTSIDE_ENUM, where))

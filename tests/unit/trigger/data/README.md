@@ -56,3 +56,12 @@ at the start of a judged stretch), R-2 (a gap before the first evaluation), R-6 
 every event), R-7 (reduces past G1, G2, G5; the fire margin as the key `plans.fire_margin_ms`,
 500) and the closed state vocabularies changed. Every FX-3, G-T09 and G-T01 decision stayed the
 same; only the `pln_` ids changed, because the plan record no longer carries `fire_margin_ms`.
+
+OP6-R part 2b (PLAN amendment LR-5: a cross side does not age; LR-7 item 4 (a): V7 read between
+BPS and FRACTION) is expected to leave the file unchanged, by reading the streams (the byte-for-byte
+test decides it on Linux): no FX-3 reference plan holds a PRICE_CROSS and no shape publishes a
+fact; G-T09's plans are evaluated only at trades of their own symbol (the cross's own stream is 0
+ms old there) and at the GLOBAL guards at its start (no side known yet), and no plan's side at
+activation is older than 5 s (the seeded walk trades only the five odd-numbered symbols, at most
+147 ms apart); G-T01's two trades before the activation are 168 ms and less old at it, its
+largest gap between trades is 1,391 ms and the 18:53 bar close comes inside that cadence.

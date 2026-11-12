@@ -14,7 +14,7 @@ host clock (``SystemClock``) raises (L10).
   (invalidation beats entry on one event), T-SEQ-09 (an OFF cell, stamped), T-SEQ-11 is in
   test_plan_vocab.py.
 * The product's fail-closed decisions where the oracle is lenient: a missing cost, a missing
-  timeframe or liquidity verdict, a stale bar series, a fact in another unit.
+  timeframe or liquidity verdict, a stale bar series.
 G-T10 (the Phase 3 weekend.json.gz through the real Replay) needs the core's TriggerEngine wiring
 (task OP11) and is not part of lane E.
 
@@ -23,6 +23,13 @@ coverage end (an INVALIDATION on C5 past it SUSPENDs), a V5 DEPTH lower bound in
 (LE suspends when the bound is at or below the level and lets the plan live above it; an exact
 DEPTH is a level) and the pre-activation probe (an observation at or before the activation that
 arrives after the first evaluation moves the side and is never a cross).
+
+OP6-R part 2b (PLAN amendment LR-5 and LR-7 item 4 (a)), each on both evaluators: the named
+golden of an illiquid symbol whose crossing trade comes 10 s after the one before it (FIRE with
+0, 1 or 5 clock ticks and the S1/S2 republish in the silence; MISSED_GAP and no FIRE with a gap
+in it), a side older than LAST's max age at activation is a known FALSE (R-1 reversed), and V7
+read between BPS and FRACTION through 10,000 (no other kind, no other unit; the lower-bound rule
+on the converted value).
 """
 
 import json
@@ -61,7 +68,7 @@ from tests.unit.trigger.support.goldens import (
 )
 from tests.unit.trigger.support.plans import SYMBOL, T0, ocross, oplan
 from tests.unit.trigger.support.streams import EPOCH, SHAPES, expand, reference_plans
-from trader_domain import clock
+from trader_domain import clock, plan_eval
 from trader_domain.plan_eval import (
     CostFacts,
     Decision,
@@ -71,6 +78,7 @@ from trader_domain.plan_eval import (
     decisions_digest,
     run_plans,
 )
+from trader_domain.plan_vocab import PredicateKind
 
 U: Final = T0 + 10_000
 """The short plans' valid_until (the oracle self-test's U)."""
@@ -799,16 +807,6 @@ def test_a_stale_bar_series_is_unknown() -> None:
     assert _product_only(plan, late) == []
 
 
-def test_a_fact_in_another_unit_is_unknown() -> None:
-    """OI_CHANGE is published in BPS here: a predicate in FRACTION never reads it."""
-    in_bps = oracle.Pred("OI_CHANGE", "GE", "40", "BPS")
-    s = Stream().guards().fact(T0, "OI_CHANGE", "50")
-    s.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
-    assert _product_only(oplan("oi", (ocross("2010"), in_bps)), s.events) == ["FIRE"]
-    in_fraction = replace(in_bps, value="0.004", unit="FRACTION")
-    assert _product_only(oplan("oi_f", (ocross("2010"), in_fraction)), s.events) == []
-
-
 # --- review round 2: the edge at the start, gaps, the ARM, R-5 and R-6, boundaries, states -------
 
 
@@ -829,14 +827,16 @@ def test_r1_a_cross_on_the_first_evaluated_event_after_activation_fires() -> Non
         assert both.product_rows[0][0] == stream.seq
 
 
-def test_r1_a_stale_side_at_activation_is_no_known_false() -> None:
-    """The last trade before activation is older than LAST's 5 s: the cross was UNKNOWN there,
-    so the first crossing trade waits (with or without a tick), and a later cross fires."""
+def test_r1_a_stale_side_at_activation_is_a_known_false() -> None:
+    """PLAN amendment LR-5 (LR-3 R-1 without "fresh"): the last trade before activation is 10 s
+    old there, more than LAST's 5 s, with no gap after it. The side is known, so the cross was a
+    known FALSE at activation and the first crossing trade fires, with no evaluation before it
+    (the side at activation decides) and with a tick evaluated 10 ms after the activation (the
+    cross reads FALSE at the tick)."""
     plan = oplan("stale", (ocross("2000"),))
     for stream in (_crossing(side_at=T0 - 10_000), _crossing(tick=T0 + 10, side_at=T0 - 10_000)):
-        check([plan], stream.events, {"stale": []})
-        stream.trade(T0 + 1_000, "1995").trade(T0 + 1_500, "2010")
-        check([plan], stream.events, {"stale": ["FIRE"]})
+        both = check([plan], stream.events, {"stale": ["FIRE"]})
+        assert both.product_rows[0][0] == stream.seq
 
 
 def test_r1_a_cross_on_the_event_that_opens_the_arm_window_fires() -> None:
@@ -1074,3 +1074,158 @@ def test_r1_only_crosses_of_the_trigger_seed_the_edge() -> None:
     funding = oracle.Pred("FUNDING", "GE", "0", "BPS")
     mixed = oplan("mixed", (_one_second_return(),), trig_any=(ocross("2005"), funding))
     check([inv_x, mixed], _first_cross_stream().events, {"inv_x": [], "mixed": []})
+
+
+# --- OP6-R part 2b: LR-5, the stale-symbol cross cadence -----------------------------------------
+
+THIN: Final = "THINUSDT"
+"""An illiquid symbol: its crossing trade comes 10 s after the trade before it."""
+
+
+def _illiquid(ticks: int, *, republish: bool = False, gap: bool = False) -> Stream:
+    """PLAN amendment LR-5: THINUSDT trades at 2000 at T0 + 1 s, then nothing until its trade at
+    2011 at T0 + 11 s (it crosses 2010). In the silence, every event more than LAST's 5 s after
+    the last trade: the S1/S2 republish of LR-4 (BTC NORMAL, BTC_CALM FALSE) at T0 + 6.1 s, a gap
+    of its LAST stream at T0 + 6.2 s, then ``ticks`` clock ticks a second apart from T0 + 6.5 s."""
+    s = Stream().guards((THIN,)).trade(T0 + 1_000, "2000", symbol=THIN)
+    if republish:
+        s.btc(T0 + 6_100).state(T0 + 6_100, "BTC_CALM", "FALSE", symbol="GLOBAL")
+    if gap:
+        s.gap(T0 + 6_200, "LAST", symbol=THIN)
+    for i in range(ticks):
+        s.tick(T0 + 6_500 + i * 1_000)
+    return s.trade(T0 + 11_000, "2011", symbol=THIN)
+
+
+@pytest.mark.parametrize(
+    ("ticks", "republish"),
+    [
+        pytest.param(0, False, id="quiet"),
+        pytest.param(1, False, id="tick1"),
+        pytest.param(5, False, id="ticks5"),
+        pytest.param(0, True, id="republish"),
+        pytest.param(1, True, id="tick1_republish"),
+        pytest.param(5, True, id="ticks5_republish"),
+    ],
+)
+def test_golden_lr5_an_illiquid_symbols_cross_fires_whatever_its_silence_held(
+    ticks: int, republish: bool
+) -> None:
+    """LR-5: the side known from the trade 10 s before the cross does not age, so every
+    evaluation in the silence (a tick, the S1/S2 republish) reads the cross FALSE and the
+    crossing trade is the FALSE-to-TRUE edge: FIRE at that trade, the same decision as with
+    nothing evaluated in between ("quiet")."""
+    plan = oplan("thin", (ocross("2010"),), symbol=THIN, activated=T0 + 1)
+    stream = _illiquid(ticks, republish=republish)
+    both = check([plan], stream.events, {"thin": ["FIRE"]})
+    assert both.product_rows[0][0] == stream.seq
+
+
+@pytest.mark.parametrize("ticks", [0, 1, 5], ids=["quiet", "tick1", "ticks5"])
+def test_golden_lr5_a_gap_in_the_silence_gives_missed_gap_and_no_fire(ticks: int) -> None:
+    """LR-5 keeps the gap rule (R-2) and the CONTINUITY RULE's gaps: a gap of the stream in the
+    silence forgets the side, so the trade on the other side of 2010 is a MISSED_GAP, never a
+    cross, with or without the ticks and the republish around the gap."""
+    plan = oplan("thin", (ocross("2010"),), symbol=THIN, activated=T0 + 1)
+    stream = _illiquid(ticks, republish=True, gap=True)
+    check([plan], stream.events, {"thin": ["MISSED_GAP:PRICE_CROSS#a0"]})
+
+
+# --- OP6-R part 2b: LR-7 item 4 (a), V7 read between BPS and FRACTION ----------------------------
+
+
+def _fact_then_cross(name: str, value: str, unit: str, *, scope: str = SYMBOL) -> Stream:
+    """The fact published at T0 in ``unit``; trades at 2000 (T0 + 1 s) and 2011 (T0 + 2 s)."""
+    s = Stream().guards().fact(T0, name, value, unit=unit, symbol=scope)
+    return s.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+
+
+def _guarded_cross(name: str, inv: oracle.Pred) -> oracle.Plan:
+    """CROSS_UP 2010 with ``inv`` as its INVALIDATION: TRUE kills it at the first trade, FALSE
+    lets it fire at the cross, UNKNOWN suspends it at both trades."""
+    return oplan(name, (ocross("2010"),), inv=(inv,), activated=T0 + 1)
+
+
+@pytest.mark.parametrize(
+    ("unit", "value", "pred_unit", "level", "expected"),
+    [
+        pytest.param("FRACTION", "0.005", "BPS", "50", ["INVALIDATE"], id="fraction_in_bps_at"),
+        pytest.param("FRACTION", "0.005", "BPS", "50.0001", ["FIRE"], id="fraction_in_bps_below"),
+        pytest.param("BPS", "50", "FRACTION", "0.005", ["INVALIDATE"], id="bps_in_fraction_at"),
+        pytest.param("BPS", "50", "FRACTION", "0.0050001", ["FIRE"], id="bps_in_fraction_below"),
+        pytest.param("BPS", "50", "BPS", "50", ["INVALIDATE"], id="bps_as_published"),
+        pytest.param("RATIO", "0.005", "BPS", "50", ["SUSPEND", "SUSPEND"], id="ratio_no_reading"),
+        pytest.param("USD", "50", "BPS", "50", ["SUSPEND", "SUSPEND"], id="usd_no_reading"),
+    ],
+)
+def test_v7_reads_a_fraction_fact_in_bps_and_a_bps_fact_in_fraction(
+    unit: str, value: str, pred_unit: str, level: str, expected: list[str]
+) -> None:
+    """LR-7 item 4 (a): V7 OI_CHANGE takes BPS and FRACTION, so a fact published in one is read
+    by a predicate in the other through the exact factor 10,000 (0.005 is 50 bps, not a hair
+    more); a V7 fact in any other unit is no reading. As an INVALIDATION ``GE level``: TRUE
+    kills the plan, FALSE lets it fire, UNKNOWN suspends it."""
+    oi = oracle.Pred("OI_CHANGE", "GE", level, pred_unit)
+    stream = _fact_then_cross("OI_CHANGE", value, unit)
+    check([_guarded_cross("v7", oi)], stream.events, {"v7": expected})
+
+
+@pytest.mark.parametrize(
+    ("pred", "unit", "value", "own", "scope"),
+    [
+        pytest.param(
+            oracle.Pred("HOUR_TO_DATE", "GE", "50", "BPS"),
+            "FRACTION",
+            "0.005",
+            "50",
+            SYMBOL,
+            id="p4_bps_fraction_fact",
+        ),
+        pytest.param(
+            oracle.Pred("BREADTH", "GE", "0.6", "FRACTION"),
+            "BPS",
+            "6000",
+            "0.6",
+            "GLOBAL",
+            id="s10_fraction_bps_fact",
+        ),
+    ],
+)
+def test_a_unit_mismatch_of_a_kind_with_one_unit_stays_unknown(
+    pred: oracle.Pred, unit: str, value: str, own: str, scope: str
+) -> None:
+    """LR-7 item 4 (a) converts only for a kind that takes both units: P4 (BPS only) never reads
+    a FRACTION fact and S10 (FRACTION only) never a BPS one, though the value is the same; the
+    fact published in the kind's own unit is read (TRUE kills the plan)."""
+    plan = _guarded_cross("one_unit", pred)
+    mismatch = _fact_then_cross(pred.kind, value, unit, scope=scope)
+    check([plan], mismatch.events, {"one_unit": ["SUSPEND", "SUSPEND"]})
+    published = _fact_then_cross(pred.kind, own, pred.unit, scope=scope)
+    check([plan], published.events, {"one_unit": ["INVALIDATE"]})
+
+
+@pytest.mark.parametrize(
+    ("op", "level", "exact", "expected"),
+    [
+        pytest.param("GE", "50", False, ["INVALIDATE"], id="bound_reaches_ge"),
+        pytest.param("GE", "50.0001", False, ["SUSPEND", "SUSPEND"], id="bound_below_ge"),
+        pytest.param("LE", "49.9999", False, ["FIRE"], id="bound_above_le"),
+        pytest.param("LE", "50", False, ["SUSPEND", "SUSPEND"], id="bound_at_le"),
+        pytest.param("GE", "50.0001", True, ["FIRE"], id="exact_ge"),
+        pytest.param("LE", "50", True, ["INVALIDATE"], id="exact_le"),
+    ],
+)
+def test_the_lower_bound_rule_decides_on_the_converted_value(
+    monkeypatch: pytest.MonkeyPatch, op: str, level: str, exact: bool, expected: list[str]
+) -> None:
+    """LR-7 item 4 (a) with item 4 (b): no kind of the table is both a lower bound and in two
+    units today (V5 and V6 are USD), so both evaluators are told that V7 is a lower bound unless
+    exact, as V5 is: a FRACTION fact 0.005 is then a bound of 50 bps, and GE and LE are decided
+    on 50 by the lower-bound rule (never on 0.005); published exact, it is a level."""
+    kinds = frozenset({PredicateKind.DEPTH, PredicateKind.OI_CHANGE})
+    monkeypatch.setattr(plan_eval, "EXACT_OR_LOWER_BOUND_KINDS", kinds)
+    monkeypatch.setattr(oracle, "BOUND_UNLESS_EXACT", ("DEPTH", "OI_CHANGE"))
+    oi = oracle.Pred("OI_CHANGE", op, level, "BPS")
+    s = Stream().guards().fact(T0, "OI_CHANGE", "0.005", unit="FRACTION", exact=exact)
+    s.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    check([_guarded_cross("v7lb", oi)], s.events, {"v7lb": expected})

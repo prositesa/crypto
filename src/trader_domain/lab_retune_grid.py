@@ -72,6 +72,7 @@ GRID_OFFSETS: Final = (-1, 0, 1)
 PLATEAU_SCORE_QUANTUM: Final = Decimal("0.000000000001")
 """1E-12, the quantum at which a statistic crosses into a record (the D-21 quantum of Phase 4)."""
 
+_SCORE_EXPONENT: Final = -12
 _SCORE_SCALE: Final = 10**12
 _EXACT: Final = Context(
     prec=120, traps=[InvalidOperation, Inexact, DecimalOverflow, DivisionByZero]
@@ -304,9 +305,9 @@ def quantize_plateau_score(score: Fraction) -> Decimal:
     if type(score) is not Fraction:
         raise RetuneGridError("a plateau score is a Fraction")
     try:
-        quantized = Decimal(round(score * _SCORE_SCALE)).scaleb(-12, _EXACT)
+        quantized = Decimal(round(score * _SCORE_SCALE)).scaleb(_SCORE_EXPONENT, _EXACT)
     except DecimalException as error:
         raise RetuneGridError("a plateau score has no exact 1E-12 form") from error
-    if quantized.as_tuple().exponent != -12:
+    if quantized.as_tuple().exponent != _SCORE_EXPONENT:
         raise RetuneGridError("a plateau score has no exact 1E-12 form")
     return quantized

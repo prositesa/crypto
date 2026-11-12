@@ -35,8 +35,10 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
   never force one; .cache/p12-design/PLAN.md AMENDMENT 1, Q15). ``BrainsReview`` is closed:
   NO_OBJECTION (the discussion took place and does not object), OBJECTS, and UNAVAILABLE. The
   caller passes UNAVAILABLE for a discussion that is absent, failed or timed out, never
-  NO_OBJECTION. Only NO_OBJECTION lets a step up through: OBJECTS withholds it as BRAINS_OBJECT
-  and every other outcome as BRAINS_UNAVAILABLE. No review changes a DEMOTE.
+  NO_OBJECTION. A NO_OBJECTION counts only for THIS proposal: the same current step, the same
+  target step and the same ``StepFacts`` window; a stale review or a review of another proposal
+  is passed as UNAVAILABLE. Only NO_OBJECTION lets a step up through: OBJECTS withholds it as
+  BRAINS_OBJECT and every other outcome as BRAINS_UNAVAILABLE. No review changes a DEMOTE.
 
 * The decision is the SYSTEM's, under the pre-authorisation the user gives once at the single
   GO LIVE press: there is no tap per step and no step-up verb (the portal's ladder verbs are
@@ -67,6 +69,12 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
   - Learning gates: Q15's "the learning gates passed" (readme-answers line 196) is a caller
     input. This kernel has no field for it, so the shell must not apply a STEP_UP while it does
     not hold.
+  - Review binding: ``BrainsReview`` carries no reference to the proposal it reviewed, so the
+    shell binds it. A review counts as NO_OBJECTION only for THIS proposal: the same current
+    step, the same target step and the same ``StepFacts`` window (``step_started_exchange_ms``).
+    Any other review is passed as UNAVAILABLE: one given for another step (0.10 -> 0.25 reused
+    for 0.25 -> 0.50), one from before a DEMOTE opened a new window, or one older than the
+    window it would approve (readme-answers line 196: the brains' discussion of THE step).
 
 * Not this kernel's: the small-account rule (the bot trades the whole available balance with no
   ladder fraction below 1,000 USD) is P4 risk sizing; the return to the full balance below 950 is
@@ -87,7 +95,11 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
   ``n_eff >= min_n_eff`` and ``z >= z_min``; UNKNOWN (never a pass) when a sample has fewer than
   two observations, the variance term is zero, an intermediate is not finite, or ``n_eff`` is
   below ``min_n_eff``. The 0.5 is the formula's own haircut of the backtest (``BACKTEST_HAIRCUT``),
-  not a setting.
+  not a setting. ``n_eff`` never exceeds ``n_f``: it is Kish(weights) / DEFF / HAC with DEFF
+  floored at 1 (.cache/learning-design/PLAN.md section 5.2, lines 411-412), so an ``n_eff``
+  above the forward count is malformed input and is refused (``LadderError``), never read as
+  more evidence than the sample holds. That bound is checked after the sample-size rule, so a
+  sample under two observations stays UNKNOWN (SAMPLE_TOO_SMALL) whatever ``n_eff`` says.
 
 Thresholds are explicit validated arguments in frozen records (``LadderThresholds``,
 ``LineageStart``, ``ConsistencyThresholds``); this module has no default for them. Debt: the keys
@@ -107,7 +119,10 @@ Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12; corrected the same 
     automatic ladder (the first version modelled the superseded tap per step and had no input
     for the brains' objection or the Freeze switch and no DRAWDOWN restart); corrected again
     the same day (r4d, the r3d review): the brains' input is the closed ``BrainsReview`` instead
-    of a bool that could not say "no discussion", and the shell's open debts above are recorded.
+    of a bool that could not say "no discussion", and the shell's open debts above are recorded;
+    corrected again the same day (r5a, the r1d and r4d reviews): an int too large for a float
+    is refused as ``LadderError`` instead of leaking ``OverflowError``, an ``n_eff`` above the
+    forward count is refused, and the review binding of NO_OBJECTION is recorded as shell debt.
     Decisions taken here (the plan gives the conditions and the formula): days are WHOLE days
     (floor) between two exchange-clock millisecond readings; the ONE_STEP target is the step
     directly below and None at the first step; a DRAWDOWN_RESTART at the first step stays there
@@ -172,7 +187,9 @@ class BrainsReview(StrEnum):
     """The outcome of the brains' discussion of a step up, as the caller read it.
 
     UNAVAILABLE is the outcome of a discussion that is absent, failed or timed out: it is never
-    passed as NO_OBJECTION. Only NO_OBJECTION lets a step up through.
+    passed as NO_OBJECTION. NO_OBJECTION counts only for THIS proposal (the same current step,
+    target step and ``StepFacts`` window); a stale review or a review of another proposal is
+    passed as UNAVAILABLE. Only NO_OBJECTION lets a step up through.
     """
 
     NO_OBJECTION = "NO_OBJECTION"
@@ -253,10 +270,14 @@ def _non_negative(value: object, name: str) -> Decimal:
 
 
 def _number(value: object, name: str) -> float:
-    """``value`` as a finite float (an int is accepted, a bool never)."""
+    """``value`` as a finite float (an int is accepted, a bool never). An int too large for a
+    float (``10**400``) is refused like any other value that is not finite."""
     if isinstance(value, bool) or not isinstance(value, float | int):
         raise LadderError(f"{name} must be a number")
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError:
+        raise LadderError(f"{name} must be finite") from None
     if not math.isfinite(number):
         raise LadderError(f"{name} must be finite")
     return number
@@ -480,8 +501,9 @@ def decide_step(
     """Step up to the step directly above the current one, hold and say why, or demote at once.
 
     ``demotion`` is the demotion condition the caller observed (None when there is none);
-    ``brains_review`` is the outcome of the brains' discussion of a step up (UNAVAILABLE when the
-    discussion is absent, failed or timed out); ``frozen`` is True while the Freeze switch is on.
+    ``brains_review`` is the outcome of the brains' discussion of THIS step up (UNAVAILABLE when
+    the discussion is absent, failed or timed out, or was about another step or window);
+    ``frozen`` is True while the Freeze switch is on.
     All three are explicit (no default); see the module text.
 
     Raises:
@@ -573,7 +595,8 @@ def lineage_multiplier(start: LineageStart, lineage_trades: int, lineage_days: i
 
 @dataclass(frozen=True, slots=True)
 class SampleSummary:
-    """A sample of net R: its mean, its standard deviation (>= 0) and its size (>= 0)."""
+    """A sample of net R: its mean, its standard deviation (>= 0) and its size (>= 0). The size
+    is a whole number the z formula divides by, so it must also be finite as a float."""
 
     mean: float
     deviation: float
@@ -584,7 +607,7 @@ class SampleSummary:
         _number(self.mean, "mean")
         if _number(self.deviation, "deviation") < 0:
             raise LadderError("deviation must not be negative")
-        _whole(self.count, 0, "count")
+        _number(_whole(self.count, 0, "count"), "count")
 
 
 @dataclass(frozen=True, slots=True)
@@ -650,10 +673,14 @@ def backtest_consistency(
 ) -> ConsistencyResult:
     """The BACKTEST consistency of a PAPER forward sample (see the module text).
 
-    ``n_eff`` is the effective number of independent forward observations (>= 0).
+    ``n_eff`` is the effective number of independent forward observations, from 0 to
+    ``forward.count``: n_eff <= n_f (module text). The bound is read after the sample-size rule,
+    so a sample under two observations is UNKNOWN (SAMPLE_TOO_SMALL) before it is compared.
 
     Raises:
-        LadderError: an argument of the wrong type, or an ``n_eff`` that is not a number >= 0.
+        LadderError: an argument of the wrong type, an ``n_eff`` that is not a finite number
+            >= 0, or (with two or more observations in each sample) an ``n_eff`` above
+            ``forward.count``.
     """
     if not isinstance(thresholds, ConsistencyThresholds):
         raise LadderError("backtest_consistency reads a ConsistencyThresholds")
@@ -663,6 +690,10 @@ def backtest_consistency(
     if effective < 0:
         raise LadderError("n_eff must not be negative")
     z, no_z = _z_or_reason(forward, backtest)
+    if no_z is ConsistencyReason.SAMPLE_TOO_SMALL:
+        return _unknown(no_z)
+    if effective > forward.count:
+        raise LadderError("n_eff must not exceed the forward count")
     if z is None or no_z is not None:
         return _unknown(no_z if no_z is not None else ConsistencyReason.NOT_FINITE)
     if effective < thresholds.min_n_eff:

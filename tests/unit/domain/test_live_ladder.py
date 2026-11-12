@@ -10,6 +10,12 @@ controls runs against the real kernel AND against a mutant recompiled from the r
 one expression replaced (frozen ignored, objection ignored, unavailable ignored, restart to one
 step below), which must turn it RED. The static tests at the end pin that the kernel's code names
 no limits key (only the module docstring's debt note does) and that it has no writer.
+
+r5a (the r1d review): an int too large for a float (10**400) is a LadderError, never a leaked
+OverflowError, and an n_eff above the forward count is refused after the sample-size rule (n_eff
+<= n_f: learning plan section 5.2). Each has a control and a mutant (the wrap dropped, the bound
+dropped, the bound read before the sample-size rule). Every expression selector is compared in the
+exact form ``ast.unparse`` writes and a census pins that each one names exactly one node.
 """
 
 import ast
@@ -19,7 +25,7 @@ import types
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields, replace
 from decimal import Decimal
-from typing import Final, cast
+from typing import Any, Final, cast
 
 import pytest
 
@@ -31,6 +37,7 @@ from trader_domain.live_ladder import (
     BrainsReview,
     ConsistencyAction,
     ConsistencyReason,
+    ConsistencyResult,
     ConsistencyThresholds,
     ConsistencyVerdict,
     DemotionCondition,
@@ -103,6 +110,7 @@ _WITHHOLDING_GATES: Final = (
 _EVERY_GATE: Final = ((_NO_OBJECTION, False, ()), *_WITHHOLDING_GATES)
 
 _Decide = Callable[..., LadderDecision]
+_Consistency = Callable[..., ConsistencyResult]
 
 
 def _decide(
@@ -705,6 +713,21 @@ def test_a_malformed_demotion_code_is_refused(code: object) -> None:
 # ---------------------------------------------------------------------------------------------
 
 
+_OBJECTION_CHECK: Final = "brains_review is BrainsReview.OBJECTS"
+_RESTART_CHECK: Final = "kind is DemotionKind.DRAWDOWN_RESTART"
+_BOUND_CHECK: Final = "effective > forward.count"
+_TOO_SMALL_CHECK: Final = "no_z is ConsistencyReason.SAMPLE_TOO_SMALL"
+_EXPRESSION_TARGETS: Final = (
+    ("_withheld", _OBJECTION_CHECK),
+    ("_demotion_target", _RESTART_CHECK),
+    ("backtest_consistency", _BOUND_CHECK),
+    ("backtest_consistency", _TOO_SMALL_CHECK),
+)
+"""Every (helper, expression) a mutant in this file replaces by False."""
+_LOAD_TARGETS: Final = (("_withheld", "frozen"), ("_withheld", "unheard"))
+"""Every (helper, name) whose load a mutant in this file replaces by False."""
+
+
 class _FalseFor(ast.NodeTransformer):
     """Replaces each expression ``matches`` selects with the constant False and counts them."""
 
@@ -720,29 +743,62 @@ class _FalseFor(ast.NodeTransformer):
         return visited
 
 
+class _Unwrap(ast.NodeTransformer):
+    """Replaces each ``try`` statement whose one handler catches ``caught`` (no ``else``, no
+    ``finally``) with its own body, so the guarded call runs unguarded, and counts them."""
+
+    def __init__(self, caught: str) -> None:
+        self._caught = caught
+        self.replaced = 0
+
+    def visit(self, node: ast.AST) -> ast.AST | list[ast.stmt]:
+        if isinstance(node, ast.Try) and self._guards(node):
+            self.replaced += 1
+            return node.body
+        visited: ast.AST = super().visit(node)
+        return visited
+
+    def _guards(self, node: ast.Try) -> bool:
+        handlers = node.handlers
+        if len(handlers) != 1 or handlers[0].type is None or node.orelse or node.finalbody:
+            return False
+        return ast.unparse(handlers[0].type) == self._caught
+
+
 def _load_of(identifier: str) -> Callable[[ast.expr], bool]:
     return lambda node: (
         isinstance(node, ast.Name) and node.id == identifier and isinstance(node.ctx, ast.Load)
     )
 
 
+def _normalised(text: str) -> str:
+    """``text`` in the one form ``ast.unparse`` writes for it (``a and not b`` is
+    ``a and (not b)``): the r4d GO LIVE target of the fill-calibration tests was spelt otherwise
+    and matched zero nodes."""
+    return ast.unparse(ast.parse(text, mode="eval").body)
+
+
 def _source_is(text: str) -> Callable[[ast.expr], bool]:
-    return lambda node: ast.unparse(node) == text
+    """Selects the expressions whose ``ast.unparse`` is ``text`` normalised, so a different
+    spelling of the same expression never silently selects nothing."""
+    target = _normalised(text)
+    return lambda node: ast.unparse(node) == target
 
 
-def _mutant(helper: str, matches: Callable[[ast.expr], bool]) -> _Decide:
-    """``decide_step`` over a copy of the module namespace in which the module function
-    ``helper`` is recompiled from its real source with exactly ONE expression replaced by False.
+def _recompiled(entry: str, helper: str, replacer: _FalseFor | _Unwrap) -> Callable[..., Any]:
+    """The module function ``entry`` over a copy of the module namespace in which the module
+    function ``helper`` is recompiled from its real source with exactly ONE node replaced by
+    ``replacer`` (``entry`` may be ``helper`` itself).
 
-    The copy keeps the real classes and every other real function, so the mutant reads and
-    returns the same records and differs from the kernel in that one expression only.
+    Every module function is rebound to the copy, so a call from ``entry`` reaches the mutant.
+    The copy keeps the real classes, so the mutant reads and returns the same records and differs
+    from the kernel in that one node only.
     """
     tree = ast.parse(_source(), filename=str(_SOURCE))
     definition = next(
         node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == helper
     )
     original = ast.unparse(definition)
-    replacer = _FalseFor(matches)
     mutated = replacer.visit(definition)
     assert replacer.replaced == 1, (helper, replacer.replaced)
     assert isinstance(mutated, ast.FunctionDef)
@@ -755,8 +811,26 @@ def _mutant(helper: str, matches: Callable[[ast.expr], bool]) -> _Decide:
         if isinstance(constant, types.CodeType) and constant.co_name == helper
     )
     namespace = dict(vars(live_ladder))
+    for name, value in vars(live_ladder).items():
+        if isinstance(value, types.FunctionType) and value.__module__ == live_ladder.__name__:
+            rebound = types.FunctionType(
+                value.__code__, namespace, name, value.__defaults__, value.__closure__
+            )
+            rebound.__kwdefaults__ = value.__kwdefaults__
+            namespace[name] = rebound
     namespace[helper] = types.FunctionType(code, namespace, helper)
-    return cast("_Decide", types.FunctionType(decide_step.__code__, namespace, "decide_step"))
+    function: Callable[..., Any] = namespace[entry]
+    return function
+
+
+def _mutant(helper: str, matches: Callable[[ast.expr], bool]) -> _Decide:
+    """``decide_step`` with exactly ONE expression of ``helper`` replaced by False."""
+    return cast("_Decide", _recompiled("decide_step", helper, _FalseFor(matches)))
+
+
+def _consistency_mutant(helper: str, replacer: _FalseFor | _Unwrap) -> _Consistency:
+    """``backtest_consistency`` with exactly ONE node of ``helper`` replaced by ``replacer``."""
+    return cast("_Consistency", _recompiled("backtest_consistency", helper, replacer))
 
 
 def _decided_by(decide: _Decide, review: BrainsReview, *, frozen: bool) -> LadderDecision:
@@ -774,7 +848,7 @@ def test_the_switch_control_turns_red_when_frozen_is_ignored() -> None:
 
 
 def test_the_objection_control_turns_red_when_the_objection_is_ignored() -> None:
-    mutant = _mutant("_withheld", _source_is("brains_review is BrainsReview.OBJECTS"))
+    mutant = _mutant("_withheld", _source_is(_OBJECTION_CHECK))
     assert not _objection_withholds(mutant)
     # Only the objection is broken: the same mutant still honours UNAVAILABLE and the switch.
     assert _unavailable_withholds(mutant)
@@ -793,7 +867,7 @@ def test_the_unavailable_control_turns_red_when_an_unheard_discussion_is_ignored
 
 
 def test_the_restart_control_turns_red_when_the_restart_goes_one_step_below() -> None:
-    mutant = _mutant("_demotion_target", _source_is("kind is DemotionKind.DRAWDOWN_RESTART"))
+    mutant = _mutant("_demotion_target", _source_is(_RESTART_CHECK))
     assert not _restart_lands_on_the_first_step(mutant)
     # Only the restart is broken: the same mutant still demotes one step correctly.
     assert _one_step_lands_directly_below(mutant)
@@ -805,6 +879,39 @@ def test_the_restart_control_turns_red_when_the_restart_goes_one_step_below() ->
         frozen=False,
     )
     assert restart_from_half.target_fraction == Decimal("0.25")
+
+
+def test_every_mutant_selector_names_exactly_one_node() -> None:
+    """The census of the selectors (the source read as text, nothing executed): each expression
+    target is spelt as ``ast.unparse`` writes it, and every selector, the two name loads and
+    the one OverflowError wrap included, names exactly one node of its helper."""
+    tree = ast.parse(_source(), filename=str(_SOURCE))
+    helpers = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+
+    def count(helper: str, matches: Callable[[ast.expr], bool]) -> int:
+        nodes = ast.walk(helpers[helper])
+        return sum(1 for node in nodes if isinstance(node, ast.expr) and matches(node))
+
+    for helper, text in _EXPRESSION_TARGETS:
+        assert _normalised(text) == text, text
+        assert count(helper, _source_is(text)) == 1, (helper, text)
+    for helper, name in _LOAD_TARGETS:
+        assert count(helper, _load_of(name)) == 1, (helper, name)
+    wrap = _Unwrap("OverflowError")
+    tries = [node for node in ast.walk(helpers["_number"]) if isinstance(node, ast.Try)]
+    assert [wrap._guards(node) for node in tries] == [True]
+
+
+def test_a_selector_that_names_no_node_is_refused_never_silently_unused() -> None:
+    with pytest.raises(AssertionError, match=r"\('_withheld', 0\)"):
+        _mutant("_withheld", _source_is("brains_review is BrainsReview.OBJECT"))
+    with pytest.raises(AssertionError, match=r"\('_number', 0\)"):
+        _consistency_mutant("_number", _Unwrap("ValueError"))
+    # Another spelling of the same expression is normalised and still selects its one node.
+    respelt = "(effective) > (forward.count)"
+    assert _normalised(respelt) == _BOUND_CHECK
+    mutant = _consistency_mutant("backtest_consistency", _FalseFor(_source_is(respelt)))
+    assert not _n_eff_above_the_count_is_refused(mutant)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -893,10 +1000,12 @@ def test_a_forward_far_below_half_the_backtest_is_inconsistent_and_throttles() -
 
 
 def test_the_z_boundary_is_strict() -> None:
-    # s_f 2, n_f 4 and s_b 0 make the variance exactly 1, so z is exactly m_f - 0.5 m_b.
+    # s_f 10, n_f 100 and s_b 0 make the variance exactly 1 (10^2 / 100), so z is exactly
+    # m_f - 0.5 m_b. n_f is 100 so that it carries the n_eff of 100 (n_eff never exceeds n_f;
+    # r5a moved this fixture from s_f 2, n_f 4, which only that bound refuses).
     backtest = SampleSummary(mean=0.0, deviation=0.0, count=4)
-    at = SampleSummary(mean=-2.33, deviation=2.0, count=4)
-    below = SampleSummary(mean=math.nextafter(-2.33, -math.inf), deviation=2.0, count=4)
+    at = SampleSummary(mean=-2.33, deviation=10.0, count=100)
+    below = SampleSummary(mean=math.nextafter(-2.33, -math.inf), deviation=10.0, count=100)
     assert consistency_z(at, backtest) == -2.33
     assert backtest_consistency(_Z, at, backtest, 100).verdict is ConsistencyVerdict.CONSISTENT
     assert (
@@ -935,7 +1044,8 @@ def test_zero_variance_is_unknown() -> None:
     forward = SampleSummary(mean=-5.0, deviation=0.0, count=100)
     backtest = SampleSummary(mean=0.60, deviation=0.0, count=400)
     assert consistency_z(forward, backtest) is None
-    result = backtest_consistency(_Z, forward, backtest, 500)
+    # n_eff 100 = n_f (r5a: the former 500 is above n_f and is refused by the n_eff bound)
+    result = backtest_consistency(_Z, forward, backtest, 100)
     assert result.verdict is ConsistencyVerdict.UNKNOWN
     assert result.action is ConsistencyAction.NONE
     assert result.reason is ConsistencyReason.ZERO_VARIANCE
@@ -955,7 +1065,8 @@ def test_a_sample_under_two_observations_is_unknown(n_f: int, n_b: int) -> None:
 def test_an_overflowing_variance_is_unknown() -> None:
     forward = SampleSummary(mean=0.0, deviation=1e200, count=2)
     backtest = SampleSummary(mean=0.0, deviation=1.0, count=2)
-    result = backtest_consistency(_Z, forward, backtest, 500)
+    # n_eff 2 = n_f (r5a: the former 500 is above n_f and is refused by the n_eff bound)
+    result = backtest_consistency(_Z, forward, backtest, 2)
     assert result.verdict is ConsistencyVerdict.UNKNOWN
     assert result.reason is ConsistencyReason.NOT_FINITE
 
@@ -971,10 +1082,26 @@ def test_an_overflowing_variance_is_unknown() -> None:
         (0.0, 1.0, 10.0),
         (True, 1.0, 10),
         ("0", 1.0, 10),
+        # ints too large for a float (r1d MINOR 1): LadderError, never OverflowError
+        (10**400, 1.0, 10),
+        (-(10**400), 1.0, 10),
+        (0.0, 10**400, 10),
+        (0.0, 1.0, 10**400),
     ],
 )
 def test_a_malformed_sample_is_refused(mean: object, deviation: object, count: object) -> None:
     with pytest.raises(LadderError):
+        SampleSummary(mean=mean, deviation=deviation, count=count)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("mean", "deviation", "count", "name"),
+    [(10**400, 1.0, 10, "mean"), (0.0, 10**400, 10, "deviation"), (0.0, 1.0, 10**400, "count")],
+)
+def test_an_int_too_large_for_a_float_is_refused_by_name(
+    mean: object, deviation: object, count: object, name: str
+) -> None:
+    with pytest.raises(LadderError, match=rf"^{name} must be finite$"):
         SampleSummary(mean=mean, deviation=deviation, count=count)  # type: ignore[arg-type]
 
 
@@ -987,11 +1114,154 @@ def test_a_malformed_consistency_threshold_is_refused(z_min: object, min_n_eff: 
         ConsistencyThresholds(z_min=z_min, min_n_eff=min_n_eff)  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("n_eff", [-1, math.nan, math.inf, True, "100"])
+@pytest.mark.parametrize("n_eff", [-1, math.nan, math.inf, True, "100", 10**400, -(10**400)])
 def test_a_malformed_n_eff_is_refused(n_eff: object) -> None:
     sample = SampleSummary(mean=0.0, deviation=1.0, count=10)
     with pytest.raises(LadderError):
         backtest_consistency(_Z, sample, sample, n_eff)  # type: ignore[arg-type]
+
+
+# The n_eff bound (r1d MINOR 2): n_eff = Kish(weights) / DEFF / HAC with DEFF floored at 1
+# (learning plan section 5.2), so n_eff <= n_f. The forward sample below gives z -3.35 against
+# the backtest, a decisive BACKTEST_INCONSISTENT once n_eff reaches 100.
+_N_EFF_FORWARD: Final = SampleSummary(mean=-0.05, deviation=1.0, count=100)
+_N_EFF_BACKTEST: Final = SampleSummary(mean=0.60, deviation=1.2, count=400)
+_ABOVE_COUNT: Final = "LadderError: n_eff must not exceed the forward count"
+
+
+@pytest.mark.parametrize(
+    ("count", "n_eff"),
+    [
+        (100, 101),
+        (100, 100.000001),
+        (100, math.nextafter(100.0, math.inf)),
+        (100, 500),
+        (10, 100),  # the r1d case: 100 effective observations out of 10
+        (2, 3),
+    ],
+)
+def test_an_n_eff_above_the_forward_count_is_refused(count: int, n_eff: float) -> None:
+    forward = SampleSummary(mean=-0.05, deviation=1.0, count=count)
+    with pytest.raises(LadderError, match=r"^n_eff must not exceed the forward count$"):
+        backtest_consistency(_Z, forward, _N_EFF_BACKTEST, n_eff)
+
+
+def test_an_n_eff_equal_to_the_forward_count_is_read() -> None:
+    for n_eff in (100, 100.0):
+        at = backtest_consistency(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, n_eff)
+        assert at.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT
+        assert at.action is ConsistencyAction.THROTTLE
+        assert at.reason is ConsistencyReason.Z_BELOW_MIN
+    # below the count and below min_n_eff: read, and UNKNOWN as before
+    under = backtest_consistency(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, 99)
+    assert under.reason is ConsistencyReason.N_EFF_BELOW_MIN
+
+
+def test_the_n_eff_bound_is_read_after_the_sample_size_rule_only() -> None:
+    # A sample under two observations is UNKNOWN whatever n_eff says: the paper-gate TOO_SMALL
+    # fixture (forward n 1, n_eff 100.0) keeps SAMPLE_TOO_SMALL with no z.
+    too_small = SampleSummary(mean=0.5, deviation=1.0, count=1)
+    assert backtest_consistency(_Z, too_small, _N_EFF_BACKTEST, 100.0) == ConsistencyResult(
+        ConsistencyVerdict.UNKNOWN,
+        ConsistencyAction.NONE,
+        ConsistencyReason.SAMPLE_TOO_SMALL,
+        None,
+    )
+    # With two or more observations the bound is read before the variance: a flat forward
+    # sample with n_eff above its count is refused, not reported ZERO_VARIANCE.
+    flat = SampleSummary(mean=-5.0, deviation=0.0, count=100)
+    flat_backtest = SampleSummary(mean=0.60, deviation=0.0, count=400)
+    with pytest.raises(LadderError, match=r"^n_eff must not exceed the forward count$"):
+        backtest_consistency(_Z, flat, flat_backtest, 101)
+
+
+def _outcome(consistency: _Consistency, forward: SampleSummary, n_eff: object) -> object:
+    """``consistency`` of ``forward`` against ``_N_EFF_BACKTEST``; a refusal or a leaked
+    OverflowError is returned as ``"<class>: <message>"`` so that a control compares it."""
+    try:
+        return consistency(_Z, forward, _N_EFF_BACKTEST, n_eff)
+    except (LadderError, OverflowError) as error:
+        return f"{type(error).__name__}: {error}"
+
+
+def _n_eff_above_the_count_is_refused(consistency: _Consistency) -> bool:
+    """Control: n_eff 101 against a forward count of 100 is refused by the bound."""
+    return _outcome(consistency, _N_EFF_FORWARD, 101) == _ABOVE_COUNT
+
+
+def _n_eff_at_the_count_is_read(consistency: _Consistency) -> bool:
+    """Control: n_eff 100 against a forward count of 100 is read (a decisive THROTTLE)."""
+    result = _outcome(consistency, _N_EFF_FORWARD, 100)
+    return (
+        isinstance(result, ConsistencyResult)
+        and result.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT
+        and result.action is ConsistencyAction.THROTTLE
+    )
+
+
+def _a_too_small_sample_is_unknown_whatever_n_eff(consistency: _Consistency) -> bool:
+    """Control: a forward sample of one observation with n_eff 100 is UNKNOWN /
+    SAMPLE_TOO_SMALL with no z (the sample-size rule comes before the n_eff bound)."""
+    too_small = SampleSummary(mean=0.5, deviation=1.0, count=1)
+    return _outcome(consistency, too_small, 100.0) == ConsistencyResult(
+        ConsistencyVerdict.UNKNOWN,
+        ConsistencyAction.NONE,
+        ConsistencyReason.SAMPLE_TOO_SMALL,
+        None,
+    )
+
+
+def _a_huge_int_n_eff_is_refused(consistency: _Consistency) -> bool:
+    """Control: an n_eff of 10**400 (too large for a float) is a LadderError, never a leaked
+    OverflowError."""
+    return _outcome(consistency, _N_EFF_FORWARD, 10**400) == "LadderError: n_eff must be finite"
+
+
+def test_the_n_eff_and_overflow_controls_hold_on_the_real_kernel() -> None:
+    assert _n_eff_above_the_count_is_refused(backtest_consistency)
+    assert _n_eff_at_the_count_is_read(backtest_consistency)
+    assert _a_too_small_sample_is_unknown_whatever_n_eff(backtest_consistency)
+    assert _a_huge_int_n_eff_is_refused(backtest_consistency)
+
+
+def test_the_n_eff_bound_control_turns_red_when_the_bound_is_not_checked() -> None:
+    mutant = _consistency_mutant("backtest_consistency", _FalseFor(_source_is(_BOUND_CHECK)))
+    assert not _n_eff_above_the_count_is_refused(mutant)
+    # The r1d defect: 101 effective observations out of 100 give a decisive verdict.
+    over = mutant(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, 101)
+    assert over.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT
+    # Only the bound is broken: the same mutant still reads n_eff at the count, keeps a too
+    # small sample UNKNOWN and refuses an int too large for a float.
+    assert _n_eff_at_the_count_is_read(mutant)
+    assert _a_too_small_sample_is_unknown_whatever_n_eff(mutant)
+    assert _a_huge_int_n_eff_is_refused(mutant)
+
+
+def test_the_sample_size_control_turns_red_when_the_bound_is_read_first() -> None:
+    mutant = _consistency_mutant("backtest_consistency", _FalseFor(_source_is(_TOO_SMALL_CHECK)))
+    assert not _a_too_small_sample_is_unknown_whatever_n_eff(mutant)
+    too_small = SampleSummary(mean=0.5, deviation=1.0, count=1)
+    with pytest.raises(LadderError, match=r"^n_eff must not exceed the forward count$"):
+        mutant(_Z, too_small, _N_EFF_BACKTEST, 100.0)
+    # Only the order is broken: the bound and the read at the count still hold.
+    assert _n_eff_above_the_count_is_refused(mutant)
+    assert _n_eff_at_the_count_is_read(mutant)
+    assert _a_huge_int_n_eff_is_refused(mutant)
+
+
+def test_the_overflow_control_turns_red_when_the_float_conversion_is_not_wrapped() -> None:
+    # The r1d defect: float() of an int beyond the float range raises OverflowError.
+    mutant = _consistency_mutant("_number", _Unwrap("OverflowError"))
+    assert not _a_huge_int_n_eff_is_refused(mutant)
+    with pytest.raises(OverflowError):
+        mutant(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, 10**400)
+    # Only the wrap is broken: the same mutant still refuses a NaN n_eff, still refuses an
+    # n_eff above the count and still reads one at the count.
+    with pytest.raises(LadderError, match=r"^n_eff must be finite$"):
+        mutant(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, math.nan)
+    assert _n_eff_above_the_count_is_refused(mutant)
+    assert _n_eff_at_the_count_is_read(mutant)
+    assert _a_too_small_sample_is_unknown_whatever_n_eff(mutant)
 
 
 def test_backtest_consistency_refuses_other_argument_types() -> None:

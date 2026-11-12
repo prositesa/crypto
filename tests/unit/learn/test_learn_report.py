@@ -6,6 +6,8 @@ structure written out from the contract: every field of every row of every secti
 order. The digest is checked against the sha256 of that structure's canonical bytes, computed in
 the test, so no digest of a run is pasted here. Rollback decisions come from the real producer,
 learn_rollback.rollback_triggers. Every control has a mutant that turns it RED (lesson 81).
+
+These tests are UNRUN-PENDING-LINUX: they run only in the Linux legs (lesson 82).
 """
 
 import hashlib
@@ -61,6 +63,7 @@ from trader_domain.learn_report import (
     sections_of,
 )
 from trader_domain.learn_rollback import (
+    TRIGGER_ORDER,
     ProbationFacts,
     RollbackAction,
     RollbackDecision,
@@ -458,6 +461,7 @@ HEALTHY: Final[dict[str, Any]] = {
     "layer": LearnLayer.RULE_PARAM,
     "direction": Direction.TIGHTEN,
     "in_probation": True,
+    "human_pin": False,
     "scope_probation_loosens": (SCOPE_PEER,),
     "all_probation_loosens": (OTHER_SCOPE, SCOPE_PEER),
     "execution_changes_in_probation": (EXECUTION,),
@@ -726,8 +730,10 @@ def test_the_section_tables_are_total_and_closed() -> None:
 
 
 def test_the_section_tables_are_the_plan_reading() -> None:
-    """Each move down is a degradation and each way back a promotion: PLAN 5.4 for the L5 states,
-    table 3.1 L6 for REGIME_UP and table 3.1 L7 ('expiry only') for EXPIRE, the L7 release."""
+    """Each move down is a degradation, and the ways back the tables give are promotions: PLAN 5.4
+    for the L5 states, table 3.1 L6 for REGIME_UP, table 3.1 L7 ('expiry only') for EXPIRE, the L7
+    release, and 5.9 for STRATEGY_PROMOTED. PIN, UNPIN and USER_PIN are freezes (PLAN 5.10: 'no
+    learned change in that scope until unpinned', beside freeze, SAFE-HOLD, undo and restore)."""
     assert set(NO_EFFECT_KINDS) == {
         ChangeKind.PROPOSE,
         ChangeKind.STAGE_ENTER,
@@ -742,6 +748,8 @@ def test_the_section_tables_are_the_plan_reading() -> None:
             ChangeKind.UNFREEZE,
             ChangeKind.SAFE_HOLD,
             ChangeKind.SAFE_CLEAR,
+            ChangeKind.PIN,
+            ChangeKind.UNPIN,
         },
         LearningSection.PROMOTIONS: {ChangeKind.RECOVER, ChangeKind.EXPIRE},
         LearningSection.DEGRADATIONS: {
@@ -765,6 +773,7 @@ def test_the_section_tables_are_the_plan_reading() -> None:
             ReasonCode.USER_FREEZE,
             ReasonCode.USER_UNFREEZE,
             ReasonCode.SAFE_HOLD,
+            ReasonCode.USER_PIN,
         },
         LearningSection.PROMOTIONS: {
             ReasonCode.RECOVERY_PROBATION,
@@ -799,8 +808,19 @@ PLACEMENTS: Final[tuple[tuple[str, ChangeKind, ReasonCode, LearningSection], ...
         LearningSection.PROMOTIONS,
     ),
     ("REASON_SECTIONS", ChangeKind.EFFECT, ReasonCode.REGIME_UP, LearningSection.PROMOTIONS),
+    ("KIND_SECTIONS", ChangeKind.PIN, ReasonCode.WEIGHT_SNAPSHOT, LearningSection.FREEZES),
+    ("KIND_SECTIONS", ChangeKind.UNPIN, ReasonCode.WEIGHT_SNAPSHOT, LearningSection.FREEZES),
+    ("REASON_SECTIONS", ChangeKind.EFFECT, ReasonCode.USER_PIN, LearningSection.FREEZES),
 )
-PLACEMENT_IDS: Final = ("RECOVER", "EXPIRE", "RECOVERY_PROBATION", "REGIME_UP")
+PLACEMENT_IDS: Final = (
+    "RECOVER",
+    "EXPIRE",
+    "RECOVERY_PROBATION",
+    "REGIME_UP",
+    "PIN",
+    "UNPIN",
+    "USER_PIN",
+)
 
 
 def check_placed(kind: ChangeKind, reason: ReasonCode, section: LearningSection) -> None:
@@ -812,7 +832,7 @@ def check_placed(kind: ChangeKind, reason: ReasonCode, section: LearningSection)
 
 
 @pytest.mark.parametrize(("table", "kind", "reason", "section"), PLACEMENTS, ids=PLACEMENT_IDS)
-def test_the_plan_places_each_recovery_and_the_symbol_release(
+def test_the_plan_places_each_recovery_the_symbol_release_and_the_pins(
     table: str, kind: ChangeKind, reason: ReasonCode, section: LearningSection
 ) -> None:
     assert table in {"KIND_SECTIONS", "REASON_SECTIONS"}
@@ -1103,9 +1123,12 @@ def test_a_wrong_quarantine_limit_is_caught(monkeypatch: pytest.MonkeyPatch) -> 
         check_quarantine_follows_the_rollback_count()
 
 
-def test_a_report_change_is_typed() -> None:
-    row = daily().changes[0]
-    ReportChange.model_validate(row)
+def check_a_report_change_is_typed() -> None:
+    """The control reads the module's ReportChange and its own projection of change "5", so a
+    loosened model in the module reaches it."""
+    model = learn_report.ReportChange
+    row = learn_report._report_change(record("5", SPECS["5"]))
+    model.model_validate(row)
     cases: tuple[tuple[dict[str, object], str], ...] = (
         ({"scope": "WEIGHTS"}, "scope"),
         ({"scope": evidence()}, "scope"),
@@ -1114,9 +1137,90 @@ def test_a_report_change_is_typed() -> None:
         ({"after_hash": "f" * 63}, "after_hash"),
     )
     for update, field in cases:
-        message = refused(partial(ReportChange.model_validate, row.model_copy(update=update)))
+        message = refused(partial(model.model_validate, row.model_copy(update=update)))
         assert message is not None, update
         assert field in message
+
+
+def test_a_report_change_is_typed() -> None:
+    assert learn_report._report_change(record("5", SPECS["5"])) == daily().changes[0]
+    check_a_report_change_is_typed()
+
+
+class UntypedHashChange(ReportChange):
+    """Mutant: ReportChange with its before and after hashes loosened to any string."""
+
+    before_hash: str
+    after_hash: str
+
+
+def test_a_report_change_with_untyped_hashes_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(learn_report, "ReportChange", UntypedHashChange)
+    with pytest.raises(AssertionError):
+        check_a_report_change_is_typed()
+
+
+# --- a decision under a HUMAN_PIN (PLAN 5.10) ---------------------------------------------------
+
+
+def pinned_decisions() -> tuple[TimedRollbackDecision, TimedRollbackDecision]:
+    """Two decisions from the real producer under a HUMAN_PIN, both with RB2's slow CUSUM above
+    h_THROTTLE in probation: chg-pin-a also has RB1 FIRED (hard), chg-pin-b nothing else."""
+    alarm = cusum(H_THROTTLE, D(15))
+    return (
+        TimedRollbackDecision(
+            DAY_START,
+            evaluated(
+                "chg-pin-a", human_pin=True, paired_cs_upper_r=D("-0.01"), cusum_throttle=alarm
+            ),
+        ),
+        TimedRollbackDecision(
+            DAY_START + HOUR, evaluated("chg-pin-b", human_pin=True, cusum_throttle=alarm)
+        ),
+    )
+
+
+def check_the_pinned_decision_golden() -> None:
+    both, soft_only = pinned_decisions()
+    assert [row.status for row in both.decision.rows[:2]] == [
+        TriggerStatus.FIRED,
+        TriggerStatus.SUSPENDED,
+    ]
+    assert both.decision.suspended == soft_only.decision.suspended == (RollbackTrigger.RB2,)
+    assert soft_only.decision.complete
+    report = build_daily_report(at_ns=AT, changes=(), rollback_decisions=(soft_only, both))
+    assert [json.loads(row.canonical_bytes()) for row in report.rollbacks.decisions] == [
+        decision_row(
+            "chg-pin-a",
+            DAY_START,
+            component_action="ROLLBACK",
+            fired=["RB1"],
+            rollback_refs=["chg-pin-a"],
+        )
+    ]
+
+
+def test_a_pinned_decision_lists_rb1_and_never_the_suspended_rb2() -> None:
+    check_the_pinned_decision_golden()
+
+
+@pytest.mark.parametrize("field", ["fired", "missing"])
+def test_a_suspended_trigger_filed_as_fired_or_missing_turns_red(
+    field: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Mutant: the report files each SUSPENDED trigger among the fired (or the missing) ones."""
+    original = learn_report._report_decision
+
+    def misfiled(item: TimedRollbackDecision) -> ReportRollbackDecision:
+        row = original(item)
+        listed = {*getattr(row, field), *item.decision.suspended}
+        return row.model_copy(
+            update={field: tuple(trigger for trigger in TRIGGER_ORDER if trigger in listed)}
+        )
+
+    monkeypatch.setattr(learn_report, "_report_decision", misfiled)
+    with pytest.raises(AssertionError):
+        check_the_pinned_decision_golden()
 
 
 # --- refusals -----------------------------------------------------------------------------------

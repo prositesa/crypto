@@ -18,13 +18,22 @@ Order and scope rules (PLAN 5.7):
 * rows are always RB1..RB10 in that order;
 * a rollback is COMPONENT-WISE: RB1, RB2 (in probation), RB4 and RB9 (> freq_rollback) roll back
   only the evaluated component; RB5 rolls back the execution-related changes in probation (an L8
-  component only when it is a cost LOWER, never a cost-raising TIGHTEN) and raises L8; RB8
+  component only when it lowers a cost: a LOOSEN, or a MIXED change, which PLAN 3.3 G1 counts as
+  LOOSEN; never a cost-raising TIGHTEN, which may not even list itself there) and raises L8; RB8
   reverts the L1-L3 map of the component;
+* PLAN 3.1 L8 has only a cost raise (TIGHTEN) and a cost lower (LOOSEN): a NEUTRAL COST_MODEL
+  change is refused;
 * RB6 rolls back every LOOSEN in probation touching the scope, RB7 every LOOSEN still in
   probation; neither has a sample floor;
 * RB2 is ROLLBACK in probation and THROTTLE after it; RB3 (OFF) applies only after probation;
 * RB9 is THROTTLE above freq_throttle x and ROLLBACK above freq_rollback x the S1 prediction;
 * RB10 pauses the probation clock and never rolls anything back.
+
+HUMAN_PIN (PLAN 5.10): after an UNDO the scope carries a 7-day HUMAN_PIN; Core computes the 7 days
+and supplies ``human_pin``. Under it the soft triggers (RB2, RB3 and RB9's THROTTLE band) are
+SUSPENDED when they fire: no action, no scope, measured values kept, neither FIRED nor MISSING.
+The hard triggers (RB1, RB4, RB6, RB7, and RB9 above freq_rollback) act unchanged. RB5, RB8 and
+RB10 are not named in 5.10 and act unchanged too (the literal reading; an owner question).
 """
 
 import re
@@ -51,6 +60,8 @@ _CALIBRATION_LAYERS: Final = frozenset(
 )
 _ZERO: Final = D(0)
 _ONE: Final = D(1)
+_LOOSENING: Final = frozenset({Direction.LOOSEN, Direction.MIXED})
+"""PLAN 3.3 G1: MIXED counts as LOOSEN."""
 
 
 class RollbackTrigger(StrEnum):
@@ -94,6 +105,8 @@ class TriggerStatus(StrEnum):
     CLEAR = "CLEAR"
     MISSING = "MISSING"
     NOT_APPLICABLE = "NOT_APPLICABLE"
+    # PLAN 5.10: a soft trigger that fired under a HUMAN_PIN; it acts on nothing.
+    SUSPENDED = "SUSPENDED"
 
 
 class RollbackScope(StrEnum):
@@ -136,6 +149,23 @@ def _decimal(value: Decimal | None, *, minimum: Decimal | None = None) -> None:
     native_decimal(value)
     if minimum is not None and value < minimum:
         raise ValueError("a measured fact lies below its domain")
+
+
+def _cost_direction(
+    layer: LearnLayer, direction: Direction, change_ref: str, execution: tuple[str, ...]
+) -> None:
+    """PLAN 3.1 L8 has only a cost raise (TIGHTEN) and a cost lower (LOOSEN); PLAN 3.3 G1 counts
+    MIXED as LOOSEN. NEUTRAL names neither and is refused. A cost raise never lists itself among
+    the execution changes RB5 rolls back: rolling it back would lower the model while RB5 raises
+    it (PLAN 5.7)."""
+    if layer is not LearnLayer.COST_MODEL:
+        return
+    if direction is Direction.NEUTRAL:
+        raise ValueError("a COST_MODEL change raises or lowers a cost; NEUTRAL is refused")
+    if direction is Direction.TIGHTEN and change_ref in execution:
+        raise ValueError(
+            "a COST_MODEL TIGHTEN (a cost raise) never lists itself among the execution changes"
+        )
 
 
 def _cusum(value: CusumState | None) -> None:
@@ -194,12 +224,16 @@ class ProbationFacts:
     version's slow downward CUSUMs at h_THROTTLE and h_OFF (RB2, RB3); their alarm is read from
     learn_seq.CusumState.alarm. drawdown_p99_r is the 99th percentile of the stationary-bootstrap
     drawdown at the same trade count from the gate evidence (RB4). The three reference lists name
-    the changes in probation that RB5, RB6 and RB7 roll back."""
+    the changes in probation that RB5, RB6 and RB7 roll back; a LOOSEN or MIXED change (PLAN 3.3
+    G1) in probation is among its scope's LOOSENs, and a COST_MODEL TIGHTEN (a cost raise) is never
+    among the execution changes. human_pin is True while the scope carries the 7-day HUMAN_PIN of
+    an UNDO (PLAN 5.10); it is required, never absent, and Core computes the 7 days."""
 
     change_ref: str
     layer: LearnLayer
     direction: Direction
     in_probation: bool
+    human_pin: bool
     scope_probation_loosens: tuple[str, ...]
     all_probation_loosens: tuple[str, ...]
     execution_changes_in_probation: tuple[str, ...]
@@ -228,17 +262,18 @@ class ProbationFacts:
             raise TypeError("layer and direction are the closed learning enums")
         if type(self.in_probation) is not bool:
             raise TypeError("in_probation is a native bool")
+        if type(self.human_pin) is not bool:
+            raise TypeError("human_pin is a native bool, never absent")
         scope = _refs(self.scope_probation_loosens)
         every = _refs(self.all_probation_loosens)
         _refs(self.execution_changes_in_probation)
         if not scope <= every:
             raise ValueError("the scope's LOOSENs in probation are among all LOOSENs in probation")
-        if (
-            self.in_probation
-            and self.direction is Direction.LOOSEN
-            and self.change_ref not in scope
-        ):
-            raise ValueError("a LOOSEN in probation is listed among its scope's LOOSENs")
+        if self.in_probation and self.direction in _LOOSENING and self.change_ref not in scope:
+            raise ValueError("a LOOSEN (or MIXED) in probation is listed among its scope's LOOSENs")
+        _cost_direction(
+            self.layer, self.direction, self.change_ref, self.execution_changes_in_probation
+        )
         _decimal(self.paired_cs_upper_r)
         _cusum(self.cusum_throttle)
         _cusum(self.cusum_off)
@@ -294,7 +329,8 @@ class TriggerRow:
     action: RollbackAction
     scope: RollbackScope
     measured: tuple[Measurement, ...]
-    """The measured values the trigger compared, by name; None when the fact was absent."""
+    """The measured values the trigger compared, by name; None when the fact was absent. Only a
+    FIRED row acts: a SUSPENDED row keeps the values of the firing it withheld."""
 
     def __post_init__(self) -> None:
         if (
@@ -328,14 +364,18 @@ class RollbackDecision:
     pause_clock: bool
     raise_cost_model: bool
     missing: tuple[RollbackTrigger, ...]
+    suspended: tuple[RollbackTrigger, ...]
+    """PLAN 5.10: the soft triggers a HUMAN_PIN suspended; they act on nothing."""
 
     def __post_init__(self) -> None:
         if tuple(row.trigger for row in self.rows) != TRIGGER_ORDER:
             raise ValueError("a decision carries every trigger once, in RB1..RB10 order")
-        if self.missing != tuple(
-            row.trigger for row in self.rows if row.status is TriggerStatus.MISSING
+        for status, listed in (
+            (TriggerStatus.MISSING, self.missing),
+            (TriggerStatus.SUSPENDED, self.suspended),
         ):
-            raise ValueError("missing lists exactly the MISSING rows")
+            if listed != tuple(row.trigger for row in self.rows if row.status is status):
+                raise ValueError(f"{status.value.lower()} lists exactly the {status.value} rows")
         for refs in (self.rollback_refs, self.revert_refs):
             if refs != tuple(sorted(_refs(refs))):
                 raise ValueError("target references are distinct and sorted")
@@ -566,12 +606,14 @@ def _targets(row: TriggerRow, facts: ProbationFacts) -> frozenset[str]:
     if row.scope is RollbackScope.EXECUTION_CHANGES:
         execution = set(facts.execution_changes_in_probation)
         # PLAN 5.7: RB5 raises L8 and a rollback is a TIGHTEN. An L8 TIGHTEN raises a cost
-        # (PLAN L8 row), so only a cost LOWER (LOOSEN) in probation is its own RB5 target;
-        # rolling back a cost raise would lower the model while asking to raise it.
+        # (PLAN L8 row), so only a change in probation that lowers a cost is its own RB5 target:
+        # a LOOSEN, or a MIXED change, which PLAN 3.3 G1 counts as LOOSEN. Rolling back a cost
+        # raise would lower the model while asking to raise it (ProbationFacts refuses one that
+        # lists itself, and a NEUTRAL L8 change).
         if (
             facts.layer is LearnLayer.COST_MODEL
             and facts.in_probation
-            and facts.direction is Direction.LOOSEN
+            and facts.direction in _LOOSENING
         ):
             execution.add(facts.change_ref)
         return frozenset(execution)
@@ -582,21 +624,48 @@ def _targets(row: TriggerRow, facts: ProbationFacts) -> frozenset[str]:
     return frozenset()
 
 
+PIN_SOFT: Final = frozenset({RollbackTrigger.RB2, RollbackTrigger.RB3})
+"""PLAN 5.10: soft triggers a HUMAN_PIN suspends when they fire, whatever action they ask. RB9 is
+soft only in its THROTTLE band; above freq_rollback it is the runaway ROLLBACK and still acts."""
+
+
+def _soft(row: TriggerRow) -> bool:
+    return row.trigger in PIN_SOFT or (
+        row.trigger is RollbackTrigger.RB9 and row.action is RollbackAction.THROTTLE
+    )
+
+
+def _pinned(row: TriggerRow, facts: ProbationFacts) -> TriggerRow:
+    """PLAN 5.10: under a HUMAN_PIN a FIRED soft trigger is SUSPENDED, with no action and no scope
+    and its measured values kept. Every other row is unchanged: the hard triggers (RB1, RB4, RB6,
+    RB7, RB9 runaway) act, and so do RB5, RB8 and RB10, which 5.10 does not name. A soft row that
+    is CLEAR, MISSING or NOT_APPLICABLE keeps its status: suspension withholds an action, it never
+    vouches for an absent fact."""
+    if not facts.human_pin or row.status is not TriggerStatus.FIRED or not _soft(row):
+        return row
+    return TriggerRow(
+        row.trigger, TriggerStatus.SUSPENDED, RollbackAction.NONE, RollbackScope.NONE, row.measured
+    )
+
+
 def rollback_triggers(facts: ProbationFacts, *, policy: RollbackPolicy) -> RollbackDecision:
     """Evaluate RB1-RB10 for one component; deterministic DATA, never an applied effect."""
     if type(facts) is not ProbationFacts or type(policy) is not RollbackPolicy:
         raise TypeError("rollback triggers take native ProbationFacts and RollbackPolicy")
-    rows = (
-        _rb1(facts, policy),
-        _rb2(facts, policy),
-        _rb3(facts, policy),
-        _rb4(facts, policy),
-        _rb5(facts, policy),
-        _rb6(facts, policy),
-        _rb7(facts, policy),
-        _rb8(facts, policy),
-        _rb9(facts, policy),
-        _rb10(facts, policy),
+    rows = tuple(
+        _pinned(row, facts)
+        for row in (
+            _rb1(facts, policy),
+            _rb2(facts, policy),
+            _rb3(facts, policy),
+            _rb4(facts, policy),
+            _rb5(facts, policy),
+            _rb6(facts, policy),
+            _rb7(facts, policy),
+            _rb8(facts, policy),
+            _rb9(facts, policy),
+            _rb10(facts, policy),
+        )
     )
     rollback: set[str] = set()
     revert: set[str] = set()
@@ -619,6 +688,7 @@ def rollback_triggers(facts: ProbationFacts, *, policy: RollbackPolicy) -> Rollb
         pause_clock=any(row.action is RollbackAction.PAUSE_CLOCK for row in rows),
         raise_cost_model=rows[4].status is TriggerStatus.FIRED,
         missing=tuple(row.trigger for row in rows if row.status is TriggerStatus.MISSING),
+        suspended=tuple(row.trigger for row in rows if row.status is TriggerStatus.SUSPENDED),
     )
 
 

@@ -59,6 +59,7 @@ from scripts.linux_gate import (
 )
 
 from tests.conftest import PROJECT_ROOT
+from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
 
 LABEL = "L1"
 RUN = "L1-20261029T101500Z"
@@ -3238,3 +3239,167 @@ def test_route_b_acceptance_file_is_read_once_and_refuses_replaced_path(
     with pytest.raises(UsageError, match="changed during its one read"):
         gate._read_si9b_acceptance(target, "si9b-retire")
     assert reads == 1
+
+
+def test_derivative_job_and_local_inputs_roundtrip_without_opening_a_native_path(
+    tmp_path: Path,
+) -> None:
+    raw, _result = derivative_fixture()
+    inputs = tmp_path / "inputs.json"
+    inputs.write_text(raw, encoding="utf-8")
+    parsed = gate._parser().parse_args(
+        [
+            "router-pytest",
+            "--leg",
+            "A",
+            "--root-control",
+            control.DERIVATIVE_CASE,
+            "--si9b-derivative-inputs",
+            str(inputs),
+        ]
+    )
+    job = gate._router_job_of(parsed)
+    assert job is not None
+    assert job == RouterJob(
+        "pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw
+    )
+    target = tmp_path / "job.json"
+    target.write_text(
+        json.dumps(gate.job_document(LABEL, job, venv=KEY) | {"files": 2}), encoding="utf-8"
+    )
+    assert gate.load_job(target) == (job, 2, KEY)
+    assert job.si9b_acceptance_json == ""
+
+
+@pytest.mark.parametrize(
+    ("mode", "leg", "args", "case"),
+    [
+        ("pytest", "A", (), "si9b-prepare"),
+        ("pytest", "B", (), "si9b-observe"),
+        ("pytest", "A", ("tests/unit/x.py",), "si9b-nohc-build"),
+        ("arm64", "", (), "si9b-nohc-build"),
+        ("legs", "", (), "si9b-nohc-build"),
+        ("pytest", "A", (), "si9b-nohc-exec"),
+    ],
+)
+def test_derivative_inputs_never_expand_another_job(
+    mode: str, leg: str, args: tuple[str, ...], case: str
+) -> None:
+    raw, _result = derivative_fixture()
+    with pytest.raises(UsageError):
+        RouterJob(mode, leg, args, case, si9b_derivative_json=raw)
+
+
+def test_derivative_requires_inputs_and_refuses_legacy_acceptance() -> None:
+    raw, _result = derivative_fixture()
+    with pytest.raises(UsageError):
+        RouterJob("pytest", "A", root_control=control.DERIVATIVE_CASE)
+    with pytest.raises(UsageError):
+        RouterJob(
+            "pytest",
+            "A",
+            root_control=control.DERIVATIVE_CASE,
+            si9b_acceptance_json=_route_b_ack("si9b-retire"),
+            si9b_derivative_json=raw,
+        )
+    with pytest.raises(UsageError):
+        gate._si9b_derivative_inputs(None, "")  # type: ignore[arg-type]  # hostile job DATA
+
+
+@pytest.mark.skipif(not hasattr(os, "O_NOFOLLOW"), reason="native nofollow input admission")
+def test_derivative_local_symlink_is_refused_before_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw, _result = derivative_fixture()
+    target, link = tmp_path / "target", tmp_path / "link"
+    target.write_text(raw, encoding="utf-8")
+    link.symlink_to(target)
+
+    def no_open(*_args: object, **_kwargs: object) -> int:
+        pytest.fail("a refused symlink must never be opened")
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(os, "open", no_open)
+        with pytest.raises(UsageError, match="bounded regular file"):
+            gate._read_si9b_derivative_inputs(link, control.DERIVATIVE_CASE)
+    assert link.is_symlink()
+    assert target.read_text(encoding="utf-8") == raw
+
+
+@pytest.mark.skipif(not hasattr(os, "uname"), reason="native router identity")
+def test_derivative_dispatch_preserves_original_runner_and_never_builds_in_pytest(
+    tmp_path: Path,
+) -> None:
+    raw, _result = derivative_fixture()
+    base = tmp_path / RUN
+    scripts = base / "work/scripts"
+    scripts.mkdir(parents=True)
+    for name in ("linux_gate.py", "linux_si9_root_control.py"):
+        (scripts / name).write_bytes(b"# DATA orchestration only, never executed\n")
+    calls: list[tuple[list[str], dict[str, str], Path, tuple[int, ...]]] = []
+
+    def child(
+        argv: Sequence[str], environment: Mapping[str, str], cwd: Path, keep_fds: Sequence[int]
+    ) -> tuple[int, dict[str, Any], str]:
+        calls.append((list(argv), dict(environment), cwd, tuple(keep_fds)))
+        return 0, {"root_control": {"DATA_ONLY": True}}, ""
+
+    def no_build(_target: Path, _work: Path, _environment: Mapping[str, str]) -> tuple[int, str]:
+        pytest.fail("native image control must never build a cached test venv")
+
+    result = gate._router_job(
+        base,
+        (
+            RouterJob(
+                "pytest", "A", root_control=control.DERIVATIVE_CASE, si9b_derivative_json=raw
+            ),
+            2,
+            KEY,
+        ),
+        venvs=tmp_path / "venvs",
+        private=tmp_path / "private",
+        build=no_build,
+        child=child,
+        keep_fds=(77,),
+    )
+    assert len(calls) == 1
+    argv, environment, cwd, keep_fds = calls[0]
+    assert argv == [
+        gate.ROUTER_PYTHON,
+        "-I",
+        str(scripts / "linux_si9_root_control.py"),
+        control.DERIVATIVE_CASE,
+    ]
+    assert cwd == base
+    assert keep_fds == (77,)
+    assert set(environment) == {"PATH", "LANG", "SI9B_DERIVATIVE_INPUTS", "SI9B_DERIVATIVE_CONTEXT"}
+    assert environment["SI9B_DERIVATIVE_INPUTS"] == raw
+    context = json.loads(environment["SI9B_DERIVATIVE_CONTEXT"])
+    assert context["run"] == RUN
+    assert context["run_id5"] == control._derivative_id(base.lstat(), 5)
+    assert Path(context["destination"]).parent == Path("/data")
+    assert context == result["root_control_derivative_context"]
+    assert set(result["steps"]) == {"snapshot", "root-control", "snapshot-after"}
+    assert gate.root_control_findings(
+        result
+    )  # A DATA transport fixture cannot become image acceptance.
+
+
+def test_derivative_judge_rechecks_current_public_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _raw, result = derivative_fixture()
+    paths = (
+        *control.DERIVATIVE_SOURCE_NAMES,
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+    )
+    for name in paths:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((gate.ROOT / name).read_bytes())
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    assert gate.root_control_findings(result) == []
+    builder = tmp_path / control.DERIVATIVE_SOURCE_NAMES[0]
+    builder.write_bytes(builder.read_bytes() + b"\n# changed public source\n")
+    assert gate.root_control_findings(result)

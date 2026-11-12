@@ -2016,12 +2016,14 @@ class _DerivativeControl(Protocol):
 
     def derivative_inputs(self, raw: str) -> dict[str, Any]: ...
 
-    def derivative_context(
-        self, run: str, identity: list[int], raw: str
-    ) -> dict[str, Any]: ...
+    def derivative_context(self, run: str, identity: list[int], raw: str) -> dict[str, Any]: ...
 
     def derivative_findings(
-        self, report: object, raw: str, context: object, source: Mapping[str, str],
+        self,
+        report: object,
+        raw: str,
+        context: object,
+        source: Mapping[str, str],
         source_inputs: Mapping[str, str],
     ) -> list[str]: ...
 
@@ -2055,7 +2057,15 @@ def _read_si9b_derivative_inputs(path: Path | None, case: str) -> str:
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(path, flags)
     try:
-        fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+        fields = (
+            "st_dev",
+            "st_ino",
+            "st_mode",
+            "st_nlink",
+            "st_size",
+            "st_mtime_ns",
+            "st_ctime_ns",
+        )
         if tuple(getattr(os.fstat(fd), name) for name in fields) != tuple(
             getattr(before, name) for name in fields
         ):
@@ -2069,7 +2079,11 @@ def _read_si9b_derivative_inputs(path: Path | None, case: str) -> str:
             raise UsageError("image derivative inputs changed during read")
     finally:
         os.close(fd)
-    return _si9b_derivative_inputs(raw.decode("ascii"), case)
+    try:
+        decoded = raw.decode("ascii")
+    except UnicodeError as error:
+        raise UsageError("image derivative inputs must be canonical ASCII") from error
+    return _si9b_derivative_inputs(decoded, case)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2215,7 +2229,11 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
     if type(acceptance) is not str:
         raise UsageError("invalid si9b acceptance field")
     job = RouterJob(
-        str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, acceptance,
+        str(document.get("mode")),
+        str(document.get("leg")),
+        tuple(args),
+        root_control,
+        acceptance,
         document.get("si9b_derivative_json", ""),
     )
     return job, files, validate_venv_key(str(document.get("venv")))
@@ -7781,7 +7799,9 @@ def _router_root_control(
         inputs = control.derivative_inputs(job.si9b_derivative_json)
         info = base.lstat()
         identity = [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid]
-        context = control.derivative_context(validate_run(base.name), identity, job.si9b_derivative_json)
+        context = control.derivative_context(
+            validate_run(base.name), identity, job.si9b_derivative_json
+        )
         environment["SI9B_DERIVATIVE_INPUTS"] = job.si9b_derivative_json
         environment["SI9B_DERIVATIVE_CONTEXT"] = _role_canonical(context).decode("ascii")
         derivative = {
@@ -7813,9 +7833,12 @@ def _derivative_findings(result: Mapping[str, Any]) -> list[str]:
     raw = result.get("root_control_derivative_json")
     context, router = result.get("root_control_derivative_context"), result.get("router")
     if (
-        result.get("complete") is not True or result.get("machine") != "aarch64"
+        result.get("complete") is not True
+        or result.get("machine") != "aarch64"
         or result.get("root_control_acceptance_sha256") is not None
-        or type(raw) is not str or type(context) is not dict or type(router) is not dict
+        or type(raw) is not str
+        or type(context) is not dict
+        or type(router) is not dict
         or context.get("run") != router.get("run")
     ):
         return failure
@@ -7830,14 +7853,19 @@ def _derivative_findings(result: Mapping[str, Any]) -> list[str]:
             name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
             for name in inputs["source_inputs"]
         }
-        if result.get("root_control_source") != source or result.get("root_control_derivative_source") != source_inputs:
+        if (
+            result.get("root_control_source") != source
+            or result.get("root_control_derivative_source") != source_inputs
+        ):
             return failure
-        return control.derivative_findings(result.get("root_control"), raw, context, source, source_inputs)
+        return control.derivative_findings(
+            result.get("root_control"), raw, context, source, source_inputs
+        )
     except (control.ControlError, OSError, ValueError, TypeError):
         return failure
 
 
-def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901, PLR0911, PLR0912 - closed grammar
+def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901, PLR0911, PLR0912, PLR0915 - closed grammar
     """A separate finite native-control grammar, never a pytest/JUnit result."""
     failure = ["the closed SI9 Root control did not provide exact native evidence"]
     steps = result.get("steps")
@@ -7852,7 +7880,10 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901
     if any(not isinstance(step, dict) for step in steps.values()):
         return failure
     report = result.get("root_control")
-    if isinstance(report, dict) and report.get("format") == "linux-gate.root-control.si9b-nohc-build.v1":
+    if (
+        isinstance(report, dict)
+        and report.get("format") == "linux-gate.root-control.si9b-nohc-build.v1"
+    ):
         return _derivative_findings(result)
     if isinstance(report, dict) and report.get("format") == "linux-gate.root-control.si9b.v1":
         # Route B (ROOT_ROUTE_B_Q1_Q15_DISPOSITION Q6): one closed native observation case whose

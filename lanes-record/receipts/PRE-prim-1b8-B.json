@@ -1,0 +1,75 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-1b8",
+ "label": "PRE-prim-1b8-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-prim-1b8-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/service/test_native_paper_financial_source.py",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+  "tests/unit/service/test_native_paper_initial_state.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_operating_recovery.py",
+  "tests/unit/service/test_native_paper_plans.py",
+  "tests/unit/service/test_native_paper_primary_observed.py",
+  "tests/unit/service/test_native_paper_service.py",
+  "tests/unit/service/test_native_paper_system_journal.py",
+  "tests/unit/service/test_native_paper_system_settings.py",
+  "tests/unit/store/test_native_paper_flat_root.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T20:07:29Z",
+  "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+ },
+ "after": {
+  "utc": "2026-11-12T21:22:56Z",
+  "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+ },
+ "scope": {
+  "base": "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/unit/service/test_native_paper_financial_source.py",
+   "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+   "tests/unit/service/test_native_paper_initial_state.py",
+   "tests/unit/service/test_native_paper_market_refresh.py",
+   "tests/unit/service/test_native_paper_operating_recovery.py",
+   "tests/unit/service/test_native_paper_plans.py",
+   "tests/unit/service/test_native_paper_primary_observed.py",
+   "tests/unit/service/test_native_paper_service.py",
+   "tests/unit/service/test_native_paper_system_journal.py",
+   "tests/unit/service/test_native_paper_system_settings.py",
+   "tests/unit/store/test_native_paper_flat_root.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[matching-pair-after-import-writer]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-after-import-envelope]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-after-import-h5]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-after-import-writer]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]",
+  "  - failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]",
+  "RED PRE-prim-1b8-B: pytest-B: 148 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

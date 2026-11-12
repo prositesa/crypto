@@ -641,5 +641,181 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static). I ran C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 8e709fbb4537e9b49193ec1258cde959422e87a1 on the clean committed tree at HEAD f47c3e673. It exited 0 and saw 24 changed files (19 .py). It noted that a changed product file is named in tests/hardening (lesson 2); that note matches on file basenames only, and no hardening file names brain_cli.py or the chatgpt/grok provider paths. These 13 focused paths are still UNRUN and pending Linux: tests/architecture, tests/hardening, tests/safebox/attestd/test_answer.py, tests/safebox/attestd/test_live_watch.py, tests/safebox/attestd/test_signin.py, tests/safebox/attestd/test_spawn_profile.py, tests/unit/brain, tests/unit/deploy/test_brain_account_operation_policy.py, tests/unit/deploy/test_build_cli_bundle.py, tests/unit/deploy/test_build_codex_copilot_bundle.py, tests/unit/deploy/test_build_pinned_cli_bundle.py, tests/unit/deploy/test_verify_agy_bundle.py, tests/unit/scaffold/test_qualify_agy_artifact.py. The full output is in C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\pregate-ba6-16.txt.",
   "summary": "Phase 8 lane round 2: I merged both slices and pushed the lane as a fast-forward, eb3c22cc4..f47c3e673. Nothing was skipped.\n\nThe lane head on origin was not the expected be4aaacf3. It was eb3c22cc4, which has be4aaacf3 as an ancestor. Two later round-1 merges had moved it forward: claude/p08-pinned-cli-bundle-r3a and claude/p08-agy-bundle-verify-r3c, which change only scripts/deploy and tests/unit/deploy. I built on the actual origin head so the push could stay fast-forward.\n\nI could not use the local branch name claude/p08-lane, because worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_278db439-861-1 holds it, at the older c962b0b88. I left that worktree alone, integrated on wf-p08-lane-int-ba6-16 (tracking origin/claude/p08-lane), and pushed with HEAD:refs/heads/claude/p08-lane. No force was used.\n\nMerges (git merge --no-ff, both clean, no conflicts):\n1. origin/claude/p08-codex-parser-truth-r2a (04066f8f0) gave merge dade7087f. It changes 5 files: src/trader_domain/brain_cli.py, src/trader_harness/providers/chatgpt/status.py, and the tests test_cli_parsers_codex.py, test_provider_status_codex.py and test_specs_codex.py in tests/unit/brain.\n2. origin/claude/p08-codex-copilot-evidence-r2b (6f697d7aa) gave merge f47c3e673. It changes docs/evidence/phase-8/codex-copilot.md, docs/evidence/phase-8/report.md, and the hunk folder docs/evidence/phase-8/hunks/codex-copilot/ (README.md and brain_specs.py.patch).\n\nChecks of the combined tree:\n- The two slices touch no file in common with the r3a/r3c lane advance.\n- The CODEX_SPEC hunk still matches what its README pins. The merged HEAD's src/trader_domain/brain_specs.py blob is 372aea042, the README's base blob. The patch's sha256 is f7e72658…2acc, as recorded.\n- docs/evidence/phase-8/report.md is on the open-branch list for kimi/p8-cli-bundle and codex/p8-gemini-provider. Both branches are ancestors of the lane, so their edits are already in the lane base. That meets the 'changes only on this lane's own base' exception.\n- No other merged file is on that list, none is a forbidden path, and none is a Root-owned Phase 5/6 runtime file.\n\nThe pre-gate is GREEN (static). I ran no tests or probes on Windows (lesson 82): every test touched by the slices and all 13 focused paths it printed are UNRUN-PENDING-LINUX, for the coordinator's Linux Docker legs and router legs. The merges needed no extra commit and the tree is clean."
+ },
+ "plan:p08:r3": {
+  "lane_head": "4ddafd9be8013a9dea9f4f4e1c1856f4983f9c4e",
+  "phase_area": "This lane (8c, the Codex/Copilot extension) may edit these paths:\n- src/trader_harness/providers/chatgpt/**. A future providers/copilot/** is blocked until scope_brain.py can take its row.\n- The Codex and Copilot parser sections of src/trader_domain/brain_cli.py. No open branch changes that file.\n- tests/fixtures/brain/codex_cli/**, and later tests/fixtures/brain/copilot_cli/**.\n- tests/unit/brain/cli_fixtures.py, tests/unit/brain/fakecli/**, tests/unit/brain/test_fakecli.py and tests/unit/brain/test_fixture_conformance.py.\n- tests/unit/brain/*codex*.py and a new tests/unit/brain/test_brain_status_codex.py.\n- docs/evidence/phase-8/codex-copilot.md and docs/evidence/phase-8/hunks/codex-copilot/**.\n\nPaths it must not edit:\n- scripts/deploy/build_pinned_cli_bundle.py and its tests are shared with lane 8b, which writes them (r3a, r2f).\n- docs/evidence/phase-8/report.md: lane 8b edits it, and it is on kimi/p8-cli-bundle and codex/p8-gemini-provider.\n- brain_specs.py, keys.py, scope_brain.py, deciders.toml, account_control.py, runner.py, invocation.py, brain_spawn_helper.py, trader_release.py and the other HELD files or files on open branches. They change only through the hunk route.",
+  "status_summary": "The lane head is 4ddafd9be (fetched now). After f47c3e673 it took two merges from lane 8b: 333c87286 (r2d, the offline Ollama qualifier and bundle for llama3.2:3b) and 4ddafd9be (r2f, one B10 producer). r2f removed scripts/deploy/build_codex_copilot_bundle.py and its test, so scripts/deploy/build_pinned_cli_bundle.py (format tar.gz-single-member) is now the only Kimi/Codex/Copilot producer. Lane 8b's Grok branches r2e and r3b are not merged yet.\n\nRound 2 of this lane is on the lane:\n- 04066f8f0 (merged dade7087f): parse_codex_login_status now returns CLI_ERROR when both state lines appear (brain_cli.py:992-1026), and the stale Codex test docstrings are corrected.\n- e29d4a897 and 6f697d7aa (merged f47c3e673): docs/evidence/phase-8/codex-copilot.md, plus the 4-hunk CODEX_SPEC patch for the coordinator.\n\nHonest state: none of this lane's tests has run. They are all UNRUN-PENDING-LINUX, and there is no x86, ARM or router receipt. The only evidence is the static pre-gate: GREEN at be4aaacf3 after round 1.\n\nFor Codex, the B13 code pieces exist: spec, stream and status parsers, prep, status report, 28 fixtures (7 CAPTURED) and 2 of the 3 B13 mutations. The quota mutation is BLOCKED because no quota text is captured. The spec text corrections wait as a hunk because brain_specs.py is held on 11 codex/p5-* branches. For Copilot, only the pinned artifact and its producer row exist. Its O2 capture was never made, so everything provider-specific is blocked.\n\ncodex-copilot.md is now stale against the lane head:\n- Census items 9 and 23 are fixed (04066f8f0).\n- Item 16 and Section 5 are resolved by r2f.\n- Item 17 is answered by the build_pinned_cli_bundle.py docstring.\n- Section 8 says nothing exists for the local model, but r2d is merged.\n\nNew facts measured this round:\n1. The Codex K01/S11 status fixtures keep the captured line in stdout_lines. The captures put it on stderr with 0 bytes of stdout (case1-login-status-20261024.txt:25-28, case1b:28-31), and the runner reads stderr for CODEX_LOGIN_STATUS (account_control.py:358). The fixture derivation admits the swap, but cli_fixtures.py says the input is what the CLI wrote.\n2. The Codex SYNTHETIC fixtures S18-S21 (runner stops) record exit_code 0 and no signal. The Claude and agy fixtures record exit None with signals 15/15/9/15, and the helper's _terminate sends TERM then KILL (brain_spawn_helper.py:1382-1398). Process replay cannot model a runner stop that ends with exit 0. Grok's S19-S21 (lane 8b) have the same pattern.\n3. The fake CLI (FAKE_PROVIDERS, fakecli/__init__.py:41) and the M§80 corpus exit check (test_brain_status.py:168-178) cover only Claude and agy.\n4. Phase 7's installer hunk r4b approves exactly one row, claude_cli 2.1.292, whose artifact is a plain ELF (RECORD-r4b lines 128-150). The Codex, Copilot and Kimi bundles carry a vendor tar.gz, so they have no install path yet. This needs a cross-lane decision.\n5. For Root, as an observation only: account_control._report (account_control.py:352-363) parses the status only when wait_status is 0. The captured Codex and Claude signed-out statuses exit 1, so the runner path reports CLI_ERROR for them, not NOT_SIGNED_IN.\n\nTwo slices are buildable now. Everything else is blocked by Linux/router runs, user acts, HELD files or files on open branches, or lane 8b's ownership.",
+  "done": [
+   "Round 1 r5a (5a43f36c9, 4ef7220b3; merged 4f9471a44): static qualifier and offline B10 bundle for Codex 0.162.1 and Copilot 1.0.95. r2f later retired it into the one producer, scripts/deploy/build_pinned_cli_bundle.py (27f644468, aa8715991; merged 4ddafd9be).",
+   "Round 1 r5b (8f213dc55; merged be4aaacf3): Codex L0/L1 status report src/trader_harness/providers/chatgpt/status.py with tests/unit/brain/test_provider_status_codex.py (UNRUN-PENDING-LINUX).",
+   "Round 2 r2a (04066f8f0; merged dade7087f): parse_codex_login_status returns CLI_ERROR when both state lines appear (brain_cli.py:992-1026); stale O2 docstrings corrected; replay of the captured S01/S02 streams added (UNRUN-PENDING-LINUX).",
+   "Round 2 r2b (e29d4a897, 6f697d7aa; merged f47c3e673): docs/evidence/phase-8/codex-copilot.md and the 4-hunk CODEX_SPEC correction patch docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch for the coordinator. brain_specs.py blob 372aea04 is still the same on origin/main e5db4c059.",
+   "Lane 8b's work now on the lane: r2d llama3.2:3b offline model qualifier and bundle (333c87286) and r2f one B10 producer (4ddafd9be), which resolves census item 16 (two bundle identities)."
+  ],
+  "remaining": [
+   {
+    "task": "Codex corpus wire truth and fake-CLI process replay. Put the K01/S11 status line on stderr as captured. Measure the runner-stop endings and correct S18-S21 only if the measurement shows exit 0 is impossible. Add codex_cli to the fake CLI and replay its 26 process fixtures. Add a Codex probe built from real fake processes (B6 parity with test_provider_status.py:263).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none (slice r3d)"
+   },
+   {
+    "task": "Codex M§80 corpus exit check (m80_statuses_mapped for codex_cli; test_brain_status.py:168-178 covers only Claude and agy). Also refresh codex-copilot.md and the hunk README against lane head 4ddafd9be and origin/main.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none (slice r3e)"
+   },
+   {
+    "task": "Linux evidence for every lane test: x86 focused legs A/B on the pre-gate affected set, then the router legs.",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator runs the Linux Docker legs (NO-WINDOWS-TESTS-20261112). Router capacity stays with Root's Phase 5/6 (PARALLEL-PHASES-7-20-20261112)."
+   },
+   {
+    "task": "Apply the CODEX_SPEC correction hunk (hunks/codex-copilot/brain_specs.py.patch) and run tests/unit/brain/test_specs_codex.py on Linux.",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_domain/brain_specs.py changes on 11 open codex/p5-* branches. The coordinator or Root applies it after the 5/6 qualification (hunk route, HANDOFF ANSWER 2026-11-12 18:51/18:56)."
+   },
+   {
+    "task": "Missing Codex captures: the success stream under the exact production argv (without the -o pair), the device-auth sign-in screen (login_url_hosts, code_regex), logout_argv, a quota or throttle text (needed for the third B13 mutation), and a sandbox tool execution or the musl #14474 check (C14).",
+    "state": "BLOCKED",
+    "blocked_by": "A provider CLI run on the router with the user's sign-in (a user act and a router run). Lanes may not run provider CLIs."
+   },
+   {
+    "task": "Codex tree pin: CODEX_SPEC.tree_sha256 is None and deciders.toml:72 has tree_sha256 = \"\".",
+    "state": "BLOCKED",
+    "blocked_by": "Needs a Linux build of the real bundle (twice, equal sha256) and the measured installed tree. brain_specs.py and deciders.toml are HELD by Root or on open branches."
+   },
+   {
+    "task": "Codex runner wiring: the runner and account_control consume chatgpt prep and status. No src module imports trader_harness.providers.chatgpt.",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_harness/supervisor/runner.py, invocation.py and account_control.py are on Root's open branches (B6)."
+   },
+   {
+    "task": "Observation for Root: account_control._report (account_control.py:352-363) parses the status only when wait_status is 0. The captured Codex and Claude signed-out statuses exit 1, so the runner reports CLI_ERROR, not NOT_SIGNED_IN.",
+    "state": "BLOCKED",
+    "blocked_by": "Root's file on open branches. Root must confirm the intent; the lane never edits it."
+   },
+   {
+    "task": "Codex L2 canary, the backstop for a revoked token that login status cannot see.",
+    "state": "BLOCKED",
+    "blocked_by": "B6/B7 runner runtime (Root/Phase 6), then a router run and the user's sign-in."
+   },
+   {
+    "task": "B10 install and activate for the Codex/Copilot/Kimi pinned bundles. Phase 7's r4b installer approves only claude_cli with a plain-ELF artifact, while the pinned bundles carry a vendor tar.gz (tar.gz-single-member).",
+    "state": "BLOCKED",
+    "blocked_by": "A cross-lane decision: either a nested-archive path in Phase 7's brain_cli_install.py hunk, or the Phase 8 producer emitting the qualified member. The producer is lane 8b's file, and trader_release.py is HELD."
+   },
+   {
+    "task": "Build the real Codex and Copilot bundles twice on Linux with equal tar/bundle sha256 (B10 acceptance).",
+    "state": "BLOCKED",
+    "blocked_by": "A Linux run by the coordinator over the .cache/p8-cli-artifacts archives. No test or probe runs on Windows."
+   },
+   {
+    "task": "Copilot O2 capture, cases 01-05 (.cache/brain-design/capture-kit/copilot/copilot_capture.sh; the 2026-10-15 attempt was refused).",
+    "state": "BLOCKED",
+    "blocked_by": "A router run of the Copilot CLI under the user's authorization and sign-in (a user act)."
+   },
+   {
+    "task": "Copilot spec row, parsers and classifier strings (EXTRACT mode), CAPTURED S01/S02/S10-S11 fixtures, the prep module (COPILOT_HOME), the status report and the three B13 mutations.",
+    "state": "BLOCKED",
+    "blocked_by": "Waits for the Copilot O2 capture (no guessing from docs). The spec row also needs brain_specs.py, which changes on open branches (hunk route)."
+   },
+   {
+    "task": "Copilot keys.py _never_true removal (keys.py:490), its EARLY_BRAIN_PACKAGES row (scope_brain.py) and its deciders.toml profile.",
+    "state": "BLOCKED",
+    "blocked_by": "keys.py and deciders.toml are HELD by Root, and scope_brain.py is on open branches. These also wait for the Copilot provider code."
+   },
+   {
+    "task": "Record the Llama 3.2 3B choice and the user's approval in readme-answers. Update the stale captures/codex/README.md and the HANDOFF Phase 8 row, which does not name Codex or Copilot.",
+    "state": "BLOCKED",
+    "blocked_by": "docs/spec/**, .cache/** and docs/HANDOFF.md are forbidden to the lane; these are coordinator steps."
+   },
+   {
+    "task": "The local model beside Qwen (providers/local/ollama.py, BR6 memory, O3 per model, B14), and the Gemini/agy, Grok and Kimi provider work. The Grok bundle branches r2e and r3b are pending. Lane 8b's Grok S19-S21 fixtures also record exit 0 with a runner stop.",
+    "state": "BLOCKED",
+    "blocked_by": "Owned by Phase 8 lane 8b (one writer per file). O3 also needs a router measurement."
+   },
+   {
+    "task": "The user signs in to each provider from the portal (B13 acceptance); full x86 and ARM gates, the integrated review, the FINAL TRAIN merge, release and phase acceptance.",
+    "state": "BLOCKED",
+    "blocked_by": "User acts after B11/B12. Phases 5 and 6 are accepted first (dependency order), followed by Root's train."
+   }
+  ],
+  "slices": [
+   {
+    "title": "Codex corpus wire truth and fake-CLI process replay",
+    "goal": "Make the Codex fixtures match what the CLI and the runner actually did, then replay every Codex process fixture as a real fake process and build the Codex L0/L1 probe from those processes, as Claude and agy already are.\n\nMeasure before changing anything (lessons 1 and 5):\n(1) Status stream. The captures .cache/brain-design/captures/codex/case1-login-status-20261024.txt (lines 25-28) and case1b-login-status-signed-out.txt (lines 28-31) show 0 bytes of stdout and the status line on stderr. account_control.py:358 hands stderr to the parser for StatusParser.CODEX_LOGIN_STATUS. Yet k01-status-signed-in.json and s11-sign-in-needed-status.json keep the line in stdout_lines, and their derivation field says so. cli_fixtures.py says the input is 'what the CLI wrote'.\n(2) Runner-stop endings. The SYNTHETIC s18-s21 fixtures record exit_code 0, signal null and a stop. Claude and agy record exit null with signals 15/15/9/15. The helper's _terminate (brain_spawn_helper.py:1382-1398) sends TERM to the group, then KILL, then takes the waitpid status. Read the attestd/helper result contract for TIMEOUT, CANCELLED, RSS_LIMIT and OUTPUT_LIMIT. Correct the four rows only if it shows that a call the runner stopped never ends with exit 0 and no signal. Otherwise keep them and record why.\n\nThen:\n(a) Move the K01/S11 status line to stderr_lines, keeping the CAPTURED source and digest prefix and fixing the derivation. Make cli_fixtures.evaluate's status branch read the stream the runner reads, keyed on the same predicate as account_control.py:358 (SPECS[provider].status_parser is StatusParser.CODEX_LOGIN_STATUS). Claude and agy behaviour must not change. Update test_provider_status_codex.py to feed probe_report the stderr text.\n(b) Add codex_cli to FAKE_PROVIDERS and behaviours.json. The default row reads stdin, because CODEX_ARGV is 'exec -' with PromptVia.STDIN. S18-S21 get sleep_s 60, and S21 gets stdout_flood_bytes 4194305.\n(c) In test_fakecli.py: give _arguments a Codex rendering through render_argv(CODEX_SPEC, {model, schema_file}) with a model that model_accepted admits; make _stdin_of return the prompt for Codex; update the waiting-set and stop tests. Replace the literal 52 at line 294 with the count measured from the fixture kinds (the current 26 Codex process fixtures plus 52).\n(d) Add Codex probe-from-process tests for K01, K02, S11 and S12, mirroring test_provider_status.py:230-300, that pass the process's stderr as status_text.\n\nControls (lesson 81): every new or changed control runs its subject on a concrete input and names one mutant that turns it RED. Examples: evaluate reading stdout for Codex status gives CLI_ERROR on K01; dropping codex_cli from FAKE_PROVIDERS; S18 ending with exit 0 is not stopped by the runner.\n\nRules:\n- No production clocks or busy spin.\n- Process runs keep the existing bounded run pattern.\n- No assertion is weakened.\n- Every touched test is reported UNRUN-PENDING-LINUX.\n- The only check on this host is the static pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 8e709fbb4537e9b49193ec1258cde959422e87a1, run on the clean committed tree.\n- Commit with explicit paths only.\n- Do not edit brain_specs.py, account_control.py, brain_spawn_helper.py, test_specs.py or any other forbidden file.",
+    "plan_reference": ".cache/brain-design/PLAN.md B6 (fake CLIs in tests/unit/brain/fakecli replay the B5 corpus as real processes), B5 (the S01-S26 corpus records what the CLI wrote and how its process ended) and B13 (Codex fixtures: CAPTURED S01, S02 and S10/S11). docs/spec/readme-answers.md P8-CODEX-COPILOT-LLAMA-20261112. codex-copilot.md census item 12 (fake-CLI process replay).",
+    "branch_name": "claude/p08-codex-wire-replay-r3d",
+    "owned_files": [
+     "tests/fixtures/brain/codex_cli/k01-status-signed-in.json",
+     "tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json",
+     "tests/fixtures/brain/codex_cli/s18-the-runners-deadline.json",
+     "tests/fixtures/brain/codex_cli/s19-cancelled-by-core.json",
+     "tests/fixtures/brain/codex_cli/s20-over-the-memory-cap.json",
+     "tests/fixtures/brain/codex_cli/s21-over-the-output-cap.json",
+     "tests/fixtures/brain/README.md",
+     "tests/unit/brain/cli_fixtures.py",
+     "tests/unit/brain/fakecli/__init__.py",
+     "tests/unit/brain/fakecli/behaviours.json",
+     "tests/unit/brain/fakecli/fake_cli.py",
+     "tests/unit/brain/test_fakecli.py",
+     "tests/unit/brain/test_provider_status_codex.py",
+     "tests/unit/brain/test_fixture_conformance.py",
+     "tests/unit/brain/test_cli_parsers_codex.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/brain/test_fakecli.py",
+     "tests/unit/brain/test_provider_status_codex.py",
+     "tests/unit/brain/test_fixture_conformance.py",
+     "tests/unit/brain/test_cli_parsers_codex.py",
+     "tests/unit/brain/test_brain_status.py",
+     "tests/unit/brain/test_cli_parsers.py",
+     "tests/unit/brain/test_provider_status.py",
+     "tests/unit/brain/test_provider_status_grok.py",
+     "tests/unit/brain/test_login_corpus.py"
+    ],
+    "contracts_to_read_first": [
+     "deploy/router/brain_spawn_helper.py:1382-1398 (_terminate: TERM to the group, then KILL, then the waitpid status); the attestd stop/terminal contract in src/trader_safebox/attestd/execution.py, reply.py and helper_client.py (read only)",
+     "src/trader_harness/supervisor/account_control.py:341-381 (_report; stderr for CODEX_LOGIN_STATUS at :358; parses only when wait_status is 0) (read only)",
+     "src/trader_domain/brain_specs.py:625-753 (CODEX_VERSION_PIN, CODEX_ARGV 'exec -', CODEX_SPEC env_required CODEX_HOME, model_regex), plus render_argv, render_env, BASE_ENV and model_accepted (read only)",
+     "src/trader_domain/brain_cli.py: classify with stop, RunnerStop (~1125-1145), parse_status, parse_codex_login_status 992-1026",
+     "tests/unit/brain/cli_fixtures.py (load, evaluate status branch, MATRIX ChatGPT column)",
+     "tests/unit/brain/fakecli/__init__.py (FAKE_PROVIDERS :41, behaviours, write_fake, waits_to_be_stopped), fakecli/fake_cli.py, fakecli/behaviours.json",
+     "tests/unit/brain/test_fakecli.py (_arguments :85, _env :122, _stdin_of :233, waiting set :276, count 52 :294)",
+     "tests/unit/brain/test_provider_status.py:230-300 (Claude/agy probe from fake processes)",
+     "tests/fixtures/brain/claude_cli/s18-s21 and agy_cli/s18-s21 (signal endings); tests/fixtures/brain/README.md (stream rules, around lines 40-75)",
+     ".cache/brain-design/captures/codex/case1-login-status-20261024.txt and case1b-login-status-signed-out.txt (read only)"
+    ]
+   },
+   {
+    "title": "Codex M§80 corpus exit check and Codex/Copilot record refresh",
+    "goal": "Part 1: add tests/unit/brain/test_brain_status_codex.py, the codex_cli half of the proposed Phase 7/8 exit check m80_statuses_mapped. test_brain_status.py:168-178 loads only Claude and agy. Do not edit the shared test_brain_status.py.\n- Load every codex_cli fixture of kind call, watch or model through cli_fixtures.load and evaluate.\n- Type an independent CODEX_DISPLAY table for every cell from master prompt M§80, GLOSSARY 2.5 and the B7 tile rule. Never read it back from trader_domain.brain_status.\n- Assert outcome_display(evaluate(fixture).reason) is the typed status for every cell, and that the table covers exactly the evaluated cells.\n- Assert that the uncaptured quota, throttle and overload texts (S13, S14, S15, S17) show Error, never Rate Limited.\n- Each control names one mutant that turns it RED (lesson 81), for example typing S13 as RATE_LIMITED, or dropping S09 from the table.\n\nPart 2: refresh docs/evidence/phase-8/codex-copilot.md and docs/evidence/phase-8/hunks/codex-copilot/README.md so they state only what is true on lane head 4ddafd9be:\n- Items 9 and 23 are fixed by 04066f8f0 (merged dade7087f).\n- Item 16 and Section 5 are resolved by r2f (27f644468 and aa8715991, merged 4ddafd9be). scripts/deploy/build_pinned_cli_bundle.py, format tar.gz-single-member, is the one producer, and build_codex_copilot_bundle.py is gone.\n- Item 17: the producer docstring records the member sizes and SHA256 measured in ad4c6d189, and its rows keep no binary pin.\n- Section 8: the llama3.2:3b offline bundle exists (333c87286).\n- Add a new blocker: Phase 7's r4b installer hunk approves only claude_cli 2.1.292 with a plain-ELF artifact (origin/claude/p07-cli-install-image-r4b:docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md lines 128-150). The pinned Codex/Copilot/Kimi bundles carry a vendor tar.gz, so a cross-lane decision is needed.\n- Note the observation for Root: account_control.py:352-363 parses the status only when wait_status is 0, while the captured signed-out statuses exit 1.\n- Update the Section 2 affected-test list for the current lane.\n- In the hunk README, re-measure brain_specs.py.patch on current origin/main with git apply --cached --check on a scratch index, plus the reverse check as a control, and record the base commit and blob.\n\nRules:\n- Do not touch docs/evidence/phase-8/report.md (lane 8b and two open branches change it).\n- The new test is UNRUN-PENDING-LINUX.\n- The only check on this host is the static pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 8e709fbb4537e9b49193ec1258cde959422e87a1, run on the clean committed tree.\n- Commit with explicit paths only.",
+    "plan_reference": ".cache/brain-design/PLAN.md B13 (Codex, Grok, Copilot) and B7 (the provider book tiles). test_brain_status.py module docstring (proposed Phase 7/8 exit check m80_statuses_mapped). AGENTS.md section 4 (records say only what is true now; replace superseded claims). P8-CODEX-COPILOT-LLAMA-20261112.",
+    "branch_name": "claude/p08-codex-m80-record-r3e",
+    "owned_files": [
+     "docs/evidence/phase-8/codex-copilot.md",
+     "docs/evidence/phase-8/hunks/codex-copilot/README.md"
+    ],
+    "new_files": [
+     "tests/unit/brain/test_brain_status_codex.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_brain_status_codex.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "tests/unit/brain/test_brain_status.py (M80_WORDS, B7_TILES, GLOSSARY_TILES, REASON_DISPLAY, CORPUS_DISPLAY, _outcome_fixtures :168-178, OUTCOME_KINDS)",
+     "src/trader_domain/brain_status.py (outcome_display, DISPLAY_WORDS, EFFECT_DISPLAY)",
+     "tests/unit/brain/cli_fixtures.py (load, evaluate, MATRIX ChatGPT column, FIXTURES)",
+     "tests/fixtures/brain/codex_cli/*.json kinds (call/model cells; S11 and S12 are status/version, S25 not_applicable)",
+     "docs/evidence/phase-8/codex-copilot.md and hunks/codex-copilot/README.md as they stand on 4ddafd9be",
+     "commits 04066f8f0, 27f644468, aa8715991, 333c87286, 4ddafd9be; scripts/deploy/build_pinned_cli_bundle.py docstring lines 1-50",
+     "origin/claude/p07-cli-install-image-r4b:docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md lines 124-160",
+     "src/trader_harness/supervisor/account_control.py:341-381 (read only)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

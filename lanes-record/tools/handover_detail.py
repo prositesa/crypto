@@ -6,8 +6,15 @@ st = json.load(open(os.path.join(out_dir, "LANES_STATE.json"), encoding="utf-8")
 now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
 L = []
 L.append("# Claude 85437152 handover to Root/Codex 01a187fc (decision HANDOVER-AT-98-20261112)\n")
-L.append(f"Written {now}. Claude stopped every workflow, Docker leg and background job when its weekly all-models usage reached 98%. "
-         "Everything below passes to Root/Codex. Reuse every recorded check; re-run nothing without a changed input.\n")
+executed = len(sys.argv) > 2 and sys.argv[2] == "--executed"
+if executed:
+    L.append(f"Written {now}. HANDOVER EXECUTED: Claude stopped every workflow, Docker leg and background job when its weekly "
+             "all-models usage reached 98%. Everything below passes to Root/Codex. Reuse every recorded check; re-run nothing "
+             "without a changed input.\n")
+else:
+    L.append(f"Written {now}. PREPARED, NOT EXECUTED: Claude is still working and still holds every lease below. This file "
+             "becomes the handover only when Claude posts HANDOVER EXECUTED in docs/HANDOFF.md (decision "
+             "HANDOVER-AT-98-20261112, at 98% of its weekly all-models usage). Until then nothing here passes to anyone.\n")
 L.append("## 1. Native PAPER PRIMARY receiver (Phase 5, E2E path)\n")
 for k in ("primary_head", "primary_steps", "primary_legs", "primary_next", "revise5", "root_inputs_pending_in_design"):
     L.append(f"- {k}: {facts.get(k, '')}")

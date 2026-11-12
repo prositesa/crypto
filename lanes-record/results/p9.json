@@ -516,5 +516,202 @@
   "host_tests": "Windows HOST evidence only (lesson 80). Import origin checked first: trader resolves to src/trader/__init__.py inside this worktree. (1) The four slice test files plus the existing ensemble tests (test_labels, test_scores, test_ensemble_units, test_discussion_material, test_ensemble, test_ensemble_determinism, test_ensemble_properties): 345 passed, 6 skipped. All 6 skips are because the real journal needs fcntl, which is Linux-only. (2) tests/unit/brain plus every importer under tests/unit/service (4 files) and tests/integration/brain/test_core_runner_loopback.py, with collection errors allowed. Head: 18 failed, 2909 passed, 9 skipped, 148 errors. Base 8e709fbb4: 18 failed, 2733 passed, 3 skipped, 148 errors. The sorted FAILED/ERROR id sets of the two runs are identical (Compare-Object found no difference). These are pre-existing Windows-host failures: the collection errors come from 'import fcntl' in the unchanged journal.py; the 18 failures include test_link_client. The merges add 176 passing and 6 skipped tests and no new failure. (3) tests/architecture on the head: 3 failed, 1274 passed, 131 errors in 970 s. test_venue_static.py at head and at base gives the same result: 3 failed (binance-scoped mapping for market_render_observe.py _REST_HOST, listenkey.py LISTEN_ROWS, shell.py BINANCE_ROW_PREFIX), 164 passed, and 1 error (kraken l0 scan). None of these touch the merged files. The other 130 architecture errors were not compared with the base on the host and are not classified (that run printed only its tail), so they stay unexplained host results. The Linux focused leg the pre-gate prints is still needed.",
   "pregate": "GREEN (static) with base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base HEAD origin/main) on the clean tree at head 4d99736c9: 8 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/brain\"]. Not run (Docker, left for the owner): the printed focused leg, from a dedicated detached worktree: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/brain (and leg B).",
   "summary": "I fast-forwarded claude/p09-lane from 8e709fbb4 to 4d99736c9 and pushed it (no force). It now holds the four slices, each merged in the given order with --no-ff, and none conflicted. Changed files: src/trader/agent/brain/{labels,scores,discussion}.py and src/trader_domain/brain_ensemble.py, each with its own test file under tests/unit/brain. None of these 8 files is listed in open_branch_files.txt and none is a forbidden path. There is no integration fix commit, because combining the slices caused no failure: the failure sets at base and head are identical, and the new tests pass on the host except 6 fcntl (Linux-only) skips. Still open: the Linux Docker focused legs A and B on tests/architecture and tests/unit/brain, and the router legs. The 130 host architecture errors are still unclassified."
+ },
+ "plan:p09:r2": {
+  "lane_head": "4d99736c9184055370ede09994d6c979f09d3f9a",
+  "phase_area": "src/trader/agent/brain/{labels.py,scores.py,discussion.py} plus NEW files under src/trader/agent/brain/ (readviews.py, debate.py, baselines.py); src/trader_domain/brain_ensemble.py, brain_outputs.py, brain_targets.py, brain_scoring.py, brain_weights.py, brain_paired_eval.py, brain_identity.py (none on another owner's open branch); src/trader/agent/brain/prompts.py and check.py; tests/unit/brain/ new test files plus test_labels.py, test_scores.py, test_discussion_material.py, test_ensemble_units.py, test_outputs.py, test_prompts.py, discussion_builders.py, score_builders.py, ensemble_sets.py, and tests/unit/brain/data/brain.advisor.v1.schema.json. Off limits because Codex's open branches (codex/p5-native-contract-price and ten other codex/p5-* branches) change them: src/trader/agent/brain/{accounts,budget,cycle,journal,pack,pool,providers_state,routing,runtime,settings}.py, src/trader_domain/brain_{records,wire,specs,adminwire,invocation,work,calibration_cohort}.py, src/trader/config/brain_keys.py, src/trader/sys/service/brain*.py, tests/unit/brain/record_builders.py, short_paths.py and their test files.",
+  "status_summary": "The lane head is 4d99736c9. It merges the four round-1 slices on top of main f5ccd405a: r1a OutcomeLabeller (labels.py, DIRECTION only), r1b ScoreBook/WeightBook (scores.py), r1c family voting units (brain_ensemble.py) and r1d discussion material kernel (discussion.py). The diff against main is 8 files, +5792/-22. All of it is host-tested kernels only. Nothing is wired into the composition root, nothing has had a Docker or router run, and there is no PR. codex/p9-ensemble (PR #31) differs from main only in docs/HANDOFF.md, so its code is already on main.\n\nPhase 9 is still far from its exit. The plan's B8 and B9 still lack these parts:\n- B8: read views, the free code baselines, barrier labels for DECISION records, and the timers and composition wiring.\n- B9: the advisor critique fields, the discussion engine (rounds, cap and dedupe, DECISION record), the debate-value measurement, and the injection-corpus end-to-end tests.\n\nThe user's decision of 2026-10-29 says Phase 9 closes only with every provider wired in. B13 and B14 need his sign-ins and the router, and B10 needs the image build and router deploy.\n\nBrain logical worker identity: the HANDOFF NEXT for it is integrating the remaining runtime consumers, all of which are in runtime.py, cycle.py and pool.py. Those files are changed on Codex's open p5 branches.\n\nSpecialist hierarchy: what is open is worker identity, the runtime judge and UI/quality acceptance. All of these need the runtime and portal.\n\nRound 2 can still build four disjoint new-file or lane-owned slices.",
+  "remaining": [
+   {
+    "task": "B8 read views: brain.status, brain.scoreboard, brain.calibration and brain.log projections over journal entries, with golden-journal tests (verbs already listed in brain_adminwire.py lines 40/136/198)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B9 advisor critique fields: brain.advisor.v1 gains round (1|2), peer_refs[] and critiques[] {ref, agree, reason<=300}. This is an append-only change to AdvisorV1 (brain_outputs.py:664) plus the schema golden, and the free text stays out of structured_view.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B9 discussion engine kernel: a pure step planner over DiscussionState, RoleRouting fallback hops, debate cap and dedupe (DebateCounters), round deadlines, drift, quorum, risk veto and the DECISION record (DecisionRecord.of_outcome). It consumes discussion.py.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B8/B9 BARRIER outcome labels for DECISION records: labels.py currently emits DIRECTION only. brain_targets.barrier_label (line 886) and OutcomeLabelRecord.of_barrier (brain_records.py:1205) already exist.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B8 code baselines CLIMATOLOGY and NAIVE MOMENTUM (z1, z24 fitted walk-forward), scored the same way as the brains",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B9 debate value measurement: FINAL Brier against the pool on candidate cycles, LCB90 at n_eff>=300, which may only lower debate.max_per_day. Needs FINAL scoring from the barrier labels first.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "its input, the round-2 barrier-label slice, should land first"
+   },
+   {
+    "task": "B9 role prompts for BULL/BEAR/RISK/FINAL that carry the peer_answers material, plus the injection-corpus end-to-end test (property g)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "after the round-2 critique fields and engine slices; prompts.py itself is free"
+   },
+   {
+    "task": "B8/B9 runtime wiring: label, score and weight timers (daily 00:30 UTC snapshots), the discussion engine over the runner, the REST kline/CandleStore reader for labels, the admin read-view verbs",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/agent/brain/{runtime,cycle,pool,journal,settings}.py, src/trader/sys/service/brain*.py, brain_records.py and brain_keys.py are changed on open Codex branches (codex/p5-native-contract-price and ten other p5 branches); candle_store and app.py are Root-owned Phase 5/6 runtime"
+   },
+   {
+    "task": "Brain logical worker identity: integrate the remaining runtime consumers (HANDOFF row NEXT)",
+    "state": "BLOCKED",
+    "blocked_by": "its consumers are in runtime.py, cycle.py and pool.py, which are on open Codex p5 branches"
+   },
+   {
+    "task": "Specialist hierarchy and audit acceptance: worker identity, runtime judge, UI and quality acceptance",
+    "state": "BLOCKED",
+    "blocked_by": "needs the brain runtime wiring above and the portal (B11/Phase 17)"
+   },
+   {
+    "task": "B10 image 0.2.1 ROLE=brain, C8-C14 container checks, CLI bundles",
+    "state": "BLOCKED",
+    "blocked_by": "router/native run and image build; router capacity reserved for Phase 5/6"
+   },
+   {
+    "task": "B13/B14 providers wave 2/3 (Codex, Grok, Copilot, Kimi, local model) wired into routing and ensemble (Phase 9 scope 'every provider', readme-answers 2026-10-29)",
+    "state": "BLOCKED",
+    "blocked_by": "user sign-ins and router deploy"
+   },
+   {
+    "task": "Phase 9 acceptance: x86 gate, router A/B legs, integrated review, merge to main",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 5/6 acceptance first (PARALLEL-PHASES-7-20-20261112); the final train and router capacity belong to Root"
+   }
+  ],
+  "slices": [
+   {
+    "title": "B8 read views: status, scoreboard, calibration and decision-log projections over the brain journal",
+    "goal": "Build the pure read-view kernel (new src/trader/agent/brain/readviews.py) that turns replayed journal entries into the four admin projections named in brain_adminwire.py (brain.status, brain.scoreboard, brain.calibration, brain.log): per-provider/role/horizon score aggregates from SCORE records, the latest WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT views, and the CANDIDATE/DECISION/PREDICTION log ordered by content. Use exchange-time as_of only. No vendor-name-driven weights, no free text from AI output beyond what the records hold. Golden-journal tests are built from the real record constructors. Every control has a mutant that turns it RED. Wiring into sys/service/brain_admin.py is out of scope because that file is on an open Codex branch.",
+    "plan_reference": ".cache/brain-design/PLAN.md section 7 task B8 (read views for brain.status, scoreboard, calibration and log; test 'the read views on golden journals')",
+    "branch_name": "claude/p09-read-views-r2a",
+    "owned_files": [
+     "src/trader/agent/brain/readviews.py",
+     "tests/unit/brain/test_readviews.py"
+    ],
+    "new_files": [
+     "src/trader/agent/brain/readviews.py",
+     "tests/unit/brain/test_readviews.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_readviews.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/brain_adminwire.py",
+     "src/trader_domain/brain_records.py",
+     "src/trader/agent/brain/scores.py",
+     "src/trader/agent/brain/journal.py",
+     "src/trader_domain/brain_status.py",
+     "src/trader_domain/brain_weights.py",
+     "src/trader_domain/brain_calibration.py"
+    ]
+   },
+   {
+    "title": "B9 advisor critique fields: brain.advisor.v1 round, peer_refs and critiques (append-only)",
+    "goal": "Append round (1|2), peer_refs[] and critiques[] {ref, agree, reason <= 300 chars} to AdvisorV1 (src/trader_domain/brain_outputs.py:664), append-only so existing answers still validate. Add the validators: round-1 answers have no peer_refs or critiques, every critique ref is in peer_refs, and refs are unique. Update the schema golden tests/unit/brain/data/brain.advisor.v1.schema.json in the same commit. The critique reason is free text: it must stay out of structured_view, and a test must prove this. Cover the change in test_outputs.py. Do not edit discussion.py in this slice.",
+    "plan_reference": ".cache/brain-design/PLAN.md section 7 task B9, 'the advisor critique fields: brain.advisor.v1 gains round (1|2), peer_refs[] and critiques[] ... append to B2's model and schema, with goldens updated in this task (append-only)'",
+    "branch_name": "claude/p09-advisor-critiques-r2b",
+    "owned_files": [
+     "src/trader_domain/brain_outputs.py",
+     "tests/unit/brain/data/brain.advisor.v1.schema.json",
+     "tests/unit/brain/test_outputs.py",
+     "tests/unit/brain/test_advisor_critiques.py"
+    ],
+    "new_files": [
+     "tests/unit/brain/test_advisor_critiques.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_outputs.py",
+     "tests/unit/brain/test_advisor_critiques.py",
+     "tests/unit/brain/test_output_properties.py",
+     "tests/unit/brain/test_output_check.py",
+     "tests/unit/brain/test_discussion_material.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/brain_outputs.py",
+     "tests/unit/brain/data/README.md",
+     "src/trader/agent/brain/discussion.py",
+     "src/trader/agent/brain/check.py",
+     "src/trader_domain/brain_ids.py"
+    ]
+   },
+   {
+    "title": "B9 discussion engine kernel: rounds, fallback hops, cap and dedupe, deadlines, drift and the DECISION record",
+    "goal": "New pure module src/trader/agent/brain/debate.py. Given a Candidate, the RoleRouting chains, the DebateCounters, the answers received so far and the exchange time, it returns the next role calls (round 1 BULL/BEAR blind, RISK after them, round 2 when rounds=2, FINAL), the hop to the next provider when a seat fails, or the final DiscussionOutcome: LATE at t0_next+300 s, STALE_MOVED through discussion.drift_outcome, quorum/AI_UNAVAILABLE, risk veto. It also builds the DecisionRecord through DecisionRecord.of_outcome. It consumes discussion.round_material and brain_ensemble without editing them. Tests cover one brain down so the next takes the role, the family separation rules, the cap of 12 per day, the 3600 s dedupe unless the side flips, the LATE and STALE paths, and free-text invariance of the decision. Each control has a mutant. No runner, journal or runtime wiring: runtime.py and cycle.py are on open Codex branches.",
+    "plan_reference": ".cache/brain-design/PLAN.md section 7 task B9 (Behaviour and Tests) and task B4 (RoleRouting.chain, DiscussionState, decide_quorum, risk_veto)",
+    "branch_name": "claude/p09-debate-engine-r2c",
+    "owned_files": [
+     "src/trader/agent/brain/debate.py",
+     "tests/unit/brain/test_debate.py"
+    ],
+    "new_files": [
+     "src/trader/agent/brain/debate.py",
+     "tests/unit/brain/test_debate.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_debate.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/agent/brain/discussion.py",
+     "src/trader_domain/brain_ensemble.py",
+     "src/trader_domain/brain_records.py",
+     "src/trader_domain/brain_ids.py",
+     "src/trader_domain/brain_catalog.py",
+     "tests/unit/brain/discussion_builders.py"
+    ]
+   },
+   {
+    "title": "B8/B9 BARRIER outcome labels for DECISION records in the OutcomeLabeller",
+    "goal": "Extend src/trader/agent/brain/labels.py, which today emits DIRECTION labels only, so it also emits OutcomeLabelRecord.of_barrier (brain_records.py:1205) for every journaled DECISION record whose outcome carries a plan. Build the BarrierPlan/BarrierTarget from the decision outcome and the original pack, and call brain_targets.barrier_label (line 886). NO_TRADE answers are labelled as hypothetical trades too (M31, M32). Use the same idempotency, conflict refusal (LABEL_CONFLICT_REFUSED), exchange-clock rules and candle-window bounds as the DIRECTION path. Add tests to test_labels.py on real record constructors, each control with a named mutant that turns it RED.",
+    "plan_reference": ".cache/brain-design/PLAN.md section 7 task B9 'DECISION record ... its barrier label (B3) scores FINAL. The NO_TRADE answers are scored as hypothetical trades too' and task B8 labels",
+    "branch_name": "claude/p09-barrier-labels-r2d",
+    "owned_files": [
+     "src/trader/agent/brain/labels.py",
+     "tests/unit/brain/test_labels.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/brain/test_labels.py",
+     "tests/unit/brain/test_targets.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/agent/brain/labels.py",
+     "src/trader_domain/brain_targets.py",
+     "src/trader_domain/brain_records.py",
+     "src/trader_domain/brain_ensemble.py",
+     "tests/unit/brain/test_labels.py"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false,
+  "done": [
+   "r1a B8 OutcomeLabeller DIRECTION labels (labels.py, b1e2d2491), merged into claude/p09-lane at 2e0167f2d",
+   "r1b B8 ScoreBook/WeightBook (scores.py, a598af339 + 2e1348b51), merged at 0a83cd403",
+   "r1c family voting units (brain_ensemble.py, test_ensemble_units.py), merged at 20823ac0a",
+   "r1d B9 discussion material kernel (discussion.py, d39fe8b4d + 60bb7ee84), merged at 4d99736c9"
+  ]
+ },
+ "build:p09:r2:p09-barrier-labels-r2d": {
+  "branch": "claude/p09-barrier-labels-r2d",
+  "head_sha": "4d99736c9184055370ede09994d6c979f09d3f9a",
+  "pushed": false,
+  "files_changed": [],
+  "host_tests": "NOT RUN. No source change was made, so there was nothing to test. The slice stopped at the contract preflight.",
+  "pregate": "NOT RUN. There is no commit on top of base 4d99736c9184055370ede09994d6c979f09d3f9a.",
+  "summary": "I stopped this slice at the contract preflight (rule 5: measure before you act; NO GUESSING). The slice assumes things about the journaled contracts that the real source does not support. I checked them at base 4d99736c in C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-13:\n\n(1) The DECISION outcome carries no plan. DecisionRecord.outcome is an OutcomeView (src/trader_domain/brain_records.py:911). Its fields are pack_ref, symbol, kind, action, source, reason, final, votes, blocking and relieved_by: no entry, stop, take-profit, hold or fill window. DiscussionOutcome.view (src/trader_domain/brain_ensemble.py:1351) emits exactly those fields. The FINAL vote keeps only request_id and structured_sha256. The FINAL DecisionV1 plan could be recovered for ENTER answers by joining AiCallRecord.result.output_json by request_id and checking it against structured_sha256. But a FINAL NO_TRADE DecisionV1 'carries no plan at all' (brain_outputs.py:849-855). So the hypothetical trade for NO_TRADE (M31, M32) would have to be the B9 candidate plan, which discussion.candidate_plan computes from ForecastV1 objects. No record stores which plan was scored.\n\n(2) No exchange-clock receipt time is recorded for a decision. BarrierTarget needs as_of_ms, receipt_ms and recorded_ms, and barrier_label anchors P_ref at reference_open_ms(receipt_ms) (C11: no credit for latency). DecisionRecord has only the host at_utc_ns. AiCallRecord/BrainCallResult have only started_utc_ns and received_utc_ns, which are host UTC. CandidateRecord has none. The DIRECTION path uses PredictionRecord.receipt_exch_ms, and DECISION has no equivalent. Using host UTC, or the pack as_of as the receipt, would break the exchange-clock rule ('a host-clock jump never changes a label', M51) and the no-look-ahead anchor. That would be guessing.\n\nThe correct fix is a durable record change: a DecisionRecord field or a new record version carrying the scored BarrierPlan facts (side, entry kind, entry, stop, TP1, max_hold_s, fill_window_s, and whether the plan came from FINAL or the candidate) plus receipt_exch_ms. That change belongs in src/trader_domain/brain_records.py, ideally made where the DECISION is produced (runtime/discussion composition). brain_records.py is not an owned file of this slice. It is also changed on 11 open Codex branches (open_branch_files.txt lines 176, 746, 1244, 1724, 2174, 2599, 3025, 3492, 3947, 4404 and 4874, e.g. codex/p5-native-order-machine), so rule 3 forbids it. I made no edit, commit or push. The local branch claude/p09-barrier-labels-r2d sits at the base with a clean tree.",
+  "blockers": [
+   "The DecisionRecord.outcome (OutcomeView, brain_records.py:911) carries no plan. A FINAL NO_TRADE DecisionV1 has no plan either, so there is no journaled plan to build the BarrierPlan from for DECISION records, especially for the NO_TRADE hypothetical trades (M31, M32).",
+   "No exchange-clock receipt or record time exists for a decision: DecisionRecord and AiCallRecord carry only host UTC times. BarrierTarget.receipt_ms and recorded_ms cannot be derived without breaking the exchange-clock and no-look-ahead rules (C11, M51).",
+   "The fix needs src/trader_domain/brain_records.py to persist the scored plan and its receipt_exch_ms with the DECISION. That file is outside this slice's owned files and is changed on 11 open Codex branches (forbidden by rule 3). The lane owner must decide: either a Phase 9 record-version slice, coordinated with Codex in HANDOFF, adds those fields at the DECISION producer, or the slice is re-scoped."
+  ]
  }
 }

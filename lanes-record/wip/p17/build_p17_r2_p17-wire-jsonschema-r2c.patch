@@ -1,9 +1,9 @@
 diff --git a/src/trader_domain/portal_wire_schema.py b/src/trader_domain/portal_wire_schema.py
 new file mode 100644
-index 000000000..c9a567e02
+index 000000000..34a8a6ebf
 --- /dev/null
 +++ b/src/trader_domain/portal_wire_schema.py
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,151 @@
 +"""P17 FN0: one deterministic JSON Schema export of the portal wire models; pure L0.
 +
 +The future TypeScript runtime-validation adapter of the static portal consumes these bytes, so the
@@ -56,7 +56,9 @@ index 000000000..c9a567e02
 +PORTAL_WIRE_SCHEMA_VERSION: Final = 1
 +"""The version of this export's layout; the wire's own ``v`` stays the models' ``Literal[1]``."""
 +PORTAL_WIRE_SCHEMA_ID: Final = "urn:trader:portal-wire:v1"
-+JSON_SCHEMA_DIALECT: Final = "https://json-schema.org/draft/2020-12/schema"
++JSON_SCHEMA_DIALECT: Final = "draft 2020-12"
++"""The JSON Schema dialect, named rather than linked: an L0 module holds no remote URL literal
++(architecture rule SCOPE-URL); the consumer pins the dialect itself."""
 +_REF_TEMPLATE: Final = "#/$defs/{model}"
 +_DEFS: Final = "$defs"
 +
@@ -134,10 +136,10 @@ index 000000000..c9a567e02
 +        if model.__name__ not in defs:
 +            raise PortalWireSchemaError(f"{model.__name__} is missing from the reply union")
 +    return {
-+        "$schema": JSON_SCHEMA_DIALECT,
 +        "$id": PORTAL_WIRE_SCHEMA_ID,
 +        _DEFS: defs,
 +        "x-portal": {
++            "dialect": JSON_SCHEMA_DIALECT,
 +            "schema_version": PORTAL_WIRE_SCHEMA_VERSION,
 +            "wire_version": 1,
 +            "request": f"#/{_DEFS}/PortalRequest",
@@ -155,10 +157,10 @@ index 000000000..c9a567e02
 +    return PortalWireSchemaExport(data=data, sha256=hashlib.sha256(data).hexdigest())
 diff --git a/tests/unit/domain/test_portal_wire_schema.py b/tests/unit/domain/test_portal_wire_schema.py
 new file mode 100644
-index 000000000..25945d5bc
+index 000000000..ca447fc88
 --- /dev/null
 +++ b/tests/unit/domain/test_portal_wire_schema.py
-@@ -0,0 +1,470 @@
+@@ -0,0 +1,472 @@
 +"""P17 FN0: the deterministic JSON Schema export of the portal wire models.
 +
 +Every control is a function of the exported document: it runs once on the real export and once on
@@ -209,7 +211,7 @@ index 000000000..25945d5bc
 +    portal_wire_schema,
 +)
 +
-+EXPORT_SHA256 = "8e97eb737fcf3312dc7b86263d27972e6e216642488a0be6e7d87f0e73cb8cbf"
++EXPORT_SHA256 = "cd1d84ba5ecabcaa4b175d0899bc6a2b07eeac05866f4390adf9aa31b7b63db4"
 +"""The SHA-256 of the exported bytes. It moves with admin_wire.py (lesson 6): a change of a portal
 +model, verb, peer, confirmation, deferral or refusal code changes it, and is reviewed here."""
 +
@@ -453,6 +455,8 @@ index 000000000..25945d5bc
 +    pins = doc["x-portal"]
 +    assert pins["schema_version"] == PORTAL_WIRE_SCHEMA_VERSION == 1
 +    assert pins["wire_version"] == 1
++    assert pins["dialect"] == "draft 2020-12"
++    assert doc["$id"] == "urn:trader:portal-wire:v1"
 +    assert pins["request"] == "#/$defs/PortalRequest"
 +    assert pins["reply"] == "#/$defs/PortalReply"
 +    expected = {
@@ -629,9 +633,9 @@ index 000000000..25945d5bc
 +        '"deferred": {},',
 +    )
 +    _bites(check_deferred_absent, module.portal_wire_schema())
-diff --git a/tmpmcya9h5k b/tmpmcya9h5k
+diff --git a/tmpktvowsw4 b/tmpktvowsw4
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpn5a_2ah5 b/tmpn5a_2ah5
+diff --git a/tmppdy8z41n b/tmppdy8z41n
 new file mode 100644
 index 000000000..e69de29bb

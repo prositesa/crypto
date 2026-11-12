@@ -428,5 +428,65 @@
    "deciders.toml tree_sha256 is empty for every profile; a measured installed tree and Root-accepted publication are OPEN.",
    "Phase 6 runner/attestd chain (passed to Codex), PR31 B7-B9 core cycle, B11 portal, HB1-HB5 and the Phase 8 Gemini producer are all still open."
   ]
+ },
+ "review:p07:r2:p07-b12-runbook-r2b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "docs/evidence/phase-7/b12-runbook-draft.md",
+    "issue": "The draft misses the newest binding rule, PARALLEL-PHASES-7-20-20261112 (AGENTS.md:93; docs/spec/readme-answers.md:1954), so it is out of date on two points. (1) Section (d) item 1 (lines 157-158) says Phases 5 and 6 must close 'before Phase 7/8 work continues' and cites AGENTS.md:73-74, 83-86 and the E2E-path rule at 440-445. AGENTS.md:93 says those 'later phases waiting' lines now describe acceptance order only, and the decision lifts the E2E off-path wait for development work. (2) The native-replacement table (lines 56-62) and the rules paragraph (lines 64-67) never state that Phase 7-20 lanes may run no native job until Root releases router capacity, or that Root's 5/6 work has priority on every shared resource. Today that restriction, not only 'one run at a time' or the missing selector, governs whether any B12 native route can be used.",
+    "fix": "Add PARALLEL-PHASES-7-20-20261112 (AGENTS.md:93, readme-answers.md:1954) to the reconciliation. In (a), add a row or sentence: lanes run no native job until Root releases router capacity, and Root's 5/6 work keeps priority. Reword (d) item 1: 5/6 closure gates acceptance, merge-as-complete and deploy of Phase 7 and B12. It no longer gates development work, and AGENTS.md:73-74 and 83-86 describe acceptance order only."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/b12-runbook-draft.md",
+    "issue": "Lines 59 and 49 say the router host is 'fixed' (scripts/linux_gate.py:358). It is only the default: linux_gate.py:28 and 3003 let test_host/test_port in the deploy manifest override it. The actual fence against other targets is the hostname check against ROUTER_TEST_HOSTNAME = 'trader-test' (linux_gate.py:359, 2581-2582). The conclusion (no trader-test2/3 target today) holds, but the cited mechanism is wrong.",
+    "fix": "Say the default host is root@172.31.0.3 (overridable via the manifest test_host). Then say any target whose hostname is not 'trader-test' is refused (linux_gate.py:2581-2582), so trader-test2/3 cannot be used without the closed selector."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/b12-runbook-draft.md",
+    "issue": "Step 0 (lines 86-88) says whether the Q12 trial-CLI sign-out happened 'is not recorded in the sources read'. But AGENTS.md:318-319, one of the slice's required sources, records that the six subscription sign-ins were confirmed present in trader-vps on 2026-10-25. That is the latest recorded observation, and it points to sign-out still being pending.",
+    "fix": "Cite AGENTS.md:318-319: the six sign-ins were confirmed present in trader-vps on 2026-10-25, and no later sign-out is recorded. Keep Q12 OPEN, with the vault-key ordering of PLAN.md:1465."
+   }
+  ],
+  "tests_rerun": "Import origin: trader resolves to the worktree's src/trader/__init__.py. Pre-gate on c1888dcea with --base a4f6a98b7 is GREEN (static): 1 changed file, no .py files, PREGATE-AFFECTED []. So no affected tests apply, and the full-suite pytest command the task asked for was not run; only tests/unit/scaffold/test_layout.py ran. A run of tests/unit/scaffold/test_layout.py plus tests/architecture timed out and was stopped. tests/unit/scaffold/test_layout.py alone gave 2 failed, 66 passed, 4 errors. The 4 errors are WinError 5 creating the basetemp in the session scratchpad under the venv launcher (the limitation already recorded in report.md:211-213). Of the 2 failures, one is ModuleNotFoundError fcntl on Windows (trader.store import) and the other is an assertion listing two tmp* names, not from this doc commit. All are host-environment issues unrelated to this doc-only commit. Every PLAN.md and ROADMAP.md line citation (canonical .cache) and every tracked file:line citation (AGENTS.md, readme-answers.md, linux_gate.py, deploy/router/README.md, trader_release.py, deciders.toml, container_checks.py, verify_claude_bundle.py, report.md) was spot-checked against the source and matches, apart from the issues above. No secret is quoted, and scope is one new file in the phase-7 evidence area."
+ },
+ "review:p07:r2:p07-bundle-identity-r2a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/verify_claude_bundle.py",
+    "issue": "The builder now exposes the canonical tar directly as _tar_bytes, but verify_bundle (line 277) still checks canonicality with _gunzip(builder._bundle_bytes(expected, content)) != archive. On the real 250 MB artifact this runs a full level-9 deflate (about 25 s on the host) and a second inflate, only to recover bytes that _tar_bytes returns directly. It also holds extra copies in memory, and the verifier is meant to run later on the router. The result is still correct, because the gzip round trip is lossless, but the slice asked the verifier and builder to share the same tar code path.",
+    "fix": "Compare builder._tar_bytes(expected, content) != archive directly. Keep the BUNDLE_NOT_CANONICAL code and the existing re-encoding tests unchanged."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/report.md",
+    "issue": "The round 2 two-build proof evidence (the bundles and two-build-evidence.json) is kept only in the session scratchpad (p07r2/proof/), which is temporary storage for one session. It is not at a canonical shared path. The report repeats the key values inline, but the receipt file that backs them (the lock-free before and after identity and the independent gunzip hashes) is not preserved where another assistant can read it (lesson 15).",
+    "fix": "Copy two-build-evidence.json (the bundles are optional) to the canonical .cache evidence location, for example under .cache/p7-claude-provider/. Record that path and its sha256 in the round 2 section."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/report.md",
+    "issue": "The report says the 2 baseline symlink failures happen 'at fixture setup'. In fact they are reported as FAILED test-body failures (os.symlink raises WinError 1314 inside the test), not setup ERRORs. Only the wording is wrong.",
+    "fix": "Change the wording to 'FAILED in the test body (os.symlink, WinError 1314)'."
+   }
+  ],
+  "tests_rerun": "Checked out the worktree detached at 0268b3ac035680b1e01d9f039663d2177572d0fc; the a4f6a98b7..HEAD diff touches only the 5 owned files. Import origin: trader and trader_domain resolve into the review worktree's src. The exact prescribed command (the venv python.exe with --basetemp in the scratchpad) gave 2 passed, 111 errors. The cause is in the environment, not the slice: that interpreter gets PermissionError WinError 5 on any os.mkdir under %TEMP%, even a bare mkdir. Rerun with C:/Python314/python.exe, PYTHONPATH set to the worktree src plus the venv site-packages (the same setup the author recorded), and basetemp in the scratchpad: 2 failed, 111 passed. The 2 failures are the baseline test_symlink_inputs_are_refused[manifest] and [artifact] (WinError 1314). Pre-gate (pregate.py --base a4f6a98b7): PREGATE GREEN (static); affected set is tests/architecture plus the 2 deploy test modules. Reviewer mutant probes on the real builder, each restored with git checkout and the builder sha256 bc758690... re-checked: (1) tar_sha256 hashing the gzip bundle turned 6 tests RED beyond baseline, including the permanent source-mutant test and all 3 tar-identity parametrizations; (2) inventory mode back to \"0755\" turned 4 RED beyond baseline, including the AST-bound admitted-mode test and round1-file-mode-0755. Source pins in the report match the files: builder bc758690..., verifier 7df1eac3..., tests 0db5e92a... and 3e395520.... The brain_root_policy.tree_sha256 admitted set {0o444, 0o555} was confirmed at line 376. No consumer of the old tree or bundle pins exists in src, deploy, scripts or tests. No Docker, router, network or secret was used."
+ },
+ "fix:p07:r2:p07-b12-runbook-r2b": {
+  "branch": "claude/p07-b12-runbook-r2b",
+  "head_sha": "872226db0514d07e455386b07cf29056501398cf",
+  "pushed": true,
+  "files_changed": [
+   "docs/evidence/phase-7/b12-runbook-draft.md"
+  ],
+  "host_tests": "None apply because the change is doc-only (pre-gate affected set []). Self-check: confirmed that the cited anchors exist at base a4f6a98b: PARALLEL-PHASES-7-20-20261112 is at AGENTS.md:93 and its text is at readme-answers.md:1954. All edit anchors matched exactly once.",
+  "pregate": "GREEN (static). Base a4f6a98b7, HEAD 872226db0, 1 changed file, 0 .py files, PREGATE-AFFECTED []. The focused leg is empty, so no Docker leg was needed and none was run.",
+  "summary": "The MAJOR finding was valid and is fixed. Measured cause: the draft cites tracked files at base a4f6a98b, and that base already carries PARALLEL-PHASES-7-20-20261112 (AGENTS.md:93, readme-answers.md:1954). The draft did not mention it. Changes: (1) Added a row to the section (a) native-replacement table: Phase 7-20 lanes run no native job until Root releases router capacity, and Root's 5/6 work keeps priority on every shared resource. Today that means this lane may use no B12 native route, whatever the tool or selector state. (2) Revised the section (a) rules paragraph. The E2E PAPER path remains the axis of acceptance, but its off-path wait is lifted for development work. The same decision keeps router capacity with Root, gives Root's 5/6 work priority, and allows lanes at most 2 laptop Docker slots, none while a full gate runs. (3) Reworded (d) item 1. 5/6 closure now gates acceptance, close, merge-as-complete and deploy of Phase 7/B12, not development work. AGENTS.md:73-74 and 83-86 describe acceptance order only (AGENTS.md:93). The branch is checked out in another worktree (wf_b7dd4c06-4ce-5), so I used a local branch name, wf8-p07-b12-runbook-r2b, tracking origin. The push was a fast-forward to origin/claude/p07-b12-runbook-r2b (c1888dcea..872226db0). File: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_b7dd4c06-4ce-8\\docs\\evidence\\phase-7\\b12-runbook-draft.md",
+  "blockers": []
  }
 }

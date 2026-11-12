@@ -1,9 +1,9 @@
 diff --git a/src/trader_domain/portal_rows.py b/src/trader_domain/portal_rows.py
 new file mode 100644
-index 000000000..40809e801
+index 000000000..f8ab30a6c
 --- /dev/null
 +++ b/src/trader_domain/portal_rows.py
-@@ -0,0 +1,734 @@
+@@ -0,0 +1,735 @@
 +"""P17 FN0: the closed column contracts of the portal read verbs (pure L0; no I/O, no clock).
 +
 +``admin_wire.PortalReadReply`` carries generic ``Row`` tuples (``(field, Scalar)`` pairs). This
@@ -46,7 +46,7 @@ index 000000000..40809e801
 +import re
 +from collections.abc import Callable, Mapping, Sequence
 +from dataclasses import dataclass
-+from decimal import Decimal, InvalidOperation
++from decimal import Decimal
 +from enum import StrEnum
 +from types import MappingProxyType
 +from typing import Final
@@ -101,6 +101,7 @@ index 000000000..40809e801
 +_TEMPLATE_ID: Final = re.compile(r"notify\.[a-z0-9_]{1,64}\.ar")
 +"""``notify_model._TEMPLATE_ID``: a fixed template id."""
 +_LIST_SEPARATOR: Final = ","
++_PAIR: Final = 2
 +_SETTINGS_KEY_CLASS: Final = "H"
 +_CANDLE_RECORD_KIND: Final = "candle"
 +
@@ -431,10 +432,7 @@ index 000000000..40809e801
 +def _decimal_fault(value: object, sign: Sign) -> str | None:
 +    if type(value) is not str or _DECIMAL_TEXT.fullmatch(value) is None:
 +        return "is not canonical Decimal text"
-+    try:
-+        number = Decimal(value)
-+    except InvalidOperation:  # pragma: no cover - the pattern admits only Decimal text
-+        return "is not canonical Decimal text"
++    number = Decimal(value)
 +    if decimal_text(number) != value:
 +        return "is not canonical Decimal text"
 +    if sign is Sign.NON_NEGATIVE and number < 0:
@@ -504,25 +502,28 @@ index 000000000..40809e801
 +    return None
 +
 +
-+def _value_fault(value: object, column: Column) -> str | None:  # noqa: PLR0911 - one arm per kind
-+    kind = column.kind
-+    if kind is ColumnKind.TEXT:
-+        return _text_fault(value, column)
-+    if kind is ColumnKind.ENUM:
-+        return None if type(value) is str and value in column.members else "is not a member"
-+    if kind is ColumnKind.DECIMAL:
-+        return _decimal_fault(value, column.sign)
-+    if kind is ColumnKind.DECIMAL_LIST:
-+        return _list_fault(value)
-+    if kind is ColumnKind.INTEGER:
-+        return _integer_fault(value, column)
-+    if kind is ColumnKind.BOOL:
-+        return None if type(value) is bool else "is not a native bool"
-+    if kind is ColumnKind.SYMBOL:
-+        return _symbol_fault(value)
-+    if kind is ColumnKind.INSTRUMENT:
-+        return _instrument_fault(value)
-+    return _json_fault(value)
++def _enum_fault(value: object, column: Column) -> str | None:
++    return None if type(value) is str and value in column.members else "is not a member"
++
++
++def _bool_fault(value: object, _column: Column) -> str | None:
++    return None if type(value) is bool else "is not a native bool"
++
++
++_FAULTS: Final[Mapping[ColumnKind, Callable[[object, Column], str | None]]] = MappingProxyType(
++    {
++        ColumnKind.TEXT: _text_fault,
++        ColumnKind.ENUM: _enum_fault,
++        ColumnKind.DECIMAL: lambda value, column: _decimal_fault(value, column.sign),
++        ColumnKind.DECIMAL_LIST: lambda value, _column: _list_fault(value),
++        ColumnKind.INTEGER: _integer_fault,
++        ColumnKind.BOOL: _bool_fault,
++        ColumnKind.SYMBOL: lambda value, _column: _symbol_fault(value),
++        ColumnKind.INSTRUMENT: lambda value, _column: _instrument_fault(value),
++        ColumnKind.JSON: lambda value, _column: _json_fault(value),
++    }
++)
++"""One checker per column kind; every ColumnKind has exactly one."""
 +
 +
 +def _row_mapping(verb: PortalVerb, row: object) -> dict[str, object]:
@@ -530,7 +531,7 @@ index 000000000..40809e801
 +        raise PortalRowError(f"{verb.value}: a row must be a non-empty tuple of fields")
 +    fields: dict[str, object] = {}
 +    for pair in row:
-+        if type(pair) is not tuple or len(pair) != 2 or type(pair[0]) is not str:  # noqa: PLR2004
++        if type(pair) is not tuple or len(pair) != _PAIR or type(pair[0]) is not str:
 +            raise PortalRowError(f"{verb.value}: a field must be a (name, value) pair")
 +        name, value = pair
 +        if name in fields:
@@ -563,7 +564,7 @@ index 000000000..40809e801
 +            if column.required:
 +                raise PortalRowError(f"{verb.value}: the required field {column.name} is missing")
 +            continue
-+        fault = _value_fault(value, column)
++        fault = _FAULTS[column.kind](value, column)
 +        if fault is not None:
 +            raise PortalRowError(f"{verb.value}: the field {column.name} {fault}")
 +    if contract.row_check is not None:
@@ -740,10 +741,10 @@ index 000000000..40809e801
 +    )
 diff --git a/tests/unit/domain/test_portal_rows.py b/tests/unit/domain/test_portal_rows.py
 new file mode 100644
-index 000000000..8efe8fc32
+index 000000000..d929e5960
 --- /dev/null
 +++ b/tests/unit/domain/test_portal_rows.py
-@@ -0,0 +1,608 @@
+@@ -0,0 +1,612 @@
 +"""P17 FN0: the closed row contracts of the portal read verbs (trader_domain.portal_rows).
 +
 +Every control is a function of the module under test: it runs once on the real
@@ -1352,9 +1353,13 @@ index 000000000..8efe8fc32
 +    row = portal_rows.notify_row(EventKind.LARGE_PROFIT, fields)
 +    assert "net_pnl" not in dict(row)
 +    portal_rows.validate_rows(PortalVerb.NOTIFY_LIST, (row,))
-diff --git a/tmpij7u37g1 b/tmpij7u37g1
++
++
++def test_every_column_kind_has_one_checker() -> None:
++    assert set(portal_rows._FAULTS) == set(portal_rows.ColumnKind)
+diff --git a/tmpo1z7s35f b/tmpo1z7s35f
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpmm5ubm2x b/tmpmm5ubm2x
+diff --git a/tmpy5_voyjs b/tmpy5_voyjs
 new file mode 100644
 index 000000000..e69de29bb

@@ -884,5 +884,121 @@
    }
   ],
   "tests_rerun": "The import-origin proof points into the reviewed worktree (src\\trader\\__init__.py), and HEAD is e9dde608f. tests/unit/lab/test_epochs.py and tests/unit/lab/test_universe.py: 50 passed. The full command with tests/architecture: 6 failed, 1163 passed, 130 errors in 648 s. That is the same set the author recorded. The failures name the base package trader.labdata (present at base 8d87c81), positions/manager.py PLN-5, venue_static, and Windows basetemp errors; none names epochs.py. pregate.py --base 8d87c81: PREGATE GREEN (static), with affected set [tests/architecture, tests/unit/lab/test_epochs.py]. The receipt-backed focused leg on a detached worktree was not run (no Docker, per the task). The tree stayed clean."
+ },
+ "review:p12:r2:p12-importer-r2b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/labdata/importer.py",
+    "issue": "A chunk-encoding refusal escapes as a raw, untyped ValueError instead of ImportRefusedError. `_chunk` wraps only `BarChunk(...)` construction. `chunk.canonical_bytes()` (line 385) is outside every try, and it raises ValueError when a candle value is off the target ChunkSpec's price/quantity/quote scale or overflows int64 (`bar_chunk._scaled`). The same holds for its header-size bound and for `ImportRecord`/`ManifestFile` construction (lines 388-404). Measured with a probe that reuses the test rig with the target price_scale set to Decimal('7'): `UNTYPED ValueError candle value is off its explicit scale or exceeds signed int64`. Sink and discard stayed empty, so nothing is written or deleted. This breaks the slice's typed-refusal contract ('Refusals raise ImportRefusedError with a RefusalReason'). A caller or run() loop that classifies refusals gets an unclassified exception for a realistic condition: a wrong per-symbol scale in target_for. No test covers it.",
+    "fix": "Bring `raw = chunk.canonical_bytes()` (and the ImportRecord/ManifestFile construction) under the ROWS_INVALID refusal. For example, compute `raw` inside `_chunk`'s try block, or wrap those lines in `try: ... except ValueError: raise ImportRefusedError(RefusalReason.ROWS_INVALID, path) from None`. Add a test with a target whose price_scale the synthetic rows do not fit. It must assert ImportRefusedError(ROWS_INVALID), an empty sink and no discard."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/importer.py",
+    "issue": "The importer re-implements `BarChunk.digest()` and `BarChunk.compressed()` (hashlib.sha256(raw) and zlib.compress(raw, DEFAULT_COMPRESSION_LEVEL)) instead of calling the domain API. The result is equivalent today, which the test proves with `chunk.compressed() == stored`, but the two can drift if bar_chunk changes its storage encoding.",
+    "fix": "Call `chunk.canonical_bytes()` once, then compute the digest and compressed bytes from it. Alternatively, keep the duplication but add a short comment that it avoids encoding twice. The round-trip test already pins equivalence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_importer.py",
+    "issue": "Two ZIP_MEMBER_UNSUPPORTED branches have no test: the encrypted-flag member (flag_bits & 0x1) and a directory member. Only the unsupported-compression branch (BZIP2) is exercised, so a mutant that drops the encryption or is_dir check stays GREEN. The ZIP_INVALID size-mismatch branch (`len(body) != member.file_size`) is also untested.",
+    "fix": "Add an in-memory zip whose member has flag_bits |= 0x1, or patch the ZipInfo before writestr, and assert ZIP_MEMBER_UNSUPPORTED. Optionally add a member whose central-directory file_size is falsified, expecting ZIP_INVALID or CSV_OVER_CAP."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/importer.py",
+    "issue": "`read_single_csv` splits with `str.splitlines(keepends=True)`, which also breaks lines on \\x0b, \\x0c, \\x1c-\\x1e, \\x85 and  / . A CSV field holding one of these would be handed to the injected csv-based parser as extra physical lines. The parser should then refuse the file, but the line boundaries differ from csv/newline semantics. This is not a correctness hole for the documented numeric columns.",
+    "fix": "Split only on \\n (keeping \\r\\n intact), for example with `text.split('\\n')` while keeping the ends, or with `io.StringIO(text, newline='')`. Alternatively, document why splitlines is acceptable."
+   }
+  ],
+  "tests_rerun": "The import-origin proof points into the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_fa724d37-ce8-10\\src\\trader\\__init__.py), and HEAD is 7a3fba53e as expected.\n\ntests/unit/lab/test_importer.py and tests/unit/lab/test_import_plan.py: 62 passed.\n\nThe full requested command, with tests/architecture included, ended with 7 failed, 1174 passed and 130 errors. A rerun of tests/architecture with -rfE gave the same 7 failed and 130 errors, with 1112 passed. I traced the failures and errors to causes outside this diff; I did not rerun them on the base commit to confirm:\n- All 130 errors are Windows PermissionError [WinError 5] on the scratchpad basetemp, an environment issue.\n- The 7 failures:\n  - fcntl is missing on Windows, in store/writer_lock.py.\n  - positions/manager.py PLN-5.\n  - venue_static read_day.\n  - The sb/P5/P10 frontier tests, two of which name only the package `trader.labdata` (its __init__ was already on the base 8d87c81bc).\n\nNone of the failure messages name labdata.importer.\n\nPre-gate with --base 8d87c81bc: GREEN (static). Its affected set is tests/architecture plus tests/unit/lab/test_importer.py.\n\nThe off-scale probe raised an untyped ValueError, as described in the MAJOR finding. Probe script: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/probe/probe_scale.py.\n\nMutation coverage was checked by reading the tests, not by running mutants: skip checksum, accept a stray file, fetch outside the plan, cap check after write and delete before verify are each asserted by a log, sink or discard oracle that a mutant would turn RED."
+ },
+ "review:p12:r2:p12-cost-table-r2c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "src/trader/labdata/cost_table.py",
+    "issue": "The import contract AR-P-12-LABDATA is BROKEN on the real tree. lint-imports --contract AR-P-12-LABDATA reports 'trader.labdata is not allowed to import urllib' through the chain cost_table (l.51) -> trader_domain.learn_records -> brain_outputs -> brain_wire (brain_wire.py:62 `from urllib.parse import urlsplit`). tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract FAILS with 'Contracts: 33 kept, 1 broken'. Removing the direct learn_records import (line 51) does not fix it: trader_domain.cost_model itself imports learn_records (cost_model.py:31), and allow_indirect_imports is False. So any trader.labdata module that consumes CostTableRow breaks the contract. The slice cannot merge in this package as the code stands. The author's summary admits this.",
+    "fix": "Do not weaken the contract silently. Pick one route and take it through the shared-infrastructure process (a HANDOFF notice, the owner of the file, and a numbered lesson where one applies): (a) remove the urllib.parse dependency from the L0 chain (brain_wire.urlsplit is another owner's file), or (b) narrow the AR-P-12 forbidden entry from urllib to the network submodules (urllib.request/urllib.error/urllib3), updating P12_LABDATA_FORBIDDEN, pyproject.toml and test_labdata_contract_is_own_l0_only... together. After that, rerun tests/architecture and confirm test_the_real_tree_keeps_every_contract is GREEN. Until then the branch is RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture",
+    "issue": "The requested host run of tests/architecture ended with 8 failed and 130 errors (749 s). The errors I checked are WinError 5 PermissionError on the --basetemp directory at fixture setup, which is a host environment problem and not caused by the branch. Other failures (test_phase_5_trade_face_frontier..., test_phase_10_contracts_pin..., venue_static, plans_static, ctl_risk_scope) were not compared against the base 8d87c81, so I cannot say whether they come from the branch. Some lint-imports-based tests may be failing because of the same AR-P-12 break.",
+    "fix": "After fixing the BLOCKING item, rerun tests/architecture from a clean detached worktree with a fresh basetemp, or as the pre-gate focused leg with a receipt. Compare any remaining failure with the base before calling it inherited."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/cost_table.py",
+    "issue": "Source rank works per row, not per component. If only recorder depth reaches min_samples, the result is a RECORDED_BOOK row with spread_p50/p90 None, even when archive bookTicker spreads are known for the same bucket. Known spread information is dropped, and later costing may go UNKNOWN or fall back. The rank also comes from CostSource declaration order, because the sim-fidelity section 3 document is not in .cache/p12-design/sim-fidelity. The author says so, but the plan item 'the source rank of sim-fidelity section 3' is not verified against its source.",
+    "fix": "Record in the docstring and in HANDOFF that the rank is whole-row by design (no mixing), or allow a documented per-component fallback. Name the missing sim-fidelity section 3 as an open plan reference instead of citing it in the test comment."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/cost_table.py",
+    "issue": "build_cost_row accepts any TercilePrior and does not check that it is the epoch's own tercile: TercileTable.prior_for(epoch_id) exists but is not enforced. A caller can attach the HIGH-liquidity prior to a LOW-liquidity instrument, which understates its cost. _selected also raises ValueError for any sample outside the epoch's listed interval, even one that lies outside the window or bucket anyway. One stray archive record can abort the whole row build instead of being left out.",
+    "fix": "Have build_cost_row take the TercileTable plus the epoch, or check that prior membership matches spec.epoch.epoch_id. Decide whether out-of-listing samples are refused only when they would be selected, and test that choice."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_cost_table.py",
+    "issue": "The LIVE-capture goldens (4.27/8.31, 3.39/7.76, 1.80/5.76) are only passed through as prior inputs and read back unchanged. No test derives them from data with the builder. The 568 split test uses synthetic 30/20/10 spreads. The goldens do match probe_costs.out.json, and the 189/189/190 split matches it too. The claim that all six mutants go RED rests only on my reasoning (future sample changes p90 to 10, swap is refused by the CostTableRow validator, unlabelled proxy is refused, a dropped band is caught by the grid literal and the length check), because the branch keeps no mutant record.",
+    "fix": "Optionally add a test that runs build_tercile_priors on the probe's per-symbol spread rows, if they can be embedded as literals. Record the mutant runs (each mutant and the test that went RED) in the PR/HANDOFF evidence."
+   }
+  ],
+  "tests_rerun": "The import-origin proof printed C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_fa724d37-ce8-11\\src\\trader\\__init__.py. The full host run of tests/unit/lab/test_cost_table.py, tests/unit/lab/test_cost.py and tests/architecture gave 8 failed, 1148 passed, 130 errors in 749 s. The errors were basetemp WinError 5 on the host. The failures include test_the_real_tree_keeps_every_contract, which was RED because AR-P-12-LABDATA is BROKEN (cost_table -> learn_records -> brain_outputs -> brain_wire -> urllib). A focused rerun gave 37 passed (all cost_table and cost tests GREEN), 1 failed (real-tree contract) and 1 env error. lint-imports --contract AR-P-12-LABDATA: BROKEN. Pre-gate with --base 8d87c81: GREEN (static), affected set [tests/architecture, tests/unit/lab/test_cost_table.py]."
+ },
+ "review:p12:r2:p12-fill-model-r2a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/fill_model.py",
+    "issue": "In _stop_profile (lines ~900-926), when a take-profit partially fills by Rule A in one bar (as a maker at the limit) and the stop then triggers in a later bar, both fills are returned in ONE ProfileOutcome built from stop_slot (OrderKind.STOP_MARKET, Liquidity.TAKER, reason 'STOP'). The maker take-profit fill is then audited as taker. Measured probe (LONG 500, stop 98.00, TP 102.00, synthetic bars): BASE fills = [102.00 x 100.00 from bar 60000, 97.960800 x 400.00 from bar 120000], and fill_path(BASE) = 'FM2/T0/STOP_MARKET/BASE/TAKER'. So fill_audit_record(result, BASE, 0, ...) writes the maker take-profit fill with a STOP_MARKET/TAKER fill_path. This is the M12-07 class of fault (wrong maker/taker on a fill, which drives fees downstream) and gives false FillAudit provenance. The reverse case is the same: target_slot 'PARTIAL' only ever labels TP fills, but a mixed outcome cannot be told apart. No test covers a partial take-profit followed by a stop.",
+    "fix": "Carry order kind and liquidity per Fill, or return separate outcomes/legs for the take-profit and the stop, and build fill_path per fill in fill_audit_record. Add a golden test: a partial TP followed by a stop must audit fill 0 as TAKE_PROFIT/MAKER and fill 1 as STOP_MARKET/TAKER. Add a mutant that collapses the two kinds; it must turn the test RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/fill_model.py",
+    "issue": "The STRESS stop-exit provenance does not match its price. In _stop_level, STRESS takes the next live bar's open, but taker_fill still sets source_event_ref and match_ns from the trigger bar. Measured: on the BTCUSDT 2020-03-12 6020 stop, the STRESS reference_price 6009.67 is the 12:01 open, yet source_event_ref = bar 12:00 and match_ns = 12:00:03.000. The audit row therefore records a fill time earlier than the moment its price became observable, and names a bar that does not contain the price level. This is adverse-only, so it is not exploitable, but a BT11 look-ahead or audit consistency check would flag it. The existing test asserts only BASE's source_event_ref.",
+    "fix": "When STRESS takes the next-bar open as the level, set source_event_ref to that bar and match_ns to no earlier than its open (plus L_algo). Assert both STRESS fields in the 6020 golden."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/fill_model.py",
+    "issue": "_rejected_stop sends the reduce-only MARKET at active + L_dec + L_order. The -2021 reject has to travel back to the engine first (the ack leg), so the follow-up is modelled one L_ack too early. PLAN 4.4 does not state the exact timing, so this is a modelling choice that is not documented. The window test also counts any mark bar that overlaps [entry fill, active] as already crossed, including price action inside the entry bar from before the fill instant. That is conservative but undocumented.",
+    "fix": "Either include L_ack before the reduce-only MARKET, or record the chosen convention in the docstring and the plan evidence. Also document the T0 approximation that the whole entry bar counts toward the window check."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_fill_model.py",
+    "issue": "test_stress_rejects_at_least_whenever_base_rejects never asserts that any BASE reject occurred inside its loop. If the window logic changed so that no reject happens, the test would pass vacuously. Coverage is currently provided by test_immediate_trigger_inside_the_window_rejects_then_reduce_only_market. Separately, for the BUY entry, test_stress_pnl_never_exceeds_base_pnl checks only the entry price ordering.",
+    "fix": "Count the BASE rejects in the loop and assert the count is at least 1, as the other property test does with closed >= 16."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture",
+    "issue": "The host run of tests/architecture on Windows ends with 6 failed and 130 errors (tests/unit/lab/test_fill_model.py: 25 passed; the pre-gate is GREEN static with affected set [tests/architecture, tests/unit/lab/test_fill_model.py]). Every failure points at files this diff does not touch: PLN-5 in src/trader/positions/manager.py, AR-SB-03 for the packages trader.labdata and trader.positions, VEN-1 in archive_paths.py and market_render_observe.py, plus the Windows 'No module named fcntl' errors. They are not caused by this slice, but the architecture leg is not GREEN on this host. The focused Linux leg with a receipt is still required.",
+    "fix": "Run the printed focused leg (run_with_receipt.py, leg A, from a detached worktree) on Linux. Record whether these architecture failures are already present on main."
+   }
+  ],
+  "tests_rerun": "The import origin points into the review worktree. tests/unit/lab/test_fill_model.py: 25 passed. tests/unit/lab/test_fill_model.py plus tests/architecture together on the Windows host: 6 failed, 1138 passed, 130 errors. All failures are in src/trader files outside the diff, plus fcntl errors that come from the Windows host. Pre-gate against base 8d87c81bc: GREEN (static), affected set [tests/architecture, tests/unit/lab/test_fill_model.py]. Probes run from the scratchpad confirmed the take-profit/stop liquidity mislabel and the STRESS source_event_ref/match_ns mismatch."
+ },
+ "fix:p12:r2:p12-cost-table-r2c": {
+  "branch": "claude/p12-cost-table-r2c",
+  "head_sha": "38a9fcdf0006a31b4d85e9623a346e8bffeac5ef",
+  "pushed": false,
+  "files_changed": [],
+  "host_tests": "Import origin checked: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_fa724d37-ce8-14\\src\\trader\\__init__.py. I ran tests/architecture/test_import_contracts.py, tests/unit/lab/test_cost_table.py and tests/unit/lab/test_cost.py on 38a9fcdf0: RED, 3 failed, 175 passed, 99 errors in 83.38s. The 3 failures are test_the_real_tree_keeps_every_contract, test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier. The 99 errors are a host problem in test setup: PermissionError WinError 5 on the --basetemp directory inside the scratchpad. They are not product failures. lint-imports --contract AR-P-12-LABDATA reports 0 kept, 1 broken. The broken chain is trader.labdata.cost_table (l.51) -> trader_domain.learn_records -> brain_outputs (l.27) -> brain_wire (l.84) -> urllib (brain_wire.py l.62). This is host evidence only. I did not analyse the phase_5 and phase_10 failures further. The branch changes only cost_table.py and test_cost_table.py against base 8d87c81bc, so either the new module causes them or they were already failing; I did not measure which.",
+  "pregate": "not run: I made no fix commit because the work is blocked; the tree is unchanged at 38a9fcdf0.",
+  "summary": "The BLOCKING finding is correct and still stands; the branch remains RED. No commit and no push. The measured cause is the chain trader.labdata.cost_table -> trader_domain.learn_records -> brain_outputs -> brain_wire -> urllib (from urllib.parse import urlsplit, brain_wire.py:62), with allow_indirect_imports False. The fix cannot stay inside this slice's files. The slice has to return trader_domain.cost_model.CostTableRow, and cost_model.py:31 imports learn_records itself. So removing cost_table.py:51 still leaves the same urllib chain through cost_model, and any trader.labdata module that consumes CostTableRow breaks AR-P-12. Both repair routes the reviewer gave need files this slice may not edit. Route (a) changes src/trader_domain/brain_wire.py, which another owner holds on 12 open Codex branches (open_branch_files.txt). Route (b) changes P12_LABDATA_FORBIDDEN in tests/architecture/rules/contracts.py, which is shared infrastructure and is also changed on codex/p5-native-async-publication and codex/p11-position-management. It also changes pyproject.toml, which my task rules forbid and which many open branches change, and tests/architecture/test_import_contracts.py, which is on codex/p11-position-management. Under task rule 3 and PARALLEL WORK LAW items 1 and 4, I stopped and report this as a blocker. I did not weaken the contract. Note: the local branch alias is p12-cost-table-r2c-fix, which tracks origin/claude/p12-cost-table-r2c, because claude/p12-cost-table-r2c is already checked out in worktree wf_fa724d37-ce8-7.",
+  "blockers": [
+   "AR-P-12-LABDATA is broken by an indirect import that this slice's own files cannot remove. The chain is cost_table -> learn_records (or cost_model.py:31) -> brain_outputs -> brain_wire.py:62 urllib.parse. A fix needs either (a) brain_wire.py to drop urllib.parse.urlsplit, which another owner holds on 12 open Codex branches, or (b) P12_LABDATA_FORBIDDEN, pyproject.toml and test_import_contracts.py to narrow 'urllib' to urllib.request/urllib.error/urllib3. Those are shared or forbidden files, also changed on codex/p11-position-management and codex/p5-native-async-publication. The coordinator must pick a route and post a HANDOFF notice to the file owner (Codex) before any edit.",
+   "test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier also fail on 38a9fcdf0. I did not measure whether the new trader.labdata.cost_table module causes them (for example, a frontier list in contracts.py that has to name it) or whether they already fail at base 8d87c81bc. The next step is to run both tests at base 8d87c81bc and compare.",
+   "99 setup errors are a Windows host --basetemp PermissionError (WinError 5) in the scratchpad. For clean host evidence, rerun with a fresh basetemp path."
+  ]
  }
 }

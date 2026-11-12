@@ -1,0 +1,214 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/fill_model.py b/src/trader_domain/fill_model.py
+index c0eb84e5a..003b801e5 100644
+--- a/src/trader_domain/fill_model.py
++++ b/src/trader_domain/fill_model.py
+@@ -258,10 +258,20 @@ class Fill:
+     """M_arr: the venue level before costs (bar open, print, limit or stop level)."""
+     source_event_ref: str
+     low_liquidity: bool
++    order_kind: OrderKind
++    """The order leg of this fill: one outcome can hold a maker take-profit and a stop."""
++    liquidity: Liquidity
++    """Maker or taker of this fill, which drives its fee downstream."""
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+ class ProfileOutcome:
++    """One profile's outcome; order_kind and liquidity name the leg that ended it.
++
++    Each Fill carries its own leg: a partial take-profit followed by a stop holds a MAKER
++    TAKE_PROFIT fill and a TAKER STOP_MARKET fill under one STOP_MARKET outcome.
++    """
++
+     profile: Profile
+     order_kind: OrderKind
+     liquidity: Liquidity
+@@ -292,11 +302,12 @@ class FillResult:
+     def outcome(self, profile: Profile) -> ProfileOutcome:
+         return self.base if profile is Profile.BASE else self.stress
+ 
+-    def fill_path(self, profile: Profile) -> str:
+-        outcome = self.outcome(profile)
++    def fill_path(self, profile: Profile, index: int) -> str:
++        """Provenance of one fill: its own order leg and liquidity, not the outcome's."""
++        fill = self.outcome(profile).fills[index]
+         return (
+-            f"FM2/{self.tier.value}/{outcome.order_kind.value}/{profile.value}"
+-            f"/{outcome.liquidity.value}"
++            f"FM2/{self.tier.value}/{fill.order_kind.value}/{profile.value}"
++            f"/{fill.liquidity.value}"
+         )
+ 
+ 
+@@ -465,6 +476,8 @@ def marketable_entry_t0(
+             reference_price=level,
+             source_event_ref=_bar_ref(found),
+             low_liquidity=low,
++            order_kind=slot.kind,
++            liquidity=slot.liquidity,
+         )
+         outcomes[profile] = slot.outcome("FILLED", (fill,))
+     return FillResult(
+@@ -561,6 +574,8 @@ def marketable_entry_t1(
+             reference_price=level,
+             source_event_ref=f"agg:{hit.key.symbol}:{hit.trade_id}",
+             low_liquidity=low,
++            order_kind=slot.kind,
++            liquidity=slot.liquidity,
+         )
+         outcomes[profile] = slot.outcome("FILLED", (fill,))
+     symbol = stream[0].key.symbol if stream else (bars[0].symbol if bars else "")
+@@ -577,6 +592,7 @@ def marketable_entry_t1(
+ 
+ @dataclass(frozen=True, slots=True)
+ class _RuleA:
++    kind: OrderKind
+     side: Side
+     limit: Decimal
+     tick: Decimal
+@@ -605,6 +621,8 @@ class _RuleA:
+             reference_price=self.limit,
+             source_event_ref=_bar_ref(bar),
+             low_liquidity=False,
++            order_kind=self.kind,
++            liquidity=Liquidity.MAKER,
+         )
+ 
+ 
+@@ -704,6 +722,7 @@ def resting_limit_t0(
+             bars,
+             listing,
+             _RuleA(
++                kind,
+                 order.side,
+                 order.limit_price,
+                 order.tick_size,
+@@ -809,7 +828,13 @@ class _StopRun:
+         return None
+ 
+     def taker_fill(
+-        self, bar: CandleData, level: Decimal, multiplier: int, match_ns: int, quantity: Decimal
++        self,
++        kind: OrderKind,
++        bar: CandleData,
++        level: Decimal,
++        multiplier: int,
++        match_ns: int,
++        quantity: Decimal,
+     ) -> Fill:
+         low = _low_liquidity(quantity, level, bar, self.policy.max_participation)
+         return Fill(
+@@ -819,6 +844,8 @@ class _StopRun:
+             reference_price=level,
+             source_event_ref=_bar_ref(bar),
+             low_liquidity=low,
++            order_kind=kind,
++            liquidity=Liquidity.TAKER,
+         )
+ 
+ 
+@@ -841,7 +868,9 @@ def _rejected_stop(run: _StopRun, profile: Profile, active: int, base: _Exit | N
+     if base is not None and base.level is not None:
+         level = _worse(run.protection.exit_side(), level, base.level)
+     multiplier = 2 if profile is Profile.STRESS else 1
+-    fill = run.taker_fill(bar, level, multiplier, _bar_ns(bar)[0], run.protection.quantity)
++    fill = run.taker_fill(
++        slot.kind, bar, level, multiplier, _bar_ns(bar)[0], run.protection.quantity
++    )
+     return _Exit(slot.outcome("FILLED", (fill,), "STOP_WOULD_TRIGGER", STOP_WOULD_TRIGGER), level)
+ 
+ 
+@@ -891,6 +920,7 @@ def _stop_profile(run: _StopRun, profile: Profile, base: _Exit | None) -> _Exit:
+     rule = None
+     if protection.take_profit is not None:
+         rule = _RuleA(
++            OrderKind.TAKE_PROFIT,
+             protection.exit_side(),
+             protection.take_profit,
+             protection.tick_size,
+@@ -912,7 +942,9 @@ def _stop_profile(run: _StopRun, profile: Profile, base: _Exit | None) -> _Exit:
+             fill_bar = run.contract[live]
+             match_ns = max(_bar_ns(fill_bar)[0], active) + budget.algo_ns
+             multiplier = 2 if profile is Profile.STRESS else 1
+-            fills.append(run.taker_fill(fill_bar, level, multiplier, match_ns, remaining))
++            fills.append(
++                run.taker_fill(stop_slot.kind, fill_bar, level, multiplier, match_ns, remaining)
++            )
+             return _Exit(stop_slot.outcome("FILLED", tuple(fills), "STOP"), level)
+         fill = None if rule is None else rule.fill(bar, remaining, active)
+         if fill is not None:
+@@ -1003,6 +1035,6 @@ def fill_audit_record(
+         match_ns=fill.match_ns,
+         price=fill.price,
+         quantity=fill.quantity,
+-        fill_path=result.fill_path(profile),
++        fill_path=result.fill_path(profile, index),
+         source_event_ref=fill.source_event_ref,
+     )
+diff --git a/tests/unit/lab/test_fill_model.py b/tests/unit/lab/test_fill_model.py
+index f47522234..6047ed350 100644
+--- a/tests/unit/lab/test_fill_model.py
++++ b/tests/unit/lab/test_fill_model.py
+@@ -351,6 +351,55 @@ def test_take_profit_is_rule_a_maker_at_the_limit_and_a_touch_never_fills() -> N
+     assert result.stress.fills[0].source_event_ref == f"bar:TRADE:1m:BTCUSDT:{3 * MIN_MS}"
+ 
+ 
++def test_partial_take_profit_then_stop_audits_each_fill_with_its_own_leg() -> None:
++    """A maker take-profit fill kept under a later stop outcome keeps TAKE_PROFIT/MAKER."""
++    one_through = (
++        ("101.00", "102.01", "100.50", "101.50"),
++        ("101.00", "102.00", "100.50", "101.50"),
++    )
++    crossed = (("99.00", "99.50", "97.00", "97.50"), ("99.00", "99.50", "97.00", "97.50"))
++    contract, marks = _small_series([(FLAT, FLAT), one_through, crossed, (FLAT, FLAT)])
++    protection = Protection(
++        direction=PositionDirection.LONG,
++        quantity=D("500"),
++        entry_fill_ns=_ns(10_000),
++        stop_price=D("98.00"),
++        take_profit=D("102.00"),
++        tick_size=D("0.01"),
++    )
++    result = _protect(protection, trades=contract, marks=marks)
++    assert result.base.status == "FILLED"
++    assert result.base.order_kind is OrderKind.STOP_MARKET
++    target, stop = result.base.fills
++    # Rule A BASE: one tick through 102.00 fills 0.10 x volume 1000 = 100 at the limit.
++    assert (target.price, target.quantity) == (D("102.00"), D("100.00"))
++    assert (target.order_kind, target.liquidity) == (OrderKind.TAKE_PROFIT, Liquidity.MAKER)
++    assert target.source_event_ref == f"bar:TRADE:1m:BTCUSDT:{MIN_MS}"
++    # The rest stops at min(S_c 98.00, open 99.00) less 4 bps.
++    assert (stop.price, stop.quantity) == (D("98.00") * D("0.9996"), D("400.00"))
++    assert stop.price == D("97.960800")
++    assert (stop.order_kind, stop.liquidity) == (OrderKind.STOP_MARKET, Liquidity.TAKER)
++    assert stop.source_event_ref == f"bar:TRADE:1m:BTCUSDT:{2 * MIN_MS}"
++    # STRESS needs two ticks through: no take-profit, the whole quantity stops.
++    (stress,) = result.stress.fills
++    assert (stress.order_kind, stress.liquidity) == (OrderKind.STOP_MARKET, Liquidity.TAKER)
++    assert stress.quantity == D("500")
++    job = make_job()
++    identity = AuditIdentity(
++        key=KEY,
++        context=job.context,
++        experiment_ref=job.experiment.experiment_ref,
++        trial_ref=job.trial_ref,
++        trade_ref="trade-1",
++        order_ref="order-1",
++    )
++    paths = [
++        fill_audit_record(result, Profile.BASE, i, identity=identity, sequence=i).fill_path
++        for i in (0, 1)
++    ]
++    assert paths == ["FM2/T0/TAKE_PROFIT/BASE/MAKER", "FM2/T0/STOP_MARKET/BASE/TAKER"]
++
++
+ def test_stop_on_dead_bar_fills_at_the_next_live_open() -> None:
+     contract, marks = _small_series(
+         [
+diff --git a/tmp__49wni4 b/tmp__49wni4
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpop_2e_9d b/tmpop_2e_9d
+new file mode 100644
+index 000000000..e69de29bb

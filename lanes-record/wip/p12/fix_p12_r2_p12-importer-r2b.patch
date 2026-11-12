@@ -1,0 +1,79 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/labdata/importer.py b/src/trader/labdata/importer.py
+index 9957b97d5..e7575822c 100644
+--- a/src/trader/labdata/importer.py
++++ b/src/trader/labdata/importer.py
+@@ -382,26 +382,30 @@ class ArchiveImporter:
+         except ValueError:
+             raise ImportRefusedError(RefusalReason.ROWS_INVALID, path) from None
+         chunk = _chunk(events, target, path)
+-        raw = chunk.canonical_bytes()
+-        digest = hashlib.sha256(raw).hexdigest()
+-        stored = zlib.compress(raw, DEFAULT_COMPRESSION_LEVEL)
+-        record = ImportRecord(
+-            plan_hash=self._approved.plan_hash,
+-            relative_path=checked.relative_path,
+-            last_modified_ms=checked.last_modified_ms,
+-            disk_kind=target.disk_kind,
+-            manifest_file=ManifestFile(
+-                name=checked.relative_path,
+-                sha256=source_sha256,
+-                size_bytes=checked.size_bytes,
+-                epoch_ids=(target.spec.epoch_id,),
+-                start_ns=chunk.bars[0].open_time_ms * NS_PER_MS,
+-                end_ns=(chunk.bars[-1].close_time_ms + 1) * NS_PER_MS,
+-            ),
+-            chunk_digest=digest,
+-            chunk_stored_bytes=len(stored),
+-            row_count=len(chunk.bars),
+-        )
++        # A value off the target scale or past int64 fails at encoding; it is a rows refusal too.
++        try:
++            raw = chunk.canonical_bytes()
++            digest = hashlib.sha256(raw).hexdigest()
++            stored = zlib.compress(raw, DEFAULT_COMPRESSION_LEVEL)
++            record = ImportRecord(
++                plan_hash=self._approved.plan_hash,
++                relative_path=checked.relative_path,
++                last_modified_ms=checked.last_modified_ms,
++                disk_kind=target.disk_kind,
++                manifest_file=ManifestFile(
++                    name=checked.relative_path,
++                    sha256=source_sha256,
++                    size_bytes=checked.size_bytes,
++                    epoch_ids=(target.spec.epoch_id,),
++                    start_ns=chunk.bars[0].open_time_ms * NS_PER_MS,
++                    end_ns=(chunk.bars[-1].close_time_ms + 1) * NS_PER_MS,
++                ),
++                chunk_digest=digest,
++                chunk_stored_bytes=len(stored),
++                row_count=len(chunk.bars),
++            )
++        except ValueError:
++            raise ImportRefusedError(RefusalReason.ROWS_INVALID, path) from None
+         self._check_disk(target, len(stored), path)
+         self._ports.sink.put_chunk(digest, stored)
+         self._ports.sink.append_record(record)
+diff --git a/tests/unit/lab/test_importer.py b/tests/unit/lab/test_importer.py
+index a91175fcd..9222faac3 100644
+--- a/tests/unit/lab/test_importer.py
++++ b/tests/unit/lab/test_importer.py
+@@ -498,6 +498,12 @@ def test_empty_parser_result_is_refused() -> None:
+     _refused(_rig(parser=lambda _file, _lines: ()), RefusalReason.ROWS_INVALID)
+ 
+ 
++@pytest.mark.parametrize("scale", [Decimal(7), Decimal(1000)])
++def test_rows_off_the_target_price_scale_are_a_typed_rows_refusal(scale: Decimal) -> None:
++    spec = _spec().model_copy(update={"price_scale": scale})
++    _refused(_rig(target=ImportTarget(spec=spec, disk_kind=KIND)), RefusalReason.ROWS_INVALID)
++
++
+ def test_untyped_target_is_refused() -> None:
+     _refused(_rig(target={"spec": _spec(), "disk_kind": KIND}), RefusalReason.TARGET_INVALID)
+ 
+diff --git a/tmp06ud4d5s b/tmp06ud4d5s
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpxy_d_o00 b/tmpxy_d_o00
+new file mode 100644
+index 000000000..e69de29bb

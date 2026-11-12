@@ -807,6 +807,36 @@
   ],
   "tests_rerun": "Import origin: trader.__file__ resolves to the review worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-10\\src\\trader\\__init__.py). Focused host run of test_review_v1.py, test_manage_vocab.py, test_manage_eval.py and test_review_due.py: 245 passed. Pre-gate against base 8f1bd405e: GREEN (static); affected set is tests/architecture plus tests/unit/position/test_review_v1.py. Host run of tests/architecture on Windows: 7 failed, 130 errors, 1112 passed. The failures I inspected (import-contract frontier tests failing on 'trader.labdata') and the PermissionError setup errors are Windows host-environment issues; none mention manage_review, and the diff touches only the two new files. The receipted Linux focused leg was not run (no Docker in this review). Probe: PackedPosition(0, 'LONG', Decimal('98')) with a TIGHTEN_STOP at '90' returned a ValidatedReview instead of WIDENING."
  },
+ "review:p11:r2:p11-entry-profile-r2c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_entry.py",
+    "issue": "An entry decision with an empty take_profits tuple (reachable via model_copy, as the tests do for other cases) is accepted. The probe returned an ExitProfile with take_profits=(). DecisionV1's own validator requires 1 to 3 TPs for an entry (brain_outputs.py:965), so this is a value the entry contract never produces and should be refused, not silently accepted. ExitProfile allowing () does not make it a valid entry.",
+    "fix": "Either add an explicit EntryRefusal (e.g. NO_TAKE_PROFITS) with a test and healthy control, or state in the docstring that a TP-less ladder is intentionally accepted."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_entry_profile.py",
+    "issue": "The PRICE_MISSING branch for a take-profit with price \"\" is never exercised; only the empty stop is tested (line 184). If the mutant removes `any(target is None ...)` at manage_entry.py:168, Decimal(\"\") raises InvalidOperation later, and no test catches it. The probe confirmed that TakeProfit(price=\"\") is constructible and that the current code returns PRICE_MISSING. test_a_missing_stop_price_is_refused and test_a_take_profit_below_the_fill_of_a_long_is_refused also have no healthy control one step away inside the test, unlike the other refusal tests.",
+    "fix": "Add a TP price \"\" case asserting PRICE_MISSING, and add a one-step-away healthy control to the two refusal tests that lack one."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_entry_profile.py",
+    "issue": "The module docstring (line 8) and the test name test_decide_manage_holds_at_the_fill_instant still say decide_manage HOLDs with no step at the fill instant. The test body correctly asserts a single ADD_TRAIL step on a fresh start_state, which is the measured manage_eval behaviour, so the docstring and name contradict the assertion.",
+    "fix": "Reword the docstring and rename the test, e.g. 'only the exchange trail is added at the fill instant; HOLD once it is placed or with exchange_trail=False'."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_entry.py",
+    "issue": "Plan OP15 (PLAN.md line 1933) lists 'the invalidation predicates (locked, tighten only)' as part of the profile fixed at entry. ExitProfile has no such field, and the slice may not edit manage_vocab, so this module does not carry the decision's invalidation. The gap is not recorded anywhere in the module docstring.",
+    "fix": "Record in the docstring or HANDOFF that the invalidation predicates are carried elsewhere (or by a later slice), so OP15 is not claimed complete through this module alone."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader and trader_domain both resolve into the review worktree (.claude/worktrees/wf_4816961f-339-11/src). Host pytest on test_entry_profile.py, test_manage_params.py and test_manage_eval.py: 174 passed in 21.27s. Pre-gate with --base 8f1bd405e: GREEN (static), affected set tests/architecture plus tests/unit/position/test_entry_profile.py. Host tests/architecture: 6 failed, 1113 passed, 130 errors. The 130 errors are host basetemp/tmp_path PermissionErrors. Every failure names files outside this diff: trader.labdata, trader.positions/manager.py PLN-5, binance archive_paths VEN-1 and market_render_observe. None mentions manage_entry, so they are not attributable to this slice; the native/Docker focused leg was not run (no Docker allowed). Probes: TP price \"\" returns PRICE_MISSING; an empty take_profits ladder returns an ExitProfile."
+ },
  "review:p11:r2:p11-facts-assembly-r2a": {
   "verdict": "FINDINGS",
   "findings": [
@@ -848,5 +878,36 @@
    }
   ],
   "tests_rerun": "Import origin: trader and trader_domain resolve to the review worktree's src. Ran the 6 host paths (test_facts_assembly, test_position_properties_bound, test_liquidation_binding, test_cluster_binding, test_manager_runtime, test_position_properties) at HEAD 4f3f7665196f5f5c2a9fb3f676e42eeec11bb279: 168 passed in 53.13 s. Pre-gate with --base 8f1bd405e: GREEN (static); affected set is tests/architecture plus the two new test files. Hypothesis statistics for the PP-1 after-funding property: IMMEDIATE never reached. test_position_properties.py alone: 9 passed in 15.42 s wall, against a 3 s budget."
+ },
+ "fix:p11:r2:p11-facts-assembly-r2a": {
+  "branch": "claude/p11-facts-assembly-r2a",
+  "head_sha": "a95e552dead04da0ed07b78b5cce6c0da46b56fd",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/manage_facts.py",
+   "tests/unit/position/test_facts_assembly.py"
+  ],
+  "host_tests": "Windows host only (lesson 80). The import origin is inside the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-13\\src\\trader\\__init__.py). Final run on a95e552de over all six host_test_paths: 175 passed in 49.93s. The earlier run of the five files other than test_position_properties gave 166 passed in 52.03s.\n\nBudget measurement for tests/unit/position/test_position_properties.py at the dev profile (conftest DEFAULT_PROFILE dev, 100 examples): 9 passed in 12.51s, with the per-test call times summing to 6.58s. Largest: pp8 1.51s, pp1 1.19s, pp4-ladder 0.98s. This is OVER the 3 s budget on this host. That file is unchanged since base 8f1bd405e and is not owned by this slice, so it was not changed.",
+  "pregate": "GREEN (static) on clean HEAD a95e552de, --base 8f1bd405ee2e2e75f98ea56e476dfc12d7d8cb7a. The first run on 1487cb8ab was RED. The measured causes were CRLF line endings written by the Windows write_text of my patch script (ruff format diff), an unused noqa SLF001 (RUF100), a mypy arg-type error on the deliberate replace(liquidation=None), and one E501 line. All four were fixed in commit a95e552de. Printed affected set: tests/architecture, tests/unit/position/test_facts_assembly.py, tests/unit/position/test_position_properties_bound.py. Focused leg NOT run (no Docker, by rule): from a dedicated detached worktree, run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/position/test_facts_assembly.py tests/unit/position/test_position_properties_bound.py, plus leg B.",
+  "summary": "MAJOR finding (NoMargin.CASH fail-open): CONFIRMED and FIXED.\n\nMeasured cause: _check_position returned early for NoMargin without reading instrument.segment, and _assemble then returned cluster.manage_facts(base) with liquidation=None. Every ContractVenue member (USD_M, COIN_M, BYBIT_LINEAR, OKX_SWAP, KRAKEN_PF) is a futures or perpetual segment. The old golden produced ManageFacts(liquidation=None) for BTCUSDT USD-M.\n\nFix:\n- NoMargin is removed from src/trader_domain/manage_facts.py.\n- assemble_facts and funding_recomputed accept only MarginInputs. Any other margin raises TypeError (\"every position is a derivatives position with a venue liquidation: its margin is MarginInputs\").\n- _assemble always receives a LiquidationReading.\n- FactsUnknown.liquidation is now a required, type-checked LiquidationReading. FactsUnknown is therefore the only result without liquidation facts.\n\nTests (tests/unit/position/test_facts_assembly.py):\n- The CASH golden is replaced by a refusal control. It starts from the valid request (asserts ManageFacts with liquidation set), then changes only the margin to None, \"CASH\" or Decimal(100).\n- Its mutant _cash_open reproduces the removed NoMargin path and turns the control RED (DID NOT RAISE).\n- A derivatives-only pin on ContractVenue has a SPOT mutant.\n- The no-book unknown now carries the real reading (facts not None).\n- FactsUnknown refuses liquidation=None, checked after the valid unknown.\n- The other refusal tests that used NoMargin.CASH now use margin_of() or None.\n\nCommits: 1487cb8ab (fix) and a95e552de (pre-gate format/lint repair). Pushed fast-forward 4f3f76651..a95e552de.\n\nNote: the branch claude/p11-facts-assembly-r2a is checked out in worktree wf_4816961f-339-6, so I worked on a local alias branch p11-facts-r2a-fix-13 at the same start commit and pushed HEAD:claude/p11-facts-assembly-r2a.",
+  "blockers": [
+   "tests/unit/position/test_position_properties.py exceeds the 3 s budget at the dev profile on this host: 6.58 s summed call time, 12.51 s in pytest. The file is unchanged since base and not owned by this slice, so its owner needs to decide.",
+   "Focused Docker legs A/B for the 3 affected paths were not run (no Docker for this agent)."
+  ]
+ },
+ "fix:p11:r2:p11-review-v1-r2b": {
+  "branch": "claude/p11-review-v1-r2b",
+  "head_sha": "4f80e225e8cf53a7280a4b50b69cb7117d5a7794",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/manage_review.py",
+   "tests/unit/position/test_review_v1.py"
+  ],
+  "host_tests": "Import origin is inside the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_4816961f-339-15\\src\\trader\\__init__.py). The Windows host run of tests/unit/position/test_review_v1.py, test_manage_vocab.py, test_manage_eval.py and test_review_due.py gave 249 passed, 0 failed. Ruff check, ruff format and mypy are clean on both changed files. This is host evidence only (lesson 80).",
+  "pregate": "PREGATE GREEN (static) on clean HEAD 4f80e225e with --base 8f1bd405ee2e2e75f98ea56e476dfc12d7d8cb7a: 2 files changed. PREGATE-AFFECTED is tests/architecture and tests/unit/position/test_review_v1.py. The focused Docker leg it prints was NOT run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/position/test_review_v1.py (leg B the same).",
+  "summary": "The one MAJOR finding is confirmed and fixed.\n\nMeasured on 7ea5d0663: PackedPosition(0, 'LONG', Decimal('98')) is accepted with side of type str, and _tightens('LONG', 90, 98) returns True. The cause is that PositionDirection is a StrEnum, so the `in {LONG, SHORT}` membership check accepts the plain string. _tightens then falls through to its SHORT default, which inverts M10-41.\n\nFix in src/trader_domain/manage_review.py:\n- A new helper, _is_open_side, accepts only `side is PositionDirection.LONG or side is PositionDirection.SHORT`, and PackedPosition.__post_init__ now uses it.\n- _tightens branches explicitly on LONG and on SHORT. For any other side it returns False, so the stop is never treated as tighter and the review is refused as WIDENING instead of being read as SHORT.\n\nControls added to tests/unit/position/test_review_v1.py:\n- check_plain_string_side_refused: a str 'LONG' or 'SHORT' side raises ValueError, and an enum side is kept as the exact member. Its mutant restores the `in` membership check and turns the control RED.\n- check_tightens_never_defaults_to_short: covers both directions for LONG and SHORT, plus a str side and FLAT, which are never tighter. Its mutant restores the old SHORT-default body and turns the control RED.\n\nThe commit is 4f80e225e, pushed to the remote branch as a fast-forward from 7ea5d0663. The local branch name was already checked out in another worktree (wf_4816961f-339-7), so I worked detached on the exact remote head and pushed HEAD:refs/heads/claude/p11-review-v1-r2b. That other worktree was not touched.",
+  "blockers": [
+   "The focused x86 Docker legs A and B on tests/architecture and tests/unit/position/test_review_v1.py, which the pre-gate prints, were not run (no Docker in this task). They must run from a detached worktree at 4f80e225e with a receipt."
+  ]
  }
 }

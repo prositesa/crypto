@@ -766,5 +766,65 @@
    }
   ],
   "tests_rerun": "Reviewed at head d6fdbfad9 (checked out detached, no edits or commits). Import-origin proof: trader resolves to C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_ce09ce6c-75e-13\\src\\trader\\__init__.py. tests/unit/promo/test_promo_gate.py: 166 passed at head; 162 passed at base 2967f9d30 (4 new tests). Pre-gate --base 8e709fbb4: GREEN (static), affected set [tests/architecture, tests/unit/promo/test_promo_gate.py]. A host run of tests/architecture stopped on 1 ERROR in test_ctl_risk_scope (WinError 5, access denied on the scratchpad basetemp). That is a host basetemp permission problem not related to promo_gate.py. The full architecture run took more than 10 minutes on the host and was stopped, so the focused Docker leg (run_with_receipt) is still owed. Contracts checked: drawdown is a positive magnitude in src/trader/risk/paper_guard.py:473 and src/trader/admin/ctl/risk.py:178; cvar_r negates the tail mean (promo_gate.py:245), so a negative cvar is legitimate; risk_inputs.py:241 says a negative fee is a rebate, so a negative cost_drag is legitimate. The refusal comes after the finite-number check, so NaN and sNaN are never compared, and Decimal('-0') is accepted as zero. Scope: only promo_gate.py, test_promo_gate.py and tests/unit/promo/__init__.py from r1a; no forbidden files."
+ },
+ "review:p16:r2:p16-stage-ladder-r2c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_stage.py",
+    "issue": "upward_move gives sub_state PROBATION (m 0.5) on CONTROLLED_LIVE -> FULL_LIVE as well as on the first entry to live. Plan 5.9 describes one LIVE PROBATION after the forward gate. PLAN C8 ('every promoted change ... enters PROBATION') supports a second probation, but the docstring does not say this is chosen. Under RD-Q-29 and RD-Q-49 (whether two live tiers remain is UNDECIDED-FIRST-LIVE), a second halving at FULL_LIVE is a real sizing choice.",
+    "fix": "In the module docstring, state the reading (C8: every promotion into a live tier re-enters PROBATION) and mark the CL->FL part UNDECIDED-FIRST-LIVE (RD-Q-49). Or give FULL_LIVE entry no new sub_state and leave it to the desk. Add one assertion that pins whichever reading is chosen."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_stage.py",
+    "issue": "For PAPER and OBSERVE, demotion_target ONE_RUNG uses the literal ladder: PAPER->OBSERVE and OBSERVE->LAB. LR 8.5 defines its triggers on stage books and does not say where 'one rung' lands below PAPER. A version that entered PAPER straight from LAB would be demoted into OBSERVE, a stage it never held; GL 2.3 treats LAB->OBSERVE as bootstrap only. This is a reading, not a documented rule.",
+    "fix": "Record in the docstring that the below-PAPER ONE_RUNG targets are a literal-ladder reading that LR 8.5 does not fix. Alternatively, report them as UNCHANGED or an explicit undecided outcome, as is done for FULL_LIVE."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_stage.py",
+    "issue": "upward_move does not check the type of facts. Passing None or a non-MoveFacts object raises AttributeError instead of the closed StageError FACT_MISSING, so the closed refusal domain leaks.",
+    "fix": "Add `if type(facts) is not MoveFacts: raise StageError(StageRefusal.FACT_MISSING, \"facts\")` and a control for it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_stage.py",
+    "issue": "Misspelt-input refusals are tested only for upward_move's current argument (field 'current'). No test covers a misspelt target, or a misspelt current in demotion_target. A mutant that passes the wrong field name, or skips _stage on the target, would survive.",
+    "fix": "Parametrize the misspelt-stage control over (upward_move current), (upward_move target) and (demotion_target current), and assert caught.value.field for each."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/__init__.py",
+    "issue": "The slice names r1a 2967f9d30 as its BASE, but the branch is based on the lane base 8e709fbb4, and it re-adds tests/unit/promo/__init__.py. The blob is identical to r1a's (8c89ceb0e, verified), so the merge stays clean, but the file is also owned by r1a.",
+    "fix": "No code change is needed. Note in the train record that the duplicate add is byte-identical, and drop it if r1a merges first."
+   }
+  ],
+  "tests_rerun": "HEAD is 33b3c2850b3d2e39c2ca032126d56ef3ff875eb7, as expected; the diff is 3 files.\n- Import origin: trader and trader_domain.promo_stage both load from the review worktree.\n- Focused tests: pytest tests/unit/promo/test_promo_stage.py gave 96 passed in 4.88s.\n- Pre-gate: GREEN (static) against base 8e709fbb4; affected set is tests/architecture plus tests/unit/promo/test_promo_stage.py.\n- Architecture on the Windows host: not proven here.\n  - The full tests/architecture run was killed by its 900 s timeout with no summary line.\n  - Partial runs had no FAILED tests; every non-pass was an ERROR from a Windows host PermissionError on the basetemp directory. test_import_contracts.py gave 134 passed and 98 such errors.\n  - The focused Linux leg (run_with_receipt pytest --leg A on tests/architecture plus this test) still has to run from a detached worktree.\n- Spec sources checked: r1b promo_pin STAGES (identical tuple) and its action order (PAPER, ONE_RUNG); r1c DemotionAction (NONE/THROTTLE/OFF, separate m_state semantics, no clash); LR-26 and LR 8.5; PLAN 5.9; LE13 tests."
+ },
+ "review:p16:r2:p16-alloc-handover-r2d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/promo_alloc.py",
+    "issue": "A demotion can increase c during a loss event, and share_in_force applies the higher c at once. raises_share returns False for any move with new_rank < old_rank (line 231), and share_in_force then returns after.share. With the actual 8.3 template (1.00 / 1.00 / 0.5), a Champion at FULL_LIVE in handover has c = 0.5. When it is demoted to CONTROLLED_LIVE its c becomes 1.00, so share_in_force(before, after, any active flag) returns 1.00: risk per trade doubles inside a loss event. LR-47 says a move that gives a version a larger c takes effect only while no loss event is active, and it lets demotion apply at once because a demotion LOWERS c (INV-05, LR-43: demotion only lowers it). The test test_each_non_raise (FULL_LIVE handover -> CONTROLLED_LIVE with _staged('1','0.5'), c 0.25 -> 1) pins this unsafe case as correct, and the summed live share rises with it.",
+    "fix": "Keep 'a demotion never waits' for the stage change but never let it raise c. Either have share_in_force return min(before.share, after.share) when the move is a demotion and a loss event is active, or treat any move with after.share > before.share at a live tier as a raise (held). Alternatively refuse or clamp a demotion whose c would exceed the earlier c (c_after = min(c_before, cap of the new tier)). Replace the non-raise test row with a held/clamped expectation under the template values, and add a mutant that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_alloc.py",
+    "issue": "While a promotion SHADOW -> CONTROLLED_LIVE is held, share_in_force returns before.share = 1, the off-live comparison c of RK-40. That is correct only because the version keeps its SHADOW stage. A caller that reads share_in_force as the live c of the target tier would get 1 instead of the tier cap. The docstring does not say that the returned c belongs to the earlier stage.",
+    "fix": "State in the share_in_force docstring, or in a returned pair, that the c in force while a raise is held belongs to the before placement (its stage is kept). Optionally return (placement, c) so that the stage and the c cannot be split."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_gate.py (r1a, consumed)",
+    "issue": "The template value of promo.max_concurrent_challengers differs between files. LR 8.3 lists 2, while r1a's test DEFAULTS use 3 (plan 5.9). This slice reuses KEY_MAX_CHALLENGERS and tests 2 as the 8.3 value. The inconsistency stays in the lane and is not resolved here.",
+    "fix": "Record in the lane's integrated review which template value is authoritative (LR 8.3 says 2) and align r1a's DEFAULTS, or document the plan 5.9 amendment. No change is needed in promo_alloc itself."
+   }
+  ],
+  "tests_rerun": "Import origin: trader resolved to the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_ce09ce6c-75e-16\\src\\trader\\__init__.py). tests/unit/promo/test_promo_alloc.py: 149 passed in 8.59s. Pre-gate vs 8e709fbb: GREEN (static), affected set: tests/architecture, test_promo_alloc.py, test_promo_gate.py (focused receipt leg not run here: no Docker). Mutation probe, in place with byte-exact restore and git status clean afterwards: all 15 mutants KILLED. They were: loss hold removed, demotion guard, promotion raise, handover end, live-tier guard, share > to >=, handover product, cap >= to >, handover stage guard, persistence reset, warn_zone dropped, bound <= to <, share_in_force held branch, domain upper bound, count < 1. The r1a files are byte-identical to 2967f9d30 (the diff of HEAD vs r1a shows only the two new files)."
  }
 }

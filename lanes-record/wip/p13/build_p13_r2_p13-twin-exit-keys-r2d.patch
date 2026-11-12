@@ -1,0 +1,673 @@
+diff --git a/src/trader_domain/paper_twin.py b/src/trader_domain/paper_twin.py
+new file mode 100644
+index 000000000..dc08afe08
+--- /dev/null
++++ b/src/trader_domain/paper_twin.py
+@@ -0,0 +1,95 @@
++"""BT21d: the PAPER twin of a LIVE intent (HO13-05) and the twin collision counter (L0, pure).
++
++After GO LIVE every LIVE intent has a PAPER twin: the same decision routed to the PAPER book, so
++the paper record keeps running beside the real one. The twin is the SAME ``IntentKey`` with only
++``book`` changed from LIVE to PAPER. ``book`` is an input of ``trade_intent_id`` (GLOSSARY 2.13,
++``risk_intent.trade_intent_id``), so the twin's ``ti_`` id differs from the live one, and every
++client id derived from it (``exec_ids``, which hashes ``ti``) differs too: a twin can never be
++mistaken for, or reconcile against, its live order (mutation M13-01, a twin reaching a venue).
++
++This module only computes identities. It sends nothing, writes nothing and reads no clock; the
++Phase 13 exit key ``twin_collisions`` (``phase13_exit``) is fed by ``count_twin_collisions``.
++"""
++
++import re
++from collections.abc import Iterable
++from dataclasses import dataclass
++from typing import Final
++
++from trader_domain.risk_intent import IntentKey, RiskBook, trade_intent_id
++
++_INTENT_ID_RE: Final = re.compile(r"^ti_[0-9A-HJKMNP-TV-Z]{26}$")
++"""The shape of a ``trade_intent_id`` (the same pattern as ``risk_records`` and ``risk_verdict``)."""
++
++
++def paper_twin_key(live_key: IntentKey) -> IntentKey:
++    """The PAPER twin of a LIVE intent key: every field kept, ``book`` LIVE becomes PAPER.
++
++    The twin is built through the original ``IntentKey`` constructor, so every field validator
++    runs again; the input is never mutated (it is frozen).
++
++    Raises:
++        TypeError: ``live_key`` is not an ``IntentKey``.
++        ValueError: ``live_key`` is not in the LIVE book (only a LIVE intent has a twin).
++    """
++    if type(live_key) is not IntentKey:
++        raise TypeError("live_key must be an IntentKey")
++    if live_key.book is not RiskBook.LIVE:
++        raise ValueError("only a LIVE intent key has a PAPER twin")
++    fields = {name: getattr(live_key, name) for name in IntentKey.model_fields}
++    fields["book"] = RiskBook.PAPER
++    return IntentKey(**fields)
++
++
++def _intent_id(value: object, name: str) -> None:
++    if type(value) is not str or _INTENT_ID_RE.fullmatch(value) is None:
++        raise ValueError(f"{name} must be a trade intent id (ti_ + 26 Crockford characters)")
++
++
++@dataclass(frozen=True, slots=True)
++class TwinPair:
++    """The ``trade_intent_id`` of a LIVE intent and of its PAPER twin."""
++
++    live_intent_id: str
++    paper_intent_id: str
++
++    def __post_init__(self) -> None:
++        _intent_id(self.live_intent_id, "live_intent_id")
++        _intent_id(self.paper_intent_id, "paper_intent_id")
++        if self.live_intent_id == self.paper_intent_id:
++            raise ValueError("a PAPER twin must not share its LIVE intent id")
++
++
++def twin_pair(live_key: IntentKey) -> TwinPair:
++    """The ids of a LIVE intent and of its PAPER twin, both from ``trade_intent_id``."""
++    return TwinPair(
++        live_intent_id=trade_intent_id(live_key),
++        paper_intent_id=trade_intent_id(paper_twin_key(live_key)),
++    )
++
++
++def count_twin_collisions(pairs: Iterable[TwinPair]) -> int:
++    """How many twin identities collide across ``pairs`` (the exit key ``twin_collisions``).
++
++    A collision is counted for:
++
++    * every pair whose PAPER id equals the LIVE id of ANY pair (the twin would share a live id);
++    * every additional distinct LIVE id that shares one PAPER id with another LIVE id.
++
++    The same pair repeated is the same twin and is not a collision.
++
++    Raises:
++        TypeError: an element is not a ``TwinPair``.
++    """
++    unique: dict[tuple[str, str], TwinPair] = {}
++    for pair in pairs:
++        if type(pair) is not TwinPair:
++            raise TypeError("pairs must hold TwinPair records")
++        unique[(pair.live_intent_id, pair.paper_intent_id)] = pair
++    live_ids = {live for live, _ in unique}
++    cross = sum(1 for _, paper in unique if paper in live_ids)
++    lives_by_paper: dict[str, set[str]] = {}
++    for live, paper in unique:
++        lives_by_paper.setdefault(paper, set()).add(live)
++    shared = sum(len(lives) - 1 for lives in lives_by_paper.values())
++    return cross + shared
+diff --git a/src/trader_domain/phase13_exit.py b/src/trader_domain/phase13_exit.py
+new file mode 100644
+index 000000000..8f06688df
+--- /dev/null
++++ b/src/trader_domain/phase13_exit.py
+@@ -0,0 +1,213 @@
++"""BT22a: the pure L0 evaluator of the Phase 13 exit keys (plan BT22).
++
++One frozen record of MEASURED facts goes in; an ordered tuple of per-key results (PASS, FAIL or
++UNKNOWN, each with a reason) and one overall verdict come out, following the ``paper_readiness``
++pattern and reusing its ``ReadinessStatus``. The overall verdict is PASS only when EVERY key is
++PASS: a fact that was not measured (``None``) makes its key UNKNOWN and UNKNOWN never passes.
++
++The keys, in their fixed order (plan BT22):
++
++* ``paper_non_get_requests`` = 0;
++* ``shadow_order_creating_requests`` = 0;
++* ``paper_to_account_paths`` = 0;
++* ``twin_collisions`` = 0 (``paper_twin.count_twin_collisions``);
++* gap_replay goldens green;
++* calibration labels present on every paper row;
++* readiness computed;
++* the void soak absent.
++
++A positive count FAILS. The calibration-label key FAILS on any unlabelled row; with no paper row
++at all it is UNKNOWN (nothing was measured to carry a label), never a vacuous PASS.
++
++This module reads no clock, does no I/O and unlocks nothing: a PASS is DATA for the phase
++acceptance record, not a permission.
++"""
++
++from dataclasses import dataclass
++from enum import StrEnum
++from typing import Final
++
++from trader_domain.paper_readiness import ReadinessStatus
++
++MAX_COUNT: Final = 10**12
++
++
++class ExitKey(StrEnum):
++    """The Phase 13 exit keys, in their fixed order."""
++
++    PAPER_NON_GET_REQUESTS = "paper_non_get_requests"
++    SHADOW_ORDER_CREATING_REQUESTS = "shadow_order_creating_requests"
++    PAPER_TO_ACCOUNT_PATHS = "paper_to_account_paths"
++    TWIN_COLLISIONS = "twin_collisions"
++    GAP_REPLAY_GOLDENS_GREEN = "gap_replay_goldens_green"
++    CALIBRATION_LABELS_PRESENT = "calibration_labels_present"
++    READINESS_COMPUTED = "readiness_computed"
++    VOID_SOAK_ABSENT = "void_soak_absent"
++
++
++EXIT_KEYS: Final = tuple(ExitKey)
++
++
++class ExitReason(StrEnum):
++    """Why a key has its status."""
++
++    MET = "MET"
++    NOT_MET = "NOT_MET"
++    NOT_MEASURED = "NOT_MEASURED"
++    NO_PAPER_ROWS = "NO_PAPER_ROWS"
++
++
++_ALLOWED_REASONS: Final = {
++    ReadinessStatus.PASS: frozenset({ExitReason.MET}),
++    ReadinessStatus.FAIL: frozenset({ExitReason.NOT_MET}),
++    ReadinessStatus.UNKNOWN: frozenset({ExitReason.NOT_MEASURED, ExitReason.NO_PAPER_ROWS}),
++}
++
++_COUNT_FIELDS: Final = (
++    "paper_non_get_requests",
++    "shadow_order_creating_requests",
++    "paper_to_account_paths",
++    "twin_collisions",
++    "paper_rows_total",
++    "paper_rows_unlabelled",
++)
++_BOOL_FIELDS: Final = ("gap_replay_goldens_green", "readiness_computed", "void_soak_absent")
++
++
++def _count(value: object, name: str) -> None:
++    if value is None:
++        return
++    if type(value) is not int or not 0 <= value <= MAX_COUNT:
++        raise ValueError(f"{name} must be an int from 0 to {MAX_COUNT}")
++
++
++def _flag(value: object, name: str) -> None:
++    if value is not None and type(value) is not bool:
++        raise ValueError(f"{name} must be a bool")
++
++
++@dataclass(frozen=True, slots=True)
++class Phase13ExitFacts:
++    """The measured facts. ``None`` means "not measured" and makes the key UNKNOWN."""
++
++    paper_non_get_requests: int | None
++    shadow_order_creating_requests: int | None
++    paper_to_account_paths: int | None
++    twin_collisions: int | None
++    gap_replay_goldens_green: bool | None
++    readiness_computed: bool | None
++    void_soak_absent: bool | None
++    paper_rows_total: int | None
++    paper_rows_unlabelled: int | None
++    """Paper rows without a calibration label; at most ``paper_rows_total``."""
++
++    def __post_init__(self) -> None:
++        for name in _COUNT_FIELDS:
++            _count(getattr(self, name), name)
++        for name in _BOOL_FIELDS:
++            _flag(getattr(self, name), name)
++        total, unlabelled = self.paper_rows_total, self.paper_rows_unlabelled
++        if total is not None and unlabelled is not None and unlabelled > total:
++            raise ValueError("paper_rows_unlabelled must not exceed paper_rows_total")
++
++
++@dataclass(frozen=True, slots=True)
++class ExitItemResult:
++    """The verdict of one exit key."""
++
++    key: ExitKey
++    status: ReadinessStatus
++    reason: ExitReason
++
++
++def overall_exit_status(items: tuple[ExitItemResult, ...]) -> ReadinessStatus:
++    """PASS only when every key is PASS; else FAIL when any failed; else UNKNOWN."""
++    statuses = [result.status for result in items]
++    if statuses and all(status is ReadinessStatus.PASS for status in statuses):
++        return ReadinessStatus.PASS
++    if ReadinessStatus.FAIL in statuses:
++        return ReadinessStatus.FAIL
++    return ReadinessStatus.UNKNOWN
++
++
++@dataclass(frozen=True, slots=True)
++class Phase13ExitVerdict:
++    """Every exit key once, in order, and the overall verdict derived from them.
++
++    A record that omits or reorders a key, pairs a status with a foreign reason, or carries an
++    overall verdict other than the one its items give cannot be constructed.
++    """
++
++    items: tuple[ExitItemResult, ...]
++    overall: ReadinessStatus
++
++    def __post_init__(self) -> None:
++        if type(self.items) is not tuple or any(
++            type(result) is not ExitItemResult for result in self.items
++        ):
++            raise ValueError("items must be a tuple of ExitItemResult")
++        if tuple(result.key for result in self.items) != EXIT_KEYS:
++            raise ValueError("a verdict holds every exit key once, in order")
++        for result in self.items:
++            allowed = _ALLOWED_REASONS.get(result.status)
++            if allowed is None or result.reason not in allowed:
++                raise ValueError("an item reason does not belong to its status")
++        if self.overall is not overall_exit_status(self.items):
++            raise ValueError("the overall verdict must be the one the items give")
++
++
++_Outcome = tuple[ReadinessStatus, ExitReason]
++_MET: Final[_Outcome] = (ReadinessStatus.PASS, ExitReason.MET)
++_NOT_MET: Final[_Outcome] = (ReadinessStatus.FAIL, ExitReason.NOT_MET)
++_NOT_MEASURED: Final[_Outcome] = (ReadinessStatus.UNKNOWN, ExitReason.NOT_MEASURED)
++_NO_ROWS: Final[_Outcome] = (ReadinessStatus.UNKNOWN, ExitReason.NO_PAPER_ROWS)
++
++
++def _zero(count: int | None) -> _Outcome:
++    if count is None:
++        return _NOT_MEASURED
++    return _MET if count == 0 else _NOT_MET
++
++
++def _true(flag: bool | None) -> _Outcome:
++    if flag is None:
++        return _NOT_MEASURED
++    return _MET if flag else _NOT_MET
++
++
++def _labels(facts: Phase13ExitFacts) -> _Outcome:
++    total, unlabelled = facts.paper_rows_total, facts.paper_rows_unlabelled
++    if unlabelled is not None and unlabelled > 0:
++        return _NOT_MET
++    if total is None or unlabelled is None:
++        return _NOT_MEASURED
++    if total == 0:
++        return _NO_ROWS
++    return _MET
++
++
++def evaluate_exit(facts: Phase13ExitFacts) -> Phase13ExitVerdict:
++    """Judge every Phase 13 exit key on the measured facts; pure, no clock, no I/O.
++
++    Raises:
++        TypeError: when ``facts`` is not a ``Phase13ExitFacts``.
++    """
++    if type(facts) is not Phase13ExitFacts:
++        raise TypeError("facts must be a Phase13ExitFacts")
++    # Revalidate at the call boundary, including a record forged outside its constructor.
++    Phase13ExitFacts.__post_init__(facts)
++    outcomes: dict[ExitKey, _Outcome] = {
++        ExitKey.PAPER_NON_GET_REQUESTS: _zero(facts.paper_non_get_requests),
++        ExitKey.SHADOW_ORDER_CREATING_REQUESTS: _zero(facts.shadow_order_creating_requests),
++        ExitKey.PAPER_TO_ACCOUNT_PATHS: _zero(facts.paper_to_account_paths),
++        ExitKey.TWIN_COLLISIONS: _zero(facts.twin_collisions),
++        ExitKey.GAP_REPLAY_GOLDENS_GREEN: _true(facts.gap_replay_goldens_green),
++        ExitKey.CALIBRATION_LABELS_PRESENT: _labels(facts),
++        ExitKey.READINESS_COMPUTED: _true(facts.readiness_computed),
++        ExitKey.VOID_SOAK_ABSENT: _true(facts.void_soak_absent),
++    }
++    items = tuple(
++        ExitItemResult(key=key, status=outcomes[key][0], reason=outcomes[key][1])
++        for key in EXIT_KEYS
++    )
++    return Phase13ExitVerdict(items=items, overall=overall_exit_status(items))
+diff --git a/tests/unit/domain/test_paper_twin.py b/tests/unit/domain/test_paper_twin.py
+new file mode 100644
+index 000000000..6105a13b3
+--- /dev/null
++++ b/tests/unit/domain/test_paper_twin.py
+@@ -0,0 +1,149 @@
++"""BT21d: the PAPER twin of a LIVE intent (HO13-05) and the twin collision counter.
++
++The twin id is pinned by an independent ``canonical_json.content_id`` computation over the GLOSSARY
++2.13 field object (``v`` 2, ``book`` PAPER), not by calling ``trade_intent_id`` on the twin, so a
++twin that kept the LIVE book (or a changed id formula) is caught.
++"""
++
++from typing import Final
++
++import pytest
++from pydantic import ValidationError
++
++from trader_domain.canonical_json import content_id
++from trader_domain.contract_family import ContractVenue
++from trader_domain.paper_twin import (
++    TwinPair,
++    count_twin_collisions,
++    paper_twin_key,
++    twin_pair,
++)
++from trader_domain.risk_intent import IntentAction, IntentKey, RiskBook, trade_intent_id
++
++_FIELDS: Final = {
++    "strategy_version_id": "brk_vol@v1.2#9f3a1c22",
++    "venue": ContractVenue.USD_M,
++    "symbol": "BTCUSDT",
++    "action": IntentAction.ENTER_LONG,
++    "trade_ref": "NEW",
++    "target_ref": "NONE",
++    "trigger_ref": "opp_01JC0000000000000000000000",
++    "leg": 0,
++}
++
++
++def _key(book: RiskBook = RiskBook.LIVE, **changes: object) -> IntentKey:
++    return IntentKey(**{**_FIELDS, "book": book, **changes})
++
++
++def _independent_id(book: str) -> str:
++    return content_id(
++        "ti_",
++        {
++            "v": 2,
++            "strategy_version_id": "brk_vol@v1.2#9f3a1c22",
++            "book": book,
++            "venue": "USD_M",
++            "symbol": "BTCUSDT",
++            "action": "ENTER_LONG",
++            "trade_ref": "NEW",
++            "target_ref": "NONE",
++            "trigger_ref": "opp_01JC0000000000000000000000",
++            "leg": 0,
++        },
++    )
++
++
++def _id(n: int) -> str:
++    return "ti_" + format(n, "026d")
++
++
++def test_twin_changes_only_the_book() -> None:
++    live = _key()
++    twin = paper_twin_key(live)
++    assert type(twin) is IntentKey
++    assert twin.book is RiskBook.PAPER
++    assert live.book is RiskBook.LIVE  # the input is untouched
++    for name in IntentKey.model_fields:
++        if name != "book":
++            assert getattr(twin, name) == getattr(live, name), name
++    assert twin == _key(RiskBook.PAPER)
++
++
++def test_twin_id_is_pinned_by_an_independent_content_id() -> None:
++    pair = twin_pair(_key())
++    assert pair.live_intent_id == _independent_id("LIVE")
++    assert pair.paper_intent_id == _independent_id("PAPER")
++    assert pair.paper_intent_id != pair.live_intent_id
++    assert pair.live_intent_id == trade_intent_id(_key())
++
++
++@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.BACKTEST, RiskBook.SIMULATION])
++def test_non_live_key_is_refused(book: RiskBook) -> None:
++    with pytest.raises(ValueError, match="only a LIVE intent key"):
++        paper_twin_key(_key(book))
++    with pytest.raises(ValueError, match="only a LIVE intent key"):
++        twin_pair(_key(book))
++
++
++def test_non_key_is_refused() -> None:
++    with pytest.raises(TypeError, match="must be an IntentKey"):
++        paper_twin_key(dict(_FIELDS, book=RiskBook.LIVE))  # type: ignore[arg-type]
++
++
++def test_twin_revalidates_through_the_constructor() -> None:
++    forged = IntentKey.model_construct(**{**_FIELDS, "book": RiskBook.LIVE, "leg": -1})
++    with pytest.raises(ValidationError):
++        paper_twin_key(forged)
++
++
++def test_pair_refuses_equal_and_malformed_ids() -> None:
++    with pytest.raises(ValueError, match="must not share"):
++        TwinPair(live_intent_id=_id(1), paper_intent_id=_id(1))
++    with pytest.raises(ValueError, match="paper_intent_id"):
++        TwinPair(live_intent_id=_id(1), paper_intent_id="ti_short")
++    with pytest.raises(ValueError, match="live_intent_id"):
++        TwinPair(live_intent_id="dec_" + "0" * 26, paper_intent_id=_id(1))
++
++
++def test_distinct_live_keys_never_collide() -> None:
++    keys = [
++        _key(**changes)
++        for changes in (
++            {},
++            {"leg": 1},
++            {"venue": ContractVenue.COIN_M},
++            {"symbol": "ETHUSDT"},
++            {"action": IntentAction.ENTER_SHORT},
++        )
++    ]
++    pairs = [twin_pair(key) for key in keys]
++    assert count_twin_collisions(pairs) == 0
++    every_id = {pair.live_intent_id for pair in pairs} | {pair.paper_intent_id for pair in pairs}
++    assert len(every_id) == 2 * len(pairs)
++
++
++def test_collision_counter_on_crafted_inputs() -> None:
++    assert count_twin_collisions([]) == 0
++    clean = [TwinPair(_id(1), _id(2)), TwinPair(_id(3), _id(4))]
++    assert count_twin_collisions(clean) == 0
++    # The same pair repeated is the same twin, not a collision.
++    assert count_twin_collisions([*clean, TwinPair(_id(1), _id(2))]) == 0
++    # A paper id equal to ANOTHER pair's live id (cross-set).
++    assert count_twin_collisions([TwinPair(_id(1), _id(2)), TwinPair(_id(2), _id(3))]) == 1
++    # One paper id shared by two live ids.
++    assert count_twin_collisions([TwinPair(_id(1), _id(9)), TwinPair(_id(2), _id(9))]) == 1
++    assert (
++        count_twin_collisions(
++            [TwinPair(_id(1), _id(9)), TwinPair(_id(2), _id(9)), TwinPair(_id(3), _id(9))]
++        )
++        == 2
++    )
++    # Both at once: 2 shares id 9 with 1, and 9 is also a live id.
++    both = [TwinPair(_id(1), _id(9)), TwinPair(_id(2), _id(9)), TwinPair(_id(9), _id(5))]
++    assert count_twin_collisions(both) == 3
++
++
++def test_collision_counter_refuses_foreign_elements() -> None:
++    with pytest.raises(TypeError, match="TwinPair"):
++        count_twin_collisions([(_id(1), _id(2))])  # type: ignore[list-item]
+diff --git a/tests/unit/domain/test_phase13_exit.py b/tests/unit/domain/test_phase13_exit.py
+new file mode 100644
+index 000000000..0c28f56a7
+--- /dev/null
++++ b/tests/unit/domain/test_phase13_exit.py
+@@ -0,0 +1,186 @@
++"""BT22a: the Phase 13 exit-key evaluator.
++
++Every expectation is a literal (the key names and their order are spelled out here, not read from
++the module), so a dropped, renamed or reordered key, an UNKNOWN treated as PASS, or a ``> 0`` turned
++into ``>= 0`` is caught.
++"""
++
++from dataclasses import replace
++from typing import Final
++
++import pytest
++
++from trader_domain.paper_readiness import ReadinessStatus
++from trader_domain.phase13_exit import (
++    ExitItemResult,
++    ExitKey,
++    ExitReason,
++    Phase13ExitFacts,
++    Phase13ExitVerdict,
++    evaluate_exit,
++)
++
++PASS: Final = ReadinessStatus.PASS
++FAIL: Final = ReadinessStatus.FAIL
++UNKNOWN: Final = ReadinessStatus.UNKNOWN
++
++_ORDER: Final = (
++    "paper_non_get_requests",
++    "shadow_order_creating_requests",
++    "paper_to_account_paths",
++    "twin_collisions",
++    "gap_replay_goldens_green",
++    "calibration_labels_present",
++    "readiness_computed",
++    "void_soak_absent",
++)
++_COUNT_KEYS: Final = _ORDER[:4]
++_BOOL_KEYS: Final = ("gap_replay_goldens_green", "readiness_computed", "void_soak_absent")
++
++_ALL_PASS: Final = Phase13ExitFacts(
++    paper_non_get_requests=0,
++    shadow_order_creating_requests=0,
++    paper_to_account_paths=0,
++    twin_collisions=0,
++    gap_replay_goldens_green=True,
++    readiness_computed=True,
++    void_soak_absent=True,
++    paper_rows_total=10,
++    paper_rows_unlabelled=0,
++)
++_NONE: Final = Phase13ExitFacts(*([None] * 9))
++
++
++def _statuses(facts: Phase13ExitFacts) -> dict[str, ReadinessStatus]:
++    return {result.key.value: result.status for result in evaluate_exit(facts).items}
++
++
++def _only(facts: Phase13ExitFacts, key: str) -> tuple[ReadinessStatus, ExitReason]:
++    result = next(item for item in evaluate_exit(facts).items if item.key.value == key)
++    return result.status, result.reason
++
++
++def test_fixed_key_order() -> None:
++    assert tuple(key.value for key in ExitKey) == _ORDER
++    assert tuple(item.key.value for item in evaluate_exit(_ALL_PASS).items) == _ORDER
++    assert tuple(item.key.value for item in evaluate_exit(_NONE).items) == _ORDER
++
++
++def test_all_pass() -> None:
++    verdict = evaluate_exit(_ALL_PASS)
++    assert verdict.overall is PASS
++    assert all(item.status is PASS and item.reason is ExitReason.MET for item in verdict.items)
++
++
++@pytest.mark.parametrize("key", _COUNT_KEYS)
++def test_count_boundary_zero_passes_one_fails(key: str) -> None:
++    at_zero = replace(_ALL_PASS, **{key: 0})
++    at_one = replace(_ALL_PASS, **{key: 1})
++    assert _only(at_zero, key) == (PASS, ExitReason.MET)
++    assert evaluate_exit(at_zero).overall is PASS
++    assert _only(at_one, key) == (FAIL, ExitReason.NOT_MET)
++    assert evaluate_exit(at_one).overall is FAIL
++    assert sum(1 for status in _statuses(at_one).values() if status is not PASS) == 1
++
++
++@pytest.mark.parametrize("key", _BOOL_KEYS)
++def test_bool_keys(key: str) -> None:
++    assert _only(replace(_ALL_PASS, **{key: True}), key) == (PASS, ExitReason.MET)
++    failed = replace(_ALL_PASS, **{key: False})
++    assert _only(failed, key) == (FAIL, ExitReason.NOT_MET)
++    assert evaluate_exit(failed).overall is FAIL
++
++
++@pytest.mark.parametrize("key", [*_COUNT_KEYS, *_BOOL_KEYS])
++def test_unknown_propagates_and_never_passes(key: str) -> None:
++    facts = replace(_ALL_PASS, **{key: None})
++    assert _only(facts, key) == (UNKNOWN, ExitReason.NOT_MEASURED)
++    assert evaluate_exit(facts).overall is UNKNOWN
++
++
++def test_fail_wins_over_unknown() -> None:
++    facts = replace(_ALL_PASS, twin_collisions=None, paper_to_account_paths=1)
++    assert evaluate_exit(facts).overall is FAIL
++
++
++def test_nothing_measured_is_unknown() -> None:
++    verdict = evaluate_exit(_NONE)
++    assert verdict.overall is UNKNOWN
++    assert all(item.status is UNKNOWN for item in verdict.items)
++
++
++def test_calibration_label_boundaries() -> None:
++    key = "calibration_labels_present"
++    assert _only(replace(_ALL_PASS, paper_rows_unlabelled=0), key) == (PASS, ExitReason.MET)
++    one = replace(_ALL_PASS, paper_rows_unlabelled=1)
++    assert _only(one, key) == (FAIL, ExitReason.NOT_MET)
++    assert evaluate_exit(one).overall is FAIL
++    # Every row unlabelled.
++    assert _only(replace(_ALL_PASS, paper_rows_unlabelled=10), key)[0] is FAIL
++    # A measured unlabelled row fails even when the total was not measured.
++    assert _only(replace(_ALL_PASS, paper_rows_total=None, paper_rows_unlabelled=1), key)[0] is (
++        FAIL
++    )
++    unknown_total = replace(_ALL_PASS, paper_rows_total=None)
++    assert _only(unknown_total, key) == (UNKNOWN, ExitReason.NOT_MEASURED)
++    assert evaluate_exit(unknown_total).overall is UNKNOWN
++    unknown_rows = replace(_ALL_PASS, paper_rows_unlabelled=None)
++    assert _only(unknown_rows, key) == (UNKNOWN, ExitReason.NOT_MEASURED)
++    no_rows = replace(_ALL_PASS, paper_rows_total=0)
++    assert _only(no_rows, key) == (UNKNOWN, ExitReason.NO_PAPER_ROWS)
++    assert evaluate_exit(no_rows).overall is UNKNOWN
++    assert _only(replace(_ALL_PASS, paper_rows_total=1), key) == (PASS, ExitReason.MET)
++
++
++@pytest.mark.parametrize(
++    "field", [*_COUNT_KEYS, "paper_rows_total", "paper_rows_unlabelled"]
++)
++@pytest.mark.parametrize("value", [True, False, -1, 1.0, "0"])
++def test_counts_refuse_bool_negative_and_non_int(field: str, value: object) -> None:
++    with pytest.raises(ValueError, match=field):
++        replace(_ALL_PASS, **{field: value})
++
++
++@pytest.mark.parametrize("field", _BOOL_KEYS)
++@pytest.mark.parametrize("value", [0, 1, "True"])
++def test_flags_refuse_non_bool(field: str, value: object) -> None:
++    with pytest.raises(ValueError, match=field):
++        replace(_ALL_PASS, **{field: value})
++
++
++def test_unlabelled_above_total_is_refused() -> None:
++    with pytest.raises(ValueError, match="must not exceed"):
++        replace(_ALL_PASS, paper_rows_total=1, paper_rows_unlabelled=2)
++
++
++def test_evaluate_refuses_foreign_and_forged_facts() -> None:
++    with pytest.raises(TypeError, match="Phase13ExitFacts"):
++        evaluate_exit(object())  # type: ignore[arg-type]
++    forged = replace(_ALL_PASS)
++    object.__setattr__(forged, "twin_collisions", True)
++    with pytest.raises(ValueError, match="twin_collisions"):
++        evaluate_exit(forged)
++
++
++def test_verdict_refuses_dropped_reordered_or_inconsistent_items() -> None:
++    items = evaluate_exit(_ALL_PASS).items
++    with pytest.raises(ValueError, match="every exit key once"):
++        Phase13ExitVerdict(items=items[:-1], overall=PASS)
++    with pytest.raises(ValueError, match="every exit key once"):
++        Phase13ExitVerdict(items=(items[1], items[0], *items[2:]), overall=PASS)
++    with pytest.raises(ValueError, match="overall verdict"):
++        Phase13ExitVerdict(items=items, overall=FAIL)
++    wrong_reason = (
++        ExitItemResult(key=ExitKey.PAPER_NON_GET_REQUESTS, status=PASS, reason=ExitReason.NOT_MET),
++        *items[1:],
++    )
++    with pytest.raises(ValueError, match="reason does not belong"):
++        Phase13ExitVerdict(items=wrong_reason, overall=PASS)
++    unknown_as_pass = (
++        ExitItemResult(
++            key=ExitKey.PAPER_NON_GET_REQUESTS, status=PASS, reason=ExitReason.NOT_MEASURED
++        ),
++        *items[1:],
++    )
++    with pytest.raises(ValueError, match="reason does not belong"):
++        Phase13ExitVerdict(items=unknown_as_pass, overall=PASS)
+diff --git a/tmpdpx621t0 b/tmpdpx621t0
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpox33cpmq b/tmpox33cpmq
+new file mode 100644
+index 000000000..e69de29bb

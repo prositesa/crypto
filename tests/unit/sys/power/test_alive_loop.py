@@ -1,9 +1,11 @@
 """FN24 heartbeat loop and alive-to-restart glue, with fake writers, clocks and sleepers.
 
 Each control runs the real subject on a concrete input, and each named mutant of the subject
-(built from its own source text) turns its control RED. No production clock is read: the loop's
-clocks and sleeper are fakes, waits are Events, and the only real-clock value is the outer test
-bound FUNCTIONAL_JOURNAL_WAIT_MS, which is never the subject.
+(built from its own source text) turns its control RED; every mutant is built before the block
+that expects its failure, so a drifted anchor fails as an error and never passes. No production
+clock is read: the loop's clocks and sleeper are fakes, waits are Events and one-millisecond
+ticks, and the only real-clock value is the outer test bound FUNCTIONAL_JOURNAL_WAIT_MS, which is
+never the subject. Each ``drive`` is its own ``asyncio.run``, so its own event loop.
 """
 
 import asyncio
@@ -29,11 +31,12 @@ INTERVAL_S = 5
 ALIVE_UTC_NS = 100_000 * NS_PER_S
 ALIVE_MONO_NS = 40 * NS_PER_S
 BOUND_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+TICK_S = 0.001
 
 MUTANT_SLEEPS_BEFORE_FIRST_WRITE = (
     (
-        "                self._write_once()\n                await self._pause()\n",
-        "                await self._pause()\n                self._write_once()\n",
+        "                self._write_once()\n                await self._pause(wake)\n",
+        "                await self._pause(wake)\n                self._write_once()\n",
     ),
 )
 MUTANT_SWALLOWS_WRITE_ERRORS = (
@@ -45,6 +48,31 @@ MUTANT_SWALLOWS_WRITE_ERRORS = (
             "                except OSError:\n"
             "                    pass\n"
         ),
+    ),
+)
+MUTANT_WRITE_FAILURE_NOT_LATCHED = (
+    ("            self._failed = True\n            raise\n", "            raise\n"),
+)
+MUTANT_CANCELLED_SLEEPER_IS_A_TICK = (
+    (
+        "        if sleeper.cancelled() and self._stop_requested:\n",
+        "        if sleeper.cancelled():\n",
+    ),
+)
+MUTANT_ONE_EVENT_FOR_EVERY_LOOP = (
+    (
+        "        self._wake: asyncio.Event | None = None\n",
+        (
+            "        self._wake: asyncio.Event | None = None\n"
+            "        self._first_wake = asyncio.Event()\n"
+        ),
+    ),
+    ("        wake = asyncio.Event()\n", "        wake = self._first_wake\n"),
+)
+MUTANT_RUN_FORGETS_EARLIER_STOP = (
+    (
+        "        self._running = True\n",
+        "        self._running = True\n        self._stop_requested = False\n",
     ),
 )
 MUTANT_GLUE_SWAPS_CLOCKS = (
@@ -83,9 +111,17 @@ MUTANT_GLUE_WINDOW_FOR_NONE = (
 MUTANTS = {
     "sleeps_before_first_write": MUTANT_SLEEPS_BEFORE_FIRST_WRITE,
     "swallows_write_errors": MUTANT_SWALLOWS_WRITE_ERRORS,
+    "write_failure_not_latched": MUTANT_WRITE_FAILURE_NOT_LATCHED,
+    "cancelled_sleeper_is_a_tick": MUTANT_CANCELLED_SLEEPER_IS_A_TICK,
+    "one_event_for_every_loop": MUTANT_ONE_EVENT_FOR_EVERY_LOOP,
+    "run_forgets_earlier_stop": MUTANT_RUN_FORGETS_EARLIER_STOP,
     "glue_swaps_clocks": MUTANT_GLUE_SWAPS_CLOCKS,
     "glue_window_for_none": MUTANT_GLUE_WINDOW_FOR_NONE,
 }
+
+
+class SleeperBrokeError(Exception):
+    """The fake sleeper's own failure."""
 
 
 def discard(record: PowerAlive) -> None:
@@ -127,21 +163,41 @@ def mutant(tmp_path: Path) -> Iterator[Callable[[str], ModuleType]]:
 
 
 class Rig:
-    """Fake writer, clocks and sleeper sharing one ordered event log."""
+    """Fake writer, clocks and sleeper sharing one ordered event log.
 
-    def __init__(self, *, stop_after_sleeps: int, fail_on_write: int | None = None) -> None:
+    ``write`` fails with an fsync error on write call ``fail_on_write`` only. The sleeper logs
+    ``sleep``; on sleep call ``break_on_sleep`` it raises its own error, on ``cancel_on_sleep`` it
+    ends cancelled, from ``stop_after_sleeps`` on it calls ``stop()`` and waits forever, and
+    otherwise it logs ``slept`` after a one-millisecond tick (a full interval).
+    """
+
+    def __init__(
+        self,
+        *,
+        stop_after_sleeps: int,
+        fail_on_write: int | None = None,
+        break_on_sleep: int | None = None,
+        cancel_on_sleep: int | None = None,
+    ) -> None:
         self.log: list[tuple[str, object]] = []
         self.records: list[PowerAlive] = []
         self.stop_after_sleeps = stop_after_sleeps
         self.fail_on_write = fail_on_write
+        self.break_on_sleep = break_on_sleep
+        self.cancel_on_sleep = cancel_on_sleep
         self.utc_ns = ALIVE_UTC_NS
         self.mono_ns = ALIVE_MONO_NS
-        self.never = asyncio.Event()
         self.loop: object = None
+
+    def count(self, kind: str) -> int:
+        return sum(1 for entry, _ in self.log if entry == kind)
+
+    def kinds(self) -> list[str]:
+        return [kind for kind, _ in self.log]
 
     def write(self, record: PowerAlive) -> None:
         self.log.append(("write", record))
-        if self.fail_on_write is not None and len(self.records) + 1 == self.fail_on_write:
+        if self.count("write") == self.fail_on_write:
             raise OSError(28, "fsync refused")
         self.records.append(record)
 
@@ -155,12 +211,17 @@ class Rig:
 
     async def sleep(self, seconds: int) -> None:
         self.log.append(("sleep", seconds))
-        sleeps = sum(1 for kind, _ in self.log if kind == "sleep")
+        sleeps = self.count("sleep")
+        if sleeps == self.break_on_sleep:
+            raise SleeperBrokeError(f"sleeper broke at sleep {sleeps}")
+        if sleeps == self.cancel_on_sleep:
+            raise asyncio.CancelledError
         if sleeps >= self.stop_after_sleeps:
             self.loop.stop()  # type: ignore[attr-defined]
-            await self.never.wait()
+            await asyncio.Event().wait()  # never set here: only the loop's cancel ends it
         else:
-            await asyncio.sleep(0.001)
+            await asyncio.sleep(TICK_S)
+        self.log.append(("slept", seconds))
 
     def build(self, module: ModuleType) -> object:
         self.loop = module.AliveLoop(
@@ -174,13 +235,17 @@ class Rig:
         return self.loop
 
 
-def run_loop(rig: Rig, module: ModuleType) -> None:
-    loop = rig.build(module)
+def drive(loop: object) -> None:
+    """One ``run()`` of the loop in its own new event loop, under the outer test bound."""
 
     async def main() -> None:
         await asyncio.wait_for(loop.run(), BOUND_S)  # type: ignore[attr-defined]
 
     asyncio.run(main())
+
+
+def run_loop(rig: Rig, module: ModuleType) -> None:
+    drive(rig.build(module))
 
 
 # ---- controls, each callable on the real module or a mutant ----
@@ -189,7 +254,8 @@ def run_loop(rig: Rig, module: ModuleType) -> None:
 def check_first_write_before_first_sleep(module: ModuleType) -> None:
     rig = Rig(stop_after_sleeps=3)
     run_loop(rig, module)
-    assert [kind for kind, _ in rig.log] == ["write", "sleep", "write", "sleep", "write", "sleep"]
+    tick = ["write", "sleep", "slept"]
+    assert rig.kinds() == [*tick, *tick, "write", "sleep"]
     assert [value for kind, value in rig.log if kind == "sleep"] == [INTERVAL_S] * 3
     assert [r.ts_utc_ns for r in rig.records] == [ALIVE_UTC_NS + k * NS_PER_S for k in (1, 2, 3)]
     assert [r.ts_mono_ns for r in rig.records] == [ALIVE_MONO_NS + k * NS_PER_S for k in (1, 2, 3)]
@@ -202,8 +268,53 @@ def check_write_error_stops_and_reraises(module: ModuleType) -> None:
     with pytest.raises(OSError, match="fsync refused") as caught:
         run_loop(rig, module)
     assert caught.value.errno == 28
-    assert [kind for kind, _ in rig.log] == ["write", "sleep", "write"]
+    assert rig.kinds() == ["write", "sleep", "slept", "write"]
     assert rig.loop.writes == 1  # type: ignore[attr-defined]
+
+
+def check_write_failure_ends_the_loop_for_good(module: ModuleType) -> None:
+    # The writer would succeed again on its third call: only the loop's own latch refuses it.
+    rig = Rig(stop_after_sleeps=2, fail_on_write=2)
+    loop = rig.build(module)
+    with pytest.raises(OSError, match="fsync refused"):
+        drive(loop)
+    after_failure = list(rig.log)
+    assert rig.kinds() == ["write", "sleep", "slept", "write"]
+    with pytest.raises(module.AliveLoopError, match="ended on a write failure"):
+        drive(loop)
+    assert rig.log == after_failure
+    assert loop.writes == 1  # type: ignore[attr-defined]
+
+
+def check_cancelled_sleeper_is_raised(module: ModuleType) -> None:
+    rig = Rig(stop_after_sleeps=2, cancel_on_sleep=1)
+    loop = rig.build(module)
+    with pytest.raises(module.AliveLoopError, match="cancelled without a stop request") as caught:
+        drive(loop)
+    assert isinstance(caught.value.__cause__, asyncio.CancelledError)
+    assert rig.kinds() == ["write", "sleep"]
+    assert loop.writes == 1  # type: ignore[attr-defined]
+
+
+def check_a_new_event_loop_runs_like_the_first(module: ModuleType) -> None:
+    # The first run waits on its stop event for a full tick, then ends on a sleeper error.
+    rig = Rig(stop_after_sleeps=4, break_on_sleep=2)
+    loop = rig.build(module)
+    with pytest.raises(SleeperBrokeError, match="sleep 2"):
+        drive(loop)
+    assert rig.kinds() == ["write", "sleep", "slept", "write", "sleep"]
+    drive(loop)
+    assert rig.kinds()[5:] == ["write", "sleep", "slept", "write", "sleep"]
+    assert loop.writes == 4  # type: ignore[attr-defined]
+
+
+def check_stop_before_run_writes_nothing(module: ModuleType) -> None:
+    rig = Rig(stop_after_sleeps=1)
+    loop = rig.build(module)
+    loop.stop()  # type: ignore[attr-defined]
+    drive(loop)
+    assert rig.log == []
+    assert loop.writes == 0  # type: ignore[attr-defined]
 
 
 def check_glue_same_boot_window(module: ModuleType) -> None:
@@ -244,6 +355,22 @@ def test_write_error_stops_and_reraises() -> None:
     check_write_error_stops_and_reraises(alive_loop)
 
 
+def test_write_failure_ends_the_loop_for_good() -> None:
+    check_write_failure_ends_the_loop_for_good(alive_loop)
+
+
+def test_cancelled_sleeper_is_raised() -> None:
+    check_cancelled_sleeper_is_raised(alive_loop)
+
+
+def test_a_new_event_loop_runs_like_the_first() -> None:
+    check_a_new_event_loop_runs_like_the_first(alive_loop)
+
+
+def test_stop_before_run_writes_nothing() -> None:
+    check_stop_before_run_writes_nothing(alive_loop)
+
+
 def test_glue_same_boot_window() -> None:
     check_glue_same_boot_window(alive_loop)
 
@@ -253,42 +380,80 @@ def test_glue_none_is_unknown() -> None:
 
 
 def test_mutant_sleeps_before_first_write_is_red(mutant: Callable[[str], ModuleType]) -> None:
+    module = mutant("sleeps_before_first_write")
     with pytest.raises(AssertionError):
-        check_first_write_before_first_sleep(mutant("sleeps_before_first_write"))
+        check_first_write_before_first_sleep(module)
 
 
 def test_mutant_swallows_write_errors_is_red(mutant: Callable[[str], ModuleType]) -> None:
-    with pytest.raises(pytest.fail.Exception):
-        check_write_error_stops_and_reraises(mutant("swallows_write_errors"))
+    module = mutant("swallows_write_errors")
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        check_write_error_stops_and_reraises(module)
+
+
+def test_mutant_write_failure_not_latched_is_red(mutant: Callable[[str], ModuleType]) -> None:
+    module = mutant("write_failure_not_latched")
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        check_write_failure_ends_the_loop_for_good(module)
+
+
+def test_mutant_cancelled_sleeper_is_a_tick_is_red(mutant: Callable[[str], ModuleType]) -> None:
+    module = mutant("cancelled_sleeper_is_a_tick")
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        check_cancelled_sleeper_is_raised(module)
+
+
+def test_mutant_one_event_for_every_loop_is_red(mutant: Callable[[str], ModuleType]) -> None:
+    # The stop event bound to the first event loop refuses the second one; the pause raises it.
+    module = mutant("one_event_for_every_loop")
+    with pytest.raises(RuntimeError, match="bound to a different event loop"):
+        check_a_new_event_loop_runs_like_the_first(module)
+
+
+def test_mutant_run_forgets_earlier_stop_is_red(mutant: Callable[[str], ModuleType]) -> None:
+    module = mutant("run_forgets_earlier_stop")
+    with pytest.raises(AssertionError):
+        check_stop_before_run_writes_nothing(module)
 
 
 def test_mutant_glue_swaps_clocks_is_red(mutant: Callable[[str], ModuleType]) -> None:
+    module = mutant("glue_swaps_clocks")
     with pytest.raises(ClockJumpError):
-        check_glue_same_boot_window(mutant("glue_swaps_clocks"))
+        check_glue_same_boot_window(module)
 
 
 def test_mutant_glue_window_for_none_is_red(mutant: Callable[[str], ModuleType]) -> None:
+    module = mutant("glue_window_for_none")
     with pytest.raises(AssertionError):
-        check_glue_none_is_unknown(mutant("glue_window_for_none"))
+        check_glue_none_is_unknown(module)
 
 
 # ---- further behaviour of the real subject ----
 
 
 def test_stop_ends_the_wait_without_the_interval() -> None:
-    # The sleeper never returns on its own: only stop() can end the pause.
+    # The sleeper never returns on its own: only stop() can end the pause, so no "slept".
     rig = Rig(stop_after_sleeps=1)
     run_loop(rig, alive_loop)
-    assert [kind for kind, _ in rig.log] == ["write", "sleep"]
-    assert not rig.never.is_set()
+    assert rig.kinds() == ["write", "sleep"]
 
 
-def test_stop_before_run_writes_nothing() -> None:
-    rig = Rig(stop_after_sleeps=1)
+def test_a_running_loop_refuses_a_second_run() -> None:
+    rig = Rig(stop_after_sleeps=2)
     loop = rig.build(alive_loop)
-    loop.stop()  # type: ignore[attr-defined]
-    asyncio.run(loop.run())  # type: ignore[attr-defined]
-    assert rig.log == []
+
+    async def main() -> None:
+        first = asyncio.ensure_future(loop.run())  # type: ignore[attr-defined]
+        await asyncio.sleep(0)  # one yield: the first run writes and enters its pause
+        assert rig.kinds() == ["write"]
+        with pytest.raises(alive_loop.AliveLoopError, match=r"^alive loop is already running$"):
+            await loop.run()  # type: ignore[attr-defined]
+        assert rig.kinds() == ["write"]
+        await asyncio.wait_for(first, BOUND_S)
+
+    asyncio.run(main())
+    assert rig.kinds() == ["write", "sleep", "slept", "write", "sleep"]
+    assert loop.writes == 2  # type: ignore[attr-defined]
 
 
 def test_sleeper_error_is_raised() -> None:

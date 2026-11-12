@@ -17,7 +17,6 @@ from typing import Annotated, Final
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from trader.sys.power.boot import valid_boot_id
-from trader.sys.power.outage import OUTAGE_PRECISION_NS
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S
 
@@ -25,8 +24,16 @@ POWER_SOURCE_VERSION: Final = 1
 PROPOSED_BLOCK_AFTER_MIN: Final = 30
 """PLAN FN24 proposed default of ``power.on_battery.block_after_min``; callers pass their value."""
 NS_PER_MIN: Final = 60 * NS_PER_S
-CLOCK_TOLERANCE_NS: Final = OUTAGE_PRECISION_NS
-"""How far a recorded ``since`` may lie after the caller's ``now`` (heartbeat precision)."""
+CLOCK_TOLERANCE_S: Final = 10
+"""How far, in seconds, a recorded ``since`` may lie after the caller's ``now``.
+
+The reporter (``trader-ctl power``) and the caller stamp from the same host UTC clock, but at
+different moments: the caller may read ``now`` just before the event is recorded, and NTP may
+slew or step the host clock by a few seconds. 10 s covers that and equals one FN24 heartbeat
+interval, the precision the outage window already accepts; a larger gap is a backwards clock jump
+and is refused. It is this module's own value: a change of the outage precision does not move it.
+"""
+CLOCK_TOLERANCE_NS: Final = CLOCK_TOLERANCE_S * NS_PER_S
 MAX_BLOCK_AFTER_MIN: Final = 7 * 24 * 60
 """Engineering bound: a threshold beyond one week is a configuration error, not a policy."""
 

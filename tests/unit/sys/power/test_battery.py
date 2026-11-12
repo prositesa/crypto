@@ -15,6 +15,7 @@ from pydantic import ValidationError
 from trader.sys.power import battery
 from trader.sys.power.battery import (
     CLOCK_TOLERANCE_NS,
+    MAX_BLOCK_AFTER_MIN,
     NS_PER_MIN,
     PROPOSED_BLOCK_AFTER_MIN,
     PowerSource,
@@ -41,6 +42,12 @@ MUTANTS: dict[str, tuple[tuple[str, str], ...]] = {
     ),
     "on_mains_ignored": (
         ("    if current.state is not PowerState.ON_BATTERY:\n        return False\n", ""),
+    ),
+    "on_mains_returns_none": (
+        (
+            "    if current.state is not PowerState.ON_BATTERY:\n        return False\n",
+            "    if current.state is not PowerState.ON_BATTERY:\n        return None\n",
+        ),
     ),
     "future_since_accepted": (
         ("    if source.since_utc_ns > now_utc_ns + CLOCK_TOLERANCE_NS:\n", "    if False:\n"),
@@ -187,10 +194,36 @@ def _control_future_since_refused(subject: ModuleType) -> None:
     assert subject.entries_blocked(record, now_utc_ns=inside, block_after_min=0) is True
 
 
+def _control_on_mains_never_blocks(subject: ModuleType) -> None:
+    """Only the entry bit, a native bool, is returned, and ON_MAINS never sets it."""
+    mains = subject.apply_power_event(
+        None, subject.PowerState.ON_MAINS, now_utc_ns=T0, boot_id=BOOT
+    )
+    for minutes in (0, PROPOSED_BLOCK_AFTER_MIN, MAX_BLOCK_AFTER_MIN):
+        for elapsed_min in (0, minutes, MAX_BLOCK_AFTER_MIN + 1):
+            bit = subject.entries_blocked(
+                mains, now_utc_ns=T0 + elapsed_min * NS_PER_MIN, block_after_min=minutes
+            )
+            assert type(bit) is bool
+            assert bit is False
+    on_battery = subject.apply_power_event(
+        None, subject.PowerState.ON_BATTERY, now_utc_ns=T0, boot_id=BOOT
+    )
+    at_default = T0 + PROPOSED_BLOCK_AFTER_MIN * NS_PER_MIN
+    for now, expected in ((at_default - 1, False), (at_default, True)):
+        bit = subject.entries_blocked(
+            on_battery, now_utc_ns=now, block_after_min=PROPOSED_BLOCK_AFTER_MIN
+        )
+        assert type(bit) is bool
+        assert bit is expected
+    assert subject.entries_blocked(None, now_utc_ns=at_default, block_after_min=0) is False
+
+
 CONTROLS: dict[str, Callable[[ModuleType], None]] = {
     "repeat_resets_since": _control_idempotent_repeat,
     "boundary_strict": _control_boundary,
     "on_mains_ignored": _control_on_mains_clears,
+    "on_mains_returns_none": _control_on_mains_never_blocks,
     "future_since_accepted": _control_future_since_refused,
 }
 
@@ -211,8 +244,14 @@ def test_each_mutant_changes_the_subject_and_still_round_trips(
 
 @pytest.mark.parametrize("name", sorted(MUTANTS))
 def test_each_mutant_turns_its_control_red(name: str, mutant: Callable[[str], ModuleType]) -> None:
+    # Built outside the block: a drifted anchor fails this test as an error, never as a pass.
+    module = mutant(name)
     with pytest.raises((AssertionError, pytest.fail.Exception)):
-        CONTROLS[name](mutant(name))
+        CONTROLS[name](module)
+
+
+def test_every_mutant_has_its_control() -> None:
+    assert set(CONTROLS) == set(MUTANTS)
 
 
 # --- remaining behaviour ------------------------------------------------------------------------
@@ -259,7 +298,18 @@ def test_inputs_are_refused_when_not_native() -> None:
             entries_blocked(record, now_utc_ns=T0, block_after_min=minutes)  # type: ignore[arg-type]
 
 
-def test_the_proposed_default_is_thirty_minutes() -> None:
+def test_on_mains_never_blocks_and_only_the_entry_bit_is_returned() -> None:
+    _control_on_mains_never_blocks(battery)
     assert PROPOSED_BLOCK_AFTER_MIN == 30
-    assert battery.entries_blocked.__doc__ is not None
-    assert "Exits and protection orders are never blocked" in battery.entries_blocked.__doc__
+
+
+def test_the_clock_tolerance_is_its_own_ten_seconds() -> None:
+    assert battery.CLOCK_TOLERANCE_S == 10
+    assert CLOCK_TOLERANCE_NS == 10 * NS_PER_S
+    assert not hasattr(battery, "OUTAGE_PRECISION_NS")
+    record = _record(since=T0)
+    # A since 10 s after now is zero elapsed time; one nanosecond more is a backwards clock.
+    assert entries_blocked(record, now_utc_ns=T0 - 10 * NS_PER_S, block_after_min=0) is True
+    assert entries_blocked(record, now_utc_ns=T0 - 10 * NS_PER_S, block_after_min=1) is False
+    with pytest.raises(PowerSourceError, match="future"):
+        entries_blocked(record, now_utc_ns=T0 - 10 * NS_PER_S - 1, block_after_min=0)

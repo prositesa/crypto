@@ -2,9 +2,14 @@
 
 ``AliveLoop`` writes one ``PowerAlive`` per tick through an injected write callable
 (``AliveRecorder.write`` in production) at the interval its caller supplies. The first write
-happens before the first sleep, so a fresh start leaves a record at once. A write failure stops
-the loop and is re-raised unchanged; an fsync is never retried. ``stop()`` sets an event that ends
-the loop at its next await without waiting for the rest of the interval.
+happens before the first sleep, so a fresh start leaves a record at once. A write failure is
+re-raised unchanged and ends the loop for good: a later ``run()`` raises ``AliveLoopError`` and
+writes nothing, so a failed fsync is never followed by another write (PLAN FN23: never retry an
+fsync). ``stop()`` ends the loop at its next await without waiting for the rest of the interval;
+a stop requested before ``run()`` is honoured too. Each ``run()`` waits on its own stop event,
+made inside that run's event loop, so the loop may run again under a new event loop. A sleeper
+error is raised; a sleeper that ends cancelled while no stop was requested is raised as
+``AliveLoopError``, never taken as a tick.
 
 ``restart_from_alive`` maps the record the previous process left (or its absence) to this start's
 ``RestartEvidence`` through ``classify_restart``: absence is explicit UNKNOWN, never an invented
@@ -55,6 +60,10 @@ def restart_from_alive(
     )
 
 
+class AliveLoopError(RuntimeError):
+    """The alive loop cannot go on: a write failed, it is running, or its sleeper was cancelled."""
+
+
 class AliveLoop:
     """One writer of the power record per tick; stops on request or on the first write failure."""
 
@@ -81,8 +90,10 @@ class AliveLoop:
         self._mono_ns = mono_ns
         self._sleep = sleep
         self._interval_s = interval_s
-        self._stopped = asyncio.Event()
+        self._stop_requested = False
+        self._wake: asyncio.Event | None = None
         self._running = False
+        self._failed = False
         self._writes = 0
 
     @property
@@ -91,8 +102,13 @@ class AliveLoop:
         return self._writes
 
     def stop(self) -> None:
-        """End the loop at its next await; a write already in progress completes or raises."""
-        self._stopped.set()
+        """End the loop at its next await, or before its first write when it has not started.
+
+        The request is permanent. A write already in progress completes or raises.
+        """
+        self._stop_requested = True
+        if self._wake is not None:
+            self._wake.set()
 
     def _write_once(self) -> None:
         record = PowerAlive(
@@ -101,13 +117,21 @@ class AliveLoop:
             ts_utc_ns=self._utc_ns(),
             ts_mono_ns=self._mono_ns(),
         )
-        self._write(record)
+        try:
+            self._write(record)
+        except BaseException:
+            self._failed = True
+            raise
         self._writes += 1
 
-    async def _pause(self) -> None:
-        """Sleep one interval or until stop, whichever is first; a sleeper error is raised."""
+    async def _pause(self, wake: asyncio.Event) -> None:
+        """Sleep one interval or until stop, whichever is first.
+
+        A sleeper error, or an error of the stop wait itself, is raised. A sleeper that ends
+        cancelled while no stop was requested is raised as ``AliveLoopError``, never a tick.
+        """
         sleeper = asyncio.ensure_future(self._sleep(self._interval_s))
-        stopper = asyncio.ensure_future(self._stopped.wait())
+        stopper = asyncio.ensure_future(wake.wait())
         try:
             await asyncio.wait((sleeper, stopper), return_when=asyncio.FIRST_COMPLETED)
         finally:
@@ -115,17 +139,28 @@ class AliveLoop:
                 if not task.done():
                     task.cancel()
             await asyncio.gather(sleeper, stopper, return_exceptions=True)
-        if sleeper.done() and not sleeper.cancelled():
+        if not stopper.cancelled():
+            stopper.result()
+        if sleeper.cancelled() and self._stop_requested:
+            return
+        try:
             sleeper.result()
+        except asyncio.CancelledError as error:
+            raise AliveLoopError("the sleeper ended cancelled without a stop request") from error
 
     async def run(self) -> None:
-        """Write, then pause, until stopped; a write failure ends the loop and is re-raised."""
+        """Write, then pause, until stopped; a write failure ends the loop for good, re-raised."""
+        if self._failed:
+            raise AliveLoopError("alive loop ended on a write failure; it never writes again")
         if self._running:
-            raise RuntimeError("alive loop is already running")
+            raise AliveLoopError("alive loop is already running")
         self._running = True
+        wake = asyncio.Event()
+        self._wake = wake
         try:
-            while not self._stopped.is_set():
+            while not self._stop_requested:
                 self._write_once()
-                await self._pause()
+                await self._pause(wake)
         finally:
+            self._wake = None
             self._running = False

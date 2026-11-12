@@ -13,7 +13,11 @@ class ClockJumpError(ValueError):
     """Clock evidence cannot produce an honest outage window."""
 
 
-def _timestamp(value: object, name: str) -> int:
+def valid_stamp(value: object, name: str) -> int:
+    """Return a nanosecond clock stamp: a non-negative native integer, never a bool or a float.
+
+    The one stamp rule of the power package; ``restart.py`` validates its stamps here too.
+    """
     if type(value) is not int or value < 0:
         raise ValueError(f"{name} must be a non-negative native integer")
     return value
@@ -31,13 +35,15 @@ def checked_bounds(
     """Return UTC millisecond bounds [alive.ts, now] from primitive stamps and explicit precision.
 
     The monotonic stamps are compared only within one boot: a new boot restarts that clock.
+    Across boots (``same_boot`` False) only a backwards UTC is refused: a forward UTC step, or a
+    backwards one smaller than the outage, cannot be detected and changes the bounds.
     """
-    utc = _timestamp(now_utc_ns, "now_utc_ns")
-    mono = _timestamp(now_mono_ns, "now_mono_ns")
+    utc = valid_stamp(now_utc_ns, "now_utc_ns")
+    mono = valid_stamp(now_mono_ns, "now_mono_ns")
     if type(same_boot) is not bool:
         raise TypeError("same_boot must be explicit native bool evidence")
-    alive_utc = _timestamp(alive_ts_utc_ns, "alive_ts_utc_ns")
-    alive_mono = _timestamp(alive_ts_mono_ns, "alive_ts_mono_ns")
+    alive_utc = valid_stamp(alive_ts_utc_ns, "alive_ts_utc_ns")
+    alive_mono = valid_stamp(alive_ts_mono_ns, "alive_ts_mono_ns")
     if type(precision_ns) is not int or precision_ns <= 0:
         raise ValueError("precision_ns must be a positive native integer")
     if utc < alive_utc:

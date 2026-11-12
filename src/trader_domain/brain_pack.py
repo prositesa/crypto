@@ -14,9 +14,9 @@ one from a float.
 Per symbol (``SymbolFacts``): family, venue, the trading session, the book top and its spread,
 the mark and index prices with the PERCENT_PRICE band and the tick, funding, the data-quality
 verdict and its reason codes, closed bars of five timeframes (or INSUFFICIENT_DATA), and the code
-statistics stored for scoring (log returns, ATR14, EWMA sigma_1h, z24, the volume ratio, theta_1h,
-theta_4h, the 30-day class counts of 1h and 4h, and the regime bucket; brain plan tasks B2 and
-B3). Bars are closed bars only: every series must end at or before ``as_of_exch_ms``.
+statistics stored for scoring (log returns, ATR14, EWMA sigma_1h, z24, the volatility ratio,
+theta_1h, theta_4h, the 30-day class counts of 1h and 4h, and the regime bucket; brain plan tasks
+B2 and B3). Bars are closed bars only: every series must end at or before ``as_of_exch_ms``.
 
 The SELF-REVIEW (brain plan AMENDMENT 3) is a capped (2 KiB) section built by CODE from the
 brain's own record (task B8), never written by an AI: its format mistakes with the exact

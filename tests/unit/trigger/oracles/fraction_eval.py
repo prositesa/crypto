@@ -46,6 +46,20 @@ LR-10), written here from the amendment's text, not from the product:
   cross. The old filter on observations newer than the evaluated event is gone: an event is
   stored and then evaluated at once, so no stored observation is newer than it.
 
+Vocabulary readings of the lead (the same amendment, LR-1, LR-2 and LR-6), written here from its
+text, not from the product:
+
+* Every kind that takes a ref needs one. SESSION_STATE names a session type: PRE_MARKET,
+  REGULAR, AFTER_MARKET, OVERNIGHT or NO_TRADING (never UNKNOWN). DONCHIAN_BREAK names UP or
+  DOWN and needs a timeframe; its tokens are UP, DOWN and INSIDE, and INSIDE says FALSE for both
+  refs (LR-10 item 2 (d)): any other token, UNKNOWN included, is UNKNOWN. TREND_STATE,
+  RANGE_STATE and VOL_REGIME have no admissible ref yet, so a plan naming one is refused with or
+  without a ref.
+* A SAMPLE or ESTIMATE kind is a market condition whatever its group: an ARM of LIQ_CLUSTER_DIST
+  alone, or beside clock or state kinds only, is refused.
+* B2's VOLUME_RATIO is V1 (the median of the 60 closed bars before the window); this oracle has
+  no B2 form, so nothing else changes here.
+
 One helper differs from the draft: ``ok_guards`` also publishes ``TF_OK`` TRUE, because the
 product fails closed on a missing G10 verdict while this oracle passes it (the draft's lenient
 default).
@@ -129,9 +143,20 @@ REF_KINDS: Final = (
 REF_LISTS: Final = {
     "BTC_SHOCK": ("SHOCK_DOWN", "SHOCK_UP"),
     "REGIME_IS": ("EVENT", "EXPANSION", "RANGE", "STRESS", "THIN", "TREND_DOWN", "TREND_UP"),
+    "SESSION_STATE": ("AFTER_MARKET", "NO_TRADING", "OVERNIGHT", "PRE_MARKET", "REGULAR"),
+    "DONCHIAN_BREAK": ("DOWN", "UP"),
 }
-"""The pinned enums (task OP7's shock directions, plan K13's groups); the other ref kinds have
-none yet, so every ref of them is refused."""
+"""The pinned enums (task OP7's shock directions, plan K13's groups, the Phase 3 session types
+without UNKNOWN, the two Donchian break directions); the other ref kinds have none yet, so every
+ref of them is refused."""
+STATE_TOKENS: Final = {
+    "DONCHIAN_BREAK": ("DOWN", "INSIDE", "UP"),
+}
+"""The kinds whose tokens are more than their refs (LR-10 item 2 (d): INSIDE is a DONCHIAN_BREAK
+token, never a ref, and says FALSE for UP and for DOWN). Any other ref kind's tokens are its
+refs."""
+FRAME_KINDS: Final = ("DONCHIAN_BREAK",)
+"""The ref kinds that also need a timeframe (LR-2: S5 reads the closed bars of one tf)."""
 SHOCK_LATCHES: Final = {
     "CALM": "",
     "NORMAL": "",
@@ -385,8 +410,12 @@ def validate_predicate(p: Pred, where: str) -> list[str]:  # noqa: C901, PLR0912
         errs.append(f"{where}: {k} symbol is not a symbol")
     if not REF_RE.match(p.ref):
         errs.append(f"{where}: {k} ref must be an enum token or NONE")
-    elif k in REF_KINDS and p.ref != "NONE" and p.ref not in REF_LISTS.get(k, ()):
+    elif k in REF_KINDS and p.ref == "NONE":
+        errs.append(f"{where}: {k} needs a ref")
+    elif k in REF_KINDS and p.ref not in REF_LISTS.get(k, ()):
         errs.append(f"{where}: {k} ref {p.ref} is not in its pinned enum")
+    if k in FRAME_KINDS and p.tf == "NONE":
+        errs.append(f"{where}: {k} needs a timeframe")
     if k in BOUND_ALWAYS and p.op != "GE":
         errs.append(f"{where}: {k} is a lower bound and takes GE only")
     spec = KSPEC.get(k)
@@ -441,7 +470,9 @@ def validate_plan(plan: Plan) -> list[str]:  # noqa: C901, PLR0912 - the draft's
         market = [
             p
             for p in chosen
-            if KINDS[p.kind][1] in {"PRICE", "FLOW", "DERIV"} or p.kind in PRICE_DATA
+            if KINDS[p.kind][1] in {"PRICE", "FLOW", "DERIV"}
+            or p.kind in PRICE_DATA
+            or KINDS[p.kind][2] in {"SAMPLE", "ESTIMATE"}
         ]
         if market and all(KINDS[p.kind][2] in {"SAMPLE", "ESTIMATE"} for p in market):
             errs.append(f"{where}: SAMPLE or ESTIMATE kinds are the only market condition")
@@ -1031,7 +1062,7 @@ def _state_hit(kind: str, ref: str, token: str) -> bool | None:
         return ("U" if ref == "SHOCK_UP" else "D") in SHOCK_LATCHES[token]
     if ref == "NONE":
         return {"TRUE": True, "FALSE": False}.get(token)
-    if token not in REF_LISTS.get(kind, ()):
+    if token not in STATE_TOKENS.get(kind, REF_LISTS.get(kind, ())):
         return None
     return token == ref
 

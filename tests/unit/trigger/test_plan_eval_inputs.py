@@ -10,6 +10,16 @@ and the tape's retention.
 OP6-R part 1 (PLAN amendment LR-7 items 1 and 4 with LR-10): the calendar's coverage end for C5,
 the lower-bound rule of V5 and V6, the window reference without an age on an illiquid stream, the
 retention's hour of margin and the BTC state age's upper bound.
+
+OP6-R part 2a (LR-1, LR-2): a B2 VOLUME_RATIO migrated to V1 decides like V1 on skewed volume;
+C6 reads its session token within the five session types.
+
+OP6-R part 2a with OP7-C (LR-2, LR-10 item 2 (d)): S5 reads its closed token set UP, DOWN and
+INSIDE (the producer's ``scan_vocab.DonchianToken`` without UNKNOWN): INSIDE is FALSE for both
+refs, UNKNOWN or any other token is UNKNOWN, and a token older than one bar of its timeframe plus
+the grace is UNKNOWN; an INVALIDATION S5 IS DOWN on an INSIDE bar lets the plan live (no
+SUSPEND). The oracle's own reading of the same tokens is checked alone: its state store has no
+timeframe, so paired S5 cases come with a later step.
 """
 
 import hashlib
@@ -25,11 +35,21 @@ import pytest
 from tests.unit.trigger.oracles import fraction_eval as oracle
 from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, pred, spec
 from trader_domain.arming import ArmingParams
+from trader_domain.brain_outputs import BtcState as B2BtcState
+from trader_domain.brain_outputs import (
+    CrossConfirm,
+    CrossDirection,
+    Trigger,
+    TriggerKind,
+    VolumeFrame,
+)
+from trader_domain.brain_outputs import PriceSource as B2Source
 from trader_domain.btc_state import BtcReading, BtcState, btc_vetoes_entry
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.plan_eval import (
     BAR_KEEP,
     BTC_LATCHES,
+    DONCHIAN_TOKENS,
     INITIAL_STATE,
     LN_DIGITS,
     MAX_BTC_STATE_AGE_MS,
@@ -68,10 +88,13 @@ from trader_domain.plan_eval import (
     decisions_digest,
     evaluate,
     ln_vs_scaled_root,
+    run_plans,
     touched_symbols,
 )
 from trader_domain.plan_vocab import (
+    KIND_RULES,
     AdmittedPlan,
+    B2Migration,
     BarFrame,
     Block,
     Predicate,
@@ -79,7 +102,10 @@ from trader_domain.plan_vocab import (
     PredicateOp,
     PredicateUnit,
     PriceSource,
+    admit_plan,
+    migrate_b2_triggers,
 )
+from trader_domain.scan_vocab import DonchianToken
 
 K = PredicateKind
 GE, LE, IS = PredicateOp.GE, PredicateOp.LE, PredicateOp.IS
@@ -343,15 +369,43 @@ def test_volume_ratio_over_the_longest_window_keeps_enough_bars() -> None:
     assert tape.bar(T0 + 299 * 60_000, "2999").value(longest) is Tri.FALSE
 
 
-def test_v1s_median_baseline_and_b2s_mean_answer_differently_on_skewed_volume() -> None:
-    """Why the B2 VOLUME_RATIO migration is refused (B2_SEMANTICS) until the lead decides: 31
-    bars of 1,000 and 29 of 9,000 have a median of 1,000 and a mean of 4,866.67, so a 3,000 bar
-    is 3x the median (V1 TRUE) and 0.62x the mean."""
-    skewed = Tape()
+def _b2_volume_ratio(ratio_min: str) -> Predicate:
+    """The V1 predicate migrated from a B2 VOLUME_RATIO trigger on 1m bars (PLAN amendment LR-1)."""
+    trigger = Trigger(
+        kind=TriggerKind.VOLUME_RATIO,
+        direction=CrossDirection.NONE,
+        level="",
+        price_source=B2Source.NONE,
+        confirm=CrossConfirm.NONE,
+        timeframe=VolumeFrame.M1,
+        ratio_min=ratio_min,
+        btc_state=B2BtcState.NONE,
+        funding_min="",
+        funding_max="",
+        start_min=0,
+        end_min=0,
+    )
+    migrated = migrate_b2_triggers([trigger])
+    assert isinstance(migrated, B2Migration)
+    (volume,) = migrated.predicates
+    return volume
+
+
+def test_a_migrated_b2_trigger_and_v1_decide_alike_on_the_skewed_series() -> None:
+    """LR-1: B2's VOLUME_RATIO means V1's median baseline. 31 bars of 1,000 and 29 of 9,000 have
+    a median of 1,000 and a mean of 4,866.67: a 3,000 bar is 3x the median and 0.62x the mean.
+    The migrated B2 trigger is V1 itself and answers TRUE (a mean baseline would answer FALSE);
+    a 2,999 bar gives FALSE for both."""
+    migrated = _b2_volume_ratio("3")
+    assert migrated == VR3
     volumes = [1000] * 31 + [9000] * 29
-    for i, volume in enumerate(volumes):
-        skewed.bar(T0 + i * 60_000, str(volume))
-    assert skewed.bar(T0 + 60 * 60_000, "3000").value(VR3) is Tri.TRUE
+    for last, expected in (("3000", Tri.TRUE), ("2999", Tri.FALSE), ("27000", Tri.TRUE)):
+        skewed = Tape()
+        for i, volume in enumerate(volumes):
+            skewed.bar(T0 + i * 60_000, str(volume))
+        skewed.bar(T0 + 60 * 60_000, last)
+        assert skewed.value(migrated) is expected, last
+        assert skewed.value(VR3) is expected, last
     mean = Fraction(sum(volumes), len(volumes))
     assert Fraction(3000) / mean < Fraction(1)
 
@@ -577,7 +631,7 @@ def test_the_btc_states_hold_for_one_minute_bar_plus_the_grace() -> None:
         (pred(K.REGIME_IS, IS, "0", U.STATE, ref="STRESS"), "THIN", Tri.TRUE),
         (pred(K.SURGE_ALARM, IS, "1", U.STATE), "UNKNOWN", Tri.UNKNOWN),
         (pred(K.SURGE_ALARM, IS, "1", U.STATE), "YES", Tri.UNKNOWN),
-        (pred(K.DONCHIAN_BREAK, IS, "1", U.STATE), "FALSE", Tri.FALSE),
+        (pred(K.COMPRESSION, IS, "1", U.STATE, tf=BarFrame.M5), "FALSE", Tri.FALSE),
         (pred(K.TREND_STATE, IS, "1", U.STATE, ref="UP"), "UP", Tri.UNKNOWN),
     ],
     ids=[
@@ -594,7 +648,119 @@ def test_the_btc_states_hold_for_one_minute_bar_plus_the_grace() -> None:
 def test_a_token_outside_its_kinds_vocabulary_is_unknown(
     predicate: Predicate, token: str, expected: Tri
 ) -> None:
-    assert Tape().state(T0, predicate.kind, token).value(predicate) is expected
+    """The token is published at the predicate's own timeframe (``NONE`` for most rows; the
+    boolean FALSE row is S7 COMPRESSION at 5m, a boolean state that really takes a tf)."""
+    tape = Tape().state(T0, predicate.kind, token, frame=predicate.tf)
+    assert tape.value(predicate) is expected
+
+
+def test_c6_reads_its_session_token_and_a_crypto_symbols_c6_is_unknown() -> None:
+    """LR-2 and LR-10 item 9 (c): C6 compares within the five session types; a published
+    UNKNOWN, or a symbol without a session group (crypto: no C6 state at all), reads UNKNOWN."""
+    regular = pred(K.SESSION_STATE, IS, "1", U.STATE, ref="REGULAR")
+    assert Tape().state(T0, K.SESSION_STATE, "REGULAR").value(regular) is Tri.TRUE
+    assert Tape().state(T0, K.SESSION_STATE, "OVERNIGHT").value(regular) is Tri.FALSE
+    assert Tape().state(T0, K.SESSION_STATE, "UNKNOWN").value(regular) is Tri.UNKNOWN
+    assert Tape().state(T0, K.SESSION_STATE, "LUNCH").value(regular) is Tri.UNKNOWN
+    assert Tape().tick(T0).value(regular) is Tri.UNKNOWN
+
+
+# --- S5 DONCHIAN_BREAK (PLAN amendment LR-2 and LR-10 item 2 (d)) --------------------------------
+
+S5_FRAME: Final = BarFrame.M5
+S5_UP: Final = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=S5_FRAME, ref="UP")
+S5_DOWN: Final = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=S5_FRAME, ref="DOWN")
+S5_READINGS: Final = [
+    ("UP", Tri.TRUE, Tri.FALSE),
+    ("DOWN", Tri.FALSE, Tri.TRUE),
+    ("INSIDE", Tri.FALSE, Tri.FALSE),
+    ("UNKNOWN", Tri.UNKNOWN, Tri.UNKNOWN),
+    ("BREAK_UP", Tri.UNKNOWN, Tri.UNKNOWN),
+    ("TRUE", Tri.UNKNOWN, Tri.UNKNOWN),
+]
+"""LR-10 item 2 (d), spelled from the amendment: (token, S5 IS UP, S5 IS DOWN). INSIDE is a
+known token, FALSE for both refs; the producer's UNKNOWN, an invented token and a boolean token
+are no reading of S5."""
+S5_READING_IDS: Final = [token for token, _, _ in S5_READINGS]
+
+
+def test_s5s_closed_token_set_is_its_producers_without_unknown() -> None:
+    """The evaluator takes S5's tokens from ``scan_vocab.DonchianToken`` (the producer of
+    ``scan_features.donchian_break``) without its fail-closed UNKNOWN; the refs are a strict part
+    of that set (INSIDE is never a ref)."""
+    assert {"UP", "DOWN", "INSIDE"} == DONCHIAN_TOKENS
+    assert {token.value for token in DonchianToken} - {"UNKNOWN"} == DONCHIAN_TOKENS
+    assert KIND_RULES[K.DONCHIAN_BREAK].refs == {"UP", "DOWN"}
+    assert KIND_RULES[K.DONCHIAN_BREAK].refs < DONCHIAN_TOKENS
+    assert set(S5_READING_IDS) >= DONCHIAN_TOKENS | {"UNKNOWN"}
+
+
+@pytest.mark.parametrize(("token", "up", "down"), S5_READINGS, ids=S5_READING_IDS)
+def test_s5_reads_up_down_and_inside_and_every_other_token_is_unknown(
+    token: str, up: Tri, down: Tri
+) -> None:
+    tape = Tape().state(T0, K.DONCHIAN_BREAK, token, frame=S5_FRAME)
+    assert tape.value(S5_UP) is up
+    assert tape.value(S5_DOWN) is down
+
+
+@pytest.mark.parametrize(("token", "up", "down"), S5_READINGS, ids=S5_READING_IDS)
+def test_the_oracle_reads_the_s5_tokens_alike(token: str, up: Tri, down: Tri) -> None:
+    """The oracle's ``_state_hit`` on its own spelled S5 token set (no product code): the same
+    table as the product's reader. Its state store has no timeframe, so S5's age is the
+    product's alone (the next test)."""
+    hit = {Tri.TRUE: True, Tri.FALSE: False, Tri.UNKNOWN: None}
+    assert oracle._state_hit("DONCHIAN_BREAK", "UP", token) is hit[up]
+    assert oracle._state_hit("DONCHIAN_BREAK", "DOWN", token) is hit[down]
+    assert oracle.STATE_TOKENS["DONCHIAN_BREAK"] == ("DOWN", "INSIDE", "UP")
+
+
+def test_an_s5_token_is_read_for_one_bar_of_its_timeframe_plus_the_grace() -> None:
+    """``TriggerParams.state_age_ms``: a 5m S5 token is fresh for 300 s + ``bar_grace_ms`` (10 s)
+    and UNKNOWN 1 ms later, whatever the token; a token of another timeframe is not this
+    predicate's."""
+    params = TriggerParams()
+    age = params.state_age_ms(K.DONCHIAN_BREAK, S5_FRAME)
+    assert age == S5_FRAME.milliseconds + params.bar_grace_ms == 310_000
+    for token, expected in (("DOWN", Tri.TRUE), ("INSIDE", Tri.FALSE)):
+        tape = Tape().state(T0, K.DONCHIAN_BREAK, token, frame=S5_FRAME)
+        assert tape.tick(T0 + age).value(S5_DOWN) is expected, token
+        assert tape.tick(T0 + age + 1).value(S5_DOWN) is Tri.UNKNOWN, token
+    hourly = Tape().state(T0, K.DONCHIAN_BREAK, "DOWN", frame=BarFrame.H1)
+    assert hourly.value(S5_DOWN) is Tri.UNKNOWN
+
+
+def _s5_invalidation_run(token: str) -> list[str]:
+    """``run_plans`` over a brain plan crossing 2010 whose INVALIDATION is S5 IS DOWN (5m), with
+    ``token`` published before the activation: the kinds of its decisions."""
+    plan = admit_plan(spec((cross_up("2010"),), invalidation=(S5_DOWN,)))
+    assert isinstance(plan, AdmittedPlan), plan
+    tape = _guarded().state(T0 - 1, K.DONCHIAN_BREAK, token, frame=S5_FRAME)
+    tape.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    decisions = run_plans([plan], tape.events, {plan.plan_id: CONTEXT})
+    return [decision.kind.value for decision in decisions]
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [
+        ("INSIDE", ["FIRE"]),
+        ("UP", ["FIRE"]),
+        ("DOWN", ["INVALIDATE"]),
+        ("UNKNOWN", ["SUSPEND", "SUSPEND"]),
+    ],
+    ids=["INSIDE", "UP", "DOWN", "UNKNOWN"],
+)
+def test_an_invalidation_s5_is_down_on_an_inside_bar_lets_the_plan_live(
+    token: str, expected: list[str]
+) -> None:
+    """LR-10 item 2 (d) OP7-C test (4): an INVALIDATION S5 IS DOWN with token INSIDE is FALSE,
+    so the plan lives (no SUSPEND) and its cross fires; a DOWN bar kills it and the producer's
+    UNKNOWN suspends it at every evaluation."""
+    inside = Tape().state(T0, K.DONCHIAN_BREAK, "INSIDE", frame=S5_FRAME)
+    reader = _Pass(PLAN, INITIAL_STATE, inside.tape, inside.events[-1], CONTEXT)
+    assert reader.block(Block.INVALIDATION, (S5_DOWN,)) == [Tri.FALSE]
+    assert _s5_invalidation_run(token) == expected
 
 
 @pytest.mark.parametrize(

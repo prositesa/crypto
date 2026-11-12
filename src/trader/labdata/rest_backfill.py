@@ -24,21 +24,32 @@ is an argument, nothing reads a clock or sleeps. Only GET reads are planned (S3)
 2. ``schedule_requests`` (pure): each request in order gets a minute slot; no slot's weight
    exceeds ``max_weight_per_min`` and every slot lies wholly inside a supplied night window.
    Slots are calendar minutes, the window the exchange's per-minute weight counter uses.
-3. ``BackfillExecutor``: runs one due slot at a time (``now_ms`` inside the slot minute), calls
-   the injected port per request and validates every answer completely before keeping any of
-   it: a page whose newest bar is not closed at ``now_ms`` and a funding window that ends after
-   ``now_ms`` are never sent; closed bars only, inside the requested range, strictly increasing,
-   no duplicates, the series (venue, symbol, interval, kind) and the request echo match,
+3. ``BackfillExecutor``: runs one due slot at a time (``now_ms`` inside the slot minute; a slot
+   is claimed before its first await, so it never runs twice at once), calls the injected port
+   per request and validates every answer completely before keeping any of it: a page whose
+   newest bar is not closed at ``now_ms`` and a funding window that ends after ``now_ms`` are
+   never sent; closed bars only, none newer than the requested range, strictly increasing, no
+   duplicates, the series (venue, symbol, interval, kind) and the request echo match,
    already-held overlap equal in the stored int64 columns or refused. ``finish`` normalises new
    bars into one ``BarChunk`` per (series, epoch, UTC day) and funding rows into
    ``FundingSettled`` with the interval observed from the rows
-   (``universe.observed_funding_spacing``), never an assumed 8 h. Bars no page returned are
-   reported as NO_DATA with their exact intervals, never interpolated.
+   (``universe.observed_funding_spacing``), never an assumed 8 h and never across a funding
+   window that came back empty. Bars no page returned are reported as NO_DATA with their exact
+   intervals, never interpolated.
 
-A short BACKWARD page ends the history of its gap (``page_ends_history``, the existing L0 rule
-for a new listing); the older pages of that gap are not requested and their bars are reported
-as NO_DATA. UNVERIFIED: whether the venue can also answer short for a hole inside the range.
-A page that reaches older than its range is refused (OUT_OF_RANGE), never stitched.
+The kline port answers the way ``MarketClient.fetch_klines`` asks: ``limit`` and ``endTime``
+only, no start time, so the venue returns the newest ``limit`` bars that open at or before
+``end_ms``. A bar newer than the page's own range is refused (OUT_OF_RANGE). When the venue lacks
+bars of the range, the answer reaches OLDER bars instead: the bars of the range are kept, its
+missing open times stay missing and are reported as NO_DATA, and nothing older is written from
+that page (never stitched). Older bars inside the gap are a second reading of the older pages
+that cover them: ``finish`` refuses the run (ANSWER_CONFLICT) unless those pages answered
+exactly the same bars there, byte-equal in the stored columns. Older bars before the gap are
+counted (``bars_outside_gap``) and not kept. A short answer holds the whole venue history up to
+``end_ms`` (``page_ends_history``, the existing L0 rule for a new listing): in a BACKWARD run the
+older pages of that gap are not requested, except a page that holds one of the older bars an
+answer showed, which is still sent to confirm them; the bars of the pages not requested are
+reported as NO_DATA.
 
 A refusal raises ``BackfillRefusedError`` (a ValueError) and fails the executor closed: the sink
 is written only by ``finish``, after every chunk and event is built, so nothing of a refused run
@@ -47,6 +58,7 @@ reaches it.
 
 import hashlib
 import zlib
+from bisect import bisect_left, bisect_right
 from collections.abc import Awaitable, Callable, Coroutine
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -140,6 +152,7 @@ class BackfillRefusal(StrEnum):
     OFF_SCALE = "OFF_SCALE"
     HELD_INVALID = "HELD_INVALID"
     OVERLAP_CONFLICT = "OVERLAP_CONFLICT"
+    ANSWER_CONFLICT = "ANSWER_CONFLICT"
     FUNDING_TYPE = "FUNDING_TYPE"
     FUNDING_REQUEST = "FUNDING_REQUEST"
     FUNDING_PAGE_FULL = "FUNDING_PAGE_FULL"
@@ -276,7 +289,10 @@ class FundingGap:
 class KlineRequest:
     """One klines page: ``limit`` bars ending at ``end_ms`` (the close of its newest bar).
 
-    ``page_index`` is 0 for the newest page of its gap and counts backwards in time.
+    ``page_index`` is 0 for the newest page of its gap and counts backwards in time. The page's
+    own range is ``first_open_ms`` to ``last_open_ms``; the venue answers the newest ``limit``
+    bars that open at or before ``end_ms``, so an answer for a range with a hole reaches older
+    bars.
     """
 
     gap_index: int
@@ -287,7 +303,7 @@ class KlineRequest:
 
     @property
     def first_open_ms(self) -> int:
-        """The open time of the oldest bar this page may hold."""
+        """The open time of the oldest bar of the page's own range."""
         return self.end_ms + 1 - self.limit * self.spec.timeframe.milliseconds
 
     @property
@@ -709,7 +725,8 @@ class BackfillSink(Protocol):
 @dataclass(frozen=True, slots=True)
 class BackfillPorts:
     fetch_klines: Callable[[KlineRequest], object]
-    """Returns ``FetchedKlines`` or an awaitable of it (``run_slot_async`` only)."""
+    """Sends ``limit`` and ``endTime = end_ms`` (``MarketClient.fetch_klines``); returns
+    ``FetchedKlines`` or an awaitable of it (``run_slot_async`` only)."""
     fetch_funding: Callable[[FundingRequest], object]
     """Sends ``request.history``; returns the ``FundingHistoryPage`` or an awaitable of it."""
     held_bars: Callable[[KlineGap], object]
@@ -748,8 +765,11 @@ class BackfillReport:
     funding_events: int
     no_data: tuple[NoData, ...]
     funding_interval_unknown: tuple[tuple[InstrumentKey, int], ...]
-    """Settlements whose interval could not be observed (no earlier one known); not emitted."""
+    """Settlements whose interval could not be observed (no earlier one known, or a funding
+    window reported empty lies between it and the earlier one); not emitted."""
     skipped_requests: int
+    bars_outside_gap: int
+    """Bars older than their gap that answers reached through a hole; counted, never kept."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -767,19 +787,75 @@ def _window_settled(request: FundingRequest, now_ms: int) -> bool:
     return request.end_ms - 1 <= now_ms
 
 
+def _no_slot_running(running: ScheduledSlot | None) -> bool:
+    """True when no slot is running: a slot is claimed before its first port call or await."""
+    return running is None
+
+
 def _page_reached_present(page: KlinePage) -> bool:
     """True when the answer left a forming bar out (it reached the present)."""
     return page.forming_dropped
 
 
-def _in_page_range(request: KlineRequest, open_ms: int) -> bool:
-    """True when a bar opening at ``open_ms`` belongs to the requested page."""
-    return request.first_open_ms <= open_ms <= request.last_open_ms
+def _newer_than_page(request: KlineRequest, open_ms: int) -> bool:
+    """True when a bar opens after the newest bar the page may hold (no ``endTime`` answer can
+    hold it)."""
+    return open_ms > request.last_open_ms
+
+
+def _older_than_page(request: KlineRequest, open_ms: int) -> bool:
+    """True when a bar opens before the page's own range: the ``endTime`` answer reached older
+    bars because the venue lacks some bars of the range."""
+    return open_ms < request.first_open_ms
 
 
 def _held_equal(held: tuple[int, ...], fetched: tuple[int, ...]) -> bool:
     """True when an already-held bar and a fetched one have identical stored int64 columns."""
     return held == fetched
+
+
+def _page_of(gap: KlineGap, page_limit: int, open_ms: int) -> int:
+    """The ``page_index`` of the planned page whose own range holds ``open_ms`` (in the gap).
+
+    Page ``j`` covers ``gap.end_ms - (j + 1) * page_limit * length`` up to, excluding,
+    ``gap.end_ms - j * page_limit * length``, the oldest one cut at ``gap.start_ms``
+    (``_kline_pages``)."""
+    return (gap.end_ms - 1 - open_ms) // (page_limit * gap.spec.timeframe.milliseconds)
+
+
+@dataclass(frozen=True, slots=True)
+class _Spill:
+    """What one answer showed OLDER than its own range, inside the gap: every venue bar that
+    opens in ``[low_ms, high_ms)`` with its stored columns (the answer holds them all there:
+    it is the newest ``limit`` bars up to its ``end_ms``, or all of them when short)."""
+
+    low_ms: int
+    high_ms: int
+    values: dict[int, tuple[int, ...]]
+
+
+def _spill_agrees(
+    spill: _Spill, answered: dict[int, tuple[int, ...]], answered_times: list[int]
+) -> bool:
+    """True when the pages that cover a spill answered exactly its bars there: each spilled bar
+    was answered with byte-equal stored columns, and no other bar was answered inside the
+    interval the spill holds completely (``answered_times`` is ``sorted(answered)``)."""
+    if any(answered.get(moment) != stored for moment, stored in spill.values.items()):
+        return False
+    inside = bisect_left(answered_times, spill.high_ms) - bisect_left(answered_times, spill.low_ms)
+    return inside == len(spill.values)
+
+
+def _window_end(window: tuple[int, int]) -> int:
+    return window[1]
+
+
+def _crosses_no_data(previous_ms: int, moment_ms: int, empty: tuple[tuple[int, int], ...]) -> bool:
+    """True when a funding window that came back empty (reported NO_DATA) lies between two
+    settlements: the interval between them was not observed. ``empty`` holds the sorted,
+    disjoint ``[start, end)`` windows of one gap."""
+    index = bisect_right(empty, previous_ms, key=_window_end)
+    return index < len(empty) and empty[index][0] < moment_ms
 
 
 def _residual_intervals(
@@ -868,9 +944,13 @@ def _bar_row(spec: ChunkSpec, bar: object) -> CandleData:
         ) from None
 
 
-def _page_rows(request: KlineRequest, page: KlinePage) -> tuple[CandleData, ...]:
-    """The bars of a page: strictly increasing, no duplicate, inside the requested range."""
-    rows: list[CandleData] = []
+def _page_rows(
+    request: KlineRequest, page: KlinePage
+) -> tuple[tuple[CandleData, ...], tuple[CandleData, ...]]:
+    """The bars of a page, strictly increasing, no duplicate, none newer than the requested
+    range, split into the page's own range and the older bars the answer reached."""
+    own: list[CandleData] = []
+    older: list[CandleData] = []
     previous = -1
     for bar in page.bars:
         row = _bar_row(request.spec, bar)
@@ -878,11 +958,11 @@ def _page_rows(request: KlineRequest, page: KlinePage) -> tuple[CandleData, ...]
             raise _refuse(BackfillRefusal.DUPLICATE, "a page repeats a bar")
         if row.open_time_ms < previous:
             raise _refuse(BackfillRefusal.PAGE_ORDER, "page bars are strictly increasing")
-        if not _in_page_range(request, row.open_time_ms):
-            raise _refuse(BackfillRefusal.OUT_OF_RANGE, "a bar is outside its page range")
+        if _newer_than_page(request, row.open_time_ms):
+            raise _refuse(BackfillRefusal.OUT_OF_RANGE, "a bar is newer than its page range")
         previous = row.open_time_ms
-        rows.append(row)
-    return tuple(rows)
+        (older if _older_than_page(request, row.open_time_ms) else own).append(row)
+    return tuple(own), tuple(older)
 
 
 def _checked_funding(request: FundingRequest, result: object) -> tuple[FundingHistoryRow, ...]:
@@ -923,6 +1003,12 @@ class _KlineState:
     held_overlap: int = 0
     history_end_page: int | None = None
     accepted: dict[int, CandleData] = field(default_factory=dict)
+    answered: dict[int, tuple[int, ...]] = field(default_factory=dict)
+    """Every bar a page answered in its own range (new or already held), stored columns."""
+    spills: list[_Spill] = field(default_factory=list)
+    spill_pages: set[int] = field(default_factory=set)
+    """The pages whose own range holds a bar some answer showed older than its range."""
+    outside: int = 0
 
 
 @dataclass(slots=True)
@@ -941,6 +1027,7 @@ class BackfillExecutor:
         "_next_slot",
         "_plan",
         "_ports",
+        "_running",
         "_schedule",
         "_skipped",
     )
@@ -965,6 +1052,7 @@ class BackfillExecutor:
         self._schedule = schedule
         self._ports = ports
         self._next_slot = 0
+        self._running: ScheduledSlot | None = None
         self._closed = False
         self._skipped = 0
         self._klines = [_KlineState() for _ in plan.kline_gaps]
@@ -973,21 +1061,41 @@ class BackfillExecutor:
     # -- slot control -------------------------------------------------------------------------
 
     def _begin(self, index: int, now_ms: int) -> ScheduledSlot:
+        """Check and CLAIM the slot before any port call or await: a second call while it runs
+        is refused (SLOT_ORDER) and leaves the running slot and the executor as they are."""
         if self._closed:
             raise _refuse(BackfillRefusal.EXECUTOR_CLOSED, "the executor is finished or failed")
-        if type(index) is not int or index != self._next_slot or index >= len(self._schedule.slots):
+        if (
+            not _no_slot_running(self._running)
+            or type(index) is not int
+            or index != self._next_slot
+            or index >= len(self._schedule.slots)
+        ):
             raise _refuse(BackfillRefusal.SLOT_ORDER, "slots run once each, in schedule order")
         now = _time(now_ms, BackfillRefusal.SLOT_NOT_DUE, "now_ms")
         slot = self._schedule.slots[index]
         if not slot.slot_start_ms <= now < slot.slot_start_ms + MINUTE_MS:
             raise _refuse(BackfillRefusal.SLOT_NOT_DUE, "now_ms is not inside the slot minute")
+        self._running = slot
         return slot
 
+    def _end(self) -> None:
+        """The claimed slot completed: the next one may run."""
+        self._running = None
+        self._next_slot += 1
+
     def _skip(self, request: BackfillRequest) -> bool:
+        """True for a page older than a short page of its gap (BACKWARD) whose own range holds
+        no bar an answer showed; such a page could only answer what is already known."""
         if type(request) is not KlineRequest:
             return False
-        end = self._klines[request.gap_index].history_end_page
-        return end is not None and request.page_index > end
+        state = self._klines[request.gap_index]
+        end = state.history_end_page
+        return (
+            end is not None
+            and request.page_index > end
+            and request.page_index not in state.spill_pages
+        )
 
     def _send(self, request: BackfillRequest, now_ms: int) -> object:
         if isinstance(request, KlineRequest):
@@ -1021,10 +1129,14 @@ class BackfillExecutor:
         except BaseException:
             self._closed = True
             raise
-        self._next_slot += 1
+        self._end()
 
     async def run_slot_async(self, index: int, now_ms: int) -> None:
-        """Run the due slot ``index``, awaiting ports that return awaitables (see ``run_slot``)."""
+        """Run the due slot ``index``, awaiting ports that return awaitables (see ``run_slot``).
+
+        The slot is claimed before the first await, so a concurrent call for any slot is refused
+        (SLOT_ORDER) while this one runs; ``finish`` refuses (NOT_COMPLETE) until every slot ran.
+        """
         slot = self._begin(index, now_ms)
         try:
             for request in slot.requests:
@@ -1038,7 +1150,7 @@ class BackfillExecutor:
         except BaseException:
             self._closed = True
             raise
-        self._next_slot += 1
+        self._end()
 
     # -- klines -------------------------------------------------------------------------------
 
@@ -1067,16 +1179,25 @@ class BackfillExecutor:
         return state.held
 
     def _accept_page(self, request: KlineRequest, result: object) -> None:
+        """Keep the bars of the page's own range; record what it showed older than the range.
+
+        The missing open times of the own range stay missing (NO_DATA in ``finish``): an
+        ``endTime`` answer that lacks them holds every venue bar from its oldest bar up to
+        ``end_ms``, so they do not exist at the venue. Older bars are never kept from this page.
+        """
         page = _checked_page(request, result)
-        rows = _page_rows(request, page)
+        own, older = _page_rows(request, page)
+        gap = self._plan.kline_gaps[request.gap_index]
+        inside = tuple(row for row in older if row.open_time_ms >= gap.start_ms)
         try:
-            values = _chunk_values(request.spec, rows)
+            values = _chunk_values(request.spec, own)
+            spilled = _chunk_values(request.spec, inside)
         except ValueError:
             raise _refuse(BackfillRefusal.OFF_SCALE, "a bar is off the chunk scales") from None
         held = self._held(request.gap_index)
         fresh: list[CandleData] = []
         overlap = 0
-        for row, stored in zip(rows, values, strict=True):
+        for row, stored in zip(own, values, strict=True):
             known = held.get(row.open_time_ms)
             if known is None:
                 fresh.append(row)
@@ -1086,11 +1207,32 @@ class BackfillExecutor:
                 raise _refuse(
                     BackfillRefusal.OVERLAP_CONFLICT, "a fetched bar differs from a held bar"
                 )
+        short = page_ends_history(page)
+        # A short answer holds everything up to end_ms; a full one everything from its oldest bar.
+        if short:
+            low: int | None = gap.start_ms
+        else:
+            low = max(older[0].open_time_ms, gap.start_ms) if older else None
         # The whole page was valid: only now does it change the run state.
         state = self._klines[request.gap_index]
         state.accepted.update((row.open_time_ms, row) for row in fresh)
+        state.answered.update(
+            (row.open_time_ms, stored) for row, stored in zip(own, values, strict=True)
+        )
         state.held_overlap += overlap
-        if self._plan.direction is Direction.BACKWARD and page_ends_history(page):
+        state.outside += len(older) - len(inside)
+        if low is not None and low < request.first_open_ms:
+            state.spills.append(
+                _Spill(
+                    low,
+                    request.first_open_ms,
+                    {row.open_time_ms: stored for row, stored in zip(inside, spilled, strict=True)},
+                )
+            )
+            state.spill_pages.update(
+                _page_of(gap, self._plan.page_limit, row.open_time_ms) for row in inside
+            )
+        if self._plan.direction is Direction.BACKWARD and short and state.history_end_page is None:
             state.history_end_page = request.page_index
 
     # -- funding ------------------------------------------------------------------------------
@@ -1103,6 +1245,19 @@ class BackfillExecutor:
             state.empty.append((request.start_ms, request.end_ms))
 
     # -- the end of a run ---------------------------------------------------------------------
+
+    def _cross_check(self) -> None:
+        """Every older bar an answer showed agrees with the pages that cover it (``_Spill``)."""
+        for state in self._klines:
+            if not state.spills:
+                continue
+            answered_times = sorted(state.answered)
+            for spill in state.spills:
+                if not _spill_agrees(spill, state.answered, answered_times):
+                    raise _refuse(
+                        BackfillRefusal.ANSWER_CONFLICT,
+                        "two answers disagree about the bars of one page range",
+                    )
 
     def _chunks(self) -> tuple[list[tuple[str, bytes, int]], list[NoData], int]:
         """Every (digest, compressed bytes, rows) of the new bars, the kline residuals and the
@@ -1152,14 +1307,23 @@ class BackfillExecutor:
         residuals: list[NoData] = []
         unknown: list[tuple[InstrumentKey, int]] = []
         for gap, state in zip(self._plan.funding_gaps, self._funding, strict=True):
+            empty = tuple(sorted(state.empty))
             prefix = () if gap.previous_settlement_ms is None else (gap.previous_settlement_ms,)
             times_ns = tuple(moment * NS_PER_MS for moment in (*prefix, *sorted(state.rows)))
             events: list[FundingSettled] = []
             for position in range(len(prefix), len(times_ns)):
                 moment_ns = times_ns[position]
                 row = state.rows[moment_ns // NS_PER_MS]
-                interval = _funding_interval_ns(
-                    times_ns[max(0, position - 1) : position + 1], gap.funding_model
+                # No interval is observed across a window reported NO_DATA: it is unknown there.
+                crossed = position > 0 and _crosses_no_data(
+                    times_ns[position - 1] // NS_PER_MS, row.funding_time_ms, empty
+                )
+                interval = (
+                    None
+                    if crossed
+                    else _funding_interval_ns(
+                        times_ns[max(0, position - 1) : position + 1], gap.funding_model
+                    )
                 )
                 if interval is None:
                     unknown.append((gap.key, row.funding_time_ms))
@@ -1182,23 +1346,27 @@ class BackfillExecutor:
                 batches.append(tuple(events))
             residuals.extend(
                 NoData(ResidualKind.FUNDING, gap.key, gap.epoch_id, None, None, start, end)
-                for start, end in sorted(state.empty)
+                for start, end in empty
             )
         return batches, residuals, unknown
 
     def finish(self) -> BackfillReport:
         """Normalise and write every result, and report what stays missing.
 
-        Every chunk and event is built before the first sink write.
+        Every older bar an answer showed is cross-checked first, and every chunk and event is
+        built before the first sink write.
 
         Raises:
-            BackfillRefusedError: a slot has not run (NOT_COMPLETE) or the executor is closed.
+            BackfillRefusedError: a slot has not run or is still running (NOT_COMPLETE), the
+                executor is closed, or two answers disagree (ANSWER_CONFLICT; the executor is
+                then closed and the sink not written).
         """
         if self._closed:
             raise _refuse(BackfillRefusal.EXECUTOR_CLOSED, "the executor is finished or failed")
-        if self._next_slot != len(self._schedule.slots):
+        if self._running is not None or self._next_slot != len(self._schedule.slots):
             raise _refuse(BackfillRefusal.NOT_COMPLETE, "not every scheduled slot has run")
         self._closed = True
+        self._cross_check()
         chunks, kline_residuals, held_total = self._chunks()
         batches, funding_residuals, unknown = self._funding_events()
         for digest, data, _ in chunks:
@@ -1213,6 +1381,7 @@ class BackfillExecutor:
             no_data=(*kline_residuals, *funding_residuals),
             funding_interval_unknown=tuple(unknown),
             skipped_requests=self._skipped,
+            bars_outside_gap=sum(state.outside for state in self._klines),
         )
 
 

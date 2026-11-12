@@ -2,9 +2,11 @@
 
 Every kline page and funding row is synthetic DATA built through the existing L0 records
 (KlineBar, KlinePage, FundingHistoryRow, FundingHistoryPage); none is a captured exchange
-answer. The fake venue cuts the forming bar with the existing ``drop_forming_bar``, as
-``MarketClient.fetch_klines`` does. No network, file, clock or sleep (S2, S11): every time is a
-literal argument.
+answer. The fake venue answers the way ``MarketClient.fetch_klines`` asks (``limit`` and
+``endTime`` only, no start time): the newest ``limit`` bars that open at or before the request's
+``end_ms``, then the forming bar cut with the existing ``drop_forming_bar``. A hole inside a
+page's range therefore makes its answer reach older bars, as the exchange does. No network,
+file, clock or sleep (S2, S11): every time is a literal argument.
 
 Controls (``control_*``) run their subject on concrete input; each has a mutant at the end of
 this file that replaces one guard of the subject and must turn the control RED (S10, lesson 81).
@@ -230,8 +232,10 @@ def _reason(
 
 @dataclass
 class FakeVenue:
-    """In-memory klines by kind; answers like ``fetch_klines`` with ``endTime`` and ``limit``:
-    the bars of the page's time range, the forming one cut at ``venue_now_ms``."""
+    """In-memory klines by kind; answers like ``MarketClient.fetch_klines``, which sends only
+    ``limit`` and ``endTime``: the newest ``limit`` bars that open at or before ``end_ms``,
+    oldest first (older than the page's range when the venue lacks bars of the range), then
+    the forming one cut at ``venue_now_ms``."""
 
     bars: dict[CandleKind, dict[int, KlineBar]]
     venue_now_ms: int = NIGHT
@@ -243,11 +247,8 @@ class FakeVenue:
         if (request.gap_index, request.page_index) in self.override:
             return self.override[(request.gap_index, request.page_index)]
         series = self.bars.get(request.spec.kind, {})
-        rows = tuple(
-            series[moment]
-            for moment in sorted(series)
-            if request.first_open_ms <= moment <= request.last_open_ms
-        )
+        upto = [moment for moment in sorted(series) if moment <= request.end_ms]
+        rows = tuple(series[moment] for moment in upto[-request.limit :])
         split = drop_forming_bar(rows, self.venue_now_ms, 0)
         return _answer(request, split.closed, forming_dropped=split.forming_dropped)
 
@@ -354,6 +355,14 @@ def _run(rig: Rig) -> BackfillReport:
     for index, slot in enumerate(rig.schedule.slots):
         rig.executor.run_slot(index, slot.slot_start_ms)
     return rig.executor.finish()
+
+
+def _completed(rig: Rig) -> BackfillReport:
+    """The report of a run a control expects to complete; a refusal fails the control."""
+    try:
+        return _run(rig)
+    except BackfillRefusedError as error:
+        raise AssertionError(f"the run was refused: {error}") from error
 
 
 def _decoded(sink: FakeSink) -> list[BarChunk]:
@@ -509,9 +518,10 @@ def control_forming_bar_is_never_requested_or_kept() -> None:
     assert rig.sink.empty
 
 
-def control_page_outside_its_range_is_refused() -> None:
+def control_page_newer_than_its_range_is_refused() -> None:
     bars = _minutes(*range(11))
-    for minutes in ((4, 5, 6, 7, 8), (6, 7, 8, 9, 10)):  # page 0 holds minutes 5 to 9
+    # Page 0 holds minutes 5 to 9 and ends at the close of minute 9: no endTime answer holds 10.
+    for minutes in ((6, 7, 8, 9, 10), (8, 10)):
         venue = FakeVenue({TRADE: bars})
         rig = _rig((_gap(0, 10),), venue=venue)
         newest = _klines(rig.plan.requests)[0]
@@ -519,6 +529,61 @@ def control_page_outside_its_range_is_refused() -> None:
         venue.override[(0, 0)] = _answer(newest, stray)
         assert _reason(_run, rig) is BackfillRefusal.OUT_OF_RANGE
         assert rig.sink.empty
+
+
+HOLE_PRESENT = tuple(minute for minute in range(15) if minute not in {7, 8})
+"""The venue lacks minutes 7 and 8: the page of minutes 5 to 9 asks for the newest 5 bars that
+open at or before minute 9 and gets minutes 3, 4, 5, 6 and 9."""
+HOLE = NoData(ResidualKind.KLINES, KEY, EPOCH, Timeframe.M1, TRADE, T0 + 7 * MIN, T0 + 9 * MIN)
+
+
+def control_internal_hole_is_no_data_under_endtime_paging() -> None:
+    for direction in Direction:
+        rig = _rig(
+            (_gap(0, 15),), venue=FakeVenue({TRADE: _minutes(*HOLE_PRESENT)}), direction=direction
+        )
+        report = _completed(rig)
+        assert report.no_data == (HOLE,)
+        assert _written(rig.sink) == [T0 + minute * MIN for minute in HOLE_PRESENT]
+        assert report.bars_written == 13
+        # Minutes 3 and 4 came twice (pages 1 and 2) and agreed; every page was sent once.
+        assert len(rig.venue.log) == 3
+        assert report.skipped_requests == 0
+        assert report.bars_outside_gap == 0
+    # Gap [5, 15): the same answer reaches minutes 3 and 4, before the gap; they are not kept.
+    rig = _rig((_gap(5, 15),), venue=FakeVenue({TRADE: _minutes(*HOLE_PRESENT)}))
+    report = _completed(rig)
+    assert report.no_data == (HOLE,)
+    assert _written(rig.sink) == [T0 + minute * MIN for minute in HOLE_PRESENT if minute >= 5]
+    assert report.bars_outside_gap == 2
+    assert len(rig.venue.log) == 2
+
+
+def control_two_answers_about_one_range_must_agree() -> None:
+    bars = _minutes(*HOLE_PRESENT)
+    oldest = tuple(range(5))
+    answers: tuple[Callable[[KlineRequest], FetchedKlines], ...] = (
+        # The oldest page answers minute 3 with another price than the page after it showed.
+        lambda r: _answer(
+            r, tuple(_bar(T0 + m * MIN, price=D(101) if m == 3 else PRICE) for m in oldest)
+        ),
+        # The oldest page lacks minute 4, which the page after it showed.
+        lambda r: _answer(r, tuple(bars[T0 + m * MIN] for m in oldest[:4])),
+    )
+    for answer_of in answers:
+        venue = FakeVenue({TRADE: bars})
+        rig = _rig((_gap(0, 15),), venue=venue)
+        venue.override[(0, 2)] = answer_of(_klines(rig.plan.requests)[2])
+        assert _reason(_run, rig) is BackfillRefusal.ANSWER_CONFLICT
+        assert rig.sink.empty
+    # The page of minutes 5 to 9 shows 2 and 3 as its older bars, so no minute 4 exists; the
+    # oldest page answers minute 4.
+    venue = FakeVenue({TRADE: bars})
+    rig = _rig((_gap(0, 15),), venue=venue)
+    middle = _klines(rig.plan.requests)[1]
+    venue.override[(0, 1)] = _answer(middle, tuple(bars[T0 + m * MIN] for m in (2, 3, 5, 6, 9)))
+    assert _reason(_run, rig) is BackfillRefusal.ANSWER_CONFLICT
+    assert rig.sink.empty
 
 
 def control_held_overlap_must_match_stored_columns() -> None:
@@ -587,6 +652,139 @@ def control_funding_interval_is_observed_from_rows() -> None:
     ]
 
 
+EMPTY_MIDDLE = (F0, F0 + 8 * HOUR, F0 + 16 * HOUR, F0 + 48 * HOUR, F0 + 56 * HOUR, F0 + 64 * HOUR)
+"""Settlements every 8 h in the first and the third 24 h window of [F0, F0 + 72 h), none in the
+second (windows of 24 h: ``funding_limit`` 4 at a declared densest spacing of 8 h)."""
+
+
+def _windows_rig(moments: tuple[int, ...]) -> Rig:
+    gap = _funding_gap(F0, F0 + 72 * HOUR, F0 - 8 * HOUR)
+    funding = FakeFunding({moment: D("0.0001") for moment in moments})
+    return _rig((), (gap,), funding=funding, funding_limit=4, funding_min_interval_ms=8 * HOUR)
+
+
+def _no_funding(start_ms: int, end_ms: int) -> NoData:
+    return NoData(ResidualKind.FUNDING, COIN_KEY, COIN_EPOCH, None, None, start_ms, end_ms)
+
+
+def control_no_interval_is_observed_across_an_empty_window() -> None:
+    rig = _windows_rig(EMPTY_MIDDLE)
+    windows = [w for w in rig.plan.requests if isinstance(w, FundingRequest)]
+    assert len(windows) == len(rig.plan.requests)
+    assert [(w.start_ms - F0, w.end_ms - F0) for w in windows] == [
+        (48 * HOUR, 72 * HOUR),
+        (24 * HOUR, 48 * HOUR),
+        (0, 24 * HOUR),
+    ]
+    report = _completed(rig)
+    assert report.no_data == (_no_funding(F0 + 24 * HOUR, F0 + 48 * HOUR),)
+    (events,) = rig.sink.funding
+    # The first settlement after the empty window has no observed interval: not emitted.
+    assert [event.exchange_ns // NS_PER_MS for event in events] == [
+        F0,
+        F0 + 8 * HOUR,
+        F0 + 16 * HOUR,
+        F0 + 56 * HOUR,
+        F0 + 64 * HOUR,
+    ]
+    assert [event.interval_ns // NS_PER_MS for event in events] == [8 * HOUR] * 5
+    assert report.funding_interval_unknown == ((COIN_KEY, F0 + 48 * HOUR),)
+    # The first window is empty: the held settlement before the gap does not reach across it.
+    rig = _windows_rig(EMPTY_MIDDLE[3:])
+    report = _completed(rig)
+    assert report.no_data == (
+        _no_funding(F0, F0 + 24 * HOUR),
+        _no_funding(F0 + 24 * HOUR, F0 + 48 * HOUR),
+    )
+    (events,) = rig.sink.funding
+    assert [event.exchange_ns // NS_PER_MS for event in events] == [F0 + 56 * HOUR, F0 + 64 * HOUR]
+    assert [event.interval_ns // NS_PER_MS for event in events] == [8 * HOUR] * 2
+    assert report.funding_interval_unknown == ((COIN_KEY, F0 + 48 * HOUR),)
+
+
+@dataclass
+class TwiceAtOnce:
+    """What happened when slot 0 was started again while its first run waited in its port."""
+
+    outcomes: list[object]
+    calls_before_gate: int
+    unfinished: BackfillRefusal | None
+    later: list[BackfillRefusal | None]
+    finished: BackfillReport | BackfillRefusal
+
+
+async def _async_reason(run: Coroutine[Any, Any, None]) -> BackfillRefusal | None:
+    try:
+        await run
+    except BackfillRefusedError as error:
+        return error.reason
+    return None
+
+
+def _finish_outcome(executor: BackfillExecutor) -> BackfillReport | BackfillRefusal:
+    try:
+        return executor.finish()
+    except BackfillRefusedError as error:
+        return error.reason
+
+
+async def _slot_zero_twice(rig: Rig) -> TwiceAtOnce:
+    """Run slot 0, start it again while the first run waits inside its port (an async port that
+    yields until ``gate`` opens), then run the other slots; every refusal is captured."""
+    gate = asyncio.Event()
+    entered = (asyncio.Event(), asyncio.Event())
+    calls: list[KlineRequest] = []
+
+    async def fetch_klines(request: KlineRequest) -> object:
+        calls.append(request)
+        entered[min(len(calls), 2) - 1].set()
+        await gate.wait()
+        return rig.venue(request)
+
+    executor = BackfillExecutor(
+        rig.plan, rig.schedule, replace(rig.ports, fetch_klines=fetch_klines)
+    )
+    starts = [slot.slot_start_ms for slot in rig.schedule.slots]
+    first = asyncio.create_task(executor.run_slot_async(0, starts[0]))
+    await entered[0].wait()
+    second = asyncio.create_task(executor.run_slot_async(0, starts[0]))
+    entered_again = asyncio.create_task(entered[1].wait())
+    # The second call is refused, or (without the claim) reaches the port while the first waits.
+    await asyncio.wait((second, entered_again), return_when=asyncio.FIRST_COMPLETED)
+    calls_before_gate = len(calls)
+    gate.set()
+    outcomes: list[object] = list(await asyncio.gather(first, second, return_exceptions=True))
+    entered_again.cancel()
+    await asyncio.gather(entered_again, return_exceptions=True)
+    unfinished = _reason(executor.finish)
+    later = [  # the other slots, one after the other
+        await _async_reason(executor.run_slot_async(index, starts[index]))
+        for index in range(1, len(starts))
+    ]
+    return TwiceAtOnce(outcomes, calls_before_gate, unfinished, later, _finish_outcome(executor))
+
+
+def control_a_slot_never_runs_twice_at_once() -> None:
+    rig = _rig((_gap(0, 15),), venue=FakeVenue({TRADE: _minutes(*range(15))}), cap=1)
+    assert len(rig.schedule.slots) == 3  # one page of weight 1 per minute
+    result = asyncio.run(_slot_zero_twice(rig))
+    first, second = result.outcomes
+    assert first is None
+    assert isinstance(second, BackfillRefusedError)
+    assert second.reason is BackfillRefusal.SLOT_ORDER
+    assert result.calls_before_gate == 1  # the port was called once for slot 0
+    assert result.unfinished is BackfillRefusal.NOT_COMPLETE  # slots 1 and 2 have not run
+    assert result.later == [None, None]
+    assert isinstance(result.finished, BackfillReport)
+    assert result.finished.bars_written == 15
+    assert result.finished.bars_already_held == 0
+    assert [(request.gap_index, request.page_index) for request in rig.venue.log] == [
+        (0, 0),
+        (0, 1),
+        (0, 2),
+    ]
+
+
 # --- the controls pass on the actual code ---------------------------------------------------
 
 
@@ -619,8 +817,16 @@ def test_forming_bar_is_never_requested_or_kept() -> None:
     control_forming_bar_is_never_requested_or_kept()
 
 
-def test_page_outside_its_range_is_refused() -> None:
-    control_page_outside_its_range_is_refused()
+def test_page_newer_than_its_range_is_refused() -> None:
+    control_page_newer_than_its_range_is_refused()
+
+
+def test_internal_hole_is_no_data_under_endtime_paging() -> None:
+    control_internal_hole_is_no_data_under_endtime_paging()
+
+
+def test_two_answers_about_one_range_must_agree() -> None:
+    control_two_answers_about_one_range_must_agree()
 
 
 def test_held_overlap_must_match_stored_columns() -> None:
@@ -633,6 +839,14 @@ def test_residual_is_reported_never_interpolated() -> None:
 
 def test_funding_interval_is_observed_from_rows_1h_4h_8h() -> None:
     control_funding_interval_is_observed_from_rows()
+
+
+def test_no_interval_is_observed_across_an_empty_window() -> None:
+    control_no_interval_is_observed_across_an_empty_window()
+
+
+def test_a_slot_never_runs_twice_at_once() -> None:
+    control_a_slot_never_runs_twice_at_once()
 
 
 # --- the planner ----------------------------------------------------------------------------
@@ -958,17 +1172,28 @@ def test_held_bars_are_validated(held: HeldPort) -> None:
     assert rig.sink.empty
 
 
-def test_a_hole_in_a_backward_page_skips_the_older_pages_and_reports_them() -> None:
-    # UNVERIFIED venue behaviour (module docstring): a short page is read as the history end.
-    present = tuple(minute for minute in range(15) if minute not in {7, 8})
-    rig = _rig((_gap(0, 15),), venue=FakeVenue({TRADE: _minutes(*present)}))
+def test_older_bars_of_a_short_page_are_confirmed_by_the_page_that_holds_them() -> None:
+    # The venue holds minutes 3 and 9 to 14 only. The page of minutes 5 to 9 is short (3, 9):
+    # nothing older exists, but minute 3 lies in the oldest page, which is still sent.
+    minutes = (3, 9, 10, 11, 12, 13, 14)
+    rig = _rig((_gap(0, 15),), venue=FakeVenue({TRADE: _minutes(*minutes)}))
     report = _run(rig)
-    assert report.skipped_requests == 1
+    assert [request.page_index for request in rig.venue.log] == [0, 1, 2]
+    assert report.skipped_requests == 0
+    assert _written(rig.sink) == [T0 + minute * MIN for minute in minutes]
     assert report.no_data == (
-        NoData(ResidualKind.KLINES, KEY, EPOCH, Timeframe.M1, TRADE, T0, T0 + 5 * MIN),
-        NoData(ResidualKind.KLINES, KEY, EPOCH, Timeframe.M1, TRADE, T0 + 7 * MIN, T0 + 9 * MIN),
+        NoData(ResidualKind.KLINES, KEY, EPOCH, Timeframe.M1, TRADE, T0, T0 + 3 * MIN),
+        NoData(ResidualKind.KLINES, KEY, EPOCH, Timeframe.M1, TRADE, T0 + 4 * MIN, T0 + 9 * MIN),
     )
-    assert _written(rig.sink) == [T0 + minute * MIN for minute in (5, 6, 9, 10, 11, 12, 13, 14)]
+
+
+def test_page_of_finds_the_planned_page_of_every_open_time() -> None:
+    for timeframe, bars, limit in TILING_CASES[:4]:
+        length = timeframe.milliseconds
+        gap = KlineGap(_spec(timeframe=timeframe), T0, T0 + bars * length)
+        for page in _klines(plan_backfill((gap,), page_limit=limit).requests):
+            for open_ms in range(page.first_open_ms, page.last_open_ms + 1, length):
+                assert backfill_module._page_of(gap, limit, open_ms) == page.page_index
 
 
 def test_executor_runs_only_the_planner_s_own_plan_and_schedule() -> None:
@@ -1242,10 +1467,39 @@ def test_mutant_forming_page_kept_turns_the_forming_control_red(
 def test_mutant_range_unchecked_turns_the_range_control_red(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    control_page_outside_its_range_is_refused()
-    monkeypatch.setattr(backfill_module, "_in_page_range", lambda _request, _open_ms: True)
+    control_page_newer_than_its_range_is_refused()
+    monkeypatch.setattr(backfill_module, "_newer_than_page", lambda _request, _open_ms: False)
     with pytest.raises(AssertionError):
-        control_page_outside_its_range_is_refused()
+        control_page_newer_than_its_range_is_refused()
+
+
+def test_mutant_older_bars_kept_as_in_range_turns_the_hole_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    control_internal_hole_is_no_data_under_endtime_paging()
+    monkeypatch.setattr(backfill_module, "_older_than_page", lambda _request, _open_ms: False)
+    with pytest.raises(AssertionError):
+        control_internal_hole_is_no_data_under_endtime_paging()
+
+
+def test_mutant_answers_not_cross_checked_turns_the_agreement_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    control_two_answers_about_one_range_must_agree()
+    monkeypatch.setattr(
+        backfill_module, "_spill_agrees", lambda _spill, _answered, _answered_times: True
+    )
+    with pytest.raises(AssertionError):
+        control_two_answers_about_one_range_must_agree()
+
+
+def test_mutant_slot_not_claimed_turns_the_concurrency_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    control_a_slot_never_runs_twice_at_once()
+    monkeypatch.setattr(backfill_module, "_no_slot_running", lambda _running: True)
+    with pytest.raises(AssertionError):
+        control_a_slot_never_runs_twice_at_once()
 
 
 def test_mutant_overlap_ignored_turns_the_overlap_control_red(
@@ -1277,3 +1531,14 @@ def test_mutant_8h_funding_assumed_turns_the_funding_control_red(
     )
     with pytest.raises(AssertionError):
         control_funding_interval_is_observed_from_rows()
+
+
+def test_mutant_empty_window_ignored_turns_the_window_interval_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    control_no_interval_is_observed_across_an_empty_window()
+    monkeypatch.setattr(
+        backfill_module, "_crosses_no_data", lambda _previous_ms, _moment_ms, _empty: False
+    )
+    with pytest.raises(AssertionError):
+        control_no_interval_is_observed_across_an_empty_window()

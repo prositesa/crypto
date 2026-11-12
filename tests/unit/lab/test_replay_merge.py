@@ -91,6 +91,8 @@ DUPLICATE_INSIDE: Label = (
 BACKWARDS: Label = ("ReplayClockError", "the replay clock never moves backwards")
 BAD_TIME: Label = ("ReplayClockError", "replay time is a nonnegative integer of nanoseconds")
 NOT_REPLAY_CLOCK: Label = ("ReplayClockError", "a replay merge is driven by a ReplayClock only")
+# The real ChunkStream's own refusal of a row past its last one (chunk_stream.py, row()).
+STREAM_FAILED: Label = ("ValueError", "row index lies inside the chunk")
 
 # Connected path: 19 one-minute bars over midnight with minute 1438 missing, so the chunk has
 # two day blocks and one gap. Statistics become available at the very instant of some bars (a
@@ -360,6 +362,28 @@ def _connected_fixture() -> tuple[
     return bars, stats, fundings
 
 
+@cache
+def _stream_failure_fixture() -> tuple[tuple[ReplayEvent, ...], tuple[FuturesStat, ...]]:
+    """The events handed out before the bar stream fails, and the statistic stream.
+
+    The bar stream asks the real ChunkStream for one row past its last, so the reader raises
+    its own ValueError (not a ReplayError) right after the last bar. The statistic stream ends
+    with one statistic available half a minute after that bar: it is already in the merge's
+    heap when the bar stream fails, so a merge that forgot the failure would go on and hand
+    it out instead of raising again.
+    """
+    bars, stats, _ = _connected_fixture()
+    lag = _policy().statistics_lag_ns
+    late = _stat(bars[-1].available_ns - lag + HALF_MINUTE_NS, len(stats))
+    return ordered_events((*bars, *stats)), (*stats, late)
+
+
+def _failing_streams(stats: tuple[FuturesStat, ...]) -> tuple[Iterable[ReplayEvent], ...]:
+    """A fresh pair on every call, because a generator stream can be consumed only once."""
+    reader = _reader()
+    return stats, _lazy_bars(reader, range(reader.row_count + 1))
+
+
 # --------------------------------------------------------------------------- mutants
 
 
@@ -425,6 +449,10 @@ MUTANTS: dict[str, Callable[[str], str]] = {
     "refusal-traceback-grows": _swap(
         "raise self._failure.with_traceback(self._failure_traceback)", "raise self._failure"
     ),
+    # only the merge's own refusals are kept, so a stream's error is forgotten after one raise
+    "stream-failure-not-final": _swap(
+        "except BaseException as error:", "except ReplayError as error:"
+    ),
     "streams-materialised": _swap(
         "self._sources = tuple(iter(stream) for stream in streams)",
         "self._sources = tuple(iter(tuple(stream)) for stream in streams)",
@@ -447,7 +475,12 @@ KILLS: dict[str, tuple[str, ...]] = {
         "clock-type-unchecked",
         "clock-subclass-admitted",
     ),
-    "final": ("refusal-not-final", "refusal-then-end", "refusal-traceback-grows"),
+    "final": (
+        "refusal-not-final",
+        "refusal-then-end",
+        "refusal-traceback-grows",
+        "stream-failure-not-final",
+    ),
     "look-ahead": ("streams-materialised", "refill-every-stream"),
     "endless": ("streams-materialised",),
     "connected": (
@@ -610,27 +643,47 @@ def control_refusals(module: ModuleType) -> None:
     assert clock.now_utc_ns() == 1_500
 
 
+def _stays_final(iterator: Iterator[ReplayEvent], clock: Any, name: str) -> ValueError:
+    """The next step fails; it and 3 more next() raise one instance and leave the clock alone."""
+    reading = clock.now_utc_ns()
+    outcome = _attempt(iterator)
+    assert isinstance(outcome, ValueError), name
+    first: ValueError = outcome
+    depths: list[int] = []
+    for _ in range(3):
+        again = _attempt(iterator)
+        assert again is first, name
+        depths.append(_depth(first))
+    assert depths == [depths[0]] * 3, (name, depths)
+    assert clock.now_utc_ns() == reading, name
+    return first
+
+
 def control_final(module: ModuleType) -> None:
-    """After a refusal every later next() raises the same error instance, never StopIteration."""
+    """After a refusal or an input stream's own error every later next() raises that same
+    error instance, never StopIteration or a later event, and the clock does not move."""
     for name, streams, start, handed, label in _refusal_cases():
         for entry in (module.merged_events, module.ReplayLoop):
             clock = module.ReplayClock(start)
             iterator: Iterator[ReplayEvent] = entry(streams, clock)
             for event in handed:
                 assert _attempt(iterator) is event, name
-            outcome = _attempt(iterator)
-            assert isinstance(outcome, ValueError), name
-            first: ValueError = outcome
+            first = _stays_final(iterator, clock, name)
             assert isinstance(first, module.ReplayError), name
             assert _label(first) == label, name
-            reading = clock.now_utc_ns()
-            depths: list[int] = []
-            for _ in range(3):
-                again = _attempt(iterator)
-                assert again is first, name
-                depths.append(_depth(first))
-            assert depths == [depths[0]] * 3, (name, depths)
-            assert clock.now_utc_ns() == reading, name
+    # Its own branch: the error is the real reader's ValueError, not a ReplayError, and the
+    # bars are rebuilt by each fresh reader, so they are compared by value.
+    before, stats = _stream_failure_fixture()
+    for entry in (module.merged_events, module.ReplayLoop):
+        clock = module.ReplayClock(START_NS)
+        iterator = entry(_failing_streams(stats), clock)
+        for event in before:
+            assert _attempt(iterator) == event, "stream failure"
+        assert clock.now_utc_ns() == before[-1].available_ns
+        first = _stays_final(iterator, clock, "stream failure")
+        assert type(first) is ValueError
+        assert not isinstance(first, module.ReplayError)
+        assert _label(first) == STREAM_FAILED
 
 
 def control_look_ahead(module: ModuleType) -> None:
@@ -861,6 +914,27 @@ def test_refusal_fixtures_qualify_against_ordered_events() -> None:
             assert label in {DUPLICATE, DUPLICATE_INSIDE}, name
             with pytest.raises(ValueError, match="duplicate"):
                 ordered_events(elements)
+
+
+def test_stream_failure_fixture_fails_in_the_real_reader_after_its_last_bar() -> None:
+    """The failing bar stream yields every bar, then raises the reader's own ValueError once;
+    after that the finished generator answers StopIteration, which is why the merge itself
+    must keep the error. One statistic is still waiting after the last bar."""
+    bars, _, _ = _connected_fixture()
+    before, stats = _stream_failure_fixture()
+    assert before[-1] == bars[-1]
+    assert _strictly_ordered(stats)
+    assert all(stat.available_ns < bars[-1].available_ns for stat in stats[:-1])
+    assert stats[-1].available_ns == bars[-1].available_ns + HALF_MINUTE_NS
+    pair = _failing_streams(stats)
+    assert pair[0] is stats
+    stream = iter(pair[1])
+    assert [next(stream) for _ in bars] == list(bars)
+    with pytest.raises(ValueError, match=r"^row index lies inside the chunk$") as caught:
+        next(stream)
+    assert not isinstance(caught.value, ReplayError)
+    assert _label(caught.value) == STREAM_FAILED
+    assert next(stream, None) is None
 
 
 def test_every_refusal_is_typed_and_comes_before_the_refused_event_is_handed_out() -> None:

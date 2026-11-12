@@ -28,10 +28,11 @@ view's ``freshness`` follows its OLDEST row read, and its ``protection_verified_
 oldest verification among the open positions, only while every position is VERIFIED. That is
 not the core heartbeat's ``last_protect_verified_ns`` (P5 HO19-01), which is a separate fact.
 
-Columns FN28 must still add (not in this L0 slice): the trailing stop's callback rate; the
-source of the liquidation price (the exchange's position read or a computed estimate,
-VERIFICATION P17-34); the page header facts (core state, heartbeat age, LIVE state with its
-reason, last restart class); the fixed Arabic texts and the per-venue grouping of the page.
+The two FN28 columns of a row: a TRAILING leg's ``callback_rate`` (percent, as read back from
+the venue, or ``None`` while not read), and a shown liquidation price's ``liquidation_source``
+(the exchange's position read or a computed estimate, VERIFICATION P17-34). The page header
+facts, the fixed Arabic text and the per-venue grouping of the page live in
+``trader_domain.guard_page``.
 """
 
 from dataclasses import dataclass
@@ -60,6 +61,17 @@ class ProtectiveKind(StrEnum):
     STOP = "STOP"
     TAKE_PROFIT = "TAKE_PROFIT"
     TRAILING = "TRAILING"
+
+
+class LiquidationSource(StrEnum):
+    """Where a shown liquidation price comes from (VERIFICATION P17-34).
+
+    Binance's ACCOUNT_UPDATE event carries no liquidation price: the portal takes it from the
+    exchange's position read (``GET /fapi/v3/positionRisk``) or computes an estimate.
+    """
+
+    EXCHANGE_POSITION = "EXCHANGE_POSITION"
+    COMPUTED_ESTIMATE = "COMPUTED_ESTIMATE"
 
 
 def _positive_decimal(value: object, name: str) -> Decimal:
@@ -98,12 +110,19 @@ class ProtectiveLeg:
     ``price`` is the trigger price; a TRAILING leg may have none (a trailing stop without an
     activation price follows the market). ``verified_at_utc_ns`` is when this order was last
     read back from the venue, or ``None`` while it is not verified.
+
+    ``callback_rate`` is a TRAILING leg's callback rate in percent (``Decimal(1)`` is 1 %, the
+    unit of ``AlgoRequest.callback_rate``). ``None`` means it was not read: the write model
+    requires it, but the venue read models do not carry it everywhere (``VenueAlgo`` has no
+    callback rate, and the Bybit and OKX user streams report none), so it is never invented.
+    A STOP or TAKE_PROFIT leg has no callback rate.
     """
 
     kind: ProtectiveKind
     exchange_order_id: str
     price: Decimal | None
     verified_at_utc_ns: int | None = None
+    callback_rate: Decimal | None = None
 
     def __post_init__(self) -> None:
         if type(self.kind) is not ProtectiveKind:
@@ -115,6 +134,10 @@ class ProtectiveLeg:
             raise ValueError("a stop or take-profit order requires its price")
         if self.verified_at_utc_ns is not None:
             _time(self.verified_at_utc_ns, "verified_at_utc_ns")
+        if self.callback_rate is not None:
+            _positive_decimal(self.callback_rate, "callback_rate")
+            if self.kind is not ProtectiveKind.TRAILING:
+                raise ValueError("only a trailing order carries a callback rate")
 
     @property
     def verified(self) -> bool:
@@ -126,7 +149,8 @@ class ProtectionView:
     """One LIVE position and its exchange-side protection at ``as_of_ms``.
 
     ``size`` is signed (LONG positive, SHORT negative) and never zero, in ``size_unit``.
-    ``liquidation_price`` is ``None`` only with a ``liquidation_reason`` (shown as a dash).
+    ``liquidation_price`` is ``None`` only with a ``liquidation_reason`` (shown as a dash); a
+    shown price always names its ``liquidation_source``, and a dash has none.
     """
 
     instrument: InstrumentKey
@@ -139,6 +163,7 @@ class ProtectionView:
     mark_price: Decimal
     liquidation_price: Decimal | None = None
     liquidation_reason: str | None = None
+    liquidation_source: LiquidationSource | None = None
     legs: tuple[ProtectiveLeg, ...] = ()
     reason: str | None = None
 
@@ -166,10 +191,23 @@ class ProtectionView:
             _positive_decimal(self.liquidation_price, "liquidation_price")
             if self.liquidation_reason is not None:
                 raise ValueError("a liquidation price carries no missing reason")
+        self._check_liquidation_source()
         if self.reason is not None:
             _text(self.reason, "reason")
         self._check_legs()
         self._check_state()
+
+    def _check_liquidation_source(self) -> None:
+        """A shown liquidation price names where it came from; a dash names no source."""
+        source = self.liquidation_source
+        if self.liquidation_price is None:
+            if source is not None:
+                raise ValueError("a missing liquidation price has no source")
+            return
+        if source is None:
+            raise ValueError("a liquidation price needs its source")
+        if type(source) is not LiquidationSource:
+            raise TypeError("a native liquidation source is required")
 
     def _check_legs(self) -> None:
         _native_tuple(self.legs, "legs")

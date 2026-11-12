@@ -1,13 +1,24 @@
-"""Router-down protection evidence remains factual, worst-case and never grants readiness."""
+"""Router-down protection evidence remains factual, worst-case and never grants readiness.
 
+The FN28 columns (a trailing leg's callback rate, a liquidation price's source) have controls
+that run their subject on concrete inputs; a mutation test beside each rewrites the original
+module source once (exact single match), executes it in a fresh namespace and shows the same
+control RED. The controls take a module namespace, so the original and every mutant build
+their own inputs.
+"""
+
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from decimal import Decimal
-from typing import Any, cast
+from typing import Any, Final, cast
 
 import pytest
 
+from tests.conftest import PROJECT_ROOT
+from trader_domain import guard_view
 from trader_domain.contract_family import ContractVenue, QuantityUnit
 from trader_domain.guard_view import (
+    LiquidationSource,
     ProtectionState,
     ProtectionView,
     ProtectiveKind,
@@ -23,6 +34,11 @@ BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 ETH = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
 OKX_BTC = InstrumentKey(ContractVenue.OKX_SWAP, "BTC-USDT-SWAP")
 MS = 1_000_000
+
+type Namespace = Mapping[str, Any]
+
+_ORIGINAL: Final[Namespace] = vars(guard_view)
+_SOURCE: Final = PROJECT_ROOT / "src" / "trader_domain" / "guard_view.py"
 
 
 def stop(verified_at_utc_ns: int | None = 42, order_id: str = "stop-1") -> ProtectiveLeg:
@@ -51,6 +67,10 @@ def row(
         "legs": (stop(), take_profit()) if legs is None else legs,
     }
     fields.update(overrides)
+    if "liquidation_source" not in overrides:
+        # FN28: a shown liquidation price names its source; a dash names none.
+        shown = fields["liquidation_price"] is not None
+        fields["liquidation_source"] = LiquidationSource.EXCHANGE_POSITION if shown else None
     return ProtectionView(**fields)
 
 
@@ -335,3 +355,179 @@ def test_rows_stay_as_validated() -> None:
     verified = row()
     with pytest.raises(ValueError, match="verified protection requires"):
         replace(verified, legs=(take_profit(),))
+
+
+# --- FN28 columns: the callback rate and the liquidation source -------------------------------
+
+
+def _mutant(old: str, new: str) -> Namespace:
+    """The original module source with one exact edit, executed in a fresh namespace."""
+    text = _SOURCE.read_text(encoding="utf-8")
+    assert text.count(old) == 1, f"mutation anchor not unique: {old!r}"
+    namespace: dict[str, Any] = {"__name__": "mutant_guard_view"}
+    exec(compile(text.replace(old, new), str(_SOURCE), "exec"), namespace)  # noqa: S102
+    return namespace
+
+
+def _refused(build: Callable[[], object]) -> bool:
+    """Whether building the value is refused by its own validation."""
+    try:
+        build()
+    except (TypeError, ValueError):
+        return True
+    return False
+
+
+def _check_callback_rate(ns: Namespace) -> list[str]:
+    """A TRAILING leg keeps a positive callback rate or None (not read); no other leg has one."""
+    leg, kind = ns["ProtectiveLeg"], ns["ProtectiveKind"]
+    cases: tuple[tuple[str, Any, object, bool], ...] = (
+        ("trailing 0.5 %", kind.TRAILING, D("0.5"), False),
+        ("trailing not read", kind.TRAILING, None, False),
+        ("stop with a callback rate", kind.STOP, D("0.5"), True),
+        ("take-profit with a callback rate", kind.TAKE_PROFIT, D("0.5"), True),
+        ("trailing 0 %", kind.TRAILING, D(0), True),
+        ("trailing -1 %", kind.TRAILING, D(-1), True),
+        ("trailing NaN", kind.TRAILING, D("NaN"), True),
+        ("trailing Infinity", kind.TRAILING, D("Infinity"), True),
+        ("trailing float", kind.TRAILING, 0.5, True),
+    )
+    faults: list[str] = []
+    for label, leg_kind, rate, expected in cases:
+
+        def build(leg_kind: Any = leg_kind, rate: object = rate) -> object:
+            return leg(leg_kind, "leg-1", D("81518.60"), 42, rate)
+
+        refused = _refused(build)
+        if refused is not expected:
+            faults.append(f"{label}: refused={refused}")
+    kept = leg(kind.TRAILING, "trail-1", None, 42, D("0.5"))
+    if kept.callback_rate != D("0.5"):
+        faults.append(f"trailing 0.5 % kept as {kept.callback_rate!r}")
+    if leg(kind.TRAILING, "trail-1", None, 42).callback_rate is not None:
+        faults.append("a trailing leg without a read rate invents one")
+    return faults
+
+
+def test_a_trailing_leg_carries_its_callback_rate_and_no_other_leg_does() -> None:
+    assert _check_callback_rate(_ORIGINAL) == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "faults"),
+    [
+        (
+            'raise ValueError("only a trailing order carries a callback rate")',
+            "pass",
+            [
+                "stop with a callback rate: refused=False",
+                "take-profit with a callback rate: refused=False",
+            ],
+        ),
+        (
+            '_positive_decimal(self.callback_rate, "callback_rate")',
+            "pass",
+            [
+                "trailing 0 %: refused=False",
+                "trailing -1 %: refused=False",
+                "trailing NaN: refused=False",
+                "trailing Infinity: refused=False",
+                "trailing float: refused=False",
+            ],
+        ),
+    ],
+    ids=["callback-rate-on-stop", "callback-rate-unchecked"],
+)
+def test_callback_rate_control_is_red_for_each_mutant(
+    old: str, new: str, faults: list[str]
+) -> None:
+    assert _check_callback_rate(_mutant(old, new)) == faults
+
+
+def _check_liquidation_source(ns: Namespace) -> list[str]:
+    """A shown liquidation price names its native source; a dash (with its reason) names none."""
+    source = ns["LiquidationSource"]
+    leg = ns["ProtectiveLeg"](ns["ProtectiveKind"].STOP, "stop-1", D("81518.60"), 42)
+    dash = "cross margin: not read yet"
+    cases: tuple[tuple[str, Decimal | None, str | None, object, bool], ...] = (
+        ("an exchange position read", D("41000.00"), None, source.EXCHANGE_POSITION, False),
+        ("a computed estimate", D("41000.00"), None, source.COMPUTED_ESTIMATE, False),
+        ("a price without a source", D("41000.00"), None, None, True),
+        ("a price with a plain-text source", D("41000.00"), None, "EXCHANGE_POSITION", True),
+        ("a dash with a source", None, dash, source.EXCHANGE_POSITION, True),
+        ("a dash without a source", None, dash, None, False),
+    )
+    faults: list[str] = []
+    for label, price, reason, given, expected in cases:
+
+        def build(
+            price: Decimal | None = price, reason: str | None = reason, given: object = given
+        ) -> object:
+            return ns["ProtectionView"](
+                instrument=BTC,
+                mode=RiskBook.LIVE,
+                state=ns["ProtectionState"].VERIFIED,
+                as_of_ms=40,
+                source_version="fixture-v1",
+                size=D("0.002"),
+                entry_price=D("82000.00"),
+                mark_price=D("82100.00"),
+                liquidation_price=price,
+                liquidation_reason=reason,
+                liquidation_source=given,
+                legs=(leg,),
+            )
+
+        refused = _refused(build)
+        if refused is not expected:
+            faults.append(f"{label}: refused={refused}")
+    return faults
+
+
+def test_a_shown_liquidation_price_names_its_source() -> None:
+    assert _check_liquidation_source(_ORIGINAL) == []
+    estimate = row(liquidation_source=LiquidationSource.COMPUTED_ESTIMATE)
+    assert estimate.liquidation_source is LiquidationSource.COMPUTED_ESTIMATE
+    assert row().liquidation_source is LiquidationSource.EXCHANGE_POSITION
+    dash = row(liquidation_price=None, liquidation_reason="cross margin: not read yet")
+    assert dash.liquidation_source is None
+    assert [member.value for member in LiquidationSource] == [
+        "EXCHANGE_POSITION",
+        "COMPUTED_ESTIMATE",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "faults"),
+    [
+        (
+            "self._check_liquidation_source()",
+            "pass",
+            [
+                "a price without a source: refused=False",
+                "a price with a plain-text source: refused=False",
+                "a dash with a source: refused=False",
+            ],
+        ),
+        (
+            'raise ValueError("a liquidation price needs its source")',
+            "return",
+            ["a price without a source: refused=False"],
+        ),
+        (
+            'raise TypeError("a native liquidation source is required")',
+            "pass",
+            ["a price with a plain-text source: refused=False"],
+        ),
+        (
+            'raise ValueError("a missing liquidation price has no source")',
+            "pass",
+            ["a dash with a source: refused=False"],
+        ),
+    ],
+    ids=["source-unchecked", "price-without-source", "plain-text-source", "dash-with-source"],
+)
+def test_liquidation_source_control_is_red_for_each_mutant(
+    old: str, new: str, faults: list[str]
+) -> None:
+    assert _check_liquidation_source(_mutant(old, new)) == faults

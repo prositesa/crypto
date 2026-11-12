@@ -43,6 +43,7 @@ from trader.sys.service.paper_plans import (
     _original,
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
@@ -144,7 +145,7 @@ _CHECKPOINTS: weakref.WeakKeyDictionary[_Checkpoint, tuple[object, ...]] = (
 _OUTCOMES: weakref.WeakKeyDictionary[_ProtectionOutcome, tuple[object, ...]] = (
     weakref.WeakKeyDictionary()
 )
-_ORIGINS: dict[int, tuple[PaperProtectionOrigin, _ProtectionBinding]] = {}
+_ORIGINS: dict[int, tuple[PaperProtectionOrigin, _ProtectionBinding, asyncio.Task[object]]] = {}
 _STAGES: dict[int, tuple[object, ...]] = {}
 
 
@@ -454,7 +455,7 @@ async def read_origin(
             or caller in binding.revoked
         ):
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_READ_RETURN_CHANGED")
-        _ORIGINS[id(result)] = result, binding
+        _ORIGINS[id(result)] = result, binding, caller
         return result
     finally:
         # Actual queue barrier, even on cancellation; parent never cancels this
@@ -795,6 +796,8 @@ async def submit_protection(
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_BINDING_CHANGED")
     _handoff, sign = originals["send_window"](record, engine.bounds)
     deadline = min(deadline_ns, sign, stage.deadline_ns)
+    if record.purpose is DispatchPurpose.PROTECT_STOP:
+        deadline = min(deadline, stage.origin.first_fill_mono_ns + stage.origin.facts.protection_deadline_mono_ns - stage.origin.facts.now_mono_ns)
     read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
     resources, transferred = AsyncExitStack(), False
     try:
@@ -861,6 +864,7 @@ async def begin_stage(
         or witness is None
         or witness[0] is not origin
         or witness[1] is not binding
+        or witness[2] is not caller
         or binding.stages
         or desk._checkpoint_owner is not binding.records
     ):
@@ -1078,8 +1082,10 @@ def retire_request(stage: _ProtectionStage) -> None:
 
 
 async def retire_stage(binding: _ProtectionBinding, stage: _ProtectionStage | None) -> None:
+    caller = asyncio.current_task()
+    if stage is not None and stage.caller is not caller:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RETIRING_CALLER_REQUIRED")
     if stage is None:
-        caller = asyncio.current_task()
         stage = None if caller is None else binding.stages.get(caller)
     paper = source_module._paper(
         source_module._CHECK_SOURCE(binding.source, allow_closed=True).bound[0]
@@ -1098,6 +1104,11 @@ async def retire_stage(binding: _ProtectionBinding, stage: _ProtectionStage | No
         retire_request(stage)
         binding.stages.pop(stage.caller, None)
         _STAGES.pop(id(stage), None)
+    # Only this retained caller's unused loan retires, after the physical barrier.
+    # A different task/binding can never clear another operation's issued origin.
+    for key, (_origin, original_binding, original_caller) in tuple(_ORIGINS.items()):
+        if original_binding is binding and original_caller is caller:
+            del _ORIGINS[key]
 
 
 def revoke(binding: _ProtectionBinding, task: asyncio.Task[object]) -> None:
@@ -1118,6 +1129,7 @@ async def quiesce(source: NativePaperFinancialSource) -> None:
             dict.fromkeys(
                 (
                     *binding.stages,
+                    *(caller for _origin, owner, caller in _ORIGINS.values() if owner is binding),
                     *(
                         task
                         for task, entry in _PENDING.get(source, {}).items()
@@ -1130,7 +1142,10 @@ async def quiesce(source: NativePaperFinancialSource) -> None:
             revoke(binding, task)
         if stages:
             await asyncio.gather(*(asyncio.shield(task) for task in stages), return_exceptions=True)
-        if binding.stages or binding.economic.operations or binding.economic.issued:
+        if (
+            binding.stages or binding.economic.operations or binding.economic.issued
+            or any(owner is binding for _origin, owner, _caller in _ORIGINS.values())
+        ):
             raise InvalidCommit("PAPER_PROTECTION_UNRETIRED_SOURCE_DEBT")
         binding.prices.close()
     _BINDINGS.pop(source, None)
@@ -1141,6 +1156,7 @@ def has_pending(source: NativePaperFinancialSource) -> bool:
     source_module._CHECK_SOURCE(source, allow_closed=True)
     return bool(_PENDING.get(source)) or any(
         binding.stages
+        or any(owner is binding for _origin, owner, _caller in _ORIGINS.values())
         or binding.economic.operations
         or binding.economic.issued
         or records_module._retiring_owned(binding.records).state.captures

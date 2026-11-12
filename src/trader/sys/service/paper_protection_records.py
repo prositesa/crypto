@@ -681,6 +681,8 @@ def _system_request(
             raise InvalidCommit("PAPER_PROTECTION_ACTUAL_OUTCOME_REQUIRED")
     else:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PHASE_REQUIRED")
+    if phase in (NativePaperSystemPhase.TX1, NativePaperSystemPhase.TX2) and record.purpose is DispatchPurpose.PROTECT_STOP:
+        bound = min(bound, stage.origin.first_fill_mono_ns + stage.origin.facts.protection_deadline_mono_ns - stage.origin.facts.now_mono_ns)
     if now >= bound:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_HORIZON_EXPIRED")
     origin_json = canonical_bytes(

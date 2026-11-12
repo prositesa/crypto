@@ -345,5 +345,47 @@
    }
   ],
   "tests_rerun": "The import-origin proof points into the worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d02b348a-16c-1\\src\\trader\\__init__.py). test_labels.py with test_targets.py: 116 passed, 4 skipped (the 4 owner tests skip because fcntl is missing on Windows). The combined run with tests/architecture: 3 failed, 1390 passed, 4 skipped, 131 errors. The 3 failures checked come from host-only causes: test_venue_static fails with ModuleNotFoundError fcntl from src/trader/store/writer_lock.py, and the one sampled error (test_import_contracts_sb) is a Windows PermissionError on chmod of the scratchpad basetemp. The remaining errors were not opened one by one. None of the failures or errors names labels.py; the change adds only the two new files. All 9 mutants turn their controls RED, and each control holds on the real source. Pre-gate with base 8e709fbb4: GREEN (static), affected set [tests/architecture, tests/unit/brain/test_labels.py]. The Linux focused leg (run_with_receipt leg A/B) was not run in this review: no Docker was allowed."
+ },
+ "review:p09:r1:p09-discussion-material-r1d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/discussion.py",
+    "issue": "Round 2 shows the other advisors' theses, but both the plan and the slice goal limit round 2 to structured answers. The plan (PLAN.md B9, line 1068) says \"each advisor reads the others' round-1 STRUCTURED answers\", and the slice goal says \"round 2 inputs hold only the OTHER advisors' round-1 structured answers\". `_others()`/VISIBILITY for (ROUND_2, BULL|BEAR|RISK) goes through `quote_peers`, which always adds `quote_thesis(given.thesis)`. So every round-2 advisor still reads the peers' free text, which is the prompt-injection surface. `test_round_two_reads_only_the_other_advisors_round_one_answers` checks only labels and rounds, so nothing catches this.",
+    "fix": "Add a `thesis: bool` flag to `Visibility` (False for the three round-2 rows, True for round-1 RISK and FINAL). When it is False, `quote_peers` sends an empty or absent thesis, and the `RoundMaterial` validator rejects a non-empty round-2 thesis. Add a control that a round-2 view holds no peer thesis bytes, with the mutant 'round 2 quotes the thesis' turning it RED. If the author means to keep theses in round 2, get a recorded plan amendment first."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/discussion.py",
+    "issue": "The `round_material` docstring says \"The caller may hand in every answer, the plan and the pool in every round; VISIBILITY alone decides what is included\". That is not true. Any counted answer of a quoted role from a round outside `peer_rounds` raises ValueError in `quote_peers`. Examples: RISK's round-2 answer handed to BULL's round-2 material, or any round-2 answer handed to round-1 RISK. Failing closed is acceptable, but the contract the engine slice will rely on is misstated.",
+    "fix": "Either drop answers from rounds that are later than allowed but valid in this episode, and keep the refusal only for answers that belong to no round of the episode, or correct the docstring so the caller knows to withhold them. Add a test for whichever is chosen."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/discussion.py",
+    "issue": "`vendor_names_in` (the FINAL guard) and the test `_final_names_no_vendor` match only `ProviderId` value spellings (\"claude_cli\", \"gemini_api\", ...). A label or note such as \"forecaster Claude\", \"gemini\", \"openai\", \"anthropic\" or a model id passes both, even though the slice says FINAL holds \"never a vendor/provider name\" and the plan's Must NOT is about vendor names.",
+    "fix": "Also match the vendor and family stems (strip the _cli/_api suffix, and add the ProviderFamily values), and test that a family-name label is refused."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_discussion_material.py",
+    "issue": "The drift mutants (\"bound included\", \"unscaled\") are standalone lambdas run through `_drift_bound_is_exact`. They are not mutations of `moved_too_far`/`drift_outcome`, so the control only shows that the oracle tells the two formulas apart, not that a change to the product function turns a product test RED. The other controls do monkeypatch the subject.",
+    "fix": "Monkeypatch a mutated comparator into `discussion` (or patch `moved_too_far`) and assert that `test_a_drift_beyond_the_threshold...` turns RED, so the control and the mutant act on the real call path."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/discussion.py",
+    "issue": "FINAL quotes each seat's 'latest counted round'. When a seat's round-2 answer is ABSTAIN (not counted), FINAL silently gets that seat's round-1 stance as if it were current, and nothing marks it as withdrawn. The plan says FINAL reads 'every advisor answer'.",
+    "fix": "Record the choice: either quote both rounds, or mark the seat as abstained in round 2. Add a test with a round-2 ABSTAIN."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/discussion.py",
+    "issue": "`candidate_plan` reduces each field on its own. `timeframe` (the mode) and `max_hold_min` (the lower median) can come from different forecasters, and no plan is matched against `candidate.subject.horizon_s`. The docstring proves that the price order is kept but says nothing about whether timeframe and hold agree.",
+    "fix": "Say this explicitly in the docstring (or derive `max_hold_min` from the plans that have the chosen timeframe), and add a test with mixed timeframes."
+   }
+  ],
+  "tests_rerun": "Reviewed head d39fe8b4d (diff 8e709fbb4..HEAD: only the two owned new files). Import origin: trader.__file__ resolved to this worktree's src. Results:\n- tests/unit/brain/test_discussion_material.py + test_prompts.py: 108 passed in 25.7 s.\n- Pre-gate (pregate.py --base 8e709fbb4): GREEN (static). Affected set: tests/architecture and test_discussion_material.py.\n- Full host run with tests/architecture: inconclusive. It reached the 1200 s timeout and printed a faulthandler dump with no verdict, a host slowness issue the author also reported.\n- Narrower architecture run (test_import_contracts, test_source_text, test_tripwires, test_process_boundaries): 347 passed, 98 errors. Every error was a setup PermissionError (\"Access is denied\") creating the basetemp dir rv-arch, a host problem, not a product failure.\n- The Docker/router focused leg was not run: out of scope for this review.\n\nAuthor decisions:\n- Drift units (scaling by pack_mark, because sigma_1h is relative per PLAN line 719): agreed, correct reading.\n- Two accounts counted as one voter per C12: reasonable.\n- Calibration status left to the engine slice, no PORTFOLIO row, and pinning the \"~climatology\" key: acceptable.\n\nThe predecessor worktree wf_44d42c90-935-7 could not be inspected: the tool refused git -C redirection outside this worktree. The branch already exists on origin and was reviewed from there."
  }
 }

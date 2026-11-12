@@ -226,5 +226,59 @@
   "pregate": "PREGATE GREEN (static) on HEAD 6b03d76dd, base/merge-base a98aaf3d6, 2 changed files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_live_ladder.py\"]. Focused Docker leg it prints, NOT run (no Docker allowed): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_live_ladder.py",
   "summary": "Added the pure L0 kernel C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f0e9d059-599-5\\src\\trader_domain\\live_ladder.py and its tests C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f0e9d059-599-5\\tests\\unit\\domain\\test_live_ladder.py (one commit, pushed; no PR, claude/p13-lane untouched).\n\nLadder: LadderThresholds (frozen; ladder tuple of strictly increasing Decimal fractions in (0,1], step_min_days, step_min_trades, step_max_dd_of_base, step_slip_model_error_max; no defaults), StepFacts (frozen; current_fraction, step_started_exchange_ms/now_exchange_ms, live_trades, live_lcb95, drawdown_of_base, slip_model_error, incidents, loss_event), propose_step(thresholds, facts, demotion=None) -> LadderProposal with verdict PROPOSE_STEP (only the step directly above, only when ALL seven conditions hold), NO_PROPOSAL (every failing LadderReason in fixed order, TOP_STEP at the last step) or DEMOTE (immediate when a DemotionCondition is given). base_fraction(ladder, equity_share) = min(equity_share, ladder[0]) as a fraction only. whole_days gives floor days from exchange-clock ms. LineageStart + lineage_start_active/lineage_multiplier: the start multiplier while trades < min OR days < min.\n\nConsistency: SampleSummary(mean, deviation, count), ConsistencyThresholds(z_min <= 0, min_n_eff), backtest_consistency(...) -> ConsistencyResult: z = (m_f - 0.5 m_b)/sqrt(s_f^2/n_f + (0.5 s_b)^2/n_b); BACKTEST_INCONSISTENT + THROTTLE when z < z_min and n_eff >= min_n_eff; CONSISTENT only with n_eff >= min and z >= z_min; UNKNOWN for a sample under 2 observations, zero variance, non-finite intermediate or n_eff below min. BACKTEST_HAIRCUT = 0.5 is the formula constant.\n\nThe module only proposes: imports stdlib + trader_domain.clock only, no writer/port, names no limits key, returns no HUMAN row (static tests pin these, with a positive control).\n\nDecisions taken here that the plan does not state (for the reviewer): days are whole floor days; demotion target is the step directly below and None at the first step; a failing top step reports its conditions plus TOP_STEP; zero variance means the whole variance term is zero; current_fraction off the ladder raises LadderError. Debt: promo.live.* and promo.paper.backtest_consistency_z are not registered Settings keys; callers pass them explicitly. Commit trailer is Co-Authored-By: Claude Fable 5.2 (session attribution rule), not the Opus line of the computed task.",
   "blockers": []
+ },
+ "review:p13:r1:p13-bt17-latency-kernel-r1a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_latency_measurement.py",
+    "issue": "The author summary says measurement_ref is pinned against an independent json+sha256 computation. The test only compares it with the literal EMPTY_WEEK_REF (f48a8865...ac4a); no independent computation is in the file. I computed json.dumps(sort_keys, compact separators) + sha256 independently and it gives the same literal, so the pin is correct. The claim describes the test inaccurately.",
+    "fix": "Either add a one-line independent hashlib/json computation beside the literal pin, or correct the summary/commit wording."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/latency_measurement.py",
+    "issue": "LatencyAccumulator.add_stream_frame never checks that `estimate` is an OffsetEstimate. A wrong object raises AttributeError from stream_lag_ns instead of a ValueError, and it is not counted, although the class says every offered observation ends in exactly one counter. stream_lag_ns has the same gap.",
+    "fix": "Refuse `type(estimate) is not OffsetEstimate` with ValueError, consistent with the add_probe and StreamKind type fences, and add a refusal test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/latency_measurement.py",
+    "issue": "An UNKNOWN frame (no usable offset) is counted in the window's unknown counter even when its event time E falls outside the window (documented as 'wherever its E lies'). A frame with no offset from another week is therefore charged to this week's unknown count. Refused frames have the same asymmetry. The behaviour is documented, but the unknown/outside counters can disagree with what a reader of a weekly record expects.",
+    "fix": "Optionally check window membership by E before the offset check (E is known without the offset), so unknown counts only in-window frames. Otherwise state this in the WeeklyLatencyMeasurement docstring."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/latency_measurement.py",
+    "issue": "PLAN 4.4 writes L_see as 'rt - E - clock offset'. The module uses received + offset - E, because the real OffsetEstimate.offset_ns is exchange minus host, matching market_quality.corrected_lag_ms. The code follows the real contract correctly, but nothing records that the plan's sign convention differs.",
+    "fix": "Add one sentence to the stream_lag_ns docstring: the plan's 'minus clock offset' uses host-minus-exchange; here offset_ns is exchange-minus-host."
+   }
+  ],
+  "tests_rerun": "Ran from my own detached worktree at d2bcf49bf (import origin proved: trader and trader_domain load from C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-2/src).\n\nCombined host run of the new test file, test_market_quality.py and tests/architecture: 4 failed, 1836 passed, 131 errors in 27m28s.\n- The 4 failures are inherited. I checked out the base a98aaf3d6 and the same 4 fail there: test_market_quality::test_the_status_words_are_the_words_of_the_preflight_report and three test_venue_static binance_scoped_mapping params. Base run: 4 failed, 164 passed, 1 error.\n- The errors I measured are Windows host artifacts: ModuleNotFoundError for fcntl, and a PermissionError on the basetemp folder. I did not identify all 131 errors one by one.\n- A narrower run (new file + market_quality + test_venue_static) shows no failure in test_latency_measurement.py: 4 failed (the same inherited 4), 726 passed, 1 error.\n\nPre-gate: GREEN (static), affected set [tests/architecture, tests/unit/domain/test_latency_measurement.py]. I reran it after a checkout to base had overlapped the first run; the result comes from the second run on the restored tree.\n\nMeasured three mutants myself on a scratch copy of src (the worktree was never edited):\n- offset ignored: 12 failed\n- inclusive window end: 2 failed\n- reused connection accepted: 1 failed\nThese match the author's counts.\n\nReview checks:\n- The digest literal matches my own json+sha256 computation.\n- No literal pass rows, mocks or production clocks; random generators use fixed seeds.\n- Scope is two new files only.\n- Imports are stdlib plus trader_domain.clock and trader_domain.canonical_json. latency_model is not imported.\n\nNot done: the predecessor worktree wf_f0e9d059-599-8 was not inspected, because isolation refused git -C on it; I did the review from my own checkout. No commit or push was made."
+ },
+ "review:p13:r1:p13-bt19-fill-calibration-kernel-r1b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/fill_calibration.py",
+    "issue": "decide_cost_change compares evidence.cs_upper_bound_bps with evidence.model_bps, but nothing ties model_bps to current_bps (the value being lowered) or to proposed_bps. With current 5, model_bps 100 and cs_upper 50, a lowering to 4.5 returns LOWERED even though the bound (50) is far above the value in force. Nothing checks that proposed_bps stays at or above the evidence bound either. The plan (BT19, line 1269) does not define these semantics; the author flagged it as design choice (e).",
+    "fix": "Say in the docstring exactly what current_bps and model_bps are (the cost in force against the model cost, or the haircut against the model). Then either require model_bps == current_bps, or refuse a proposed value below cs_upper_bound_bps with its own refusal reason, and add a test for the case that should be refused."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/fill_calibration.py",
+    "issue": "next_label takes one n_fills count and a system-level live flag. A bucket can go UNCALIBRATED -> CALIBRATED_PRELIVE -> CALIBRATED_LIVE in two calls with the same 30 pre-live book-walk samples as soon as live=True. The label CALIBRATED_LIVE means the reference is the real fill (plan line 1266), so the fills behind it should be live-reference fills.",
+    "fix": "Document that for the step to CALIBRATED_LIVE the caller passes only live-reference fills, or take a separate n_live_fills argument. Add a test showing pre-live fills cannot raise the label to CALIBRATED_LIVE."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/fill_calibration.py",
+    "issue": "The four learn.calib.* keys are not registered, and the UCB95 and confidence-sequence bounds and the CUSUM are left to LE1. This is recorded correctly as debt in the module docstring and commit, but it is not yet on the HANDOFF board or the BT19 shell slice, so it could be lost.",
+    "fix": "Put the debt (key registration, the LE1 bounds and the CUSUM) on the BT19 shell-slice row in HANDOFF when the lane records this slice."
+   }
+  ],
+  "tests_rerun": "Import origin checked: trader and trader_domain.fill_calibration both load from this reviewer worktree (wf_8c5ca986-6d4-3) at 62695c22a. tests/unit/domain/test_fill_calibration.py: 76 passed. Combined run with tests/architecture: 3 failed, 1350 passed, 131 errors. The 3 failures are test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments on src/trader/admin/ctl/market_render_observe.py, src/trader_safebox/gate/listenkey.py and src/trader_safebox/guard/shell.py, all ModuleNotFoundError 'fcntl' (Windows host only; none of those files is in the diff). The 131 errors were not examined: their output was cut off. This environment blocks Python from creating temp directories anywhere (tempfile and pytest capture failed in my mutant runs; the earlier PermissionErrors were under the scratchpad), so they are probably setup errors, not product failures, but that is unproven. A rerun with an error summary and the pre-gate (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py on this tree --base a98aaf3d6) were both still running when this report was required: the pre-gate verdict is NOT obtained, and the architecture errors and scope scanners are NOT qualified. Reviewer mutants, applied in memory on the exact source with no file written: 28 of 28 killed. They covered: absolute residual; haircut without max(0); haircut before min_fills and off by one; lowering on min_fills instead of lower_min_fills and its edge; bound <=; step >=, x2 and taken of the proposed value; period <= and removed; clock-regress removed; ahead factor lowered before live; pooled versions; size-share edges at 1%, 5% and 10%; maker rule applied to every kind and <=; label skip, downgrade, live and version bump carrying the label; markout sign and denominator; a refused change returning the proposed value; bucket key without v."
  }
 }

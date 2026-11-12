@@ -252,5 +252,29 @@
    "Environment: the venv python cannot create directories under AppData/Local/Temp, including the session scratchpad (WinError 5), so the prescribed --basetemp path does not work for any agent using that interpreter. Pytest's capture temp files also land in the current directory during a run; they were gone afterwards.",
    "Not run: the Docker focused leg printed by the pre-gate and any router leg. A full tests/architecture rerun on the final bytes was also not done; only the six previously failed names were rerun."
   ]
+ },
+ "review:p17:r1:p17-verb-schemas-r1a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/admin_wire.py",
+    "issue": "The docstring of require_settings_set_key says it refuses a namespace given as a key, but it only refuses a key that ends in '.' or contains '..'. I checked these keys against the real module and all were accepted: 'notify.smtp' (the notify.smtp.* namespace itself), 'notify.smtpx', 'notify.email.to.x' and 'notify.email.from_name' (sub-keys of the safe-box mail identity that P17 AMENDMENT 3 removes from core). No registered key has these names, so this is a sharp edge rather than a write path today.",
+    "fix": "Refuse the key when it is equal to, or starts with, each SBOX_MAIL_SETTINGS_KEYS entry plus '.'. Also refuse a key that equals a pinned or safe-box namespace with its trailing '.' removed. Add these keys to SETTINGS_SBOX_MAIL / SETTINGS_INCOMPLETE in the test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_admin_wire_portal_schemas.py",
+    "issue": "_hardening_anchors() reads the H5 anchors from protect.json, but it copies the two h3 _admin_wire_with_live_go anchors (enum_row, rule_row) as literals. If the h3 test changes its anchors, this uniqueness control keeps checking the old lines and still passes.",
+    "fix": "Extract enum_row/rule_row from tests/hardening/h3/test_tripwire_mutations.py by AST (or import them, if they are moved to module constants), so the control follows the real consumer."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_admin_wire_portal_schemas.py",
+    "issue": "The author's host run covers only the narrower host_test_paths list. The pre-gate's import-graph affected set has 20 paths: tests/architecture, all of tests/hardening and 13 tests/unit/service/test_admin_*/server/safety files. Lesson 74 makes that whole set the focused leg, and the summary names only h5 and h3/test_write_paths as owed.",
+    "fix": "Before integration, run the full pre-gate affected set on both Linux legs with a receipt, from a detached frozen worktree."
+   }
+  ],
+  "tests_rerun": "Import origin: trader and admin_wire both load from this worktree's src. Results on the Windows host: test_admin_wire_portal_schemas.py 83 passed, test_admin_wire_portal.py 7 passed, tests/unit/service/test_admin_wire.py 195 passed. h3/test_tripwire_mutations.py run with -k admin/live_go/verb/m19: 10 passed. Running the whole h3 file timed out at the 120 s faulthandler limit on Windows. tests/unit/ctl/test_core_client.py: 12 failed, 1 error, 11 passed. The cause is the Windows platform: the CLI answers 'socket must be an absolute path' to a Windows tmp path, and the diff touches only admin_wire.py, not ctl. Collection errors on Windows (no fcntl module): tests/hardening/h5 (7 files) and h3/test_write_paths.py; these stay owed to the Linux legs. tests/architecture: no result yet; its combined run also hit the faulthandler timeout on Windows. Pre-gate with --base 8e709fbb4: PREGATE GREEN (static), 2 changed files, 20 affected paths printed. The predecessor worktree wf_8bb19f9f-2ca-6 is clean with its HEAD at the base, so it had nothing to reuse."
  }
 }

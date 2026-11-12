@@ -444,5 +444,35 @@
    }
   ],
   "tests_rerun": "Head 75c6f0b406a872d3aee6b18e4fe9b0f8b3d7020b, detached, tree clean after the runs; diff vs a578b26f4 is exactly the 2 new files. Import-origin proof: trader and trader_domain load from C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_56aceace-d02-10\\src. Requested 4 paths: 262 passed, 1 failed (tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures, PLN-5 at src/trader/positions/manager.py:166 and :470, lines present in base, file not in the diff). test_manage_params.py, test_manage_vocab.py and learn/test_adapt.py all passed. Pre-gate: PREGATE GREEN (static), affected set tests/architecture + tests/unit/position/test_manage_params.py. Full tests/architecture on the Windows host (the one PLN-5 test deselected): 1113 passed, 5 failed, 130 errors; inspected failures concern trader.labdata/trader.positions frontiers, VEN-1 archive_paths.py, missing fcntl and a basetemp PermissionError, and none mentions manage_params (grep count 0). Probe of the builders: NaN/Infinity/-0 refused, 1E+0 and 1.10 accepted as on-grid, a Decimal-valued dict accepted. No Docker, router or network used; nothing committed or pushed."
+ },
+ "review:p11:r1:p11-cluster-binding-r1c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "src/trader_domain/manage_cluster.py",
+    "issue": "With auto_reduce on, a COIN-M (CONTRACT_INVERSE) position is ranked as a cluster member, and its contribution is taken as the risk of its POSITION row alone. In P4 that position also offsets the COLLATERAL row of its coin pool (risk_book._collateral: coins += sign*size/entry), so reducing or closing a short that hedges coin collateral RAISES the cluster's use. Measured on real P4 books (tests/unit/risk/test_book.py helpers: coin_pool('0.05') plus coin_short(50), equity 15000, cap 150). bind_cluster returns members=(COIN_M:BTCUSD_PERP:SHORT, contribution 250) and cluster_reduce=0.4, yet after the close P4 counts AVAX 1500 instead of 250. With coin_short(20) it gives cluster_reduce=1, and the use goes from 1000 to 1500. So the auto-reduction produces a risk-increasing action, which contradicts PM-7 ('until under the cap') and PP-9. More generally, the members' contributions leave out COLLATERAL, WORKING_ENTRY and RESERVATION use, so the plan can close every position and still stay above the cap. The PP-9 generator only builds USD-M linear legs on a stable pool, so this path is never exercised.",
+    "fix": "Do not treat an inverse/COIN-M position, or any position whose reduction changes a COLLATERAL row, as an ordinary member. Either give an explicit no-rank/no-fact result for it (withhold the reduction, still allow review and break-even), or derive its contribution as the P4-recomputed change in the cluster's use when it is reduced. If the members' contributions cannot cover the excess, report that instead of planning the closure of all of them. Add COIN-M legs with a coin pool, plus working entries and collateral, to the PP-9 generator, and add a golden for the measured case above with a mutant that turns it RED."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/position/test_cluster_binding.py",
+    "issue": "PP-9 is required to show that every P4 limit read from BookMetrics still holds after any action, but the property skips the net cap row (NET_KEY) entirely. It asserts only that long_side and short_side do not grow, and that does not imply |net| <= limit. The comment that closing a hedge leg can raise |net| is a real conflict between PP-8 (reduce/close never blocked) and PP-9, but it is resolved here silently instead of being recorded or reported. My probe over the same books() generator (600 examples, test functions reused) found 0 cases where a net limit that held before was breached after, so the weaker assertion is not needed for this generator space and it hides the limit.",
+    "fix": "Assert the net limit like the other caps: if |before.used| <= limit then |now.used| <= limit, keeping the side assertions. If a counterexample is wanted, record the PP-8/PP-9 net conflict as an explicit decision (HANDOFF/readme-answers or a report to the plan owner) and test the exact exception, not a blanket skip."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_cluster_binding.py",
+    "issue": "The PP-9 'within the cap after auto_reduce' check compares against cluster_cap(metrics, LIMITS), which is the subject's own function, not against the limit of the real cap_headroom LIMIT_CORRELATION row. This is pinned once by test_the_cap_is_the_p4_correlation_limit, but the property itself does not read P4's limit.",
+    "fix": "Use cap_row(cap_rows(inputs_after, coin), CLUSTER_KEY).limit/used for the post-action cluster check in the property."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture",
+    "issue": "The required host paths are not all GREEN. test_plans_static fails at src/trader/positions/manager.py PLN-5. In tests/architecture, test_import_contracts phase_5/phase_10 (trader.labdata), test_import_contracts_sb (trader.positions, trader.labdata) and test_venue_static VEN-1 also fail; 130 tmp-path errors came from the Windows basetemp permission environment. None of these touch the two new files; all point at lane-base modules. They still mean the lane base is RED for the focused leg.",
+    "fix": "Record these as lane-base debt under their owners before any gate. Not caused by this slice."
+   }
+  ],
+  "tests_rerun": "Import origin: trader and trader_domain resolve to the worktree src. pytest of test_cluster_binding.py + tests/unit/position + test_plans_static.py: 429 passed, 1 failed (inherited PLN-5 in src/trader/positions/manager.py). Pre-gate GREEN (static) at base a578b26f4, HEAD 6f89a643e, affected set tests/architecture + test_cluster_binding.py. tests/architecture: 1112 passed, 6 failed, 130 errors; every failure is in lane-base modules (labdata, positions, archive_paths), and the errors are basetemp PermissionError from the environment. 11 mutants of manage_cluster.py, each run on a scratch copy of src: all 11 killed (drift >=, longs of any side, zero-risk member, unranked ignored or skipped, cap from open risk, None-as-other reason, missing cluster as zero, all clusters, auto_reduce forced, member key without side). Probes: net-limit breach over books() found 0 cases; on the COIN-M hedge book bind_cluster gives cluster_reduce 0.4 or 1 while closing raises cluster use from 250 to 1500."
  }
 }

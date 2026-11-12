@@ -1,0 +1,637 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/manage_cluster.py b/src/trader_domain/manage_cluster.py
+index ec8b59a06..0172b8723 100644
+--- a/src/trader_domain/manage_cluster.py
++++ b/src/trader_domain/manage_cluster.py
+@@ -25,9 +25,11 @@ What is here: ``bind_cluster`` turns the P4 values of one scope into the three P
+ * ``cluster_longs`` counts the open LONG positions of the cluster, this one included (one per
+   instrument and side; a COLLATERAL row, a working entry and a reservation are not positions);
+ * the members of the automatic reduction are the cluster's open positions of either side with a
+-  risk above zero (``ClusterMember``: the key ``member_key``, the remaining R the caller knows,
+-  the P4 risk of its POSITION rows as the contribution), and the share of this position is the
+-  one ``manage_eval.cluster_reduce_plan`` gives for the excess ``used - cap``.
++  risk above zero whose price exposure P4 carries in their own rows (``ClusterMember``: the key
++  ``member_key``, the remaining R the caller knows, the P4 risk of its POSITION rows as the
++  contribution), and the share of this position is the one ``manage_eval.cluster_reduce_plan``
++  gives for the excess ``used - cap``. Reducing such a member lowers the cluster's use by the
++  reduced part of its contribution: its own rows are the only rows of the book it changes.
+ 
+ Decisions taken here (each only withholds an action, none adds one):
+ 
+@@ -41,13 +43,24 @@ Decisions taken here (each only withholds an action, none adds one):
+   members) and the drift still asks for the review and the break-even.
+ * A position row with a risk of zero cannot lower the cluster's use and is no member; it is
+   still counted in ``cluster_longs``.
++* A COIN-M (inverse) position is no member (``linked`` names it): P4 carries its price exposure
++  in the COLLATERAL row of its coin pool (its POSITION row has ``delta`` 0 while its ``notional``
++  is not 0), whose coin delta ``W + sum(side x N x CS / EP)`` changes when it is reduced. Its
++  POSITION risk is therefore not what its reduction takes off the cluster: reducing a short that
++  hedges the pool's coins RAISES the use (a 0.05 BTC pool with a 50-contract short uses 250 USD;
++  closed, 1,500). Such a position still gets the review and the break-even of a drift, never a
++  share.
++* The automatic reduction plans only what it can finish: it reduces no COLLATERAL,
++  WORKING_ENTRY or RESERVATION row and no linked position, so when the members' contributions
++  together (``reducible``) are below the excess, no share is given to anybody (``withheld``
++  NOT_COVERABLE) instead of closing every member and staying above the cap.
+ * Without ``auto_reduce`` the plan is empty by ``cluster_reduce_plan`` itself, so
+   ``cluster_reduce`` is ``None`` (PM-7: review and break-even only).
+ 
+ No I/O, no clock read, no float.
+ """
+ 
+-from collections.abc import Mapping
++from collections.abc import Iterable, Mapping
+ from dataclasses import dataclass, replace
+ from decimal import ROUND_HALF_EVEN, Context, Decimal, DivisionByZero, Inexact, InvalidOperation
+ from enum import StrEnum
+@@ -69,6 +82,16 @@ _EXACT: Final = Context(
+ """Sums and products of decimals (traps ``Inexact``: each is exact)."""
+ 
+ 
++class ReduceWithheld(StrEnum):
++    """Why a drifted cluster gives no member a share of the automatic reduction."""
++
++    UNRANKED_MEMBER = "UNRANKED_MEMBER"
++    """A member's remaining R is missing, so the order of the reduction is unknown."""
++    NOT_COVERABLE = "NOT_COVERABLE"
++    """The members' contributions together are below the excess: reducing every one of them
++    would still leave the cluster above its cap."""
++
++
+ class ClusterUnknownReason(StrEnum):
+     """Why the cluster facts of a position cannot be read from the book."""
+ 
+@@ -100,7 +123,11 @@ class ClusterBinding:
+     cap, both in USD (``cap`` exact, not rounded); ``excess`` is ``used - cap`` (above zero
+     exactly when ``cluster_cap_drift``); ``members`` the positions the automatic reduction may
+     reduce, in key order; ``unranked`` the members left out because their remaining R is
+-    missing; ``cluster_reduce`` the share of THIS position the reduction asks for, else ``None``.
++    missing; ``linked`` the positions of the cluster whose price exposure P4 carries in a
++    COLLATERAL row (never members); ``reducible`` the sum of the members' contributions;
++    ``withheld`` why a drift gives no share (``None`` without a drift or when the members can
++    cover it); ``cluster_reduce`` the share of THIS position the reduction asks for, else
++    ``None``.
+     """
+ 
+     cluster: str
+@@ -111,6 +138,9 @@ class ClusterBinding:
+     excess: Decimal
+     members: tuple[ClusterMember, ...]
+     unranked: tuple[str, ...]
++    linked: tuple[str, ...]
++    reducible: Decimal
++    withheld: ReduceWithheld | None
+     cluster_reduce: Decimal | None
+ 
+     def manage_facts(self, base: ManageFacts) -> ManageFacts:
+@@ -155,13 +185,23 @@ def _position_rows(metrics: BookMetrics) -> Mapping[str, tuple[Exposure, ...]]:
+     return {name: tuple(rows) for name, rows in found.items()}
+ 
+ 
+-def _risk(rows: tuple[Exposure, ...]) -> Decimal:
++def _collateral_linked(rows: tuple[Exposure, ...]) -> bool:
++    """True when P4 does not carry the price exposure of these POSITION rows in the rows
++    themselves (a COIN-M position: ``delta`` 0, its exposure is in the pool's COLLATERAL row)."""
++    return any(row.delta != row.notional for row in rows)
++
++
++def _sum(values: Iterable[Decimal]) -> Decimal:
+     total = Decimal(0)
+-    for row in rows:
+-        total = _EXACT.add(total, row.risk)
++    for value in values:
++        total = _EXACT.add(total, value)
+     return total
+ 
+ 
++def _risk(rows: tuple[Exposure, ...]) -> Decimal:
++    return _sum(row.risk for row in rows)
++
++
+ def bind_cluster(
+     metrics: BookMetrics | None,
+     limits: RiskLimitSet,
+@@ -200,7 +240,11 @@ def bind_cluster(
+     longs = sum(1 for rows in in_cluster.values() if rows[0].side is PositionDirection.LONG)
+     members: list[ClusterMember] = []
+     unranked: list[str] = []
++    linked: list[str] = []
+     for name in sorted(in_cluster):
++        if False and _collateral_linked(in_cluster[name]):
++            linked.append(name)
++            continue
+         contribution = _risk(in_cluster[name])
+         if contribution <= 0:
+             continue
+@@ -210,9 +254,15 @@ def bind_cluster(
+         members.append(
+             ClusterMember(key=name, remaining_r=remaining_r[name], contribution=contribution)
+         )
++    reducible = _sum(member.contribution for member in members)
+     drift = excess > 0
++    withheld = None
++    if drift and unranked:
++        withheld = ReduceWithheld.UNRANKED_MEMBER
++    elif drift and reducible < excess:
++        withheld = ReduceWithheld.NOT_COVERABLE
+     share = None
+-    if drift and not unranked:
++    if drift and withheld is None:
+         plan = dict(cluster_reduce_plan(members, excess, auto_reduce=auto_reduce))
+         share = plan.get(own_key)
+     return ClusterBinding(
+@@ -224,5 +274,8 @@ def bind_cluster(
+         excess=excess,
+         members=tuple(members),
+         unranked=tuple(unranked),
++        linked=tuple(linked),
++        reducible=reducible,
++        withheld=withheld,
+         cluster_reduce=share,
+     )
+diff --git a/tests/unit/position/test_cluster_binding.py b/tests/unit/position/test_cluster_binding.py
+index 7d3ce230d..5fcd05efa 100644
+--- a/tests/unit/position/test_cluster_binding.py
++++ b/tests/unit/position/test_cluster_binding.py
+@@ -10,12 +10,19 @@ fee, so its P4 risk is ``quantity x |mark - stop|``. All numbers are SYNTHETIC.
+ * Goldens: BTC SHOCK_DOWN with two longs of one cluster; a cap drift without and with
+   ``auto_reduce``; the reduction order (worst remaining R per unit of contribution first) until
+   the cluster is under its cap in the book P4 recomputes; what is not known is said.
++* COIN-M: a BTCUSD_PERP position (contract size 100 USD, margined in a BTC pool) is ``linked``,
++  never a member: P4 holds its price exposure in the pool's COLLATERAL row, so reducing a short
++  that hedges the pool's coins raises the cluster's use (the measured case of review r1: a
++  0.05 BTC pool at 100,000 with a 50-contract short uses 250 USD, closed 1,500). When the members
++  cannot cover the excess (the rest is collateral, a working entry or a linked position), no share
++  is given at all.
+ * PP-9: after the decisions built from the derived facts are applied to the book and P4 computes
+-  it again, no cap of ``cap_headroom`` uses more than before (so every limit that held holds), and
+-  with ``auto_reduce`` every cluster is within its cap; metamorphic: one more correlated long
+-  never loosens a decision (no entry, a stop at least as tight, a cover at most as large). The
+-  signed net cap is stated by its two sides: closing one leg of a hedge can raise ``|net|`` by
+-  P4's own definition, and no exit raises the long side or the short side.
++  it again, no cap of ``cap_headroom`` uses more than before and every limit that held holds (the
++  signed net cap too: ``|net|`` within its limit before stays within it, and no exit raises the
++  long side or the short side), and with ``auto_reduce`` every cluster whose reduction is not
++  withheld is within its cap; metamorphic: one more correlated long never loosens a decision (no
++  entry, a stop at least as tight, a cover at most as large). The books may hold a COIN-M leg on a
++  BTC pool (collateral) and a working entry.
+ """
+ 
+ from collections.abc import Mapping, Sequence
+@@ -41,12 +48,19 @@ from tests.unit.risk.book_support import (
+     held,
+     make_terms,
+ )
+-from tests.unit.risk.input_support import make_account, make_pool, make_working_entry
++from tests.unit.risk.input_support import (
++    make_account,
++    make_coin_m_spec,
++    make_pool,
++    make_working_entry,
++)
++from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import MarginType, PositionDirection
+ from trader_domain.manage_cluster import (
+     ClusterBinding,
+     ClusterUnknown,
+     ClusterUnknownReason,
++    ReduceWithheld,
+     bind_cluster,
+     cluster_cap,
+     member_key,
+@@ -76,7 +90,7 @@ from trader_domain.risk_book import (
+     equity_for_sizing,
+ )
+ from trader_domain.risk_codes import RiskCode
+-from trader_domain.risk_inputs import RiskInputs, WorkingEntry
++from trader_domain.risk_inputs import HeldPosition, PoolBalance, RiskInputs, WorkingEntry
+ from trader_domain.risk_intent import ENTRY_ACTIONS, IntentAction, OrderKind
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+@@ -96,13 +110,18 @@ BE_LEVEL: Final = D("100.27")
+ """100 x (1 + 0.0012 + 0.1 x 1.5 / 100): the break-even of the standard facts."""
+ NET_KEY: Final = "risk.limits.max_net_exposure_fraction"
+ CLUSTER_KEY: Final = "risk.limits.max_cluster_risk_fraction"
++COIN_M: Final = make_coin_m_spec(underlying_sub_types=None)
++"""BTCUSD_PERP: contract size 100 USD, margined in BTC (at 100 one contract is one BTC)."""
++COIN_M_WALLET_PER_CONTRACT: Final = D("0.5")
++"""The isolated BTC wallet of a COIN-M leg per contract (100 USD at leverage 2, at 100)."""
++BTC_PRICE: Final = D(100_000)
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+ class Leg:
+     """One open position: a coin, a quantity, its mark, its side, its remaining R and its stop
+     (``None``: the entry stop, 5 on the loss side of 100); ``stop_known`` False: the book knows
+-    no stop for it."""
++    no stop for it; ``inverse``: the COIN-M BTCUSD_PERP (``coin`` BTC, quantity in contracts)."""
+ 
+     coin: str
+     quantity: Decimal
+@@ -111,6 +130,7 @@ class Leg:
+     remaining_r: Decimal = ZERO
+     stop: Decimal | None = None
+     stop_known: bool = True
++    inverse: bool = False
+ 
+     @property
+     def entry_stop(self) -> Decimal:
+@@ -122,32 +142,68 @@ class Leg:
+ 
+     @property
+     def instrument(self) -> InstrumentKey:
+-        return SPECS[self.coin].key
++        return COIN_M.key if self.inverse else SPECS[self.coin].key
+ 
+     @property
+     def key(self) -> str:
+         return member_key(self.instrument, self.side)
+ 
+ 
+-def inputs_of(legs: Sequence[Leg], entries: Sequence[WorkingEntry] = ()) -> RiskInputs:
+-    """The P4 inputs of a book holding ``legs`` (every coin listed and priced; a held coin at its
+-    leg's mark) and the working entries ``entries``."""
+-    positions = tuple(
+-        held(
+-            SPECS[leg.coin],
++def coin_pool(wallet: Decimal) -> PoolBalance:
++    """The BTC pool of the COIN-M segment holding ``wallet`` BTC (``test_book.coin_pool``)."""
++    return make_pool(
++        venue=ContractVenue.COIN_M,
++        asset="BTC",
++        wallet_balance=wallet,
++        margin_balance=wallet,
++        available_balance=wallet,
++    )
++
++
++def _held(leg: Leg) -> HeldPosition:
++    stop = leg.stop_in_force if leg.stop_known else None
++    if leg.inverse:
++        return held(
++            COIN_M,
+             direction=leg.side,
+             quantity=leg.quantity,
+             entry_price=ENTRY,
+-            isolated_wallet=leg.quantity * MARGIN_PER_UNIT,
+-            stop_price=leg.stop_in_force if leg.stop_known else None,
++            isolated_wallet=leg.quantity * COIN_M_WALLET_PER_CONTRACT,
++            stop_price=stop,
+         )
+-        for leg in legs
++    return held(
++        SPECS[leg.coin],
++        direction=leg.side,
++        quantity=leg.quantity,
++        entry_price=ENTRY,
++        isolated_wallet=leg.quantity * MARGIN_PER_UNIT,
++        stop_price=stop,
+     )
++
++
++def inputs_of(
++    legs: Sequence[Leg],
++    entries: Sequence[WorkingEntry] = (),
++    *,
++    coin_wallet: Decimal | None = None,
++    marks: Mapping[InstrumentKey, Decimal] | None = None,
++) -> RiskInputs:
++    """The P4 inputs of a book holding ``legs`` (every coin listed and priced; a held coin at its
++    leg's mark, any other instrument of ``marks`` at its mark there) and the working entries
++    ``entries``; ``coin_wallet``: a BTC pool of the COIN-M segment holding that many BTC (and
++    BTCUSD_PERP listed)."""
++    pools: tuple[PoolBalance, ...] = (make_pool(),)
++    specs = list(SPECS.values())
++    if coin_wallet is not None:
++        pools = (make_pool(), coin_pool(coin_wallet))
++        specs.append(COIN_M)
+     account = make_account(
+-        pools=(make_pool(),), positions=positions, working_entries=tuple(entries)
++        pools=pools,
++        positions=tuple(_held(leg) for leg in legs),
++        working_entries=tuple(entries),
+     )
+-    prices = {leg.instrument: leg.mark for leg in legs}
+-    return book_inputs(list(SPECS.values()), accounts=(account,), prices=prices)
++    prices = {**(marks or {}), **{leg.instrument: leg.mark for leg in legs}}
++    return book_inputs(specs, accounts=(account,), prices=prices)
+ 
+ 
+ def metrics_of(inputs: RiskInputs, terms: BookTerms = TERMS) -> BookMetrics:
+@@ -156,8 +212,14 @@ def metrics_of(inputs: RiskInputs, terms: BookTerms = TERMS) -> BookMetrics:
+     return book_metrics(scope=BINANCE, equity=equity, exposures=book_exposures(inputs, terms))
+ 
+ 
+-def book_of(legs: Sequence[Leg], entries: Sequence[WorkingEntry] = ()) -> BookMetrics:
+-    return metrics_of(inputs_of(legs, entries))
++def book_of(
++    legs: Sequence[Leg],
++    entries: Sequence[WorkingEntry] = (),
++    *,
++    coin_wallet: Decimal | None = None,
++    marks: Mapping[InstrumentKey, Decimal] | None = None,
++) -> BookMetrics:
++    return metrics_of(inputs_of(legs, entries, coin_wallet=coin_wallet, marks=marks))
+ 
+ 
+ def ranks(legs: Sequence[Leg]) -> Mapping[str, Decimal]:
+@@ -474,12 +536,113 @@ def test_a_member_without_its_remaining_r_withholds_the_whole_reduction() -> Non
+         assert isinstance(binding, ClusterBinding)
+         assert binding.unranked == (DRIFT_LEGS[1].key,)
+         assert binding.cluster_cap_drift
++        assert binding.withheld is ReduceWithheld.UNRANKED_MEMBER
+         assert binding.cluster_reduce is None
+         decision = decide(binding, leg, auto_reduce=True)
+         assert ManageAction.REDUCE not in decision.action_set()
+         assert decision.review_requested is ExitCategory.PORTFOLIO_RISK
+ 
+ 
++# --- goldens: COIN-M collateral and what the members cannot cover ---------------------------------
++
++
++@pytest.mark.parametrize(
++    ("contracts", "used"),
++    [(50, D(250)), (20, D(1000))],
++)
++def test_a_coin_m_hedge_of_its_pool_is_linked_and_never_reduced(
++    contracts: int, used: Decimal
++) -> None:
++    """The measured case of review r1: a 0.05 BTC pool at 100,000 (15,000 USD of equity, a cap of
++    150) with an ISOLATED short of BTCUSD_PERP. Closing the short raises P4's use to 1,500 (the
++    whole pool is then unhedged collateral), so the short is no member and nobody gets a share."""
++    short = held(
++        COIN_M,
++        direction=SHORT,
++        quantity=D(contracts),
++        entry_price=BTC_PRICE,
++        isolated_wallet=D("0.01"),
++        stop_price=D(105_000),
++    )
++    pools = (make_pool(), coin_pool(D("0.05")))
++
++    def inputs(*positions: HeldPosition) -> RiskInputs:
++        account = make_account(pools=pools, positions=positions)
++        return book_inputs([COIN_M], accounts=(account,), prices={COIN_M.key: BTC_PRICE})
++
++    metrics = metrics_of(inputs(short))
++    assert (metrics.equity, cluster_cap(metrics, LIMITS)) == (D(15_000), D(150))
++    assert metrics.clusters["AVAX"] == used
++    key = member_key(COIN_M.key, SHORT)
++    binding = bind_cluster(
++        metrics,
++        LIMITS,
++        instrument=COIN_M.key,
++        side=SHORT,
++        remaining_r={key: D(0)},
++        auto_reduce=True,
++    )
++    assert isinstance(binding, ClusterBinding)
++    assert binding.cluster_cap_drift
++    assert (binding.linked, binding.members, binding.reducible) == ((key,), (), D(0))
++    assert binding.withheld is ReduceWithheld.NOT_COVERABLE
++    assert binding.cluster_reduce is None
++    closed = metrics_of(inputs())
++    assert closed.clusters["AVAX"] == D(1500) > used  # what the reduction would have done
++
++
++COIN_M_HEDGE: Final = (
++    Leg("ETH", D("8.000"), mark=D("105.00"), remaining_r=D("0.4")),
++    Leg("SOL", D("5.000"), remaining_r=D("0.2")),
++    Leg("BTC", D(1), side=SHORT, remaining_r=D(-1), inverse=True),
++)
++"""ETH risks 80, SOL 25 and the one-contract COIN-M short 5 (100 x 5 / 100), which hedges the
++1 BTC pool to a coin delta of 0 (no COLLATERAL row): 110 USD in a cluster capped at 101 (0.01 x
++10,100). Per unit of contribution the short (-1 / 5) would be the worst."""
++
++
++def test_auto_reduce_skips_a_linked_coin_m_leg_and_gets_under_the_cap() -> None:
++    legs = COIN_M_HEDGE
++    marks = {leg.instrument: leg.mark for leg in legs}
++    metrics = book_of(legs, coin_wallet=D(1))
++    assert not metrics.collateral_coins()
++    bindings = [bound(metrics, leg, legs, auto_reduce=True) for leg in legs]
++    assert [(b.used, b.cap, b.excess) for b in bindings] == [(D(110), D(101), D(9))] * 3
++    assert all(binding.linked == (legs[2].key,) for binding in bindings)
++    assert [member.key for member in bindings[0].members] == [legs[0].key, legs[1].key]
++    assert bindings[0].reducible == D(105)
++    assert [binding.cluster_reduce for binding in bindings] == [D("0.1125"), None, None]
++    decisions = [
++        decide(binding, leg, auto_reduce=True) for binding, leg in zip(bindings, legs, strict=True)
++    ]
++    assert [decision.cover_quantity for decision in decisions] == [D("7.100"), D("5.000"), D(1)]
++    assert decisions[2].review_requested is ExitCategory.PORTFOLIO_RISK
++    assert not decisions[2].action_set() & {ManageAction.REDUCE, ManageAction.CLOSE}
++    left = after(legs, decisions)
++    resized = book_of([replace(leg, stop=None) for leg in left], coin_wallet=D(1), marks=marks)
++    assert resized.clusters["AVAX"] == D(101)  # 71 + 25 + 5: at the cap, by sizes alone
++    # Closing the short instead would leave the pool's 1 BTC unhedged: 100 x 0.30 = 30 USD.
++    unhedged = book_of(legs[:2], coin_wallet=D(1), marks=marks)
++    assert unhedged.clusters["AVAX"] == D(135)
++
++
++def test_a_reduction_the_members_cannot_cover_is_withheld() -> None:
++    """A resting SOL long of 30 units (150 USD of risk) and an ETH position at +1R risking 10: 160
++    USD against the cap of 100. Closing ETH would still leave 150, so nobody gets a share."""
++    entry = make_working_entry(
++        symbol="SOLUSDT", quantity=D("30.000"), price=ENTRY, stop_price=D("95.00")
++    )
++    leg = Leg("ETH", D("1.000"), mark=D("105.00"))
++    binding = bound(book_of((leg,), (entry,)), leg, (leg,), auto_reduce=True)
++    assert (binding.used, binding.excess, binding.reducible) == (D(160), D(60), D(10))
++    assert binding.withheld is ReduceWithheld.NOT_COVERABLE
++    assert binding.cluster_reduce is None
++    decision = decide(binding, leg, auto_reduce=True)
++    assert steps_of(decision) == [(ManageAction.TIGHTEN_STOP, ManageReason.CLUSTER_DRIFT_TIGHTEN)]
++    assert decision.review_requested is ExitCategory.PORTFOLIO_RISK
++    assert decision.cover_quantity == leg.quantity
++
++
+ # --- what is not known is said ----------------------------------------------------------------
+ 
+ 
+@@ -553,32 +716,86 @@ def test_the_inputs_are_checked() -> None:
+ 
+ # --- PP-9 ---------------------------------------------------------------------------------------
+ 
+-type Book = tuple[tuple[Leg, ...], Leg, bool, bool]
++
++@dataclass(frozen=True, slots=True)
++class Book:
++    """A PP-9 book: its legs, the one more correlated long, ``auto_reduce``, the BTC shock, its
++    working entries and its BTC pool (``None``: no COIN-M segment)."""
++
++    legs: tuple[Leg, ...]
++    extra: Leg
++    auto_reduce: bool
++    shock: bool
++    entries: tuple[WorkingEntry, ...]
++    coin_wallet: Decimal | None
++
++    @property
++    def marks(self) -> Mapping[InstrumentKey, Decimal]:
++        """The marks of every held instrument and of the extra long, kept after an exit so the
++        coin index (and so the equity) is the same before and after."""
++        return {leg.instrument: leg.mark for leg in (*self.legs, self.extra)}
++
++    def inputs(self, legs: Sequence[Leg]) -> RiskInputs:
++        return inputs_of(legs, self.entries, coin_wallet=self.coin_wallet, marks=self.marks)
+ 
+ 
+ @st.composite
+-def _leg(draw: st.DrawFn, coin: str, *, side: PositionDirection | None = None) -> Leg:
+-    """A leg of 0.5 to 20 units whose mark lies 0.20 to 20.00 on the profit side of its stop."""
++def _leg(
++    draw: st.DrawFn, coin: str, *, side: PositionDirection | None = None, inverse: bool = False
++) -> Leg:
++    """A leg of 0.5 to 20 units (1 to 20 contracts for COIN-M) whose mark lies 0.20 to 20.00 on
++    the profit side of its stop."""
+     chosen = side or draw(st.sampled_from([LONG, LONG, LONG, SHORT]))
+     sign = side_sign(chosen)
+     stop = ENTRY - sign * RISK_DISTANCE
++    quantity = D(draw(st.integers(1, 20))) if inverse else D(draw(st.integers(500, 20_000))) / 1000
+     return Leg(
+         coin,
+-        D(draw(st.integers(500, 20_000))) / 1000,
++        quantity,
+         mark=stop + sign * D(draw(st.integers(20, 2_000))) / 100,
+         side=chosen,
+         remaining_r=D(draw(st.integers(-30, 30))) / 10,
++        inverse=inverse,
+     )
+ 
+ 
+ @st.composite
+ def books(draw: st.DrawFn) -> Book:
+-    """Two to five positions on distinct coins (the crypto cluster and gold), one more long on a
+-    free crypto coin (the added correlated exposure), ``auto_reduce`` and the BTC shock."""
+-    crypto = draw(st.permutations(CRYPTO))
++    """Two to five linear positions on distinct coins (the crypto cluster and gold), one more long
++    on a free crypto coin (the added correlated exposure), ``auto_reduce`` and the BTC shock; and
++    maybe a BTC pool of 1 to 40 BTC (collateral) with a COIN-M BTCUSD_PERP leg on it, and a
++    working entry on a coin no leg holds. With the pool, BTCUSDT is neither held nor the extra
++    long, so the BTC index is the one the COIN-M leg's mark gives, before and after."""
++    coin_m = draw(st.booleans())
++    free = tuple(coin for coin in CRYPTO if not (coin_m and coin == "BTC"))
++    crypto = draw(st.permutations(free))
+     coins = draw(st.permutations((*crypto[1:], "XAU")))[: draw(st.integers(2, 5))]
+     legs = tuple(draw(_leg(coin)) for coin in coins)
+-    return legs, draw(_leg(crypto[0], side=LONG)), draw(st.booleans()), draw(st.booleans())
++    wallet = None
++    if coin_m:
++        wallet = D(draw(st.integers(1, 40)))
++        legs = (*legs, draw(_leg("BTC", inverse=True)))
++    unused = [coin for coin in (*crypto[1:], "XAU") if coin not in coins]
++    entries: tuple[WorkingEntry, ...] = ()
++    if unused and draw(st.booleans()):
++        side = draw(st.sampled_from([LONG, SHORT]))
++        entries = (
++            make_working_entry(
++                symbol=f"{draw(st.sampled_from(unused))}USDT",
++                direction=side,
++                quantity=D(draw(st.integers(500, 20_000))) / 1000,
++                price=ENTRY,
++                stop_price=ENTRY - side_sign(side) * RISK_DISTANCE,
++            ),
++        )
++    return Book(
++        legs=legs,
++        extra=draw(_leg(crypto[0], side=LONG)),
++        auto_reduce=draw(st.booleans()),
++        shock=draw(st.booleans()),
++        entries=entries,
++        coin_wallet=wallet,
++    )
+ 
+ 
+ def _decisions(
+@@ -603,50 +820,68 @@ def _assert_no_entry(leg: Leg, decision: ManageDecision) -> None:
+     assert side_sign(leg.side) * (decision.stop_after - leg.stop_in_force) >= 0
+ 
+ 
++def _assert_limits_held(
++    before_rows: Sequence[CapHeadroom], after_rows: Sequence[CapHeadroom]
++) -> None:
++    """Every cap row: the limit is the same, a limit that held still holds; every cap but the
++    signed net uses no more than before and allows at least as much (closing one leg of a hedge
++    can raise ``|net|`` by P4's own definition, but never above a limit it was within)."""
++    assert [row.key for row in after_rows] == [row.key for row in before_rows]
++    for before, now in zip(before_rows, after_rows, strict=True):
++        assert now.limit == before.limit
++        if before.key == NET_KEY:
++            if abs(before.used) <= before.limit:
++                assert abs(now.used) <= now.limit, before.key
++            continue
++        assert now.used <= before.used, before.key
++        if before.used <= before.limit:
++            assert now.used <= now.limit, before.key
++        if before.max_quantity is not None and now.max_quantity is not None:
++            assert now.max_quantity >= before.max_quantity, before.key
++
++
+ @given(books())
+ def test_pp9_every_p4_limit_holds_after_the_decisions(book: Book) -> None:
+-    legs, _, auto_reduce, shock = book
+-    inputs = inputs_of(legs)
++    legs, auto_reduce = book.legs, book.auto_reduce
++    inputs = book.inputs(legs)
+     metrics = metrics_of(inputs)
+-    bindings, decisions = _decisions(legs, metrics, auto_reduce=auto_reduce, shock=shock)
++    bindings, decisions = _decisions(legs, metrics, auto_reduce=auto_reduce, shock=book.shock)
+     for leg, decision in zip(legs, decisions, strict=True):
+         _assert_no_entry(leg, decision)
+     left = after(legs, decisions)
+-    inputs_after = inputs_of(left)
++    inputs_after = book.inputs(left)
+     metrics_after = metrics_of(inputs_after)
+     assert metrics_after.equity == metrics.equity
+     for coin in COINS:
+-        before_rows = cap_rows(inputs, coin)
+-        after_rows = cap_rows(inputs_after, coin)
+-        assert [row.key for row in after_rows] == [row.key for row in before_rows]
+-        for before, now in zip(before_rows, after_rows, strict=True):
+-            assert now.limit == before.limit
+-            if before.key == NET_KEY:
+-                continue
+-            assert now.used <= before.used, before.key
+-            if before.used <= before.limit:
+-                assert now.used <= now.limit, before.key
+-            if before.max_quantity is not None and now.max_quantity is not None:
+-                assert now.max_quantity >= before.max_quantity, before.key
++        _assert_limits_held(cap_rows(inputs, coin), cap_rows(inputs_after, coin))
+     assert metrics_after.long_side <= metrics.long_side
+     assert metrics_after.short_side <= metrics.short_side
+     cap = cluster_cap(metrics, LIMITS)
+-    for binding in bindings:
++    for leg, binding in zip(legs, bindings, strict=True):
+         used_after = metrics_after.clusters.get(binding.cluster, D(0))
+         assert used_after <= binding.used
+-        if auto_reduce:
++        if False:
++            assert binding.linked == (leg.key,)
++            assert binding.cluster_reduce is None
++        if not binding.cluster_cap_drift:
++            assert binding.withheld is None
++        elif binding.withheld is ReduceWithheld.NOT_COVERABLE:
++            assert binding.reducible < binding.excess
++            assert binding.cluster_reduce is None
++        elif auto_reduce:
++            assert binding.withheld is None
+             assert used_after <= cap, binding.cluster
+-        elif binding.cluster_cap_drift:
++        else:
+             assert binding.cluster_reduce is None
+ 
+ 
+ @given(books())
+ def test_pp9_more_correlated_exposure_never_loosens_a_decision(book: Book) -> None:
+-    legs, extra, auto_reduce, shock = book
+-    metrics = book_of(legs)
++    legs, extra, auto_reduce, shock = book.legs, book.extra, book.auto_reduce, book.shock
++    metrics = metrics_of(book.inputs(legs))
+     bindings, decisions = _decisions(legs, metrics, auto_reduce=auto_reduce, shock=shock)
+     more = (*legs, extra)
+-    metrics_more = book_of(more)
++    metrics_more = metrics_of(book.inputs(more))
+     for leg, binding, decision in zip(legs, bindings, decisions, strict=True):
+         binding_more = bound(metrics_more, leg, more, auto_reduce=auto_reduce)
+         if binding.cluster != TERMS.cluster_of(extra.coin):

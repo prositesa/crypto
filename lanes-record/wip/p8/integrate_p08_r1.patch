@@ -1,0 +1,427 @@
+From 1dcc33940094e0c49784f371bc95bd9509c9e4d6 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 14:04:11 +0300
+Subject: [PATCH] feat(brain): Grok L0/L1 status-probe report (Phase 8, B6/B13)
+
+providers/grok/status.py: probe_report(account_id, tree_sha256, version_text,
+status_text, observed_utc_ns) -> ProviderStatusReport, the same shape as
+providers/claude/status.py. Version first: no text -> not installed (no
+reason); a text not in Grok's form -> not installed with CLI_ERROR (judged
+before the missing tree); no tree digest -> not installed; another version
+than GROK_VERSION_PIN -> installed, version_ok False, VERSION_MISMATCH and the
+status text is not read (sign-in and method None). On the pin it reads
+brain_cli.parse_grok_models_status: signed in -> True with the parser's method
+("grok.com"), signed out -> NOT_SIGNED_IN, unknown or conflicting text ->
+sign-in None with the parser's CLI_ERROR. Imports only typing and
+trader_domain.*; no process, file, env or clock.
+
+providers/grok/__init__.py: the docstring names Phase 8 (AR-P-08,
+GROK-P8-20261109) and the prep and status modules; it keeps the
+.cache/brain-design/PLAN.md literal and the "Filled in: ... Phase N" line.
+
+tests/unit/brain/test_provider_status_grok.py: collectable on the Windows
+host (reads the k01/k02/s11/s12 fixture JSON directly, utf-8, joined as
+cli_fixtures.load joins stdout_lines; no cli_fixtures/fakecli import).
+
+Host (Windows, HOST evidence only; import origin proven inside the worktree):
+- tests/unit/brain/test_provider_status_grok.py: 24 passed.
+- the six listed paths with the scratchpad basetemp: 2 failed, 393 passed,
+  8 errors. Measured causes, none in this change: the 8 errors are
+  PermissionError WinError 5 (the venv Python cannot mkdir the scratchpad
+  basetemp); test_section_6 failed on tmp* folders that tempfile created in
+  the worktree root because tempfile.gettempdir() falls back to the cwd under
+  that same denial; test_package_imports...[trader.store] is
+  ModuleNotFoundError: fcntl (src/trader/store/writer_lock.py:68, Linux only).
+- test_layout.py + test_prep_grok.py again with TMP/TEMP and --basetemp in a
+  dot folder inside the worktree (deleted, never staged): 1 failed, 129
+  passed; the one failure is the fcntl import of trader.store.
+
+Measured mutants of status.py, each RED on the named control (lessons 81/46):
+- status read despite a refused version -> version_wins_over_any_sign_in
+  [K01],[S11] (2 failed)
+- VERSION_MISMATCH reported with version_ok True -> version_wins [None, K01,
+  S11] (3 failed)
+- unknown text treated as signed in -> unknown_or_conflicting_status (6 failed)
+- status reason dropped -> signed_out + unknown_or_conflicting (7 failed)
+- signed-out read as unknown -> signed_out_grok_is_authentication_required
+- auth method dropped -> signed_in_grok_on_the_pin
+- missing tree digest not refused -> no_version_or_no_tree[pin text, None]
+- unreadable version judged after the missing tree -> no_version_or_no_tree
+  [grok version one, None]
+- version_text None reported as CLI_ERROR -> no_version_or_no_tree[None]
+- a status not run parsed as empty text -> a_status_not_run_is_unknown
+- account id not passed to the wire -> wire_refuses[bad account x2] (+ signed_in)
+- digest lower-cased before the wire -> wire_refuses[B*64]
+- wrong provider id -> signed_in + no_version_or_no_tree (7 failed)
+- status.py imports os -> probe_module_imports_only_l0_and_typing
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_harness/providers/grok/__init__.py |  12 +-
+ src/trader_harness/providers/grok/status.py   |  96 ++++++++
+ tests/unit/brain/test_provider_status_grok.py | 223 ++++++++++++++++++
+ 3 files changed, 328 insertions(+), 3 deletions(-)
+ create mode 100644 src/trader_harness/providers/grok/status.py
+ create mode 100644 tests/unit/brain/test_provider_status_grok.py
+
+diff --git a/src/trader_harness/providers/grok/__init__.py b/src/trader_harness/providers/grok/__init__.py
+index 6a74b760e..8b4b7eb06 100644
+--- a/src/trader_harness/providers/grok/__init__.py
++++ b/src/trader_harness/providers/grok/__init__.py
+@@ -1,7 +1,13 @@
+ """Grok Build CLI provider.
+ 
+ Owner document: AI_PROVIDERS.md and the brain plan of 2026-10-15
+-(.cache/brain-design/PLAN.md, task B13, Grok slice).
+-Filled in: Phase 6 (AR-P-06), the early brain (brain plan wave 2).
+-Step 1b adds nothing here unless the phase above names Phase 1.
++(.cache/brain-design/PLAN.md, B6 and task B13, Grok slice).
++Filled in: Phase 8 (AR-P-08, GROK-P8-20261109), bounded pre-call metadata assertions (``prep``)
++and the L0/L1 probe report (``status``).
++
++Only pure, local functions live here: ``prep`` judges account metadata and the supplied child
++environment, ``status`` turns the ``--version`` and ``models`` texts the runner hands it into
++the runner's status report. Parsers, provider specs and captured fixtures are shared existing
++components. This package does not install an execution backend, read a credential or prove a
++working subscription: a probe that passed still waits for its canary.
+ """
+diff --git a/src/trader_harness/providers/grok/status.py b/src/trader_harness/providers/grok/status.py
+new file mode 100644
+index 000000000..9bda025e9
+--- /dev/null
++++ b/src/trader_harness/providers/grok/status.py
+@@ -0,0 +1,96 @@
++"""Grok's L0/L1 probe as the status report the runner sends core (brain plan B6 and B13, Phase 8).
++
++The runner (Phase 6; R12 of the P78-2 design) runs ``grok --version`` and ``grok models`` through
++attestd and the IMAGE helper as ai-grok and hands their standard output here, with the tree
++digest the helper verified. Parsing stays in L0 (``brain_cli.version_of``, ``version_reason``,
++``parse_grok_models_status``); this module binds those parsers to the pinned ``grok_cli`` spec
++and builds the ``ProviderStatusReport`` of ``status.report``:
++
++* no version text: not installed; a version text that is not Grok's form: CLI_ERROR; no tree
++  digest: not installed either (an unpinned tree passes no static probe, brain plan 3.1);
++* another version than the pin: VERSION_MISMATCH, which disables the provider until a person acts;
++* 'You are logged in with grok.com.': signed in with the method the parser names (``grok.com``,
++  an account sign-in, never an API key); 'You are not authenticated.': NOT_SIGNED_IN; any other
++  text, or both state lines together: CLI_ERROR with an UNKNOWN sign-in, never a guess
++  (``grok models`` exits 0 both ways, so only its TEXT carries the state);
++* the version reason comes first: a wrong binary's status is no evidence about the account, so
++  its status text is not read and the report's sign-in and method stay UNKNOWN (``None``).
++
++Its M§80 status is ``brain_status.probe_display``. A probe that passed is still Unavailable
++(the book's CHECKING) until the canary passes (B6: "L1 status probe, then one canary").
++
++No process, no file, no environment and no clock: the caller passes the texts, the digest and
++the time it observed them. The account and the model list are never read.
++"""
++
++from typing import Final
++
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_cli import parse_grok_models_status, version_of, version_reason
++from trader_domain.brain_specs import GROK_SPEC
++from trader_domain.brain_wire import BrainReason, ProviderStatusReport
++
++PROVIDER: Final = ProviderId.GROK_CLI
++
++
++def _not_installed(
++    account_id: str | None, reason: BrainReason | None, observed_utc_ns: int
++) -> ProviderStatusReport:
++    return ProviderStatusReport(
++        provider_id=PROVIDER,
++        account_id=account_id,
++        installed=False,
++        cli_version=None,
++        tree_sha256=None,
++        version_ok=None,
++        signed_in=None,
++        auth_method=None,
++        reason=reason,
++        observed_utc_ns=observed_utc_ns,
++    )
++
++
++def probe_report(
++    *,
++    account_id: str | None,
++    tree_sha256: str | None,
++    version_text: str | None,
++    status_text: str | None,
++    observed_utc_ns: int,
++) -> ProviderStatusReport:
++    """The ``status.report`` of one Grok probe.
++
++    ``version_text`` is what ``grok --version`` wrote (``None``: the binary did not run),
++    ``status_text`` what ``grok models`` wrote (``None``: not run, for example because the
++    version was refused; a status text given with a refused version is not read).
++
++    Raises:
++        pydantic.ValidationError: an argument the wire refuses (an account id, a digest or a time
++            that is not of its form).
++    """
++    if version_text is None:
++        return _not_installed(account_id, None, observed_utc_ns)
++    version = version_of(GROK_SPEC, version_text)
++    if version is None:
++        return _not_installed(account_id, BrainReason.CLI_ERROR, observed_utc_ns)
++    if tree_sha256 is None:
++        return _not_installed(account_id, None, observed_utc_ns)
++    version_refusal = version_reason(GROK_SPEC, version_text)
++    status = (
++        None
++        if status_text is None or version_refusal is not None
++        else parse_grok_models_status(status_text)
++    )
++    status_refusal = None if status is None else status.reason
++    return ProviderStatusReport(
++        provider_id=PROVIDER,
++        account_id=account_id,
++        installed=True,
++        cli_version=version,
++        tree_sha256=tree_sha256,
++        version_ok=version_refusal is None,
++        signed_in=None if status is None else status.signed_in,
++        auth_method=None if status is None else status.auth_method,
++        reason=status_refusal if version_refusal is None else version_refusal,
++        observed_utc_ns=observed_utc_ns,
++    )
+diff --git a/tests/unit/brain/test_provider_status_grok.py b/tests/unit/brain/test_provider_status_grok.py
+new file mode 100644
+index 000000000..91379ce1f
+--- /dev/null
++++ b/tests/unit/brain/test_provider_status_grok.py
+@@ -0,0 +1,223 @@
++"""Grok's L0/L1 probe as a status report, and its M§80 status (brain plan B6 and B13, Phase 8).
++
++``providers/grok/status.py`` binds the L0 parsers to the pinned ``grok_cli`` spec and builds the
++runner's ``status.report``. Its inputs are the version and status texts of the corpus (K01 and
++K02 CAPTURED, S11 CAPTURED, S12 SYNTHETIC), read here straight from the fixture files: their
++``input.stdout_lines`` joined with a newline after each line, as ``cli_fixtures.load`` joins
++them (that module and the fake CLIs import ``fcntl`` and are not collectable on a Windows host).
++A Grok version other than the pin wins over any sign-in and leaves that sign-in UNKNOWN, an
++unreadable or conflicting status text is CLI_ERROR (Error), never a guessed sign-in, and every
++report carries the account, tree digest and time it was given.
++"""
++
++import ast
++import json
++from pathlib import Path
++from typing import Final
++
++import pydantic
++import pytest
++
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_specs import GROK_VERSION_PIN
++from trader_domain.brain_status import ProviderDisplay, probe_display
++from trader_domain.brain_wire import BrainReason
++from trader_harness.providers.grok import status as grok_status
++
++ACCOUNT: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
++TREE: Final = "b" * 64
++OBSERVED_NS: Final = 1_792_000_000_000_000_000
++_GROK: Final = ProviderId.GROK_CLI
++_FIXTURES: Final = Path(__file__).resolve().parents[2] / "fixtures" / "brain" / "grok_cli"
++_FILES: Final = {
++    "K01": ("k01-captured-signed-in-status.json", "status"),
++    "K02": ("k02-captured-pinned-version.json", "version"),
++    "S11": ("s11-signed-out-status.json", "status"),
++    "S12": ("s12-version-mismatch.json", "version"),
++}
++SIGNED_IN_LINE: Final = "You are logged in with grok.com."
++SIGNED_OUT_LINE: Final = "You are not authenticated."
++
++
++def _stdout(scenario: str) -> str:
++    name, kind = _FILES[scenario]
++    body = json.loads((_FIXTURES / name).read_text(encoding="utf-8"))
++    assert (body["scenario"], body["provider"]) == (scenario, _GROK.value)
++    given = body["input"]
++    assert given["kind"] == kind
++    lines = given["stdout_lines"]
++    assert isinstance(lines, list)
++    assert lines
++    assert all(isinstance(line, str) for line in lines)
++    return "".join(f"{line}\n" for line in lines)
++
++
++def test_the_fixture_texts_are_the_ones_these_controls_rely_on() -> None:
++    assert _stdout("K02") == f"grok {GROK_VERSION_PIN} (0920c8169e27)\n"
++    assert _stdout("S12") == "grok 1.0.53 (0920c8169e27)\n"
++    assert _stdout("K01").splitlines()[0] == SIGNED_IN_LINE
++    assert _stdout("S11").splitlines()[0] == SIGNED_OUT_LINE
++
++
++def test_a_signed_in_grok_on_the_pin_is_reported_and_still_waits_for_its_canary() -> None:
++    report = grok_status.probe_report(
++        account_id=ACCOUNT,
++        tree_sha256=TREE,
++        version_text=_stdout("K02"),
++        status_text=_stdout("K01"),
++        observed_utc_ns=OBSERVED_NS,
++    )
++    assert report.provider_id is _GROK
++    assert report.account_id == ACCOUNT
++    assert report.installed is True
++    assert (report.cli_version, report.tree_sha256) == (GROK_VERSION_PIN, TREE)
++    assert report.version_ok is True
++    assert (report.signed_in, report.auth_method, report.reason) == (True, "grok.com", None)
++    assert report.observed_utc_ns == OBSERVED_NS
++    assert probe_display(report) is ProviderDisplay.UNAVAILABLE
++
++
++def test_a_signed_out_grok_is_authentication_required() -> None:
++    report = grok_status.probe_report(
++        account_id=ACCOUNT,
++        tree_sha256=TREE,
++        version_text=_stdout("K02"),
++        status_text=_stdout("S11"),
++        observed_utc_ns=OBSERVED_NS,
++    )
++    assert (report.installed, report.version_ok) == (True, True)
++    assert (report.signed_in, report.auth_method) == (False, None)
++    assert report.reason is BrainReason.NOT_SIGNED_IN
++    assert probe_display(report) is ProviderDisplay.AUTH_REQUIRED
++
++
++@pytest.mark.parametrize("status", [None, "K01", "S11"])
++def test_another_grok_version_wins_over_any_sign_in(status: str | None) -> None:
++    """A wrong binary's status is no evidence about the account: its sign-in stays UNKNOWN."""
++    report = grok_status.probe_report(
++        account_id=ACCOUNT,
++        tree_sha256=TREE,
++        version_text=_stdout("S12"),
++        status_text=None if status is None else _stdout(status),
++        observed_utc_ns=OBSERVED_NS,
++    )
++    assert report.installed is True
++    assert (report.cli_version, report.version_ok) == ("1.0.53", False)
++    assert report.tree_sha256 == TREE
++    assert (report.signed_in, report.auth_method) == (None, None)
++    assert report.reason is BrainReason.VERSION_MISMATCH
++    assert probe_display(report) is ProviderDisplay.UNAVAILABLE
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        "No cached credentials found\n",
++        "",
++        "Default model: grok-4.7\n",
++        # The state line must be a whole line: a longer line that only contains it is unknown.
++        f"note: {SIGNED_IN_LINE} maybe\n",
++        # Two conflicting state lines are UNKNOWN, whichever comes first.
++        f"{SIGNED_IN_LINE}\n{SIGNED_OUT_LINE}\n",
++        f"{SIGNED_OUT_LINE}\n{SIGNED_IN_LINE}\n",
++    ],
++)
++def test_an_unknown_or_conflicting_status_is_an_error_never_a_guessed_sign_in(text: str) -> None:
++    report = grok_status.probe_report(
++        account_id=ACCOUNT,
++        tree_sha256=TREE,
++        version_text=_stdout("K02"),
++        status_text=text,
++        observed_utc_ns=OBSERVED_NS,
++    )
++    assert (report.installed, report.version_ok) == (True, True)
++    assert (report.signed_in, report.auth_method) == (None, None)
++    assert report.reason is BrainReason.CLI_ERROR
++    assert probe_display(report) is ProviderDisplay.ERROR
++
++
++def test_a_status_not_run_is_unknown() -> None:
++    report = grok_status.probe_report(
++        account_id=None,
++        tree_sha256=TREE,
++        version_text=_stdout("K02"),
++        status_text=None,
++        observed_utc_ns=OBSERVED_NS,
++    )
++    assert (report.installed, report.version_ok) == (True, True)
++    assert (report.account_id, report.signed_in, report.auth_method) == (None, None, None)
++    assert report.reason is None
++    assert probe_display(report) is ProviderDisplay.UNAVAILABLE
++
++
++@pytest.mark.parametrize(
++    ("version", "tree", "reason", "shown"),
++    [
++        (None, TREE, None, ProviderDisplay.UNAVAILABLE),
++        ("grok version one\n", TREE, BrainReason.CLI_ERROR, ProviderDisplay.ERROR),
++        ("", TREE, BrainReason.CLI_ERROR, ProviderDisplay.ERROR),
++        # The build suffix is part of Grok's form: the bare number is not a version text.
++        ("1.0.52\n", TREE, BrainReason.CLI_ERROR, ProviderDisplay.ERROR),
++        ("grok 1.0.52 (0920c8169e27)\n", None, None, ProviderDisplay.UNAVAILABLE),
++        # An unreadable version is an Error even when no tree was verified: the text is judged
++        # before the missing tree.
++        ("grok version one\n", None, BrainReason.CLI_ERROR, ProviderDisplay.ERROR),
++    ],
++)
++def test_no_version_or_no_tree_is_not_installed(
++    version: str | None, tree: str | None, reason: BrainReason | None, shown: ProviderDisplay
++) -> None:
++    report = grok_status.probe_report(
++        account_id=ACCOUNT,
++        tree_sha256=tree,
++        version_text=version,
++        status_text=_stdout("K01"),
++        observed_utc_ns=OBSERVED_NS,
++    )
++    assert (report.provider_id, report.account_id, report.observed_utc_ns) == (
++        _GROK,
++        ACCOUNT,
++        OBSERVED_NS,
++    )
++    assert report.installed is False
++    assert (report.cli_version, report.tree_sha256, report.version_ok) == (None, None, None)
++    assert (report.signed_in, report.auth_method) == (None, None)
++    assert report.reason is reason
++    assert probe_display(report) is shown
++
++
++@pytest.mark.parametrize(
++    ("account", "tree"),
++    [
++        ("not-an-account", TREE),
++        ("", TREE),
++        (ACCOUNT, "b" * 63),
++        (ACCOUNT, "B" * 64),
++    ],
++)
++def test_the_wire_refuses_a_bad_account_id_or_digest(account: str, tree: str) -> None:
++    def build(account_id: str, tree_sha256: str) -> object:
++        return grok_status.probe_report(
++            account_id=account_id,
++            tree_sha256=tree_sha256,
++            version_text=_stdout("K02"),
++            status_text=_stdout("K01"),
++            observed_utc_ns=OBSERVED_NS,
++        )
++
++    assert build(ACCOUNT, TREE) is not None  # the valid control reaches the same constructor
++    with pytest.raises(pydantic.ValidationError):
++        build(account, tree)
++
++
++def test_the_probe_module_imports_only_l0_and_typing() -> None:
++    """No process, file, environment, socket or clock: the runner hands the texts over."""
++    tree = ast.parse(Path(str(grok_status.__file__)).read_text(encoding="utf-8"))
++    imported = set()
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Import):
++            imported |= {alias.name for alias in node.names}
++        elif isinstance(node, ast.ImportFrom):
++            imported.add(node.module or "")
++    assert imported
++    assert all(name == "typing" or name.startswith("trader_domain.") for name in imported)
+-- 
+2.56.0.windows.3
+
+diff --git a/tmplqxnrav3 b/tmplqxnrav3
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpmvtwowdq b/tmpmvtwowdq
+new file mode 100644
+index 000000000..e69de29bb

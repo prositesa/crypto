@@ -240,6 +240,36 @@
   ],
   "tests_rerun": "Head e6d6904ebcc07470c156fadf897528bd0ae8c944, detached, worktree clean before and after; diff = 2 new files only (src/trader_domain/lab_retune_gate.py, tests/unit/domain/test_lab_retune_gate.py). Import-origin proof: trader and trader_domain.lab_retune_gate both resolve into C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_28007745-0d2-6\\src. Host pytest (Windows, HOST evidence only) on tests/unit/domain/test_lab_retune_gate.py + tests/architecture + tests/unit/scaffold/test_layout.py: 5 failed, 1373 passed, 135 errors in 18m46s on a heavily loaded laptop; the new file's 33 tests all pass (also 33 passed alone on the scratch copy). The failures/errors match the author's commit message and none is in this change: errors are PermissionError WinError 5 on --basetemp (the venv python.exe cannot write to the session scratchpad; measured: C:/Python314/python.exe can, the venv python cannot, and its tempfile falls back to the worktree root), failures are ModuleNotFoundError fcntl (Windows: test_venue_static x3-4, test_layout[trader.store]) and test_section_6 seeing transient tmp* directories that tempfile created in the worktree root. Pre-gate (pregate.py --base 8e709fbb4): PREGATE GREEN (static), affected set tests/architecture + the new test file. Mutation sweep by the reviewer: 29/34 killed, 5 input-validation survivors (see finding). No Docker, router or network used; nothing committed or pushed; stray tmp* directories I caused in the worktree were removed."
  },
+ "review:p15:r1:p15-retune-grid-r1a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/lab_retune_grid.py",
+    "issue": "quantize_plateau_score (line 298) does `Decimal(round(score * _SCORE_SCALE)).scaleb(-12)` with no context argument, so scaleb rounds under the AMBIENT thread decimal context. That breaks the module's claims of exact values, a 1E-12 quantum and no dependence on global state (C8 exact L0 kernel). Probe results: getcontext().prec=5 gives quantize_plateau_score(Fraction(7,30)) == Decimal('0.23333'), not 0.233333333333. Under the default prec 28, a score of 1e20+1/3 comes back as 100000000000000000000.3333333 (precision silently lost, wrong exponent). The test only checks small values under the default context.",
+    "fix": "Build the Decimal without the ambient context: Decimal(n).scaleb(-12, _EXACT), or Decimal((sign, digits, -12)) from the integer. With _EXACT, Inexact or Overflow is trapped and should become a RetuneGridError. Add tests that set a low local decimal context (decimal.localcontext(prec=5)) and use a large score, and check that the exponent is -12 and the value is exact."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_grid.py",
+    "issue": "RetuneGridPolicy has no validation, and the plan ceiling (at most 4 parameters, at most 81 candidates) is not enforced for a caller-supplied policy. RetuneGridPolicy(max_params=5, max_candidates=243) is accepted and retune_grid then returns 243 candidates (probe confirmed). RetuneGridPolicy(max_params=-1, max_candidates=True) is also constructed without error.",
+    "fix": "Add __post_init__ checks: exact int type (not bool), 1 <= max_params <= 4, 1 <= max_candidates <= 81, radius == 1. Alternatively, record in the docstring that a policy may only tighten the plan bounds and refuse any widening."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_grid.py",
+    "issue": "The mutation probe found one surviving mutant: removing the `type(policy) is not RetuneGridPolicy` guard in _sorted_axes leaves every test passing, because no test passes a non-policy object. The other 13 meaningful mutants were killed: the open neighbourhood, a mean over only the known J values, clamping instead of dropping, a wrong status-quo flag, diagonal neighbours, the foreign-id refusal, the axis sort, the 0-axis bound, the max_candidates bound, the J type and finiteness checks, step == 0, and the ranking type guard. A 15th mutant (reversing the tie-break key string) also survived, but it is equivalent on the test's tie-break ids rather than a gap: a descending-id mutant is caught by the rtc_A/rtc_B case.",
+    "fix": "Add a refusal case such as retune_grid([axis('a')], object()) and also a RetuneGridPolicy subclass instance, expecting the radius-1 RetuneGridError."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_grid.py",
+    "issue": "The slice goes beyond its stated scope. It adds plateau_ranking and quantize_plateau_score, and plateau_scores returns Fraction instead of the Decimal/Fraction-derived values the slice text describes. The deviation is disclosed and justified (a non-terminating mean), but consumers now carry a Fraction type the slice did not specify.",
+    "fix": "Record the Fraction return type and the two added functions in the HANDOFF/slice evidence so that downstream LE12 slices (the trial ledger and the record writer) consume them deliberately."
+   }
+  ],
+  "tests_rerun": "Import origin proven: trader.__file__ is inside the review worktree wf_e6b42096-5d4-1. Host run of the new test file plus tests/architecture and test_layout.py: 5 failed, 1383 passed, 135 errors. None of these involve lab_retune_grid. The failures and errors I examined come from the Windows host: ModuleNotFoundError fcntl (trader.store.writer_lock, trader_safebox.gate.server), WinError 5 access denied on the scratch basetemp for the git-ignore tests, and two transient tmp* directories at the worktree root during the top-level layout check. The 11 ERROR lines of test_import_contracts_sb.py and test_the_safe_box_itself_may_sign_and_mail were not rerun, so their cause is not confirmed. On its own, test_lab_retune_grid.py passes (43 tests). In-memory mutation probe, 15 mutants: 13 killed; 2 survived (the policy type guard, a real gap; the reversed tie-break key, equivalent on the test ids). The pre-gate with --base 8e709fbb was started but had not finished when this report was due, so its result is not verified by this reviewer."
+ },
  "fix:p15:r1:p15-retune-gate-r1c": {
   "branch": "claude/p15-retune-gate-r1c",
   "head_sha": "e6d6904ebcc07470c156fadf897528bd0ae8c944",

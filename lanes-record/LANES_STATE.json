@@ -407,9 +407,20 @@
      "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "BLOCKING: With auto_reduce on, a COIN-M (CONTRACT_INVERSE) position is ranked as a cluster member, and its contribution is taken as the risk of its POSITION row alone. In P4 that position also offsets the COLLATERAL row of its coin pool (risk_book._collateral: coins += sign*size/entry), so reducing or closing a short that hedges coin collateral RAISES the cluster's use. Measured on real P4 books (tests/unit",
+      "MAJOR: PP-9 is required to show that every P4 limit read from BookMetrics still holds after any action, but the property skips the net cap row (NET_KEY) entirely. It asserts only that long_side and short_side do not grow, and that does not imply |net| <= limit. The comment that closing a hedge leg can raise |net| is a real conflict between PP-8 (reduce/close never blocked) and PP-9, but it is resolved he",
+      "MINOR: The PP-9 'within the cap after auto_reduce' check compares against cluster_cap(metrics, LIMITS), which is the subject's own function, not against the limit of the real cap_headroom LIMIT_CORRELATION row. This is pinned once by test_the_cap_is_the_p4_correlation_limit, but the property itself does not read P4's limit.",
+      "MINOR: The required host paths are not all GREEN. test_plans_static fails at src/trader/positions/manager.py PLN-5. In tests/architecture, test_import_contracts phase_5/phase_10 (trader.labdata), test_import_contracts_sb (trader.positions, trader.labdata) and test_venue_static VEN-1 also fail; 130 tmp-path errors came from the Windows basetemp permission environment. None of these touch the two new files"
+     ],
      "label": "review:p11:r1:p11-cluster-binding-r1c",
+     "state": "DONE",
+     "verdict": "FINDINGS"
+    },
+    {
+     "label": "fix:p11:r1:p11-cluster-binding-r1c",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-1",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-2",
      "worktree_exists": true
     }
    ],
@@ -703,10 +714,13 @@
      "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MINOR: require_in_plan(approved_hash, plan, file) builds an ApprovedPlan on every call, so it revalidates and re-hashes the whole plan each time. If the importer calls it once per file for a stage plan of about 252,000 files (PLAN 4.7), the cost is O(n^2). The ApprovedPlan class already does the check once and then answers membership with an O(1) lookup.",
+      "MINOR: _regular_name (lines 76-83) repeats the regular-relative-name predicate from trader_domain.data_manifest.ManifestFile._file_identity (lines 73-80) clause for clause. The slice contract said to reuse shapes and not duplicate them. That predicate is inline in data_manifest, so there is nothing to import today."
+     ],
      "label": "rereview:p12:r1:p12-import-plan-r1c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-1",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "findings": [
@@ -719,6 +733,12 @@
      "label": "rereview:p12:r1:p12-lab-static-r1d",
      "state": "DONE",
      "verdict": "FINDINGS"
+    },
+    {
+     "label": "integrate:p12:r1",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_fa724d37-ce8-3",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -877,16 +897,25 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MINOR: The author summary says measurement_ref is pinned against an independent json+sha256 computation. The test only compares it with the literal EMPTY_WEEK_REF (f48a8865...ac4a); no independent computation is in the file. I computed json.dumps(sort_keys, compact separators) + sha256 independently and it gives the same literal, so the pin is correct. The claim describes the test inaccurately.",
+      "MINOR: LatencyAccumulator.add_stream_frame never checks that `estimate` is an OffsetEstimate. A wrong object raises AttributeError from stream_lag_ns instead of a ValueError, and it is not counted, although the class says every offered observation ends in exactly one counter. stream_lag_ns has the same gap.",
+      "MINOR: An UNKNOWN frame (no usable offset) is counted in the window's unknown counter even when its event time E falls outside the window (documented as 'wherever its E lies'). A frame with no offset from another week is therefore charged to this week's unknown count. Refused frames have the same asymmetry. The behaviour is documented, but the unknown/outside counters can disagree with what a reader of a",
+      "MINOR: PLAN 4.4 writes L_see as 'rt - E - clock offset'. The module uses received + offset - E, because the real OffsetEstimate.offset_ns is exchange minus host, matching market_quality.corrected_lag_ms. The code follows the real contract correctly, but nothing records that the plan's sign convention differs."
+     ],
      "label": "review:p13:r1:p13-bt17-latency-kernel-r1a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-2",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MINOR: decide_cost_change compares evidence.cs_upper_bound_bps with evidence.model_bps, but nothing ties model_bps to current_bps (the value being lowered) or to proposed_bps. With current 5, model_bps 100 and cs_upper 50, a lowering to 4.5 returns LOWERED even though the bound (50) is far above the value in force. Nothing checks that proposed_bps stays at or above the evidence bound either. The plan (BT",
+      "MINOR: next_label takes one n_fills count and a system-level live flag. A bucket can go UNCALIBRATED -> CALIBRATED_PRELIVE -> CALIBRATED_LIVE in two calls with the same 30 pre-live book-walk samples as soon as live=True. The label CALIBRATED_LIVE means the reference is the real fill (plan line 1266), so the fills behind it should be live-reference fills.",
+      "MINOR: The four learn.calib.* keys are not registered, and the UCB95 and confidence-sequence bounds and the CUSUM are left to LE1. This is recorded correctly as debt in the module docstring and commit, but it is not yet on the HANDOFF board or the BT19 shell slice, so it could be lost."
+     ],
      "label": "review:p13:r1:p13-bt19-fill-calibration-kernel-r1b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-3",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "label": "review:p13:r1:p13-bt21-live-ladder-kernel-r1d",
@@ -899,6 +928,7 @@
     "claude/p13-bt17-latency-kernel-r1a": "d2bcf49bf5971f25c83acc42729bd602c1b1e415",
     "claude/p13-bt19-fill-calibration-kernel-r1b": "62695c22a6eb88d79e5c3f0cf4ba8cd78c97a72c",
     "claude/p13-bt21-live-ladder-kernel-r1d": "6b03d76ddc5d511867922cf3797902a0a55fdd23",
+    "claude/p13-bt21-readiness-kernel-r1c": "73386e7d0ef1ba208ef93ce24f9f5dbae59d1dc5",
     "claude/p13-lane": "a98aaf3d6cede39e3219c00a5f4e577632540a85"
    },
    "full_results": "results/p13.json",
@@ -1127,10 +1157,15 @@
      "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MAJOR: quantize_plateau_score (line 298) does `Decimal(round(score * _SCORE_SCALE)).scaleb(-12)` with no context argument, so scaleb rounds under the AMBIENT thread decimal context. That breaks the module's claims of exact values, a 1E-12 quantum and no dependence on global state (C8 exact L0 kernel). Probe results: getcontext().prec=5 gives quantize_plateau_score(Fraction(7,30)) == Decimal('0.23333'), n",
+      "MINOR: RetuneGridPolicy has no validation, and the plan ceiling (at most 4 parameters, at most 81 candidates) is not enforced for a caller-supplied policy. RetuneGridPolicy(max_params=5, max_candidates=243) is accepted and retune_grid then returns 243 candidates (probe confirmed). RetuneGridPolicy(max_params=-1, max_candidates=True) is also constructed without error.",
+      "MINOR: The mutation probe found one surviving mutant: removing the `type(policy) is not RetuneGridPolicy` guard in _sorted_axes leaves every test passing, because no test passes a non-policy object. The other 13 meaningful mutants were killed: the open neighbourhood, a mean over only the known J values, clamping instead of dropping, a wrong status-quo flag, diagonal neighbours, the foreign-id refusal, th",
+      "MINOR: The slice goes beyond its stated scope. It adds plateau_ranking and quantize_plateau_score, and plateau_scores returns Fraction instead of the Decimal/Fraction-derived values the slice text describes. The deviation is disclosed and justified (a non-terminating mean), but consumers now carry a Fraction type the slice did not specify."
+     ],
      "label": "review:p15:r1:p15-retune-grid-r1a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-1",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "label": "review:p15:r1:p15-retune-schedule-r1b",
@@ -1151,6 +1186,12 @@
      "pushed": false,
      "state": "DONE",
      "summary": "The MAJOR finding is correct and was measured. The PboEstimate.status of origin/codex/p11-position-management:src/trader_domain/lab_stats.py is ESTIMATE/NO_EDGE/INSUFFICIENT_CANDIDATES. NO_EDGE is set when cash_selection_share >= cash_dominance_max, whatever the probability. The old StudyNumbers(pbo, candidate_count) had no way to carry that status, so a NO_EDGE study with probability 0.10 was admitted. Fix, uncommitted in worktree C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_e6b42096-5d4-3:\n- New closed enum PboStatus mirrors the producer's three values one to one. StudyNumbers has a new required field pbo_status, with no default; a non-PboStatus value raises TypeError.\n- New reason GateReason.PBO_NO_EDGE is of the failure kind: it makes the verdict REJECTED for every candidate, the status quo included.\n- Producer status INSUFFICIENT_CANDIDATES adds PBO_TOO_FEW_CANDIDATES (INSUFFICIENT) even when candidate_count >= 16.\n- The docstring now states the bridge mapping: copy the producer's probability, status and candidate_count unchanged; never drop NO_EDGE or map it to a missing PBO. It also cites P12 section 4.5's NO_EDGE rule.\n- Existing tests pass PboStatus.ESTIMATE explicitly.\n- Three new tests: NO_EDGE with pbo 0.10 and 16 candidates gives three REJECTED (PBO_NO_EDGE) outcomes and zero proposals, with a same-rows ESTIMATE control giving proposals a, b; INSUFFICIENT_CANDIDATES with 16 candidates is INSUFFICIENT; a str status or a missing status is refused.\n- Each new rule has"
+    },
+    {
+     "label": "fix:p15:r1:p15-retune-grid-r1a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e6b42096-5d4-4",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -1368,7 +1409,7 @@
     "claude/p16-demotion-kernel-r1c": "20de751bb6823d32dd4beba27aa62187d28d8905",
     "claude/p16-direction-pin-r1b": "c81d534dcdd9aa2219b9abb72eeb7f40b5b9b0e9",
     "claude/p16-lane": "8e709fbb4537e9b49193ec1258cde959422e87a1",
-    "claude/p16-verdict-kernel-r1a": "c509529f0a05c2e29de952e6f10dd78fce93eafc"
+    "claude/p16-verdict-kernel-r1a": "2967f9d3085131aa85e6fb8c4ee253d50d1bd73c"
    },
    "full_results": "results/p16.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_7b7dfe27-168/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_ce09ce6c-75e/journal.jsonl",
@@ -1528,10 +1569,14 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MINOR: The docstring of require_settings_set_key says it refuses a namespace given as a key, but it only refuses a key that ends in '.' or contains '..'. I checked these keys against the real module and all were accepted: 'notify.smtp' (the notify.smtp.* namespace itself), 'notify.smtpx', 'notify.email.to.x' and 'notify.email.from_name' (sub-keys of the safe-box mail identity that P17 AMENDMENT 3 removes",
+      "MINOR: _hardening_anchors() reads the H5 anchors from protect.json, but it copies the two h3 _admin_wire_with_live_go anchors (enum_row, rule_row) as literals. If the h3 test changes its anchors, this uniqueness control keeps checking the old lines and still passes.",
+      "MINOR: The author's host run covers only the narrower host_test_paths list. The pre-gate's import-graph affected set has 20 paths: tests/architecture, all of tests/hardening and 13 tests/unit/service/test_admin_*/server/safety files. Lesson 74 makes that whole set the focused leg, and the summary names only h5 and h3/test_write_paths as owed."
+     ],
      "label": "review:p17:r1:p17-verb-schemas-r1a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-1",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "label": "review:p17:r1:p17-notify-templates-r1b",
@@ -1918,15 +1963,29 @@
      "verdict": "CLEAN"
     },
     {
+     "blockers": [
+      "Install-id derivation must be added by the vault owner in trader.admin.vault: HKDF(...).derive_into from VaultKey.view(), info b\"trader-install-id-v1\", into a bytearray, returning only the 32-hex label, cross-checked against ce36eac1367ded3369e2d1a27828140e. It changes AST-pinned vault files and needs the owner's lease plus the pin updates in the same commit. Alternatively, the owner records a decision in HANDOFF/readme-answers to keep it in trader.sys. Both edits are forbidden to this fixer.",
+      "Finding 2 is still open: the focused Linux legs A and B have not been run from a detached frozen worktree with a source receipt (Docker is not allowed here). They should cover tests/architecture, tests/unit/sys/preflight/test_data_volume.py, tests/unit/store/test_volume.py and tests/hardening. The 4 real-POSIX tests must show as executed on those legs."
+     ],
+     "branch": "claude/p19-data-volume-anchor-r1c",
+     "head_sha": "29d80a258d22344b931d8a2e182b3956fba1dd64",
+     "host_tests": "These are host results from Windows only (lesson 80). The worktree's import origin was checked first and is inside the worktree.\n\n- **test_data_volume.py:** on the plain host it does not collect, because trader.store needs fcntl. With a DIAGNOSTIC stub (an fcntl module plus the missing os.O_* constants, scratchpad p19_diag_run.py) it gives 164 passed, 4 skipped. The 4 skipped are the Linux-only real-POSIX tests, which still have never run.\n- **tests/unit/store/test_volume.py** (this branch does not change it), under the same stub: 47 errors, which are WinError 5 on the basetemp, and 2 failed, which are the missing /proc/self/mountinfo. All of these are Windows environment failures.\n- **tests/architecture** (plain host): 3 failed, 1274 passed, 131 errors in 1492s. This is the same as the reviewer's baseline. The 3 failures are fcntl ModuleNotFoundError in test_venue_static, the 131 errors are WinError 5 on the basetemp, and none of them mentions data_volume or preflight.\n- **tests/hardening:** not run. It does not collect on the host (fcntl), as the reviewer measured.\n- **ruff check and format:** clean on both files.",
      "label": "fix:p19:r1:p19-data-volume-anchor-r1c",
+     "pregate": "GREEN (static) on clean HEAD 29d80a258 with --base 8e709fbb4. Affected set: [\"tests/architecture\", \"tests/unit/sys/preflight/test_data_volume.py\"]. The focused Docker legs it prints were NOT run (Docker is not allowed here): run_with_receipt.py <detached worktree> PRE-<label> pytest --leg A, then --leg B, -- tests/architecture tests/unit/sys/preflight/test_data_volume.py. tests/unit/store/test_volume.py and tests/hardening should be added, as the slice lists.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Finding 1 (MAJOR, derive_install_id) is FIXED by removing the derivation from trader.sys.\n\nMeasured cause:\n- VaultKey only exposes view(), a memoryview over a wipeable buffer.\n- The old function accepted only exact bytes, so the only possible caller was bytes(view), an unwipeable copy of the master key.\n- The hand-written RFC 2104/5869 code over hashlib left key-equivalent intermediates that were never cleared.\n- It did a keyed construction that EXC-8 cannot see.\n\nWhat changed:\n- data_volume.py now keeps only the install-id grammar, the INSTALL_ID_INFO label and anchor_state(expected_install_id).\n- It no longer imports hashlib, and its docstring states that the derivation belongs to the vault owner.\n- The tests drop derive_install_id and the RFC 4231 tests of the hand-written primitive.\n- The known-answer vector ce36eac1367ded3369e2d1a27828140e (and the zero-key vector) are kept. They are now checked by a test-only RFC 5869 reference over stdlib hmac, which is itself pinned by RFC 5869 A.3, so the vault owner's future function has its cross-check.\n- A new AST control proves the module imports no hashlib, hmac, cryptography or trader.admin and has no derive_install_id. Its inverse bites: adding `import hashlib` or a `trader.admin.vault` import is found.\n- The anchor_state test now uses literal expected ids.\n\nNot done: the vault-side function (HKDF derive_into from VaultKey.view(), returning only the 32-hex label). It changes AST-pinned vault files and needs the vault owner's l"
+    },
+    {
+     "label": "rereview:p19:r1:p19-data-volume-anchor-r1c",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-2",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_62d2dfa6-c5b-3",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p19-alive-record-r1a": "47f64ee2cca3b00f59df42437ca0de59249bd713",
-    "claude/p19-data-volume-anchor-r1c": "f718969558224dc3d145412cc962329903981ca4",
+    "claude/p19-data-volume-anchor-r1c": "29d80a258d22344b931d8a2e182b3956fba1dd64",
     "claude/p19-lane": "8e709fbb4537e9b49193ec1258cde959422e87a1",
     "claude/p19-power-hardening": "dc3b7313bb4d0fee50af6747cd066cb03764e34c",
     "claude/p19-restart-classify-r1b": "c9c89432f045e7eb49157d8e0e9d9aad7e1eb0a8"
@@ -2097,6 +2156,62 @@
    "workflow_runs": [
     "wf_70c607dc-5fe",
     "wf_a1c7c87f-885"
+   ]
+  },
+  "p5-emergency": {
+   "agents": [
+    {
+     "label": "E1:desk-emergency",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f59708c9-51b-1",
+     "worktree_exists": true
+    },
+    {
+     "label": "E2:journal-roles",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f59708c9-51b-2",
+     "worktree_exists": true
+    },
+    {
+     "label": "E3:write-bridge",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f59708c9-51b-3",
+     "worktree_exists": true
+    },
+    {
+     "label": "E4:recovery-discharge",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f59708c9-51b-4",
+     "worktree_exists": true
+    }
+   ],
+   "branches_on_origin": {},
+   "full_results": "results/p5-emergency.json",
+   "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_f59708c9-51b/journal.jsonl",
+   "lane_branch": null,
+   "lane_head_on_origin": null,
+   "workflow_run": "wf_f59708c9-51b",
+   "workflow_runs": [
+    "wf_f59708c9-51b"
+   ]
+  },
+  "p5-stage2-revise": {
+   "agents": [
+    {
+     "label": "revise1",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-1",
+     "worktree_exists": true
+    }
+   ],
+   "branches_on_origin": {},
+   "full_results": "results/p5-stage2-revise.json",
+   "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_4743f86f-4b8/journal.jsonl",
+   "lane_branch": null,
+   "lane_head_on_origin": null,
+   "workflow_run": "wf_4743f86f-4b8",
+   "workflow_runs": [
+    "wf_4743f86f-4b8"
    ]
   },
   "p7": {
@@ -2554,15 +2669,28 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MAJOR: Round 2 shows the other advisors' theses, but both the plan and the slice goal limit round 2 to structured answers. The plan (PLAN.md B9, line 1068) says \"each advisor reads the others' round-1 STRUCTURED answers\", and the slice goal says \"round 2 inputs hold only the OTHER advisors' round-1 structured answers\". `_others()`/VISIBILITY for (ROUND_2, BULL|BEAR|RISK) goes through `quote_peers`, which",
+      "MINOR: The `round_material` docstring says \"The caller may hand in every answer, the plan and the pool in every round; VISIBILITY alone decides what is included\". That is not true. Any counted answer of a quoted role from a round outside `peer_rounds` raises ValueError in `quote_peers`. Examples: RISK's round-2 answer handed to BULL's round-2 material, or any round-2 answer handed to round-1 RISK. Failin",
+      "MINOR: `vendor_names_in` (the FINAL guard) and the test `_final_names_no_vendor` match only `ProviderId` value spellings (\"claude_cli\", \"gemini_api\", ...). A label or note such as \"forecaster Claude\", \"gemini\", \"openai\", \"anthropic\" or a model id passes both, even though the slice says FINAL holds \"never a vendor/provider name\" and the plan's Must NOT is about vendor names.",
+      "MINOR: The drift mutants (\"bound included\", \"unscaled\") are standalone lambdas run through `_drift_bound_is_exact`. They are not mutations of `moved_too_far`/`drift_outcome`, so the control only shows that the oracle tells the two formulas apart, not that a change to the product function turns a product test RED. The other controls do monkeypatch the subject.",
+      "MINOR: FINAL quotes each seat's 'latest counted round'. When a seat's round-2 answer is ABSTAIN (not counted), FINAL silently gets that seat's round-1 stance as if it were current, and nothing marks it as withdrawn. The plan says FINAL reads 'every advisor answer'.",
+      "MINOR: `candidate_plan` reduces each field on its own. `timeframe` (the mode) and `max_hold_min` (the lower median) can come from different forecasters, and no plan is matched against `candidate.subject.horizon_s`. The docstring proves that the price order is kept but says nothing about whether timeframe and hold agree."
+     ],
      "label": "review:p09:r1:p09-discussion-material-r1d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-3",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "label": "fix:p09:r1:p09-score-weight-books-r1b",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-4",
+     "worktree_exists": true
+    },
+    {
+     "label": "fix:p09:r1:p09-discussion-material-r1d",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-5",
      "worktree_exists": true
     }
    ],
@@ -2763,22 +2891,54 @@
      "state": "DONE"
     },
     {
+     "findings": [
+      "BLOCKING: The design does not say how RAM is updated after the actor-less QUERY publication. Doing it needs a new machine/root install site, which is new authority that the design neither names nor pins.",
+      "MAJOR: The design creates a new actor-less write path for PRIMARY JOURNAL rows (a new NativePaperWorkKind). It asks the integrated review to confirm this instead of asking Root.",
+      "MAJOR: The durable QUERY row cannot tell a real venue read from a self-computed projection, so 'never a self-written verified ACK' is enforced only by the call path, not checked.",
+      "MAJOR: The receiver writes QUERY rows for keys that cannot complete now (their debts carry PROTECT_FILL or another unavailable kind) and for non-terminal orders that S9 blocks anyway. Each such row durably changes the PRIMARY order record before Root's protection ABI exists.",
+      "MINOR: The typed unknown-outcome error is a subclass of the refusal class NativePaperFinancialUnavailableError. That mixes 'the commit may have happened' with 'refused, no effect'.",
+      "MINOR: The fallback that rebuilds query_order locally would duplicate the original evidence contract instead of using it.",
+      "MINOR: The design does not say how the new issued cuts (NativePaperPrimaryQueryCut and NativePaperPrimaryCompletionCut) are registered and retired.",
+      "MINOR: The Stage-1 completion model and the S1 enumerator also need the per-rule change and the per-row query bound. The design covers only the table and _consume.",
+      "MINOR: A QUERY row at the risk head permanently breaks the ancestry of any later primary-observed row for the same economic publication. The design's guard against this is RAM-only."
+     ],
      "label": "challenge:1",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_5537d1e3-c0d-2",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "NEEDS_CHANGES"
     },
     {
+     "findings": [
+      "BLOCKING: A QUERY JOURNAL row permanently breaks the durable observation-prefix chain of any PRIMARY order that is still open. The design queries every key with a VERIFY_ORDER debt, including measured ACKED non-terminal orders. It argues that 'no chain can be open' because no in-memory economic operation or market refresh is pending. But the chain is durable, not in-memory.",
+      "MAJOR: The claimed 'one write budget for the whole receiver' is not enforced on the Writer side. With a new NativePaperWorkKind, Runtime._observe captures a fresh `now + wait_ms` on every FULL. Each QUERY FULL and the completion FULL would therefore renew the horizon, and N keys could run to roughly (N+1) x report_wait.",
+      "MAJOR: The unknown-outcome policy contradicts the original cancellation pattern. Section b1 re-raises on BaseException after the shield. Section b4 says a cancelled shield raises the typed NativePaperPrimaryOutcomeUnknownError instead. Turning the caller's CancelledError into another exception swallows the cancellation (the cancelling() count and the service task's stop) and violates lesson 37 (rethrow t",
+      "MAJOR: The mandatory read-side verification is placed in the caller after the shield, after the owned task has already retired. By then binding.task is None and admission has been released. Reusing the step-(ii) history also fails, because each QUERY row moves the risk publication that the census compares.",
+      "MINOR: The producer's venue read is not pure at startup. PaperVenue._read calls _genesis, which can call Source.install and mutate venue._saved/_state in RAM before S9 runs. Those two fields are part of the identity tuple that S9 later captures and checks. What exists before the operating restore therefore changes, and nothing measures it.",
+      "MINOR: The completion verdict has two verifiers that can disagree. Stage 1 _primary_effect_completions re-verifies every completion row against the CURRENT head on each primary_effects_pending call. The Stage 2 replay verifier uses queries bounded by the completion row's own sequence. If the runtime enumerator receives the unbounded journal index, it can accept or refuse differently from replay after lat",
+      "MINOR: Setting binding.task in the caller before the owned task first runs adds a new stuck-state path. If the task never executes its body, binding.task and the operating_pending row are never cleared, and every later S9 entry and bind_entry refuses. The existing S9 code sets binding.task inside the owned task.",
+      "MINOR: The design does not say whether a per-key PAPER_PRIMARY_QUERY_NOT_VERIFYING aborts the whole receiver or is returned as DATA while the other keys continue. It also does not say whether a FULL that committed but was refused afterwards on the deadline gets reported as a failure."
+     ],
      "label": "challenge:2",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_5537d1e3-c0d-3",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "NEEDS_CHANGES"
     },
     {
+     "findings": [
+      "MAJOR: The new Source cuts (NativePaperPrimaryQueryCut and NativePaperPrimaryCompletionCut) have no issuer, closed check, registry or retirement path. The pattern the design copies lives in paper_recovery.py, which the S9 author owns and Claude does not.",
+      "MAJOR: The design claims an actor-less path to paper_order_records through the existing issuer lookup. That lookup requires an actor and an economic binding, which do not exist at startup.",
+      "MAJOR: The proposed `order_evidence_json = note_payload(...)` does not match the real codec, so every positive fixture built that way would be refused.",
+      "MAJOR: The claim that no observation chain can be open when the receiver writes is false for ACKED (non-terminal) PRIMARY orders. For those orders a QUERY JOURNAL row is harmful and also useless.",
+      "MAJOR: The design passes the QUERY witness as a keyword argument to public module-level pure functions. That contradicts Stage 1's 'no caller result, verdict or witness' contract.",
+      "MAJOR: The main positive end-to-end has no identified real producer. In the real native flow every completable case except terminal-without-fill keeps a refused or unresolved obligation, and no native test at 04e44 produces a terminal no-fill PRIMARY.",
+      "MINOR: A debt can carry two VERIFY_ORDER effects. The per-effect rule discharges both with one Q, although the second exists to learn an unknown quantity.",
+      "MINOR: Budget claim: `_observe` captures a fresh `now + wait_ms` for every write and narrows it only for ENTRY and JOURNAL work. A new work kind would therefore give each FULL its own 8000 ms horizon past the receiver deadline.",
+      "MINOR: Reusing query_order cannot supply the outcome class the typed refusal is supposed to report. The design also ignores that PaperVenue._read goes through Source.latest and Source.install.",
+      "MINOR: The Store and Runtime shapes are inconsistent, and the RAM accounting is underspecified. `_complete_native_primary_effects(writer, expected_machine, cut)` copies the committed-only read helper used through owner.run, yet it is dispatched as NativePaperWork through backend.publish like `_publish_native_primary_query(work, cut)`. No accounting is defined for a FULL that appends audit and outbox rows",
+      "MINOR: Some citations are wrong, and one planned negative control would pass through a different guard.",
+      "MINOR: The post-shield census re-read runs after retirement has cleared `binding.task` and popped the registry entry, so it falls outside the claimed reciprocal exclusion."
+     ],
      "label": "challenge:3",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_5537d1e3-c0d-4",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "NEEDS_CHANGES"
     }
    ],
    "branches_on_origin": {},

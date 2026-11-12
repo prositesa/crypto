@@ -325,5 +325,194 @@
    "Stage 1 (d485cd542) is unqualified: Windows shim only, and its receiver test is UNRUN. It must pass the Linux legs after S0 before S1 builds on it.",
    "Production cost of the full same-Writer replay (_trust=None then _sync after each QUERY and completion FULL) at production-sized history against the 8000 ms budget is unmeasured (lesson 3 test 3 requires a real-clock read-path test)."
   ]
+ },
+ "challenge:1": {
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "issue": "The design does not say how RAM is updated after the actor-less QUERY publication. Doing it needs a new machine/root install site, which is new authority that the design neither names nor pins.",
+    "evidence": "A QUERY JOURNAL row moves the risk publication id. The S9 census compares the RAM machine with durable state:\n- paper.py:1039-1054: repository.machine_snapshot() must equal the captured machine, including publication_id, and repository._source must equal history.risk.\n- paper.py:1153-1158: history.risk.risk_publication_id must equal publication.event_id.\n- paper_recovery.py:183-184: source.risk_publication_id must equal machine.publication_id.\nThe RAM machine/root is installed only at the closed, registered sites in native_paper.py (3442, 3640, 3763, 3834, 4375), each with predecessor checks (3724-3760). The 'JOURNAL accounting precedent' the design cites (paper.py:1793-1800, _account_native_paper_journal(work._owner, work, receipt)) needs an actor-issued JOURNAL work capture (paper.py:1820-1832). No such capture exists before bind_entry. So either S9 refuses forever after the first QUERY row, or an unspecified installer is added.",
+    "change": "Specify the exact RAM accounting function for the QUERY FULL. It needs predecessor checks equal to 3724-3760 (same digest, same prior machine identity, unchanged root fields), and it must accept only the receiver's own registered pending/cut. Add it to the pins list with its registry row. Add controls showing S9 restore_startup_risk succeeds after a QUERY row and refuses when the install is skipped or donated. Get Root's ACK, because this is new authority over the RAM root."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The design creates a new actor-less write path for PRIMARY JOURNAL rows (a new NativePaperWorkKind). It asks the integrated review to confirm this instead of asking Root.",
+    "evidence": "Today every PRIMARY JOURNAL publication needs an actor-issued JOURNAL work:\n- paper.py:1820-1832 (work._kind JOURNAL, _check_native_paper_journal(work._capture.journal)).\n- paper.py:1700-1720.\n- prepare_native_paper_journal accepts only LocalEvidence (native_paper.py:1432-1478).\n- Runtime._observe derives the JOURNAL horizon from the actor capture (paper_runtime.py:526-540).\nRoot's answer authorised a QUERY producer in paper_order_records.py. It did not authorise a new kind of work that rewrites PRIMARY order_json without an actor or engine lease. The design's blockers list hands the kind choice to 'integrated review'.",
+    "change": "Ask Root explicitly to ACK the new write authority. Restrict the new work kind so it can only be issued from the receiver's registered _OperatingRecoveryPending. Add controls that refuse the kind from any other caller: a live actor, pending_primary_effects, refresh_market, or restore_operating_risk."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The durable QUERY row cannot tell a real venue read from a self-computed projection, so 'never a self-written verified ACK' is enforced only by the call path, not checked.",
+    "evidence": "PaperVenue.order_by_client_id (venue.py:1206-1227, 1242-1245) projects the order deterministically from the durable PaperSaved: project_order (paper_ports.py:411-434), with _genesis/_install reading Source.latest (venue.py:265-283). The design's validator accepts exactly 'snapshot == PaperOrderFacts.normal of the chain-head PaperSaved'. Any writer can compute that evidence without calling the venue, and the replay would accept it the same way.",
+    "change": "In the Source unit, check custody of the exact VenueResult/OrderEvidence object returned by the issuer-run native_primary_query, by identity and not only by equality (lesson 24). Bind observed_mono_ns to the venue's own PaperOperationClock capture. Add a hostile control: a cut carrying an equal, reconstructed evidence must be refused before the FULL. Keep the replay equality check as well."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The receiver writes QUERY rows for keys that cannot complete now (their debts carry PROTECT_FILL or another unavailable kind) and for non-terminal orders that S9 blocks anyway. Each such row durably changes the PRIMARY order record before Root's protection ABI exists.",
+    "evidence": "apply_evidence with a QUERY source goes through _remember. That clears verification_due and updates last_source, last_exchange_ms and the watermark (exec_machine.py:541-562). Step (iv) of the design queries every key that has a VERIFY_ORDER debt. Completion is all-or-nothing per debt (S1 PaperPrimaryEffectRefusedError), so a debt that also holds PROTECT_FILL stays. S9 treats any non-terminal PRIMARY as unresolved (paper.py:1079-1094). Root's s9_completion protection issuer will consume these same order records.",
+    "change": "Query a key only when its order is terminal (not ABSENT) AND every pending debt on that key would be fully discharged once the QUERY exists. Otherwise write nothing and report the debt as remaining. Add controls: a PROTECT_FILL debt and an ACKED order each cause zero QUERY writes."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The typed unknown-outcome error is a subclass of the refusal class NativePaperFinancialUnavailableError. That mixes 'the commit may have happened' with 'refused, no effect'.",
+    "evidence": "paper_service.py:566-571 catches NativePaperFinancialUnavailableError and maps some codes (_PRISTINE_HOLDS, 228-235) to a held state. Any future catch of the refusal class would also swallow an unknown outcome.",
+    "change": "Give NativePaperPrimaryOutcomeUnknownError its own base, not the Unavailable/refusal class. Add a control that the service never maps it to a held or refusal path."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The fallback that rebuilds query_order locally would duplicate the original evidence contract instead of using it.",
+    "evidence": "trader.sys.service already imports trader.execution.tools (exec_wiring.py:30), so the import is very likely legal under the contracts at pyproject.toml:636ff. query_order is at tools.py:911-942.",
+    "change": "Remove the local-copy fallback. If the pre-gate refuses the import, stop and ask Root rather than keeping an equality-checked copy."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The design does not say how the new issued cuts (NativePaperPrimaryQueryCut and NativePaperPrimaryCompletionCut) are registered and retired.",
+    "evidence": "_retire_operating_recovery(pending, cut) checks and pops only an S9 NativePaperRecoveryCut through operations.check(cut) and binding.operating_cuts (paper_financial_source.py:4089-4097). The design calls it with None while issuing its own cut types.",
+    "change": "Name the registry for the receiver's cuts and their check-and-pop at retirement, without changing the S9 function body. Add a control that no issued receiver cut survives retirement, cancellation or an unknown outcome."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The Stage-1 completion model and the S1 enumerator also need the per-rule change and the per-row query bound. The design covers only the table and _consume.",
+    "evidence": "S1 paper_risk.py:962 (PaperPrimaryEffectCompletion.closed_rows) and :1093 reject any effect outside _RESERVATION_EFFECTS. S1 _primary_effect_completions (S1:1875-1916) re-verifies every completion against the journal state current at read time. The design bounds queries below row.sequence only in the new verify_primary_completion.",
+    "change": "Make closed_rows and the S1:1093 check per-rule closed. Pass to every check_primary_effect_completion call, including the S1 enumerator, the query index bounded by that completion row's own sequence. Add both to pins_to_move. Add a mutant that drops the bound in the enumerator."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "A QUERY row at the risk head permanently breaks the ancestry of any later primary-observed row for the same economic publication. The design's guard against this is RAM-only.",
+    "evidence": "_check_primary_observed_prefix requires an unbroken chain of observation rows back to the ECONOMIC publication (paper_risk.py:1364-1393). Observation progress lives only inside the session (paper_financial_source.py:2118, 2217), so startup is safe today. The deferred S6 live receiver is not.",
+    "change": "Record in the S6 slice that a live-session QUERY is allowed only after the operation's delivery progress has fully retired. Keep the control that refuses a QUERY row inside a prefix chain."
+   }
+  ]
+ },
+ "challenge:2": {
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "issue": "A QUERY JOURNAL row permanently breaks the durable observation-prefix chain of any PRIMARY order that is still open. The design queries every key with a VERIFY_ORDER debt, including measured ACKED non-terminal orders. It argues that 'no chain can be open' because no in-memory economic operation or market refresh is pending. But the chain is durable, not in-memory.",
+    "evidence": "paper_risk.py:1363-1394 (04e44): an observed row with previous_observation_id must have parent_publication_id == that previous observation (expected_parent starts at value.parent_publication_id). The walk then calls _primary_observed_data on every prior row, so a QUERY-format row in between raises. With previous_observation_id None, the parent must be the ECONOMIC publication (1393). publish_pending's CAS forces the parent to be the latest PAPER_RISK_EVENT_KIND row (paper_risk.py:1140-1146). The producer chains previous_observation_id = progress.publication_id (paper_financial_source.py:2118, 2217). After a Q for an ACKED order (or for any other key while some PRIMARY is non-terminal), no later STREAM observation of that open order can ever be published. Existing S9 keeps this invariant only because OPERATING requires an empty unresolved set, i.e. every PRIMARY terminal with pending_op NONE (paper.py:1079-1094).",
+    "change": "Write QUERY rows only when the census `unresolved` tuple is empty: every PRIMARY order is TERMINAL, pending_op is NONE and dispatch_state is SENT/NOT_SENT. Enforce this in three places: the Source owned task, primary_query_unit inside the FULL, and _check_primary_query at write and at replay, against the machine at that position. Otherwise refuse with a typed code and write nothing. Add a causal control: an ACKED order, then Q, then the next STREAM observation is refused, which shows the hazard. Add the guarded positive and a mutant that drops the terminal-only guard. Drop 'ACKED' from the accepted verifying forms of the producer."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The claimed 'one write budget for the whole receiver' is not enforced on the Writer side. With a new NativePaperWorkKind, Runtime._observe captures a fresh `now + wait_ms` on every FULL. Each QUERY FULL and the completion FULL would therefore renew the horizon, and N keys could run to roughly (N+1) x report_wait.",
+    "evidence": "paper_runtime.py:576-598 (04e44): `deadline = self._clock.monotonic_ns() + wait_ms * 1_000_000`. It is narrowed only for ENTRY/JOURNAL/SYSTEM/READ/STATE. STATE uses `min(deadline, work._capture.operating_deadline_ns)` (590-596). _publish passes wait_ms=_report_wait (713-721). The design text (b, startup ABI) says only 'every write goes through Runtime._publish with wait_ms=_report_wait'. The pins list names the _observe branches but specifies no narrowing.",
+    "change": "Add an explicit _observe branch for the new kind: `deadline = min(deadline, work._capture.<receiver>_deadline_ns)` from the issued cut, with an int-type check as at 593-595. Re-check `origin.clock.monotonic_ns() >= captured.deadline_ns` inside primary_query_unit and primary_completion_unit, as operating_state_unit does (4251). Add a control with two keys whose second FULL has to refuse on the captured horizon, and a mutant that drops the min."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The unknown-outcome policy contradicts the original cancellation pattern. Section b1 re-raises on BaseException after the shield. Section b4 says a cancelled shield raises the typed NativePaperPrimaryOutcomeUnknownError instead. Turning the caller's CancelledError into another exception swallows the cancellation (the cancelling() count and the service task's stop) and violates lesson 37 (rethrow the SAME error).",
+    "evidence": "paper_financial_source.py:3790-3813: `except BaseException: pending.revoked = True; raise` (restore_startup_state). The retained-task outcome box carries interrupts as DATA (4182-4196). The caller has no timeout around the shield, so its await ends only when the owned task has retired (_retire_operating_recovery 4078-4097 reaps physically). A real 'unknown' therefore comes only from RetainedJob.collect TimeoutError or an outcome error inside _observe (paper_runtime.py:600-616), which already arrives in the owned task.",
+    "change": "Re-raise caller cancellation unchanged after setting pending.revoked, exactly as at 3811-3813. Produce the typed OUTCOME_UNKNOWN only inside the owned task, from the actual _observe failure (collect timeout or an uncollected job), carried in _EconomicOutcome.error and chained from the original. Fix the S4 tests so that 'cancel after queue' expects CancelledError and the retained physical retirement, while 'collect TimeoutError' expects the typed unknown. Consider not making it a subclass of NativePaperFinancialUnavailableError, so that generic 'unavailable means nothing happened' handlers cannot absorb it."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The mandatory read-side verification is placed in the caller after the shield, after the owned task has already retired. By then binding.task is None and admission has been released. Reusing the step-(ii) history also fails, because each QUERY row moves the risk publication that the census compares.",
+    "evidence": "_retire_operating_recovery sets `binding.task = None` and pops the registry (paper_financial_source.py:4094-4097). The Source read helpers require _task (binding.task() is the current task, 4520-4531) and _operating_pending_current (3680-3705). Census check: `history.risk.risk_publication_id != publication.event_id` refuses (paper.py:1159), and the census is built from a captured _NATIVE_FLAT_HISTORY (paper.py:1067, 1146).",
+    "change": "Do the post-write census re-read inside _complete_primary_owned, after the last FULL and before _retire_operating_recovery. Use a freshly captured _NATIVE_FLAT_HISTORY while admission is still held and pending is current, and return that DATA in the outcome. The caller compares it only as DATA. Add a control in which a stale-history re-read is refused, so the check cannot silently pass."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The producer's venue read is not pure at startup. PaperVenue._read calls _genesis, which can call Source.install and mutate venue._saved/_state in RAM before S9 runs. Those two fields are part of the identity tuple that S9 later captures and checks. What exists before the operating restore therefore changes, and nothing measures it.",
+    "evidence": "venue.py:1206-1215 and 265-287 (`methods[\"install\"](source, self, current)` when self._saved is None or the revision differs). paper_financial_source.py:3228-3245 (install calls venue._install). _initial_venue_inputs includes `_saved`, `_state` (4360-4372). operating_state_unit requires `_initial_local_state(venue, saved)` (4277-4285), and restore_initial_state reads the venues (3405-3411).",
+    "change": "Add a MEASURE blocker and a Linux control: with and without a prior receiver read, S9 INITIAL and OPERATING restore must reach the same verdict and the same venue local state. Record which component installs the venue state before S9 at 04e44, so that the receiver neither pre-empts nor duplicates it."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The completion verdict has two verifiers that can disagree. Stage 1 _primary_effect_completions re-verifies every completion row against the CURRENT head on each primary_effects_pending call. The Stage 2 replay verifier uses queries bounded by the completion row's own sequence. If the runtime enumerator receives the unbounded journal index, it can accept or refuse differently from replay after later Q rows.",
+    "evidence": "S1 d485cd542 paper_risk.py:1875-1916: completions are queried with no position bound, `check_primary_effect_completion(actual, debt, audit.payload(...))` is called at head, and the only position check is debt.sequence > head.sequence. Design a4/c bounds queries at `row.sequence - 1` only in verify_primary_completion.",
+    "change": "Use one helper for both call sites: the queries for key K with sD < seq(Q) < completion_row.sequence. Add a control in which a later Q2 is inserted after the completion and both the enumerator and replay keep the same verdict."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "Setting binding.task in the caller before the owned task first runs adds a new stuck-state path. If the task never executes its body, binding.task and the operating_pending row are never cleared, and every later S9 entry and bind_entry refuses. The existing S9 code sets binding.task inside the owned task.",
+    "evidence": "_select_startup_owned and _restore_operating_owned set `binding.task` inside the task after _operating_pending_issued (3888-3889, 4162-4163). Only the owned task's _retire_operating_recovery clears it (4094-4097). The entry fences refuse on binding.task (3753, 3920, 3383, 845).",
+    "change": "Keep the original in-task assignment. In sequential service startup, the restore_initial_state window the design wants to close cannot be reached. If that window still has to be closed, do it with an operating_pending check in the S9 entry, with Root's ACK, rather than with a caller-side assignment. At minimum, add a control: the task is cancelled before its first step, and the registry and binding.task are cleaned up (or the failure is reported as retirement debt)."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The design does not say whether a per-key PAPER_PRIMARY_QUERY_NOT_VERIFYING aborts the whole receiver or is returned as DATA while the other keys continue. It also does not say whether a FULL that committed but was refused afterwards on the deadline gets reported as a failure.",
+    "evidence": "Design a1 says 'raises the typed refusal', while (b) says 'Refusals come back as DATA, never as exceptions'. Post-shield clock check pattern: paper_financial_source.py:3802-3809.",
+    "change": "Specify per-key NOT_VERIFYING as PaperPrimaryEffectRefusal DATA in the receipt, with no write for that key, and continue with the other keys under the same captured horizon. A deadline refusal after an observed commit is reported as committed-then-refused and never as 'not completed'. Cover both cases with controls."
+   }
+  ]
+ },
+ "challenge:3": {
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "issue": "The new Source cuts (NativePaperPrimaryQueryCut and NativePaperPrimaryCompletionCut) have no issuer, closed check, registry or retirement path. The pattern the design copies lives in paper_recovery.py, which the S9 author owns and Claude does not.",
+    "evidence": "At 04e44: operating_state_unit authenticates its cut through `_operating_definition` -> paper_recovery `_NATIVE_OPERATING_RECOVERY_COMPLETION` (paper_financial_source.py:3633-3677, 4198-4240). Cuts are created by `operations.cut(...)`, checked by `operations.check(cut)` and registered in `binding.operating_cuts` (4025-4042). `_retire_operating_recovery(pending, cut)` checks and pops only a `paper_recovery.NativePaperRecoveryCut`, and with `None` it pops nothing (4044-4097). The design calls `_retire_operating_recovery(pending, None)` and says only that the new cuts are 'issued'.",
+    "change": "Specify the defining module and closed constructor/check for both new cut types, inside owned files. Specify their registry: a separate registry, or `operating_cuts` plus a matching S9 fence update. Specify a retirement step that pops and checks them on every path, including cancellation. Add a control proving that S9 refuses while one of them is registered and proceeds after retirement. Add their pins (`_ECONOMIC_HOLDERS` rows) to pins_to_move."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The design claims an actor-less path to paper_order_records through the existing issuer lookup. That lookup requires an actor and an economic binding, which do not exist at startup.",
+    "evidence": "The only Source lookup of the module (paper_financial_source.py:4834) is inside `_economic_actor(binding: _EconomicBinding, ...)`. It requires `binding.records` to be of type `issuer.actor` and calls `operations['_owned'](actor)` (4825-4845). At the receiver point `binding.economic` is None, and `bind_entry` refuses once it has run (839-848). The issuer census only reads `namespace.get(name)` (native_paper.py:5009-5034).",
+    "change": "Design a new actor-less authenticated lookup, for example `_journal_issuer_definition()` + `_JOURNAL_ISSUER_CHECK(issuer)` + an operations-dict lookup of `native_primary_query` with a code/globals check. Name it, give it its own census and mutation control, and stop citing 4834 as the existing path."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The proposed `order_evidence_json = note_payload(...)` does not match the real codec, so every positive fixture built that way would be refused.",
+    "evidence": "`note_payload` returns canonical bytes of `{\"key\":..., \"evidence\":...}` (exec_journal.py:492-503). The validators parse the field as a bare Evidence: `_EVIDENCE.validate_json(value.order_evidence_json)` (paper_risk.py:89 adapter; `_next_order` ~693-696; `_check_journal_binding` 1416; `_next_dispatch_state` 735). Both existing producers write `canonical_bytes(loads_strict(note_payload(...))[\"evidence\"])` (paper.py:823/845 and 1753/1768).",
+    "change": "Write `order_evidence_json = canonical_bytes(note['evidence']).decode('ascii')` with `note = loads_strict(note_payload(record.key, evidence))`, as the existing producers do. Bind the QUERY origin's `evidence_json` to that same canonical form."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The claim that no observation chain can be open when the receiver writes is false for ACKED (non-terminal) PRIMARY orders. For those orders a QUERY JOURNAL row is harmful and also useless.",
+    "evidence": "`_check_primary_observed_prefix` requires every observed row's parent to be the immediately previous observation, walking back to the ECONOMIC publication. Otherwise it raises PAPER_PRIMARY_OBSERVATION_PREFIX_CHANGED or ORIGINAL_ECONOMIC_ANCESTRY_REQUIRED (paper_risk.py:1349-1396). A Q row becomes `parent_publication_id` of any later STREAM observation of that still-open order, so every later observation is refused, which also breaks the deferred S6 live receiver. Meanwhile an ACKED order stays 'unresolved' and still blocks S9 (paper.py:1079-1094, 1137-1152; paper_recovery.py:181-194). The design says this in blocker 2, yet step (iv) queries every key whose debt holds VERIFY_ORDER.",
+    "change": "Write a QUERY row only for a TERMINAL order with pending_op NONE, or prove from source that no later observation can follow. Add a control: a STREAM observation after a Q on a non-terminal order, plus the receiver refusing or skipping ACKED keys with no write."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The design passes the QUERY witness as a keyword argument to public module-level pure functions. That contradicts Stage 1's 'no caller result, verdict or witness' contract.",
+    "evidence": "S1 (d485cd542) `derive_primary_effect_completion` docstring: 'Pure DATA calculation: no caller result, verdict or witness exists as an input'. `check_primary_effect_completion(row, debt, audit_payload)` is also module-level. The design adds `queries=` to both and asserts 'A caller can never pass a witness', but a keyword on a public function cannot enforce that.",
+    "change": "Keep the witness inside the journal. Either pass only verified-publication handles that the function re-reads and re-authenticates against the same writer (`_event` + `PaperRiskEvent` + QUERY-origin check + first-after-debt query), or make the index a private journal method with no public parameter. Add a mutant that passes a forged index and turns a control RED."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The main positive end-to-end has no identified real producer. In the real native flow every completable case except terminal-without-fill keeps a refused or unresolved obligation, and no native test at 04e44 produces a terminal no-fill PRIMARY.",
+    "evidence": "Every fill emits PROTECT_FILL (exec_machine.py:509-515; S1 test :290), and PROTECT_FILL stays refused. ACKED stays unresolved (paper.py:1079-1094). Only CANCELED/EXPIRED/REJECTED with a quantity gives RELEASE_UNFILLED+VERIFY (exec_machine.py:664-673). Native PAPER tests reach only PARTIALLY_FILLED/FILLED (test_native_paper_primary_observed.py:642-724). paper_order_records.py has no cancel path. A possible source is GTX TTL expiry (paper_plans.py:778), which is unproven.",
+    "change": "Before the S3/S4 tests, name and measure the real producer of a terminal no-fill PRIMARY, for example a GTX expiry through the native EXPIRY work, and build the S3/S4 positives from it. Otherwise state plainly that no end-to-end positive exists yet, rather than letting the positive become a synthetic fixture."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "A debt can carry two VERIFY_ORDER effects. The per-effect rule discharges both with one Q, although the second exists to learn an unknown quantity.",
+    "evidence": "Measured in S1 test :274: blind CANCELED gives (KEEP_RESERVATION, VERIFY_ORDER, VERIFY_ORDER). exec_machine.py:666-673 adds KEEP_RESERVATION+VERIFY when `native.quantity is None`, then a STREAM VERIFY.",
+    "change": "State the rule for repeated VERIFY_ORDER in one debt. Either one Q discharges all, with justification that the closed form (cumulative unchanged, effects ()) proves the quantity, or each needs its own read. Add a control for the blind case."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "Budget claim: `_observe` captures a fresh `now + wait_ms` for every write and narrows it only for ENTRY and JOURNAL work. A new work kind would therefore give each FULL its own 8000 ms horizon past the receiver deadline.",
+    "evidence": "paper_runtime.py:581-590: `deadline = self._clock.monotonic_ns() + wait_ms * 1_000_000`, with min() only for ENTRY and JOURNAL captures. `_publish` passes `_report_wait` (715-721).",
+    "change": "Add an explicit `_observe` narrowing branch for the new kind, `min(deadline, cut.deadline_ns)`, to pins_to_move. Add a mutant that removes it, with a control showing a refusal or unknown outcome once the receiver deadline passes between the QUERY FULL and the completion FULL."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "Reusing query_order cannot supply the outcome class the typed refusal is supposed to report. The design also ignores that PaperVenue._read goes through Source.latest and Source.install.",
+    "evidence": "tools.py:921-930 returns None for every non-ACCEPTED result and drops the VenueResult. venue.py:1206-1214 `_read` -> `_genesis` (265-285) calls `methods['latest']` and `methods['install']`, which go through `_venue` (paper_financial_source.py:3179-3235). `_genesis` can even commit a GENESIS when `current` is None. `_read` checks the deadline only after acquiring `venue._lock` (1211-1214).",
+    "change": "Either call `order_by_client_id` directly and keep the VenueResult, with an equality control against query_order for the accepted case, or drop the 'outcome class as DATA' claim. List the install path and its preconditions. Bound the deadlock-control test with an outer timeout, because the lock wait has no deadline."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The Store and Runtime shapes are inconsistent, and the RAM accounting is underspecified. `_complete_native_primary_effects(writer, expected_machine, cut)` copies the committed-only read helper used through owner.run, yet it is dispatched as NativePaperWork through backend.publish like `_publish_native_primary_query(work, cut)`. No accounting is defined for a FULL that appends audit and outbox rows without a risk publication, or for the QUERY publication's root.",
+    "evidence": "`_native_primary_effects` refuses an active transaction and is called via `paper.owner.run` (paper.py:1355-1373). Work publications go through `_restore_operating_async` -> `publisher._publish` -> `_store._returned/_current/_retire` and `verify_physical`, and require `self._digest == receipt.digest` (native_paper.py:4250-4300). S9's final join compares `repository._source/_digest/_root/machine` with disk (paper.py:1036-1054). `_NATIVE_PAPER_JOURNAL_ORIGINALS` (native_paper.py:5320-5332) would not list a new accounting method.",
+    "change": "Give both Store methods the work-publication signature, or state that completion runs via owner.run with its own FULL. Define the physical-commit receipt and RAM accounting for each new kind. Add the accounting functions to the pinned originals with a completeness assertion. Add a control that S9's final join passes after each kind of FULL."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "Some citations are wrong, and one planned negative control would pass through a different guard.",
+    "evidence": "`_watermark` is exec_machine.py:318-320, not 534-565 (that range is `_remember`). On 04e44, `primary_effects_pending` is paper_risk.py:1488. test_native_paper_primary_observed.py:481-532 is `_actual_primary_scenario`'s tail plus the `_assert_primary_reopen` helper (502-532), not a side-path control. 'QUERY inside an observation prefix refuses' would raise first in `_primary_observed_data(prior.plan_origin_json)` on a foreign format (paper_risk.py:1374-1376), not at an intended guard. The S9 control starts at 262, not 261.",
+    "change": "Correct the citations. For the prefix control, assert the exact original error code and its raising site (lesson 62: a negative must prove its intended guard)."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The post-shield census re-read runs after retirement has cleared `binding.task` and popped the registry entry, so it falls outside the claimed reciprocal exclusion.",
+    "evidence": "`_retire_operating_recovery` ends with `binding.task = None; binding.operating_pending.pop(task)` (paper_financial_source.py:4095-4097). Design step 3 re-reads `_read_native_operating_recovery` 'after the shield'.",
+    "change": "Do the read-side verification inside the owned task before retirement, after the completion FULL's commit, while the pending entry still holds exclusion. Otherwise state that the post-shield read is unexcluded DATA only."
+   }
+  ]
  }
 }

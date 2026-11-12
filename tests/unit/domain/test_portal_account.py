@@ -9,8 +9,9 @@ either guard alone, and only the combined fault admits the bad input (lesson 46)
 
 Every fixture is built with the real model constructors (``BookMetrics`` through ``book_metrics``
 and ``dataclasses.replace``, ``FastBudget``, ``FastUse``, ``NetPnl``, ``ProtectionView``,
-``AgeState``), read from their validators first (lesson 5). Every time is a fixed millisecond
-input; no clock is read.
+``RouterDownView``, ``AgeState``), read from their validators first (lesson 5). Every time is a
+fixed millisecond input; no clock is read. ``BookMetrics`` and ``FastBudget`` name no book, so
+every ring and million-card read here states its source; a non-LIVE source is refused.
 """
 
 import importlib.util
@@ -36,6 +37,7 @@ from trader_domain.guard_view import (
     ProtectionView,
     ProtectiveKind,
     ProtectiveLeg,
+    RouterDownView,
 )
 from trader_domain.portal_view import CALCULATION_PRECISION, AgeState, AgeStatus, NetPnl
 from trader_domain.risk_aggregate import FastBudget, FastUse
@@ -51,6 +53,8 @@ Check = Callable[[ModuleType], None]
 Change = tuple[str, str]
 Mutant = Callable[..., ModuleType]
 
+LIVE = RiskBook.LIVE
+NOT_LIVE_BOOKS = tuple(book for book in RiskBook if book is not RiskBook.LIVE)
 FRESH = AgeState.of(1_000, 1_500, 5_000)
 STALE = AgeState.of(1_000, 6_000, 5_000)
 FUTURE = AgeState.of(2_000, 1_000, 5_000)
@@ -170,11 +174,14 @@ def _ring_inputs(m: ModuleType, *, metrics: BookMetrics, day_start: str) -> Any:
         daily_loss_fraction=D("0.03"),
         day_start_equity_usd=D(day_start),
         daily_age=FRESH,
+        daily_source=m.FigureSource.LIVE,
         metrics=metrics,
         max_open_risk_fraction=D("0.06"),
         risk_age=FRESH,
+        risk_source=LIVE,
         budget=_budget(*USES),
         budget_age=FRESH,
+        budget_source=LIVE,
     )
 
 
@@ -233,21 +240,21 @@ def _tainted(names: Iterable[str], words: tuple[str, ...]) -> list[str]:
 
 def check_daily_loss_ring_goldens(m: ModuleType) -> None:
     """used of daily_loss_fraction x day-start equity; AT_OR_OVER exactly at the cap (``>=``)."""
-    ring = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH)
+    ring = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH, source=LIVE)
     assert (ring.used, ring.limit, ring.fraction) == (D("150"), D("300"), Fraction(1, 2))
     assert str(ring.limit) == "300"
     assert str(ring.ratio) == "0.5"
     assert ring.state is m.RingState.WITHIN
     assert ring.reason is None
     assert ring.is_current
-    at_cap = m.daily_loss_ring(D("300"), D("0.03"), D("10000"), FRESH)
+    at_cap = m.daily_loss_ring(D("300"), D("0.03"), D("10000"), FRESH, source=LIVE)
     assert (at_cap.fraction, at_cap.state) == (Fraction(1), m.RingState.AT_OR_OVER)
-    assert m.daily_loss_ring(D("299.99"), D("0.03"), D("10000"), FRESH).state is (
+    assert m.daily_loss_ring(D("299.99"), D("0.03"), D("10000"), FRESH, source=LIVE).state is (
         m.RingState.WITHIN
     )
-    over = m.daily_loss_ring(D("450"), D("0.03"), D("10000"), FRESH)
+    over = m.daily_loss_ring(D("450"), D("0.03"), D("10000"), FRESH, source=LIVE)
     assert (over.fraction, over.state) == (Fraction(3, 2), m.RingState.AT_OR_OVER)
-    third = m.daily_loss_ring(D("100"), D("0.03"), D("10000"), FRESH)
+    third = m.daily_loss_ring(D("100"), D("0.03"), D("10000"), FRESH, source=LIVE)
     assert third.fraction == Fraction(1, 3)
     assert third.ratio == THIRD
     assert third.ratio == Context(prec=CALCULATION_PRECISION, rounding=ROUND_HALF_EVEN).divide(
@@ -257,16 +264,16 @@ def check_daily_loss_ring_goldens(m: ModuleType) -> None:
 
 def check_stale_ring_not_current(m: ModuleType) -> None:
     """A STALE or FUTURE input keeps its numbers, greyed, and is never current (law 6)."""
-    stale = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), STALE)
+    stale = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), STALE, source=LIVE)
     assert stale.state is m.RingState.WITHIN
     assert (stale.used, stale.limit) == (D("150"), D("300"))
     assert stale.age.status is AgeStatus.STALE
     assert not stale.is_current
-    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FUTURE).is_current
-    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), None).is_current
-    assert m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH).is_current
-    assert not m.fast_budget_ring(_budget(*USES), STALE).is_current
-    assert m.fast_budget_ring(_budget(*USES), FRESH).is_current
+    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FUTURE, source=LIVE).is_current
+    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), None, source=LIVE).is_current
+    assert m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH, source=LIVE).is_current
+    assert not m.fast_budget_ring(_budget(*USES), STALE, source=LIVE).is_current
+    assert m.fast_budget_ring(_budget(*USES), FRESH, source=LIVE).is_current
     assert not _figure(m, "1000", STALE).is_current
     assert _figure(m, "1000").is_current
 
@@ -274,25 +281,27 @@ def check_stale_ring_not_current(m: ModuleType) -> None:
 def check_unknown_ring_has_no_number(m: ModuleType) -> None:
     """A missing input is UNKNOWN with its reason, never 0, and never current."""
     unknown, gap = m.RingState.UNKNOWN, m.RingGap
-    missing = m.daily_loss_ring(None, D("0.03"), D("10000"), FRESH)
+    missing = m.daily_loss_ring(None, D("0.03"), D("10000"), FRESH, source=LIVE)
     assert missing.state is unknown
     assert missing.reason is gap.MISSING_INPUT
     assert (missing.used, missing.fraction, missing.ratio) == (None, None, None)
     assert missing.limit == D("300")
     assert not missing.is_current
-    no_base = m.daily_loss_ring(D("150"), D("0.03"), None, FRESH)
+    no_base = m.daily_loss_ring(D("150"), D("0.03"), None, FRESH, source=LIVE)
     assert (no_base.state, no_base.reason) == (unknown, gap.MISSING_INPUT)
     assert (no_base.used, no_base.limit, no_base.fraction) == (D("150"), None, None)
-    absent = m.daily_loss_ring(D("150"), None, D("10000"), FRESH)
+    absent = m.daily_loss_ring(D("150"), None, D("10000"), FRESH, source=LIVE)
     assert (absent.state, absent.reason, absent.limit) == (unknown, gap.ABSENT_LIMIT, None)
-    zero_equity = m.daily_loss_ring(D("150"), D("0.03"), D("0"), FRESH)
+    zero_equity = m.daily_loss_ring(D("150"), D("0.03"), D("0"), FRESH, source=LIVE)
     assert (zero_equity.state, zero_equity.reason) == (unknown, gap.ZERO_LIMIT)
     assert (zero_equity.limit, zero_equity.fraction) == (D("0"), None)
-    assert m.daily_loss_ring(D("0"), D("0"), D("10000"), FRESH).reason is gap.ZERO_LIMIT
-    no_book = m.open_risk_ring(None, D("0.06"), FRESH)
+    assert (
+        m.daily_loss_ring(D("0"), D("0"), D("10000"), FRESH, source=LIVE).reason is gap.ZERO_LIMIT
+    )
+    no_book = m.open_risk_ring(None, D("0.06"), FRESH, source=LIVE)
     assert (no_book.state, no_book.reason) == (unknown, gap.MISSING_INPUT)
     assert (no_book.used, no_book.limit) == (None, None)
-    no_budget = m.fast_budget_ring(None, FRESH)
+    no_budget = m.fast_budget_ring(None, FRESH, source=LIVE)
     for ring in (no_budget.loss, no_budget.trades):
         assert (ring.state, ring.reason, ring.used, ring.limit) == (
             unknown,
@@ -305,7 +314,7 @@ def check_unknown_ring_has_no_number(m: ModuleType) -> None:
 
 def check_unknown_stale_ring_not_current(m: ModuleType) -> None:
     """UNKNOWN and STALE together: two guards refuse it as current (lesson 46 below)."""
-    ring = m.daily_loss_ring(None, D("0.03"), D("10000"), STALE)
+    ring = m.daily_loss_ring(None, D("0.03"), D("10000"), STALE, source=LIVE)
     assert ring.state is m.RingState.UNKNOWN
     assert not ring.is_current
 
@@ -314,39 +323,51 @@ def check_ring_shape_refused(m: ModuleType) -> None:
     """A hand-built ring cannot disagree with its used and limit; inputs are refused when bad."""
     within, over = m.RingState.WITHIN, m.RingState.AT_OR_OVER
     with pytest.raises(ValueError, match="does not follow"):
-        m.LimitRing(D("300"), D("300"), Fraction(1), within, None, FRESH)
+        m.LimitRing(D("300"), D("300"), Fraction(1), within, None, FRESH, m.FigureSource.LIVE)
     with pytest.raises(ValueError, match="does not follow"):
-        m.LimitRing(None, D("300"), None, within, None, FRESH)
+        m.LimitRing(None, D("300"), None, within, None, FRESH, m.FigureSource.LIVE)
     with pytest.raises(ValueError, match="does not follow"):
-        m.LimitRing(D("0"), None, None, m.RingState.UNKNOWN, m.RingGap.ZERO_LIMIT, FRESH)
+        m.LimitRing(
+            D("0"),
+            None,
+            None,
+            m.RingState.UNKNOWN,
+            m.RingGap.ZERO_LIMIT,
+            FRESH,
+            m.FigureSource.LIVE,
+        )
     with pytest.raises(ValueError, match="must not be negative"):
-        m.daily_loss_ring(D("-1"), D("0.03"), D("10000"), FRESH)
+        m.daily_loss_ring(D("-1"), D("0.03"), D("10000"), FRESH, source=LIVE)
     with pytest.raises(TypeError, match="native AgeState"):
-        m.daily_loss_ring(D("1"), D("0.03"), D("10000"), 1_000)
+        m.daily_loss_ring(D("1"), D("0.03"), D("10000"), 1_000, source=LIVE)
     with pytest.raises(TypeError, match="native BookMetrics"):
-        m.open_risk_ring(_budget(*USES), D("0.06"), FRESH)
+        m.open_risk_ring(_budget(*USES), D("0.06"), FRESH, source=LIVE)
     with pytest.raises(TypeError, match="native FastBudget"):
-        m.fast_budget_ring(_metrics(), FRESH)
-    assert m.LimitRing(D("300"), D("300"), Fraction(1), over, None, FRESH).is_current
+        m.fast_budget_ring(_metrics(), FRESH, source=LIVE)
+    assert m.LimitRing(
+        D("300"), D("300"), Fraction(1), over, None, FRESH, m.FigureSource.LIVE
+    ).is_current
 
 
 def check_open_risk_ring_on_book_equity(m: ModuleType) -> None:
     """The open-risk limit is max_open_risk_fraction x metrics.equity, never day-start equity."""
     metrics = _metrics(equity="20000", open_risk="600")
-    ring = m.open_risk_ring(metrics, D("0.06"), FRESH)
+    ring = m.open_risk_ring(metrics, D("0.06"), FRESH, source=LIVE)
     assert (ring.used, ring.limit, ring.fraction) == (D("600"), D("1200"), Fraction(1, 2))
     assert ring.state is m.RingState.WITHIN
     assert Fraction(ring.limit) == Fraction(D("0.06")) * Fraction(metrics.equity)
     rings = m.home_rings(_ring_inputs(m, metrics=metrics, day_start="10000"))
     assert rings.open_risk == ring
-    assert rings.daily_loss == m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH)
-    assert rings.fast_budget == m.fast_budget_ring(_budget(*USES), FRESH)
+    assert rings.daily_loss == m.daily_loss_ring(
+        D("150"), D("0.03"), D("10000"), FRESH, source=LIVE
+    )
+    assert rings.fast_budget == m.fast_budget_ring(_budget(*USES), FRESH, source=LIVE)
 
 
 def check_fast_budget_rings(m: ModuleType) -> None:
     """day_loss_usd of loss_cap_usd and trades of max_trades; both AT_OR_OVER at the cap."""
     budget = _budget(*USES)
-    rings = m.fast_budget_ring(budget, FRESH)
+    rings = m.fast_budget_ring(budget, FRESH, source=LIVE)
     loss, trades = rings.loss, rings.trades
     assert (loss.used, loss.limit, loss.fraction) == (D("75"), D("200"), Fraction(3, 8))
     assert str(loss.limit) == "200"
@@ -354,10 +375,10 @@ def check_fast_budget_rings(m: ModuleType) -> None:
     assert (trades.used, trades.limit, trades.fraction) == (D(2), D(3), Fraction(2, 3))
     assert (loss.state, trades.state) == (m.RingState.WITHIN, m.RingState.WITHIN)
     full_use = FastUse(venue=VenueId.BINANCE, trades=3, day_loss_usd=D("200"))
-    full = m.fast_budget_ring(_budget(full_use), FRESH)
+    full = m.fast_budget_ring(_budget(full_use), FRESH, source=LIVE)
     assert (full.loss.fraction, full.trades.fraction) == (Fraction(1), Fraction(1))
     assert (full.loss.state, full.trades.state) == (m.RingState.AT_OR_OVER, m.RingState.AT_OR_OVER)
-    empty = m.fast_budget_ring(_budget(equity="0"), FRESH)
+    empty = m.fast_budget_ring(_budget(equity="0"), FRESH, source=LIVE)
     assert (empty.loss.state, empty.loss.reason) == (m.RingState.UNKNOWN, m.RingGap.ZERO_LIMIT)
     assert (empty.trades.used, empty.trades.state) == (D(0), m.RingState.WITHIN)
 
@@ -478,7 +499,7 @@ def check_million_card_goldens(m: ModuleType) -> None:
     """Equity, target, distance, growth, drawdown, risk, exposure and time in market, exact."""
     equity = _figure(m, "12500")
     metrics = _metrics(equity="12500", open_risk="250", gross="25000")
-    card = m.million_card(equity, metrics, FRESH, _million_inputs(m))
+    card = m.million_card(equity, metrics, FRESH, _million_inputs(m), book_source=LIVE)
     assert card.equity is equity
     assert card.target_usd == D("1000000")
     assert str(card.distance_usd) == "987500"
@@ -492,14 +513,21 @@ def check_million_card_goldens(m: ModuleType) -> None:
     assert str(card.time_in_market) == "0.25"
     assert card.is_current
     on_book = m.million_card(
-        equity, _metrics(equity="10000", open_risk="250"), FRESH, _million_inputs(m)
+        equity,
+        _metrics(equity="10000", open_risk="250"),
+        FRESH,
+        _million_inputs(m),
+        book_source=LIVE,
     )
     assert str(on_book.risk) == "0.025"
-    above_peak = m.million_card(equity, metrics, FRESH, _million_inputs(m, peak="12000"))
+    above_peak = m.million_card(
+        equity, metrics, FRESH, _million_inputs(m, peak="12000"), book_source=LIVE
+    )
     assert above_peak.drawdown == 0
     assert not m.million_card(
-        _figure(m, "12500", STALE), metrics, FRESH, _million_inputs(m)
+        _figure(m, "12500", STALE), metrics, FRESH, _million_inputs(m), book_source=LIVE
     ).is_current
+    assert card.book_source is m.FigureSource.LIVE
     with pytest.raises(ValueError, match="cannot exceed window_ms"):
         m.MillionInputs(
             start_equity_usd=D("1"), peak_equity_usd=D("1"), in_market_ms=2, window_ms=1
@@ -516,21 +544,23 @@ def check_benchmark_never_an_account_figure(m: ModuleType) -> None:
     rings = _rings(m)
     with pytest.raises(TypeError, match="must be an AccountFigure"):
         m.HomeCard(state=m.CardState.SHOWN, available=line, rings=rings)
-    card = m.million_card(_figure(m, "12500"), _metrics(), FRESH, _million_inputs(m))
+    card = m.million_card(
+        _figure(m, "12500"), _metrics(), FRESH, _million_inputs(m), book_source=LIVE
+    )
     with pytest.raises(TypeError, match="must be an AccountFigure"):
         m.HomeCard(state=m.CardState.SHOWN, today_net=card, rings=rings)
     with pytest.raises(TypeError, match="live equity figure"):
-        m.million_card(line, _metrics(), FRESH, _million_inputs(m))
+        m.million_card(line, _metrics(), FRESH, _million_inputs(m), book_source=LIVE)
 
 
 def check_unprotected_badge(m: ModuleType) -> None:
-    """The red badge counts MISSING; PENDING and UNKNOWN apart, never counted as protected."""
+    """PENDING, MISSING and UNKNOWN are kept apart and never counted as protected."""
     rows = _rows()
     badge = m.protection_badge(rows)
     assert (badge.verified, badge.pending, badge.missing, badge.unknown) == (1, 1, 2, 1)
     assert badge.total == len(rows) == 5
     assert badge.protected == 1
-    assert m.unprotected_count(rows) == 2
+    assert badge.unprotected == 4
     unknown_only = m.protection_badge([rows[4]])
     assert (unknown_only.protected, unknown_only.unknown, unknown_only.missing) == (0, 1, 0)
     pending_only = m.protection_badge([rows[1]])
@@ -548,6 +578,99 @@ def check_badge_takes_live_rows_only(m: ModuleType) -> None:
     object.__setattr__(smuggled, "mode", RiskBook.PAPER)
     with pytest.raises(ValueError, match="never shown as his money"):
         m.protection_badge([smuggled])
+
+
+def check_badge_matches_router_down_view(m: ModuleType) -> None:
+    """The red badge is FN28's worst case: every position that is not VERIFIED.
+
+    ``guard_view.RouterDownView.unprotected_count`` counts PENDING, MISSING and UNKNOWN, so the
+    Trading Center badge and the router-down page show the same number for the same rows.
+    """
+    rows = _rows()
+    badge = m.protection_badge(rows)
+    view = RouterDownView(rows, 50, "fixture-v1")
+    assert view.unprotected_count == 4
+    assert badge.total - badge.protected == view.unprotected_count
+    assert badge.unprotected == view.unprotected_count
+    assert m.unprotected_count(rows) == view.unprotected_count
+    failed_reads = (
+        _row("BTCUSDT", ProtectionState.UNKNOWN, (), "the protection read failed"),
+        _row("ETHUSDT", ProtectionState.UNKNOWN, (_stop(None),), "the protection read failed"),
+    )
+    failed_view = RouterDownView(failed_reads, 50, "fixture-v1")
+    assert m.unprotected_count(failed_reads) == failed_view.unprotected_count == 2
+    for row in rows:
+        single = RouterDownView((row,), 50, "fixture-v1")
+        assert m.unprotected_count((row,)) == single.unprotected_count
+    assert m.unprotected_count(rows[1:2]) == 1
+    assert m.unprotected_count(rows[:1]) == 0
+    assert m.unprotected_count(()) == RouterDownView((), 50, "fixture-v1").unprotected_count == 0
+
+
+def check_rings_refuse_a_paper_book(m: ModuleType) -> None:
+    """A PAPER (or any non-LIVE) day loss, book metrics or fast budget never fills a Home ring.
+
+    ``BookMetrics`` and ``FastBudget`` name no book, so each read carries its source and the
+    ring refuses every source but LIVE, through every builder, ``home_rings`` and by hand; a
+    missing read of a PAPER book is refused too, never shown as a LIVE dash.
+    """
+    metrics, budget = _metrics(), _budget(*USES)
+    live_inputs = _ring_inputs(m, metrics=metrics, day_start="10000")
+    others = [source for source in m.FigureSource if source is not m.FigureSource.LIVE]
+    assert {book.value for book in NOT_LIVE_BOOKS} == {"PAPER", "SIMULATION", "BACKTEST"}
+    assert len(others) == 7
+    for source in (*NOT_LIVE_BOOKS, *others):
+        with pytest.raises(ValueError, match="never shown as his money"):
+            m.open_risk_ring(metrics, D("0.06"), FRESH, source=source)
+        with pytest.raises(ValueError, match="never shown as his money"):
+            m.fast_budget_ring(budget, FRESH, source=source)
+        with pytest.raises(ValueError, match="never shown as his money"):
+            m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH, source=source)
+        with pytest.raises(ValueError, match="never shown as his money"):
+            m.open_risk_ring(None, D("0.06"), FRESH, source=source)
+        with pytest.raises(ValueError, match="never shown as his money"):
+            m.fast_budget_ring(None, FRESH, source=source)
+        for name in ("daily_source", "risk_source", "budget_source"):
+            tainted = replace(live_inputs, **{name: source})
+            with pytest.raises(ValueError, match="never shown as his money"):
+                m.home_rings(tainted)
+    for source in others:
+        with pytest.raises(ValueError, match="never shown as his money"):
+            m.LimitRing(
+                D("600"), D("1200"), Fraction(1, 2), m.RingState.WITHIN, None, FRESH, source
+            )
+    with pytest.raises(TypeError, match="names its FigureSource"):
+        m.LimitRing(D("600"), D("1200"), Fraction(1, 2), m.RingState.WITHIN, None, FRESH, LIVE)
+    live = m.open_risk_ring(metrics, D("0.06"), FRESH, source=LIVE)
+    assert live.source is m.FigureSource.LIVE
+    assert (live.used, live.limit) == (D("600"), D("1200"))
+    fast = m.fast_budget_ring(budget, FRESH, source=m.FigureSource.LIVE)
+    assert (fast.loss.source, fast.trades.source) == (m.FigureSource.LIVE, m.FigureSource.LIVE)
+    rings = m.home_rings(live_inputs)
+    assert rings.open_risk.source is rings.daily_loss.source is m.FigureSource.LIVE
+
+
+def check_million_card_refuses_a_paper_book(m: ModuleType) -> None:
+    """A PAPER (or any non-LIVE) book's metrics and bases never fill the million card."""
+    equity = _figure(m, "12500")
+    metrics = _metrics(equity="12500", open_risk="250", gross="25000")
+    inputs = _million_inputs(m)
+    others = [source for source in m.FigureSource if source is not m.FigureSource.LIVE]
+    for source in (*NOT_LIVE_BOOKS, *others):
+        with pytest.raises(ValueError, match="never shown as his money"):
+            m.million_card(equity, metrics, FRESH, inputs, book_source=source)
+    card = m.million_card(equity, metrics, FRESH, inputs, book_source=LIVE)
+    assert card.book_source is m.FigureSource.LIVE
+    assert (str(card.risk), str(card.exposure)) == ("0.02", "2")
+    shown = {field.name: getattr(card, field.name) for field in fields(m.MillionCard)}
+    for source in others:
+        tainted = {**shown, "book_source": source}
+        with pytest.raises(ValueError, match="never shown as his money"):
+            m.MillionCard(**tainted)
+    a_book_not_a_source = {**shown, "book_source": LIVE}
+    with pytest.raises(TypeError, match="FigureSource of its book"):
+        m.MillionCard(**a_book_not_a_source)
+    assert m.MillionCard(**shown) == card
 
 
 CHECKS: tuple[Check, ...] = (
@@ -568,6 +691,9 @@ CHECKS: tuple[Check, ...] = (
     check_benchmark_never_an_account_figure,
     check_unprotected_badge,
     check_badge_takes_live_rows_only,
+    check_badge_matches_router_down_view,
+    check_rings_refuse_a_paper_book,
+    check_million_card_refuses_a_paper_book,
 )
 
 # --- the faults -----------------------------------------------------------------------------------
@@ -575,13 +701,37 @@ CHECKS: tuple[Check, ...] = (
 UNKNOWN_CLAUSE: Change = ("self.state is not RingState.UNKNOWN and ", "")
 AGE_CLAUSE: Change = (" and self.age.is_current", "")
 DAY_START_OPEN_RISK: Change = (
-    "open_risk=open_risk_ring(inputs.metrics, inputs.max_open_risk_fraction, inputs.risk_age),",
     (
-        "open_risk=daily_loss_ring(None if inputs.metrics is None else inputs.metrics.open_risk, "
-        "inputs.max_open_risk_fraction, inputs.day_start_equity_usd, inputs.risk_age),"
+        "    risk = open_risk_ring(\n"
+        "        inputs.metrics, inputs.max_open_risk_fraction, inputs.risk_age,"
+        " source=inputs.risk_source\n"
+        "    )\n"
+    ),
+    (
+        "    risk = daily_loss_ring(\n"
+        "        None if inputs.metrics is None else inputs.metrics.open_risk,\n"
+        "        inputs.max_open_risk_fraction,\n"
+        "        inputs.day_start_equity_usd,\n"
+        "        inputs.risk_age,\n"
+        "        source=inputs.risk_source,\n"
+        "    )\n"
     ),
 )
 SHAPE_GUARD = "        if (self.state, self.reason, self.fraction) not in _shapes(used, limit):\n"
+RING_ADMISSION: Change = (
+    (
+        "        if account_source(self.source) is not self.source:\n"
+        '            raise TypeError("a ring names its FigureSource")\n'
+    ),
+    (
+        "        if type(self.source) is not FigureSource:\n"
+        '            raise TypeError("a ring names its FigureSource")\n'
+    ),
+)
+MILLION_ADMISSION: Change = (
+    "        if account_source(self.book_source) is not self.book_source:\n",
+    "        if type(self.book_source) is not FigureSource:\n",
+)
 
 FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
     (
@@ -625,8 +775,8 @@ FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
         check_limit_names_follow_risk_limits,
         (
             (
-                "    metrics: BookMetrics | None, max_open_risk_fraction: Decimal | None,",
-                "    metrics: BookMetrics | None, open_risk_fraction: Decimal | None,",
+                "    max_open_risk_fraction: Decimal | None,\n",
+                "    open_risk_fraction: Decimal | None,\n",
             ),
         ),
     ),
@@ -703,6 +853,26 @@ FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
         check_badge_takes_live_rows_only,
         (("        account_source(row.mode)\n", ""),),
     ),
+    (
+        "the red badge counts MISSING only",
+        check_badge_matches_router_down_view,
+        (
+            (
+                "        return self.pending + self.missing + self.unknown\n",
+                "        return self.missing\n",
+            ),
+        ),
+    ),
+    (
+        "a PAPER book's metrics reach a Home ring",
+        check_rings_refuse_a_paper_book,
+        (RING_ADMISSION,),
+    ),
+    (
+        "a PAPER book's metrics reach the million card",
+        check_million_card_refuses_a_paper_book,
+        (MILLION_ADMISSION,),
+    ),
 )
 
 EXTRA_FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
@@ -714,6 +884,56 @@ EXTRA_FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
             (
                 "            if value is not None and type(value) is not AccountFigure:\n",
                 "            if False:\n",
+            ),
+        ),
+    ),
+    (
+        "the badge function counts MISSING only",
+        check_badge_matches_router_down_view,
+        (
+            (
+                "    return protection_badge(views).unprotected\n",
+                "    return protection_badge(views).missing\n",
+            ),
+        ),
+    ),
+    (
+        "a PAPER BookMetrics is relabelled LIVE in the open-risk ring",
+        check_rings_refuse_a_paper_book,
+        (
+            (
+                "    book = _source_of(source)\n    if metrics is None:\n",
+                "    book = FigureSource.LIVE\n    if metrics is None:\n",
+            ),
+        ),
+    ),
+    (
+        "a PAPER FastBudget is relabelled LIVE in the fast ring",
+        check_rings_refuse_a_paper_book,
+        (
+            (
+                "    book = _source_of(source)\n    checked = _age(age)\n",
+                "    book = FigureSource.LIVE\n    checked = _age(age)\n",
+            ),
+        ),
+    ),
+    (
+        "a PAPER day ledger is relabelled LIVE in the daily-loss ring",
+        check_rings_refuse_a_paper_book,
+        (
+            (
+                "    book = _source_of(source)\n    return _fraction_ring(used_usd,",
+                "    book = FigureSource.LIVE\n    return _fraction_ring(used_usd,",
+            ),
+        ),
+    ),
+    (
+        "a PAPER book is relabelled LIVE in the million card",
+        check_million_card_refuses_a_paper_book,
+        (
+            (
+                "    source = _source_of(book_source)\n",
+                "    source = FigureSource.LIVE\n",
             ),
         ),
     ),

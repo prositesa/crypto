@@ -15,6 +15,8 @@ sample at the same rate; nothing draws a random number.
 PLAN AMENDMENT 2026-10-15 ("each brain learns from its own mistakes"): the review records which
 brains voiced the decision (``voiced_by``: role, provider and model, copied by code from the
 trade's own TrainingExample.brains), so a brain's own wrong calls can reach its own SelfReview.
+merge_review and revalidate_review take that TrainingExample itself and refuse one whose
+TradeIdentity is not the reviewed job's selected identity, so another trade's voicers never do.
 
 Selection fails closed: PLAN 4.1 runs the C1 autopsy and the LR-11 loss class (LE4) before the AI
 pass, so a loss or an unknown result that arrives without its loss class is refused, never
@@ -30,12 +32,13 @@ TRADE_REVIEWER is a Phase 9 routing question, so no eligibility rule and no defa
 set here.
 
 Every model-validator rule of the code verdict, skip, pass 1, job and review records, every pass 2
-check, the pass 1 checks of record_pass1 and the example check of revalidate_review is one named
-``_guard_*`` function, so a test can remove exactly one rule and show that its own row turns from
-REFUSED to ACCEPTED (lesson 81). The other checks stay inline and have their own refusal tests:
-the selection reason recompute, the AI text and cause rules, the stage preconditions of
-start_autopsy, record_pass1, admit_pass2 and merge_review, and the review's reviewer kind (the
-provider guard refuses a CODE or HUMAN reviewer too, because Proposer gives it no provider).
+check, the pass 1 checks of record_pass1 and the example checks of merge_review and
+revalidate_review is one named ``_guard_*`` function, so a test can remove exactly one rule and
+show that its own row turns from REFUSED to ACCEPTED (lesson 81). The other checks stay inline
+and have their own refusal tests: the selection reason recompute, the AI text and cause rules, the
+stage preconditions of start_autopsy, record_pass1, admit_pass2 and merge_review, and the review's
+reviewer kind (the provider guard refuses a CODE or HUMAN reviewer too, because Proposer gives it
+no provider).
 
 Records are DATA. They publish, persist and authenticate nothing; an AI text never sets a gate
 statistic, a prior, a cause the code measured as clean, a loss class or a voicer.
@@ -769,8 +772,9 @@ class AutopsyReview(LabModel):
     Revalidating a stored row revalidates its job (granted per-provider budget, pass 1 stored on
     that provider before pass 2) and rechecks that the hashes, the code verdict, the trade and the
     reviewer's provider are that job's, and that the merged claims are merge_claims of its own
-    code and AI. ``voiced_by`` names the brains that voiced the decision; revalidate_review checks
-    it against the trade's TrainingExample.brains.
+    code and AI. ``voiced_by`` names the brains that voiced the decision; merge_review copies it
+    from the reviewed trade's own TrainingExample and revalidate_review rechecks it beside that
+    example, whose identity must be the job's selected trade identity.
     """
 
     trade_id: Ref
@@ -853,6 +857,13 @@ def _guard_review_voiced_by_roles_once(review: AutopsyReview) -> None:
         raise ValueError("each role voiced the decision once")
 
 
+def _guard_review_example_of_trade(review: AutopsyReview, example: TrainingExample) -> None:
+    """The example is the reviewed trade's own: its whole TradeIdentity is the job's selection's,
+    so another trade's voicers never reach this trade's review (PLAN AMENDMENT 2026-10-15)."""
+    if example.identity != review.job.selection.identity:
+        raise ValueError("the training example belongs to the reviewed trade")
+
+
 def _guard_review_voiced_by_example(review: AutopsyReview, example: tuple[Voicer, ...]) -> None:
     if review.voiced_by != example:
         raise ValueError("voiced_by is exactly the brains of the trade's own training example")
@@ -862,18 +873,23 @@ def merge_review(
     job: AutopsyJob,
     ai: AiVerdict,
     reviewer: Proposer,
-    brains: tuple[RoleBrainRecord, ...],
+    example: TrainingExample,
 ) -> AutopsyReview:
-    """The review of an admitted job; ``brains`` is the trade's own TrainingExample.brains."""
+    """The review of an admitted job; ``example`` is the reviewed trade's own TrainingExample.
+
+    ``voiced_by`` is copied by code from ``example.brains``, and the example's identity must be
+    the job's selected trade identity, so a foreign trade's brains are refused.
+    """
     current = AutopsyJob.model_validate(job)
     who = Proposer.model_validate(reviewer)
+    trained = TrainingExample.model_validate(example)
     if (
         current.stage is not AutopsyStage.PASS2_ADMITTED
         or current.pass1 is None
         or current.pass2 is None
     ):
         raise AutopsyOrderError("a review merges only after pass 2 was admitted")
-    return AutopsyReview(
+    review = AutopsyReview(
         trade_id=current.selection.identity.trade_id,
         job=current,
         pass1_hash=current.pass1.digest(),
@@ -882,17 +898,21 @@ def merge_review(
         code=current.pass2.code,
         ai=ai,
         merged=merge_claims(current.pass2.code, ai),
-        voiced_by=voicers_of(brains),
+        voiced_by=voicers_of(trained.brains),
     )
+    _guard_review_example_of_trade(review, trained)
+    return review
 
 
-def revalidate_review(review: AutopsyReview, brains: tuple[RoleBrainRecord, ...]) -> AutopsyReview:
-    """A stored review read back beside its trade's TrainingExample.brains.
+def revalidate_review(review: AutopsyReview, example: TrainingExample) -> AutopsyReview:
+    """A stored review read back beside its trade's TrainingExample.
 
-    The model guards re-prove the job, passes, provider and merge; this adds that ``voiced_by``
+    The model guards re-prove the job, passes, provider and merge; this adds that the example is
+    the reviewed trade's own (its identity is the job's selected identity) and that ``voiced_by``
     names exactly that example's brains, so no wrong call reaches another brain's SelfReview.
-    Binding the example to the trade (TrainingExample.identity) is the persisting owner's duty.
     """
     stored = AutopsyReview.model_validate(review)
-    _guard_review_voiced_by_example(stored, voicers_of(brains))
+    trained = TrainingExample.model_validate(example)
+    _guard_review_example_of_trade(stored, trained)
+    _guard_review_voiced_by_example(stored, voicers_of(trained.brains))
     return stored

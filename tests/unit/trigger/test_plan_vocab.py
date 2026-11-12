@@ -5,6 +5,10 @@ every refusal of the validator is a value with a code, and each code is reached 
 (T-SEQ-11: free text and an unknown kind are refused). The plan id is recomputed here from
 hand-written canonical bytes, the standard library's base32 and the Crockford letter map, never
 from the code under test. The B2 migration is fed real ``brain_outputs.Trigger`` models.
+
+OP6-R part 1 (PLAN amendment LR-10 items 5 (b) and 8 (a)): V6 LIQ_FLOW takes GE only and never
+stands in an INVALIDATION; the re-pinned kind table differs from lane E's (kept as test data in
+``data/kind_table_lane_e.json``) in the V6 row alone; a ref-less S1 is refused in every block.
 """
 
 import base64
@@ -12,12 +16,13 @@ import hashlib
 import json
 from dataclasses import replace
 from decimal import Decimal
+from pathlib import Path
 from typing import Final
 
 import pytest
 
 from tests.unit.trigger.oracles import fraction_eval as oracle
-from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, pred, spec
+from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, ocross, oplan, pred, spec
 from trader_domain.brain_outputs import (
     BtcState,
     CrossConfirm,
@@ -85,7 +90,12 @@ GRADE_OF_ORACLE: Final = {
     "SAMPLE": DataGrade.SAMPLE,
     "SCAN": DataGrade.SCAN,
 }
-KIND_TABLE_SHA256: Final = "53a73559ba3e42158fbdfad2a9080ac2211cbda2625ef6ca2f172112b0b3a31a"
+KIND_TABLE_SHA256: Final = "d37197969522347c8f06b93209ef84a34d4f6e10ba93b236d030cf467eddbe29"
+LANE_E_TABLE_SHA256: Final = "53a73559ba3e42158fbdfad2a9080ac2211cbda2625ef6ca2f172112b0b3a31a"
+"""The digest pinned by lane E (PR24), before the lead readings of 2026-10-29."""
+LANE_E_TABLE_PATH: Final = Path(__file__).resolve().parent / "data" / "kind_table_lane_e.json"
+OPS_COLUMN: Final = 4
+BLOCKS_COLUMN: Final = 11
 
 
 def _kind_table() -> list[list[object]]:
@@ -126,10 +136,32 @@ def test_the_34_kinds_are_the_oracles_in_order_with_codes_groups_and_grades() ->
         ), kind
 
 
+def _table_digest(table: list[list[object]]) -> str:
+    return hashlib.sha256(json.dumps(table, separators=(",", ":")).encode()).hexdigest()
+
+
 def test_the_kind_table_is_pinned_append_only() -> None:
     """Any change of a kind's rule changes this digest; a new kind appends a row."""
-    digest = hashlib.sha256(json.dumps(_kind_table(), separators=(",", ":")).encode()).hexdigest()
-    assert digest == KIND_TABLE_SHA256
+    assert _table_digest(_kind_table()) == KIND_TABLE_SHA256
+
+
+def test_the_repinned_kind_table_differs_from_lane_es_in_the_v6_row_alone() -> None:
+    """LR-10 item 8 (a): the re-pin cannot absorb another row. The previous table is test data
+    (its own digest is lane E's pin); in this slice only V6 changed: its ops and its blocks."""
+    previous: list[list[object]] = json.loads(LANE_E_TABLE_PATH.read_text(encoding="utf-8"))
+    assert _table_digest(previous) == LANE_E_TABLE_SHA256
+    current = _kind_table()
+    assert [row[0] for row in current] == [row[0] for row in previous]
+    changed = {
+        str(new[0]): (old, new) for old, new in zip(previous, current, strict=True) if old != new
+    }
+    assert set(changed) == {"LIQ_FLOW"}
+    old, new = changed["LIQ_FLOW"]
+    columns = [i for i, (a, b) in enumerate(zip(old, new, strict=True)) if a != b]
+    assert columns == [OPS_COLUMN, BLOCKS_COLUMN]
+    assert (old[OPS_COLUMN], new[OPS_COLUMN]) == (["GE", "LE"], ["GE"])
+    assert old[BLOCKS_COLUMN] == ["arm", "invalidation", "trigger.all", "trigger.any"]
+    assert new[BLOCKS_COLUMN] == ["arm", "trigger.all", "trigger.any"]
 
 
 def test_the_record_enumerations_are_plan_6_6s() -> None:
@@ -471,6 +503,67 @@ def test_a_malformed_predicate_is_refused_with_its_code(
     faults = validate_predicate(predicate, block, "p")  # type: ignore[arg-type]
     assert code in {fault.code for fault in faults}, faults
     assert all(fault.where == "p" for fault in faults)
+
+
+def _fault_codes(predicate: Predicate, block: Block) -> set[FaultCode]:
+    return {fault.code for fault in validate_predicate(predicate, block, "p")}
+
+
+@pytest.mark.parametrize("block", [Block.ARM, Block.ALL, Block.INVALIDATION])
+@pytest.mark.parametrize("value", ["1", "0"])
+def test_s1_without_a_ref_is_refused_in_every_block(block: Block, value: str) -> None:
+    """LR-10 item 8 (a) (LR-7 item 3): a ref-less BTC_SHOCK would be ambiguous."""
+    assert _fault_codes(pred(K.BTC_SHOCK, IS, value, U.STATE), block) == {FaultCode.REF_REQUIRED}
+
+
+V6_GE: Final = pred(K.LIQ_FLOW, GE, "1000000", U.USD)
+V6_LE: Final = pred(K.LIQ_FLOW, LE, "1000000", U.USD)
+
+
+def test_v6_is_a_lower_bound_ge_only_in_arm_and_trigger() -> None:
+    """LR-10 item 5 (b): V6 LE can never be TRUE (OP_NOT_FOR_KIND); V6 in an INVALIDATION is
+    refused with either op (GE would suspend below the level, LE never kills)."""
+    assert KIND_RULES[K.LIQ_FLOW].ops == {GE}
+    assert KIND_RULES[K.LIQ_FLOW].blocks == {Block.ARM, Block.ALL, Block.ANY}
+    for block in (Block.ARM, Block.ALL, Block.ANY):
+        assert _fault_codes(V6_GE, block) == set(), block
+        assert _fault_codes(V6_LE, block) == {FaultCode.OP_NOT_FOR_KIND}, block
+    assert _fault_codes(V6_GE, Block.INVALIDATION) == {FaultCode.KIND_NOT_IN_BLOCK}
+    assert _fault_codes(V6_LE, Block.INVALIDATION) == {FaultCode.OP_NOT_FOR_KIND}
+    windowed = pred(K.LIQ_FLOW, GE, "1000000", U.USD, window_s=60)
+    assert _fault_codes(windowed, Block.INVALIDATION) == {FaultCode.KIND_NOT_IN_BLOCK}
+
+
+def test_v5_keeps_both_operators_in_every_block() -> None:
+    """V5 follows the lower-bound rule at evaluation (it may be published exact), not here."""
+    for block in Block:
+        for op in (GE, LE):
+            assert _fault_codes(pred(K.DEPTH, op, "50000", U.USD), block) == set(), (block, op)
+
+
+def test_the_probe_plan_with_an_invalidation_on_v6_is_refused_at_admission() -> None:
+    """LR-10 item 5 (a): on main a plan whose INVALIDATION was V6 LIQ_FLOW GE 1,000,000 USD
+    fired while the sample read 400,000. The plan is no longer admitted, by the product or by
+    the oracle; the same V6 in the TRIGGER beside a cross is."""
+    probe = admit_plan(spec((cross_up("2010"),), invalidation=(V6_GE,)))
+    assert isinstance(probe, PlanRefusal)
+    assert [(fault.code, fault.where) for fault in probe.faults] == [
+        (FaultCode.KIND_NOT_IN_BLOCK, "invalidation[0]")
+    ]
+    under = admit_plan(spec((cross_up("2010"),), invalidation=(V6_LE,)))
+    assert isinstance(under, PlanRefusal)
+    assert under.codes == {FaultCode.OP_NOT_FOR_KIND}
+    assert isinstance(admit_plan(spec((cross_up("2010"), V6_GE))), AdmittedPlan)
+    flow = oracle.Pred("LIQ_FLOW", "GE", "1000000", "USD")
+    assert oracle.validate_plan(oplan("ok", (ocross("2010"), flow))) == []
+    refused = oracle.validate_plan(oplan("probe", (ocross("2010"),), inv=(flow,)))
+    assert refused == ["LIQ_FLOW is a lower bound: usable in ARM and TRIGGER only"]
+    le = oracle.Pred("LIQ_FLOW", "LE", "1000000", "USD")
+    for where in ("trigger.all[1]", "invalidation[0]", "arm[0]"):
+        assert oracle.validate_predicate(le, where) == [
+            f"{where}: LIQ_FLOW is a lower bound and takes GE only"
+        ]
+    assert oracle.validate_predicate(flow, "arm[0]") == []
 
 
 def test_a_negative_sigma_threshold_is_bounded_by_its_magnitude() -> None:

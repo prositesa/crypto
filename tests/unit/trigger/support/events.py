@@ -83,8 +83,11 @@ class Stream:
         self.events.append(row)
         return self
 
-    def fact(self, e: int, name: str, value: str, *, symbol: str = SYMBOL) -> "Stream":
-        row = oracle.Event(self._next(), "fact", e, e, symbol, name=name, value=value)
+    def fact(
+        self, e: int, name: str, value: str, *, symbol: str = SYMBOL, exact: bool = False
+    ) -> "Stream":
+        """A numeric fact; ``exact`` marks a DEPTH value that is not a lower bound."""
+        row = oracle.Event(self._next(), "fact", e, e, symbol, name=name, value=value, exact=exact)
         self.events.append(row)
         return self
 

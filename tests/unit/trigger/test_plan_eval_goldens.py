@@ -17,6 +17,12 @@ host clock (``SystemClock``) raises (L10).
   timeframe or liquidity verdict, a stale bar series, a fact in another unit.
 G-T10 (the Phase 3 weekend.json.gz through the real Replay) needs the core's TriggerEngine wiring
 (task OP11) and is not part of lane E.
+
+OP6-R part 1 (PLAN amendment LR-7 items 1 and 4 with LR-10), each on both evaluators: the C5
+coverage end (an INVALIDATION on C5 past it SUSPENDs), a V5 DEPTH lower bound in an INVALIDATION
+(LE suspends when the bound is at or below the level and lets the plan live above it; an exact
+DEPTH is a level) and the pre-activation probe (an observation at or before the activation that
+arrives after the first evaluation moves the side and is never a cross).
 """
 
 import json
@@ -434,8 +440,112 @@ def test_g_t06_a_time_window_with_start_inclusive_and_end_exclusive(
 def test_c5_event_window_end_is_exclusive(end: int, fires: bool) -> None:
     plan = oplan("g06e", (ocross("2010"), oracle.Pred("EVENT_WINDOW", "IS", "0", "STATE")))
     s = Stream().guards().trade(T0 + 1_000, "2000").trade(T0 + 5_000, "2011")
-    world = World(event_windows=((T0, end),))
+    world = World(event_windows=((T0, end),), covered_until_ms=T0 + 3_600_000)
     check([plan], s.events, {"g06e": ["FIRE"] if fires else []}, world)
+
+
+@pytest.mark.parametrize(
+    ("covered", "fires"),
+    [(T0 + 3_600_000, True), (T0 + 5_001, True), (T0 + 5_000, False), (None, False)],
+    ids=["an hour ahead", "one ms ahead", "ends at the cross", "no coverage"],
+)
+def test_c5_outside_fires_only_inside_the_calendars_coverage(
+    covered: int | None, fires: bool
+) -> None:
+    """LR-10 item 7: an empty calendar IS outside every window while it is covered; at the
+    coverage end, and with no coverage at all, the TRIGGER is UNKNOWN and never fires."""
+    plan = oplan("c5cov", (ocross("2010"), oracle.Pred("EVENT_WINDOW", "IS", "0", "STATE")))
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(T0 + 5_000, "2011")
+    world = World(event_windows=(), covered_until_ms=covered)
+    check([plan], s.events, {"c5cov": ["FIRE"] if fires else []}, world)
+
+
+def test_an_invalidation_on_c5_past_the_coverage_suspends() -> None:
+    """LR-10 item 7: C5 IS 1 in an INVALIDATION is FALSE inside the coverage (the plan lives and
+    fires) and UNKNOWN from its end on (SUSPEND at every evaluation, no fire)."""
+    inside = oracle.Pred("EVENT_WINDOW", "IS", "1", "STATE")
+    plan = oplan("c5inv", (ocross("2010"),), inv=(inside,), activated=T0 + 500)
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(T0 + 5_000, "2011")
+    covered = World(event_windows=(), covered_until_ms=T0 + 5_001)
+    check([plan], s.events, {"c5inv": ["FIRE"]}, covered)
+    past = World(event_windows=(), covered_until_ms=T0 + 5_000)
+    check([plan], s.events, {"c5inv": ["SUSPEND"]}, past)
+    check([plan], s.events, {"c5inv": ["SUSPEND", "SUSPEND"]}, World())
+    window = World(event_windows=((T0 + 4_000, T0 + 6_000),), covered_until_ms=T0 + 3_600_000)
+    check([plan], s.events, {"c5inv": ["INVALIDATE"]}, window)
+
+
+@pytest.mark.parametrize(
+    ("op", "bound", "exact", "expected"),
+    [
+        ("LE", "399999", False, ["SUSPEND", "SUSPEND"]),
+        ("LE", "400000", False, ["SUSPEND", "SUSPEND"]),
+        ("LE", "400001", False, ["FIRE"]),
+        ("GE", "399999", False, ["SUSPEND", "SUSPEND"]),
+        ("GE", "400000", False, ["INVALIDATE"]),
+        ("LE", "399999", True, ["INVALIDATE"]),
+        ("LE", "400000", True, ["INVALIDATE"]),
+        ("LE", "400001", True, ["FIRE"]),
+        ("GE", "399999", True, ["FIRE"]),
+        ("GE", "400000", True, ["INVALIDATE"]),
+    ],
+)
+def test_a_depth_invalidation_follows_the_lower_bound_rule_unless_the_depth_is_exact(
+    op: str, bound: str, exact: bool, expected: list[str]
+) -> None:
+    """LR-10 item 5 (a) and (c): a non-exact V5 INVALIDATION LE x suspends when b <= x (the true
+    depth may be anything from b up) and lets the plan live when b > x; GE x kills when b >= x
+    and suspends below. An exact V5 is a level: TRUE kills, FALSE lets the plan live."""
+    depth = oracle.Pred("DEPTH", op, "400000", "USD")
+    plan = oplan("lb", (ocross("2010"),), inv=(depth,), activated=T0 + 600)
+    s = Stream().guards().fact(T0 + 500, "DEPTH", bound, exact=exact)
+    s.trade(T0 + 1_000, "2000").trade(T0 + 1_200, "2011")
+    check([plan], s.events, {"lb": expected})
+
+
+def test_a_liq_flow_below_its_level_in_the_trigger_never_fires() -> None:
+    """LR-10 item 5 (a): V6 GE x is UNKNOWN below the level (never a FALSE the edge could start
+    from) and TRUE from it up, so the plan fires only on a cross with the sample at the level."""
+    flow = oracle.Pred("LIQ_FLOW", "GE", "1000000", "USD")
+    plan = oplan("v6", (ocross("2010"), flow), activated=T0 + 600)
+    for sample, expected in (("400000", []), ("999999", []), ("1000000", ["FIRE"])):
+        s = Stream().guards().fact(T0 + 500, "LIQ_FLOW", sample)
+        s.trade(T0 + 1_000, "2000").trade(T0 + 1_200, "2011")
+        check([plan], s.events, {"v6": expected})
+
+
+def _pre_activation_probe() -> Stream:
+    """LR-10 item 6 (b): activation at T0 + 1 s; a trade at T0 + 0.5 s (2000, below the level);
+    a tick at T0 + 1.5 s (the first evaluation); a trade with E = T0 + 0.9 s at 2011 that
+    arrives only now; a trade at T0 + 2 s at 2012."""
+    s = Stream().guards().trade(T0 + 500, "2000").tick(T0 + 1_500)
+    return s.trade(T0 + 900, "2011").trade(T0 + 2_000, "2012")
+
+
+def test_golden_pre_activation_probe_an_observation_before_activation_is_never_a_cross() -> None:
+    """The price was already beyond 2010 at the activation (the T0 + 0.9 s trade), only the
+    evaluator learnt it late: nothing crossed after the activation, so CROSS_UP 2010 never
+    FIREs. The late observation still moved the side: the next real cross fires."""
+    plan = oplan("probe", (ocross("2010"),), activated=T0 + 1_000)
+    probe = _pre_activation_probe()
+    both = check([plan], probe.events, {"probe": []})
+    assert both.oracle_rows == []
+    assert both.product_rows == []
+    probe.trade(T0 + 3_000, "2005").trade(T0 + 4_000, "2012")
+    later = check([plan], probe.events, {"probe": ["FIRE"]})
+    assert later.product_rows[0][0] == probe.events[-1].seq
+
+
+def test_the_pre_activation_probes_late_trade_sets_the_side_without_a_cross_down_either() -> None:
+    """The mirror: CROSS_DOWN 2010 with the side above at activation as first known (2011), a
+    late pre-activation trade below it (2000), then trades below: nothing crossed after the
+    activation."""
+    plan = oplan("probed", (ocross("2010", "CROSS_DOWN"),), side="SHORT", activated=T0 + 1_000)
+    s = Stream().guards().trade(T0 + 500, "2011").tick(T0 + 1_500)
+    s.trade(T0 + 900, "2000").trade(T0 + 2_000, "1999")
+    check([plan], s.events, {"probed": []})
+    s.trade(T0 + 3_000, "2015").trade(T0 + 4_000, "2001")
+    check([plan], s.events, {"probed": ["FIRE"]})
 
 
 @pytest.mark.parametrize(

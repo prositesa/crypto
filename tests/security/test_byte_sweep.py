@@ -35,7 +35,11 @@ from trader.obs.byte_sweep import (
     sweep_tree,
 )
 
-VALUES = tuple(value for _, value in sinks.CANARIES)
+# Text canaries beyond ASCII, not in test_secret_sinks: json.dumps writes them with \uXXXX
+# escapes (the key sign as a surrogate pair); the quoted one is escaped without them as well.
+NON_ASCII = "canary-cl\u00e9-\u5bc6\u94a5-\U0001f511"
+NON_ASCII_QUOTED = 'note "cl\u00e9" \u5bc6\u94a5 \U0001f511'
+VALUES = (*(value for _, value in sinks.CANARIES), NON_ASCII, NON_ASCII_QUOTED)
 E = SweepEncoding
 
 # What each canary decodes to, written out by hand from the constants of test_secret_sinks.
@@ -63,7 +67,20 @@ DECODED: dict[str, dict[CanaryForm, bytes]] = {
     _ESCAPED_RSA_PEM: {CanaryForm.PEM_DECODED: _RSA_BODY},
     sinks._SSH: {CanaryForm.PEM_DECODED: _RAW},
 }
-TEXT_ENCODINGS = frozenset({E.UTF8, E.UTF16_LE, E.UTF16_BE})
+JSON_ENCODINGS = frozenset({E.JSON_ASCII, E.JSON_UTF8})
+TEXT_ENCODINGS = frozenset({E.UTF8, E.UTF16_LE, E.UTF16_BE, *JSON_ENCODINGS})
+# The canaries whose JSON string body differs from their text, by spelling, written out by hand:
+# line breaks, a backslash, quotes or (with ensure_ascii only) non-ASCII characters. Every other
+# canary is left as it is by json.dumps and has no JSON label.
+JSON_ESCAPED: dict[str, frozenset[SweepEncoding]] = {
+    sinks._PEM: JSON_ENCODINGS,
+    sinks._RSA_PEM: JSON_ENCODINGS,
+    sinks._PKCS8_PEM: JSON_ENCODINGS,
+    _ESCAPED_RSA_PEM: JSON_ENCODINGS,
+    sinks._SSH: JSON_ENCODINGS,
+    NON_ASCII: frozenset({E.JSON_ASCII}),
+    NON_ASCII_QUOTED: JSON_ENCODINGS,
+}
 _NEIGHBOUR = bytes([255]) * 5
 
 
@@ -80,6 +97,18 @@ def _lower_percent(raw: bytes) -> bytes:
     return re.sub(r"%[0-9A-F]{2}", lambda found: found.group().lower(), quote(raw, safe="")).encode(
         "ascii"
     )
+
+
+_NOTE_OPEN = '{"note": "'
+_NOTE_CLOSE = '"}'
+
+
+def _json_note_body(raw: bytes, *, ensure_ascii: bool) -> tuple[bytes, int]:
+    """The text's string body as json.dumps writes it inside an object, cut out of the object."""
+    document = json.dumps({"note": raw.decode("utf-8")}, ensure_ascii=ensure_ascii)
+    assert document.startswith(_NOTE_OPEN)
+    assert document.endswith(_NOTE_CLOSE)
+    return document[len(_NOTE_OPEN) : -len(_NOTE_CLOSE)].encode("utf-8"), 0
 
 
 # encoding -> (plant, offset of the needle inside the plant), by an independent producer.
@@ -102,6 +131,8 @@ PRODUCERS: dict[SweepEncoding, Callable[[bytes], tuple[bytes, int]]] = {
     E.BASE64URL_ALIGN2: lambda raw: _in_larger_base64(raw, 2, base64.urlsafe_b64encode),
     E.PERCENT_UPPER: lambda raw: (quote(raw, safe="").encode("ascii"), 0),
     E.PERCENT_LOWER: lambda raw: (_lower_percent(raw), 0),
+    E.JSON_ASCII: lambda raw: _json_note_body(raw, ensure_ascii=True),
+    E.JSON_UTF8: lambda raw: _json_note_body(raw, ensure_ascii=False),
 }
 
 
@@ -132,6 +163,9 @@ def _plants(value: str) -> list[Plant]:
             if encoding is E.RAW if form is CanaryForm.VALUE else encoding in TEXT_ENCODINGS:
                 continue
             data, offset = produce(raw)
+            # A JSON string body is a plant of its own only where JSON escaped the text.
+            if encoding in JSON_ENCODINGS and data == raw:
+                continue
             plants.append(Plant(form, encoding, data, offset))
     return plants
 
@@ -184,27 +218,99 @@ def _insert(connection: sqlite3.Connection, plants: list[Plant]) -> None:
     connection.execute("COMMIT")
 
 
-def _journal_lines(plants: list[Plant]) -> Iterator[tuple[Plant, bytes]]:
-    """JSON lines whose serialized note is the plant byte for byte."""
+def _journal_text(plant: Plant) -> str | None:
+    """The note a journal holds for a plant: the canary text itself, or the plant as text.
+
+    A JSON plant is already a JSON string body: writing it as a note again would be the double
+    encoding the detector states it does not find.
+    """
+    if plant.encoding in JSON_ENCODINGS:
+        return None
+    if plant.form is CanaryForm.VALUE and plant.encoding is E.UTF8:
+        return plant.data.decode("utf-8")
+    return plant.text
+
+
+@dataclasses.dataclass(frozen=True)
+class JournalLine:
+    planted: Plant
+    expected: Plant
+    line: bytes
+
+
+def _journal_lines(plants: list[Plant], *, ensure_ascii: bool) -> Iterator[JournalLine]:
+    """JSON lines as json.dumps writes them, each with the plant its note is found as.
+
+    A note json.dumps leaves as it is is found as its own plant; an escaped note is found as the
+    JSON plant of its form in this journal's spelling.
+    """
+    spelling = E.JSON_ASCII if ensure_ascii else E.JSON_UTF8
     for number, plant in enumerate(plants):
-        text = plant.text
-        if text is None or json.dumps(text) != '"' + text + '"':
+        text = _journal_text(plant)
+        if text is None:
             continue
-        line = json.dumps({"seq": number, "kind": "NOTE", "note": text})
+        line = json.dumps({"seq": number, "kind": "NOTE", "note": text}, ensure_ascii=ensure_ascii)
         assert json.loads(line)["note"] == text
-        yield plant, line.encode("utf-8") + b"\n"
+        expected = plant
+        if json.dumps(text, ensure_ascii=ensure_ascii) != '"' + text + '"':
+            escaped = [p for p in plants if p.form is plant.form and p.encoding is spelling]
+            assert len(escaped) == 1, (plant.form, plant.encoding, spelling)
+            expected = escaped[0]
+        yield JournalLine(plant, expected, line.encode("utf-8") + b"\n")
+
+
+def _assert_journal_found(
+    needles: CanaryNeedles, canary: int, plants: list[Plant], path: Path, *, ensure_ascii: bool
+) -> list[JournalLine]:
+    """Write the journal, sweep it and find every note under its expected label."""
+    lines = list(_journal_lines(plants, ensure_ascii=ensure_ascii))
+    assert lines
+    path.write_bytes(b"".join(entry.line for entry in lines))
+    stored = path.read_bytes()
+    result = sweep_file(needles, path, chunk_size=512)
+    assert result.errors == ()
+    for entry in lines:
+        _assert_found(result, canary, entry.expected, path, stored)
+    return lines
+
+
+def _assert_journals_found(
+    needles: CanaryNeedles, canary: int, plants: list[Plant], directory: Path
+) -> None:
+    """Both journal spellings hold the canary's own text as a note, found under its own index.
+
+    It is found as itself or, where JSON escaped it, through this canary's JSON label: for the
+    PEMs not merely as the separately registered escaped PEM, which is another canary.
+    """
+    own_text = next(p for p in plants if p.form is CanaryForm.VALUE and p.encoding is E.UTF8)
+    for ensure_ascii, spelling in ((True, E.JSON_ASCII), (False, E.JSON_UTF8)):
+        journal = directory / f"journal-{spelling.value}.jsonl"
+        lines = _assert_journal_found(needles, canary, plants, journal, ensure_ascii=ensure_ascii)
+        [own] = [entry.expected for entry in lines if entry.planted == own_text]
+        if spelling in JSON_ESCAPED.get(VALUES[canary], frozenset()):
+            assert (own.form, own.encoding) == (CanaryForm.VALUE, spelling)
+        else:
+            assert own == own_text
 
 
 def test_label_set_of_every_canary_is_the_documented_closed_set() -> None:
     needles = CanaryNeedles(VALUES)
-    assert needles.canary_count == len(VALUES) == 19
+    assert len(sinks.CANARIES) == 19
+    assert needles.canary_count == len(VALUES) == 21
     assert set(DECODED) <= set(VALUES)
+    assert set(JSON_ESCAPED) <= set(VALUES)
     for index, value in enumerate(VALUES):
         expected = {(plant.form, plant.encoding) for plant in _plants(value)}
         assert needles.labels(index) == expected, index
         forms = {form for form, _ in expected}
         assert forms == {CanaryForm.VALUE, *DECODED.get(value, {})}
-    assert len(SweepEncoding) == len(PRODUCERS) == 18
+        # JSON labels only on the text itself, and only where json.dumps changes it.
+        escaped = {(form, encoding) for form, encoding in expected if encoding in JSON_ENCODINGS}
+        assert escaped == {
+            (CanaryForm.VALUE, encoding) for encoding in JSON_ESCAPED.get(value, frozenset())
+        }, index
+    assert len(SweepEncoding) == len(PRODUCERS) == 20
+    assert set(SweepEncoding) == set(PRODUCERS)
 
 
 @pytest.mark.parametrize("index", range(len(VALUES)))
@@ -250,15 +356,8 @@ def test_every_encoding_of_a_canary_is_found_in_real_stores(index: int, tmp_path
         plant = next(p for p in plants if p.encoding is encoding)
         _assert_found(sweep_file(needles, wide), index, plant, wide, wide.read_bytes())
 
-    # A JSON-lines journal.
-    journal = tmp_path / "journal.jsonl"
-    lines = list(_journal_lines(plants))
-    assert lines
-    journal.write_bytes(b"".join(line for _, line in lines))
-    stored = journal.read_bytes()
-    result = sweep_file(needles, journal, chunk_size=512)
-    for plant, _ in lines:
-        _assert_found(result, index, plant, journal, stored)
+    # JSON-lines journals, with and without the ASCII escapes of json.dumps.
+    _assert_journals_found(needles, index, plants, tmp_path)
 
     # A nested bundle: every plant, binary ones included, in a file two directories down.
     bundle = tmp_path / "bundle"
@@ -340,6 +439,108 @@ def test_mutant_without_one_decoder_misses_the_decoded_bytes(
     mutant = sweep_bytes(CanaryNeedles([value]), stored)
     with pytest.raises(AssertionError):
         _assert_found(mutant, 0, plant, BYTES_LABEL, stored)
+
+
+JSON_CASES = {
+    "rsa_pem": sinks._RSA_PEM,
+    "pkcs8_pem": sinks._PKCS8_PEM,
+    "non_ascii": NON_ASCII,
+    "non_ascii_quoted": NON_ASCII_QUOTED,
+}
+
+
+def _without_json_encoders() -> dict[SweepEncoding, Callable[[bytes], bytes]]:
+    kept = {
+        label: encoder
+        for label, encoder in byte_sweep._ENCODERS.items()
+        if label not in JSON_ENCODINGS
+    }
+    assert len(kept) == len(byte_sweep._ENCODERS) - len(JSON_ENCODINGS)
+    return kept
+
+
+@pytest.mark.parametrize("ensure_ascii", [True, False])
+@pytest.mark.parametrize("value", list(JSON_CASES.values()), ids=list(JSON_CASES))
+def test_a_json_escaped_canary_in_a_json_document_is_found(
+    value: str, ensure_ascii: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The measured r1b miss: json.dumps({"note": value}) held no needle of the value."""
+    document = json.dumps({"note": value}, ensure_ascii=ensure_ascii).encode("utf-8")
+    spelling = E.JSON_ASCII if ensure_ascii else E.JSON_UTF8
+    escaped = spelling in JSON_ESCAPED[value]
+    result = sweep_bytes(CanaryNeedles([value]), document)
+    labels = {(finding.form, finding.encoding) for finding in result.findings}
+    assert {finding.offset for finding in result.findings} == {len(_NOTE_OPEN)}
+    if escaped:
+        assert (CanaryForm.VALUE, spelling) in labels
+        assert labels <= {(CanaryForm.VALUE, encoding) for encoding in JSON_ENCODINGS}
+    else:
+        assert labels == {(CanaryForm.VALUE, E.UTF8)}
+
+    # The mutant is the r1b detector: an escaped note is no finding at all.
+    monkeypatch.setattr(byte_sweep, "_ENCODERS", _without_json_encoders())
+    mutant = sweep_bytes(CanaryNeedles([value]), document)
+    assert mutant.findings == (() if escaped else result.findings)
+
+
+@pytest.mark.parametrize("value", list(JSON_CASES.values()), ids=list(JSON_CASES))
+def test_mutant_without_the_json_encodings_turns_the_journal_check_red(
+    value: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Lesson 81: without the JSON encodings the escaped note is no finding of its canary."""
+    index = VALUES.index(value)
+    plants = _plants(value)
+    journal = tmp_path / "journal.jsonl"
+    lines = _assert_journal_found(CanaryNeedles(VALUES), index, plants, journal, ensure_ascii=True)
+    [escaped] = [entry.expected for entry in lines if entry.expected.encoding is E.JSON_ASCII]
+    assert escaped.form is CanaryForm.VALUE
+    stored = journal.read_bytes()
+    place = stored.index(escaped.data)
+    start = stored.rfind(b"\n", 0, place) + 1
+    end = stored.index(b"\n", place)
+    assert (index, CanaryForm.VALUE, E.JSON_ASCII, str(journal), place) in _rows(
+        sweep_file(CanaryNeedles(VALUES), journal)
+    )
+
+    monkeypatch.setattr(byte_sweep, "_ENCODERS", _without_json_encoders())
+    with pytest.raises(AssertionError):
+        _assert_journal_found(CanaryNeedles(VALUES), index, plants, journal, ensure_ascii=True)
+    assert journal.read_bytes() == stored
+    mutant = sweep_file(CanaryNeedles(VALUES), journal)
+    # Nothing else of this canary stands in on the escaped note's line...
+    assert not [f for f in mutant.findings if f.canary == index and start <= f.offset < end]
+    # ...while every other note of the journal is still found under its own label.
+    for entry in lines:
+        if entry.expected is not escaped:
+            _assert_found(mutant, index, entry.expected, journal, stored)
+    if value == sinks._RSA_PEM:
+        # The registered escaped PEM matches the same bytes, but as another canary.
+        assert (
+            VALUES.index(_ESCAPED_RSA_PEM),
+            CanaryForm.VALUE,
+            E.UTF8,
+            str(journal),
+            place,
+        ) in _rows(mutant)
+
+
+def test_mutant_without_the_escaped_only_rule_reports_a_plain_text_three_times(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Lesson 81: a text JSON leaves as it is keeps its one UTF8 label only through the rule."""
+    data = b"xx" + b"canary value #1!" + b"yy"
+    plain = SweepFinding(0, CanaryForm.VALUE, E.UTF8, BYTES_LABEL, 2)
+    needles = CanaryNeedles(["canary value #1!"])
+    assert {encoding for _, encoding in needles.labels(0)}.isdisjoint(JSON_ENCODINGS)
+    assert sweep_bytes(needles, data).findings == (plain,)
+
+    monkeypatch.setattr(byte_sweep, "_ONLY_WHEN_ESCAPED", frozenset())
+    mutant = sweep_bytes(CanaryNeedles(["canary value #1!"]), data)
+    assert set(mutant.findings) == {
+        plain,
+        SweepFinding(0, CanaryForm.VALUE, E.JSON_ASCII, BYTES_LABEL, 2),
+        SweepFinding(0, CanaryForm.VALUE, E.JSON_UTF8, BYTES_LABEL, 2),
+    }
 
 
 def test_a_needle_across_a_chunk_boundary_is_found_once(tmp_path: Path) -> None:
@@ -515,7 +716,7 @@ def test_no_record_or_error_text_holds_canary_bytes(tmp_path: Path) -> None:
     shown = "\n".join(
         [repr(result), str(result), repr(needles), str(needles), *map(repr, result.findings)]
     )
-    assert re.fullmatch(r"CanaryNeedles\(canaries=19, needles=\d+\)", repr(needles))
+    assert re.fullmatch(r"CanaryNeedles\(canaries=21, needles=\d+\)", repr(needles))
     for plant in plants:
         if plant.text is not None:
             assert plant.text not in shown
@@ -590,6 +791,7 @@ def test_module_is_stdlib_only_and_opens_files_read_only() -> None:
     assert imported == {
         "base64",
         "binascii",
+        "json",
         "os",
         "re",
         "stat",

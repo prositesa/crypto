@@ -90,6 +90,7 @@ ledger entry in the same commit as its fix.
   first), without waiving dependencies, phase order or gates. Its open PRs and follow-up rows are
   on the HANDOFF board.
 - Since 2026-11-09 Kimi Code is unavailable (readme-answers KIMI-ENDED-20261109): only Claude and Codex work; Kimi's saved branches and PRs stay preserved and its claimed tasks pass to Codex in their phase's turn.
+- Since 2026-11-12 (readme-answers PARALLEL-PHASES-7-20-20261112) Claude 85437152 runs agent lanes for Phases 7-20 in parallel with Root's 5/6 closure, each on its own claude/pNN-* branch, with no acceptance before its dependencies, no native run until Root releases router capacity and no edit of shared infrastructure or another owner's open files; the lines below about later phases waiting describe acceptance order only.
 - Phases 9-20: Codex 01a187fc continues them after 5-8, in their dependency order (user 2026-11-04,
   readme-answers "Continue every remaining phase through full closure without routine questions"),
   taking over the stopped assistants' saved work in place; Kimi Code's claimed 7-9 task above is the

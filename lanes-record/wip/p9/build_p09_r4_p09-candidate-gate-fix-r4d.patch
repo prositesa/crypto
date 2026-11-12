@@ -1,0 +1,81 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/agent/brain/candidates.py b/src/trader/agent/brain/candidates.py
+index 0cb599b21..aced32721 100644
+--- a/src/trader/agent/brain/candidates.py
++++ b/src/trader/agent/brain/candidates.py
+@@ -14,6 +14,13 @@ from the injected pack loader:
+   missing pool is CANDIDATE_POOL_REQUIRED, a foreign one CANDIDATE_POOL_BINDING_REFUSED;
+ * the data-quality verdict and the session of each symbol come from the cycle's original pack
+   (``SymbolFacts.quality.verdict`` and ``SymbolFacts.session``);
++* LATE GATING: a cycle with no CANDIDATE/SKIP record of its own is refused
++  (CANDIDATE_LATE_GATING_REFUSED, nothing appended) when a cycle with a later boundary (the one
++  of its START) already has one. Gated after it, the earlier cycle would be counted by neither:
++  the later cycle's counters end at its own first record, and the earlier one leaves out every
++  later boundary, so together they could pass ``debate.max_per_day`` or ``debate.dedupe_s`` (the
++  plan's C8 discussion quota). A cycle that already has a record of its own is never refused by
++  this guard: its replay reads the journal only up to that record (the HISTORY CUT below);
+ * the debate counters (``DebateCounters``) are derived from the journal at the cycle's exchange
+   time, ``boundary_exch_ms``, over the CANDIDATE verdicts of the cycles whose boundary is
+   earlier: ``started_today`` counts those of the same UTC day; ``last_side`` and
+@@ -22,10 +29,12 @@ from the injected pack loader:
+   own CANDIDATE/SKIP record, or from the whole journal while it has none (the HISTORY CUT). The
+   first gating reads the whole journal and appends after it without an await, and the journal
+   is append-only, so the first gating and every replay, a partial publish included, read the
+-  same entries and a replay gives the same bytes. An earlier cycle gated late (its gating
+-  refused, or cut off by a crash, and finished by ``recover``) still counts for every cycle
+-  gated after it, even one that STARTED before that CANDIDATE was journaled; a CANDIDATE of a
+-  later cycle gated first is left out, never refused;
++  same CANDIDATE records (the journal itself may insert its CHECKPOINT and DAY_ANCHOR before the
++  first record at a UTC day change, never a CANDIDATE) and a replay gives the same bytes. The
++  CANDIDATEs an earlier cycle journals late (gated by ``recover`` before any later cycle, or the
++  rest of a partial publish cut off by a crash) count for every cycle whose first record follows
++  them, even one that STARTED before they were journaled, and never move the replay of a cycle
++  whose first record precedes them;
+ * ``brain_ensemble.candidate_gate`` judges each pool with the injected ``EnsemblePolicy``
+   (``min_edge``, ``debate_max_per_day``, ``debate_dedupe_s``; nothing is read from a
+   configuration) in content order: ``START.symbols`` (sorted), then the horizons ascending.
+@@ -38,6 +47,14 @@ side when ``debate_dedupe_s`` is 0) is recorded as SKIP ``EPISODE_TAKEN``, a rea
+ ``brain_ensemble.SkipReason`` for this owner: never a second CANDIDATE of the same episode, which
+ would make the runtime refuse the first one too.
+ 
++EPISODE_TAKEN WIDENS A DURABLE DOMAIN. It is a new value of the closed ``skip_reason`` of the
++durable CANDIDATE/version1 record, with no reader revision: a reader from before it refuses such
++a CANDIDATE line as BAD_RECORD (``brain_records.read_entry``), so its ``BrainJournal`` latches
++JOURNAL_BROKEN on restore, and ``RECORD_READER_REVISION`` 6 and ``record_capability_sha256`` name
++readers by kind/version pairs only. BLOCKING: no release may compose ``CandidateBook`` into a
++deployed runtime until a reader-revision bump covering this value lands (the proposed hunk for
++``brain_records.py``: docs/evidence/phase-9/candidate-skip-reason-reader-hunk.md).
++
+ REPLAY (idempotent). The CANDIDATE records already journaled for the cycle must be exactly the
+ recomputation (every byte but ``at_utc_ns``), one per pool, after the finish and after their
+ pool; otherwise CANDIDATE_REPLAY_BINDING_REFUSED and nothing is appended. Only the missing ones
+@@ -48,7 +65,13 @@ to a later slice).
+ THE OWNER (``CandidateBook``) holds the custody of the real ``BrainJournal`` (``ForecastPool``'s
+ pattern): ``persist(cycle_id)`` replays the journal, runs the kernel, validates every new record
+ BEFORE the first append and appends them at the injected clock's time, never before the cycle's
+-finish; ``recover()`` does it for every finished cycle in journal order. Refusals are typed codes
++finish; ``recover()`` does it for every finished cycle in journal order, records a refused one (a
++late one included) in ``last_refusal`` and goes on with the next. ``recover`` still walks the
++whole history: the composition must bound it to the recent cycles, and the discussion engine
++ends an episode past its deadline LATE before any call (``debate.step``, ``discussion.is_late``).
++The composition must serialize every ``persist`` and ``recover`` on one journal: a single writer
++of CANDIDATE records, never two books or a worker thread interleaved between a replay and its
++appends (the HISTORY CUT and the LATE GATING guard hold only then). Refusals are typed codes
+ (``last_refusal``); there is no timer, no provider call and no trading authority.
+ 
+ Owner document: the brain plan of 2026-10-15, task B4 (``candidate_gate``, DiscussionState
+@@ -167,9 +190,12 @@ class Gated:
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+-class CandidatePlan:
++class GatePlan:
+     """The gate's verdicts on one cycle's pools in content order, and the CANDIDATE record
+-    already journaled for each of them (None where it is missing)."""
++    already journaled for each of them (None where it is missing).
++
++    Not ``discussion.CandidatePlan``, the forecasters' median plan an ``Episode`` carries.
++    """
+ 
+     cycle_id: str
+     finish_utc_ns: int

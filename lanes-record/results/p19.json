@@ -1713,5 +1713,113 @@
   "pregate": "GREEN (static) on clean committed HEAD 22917060d with --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1 (merge-base 1157dd66a, 2 changed .py files). PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_resume_outcome.py\"]. I did not run the Docker/router focused legs.",
   "summary": "I added the pure L0 module src/trader_domain/resume_outcome.py. It imports only the standard library and trader_domain, and it edits none of outage_model, resume_model, notify_model, release_model or guard_wire.\n\n**compose_resume_outcome**\n- Inputs are six keyword-only arguments with no defaults: outage, decision, hold, now_utc_ms, last_urgent_utc_ms and include_amounts.\n- outage is an OutageRecord or the explicit RESTART_UNKNOWN marker. None and the plain string \"RESTART_UNKNOWN\" are both refused.\n- decision is a ResumeDecision. hold is None outside UPDATE_HOLD, otherwise a ReleaseProgress that must have update_hold set.\n- Each input object is rebuilt through its own validator.\n- The path comes only from release_model.resume_path:\n  - WAIT gives UPDATE_HOLD with no urgent intent.\n  - HUMAN (STUCK_SAFE or human_stop) gives WAITING_FOR_YOU with the HUMAN reason UPDATE_HOLD_HUMAN, never LIVE_RESUMED, even when the predicate holds (HX3).\n  - PREDICATE, or no hold, follows evaluate_resume.\n- ResumeOutcome checks its own state again: it refuses LIVE_RESUMED when there is a predicate reason, a pending human stop, or a WAIT/HUMAN path.\n\n**Notify intents**\n- NotifyIntent is a closed type. Its key comes from delivery_key, its fields must already pass sanitize_fields under include_amounts, and urgency and template are read through rule_for.\n- RECOVERY_DONE is sent once per outage, only when recovered_ms is set. Its key and fields come from the record alone: outage_id outage-<start_ms>-<end_ms>, status (the boot class) and occurred_utc_ns.\n- AUTOMATIC_RESUME is sent on LIVE_RESUMED.\n- On WAITING_FOR_YOU, the urgent intents are gated by next_urgent_reminder: one RECOVERY_FAILED (its ResumeBlock values joined by \".\"), one HUMAN_STOP per pending HumanResumeKind, and one UPDATE_HOLD_HUMAN.\n- A clock going back is refused on every evaluation, both by the reminder and against the record's end, protected and recovered times.\n- MAX_UTC_MS = 2**63-1 keeps every identity within the 128-character limit; at the maximum times the longest is 96 characters.\n- The docstring says the C19 \"if the router dies now\" table is the FN12/FN28 renderer's input, not a field here, and that the resume.py runtime stays BLOCKED (not FN25 acceptance).\n\n**Tests (test_resume_outcome.py)**\n- A truth table: 4 hold paths × allowed/blocked × outage/RESTART_UNKNOWN, checked against literal states, intents, hold paths and next reminder times.\n- The four required mutants: HUMAN as PREDICATE, WAIT as PREDICATE, a blocked decision resumed, and the reminder's due flag ignored. Each of the first three is shown alone (refused by the outcome guard, exact message) and again with that guard removed (gives LIVE_RESUMED).\n- Further mutants: last e-mail time ignored, clock refusals removed, recovered_ms check removed, include_amounts ignored, a wider time bound, money-field guard removed, and purity/restatement edits.\n- Also covered: reminder due, not due and clock going back; sanitize_fields and amounts-off dropping money fields; literal, bounded, deterministic keys; required-keyword and invalid-input refusals; a purity test.\n- Every mutant is an exact replacement, asserted to match once, and built outside pytest.raises.\n\n**Choices you may want to check**\n- The urgent and AUTOMATIC_RESUME keys use <episode>[-<reason>]-at-<now_ms>. Duplicate e-mails are prevented only if the future runtime saves the last-sent time in the same transaction as the outbox row.\n- A ReleaseProgress without update_hold (for example a brain release) is refused as an UPDATE_HOLD context.\n- The urgent intents carry update_result=<ReleaseState value> when a hold is present.",
   "blockers": []
+ },
+ "review:p19:r4:p19-resume-outcome-r4d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/domain/test_resume_outcome.py",
+    "issue": "No test checks the outcome's reason fields when the decision is blocked. ResumeOutcome.blocks and ResumeOutcome.human_stops are what WAITING_FOR_YOU shows (resume_model: 'so WAITING_FOR_YOU shows its reason'). The only assertions on them are `== ()` for an allowed decision (lines 365-366). _check_case (lines 254-269) compares state, intent signature, hold_path and next_urgent_due only. Changing `blocks=_blocks(checked)` to `blocks=()` at resume_outcome.py:417 passes the whole suite, because human_stops is non-empty for _BLOCKED and the outcome guard is still satisfied. Changing `human_stops=checked.human_trips` to `human_stops=()` at :418 also passes, because blocks=(CLOCK, KEY) is non-empty. outage_id is never checked against an unrecovered record either.",
+    "fix": "Add expected blocks, human_stops and outage_id to every truth-table row: (CLOCK, KEY) and (STOP_LIVE, LIQUIDATION) for blocked, () for allowed, and the same values on the WAIT/UPDATE_HOLD rows. Compare them in _check_case. Add two exact-replacement mutants, `blocks=()` and `human_stops=()`, each built outside pytest.raises and shown RED. Assert outcome_id == _OUTAGE_ID for _UNRECOVERED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_outcome.py",
+    "issue": "The author says each input object is rebuilt through its own validator (`replace(value)` in _decision :289, _hold :297 and _outage_record :281), but no test checks this. A mutant that removes `replace` in _decision survives. For one case it is the only guard. Take a ResumeDecision built by bypassing its constructor (object.__new__ plus object.__setattr__) with allowed=True, reasons=(HUMAN_TRIP,) and human_trips=(). _blocks drops HUMAN_TRIP and human_stops stays empty, so the outcome's own LIVE_RESUMED guard (:218-221) accepts it and LIVE resumes despite a HUMAN-only reason. Only replace() refuses it today.",
+    "fix": "Add a control that builds an inconsistent ResumeDecision and an inconsistent ReleaseProgress by bypassing their constructors. Assert compose_resume_outcome refuses each with the original validator's message. Add exact mutants that remove each replace() and show the control RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_outcome.py",
+    "issue": "The WAIT path drops urgent HUMAN-only notices. If the decision carries a pending HumanResumeKind while the hold path is WAIT, the outcome is UPDATE_HOLD with no HUMAN_STOP intent and no reminder time (:310-315, :408-413). This is realistic: an ENGINE_FAULT from a crash loop during ROLLING_BACK, which release_model handles with the G8 rollback rather than record_human_stop. PLAN :1174-1175 says each HUMAN-only stop waiting for him is URGENT and resent every 6 h. The urgent e-mail is delayed until the gates or rollback finish, up to about 36 min of gate deadlines. The slice text asks for no urgent intent on WAIT, so this follows the slice, but no test or docstring pins this case.",
+    "fix": "Add a docstring line and a test for WAIT combined with a decision that has human_trips (expected: UPDATE_HOLD, human_stops kept, no urgent intent). Or raise this with the lane owner: urgent HUMAN_STOP intents on WAIT would still not resume anything."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_outcome.py",
+    "issue": "The AUTOMATIC_RESUME key includes now (`<episode>-at-<now_ms>`, :272). Two evaluations in LIVE_RESUMED therefore give two different keys, and delivery_key cannot deduplicate the one notice per restart that C1 asks for. RECOVERY_DONE already uses a key built from the record alone. The urgent keys also rely on the runtime saving last_urgent in the same transaction as the outbox row. The author noted both, but the module docstring does not.",
+    "fix": "When an OutageRecord exists, key AUTOMATIC_RESUME by the outage identity alone (keep now only for RESTART_UNKNOWN). At minimum, state in the module docstring the outbox and transaction contract the runtime must follow."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_outcome.py",
+    "issue": "There is one shared last_urgent_utc_ms per WAITING_FOR_YOU episode. A HUMAN-only stop or block that appears in the middle of an episode is not e-mailed until the 6 h period ends, though PLAN :1174 treats each HUMAN-only stop as URGENT. Neither the docstring nor the tests say whether a change in the reason set starts a new episode, meaning the caller passes None.",
+    "fix": "Document that a changed blocks or human_stops set starts a new episode (last_urgent_utc_ms=None), and pin it with a test. Or keep the reminder time per reason."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_outcome.py",
+    "issue": "MAX_UTC_MS = 2**63-1 milliseconds lets two derived values leave the signed 64-bit range that SQLite INTEGER and the outbox can store: occurred_utc_ns = now_ms*1_000_000 (:268, :351), about 9.2e24 at the bound, and next_urgent_due_utc_ms = now + 6 h (:411). The bound keeps identities short, but delivery_key already refuses identities over 128 characters.",
+    "fix": "Bound times at (2**63-1)//1_000_000 - URGENT_REMINDER_PERIOD_MS so that every derived nanosecond and millisecond value fits in int64. Keep the wider-bound mutant control."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_resume_outcome.py",
+    "issue": "Test coverage and naming gaps. (a) The truth table uses only one blocked decision (_BLOCKED, mixing non-HUMAN and HUMAN reasons). No row is blocked only by HUMAN trips (expect no RECOVERY_FAILED) or only by non-HUMAN reasons (expect no HUMAN_STOP), so mutants on `if blocks:` are equivalent on every row. (b) The recovered_ms mutant (:679-688) is caught by a crash (None*int TypeError), not by the 'no RECOVERY_DONE' check. (c) Misleading names: test_hold_must_be_entered_from_live_with_update_hold (:1021) only checks the accepted case, and the clock case 'now-before-start' (:591) actually tests now < window.end_ms.",
+    "fix": "Add HUMAN-only-blocked and non-HUMAN-only-blocked decisions to the truth table with literal expected intents. Use a semantic recovered_ms mutant, for example occurred from window.end_ms when recovered_ms is None, that reaches the count check. Rename the two tests, or add the refusal assertion the first name promises."
+   }
+  ],
+  "tests_rerun": "None run (lesson 82: no tests on this Windows host). Pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1 gave PREGATE GREEN (static: ruff, format, mypy, pins) on HEAD 22917060d018c7122901199cf7e18b44968e3a11. Affected focused leg: tests/architecture and tests/unit/domain/test_resume_outcome.py, still UNRUN-PENDING-LINUX. I checked every test expectation and mutant anchor by hand against the source: each anchor matches once and each expected fault set matches the traced behaviour."
+ },
+ "review:p19:r4:p19-snapshot-policy-r4c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_backup_model.py",
+    "issue": "Lesson 36 (source origin). `_ORIGINAL = vars(backup_model)` runs the imported module, but every mutant is built from `_SOURCE = PROJECT_ROOT / 'src/trader_domain/backup_model.py'`. If the venv resolves trader_domain from a different checkout than the test tree, the original controls and the mutants test two different sources. Nothing checks that both are the same file. The FN25 test_resume_gap.py uses the same pattern.",
+    "fix": "Derive `_SOURCE` from `Path(backup_model.__file__)`, or add a one-line assertion `Path(backup_model.__file__).resolve() == _SOURCE.resolve()` before building any mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/backup_model.py",
+    "issue": "`snapshot_due` and `pre_activation_snapshot_complete` are annotated `Sequence[Snapshot]`, but `_snapshot_rows` refuses anything that is not a list or tuple. `retention_plan` in the same module accepts any Sequence. Within one module the declared contract and the runtime contract disagree.",
+    "fix": "Annotate as `list[Snapshot] | tuple[Snapshot, ...]`, or state the list/tuple-only rule in both docstrings."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/backup_model.py",
+    "issue": "`pre_activation_snapshot_complete` only checks for a PRE_ACTIVATION snapshot newer than the request. PLAN :1526 asks for a *fresh* pre-activation snapshot. If a caller reuses an old request time, for example from an aborted earlier activation, an old snapshot satisfies FN31 SNAPSHOT_REQUIRED. The model cannot enforce that the request time is the current activation's start, and the docstring does not say so.",
+    "fix": "State in the docstring, and record for the FN31 caller, that `requested_utc_ms` must be the start of the current activation or migration attempt. Alternatively, add a test that pins this caller obligation."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/backup_model.py",
+    "issue": "`MarketStartDecision` names one rename target, market.db.corrupt-<utc>, and `MARKET_CORRUPT_NAME` fullmatches only that name. A corrupt SQLite file also has market.db-wal and market.db-shm sidecars. If store_policy.py renames only the main file, the rebuilt market.db can replay the old WAL. The decision does not carry the sidecar names, and no obligation records this for the I/O side.",
+    "fix": "Record in the docstring that the I/O consumer (store_policy.py) must move or remove the -wal/-shm sidecars with the same <utc> stamp. Alternatively, add the sidecar names to the decision."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_backup_model.py",
+    "issue": "`test_notify_model_has_no_drill_event_yet` is a tripwire on another owner's file (notify_model, a Phase 17 obligation). When that owner adds the drill event, their PR turns RED in this lane's test file. The match `'DRILL' in kind.value` is also weak: a drill event named differently, for example RESTORE_CHECK_FAILED, would never trip it.",
+    "fix": "Announce the tripwire and the open drill-email obligation to the notify_model owner in HANDOFF (parallel-work law 2). Optionally pin the full current EventKind value list instead of a substring, so that any new event forces a decision."
+   }
+  ],
+  "tests_rerun": "I ran no tests on this Windows host (lesson 82). The pre-gate ran on detached HEAD 4221d30c2dff396151c0bd644d9652fd8a0ae2a4 with --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1. It was GREEN (static): 2 changed .py files. Its affected set is tests/architecture and tests/unit/domain/test_backup_model.py. I also counted every mutation anchor in the source without running it: all 11 occur exactly once. All tests in the slice are still UNRUN-PENDING-LINUX. The focused leg on a detached frozen worktree is still owed."
+ },
+ "review:p19:r4:p19-gap-binding-r4b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "The decision does not enforce the all-or-nothing rule that the GapRead docstring states (:262-266). restart_actions (:612-614) counts only the distinct instruments of plans that carry evidence, so plans with evidence=None are never counted. gap_kline_requests counts every Binance plan instrument. Example: 41 USD-M plans, 40 of them with COVERED evidence and the 41st (also Binance) with None. restart_actions reloads the 40, while gap_kline_requests over the same 41 instruments returns OVER_BUDGET and reads nothing. So a runtime that cuts the read to the first 40 reloads plans chosen by symbol order, which is the outcome the docstring says the design avoids. The test pins this weaker behaviour: _BUDGET_CASES row '40 instruments and an unread plan' (the unread key _KEYS[40] is USD_M) expects RELOADABLE, and the 'unread-counted' mutant treats the stricter count as a fault. It is not unsafe: each reloaded plan has its own verified pages, and 40 reads stay within PLAN :1737. But the docstring sentence 'restart_actions applies the same rule to the evidence it is given' claims more than the code does.",
+    "fix": "Choose one. (a) In restart_actions, count the distinct Binance instruments of all plans, with or without evidence (the same count gap_kline_requests uses; one failed fetch among 40 or fewer still reads). Then flip the '40 instruments and an unread plan' row to INVALIDATED_IN_GAP and make 'evidence-only counted' the mutant. (b) Keep the code and reword the GapRead and restart_actions docstrings: the decision only checks that the evidence covers at most 40 instruments, and it does not detect a read the runtime cut short."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "The new NOT_READY refusal (:553-557) raises for the whole restart_actions call, and that includes the armings. Their decision (DISARMED_AFTER_GAP and an 'immediate re-arm request', PLAN S13 :1412) depends only on gap_s. The module docstring (:40) says the last gap bar is usually still forming when S13 runs, so NOT_READY evidence is the usual case at that moment, not a rare one. A runtime that makes one call at S13 with all plans and armings gets a ValueError and no re-arm requests until it reads again after GapSpan.all_closed_exch_ms (up to about 60 s plus the clock uncertainty).",
+    "fix": "Add one sentence to the restart_actions docstring: armings, and plans whose evidence is None, can be decided at once by a call that leaves out the not-yet-ready evidence (for example plans={} for the armings), and the gap-evidence call waits for all_closed_exch_ms. Optionally add a control that shows the arming rows from such a call while a NOT_READY evidence is being refused."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_resume_gap.py",
+    "issue": "The module docstring (:8-11) says every fixture that no producer emits is labelled as a synthetic gate-isolation fixture where it is defined. _forged_cases row 'a page read before the gap closed' (:1407) builds _full_page(last, forming_dropped=True), the same synthetic FORMING shape (every gap bar present and forming_dropped=True), with no label. The new producer-shaped NOT_READY pages cannot replace it there, because _forged sets all-False results and a False on the absent bar would be refused for another reason.",
+    "fix": "Add a short comment at :1407 that labels the row as a synthetic gate-isolation fixture (the FORMING shape of _shaped_page) and names _producer_klines_not_ready as the producer-shaped control of the same path."
+   }
+  ],
+  "tests_rerun": "No test was run on this Windows host (lesson 82). The pre-gate (static) is GREEN on 8442f47e14c5346a438b2b7b3f0335f8fca024e7 with --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1. Its affected set is tests/architecture and tests/unit/domain/test_resume_gap.py. Every test stays UNRUN-PENDING-LINUX.\n\nWhat I checked by reading:\n- Each mutation anchor appears exactly once in the source, and each expected fault string follows from the real code paths. This includes the message 'limit must be an int from 1 to 1500' from candles._require_int and the require_binance_segment message.\n- The producer-shaped pages match the real producers BinanceMarketClient.fetch_klines and fetch_mark_price_klines (market_client.py:389-466).\n- The VEN-1 to VEN-4 scanner finds no member spellings: BINANCE_SEGMENTS is an imported Name, not a member, and resume_gap.py is not one of the files VEN-4 scans.\n- No other module consumes the changed API, and the diff touches only the two owned files."
  }
 }

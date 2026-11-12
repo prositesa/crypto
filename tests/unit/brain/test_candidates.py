@@ -656,7 +656,8 @@ def check_the_dedupe_spans_cycles_and_a_flip_is_admitted(module: ModuleType) -> 
 
 
 def check_the_latest_discussion_is_by_exchange_time(module: ModuleType) -> None:
-    """The 18:00 cycle is gated late, after the 18:15 one: at 18:30 the latest BTCUSDT
+    """The 18:00 cycle is gated late, after the 18:15 one: the 18:15 SHORT journaled first is
+    left out of the 18:00 gating (a later cycle, not refused); at 18:30 the latest BTCUSDT
     discussion is still the 18:15 SHORT, so a SHORT is DEDUPED; the 18:15 replay is unmoved."""
     chain = open_chain(AS_OF_MS)
     first = add_cycle(chain, Spec(AS_OF_MS, btc=(UP, UP)))
@@ -669,6 +670,28 @@ def check_the_latest_discussion_is_by_exchange_time(module: ModuleType) -> None:
     third = add_cycle(chain, Spec(AS_OF_MS + 30 * MINUTE_MS, btc=(DOWN, DOWN)))
     add_pools(chain, third)
     assert labels(gate(chain, third, module)) == rows("DEDUPED", "DEDUPED", "NO_EDGE", "NO_EDGE")
+
+
+def check_a_late_earlier_cycle_never_moves_a_replay(module: ModuleType) -> None:
+    """The 18:15 cycle publishes two of its four records (a partial publish cut off by a crash)
+    and the 18:00 cycle is gated late, after them: the 18:15 replay reads the journal only up to
+    its own first record, so the 18:00 LONG does not turn its BTCUSDT LONG into DEDUPED, and only
+    its two missing records are offered."""
+    chain = open_chain(AS_OF_MS)
+    first = add_cycle(chain, Spec(AS_OF_MS, btc=(UP, UP)))
+    add_pools(chain, first)
+    second = add_cycle(chain, Spec(AS_OF_MS + 15 * MINUTE_MS, btc=(UP, UP)))
+    add_pools(chain, second)
+    plan = plan_of(chain, second, module)
+    assert labels(plan) == rows(LONG, "DEDUPED", "NO_EDGE", "NO_EDGE")
+    at = plan.finish_utc_ns + 2
+    records = plan.pending(at_utc_ns=at)
+    for record in records[:2]:
+        chain.add(record)
+    assert labels(gate(chain, first, module)) == rows(LONG, "DEDUPED", "NO_EDGE", "NO_EDGE")
+    replay = plan_of(chain, second, module)
+    assert replay.gated == plan.gated
+    assert replay.pending(at_utc_ns=at) == records[2:]
 
 
 def check_one_episode_per_cycle_and_symbol(module: ModuleType) -> None:
@@ -840,6 +863,11 @@ CYCLE_GUARD: Final = (
     '        raise CandidateRefusedError("CANDIDATE_CYCLE_REFUSED")\n'
 )
 """The cycle guard of ``gate_pools``: its mutant accepts any cycle id."""
+LATER_CYCLE_FILTER: Final = (
+    "        if boundary < before_ms:\n"
+    "            found.append(DebateStart(record.symbol, side, boundary))\n"
+)
+"""The boundary filter of ``debate_history``: its mutant keeps a later cycle's CANDIDATE."""
 
 KERNEL_CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] = (
     (
@@ -889,6 +917,18 @@ KERNEL_CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str],
         check_the_latest_discussion_is_by_exchange_time,
         "    for start in sorted(history, key=_started_at):\n",
         "    for start in history:\n",
+    ),
+    (
+        "history-leaves-out-later-cycles",
+        check_the_latest_discussion_is_by_exchange_time,
+        LATER_CYCLE_FILTER,
+        "        found.append(DebateStart(record.symbol, side, boundary))\n",
+    ),
+    (
+        "history-cut-at-the-first-own-record",
+        check_a_late_earlier_cycle_never_moves_a_replay,
+        "            return entries[:index]\n",
+        "            return entries\n",
     ),
     (
         "one-episode-per-cycle-and-symbol",
@@ -1065,6 +1105,82 @@ def check_the_owner_replays_without_a_second_line(module: ModuleType, directory:
         assert tuple(entry.line() for entry in journal.replay()) == lines
 
 
+RECOVERY_NOW_NS: Final = (AS_OF_MS + 25 * MINUTE_MS) * NS_PER_MS
+"""The recovery control's clock: after both of its cycles (18:00 and 18:15), the same UTC day."""
+
+
+def recorded_row(record: CandidateRecord) -> Row:
+    """(symbol, horizon, the CANDIDATE's side or the SKIP's reason) of a journaled verdict."""
+    label = record.side if record.side is not None else record.skip_reason
+    assert label is not None
+    return record.symbol, record.horizon_s, label.value
+
+
+def recovered(
+    module: ModuleType, directory: Path, later: Spec, policy: EnsemblePolicy
+) -> tuple[list[Row], list[Row]]:
+    """The journaled verdicts of two finished cycles after one ``recover()``.
+
+    The real journal holds the START, FINISH and POOLs (``ForecastPool``) of a BTCUSDT UP cycle
+    at 18:00, then those of ``later``, and no CANDIDATE/SKIP record yet (both gatings refused, or
+    cut off by a crash). A second recovery appends nothing and gives the same hashes.
+    """
+    clock = ManualClock(RECOVERY_NOW_NS)
+    directory.mkdir(mode=0o700)
+    with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+        chain = open_chain(AS_OF_MS, journal)
+        pools = ForecastPool(journal, clock, load_pack=chain.packs.get, minimum_ok=lambda: 1)
+        ids: list[str] = []
+        for spec in (Spec(AS_OF_MS, btc=(UP, UP)), later):
+            cycle_id = add_cycle(chain, spec)
+            written = pools.persist(cycle_id)
+            assert (written.reason, len(written.record_hashes)) == (None, 4)
+            ids.append(cycle_id)
+        assert not any(isinstance(entry.record, CandidateRecord) for entry in journal.replay())
+        book = module.CandidateBook(journal, clock, load_pack=chain.packs.get, policy=policy)
+        runs = book.recover()
+        assert [(run.cycle_id, run.reason, len(run.record_hashes)) for run in runs] == [
+            (cycle_id, None, 4) for cycle_id in ids
+        ]
+        lines = tuple(entry.line() for entry in journal.replay())
+        assert book.recover() == runs
+        assert tuple(entry.line() for entry in journal.replay()) == lines
+        verdicts = [
+            entry.record for entry in journal.replay() if isinstance(entry.record, CandidateRecord)
+        ]
+    first, second = ids
+    return (
+        [recorded_row(record) for record in verdicts if record.cycle_id == first],
+        [recorded_row(record) for record in verdicts if record.cycle_id == second],
+    )
+
+
+def check_a_recovery_counts_the_earlier_cycle_it_gates_first(
+    module: ModuleType, directory: Path
+) -> None:
+    """START, FINISH and POOLs of 18:00, then of 18:15, neither gated: ``recover()`` gates 18:00
+    first, and its BTCUSDT LONG, journaled after the 18:15 START, DEDUPES the 18:15 LONG and
+    fills a cap of 1 against the 18:15 flip (DEBATE_CAP): the counters are not cut at the
+    START."""
+    directory.mkdir(mode=0o700)
+    later = AS_OF_MS + 15 * MINUTE_MS
+    deduped = recovered(module, directory / "dedupe", Spec(later, btc=(UP, UP)), POLICY)
+    assert deduped == (
+        rows(LONG, "DEDUPED", "NO_EDGE", "NO_EDGE"),
+        rows("DEDUPED", "DEDUPED", "NO_EDGE", "NO_EDGE"),
+    )
+    capped = recovered(
+        module,
+        directory / "cap",
+        Spec(later, btc=(DOWN, DOWN)),
+        EnsemblePolicy(debate_max_per_day=1),
+    )
+    assert capped == (
+        rows(LONG, "DEDUPED", "NO_EDGE", "NO_EDGE"),
+        rows("DEBATE_CAP", "DEBATE_CAP", "NO_EDGE", "NO_EDGE"),
+    )
+
+
 def check_a_record_is_never_dated_before_the_finish(module: ModuleType, directory: Path) -> None:
     """A clock before the cycle's FINISH appends nothing (CANDIDATE_CLOCK_REFUSED)."""
     clock = ManualClock(OWNER_NOW_NS)
@@ -1125,6 +1241,10 @@ def check_the_owner_needs_the_real_journal_and_a_policy(
         assert book.recover() == ()
 
 
+PREFIX_ONLY_HISTORY: Final = "cycle.prefix"
+"""The old prefix-only history (round-3 review): the counters cut at the cycle's START, so an
+earlier cycle gated by ``recover()`` after that START never counts."""
+
 OWNER_CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType, Path], None], str, str], ...]] = (
     (
         "runtime-one-candidate-per-episode",
@@ -1137,6 +1257,12 @@ OWNER_CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType, Path], None], str, 
         check_the_owner_replays_without_a_second_line,
         "            or canonical_bytes(record.body()) != canonical_bytes(expected.body())\n",
         "",
+    ),
+    (
+        "recovery-counts-the-earlier-cycle",
+        check_a_recovery_counts_the_earlier_cycle_it_gates_first,
+        "_history_cut(journal, cycle.start.cycle_id)",
+        PREFIX_ONLY_HISTORY,
     ),
     (
         "owner-clock-after-the-finish",

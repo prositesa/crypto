@@ -15,12 +15,17 @@ from the injected pack loader:
 * the data-quality verdict and the session of each symbol come from the cycle's original pack
   (``SymbolFacts.quality.verdict`` and ``SymbolFacts.session``);
 * the debate counters (``DebateCounters``) are derived from the journal at the cycle's exchange
-  time, ``boundary_exch_ms``: ``started_today`` counts the CANDIDATE verdicts of earlier cycles
-  of the same UTC day; ``last_side`` and ``last_start_ms`` are those of the symbol's latest
-  CANDIDATE by exchange time (never by journal position), whatever its day. Like the pool's
-  snapshots they are read from the START's immutable journal prefix only: a CANDIDATE journaled
-  after this cycle started (an earlier cycle gated late by a recovery) never moves this cycle's
-  verdicts, so a replay gives the same bytes;
+  time, ``boundary_exch_ms``, over the CANDIDATE verdicts of the cycles whose boundary is
+  earlier: ``started_today`` counts those of the same UTC day; ``last_side`` and
+  ``last_start_ms`` are those of the symbol's latest CANDIDATE by exchange time (never by
+  journal position), whatever its day. They are read from the journal up to the cycle's first
+  own CANDIDATE/SKIP record, or from the whole journal while it has none (the HISTORY CUT). The
+  first gating reads the whole journal and appends after it without an await, and the journal
+  is append-only, so the first gating and every replay, a partial publish included, read the
+  same entries and a replay gives the same bytes. An earlier cycle gated late (its gating
+  refused, or cut off by a crash, and finished by ``recover``) still counts for every cycle
+  gated after it, even one that STARTED before that CANDIDATE was journaled; a CANDIDATE of a
+  later cycle gated first is left out, never refused;
 * ``brain_ensemble.candidate_gate`` judges each pool with the injected ``EnsemblePolicy``
   (``min_edge``, ``debate_max_per_day``, ``debate_dedupe_s``; nothing is read from a
   configuration) in content order: ``START.symbols`` (sorted), then the horizons ascending.
@@ -291,21 +296,23 @@ def gate_pools(
 # --- the journal ----------------------------------------------------------------------------------
 
 
-def debate_history(prefix: Sequence[JournalEntry]) -> tuple[DebateStart, ...]:
-    """Every discussion journaled in ``prefix``: each CANDIDATE verdict, started at the boundary
-    of its cycle. A SKIP started nothing. In journal order.
+def debate_history(entries: Sequence[JournalEntry], *, before_ms: int) -> tuple[DebateStart, ...]:
+    """Every discussion journaled in ``entries`` that started before ``before_ms``: each
+    CANDIDATE verdict of a cycle whose boundary is earlier, started at that boundary. A SKIP
+    started nothing; a CANDIDATE of a cycle at or after ``before_ms`` (a later cycle gated
+    first) is bound like every other one, then left out. In journal order.
 
     Raises:
         CandidateRefusedError: a CANDIDATE has not exactly one START of its cycle, journaled
             before it with the same pack (CANDIDATE_HISTORY_REFUSED).
     """
     starts: dict[str, list[tuple[int, CycleStartedRecord | CycleStartedRecordV2]]] = {}
-    for index, entry in enumerate(prefix):
+    for index, entry in enumerate(entries):
         record = entry.record
         if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
             starts.setdefault(record.cycle_id, []).append((index, record))
     found: list[DebateStart] = []
-    for index, entry in enumerate(prefix):
+    for index, entry in enumerate(entries):
         record = entry.record
         if not isinstance(record, CandidateRecord) or record.verdict is not GateVerdict.CANDIDATE:
             continue
@@ -318,8 +325,20 @@ def debate_history(prefix: Sequence[JournalEntry]) -> tuple[DebateStart, ...]:
             or side is None
         ):
             raise CandidateRefusedError("CANDIDATE_HISTORY_REFUSED")
-        found.append(DebateStart(record.symbol, side, cycle[0][1].boundary_exch_ms))
+        boundary = cycle[0][1].boundary_exch_ms
+        if boundary < before_ms:
+            found.append(DebateStart(record.symbol, side, boundary))
     return tuple(found)
+
+
+def _history_cut(entries: tuple[JournalEntry, ...], cycle_id: str) -> tuple[JournalEntry, ...]:
+    """The entries the cycle's debate counters are read from (the module docstring's HISTORY
+    CUT): those before its first own CANDIDATE/SKIP record, or all of them while it has none."""
+    for index, entry in enumerate(entries):
+        record = entry.record
+        if isinstance(record, CandidateRecord) and record.cycle_id == cycle_id:
+            return entries[:index]
+    return entries
 
 
 def _gate_facts(cycle: _Cycle) -> dict[str, GateFacts]:
@@ -408,10 +427,13 @@ def candidate_plan(
     cycle = _cycle(journal, cycle_id, load_pack)
     results = _results(cycle)
     pools = _bound_pools(journal, cycle, results)
+    history = debate_history(
+        _history_cut(journal, cycle.start.cycle_id), before_ms=cycle.start.boundary_exch_ms
+    )
     gated = gate_pools(
         results,
         _gate_facts(cycle),
-        debate_history(cycle.prefix),
+        history,
         cycle_id=cycle.start.cycle_id,
         boundary_exch_ms=cycle.start.boundary_exch_ms,
         policy=policy,
@@ -450,7 +472,9 @@ class CandidateBook:
         self.last_refusal: str | None = None
 
     def recover(self) -> tuple[CandidateRun, ...]:
-        """``persist`` every finished cycle of the journal, in journal order."""
+        """``persist`` every finished cycle of the journal, in the journal order of the FINISH
+        records: the CANDIDATEs of a cycle gated here count for each later cycle gated after it
+        (the module docstring's HISTORY CUT)."""
         entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
         ids = tuple(
             entry.record.cycle_id

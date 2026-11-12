@@ -1938,5 +1938,266 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "RED (inherited from the previous lane head, not caused by the round-4 merges). Base 449b605f03bd6e7f857155d5297932e8d33f4d1a, HEAD 57d5f0b6d, 39 changed .py files. ruff check, ruff format --check and mypy --strict reported no failures on all 39 files. The safe-box MANIFEST, sha pins and the other guards also reported nothing. Only these two RED lines were printed: (1) guard (lesson 6): tests/unit/learn/test_seq.py:368 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner. (2) guard (lesson 6): tests/unit/learn/test_worlds.py:131, the same finding. Checked on the previous lane head 8216571b6 with the same base: the same two lines and nothing else (31 changed .py). Neither file is touched by any of the four slices. Both files are byte-identical to origin/claude/le1-le2, and the open-branch file list names them for claude/le1-le2 and codex/p11-position-management. So the fix belongs to that owner and is forbidden for this lane. I did not edit them and reverted no merge. The pre-gate did not reach its GREEN/affected-set output, so I have no focused-leg list to report.",
   "summary": "Started from origin/claude/p14-lane at 8216571b6 as expected. Another worktree (.claude/worktrees/wf_741a4312-39c-4) already has the local branch name claude/p14-lane checked out, so I could not use that name here. I worked on a local branch p14-lane-int-r4 that tracks origin/claude/p14-lane. Because of that, the merge commit messages say \"into p14-lane-int-r4\"; that is only a naming detail.\n\nMerged in order with ordinary --no-ff merges, all clean with no conflicts:\n- r4a admission, merge dbd9632c7: src/trader_domain/learn_admission.py and its test\n- r4b autopsy, merge 2f52a15c7: learn_autopsy.py and its test\n- r4c report, merge e148eeeba: learn_pack.py and learn_report.py with their tests\n- r4d pack, merge 57d5f0b6d: changes only learn_pack.py and its test on top of base commits it shares with r4c\n\nNone of the merged files are in the open-branch forbidden list. No tests or probes were run on Windows (lesson 82). Every test added by the slices is UNRUN-PENDING-LINUX: tests/unit/learn/test_learn_admission.py, test_learn_autopsy.py, test_learn_report.py and test_learn_pack.py.\n\nPre-gate is RED with two lesson-6 guard lines, in tests/unit/learn/test_seq.py:368 and tests/unit/learn/test_worlds.py:131. I ran the pre-gate on the previous lane head 8216571b6 and got the same two lines, so the combination did not cause them. Static checks on the 39 changed files (ruff, format, mypy --strict, MANIFEST, pins) reported nothing. Both files belong to the claude/le1-le2 base (also changed on codex/p11), so the le1-le2 owner has to fix them, for example with run_bounded. That blocker stays open for the lane.\n\nPushed as a fast-forward with no force (8216571b6..57d5f0b6d). Confirmed with ls-remote that the remote head is 57d5f0b6de1f60a46beb2891ae0746e4b94424eb. Still to do on Linux: the coordinator's focused Docker legs and the router legs for the four new learn test modules plus the affected set."
+ },
+ "plan:p14:r5": {
+  "lane_head": "57d5f0b6de1f60a46beb2891ae0746e4b94424eb",
+  "phase_area": "The lane's own area is the pure L0 learning modules in src/trader_domain: learn_gate.py, learn_rollback.py, learn_stage.py, learn_admission.py, learn_memory.py, learn_autopsy.py, learn_pack.py and learn_report.py (all on the lane), plus new learn_<name>.py modules (this round: learn_queue.py).\n\nIts tests are tests/unit/learn/test_learn_gate.py, test_learn_rollback.py, test_learn_stage.py, test_learn_admission.py, test_learn_memory.py, test_learn_autopsy.py, test_learn_pack.py, test_learn_report.py and test_learn_properties_adapt.py, plus new test_learn_<name>.py files.\n\nsrc/trader/learn/** is Phase 14's Core package, but all of it is BLOCKED.\n\nOff limits:\n- The lane-base LE1/LE2 files that also change on claude/le1-le2 or codex/p11-position-management. Read-only imports are allowed. Source: learn_adapt, learn_records, learn_seq, learn_stats, learn_view, learn_vocab and lab_vocab. Tests: tests/unit/learn/support/*, test_seq, test_worlds, test_learn_static, test_adapt, test_records, test_stats, test_vocab, test_record_base, test_learn_properties_authority and test_learn_properties_stats.\n- brain_pack and brain_catalog: read-only.\n- src/trader/agent/brain/*, src/trader/sys/service/brain_packs.py, src/trader/store/* and src/trader/config/*.\n- Every shared or forbidden file in the lane rules.",
+  "status_summary": "Lane head: origin/claude/p14-lane 57d5f0b6d, confirmed with git ls-remote. Rounds 1-4 are merged on the lane by ordinary merges. Nothing is on main.\n\nMerged pure L0 kernels, LE10:\n- learn_gate S1/S2 with robustness (fc30ef24d, 48596f7b0)\n- learn_rollback RB1-RB10 and quarantine (5ece13289, 16406afc6)\n- gate-scale worlds CC1/CC2/MT1/IND1 (24a036d5c, 7c1b73ba6, 698d20508)\n- learn_stage: S0 pre-registration, replay screen and the S0-S4 ladder (95e4149e4, 8216571b6)\n- learn_admission: E >= 1/alpha_j bound to the e-LOND budget, plus an explicit joint pair frequency (d94ee7afc, aa87605a1; merge dbd9632c7)\n\nMerged pure L0 kernels, LE11:\n- learn_memory: lesson ladder, patterns V0-V5 and MemoryRecord (ad7d7966e, 2349789de)\n- learn_autopsy: LR-11 code verdict, bound review, and voiced_by taken from the trade's own TrainingExample (6c24a3710, 1f77419e7, 25cec2db2; merge 2f52a15c7)\n- learn_report: lists every fired rollback decision; EXPIRE is filed under PROMOTIONS (96678d782, a1ecb32d6; merge e148eeeba)\n- learn_pack: card-side injection invariance and SelfReview (e) for every brain (abddd9d31; merge 57d5f0b6d)\n\nThe round-4 re-reviews of r4a, r4b and r4c are CLEAN, and the r4d review is CLEAN. Each still carries MINOR findings; this round's slices r5b and r5d and the later rows below take them up.\n\nEvidence: no lane test has run on Linux, so every lane test is UNRUN-PENDING-LINUX. The Windows host counts in older commit messages are not evidence (NO-WINDOWS-TESTS-20261112, readme-answers line 1983). That is the mistake the user told every AI and agent never to repeat. No slice in this round runs a test on Windows.\n\nThe lane pre-gate (base 449b605f) is still RED for one reason only: the inherited lesson-6 lines at tests/unit/learn/test_seq.py:368 and test_worlds.py:131. Their owners are claude/le1-le2 and codex/p11-position-management.\n\nAll Core runtime is BLOCKED: src/trader/learn/adapt, src/trader/learn/memory and their tables wait for LE4/LE5, the Phase 5 Store migrations and the brain runtime. There is no phase acceptance.\n\nWhere the brains are (the user's question about Gemini, Codex and Meta's Llama). Phase 14 uses them in three places:\n- as AI autopsy reviewers under a per-provider quota;\n- as the voicers whose own wrong calls reach their own SelfReview (e);\n- from slice r5c, as AI RESEARCH_ANALYST proposers with provenance.\n\nTests cover every brain_catalog.ProviderId:\n- Gemini: AGY_CLI and GEMINI_API\n- Codex: CODEX_CLI\n- the local OLLAMA with a Qwen and a Llama ModelId\n- Claude, Grok, Copilot, Kimi, Vibe and the API ids\n\nSlice r5d limits the local models to LOCAL_ROLES. Connecting the providers is Phase 8 work (P8-CODEX-COPILOT-LLAMA-20261112); the Llama model file still waits for the user's approval.\n\nNew finding: learn_stage's strict S0-S4 ladder may conflict with learning PLAN line 1746 and readme-answers line 193, \"Live from the first day\": shadow and paper run in parallel and are never a gate. It is recorded below as a BLOCKED decision.\n\nRound 5 plans four disjoint slices, r5a to r5d.",
+  "done": [
+   "LE10 learn_gate S1: paired d/x, +/-1 grid next_variants, 7 robustness rows, evaluate_study StudyVerdict (353bacbb8, c44ae4219; merged fc30ef24d)",
+   "LE10 learn_gate S2: evaluate_paper_stage PaperVerdict, ChangePoint exception, GridPoint plateau at a grid bound, doubled n_eff floor for an ESTIMATE-carried LOOSEN (48596f7b0; merged e3ca70df0)",
+   "LE10 learn_rollback: RB1-RB10 pure evaluator, component-wise targets, quarantine_after_rollbacks by vector hash; RB5 never rolls back a cost TIGHTEN (5ece13289, 16406afc6)",
+   "LE10 gate-scale worlds CC1/CC2/MT1/IND1 with LM05/LM07/LM08 mutants, rebound to the S2 GatePolicy (24a036d5c, 7c1b73ba6, 698d20508)",
+   "LE10 learn_stage: S0 PreRegistration hashed before window_open, screen_replay, S0-S4 ladder with no stage skip, LM18/LM19 refusals (95e4149e4; merged 8216571b6)",
+   "LE10 learn_admission: step caps, cooldowns, global caps, in-flight serialisation, quarantine, loss hold, per-symbol LOOSEN refused, E >= 1/alpha_j bound to the lineage e-LOND budget, n_eff <= n, explicit joint pair frequency, number_variants (e196be254, 1c6fe5a49, d94ee7afc, aa87605a1; merged dbd9632c7)",
+   "LE11 learn_memory: lesson ladder with 180-day expiry, discover_patterns V0-V5, MemoryRecord with per-window n_eff tied to sample size (ad7d7966e, 2349789de)",
+   "LE11 learn_autopsy: selection (every BAD_LOSS, wins >= 1R, a 20% SHA bucket), outcome-blind pass 1 before pass 2, SKIPPED_BUDGET, per-provider quota, code verdict override, GOOD_LOSS only when clean, review bound to its job, voiced_by from the trade's own TrainingExample, every ProviderId (784794525, 0bfc9525e, 1caee5952, 6c24a3710, 1f77419e7, 25cec2db2; merged 2f52a15c7)",
+   "LE11 learn_report: daily (00:15 UTC) and weekly (Monday) windows and learning sections; every fired or incomplete rollback decision listed; EXPIRE filed under PROMOTIONS (a177c4bd9, 96678d782, a1ecb32d6; merged e148eeeba)",
+   "LE11 learn_pack: playbook (candidate cell marked), track records, VALIDATED unexpired lessons, at most 5 cards within 8 KiB, card-side injection invariance with a mutant, SelfReview (e) for every brain including the local Qwen and Llama (a177c4bd9, 56d84226a, abddd9d31; merged 57d5f0b6d)"
+  ],
+  "remaining": [
+   {
+    "task": "Slice r5a. LE10 learn_gate/learn_stage verdict hardening:\n- PaperVerdict self-consistency for the refusals that need no policy;\n- a stale S2 refused at advance;\n- the exact outcome of each stage mutant pinned;\n- a count alias instead of Nanoseconds;\n- a docstring saying Core binds the policy-hash to the policy content.\nSources: review r2a [1] and review r3a [0]-[3].",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Slice r5b. LE10 learn_admission: close the six MINORs of the r4a re-review:\n- re-validate the ELondBudget;\n- document that Core binds the budget;\n- tie the frequency cap to learn_adapt;\n- add the equality boundary of _reached;\n- add policy-side frequency rows;\n- fail closed on the joint pair prediction.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Slice r5c. LE10 ProposalQueue pure policy in a new learn_queue.py:\n- the five PLAN proposal sources, with Proposer provenance and no AI statistic;\n- dedupe by vector hash;\n- deterministic order;\n- the freeze table (HOLD shows WOULD_CHANGE; unreadable counts as FULL);\n- PIN and veto;\n- UNFREEZE re-evaluation (re-check evidence older than 7 days; one step per parameter).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Slice r5d. LE11 learn_memory MINORs from r2d:\n- V1 exact means;\n- V0 independence across the registration boundary;\n- Lesson.text uses LessonText;\n- WindowEstimate centring;\n- the LONG ties, only if provable from the producers.\nAnd learn_pack MINORs from r4d:\n- a worst-case SelfReview size control with its mutant;\n- the 2 KiB and 'never edited' docstrings;\n- OLLAMA refused outside LOCAL_ROLES.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "LE10 verdict identity binding plus one threshold source:\n- StudyVerdict and PaperVerdict carry the pre-registration hash or variant ref;\n- S2, advance and admission require the same ref (r2a review [0], r3a design note, r3b review [4]);\n- S1 discovery and the e-LOND advance use one threshold. Today evaluate_study uses ln(1/alpha_j) with alpha_j rounded down, while ELondBudget.advance uses ln of the threshold rounded up (r2c re-review [3]).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Sequencing only. It changes the evaluate_study/evaluate_paper_stage API and log_threshold, which learn_admission binds, and it touches learn_gate, learn_stage, learn_admission and test_learn_properties_adapt. Slices r5a and r5b own those files this round, so take it next round after both merge."
+   },
+   {
+    "task": "LE10 PUMP cell, pure part (PLAN 5.6 line 563):\n- episodes flagged |r_60s| > pump sigma are separated from the study;\n- only pump-hunter rules may use them, at doubled floors, and the admission floor binding follows.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Sequencing: it touches learn_gate and learn_admission after the identity-binding row. The flag's producer is LE9 shadow (Phase 13, learn.shadow.pump_sigma), so here it is caller DATA."
+   },
+   {
+    "task": "LE10 learn_rollback and LE11 learn_report MINORs, plus the PLAN 5.10 HUMAN_PIN rule.\nRollback (r2b re-review):\n- refuse a COST_MODEL TIGHTEN that names its own change_ref in execution_changes_in_probation;\n- MIXED counts as LOOSEN for the RB5 self-target (PLAN G1, line 322); NEUTRAL is decided or refused.\nHUMAN_PIN after an UNDO (PLAN lines 660-662):\n- the soft triggers RB2, RB3 and RB9's throttle are suspended;\n- the hard triggers RB1, RB4, RB6 and RB7 still act.\nReport (r4c re-review):\n- narrow the 'every degradation' docstring;\n- add a mutant for test_a_report_change_is_typed;\n- file PIN/UNPIN/USER_PIN under FREEZES (PLAN 5.10).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not blocked; it is left for next round only because a round holds 4 slices. Its files (learn_rollback.py, learn_report.py and their tests) are disjoint from r5a-r5d. learn_admission imports only QUARANTINE_ROLLBACKS, QUARANTINE_WINDOW_NS and QuarantineVerdict from learn_rollback, and those stay unchanged."
+   },
+   {
+    "task": "LE11 hypothesis records, PATTERN half: a new learn_hypothesis.py. Only VALIDATED or REGIME_SPECIFIC PatternResults (learn_memory.may_become_hypothesis) become pre-registered Hypothesis rows of origin PATTERN for LE12, regime-scoped when REGIME_SPECIFIC. An AI may only propose one, with provenance and no metric (PLAN line 277).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Sequencing: after r5d merges (learn_memory). The KNOWLEDGE-origin half is BLOCKED (see the STRATEGY-LAB row)."
+   },
+   {
+    "task": "LE11 learn_autopsy MINORs that need no decision (r4b re-review):\n- reword the guard-table docstring so it excludes AutopsyReview's reviewer-kind check;\n- build the review fixtures' TrainingExample as the reviewed -2R BAD_LOSS trade instead of test_records' +0.888R win (lessons 22, 31, 47).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not blocked; left for next round only because of the 4-slice cap."
+   },
+   {
+    "task": "learn_autopsy open contract questions (r4b re-review):\n- must TrainingExample.outcome (loss_class, net_r) agree with job.selection?\n- must pass 2 come from the same brain (provider and model) as pass 1?\n- should brain-less or MANUAL trades be kept out of selection before a budget is spent?",
+    "state": "BLOCKED",
+    "blocked_by": "Owner decisions:\n- outcome timing (PLAN lines 339-340);\n- the Phase 9 routing of TRADE_REVIEWER;\n- MANUAL selection.\nThey must be recorded in readme-answers/HANDOFF, which are forbidden to the lane."
+   },
+   {
+    "task": "Evidence-bound lesson ladder and typed validation strength, so SelfReview (e) can rank lessons 'by validation strength, then recency'. Sources: brain plan line 1547 and M§42 'for every learning claim evaluate sample size, variance, confidence interval'.",
+    "state": "BLOCKED",
+    "blocked_by": "Decision. PLAN LE11 (line 1357) names only the ladder states. No source defines the evidence for CANDIDATE -> SUPPORTED -> VALIDATED or the strength measure, and Lesson carries no evidence field."
+   },
+   {
+    "task": "Reconcile learn_stage's strict S0-S4 ladder (S3 only after a passed S1 SHADOW and S2 PAPER) with learning PLAN line 1746 and readme-answers line 193, 'Live from the first day': a version that passes the Phase 12 backtest gates may enter LIVE PROBATION at once, with shadow and paper running in parallel and never as a gate. PLAN 3.3 G5 still says variants run only in shadow and paper.",
+    "state": "BLOCKED",
+    "blocked_by": "Owner/user decision on whether the amendment covers L4 MINOR parameter steps; it must be recorded in readme-answers/HANDOFF (forbidden to the lane)."
+   },
+   {
+    "task": "Record the owner decisions the lane cannot record:\n- ACTIVE_LINEAGE_SHARE read literally (blocks every LOOSEN below 5 active lineages);\n- S2 counts calendar days;\n- one plateau neighbour at a grid bound;\n- CC2 gate tolerance 0.142 (0.05 at thorough);\n- the lane kernel budget, about 97k against 50k updates per leg;\n- the false-rollback P <= 0.10 deferred to LH1;\n- SelfReview brain identity (provider, model) against (provider, account);\n- section (e) cuts lessons at 256 against 300;\n- the playbook shows LONG only, against the LR-35 decayed-sign rule;\n- EXPIRE goes under PROMOTIONS (the PLAN supersedes the r4c slice text);\n- the Lab joint pair prediction governs, against fail closed;\n- the r5c queue order and PIN reading.",
+    "state": "BLOCKED",
+    "blocked_by": "A coordinator or user record in docs/spec/readme-answers.md and docs/HANDOFF.md, both forbidden to the lane."
+   },
+   {
+    "task": "LE10 Core runtime in src/trader/learn/adapt: the ProposalQueue, ChangeGate, ProbationMonitor and RollbackGuard services, and the tables adapt_proposal and adapt_eval.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs:\n- LE4 measurement core and LE5 AdaptBook/AdaptActivator/FreezeState (Phase 5 E17/E19, B17);\n- the Store schema/migrations (src/trader/store/migrate.py and migrations), which change on 22 open codex/p5-* branch entries and are owned by Root."
+   },
+   {
+    "task": "LE11 Core runtime in src/trader/learn/memory:\n- MemoryBook, PatternScanner, and the ReportBuilder service with its 00:15 UTC / Monday schedule;\n- autopsy_ai through TRADE_REVIEWER/RESEARCH_ANALYST episodes per provider;\n- the tables pattern, memory_record, lesson, hypothesis and report.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs:\n- LE4 (training examples and the C1 autopsy feed);\n- the Phase 5 Store;\n- the brain runtime (src/trader/agent/brain/* on codex/p5-* branches);\n- Phase 8/9 providers: Gemini agy, Codex, Copilot, Grok, Kimi, and the local Qwen and Llama.\nThe Llama model file waits for the user's approval (P8-CODEX-COPILOT-LLAMA-20261112)."
+   },
+   {
+    "task": "Replay-screen call into the Phase 12 backtester through a hashed result file.",
+    "state": "BLOCKED",
+    "blocked_by": "The Phase 12 backtester (LE9/BT20) is not on main. PR28 codex/p11-position-management is DRAFT/FROZEN and the p12 lane is unmerged."
+   },
+   {
+    "task": "RB3: a crash mid-rollback with a real kill. RB2: exact restore on a real book.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs the P5 E19 kill infrastructure and the LE5 AdaptBook, plus a native router run. Router capacity stays with Root's Phase 5/6."
+   },
+   {
+    "task": "LM23: refuse a LIVE vector without a ValidationRecord.",
+    "state": "BLOCKED",
+    "blocked_by": "The ValidationRecord contract belongs to LE12 (Phase 15). It is absent from main and from origin/claude/p15-lane (git grep found nothing)."
+   },
+   {
+    "task": "STRATEGY-LAB CANDIDATE cards become hypothesis rows of origin KNOWLEDGE.",
+    "state": "BLOCKED",
+    "blocked_by": "There is no Strategy-Lab card contract in source (Phase 15 lab)."
+   },
+   {
+    "task": "Brain pack B2/B8 integration of the learning sections and SelfReview (e) into src/trader/sys/service/brain_packs.py and the prompt assembly.",
+    "state": "BLOCKED",
+    "blocked_by": "Shared files: brain_packs.py changes on 11 open codex/p5-* branches (open_branch_files.txt), and src/trader/agent/brain/* is Root/Codex-owned."
+   },
+   {
+    "task": "Register the config keys learn.gate.*, learn.adapt.*, learn.rb.* and learn.autopsy.* (PLAN section 7) with their consistency rules.",
+    "state": "BLOCKED",
+    "blocked_by": "Shared files: src/trader/config/keys.py and config/settings/defaults.export.toml each change on 11 open codex/p5-* branches (LE0). Until then the pure modules keep caller-owned policies with no defaults."
+   },
+   {
+    "task": "Clear the lane pre-gate RED: move the subprocess.run(timeout=...) calls at tests/unit/learn/test_seq.py:368 and test_worlds.py:131 onto run_bounded (lesson 6).",
+    "state": "BLOCKED",
+    "blocked_by": "Both files also change on claude/le1-le2 and codex/p11-position-management. Editing them needs a HANDOFF agreement with Codex first."
+   },
+   {
+    "task": "Pre-gate automation: learn_*.py changes must select test_learn_static.py, which reads them by glob, and Windows-run evidence cited in a commit must be flagged. Add the matching mistakes-ledger entries.",
+    "state": "BLOCKED",
+    "blocked_by": "_wf/claude-85437152/pregate.py and docs/spec/mistakes-ledger.md are forbidden to the lane (coordinator/Root, META RULE)."
+   },
+   {
+    "task": "Linux focused legs (x86 A/B, receipts taken from detached frozen worktrees) for the lane head and every slice branch, then the router legs.",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator runs the Docker legs, and router capacity stays with Root's Phase 5/6. Every lane test is UNRUN-PENDING-LINUX."
+   },
+   {
+    "task": "Phase acceptance:\n- thorough exit;\n- LH mutation runs LM01-LM32;\n- integrated review and FINAL TRAIN merge;\n- AR-P-14 metrics (autopsy_coverage 1.0, live_parameter_write_paths 0);\n- COMPONENT-PHASE-EXIT evidence for DuckDB, APScheduler, Jesse and TradingAgents (HKUDS AI-Trader's license is unresolved).",
+    "state": "BLOCKED",
+    "blocked_by": "Needs Phase 5/6 closure, the dependency phases (12 backtester, 13 LE9 shadow) and the Core runtime. Component pins need network downloads. All of these are outside this lane."
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE10 r5a: learn_gate/learn_stage verdict hardening (PaperVerdict self-consistency, stale S2 at advance, pinned stage mutants, count alias)",
+    "goal": "Branch and scope:\n- Create claude/p14-gate-stage-harden-r5a from origin/claude/p14-lane at 57d5f0b6de1f60a46beb2891ae0746e4b94424eb.\n- Ordinary commits only: no rebase, no force.\n- Edit only the four owned files.\n- Close the carried findings: review:p14:r2:p14-learn-gate-s2-r2a [1] and review:p14:r3:p14-learn-stage-r3a [0]-[3], both in .cache/claude-85437152/lanes-20261112/results/p14.json.\n\nParallel-slice fence. Slice r5b edits learn_admission.py at the same time. Do NOT change any of these:\n- the learn_gate names other files import: DAY_NS, ESTIMATE_FLOOR_MULTIPLE, ESTIMATE_MAJORITY, Count, GatePolicy, GateRefusal, OpenShare, PositiveShare, StudyVerdict, next_variants, GridPoint, LoosenEvidence, PairedEpisode, paired_x and evaluate_study (learn_admission.py:71-82, test_learn_properties_adapt.py:54-62);\n- StudyVerdict's fields and validator;\n- the test helpers POLICY_VALUES, policy, study and verdict in test_learn_gate.py, which test_learn_admission.py:42 imports. Add new helpers instead.\n'One threshold source' and the verdict-identity binding are NOT in this slice; they cross learn_admission and are next round's work.\n\n(1) PaperVerdict self-consistency, in learn_gate.py:704-742 _consistent. Add each refusal that needs no policy as its own named guard function, so a test can delete exactly one:\n- DATA_NOT_FRESH is present iff window_start_ns <= s1_window_end_ns;\n- PROTECTION_INCIDENT is present iff protection_incidents is None or > 0;\n- N_EFF_BELOW_FLOOR is present when n_eff is None;\n- SLIPPAGE_ABOVE_MODEL is present when slippage_ratio is None;\n- FREQUENCY_OUTSIDE_BAND is present when frequency_ratio is None;\n- MEAN_NOT_POSITIVE against mean_d. mean_d is _display(mean) (learn_gate.py:394-397: quantize in LEARN_CTX), so derive the exact implication from that rounding. For example: None or < 0 means the refusal is present; > 0 means it is absent; a displayed 0 leaves it undecided. Never refuse a genuine evaluate_paper_stage output.\nControls for (1):\n- one tampering row per guard (a hand-built verdict changed in exactly that field) and its deletion mutant (lesson 81);\n- a positive row proving every existing evaluate_paper_stage golden still validates.\n\n(2) Stale S2 at advance. Measure first:\n- LabModel revalidates instances (lab_vocab.py:58-65).\n- _check_chain already requires s1_window_end_ns == state.window_end_ns (learn_stage.py:468).\nWith (1) in place, a passed PaperVerdict whose window_start_ns <= the S1 window end should no longer reach advance. Add a control in test_learn_stage.py:\n- a hand-built passed stale PaperVerdict given to advance is refused, and the test asserts the exact error;\n- under the mutant that deletes the (1) DATA_NOT_FRESH guard, the same verdict is ACCEPTED.\nAdd a second freshness check in _check_chain only if your measurement shows a path that (1) does not cover. Never add an unreachable duplicate guard (lesson 46).\n\n(3) Pin each stage mutant's exact outcome in test_learn_stage.py:836-925:\n- 'ACCEPTED' for lm19, lm18 and prereg-after-window;\n- for the skip mutant, EITHER build a combined mutant that also disables the StageState evidence-count invariant (learn_stage.py:384-390) and reaches 'ACCEPTED', OR name that invariant as a deliberate second guard and assert its exact ValidationError message.\n\n(4) Count types. These fields move from Nanoseconds to a non-negative count alias (StrictInt, ge=0, le=INT64_MAX):\n- ProbationRecord and ProbationVerdict: book_trades and alarms;\n- PaperVerdict: n, days, protection_incidents and the excluded counts.\nThe bounds are the same, so behaviour does not change. StudyVerdict stays untouched.\n\n(5) Docstrings. StagePolicy and GatePolicy say that policy_hash is only a label here and that Core (ChangeGate) must bind it to the policy content.\n\n(6) Report to the coordinator; do not decide or change code:\n- S2 calendar-day counting and the one-neighbour plateau at a grid bound are owner decisions;\n- learn_stage's S0-S4 ladder may conflict with learning PLAN line 1746, 'LIVE FROM THE FIRST DAY'.\n\nNO TEST OR PROBE RUNS ON WINDOWS (NO-WINDOWS-TESTS-20261112, the mistake the user said no AI or agent may repeat). Derive every expected value from the source. Run only the static pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 57d5f0b6de1f60a46beb2891ae0746e4b94424eb. Report every added or touched test as UNRUN-PENDING-LINUX. Give the coordinator the Linux focused leg: the pre-gate's printed affected set plus tests/unit/learn/test_learn_static.py, which reads learn_*.py by glob.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md: 5.5 stage table lines 514-518 (S2 needs fresh data after S1; no protection incident); LE10 Tests lines 1336-1338 (pre-registration hashed, no stage skip, unpaired evidence refused); LE10 Mutations line 1340 (LM18, LM19); amendment line 1746 (report only).",
+    "branch_name": "claude/p14-gate-stage-harden-r5a",
+    "owned_files": [
+     "src/trader_domain/learn_gate.py",
+     "src/trader_domain/learn_stage.py",
+     "tests/unit/learn/test_learn_gate.py",
+     "tests/unit/learn/test_learn_stage.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/learn/test_learn_gate.py",
+     "tests/unit/learn/test_learn_stage.py",
+     "tests/unit/learn/test_learn_admission.py",
+     "tests/unit/learn/test_learn_properties_adapt.py",
+     "tests/unit/learn/test_learn_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_gate.py:688-849 (PaperRefusal, PaperVerdict, evaluate_paper_stage)",
+     "src/trader_domain/learn_gate.py:394-397 (_display) and src/trader_domain/learn_stats.py:62-64 (quantize, LEARN_CTX)",
+     "src/trader_domain/learn_gate.py:238-289 (StudyVerdict; do not change)",
+     "src/trader_domain/learn_stage.py:93-105 (StagePolicy), 260-347 (ProbationRecord/Verdict), 349-390 (StageEvidence, StageState), 439-537 (_holds_under, _window, _check_chain, advance)",
+     "src/trader_domain/lab_vocab.py:55-80 (LabModel, revalidate_instances='always')",
+     "src/trader_domain/learn_admission.py:71-82 and tests/unit/learn/test_learn_admission.py:42 (fenced imports)",
+     "tests/unit/learn/test_learn_properties_adapt.py:54-62 (fenced imports)",
+     "tests/unit/learn/test_learn_stage.py:205-260, 653-705, 836-925 (helpers, hand-built verdict and chain tests, mutant table)",
+     "tests/unit/learn/test_learn_static.py (LRN-1/LRN-2)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p14.json: review:p14:r2:p14-learn-gate-s2-r2a, review:p14:r3:p14-learn-stage-r3a"
+    ]
+   },
+   {
+    "title": "LE10 r5b: learn_admission, close the r4a re-review MINORs (budget re-validation, Core budget binding, cap tie to learn_adapt, threshold equality, policy-side frequency, fail-closed joint prediction)",
+    "goal": "Branch and scope:\n- Create claude/p14-learn-admission-r5b from origin/claude/p14-lane at 57d5f0b6de1f60a46beb2891ae0746e4b94424eb.\n- Ordinary commits only.\n- Edit only the two owned files.\n- Close the six MINORs of rereview:p14:r4:p14-learn-admission-r4a in .cache/claude-85437152/lanes-20261112/results/p14.json.\n\nParallel-slice fence:\n- Slice r5c (new learn_queue.py) imports AdmissionScope and AdmissionCandidate read-only. Do not change their fields, their validators or AdmissionScope.overlaps.\n- Slice r5a edits learn_gate.py and test_learn_gate.py at the same time. It keeps every name you import (learn_admission.py:71-82; test_learn_admission.py:42 POLICY_VALUES, policy, study, verdict). Do not rely on any other learn_gate change.\n\n(1) Re-validate the budget. _lineage_budget (learn_admission.py:611-616) trusts the instance's state. Rebuild the budget through its constructor so ELondBudget.__post_init__ (learn_seq.py:336-341) runs again, and use the rebuilt value.\n- Add a forged row: a budget mutated with object.__setattr__ (tests=0, discoveries=5, so next_level is 0.30) plus a verdict whose alpha_j, j, threshold and log_threshold match it. It must be refused.\n- Add a mutant without the rebuild that admits it.\n\n(2) Docstrings. In the module docstring and evaluate_admission, state that Core (ChangeGate) binds `budget` to the candidate lineage's journaled pre-advance e-LOND state for its 90-day epoch. Nothing in this kernel proves that identity: a fresh ELondBudget on every call keeps every test at j=1.\n\n(3) Tie the cap to learn_adapt. Tie 1 + FREQUENCY_INCREASE_CAP (line 94) to learn_adapt's apply-time refusal (learn_adapt.py:584-591, Fraction(3, 2)) through the public apply_change (learn_adapt.py:782): a change at exactly 1 + cap is admitted, and one LearningRawDecimal quantum above it is refused.\n- Reuse the tests.unit.learn.test_adapt helpers read-only, as test_learn_properties_authority.py:11 does. Never edit learn_adapt or test_adapt.\n- If the public path cannot reach that boundary, read the literal from the AST instead, with a positive control that turns RED when the literal changes.\n\n(4) Equality boundary of _reached (lines 597-599). A verdict built from healthy_study() with log_e exactly equal to its log_threshold is admitted. The '>' mutant raises 'discovery is inconsistent'.\n\n(5) Policy side of _frequency (line 417). Add rows:\n- freq_increase_max = 0.2: a member at 10->12 is admitted and one at 10->13 is refused;\n- freq_increase_max = 1: a +60% member is still refused by the 1/2 ceiling.\nEach of these mutants must turn a row RED: drop the policy term; use max instead of min; drop the ceiling.\n\n(6) The joint prediction fails closed until Core binds it to the Lab record. _pair_frequency (lines 390-404) refuses when EITHER the explicit joint prediction OR the composed member product exceeds the cap.\n- Re-pin the boundary row pair_joint_prediction_governs_its_composed_members to its new outcome.\n- Add a row whose joint prediction is within the cap while its members compose above it; it is refused.\n- Add a mutant in which the joint replaces the composition; it admits that row.\n- Report the reversal to the coordinator as an owner decision: 'the Lab joint prediction governs' becomes possible again once the verdict-identity binding lands.\n\nNO TEST OR PROBE RUNS ON WINDOWS (NO-WINDOWS-TESTS-20261112). Derive expected values from the source. Run only the static pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 57d5f0b6de1f60a46beb2891ae0746e4b94424eb. Report every test as UNRUN-PENDING-LINUX. Linux focused leg: the printed affected set plus tests/unit/learn/test_learn_static.py.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md: 5.5 e-LOND lines 504-509, Step caps 531-535 (predicted frequency increase above 50% refused), Cooldowns 537-547; LE10 Mutations line 1340 (LM08, 'a LOOSEN without E >= 1/alpha_j').",
+    "branch_name": "claude/p14-learn-admission-r5b",
+    "owned_files": [
+     "src/trader_domain/learn_admission.py",
+     "tests/unit/learn/test_learn_admission.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/learn/test_learn_admission.py",
+     "tests/unit/learn/test_learn_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_admission.py:1-60 (docstring), 94 (FREQUENCY_INCREASE_CAP), 151-204 (AdmissionScope, AdmissionCandidate; fenced), 380-436 (_joint_prediction, _pair_frequency, _frequency), 597-668 (_reached, _own_budget, _lineage_budget, _log_threshold, _tested_at_next_level, _study), 709-770 (evaluate_admission)",
+     "src/trader_domain/learn_seq.py:329-369 (ELondBudget, next_level, next_threshold, advance)",
+     "src/trader_domain/learn_adapt.py:550-630 (_param_version, the 3/2 literal at line 591) and 782 (apply_change)",
+     "tests/unit/learn/test_adapt.py helpers (read-only; see tests/unit/learn/test_learn_properties_authority.py:11)",
+     "tests/unit/learn/test_learn_admission.py (forged-verdict table, _mutant_admits, boundary tables)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p14.json: rereview:p14:r4:p14-learn-admission-r4a"
+    ]
+   },
+   {
+    "title": "LE10 r5c: ProposalQueue pure policy in a new learn_queue.py (sources with provenance, vector-hash dedupe, deterministic order, freeze/pin/veto dispositions, UNFREEZE re-evaluation)",
+    "goal": "Branch and scope:\n- Create claude/p14-learn-queue-r5c from origin/claude/p14-lane at 57d5f0b6de1f60a46beb2891ae0746e4b94424eb.\n- Ordinary commits only.\n- Add only the two new files.\n- Build the pure L0 policy behind the future Core ProposalQueue (PLAN LE10 Files line 1313; proposal sources lines 1319-1324; 5.10 lines 640-666). It persists, journals and applies nothing. Core binds adapt_proposal/adapt_eval later; that part is BLOCKED on LE4/LE5.\n\nImports:\n- Allowed: learn_adapt (Proposer, ParamChange, SymbolChange, ParamSpec, ProposalId, classify_change), learn_vocab (Direction, FreezeMode), learn_admission (AdmissionCandidate and AdmissionScope only; r5b keeps them unchanged), and the lab_vocab, learn_records and risk_records types.\n- Not allowed: learn_gate, learn_stage, learn_memory or learn_pack, which r5a and r5d change this round.\n- L0 rules apply: no clock, entropy, I/O or config default. test_learn_static.py LRN-1/LRN-2 scan the new learn_queue.py: no float, math or time.\n\n(1) ProposalSource is a closed StrEnum of the five PLAN sources: THROTTLE ('re-tune or retire'), WEEKLY_SCHEDULE, LAB_RESULT, KNOWLEDGE_CARD and AI_RESEARCH_ANALYST.\n\n(2) QueueEntry is a LabModel with these fields: proposal_id (ProposalId), source, source_ref (Ref), proposer (learn_adapt.Proposer), candidate (AdmissionCandidate), received_ns, plateau_score and evidence_end_ns.\n- plateau_score: only LAB_RESULT carries one, and it must.\n- evidence_end_ns: the end of the code-measured evidence window the entry already holds, or None.\nProvenance guards, each a named function with a refusal row and a deletion mutant:\n- AI_RESEARCH_ANALYST iff proposer.kind == 'AI', and its source_ref equals proposer.episode_ref;\n- every other source has proposer.kind 'CODE';\n- HUMAN is refused, because people act through the learn.* verbs of PLAN section 13.\nAn AI entry carries no number the gate reads (LR-04, PLAN line 277). Set no provider eligibility rule and no default provider; eligibility belongs to Phase 9 (PLAN 3.2 N7). Parametrize the AI rows over every brain_catalog.ProviderId:\n- Gemini: AGY_CLI and GEMINI_API\n- Codex: CODEX_CLI\n- OLLAMA with a Qwen and a Llama ModelId\n- all the rest.\n\n(3) An entry's direction is learn_adapt.classify_change on each member, reduced the way learn_admission._direction does it (learn_admission.py:336-341): TIGHTEN only when every member is TIGHTEN. MIXED and unknown count as LOOSEN (PLAN line 322).\n\n(4) review_queue(entries, *, freeze: FreezeMode | None, pins: tuple[AdmissionScope, ...], vetoed: tuple[ProposalId, ...], specs, now_ns, plus a typed flag that this is the re-evaluation after an UNFREEZE) returns a frozen QueueReview: every entry in one canonical order, each with a closed QueueDisposition.\nOrder: TIGHTEN before LOOSEN, then received_ns, then plateau score descending (None last), then proposal_id. The PLAN fixes only G1 and LE12's plateau order (line 1399). Input order must never change the bytes.\nDispositions:\n- VETOED: learn.veto (line 1583).\n- DUPLICATE: an earlier entry has the same candidate.vector_hash. The kept entry lists every merged proposal_id. The same proposal_id with different content raises ValueError.\n- PINNED: the scope overlaps a pin, by AdmissionScope.overlaps (line 664).\n- WOULD_CHANGE: the freeze table, lines 640-646. OFF releases everything. HOLD releases TIGHTEN and holds LOOSEN. FULL and REVERT_TO_BASELINE hold everything. None counts as FULL (line 799).\n- RECHECK_EVIDENCE: after an UNFREEZE, when evidence_end_ns is strictly older than 7 days before now_ns (line 657). Keep 7 days as a module constant cited to the PLAN.\n- WAITS_FOR_PARAMETER: an earlier released entry steps the same (rule_version_id, name). At most one step per parameter per review (line 658).\n- RELEASE: handed on to evaluate_admission, which still enforces cooldowns, caps and quarantine.\nDocument a total precedence among the dispositions.\n\n(5) Controls (lesson 81), each with a mutant that turns it RED:\n- LM30: a None freeze read as OFF would release a LOOSEN.\n- LM28: a TIGHTEN delayed under HOLD.\n- LM10: FULL ignored for the L4 ParamChange or the L7 SymbolChange.\n- dedupe, pin, veto and one-step-per-parameter each removed.\n- the 7-day boundary: exactly 7 days is not stale; 7 days plus 1 ns is stale.\nAlso add order goldens and an input-permutation invariance row.\n\n(6) Report these as design choices for the reviewer and the coordinator:\n- the order across sources;\n- the precedence among dispositions;\n- PIN holding TIGHTEN entries too (the literal 5.10 reading);\n- HUMAN refused as a source.\n\nNO TEST OR PROBE RUNS ON WINDOWS (NO-WINDOWS-TESTS-20261112). Derive expected values from the source. Run only the static pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 57d5f0b6de1f60a46beb2891ae0746e4b94424eb. Report every test as UNRUN-PENDING-LINUX. Linux focused leg: the printed affected set plus tests/unit/learn/test_learn_static.py and tests/architecture.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md: LE10 Files and Behaviour lines 1313-1328; 5.10 freeze table, UNFREEZE and PIN lines 640-666; G1 line 322; fail-closed unreadable freeze line 799; LE12 ordered output line 1399; portal pending queue lines 1563-1566; learn.veto line 1583; mutation list LM10, LM28 and LM30 at lines 1503-1540.",
+    "branch_name": "claude/p14-learn-queue-r5c",
+    "owned_files": [
+     "src/trader_domain/learn_queue.py",
+     "tests/unit/learn/test_learn_queue.py"
+    ],
+    "new_files": [
+     "src/trader_domain/learn_queue.py",
+     "tests/unit/learn/test_learn_queue.py"
+    ],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/learn/test_learn_queue.py",
+     "tests/unit/learn/test_learn_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_adapt.py:36-41 (ids), 318-334 (Proposer), 336-388 (ParamChange, SymbolChange), 411-466 (DIRECTION_REGISTER, Proposal, ChangeRecord), 508-530 (classify_change)",
+     "src/trader_domain/learn_vocab.py:30-41 (Direction, FreezeMode)",
+     "src/trader_domain/learn_admission.py:151-204 (AdmissionScope.overlaps, AdmissionCandidate), 336-341 (G1 reduction), 772-817 (number_variants plateau order)",
+     "src/trader_domain/brain_catalog.py:42-91 (ProviderId, Role, LOCAL_ROLES) and src/trader_domain/brain_ids.py (ModelId)",
+     "src/trader_domain/lab_vocab.py:55-80 (LabModel)",
+     "tests/unit/learn/test_learn_static.py (LRN-1/LRN-2 scan of learn_*.py)",
+     "tests/unit/learn/test_learn_admission.py (existing AdmissionCandidate fixtures to mirror)"
+    ]
+   },
+   {
+    "title": "LE11 r5d: learn_memory r2d MINORs and learn_pack r4d MINORs (exact V1 means, V0 across the registration boundary, LessonText, WindowEstimate centring, worst-case SelfReview size, local models only in LOCAL_ROLES)",
+    "goal": "Branch and scope:\n- Create claude/p14-learn-lessons-pack-r5d from origin/claude/p14-lane at 57d5f0b6de1f60a46beb2891ae0746e4b94424eb.\n- Ordinary commits only.\n- Edit only the four owned files.\n- Close review:p14:r2:p14-learn-memory-r2d [1]-[4], rereview:p14:r2:p14-learn-memory-r2d [0] and review:p14:r4:p14-learn-pack-r4d [0], [1], [2] and [4], all in .cache/claude-85437152/lanes-20261112/results/p14.json.\n\nFence: keep PatternResult, PatternVerdict, HYPOTHESIS_VERDICTS and may_become_hypothesis unchanged; next round's hypothesis slice consumes them.\n\nlearn_memory:\n\n(1) Exact V1 means. discover_patterns and _after_bh (learn_memory.py:312-323, 350-470) give empirical_p the EXACT discovery and confirmation mean (a Fraction, not quantized). Quantize only the value stored in PatternResult. Add a row: a draw equal to the exact mean, which the quantized mean would round above, is counted. The mutant that uses the quantized mean turns it RED.\n\n(2) V0 independence across the registration boundary. The confirmation check also spaces each symbol's first confirmation event at least min_spacing_ns from its last discovery event.\n- Boundary rows: exactly min_spacing_ns is admitted; one ns less is NOT_INDEPENDENT.\n- Add a mutant.\nCross-symbol clustering stays the caller's duty. Document that events arrive already thinned across symbols (PLAN section 6: correlated trades in one cluster-hour count as about one; M§43). Report a cross-symbol spacing policy as an owner decision; invent no rule.\n\n(3) Lesson.text uses brain_pack.LessonText (brain_pack.py:234-256). Remove _lesson_text and the _PRINTABLE_* constants. Keep the 300/301 and ASCII controls, asserting the messages LessonText actually raises.\n\n(4) WindowEstimate (learn_memory.py:490-514).\nFor an ESTIMATED window, check that the interval is centred on the mean, the way learn_stats.bounds builds it: learn_stats.py:386-392 computes quantize(mean - width) and quantize(mean + width) from the UNQUANTIZED mean.\n- Measure the largest asymmetry a genuine window_estimate output can have and allow exactly that.\n- A forged off-centre row (mean 0.2, lower 0.19, upper 0.9, n_eff 40) is refused, with a mutant.\nFor INSUFFICIENT_DATA, check the n_eff shape the producer writes.\n\n(5) The LONG-window ties: MEDIUM/RECENT n_eff <= LONG n_eff, and average_return_r inside the LONG interval. Add each rule ONLY if you prove from window_estimate, memory_record and the learn_stats n_eff and decay code that every genuine output satisfies it. Otherwise state in the MemoryRecord docstring that these are trusted caller facts. Never refuse a genuine producer output.\n\nlearn_pack:\n\n(6) Worst-case SelfReview size control (test_learn_pack.py:881-912). Make the four most recent WORST_TEXTS all quotes or backslashes, so the mutant that uses len instead of _json_chars overflows 2,048 bytes. Add a monkeypatch test that replaces learn_pack._json_chars with len and asserts brain_pack.SelfReview(...) raises.\n\n(7) Docstrings (module lines 44-54; self_review_text lines 704-711).\n- MAX_LESSONS bodies fit the 2 KiB SelfReview only when sections (a)-(d) are INSUFFICIENT_DATA; tests/unit/brain/test_pack.py:546-554 fills (a)-(d).\n- Note for Core B8: take the longest priority prefix that fits.\n- Correct 'read, never edited': section (e) cuts a body longer than 256 JSON characters and adds CUT_MARK.\n- Report the 256-against-300 choice as an owner decision.\n\n(8) Local models only in their roles. _Target (learn_pack.py:655-660) refuses provider OLLAMA in a role outside brain_catalog.LOCAL_ROLES (FORECASTER, SCREENER), with a refusal control and a deletion mutant. Move the OLLAMA Qwen and Llama rows at test_learn_pack.py:871-876 and 992-998 to FORECASTER or SCREENER. Keep the coverage of every ProviderId:\n- Gemini: AGY_CLI and GEMINI_API\n- Codex: CODEX_CLI\n- Claude, Grok, Copilot, Kimi, Vibe and the API ids\n- the local Qwen and Llama.\n\nReport as BLOCKED owner decisions, with no code:\n- ranking lessons by validation strength (brain plan line 1547; Lesson has no typed evidence);\n- the playbook's LONG-only window against the LR-35 decayed-sign rule.\n\nNO TEST OR PROBE RUNS ON WINDOWS (NO-WINDOWS-TESTS-20261112). Derive expected values from the source. Run only the static pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 57d5f0b6de1f60a46beb2891ae0746e4b94424eb. Report every test as UNRUN-PENDING-LINUX. Linux focused leg: the printed affected set plus tests/unit/learn/test_learn_static.py.",
+    "plan_reference": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md: LE11 lines 1346-1378 (lesson ladder line 1357, pattern discovery V0-V5 lines 1358-1365, pack sections, lessons at most 300 characters); 5.2 INSUFFICIENT_DATA; AMENDMENT 2026-10-15 line 1743 (SelfReview (e) per brain); section 6 (correlated trades count as about one); C:/Users/NSDAA/CRYPTO/.cache/brain-design/PLAN.md line 1547 (ranking, report only); master-prompt M§41-M§43.",
+    "branch_name": "claude/p14-learn-lessons-pack-r5d",
+    "owned_files": [
+     "src/trader_domain/learn_memory.py",
+     "src/trader_domain/learn_pack.py",
+     "tests/unit/learn/test_learn_memory.py",
+     "tests/unit/learn/test_learn_pack.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/learn/test_learn_memory.py",
+     "tests/unit/learn/test_learn_pack.py",
+     "tests/unit/learn/test_learn_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/learn_memory.py:112-133 (Lesson, _lesson_text), 210-310 (PatternVerdict, PatternCandidate, PatternPolicy, PatternResult; fenced), 312-470 (_mean, empirical_p, benjamini_hochberg, _independent, _after_bh, _robust, discover_patterns), 472-659 (WindowEstimate, window_estimate, _sample_ties, MemoryRecord, memory_record)",
+     "src/trader_domain/learn_stats.py:62-64 (quantize), 386-392 (bounds), n_eff and the decay helpers",
+     "src/trader_domain/brain_pack.py:103-115 (MAX_LESSON_CHARS, MAX_LESSONS), 234-256 (_printable_ascii, LessonText), 539-560 (SelfReview)",
+     "src/trader_domain/learn_pack.py:1-70 (docstring), 410-478 (PackLesson, lesson selection), 629-749 (LessonTie, _Target, self_review_rows, _json_chars, self_review_text, self_review_lessons)",
+     "src/trader_domain/brain_catalog.py:42-91 (ProviderId, Role, LOCAL_ROLES)",
+     "tests/unit/brain/test_pack.py:546-554 (2 KiB SelfReview fixture)",
+     "tests/unit/learn/test_learn_pack.py:860-1000 (WORST_TEXTS, every-brain rows, OLLAMA RISK rows)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p14.json: review and rereview of p14-learn-memory-r2d; review:p14:r4:p14-learn-pack-r4d"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

@@ -1357,5 +1357,18 @@
    }
   ],
   "tests_rerun": "None run on this Windows host (lesson 82): tests are UNRUN-PENDING-LINUX. Only the static pre-gate ran: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 5ec1d60eb on HEAD 0715e90dee8aa0b14b13a7c5cb1697b2556b02b1 gave PREGATE GREEN (static), exit 0, affected set [\"tests/architecture\", \"tests/unit/domain/test_portal_markets.py\"]. All 19 mutant anchors and their expected RED outcomes were checked by reading against the source: each anchor occurs exactly once, and each mutant breaks its control on concrete inputs (the fixed 8 h countdown is caught by the 4 h and T-1ms cases, since the captured T lies on the 8 h grid). Scope is limited to the two owned files, with no noqa."
+ },
+ "integrate:p17:r3": {
+  "lane_head": "c89e65669dc828e6e8ccf43c95dd0c8da577924f",
+  "pushed": true,
+  "merged": [
+   "claude/p17-candle-reads-r3a (b3c765dcf) -> merge de30296c4",
+   "claude/p17-watch-leases-r3b (d155ace2c) -> merge 7ec60bfd3",
+   "claude/p17-devices-r3c (097dcf8f4) -> merge c89e65669"
+  ],
+  "skipped": [],
+  "host_tests": "UNRUN-PENDING-LINUX",
+  "pregate": "GREEN (static) on c89e65669 with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base with origin/main): 14 changed .py files, exit 0. Note printed: a changed product file is named in tests/hardening, so the focused leg must include it. The focused leg is UNRUN. It covers 26 affected paths: tests/architecture, tests/hardening, tests/unit/ctl/test_core_client.py, the 8 tests/unit/domain portal/admin_wire/notify tests (including the new test_portal_candle_reads.py, test_portal_watch_leases.py and test_portal_devices.py), and 15 tests/unit/service admin/server tests. Run it with run_with_receipt.py pytest --leg A, then leg B and the router legs, from a detached frozen worktree.",
+  "summary": "The Phase 17 lane now includes all three round-3 slices and was pushed to origin as a fast-forward from 5ec1d60eb to c89e65669, with no force. No branch was skipped. Each slice adds only its own two new files: src/trader_domain/portal_candle_reads.py, portal_watch_leases.py and portal_devices.py, plus their tests under tests/unit/domain/. The three slices touch different files, so the ordinary --no-ff merges had no conflicts and none of the files is on the open-branch list. No fix commit was needed.\n\nI could not use the local branch name claude/p17-lane because another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-6, at 55aca9e59) has it checked out. I did not touch that worktree. Instead I followed the round-2 integrator's pattern: I made a local branch p17-lane-r3-int-085-20 in my own worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-20) and pushed it with HEAD:refs/heads/claude/p17-lane. Before pushing I checked that the remote lane was still at 5ec1d60eb and was an ancestor of the new head. After the push, origin/claude/p17-lane is c89e65669.\n\nThe static pre-gate is GREEN on the clean merged tree. No tests were run on this Windows host (lesson 82). Every test is UNRUN-PENDING-LINUX, including the 26-path focused leg (it includes tests/hardening, as the pre-gate note requires) and the router legs, which the coordinator still has to run."
  }
 }

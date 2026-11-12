@@ -1865,5 +1865,63 @@
   "blockers": [
    "All tests are UNRUN-PENDING-LINUX: the coordinator still has to run the focused Linux legs A/B (tests/architecture, tests/unit/domain/test_resume_outcome.py, plus test_resume_model.py and test_notify_model.py) and the router legs from a detached worktree at 59c8167605bc62c8926ae0e7176110c647fb17e3."
   ]
+ },
+ "fix:p19:r4:p19-crash-log-credit-r4a": {
+  "branch": "claude/p19-crash-log-credit-r4a",
+  "head_sha": "608f088cc3619a3cbeb606c0b7b7eea09a3a2d4b",
+  "pushed": true,
+  "files_changed": [
+   "src/trader/sys/power/crash_log.py",
+   "tests/unit/sys/power/test_crash_log.py"
+  ],
+  "host_tests": "No test was run on Windows (lesson 82). Every test I added or changed is UNRUN-PENDING-LINUX: test_an_earlier_run_s_heartbeat_never_stops_a_crash_loop_of_one_boot_being_recorded, test_the_first_start_after_a_power_cut_before_a_heartbeat_is_recorded_uncredited, test_mutant_refusing_an_earlier_run_s_heartbeat_turns_the_one_boot_control_red, test_mutant_refusing_an_earlier_run_s_heartbeat_turns_the_power_cut_control_red, test_mutant_storing_an_earlier_run_s_heartbeat_turns_the_power_cut_control_red, test_mutant_clamping_an_earlier_run_s_heartbeat_turns_the_power_cut_control_red, test_every_mutant_changes_the_subject_once_and_still_loads (now has 3 new mutant parameters; the old heartbeat_before_start_accepted parameter is gone), and the Linux-only test_starts_and_clean_stops_are_stored_and_read_back. Static checks on the host: ruff check found nothing and ruff format --check passed on both files. The coordinator still has to run the focused Linux leg the pre-gate printed: tests/architecture, tests/unit/sys/power/test_crash_log.py and tests/unit/sys/power/test_private_record.py, on legs A and B and on the router.",
+  "pregate": "GREEN (static) on the clean committed HEAD 608f088cc with --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1 (merge-base ed9db45f8, 4 changed .py files). It printed PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/sys/power/test_crash_log.py\", \"tests/unit/sys/power/test_private_record.py\"]. I did not run the focused Docker leg it printed; that leg must run from a detached worktree of 608f088cc.",
+  "summary": "MAJOR finding (crash_log.py _credited): confirmed and fixed. Measured cause, read from the source in origin/claude/p19-lane alive_loop.py: AliveLoop.run writes the first heartbeat only inside its loop, and alive.json changes only on a heartbeat. So when the newest run is killed, crashes or loses power between record_start and its first heartbeat, alive.json still holds an earlier run's heartbeat of the same boot, stamped below the newest entry's start_mono_ns. In that state _credited raised CrashLogError. Two traces show the effect. Power cut: boot B's first start recorded nothing. One-boot crash loop: from the third start on, every start was refused. Fix: _credited now treats such a heartbeat like one of another boot. It returns the entries unchanged, so no credit is stored and the start is appended. The CrashEntry invariant (last_alive_mono_ns >= start_mono_ns) is unchanged, and append_start now stores only credits that meet it. I updated the module 'Heartbeat credit' paragraph, the counting-price wording ('without a counted heartbeat'), and the _credited and append_start docstrings. Tests: the old control _control_a_heartbeat_before_its_start_is_refused and its mutant heartbeat_before_start_accepted are replaced by two controls. Each runs append_start and crashes_in_hour on a concrete log. (1) One-boot crash loop: starts at 10/20/30/40 s, with heartbeat (A, 15 s) from the second start on. All 4 are appended, no credit is stored, and the count is 3. (2) Power cut: A starts at 10 s and 20 s, then B starts with (A, 15 s). Entries are A, A, B with no credit, and the count is 2. Three new mutants are built by exact source replacement, outside pytest.raises. stale_heartbeat_refused (the r4 rule back) makes both controls raise 'lies before that start'. stale_heartbeat_stored makes the power-cut control raise 'breaks the log order', because the revalidated CrashEntry refuses a credit of 15 s against a start of 20 s. stale_heartbeat_clamped (credit max(alive, start)) fails the power-cut control with 'stored a credit'. The Linux-only recorder test used to expect a refusal for BOOT_C with (B, 0); it now expects the start to be stored, and the commit message gives the hand trace. The local branch name differs because claude/p19-crash-log-credit-r4a is checked out in worktree wf_158ba1ec-06b-16; I pushed HEAD fast-forward to origin claude/p19-crash-log-credit-r4a, 655507282..608f088cc. NOTE for the lane owner: this changes the r4 slice rule 'a same-boot heartbeat mono below that entry's start_mono_ns is a CrashLogError'. The new rule is: ignored, no credit, start recorded. Please record the change in HANDOFF/results; I may not edit HANDOFF. private_record.py, alive.py and outage.py are untouched.",
+  "blockers": [
+   "Every test I added or changed is UNRUN-PENDING-LINUX. The coordinator must run the focused Linux leg (legs A and B and the router) on 608f088cc for tests/architecture, tests/unit/sys/power/test_crash_log.py and tests/unit/sys/power/test_private_record.py.",
+   "The lane owner must record in HANDOFF/results that this fix replaces the r4 slice rule (a same-boot heartbeat mono below the newest start was a CrashLogError; it is now ignored and stores no credit). This fixer may not edit docs/HANDOFF.md."
+  ]
+ },
+ "rereview:p19:r4:p19-resume-outcome-r4d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/domain/test_resume_outcome.py",
+    "issue": "The field contents of the WAITING_FOR_YOU urgent intents (RECOVERY_FAILED and HUMAN_STOP) are never compared with literal values, so a wrong recovery_state passes every test. In src/trader_domain/resume_outcome.py _waiting_intents sets `state = ResumeState.WAITING_FOR_YOU`, and that value becomes each urgent intent's `recovery_state`. The exact mutant `    state = ResumeState.WAITING_FOR_YOU\\n` -> `    state = ResumeState.UPDATE_HOLD\\n` (or LIVE_RESUMED) applies once and leaves every test GREEN. Here is why each check misses it: _check_truth_table compares only (event, reason_code); the HUMAN-hold test checks reason_code and update_result; _check_reminder checks events and next_due; _check_amounts checks names and the sanitize round-trip, and 'UPDATE_HOLD' is a valid identity; the key tests compare keys only, and `evaluate() == outcome` compares the code with itself. The only literal recovery_state check is on AUTOMATIC_RESUME. Under this mutant every urgent 'recovery failed' or HUMAN_STOP e-mail would tell him the system is in UPDATE_HOLD or LIVE_RESUMED while it is really WAITING_FOR_YOU. Round 3 graded the same class MAJOR (an output field never checked, mutant survives).",
+    "fix": "Compare the full `dict(intent.fields)` of every WAITING_FOR_YOU intent with a literal row, at least for none/blocked and HUMAN/allowed under the outage and unknown outages: outage_id/status/update_result, recovery_state 'WAITING_FOR_YOU', occurred_utc_ns _NOW*1_000_000 and reason_code. Add the exact-replacement mutant above, built outside pytest.raises, with an exact expected RED dict."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_resume_outcome.py",
+    "issue": "Several closed-type guards in ResumeOutcome have no refusal control, so deleting any one of them leaves the suite GREEN. In _validate_intents: repeated keys, mixed include_amounts, URGENT outside WAITING_FOR_YOU, 'AUTOMATIC_RESUME is the notice of LIVE_RESUMED only', and the RECOVERY_DONE identity matching outage_id. In _validate_types: HUMAN_TRIP or a repeat in blocks, human_stops order and uniqueness, the outage_id grammar, and a negative next_urgent_due_utc_ms. The normal compose path never trips them, and the direct-construction tests cover only _RESUME_GUARD, _WAITING_GUARD and the two UPDATE_HOLD guards.",
+    "fix": "Add one parametrized refusal table. Start from a complete valid ResumeOutcome and change one field per row, keeping the construction outside pytest.raises for the operation choice and asserting the guard-specific message. Show at least the intent guards RED with a guard-removal mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_outcome.py",
+    "issue": "AUTOMATIC_RESUME is keyed per evaluation (`<outage-id>-at-<now>` or `restart-unknown-at-<now>`). If the runtime retries the same resume transition, for example after a crash between enqueue and commit, it produces a second notice under a new key that delivery_key dedupe cannot collapse. RECOVERY_DONE, by contrast, is keyed once per outage. C1 asks for one notice per automatic resume.",
+    "fix": "When a record exists, key AUTOMATIC_RESUME by the outage identity (plus the hold's update_result), so it is sent once per resume of that outage. Otherwise, state in the docstring that the runtime must persist and reuse the first composed key, and test the chosen behaviour."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_outcome.py",
+    "issue": "Every urgent intent of an episode shares one last_urgent_utc_ms. If the reason set grows inside an episode, for example a new pending HumanResumeKind 1 h after the last urgent e-mail, the new HUMAN-only stop is not e-mailed until the next 6-h boundary. FN12 lists 'each HUMAN-only stop waiting for him' as URGENT. The docstring does not say that the caller must open a new episode (last=None) when the reasons change.",
+    "fix": "State that precondition in the compose_resume_outcome docstring, or make due-ness per reason (for example, a new reason is due at once), and add a control for a reason that appears mid-episode."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_outcome.py",
+    "issue": "No input carries the durable lva_. release_model's docstring says 'the resume predicate (FN25) must still re-read the durable lva_', but ResumeFacts has no such fact, and this module composes LIVE_RESUMED plus an AUTOMATIC_RESUME notice from the predicate and hold path alone. A restart that had no LIVE authorization (PAPER only) would still compose LIVE_RESUMED.",
+    "fix": "Document in the module docstring that the runtime composes this only while a durable lva_ exists, and record the lva_ re-read as debt of resume_model or resume.py in HANDOFF. Alternatively, add a required live_authorized input whose False value never gives LIVE_RESUMED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_resume_outcome.py",
+    "issue": "Two test names misdescribe their checks. The clock case 'now-before-start' actually tests now = _END - 1, which is before the window end, not the start. test_hold_must_be_entered_from_live_with_update_hold only checks that a copy of _ACTIVATING gives UPDATE_HOLD; the refusal is tested elsewhere, in test_invalid_inputs_are_refused.",
+    "fix": "Rename the case to 'now-before-end' and the test to describe what it asserts, for example test_a_copied_update_hold_progress_holds."
+   }
+  ],
+  "tests_rerun": "I ran no tests on this Windows host (lesson 82). I ran only the pre-gate on 59c8167605bc62c8926ae0e7176110c647fb17e3 against base 1157dd66ae9f25a3baceca3be1c82eecc76151a1: PREGATE GREEN (static). Its affected set is tests/architecture and tests/unit/domain/test_resume_outcome.py. I checked by reading the source that the round-4 fix holds. The _NO_BLOCKS and _NO_HUMAN_STOPS anchors each match once, and each gives exactly the 12 blocked cases; _UNRECOVERED_LOSES_ID gives exactly the 8 unrecovered cases. The existing HUMAN, WAIT and blocked-decision mutants keep their expected dicts across all three outage columns. Every test remains UNRUN-PENDING-LINUX."
  }
 }

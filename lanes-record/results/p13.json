@@ -1794,5 +1794,286 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static). Base a98aaf3d6cede39e3219c00a5f4e577632540a85 (merge-base of HEAD with origin/main), HEAD 9f2278c11, 22 changed files, all .py. The pre-gate reported 12 affected paths: tests/architecture, plus these files in tests/unit/domain: test_fill_calibration.py, test_latency_measurement.py, test_live_ladder.py, test_paper_evidence.py, test_paper_feed_plan.py, test_paper_gate.py, test_paper_readiness.py, test_paper_twin.py, test_phase13_exit.py, test_phase13_exit_facts.py and test_shadow_thinning.py. The focused Linux Docker legs A and B and the router legs for these 12 paths have not been run. They are left to the coordinator and must run from a dedicated detached worktree at 9f2278c11 (lesson 73). Full pre-gate output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p13-r4-pregate.txt",
   "summary": "Phase 13 lane round 4 is integrated and pushed. The new head of claude/p13-lane is 9f2278c11, a fast-forward from the expected 2e579d6165f5ec87ec6fb2eb55a568cbc304fc0c, and origin now matches it.\n\n**Merges.** Three ordinary --no-ff merges, in the given order, all clean:\n- claude/p13-feed-route-r4a (9e0cc8ae9): adds src/trader_domain/paper_feed_plan.py and its test.\n- claude/p13-exit-integrity-r4b (238a511c7): changes paper_twin.py, phase13_exit.py, phase13_exit_facts.py and their three tests.\n- claude/p13-evidence-chain-r4c (2f6db12b3): changes paper_evidence.py, paper_gate.py and their two tests.\n\nThe three slices change separate files, and none of those files appears in the open_branch_files.txt list of other owners' open branches. No branch was skipped, and no fix commit for the combination was needed.\n\n**Checks.** The static pre-gate is GREEN on the clean committed tree against base a98aaf3d6. I ran no tests on this Windows host (lesson 82), so host_tests is UNRUN-PENDING-LINUX. The focused Linux Docker and router legs for the 12 affected paths have not run and are left to the coordinator.\n\n**Branch name.** The local name claude/p13-lane is checked out in another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-6, at a stale 1c9ce9039). I did not touch that worktree. Instead I worked on the local branch p13-lane-integ-r4, created from origin/claude/p13-lane, and pushed it with HEAD:refs/heads/claude/p13-lane. Earlier rounds used the same approach.\n\nWorktree: C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f9eea441-fa7-26"
+ },
+ "plan:p13:r5": {
+  "lane_head": "9f2278c11428244bc5e0456a41a697a84e8f2a14",
+  "phase_area": "The lane edits only its own pure L0 kernels in src/trader_domain/ and their tests in tests/unit/domain/test_<module>.py. Those kernels are latency_measurement.py, paper_feed_plan.py, fill_calibration.py, shadow_thinning.py, paper_readiness.py, live_ladder.py, paper_evidence.py, paper_twin.py, paper_gate.py, phase13_exit.py and phase13_exit_facts.py. New Phase 13 L0 kernels also go in src/trader_domain/ (this round: shadow_admission.py and tests/unit/domain/test_shadow_admission.py).\n\nThe plan also names Phase 13 shell files: src/trader/sys/latency_probe.py, src/trader/adapters/paper/{broker,queue}.py, src/trader/learn/{calib,shadow,paper}/, tests/security/test_paper_zero_writes.py, tests/integration/paper/ and docs/evidence/phase-13/. All of them are still BLOCKED.\n\nNever edit: src/trader/config/keys.py, src/trader/adapters/base/transport, src/trader/adapters/paper, src/trader/adapters/binance/stream_names.py (read only), store migrations, tests/architecture/rules, admin_wire or admin composition, docs/spec, AGENTS.md, CLAUDE.md, docs/HANDOFF.md, _wf, .cache, pyproject.toml, deps, tests/conftest.py, tests/support, or Root's Phase 5/6 runtime files. None of the 18 slice files below is in open_branch_files.txt; a grep of it for these names returned nothing.",
+  "status_summary": "The lane head is 9f2278c11 (round 4 integrated: r4a, r4b, r4c). Its merge-base with main is still a98aaf3d6. Main has moved to 715900d76, but `git diff --stat a98aaf3d6 origin/main` shows only AGENTS.md, docs/HANDOFF.md, docs/spec/mistakes-ledger.md and docs/spec/readme-answers.md changed, so nothing on main conflicts with the lane. The lane holds 11 pure L0 kernels with their tests: 22 files, 12,432 lines (`git diff --stat a98aaf3d6 origin/claude/p13-lane`):\n- BT17a latency measurement\n- BT17b feed plan, route-pure (r4a)\n- BT19a fill calibration\n- BT20a shadow thinning, governor and caps\n- BT21a readiness, still in its superseded r1c form\n- BT21b automatic ladder (r3d)\n- BT21c paper evidence (r4c)\n- BT21d PAPER twin\n- BT21e PaperGate (r4c)\n- BT22a exit evaluator (r4b)\n- BT22b exit facts (r4b)\n\nTwo built branches are not merged:\n1. origin/claude/p13-failsafe-inputs-r4d (ea68ad339). Its re-review is FINDINGS with one BLOCKING item, which I measured statically: tests/unit/domain/test_fill_calibration.py line 738 targets \"to_live and not live\", but Python 3.14.6 ast.unparse writes that node of _label_refusal as 'to_live and (not live)'. The mutant helper therefore matches 0 nodes, its replaced == 1 assertion fails, and that test is RED. `git merge-tree` shows the branch merges cleanly into the lane head (4 files). Slice r5a carries the merge and the fix.\n2. origin/claude/p13-readiness-amend-r3c (612ab43d1) is still BLOCKED on the coordinator. On origin/main 715900d76, grep finds no amendment row in the mistakes-ledger diff and no amendment guard in _wf/claude-85437152/pregate.py.\n\nEvidence: no lane test has run on Linux. Every lane test and mutant count is UNRUN-PENDING-LINUX; the pre-gates are static only. There are no Docker x86 legs, no router or arm64 runs, no Phase 13 shells and no PR. Nothing is on main and there is no phase acceptance. Phase 13 also cannot be accepted before Phase 12 is accepted and P5 E15, E16 and E17 are done. This lane does not touch the E2E PAPER path (Root's Phase 5/6).\n\nThe relayed user message («لاعاد تعيذ هالخطا لا انت ولا الوكلاء كل العقول») is decision NO-WINDOWS-TESTS-20261112 in readme-answers. I ran no test or probe here, only git reads and a static ast parse of a source string. Every round-5 slice is told the same. His question about Gemini, Codex and the Meta (Facebook) model is for the coordinator. readme-answers P8-CODEX-COPILOT-LLAMA-20261112 puts them in the Phase 8 lane: Gemini (agy), Codex, Copilot, and a local Llama beside Qwen.\n\nRound 5 takes the highest-value buildable work:\n- r5a: repair and merge r4d (BLOCKING), plus the open live_ladder input bounds.\n- r5b: BT20b shadow work admission (LE9 Must NOT: tape replay only for SH_1/SH_2; a governor PAUSE refuses all), plus the three shadow_thinning MINORs.\n- r5c: BT17 review closure. Frames are all-or-nothing across routes; max_symbols bounds the union of hosts; the ceiling is canary-aware; duplicate pairs are refused; the latency counters and type fences are fixed.\n- r5d: BT21/BT22 review closure. Exact episode values; PaperEvidence invariants; strong e-values are judged, not refused; later-item verdict forgeries are caught; tripwire and docstring fixes.\n\nThe four slices have disjoint file sets. There is one cross-slice semantic constraint, stated in r5a and r5d: backtest_consistency fixtures in test_paper_gate.py must keep n_eff <= forward.count whenever forward.count >= 2.",
+  "done": [
+   "BT17a L0 latency measurement kernel (latency_measurement.py), merged r1",
+   "BT19a L0 fill-calibration kernel (fill_calibration.py), merged r1",
+   "BT21a L0 readiness kernel, r1c form (paper_readiness.py), merged r1 but superseded by P12 AMENDMENT 1; the r3c fix waits",
+   "BT21b L0 live ladder plus backtest consistency (live_ladder.py), r1d then the automatic ladder r3d, merged",
+   "BT20a L0 shadow thinning, governor and caps (shadow_thinning.py), merged r2",
+   "BT21c L0 paper evidence episodes (paper_evidence.py), r2c, then the r4c evidence chain (exponent bounds, streaming MAX_TRADES, one-pass grouping, LineageEvidence invariants), merged",
+   "BT21d PAPER twin identity (paper_twin.py) and BT22a exit-key evaluator (phase13_exit.py), r2d, merged",
+   "BT21e L0 PaperGate (paper_gate.py), r3a, then r4c lineage binding and z/reason shapes, merged",
+   "BT22b L0 exit-fact producers (phase13_exit_facts.py), r3b, merged",
+   "r4b exit-key integrity: an unobserved origin is UNKNOWN; collisions of one LIVE id with two PAPER ids are counted; typed ExitItemResult. Merged 238a511c7",
+   "BT17b L0 paper feed plan, route-pure (paper_feed_plan.py): depth on PUBLIC, aggTrade on MARKET, unsubscribe-first connection_frames with a held-stream budget. Merged r4a 9e0cc8ae9",
+   "Lane integrated and pushed at 9f2278c11 with the static pre-gate GREEN (12 affected paths, UNRUN-PENDING-LINUX)"
+  ],
+  "remaining": [
+   {
+    "task": "Merge and repair r4d fail-safe inputs (origin/claude/p13-failsafe-inputs-r4d ea68ad339): fix the BLOCKING GO LIVE mutant target, version-bind lowering evidence, record the r4d docstring debts, and fix the live_ladder _number overflow and the n_eff <= forward.count bound (slice r5a)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT20b L0 shadow work admission: tape replay only for SH_1/SH_2 (LE9 Must NOT, learning plan line 1301); a governor PAUSE, NOT_MEASURED included, refuses all shadow work; GovernorVerdict pair validation. Also the three shadow_thinning MINORs: the admit_studies counting trap, ThinResult subset/coverage/minimum, and a control for the HYPOTHETICAL guard (slice r5b)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT17 kernel review closure. paper_feed_plan: frames all-or-nothing across route connections; max_symbols bounds the union of hosts; canary-aware ceiling wording and test; duplicate pairs refused; mutant report corrected. latency_measurement: OffsetEstimate type fence, window membership by E before the offset check, sign-convention note, independent hash pin (slice r5c)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT21/BT22 evidence and exit-key review closure. paper_evidence: exact episode_values/clusters, PaperEvidence invariants, the zero-exponent rule documented, the reversed-span forgery. paper_gate: an e-value above the exponent bound is judged PASS, not refused; refs checked before set(). phase13_exit: a later forged item and the items[:1] mutant. phase13_exit_facts: docstring and a named WRITE_TABLE tripwire. paper_twin: derivation docstring (slice r5d)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "live_ladder: a typed fail-safe input for Q15 'the learning gates passed' (readme-answers line 196). Today r4d documents it as a caller convention only, so the kernel itself cannot withhold a step up on it. It needs a closed tri-state (PASSED / NOT_PASSED / UNKNOWN) where only PASSED lets a step up through, like BrainsReview",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not blocked, but it waits for round 6: live_ladder.py and its test belong to slice r5a this round (one writer per file)."
+   },
+   {
+    "task": "live_ladder demotion mapping: failed quality criteria (LCB95_NEGATIVE, DRAWDOWN_ABOVE_MAX, SLIP_MODEL_ERROR_ABOVE_MAX, INCIDENTS_PRESENT, LOSS_EVENT) to a DemotionCondition and its DemotionKind",
+    "state": "BLOCKED",
+    "blocked_by": "A design decision. readme-answers line 196 says failed criteria demote at once, but r4d records gating the mapping on sample size (an LCB95 over a handful of trades) as an open design item. The integrating owner or coordinator decides that before an L0 mapping is written."
+   },
+   {
+    "task": "Merge the BT21a readiness amendment fix origin/claude/p13-readiness-amend-r3c 612ab43d1 (P12 AMENDMENT 1: no paper period, reconciliation clean NOW, informational, never a lock). Then fix its MINORs: the press_blockers docstring, recon_clean_now versus golive_package.ReconFact, and the r1c MINORs (ReadinessItemResult types, the LCB calibrated-cost obligation, EXCHANGE_DAY_MS reuse)",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator. It must add the mistakes-ledger row in docs/spec/mistakes-ledger.md (second occurrence of 'plan amendments not checked') and, under the META RULE, an automated pre-gate guard in _wf/claude-85437152/pregate.py. Measured on origin/main 715900d76: neither exists. Both files are forbidden to the lane."
+   },
+   {
+    "task": "FORWARD_ONLY shadow-route evidence status (P12 PLAN 4.5 lines 556-558: e-process, n_eff >= 300, 60 days, 3 regimes, at 2x stress, then PAPER; BT20 line 1286)",
+    "state": "BLOCKED",
+    "blocked_by": "An owner decision. origin/claude/p16-lane src/trader_domain/promo_criteria.py already has Gate.OBSERVE_TO_PAPER (line 161, template floors at line 685) and paper_to_shadow, which overlap this route. Its meaning under P12 AMENDMENT 1 is also not recorded: BACKTEST gates are the live condition, and FORWARD_ONLY specs have no backtest. This is the same integrating-owner decision as paper_gate versus promo_criteria."
+   },
+   {
+    "task": "Reconcile the PAPER-forward floors and the absolute e-process test between paper_gate.py and origin/claude/p16-lane promo_criteria.py (paper_to_shadow, TEMPLATE_PLAN59) into one source of numbers",
+    "state": "BLOCKED",
+    "blocked_by": "The integrating owner decides when the p13 and p16 lanes meet. It is cross-lane, outside this lane's files."
+   },
+   {
+    "task": "Linux Docker legs A/B and router legs for every lane module and test, mutant controls included (all UNRUN-PENDING-LINUX)",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator's focused Linux legs and router legs, run from detached frozen worktrees (lessons 73 and 82; NO-WINDOWS-TESTS-20261112)."
+   },
+   {
+    "task": "Board-row debts the reviews asked the coordinator to carry: learn.calib.* key registration with the LE1 bounds and CUSUM on the BT19 shell row; promo.live.* and backtest_consistency_z keys; BT22 must feed a complete order-creating row set including batchOrders; the phase report names unobserved origins; the caller drops the e-LOND threshold when promo.paper.elond is false; twin pairs are built only through twin_pair(IntentKey); the accepted r4b reading (an observed non-GET stays FAIL beside an unobserved origin)",
+    "state": "BLOCKED",
+    "blocked_by": "docs/HANDOFF.md is forbidden to the lane. The coordinator records them."
+   },
+   {
+    "task": "BT17: src/trader/sys/latency_probe.py and the additive fresh-connection TransportSettings flag (connect/TLS/TTFB every 300 s), plus the arm64 measurement",
+    "state": "BLOCKED",
+    "blocked_by": "The transport package (src/trader/adapters/base/transport/model.py TransportSettings) is shared and changed on open branches. The numbers need a router native run."
+   },
+   {
+    "task": "BT17: D19 <symbol>@aggTrade MARKET route (H-8) and the live depth@100ms and aggTrade subscriptions for symbols with paper orders or positions (HO13-03)",
+    "state": "BLOCKED",
+    "blocked_by": "stream_names and the market source/hub are Root-owned core runtime. H-8 is shared with Phase 12 BT4."
+   },
+   {
+    "task": "BT17: weekly versioning of the measured distributions into latency_model_version",
+    "state": "BLOCKED",
+    "blocked_by": "BT9 src/trader_domain/latency_model.py exists only on claude/p12-lane. Phase 12 is not accepted."
+   },
+   {
+    "task": "Register the Phase 13 keys (paper.probe.interval_s, paper.feed.max_symbols, paper.latency.source, paper.fill.profile_for_gates, learn.calib.*, learn.shadow.*, promo.paper.*, promo.live.*) and the Phase 13 exit names",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py is shared and changed on many open branches (forbidden)."
+   },
+   {
+    "task": "BT18 PaperBroker = PaperVenue v2: broker.py and queue.py, the paper_fill v2 migration, the SCOPE-LATER grant, FM2 at T2, gap_replay with adverse ordering, FillAudit, MEASURED_WRITE_PATH, the arm64 kill test",
+    "state": "BLOCKED",
+    "blocked_by": "BT10 FM2 is only on claude/p12-lane. src/trader/adapters/paper is on Codex's open branches. The store migration and the tests/architecture/rules scope grant are shared. The kill test is router native."
+   },
+   {
+    "task": "BT19 remaining: m_exec CUSUM (k 2 bps, ARL0 600), the FillCalibrator shell, learn_realism (LE4), the cost_model_version bump with re-screens, and the reference cost from the recorded-book walk",
+    "state": "BLOCKED",
+    "blocked_by": "The CUSUM is LE1 CusumState (learning plan line 911) and m_exec is LE6 (line 463). Neither is on this base, and the plan forbids duplicating them. It also needs BT18, BT9 cost_model and the BT10 book walk."
+   },
+   {
+    "task": "BT20 ShadowEngine and ShadowLedger, the shadow_run and shadow_obs tables, and same-fill-model pairing with FM2 at STRESS on both sides",
+    "state": "BLOCKED",
+    "blocked_by": "Needs BT18, LE5, the router benchmark (LE9 precondition), store migrations, LE10 PairedEpisode (claude/p14-lane) and FM2 (claude/p12-lane; no fill-profile identity on this base)."
+   },
+   {
+    "task": "BT21: e-LOND budget per 90-day epoch across MAJOR candidates (C14 thresholds 40/120/240/400)",
+    "state": "BLOCKED",
+    "blocked_by": "LE1 ELondBudget (learn_seq.py) is not on this base. The plan forbids duplicating it."
+   },
+   {
+    "task": "BT21: live.go precondition hook (under AMENDMENT 1: phase gate rows 1..19 plus the ONE audited press; readiness is informational, never a lock)",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 5 E16 (Root/Codex runtime)."
+   },
+   {
+    "task": "BT21: AdminApi verbs paper.report, paper.gate.status, golive.readiness, live.ladder.proposal; and the ladder shell (SYSTEM write of the step, failed-criteria demotion)",
+    "state": "BLOCKED",
+    "blocked_by": "E17 admin composition (forbidden). The P17 verb schemas and admin_wire are shared. risk.limits.controlled_live_capital_fraction is a HUMAN-class key and needs an actor/key-class decision."
+   },
+   {
+    "task": "BT22: tests/security/test_paper_zero_writes.py, tests/integration/paper/test_separation.py, the 24 h virtual-clock paper session with faults (0.002) and restarts, the paper_to_account_paths and gap_replay goldens producers, and arm64/container acceptance",
+    "state": "BLOCKED",
+    "blocked_by": "The BT18, BT19 and BT20 shells do not exist (no PaperBroker, transport-spy session or gap_replay producer). Container and arm64 runs are router/native."
+   },
+   {
+    "task": "BT22: completeness of the pump catch-rate report (row 143 fields; the 5 ms counterfactual labelled ESTIMATE)",
+    "state": "BLOCKED",
+    "blocked_by": "The Phase 10 OP14 views and the 5 ms counterfactual are not on main."
+   },
+   {
+    "task": "BT22: retarget the AR-P-13 Deferred row to 'paper zero non-GET (BT22)', and write docs/evidence/phase-13/report.md",
+    "state": "BLOCKED",
+    "blocked_by": "tests/architecture/rules/contracts.py is shared and on open branches. The report needs real BT22 results."
+   },
+   {
+    "task": "External-component phase-exit obligations (AMENDMENT COMPONENT-PHASE-EXIT-20261108, PLAN lines 1618-1656): Cryptofeed for BT17; the Freqtrade, Hummingbot, Jesse and NautilusTrader comparisons for BT17-22; the QuantStats report adapter for BT21-22",
+    "state": "BLOCKED",
+    "blocked_by": "Needs network downloads, license and version pins, and qualification (forbidden in this lane), plus a measured gap or baseline. The owner records the disposition."
+   },
+   {
+    "task": "Hardening round BH1-BH7 (independent adversaries) and re-running every M13 mutant to zero survivors",
+    "state": "BLOCKED",
+    "blocked_by": "Comes after BT22. Must be adversaries who did not write the code. BH2 needs a native router run."
+   },
+   {
+    "task": "Phase 13 acceptance (BT17-BT22 GREEN on x86 and arm64, integrated review, merge, release)",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 12 not accepted; P5 E15, E16 and E17 not complete; the shells above; router legs; no lane PR or merge to main in this lane's mandate."
+   }
+  ],
+  "slices": [
+   {
+    "title": "r5a: merge and repair r4d fail-safe inputs (GO LIVE mutant, version-bound lowering, ladder input bounds)",
+    "goal": "Start a branch from origin/claude/p13-lane 9f2278c11. Merge origin/claude/p13-failsafe-inputs-r4d (ea68ad339) into it with an ordinary `git merge --no-ff`; `git merge-tree` measured it clean (4 files). Never push to the r4d branch. Then close its re-review and the open r1d MINORs.\n\n1. BLOCKING (measured statically with Python 3.14.6). In tests/unit/domain/test_fill_calibration.py line 738, `_GO_LIVE_CHECK = \"to_live and not live\"`. ast.unparse writes that BoolOp of _label_refusal as 'to_live and (not live)', so `_mutant` (lines 741-770) matches 0 nodes and `test_the_go_live_control_turns_red_when_go_live_is_not_checked` (line 977) is RED.\n   - Fix the target to the exact unparse form.\n   - Make `_mutant` normalise every target through `ast.unparse(ast.parse(target, mode=\"eval\").body)`, keeping `assert swap.replaced == 1`, so a mis-spelt target can never silently match zero again. Do the same in test_live_ladder.py if it has a matching helper.\n   - Re-measure statically (an ast parse of the source text only; never import or run product code) that every target in both test files matches exactly once.\n2. MINOR (rereview #2 and review #2): `LoweringEvidence` gets `cost_model_version` (validated like the module's other version ints) and `decide_cost_change` a current-version argument. A mismatch is refused with the existing `CalibRefusal.VERSION_MISMATCH`. Place it in the documented rule order and update the docstring.\n   - The value check `MODEL_NOT_IN_FORCE` stays.\n   - Test the review's scenario: v1 at 5 bps, raised to 5.5 (v2), lowered to 5 (v3); evidence of v1 against v3 is refused.\n   - Add one mutant that drops the version check (lesson 81).\n   - Grep first: the re-review found no other caller of decide_cost_change or LoweringEvidence.\n3. Docstrings only:\n   - The two-rank UNCALIBRATED -> CALIBRATED_LIVE refusal folds TOO_FEW_LIVE_FILLS and LABEL_NOT_LIVE into LABEL_SKIPPED. Record this as deliberate, with the reason.\n   - Add to the 'deliberately NOT here' list: after GO LIVE, which reference the 200 lowering fills must come from.\n   - live_ladder BrainsReview: NO_OBJECTION counts only for THIS proposal (the same current step, target step and StepFacts window). A stale or other review is passed as UNAVAILABLE.\n4. r1d MINOR: `live_ladder._number` (lines 255-262) calls float() on any int, so 10**400 raises OverflowError. Wrap it and raise `LadderError(f\"{name} must be finite\")`. Add 10**400 rows to test_a_malformed_n_eff_is_refused and test_a_malformed_sample_is_refused, with a mutant.\n5. r1d MINOR: refuse `n_eff > forward.count` with LadderError in backtest_consistency. The measured basis is learning plan lines 411-412: n_eff = Kish(weights)/DEFF/HAC, with DEFF floored at 1, so n_eff <= n.\n   - The check MUST come after the sample-size check, so every existing fixture of tests/unit/domain/test_paper_gate.py lines 86-128 stays valid. TOO_SMALL (forward count 1, n_eff 100.0) must still give UNKNOWN / SAMPLE_TOO_SMALL with z None.\n   - Add no new ConsistencyReason: paper_gate._check_consistency ties z to the closed reason set.\n   - Boundary test: n_eff == count accepted, count + 1 refused. Add a mutant.\n   - Fix any fixture in test_live_ladder.py that breaks the new bound, and only that file.\n\nEvery test you add or touch is UNRUN-PENDING-LINUX. Run no test on Windows.\n\nRun the pre-gate with --base 9f2278c11428244bc5e0456a41a697a84e8f2a14. Its affected set will include test_paper_gate.py and test_phase13_exit_facts.py (importers); they must stay valid without being edited.",
+    "plan_reference": "- .cache/p12-design/PLAN.md: P12 AMENDMENT 1 lines 1523-1531 (live from day one; the Q15 automatic ladder at line 1531), BT19 lines 1261-1278, BT21 lines 1293-1335.\n- .cache/learning-design/PLAN.md lines 411-412 (n_eff).\n- docs/spec/readme-answers.md lines 193-197.\n- Findings in .cache/claude-85437152/lanes-20261112/results/p13.json:\n  - rereview:p13:r4:p13-failsafe-inputs-r4d (BLOCKING plus 2 MINOR)\n  - review:p13:r4:p13-failsafe-inputs-r4d (MINORs 2-3)\n  - review:p13:r1:p13-bt21-live-ladder-kernel-r1d (MINORs 1-2)",
+    "branch_name": "claude/p13-failsafe-repair-r5a",
+    "owned_files": [
+     "src/trader_domain/fill_calibration.py",
+     "tests/unit/domain/test_fill_calibration.py",
+     "src/trader_domain/live_ladder.py",
+     "tests/unit/domain/test_live_ladder.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/domain/test_fill_calibration.py",
+     "tests/unit/domain/test_live_ladder.py",
+     "tests/unit/domain/test_paper_gate.py",
+     "tests/unit/domain/test_phase13_exit_facts.py"
+    ],
+    "contracts_to_read_first": [
+     "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md lines 1523-1536 (P12 AMENDMENT 1 and 2) BEFORE the BT text",
+     "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md lines 1261-1278 (BT19) and 1293-1335 (BT21)",
+     "docs/spec/readme-answers.md lines 193-197 (live from day one, automatic ladder, brains' discussion)",
+     "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md lines 411-412 (n_eff <= n)",
+     "origin/claude/p13-failsafe-inputs-r4d:src/trader_domain/fill_calibration.py (CalibRefusal 73-95, LoweringEvidence 400-418, _evidence_refusal 432-445, decide_cost_change 466-505, ReferenceFills 511, _label_refusal 536, next_label 567)",
+     "origin/claude/p13-failsafe-inputs-r4d:src/trader_domain/live_ladder.py (docstring 1-80, _number 255-262, _z_or_reason and backtest_consistency about 618-660)",
+     "origin/claude/p13-failsafe-inputs-r4d:tests/unit/domain/test_fill_calibration.py lines 738-770 and 977",
+     "origin/claude/p13-lane:tests/unit/domain/test_paper_gate.py lines 86-128 (producer fixtures that must stay valid)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p13.json keys rereview:p13:r4:p13-failsafe-inputs-r4d, review:p13:r4:p13-failsafe-inputs-r4d, review:p13:r1:p13-bt21-live-ladder-kernel-r1d"
+    ]
+   },
+   {
+    "title": "r5b: BT20b L0 shadow work admission and shadow_thinning hardening",
+    "goal": "Add the pure L0 module src/trader_domain/shadow_admission.py and its tests: the decidable admission part of LE9/BT20.\n\n- A closed `ShadowWork` enum: live-forward shadow work, and TAPE_REPLAY (replay of the recorded tape).\n- `admit_shadow_work(instance: ShadowInstance, work: ShadowWork, governor: GovernorVerdict) -> ShadowAdmission`, with a closed decision and reason and this fixed refusal order:\n  1. a governor PAUSE (LAG_ABOVE_LIMIT or NOT_MEASURED) refuses EVERY shadow work kind first. LE9: 'pauses shadow work when core's loop-lag p99 exceeds 50 ms'. An unmeasured lag never runs.\n  2. TAPE_REPLAY is admitted only for SH_1 (champion twin) and SH_2 (challengers). LE9 Must NOT, learning plan line 1301: 'run tape replay for more than champion and challengers (CPU)'.\n  3. Live-forward work is admitted for SH_1..SH_5 while the governor RUNs.\n- Reuse shadow_thinning.ShadowInstance, GovernorDecision, GovernorReason and GovernorVerdict; never copy them.\n- Revalidate the governor record at the boundary. Add a `__post_init__` to GovernorVerdict in shadow_thinning.py: exact enum types; RUN only with WITHIN_LIMIT; PAUSE only with LAG_ABOVE_LIMIT or NOT_MEASURED. A forged RUN/LAG_ABOVE_LIMIT is refused.\n- Do NOT invent a mapping from the variant or study caps to instances. C12 (learning plan lines 209-211) makes K variants per STUDY, and the plan binds no cap to an instance. admit_variants and admit_studies stay the separate existing caps, and the docstring says so.\n- The docstring states what is out of scope:\n  - SI21 shadow twins (P12 AMENDMENT 2, PLAN line 1536); SI21 has its own Core-input-journal replay admission.\n  - 'write paper.db', which is a shell rule.\n  - The settings keys, which are unregistered: thresholds stay explicit arguments.\n\nThen close the three r2b MINORs in shadow_thinning.py:\n(a) admit_studies counts the new study inside `active`, a trap for a caller that passes the count already running. Rename the parameter to an unambiguous name, for example `active_including_new` (grep shows no caller outside its test), and pin the convention with a 6-running/cap-6 test.\n(b) ThinResult.__post_init__ must also require that every kept item is in raw, that the kept groups equal the raw groups, and that each kept item is its group's minimum under _order_key. Add one refusal test per invariant.\n(c) The unreachable `outcome is not HYPOTHETICAL` guard (lines 181-182) needs a control: forge the field with object.__setattr__ on a built instance, re-run __post_init__, and assert the refusal. Add a mutant that removes the guard and turns this control RED. Do not weaken the guard.\n\nEvery new guard gets a refusal test and a named mutant (lesson 81, tests/hardening/h2 harness style as the lane uses). Read every contract from source first.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Pre-gate --base 9f2278c11428244bc5e0456a41a697a84e8f2a14.",
+    "plan_reference": "- .cache/learning-design/PLAN.md: LE9 lines 1272-1301 (Instances 1283-1288, governor and caps 1292, Must NOT 1301), key table lines 734-736, C12 lines 209-211.\n- .cache/p12-design/PLAN.md: BT20 lines 1280-1291; P12 AMENDMENT 1 lines 1523-1531 and AMENDMENT 2 line 1536.\n- Findings in .cache/claude-85437152/lanes-20261112/results/p13.json: review:p13:r2:p13-shadow-thin-r2b (3 MINORs).",
+    "branch_name": "claude/p13-shadow-admission-r5b",
+    "owned_files": [
+     "src/trader_domain/shadow_thinning.py",
+     "tests/unit/domain/test_shadow_thinning.py"
+    ],
+    "new_files": [
+     "src/trader_domain/shadow_admission.py",
+     "tests/unit/domain/test_shadow_admission.py"
+    ],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/domain/test_shadow_thinning.py",
+     "tests/unit/domain/test_shadow_admission.py"
+    ],
+    "contracts_to_read_first": [
+     "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md lines 1523-1536 (P12 AMENDMENT 1 and AMENDMENT 2: the shadow engine also serves SI21 twins) BEFORE the BT text",
+     "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md lines 1272-1301 (LE9), 734-736 (learn.shadow keys), 209-211 (C12 variants per study)",
+     "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md lines 1280-1291 (BT20)",
+     "origin/claude/p13-lane:src/trader_domain/shadow_thinning.py (whole module: ShadowInstance 98-111, GovernorDecision/Reason 119-133, ShadowObservation 160-198, ThinResult 218-237, GovernorVerdict 263-268, governor_decision 282-296, admit_variants and admit_studies 299-318)",
+     "origin/claude/p13-lane:tests/unit/domain/test_shadow_thinning.py (existing tests and mutant style)",
+     "tests/hardening/h2/mutants.py (the mutant harness the lane uses)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p13.json key review:p13:r2:p13-shadow-thin-r2b"
+    ]
+   },
+   {
+    "title": "r5c: BT17 kernel review closure (all-or-nothing route frames, host bound, canary-aware ceiling, latency counters)",
+    "goal": "Close the open review MINORs of the two BT17 kernels.\n\npaper_feed_plan.py (review r4a):\n1. One plan change must apply to BOTH route connections or to neither. Today connection_frames (lines 353-400) judges each (route, kind) connection alone, so a shell can send the depth frames before the aggTrade call is refused. HO13-03 requires depth@100ms AND aggTrade for every symbol. Add a pure helper:\n   - It takes the previous and new plan plus the held streams of EVERY PaperFeedStream connection (an exact mapping: every member once, ints, bools refused).\n   - It calls connection_frames for every kind and returns the frames of all kinds grouped per stream, or raises before returning anything.\n   - The docstring says the shell sends no frame unless the helper returned.\n   - Test: PUBLIC fits and MARKET is over budget, so no frame comes back. Add a mutant that returns the partial frames.\n2. Decide in the docstring that paper.feed.max_symbols (PLAN line 1231, plan value 50) bounds the UNION of paper symbols across stream hosts. This is the conservative reading of one key. The shell checks len(union) <= max_symbols before it builds one plan per host. Pin it with a test.\n3. The ceiling: keep MAX_SYMBOLS_CEILING as a bound on the plan alone. State that a live route connection always carries its canary (stream_names.CANARIES, src/trader/adapters/binance/stream_names.py line 181; read it in tests only, because L0 must not import it), so a ceiling plan never fits a live connection.\n   - Rename test_ceiling_plan_fills_each_route_connection_with_one_kind to describe 900 streams of one kind per route.\n   - Add a test that connection_frames refuses growth to a ceiling plan when held_streams counts the canary.\n4. _require_one_kind refuses duplicate pairs (len(set(pairs)) != len(pairs)), as stream_names.plan_frames and stream_seam line 693 do. Add refusal rows for FeedControlFrame and for chunk_control_params, each with a mutant.\n5. Correct the mutant report in the test docs:\n   - M45 turns RED every connection_frames test with a NON-empty diff; test_an_unchanged_plan_gives_no_frame stays GREEN.\n   - M14 and M15 are single-row changes, not a swap.\n\nlatency_measurement.py (review r1a):\n6. stream_lag_ns and LatencyAccumulator.add_stream_frame refuse `type(estimate) is not OffsetEstimate` with ValueError. In the accumulator it is counted as refused, so every offered observation still ends in exactly one counter. Add a test and a mutant.\n7. Window membership by the frame's event time E is decided BEFORE the offset check. A frame of another week then counts as outside, never as this week's unknown; a malformed frame stays refused. Update the WeeklyLatencyMeasurement docstring, and add tests and a mutant.\n8. One stream_lag_ns docstring sentence: PLAN 4.4 writes L_see as 'rt - E - clock offset' with host-minus-exchange; the real OffsetEstimate.offset_ns is exchange-minus-host, as in market_quality.corrected_lag_ms.\n9. In the test, compute EMPTY_WEEK_REF independently (json.dumps with sort_keys and compact separators, then hashlib.sha256) beside the literal pin.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Pre-gate --base 9f2278c11428244bc5e0456a41a697a84e8f2a14.",
+    "plan_reference": "- .cache/p12-design/PLAN.md: BT17 lines 1219-1234 (keys line 1231, Must NOT line 1234); H-8 line 583; P12 AMENDMENT blocks 1523-1536.\n- Findings in .cache/claude-85437152/lanes-20261112/results/p13.json:\n  - review:p13:r4:p13-feed-route-r4a (MINORs 1-5; MINOR 6 is the coordinator's Linux leg)\n  - review:p13:r1:p13-bt17-latency-kernel-r1a (4 MINORs)",
+    "branch_name": "claude/p13-bt17-closure-r5c",
+    "owned_files": [
+     "src/trader_domain/paper_feed_plan.py",
+     "tests/unit/domain/test_paper_feed_plan.py",
+     "src/trader_domain/latency_measurement.py",
+     "tests/unit/domain/test_latency_measurement.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/domain/test_paper_feed_plan.py",
+     "tests/unit/domain/test_latency_measurement.py"
+    ],
+    "contracts_to_read_first": [
+     "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md lines 1523-1536 (amendments) BEFORE lines 1219-1234 (BT17) and line 583 (H-8)",
+     "origin/claude/p13-lane:src/trader_domain/paper_feed_plan.py (whole module; connection_frames 353-400, _require_one_kind 183, MAX_SYMBOLS_CEILING 126)",
+     "origin/claude/p13-lane:src/trader/adapters/binance/stream_names.py lines 47 (MAX_STREAMS_PER_CONNECTION), 120 (ROUTE_RULES), 166 (STREAM_ROUTES), 181 (CANARIES), plan_frames (read only)",
+     "origin/claude/p13-lane:src/trader/adapters/base/stream_seam.py around line 693 (duplicate-param refusal), ControlMethod, StreamRoute (read only)",
+     "origin/claude/p13-lane:src/trader_domain/latency_measurement.py (stream_lag_ns 248, add_stream_frame about 477, WeeklyLatencyMeasurement) and src/trader_domain/clock.py OffsetEstimate",
+     "src/trader_domain/market_quality.py corrected_lag_ms (sign convention)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p13.json keys review:p13:r4:p13-feed-route-r4a and review:p13:r1:p13-bt17-latency-kernel-r1a"
+    ]
+   },
+   {
+    "title": "r5d: BT21/BT22 evidence and exit-key review closure",
+    "goal": "Close the open review MINORs of r4c (evidence chain) and r4b (exit integrity). Do not edit live_ladder.py or fill_calibration.py (slice r5a owns them). Any new backtest_consistency call in test_paper_gate.py must keep n_eff <= forward.count whenever forward.count >= 2, because r5a adds that refusal.\n\npaper_evidence.py:\n1. LineageEvidence.__post_init__ (about lines 246-249) compares episode_values and episode_clusters only with tuple equality. Require, per item:\n   - `type(v) is Decimal and v.as_tuple() == episode.mean_net_r.as_tuple()` for values;\n   - `type(c) is str and c == episode.cluster_ref` for clusters (lesson 58: equal numeric value is not exact representation).\n   Add LINEAGE_FORGERIES rows 'values as floats', 'values of another exponent' and 'cluster as a str subclass', each with a mutant.\n2. Keep refusing a zero net_r with a fine exponent (e.g. 0E-31). This matches the domain-wide exchange_models.to_decimal contract (src/trader_domain/exchange_models.py lines 90-93: abs(adjusted) > DECIMAL_MAX_EXPONENT is refused for zero too). In the docstring, record the deliberate difference from fill_calibration._decimal, which exempts zero. Pin with tests: 0E-31 is refused, Decimal('0E-12') is accepted.\n3. Add a PaperEvidence __post_init__ (it has none today, line 253):\n   - book is exactly a RiskBook;\n   - lineages is a tuple of exact LineageEvidence with strictly increasing lineage_ref;\n   - excluded_hypothetical is an int >= 0, bool refused, bounded.\n   Verify that build_episodes constructs it in that order. Re-run it at the paper_gate boundary.\n4. Add a LINEAGE_FORGERIES row 'a reversed span inside one hour': one episode, first > last in the same hour bucket, paper_days the raw negative quotient. Use it as the scenario of the 'span bounds not validated' mutant, so that mutant dies by an accepted forgery and not only by a message pin.\n\npaper_gate.py:\n5. An e_value whose adjusted exponent is above DECIMAL_EXPONENT_LIMIT must be judged as meeting both e-process tests, not refused. Derivation: alpha and the e-LOND threshold are themselves bounded by the same exponent rules, so e >= 10**(LIMIT+1) gives e*alpha >= 1 and e >= threshold. Decide this by adjusted() only, never by building a Fraction of the huge value.\n   - A negative, non-finite or too-small-exponent value is still refused.\n   - Boundary goldens: adjusted LIMIT goes the normal path, LIMIT+1 is judged PASS. Add a mutant.\n   - Narrow the docstring accordingly.\n6. _paper_lineage runs the ref check (_text) on every lineage_ref before it builds set(refs), so a forged unhashable ref raises PaperGateError, not TypeError. Add a test.\n\nphase13_exit (test only):\n7. check_verdict_revalidates_forged_items also forges a LATER item (the last key, VOID_SOAK_ABSENT with reason NOT_MEASURED under PASS). Add a mutant that limits the revalidation loop to self.items[:1].\n\nphase13_exit_facts.py:\n8. Keep the code. The accepted reading: an observed non-GET stays FAIL beside an unobserved origin; a zero with an unobserved origin is UNKNOWN. Reword the docstring to 'analogous to NO_PAPER_ROWS; surfaced as NOT_MEASURED'.\n9. Split the WRITE_TABLE no-batch-row assertion of check_a_batch_order_write_fails_the_non_get_key into its own named tripwire test. Its docstring says to update it when the batchOrders row lands.\n\npaper_twin.py:\n10. The count_twin_collisions docstring says derivation correctness belongs to twin_pair, and that pairs must be built through twin_pair(IntentKey), never from stored id strings.\n\nEvery new guard gets a refusal test and a named mutant (lesson 81). Every test is UNRUN-PENDING-LINUX; run nothing on Windows. Pre-gate --base 9f2278c11428244bc5e0456a41a697a84e8f2a14.",
+    "plan_reference": "- .cache/p12-design/PLAN.md: P12 AMENDMENT 1 lines 1523-1531; BT21 lines 1293-1335; section 4.5 PAPER forward lines 558-566; BT22 lines 1337-1356; BH6 line 1371.\n- Findings in .cache/claude-85437152/lanes-20261112/results/p13.json:\n  - review:p13:r4:p13-evidence-chain-r4c (5 MINORs)\n  - review:p13:r4:p13-exit-integrity-r4b (5 MINORs)",
+    "branch_name": "claude/p13-evidence-exit-closure-r5d",
+    "owned_files": [
+     "src/trader_domain/paper_evidence.py",
+     "tests/unit/domain/test_paper_evidence.py",
+     "src/trader_domain/paper_gate.py",
+     "tests/unit/domain/test_paper_gate.py",
+     "tests/unit/domain/test_phase13_exit.py",
+     "src/trader_domain/phase13_exit_facts.py",
+     "tests/unit/domain/test_phase13_exit_facts.py",
+     "src/trader_domain/paper_twin.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/domain/test_paper_evidence.py",
+     "tests/unit/domain/test_paper_gate.py",
+     "tests/unit/domain/test_paper_twin.py",
+     "tests/unit/domain/test_phase13_exit.py",
+     "tests/unit/domain/test_phase13_exit_facts.py"
+    ],
+    "contracts_to_read_first": [
+     "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md lines 1523-1536 (amendments) BEFORE lines 558-566 (PAPER forward), 1293-1335 (BT21), 1337-1356 (BT22), 1371 (BH6)",
+     "origin/claude/p13-lane:src/trader_domain/paper_evidence.py (_check_net_r, LineageEvidence about 200-252, PaperEvidence 253-258, build_episodes)",
+     "origin/claude/p13-lane:src/trader_domain/paper_gate.py (_decimal and DECIMAL_EXPONENT_LIMIT, _e_process, _check_lineage, _paper_lineage about 551)",
+     "origin/claude/p13-lane:src/trader_domain/exchange_models.py lines 51-93 (DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT, to_decimal)",
+     "origin/claude/p13-lane:src/trader_domain/fill_calibration.py _decimal (precedent that exempts zero; read only)",
+     "origin/claude/p13-lane:src/trader_domain/live_ladder.py backtest_consistency (read only; r5a adds n_eff <= forward.count after the sample-size check)",
+     "origin/claude/p13-lane:src/trader_domain/phase13_exit.py (ExitItemResult, Phase13ExitVerdict; read only), phase13_exit_facts.py, paper_twin.py",
+     "origin/claude/p13-lane:src/trader/adapters/binance WRITE_TABLE (read only, tests only)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p13.json keys review:p13:r4:p13-evidence-chain-r4c and review:p13:r4:p13-exit-integrity-r4b"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

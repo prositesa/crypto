@@ -1060,5 +1060,263 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static). Run: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 51519493366c3dd87e4bade4d59f1aefc1ffecd3 (merge-base of HEAD with origin/main), on clean HEAD 673230644, exit 0. It reported 16 changed files (13 .py) and the note \"a changed product file is named in tests/hardening: run it (lesson 2)\". PREGATE-AFFECTED (9 paths): tests/architecture, tests/hardening, tests/security/test_byte_sweep.py, tests/security/test_faulthandler_sink.py, tests/security/test_log_sink.py, tests/security/test_proc_sweep.py, tests/security/test_prompt_guard.py, tests/security/test_secret_sinks.py, tests/security/test_untrusted_text.py. I did not run the focused Linux leg it printed (run_with_receipt.py pytest --leg A from a dedicated detached worktree on those 9 paths), the leg B equivalent or the router legs. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p18-lane-r2-pregate.txt",
   "summary": "Phase 18 lane, round 2: both slices merged cleanly and the lane was pushed as a fast-forward, ee2aeee7e..673230644. Nothing was skipped.\n\nSteps:\n- I checked out claude/p18-lane at ee2aeee7ed6738a1dbfd478891e56c8a8f28353f, as expected.\n- I merged origin/claude/p18-byte-sweep-json-r2a (86b4d208c) with --no-ff, giving 5df6014c5.\n- I merged origin/claude/p18-proc-sweep-r2c (e5481f9e0) with --no-ff, giving 673230644. Neither merge had a conflict.\n\nCombination checks (read from the source, nothing run):\n- Both slices start from the same commit, 143dab59a (the first byte_sweep commit). Against it, r2c changes only proc_sweep.py, test_proc_sweep.py and test_faulthandler_sink.py. r2a changes only byte_sweep.py and test_byte_sweep.py. After the merge, both byte_sweep files are identical to r2a's version.\n- r2a adds the encoding labels JSON_ASCII and JSON_UTF8 to SweepEncoding. proc_sweep.py and its tests check labels by type and membership (for example, \"(VALUE, UTF8) in labels\"). None of them compares against an exact set of labels, so the new labels do not break them.\n- The child process prints each label with json.dumps. The new labels are string enums, so they print as ordinary strings.\n- proc_sweep's import pin covers only proc_sweep.py, and its two project imports are byte_sweep and sink_scanner. byte_sweep's own import pin in r2a's test already includes the new json import.\n- None of the five slice files is in open_branch_files.txt.\n- The merges touched no forbidden or shared file.\n\nNothing needed fixing and no extra commit was made. No tests were run on this Windows host (lesson 82), so every test is UNRUN-PENDING-LINUX. The coordinator still has to run the focused Linux leg on the 9 affected paths, both x86 legs and the router legs on 673230644. After the push, origin/claude/p18-lane equals the local HEAD and the worktree is clean.\n\nWorktree: C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_e9e1921f-5cb-15. Files in the lane from this round: src/trader/obs/byte_sweep.py, src/trader/obs/proc_sweep.py, tests/security/test_byte_sweep.py, tests/security/test_proc_sweep.py, tests/security/test_faulthandler_sink.py."
+ },
+ "plan:p18:r3": {
+  "lane_head": "673230644660021b2156d578742209b5ba3e7d41",
+  "phase_area": "The lane may edit these files and nothing else:\n- The Phase 18 FN15 detector and sink modules in src/trader/obs/: byte_sweep.py, log_sink.py, proc_sweep.py, prompt_guard.py and untrusted_text.py, which are on the lane; sqlite_sweep.py and archive_sweep.py, which are still only on claude/p18-sqlite-sweep-r2b and claude/p18-archive-sweep-r2d; any new obs module; and the src/trader/obs/__init__.py docstring.\n- The FN15-FN22 security tests in tests/security/: the lane's own test_* files, new test files, new catalogue data directories such as tests/security/ms_rows/, and injection/*.jsonl.\n- Later, the single new FN22 file deploy/router/routeros/hygiene.rsc. deploy/router/.dockerignore line 2 is \"*\", so this file stays out of the image context.\n\nOut of the lane's area:\n- scripts/container_checks.py, deploy/router/* (all other files), src/trader/sys/service/* (app.py, brain.py, brain_packs.py), src/trader/config/*, src/trader_domain/brain_* and src/trader/risk/*. These belong to Root or another phase, or are changed on Codex's open branches (codex/p5-live-runtime-inputs, codex/p5-native-*, codex/p5-e17-admin-reads, claude/p6-si9-init).\n- src/trader_safebox/** and its MANIFEST, tests/hardening/** (import only, never edit), tests/conftest.py, tests/support/** and every other forbidden shared file.",
+  "status_summary": "The lane head is 673230644: base 515194933 (main docs) plus these merged slices:\n- r1a, core log sink and guarded-entry wiring: 0458f0ca6, d0689f849, 49b735f5b\n- r1b, byte sweep (143dab59a), with r2a's JSON-escape fix 86b4d208c\n- r1c, prompt guard, not wired: 48ed4cb70\n- r1d, untrusted-text sanitizer, card lint and corpora: 3043c5cea, 8204ee444\n- r2c, /proc cmdline/environ sweep and faulthandler proof: e5481f9e0\n\nTwo round-2 slices are pushed but NOT merged, because their rereviews still have findings (read from the workflow journal):\n- r2b, page-aware SQLite sweep: origin/claude/p18-sqlite-sweep-r2b at e348fa130. 1 MAJOR: there is no WAL commit-boundary control, and the mutants `if commit:`->`if True:` and `committed.update(pending)` after the loop survive (sqlite_sweep.py:410-436). 2 MINOR: no salt control; OVERFLOW_LONG, OVERFLOW_SHARED, BAD_FREELIST and TOO_LARGE are never produced.\n- r2d, archive sweep: origin/claude/p18-archive-sweep-r2d at 7e4100a40. 3 MAJOR:\n  - A header error that tarfile swallows after the offset has moved makes the rest check read b'' (_Replay.recent:595).\n  - A GNU.sparse.size=0 pax record (global or member) empties members.\n  - A zip Unicode Path extra field (0x7075) raises UnicodeEncodeError out of sweep_archive (_step:980).\n  It also has 3 MINOR findings: bz2/xz trailing data, zip/zstd sniffing, and no memory cap on header records.\n\nThe merged r2a and r2c reviews were CLEAN, but they left MINOR follow-ups:\n- proc_sweep drops the finding of the entry that hit the findings cap (_sweep_entry:264-280).\n- A sweep in which every pid is VANISHED reads clean with nothing swept, a refusal read as absence (lesson 75).\n- There is no native check against a real guarded process.\n- byte_sweep's docstring and comments are inexact about the JSON labels, and _journal_lines in test_byte_sweep.py:241 lacks an assert.\n\nVerification:\n- I ran no test on this host (lesson 82). The Linux and router legs of 673230644 have not been run.\n- Nothing is on main, deployed or accepted.\n\nPhase 18 acceptance is BLOCKED: it needs V17 and the user's approval (PLAN.md:1259). Most of FN15 wiring and FN16-FN22 depend on Phase 5/6 files that are on open branches, on the unbuilt Phase 17 portal (src/trader_dash holds only __init__.py and py.typed), on SI9, on image builds or on router runs.\n\nRound 3 slices:\n- r3a and r3b close the r2b and r2d rereviews, so both detectors can enter the lane.\n- r3c fixes the merged-detector MINORs and the obs docstring.\n- r3d mechanizes the FN15 MS list (MS-01, MS-03 and MS-04 in its current form, with MS-02 recorded as UNKNOWN) with the h5 harness.\n\nThe relayed user message, about not repeating a mistake and asking where Gemini, Codex and Facebook's model are, gives this planner no task. I leave it to the coordinator to answer.",
+  "remaining": [
+   {
+    "task": "FN15: close the r2b SQLite sweep rereview. Add the WAL commit-boundary control (the MAJOR finding), the salt-match control, and corruptions that produce OVERFLOW_LONG, OVERFLOW_SHARED, BAD_FREELIST and TOO_LARGE. Then merge r2b into the lane (slice r3a).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15: close the r2d archive sweep rereview's three MAJOR findings and the header-record memory cap: the swallowed tar header error with the rest check reading b'' (_Replay.recent:595); GNU.sparse.size=0 emptying members; the zip 0x7075 UnicodeEncodeError leaving sweep_archive (_zip_member:945, _step:980); and an unbounded pax or long-name record. Then merge r2d into the lane (slice r3b).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15 archive sweep MINOR follow-ups, for the round after r3b (same file):\n- decode bz2 and xz through BZ2Decompressor and LZMADecompressor, and make unused trailing data UNREADABLE;\n- sniff a zip by its EOCD and a zstd stream by its skippable-frame magic 0x184D2A50-0x184D2A5F;\n- add a public longest-needle accessor to CanaryNeedles that replaces archive_sweep's `needles._max_length` (noqa SLF001, archive_sweep.py:402-405).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15 follow-ups on the merged detectors (slice r3c):\n- proc_sweep keeps the finding of an entry that hit the findings cap.\n- A listing in which every pid is VANISHED is MALFORMED (lesson 75).\n- Add a native check that the environ of a guard_process child gives PERMISSION.\n- Correct the byte_sweep JSON-label docstring and comments, and add the missing assert in _journal_lines.\n- Update the obs/__init__.py docstring.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Mechanize the FN15 MS list for V18 ('the MS list twice'). Write tests/security/ms_rows/fn15.json in the h5 row grammar: MS-01, MS-03 and MS-04 in its current form as RUN rows, MS-02 as UNKNOWN. Add tests/security/test_ms_round.py, which uses the h5 kill rules and launches each child through run_bounded (slice r3d).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15 plant site for card and lesson text. lint_card_text (untrusted_text.py:307) has no secret rule today. Add a refusal code for secret-shaped text using sink_scanner.scan_text, plant every CANARIES item in a card text, and add a mutant that turns the check RED.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN15 plant site for e-mail, test-only. Plant every canary in the AI_TEXT field of CORE_PROMOTION and WEEKLY_REPORT and in each typed field kind of trader_safebox.mail.templates. Assert that sanitize gives the fixed fallback, that MAIL.SCHEMA error text and reprs hold no canary, and that the rendered mail of a refused or sanitized field holds none.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "E-mail field kinds that accept a canary verbatim, found by reading templates.py _PATTERNS (not measured on Linux): 'ID' allows 64 characters, so the 64-character key-id canary renders unmasked; 'SHA256' accepts the 64-hex canary.",
+    "state": "BLOCKED",
+    "blocked_by": "The fix is in src/trader_safebox/mail/templates.py, which is safe-box code under MANIFEST.toml, forbidden to the lane and owned by the Phase 6 owner. The owner must also decide whether a key id may use any kind other than MASKED."
+   },
+   {
+    "task": "FN15 plant site for config. Every canary planted as a bootstrap.toml value and as a key name must be refused, with clean error text. Read-only analysis of src/trader/config/secret_scan.py:24-41, not measured: ghp_, pair_code= and smtp_password= escape both _MARKERS and the 40-character run.",
+    "state": "BLOCKED",
+    "blocked_by": "Widening the patterns needs a decision, and the file is outside the lane's area. secret_scan.looks_like_secret is also the live brain prompt guard (brain.py:521, on Codex's open branches) and is mirrored in src/trader_safebox/vault/secret_scan.py under MANIFEST. bootstrap.py is on codex/p5-native-contract-price and codex/p5-store-health."
+   },
+   {
+    "task": "FN22 hygiene kit: the new file deploy/router/routeros/hygiene.rsc in labelled blocks (envs printed only with proplist=list,key; encrypted backups; optional WinBox available-from; WG phone peer RS8; optional drop of phone tcp/22; egress address-lists), with a static structure test only. Applying it is the user's act. First check that no deploy/router census test enumerates that directory.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Register C-S1 (proc_sweep) in scripts/container_checks.py and run it on the router.",
+    "state": "BLOCKED",
+    "blocked_by": "scripts/container_checks.py is on open branches claude/p6-si9-init, codex/p5-live-runtime-inputs, codex/p5-native-async-publication and codex/p5-native-contract-price. The native run needs trader-test capacity, which stays with Root's Phase 5/6 work."
+   },
+   {
+    "task": "Bind the registered-value mask (the vault Masker) to the core log sink through RedactingWriter.bind_mask, which has no caller.",
+    "state": "BLOCKED",
+    "blocked_by": "The binding point is src/trader/sys/service/app.py: Root owns it, and it is on codex/p5-e17-admin-reads, codex/p5-live-runtime-inputs and other open branches."
+   },
+   {
+    "task": "Supervisor stdout/stderr sink (the RouterOS log), and redaction and sweep of /data/logs.",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/supervisor.py is on open branches (claude/p6-si9-init and codex/p5-*). A sweep of the real /data/logs needs a router run."
+   },
+   {
+    "task": "Wire prompt_has_secret in place of looks_like_secret at src/trader/sys/service/brain.py:521.",
+    "state": "BLOCKED",
+    "blocked_by": "brain.py is on Codex's open branches (codex/p5-live-runtime-inputs, codex/p5-native-*). r1c measured that the two predicates differ in both directions, so it also needs a decision."
+   },
+   {
+    "task": "Canary sweep of portal JSON and SSE, and MS-02 (an unmasked key id in the portal).",
+    "state": "BLOCKED",
+    "blocked_by": "The Phase 17 React/TS portal is not built (src/trader_dash holds only __init__.py and py.typed), and V17 has not passed."
+   },
+   {
+    "task": "Canary sweep of brain.sock frames.",
+    "state": "BLOCKED",
+    "blocked_by": "The B12 brain.sock rollout and the brain wire files (src/trader_domain/brain_wire.py and others) are on Codex's open branches."
+   },
+   {
+    "task": "MS-04 in its full form: a pack account section carrying fractions and R only, with an absolute balance refused as PROMPT_REFUSED.",
+    "state": "BLOCKED",
+    "blocked_by": "There is no account section yet (EvidencePack.account: None, brain_pack.py:597). The brain pack and account work belong to a later brain phase, and brain_packs.py is on Codex's open branches."
+   },
+   {
+    "task": "End-to-end planted-canary run of a real core: canaries in config, exception text, account labels, the parent env and card text; then sweep stdout, journals, core.db and market.db.",
+    "state": "BLOCKED",
+    "blocked_by": "It needs the Phase 5/6 end-to-end core path (Root's composition in app.py) closed. The container part, gate (c), needs a router run."
+   },
+   {
+    "task": "Canary sweep of real image layers and bundles: a build with planted canaries, then archive_sweep over it.",
+    "state": "BLOCKED",
+    "blocked_by": "It needs an image build (Docker) and the router, neither of which this lane may run. The Phase 8 CLI bundles are on kimi/p8-cli-bundle."
+   },
+   {
+    "task": "FN15 acceptance, GATE (a) and (c), on the lane head 673230644 and the r3 heads.",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator runs the Linux legs. The router legs wait for Root to release trader-test capacity. Phase 18 needs V17 and the user's approval."
+   },
+   {
+    "task": "FN16: exchange key gate, permission poll and key-age countdown.",
+    "state": "BLOCKED",
+    "blocked_by": "The key-gate facts come from sbox (Phase 6 SI9, claude/p6-si9-init open; PLAN.md:1936). The recon permission poll extends P5 D13, whose files are on Codex's open branches."
+   },
+   {
+    "task": "FN17 rest: authority matrix, portal attack suite and TLS by private CA. The bidi and zero-width strip is done (r1d).",
+    "state": "BLOCKED",
+    "blocked_by": "The portal (Phase 17) is not built. The E17 admin verbs are on codex/p5-e17-admin-reads. The CA moved into sbox at SI9 (Phase 6)."
+   },
+   {
+    "task": "FN18: container hardening (seccomp, noexec, uid registry, dumpable, tool.sock retirement).",
+    "state": "BLOCKED",
+    "blocked_by": "It needs image 0.2.2, the B12 rollout and a router run. deploy/router files and scripts/container_checks.py are on open branches."
+   },
+   {
+    "task": "FN19: supply chain (lock verify, ai-tools pins, freeze equals lock).",
+    "state": "BLOCKED",
+    "blocked_by": "deps/** and the locks are forbidden to the lane. The ai-tools and CLI-bundle pins are on Phase 8 branches. The pip-freeze comparison needs the image."
+   },
+   {
+    "task": "FN20 remainder: knowledge-card loader wiring, the P1-P5 gates and authority resolution (SH16).",
+    "state": "BLOCKED",
+    "blocked_by": "The card loader and learning phases are not built. The brain runtime and src/trader/risk/* are on Codex's open branches. P3 needs the Phase 17 portal."
+   },
+   {
+    "task": "FN21: audit verify, anchors, and archive and tape integrity.",
+    "state": "BLOCKED",
+    "blocked_by": "P12 BT5/BT6 and the FN12 e-mail template are not built. The audit replay and deploy/router/wrappers.sh are on open branches."
+   },
+   {
+    "task": "FN22 threat-model table (tests/security/test_threat_model.py) and V18.",
+    "state": "BLOCKED",
+    "blocked_by": "A row without a check is RED by design, and the FN16-FN21 checks do not exist yet. V18 needs the gate twice, arm64, the container, the MS list twice, and the user's Arabic report and approval."
+   }
+  ],
+  "slices": [
+   {
+    "title": "FN15 SQLite sweep: WAL commit-boundary, salt and error-reason controls (close r2b rereview)",
+    "goal": "Create claude/p18-sqlite-sweep-fix-r3a from origin/claude/p18-sqlite-sweep-r2b at e348fa130. Merge origin/claude/p18-lane at 673230644 into it with --no-ff; the files are disjoint, so no conflict is expected. Check that the existing tests' label assertions still hold against the lane's byte_sweep (r2a added JSON_ASCII and JSON_UTF8).\n\nThen close the rereview:\n\n(1) MAJOR, the WAL commit boundary. Add a control in which a later transaction writes at least 2 frames.\n- Measure the frame count from the WAL bytes, for example one notes row carrying a canary, which dirties the table leaf and the index pages.\n- Assert that the commit field (frame bytes 4..8) is 0 on every later frame except the last.\n- Damage only the LAST frame's checksum.\n- Assert that a canary held only by a non-commit frame's page is not found, that wal_frames_applied == first_frames and that wal_frames_ignored == later_frames.\n- Show that mutant (a), `if commit:` -> `if True:`, and mutant (b), `committed.update(pending)` after the loop (_wal_frames, sqlite_sweep.py:410-436), each turn it RED.\n- Optionally add a real spill case: small PRAGMA cache_size, an open transaction, files copied.\n\n(2) MINOR, salts. Add an older-generation tail (wal_checkpoint(RESTART), then a shorter write) and assert that its old-salt frames are not applied. Show that a mutant without `salted != salts` applies them; a test-local checksum-forging helper is allowed.\n\n(3) MINOR, error reasons. Extend CORRUPTIONS (test_sqlite_sweep.py:505) to produce OVERFLOW_LONG, OVERFLOW_SHARED, BAD_FREELIST (for example header offset 36 in the INCREMENTAL store) and TOO_LARGE, each with a mutant that turns it RED.\n\nEvery offset is measured from the file bytes, never assumed. Change sqlite_sweep.py only if a control exposes a product defect, and state its measured cause. Pre-gate with --base 673230644. Every test is UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1262-1282 (FN15: core.db and market.db bytes searched); workflow wf_e9e1921f-5cb rereview:p18:r2:p18-sqlite-sweep-r2b (1 MAJOR, 2 MINOR); src/trader/obs/sqlite_sweep.py:150-161, 410-436, 511-545, 674-700 at e348fa130",
+    "branch_name": "claude/p18-sqlite-sweep-fix-r3a",
+    "owned_files": [
+     "tests/security/test_sqlite_sweep.py",
+     "src/trader/obs/sqlite_sweep.py"
+    ],
+    "new_files": [
+     "tests/security/test_sqlite_sweep.py",
+     "src/trader/obs/sqlite_sweep.py"
+    ],
+    "host_test_paths": [
+     "tests/security/test_sqlite_sweep.py",
+     "tests/security/test_byte_sweep.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/obs/sqlite_sweep.py@e348fa130 (_wal_header, _frame_checksum, _wal_frames, _parse_wal, SqliteErrorReason, _free_pages, overflow chain checks)",
+     "tests/security/test_sqlite_sweep.py@e348fa130 (layout fixtures, test_a_frame_whose_checksum_fails_ends_the_log:255, CORRUPTIONS:505)",
+     "src/trader/obs/byte_sweep.py@673230644 (CanaryNeedles, sweep_bytes, SweepEncoding including JSON_ASCII/JSON_UTF8)",
+     "SQLite file format: WAL header and frame header (page number, commit size, salt-1/2, checksum-1/2)",
+     "AGENTS.md lessons 46, 81 (mutants that bite, controls that can fail)"
+    ]
+   },
+   {
+    "title": "FN15 archive sweep: swallowed tar header errors, sparse-size members, zip Unicode-path names, header-record cap (close r2d rereview)",
+    "goal": "Create claude/p18-archive-sweep-fix-r3b from origin/claude/p18-archive-sweep-r2d at 7e4100a40, and merge origin/claude/p18-lane at 673230644 with --no-ff (disjoint files). Read tarfile and zipfile in the CPython 3.14 source of the leg interpreter, and record which version you read: the review cites 3.14.6 line numbers, the router runs 3.14.8, and C:/Python314/Lib is for reading only.\n\nClose the three MAJOR findings and the header-record cap:\n\n(1) Swallowed header errors. TarFile.next() returns None after an InvalidHeaderError once the offset has moved, for example with pax size=-1, or GNU.sparse.size=1 with GNU.sparse.offset=x.\n- Make _Replay.recent (archive_sweep.py:595) return None when size < 0 or start > count.\n- Open the tar with tarinfo= set to a TarInfo subclass that records any HeaderError other than EOFHeaderError before re-raising it.\n- A None from next after a recorded error is UNREADABLE, whatever the rest holds.\n\n(2) Sparse sizes. Right after _tar_next returns a regular or unknown member, require info.sparse is None and tar.offset - info.offset_data == the member's block-rounded size. Otherwise record an error at the member, never a clean read. Give a decoded feed that holds a tar or zip a raw sweeper, as stored members already have.\n\n(3) Zip names. Sweep the name as filename.encode('utf-8','surrogateescape'). Separately sweep the stored name bytes (orig_filename in utf-8 when flag 0x800 is set, cp437 otherwise) and info.extra. No UnicodeEncodeError may leave sweep_archive (_zip_member:945, _step:980).\n\n(4) Header-record cap. Refuse pax (XHDTYPE, XGLTYPE), GNU long-name/long-link and sparse-1.0 map records above a fixed bound (for example 1 MiB) as CAP_EXCEEDED before TarFile reads them.\n\nTests, each case run as the archive file and as a gzip layer between image members:\n- pax size=-1 on the last member and on a middle member of at least 10 KiB;\n- GNU.sparse.offset=x;\n- global and member GNU.sparse.size=0 over a canary member and over a gzip blob member;\n- a ZipInfo with a valid 0x7075 field naming an Arabic file, at top level and nested in a tar, with a canary in the stored name;\n- an oversized pax record.\nEach guard gets a mutant that reads clean. Keep the closed error set and every existing oracle.\n\nThe other MINORs (bz2/xz trailing data, EOCD/zstd sniffing) are out of scope; state them as limits in the docstring. Pre-gate with --base 673230644. Every test is UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1262-1282 (FN15: bundles and image layers) and :1353-1365 (FN21 archive rules: never extractall, size and ratio caps); workflow wf_e9e1921f-5cb rereview:p18:r2:p18-archive-sweep-r2d (3 MAJOR, 3 MINOR); src/trader/obs/archive_sweep.py:595, 625-637, 833-910, 945-990 at 7e4100a40",
+    "branch_name": "claude/p18-archive-sweep-fix-r3b",
+    "owned_files": [
+     "src/trader/obs/archive_sweep.py",
+     "tests/security/test_archive_sweep.py"
+    ],
+    "new_files": [
+     "src/trader/obs/archive_sweep.py",
+     "tests/security/test_archive_sweep.py"
+    ],
+    "host_test_paths": [
+     "tests/security/test_archive_sweep.py",
+     "tests/security/test_byte_sweep.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/obs/archive_sweep.py@7e4100a40 (_Replay, _tar_open, _tar_next, _tar_rest, _tar_member, _zip_member, _step, ArchiveErrorReason, ArchiveLimits)",
+     "tests/security/test_archive_sweep.py@7e4100a40 (RECORD_CASES, image-layer builders, mutant pattern)",
+     "CPython 3.14 Lib/tarfile.py: TarFile.next, TarInfo.fromtarfile/_proc_member/_proc_pax/_proc_gnulong/_proc_gnusparse_00/01/10/_apply_pax_info/_block, _Stream",
+     "CPython 3.14 Lib/zipfile/__init__.py: ZipInfo._decodeExtra (0x7075 Unicode Path), orig_filename, flag_bits 0x800, _sanitize_filename",
+     "src/trader/obs/byte_sweep.py@673230644 public API",
+     "AGENTS.md lessons 46, 75, 81"
+    ]
+   },
+   {
+    "title": "FN15 merged-detector follow-ups: proc_sweep fail-closed fixes, byte_sweep doc and test asserts, obs package docstring",
+    "goal": "Create claude/p18-sweep-followups-r3c from origin/claude/p18-lane at 673230644. Close the MINOR findings of the r2c and r2a reviews.\n\n(1) proc_sweep._sweep_entry (proc_sweep.py:264-280) sets state.truncated before appending, so the entry that hit the cap loses its ProcCanaryFinding. Append the entry's canary and shape rows under room() first, then set truncated. Add a fake-root test that patches byte_sweep.MAX_FINDINGS to a small value and plants one canary many times in one entry. Assert a finding for canary i at that pid/file/entry, truncated True and clean False, plus a mutant restoring the old order that turns it RED.\n\n(2) A result in which every pid is VANISHED reads clean with swept == () (lesson 75). On the listing path (_listed:330-353 and sweep_processes), report ProcError(None, None, MALFORMED) when pids were listed but none was swept. Refuse, or make unclean, an empty explicit pids iterable. State in the docstring that hidepid makes an explicitly given hidden pid VANISHED, so a caller checks swept. Add a fake-root test whose digit directories lack cmdline/environ, with a mutant.\n\n(3) Native check: one run_bounded child (tests/unit/scaffold/test_hypothesis.py:148) calls process_guard.guard_process() and waits on a bounded signal, with one canary in its environment. Sweep its pid from the test process and assert ProcError(pid, ENVIRON, PERMISSION), its cmdline swept, and clean False. Measure the uid and capability preconditions first (not root, no CAP_DAC_OVERRIDE), following test_proc_sweep's existing _assert_refused pattern.\n\n(4) byte_sweep: state in the module docstring (lines 14-15) and the comments at 199 and 232-233 that ASCII text which JSON escapes gets one needle reported under both JSON labels. No behaviour change. In test_byte_sweep.py _journal_lines (241-258), assert plant.form is CanaryForm.VALUE and plant.encoding is UTF8 in the escaped branch.\n\n(5) Update the src/trader/obs/__init__.py docstring to name byte_sweep, proc_sweep, prompt_guard and untrusted_text besides sink_scanner and log_sink, and to say that importing activates nothing.\n\nDo not touch sqlite_sweep.py or archive_sweep.py. Pre-gate with --base 673230644, and report its tests/hardening note. Every test is UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1262-1282 (FN15 /proc/*/cmdline and environ, container check C-S1); workflow wf_e9e1921f-5cb review:p18:r2:p18-proc-sweep-r2c (3 MINOR) and review:p18:r2:p18-byte-sweep-json-r2a (3 MINOR); AGENTS.md lesson 75",
+    "branch_name": "claude/p18-sweep-followups-r3c",
+    "owned_files": [
+     "src/trader/obs/proc_sweep.py",
+     "tests/security/test_proc_sweep.py",
+     "src/trader/obs/byte_sweep.py",
+     "tests/security/test_byte_sweep.py",
+     "src/trader/obs/__init__.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/security/test_proc_sweep.py",
+     "tests/security/test_byte_sweep.py",
+     "tests/security/test_faulthandler_sink.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/obs/proc_sweep.py@673230644 (_Sweep.room:198-215, _sweep_entry:264, _sweep_file, _listed:330, sweep_processes, ProcErrorReason)",
+     "tests/security/test_proc_sweep.py@673230644 (fake proc root helpers, _assert_refused uid/capability precondition)",
+     "src/trader/admin/vault/process_guard.py (guard_process: dumpable, rlimits)",
+     "tests/unit/scaffold/test_hypothesis.py:148 run_bounded",
+     "src/trader/obs/byte_sweep.py@673230644 lines 1-30, 199-234, 300-335, MAX_FINDINGS",
+     "tests/security/test_byte_sweep.py@673230644 _journal_lines:241-258",
+     "src/trader/obs/__init__.py"
+    ]
+   },
+   {
+    "title": "FN15 MS list mechanized for V18: MS-01, MS-03 and MS-04 (current form) as h5 RUN rows, MS-02 recorded UNKNOWN",
+    "goal": "Create claude/p18-ms-catalogue-r3d from origin/claude/p18-lane at 673230644. Build a reproducible MS round for FN15, reusing the h5 harness without editing tests/hardening/**.\n\nNew tests/security/ms_rows/fn15.json, in the closed row grammar of tests/hardening/h5/catalogue.py:\n- MS-01, group FN15, RUN: module trader.obs.log_sink. The anchor is the one redaction call in RedactingWriter.render (`redacted = sink_scanner.redact_text(masked)`, log_sink.py:77); its replacement bypasses it. Killing node: tests/security/test_log_sink.py::test_every_canary_is_redacted_on_every_core_diagnostic_path.\n- MS-03, RUN: a repr leak. Measure from log_sink.py an anchor DIFFERENT from MS-01's whose mutant writes rendered record or exception text (the _Holder repr, test_log_sink.py:59-67) without redaction, for example the emit path at :120-122. Its killing nodes are the cases that plant the repr. If no distinct anchor can be found, report that; do not invent a row.\n- MS-04, RUN, current form: module trader_domain.brain_pack. The anchor is `    account: None` (occurs once, :597); the replacement widens it to accept a mapping. Killing node: the existing tests/unit/brain/test_pack.py::test_the_account_section_is_empty_for_the_early_brain (:116-121, DID NOT RAISE under the mutant).\n- MS-02: UNKNOWN, with the note that the Phase 17 portal is not built.\n\nNew tests/security/test_ms_round.py:\n- load_catalogue(ms_rows);\n- assert the ids are exactly MS-01..MS-04;\n- for each RUN row, prepare() shows the anchor occurs once and changes the source;\n- for each RUN row, baseline, mutant and baseline again are judged by h5's baseline_problems and classify, with the target's sha256 unchanged, and the verdict must be KILLED;\n- the UNKNOWN row carries a note and no payload.\n\nLaunch every child through run_bounded (own session, lesson 6), using h5's child_command and child_environment(row, catalogue, mark), parse_junit and read_marker. Do not use h5's run_child, which uses subprocess.run(timeout=).\n\nSelf-check (lesson 81): run the same launcher on h5's own fixture catalogue, tests/hardening/h5/fixtures/rows/self.json, and show that a killable row is KILLED and a non-killed row is not credited. Pre-gate with --base 673230644. Every test is UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1281 (FN15 mutations MS-01..MS-04) and :1373 (V18: 'the MS list twice'); tests/hardening/h5/catalogue.py:1-30 (row grammar), runner.py:183-457 (kill rules); AGENTS.md lessons 6, 46, 81",
+    "branch_name": "claude/p18-ms-catalogue-r3d",
+    "owned_files": [
+     "tests/security/ms_rows/fn15.json",
+     "tests/security/test_ms_round.py"
+    ],
+    "new_files": [
+     "tests/security/ms_rows/fn15.json",
+     "tests/security/test_ms_round.py"
+    ],
+    "host_test_paths": [
+     "tests/security/test_ms_round.py",
+     "tests/security/test_log_sink.py",
+     "tests/unit/brain/test_pack.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "tests/hardening/h5/catalogue.py (Row, Kind, load_catalogue(directory), make_mutant, occurrences, CATALOGUE_ENV/ROW_ENV/MARK_ENV)",
+     "tests/hardening/h5/runner.py (child_command:221, child_environment:183, run_child:228 for reference only, parse_junit, read_marker, baseline_problems:327, classify:363, file_sha256, prepare:401, mutation_round:426)",
+     "tests/hardening/h5/plugin.py (refuses an already-imported target; writes the applied marker)",
+     "tests/hardening/h5/test_harness_self.py and fixtures/rows/self.json",
+     "tests/unit/scaffold/test_hypothesis.py:148 run_bounded",
+     "src/trader/obs/log_sink.py:60-125 (render, write, RedactingLogHandler.emit)",
+     "tests/security/test_log_sink.py:59-67, 183-210",
+     "src/trader_domain/brain_pack.py:280-290 (PackModel strict, extra=forbid), 590-598",
+     "tests/unit/brain/test_pack.py:116-121"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

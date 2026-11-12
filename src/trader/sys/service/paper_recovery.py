@@ -35,12 +35,21 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import AlgoStatus, OrderStatus, PositionDirection, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
-from trader_domain.exec_machine import TERMINAL, AlgoState, OrderRecord, PendingOp, TradeState
+from trader_domain.exec_machine import (
+    TERMINAL,
+    AlgoState,
+    EvidenceSource,
+    OrderRecord,
+    OrderState,
+    PendingOp,
+    TradeState,
+)
 from trader_domain.paper_financial import native_paper_projection
-from trader_domain.paper_ports import PaperSaved, encode_state
+from trader_domain.paper_ports import PaperIntentContext, PaperSaved, encode_state
 from trader_domain.risk_book import RiskScope, _down
+from trader_domain.risk_inputs import PaperWorkingEntry, WorkingEntryState
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_reservations import ReservationPhase, reservation_views
+from trader_domain.risk_reservations import ReservationItem, ReservationPhase, reservation_views
 from trader_domain.risk_state import RiskState, StateTransition, transition_records
 from trader_domain.venue_models import VenueIncome
 
@@ -262,6 +271,75 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         )
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_STATE_SCOPES_REQUIRED")
+
+
+def _working_reservation_data(
+    key: DispatchKey,
+    order: OrderRecord,
+    context: PaperIntentContext,
+    reservation: ReservationItem,
+    working: PaperWorkingEntry,
+) -> None:
+    """Refuse a changed working-order/reservation DATA join; grant no recovery.
+
+    The caller still owes the original SENT/native Saved census, authenticated
+    current durable QUERY and effect/protection closure, and its pre-FULL twin.
+    A QUERY enum, this helper's return or a copied row supplies none of those.
+    This check neither releases filled exposure nor prorates the original margin.
+    """
+    if (
+        type(key) is not DispatchKey
+        or type(order) is not OrderRecord
+        or type(context) is not PaperIntentContext
+        or type(reservation) is not ReservationItem
+        or type(working) is not PaperWorkingEntry
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_WORKING_DATA_TYPES_REQUIRED")
+    if (
+        key.purpose is not DispatchPurpose.PRIMARY
+        or order.scope.book is not RiskBook.PAPER
+        or order.state not in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}
+        or order.pending_op is not PendingOp.NONE
+        or order.last_source is not EvidenceSource.QUERY
+        or order.order_id is None
+        or context.dispatch_key != key
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_WORKING_QUERY_DATA_REQUIRED")
+    original, binding = reservation.spec.original, reservation.binding
+    quantity, filled = Fraction(order.quantity), Fraction(order.cumulative_quantity)
+    remainder = quantity - filled
+    if (
+        reservation.phase is not ReservationPhase.DISPATCHED
+        or reservation.conflicts
+        or binding is None
+        or remainder <= 0
+        or original.intent_id != key.intent_id
+        or original.book is not RiskBook.PAPER
+        or original.key != order.key
+        or reservation.spec.scope.venue is not order.scope.venue_id
+        or context.reservation_id != original.reservation_id
+        or Fraction(original.quantity) != quantity
+        or reservation.known_filled_units != filled
+        or reservation.unfilled_units != remainder
+        or reservation.retained_units != quantity
+        or binding.book is not RiskBook.PAPER
+        or binding.key != order.key
+        or binding.client_order_id != order.client_id
+        or binding.trade_ref != original.trade_ref
+    ):
+        raise NativePaperRecoveryUnavailableError(
+            "PAPER_RECOVERY_WORKING_RESERVATION_CONSERVATION_REQUIRED"
+        )
+    if (
+        working.state is not WorkingEntryState.WORKING
+        or working.key != order.key
+        or working.client_order_id != order.client_id
+        or working.direction is not original.direction
+        or Fraction(working.quantity) != remainder
+        or working.stop_price != original.stop_price
+        or working.trade_ref != original.trade_ref
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_WORKING_REMAINDER_REQUIRED")
 
 
 def _nonflat_covers(observed: NativePaperRecoveryObservation) -> tuple[Cover, ...]:

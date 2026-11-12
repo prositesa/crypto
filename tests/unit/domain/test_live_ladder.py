@@ -12,10 +12,14 @@ step below), which must turn it RED. The static tests at the end pin that the ke
 no limits key (only the module docstring's debt note does) and that it has no writer.
 
 r5a (the r1d review): an int too large for a float (10**400) is a LadderError, never a leaked
-OverflowError, and an n_eff above the forward count is refused after the sample-size rule (n_eff
-<= n_f: learning plan section 5.2). Each has a control and a mutant (the wrap dropped, the bound
-dropped, the bound read before the sample-size rule). Every expression selector is compared in the
-exact form ``ast.unparse`` writes and a census pins that each one names exactly one node.
+OverflowError, and an n_eff above the forward count is read as the forward count. The first r5a
+version refused that n_eff on an n_eff <= n_f bound the learning plan does not give (section 5.2
+floors only DEFF_hat at 1; HAC_factor has no floor and is below 1 on net negative
+autocorrelation), so a plan-legal n_eff lost the lineage's consistency result, THROTTLE included
+(the r5a re-review). Each rule has a control and a mutant (the wrap dropped, the clamp dropped,
+the first r5a refusal restored, the sample-size rule dropped). Every expression and statement
+selector is compared in the exact form ``ast.unparse`` writes and a census pins that each one
+names exactly one node.
 """
 
 import ast
@@ -715,17 +719,22 @@ def test_a_malformed_demotion_code_is_refused(code: object) -> None:
 
 _OBJECTION_CHECK: Final = "brains_review is BrainsReview.OBJECTS"
 _RESTART_CHECK: Final = "kind is DemotionKind.DRAWDOWN_RESTART"
-_BOUND_CHECK: Final = "effective > forward.count"
-_TOO_SMALL_CHECK: Final = "no_z is ConsistencyReason.SAMPLE_TOO_SMALL"
+_CLAMP_CHECK: Final = "effective > forward.count"
+_CLAMP_STATEMENT: Final = "effective = float(forward.count)"
+_TOO_SMALL_CHECK: Final = "forward.count < MIN_SAMPLE"
 _EXPRESSION_TARGETS: Final = (
     ("_withheld", _OBJECTION_CHECK),
     ("_demotion_target", _RESTART_CHECK),
-    ("backtest_consistency", _BOUND_CHECK),
-    ("backtest_consistency", _TOO_SMALL_CHECK),
+    ("backtest_consistency", _CLAMP_CHECK),
+    ("_z_or_reason", _TOO_SMALL_CHECK),
 )
 """Every (helper, expression) a mutant in this file replaces by False."""
 _LOAD_TARGETS: Final = (("_withheld", "frozen"), ("_withheld", "unheard"))
 """Every (helper, name) whose load a mutant in this file replaces by False."""
+_STATEMENT_TARGETS: Final = (("backtest_consistency", _CLAMP_STATEMENT),)
+"""Every (helper, statement) a mutant in this file replaces by a ``raise LadderError``."""
+_FIRST_R5A_REFUSAL: Final = "n_eff must not exceed the forward count"
+"""The message of the first r5a refusal, which the re-review found wrong (restored by a mutant)."""
 
 
 class _FalseFor(ast.NodeTransformer):
@@ -765,6 +774,33 @@ class _Unwrap(ast.NodeTransformer):
         return ast.unparse(handlers[0].type) == self._caught
 
 
+class _RaiseFor(ast.NodeTransformer):
+    """Replaces each statement whose ``ast.unparse`` is ``statement`` (normalised) with
+    ``raise LadderError(message)`` and counts them."""
+
+    def __init__(self, statement: str, message: str) -> None:
+        self._statement = _normalised_statement(statement)
+        self._message = message
+        self.replaced = 0
+
+    def visit(self, node: ast.AST) -> ast.AST:
+        if isinstance(node, ast.stmt) and ast.unparse(node) == self._statement:
+            self.replaced += 1
+            refusal = ast.parse(f"raise LadderError({self._message!r})").body[0]
+            return ast.copy_location(refusal, node)
+        visited: ast.AST = super().visit(node)
+        return visited
+
+
+_Replacer = _FalseFor | _Unwrap | _RaiseFor
+
+
+def _normalised_statement(text: str) -> str:
+    """The one statement ``text`` in the form ``ast.unparse`` writes for it."""
+    (statement,) = ast.parse(text).body
+    return ast.unparse(statement)
+
+
 def _load_of(identifier: str) -> Callable[[ast.expr], bool]:
     return lambda node: (
         isinstance(node, ast.Name) and node.id == identifier and isinstance(node.ctx, ast.Load)
@@ -785,7 +821,7 @@ def _source_is(text: str) -> Callable[[ast.expr], bool]:
     return lambda node: ast.unparse(node) == target
 
 
-def _recompiled(entry: str, helper: str, replacer: _FalseFor | _Unwrap) -> Callable[..., Any]:
+def _recompiled(entry: str, helper: str, replacer: _Replacer) -> Callable[..., Any]:
     """The module function ``entry`` over a copy of the module namespace in which the module
     function ``helper`` is recompiled from its real source with exactly ONE node replaced by
     ``replacer`` (``entry`` may be ``helper`` itself).
@@ -828,7 +864,7 @@ def _mutant(helper: str, matches: Callable[[ast.expr], bool]) -> _Decide:
     return cast("_Decide", _recompiled("decide_step", helper, _FalseFor(matches)))
 
 
-def _consistency_mutant(helper: str, replacer: _FalseFor | _Unwrap) -> _Consistency:
+def _consistency_mutant(helper: str, replacer: _Replacer) -> _Consistency:
     """``backtest_consistency`` with exactly ONE node of ``helper`` replaced by ``replacer``."""
     return cast("_Consistency", _recompiled("backtest_consistency", helper, replacer))
 
@@ -883,8 +919,9 @@ def test_the_restart_control_turns_red_when_the_restart_goes_one_step_below() ->
 
 def test_every_mutant_selector_names_exactly_one_node() -> None:
     """The census of the selectors (the source read as text, nothing executed): each expression
-    target is spelt as ``ast.unparse`` writes it, and every selector, the two name loads and
-    the one OverflowError wrap included, names exactly one node of its helper."""
+    and statement target is spelt as ``ast.unparse`` writes it, and every selector, the two
+    name loads, the one clamp statement and the one OverflowError wrap included, names exactly
+    one node of its helper."""
     tree = ast.parse(_source(), filename=str(_SOURCE))
     helpers = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
 
@@ -897,6 +934,14 @@ def test_every_mutant_selector_names_exactly_one_node() -> None:
         assert count(helper, _source_is(text)) == 1, (helper, text)
     for helper, name in _LOAD_TARGETS:
         assert count(helper, _load_of(name)) == 1, (helper, name)
+    for helper, text in _STATEMENT_TARGETS:
+        assert _normalised_statement(text) == text, text
+        statements = [
+            node
+            for node in ast.walk(helpers[helper])
+            if isinstance(node, ast.stmt) and ast.unparse(node) == text
+        ]
+        assert len(statements) == 1, (helper, text)
     wrap = _Unwrap("OverflowError")
     tries = [node for node in ast.walk(helpers["_number"]) if isinstance(node, ast.Try)]
     assert [wrap._guards(node) for node in tries] == [True]
@@ -907,11 +952,13 @@ def test_a_selector_that_names_no_node_is_refused_never_silently_unused() -> Non
         _mutant("_withheld", _source_is("brains_review is BrainsReview.OBJECT"))
     with pytest.raises(AssertionError, match=r"\('_number', 0\)"):
         _consistency_mutant("_number", _Unwrap("ValueError"))
+    with pytest.raises(AssertionError, match=r"\('backtest_consistency', 0\)"):
+        _consistency_mutant("backtest_consistency", _RaiseFor("effective = forward.count", "x"))
     # Another spelling of the same expression is normalised and still selects its one node.
     respelt = "(effective) > (forward.count)"
-    assert _normalised(respelt) == _BOUND_CHECK
+    assert _normalised(respelt) == _CLAMP_CHECK
     mutant = _consistency_mutant("backtest_consistency", _FalseFor(_source_is(respelt)))
-    assert not _n_eff_above_the_count_is_refused(mutant)
+    assert not _n_eff_above_the_count_is_read_as_the_count(mutant)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1001,8 +1048,8 @@ def test_a_forward_far_below_half_the_backtest_is_inconsistent_and_throttles() -
 
 def test_the_z_boundary_is_strict() -> None:
     # s_f 10, n_f 100 and s_b 0 make the variance exactly 1 (10^2 / 100), so z is exactly
-    # m_f - 0.5 m_b. n_f is 100 so that it carries the n_eff of 100 (n_eff never exceeds n_f;
-    # r5a moved this fixture from s_f 2, n_f 4, which only that bound refuses).
+    # m_f - 0.5 m_b. n_f is 100 so that the n_eff of 100 is read in full: the kernel reads at
+    # most n_f (r5a moved this fixture from s_f 2, n_f 4, whose n_eff of 100 is now read as 4).
     backtest = SampleSummary(mean=0.0, deviation=0.0, count=4)
     at = SampleSummary(mean=-2.33, deviation=10.0, count=100)
     below = SampleSummary(mean=math.nextafter(-2.33, -math.inf), deviation=10.0, count=100)
@@ -1044,7 +1091,7 @@ def test_zero_variance_is_unknown() -> None:
     forward = SampleSummary(mean=-5.0, deviation=0.0, count=100)
     backtest = SampleSummary(mean=0.60, deviation=0.0, count=400)
     assert consistency_z(forward, backtest) is None
-    # n_eff 100 = n_f (r5a: the former 500 is above n_f and is refused by the n_eff bound)
+    # n_eff 100 = n_f (an n_eff above n_f is read as n_f; without a z it is not read at all)
     result = backtest_consistency(_Z, forward, backtest, 100)
     assert result.verdict is ConsistencyVerdict.UNKNOWN
     assert result.action is ConsistencyAction.NONE
@@ -1065,7 +1112,7 @@ def test_a_sample_under_two_observations_is_unknown(n_f: int, n_b: int) -> None:
 def test_an_overflowing_variance_is_unknown() -> None:
     forward = SampleSummary(mean=0.0, deviation=1e200, count=2)
     backtest = SampleSummary(mean=0.0, deviation=1.0, count=2)
-    # n_eff 2 = n_f (r5a: the former 500 is above n_f and is refused by the n_eff bound)
+    # n_eff 2 = n_f (an n_eff above n_f is read as n_f; without a z it is not read at all)
     result = backtest_consistency(_Z, forward, backtest, 2)
     assert result.verdict is ConsistencyVerdict.UNKNOWN
     assert result.reason is ConsistencyReason.NOT_FINITE
@@ -1121,45 +1168,85 @@ def test_a_malformed_n_eff_is_refused(n_eff: object) -> None:
         backtest_consistency(_Z, sample, sample, n_eff)  # type: ignore[arg-type]
 
 
-# The n_eff bound (r1d MINOR 2): n_eff = Kish(weights) / DEFF / HAC with DEFF floored at 1
-# (learning plan section 5.2), so n_eff <= n_f. The forward sample below gives z -3.35 against
-# the backtest, a decisive BACKTEST_INCONSISTENT once n_eff reaches 100.
+# The n_eff clamp (r1d MINOR 2, corrected by the r5a re-review). The learning plan's n_eff is
+# Kish(weights) / DEFF_hat / HAC_factor (section 5.2, lines 411-413) and floors only DEFF_hat at
+# 1. The Newey-West HAC_factor 1 + 2 * sum((1 - k / (L + 1)) * rho_k) has no floor and is below 1
+# on net negative autocorrelation (rho_1 -0.3 with L 1 gives 0.7); Kish of the decay weights
+# (H 60 days over the 14-day window) is about 0.998 n, so DEFF 1 with HAC 0.98 already gives an
+# n_eff of about 1.02 n: plan-legal and above n_f. The kernel reads min(n_eff, n_f): never more
+# evidence than the forward sample holds, and never a refusal that would leave the lineage with
+# no consistency result. The forward sample below gives z -3.35 against the backtest, a decisive
+# BACKTEST_INCONSISTENT once the n_eff read reaches 100.
 _N_EFF_FORWARD: Final = SampleSummary(mean=-0.05, deviation=1.0, count=100)
+_N_EFF_SHORT: Final = SampleSummary(mean=-0.05, deviation=1.0, count=99)
 _N_EFF_BACKTEST: Final = SampleSummary(mean=0.60, deviation=1.2, count=400)
-_ABOVE_COUNT: Final = "LadderError: n_eff must not exceed the forward count"
+_PLAN_LEGAL_ABOVE_N_F: Final = 101.8
+"""About Kish 0.998 n / DEFF 1 / HAC 0.98 at n_f 100 (0.998 * 100 / 0.98 = 101.84)."""
+
+
+def _below_min(forward: SampleSummary) -> ConsistencyResult:
+    """UNKNOWN / N_EFF_BELOW_MIN with the z of ``forward`` against ``_N_EFF_BACKTEST``."""
+    z = consistency_z(forward, _N_EFF_BACKTEST)
+    assert z is not None
+    return ConsistencyResult(
+        ConsistencyVerdict.UNKNOWN, ConsistencyAction.NONE, ConsistencyReason.N_EFF_BELOW_MIN, z
+    )
 
 
 @pytest.mark.parametrize(
     ("count", "n_eff"),
     [
-        (100, 101),
-        (100, 100.000001),
-        (100, math.nextafter(100.0, math.inf)),
-        (100, 500),
+        (99, 100),
+        (99, 100.000001),
+        (99, 500),
         (10, 100),  # the r1d case: 100 effective observations out of 10
-        (2, 3),
+        (2, 1_000_000),
     ],
 )
-def test_an_n_eff_above_the_forward_count_is_refused(count: int, n_eff: float) -> None:
+def test_an_n_eff_above_a_short_forward_count_is_read_as_the_count(
+    count: int, n_eff: float
+) -> None:
+    # Each n_eff alone meets min_n_eff 100 and the forward count does not: the n_eff read (the
+    # count) is below the minimum, so UNKNOWN with its z, never the verdict the n_eff would give.
     forward = SampleSummary(mean=-0.05, deviation=1.0, count=count)
-    with pytest.raises(LadderError, match=r"^n_eff must not exceed the forward count$"):
-        backtest_consistency(_Z, forward, _N_EFF_BACKTEST, n_eff)
+    assert backtest_consistency(_Z, forward, _N_EFF_BACKTEST, n_eff) == _below_min(forward)
 
 
-def test_an_n_eff_equal_to_the_forward_count_is_read() -> None:
+@pytest.mark.parametrize("n_eff", [100.000001, _PLAN_LEGAL_ABOVE_N_F, 101, 500])
+def test_a_plan_legal_n_eff_above_a_full_forward_count_keeps_its_verdict(n_eff: float) -> None:
+    # The r5a re-review: n_f 100 meets min_n_eff 100, so an n_eff above it (a HAC_factor below 1)
+    # is read as 100 and keeps the protective THROTTLE, and a good forward stays CONSISTENT. The
+    # first r5a version raised LadderError here and left the lineage with no result at all.
+    at_count = backtest_consistency(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, 100)
+    above = backtest_consistency(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, n_eff)
+    assert above == at_count
+    assert above.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT
+    assert above.action is ConsistencyAction.THROTTLE
+    assert above.reason is ConsistencyReason.Z_BELOW_MIN
+    good = SampleSummary(mean=0.50, deviation=1.0, count=100)
+    consistent = backtest_consistency(_Z, good, _N_EFF_BACKTEST, n_eff)
+    assert consistent.verdict is ConsistencyVerdict.CONSISTENT
+    assert consistent == backtest_consistency(_Z, good, _N_EFF_BACKTEST, 100)
+
+
+def test_the_n_eff_clamp_boundary_is_the_forward_count() -> None:
+    # n_eff 100 is read in full at n_f 100 (decisive) and as 99 at n_f 99 (below min_n_eff).
     for n_eff in (100, 100.0):
         at = backtest_consistency(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, n_eff)
         assert at.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT
         assert at.action is ConsistencyAction.THROTTLE
         assert at.reason is ConsistencyReason.Z_BELOW_MIN
+        short = backtest_consistency(_Z, _N_EFF_SHORT, _N_EFF_BACKTEST, n_eff)
+        assert short == _below_min(_N_EFF_SHORT)
     # below the count and below min_n_eff: read, and UNKNOWN as before
     under = backtest_consistency(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, 99)
     assert under.reason is ConsistencyReason.N_EFF_BELOW_MIN
 
 
-def test_the_n_eff_bound_is_read_after_the_sample_size_rule_only() -> None:
-    # A sample under two observations is UNKNOWN whatever n_eff says: the paper-gate TOO_SMALL
-    # fixture (forward n 1, n_eff 100.0) keeps SAMPLE_TOO_SMALL with no z.
+def test_a_sample_without_a_z_keeps_its_reason_whatever_n_eff() -> None:
+    # The clamp is read after the z rules: the paper-gate TOO_SMALL fixture (forward n 1, n_eff
+    # 100.0) keeps SAMPLE_TOO_SMALL with no z, and a flat forward sample with an n_eff above its
+    # count keeps ZERO_VARIANCE; neither is refused.
     too_small = SampleSummary(mean=0.5, deviation=1.0, count=1)
     assert backtest_consistency(_Z, too_small, _N_EFF_BACKTEST, 100.0) == ConsistencyResult(
         ConsistencyVerdict.UNKNOWN,
@@ -1167,12 +1254,14 @@ def test_the_n_eff_bound_is_read_after_the_sample_size_rule_only() -> None:
         ConsistencyReason.SAMPLE_TOO_SMALL,
         None,
     )
-    # With two or more observations the bound is read before the variance: a flat forward
-    # sample with n_eff above its count is refused, not reported ZERO_VARIANCE.
     flat = SampleSummary(mean=-5.0, deviation=0.0, count=100)
     flat_backtest = SampleSummary(mean=0.60, deviation=0.0, count=400)
-    with pytest.raises(LadderError, match=r"^n_eff must not exceed the forward count$"):
-        backtest_consistency(_Z, flat, flat_backtest, 101)
+    assert backtest_consistency(_Z, flat, flat_backtest, 101) == ConsistencyResult(
+        ConsistencyVerdict.UNKNOWN,
+        ConsistencyAction.NONE,
+        ConsistencyReason.ZERO_VARIANCE,
+        None,
+    )
 
 
 def _outcome(consistency: _Consistency, forward: SampleSummary, n_eff: object) -> object:
@@ -1184,9 +1273,22 @@ def _outcome(consistency: _Consistency, forward: SampleSummary, n_eff: object) -
         return f"{type(error).__name__}: {error}"
 
 
-def _n_eff_above_the_count_is_refused(consistency: _Consistency) -> bool:
-    """Control: n_eff 101 against a forward count of 100 is refused by the bound."""
-    return _outcome(consistency, _N_EFF_FORWARD, 101) == _ABOVE_COUNT
+def _n_eff_above_the_count_is_read_as_the_count(consistency: _Consistency) -> bool:
+    """Control: n_eff 100 against a forward count of 99 is read as 99, below min_n_eff 100:
+    UNKNOWN / N_EFF_BELOW_MIN with its z, never the decisive verdict an n_eff of 100 gives."""
+    return _outcome(consistency, _N_EFF_SHORT, 100) == _below_min(_N_EFF_SHORT)
+
+
+def _plan_legal_n_eff_above_the_count_throttles(consistency: _Consistency) -> bool:
+    """Control: the plan-legal n_eff 101.8 against a forward count of 100 is read (as 100) and
+    keeps its decisive THROTTLE; it is never refused."""
+    result = _outcome(consistency, _N_EFF_FORWARD, _PLAN_LEGAL_ABOVE_N_F)
+    return (
+        isinstance(result, ConsistencyResult)
+        and result.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT
+        and result.action is ConsistencyAction.THROTTLE
+        and result.reason is ConsistencyReason.Z_BELOW_MIN
+    )
 
 
 def _n_eff_at_the_count_is_read(consistency: _Consistency) -> bool:
@@ -1201,7 +1303,7 @@ def _n_eff_at_the_count_is_read(consistency: _Consistency) -> bool:
 
 def _a_too_small_sample_is_unknown_whatever_n_eff(consistency: _Consistency) -> bool:
     """Control: a forward sample of one observation with n_eff 100 is UNKNOWN /
-    SAMPLE_TOO_SMALL with no z (the sample-size rule comes before the n_eff bound)."""
+    SAMPLE_TOO_SMALL with no z (the sample-size rule comes before the n_eff read)."""
     too_small = SampleSummary(mean=0.5, deviation=1.0, count=1)
     return _outcome(consistency, too_small, 100.0) == ConsistencyResult(
         ConsistencyVerdict.UNKNOWN,
@@ -1218,33 +1320,54 @@ def _a_huge_int_n_eff_is_refused(consistency: _Consistency) -> bool:
 
 
 def test_the_n_eff_and_overflow_controls_hold_on_the_real_kernel() -> None:
-    assert _n_eff_above_the_count_is_refused(backtest_consistency)
+    assert _n_eff_above_the_count_is_read_as_the_count(backtest_consistency)
+    assert _plan_legal_n_eff_above_the_count_throttles(backtest_consistency)
     assert _n_eff_at_the_count_is_read(backtest_consistency)
     assert _a_too_small_sample_is_unknown_whatever_n_eff(backtest_consistency)
     assert _a_huge_int_n_eff_is_refused(backtest_consistency)
 
 
-def test_the_n_eff_bound_control_turns_red_when_the_bound_is_not_checked() -> None:
-    mutant = _consistency_mutant("backtest_consistency", _FalseFor(_source_is(_BOUND_CHECK)))
-    assert not _n_eff_above_the_count_is_refused(mutant)
-    # The r1d defect: 101 effective observations out of 100 give a decisive verdict.
-    over = mutant(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, 101)
+def test_the_clamp_control_turns_red_when_the_clamp_is_dropped() -> None:
+    mutant = _consistency_mutant("backtest_consistency", _FalseFor(_source_is(_CLAMP_CHECK)))
+    assert not _n_eff_above_the_count_is_read_as_the_count(mutant)
+    # The r1d defect: 100 effective observations out of 99 give a decisive verdict.
+    over = mutant(_Z, _N_EFF_SHORT, _N_EFF_BACKTEST, 100)
     assert over.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT
-    # Only the bound is broken: the same mutant still reads n_eff at the count, keeps a too
-    # small sample UNKNOWN and refuses an int too large for a float.
+    # Only the clamp is broken: the same mutant still keeps the plan-legal THROTTLE, reads n_eff
+    # at the count, keeps a too small sample UNKNOWN and refuses an int too large for a float.
+    assert _plan_legal_n_eff_above_the_count_throttles(mutant)
     assert _n_eff_at_the_count_is_read(mutant)
     assert _a_too_small_sample_is_unknown_whatever_n_eff(mutant)
     assert _a_huge_int_n_eff_is_refused(mutant)
 
 
-def test_the_sample_size_control_turns_red_when_the_bound_is_read_first() -> None:
-    mutant = _consistency_mutant("backtest_consistency", _FalseFor(_source_is(_TOO_SMALL_CHECK)))
-    assert not _a_too_small_sample_is_unknown_whatever_n_eff(mutant)
-    too_small = SampleSummary(mean=0.5, deviation=1.0, count=1)
+def test_the_plan_legal_control_turns_red_when_the_first_r5a_refusal_is_restored() -> None:
+    # The r5a re-review's defect: the clamp statement replaced by the first r5a refusal.
+    mutant = _consistency_mutant(
+        "backtest_consistency", _RaiseFor(_CLAMP_STATEMENT, _FIRST_R5A_REFUSAL)
+    )
+    assert not _plan_legal_n_eff_above_the_count_throttles(mutant)
     with pytest.raises(LadderError, match=r"^n_eff must not exceed the forward count$"):
-        mutant(_Z, too_small, _N_EFF_BACKTEST, 100.0)
-    # Only the order is broken: the bound and the read at the count still hold.
-    assert _n_eff_above_the_count_is_refused(mutant)
+        mutant(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, _PLAN_LEGAL_ABOVE_N_F)
+    # Only the clamp body is changed: n_eff at the count is still read, a too small sample is
+    # still UNKNOWN (the z rules come first) and an int too large for a float is still refused.
+    assert _n_eff_at_the_count_is_read(mutant)
+    assert _a_too_small_sample_is_unknown_whatever_n_eff(mutant)
+    assert _a_huge_int_n_eff_is_refused(mutant)
+
+
+def test_the_sample_size_control_turns_red_when_the_sample_size_rule_is_dropped() -> None:
+    mutant = _consistency_mutant("_z_or_reason", _FalseFor(_source_is(_TOO_SMALL_CHECK)))
+    assert not _a_too_small_sample_is_unknown_whatever_n_eff(mutant)
+    # A one-observation forward sample now forms a z and its n_eff of 100 is read as 1.
+    too_small = SampleSummary(mean=0.5, deviation=1.0, count=1)
+    result = mutant(_Z, too_small, _N_EFF_BACKTEST, 100.0)
+    assert result.reason is ConsistencyReason.N_EFF_BELOW_MIN
+    assert result.z is not None
+    # Only the forward sample-size rule is broken: the clamp, the plan-legal THROTTLE and the
+    # read at the count still hold.
+    assert _n_eff_above_the_count_is_read_as_the_count(mutant)
+    assert _plan_legal_n_eff_above_the_count_throttles(mutant)
     assert _n_eff_at_the_count_is_read(mutant)
     assert _a_huge_int_n_eff_is_refused(mutant)
 
@@ -1255,11 +1378,12 @@ def test_the_overflow_control_turns_red_when_the_float_conversion_is_not_wrapped
     assert not _a_huge_int_n_eff_is_refused(mutant)
     with pytest.raises(OverflowError):
         mutant(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, 10**400)
-    # Only the wrap is broken: the same mutant still refuses a NaN n_eff, still refuses an
-    # n_eff above the count and still reads one at the count.
+    # Only the wrap is broken: the same mutant still refuses a NaN n_eff, still reads an n_eff
+    # above the count as the count and still reads one at the count.
     with pytest.raises(LadderError, match=r"^n_eff must be finite$"):
         mutant(_Z, _N_EFF_FORWARD, _N_EFF_BACKTEST, math.nan)
-    assert _n_eff_above_the_count_is_refused(mutant)
+    assert _n_eff_above_the_count_is_read_as_the_count(mutant)
+    assert _plan_legal_n_eff_above_the_count_throttles(mutant)
     assert _n_eff_at_the_count_is_read(mutant)
     assert _a_too_small_sample_is_unknown_whatever_n_eff(mutant)
 

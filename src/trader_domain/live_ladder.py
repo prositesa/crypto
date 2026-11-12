@@ -95,11 +95,19 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
   ``n_eff >= min_n_eff`` and ``z >= z_min``; UNKNOWN (never a pass) when a sample has fewer than
   two observations, the variance term is zero, an intermediate is not finite, or ``n_eff`` is
   below ``min_n_eff``. The 0.5 is the formula's own haircut of the backtest (``BACKTEST_HAIRCUT``),
-  not a setting. ``n_eff`` never exceeds ``n_f``: it is Kish(weights) / DEFF / HAC with DEFF
-  floored at 1 (.cache/learning-design/PLAN.md section 5.2, lines 411-412), so an ``n_eff``
-  above the forward count is malformed input and is refused (``LadderError``), never read as
-  more evidence than the sample holds. That bound is checked after the sample-size rule, so a
-  sample under two observations stays UNKNOWN (SAMPLE_TOO_SMALL) whatever ``n_eff`` says.
+  not a setting. The ``n_eff`` compared with ``min_n_eff`` is ``min(n_eff, n_f)``: the kernel
+  never reads more evidence than the forward sample has observations. That clamp is THIS
+  kernel's rule, not a consequence of the plan. The learning plan's n_eff is Kish(weights) /
+  DEFF_hat / HAC_factor (.cache/learning-design/PLAN.md section 5.2, lines 411-413) and floors
+  only DEFF_hat at 1; its Newey-West HAC_factor has no floor and is below 1 when the estimated
+  autocorrelations are net negative (rho_1 = -0.3 with L = 1 gives 0.7). A plan-legal n_eff can
+  therefore exceed n_f (Kish about 0.998 n, DEFF 1 and HAC 0.98 give about 1.02 n). It is read
+  at n_f, never refused: a refusal would leave the lineage with no consistency result at all,
+  the protective BACKTEST_INCONSISTENT / THROTTLE included. The clamp only lowers the n_eff read,
+  so it can turn a decisive verdict into UNKNOWN (fewer than ``min_n_eff`` observations), never
+  into a pass, and it is read after the z rules, so every UNKNOWN reason without a z is reported
+  as before. Whether LE1 floors HAC_factor at 1 is the learning plan's open question; this
+  kernel does not depend on the answer.
 
 Thresholds are explicit validated arguments in frozen records (``LadderThresholds``,
 ``LineageStart``, ``ConsistencyThresholds``); this module has no default for them. Debt: the keys
@@ -122,14 +130,17 @@ Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12; corrected the same 
     of a bool that could not say "no discussion", and the shell's open debts above are recorded;
     corrected again the same day (r5a, the r1d and r4d reviews): an int too large for a float
     is refused as ``LadderError`` instead of leaking ``OverflowError``, an ``n_eff`` above the
-    forward count is refused, and the review binding of NO_OBJECTION is recorded as shell debt.
+    forward count is read as the forward count, and the review binding of NO_OBJECTION is
+    recorded as shell debt (the first r5a version refused that ``n_eff`` on an n_eff <= n_f bound
+    the learning plan does not give: its HAC_factor has no floor; the r5a re-review).
     Decisions taken here (the plan gives the conditions and the formula): days are WHOLE days
     (floor) between two exchange-clock millisecond readings; the ONE_STEP target is the step
     directly below and None at the first step; a DRAWDOWN_RESTART at the first step stays there
     with the verdict DEMOTE; the review and the switch are reported after the code criteria
     (BRAINS_OBJECT or BRAINS_UNAVAILABLE, then FROZEN) and never change a DEMOTE; a held top step
     reports TOP_STEP last, after its other reasons; zero variance means the whole variance term
-    is zero; UNKNOWN below ``min_n_eff`` in both directions.
+    is zero; UNKNOWN below ``min_n_eff`` in both directions; an ``n_eff`` above ``n_f`` is read
+    as ``n_f``.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -673,14 +684,16 @@ def backtest_consistency(
 ) -> ConsistencyResult:
     """The BACKTEST consistency of a PAPER forward sample (see the module text).
 
-    ``n_eff`` is the effective number of independent forward observations, from 0 to
-    ``forward.count``: n_eff <= n_f (module text). The bound is read after the sample-size rule,
-    so a sample under two observations is UNKNOWN (SAMPLE_TOO_SMALL) before it is compared.
+    ``n_eff`` is the effective number of independent forward observations, a finite number
+    >= 0. The value compared with ``min_n_eff`` is ``min(n_eff, forward.count)``: an ``n_eff``
+    above the forward count is plan-legal (the learning plan's HAC_factor has no floor at 1, see
+    the module text) and is read as the forward count, never refused and never read as more
+    evidence than the sample holds. The clamp is read after the z rules, so a sample without a
+    z keeps its reason (SAMPLE_TOO_SMALL, ZERO_VARIANCE, NOT_FINITE) whatever ``n_eff`` says.
 
     Raises:
-        LadderError: an argument of the wrong type, an ``n_eff`` that is not a finite number
-            >= 0, or (with two or more observations in each sample) an ``n_eff`` above
-            ``forward.count``.
+        LadderError: an argument of the wrong type, or an ``n_eff`` that is not a finite number
+            >= 0.
     """
     if not isinstance(thresholds, ConsistencyThresholds):
         raise LadderError("backtest_consistency reads a ConsistencyThresholds")
@@ -690,12 +703,10 @@ def backtest_consistency(
     if effective < 0:
         raise LadderError("n_eff must not be negative")
     z, no_z = _z_or_reason(forward, backtest)
-    if no_z is ConsistencyReason.SAMPLE_TOO_SMALL:
-        return _unknown(no_z)
-    if effective > forward.count:
-        raise LadderError("n_eff must not exceed the forward count")
     if z is None or no_z is not None:
         return _unknown(no_z if no_z is not None else ConsistencyReason.NOT_FINITE)
+    if effective > forward.count:
+        effective = float(forward.count)
     if effective < thresholds.min_n_eff:
         return _unknown(ConsistencyReason.N_EFF_BELOW_MIN, z)
     if z < thresholds.z_min:

@@ -19,7 +19,7 @@ from collections.abc import Callable, Sequence
 from copy import deepcopy
 from dataclasses import replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
-from typing import Any, cast
+from typing import Any, ClassVar, cast
 
 import pytest
 
@@ -327,13 +327,53 @@ type Unsent = tuple[PendingAction, ExecutionProgress]
 """A pending request and the status that proved it NOT_SENT (``manager._Unsent``)."""
 
 
-class _CancelBeforeClose(PositionManager):
-    """Mutant: the order before this fix, the cancel of a working entry ended, re-prepared and
+class _GroupedRecover(PositionManager):
+    """Mutant: the recover of the round-4 lane head 0713d0593, which handles a cancel of a
+    working entry like any other request. One of the current version is submitted where it is
+    read, before the requests after it are read; a stale one is re-prepared in the group of the
+    evaluation that decided it, the groups in the order of their first member, each group's exit
+    first (its cancel first when ``cancel_first``). A cancel submit that keeps raising then holds
+    back an exit journalled after it, or decided by a later evaluation. Each journal step is the
+    product's ``_reprepared`` (``_requeued`` and the submit of its new ids while ACTIVE), as on
+    the lane head."""
+
+    cancel_first: ClassVar[bool] = False
+
+    async def recover(self, trade_ref: str) -> ManagementRecord:
+        fates = manager_module._UnsentFate
+        async with self._lock(trade_ref):
+            record = self._load(trade_ref)
+            stale: list[Unsent] = []
+            for old in tuple(record.pending):
+                intent_id = old.command.intent.intent_id
+                progress = await self._execution.status(intent_id)
+                if progress.intent_id != intent_id:
+                    raise ValueError("status answered a different intent")
+                if progress.state is not DispatchState.NOT_SENT:
+                    record = self._apply(record, progress, expected_intent_id=intent_id)
+                    continue
+                manager_module._check_never_sent(old, progress)
+                fate = self._unsent_fate(record, old)
+                if fate is fates.REPREPARE:
+                    stale.append((old, progress))
+                elif fate is fates.END:
+                    record = self._apply(record, progress)
+                elif record.availability is ExecutionAvailability.ACTIVE:
+                    record = await self._submit(record, intent_id)
+            for group in manager_module._by_decision(stale):
+                exits = [item for item in group if item[0].command.step.action is not CANCEL_ENTRY]
+                cancels = [item for item in group if item[0].command.step.action is CANCEL_ENTRY]
+                for part in (cancels, exits) if self.cancel_first else (exits, cancels):
+                    if part:
+                        record = await self._reprepared(record, part)
+            return deepcopy(record)
+
+
+class _CancelBeforeClose(_GroupedRecover):
+    """Mutant: the order before round 4, the cancel of a working entry ended, re-prepared and
     sent before the exit decided with it (so it carries the version before the exit's fill)."""
 
-    @staticmethod
-    def _exit_first(group: Sequence[Unsent]) -> list[list[Unsent]]:
-        return list(reversed(PositionManager._exit_first(group)))
+    cancel_first = True
 
 
 def _one_group(items: Sequence[Unsent]) -> list[list[Unsent]]:
@@ -807,8 +847,9 @@ def test_mutant_blind_to_guard_ownership_turns_the_guard_golden_red(
 # (7b) PM-8: a CLOSE goes out first, with the cancel of a working entry after it. Recovery never
 #      ends that cancel because its version moved or its record closed: the closed trade is never
 #      evaluated again, so an ended cancel would leave the entry order working with nothing
-#      managing it. The stale cancel is re-prepared only after the exit was sent, at the version
-#      the exit's fill left, so it is never sent stale and never holds the exit back (PP-8).
+#      managing it. Every cancel waits until every exit of the recovery was sent; a stale one is
+#      then re-prepared at the version the exits' fills left, so it is never sent stale and never
+#      holds an exit back (PP-8; a cancel ahead of a later CLOSE: test_manager_exit_order).
 # ---------------------------------------------------------------------------------------------
 
 
@@ -935,7 +976,7 @@ def test_mutant_dropping_the_stale_cancel_turns_the_close_and_cancel_golden_red(
 
 
 def test_mutant_sending_the_cancel_first_turns_the_close_and_cancel_golden_red() -> None:
-    """The order before this fix: the cancel is re-prepared at version 1 and sent before the
+    """The order before round 4: the cancel is re-prepared at version 1 and sent before the
     CLOSE, so a cancel submit that keeps raising holds the CLOSE back."""
     with pytest.raises(AssertionError):
         _golden_stale_close_and_its_cancel(_CancelBeforeClose)

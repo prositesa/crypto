@@ -13,7 +13,11 @@ clock, journal and risk doubles of ``test_manager_runtime`` (reused read-only):
   this fix submitted it as decided: the strict port refuses it and the entry order stays working
   with nothing managing it, the mutant ``_StaleCancelSent``);
 * ``recover``: a cancel submit that keeps raising never holds back the re-prepared CLOSE (PP-8);
-* no intent id reaches the venue twice across a lost reply in ``handle`` and in ``recover``.
+* no intent id reaches the venue twice across a lost reply in ``handle`` and in ``recover``;
+* ``recover``: a cancel journalled AHEAD of a CLOSE a later evaluation decided, both at the
+  current version or both stale, never holds that CLOSE back either (PP-8: the lane head sent
+  the current cancel inline where it was read, and re-prepared the stale one in its earlier
+  decision's group first, the mutant ``_GroupedRecover``).
 
 Each golden is a plain function run against an in-test mutant that turns it RED (lesson 81).
 Nothing here is a SimExchange, a P5 intake or native evidence. All numbers are SYNTHETIC.
@@ -21,7 +25,7 @@ Nothing here is a SimExchange, a P5 intake or native evidence. All numbers are S
 
 import asyncio
 from collections import Counter
-from collections.abc import Coroutine, Sequence
+from collections.abc import Coroutine
 from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
@@ -33,9 +37,10 @@ from tests.unit.position.support import FILL_NS, HOLD_NS
 from tests.unit.position.test_manager_recover import (
     EXITS,
     SHORTER_NS,
-    Unsent,
+    _CancelBeforeClose,
     _commands,
     _first_holding,
+    _GroupedRecover,
     _ids,
     _TransportError,
 )
@@ -81,8 +86,10 @@ class _StrictVenue:
 
     A submit is checked in this order. ``refuse`` fails that many next submits before dispatch,
     and ``refuse_cancels`` fails every CANCEL_ENTRY submit before dispatch. An id the book
-    already holds is a re-fire, answered from the book without a write. A request whose
-    ``state_ver`` differs from the journalled record's is REJECTED without a write (and booked).
+    already holds is a re-fire, answered from the book without a write. ``reject`` names an
+    action whose next submit the intake refuses (REJECTED without a write, booked, the version
+    unchanged). A request whose ``state_ver`` differs from the journalled record's is REJECTED
+    without a write (and booked).
     Anything else is written: an exit fills at most the position (a larger one is recorded as
     oversize), a CANCEL_ENTRY cancels the working entry order it targets, and ``lose`` names an
     action whose next write is applied and its reply lost. Every submit records the dispatch
@@ -94,11 +101,13 @@ class _StrictVenue:
         self.entry_order: str | None = CLIENT_ORDER_ID
         self.refuse = 0
         self.refuse_cancels = False
+        self.reject: ManageAction | None = None
         self.lose: ManageAction | None = None
         self.submits: list[ManagementRequest] = []
         self.journalled: list[DispatchState] = []
         self.statuses: list[str] = []
         self.writes: list[str] = []
+        self.rejected: list[str] = []
         self.stale: list[str] = []
         self.refired: list[str] = []
         self.cancelled: list[str] = []
@@ -121,6 +130,14 @@ class _StrictVenue:
         if intent_id in self.book:
             self.refired.append(intent_id)
             return self.book[intent_id]
+        if self.reject is command.step.action:
+            self.reject = None
+            self.rejected.append(intent_id)
+            refused = ExecutionProgress(
+                intent_id=intent_id, sequence=0, state=DispatchState.REJECTED
+            )
+            self.book[intent_id] = refused
+            return refused
         if command.state_ver != row.state.state_ver:
             self.stale.append(intent_id)
             refused = ExecutionProgress(
@@ -188,10 +205,10 @@ async def _opened(manager_type: type[PositionManager]) -> Runtime:
     return manager, clock, venue, journal
 
 
-def _deadline_with_a_working_entry() -> ManagementEvent:
+def _deadline_with_a_working_entry(sequence: int = 0) -> ManagementEvent:
     """The hard deadline at the entry price while the entry order still works: PM-8 decides a
     CLOSE of the 10 held, then the cancel of the working entry (no stop move below +1R)."""
-    event = _event(kind=EventKind.DEADLINE, mark="100")
+    event = _event(sequence=sequence, kind=EventKind.DEADLINE, mark="100")
     return replace(event, facts=replace(event.facts, entry_working=True))
 
 
@@ -215,7 +232,8 @@ def _decided(journal: _Journal) -> tuple[str, str]:
 
 
 # ---------------------------------------------------------------------------------------------
-# Mutants (each restores one defect)
+# Mutants (each restores one defect; ``_CancelBeforeClose`` and ``_GroupedRecover``, the recover
+# of earlier rounds, are shared with ``test_manager_recover``)
 # ---------------------------------------------------------------------------------------------
 
 
@@ -225,15 +243,6 @@ class _StaleCancelSent(PositionManager):
 
     async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
         return await self._submit(record, intent_id)
-
-
-class _CancelBeforeClose(PositionManager):
-    """Mutant: the recover order before this fix, the stale cancel re-prepared and sent before
-    the exit decided with it."""
-
-    @staticmethod
-    def _exit_first(group: Sequence[Unsent]) -> list[list[Unsent]]:
-        return list(reversed(PositionManager._exit_first(group)))
 
 
 class _ResentWithoutStatus(PositionManager):
@@ -423,3 +432,132 @@ def test_mutant_resending_without_status_turns_the_no_duplicate_golden_red() -> 
     stale at version 0 (refused): the first recovery never meets the lost cancel reply."""
     with pytest.raises(AssertionError):
         _golden_no_intent_written_twice(_ResentWithoutStatus)
+
+
+# ---------------------------------------------------------------------------------------------
+# (4) recover: a cancel journalled AHEAD of a CLOSE that a later evaluation decided never holds
+#     that CLOSE back, at the current version (it was sent inline where it was read) or stale (it
+#     was re-prepared first, in its earlier decision's group)
+# ---------------------------------------------------------------------------------------------
+
+AHEAD_CASES = {"current": False, "stale": True}
+"""Whether the version moves (a shortened deadline) between the two evaluations and recovery."""
+
+
+async def _cancel_ahead_of_a_close(
+    manager: PositionManager, venue: _StrictVenue, journal: _Journal
+) -> tuple[str, str, str]:
+    """E0 decides [CLOSE0, CANCEL0] at version 0. The intake refuses CLOSE0 (REJECTED, no write,
+    the version unchanged) and the cancel submit raises before dispatch, so CANCEL0 stays
+    PREPARED. E1, the next deadline delivery, prepares only CLOSE1 (``_prepare`` skips the
+    pending cancel) and its submit is refused before dispatch: the journal holds [CANCEL0,
+    CLOSE1], both PREPARED at version 0, on an open position of 10."""
+    venue.reject = CLOSE
+    venue.refuse_cancels = True
+    fault = await _fault_of(manager.handle(_deadline_with_a_working_entry()))
+    assert fault is not None
+    assert not fault.dispatched
+    close0_id, cancel0_id = _decided(journal)
+    assert venue.rejected == [close0_id]
+    venue.refuse = 1
+    fault = await _fault_of(manager.handle(_deadline_with_a_working_entry(sequence=1)))
+    assert fault is not None
+    assert not fault.dispatched
+    assert venue.refuse == 0
+    held = manager.snapshot(TRADE_ID)
+    cancel0, close1 = held.pending
+    assert cancel0.command.intent.intent_id == cancel0_id
+    assert (close1.command.step.action, close1.command.event_ref) == (CLOSE, "event:1")
+    assert close1.command.step.quantity == D(10)
+    assert cancel0.command.state_ver == close1.command.state_ver == held.state.state_ver == 0
+    assert [p.state for p in held.pending] == [PREPARED, PREPARED]
+    assert held.completed_ids == (close0_id,)
+    assert not held.closed
+    assert venue.writes == []
+    assert venue.position == D(10)
+    return close0_id, cancel0_id, close1.command.intent.intent_id
+
+
+def _golden_cancel_ahead_never_holds_the_close(
+    manager_type: type[PositionManager], bump: bool
+) -> None:
+    """Pending [CANCEL0, CLOSE1] and every cancel submit refused before dispatch. The first
+    recovery reads both and writes the CLOSE before any cancel: CLOSE1 itself when the version
+    is current, its successor at the bumped version when both are stale. Its fill closes the
+    record and moves the version; only then is CANCEL0 ended and re-prepared at that version,
+    and its submit raises. Later recoveries retry the cancel under its one id until the port
+    accepts it. Nothing stale reaches the port and no id is written twice."""
+
+    async def scenario() -> None:
+        manager, _, venue, journal = await _opened(manager_type)
+        close0_id, cancel0_id, close1_id = await _cancel_ahead_of_a_close(manager, venue, journal)
+        version = 0
+        if bump:
+            assert (await manager.shorten(TRADE_ID, deadline_ns=SHORTER_NS)).state.state_ver == 1
+            version = 1
+        fault = await _fault_of(manager.recover(TRADE_ID))
+        assert fault is not None
+        assert not fault.dispatched
+        commands = _commands(journal)
+        assert list(commands)[:3] == [close0_id, cancel0_id, close1_id]
+        successors = list(commands)[3:]
+        actions = [CLOSE, CANCEL_ENTRY] if bump else [CANCEL_ENTRY]
+        assert [commands[i].step.action for i in successors] == actions
+        close_sent = successors[0] if bump else close1_id
+        cancel_again_id = successors[-1]
+        # The first recovery wrote the CLOSE, whatever the cancel journalled ahead of it did.
+        assert venue.statuses == [cancel0_id, close1_id]
+        assert venue.writes == [close_sent]
+        assert venue.position == 0
+        assert _ids(venue.submits)[3:] == [close_sent, cancel_again_id]
+        held = manager.snapshot(TRADE_ID)
+        assert held.closed
+        assert [p.command.intent.intent_id for p in held.pending] == [cancel_again_id]
+        assert commands[close_sent].state_ver == version
+        assert commands[cancel_again_id].state_ver == held.state.state_ver == version + 1
+        assert commands[cancel_again_id].step == commands[cancel0_id].step
+        assert commands[cancel_again_id].event_ref == "event:0"
+        for _ in range(FAILED_RECOVERIES - 1):
+            fault = await _fault_of(manager.recover(TRADE_ID))
+            assert fault is not None
+            assert not fault.dispatched
+        venue.refuse_cancels = False
+        result = await manager.recover(TRADE_ID)
+        retries = [cancel_again_id] * FAILED_RECOVERIES
+        assert venue.statuses == [cancel0_id, close1_id, *retries]
+        assert _ids(venue.submits) == [
+            close0_id,
+            cancel0_id,
+            close1_id,
+            close_sent,
+            *retries,
+            cancel_again_id,
+        ]
+        assert venue.journalled == [PREPARED] * len(venue.submits)
+        assert venue.writes == [close_sent, cancel_again_id]
+        assert venue.cancelled == [CLIENT_ORDER_ID]
+        assert venue.entry_order is None
+        assert venue.stale == []
+        assert not venue.refired
+        assert not venue.oversize
+        assert result.closed
+        assert result.pending == ()
+        ended = (close1_id, close_sent) if bump else (close1_id,)
+        assert result.completed_ids == (close0_id, *ended, cancel0_id, cancel_again_id)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("case", AHEAD_CASES)
+def test_a_cancel_ahead_of_a_later_close_never_holds_that_close_back(case: str) -> None:
+    _golden_cancel_ahead_never_holds_the_close(PositionManager, AHEAD_CASES[case])
+
+
+@pytest.mark.parametrize("case", AHEAD_CASES)
+def test_mutant_grouped_recover_turns_the_cancel_ahead_golden_red(case: str) -> None:
+    """The round-4 lane head: ``current`` submits CANCEL0 inline where it is read, ``stale``
+    re-prepares it first in the group of E0, the earlier decision. Either submit raises on every
+    recovery, so CLOSE1 is never read (``current``) or never re-prepared (``stale``) and the
+    position stays open."""
+    with pytest.raises(AssertionError):
+        _golden_cancel_ahead_never_holds_the_close(_GroupedRecover, AHEAD_CASES[case])

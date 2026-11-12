@@ -1390,5 +1390,198 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static). Run: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base of HEAD and origin/main). It compared HEAD 0d46fe62e with base 8e709fbb4: 9 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/promo/test_promo_alloc.py\", \"tests/unit/promo/test_promo_criteria.py\", \"tests/unit/promo/test_promo_gate.py\", \"tests/unit/promo/test_promo_stage.py\"]. The tool printed this focused leg for the coordinator to run on Linux. I did not run it: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/promo/test_promo_alloc.py tests/unit/promo/test_promo_criteria.py tests/unit/promo/test_promo_gate.py tests/unit/promo/test_promo_stage.py. Leg B and the router legs are also still to run. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_p16_lane_r3.txt",
   "summary": "Round 3 of the P16 lane is integrated and pushed as a fast-forward. The lane moved from 6054e104a to 0d46fe62e, and GitHub now shows origin/claude/p16-lane at 0d46fe62e.\n\nThe local branch claude/p16-lane is already checked out in the other worktree wf_ce09ce6c-75e-19. I left that worktree alone (lesson 78). Instead I worked on a local branch, p16-lane-integ-r3, created from origin/claude/p16-lane at the expected 6054e104a, and pushed it with HEAD:refs/heads/claude/p16-lane. Before pushing I checked that the lane head is an ancestor of HEAD, so this was a fast-forward and not a force push.\n\nMerges, in order, both clean ort merges with --no-ff:\n1. origin/claude/p16-alloc-inforce-r3c at 627a58129 (merge 1800b9509). It adds src/trader_domain/promo_alloc.py and tests/unit/promo/test_promo_alloc.py (LE13g allocation, handover and loss-event raise kernel, with the r3c fix that keeps the applied c in force through a loss event).\n2. origin/claude/p16-criteria-stage-r3d at 61c33ec71 (merge 0d46fe62e). It closes the review MINORs in promo_criteria.py and promo_stage.py and their tests under tests/unit/promo.\n\nThe two slices touch different files. None of their files is on the open-branch forbidden list, and no forbidden or shared file changed. I first made both merges without the commit trailer and then redid them with full messages and the Co-Authored-By trailer before pushing. I compared the tree of the first attempt with the tree of the redo: both are 6d1b6fe3b, so the merged content is unchanged.\n\nThe static pre-gate is GREEN against base 8e709fbb4. I added no fix commits and reverted nothing. No tests ran on this Windows host (lesson 82): every test is UNRUN-PENDING-LINUX. The focused Linux Docker legs A and B on the 5 affected paths, then the router legs, are still to run.\n\nThe user's relayed message asked about the other assistants (Gemini, Codex and the Meta model). This integration step did not touch that question."
+ },
+ "plan:p16:r4": {
+  "lane_head": "0d46fe62e3ed34ef710b14c99bfe7e0744a471dc",
+  "phase_area": "src/trader_domain/promo_*.py (the pure L0 LE13 kernels) and tests/unit/promo/**. On the lane now: promo_gate, promo_criteria, promo_stage and promo_alloc. Still on unmerged slice branches: promo_pin (origin/claude/p16-pin-domain-r3a) and promo_demote (origin/claude/p16-demote-stage-r3b). The desk package src/trader/learn/promote/** (PromotionDesk, .cache/learning-design/PLAN.md:1419) is also LE13's, but it stays blocked; see remaining.",
+  "status_summary": "**Where the lane stands.** origin/claude/p16-lane is at 0d46fe62e, which is integrate:p16:r3 on top of 8e709fbb4. Its diff against 8e709fbb4 holds 4 L0 kernels with their tests (9 files, +5661):\n- promo_gate (r1a/r2a): M§37 vetoes, CVaR, paired primary, e-BH, flagged and pre-demotion evidence, loss hold, approval switch.\n- promo_criteria (r2b plus r3d): the LR 8.3 gates, waivers, floors, dwell and persistence.\n- promo_stage (r2c plus r3d): next rung only, LIVE probation, demotion_target.\n- promo_alloc (r2d plus r3c): c, handover, and the loss-event hold and clamp.\n\nReviews: r2a, r2b, r2c, r3c and r3d were CLEAN. The r2d MAJOR was closed by r3c.\n\n**Two kernels are built but not merged, each with an open MAJOR from its round-3 re-review.** Results are in .cache/claude-85437152/lanes-20261112/results/p16.json.\n- r3a, 23cd45a75 (promo_pin, plus promo_gate member keys). The MAJOR: _policy_member (promo_gate :279-284) accepts NOT_REQUIRED on the five M§37 veto members. The tests then promote the M§37 golden once the drawdown member is waived (test_promo_gate :443, :469). That is LM24 in one policy value, and it contradicts master-prompt M§37, and no readme-answers decision allows it. There are also 3 MINORs: the require_user_approval tap can resolve looser than the current policy under a pin; the docstring claims WHOLE Decimal where promo_demote reads int; and _criteria_refuses_waiver never checks error.key.\n- r3b, 64e3a05ee (promo_demote). The MAJOR: the landing is fail-open. strictest_rung ranks PAPER above ONE_RUNG, but demotion_target leaves PAPER UNCHANGED at PAPER and OBSERVE, while ONE_RUNG moves the version down. So at PAPER, slip error plus a protection failure keeps it on PAPER. There are also MINORs: the protection-failure counting period, one key bound to two different field spellings, the slip_error=None fail-open, missing accept rows at the bounds, the refusal actions, and reading 3's two conditions.\n\n**Evidence.** No test of this lane has run on Linux. Every test is UNRUN-PENDING-LINUX (lesson 82). The coordinator still owes Docker legs A and B on the pre-gate affected set for 0d46fe62e (tests/architecture and tests/unit/promo/test_promo_{alloc,criteria,gate,stage}.py), plus tests/unit/scaffold/test_hypothesis.py, which reads hypothesis-importing test files by path and which the pre-gate does not select. The router legs and the integrated review are owed too.\n\n**This round.**\n- r4a and r4b bring promo_pin and promo_demote onto the lane with their MAJORs fixed.\n- r4c closes the CLEAN-review MINORs of the merged promo_criteria and promo_alloc. The most important one: unbounded int() on huge dwell, cooldown and persistence values hangs the kernel instead of refusing.\n\nThe three file sets are disjoint. Both merges are clean, measured: r3a and r3b touch only their own files since merge-base 6054e104a, and the lane changed only alloc, criteria and stage since then.\n\n**What stays blocked after this round.**\n- Needs r4a and r4b on the lane first: the one closed promo key table and its mapping readers, and the L0 desk composition that returns PromotionRecord rows (LR 8.5).\n- Needs other work or decisions: the veto-metric producers (lab_stats on the frozen PR28, LE1 bounds, plus unspecified window and floor parameters) and the e-process/CUSUM (LE1, stack-s1). PromotionDesk needs LE12 (Phase 15 is unmerged), Root's Phase 5/6 Store and audit, and architecture scope files that are shared. Key registration touches shared registry files. Notifications belong to Phase 17. LIVE needs GO LIVE, a user act. RD-Q-48/49 and the readings listed below are owner decisions. QuantStats and the other components would need a network download.\n- The lane cannot do: the Linux/router legs, merges, acceptance and hardening.\n\nThe relayed user message (do not repeat the mistake; where are Gemini, Codex and the Meta model) is for the coordinator. This read-only planning step does not answer it. Every slice repeats the no-Windows-test rule.",
+  "done": [
+   "LE13a verdict kernel src/trader_domain/promo_gate.py (c509529f0, 2967f9d30; drawdown sign d6fdbfad9), on the lane in 372922a02.",
+   "LE13e absolute gate criteria and persistence kernel src/trader_domain/promo_criteria.py (553b49237, merged b24024fe4; r3d MINOR closure 61c33ec71, merged 0d46fe62e).",
+   "LE13f stage ladder and LIVE probation kernel src/trader_domain/promo_stage.py (33b3c2850, merged 6054e104a; r3d fixes in 61c33ec71: type check of facts, misspelt-stage controls, two readings recorded).",
+   "LE13g allocation share, handover and loss-event raise kernel src/trader_domain/promo_alloc.py (5ce86c202, 91fe7f3d0; r3c 627a58129 keeps the applied c in force through a loss event and reuses promo_stage.Stage), merged 1800b9509.",
+   "Built but not on the lane, with open MAJORs: promo_pin plus promo_gate member keys (r3a 23cd45a75) and promo_demote with the LR 8.5 stage table (r3b 64e3a05ee). Round 4 slices r4a and r4b finish them."
+  ],
+  "remaining": [
+   {
+    "task": "r4a: bring r3a (promo_pin, plus promo_gate member keys) onto the lane. Fix the open MAJOR: refuse the NOT_REQUIRED waiver on the five M§37 no-worse members in both modules. Close the MINORs: an ORDERED approval-tap row, the int-vs-WHOLE docstring, the error.key check, and a per-gate integral-domain control against promo_criteria.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "r4b: bring r3b (promo_demote) onto the lane. Fix the open landing MAJOR with a stage_landing producer over promo_stage.demotion_target. Close the MINORs: the field rename, one mapping reader for both policy records, the real_fills_exist fact, the refusal actions, the counting-period and reading-3 notes, and the accept rows at the bounds.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "r4c: close the CLEAN-review MINORs of the merged promo_criteria (r3d review: dsr_min to [0,1], the drawdown citation, the unbounded int() of dwell/cooldown/persistence, test setup outside pytest.raises) and promo_alloc (r3c review: the clamp-at-equality boundary and its GUARDS entry, the row FAILED only when held, the before/after policy rule and its TIGHTEN refusal test).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "One closed promo key table across the six kernels, with equality tests: the union of keys consumed equals the promo_pin REGISTER plus the documented class-H keys. A cross-module value-domain control: pin VALUE_KINDS against the promo_demote reader and promo_criteria, plus the cooldown key that promo_criteria reads as Decimal and promo_demote reads as int. The remaining mapping readers: ProbationPolicy, promo.retire.*, cooldown.",
+    "state": "BLOCKED",
+    "blocked_by": "promo_pin and promo_demote are not on claude/p16-lane, and r4a and r4b change them this round. This is the round-5 candidate once r4a and r4b are integrated."
+   },
+   {
+    "task": "L0 desk decision composition. One pure function covering pin effective values, dwell and cooldown, evidence after the demotion, the gate criteria, the vs-champion vetoes and e-BH, persistence, the loss hold and applied c, the approval switch, the stage move, demotion with stage_landing, and retirement. It returns PromotionRecord rows with the LR 8.5 fields: version, from/to stage, trigger, pinned policy and pins with overridden keys, evs_ id, per-criterion rows, waivers, verdict, actor SYSTEM, allocation applied. It also carries the LE13 mutation catalogue: LM24, hypothetical rows, loss hold removed.",
+    "state": "BLOCKED",
+    "blocked_by": "r4a (promo_pin, promo_gate CriterionRow and member semantics) and r4b (promo_demote landing and readers) must first be integrated on claude/p16-lane. The composition consumes the APIs those slices change."
+   },
+   {
+    "task": "Veto-metric producers for NicheMetrics (LR 8.1): stage-book drawdown (LR-45), cost drag as a fraction of gross R, stability as the fraction of rolling windows with positive expectancy, regime robustness as the worst-regime lower bound with a per-regime floor, and volatility. Also the paired-primary stationary-bootstrap LCB (LR-M02) that feeds paired_primary.",
+    "state": "BLOCKED",
+    "blocked_by": "The drawdown, stationary bootstrap and bootstrap LCB already exist in src/trader_domain/lab_stats.py on PR28 origin/codex/p11-position-management, which is DRAFT/FROZEN and not on main. They must be reused, not reimplemented. The lower bounds are LE1's (learn_seq.py on origin/claude/le1-le2, held in claude/stack-s1, not on main). The rolling-window length of stability, the per-regime floor and the drawdown 'upper bound' method are not fixed by plan 5.9 or LR 8.1: a decision."
+   },
+   {
+    "task": "Paired-statistic and absolute e-process values for the PAPER forward test and the e-BH inputs, and the CUSUM OFF level and expectancy alarm that feed demotion.",
+    "state": "BLOCKED",
+    "blocked_by": "LE1 owns EbEProcess and CusumState, which exist only on origin/claude/le1-le2 (held in claude/stack-s1 db92eaa53). src/trader_domain/learn_seq.py is not on origin/main (checked). Reimplementing them is forbidden."
+   },
+   {
+    "task": "Readings that need an owner or integrated-review decision before the kernels may move to the looser side. (a) Whether the LR-25/LR-32 row 9 waiver of the no-worse members may override M§37; r4a refuses it. (b) The fail-safe ORDERED row for promo.require_user_approval (r4a). (c) inv.evidence.min_n_floor also raises min_days and min_distinct_regimes (promo_criteria docstring :70-74): a floor of 30 forces 30 regimes, which plan 5.9's 3 or 2 regimes and every 8.3 gate can never meet. (d) The protection-failure counting period and the ONE_RUNG landing readings (r4b).",
+    "state": "BLOCKED",
+    "blocked_by": "An owner decision recorded in docs/spec/readme-answers.md, or a disposition by the integrated review. docs/spec and HANDOFF are forbidden to this lane; the coordinator records the questions the slices report."
+   },
+   {
+    "task": "PromotionDesk src/trader/learn/promote/desk.py, consuming the LE12 qualified candidates (trial ledger, DSR, PBO, CPCV) and the Champion/Challenger contract through injected settings.",
+    "state": "BLOCKED",
+    "blocked_by": "LE12 (Phase 15) is not merged: origin/claude/p15-lane c09ac2242 holds only the lab_retune_* kernels, and src/trader/learn on main holds only __init__.py. It also needs Root's Phase 5/6 Store and audit composition. src/trader/learn is scope-empty until tests/architecture/rules/scope.py and test_tripwires.py, which are shared files, open Phase 16."
+   },
+   {
+    "task": "Register the promo.* keys in the config registry and bind them in the desk: class H, AI NEVER, HUMAN rows; promo.require_user_approval defaults to false (PLAN.md:748-749).",
+    "state": "BLOCKED",
+    "blocked_by": "The shared files src/trader/config/registry.py and keys.py, which change on open Codex p5 branches (open_branch_files.txt). The values are human-authored (PLAN.md:1436: the AI must never author or approve the policy)."
+   },
+   {
+    "task": "Durable records: the audit row first (LR-28, INV-20), the durable demotion_pin row (AR-S-20) reloaded at restart, the STAGE_PROMOTED and STAGE_DEMOTED events, and the read-only risk_state loss-event flags (RK-28).",
+    "state": "BLOCKED",
+    "blocked_by": "The Store, audit and risk_state composition is unfinished Phase 5/6 work owned by Root. Core runtime files are forbidden to this lane."
+   },
+   {
+    "task": "Notifications, the portal notice for automatic champion replacement, and the dashboard update.",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 17 LE14b (the portal Learning Center) and the notification path, which are outside this phase's area."
+   },
+   {
+    "task": "Automatic LIVE champion replacement after GO LIVE, and LIVE probation running live.",
+    "state": "BLOCKED",
+    "blocked_by": "A user act: GO LIVE (M§77) and the LIVE authorization. LIVE is excluded from this lane."
+   },
+   {
+    "task": "The UNDECIDED-FIRST-LIVE readings: the rung order (INV-13), where ONE_RUNG lands from FULL_LIVE, the handover share, and whether the CONTROLLED_LIVE to FULL_LIVE gate and a second probation apply.",
+    "state": "BLOCKED",
+    "blocked_by": "A user decision on RD-Q-48 and RD-Q-49 (LEARNING_RESEARCH 8 intro, 8.5). The kernels report UNDECIDED_FIRST_LIVE and never guess."
+   },
+   {
+    "task": "COMPONENT-PHASE-EXIT obligations for Phase 16: VectorBT, skfolio and QuantStats consumption, and the Hummingbot and Jesse dispositions (.cache/ROADMAP.md:732-734, 752, 766).",
+    "state": "BLOCKED",
+    "blocked_by": "A new dependency and a network download, neither allowed in this lane. They also need LE12 lab outputs (Phase 15)."
+   },
+   {
+    "task": "Linux evidence for the lane: Docker legs A and B on the pre-gate affected set, plus tests/unit/scaffold/test_hypothesis.py whenever a hypothesis-importing test changes, and the router legs, each with a source receipt, for 0d46fe62e and every later lane head. Also teach pregate.py to select that scaffold test (META RULE).",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator runs Docker, router and native runs (lesson 82, PARALLEL-PHASES-7-20-20261112). pregate.py is under _wf, which is forbidden to this lane."
+   },
+   {
+    "task": "Phase acceptance: the full x86 gate, the router A/B native legs, the mutation run (LM24, a promotion on hypothetical rows, the loss hold removed), the integrated review, the merge to main and the release.",
+    "state": "BLOCKED",
+    "blocked_by": "Router and native runs, merges and the final train are excluded from this lane. Acceptance also depends on LE12 (Phase 15) and on Phases 5 and 6 closing first."
+   },
+   {
+    "task": "Hardening LH1-LH6 and the verifier LE-VL2 (.cache/ROADMAP.md:456-462).",
+    "state": "BLOCKED",
+    "blocked_by": "LE13 must be complete first."
+   }
+  ],
+  "slices": [
+   {
+    "title": "LE13b r4: promo_pin and promo_gate on the lane, with the M§37 member waiver refused",
+    "goal": "Bring r3a onto the lane and close every open review finding of rereview:p16:r3:p16-pin-domain-r3a and review:p16:r3:p16-pin-domain-r3a (.cache/claude-85437152/lanes-20261112/results/p16.json).\n\nSETUP. Work only in your own worktree.\n- git fetch origin\n- git checkout -b claude/p16-pin-waiver-r4a origin/claude/p16-lane (expect 0d46fe62e)\n- git merge --no-ff origin/claude/p16-pin-domain-r3a (expect 23cd45a75)\n\nThe planner measured this: r3a's merge-base with the lane is 6054e104a; since then r3a changed only promo_gate.py and test_promo_gate.py and added promo_pin.py and test_promo_pin.py, while the lane changed only promo_alloc*, promo_criteria* and promo_stage*. Expect a clean merge, and confirm that `git diff --name-status 0d46fe62e HEAD` lists exactly those 4 files. On any conflict, stop and report.\n\nFIX THE MAJOR: no-worse member waiver against M§37. Option 1 of the re-review, in both modules:\n\npromo_gate:\n- _policy_member (:279-284) accepts exactly the str 'REQUIRED'. NOT_REQUIRED or any other value gives PromoGateError SYS.POLICY_INCOMPLETE naming that member key.\n- Remove the now-unreachable waiver path, so that no caller can re-admit it: the PromoPolicy *_required fields, members_required and waived_vetoes; champion_vetoes' `waived` keyword (:457-487); CriterionRow.waived; PromotionVerdict.waived.\n- The five member keys stay in POLICY_KEYS: every LR 8.3 key is required.\n- Keep unchanged:\n  - the min_improvement fix of 23cd45a75;\n  - every name promo_alloc and promo_criteria import (KEY_MAX_CHALLENGERS, Criterion, GateRefusal, PromoGateError, RowOutcome, Verdict);\n  - CriterionRow, with its 4 fields criterion/outcome/observed/bound.\n\npromo_pin:\n- _MEMBER (:264) becomes not waivable: NOT_REQUIRED gives WaiverNotPermittedError.\n- Removing a member key stays an ordinary LOOSEN.\n\nDocstrings:\n- Replace the waiver text (gate :18-26, :38-39, :52-54; pin :11-16, :44-45) with this reading: the members cannot be waived. Cite M§37 (master-prompt: 'Sharpe up, return up, drawdown way up -> DO NOT PROMOTE') and docs/spec/RULES-PRECEDENCE.md.\n- State that the LR-25 / LR-32 row-9 member waiver is not applied until an owner decision is recorded in docs/spec/readme-answers.md.\n\nTests:\n- Turn these into refusal controls, or remove a test whose subject no longer exists:\n  - test_m37_golden_is_held_by_the_required_drawdown_member_alone (:443)\n  - test_every_member_waived_leaves_the_paired_primary_and_e_bh_to_decide (:469)\n  - test_a_required_member_grades_its_veto_and_a_waived_one_is_recorded_not_graded (:417)\n  - test_without_a_champion_a_waived_member_is_still_recorded (:458)\n  - test_the_vetoes_refuse_a_waiver_set_that_is_not_veto_criteria (:526)\n  - the member controls (:563, :570)\n- Add an LM24 control: NOT_REQUIRED on promo.gate.vs_champion.noworse_metrics.drawdown gives SYS.POLICY_INCOMPLETE naming that key. Its mutant, 'member waiver re-admitted', must turn it RED. Show this by running the subject on the mutated source, as the existing _module_from controls do.\n- In test_promo_pin, adapt test_a_noworse_member_loosens_when_waived_or_removed_and_holds_only_required (:448): NOT_REQUIRED raises WaiverNotPermittedError, and removal is LOOSEN.\n\nMINORS:\n1. promo.require_user_approval.\n   - Correct the rationale at pin :40-43: UD-17 is about approving a policy version, while this key is the LE13 promotion tap (PLAN.md:1426).\n   - Give the key an ORDERED register row with True as the tightest member: OFF->ON is TIGHTEN, ON->OFF is LOOSEN, and under a pin tighter-of keeps ON. Record this as a fail-safe reading that is not in the LR-32 table and needs owner confirmation.\n   - Update test_the_approval_switch_is_an_unregistered_bool_and_any_change_is_a_loosen (:410).\n   - Move test_an_unregistered_key_held_by_several_pins_takes_the_earliest_demotions_value (:786) to a genuinely unregistered key.\n   - Add a control: current ON and pinned OFF give effective ON at now_ns == horizon. Mutant: the key left unregistered.\n2. Pin docstring :21-25: in the policy mapping, the 8.5 counts, hours and days and promo.cooldown_s.after_demotion are WHOLE Decimal, while LE13d (promo_demote) reads exact int. Record that the LE13d mapping reader (slice r4b) converts integral Decimal to int, and that the cross-module equality control comes in the key-table slice once r4a and r4b are on the lane. Do NOT import promo_demote.\n3. _criteria_refuses_waiver (test_promo_pin :1046-1061): catch WaiverRefusedError and require error.key == key. A refusal naming another key fails the test.\n4. Add a per-gate control: for every key of promo_criteria.required_keys(gate), the pin's WHOLE kind agrees with the integral domain of the criteria reader.\n   - Check it by behaviour: an in-domain fractional probe Decimal('0.5') and an integral probe, each through direction(key, v, v) and through evaluate_gate(TEMPLATE_LR83 with that key changed).\n   - Compare only whether integral and fractional values are accepted. r4c moves dsr_min to [0,1] and caps dwell, cooldown and persistence; 0.5 and small integers stay valid under that.\n   - Name its mutant, e.g. dropping one WHOLE_KEYS entry.\n5. Every new or changed control names the mutant that turns it RED and shows it RED (lesson 81).\n\nRULES.\n- Edit only the 4 owned files.\n- No test or probe of product code on this Windows host (lesson 82). Report every test as UNRUN-PENDING-LINUX.\n- Use explicit encoding='utf-8' and raw-string regexes. Parametrized refusal controls build the operation outside pytest.raises.\n- Commit with explicit paths and the trailer 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'.\n- Run the pre-gate on the clean committed tree: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 0d46fe62e3ed34ef710b14c99bfe7e0744a471dc. Report its affected set; do not run the Docker legs.\n- Push only claude/p16-pin-waiver-r4a.\n- List the owner questions for the coordinator: the member waiver and the approval row.",
+    "plan_reference": ".cache/learning-design/PLAN.md:1417-1436 (LE13: the M§37 golden, a missing key gives SYS.POLICY_INCOMPLETE, the approval switch, mutation LM24) and 5.9 (:605-637, the PAPER forward M§37 vetoes); docs/LEARNING_RESEARCH.md 8.1 LR-24, 8.2 LR-25, LR-32 register (section 9), LR-44 (8.5); results/p16.json review:p16:r3:p16-pin-domain-r3a and rereview:p16:r3:p16-pin-domain-r3a",
+    "branch_name": "claude/p16-pin-waiver-r4a",
+    "owned_files": [
+     "src/trader_domain/promo_gate.py",
+     "tests/unit/promo/test_promo_gate.py",
+     "src/trader_domain/promo_pin.py",
+     "tests/unit/promo/test_promo_pin.py"
+    ],
+    "new_files": [
+     "src/trader_domain/promo_pin.py",
+     "tests/unit/promo/test_promo_pin.py"
+    ],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/promo/test_promo_gate.py",
+     "tests/unit/promo/test_promo_pin.py",
+     "tests/unit/promo/test_promo_criteria.py",
+     "tests/unit/promo/test_promo_alloc.py",
+     "tests/unit/scaffold/test_hypothesis.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p16-pin-domain-r3a:src/trader_domain/promo_gate.py",
+     "origin/claude/p16-pin-domain-r3a:src/trader_domain/promo_pin.py",
+     "origin/claude/p16-lane:src/trader_domain/promo_criteria.py (required_keys, evaluate_gate, WaiverRefusedError, _Domain)",
+     "origin/claude/p16-lane:src/trader_domain/promo_alloc.py (its promo_gate imports)",
+     "docs/LEARNING_RESEARCH.md lines 184-310 (8.1-8.5, LR-32, LR-44)",
+     ".cache/claude-85437152/lanes-20261112/results/p16.json (rereview:p16:r3:p16-pin-domain-r3a)",
+     "tests/unit/scaffold/test_hypothesis.py (reads every hypothesis-importing test by path)"
+    ]
+   },
+   {
+    "title": "LE13d r4: promo_demote on the lane with a stage_landing producer and its MINORs closed",
+    "goal": "Bring r3b onto the lane and close the open findings of rereview:p16:r3:p16-demote-stage-r3b and review:p16:r3:p16-demote-stage-r3b (results/p16.json).\n\nSETUP. Work only in your own worktree.\n- git fetch origin\n- git checkout -b claude/p16-demote-landing-r4b origin/claude/p16-lane (expect 0d46fe62e)\n- git merge --no-ff origin/claude/p16-demote-stage-r3b (expect 64e3a05ee)\n\nThe planner measured this: r3b only adds src/trader_domain/promo_demote.py and tests/unit/promo/test_promo_demote.py, and r3d left promo_stage.RungAction, DemotionTarget and demotion_target unchanged. Confirm with `git diff --name-status 0d46fe62e HEAD`. On any conflict, stop and report.\n\nFIX THE MAJOR: the landing is fail-open. strictest_rung ranks PAPER above ONE_RUNG, but promo_stage.demotion_target leaves PAPER UNCHANGED at PAPER and OBSERVE.\n- Add a pure stage_landing(current, result) -> promo_stage.DemotionTarget.\n  - result must be exactly a StageDemotion. current is parsed through the closed Stage set, so a misspelt stage is refused with DemoteError.\n  - RETIRED gives RETIRED_TERMINAL.\n  - No fired trigger gives UNCHANGED at current.\n  - Otherwise apply demotion_target(current, a) to each distinct fired action a, and take the decided stage with the lowest rung_index: MOVED when it is below current, UNCHANGED when it is not.\n  - An UNDECIDED_FIRST_LIVE never hides a decided PAPER, and a decided stage above PAPER never hides an UNDECIDED_FIRST_LIVE.\n- Keep `action` as the register strictness (LR-32). Rewrite docstring :51-56: the desk lands the version with stage_landing, not with demotion_target(current, result.action).\n- LANDINGS rows, with ONE_RUNG and PAPER fired together:\n  - PAPER gives MOVED OBSERVE;\n  - OBSERVE gives MOVED LAB;\n  - SHADOW and CONTROLLED_LIVE give PAPER;\n  - FULL_LIVE gives MOVED PAPER;\n  - FULL_LIVE with ONE_RUNG alone gives UNDECIDED_FIRST_LIVE;\n  - RETIRED gives RETIRED_TERMINAL.\n- The mutant 'landing taken from result.action alone' turns the PAPER and OBSERVE rows RED.\n- Add a hypothesis property: the landing rung is never above the decided landing of any single fired action.\n\nMINORS:\n1. Rename DemotionPolicy.exec_incident_window_days to exec_incidents_window_days everywhere: the field, DEMOTION_POLICY_KEYS, _read_demotion_policy, the template, the docstring table at :19 and the tests.\n2. Four keys are bound twice. Add ONE mapping reader that builds both records from one promo.* mapping, e.g. demotion_policies_from_values(values) -> (DemotionPolicy, StageDemotionPolicy). It reads each key of DEMOTION_POLICY_KEYS and STAGE_POLICY_KEYS exactly once.\n   - Counts, hours and days: integral non-negative Decimal, the domain promo_criteria reads counts in.\n   - Bound them BEFORE int(): refuse SYS.POLICY_INCOMPLETE naming the key when the value in nanoseconds (hours x NS_PER_HOUR, days x NS_PER_DAY), or the count itself, exceeds 2**63 - 1. This is the same rule r4c applies in promo_criteria.\n   - Fractions and slip_error: finite Decimal. Actions: RungAction text.\n   - Missing key or wrong type: SYS.POLICY_INCOMPLETE naming the key. No defaults.\n   - Tests: the four shared keys land equal in both records; Decimal('1E+999999999') is refused naming its key; a mutant control just above the cap.\n3. slip_error=None is fail-open on a demotion input. Add a required bool fact real_fills_exist to StageDemotionFacts.\n   - slip_error None while real_fills_exist is True gives DemoteError VALUE_INVALID.\n   - slip_error given while real_fills_exist is False gives VALUE_INVALID.\n   - Each refusal row names its mutant.\n4. Readings:\n   a. Reading 3: the role quorum (FINAL + RISK + one BULL/BEAR filled) and AAL below AI_FULL (fewer than two READY provider families, GLOSSARY D-13) are different conditions that share only the hour key. Name the separate source of role_quorum_lost_since_ns and of aal_below_full_since_ns.\n   b. PROTECTION_FAILURES counting period, recorded in the StageDemotionFacts docstring as a reading for the owner: count rows recorded after the later of the last demotion and the stage entry (LR-27).\n   c. The desk's fail-closed action for every refusal, mirrored in each function's docstring:\n      - demotion_decision or stage_demotion refused: the strictest action of that table (OFF, PAPER), because a demotion never waits (LR-27, LR-47);\n      - retire_due refused: no upward move and no re-promotion, demotions still apply, never retire and never clear the count, alert;\n      - repromotion_allowed refused: no re-promotion.\n5. Accept rows at the bounds:\n   - a drawdown fraction of Decimal(1);\n   - the smallest positive Decimal('1E-34') for the fractions and slip_error;\n   - hours and window values of 1;\n   - a drawdown FACT above 1 is accepted and fires (refusing it would block a demotion).\n   Each row names its mutant, e.g. `<= _ONE` changed to `< _ONE`.\n\nRULES.\n- Edit only the 2 owned files. Import from promo_stage only; promo_criteria may be imported in tests for a domain comparison. Do not import promo_pin, which is not on the lane.\n- No test or probe of product code on this Windows host (lesson 82). Report every test as UNRUN-PENDING-LINUX.\n- Use explicit encoding='utf-8'. Parametrized refusal controls build the operation outside pytest.raises.\n- Commit with explicit paths and the trailer 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'.\n- Run the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 0d46fe62e3ed34ef710b14c99bfe7e0744a471dc. Report its affected set and add tests/unit/scaffold/test_hypothesis.py to it.\n- Push only claude/p16-demote-landing-r4b.\n- List the readings for the owner.",
+    "plan_reference": ".cache/learning-design/PLAN.md:605-637 (5.9 Demotion: deterministic, immediate, no AI; retirement after 3 in 90 days; LR-44/LR-47 kept) and :1417-1436 (LE13); docs/LEARNING_RESEARCH.md 8.5 (:262-283, LR-27, the promo.demote.* table, USER DEPARTURE RD-Q-29); results/p16.json rereview:p16:r3:p16-demote-stage-r3b (landing MAJOR) and review:p16:r3:p16-demote-stage-r3b (MINORs)",
+    "branch_name": "claude/p16-demote-landing-r4b",
+    "owned_files": [
+     "src/trader_domain/promo_demote.py",
+     "tests/unit/promo/test_promo_demote.py"
+    ],
+    "new_files": [
+     "src/trader_domain/promo_demote.py",
+     "tests/unit/promo/test_promo_demote.py"
+    ],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/promo/test_promo_demote.py",
+     "tests/unit/scaffold/test_hypothesis.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p16-demote-stage-r3b:src/trader_domain/promo_demote.py",
+     "origin/claude/p16-lane:src/trader_domain/promo_stage.py (Stage, RungAction, DemotionOutcome, DemotionTarget, rung_index, demotion_target :313-334)",
+     "origin/claude/p16-lane:src/trader_domain/promo_criteria.py (_gate_policy :395-416, the COUNT domain)",
+     "docs/LEARNING_RESEARCH.md lines 258-283 (8.4, 8.5, LR-44)",
+     ".cache/claude-85437152/lanes-20261112/results/p16.json (review and rereview of p16-demote-stage-r3b)",
+     "tests/unit/scaffold/test_hypothesis.py"
+    ]
+   },
+   {
+    "title": "LE13e/g r4: close the CLEAN-review MINORs of promo_criteria and promo_alloc",
+    "goal": "Close the MINORs that the CLEAN reviews review:p16:r3:p16-criteria-stage-r3d and review:p16:r3:p16-alloc-inforce-r3c left on the merged kernels (results/p16.json).\n\nSETUP. Work only in your own worktree.\n- git fetch origin\n- git checkout -b claude/p16-criteria-alloc-r4c origin/claude/p16-lane (expect 0d46fe62e)\n\npromo_criteria:\n1. dsr_min moves to _Domain.FRACTION [0,1]. The source is PLAN.md:1395: the DSR formula and its worked example were verified, and a DSR is a probability, Phi of a z-statistic. Update the Domains docstring, drop dsr_min from ANY_READINGS and from test_reading_the_ratios_without_a_documented_range_take_any_finite_value, and add out-of-domain rows (-0.5, 1.5) to the bad-require-value test.\n2. Domains docstring: cite LR 8.1 and LR-45 (a stage-book drawdown, taken on E_base plus the version's cumulative net PnL, as a share of peak) as the source of max_drawdown_fraction's [0,1]. Keep RISK_PORTFOLIO RK-L13 and the (0,1] domain of risk.limits.max_drawdown_fraction only as the analogy.\n3. The unbounded int() at _gate_policy :404-416. Before int(), refuse SYS.POLICY_INCOMPLETE naming the key when:\n   - promo.min_dwell_s.<stage> x NS_PER_SECOND or promo.cooldown_s.after_demotion x NS_PER_SECOND exceeds 2**63 - 1;\n   - promo.persistence_windows exceeds 2**63 - 1.\n   Use exact Decimal comparisons (int64 is the ns time domain; cite market_models.MAX_INT64 as the analogy; add no project import). r4b applies the same cap in promo_demote.\n   Tests and mutant:\n   - a causal row per key with Decimal('1E+999999999'), refused naming its key;\n   - a mutant control with the cap removed, run on a value just above the cap, e.g. Decimal(2**63 // 10**9 + 1) seconds. This value is accepted at once under the mutant, so the control never hangs.\n4. Refusal tests: in test_a_policy_value_the_exact_context_cannot_hold_is_refused_naming_its_key, and in every refusal test you touch, build values and evidence before the `with pytest.raises` block. Only the target call goes inside it.\n\npromo_alloc:\n5. Clamp boundary. Add two rows to test_the_hold_and_the_clamp_are_recorded:\n   - STAGED CONTROLLED_LIVE -> FULL_LIVE in an event: held=True, clamped=False;\n   - TEMPLATE FULL_LIVE -> FULL_LIVE in an event: held=False, clamped=False, row PASSED.\n   Add a GUARDS entry 'M10-clamp-at-equality': CLAMP_LINE mutated to `>=` turns that control RED. Check that the snippet occurs exactly once and that the mutated source compiles.\n6. ShareInForce.row is FAILED only when the move is held. This is exactly promo_gate's meaning (promo_gate.py :557-558, _graded(LOSS_EVENT_INACTIVE, ok=not held)), so a clamped demotion inside an event carries no FAILED row. The clamp stays auditable through `clamped` and `unclamped_share`. Update the module and ShareInForce docstrings and the affected rows, and name the mutant 'failed = held or clamped'.\n7. In the share_in_force and ShareView docstrings, state:\n   - `before` is the view of the previous evaluation, under the policy in force then;\n   - a newly installed policy (TIGHTEN or raise) goes only in `after`.\n   Add a test: `before` under the new TIGHTEN policy with `applied` equal to the old c is refused with INPUT. Put it next to the existing tightened case that applies at once.\n\nDO NOT CHANGE: the waivability of any key, required_keys, the integral (COUNT) classification of any key, or the min_n_floor reading. The min_n_floor reading is held for an owner or integrated-review decision. Slice r4a's cross-module controls depend on all of these.\n\nAlso read origin/claude/p16-pin-domain-r3a:tests/unit/promo/test_promo_pin.py. If any evaluate_gate input there is refused by your new domains or caps, report it; do not edit that file.\n\nRULES.\n- Edit only the 4 owned files.\n- No test or probe of product code on this Windows host (lesson 82). Report every test as UNRUN-PENDING-LINUX.\n- Every new control runs its subject on concrete input and names the mutant that turns it RED (lesson 81).\n- Commit with explicit paths and the trailer 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'.\n- Run the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 0d46fe62e3ed34ef710b14c99bfe7e0744a471dc. Report its affected set.\n- Push only claude/p16-criteria-alloc-r4c.",
+    "plan_reference": ".cache/learning-design/PLAN.md:605-637 (5.9 gates) and :1395 (LE12 DSR verified); docs/LEARNING_RESEARCH.md 8.2-8.3 (LR-25, the 8.3 template), LR-45 and LR-47 (:247-256); results/p16.json review:p16:r3:p16-criteria-stage-r3d and review:p16:r3:p16-alloc-inforce-r3c (CLEAN, MINORs open)",
+    "branch_name": "claude/p16-criteria-alloc-r4c",
+    "owned_files": [
+     "src/trader_domain/promo_criteria.py",
+     "tests/unit/promo/test_promo_criteria.py",
+     "src/trader_domain/promo_alloc.py",
+     "tests/unit/promo/test_promo_alloc.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/promo/test_promo_criteria.py",
+     "tests/unit/promo/test_promo_alloc.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p16-lane:src/trader_domain/promo_criteria.py (_Domain, _gate_policy :380-416, required_keys, evaluate_gate)",
+     "origin/claude/p16-lane:src/trader_domain/promo_alloc.py (share_in_force, ShareView, ShareInForce, _applied_matches :342-349, CLAMP_LINE :370-372)",
+     "origin/claude/p16-lane:tests/unit/promo/test_promo_alloc.py (GUARDS, test_the_hold_and_the_clamp_are_recorded)",
+     "origin/claude/p16-lane:src/trader_domain/promo_gate.py (:557-565, CriterionRow)",
+     "origin/claude/p16-pin-domain-r3a:tests/unit/promo/test_promo_pin.py (read only, for the interaction check)",
+     ".cache/claude-85437152/lanes-20261112/results/p16.json (the r3c and r3d reviews)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

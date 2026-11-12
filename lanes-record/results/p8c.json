@@ -313,5 +313,163 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static), from pregate.py --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base of HEAD and origin/main) on the clean committed tree at be4aaacf3. 14 files changed, 12 of them .py. Note printed: 'a changed product file is named in tests/hardening: run it (lesson 2)'. PREGATE-AFFECTED (10 paths, focused leg not run here): tests/architecture, tests/hardening, tests/safebox/attestd/test_spawn_profile.py, tests/unit/brain/test_prep_chatgpt.py, tests/unit/brain/test_prep_grok.py, tests/unit/brain/test_provider_status_codex.py, tests/unit/brain/test_provider_status_grok.py, tests/unit/deploy/test_build_cli_bundle.py, tests/unit/deploy/test_build_codex_copilot_bundle.py, tests/unit/scaffold/test_qualify_agy_artifact.py. Output saved at C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_p08_lane_r1_ba6-8.txt",
   "summary": "Round 1 of the Phase 08 lane is integrated and pushed. origin/claude/p08-lane moved as a fast-forward from d6028d2d3 (the expected start) to be4aaacf3. Nothing was force-pushed.\n\nThe planned `git checkout -B claude/p08-lane` failed: that local branch is still checked out in an older worktree, C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_278db439-861-1, which sits at c962b0b88. I left that worktree alone (lesson 78). Instead I created the local branch wf-p08-lane-int-ba6-8 from origin/claude/p08-lane in my own worktree, C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_96c06fa5-ba6-8. I pushed it with `git push origin HEAD:refs/heads/claude/p08-lane`.\n\nMerges, in order, each an ordinary --no-ff merge with no conflicts:\n(1) claude/p08-codex-copilot-bundle-r5a, head 4ef7220b3, merge commit 4f9471a44. It adds scripts/deploy/build_codex_copilot_bundle.py and tests/unit/deploy/test_build_codex_copilot_bundle.py.\n(2) claude/p08-codex-status-r5b, head 8f213dc55, merge commit be4aaacf3. It adds src/trader_harness/providers/chatgpt/status.py, changes the chatgpt/__init__.py export, and adds tests/unit/brain/test_provider_status_codex.py.\n\nBoth slices branch from the lane head d6028d2d3 and touch different files. None of their files are on the open-branch file list. After the push, both slice heads are ancestors of the lane head.\n\nThe static pre-gate is GREEN, with base 8e709fbb4 (the merge-base with origin/main). It printed one note: a changed product file is named in tests/hardening, so that leg must run. No combination fix was needed.\n\nNo tests or product probes ran on this Windows host (lesson 82), so every test is UNRUN-PENDING-LINUX. The coordinator still has to run the focused Linux Docker legs and the router legs on be4aaacf3, from a detached worktree, over the 10 affected paths the pre-gate printed."
+ },
+ "plan:p08:r2": {
+  "lane_head": "be4aaacf3fb1cb4a646ef2dceb93f97de162aaaf",
+  "phase_area": "This lane (Phase 8 extension 8c: Codex and Copilot) may edit:\n- scripts/deploy/build_codex_copilot_bundle.py and tests/unit/deploy/test_build_codex_copilot_bundle.py (round 1), plus a future scripts/deploy/verify_codex_copilot_bundle.py and its test.\n- src/trader_harness/providers/chatgpt/** (prep.py, status.py, __init__.py docstring).\n- The Codex/Copilot functions and docstrings of src/trader_domain/brain_cli.py. No open branch changes that file (open_branch_files.txt), and no p07/p09 lane branch touches it.\n- tests/unit/brain/test_cli_parsers_codex.py, test_specs_codex.py, test_prep_chatgpt.py and test_provider_status_codex.py.\n- tests/fixtures/brain/codex_cli/**, and tests/fixtures/brain/copilot_cli/** once captured.\n- docs/evidence/phase-8/** (new codex-copilot files plus docs/evidence/phase-8/hunks/codex-copilot/). report.md is shared with the other Phase 8 lane (8b), so this lane only changes its Scope section and table there.\n\nIt must not edit:\n- The HELD files (keys.py, deciders.toml, trader_release.py, release_manifest.py, brain_root_policy.py, Dockerfile, entrypoint.sh, supervisor.py, container_checks.py, build_image_context.py). They go by the hunk route only.\n- Files changed on 11 open codex/p5-* branches: brain_specs.py, scope_brain.py, src/trader_harness/supervisor/*, tests/unit/brain/test_specs.py.\n- src/trader/agent/brain/**, which belongs to the Phase 9 lane (one writer).\n- Lane 8b's files: build_cli_bundle.py, build_pinned_cli_bundle.py, build_grok_bundle.py, verify_agy_bundle.py, qualify_agy_artifact.py and their tests.",
+  "status_summary": "Phase 8 is OPEN, not accepted. Acceptance follows full Phase 5/6 acceptance and Phase 7's closure.\n\nLane head: be4aaacf3 on origin/claude/p08-lane.\n\n**Round 1 of this lane (merged by ordinary --no-ff merges 4f9471a44 and be4aaacf3):**\n- Codex/Copilot static qualifier and offline B10 bundle builder: 5a43f36c9 plus review fix 4ef7220b3, re-review CLEAN.\n- Codex L0/L1 status report (providers/chatgpt/status.py): 8f213dc55, review CLEAN.\n- Evidence so far: only the static pre-gate is GREEN (base 8e709fbb4). Every test is UNRUN-PENDING-LINUX, with 10 pre-gate-affected paths, including tests/architecture and tests/hardening. There are no Linux, ARM or router receipts.\n\n**Codex:** the B13 L0 pieces are already on main and on the lane:\n- CODEX_SPEC (brain_specs.py:684-753) and CODEX_ERROR_TEXTS (:658);\n- parse_codex_stream and parse_codex_login_status (brain_cli.py:686-817, 992-1035);\n- 28 fixtures (s01-s26, k01, k02), with s01 and s02 CAPTURED from case2-exec-success and case3-exec-schema-unsatisfiable;\n- prep.py with MAX_PARALLEL 1;\n- keys.py ProviderId.CODEX_CLI is None, so it is enabled by a human, not never-true (keys.py:483);\n- an EARLY_BRAIN_PACKAGES row (scope_brain.py:29);\n- the B13 mutations for lockdown and env leak are covered (test_cli_parsers_codex.py:282, test_specs_codex.py:217). The quota mutation is BLOCKED because no quota text has been captured.\n\n**Codex open defects found:**\n- parse_codex_login_status reports signed in when both 'Logged in using ChatGPT' and 'Not logged in' appear (brain_cli.py:1004-1011, first match wins). This fails open. Grok's parser (1038-1070) and the router mirror (deploy/router/brain_account_operations.py:780) refuse that case.\n- Stale claims say the success/schema streams and the signed-out text are \"not captured\": brain_cli.py:16, 34, 688, 754, 776, and CODEX_SPEC.unverified at brain_specs.py:718 and 738.\n\n**Copilot:** only the artifact qualifier and bundle builder exist. The O2 capture is NOT CAPTURED (.cache/brain-design/captures/copilot/README.md, 2026-10-15). There is no spec, parser, fixture, prep or status, and keys.py:490 still has _never_true(_ADAPTER_IN_B13).\n\n**Duplicate work needing a one-writer decision from the coordinator:** lane 8b's unmerged claude/p08-pinned-cli-bundle-r3a (58ad617d8, build_pinned_cli_bundle.py) also builds Codex and Copilot bundles. Its format differs from this lane's builder:\n\n| | This lane (build_codex_copilot_bundle.py) | r3a (build_pinned_cli_bundle.py) |\n|---|---|---|\n| ARTIFACT_FORMAT | 'tar.gz-single-elf' | 'tar.gz-single-member' |\n| Member size/sha256 pins | Measured pins | None |\n\nSo the same archive would get two different bundle identities. Recommendation: r3a keeps only kimi_cli, or the coordinator picks one writer before any Codex/Copilot verifier is built.\n\n**Records outside this lane's area:** the HANDOFF board row 'Phase 8 Gemini provider continuation' and captures/codex/README.md (which still marks case 2 as dead-token only) are stale. The coordinator owns both.\n\nNo Docker, router, test run, network, sign-in or provider call was made by this planner.",
+  "remaining": [
+   {
+    "task": "Codex parser truth: make parse_codex_login_status fail closed (UNKNOWN, CLI_ERROR) on conflicting state lines, and correct the stale O2 'not captured' claims in brain_cli.py codex docstrings, with controls and mutants",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none (slice A this round)"
+   },
+   {
+    "task": "Codex/Copilot Phase 8 evidence record (report.md Scope and table, new codex-copilot.md blocker census) plus a hunk-route patch correcting the stale CODEX_SPEC.unverified rows and docstring in brain_specs.py",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none (slice B this round; brain_specs.py itself stays unedited because it changes on 11 open codex/p5-* branches, so the change ships as a patch file in docs/evidence/phase-8/hunks/codex-copilot/)"
+   },
+   {
+    "task": "Offline verifier of Codex/Copilot trader.cli-bundle.v1 bundles: the cli-install read half and the B10 'bundle builds twice with the same sha256' checker, following verify_claude_bundle.py (p07) and verify_agy_bundle.py (r3c)",
+    "state": "BLOCKED",
+    "blocked_by": "Decision (coordinator, one writer): two competing builders for the same archives. This lane's scripts/deploy/build_codex_copilot_bundle.py (lane be4aaacf3: ARTIFACT_FORMAT tar.gz-single-elf, measured member pins) vs lane 8b's scripts/deploy/build_pinned_cli_bundle.py (claude/p08-pinned-cli-bundle-r3a 58ad617d8: tar.gz-single-member, binary pins None). A verifier must reproduce exactly one builder's tar payload."
+   },
+   {
+    "task": "Linux Docker focused legs A/B for round-1 and round-2 tests: the 10 pre-gate-affected paths of be4aaacf3 plus the round-2 affected set",
+    "state": "BLOCKED",
+    "blocked_by": "Lane agents run no tests (NO-WINDOWS-TESTS-20261112, rule 6); the coordinator runs the Linux Docker legs with receipts. Router legs wait until Root releases router capacity."
+   },
+   {
+    "task": "Real offline builds of the pinned Codex 0.162.1 and Copilot 1.0.95 archives (.cache/p8-cli-artifacts), run twice with byte-identical tar_sha256 (B10 acceptance)",
+    "state": "BLOCKED",
+    "blocked_by": "Coordinator Linux run (no product code runs on Windows); also the one-writer builder decision above"
+   },
+   {
+    "task": "Copilot O2 capture: --help flag check, success and unsatisfiable JSON/JSONL shape, invalid flag, --version text, sign-in/status texts",
+    "state": "BLOCKED",
+    "blocked_by": "Router SSH plus the user's signed-in Copilot account and model calls (user act / router). captures/copilot/README.md: NOT CAPTURED 2026-10-15. The kit is in .cache/brain-design/capture-kit/copilot."
+   },
+   {
+    "task": "Copilot B13 adapter: ProviderSpec, argv, error texts and version regex in brain_specs.py; a Copilot output parser in brain_cli.py; fixtures S01-S26/K01-K02; providers/copilot prep (COPILOT_HOME) and L0 status; EARLY_BRAIN_PACKAGES row; remove keys.py _never_true(_ADAPTER_IN_B13); deciders.toml profile; cadence 7200 s; 'Free is never FINAL'",
+    "state": "BLOCKED",
+    "blocked_by": "(1) The Copilot O2 capture above (PLAN.md:1489: classifiers wait for O2). (2) brain_specs.py and tests/architecture/rules/scope_brain.py change on 11 open codex/p5-* branches. (3) keys.py and deciders.toml are HELD by Root (hunk route only). (4) No copilot package in ARCHITECTURE section 6 provider layout. (5) Routing and budget rows live in src/trader/agent/brain (Phase 9 lane writer) and config/brain_keys.py (open branch)."
+   },
+   {
+    "task": "Codex O2 gaps: device-auth sign-in screen, URL host and code regex (login corpus), sign-out command, quota/throttle texts (the B13 quota-string mutation), tool execution under the read-only sandbox and the musl issue #14474",
+    "state": "BLOCKED",
+    "blocked_by": "Router capture with the user's signed-in ChatGPT account (user act / router); brain_specs.py is on open codex/p5-* branches"
+   },
+   {
+    "task": "Codex and Copilot tree_sha256 pin (CODEX_SPEC.tree_sha256 is None) and the deciders.toml codex_cli/copilot_cli profile tree pins",
+    "state": "BLOCKED",
+    "blocked_by": "B10 IMAGE/Root measured installation and trusted pin publication; deciders.toml is HELD and its pin DECIDERS_PROFILE_SHA256 sits in brain_specs.py:66, changed on open codex/p5-* branches"
+   },
+   {
+    "task": "cli-install, cli-activate and cli-list support for codex_cli/copilot_cli bundles in deploy/router/trader_release.py and release_manifest.py",
+    "state": "BLOCKED",
+    "blocked_by": "HELD files (Root 2026-11-12 18:51; hunk route only); depends on the Phase 7 lane's trader_release hunk design (workflow wf_c4c5a6fd-5f1) and Root's 5/6 qualification"
+   },
+   {
+    "task": "Runner wiring: consume providers/chatgpt/status.py (and later Copilot) from the brain runner and account control",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_harness/supervisor/{runner,account_control,attest_result,invocation,startup}.py change on open codex/p5-* branches"
+   },
+   {
+    "task": "Native fake-CLI process replay of Codex S01-S26 and security controls on Linux and router ARM; target-container acceptance",
+    "state": "BLOCKED",
+    "blocked_by": "Router/native capacity stays with Phase 5/6 until Root releases it; coordinator-run Linux legs"
+   },
+   {
+    "task": "Official sign-in from the portal and a canary on the router for codex_cli and copilot_cli",
+    "state": "BLOCKED",
+    "blocked_by": "User act (sign-in) plus the B11 portal and B12 rollout; no LIVE or provider call in this lane"
+   },
+   {
+    "task": "Copilot SHA256SUMS.txt and any vendor signature or attestation check for both archives",
+    "state": "BLOCKED",
+    "blocked_by": "Network download needing per-download user approval (rule 4); not on disk"
+   },
+   {
+    "task": "Meta Llama local model beside Qwen: propose the exact file, source and size before any download; Ollama B14 work",
+    "state": "BLOCKED",
+    "blocked_by": "User decision on the proposed file (readme-answers P8-CODEX-COPILOT-LLAMA-20261112) and the Llama license; network lookup; O3 router measurement (llama-bench) before the BR6 memory setting; local-model scope belongs to the other Phase 8 lane"
+   },
+   {
+    "task": "Refresh .cache/brain-design/captures/codex/README.md (case 2/3 now captured) and the HANDOFF Phase 8 board row (scope now six providers plus Llama)",
+    "state": "BLOCKED",
+    "blocked_by": "Forbidden for lanes: .cache/** and docs/HANDOFF.md (coordinator act)"
+   },
+   {
+    "task": "Phase 8 acceptance: full x86 and ARM gates, integrated review, verified merge, release",
+    "state": "BLOCKED",
+    "blocked_by": "Full Phase 5/6 acceptance first, then Phase 7 closure; merges, deployment, LIVE and user acts are outside this lane"
+   }
+  ],
+  "slices": [
+   {
+    "title": "Codex parser truth: fail-closed login status on conflicting lines and captured O2 claims",
+    "goal": "Fix one fail-open defect and remove stale claims in src/trader_domain/brain_cli.py (no open branch changes this file), then add controls with mutants.\n\n1. Fail closed. Rewrite parse_codex_login_status (brain_cli.py:992-1035) on the pattern of parse_grok_models_status (1038-1070). Exactly one of the two anchored lines 'Logged in using ChatGPT' and 'Not logged in' gives signed-in or NOT_SIGNED_IN. Both lines present, in either order, gives AuthStatus(signed_in=None, auth_method=None, reason=BrainReason.CLI_ERROR), the same as any unknown text. The router mirror deploy/router/brain_account_operations.py:780 (read-only) already refuses signed-out on conflict.\n\n2. Correct the stale codex docstrings against the CAPTURED fixtures:\n- module docstring lines 12-17 and 30-34. The second still says the signed-out text is not captured, but case1b/s11 is CAPTURED.\n- _codex_usage (688): the usage keys are CAPTURED in s01/s02.\n- _take_codex_answer (754) and parse_codex_stream (776): the success and schema streams are CAPTURED in tests/fixtures/brain/codex_cli s01 (case2-exec-success.txt) and s02 (case3-exec-schema-unsatisfiable.txt).\nDo not change ParseFault, ErrorText, any classification rule or any non-codex text.\n\n3. Controls (lesson 81: each runs the real subject on a concrete input and names a mutant that turns it RED):\n- (a) In tests/unit/brain/test_specs_codex.py, beside test_the_status_probe_signed_in_and_signed_out_lines_are_captured (176-187): parse_status(ProviderId.CODEX_CLI, ...) with both lines in both orders gives (None, None, CLI_ERROR). Mutant: the old first-match-wins branch.\n- (b) In tests/unit/brain/test_provider_status_codex.py: probe_report on the pinned version text with a conflicting status text gives signed_in None and CLI_ERROR, mirroring test_provider_status_grok.py:120-125. Update the module docstring's control/mutant list.\n- (c) In tests/unit/brain/test_cli_parsers_codex.py: replay the s01 and s02 fixture stdout_lines read from JSON with encoding='utf-8' through parse_codex_stream and classify. Assert the exact captured CallUsage (s01: 10148/0/20/0; s02: 9760/0/19/0 for input/cached/output/reasoning), the answer JSON, no tool uses, and reason None. Read the actual source to decide every other asserted field; do not guess. Mutant: _codex_usage reading 'reasoning_tokens' (or 'cached_tokens') instead of the captured key. Also correct that module's stale docstring (lines 1-9 say the success stream is not captured).\n- If src/trader_harness/providers/chatgpt/status.py describes the status-text cases, add the conflicting case to its docstring only.\n\n4. Report every touched test as UNRUN-PENDING-LINUX. Run the static pre-gate with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 on the clean committed tree, and report its full affected set without running it.",
+    "plan_reference": ".cache/brain-design/PLAN.md B13 (parsers and classifier strings in brain_cli.py; fixtures CAPTURED S01, S02, S10/S11) and section 6 (fail closed); round-1 commit 8f213dc55, which recorded this gap; AGENTS lessons 31, 46, 81",
+    "branch_name": "claude/p08-codex-parser-truth-r2a",
+    "owned_files": [
+     "src/trader_domain/brain_cli.py",
+     "tests/unit/brain/test_cli_parsers_codex.py",
+     "tests/unit/brain/test_specs_codex.py",
+     "tests/unit/brain/test_provider_status_codex.py",
+     "src/trader_harness/providers/chatgpt/status.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/brain/test_cli_parsers_codex.py",
+     "tests/unit/brain/test_specs_codex.py",
+     "tests/unit/brain/test_provider_status_codex.py",
+     "tests/unit/brain/test_fixture_conformance.py",
+     "tests/unit/brain/test_cli_parsers.py",
+     "tests/unit/brain/test_login_corpus.py",
+     "tests/safebox/attestd/test_answer.py",
+     "tests/safebox/attestd/test_live_watch.py",
+     "tests/safebox/attestd/test_signin.py",
+     "tests/safebox/attestd/test_account_status_operation.py",
+     "tests/unit/deploy/test_brain_account_operation_policy.py",
+     "tests/architecture",
+     "tests/hardening"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/brain_cli.py:337-470 (StreamParse, _Reading), 686-817 (codex stream), 926-1100 (AuthStatus, _anchored_lines, parse_codex_login_status, parse_grok_models_status, parse_status)",
+     "src/trader_domain/brain_wire.py BrainReason and CallUsage",
+     "tests/unit/brain/cli_fixtures.py (how stdout_lines are joined)",
+     "tests/fixtures/brain/codex_cli/s01-schema-valid-answer.json, s02-schema-constrained-anyway.json, s11-sign-in-needed-status.json, k01-status-signed-in.json",
+     "src/trader_harness/providers/chatgpt/status.py and tests/unit/brain/test_provider_status_grok.py:110-140 (the conflict-control pattern)",
+     "deploy/router/brain_account_operations.py:765-785 (read-only mirror semantics)"
+    ]
+   },
+   {
+    "title": "Codex/Copilot Phase 8 evidence record and CODEX_SPEC correction hunk",
+    "goal": "Record the Codex/Copilot extension of Phase 8 and deliver one hunk-route patch. No product file is edited.\n\n1. docs/evidence/phase-8/report.md. Change only the Scope section and the per-provider table: scope is now Gemini, the local model (Qwen plus Meta Llama beside it), Grok, Kimi, Codex and Copilot, under P8-CODEX-COPILOT-LLAMA-20261112. Cite docs/spec/readme-answers.md; do not copy it. Add Codex and Copilot rows pointing to the new file. Leave every other byte, because lane 8b also edits this file.\n\n2. New docs/evidence/phase-8/codex-copilot.md, citing file:line and commits:\n- What exists: CODEX_SPEC brain_specs.py:684-753; parsers brain_cli.py:686-817 and 992-1035; 28 codex_cli fixtures; chatgpt prep and status (8f213dc55); the builder 5a43f36c9 and 4ef7220b3, merged in 4f9471a44 and be4aaacf3; keys.py:483; scope_brain.py:29; B13 mutations covered at test_cli_parsers_codex.py:282 and test_specs_codex.py:217.\n- Evidence: the static pre-gate is GREEN only. Every test is UNRUN-PENDING-LINUX; list the 10 affected paths. No Linux, ARM or router receipt exists.\n- Copilot: O2 NOT CAPTURED (captures/copilot/README.md).\n- The full blocker census, matching this plan's remaining list.\n- The duplicate builders needing a one-writer decision: claude/p08-pinned-cli-bundle-r3a 58ad617d8 versus the lane builder, with the ARTIFACT_FORMAT and member-pin difference and the consequence of two bundle identities.\n- The stale captures/codex/README.md and HANDOFF row, for the coordinator.\n- The Llama item.\nNo secret, and no claim of GREEN or acceptance.\n\n3. Hunk route (HANDOFF 2026-11-12 18:56: Phase 8 lanes take the hunk route).\n- New docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch: a unified diff against origin/main d8243a266, where brain_specs.py has blob 372aea0426885f11ffddc8130b262805e4a6aab2, identical on the lane. It replaces the two stale CODEX_SPEC.unverified entries (brain_specs.py:718-722, success shapes 'not captured', and 738-739, schema enforcement 'not captured') and the CODEX_SPEC docstring (750-753) with captured truth citing s01, s02, case2-exec-success.txt and case3-exec-schema-unsatisfiable.txt. Keep every other unverified entry.\n- Make the patch from a scratchpad copy of the main blob. Never modify the tracked brain_specs.py; after making the patch, check that git status shows it unchanged.\n- Validate it read-only with 'git apply --check' against a scratch tree or index of origin/main. Parse the patched scratch copy with ast.parse, and do not execute it.\n- New docs/evidence/phase-8/hunks/codex-copilot/README.md: base commit, blob sha, the 11 open codex/p5-* branches that change the file (they change only line 66, DECIDERS_PROFILE_SHA256, so the region is disjoint), the reason the file is not edited directly, and that tests/unit/brain/test_specs_codex.py:262-267 stays satisfied (login_url_hosts, code_regex, tree_sha256, quota and sandbox remain). Name test_specs_codex.py as the Linux test the coordinator runs after applying the patch, and give the exact verification commands.\n\n4. Use explicit-path commits. Run the static pre-gate with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 and report what it prints.",
+    "plan_reference": "AGENTS.md section 2 phase-completeness rule and COMPONENT-PHASE-EXIT-20261108; docs/HANDOFF.md 2026-11-12 18:51 (Root: HELD files go by additive hunks in lane evidence) and 18:56 (Phase 8 lanes 8b/8c take the same hunk route); readme-answers P8-CODEX-COPILOT-LLAMA-20261112; .cache/brain-design/PLAN.md B13 and B10",
+    "branch_name": "claude/p08-codex-copilot-evidence-r2b",
+    "owned_files": [
+     "docs/evidence/phase-8/report.md"
+    ],
+    "new_files": [
+     "docs/evidence/phase-8/codex-copilot.md",
+     "docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch",
+     "docs/evidence/phase-8/hunks/codex-copilot/README.md"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_specs_codex.py (run by the coordinator on Linux against a scratch tree with the patch applied; the docs change itself is expected to have an empty pre-gate affected set)"
+    ],
+    "contracts_to_read_first": [
+     "docs/evidence/phase-8/report.md on origin/claude/p08-lane (Scope section and per-provider table only)",
+     "src/trader_domain/brain_specs.py:625-753 on origin/main d8243a266 (blob 372aea0426885f11ffddc8130b262805e4a6aab2)",
+     "tests/unit/brain/test_specs_codex.py:262-267",
+     "tests/fixtures/brain/codex_cli/s01-schema-valid-answer.json and s02-schema-constrained-anyway.json (provenance and source fields)",
+     "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/open_branch_files.txt (branches changing brain_specs.py)",
+     "git show origin/claude/p08-pinned-cli-bundle-r3a:scripts/deploy/build_pinned_cli_bundle.py (docstring and PINS only, for the duplicate-builder record)",
+     "docs/HANDOFF.md on origin/main lines 77 and 90-94 (hunk-route and artifact records; read only)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

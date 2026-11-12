@@ -1,6 +1,53 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From ee5b070de160d4eccb9ee9b4ab007dc528a99075 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:45:33 +0300
+Subject: [PATCH] P10 OP7-C knowledge part 1: closed-bar candle and bar
+ primitives as zero-weight DATA
+
+What changed:
+- scan_features.bar_primitives: NIS-C00 7.0 A (anatomy R/B/U/D/TOP/BOT/M and
+  colour; ATRr = exact Wilder ATR(14) over the last 150 clean bars before the
+  evaluated one; BREF = median body of the 20 prior bars; DOJI/SMALL/LONG/XLONG,
+  NEARHI/NEARLO, EQ tolerance, eps_o, buf, UMBRELLA/INV_UMBRELLA, the 0.5 ATRr
+  data-check flag) and W5-P04 = VSA-P0 + HS1-P01 (rng, TR, TRu, TRd in ATR
+  units; CLV, CLV_TR above a 0.1 A open jump; rng_pct as a percentile rank over
+  the 20 prior true ranges with NARROW/NORMAL/WIDE; LOW/MID/HIGH close; OUTSIDE,
+  INSIDE, direction; taker net from base volumes). Exact Fraction, no float,
+  no clock, no I/O, no ParamSpec. CANON E11 wins over W5-P04's 0.5: a zero
+  range gives no CLV. Hygiene: UNKNOWN for a gap/forming/mixed/non-trade bar in
+  the bar or its 21 predecessors, INSUFFICIENT in the warm-up, clean_bars and
+  the 50-bar entry rule. Thresholds are Final constants with card ids under
+  BAR_PRIMITIVES_VERSION "bar-primitives/1". Excluded with reasons: RV/VREF
+  (three baselines, CANON E12), open_loc (REJECT W5P2-84), the TA-Lib arm (a
+  new dependency), candle patterns (Lab).
+- scan_vocab: BarState, CandleColour, CandleSize, CandleShape, RangeClass,
+  CloseClass, BarDirection appended.
+- donchian_break (review r2b MINOR): bars not in strictly ascending open time
+  are refused with ValueError instead of a silent UNKNOWN; one shared input
+  pass (_series_head) serves both producers. _median is generic over Decimal
+  and Fraction.
+- tests: test_bar_primitives.py (boundary goldens, scales from prior bars only,
+  exact ATR vs risk_stats.wilder_atr, hygiene, leakage canary, product vs the
+  new independent reference_bar_primitives), the ordering refusal in
+  test_donchian_break.py, the new enum pins in test_scan_vocab.py.
+
+Measured host result: static only (ruff check, ruff format --check, mypy
+--strict on the six files: clean). No test was run on this Windows host
+(lesson 82); every added or touched test is UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/scan_features.py           | 547 ++++++++++++-
+ src/trader_domain/scan_vocab.py              |  77 ++
+ tests/unit/scanner/oracles/scan_reference.py | 235 ++++++
+ tests/unit/scanner/test_bar_primitives.py    | 785 +++++++++++++++++++
+ tests/unit/scanner/test_donchian_break.py    |  30 +-
+ tests/unit/scanner/test_scan_vocab.py        |  33 +
+ 6 files changed, 1687 insertions(+), 20 deletions(-)
+ create mode 100644 tests/unit/scanner/test_bar_primitives.py
+
 diff --git a/src/trader_domain/scan_features.py b/src/trader_domain/scan_features.py
-index b28218fdf..732d1c2b9 100644
+index b28218fdf..9055c59cd 100644
 --- a/src/trader_domain/scan_features.py
 +++ b/src/trader_domain/scan_features.py
 @@ -73,8 +73,26 @@ the ``regime_v1.DONCHIAN_BARS`` (20) closed bars immediately before it, DOWN whe
@@ -165,7 +212,7 @@ index b28218fdf..732d1c2b9 100644
      if window is None:
          return DonchianToken.UNKNOWN
      channel, close = window[:-1], window[-1].close
-@@ -1648,6 +1708,447 @@ def donchian_break(
+@@ -1648,6 +1708,459 @@ def donchian_break(
      return DonchianToken.INSIDE
  
  
@@ -195,12 +242,15 @@ index b28218fdf..732d1c2b9 100644
 +DOJI_RANGE_SHARE: Final = Fraction("0.10")
 +"""NIS-C00 7.0 A DOJI: R > 0, B <= min(0.10 R, 0.25 BREF) and R >= 0.3 ATRr."""
 +DOJI_BODY_SHARE: Final = Fraction("0.25")
++"""NIS-C00 7.0 A DOJI: the 0.25 BREF body bound."""
 +DOJI_MIN_ATR: Final = Fraction("0.3")
++"""NIS-C00 7.0 A DOJI: R >= 0.3 ATRr."""
 +SMALL_BODY_SHARE: Final = Fraction("0.5")
 +"""NIS-C00 7.0 A SMALL: not DOJI and B <= 0.5 BREF."""
 +LONG_BODY_SHARE: Final = Fraction("1.3")
 +"""NIS-C00 7.0 A LONG: B >= 1.3 BREF and B >= 0.5 R."""
 +LONG_RANGE_SHARE: Final = Fraction("0.5")
++"""NIS-C00 7.0 A LONG: B >= 0.5 R."""
 +XLONG_BODY_SHARE: Final = Fraction("2.0")
 +"""NIS-C00 7.0 A XLONG: B >= 2.0 BREF."""
 +NEAR_EXTREME_SHARE: Final = Fraction("0.15")
@@ -208,19 +258,26 @@ index b28218fdf..732d1c2b9 100644
 +EQ_TICKS: Final = 2
 +"""NIS-C00 7.0 A EQ(x, y): |x - y| <= max(2 ticks, 0.05 ATRr)."""
 +EQ_ATR_SHARE: Final = Fraction("0.05")
++"""NIS-C00 7.0 A EQ: the 0.05 ATRr arm."""
 +EPS_O_TICKS: Final = 1
 +"""NIS-C00 7.0 A eps_o = max(tick, 0.02 ATRr)."""
 +EPS_O_ATR_SHARE: Final = Fraction("0.02")
++"""NIS-C00 7.0 A eps_o: the 0.02 ATRr arm."""
 +BUF_TICKS: Final = 2
 +"""NIS-C00 7.0 A buf = max(2 ticks, 0.2 ATRr)."""
 +BUF_ATR_SHARE: Final = Fraction("0.2")
++"""NIS-C00 7.0 A buf: the 0.2 ATRr arm."""
 +UMBRELLA_SHADOW_BODY: Final = Fraction("2.0")
 +"""NIS-C00 7.0 A UMBRELLA: D >= 2.0 B, U <= 0.10 R, D >= 0.55 R, R >= 0.75 ATRr, not DOJI;
 +INV_UMBRELLA mirrors it with R >= 0.8 ATRr."""
 +UMBRELLA_OTHER_SHADOW_SHARE: Final = Fraction("0.10")
++"""NIS-C00 7.0 A UMBRELLA: U <= 0.10 R (INV_UMBRELLA: D <= 0.10 R)."""
 +UMBRELLA_SHADOW_RANGE_SHARE: Final = Fraction("0.55")
++"""NIS-C00 7.0 A UMBRELLA: D >= 0.55 R (INV_UMBRELLA: U >= 0.55 R)."""
 +UMBRELLA_MIN_ATR: Final = Fraction("0.75")
++"""NIS-C00 7.0 A UMBRELLA: R >= 0.75 ATRr."""
 +INV_UMBRELLA_MIN_ATR: Final = Fraction("0.8")
++"""NIS-C00 7.0 A INV_UMBRELLA: R >= 0.8 ATRr."""
 +DATA_CHECK_JUMP_ATR: Final = Fraction("0.5")
 +"""NIS-C00 7.0 A: any |O_t - C_(t-1)| > 0.5 ATRr goes through the data check first (C06 step 3)."""
 +CLV_TR_JUMP_ATR: Final = Fraction("0.1")
@@ -228,9 +285,11 @@ index b28218fdf..732d1c2b9 100644
 +RANGE_NARROW_PCT: Final = Fraction("0.2")
 +"""W5-P04: rng_pct NARROW at most 0.2, WIDE at least 0.8."""
 +RANGE_WIDE_PCT: Final = Fraction("0.8")
++"""W5-P04: rng_pct WIDE at least 0.8."""
 +CLOSE_LOW_CLV: Final = Fraction("0.33")
 +"""W5-P04: close LOW when CLV <= 0.33, HIGH when CLV >= 0.67, MID otherwise."""
 +CLOSE_HIGH_CLV: Final = Fraction("0.67")
++"""W5-P04: close HIGH when CLV >= 0.67."""
 +
 +
 +@dataclass(frozen=True, slots=True, kw_only=True)
@@ -960,10 +1019,10 @@ index 05c9e0848..df27e56a8 100644
 +    return result
 diff --git a/tests/unit/scanner/test_bar_primitives.py b/tests/unit/scanner/test_bar_primitives.py
 new file mode 100644
-index 000000000..9b8a8369f
+index 000000000..6c50880dc
 --- /dev/null
 +++ b/tests/unit/scanner/test_bar_primitives.py
-@@ -0,0 +1,779 @@
+@@ -0,0 +1,785 @@
 +"""OP7-C knowledge part 1: the closed-bar candle and bar primitives (zero-weight DATA).
 +
 +NIS-C00 7.0 A (BATCH-3.md 643-652) and W5-P04 (BATCH-5.md 673-686, the merge of VSA-P0 and
@@ -1055,23 +1114,20 @@ index 000000000..9b8a8369f
 +    index: int,
 +    prices: Prices,
 +    *,
-+    volume: str = "10",
-+    taker: str = "6",
++    flow: tuple[str, str] = ("10", "6"),
 +    timeframe: Timeframe = H1,
-+    symbol: str = SYMBOL,
-+    kind: CandleKind = CandleKind.TRADE,
-+    closed: bool = True,
 +    offset_ms: int = 0,
 +) -> Candle:
-+    """A REST candle at hour ``index`` (plus ``offset_ms``). Quote volumes are 100 and 97 times
-+    the base ones, so a base/quote mix changes the taker net."""
++    """A closed REST trade candle of ALTUSDT at hour ``index`` (plus ``offset_ms``); ``flow`` is
++    (base volume, taker-buy base volume). The quote volumes are 100 and 97 times the base ones, so
++    a base/quote mix changes the taker net."""
 +    open_, high, low, close = (Decimal(text) for text in prices)
-+    base, buy = Decimal(volume), Decimal(taker)
++    base, buy = (Decimal(text) for text in flow)
 +    start = BASE_MS + index * HOUR_MS + offset_ms
 +    return Candle(
-+        symbol=symbol,
++        symbol=SYMBOL,
 +        timeframe=timeframe,
-+        kind=kind,
++        kind=CandleKind.TRADE,
 +        source=CandleSource.REST,
 +        open_time_ms=start,
 +        close_time_ms=start + timeframe.milliseconds - 1,
@@ -1084,16 +1140,16 @@ index 000000000..9b8a8369f
 +        trades=1,
 +        taker_buy_volume=buy,
 +        taker_buy_quote_volume=buy * 97,
-+        closed=closed,
++        closed=True,
 +    )
 +
 +
 +def _series(
-+    evaluated: Prices, prior: int = PRIOR, *, volume: str = "10", taker: str = "6"
++    evaluated: Prices, prior: int = PRIOR, *, flow: tuple[str, str] = ("10", "6")
 +) -> list[Candle]:
 +    """``prior`` reference bars, then the evaluated bar (index ``prior``)."""
 +    bars = [_kline(index, REFERENCE) for index in range(prior)]
-+    bars.append(_kline(prior, evaluated, volume=volume, taker=taker))
++    bars.append(_kline(prior, evaluated, flow=flow))
 +    return bars
 +
 +
@@ -1260,8 +1316,7 @@ index 000000000..9b8a8369f
 +            _kline(
 +                index,
 +                (text[0], text[1], text[2], text[3]),
-+                volume=str(volume),
-+                taker=str(taker),
++                flow=(str(volume), str(taker)),
 +            )
 +        )
 +    return bars
@@ -1301,9 +1356,7 @@ index 000000000..9b8a8369f
 +            id="b-at-a-tenth-of-r-and-a-quarter-bref",
 +        ),
 +        pytest.param(("100", "101", "97", "100.4"), {CandleSize.DOJI}, id="b-at-a-tenth-of-r"),
-+        pytest.param(
-+            ("100", "101", "97", "100.41"), {CandleSize.SMALL}, id="b-above-a-tenth-of-r"
-+        ),
++        pytest.param(("100", "101", "97", "100.41"), {CandleSize.SMALL}, id="b-above-a-tenth-of-r"),
 +        pytest.param(("100", "105", "95", "100.5"), {CandleSize.DOJI}, id="b-at-a-quarter-bref"),
 +        pytest.param(
 +            ("100", "105", "95", "100.51"), {CandleSize.SMALL}, id="b-above-a-quarter-bref"
@@ -1366,7 +1419,9 @@ index 000000000..9b8a8369f
 +        pytest.param(("100", "101.5", "94", "101.5"), {CandleShape.UMBRELLA}, id="r-at-0.75-atr"),
 +        pytest.param(("100", "101.5", "94.01", "101.5"), set(), id="r-below-0.75-atr"),
 +        pytest.param(("100", "100.5", "90.5", "100.5"), set(), id="a-doji-is-no-umbrella"),
-+        pytest.param(("100", "106.4", "98.4", "98.4"), {CandleShape.INV_UMBRELLA}, id="inv-r-at-0.8"),
++        pytest.param(
++            ("100", "106.4", "98.4", "98.4"), {CandleShape.INV_UMBRELLA}, id="inv-r-at-0.8"
++        ),
 +        pytest.param(("100", "106.39", "98.4", "98.4"), set(), id="inv-r-below-0.8-above-0.75"),
 +        pytest.param(("100", "106", "97", "97"), {CandleShape.INV_UMBRELLA}, id="inv-u-at-2b"),
 +        pytest.param(("100", "106", "96.99", "96.99"), set(), id="inv-u-below-2b"),
@@ -1516,17 +1571,19 @@ index 000000000..9b8a8369f
 +def test_taker_net_reads_base_volumes_and_a_zero_volume_voids_it_only() -> None:
 +    """net = 2 x 7 / 10 - 1 = 0.4 from the base volumes (the quote ones, 1000 and 679, would give
 +    another value); a zero volume gives None and leaves every other output formed."""
-+    _, _, ranges = _parts(_evaluate(_series(REFERENCE, volume="10", taker="7")))
++    _, _, ranges = _parts(_evaluate(_series(REFERENCE, flow=("10", "7"))))
 +    assert ranges.taker_net == Fraction(2, 5)
-+    result = _evaluate(_series(("101", "106", "97", "104"), volume="0", taker="0"))
++    result = _evaluate(_series(("101", "106", "97", "104"), flow=("0", "0")))
 +    anatomy, classes, quiet = _parts(result)
 +    assert quiet.taker_net is None
 +    assert quiet.clv == Fraction(7, 9)
 +    assert classes.sizes == frozenset()
 +    assert anatomy.body == 3
-+    silent_window = [replace(bar, volume=Decimal(0), taker_buy_volume=Decimal(0)) for bar in _series(REFERENCE)]
-+    silent_window[-1] = _kline(PRIOR, REFERENCE, volume="10", taker="6")
-+    _, _, formed = _parts(_evaluate(silent_window))
++    silent = [
++        replace(bar, volume=Decimal(0), taker_buy_volume=Decimal(0)) for bar in _series(REFERENCE)
++    ]
++    silent[-1] = _kline(PRIOR, REFERENCE)
++    _, _, formed = _parts(_evaluate(silent))
 +    assert formed.taker_net == Fraction(1, 5)
 +
 +
@@ -1535,7 +1592,7 @@ index 000000000..9b8a8369f
 +    Bodiless bars of range 10 before: ATRr 10 but BREF 0, so no class and no shape."""
 +    flat: Prices = ("100", "100", "100", "100")
 +    _, classes, ranges = _parts(_evaluate(_custom([flat] * PRIOR, ("100", "101", "99", "100.5"))))
-+    assert (classes.atr_ref, classes.body_ref) == (0, 0)
++    assert (classes.atr_ref, classes.body_ref) == (Fraction(0), Fraction(0))
 +    assert (classes.sizes, classes.shapes) == (None, None)
 +    assert ranges.range_atr is None
 +    assert ranges.true_range_atr is None
@@ -1548,7 +1605,7 @@ index 000000000..9b8a8369f
 +    _, scaled, scaled_ranges = _parts(
 +        _evaluate(_custom([bodiless] * PRIOR, ("100", "101", "99", "100.5")))
 +    )
-+    assert (scaled.atr_ref, scaled.body_ref) == (10, 0)
++    assert (scaled.atr_ref, scaled.body_ref) == (Fraction(10), Fraction(0))
 +    assert (scaled.sizes, scaled.shapes) == (None, None)
 +    assert scaled_ranges.range_atr == Fraction(1, 5)
 +
@@ -1605,7 +1662,8 @@ index 000000000..9b8a8369f
 +    minute = list(bars)
 +    minute[-10] = _kline(PRIOR - 9, REFERENCE, timeframe=Timeframe.M1)
 +    _void(_evaluate(minute), BarState.UNKNOWN, 9)
-+    between = [*bars[:-2], _kline(PRIOR - 2, REFERENCE, timeframe=Timeframe.M1, offset_ms=30 * MINUTE_MS), *bars[-2:]]
++    half_past = _kline(PRIOR - 2, REFERENCE, timeframe=Timeframe.M1, offset_ms=30 * MINUTE_MS)
++    between = [*bars[:-2], half_past, *bars[-2:]]
 +    _void(_evaluate(between), BarState.UNKNOWN, 2)
 +    marks = [replace(bar, kind=CandleKind.MARK) for bar in bars]
 +    _void(_evaluate(marks), BarState.UNKNOWN, 0)
@@ -1649,11 +1707,11 @@ index 000000000..9b8a8369f
 +        expected = _evaluate(head, index)
 +        assert expected.state is BarState.OK
 +        tails = [
-+            [_kline(index + 1, ("50", "500", "1", "2"), volume="0", taker="0")],
-+            [_kline(index + 1, ("100", "900", "1", "800"), closed=False)],
++            [_kline(index + 1, ("50", "500", "1", "2"), flow=("0", "0"))],
++            [replace(_kline(index + 1, ("100", "900", "1", "800")), closed=False)],
 +            [
-+                _kline(index + 1, REFERENCE, symbol="BTCUSDT"),
-+                _kline(index + 3, REFERENCE, kind=CandleKind.MARK),
++                replace(_kline(index + 1, REFERENCE), symbol="BTCUSDT"),
++                replace(_kline(index + 3, REFERENCE), kind=CandleKind.MARK),
 +            ],
 +            [_kline(index + 1, REFERENCE, timeframe=Timeframe.M1)],
 +            bars[index + 1 :],
@@ -1692,7 +1750,12 @@ index 000000000..9b8a8369f
 +
 +def _flat(result: BarPrimitives) -> dict[str, object]:
 +    row: dict[str, object] = dict.fromkeys(PRIMITIVE_KEYS)
-+    for part in (result.anatomy, result.classes, result.ranges):
++    parts: list[CandleAnatomy | CandleClasses | BarRanges | None] = [
++        result.anatomy,
++        result.classes,
++        result.ranges,
++    ]
++    for part in parts:
 +        if part is not None:
 +            row.update({field.name: _plain(getattr(part, field.name)) for field in fields(part)})
 +    row["state"] = result.state.value
@@ -1702,7 +1765,9 @@ index 000000000..9b8a8369f
 +
 +
 +def test_the_compared_keys_are_every_output_field() -> None:
-+    names = [field.name for part in (CandleAnatomy, CandleClasses, BarRanges) for field in fields(part)]
++    names = [
++        field.name for field in (*fields(CandleAnatomy), *fields(CandleClasses), *fields(BarRanges))
++    ]
 +    assert sorted(names) == sorted(PRIMITIVE_KEYS)
 +    assert len(set(names)) == len(names)
 +
@@ -1743,3 +1808,106 @@ index 000000000..9b8a8369f
 +            assert _flat(result) == expected, (seed, index)
 +            states.add(result.state)
 +    assert states == set(BarState)
+diff --git a/tests/unit/scanner/test_donchian_break.py b/tests/unit/scanner/test_donchian_break.py
+index e7875efc5..3397ab46f 100644
+--- a/tests/unit/scanner/test_donchian_break.py
++++ b/tests/unit/scanner/test_donchian_break.py
+@@ -3,9 +3,9 @@
+ The token of one closed bar: UP when its close is strictly above the highest high of the 20 closed
+ bars before it, DOWN when strictly below their lowest low, INSIDE otherwise; close-based, never
+ wick-based, and the channel excludes the evaluated bar. LR-10 2(d) tests (1)-(3), their DOWN
+-mirrors, the warm-up at 19 and 20 prior bars, a gap, a forming bar, mixed series, a leakage canary
+-and the product against the independent reference (``oracles.scan_reference``) on generated
+-series.
++mirrors, the warm-up at 19 and 20 prior bars, a gap, a forming bar, mixed series, a leakage canary,
++the refusal of bars out of ascending open time (review r2b) and the product against the
++independent reference (``oracles.scan_reference``) on generated series.
+ """
+ 
+ from collections import Counter
+@@ -168,6 +168,30 @@ def test_bad_arguments_are_refused() -> None:
+         donchian_break([*bars, "bar"], H1, bars[-1].open_time_ms)  # type: ignore[list-item]
+ 
+ 
++def test_bars_out_of_ascending_open_time_are_refused() -> None:
++    """Review r2b MINOR: the last two bars swapped used to give a silent UNKNOWN where a lookup by
++    open time (the reference) gives a token; now any bar that does not open strictly after the bar
++    before it is refused, also after the evaluated bar and on a repeated open time."""
++    bars = [_bar(index, FLAT) for index in range(DONCHIAN_BARS)]
++    bars += [_bar(DONCHIAN_BARS + 1, ("100", "130", "95", "115")), _bar(DONCHIAN_BARS, FLAT)]
++    evaluated = BASE_MS + (DONCHIAN_BARS + 1) * HOUR_MS
++    refs = [_ref(bar) for bar in bars]
++    assert reference_donchian(refs, H1.value, evaluated) == "UP"
++    with pytest.raises(ValueError, match=r"ascending"):
++        donchian_break(bars, H1, evaluated)
++    ordered = sorted(bars, key=lambda bar: bar.open_time_ms)
++    assert donchian_break(ordered, H1, evaluated) is DonchianToken.UP
++    with pytest.raises(ValueError, match=r"ascending"):
++        donchian_break([*ordered, ordered[-1]], H1, evaluated)
++    with pytest.raises(ValueError, match=r"ascending"):
++        donchian_break(
++            [*ordered[:5], replace(ordered[5], symbol="BTCUSDT"), *ordered[5:]], H1, evaluated
++        )
++    later = [*ordered, _bar(DONCHIAN_BARS + 3, FLAT), _bar(DONCHIAN_BARS + 2, FLAT)]
++    with pytest.raises(ValueError, match=r"ascending"):
++        donchian_break(later, H1, evaluated)
++
++
+ # --- leakage canary -----------------------------------------------------------------------------
+ 
+ 
+diff --git a/tests/unit/scanner/test_scan_vocab.py b/tests/unit/scanner/test_scan_vocab.py
+index 3985e816c..b4f71ff9a 100644
+--- a/tests/unit/scanner/test_scan_vocab.py
++++ b/tests/unit/scanner/test_scan_vocab.py
+@@ -16,10 +16,17 @@ from trader_domain.scan_vocab import (
+     MISS_REASON_GROUP,
+     SHORTLIST_ID_PATTERN,
+     SURGE_ID_PATTERN,
++    BarDirection,
++    BarState,
++    CandleColour,
++    CandleShape,
++    CandleSize,
++    CloseClass,
+     DonchianToken,
+     FeatureState,
+     MissGroup,
+     MissReason,
++    RangeClass,
+     ScanFamily,
+     ShortlistAction,
+     ShortlistReason,
+@@ -199,3 +206,29 @@ def test_the_donchian_tokens_are_pinned() -> None:
+     """LR-2 / LR-10 2(d): S5's closed token set {UP, DOWN, INSIDE} plus UNKNOWN."""
+     assert [token.value for token in DonchianToken] == ["UP", "DOWN", "INSIDE", "UNKNOWN"]
+     assert [token.name for token in DonchianToken] == ["UP", "DOWN", "INSIDE", "UNKNOWN"]
++
++
++def test_the_bar_primitive_vocabularies_are_pinned() -> None:
++    """OP7-C knowledge part 1 (NIS-C00 7.0 A, W5-P04): closed, append-only token sets whose
++    names are their values."""
++    assert [m.value for m in BarState] == [m.name for m in BarState] == [
++        "OK", "INSUFFICIENT", "UNKNOWN",
++    ]  # fmt: skip
++    assert [m.value for m in CandleColour] == [m.name for m in CandleColour] == [
++        "WHITE", "BLACK", "NEITHER",
++    ]  # fmt: skip
++    assert [m.value for m in CandleSize] == [m.name for m in CandleSize] == [
++        "DOJI", "SMALL", "LONG", "XLONG",
++    ]  # fmt: skip
++    assert [m.value for m in CandleShape] == [m.name for m in CandleShape] == [
++        "UMBRELLA", "INV_UMBRELLA",
++    ]  # fmt: skip
++    assert [m.value for m in RangeClass] == [m.name for m in RangeClass] == [
++        "NARROW", "NORMAL", "WIDE",
++    ]  # fmt: skip
++    assert [m.value for m in CloseClass] == [m.name for m in CloseClass] == [
++        "LOW", "MID", "HIGH",
++    ]  # fmt: skip
++    assert [m.value for m in BarDirection] == [m.name for m in BarDirection] == [
++        "UP", "DOWN", "UNCHANGED",
++    ]  # fmt: skip
+-- 
+2.56.0.windows.3
+

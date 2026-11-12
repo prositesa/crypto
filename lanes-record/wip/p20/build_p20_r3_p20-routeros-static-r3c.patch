@@ -1,7 +1,7 @@
 From 1cc9ef9a96e8d0edde50ecc511ccb65de17b96f5 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 15:08:04 +0300
-Subject: [PATCH 1/8] p20 FN34: pure wizard.status payload model
+Subject: [PATCH 1/9] p20 FN34: pure wizard.status payload model
  (trader_domain.wizard_status)
 
 New src/trader_domain/wizard_status.py: the secret-free typed view the future
@@ -1235,7 +1235,7 @@ index 000000000..a4b892a3c
 From 0e1ecf13f07c834e4f7eb4b476fb71d901647685 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 15:29:48 +0300
-Subject: [PATCH 2/8] Phase 20 FN31: pure release gate judge G1-G8 feeding
+Subject: [PATCH 2/9] Phase 20 FN31: pure release gate judge G1-G8 feeding
  release_model
 
 Adds src/trader_domain/release_gates.py (pure: no I/O, no clock read; stdlib +
@@ -2772,7 +2772,7 @@ index 000000000..a32468e24
 From 6d8d1ae617ae3d9a7c893c7974abb68d85f4998c Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 15:55:52 +0300
-Subject: [PATCH 3/8] feat(p20): FN35 pure GO LIVE deployment checklist and
+Subject: [PATCH 3/9] feat(p20): FN35 pure GO LIVE deployment checklist and
  drill record model
 
 Adds src/trader_domain/deploy_checklist.py (pure L0: no I/O, no clock, no
@@ -3948,7 +3948,7 @@ index 000000000..cabd1fdad
 From cf50c3384b4c510c6c0fcc7e2fc6d6fe35650105 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 17:13:28 +0300
-Subject: [PATCH 4/8] FN34 wizard.status: per-step items with their own act
+Subject: [PATCH 4/9] FN34 wizard.status: per-step items with their own act
  surface
 
 Review finding (MAJOR): step 10 was one PORTAL row although its e-mail item
@@ -4921,7 +4921,7 @@ index a4b892a3c..bccee2f56 100644
 From 80076f51a3477ed8ed3d95d20b1aab4ea389a3c0 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 20:34:21 +0300
-Subject: [PATCH 5/8] feat(p20): FN32/FN33 pure ops alert policy (watch
+Subject: [PATCH 5/9] feat(p20): FN32/FN33 pure ops alert policy (watch
  escalation, backup and rotation reminders)
 
 Add src/trader_domain/ops_alerts.py, pure (dataclasses/enum/typing only, no I/O, mail or clock):
@@ -5784,7 +5784,7 @@ index 000000000..0bc2387bc
 From ea68d1d9be12c4e1c63516ec078ac96a440482c1 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 20:47:58 +0300
-Subject: [PATCH 6/8] feat(p20): FN31 release status view, planned-activation
+Subject: [PATCH 6/9] feat(p20): FN31 release status view, planned-activation
  healthz policy, STUCK_SAFE restore action
 
 Add src/trader_domain/release_status.py (pure; no I/O, clock, verb or audit):
@@ -7039,7 +7039,7 @@ index 000000000..2a54567e3
 From 142449ecb5cafe976d167a6baf602e45a02066df Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 21:13:20 +0300
-Subject: [PATCH 7/8] feat(p20): ops alerts add AMENDMENT 3 sbox check; mutant
+Subject: [PATCH 7/9] feat(p20): ops alerts add AMENDMENT 3 sbox check; mutant
  rig builds mutants outside raises
 
 src/trader_domain/ops_alerts.py:
@@ -7372,7 +7372,7 @@ index 0bc2387bc..a45afb04c 100644
 From ef8eba93254441e00b1b4d94755abd79752354f1 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 21:31:23 +0300
-Subject: [PATCH 8/8] fix(p20): ops alerts model the amended CRITICAL cadence;
+Subject: [PATCH 8/9] fix(p20): ops alerts model the amended CRITICAL cadence;
  fix the RotationStatus combined mutant
 
 Review round 2, two MAJOR findings, both with measured causes:
@@ -7856,12 +7856,99 @@ index a45afb04c..445f9f7a0 100644
 -- 
 2.56.0.windows.3
 
-# ---- uncommitted tracked changes (git diff HEAD) ----
+
+From 14c021975ccdab9f0db641c214d0271d4776a7d6 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:45:31 +0300
+Subject: [PATCH 9/9] test(deploy): FN33 groups inherit their statement's menu;
+ secret and container-set guards
+
+Closes the three findings of rereview:p20:r1:p20-routeros-static-r1d.
+
+(1) MAJOR, measured cause: _Scanner._block started every {...}, [...] and (...) group with
+context = () (r1d 2d0ecb9c0, line 129), so '/file' + ':foreach f in=[find where name~"nvme1/x"]
+do={ remove $f }' parsed as ('file',), (':foreach','f'), ('find','where'), ('remove',) and three
+rules returned () (the re-review's host probe of the heads). Now _group passes the menu from
+_menu(): ':' commands and expressions keep the enclosing menu, a menu command's groups run in its
+path without the verb ('/container/start [find ...]' reads find under /container). A statement
+that starts with a group, a quoted string or a $variable now has an empty head, so the healthy
+':if ([:len [/disk find where slot="nvme1"]] = 0)' under a /file menu stays clean.
+rule_file_nvme1 reports one finding per line ('/file/remove [find ...]' now holds two /file
+statements). New controls policy-set-in-foreach-body, file-nvme1-in-foreach-find and
+add-in-if-body, each with the group-reset mutant (via the scanner) that turns it RED.
+
+(2) _SECRET_ALLOWED accepted any value starting with [ or ( ('[\[\(].*'), and the value capture
+stopped at the first blank ('[:tostr'). A [...] or (...) value is now read whole (_whole_value)
+and allowed only when it holds no quoted literal (empty strings pass). Controls
+secret-in-parentheses (mutant: allow every expression) and secret-in-brackets (mutant: no
+whole read).
+
+(3) rule_container_add saw creations only. New rule_container_set flags a /container set that
+gives start-on-boot any value but no, or a new container (or an unnamed target) a
+restart-policy other than on-failure. Controls set-start-on-boot, set-restart-policy and
+set-restart-policy-unnamed, each with its own mutant; a direct test pins the scope.
+
+The _mutant rig gains via=: the fragment is replaced in the named helper (scanner class or value
+helper) and _statements plus the rule are recompiled beside it. AMENDMENT 3 order/flag
+assertions and the kit-absent test are unchanged; docstring known limits rewritten to match.
+
+Host: ruff check and ruff format --check pass on this file. No test was run on Windows (user
+2026-11-12); every touched test is UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/deploy/test_routeros_static.py | 310 +++++++++++++++++++---
+ 1 file changed, 278 insertions(+), 32 deletions(-)
+
 diff --git a/tests/unit/deploy/test_routeros_static.py b/tests/unit/deploy/test_routeros_static.py
-index d55c7b774..71f81fdc0 100644
+index d55c7b774..a8f4ead1c 100644
 --- a/tests/unit/deploy/test_routeros_static.py
 +++ b/tests/unit/deploy/test_routeros_static.py
-@@ -70,7 +70,8 @@ _SECRET_PARAM = re.compile(
+@@ -13,16 +13,37 @@ of ``(code, line)`` findings; line 0 means the whole text:
+ * ``rule_well_formed``: quotes and groups balance (the other rules rely on that parse);
+ * ``rule_script_policy``: every ``/system/script add|set`` carrying ``source=`` carries ``policy=``;
+ * ``rule_show_sensitive``: no ``show-sensitive``;
+-* ``rule_file_nvme1``: no ``/file`` operation naming nvme1;
++* ``rule_file_nvme1``: no ``/file`` operation naming nvme1 (one finding per line);
+ * ``rule_ip_literal``, ``rule_secret_value``, ``rule_email_address``: no IPv4/IPv6 literal, token,
+-  password value or e-mail address (matches end at token boundaries);
++  password value or e-mail address (matches end at token boundaries); a secret-named value may be
++  a $variable, a <placeholder>, an empty string, or a [...] or (...) expression read whole that
++  holds no quoted literal;
+ * ``rule_start_order`` / ``rule_stop_order``: trader-sbox, trader-vps, trader-brain,
+   trader-workshop and the exact reverse;
+ * ``rule_container_add``: every container add is named and carries ``start-on-boot=no``; the two
+-  new containers also carry ``restart-policy=on-failure``.
+-
+-Known limits: a ``/system/script add`` nested inside a QUOTED source string is not parsed (a
+-braced source is); lowercase hex digests are not treated as tokens.
++  new containers also carry ``restart-policy=on-failure``;
++* ``rule_container_set``: no ``/container set`` gives start-on-boot any value but ``no``, nor a new
++  container a restart-policy other than ``on-failure``; the target of a set is every trader-*
++  name in it, and a set naming none ([find], $variable, number) counts as reaching a new one.
++
++Statements are read with their menu. A line that starts with ``/`` sets the menu for the relative
++lines after it in the same group. Every {...}, [...] and (...) group is read in the menu of the
++statement around it: ``:`` commands and expressions keep the enclosing menu, so ``/file`` then
++``:foreach f in=[find ...] do={ remove $f }`` reads find and remove under /file; a menu command's
++groups are read in its path without the last word (``/container/start [find ...]`` reads find under
++/container). A statement that starts with a group, a quoted string or a $variable has no head.
++
++Known limits:
++
++* a ``/system/script add`` nested inside a QUOTED source string is not parsed (a braced source
++  is), so the policy and order rules do not see into it;
++* a ``/`` command line also sets the menu for the relative lines after it, so ``/container/set ...``
++  then ``add ...`` reads as container/set/add, not as a container add;
++* a braced ``source={...}`` or ``on-event={...}`` body is read in the menu where it is written,
++  not in the root menu the script later runs in;
++* an unquoted value of a secret-named ``:local``/``:global``/``:set`` and a ``/container/envs``
++  ``value=`` whose ``key=`` names a secret are not flagged; a [...] or (...) value is read only to
++  the end of its line; lowercase hex digests are not treated as tokens.
+ """
+ 
+ from __future__ import annotations
+@@ -70,7 +91,8 @@ _SECRET_PARAM = re.compile(
      r"""(?P<value>"(?:[^"\\]|\\.)*"|<[^<>]*>|[^\s;`\]\)\}]*)""",
      re.IGNORECASE,
  )
@@ -7871,7 +7958,7 @@ index d55c7b774..71f81fdc0 100644
  _SECRET_VARIABLE = re.compile(
      rf""":(?:local|global|set)\s+\$?[\w-]*{_SECRET_WORDS}\s+"(?:[^"\\]|\\.)+\"""",
      re.IGNORECASE,
-@@ -93,7 +94,11 @@ class Word:
+@@ -93,7 +115,11 @@ class Word:
  
  @dataclass(frozen=True)
  class Statement:
@@ -7884,7 +7971,7 @@ index d55c7b774..71f81fdc0 100644
  
      line: int
      offset: int
-@@ -114,8 +119,25 @@ def _head(words: tuple[Word, ...]) -> tuple[str, ...]:
+@@ -114,8 +140,25 @@ def _head(words: tuple[Word, ...]) -> tuple[str, ...]:
      return tuple(parts)
  
  
@@ -7911,7 +7998,7 @@ index d55c7b774..71f81fdc0 100644
  
      def __init__(self, text: str) -> None:
          self.text = text
-@@ -123,10 +145,9 @@ class _Scanner:
+@@ -123,10 +166,9 @@ class _Scanner:
          self.line = 1
          self.statements: list[Statement] = []
          self.errors: list[Finding] = []
@@ -7924,7 +8011,7 @@ index d55c7b774..71f81fdc0 100644
          text = self.text
          while self.pos < len(text):
              char = text[self.pos]
-@@ -144,14 +165,14 @@ class _Scanner:
+@@ -144,14 +186,14 @@ class _Scanner:
      def _statement(self, closer: str, context: tuple[str, ...]) -> tuple[str, ...]:
          start = self.pos
          line = self.line
@@ -7941,7 +8028,7 @@ index d55c7b774..71f81fdc0 100644
          self.statements.append(Statement(line, start, head, words, self.text[start : self.pos]))
          return context
  
-@@ -174,19 +195,19 @@ class _Scanner:
+@@ -174,19 +216,19 @@ class _Scanner:
          self.errors.append(("UNTERMINATED_QUOTE", opened))
          return "".join(content)
  
@@ -7964,7 +8051,7 @@ index d55c7b774..71f81fdc0 100644
          text = self.text
          words: list[Word] = []
          word = _WordParts()
-@@ -204,7 +225,7 @@ class _Scanner:
+@@ -204,7 +246,7 @@ class _Scanner:
              elif char == '"':
                  word.opaque(self._quoted())
              elif char in _GROUPS:
@@ -7973,7 +8060,7 @@ index d55c7b774..71f81fdc0 100644
              else:
                  if char in "}])":
                      self.errors.append(("UNBALANCED_GROUP", self.line))
-@@ -294,10 +315,14 @@ def rule_show_sensitive(text: str) -> tuple[Finding, ...]:
+@@ -294,10 +336,14 @@ def rule_show_sensitive(text: str) -> tuple[Finding, ...]:
  
  
  def rule_file_nvme1(text: str) -> tuple[Finding, ...]:
@@ -7991,7 +8078,7 @@ index d55c7b774..71f81fdc0 100644
      )
  
  
-@@ -311,12 +336,47 @@ def rule_ip_literal(text: str) -> tuple[Finding, ...]:
+@@ -311,12 +357,47 @@ def rule_ip_literal(text: str) -> tuple[Finding, ...]:
      return tuple(found)
  
  
@@ -8041,7 +8128,7 @@ index d55c7b774..71f81fdc0 100644
          )
          if literal or _SECRET_VARIABLE.search(line):
              found.append(("SECRET_VALUE_LITERAL", number))
-@@ -376,6 +436,25 @@ def rule_container_add(text: str) -> tuple[Finding, ...]:
+@@ -376,6 +457,25 @@ def rule_container_add(text: str) -> tuple[Finding, ...]:
      return tuple(found)
  
  
@@ -8067,7 +8154,7 @@ index d55c7b774..71f81fdc0 100644
  TEXT_RULES = (rule_ip_literal, rule_secret_value, rule_email_address)
  SCRIPT_RULES = (
      rule_well_formed,
-@@ -383,6 +462,7 @@ SCRIPT_RULES = (
+@@ -383,6 +483,7 @@ SCRIPT_RULES = (
      rule_show_sensitive,
      rule_file_nvme1,
      rule_container_add,
@@ -8075,7 +8162,7 @@ index d55c7b774..71f81fdc0 100644
      *TEXT_RULES,
  )
  
-@@ -470,6 +550,7 @@ add name=watch policy=read,test source={
+@@ -470,6 +571,7 @@ add name=watch policy=read,test source={
      /log info "tick"
  }
  set [find where name=watch] comment="no source here"
@@ -8083,7 +8170,7 @@ index d55c7b774..71f81fdc0 100644
  /system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
  """
      f"""\
-@@ -477,6 +558,8 @@ set [find where name=watch] comment="no source here"
+@@ -477,6 +579,8 @@ set [find where name=watch] comment="no source here"
  /file print
  /file/remove [find where name="flash/old-export.rsc"]
  /file print where name~"nvme10"
@@ -8092,7 +8179,7 @@ index d55c7b774..71f81fdc0 100644
  :if ([:len [/disk find where slot="nvme1"]] = 0) do={{ /log error "nvme1 is missing" }}
  /log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
  /tool/e-mail set tls=starttls password=$mailPassword
-@@ -491,6 +574,10 @@ set [find where name=watch] comment="no source here"
+@@ -491,6 +595,10 @@ set [find where name=watch] comment="no source here"
      restart-policy=on-failure
  /container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
  /container/set [find where name=trader-vps] memory-high=5G
@@ -8103,7 +8190,7 @@ index d55c7b774..71f81fdc0 100644
  /container/mounts/add name=sbox-data src=/nvme1/sbox/data dst=/data
  /container/envs/add list=sbox key=HOSTNAME value=trader-sbox
  /container mounts
-@@ -509,7 +596,11 @@ DO NOT RUN: anything that prints secrets. RouterOS 7.25.1; scheduler interval 00
+@@ -509,7 +617,11 @@ DO NOT RUN: anything that prints secrets. RouterOS 7.25.1; scheduler interval 00
  
  @dataclass(frozen=True)
  class Control:
@@ -8116,7 +8203,7 @@ index d55c7b774..71f81fdc0 100644
  
      name: str
      rule: Callable[[str], tuple[Finding, ...]]
-@@ -517,6 +608,7 @@ class Control:
+@@ -517,6 +629,7 @@ class Control:
      hostile: str
      expected: tuple[Finding, ...]
      mutation: tuple[str, str]
@@ -8124,7 +8211,7 @@ index d55c7b774..71f81fdc0 100644
  
  
  def _appended(
-@@ -527,11 +619,12 @@ def _appended(
+@@ -527,11 +640,12 @@ def _appended(
      mutation: tuple[str, str],
      *,
      at: int = 0,
@@ -8138,7 +8225,7 @@ index d55c7b774..71f81fdc0 100644
  
  
  def _swapped(text: str, first: str, second: str) -> str:
-@@ -539,9 +632,11 @@ def _swapped(text: str, first: str, second: str) -> str:
+@@ -539,9 +653,11 @@ def _swapped(text: str, first: str, second: str) -> str:
  
  
  _POLICY_MUTATION = ('"policy" not in keys', '"policy" in keys')
@@ -8151,7 +8238,7 @@ index d55c7b774..71f81fdc0 100644
  
  CONTROLS = (
      _appended(
-@@ -580,6 +675,15 @@ CONTROLS = (
+@@ -580,6 +696,15 @@ CONTROLS = (
          _POLICY_MUTATION,
          at=1,
      ),
@@ -8167,7 +8254,7 @@ index d55c7b774..71f81fdc0 100644
      _appended(
          "show-sensitive",
          rule_show_sensitive,
-@@ -602,6 +706,15 @@ CONTROLS = (
+@@ -602,6 +727,15 @@ CONTROLS = (
          ('== ("file",)', '!= ("file",)'),
          at=1,
      ),
@@ -8183,7 +8270,7 @@ index d55c7b774..71f81fdc0 100644
      _appended(
          "ipv4",
          rule_ip_literal,
-@@ -630,6 +743,22 @@ CONTROLS = (
+@@ -630,6 +764,22 @@ CONTROLS = (
          f':local apiToken "{_FAKE_VALUE}"',
          _SECRET_MUTATION,
      ),
@@ -8206,7 +8293,7 @@ index d55c7b774..71f81fdc0 100644
      _appended(
          "token-shape",
          rule_secret_value,
-@@ -730,6 +859,37 @@ CONTROLS = (
+@@ -730,6 +880,37 @@ CONTROLS = (
          "/container/add root-dir=nvme1/x/root start-on-boot=no",
          ("if not name:", "if name:"),
      ),
@@ -8244,7 +8331,7 @@ index d55c7b774..71f81fdc0 100644
  )
  _CONTROL_IDS = [control.name for control in CONTROLS]
  
-@@ -738,14 +898,26 @@ def _holds(rule: Callable[[str], tuple[Finding, ...]], control: Control) -> bool
+@@ -738,14 +919,26 @@ def _holds(rule: Callable[[str], tuple[Finding, ...]], control: Control) -> bool
      return rule(control.healthy) == () and rule(control.hostile) == control.expected
  
  
@@ -8275,7 +8362,7 @@ index d55c7b774..71f81fdc0 100644
      return mutant
  
  
-@@ -775,7 +947,7 @@ def test_every_rule_function_is_applied_and_has_a_control() -> None:
+@@ -775,7 +968,7 @@ def test_every_rule_function_is_applied_and_has_a_control() -> None:
      }
      applied = {*SCRIPT_RULES, *rules_for("start-trader.rsc"), *rules_for("stop-trader.rsc")}
      assert set(rules.values()) == applied
@@ -8284,7 +8371,7 @@ index d55c7b774..71f81fdc0 100644
      assert {control.rule for control in CONTROLS} == applied
      assert len(set(_CONTROL_IDS)) == len(CONTROLS)
      assert set(rules_for(KIT_README)) == set(TEXT_RULES)
-@@ -792,7 +964,7 @@ def test_healthy_passes_and_hostile_yields_exactly_its_finding(control: Control)
+@@ -792,7 +985,7 @@ def test_healthy_passes_and_hostile_yields_exactly_its_finding(control: Control)
  @pytest.mark.parametrize("control", CONTROLS, ids=_CONTROL_IDS)
  def test_one_mutant_of_the_rule_turns_its_control_red(control: Control) -> None:
      assert _holds(control.rule, control)
@@ -8293,3 +8380,66 @@ index d55c7b774..71f81fdc0 100644
  
  
  @pytest.mark.parametrize("text", [HEALTHY_SCRIPTS, HEALTHY_START, HEALTHY_STOP])
+@@ -840,6 +1033,59 @@ def test_container_sub_menu_adds_are_not_container_creations() -> None:
+     assert rule_container_add("/container\nadd name=x") == (("CONTAINER_ADD_START_ON_BOOT", 2),)
+ 
+ 
++def test_groups_are_read_in_the_menu_of_the_statement_around_them() -> None:
++    text = (
++        "/file\n"
++        ':foreach f in=[find where name~"x"] do={ remove $f }\n'
++        '/container/start [find where name="trader-sbox"]\n'
++        "/system script\n"
++        "set [find where name=watch] comment=c\n"
++        ":if ([:len [/disk find]] = 0) do={ :log info x }\n"
++    )
++    expected = [
++        (1, ("file",)),
++        (2, (":foreach", "f")),
++        (2, ("file", "find", "where")),
++        (2, ("file", "remove")),
++        (3, ("container", "start")),
++        (3, ("container", "find", "where")),
++        (4, ("system", "script")),
++        (5, ("system", "script", "set")),
++        (5, ("system", "script", "find", "where")),
++        (6, (":if",)),
++        (6, ()),
++        (6, (":len",)),
++        (6, ("disk", "find")),
++        (6, (":log", "info", "x")),
++    ]
++    assert [(item.line, item.head) for item in _statements(text)] == expected
++    reset = _mutant(_statements, *_GROUP_RESET, via=_Scanner)
++    heads = [(item.line, item.head) for item in reset(text)]
++    assert heads[2] == (2, ("find", "where"))
++    assert heads[3] == (2, ("remove",))
++    assert heads[5] == (3, ("find", "where"))
++    assert heads[8] == (5, ("find", "where"))
++
++
++def test_container_set_reaches_a_new_container_or_an_unnamed_target() -> None:
++    existing = "/container/set [find where name=trader-vps] restart-policy=always"
++    new = '/container/set [find where name="trader-sbox"] restart-policy=always'
++    unnamed = "/container/set $target restart-policy=always"
++    sub_menu = "/container/envs/set [find where list=sbox] start-on-boot=yes"
++    assert [rule_container_set(text) for text in (existing, new, unnamed, sub_menu)] == [
++        (),
++        (("CONTAINER_SET_RESTART_POLICY", 1),),
++        (("CONTAINER_SET_RESTART_POLICY", 1),),
++        (),
++    ]
++    every_target = _mutant(rule_container_set, "bool(names & NEW_CONTAINERS) or not names", "True")
++    assert every_target(existing) == (("CONTAINER_SET_RESTART_POLICY", 1),)
++    unnamed_only = _mutant(rule_container_set, "bool(names & NEW_CONTAINERS) or ", "")
++    assert unnamed_only(new) == ()
++    any_menu = _mutant(rule_container_set, '!= ("container", "set")', '[:1] != ("container",)')
++    assert any_menu(sub_menu) == (("CONTAINER_SET_START_ON_BOOT", 1),)
++
++
+ def test_kit_discovery_and_findings_on_synthetic_trees(tmp_path: Path) -> None:
+     absent = tmp_path / "absent"
+     absent.mkdir()
+-- 
+2.56.0.windows.3
+

@@ -774,5 +774,53 @@
    "The two README-reading tests (test_wrappers_static.py and test_router_test_image.py) are UNRUN-PENDING-LINUX. The coordinator must run them in the Linux Docker legs, because the pre-gate's import graph does not select them (it reports an empty affected set).",
    "Router/native runs, the B12 dress rehearsal, provider sign-ins, BR0-BR5 and every other user RouterOS act stay BLOCKED. Under PARALLEL-PHASES-7-20-20261112 no lane native job runs until Root releases capacity, and there is no native route for a two-container brain layout."
   ]
+ },
+ "review:p07:r4:p07-b12-readme-r4a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "deploy/router/README.md",
+    "issue": "The 'Native route, as measured in scripts/linux_gate.py' paragraph says 'until then at most 2 native jobs run at a time'. That number comes from the AGENTS.md cap, not from the source. The source shows the opposite: there is one fixed host (ROUTER_TEST_HOST, and target_problems accepts only the host name trader-test), and the runner takes one flock (ROUTER_LOCK_NAME '.runner.lock'; RouterBusy says 'one run at a time'). So today only one native job can run at a time. A reader of a section labelled 'as measured' would expect 2 concurrent jobs.",
+    "fix": "Say that the runner holds one flock under /data/test-runs, so today exactly one native run happens at a time on trader-test. Then say the AGENTS cap of 2 simultaneous jobs applies only once the test/test2/test3 selector exists and its parallel probe is accepted."
+   },
+   {
+    "severity": "MINOR",
+    "file": "deploy/router/README.md",
+    "issue": "User act 3 says 'agy (59,259,554 B) and the other CLIs still need their own approval'. This is stale. readme-answers 'AI tool downloads approved (2026-10-15)' already approves the whole first wave (agy 1.3.5, Codex 0.162.1, Grok 1.0.52, Copilot 1.0.95, Kimi 2.1.1). Under P8-CODEX-COPILOT-LLAMA-20261112 and Claude's HANDOFF line of 2026-11-12 17:55, the Codex, Copilot, Grok and Kimi linux-arm64 artifacts were already downloaded and pin-checked as data (.cache/p8-cli-artifacts/PROVENANCE.json). Listing them as a pending user approval reports an already-answered user act. Lesson 66 and golden rule 8 forbid that, and the slice goal says to reconcile with what is true now.",
+    "fix": "Keep Q6 re-download approval as the user's act only where it is still open for B12: agy, per 'Brain plan and its defaults (2026-10-15)' and Q6. Note that the Codex, Copilot, Grok and Kimi artifacts are already downloaded as data under the recorded approval (Phase 8 scope, nothing executed), and cite the decision ids."
+   },
+   {
+    "severity": "MINOR",
+    "file": "deploy/router/README.md",
+    "issue": "User act 0 says the trial-CLI sign-out (Q12) 'is not recorded: check it'. In fact AGENTS.md 'What is on the router' records that the six subscription sign-ins in trader-vps were confirmed on 2026-10-25, and no sign-out is recorded after that. The recorded state is therefore 'signed in as of 2026-10-25', not 'unknown'. This matters for the SAFETY ordering (sign-out before the vault key exists).",
+    "fix": "Write: six sign-ins confirmed in trader-vps on 2026-10-25 (AGENTS.md, 'What is on the router'); no sign-out recorded since; Q12 must be done and checked before the vault key exists."
+   },
+   {
+    "severity": "MINOR",
+    "file": "deploy/router/README.md",
+    "issue": "The two orderings contradict each other. Ordered user act 0 says the P0 probe result must be known 'before B10/B12', and act 4 says the commit comes 'before the B12 bundles are built'. But 'Dependency order' step 4 puts all user acts after step 3 (B6-B11, HB1-HB5, B10 with its bundle, then B12).",
+    "fix": "In 'Dependency order', mark which user acts come before which engineering steps: P0 (act 0) before B10; BR0-BR5 and the commit before the bundles and image are used; acts 5-10 after B12's engineering. Alternatively, say that step 4 covers acts 5-10 only."
+   },
+   {
+    "severity": "MINOR",
+    "file": "deploy/router/README.md",
+    "issue": "The authority citation 'Root's ANSWER 2026-11-12 18:51 UTC TO CLAUDE (docs/HANDOFF.md)' has no commit id. HANDOFF entries are removed once finished (AGENTS section 4), and three different 18:51 answers TO CLAUDE exist. The answer is also not in this branch's HANDOFF; it is at bc387cdd0 line 53 and on main. In the same way, NO-WINDOWS-TESTS-20261112 and ROUTER-ONLY-IMAGE-QUALIFICATION-20261112 do not exist in this branch's docs/spec/readme-answers.md; they exist only on origin/main. The goal asked for stable references.",
+    "fix": "Cite the 18:51 release answer with a commit that holds it (for example docs/HANDOFF.md at bc387cdd0, the 'artifact/P7-P8 release' answer). Note that the lane must merge main for the two 2026-11-12 decision ids to resolve, or cite the main commit that adds them."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/report.md",
+    "issue": "The round-4 NO-WINDOWS-TESTS-20261112 disclaimer covers only the round 1/2 pytest counts and the two-build runs. The report still has other Windows executions of product code that are not marked as non-evidence: the round 1/2 'Lesson 81 probes/mutants' (for example '6 tests RED', 'both tests RED'), the zlib and old-versus-new gzip scratch probes, the round-1 'host recomputation', and Codex's 2026-11-08 HOST10PASS19FAIL / HOST20PASS results. The lesson-81 mutant evidence for the lane's controls therefore implicitly rests on Windows runs, and its Linux re-demonstration is not listed as OPEN.",
+    "fix": "Extend the round-4 note: every Windows execution in this report is historical and not evidence, including the lesson-81 mutant probes and the scratch probes. Add to OPEN: the lesson-81 mutant controls must be shown again on the Linux legs."
+   },
+   {
+    "severity": "MINOR",
+    "file": "deploy/router/README.md",
+    "issue": "The section and report.md point to docs/evidence/phase-7/hunks/README.md as the hunk index. That file does not exist on this branch; slice r4c is to deliver it. If r4a reaches the lane or main before r4c, the authoritative README points at a missing file.",
+    "fix": "Merge r4c before or together with r4a (record the ordering in the lane HANDOFF row), or word the pointer as 'delivered by slice r4c' until it lands."
+   }
+  ],
+  "tests_rerun": "No tests run (NO-WINDOWS-TESTS-20261112 and lesson 82). Pre-gate run against base 095e090c4bfbe6c7108cc639aecced2edeec5715 on HEAD aa2b40e3a: PREGATE GREEN (static), 3 changed files (0 .py), PREGATE-AFFECTED []. Read-only checks: (1) origin/main README blob 21b7c7bb (23897 B, sha256 7de2b6ce...1810) is an exact byte prefix of the HEAD README (32371 B, sha256 54b7181d...9adf). The tail is 8474 bytes, 115 lines, all ASCII, with no CR, and has no line-number citations. (2) origin/main (88b55a2b9) still has README blob 21b7c7bb. (3) No other tracked file pins or packages the README: it is not among the build_image_context ROUTER_FILES, not in MANIFEST or the sync-router manifest, and has no sha pins. Its only readers are test_wrappers_static.py:56-73 and test_router_test_image.py:244-245, both substring `in` checks that the byte-prefix property preserves. The test_catalog removed-provider scanner over deploy/ finds no hit in the tail. (4) Checked these README claims against the source and found them correct: the linux_gate _parser, validate_router_pytest_args, target_problems, ROUTER_TEST_HOST and the manifest test_host handling (identical at 81162dc26 and on the lane); trader_release.command() grammar; the four tree_sha256 = \"\" in deciders.toml; the 10 HELD files exactly as in Root's 18:51 answer; the PARALLEL-PHASES/NO-WINDOWS decision wording. The codex/p5-* README blobs are either 21b7c7bb or the older main blob e9395aa3, so no codex/p5-* branch changes the file. (5) The draft pointer's commit 872226db0 is an ancestor of HEAD and equals the base draft."
  }
 }

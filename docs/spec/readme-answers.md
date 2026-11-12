@@ -1985,3 +1985,7 @@ After Claude reported that its agents had run quick tests directly on the Window
 ## 2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model is wanted
 
 Claude asked: add Codex (ChatGPT) and Copilot to the Phase 8 lane now, and does he want Meta's Llama as a local model (instead of or beside the approved Qwen). The user answered «ايوه». Decision P8-CODEX-COPILOT-LLAMA-20261112: Phase 8 now covers Gemini (agy), the local model, Grok, Kimi, Codex and Copilot (brain plan B13/B14), under the same rules as the other providers (official tools only, account sign-in by the user, no API keys, all gates, no LIVE). Their pinned official linux-arm64 artifacts, already approved on 2026-10-15 (Codex 0.162.1, Copilot CLI 1.0.95), were downloaded and verified against the pins (.cache/p8-cli-artifacts/PROVENANCE.json). For the local model the user wants Meta's Llama; asked instead of or beside, he answered «اي اثنينهم»: both, Qwen stays and Llama is added beside it; the exact Llama model file, source and size are proposed to him before any download.
+
+## 2026-11-12 - At 99% the user applies a free quota reset; lanes keep running
+
+The user said: «عندي ريسيت مجاني لاتخاف قلس استعمله على ٩٩٪». Decision RESET-AT-99-20261112, refining ALERT99-20261112: when the weekly all-models window reaches 99%, Claude alerts the user (push notification and message) and does NOT stop the agent lanes; the user applies his free reset. Claude still refreshes the full record in HANDOFF at that moment, as a record and not a handover.

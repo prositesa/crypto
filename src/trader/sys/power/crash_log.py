@@ -15,11 +15,31 @@ one start stamped under a clock that ran ahead (bad RTC or NTP after a power cut
 the starts of later boots: they are appended after it, and no acknowledged start is dropped for
 it. A start of a boot not yet in the log is therefore always accepted.
 
-Counting. The newest entry's boot is the current boot (the caller records its start before it
-counts). Its newest stamp more than ``FUTURE_TOLERANCE_NS`` past the caller's ``now`` is refused
-with ``CrashLogError``. A stamp of an older boot that lies ahead of ``now`` has an unknown true
-time and counts as within the hour, so a clock that ran ahead never lowers the count. Every
-refusal is a blocked resume for the caller, never zero crashes.
+Counting. The newest entry's boot is the current boot: the caller records its start, reads
+``now`` right after it, then counts. That start's stamp more than ``FUTURE_TOLERANCE_NS`` past
+``now`` is refused with ``CrashLogError``; every refusal is a blocked resume for the caller, never
+zero crashes. Every start is aged by the least age the log proves, never by its own UTC stamp:
+
+- the newest start is ``now`` minus its UTC stamp old (the one UTC comparison);
+- a start of the same boot as the start after it is older than that start by their monotonic
+  distance (monotonic time of one boot is never stepped, and does not run while the host is
+  suspended, so the distance is never more than the real time between them);
+- the last start of an older boot happened before the first start of the boot after it, so it is
+  at least as old as that start.
+
+A start counts when its least age is within the hour. The UTC stamp of an earlier start can have
+been read under a clock that was behind (no time source yet after a power cut) or ahead (bad RTC
+or NTP): a stamp behind would make a recent start look old and lower the count, a stamp ahead
+would keep an old start in the hour for as long as the error lasted. Even inside the current boot
+a step back makes an earlier UTC stamp understate its start's age, so the UTC age of a start
+never adds it to the count either. The least age is never more
+than the true age, so the count never falls below the true count, and an older boot's starts
+leave the hour once the current boot's first start is more than an hour old by the current
+boot's monotonic time. The price is that time between two boots is never credited: the crashes
+of an older boot's last hour still count during the first hour of the next boot, however long
+the host was down. A UTC step between the newest start and ``now`` shifts every age by that step,
+which is why ``now`` is read right after the start is recorded (a backward step beyond the
+tolerance is refused).
 
 Truncation. Past ``MAX_CRASH_ENTRIES`` the oldest start is dropped and ``truncated`` becomes true
 for good. The oldest start of a truncated log counts as a crash when it falls in the hour, since
@@ -180,12 +200,32 @@ def mark_clean_stop(log: CrashLog | None, *, boot_id: str) -> CrashLog:
     )
 
 
-def crashes_in_hour(log: CrashLog | None, now_utc_ns: int) -> int:
-    """Starts within 3600 s of ``now`` whose predecessor run did not stop cleanly.
+def _least_ages(entries: tuple[CrashEntry, ...], now_utc_ns: int) -> list[int]:
+    """The least age of each start before ``now`` that the log proves, in nanoseconds.
 
-    Call it after the current start is recorded: the newest entry's boot is the current boot.
-    Raises ``CrashLogError`` when that boot's newest stamp lies beyond the future tolerance;
-    never returns zero for it. A stamp of an older boot ahead of ``now`` counts as in the hour.
+    Only the newest start's UTC stamp is read. Walking back, a start of the same boot as the
+    start after it is older by their monotonic distance; the last start of an older boot is at
+    least as old as the first start of the boot after it.
+    """
+    later = entries[-1]
+    age = now_utc_ns - later.start_utc_ns
+    ages: list[int] = []
+    for entry in reversed(entries):
+        if entry.boot_id == later.boot_id:
+            age += later.start_mono_ns - entry.start_mono_ns
+        ages.append(age)
+        later = entry
+    ages.reverse()
+    return ages
+
+
+def crashes_in_hour(log: CrashLog | None, now_utc_ns: int) -> int:
+    """Starts at most 3600 s old whose predecessor run did not stop cleanly.
+
+    Call it right after the current start is recorded: the newest entry's boot is the current
+    boot. Raises ``CrashLogError`` when that start's stamp lies beyond the future tolerance; never
+    returns zero for it. Each start is aged by its least proven age (module docstring), so the
+    count never falls below the true count, whatever clock error an earlier stamp carries.
     """
     current = _log_or_none(log)
     if type(now_utc_ns) is not int or now_utc_ns < 0:
@@ -195,9 +235,10 @@ def crashes_in_hour(log: CrashLog | None, now_utc_ns: int) -> int:
     entries = current.entries
     if entries[-1].start_utc_ns > now_utc_ns + FUTURE_TOLERANCE_NS:
         raise CrashLogError("a start stamp lies beyond the future tolerance")
+    ages = _least_ages(entries, now_utc_ns)
     count = 0
-    for index, entry in enumerate(entries):
-        if now_utc_ns - entry.start_utc_ns > HOUR_NS:
+    for index, age in enumerate(ages):
+        if age > HOUR_NS:
             continue
         crashed = current.truncated if index == 0 else not entries[index - 1].clean_stop
         count += crashed

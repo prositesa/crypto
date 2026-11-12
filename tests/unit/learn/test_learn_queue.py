@@ -8,12 +8,17 @@ runs the real ``review_queue`` or ``QueueEntry`` on a concrete input, and each h
 * LM30 an unreadable freeze read as OFF releases a LOOSEN; LM28 a TIGHTEN delayed under HOLD;
   LM10 the freeze ignored for the L4 ParamChange or the L7 SymbolChange alone;
 * the dedupe, the pin, the veto and the one-step-per-parameter rule each removed;
+* a vetoed first entry still anchors its vector: the mutant that skips vetoed entries as anchors
+  releases the duplicate (an AI re-proposal of a vetoed vector), RED on every brain;
 * the 7-day UNFREEZE boundary: exactly 7 days is not stale (the >= mutant is RED), 7 days plus
   1 ns is stale (the removed re-check is RED);
 * each provenance guard deleted lets its own refusal row through (the guards are disjoint);
 * the canonical order: direction, reception, plateau direction and absent-score place.
-The AI rows cover every brain_catalog.ProviderId (Gemini through agy and its API, Codex, the
-local Qwen and Meta's Llama beside it, and all the rest); none has an eligibility rule here.
+Every AI row (the acceptance, each AI provenance refusal with its deletion mutant, the vetoed
+vector) runs on every brain: each brain_catalog.ProviderId (Gemini through agy and its API,
+Codex, Claude, Grok, Copilot, Kimi, Vibe and the two APIs), with OLLAMA twice, as the local Qwen
+and as Meta's Llama. None has an eligibility rule here, and a guard that exempts any one brain
+is RED on that brain's own row.
 
 These tests are UNRUN-PENDING-LINUX: they run only in the Linux legs (lesson 82,
 NO-WINDOWS-TESTS-20261112).
@@ -309,42 +314,9 @@ def test_a_person_is_never_a_queued_proposer(source: ProposalSource) -> None:
 GUARD_ROWS: Final[tuple[tuple[str, Callable[[], QueueEntry], str], ...]] = (
     ("_human_proposer", lambda: entry(1, proposer=HUMAN), r"learn verbs"),
     (
-        "_ai_outside_analyst",
-        lambda: entry(1, source=S.WEEKLY_SCHEDULE, proposer=ai(GEMINI)),
-        r"enters only as an AI_RESEARCH_ANALYST",
-    ),
-    (
         "_analyst_by_code",
         lambda: entry(1, source=S.AI_RESEARCH_ANALYST, proposer=CODE),
         r"carries its AI proposer",
-    ),
-    (
-        "_episode_unbound",
-        lambda: entry(1, source=S.AI_RESEARCH_ANALYST, proposer=ai(GEMINI), source_ref="epi-2"),
-        r"proposer's episode",
-    ),
-    (
-        "_ai_gate_number",
-        lambda: entry(
-            1,
-            step(LOOSE, before=D(10), after=D(12)),
-            source=S.AI_RESEARCH_ANALYST,
-            proposer=ai(GEMINI),
-        ),
-        r"no number the gate reads",
-    ),
-    (
-        "_ai_gate_number",
-        lambda: entry(
-            1,
-            step(LOOSE),
-            step(LOOSE, name="exit.z_max"),
-            source=S.AI_RESEARCH_ANALYST,
-            proposer=ai(GEMINI),
-            pair="lab-pair-1",
-            joint=(D(10), D(12)),
-        ),
-        r"no number the gate reads",
     ),
     ("_plateau_off_lab", lambda: entry(1, source=S.LAB_RESULT), r"plateau score"),
     (
@@ -352,12 +324,8 @@ GUARD_ROWS: Final[tuple[tuple[str, Callable[[], QueueEntry], str], ...]] = (
         lambda: entry(1, source=S.KNOWLEDGE_CARD, plateau_score=D("0.5")),
         r"plateau score",
     ),
-    (
-        "_plateau_off_lab",
-        lambda: entry(1, source=S.AI_RESEARCH_ANALYST, proposer=ai(GEMINI), plateau_score=D("0.5")),
-        r"plateau score",
-    ),
 )
+"""The refusal rows without an AI proposer; every AI row is in AI_GUARD_ROWS, on every brain."""
 
 
 @pytest.mark.parametrize(("name", "build", "match"), GUARD_ROWS)
@@ -370,6 +338,113 @@ def test_each_provenance_guard_refuses_its_own_row(
         build()
     monkeypatch.setattr(learn_queue, name, lambda _: False)
     assert isinstance(build(), QueueEntry)
+
+
+AI_GUARD_ROWS: Final[tuple[tuple[str, Callable[[Brain], QueueEntry], str], ...]] = (
+    (
+        "_ai_outside_analyst",
+        lambda brain: entry(1, source=S.WEEKLY_SCHEDULE, proposer=ai(brain)),
+        r"enters only as an AI_RESEARCH_ANALYST",
+    ),
+    (
+        "_episode_unbound",
+        lambda brain: entry(
+            1, source=S.AI_RESEARCH_ANALYST, proposer=ai(brain), source_ref="epi-2"
+        ),
+        r"proposer's episode",
+    ),
+    (
+        "_ai_gate_number",
+        lambda brain: entry(
+            1,
+            step(LOOSE, before=D(10), after=D(12)),
+            source=S.AI_RESEARCH_ANALYST,
+            proposer=ai(brain),
+        ),
+        r"no number the gate reads",
+    ),
+    (
+        "_ai_gate_number",
+        lambda brain: entry(
+            1,
+            step(LOOSE),
+            step(LOOSE, name="exit.z_max"),
+            source=S.AI_RESEARCH_ANALYST,
+            proposer=ai(brain),
+            pair="lab-pair-1",
+            joint=(D(10), D(12)),
+        ),
+        r"no number the gate reads",
+    ),
+    (
+        "_plateau_off_lab",
+        lambda brain: entry(
+            1, source=S.AI_RESEARCH_ANALYST, proposer=ai(brain), plateau_score=D("0.5")
+        ),
+        r"plateau score",
+    ),
+)
+"""Each AI refusal row as a function of the brain that proposes it (the guards stay disjoint:
+the episode, the gate numbers and the plateau score are each the only fault of their row)."""
+AI_GUARD_IDS: Final = (
+    "outside_analyst",
+    "episode_unbound",
+    "gate_number_member",
+    "gate_number_joint",
+    "plateau_off_lab",
+)
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+@pytest.mark.parametrize(("name", "build", "match"), AI_GUARD_ROWS, ids=AI_GUARD_IDS)
+def test_each_ai_provenance_guard_refuses_every_brain(
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    build: Callable[[Brain], QueueEntry],
+    match: str,
+    brain: Brain,
+) -> None:
+    """Every AI refusal row on every brain, each with its deletion mutant (lesson 46)."""
+    with pytest.raises(ValidationError, match=match):
+        build(brain)
+    monkeypatch.setattr(learn_queue, name, lambda _: False)
+    made = build(brain)
+    assert (made.proposer.provider, made.proposer.model) == (brain.provider, brain.model)
+
+
+def _exempting(name: str, exempt: Brain) -> Callable[[QueueEntry], bool]:
+    """Mutant: guard ``name`` exempts one brain (a "trusted provider" or "trusted local model"
+    exception). It keeps the original guard for every other brain."""
+    original: Callable[[QueueEntry], bool] = getattr(learn_queue, name)
+
+    def mutant(made: QueueEntry) -> bool:
+        proposer = made.proposer
+        if proposer.provider is exempt.provider and proposer.model == exempt.model:
+            return False
+        return original(made)
+
+    return mutant
+
+
+@pytest.mark.parametrize("exempt", BRAINS, ids=brain_id)
+@pytest.mark.parametrize(("name", "build", "match"), AI_GUARD_ROWS, ids=AI_GUARD_IDS)
+def test_a_guard_exempting_one_brain_is_red_on_that_brains_row_alone(
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    build: Callable[[Brain], QueueEntry],
+    match: str,
+    exempt: Brain,
+) -> None:
+    """A provider-conditional mutant (OLLAMA's Llama alone, Codex alone, ...) lets only the
+    exempt brain's row through, so only a row per brain turns it RED."""
+    monkeypatch.setattr(learn_queue, name, _exempting(name, exempt))
+    made = build(exempt)
+    assert (made.proposer.provider, made.proposer.model) == (exempt.provider, exempt.model)
+    others = tuple(brain for brain in BRAINS if brain != exempt)
+    assert len(others) == len(BRAINS) - 1
+    for brain in others:
+        with pytest.raises(ValidationError, match=match):
+            build(brain)
 
 
 # --- every brain proposes alike, and only as the research analyst --------------------------------
@@ -631,13 +706,27 @@ PRECEDENCE_ROWS: Final[tuple[tuple[str, Callable[[], QueueReview], tuple[Any, ..
         ((pid(1), Q.RELEASE, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
     ),
     (
-        "veto_before_duplicate_and_names_one_proposal",
+        "a_vetoed_first_entry_anchors_its_vector",
         lambda: review(
             entry(1, step(LOOSE, base=1), vector=81),
             entry(2, step(LOOSE, base=2), vector=81),
             vetoed=(pid(1),),
         ),
-        ((pid(1), Q.VETOED, None, ()), (pid(2), Q.RELEASE, None, ())),
+        ((pid(1), Q.VETOED, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
+    ),
+    (
+        "veto_before_duplicate_and_names_one_proposal",
+        lambda: review(
+            entry(1, step(LOOSE, base=1), vector=83),
+            entry(2, step(LOOSE, base=2), vector=83),
+            entry(3, step(LOOSE, base=3), vector=83),
+            vetoed=(pid(2),),
+        ),
+        (
+            (pid(1), Q.RELEASE, None, (pid(3),)),
+            (pid(2), Q.VETOED, None, ()),
+            (pid(3), Q.DUPLICATE, pid(1), ()),
+        ),
     ),
     (
         "kept_entry_carries_the_decision",
@@ -797,6 +886,53 @@ def test_the_dedupe_removed_is_red(monkeypatch: pytest.MonkeyPatch) -> None:
     assert outcome(review(*made)) == tuple((pid(n), Q.RELEASE) for n in (1, 2, 3))
 
 
+def vetoed_vector(brain: Brain) -> tuple[QueueEntry, QueueEntry]:
+    """pid 1: a code proposal of vector 84; pid 2: the brain's research analyst proposes the
+    same vector again under a new proposal_id, received one nanosecond later."""
+    return (
+        entry(1, step(LOOSE, base=1), vector=84),
+        entry(
+            2,
+            step(LOOSE, base=1),
+            vector=84,
+            source=S.AI_RESEARCH_ANALYST,
+            proposer=ai(brain, "epi-2"),
+            received_ns=RECEIVED + 1,
+        ),
+    )
+
+
+def _vetoed_skipped_as_anchor(
+    kept: dict[str, str], made: QueueEntry, disposition: QueueDisposition
+) -> None:
+    """Mutant (the r5c review finding): a VETOED entry anchors no dedupe."""
+    if disposition is not Q.VETOED:
+        kept.setdefault(made.candidate.vector_hash, made.proposal_id)
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+def test_a_vetoed_vector_is_never_released_through_its_duplicate(
+    monkeypatch: pytest.MonkeyPatch, brain: Brain
+) -> None:
+    """The portal shows kept pid 1 with its merged duplicate pid 2; a person vetoes pid 1
+    (learn.veto). The next review releases neither: pid 2 stays pid 1's DUPLICATE."""
+    made = vetoed_vector(brain)
+    assert links(review(*made)) == (
+        (pid(1), Q.RELEASE, None, (pid(2),)),
+        (pid(2), Q.DUPLICATE, pid(1), ()),
+    )
+    vetoed = review(*reversed(made), vetoed=(pid(1),))
+    assert links(vetoed) == (
+        (pid(1), Q.VETOED, None, (pid(2),)),
+        (pid(2), Q.DUPLICATE, pid(1), ()),
+    )
+    assert vetoed.released() == ()
+    monkeypatch.setattr(learn_queue, "_anchor", _vetoed_skipped_as_anchor)
+    mutated = review(*made, vetoed=(pid(1),))
+    assert links(mutated) == ((pid(1), Q.VETOED, None, ()), (pid(2), Q.RELEASE, None, ()))
+    assert mutated.released() == (made[1],)
+
+
 @pytest.mark.parametrize(
     ("first", "second", "expected"),
     [
@@ -934,9 +1070,25 @@ def test_a_forged_review_with_broken_merge_links_is_refused() -> None:
         QueueRow(
             entry=rows[1].entry,
             direction=Direction.LOOSEN,
-            disposition=Q.VETOED,
-            duplicate_of=None,
+            disposition=Q.DUPLICATE,
+            duplicate_of=pid(1),
             merged=(pid(3),),
+        )
+
+
+def test_a_vetoed_kept_entry_lists_its_duplicates_and_a_forged_list_is_refused() -> None:
+    result = review(entry(1, vector=91), entry(2, vector=91), vetoed=(pid(1),))
+    assert links(result) == (
+        (pid(1), Q.VETOED, None, (pid(2),)),
+        (pid(2), Q.DUPLICATE, pid(1), ()),
+    )
+    rows = result.rows
+    with pytest.raises(ValidationError, match=r"exactly the duplicates merged"):
+        QueueReview(
+            now_ns=NOW,
+            freeze=FreezeMode.OFF,
+            after_unfreeze=False,
+            rows=(rows[0].model_copy(update={"merged": ()}), rows[1]),
         )
 
 

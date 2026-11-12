@@ -84,11 +84,14 @@ class QueueDisposition(StrEnum):
     """What one review does with one entry. The declaration order is the precedence: the first
     rule that applies decides, so every entry has exactly one disposition.
 
-    VETOED: a person vetoed this ``proposal_id`` (learn.veto, PLAN section 13). A veto names one
-        proposal, not its vector: vetoed entries take no part in the dedupe.
-    DUPLICATE: an earlier unvetoed entry (canonical order) has the same candidate
-        ``vector_hash``; that kept entry lists every merged ``proposal_id`` and carries the
-        remaining decision for all of them.
+    VETOED: a person vetoed this ``proposal_id`` (learn.veto "(a proposal)", PLAN section 13).
+        A vetoed entry still anchors the dedupe of its vector when it is the first entry of
+        that vector, so the vetoed vector is never released through a duplicate of it.
+    DUPLICATE: an earlier entry (canonical order), a VETOED one included, has the same candidate
+        ``vector_hash``. The first entry of the vector is the kept entry: it lists every merged
+        ``proposal_id`` and carries the remaining decision for all of them (a VETOED kept entry
+        releases none of them). A veto of a later entry of a vector names that proposal alone
+        and leaves the first entry's decision (it is VETOED itself, never DUPLICATE).
     PINNED: the candidate scope overlaps a pin (``AdmissionScope.overlaps``): "no learned change
         in that scope until unpinned" (5.10), a TIGHTEN included.
     WOULD_CHANGE: the freeze table of 5.10 holds it. OFF holds nothing; HOLD holds every LOOSEN
@@ -185,8 +188,8 @@ def _plateau_off_lab(entry: QueueEntry) -> bool:
 
 class QueueRow(LabModel):
     """One entry of a review with its direction and disposition. ``duplicate_of`` names the
-    kept entry of a DUPLICATE; ``merged`` lists, on a kept entry, the proposal_ids merged into
-    it in canonical order."""
+    kept entry of a DUPLICATE; ``merged`` lists, on a kept entry (a VETOED one included), the
+    proposal_ids merged into it in canonical order."""
 
     entry: QueueEntry
     direction: QueueDirection
@@ -199,10 +202,7 @@ class QueueRow(LabModel):
         if (self.disposition is QueueDisposition.DUPLICATE) == (self.duplicate_of is None):
             raise ValueError("exactly a DUPLICATE names the entry it merges into")
         own = self.entry.proposal_id
-        if self.merged and self.disposition in (
-            QueueDisposition.VETOED,
-            QueueDisposition.DUPLICATE,
-        ):
+        if self.merged and self.disposition is QueueDisposition.DUPLICATE:
             raise ValueError("only a kept entry lists merged proposals")
         if own in self.merged or own == self.duplicate_of:
             raise ValueError("an entry never merges into itself")
@@ -231,8 +231,7 @@ class QueueReview(LabModel):
         for row in self.rows:
             anchor = row.duplicate_of
             if anchor is None:
-                if row.disposition is not QueueDisposition.VETOED:
-                    kept[row.entry.proposal_id] = row
+                kept[row.entry.proposal_id] = row
                 continue
             head = kept.get(anchor)
             if head is None or head.entry.candidate.vector_hash != row.entry.candidate.vector_hash:
@@ -277,8 +276,16 @@ def _vetoed(entry: QueueEntry, vetoed: frozenset[str]) -> bool:
 
 
 def _duplicate_of(entry: QueueEntry, kept: dict[str, str]) -> str | None:
-    """The kept proposal of this entry's vector hash, if an earlier unvetoed entry holds it."""
+    """The kept proposal of this entry's vector hash, if an earlier entry anchored it."""
     return kept.get(entry.candidate.vector_hash)
+
+
+def _anchor(kept: dict[str, str], entry: QueueEntry, _disposition: QueueDisposition) -> None:
+    """The first entry of a vector (canonical order) anchors its dedupe whatever its own
+    disposition, a VETOED one included: the literal LE10 rule "an earlier entry has the same
+    vector_hash". A later entry of a vetoed vector is its DUPLICATE and is never released. The
+    disposition is passed so that a disposition-specific mutant has this same signature."""
+    kept.setdefault(entry.candidate.vector_hash, entry.proposal_id)
 
 
 def _pinned(entry: QueueEntry, pins: tuple[AdmissionScope, ...]) -> bool:
@@ -411,7 +418,6 @@ def review_queue(
         elif (anchor := _duplicate_of(entry, kept)) is not None:
             disposition = QueueDisposition.DUPLICATE
         else:
-            kept[entry.candidate.vector_hash] = entry.proposal_id
             held = _held(entry, direction, mode, controls)
             if held is not None:
                 disposition = held
@@ -420,6 +426,7 @@ def review_queue(
             else:
                 disposition = QueueDisposition.RELEASE
                 stepped |= _parameters(entry)
+        _anchor(kept, entry, disposition)
         decided.append((direction, entry, disposition, anchor))
     merged: dict[str, list[str]] = {}
     for _, entry, _, anchor in decided:

@@ -13,7 +13,7 @@ from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
 from heapq import heappop, heappush
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import TypeAdapter
 
@@ -41,6 +41,7 @@ from trader_domain.exec_machine import (
     EffectKind,
     LocalAction,
     LocalEvidence,
+    OrderEffect,
     OrderEvidence,
     OrderRecord,
     PendingOp,
@@ -314,26 +315,18 @@ def capture_protection_origin(
     return _capture_protection_origin(paper, writer, publication_id, event_ordinal)
 
 
-def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only after original journal predecessors are installed.
-    paper: PaperRepository,
+def _protection_observation_at(
     writer: WriterConnection,
-    publication_id: str,
+    event: OutboxEvent,
+    head_sequence: int,
     event_ordinal: int,
-) -> PaperProtectionOrigin:
-    paper._home(writer)
-    journal, current = paper._risk, paper._risk_publication
-    if journal is None or current is None or journal._risk_graph is None:
-        raise RepositoryConflictError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
-    debts = tuple(
-        debt
-        for debt in read_items(writer, journal.primary_effects_pending(writer, current))
-        if debt.publication_id == publication_id and debt.event_ordinal == event_ordinal
-    )
-    if len(debts) != 1 or not any(
-        effect.kind is EffectKind.PROTECT_FILL for effect in read_items(writer, debts[0].effects)
-    ):
-        raise RepositoryConflictError("PAPER_PROTECTION_ACTUAL_FILL_DEBT_REQUIRED")
-    event = journal._event(writer, publication_id)
+) -> tuple[dict[str, Any], DispatchRecord]:
+    """Historical observation DATA; neither pending status nor financial closure."""
+    writer.check_read_budget()
+    if event.kind != PAPER_RISK_EVENT_KIND:
+        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_OBSERVATION_EVENT_REQUIRED")
+    if type(head_sequence) is not int or event.sequence > head_sequence:
+        raise AuditIntegrityError("PAPER_PROTECTION_FUTURE_OBSERVATION_REFUSED")
     value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
     if value.plan_origin_json is None:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED")
@@ -341,10 +334,42 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
         value, loads_strict(value.plan_origin_json.encode("ascii"))
     )
     dispatch = DispatchRecord.from_body(loads_strict(observed["dispatch_json"].encode("ascii")))
-    if dispatch.key != debts[0].dispatch_key or observed["event_ordinal"] != event_ordinal:
+    effects = TypeAdapter(tuple[OrderEffect, ...]).validate_json(
+        observed["effects_json"], strict=True
+    )
+    if (
+        type(event_ordinal) is not int
+        or event_ordinal < 0
+        or observed["event_ordinal"] != event_ordinal
+        or not any(effect.kind is EffectKind.PROTECT_FILL for effect in read_items(writer, effects))
+    ):
         raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_COORDINATES_CHANGED")
+    writer.check_read_budget()
+    return observed, dispatch
+
+
+def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only after original journal predecessors are installed.
+    paper: PaperRepository,
+    writer: WriterConnection,
+    publication_id: str,
+    event_ordinal: int,
+    at: PaperRiskPublication,
+) -> PaperProtectionOrigin:
+    paper._home(writer)
+    journal, current = paper._risk, at
+    if (
+        journal is None
+        or current is not paper._risk_publication
+        or current is not journal._publication
+        or journal._risk_graph is None
+    ):
+        raise RepositoryConflictError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    event = journal._event(writer, publication_id)
+    observed, dispatch = _protection_observation_at(
+        writer, event, journal._event(writer, current.event_id).sequence, event_ordinal
+    )
     saved = paper._primary_observed_saved(writer, event.payload)
-    if saved is None or saved.sequence != debts[0].saved_sequence:
+    if saved is None or saved.sequence != observed["saved_sequence"]:
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SAVED_REQUIRED")
     body = dict(read_items(writer, current.machine.orders)).get(dispatch.key)
     if body is None:
@@ -452,6 +477,46 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
     )
 
 
+def _protection_pending_origin(
+    paper: PaperRepository, writer: WriterConnection, origin: PaperProtectionOrigin
+) -> bool:
+    """Actual replayed completion census; historical provenance alone is not admission."""
+    journal, current = paper._risk, paper._risk_publication
+    if journal is None or current is None or origin.current_publication_id != current.event_id:
+        raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_PUBLICATION_REQUIRED")
+    matches = tuple(
+        debt
+        for debt in read_items(writer, journal.primary_effects_pending(writer, current))
+        if debt.publication_id == origin.publication_id
+        and debt.event_ordinal == origin.event_ordinal
+    )
+    if not matches:
+        return False
+    if (
+        len(matches) != 1
+        or matches[0].dispatch_key != origin.dispatch.key
+        or matches[0].saved_sequence != origin.saved.sequence
+        or not any(
+            effect.kind is EffectKind.PROTECT_FILL
+            for effect in read_items(writer, matches[0].effects)
+        )
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_PENDING_OBLIGATION_CHANGED")
+    return True
+
+
+def _capture_protection_origin(
+    paper: PaperRepository, writer: WriterConnection, publication_id: str, event_ordinal: int
+) -> PaperProtectionOrigin:
+    current = paper._risk_publication
+    if current is None:
+        raise RepositoryConflictError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    origin = _protection_origin_at(paper, writer, publication_id, event_ordinal, current)
+    if not _protection_pending_origin(paper, writer, origin):
+        raise RepositoryConflictError("PAPER_PROTECTION_ACTUAL_FILL_DEBT_REQUIRED")
+    return origin
+
+
 def check_checkpoint(paper: PaperRepository, writer: WriterConnection, payload: object) -> None:
     """Replay joins the stored image to its actual original fill/plan window."""
     fields = {
@@ -480,11 +545,15 @@ def check_checkpoint(paper: PaperRepository, writer: WriterConnection, payload: 
         )
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_CLOSED_CHECKPOINT_REQUIRED")
-    origin = _capture_protection_origin(
+    current = paper._risk_publication
+    if current is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    origin = _protection_origin_at(
         paper,
         writer,
         payload["primary_publication_id"],
         payload["event_ordinal"],
+        current,
     )
     raw = payload["cover_json"].encode("ascii")
     image = loads_strict(raw)
@@ -810,9 +879,14 @@ def checkpoint_completion_candidate(
     ordinal = checkpoint.payload["event_ordinal"]
     if type(ordinal) is not int:
         raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_COORDINATES_CHANGED")
-    origin = _capture_protection_origin(
-        paper, writer, _checkpoint_text(checkpoint, "primary_publication_id"), ordinal
+    current = paper._risk_publication
+    if current is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    origin = _protection_origin_at(
+        paper, writer, _checkpoint_text(checkpoint, "primary_publication_id"), ordinal, current
     )
+    if not _protection_pending_origin(paper, writer, origin):
+        return None
     return ProtectionCheckpointClosure(
         origin,
         checkpoint.event_id,
@@ -921,8 +995,11 @@ def capture_delivery_protection_origin(
     ordinal = checkpoint.payload["event_ordinal"]
     if type(ordinal) is not int:
         raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_COORDINATES_CHANGED")
-    origin = _capture_protection_origin(
-        paper, writer, _checkpoint_text(checkpoint, "primary_publication_id"), ordinal
+    current = paper._risk_publication
+    if current is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    origin = _protection_origin_at(
+        paper, writer, _checkpoint_text(checkpoint, "primary_publication_id"), ordinal, current
     )
     if (
         origin.trade_id != record.trade_id
@@ -1105,8 +1182,11 @@ def publish_checkpoint(
     with writer.read_budget(budget):
         paper._sync(writer, paper._financial_scopes)
         check_checkpoint(paper, writer, payload)
-        origin = _capture_protection_origin(
-            paper, writer, payload["primary_publication_id"], payload["event_ordinal"]
+        current = paper._risk_publication
+        if current is None:
+            raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+        origin = _protection_origin_at(
+            paper, writer, payload["primary_publication_id"], payload["event_ordinal"], current
         )
         previous = latest_checkpoint(paper, writer, origin)
         if payload["previous_cover_sha256"] != (None if previous is None else previous[0]):
@@ -1171,8 +1251,11 @@ def consume_checkpoint(
 def check_system_origin(paper: PaperRepository, writer: WriterConnection, text: str) -> None:
     """Every SYSTEM FULL and replay re-joins its real original PRIMARY debt."""
     data = protection_journal_data(text)
-    origin = _capture_protection_origin(
-        paper, writer, data.primary_publication_id, data.event_ordinal
+    current = paper._risk_publication
+    if current is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
+    origin = _protection_origin_at(
+        paper, writer, data.primary_publication_id, data.event_ordinal, current
     )
     if data.plan_json != origin.plan_json or data.boot_id != origin.original_boot_id:
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SYSTEM_PARENT_CHANGED")

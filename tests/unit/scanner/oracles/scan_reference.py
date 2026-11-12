@@ -701,6 +701,16 @@ def _context_reading(run: list[RefKline]) -> dict[str, object]:
     }
 
 
+def _run_state(table: dict[int, list[RefKline]], run: list[RefKline], needed: int) -> str:
+    """OK with ``needed`` clean bars; else INSUFFICIENT when the clean run reaches the oldest bar of
+    the table (warm-up), UNKNOWN otherwise."""
+    if len(run) >= needed:
+        return "OK"
+    if run and min(table) == run[0].open_ms:
+        return "INSUFFICIENT"
+    return "UNKNOWN"
+
+
 def _major_reference(
     htf_bars: Sequence[RefKline], timeframe: str, evaluated_open_ms: int, symbol: str | None
 ) -> dict[str, object]:
@@ -719,9 +729,8 @@ def _major_reference(
     if run and run[-1].series[0] != symbol:
         run = []
     reading["clean_bars"] = len(run)
+    reading["state"] = _run_state(table, run, MAJOR_CLEAN)
     if len(run) < MAJOR_CLEAN:
-        if run and min(table) == run[0].open_ms:
-            reading["state"] = "INSUFFICIENT"
         return reading
     closes = [bar.close for bar in run[-MAJOR_WINDOW:]]
     level = _ema_at(closes, 50, len(closes) - 1)
@@ -732,7 +741,7 @@ def _major_reference(
         trend = "MAJ_UP"
     elif before > level > close:
         trend = "MAJ_DN"
-    reading.update(state="OK", close=close, ema50=level, ema50_before=before, trend=trend)
+    reading.update(close=close, ema50=level, ema50_before=before, trend=trend)
     return reading
 
 
@@ -752,11 +761,7 @@ def reference_bar_context(
     anchor = run[-1].series[0] if run else None
     major = _major_reference(htf_bars, timeframe, evaluated_open_ms, anchor)
     result.update({f"major_{key}": value for key, value in major.items()})
+    result["state"] = _run_state(table, run, CONTEXT_CLEAN)
     if len(run) >= CONTEXT_CLEAN:
-        result["state"] = "OK"
         result.update(_context_reading(run))
-    elif run and min(table) == run[0].open_ms:
-        result["state"] = "INSUFFICIENT"
-    else:
-        result["state"] = "UNKNOWN"
     return result

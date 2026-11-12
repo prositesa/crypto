@@ -1553,3 +1553,5 @@ call. An AST parse cannot qualify an integration ABI. Generate leased-file shado
 hunks from the exact Git base and type-check the complete proposed graph before
 calling it importable or dispatching any runtime; preserve prep errors and mark
 incomplete source WIP while required fields/operations are absent.
+
+A protection adapter must implement the actual declared read protocol with typed forwarding to original Source-owned operations; do not cast a partial adapter into a complete protocol. Use the existing service input owner for wiring, never a guessed chain of incidental attributes. When a new defining module has a cold import cycle, defer only its zero-argument EOF declaration until original parent ports exist, pin its resolver closures at the original consumer, and add real separate-process cold-import order controls before qualification. Static-only approval never replaces those runtime controls.

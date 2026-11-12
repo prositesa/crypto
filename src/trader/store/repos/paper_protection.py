@@ -25,24 +25,31 @@ from trader.store.repos.paper_risk import (
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord, note_payload
-from trader_domain.exec_machine import EffectKind, LocalAction, LocalEvidence, OrderEvidence, OrderRecord, TradeRecord
+from trader_domain.exec_machine import (
+    EffectKind,
+    LocalAction,
+    LocalEvidence,
+    OrderEvidence,
+    OrderRecord,
+    TradeRecord,
+)
 from trader_domain.exec_plan import PlanFacts
+from trader_domain.paper_financial import encode_financial
+from trader_domain.paper_ports import encode_transition
+from trader_domain.paper_protection import protection_journal_data
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE, RiskBook
 from trader_domain.risk_verdict import ApprovedOrderIntent
-from trader_domain.paper_protection import protection_journal_data
-from trader_domain.paper_financial import encode_financial
-from trader_domain.paper_ports import encode_transition
 from trader_domain.venue_models import CancelRequest, OrderRequest, VenueFill
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
-    from trader.store.repos.paper import PaperRepository
-    from trader_domain.paper_ports import PaperSaved
     from trader.store.repos.events import OutboxEvent
+    from trader.store.repos.paper import PaperRepository
+    from trader.store.repos.paper_risk import PaperRiskPublication
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.paper_financial import PaperFinancialCut
-    from trader.store.repos.paper_risk import PaperRiskPublication
+    from trader_domain.paper_ports import PaperSaved
 
 PROTECTION_CHECKPOINT_KIND = "PAPER_PROTECTION_CHECKPOINT_V1"
 
@@ -64,7 +71,8 @@ class NativePaperProtectionCensus:
 
 
 def read_protection_census(
-    paper: PaperRepository, writer: WriterConnection,
+    paper: PaperRepository,
+    writer: WriterConnection,
 ) -> NativePaperProtectionCensus:
     """Capture on the original committed Writer; FULL rechecks the entire DATA."""
     paper._verify_native_owner()
@@ -75,10 +83,12 @@ def read_protection_census(
 
 
 def recheck_protection_census(
-    paper: PaperRepository, writer: WriterConnection,
+    paper: PaperRepository,
+    writer: WriterConnection,
 ) -> NativePaperProtectionCensus:
     """Same Writer census usable immediately before FULL, without a new reader."""
     paper._verify_native_owner()
+    protection_cover_kind(paper)
     paper._home(writer)
     if not paper.owner.audit_connection_is_owned(writer):
         raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_WRITER_REQUIRED")
@@ -92,9 +102,11 @@ def recheck_protection_census(
     )
     states = dict(current.machine.dispatch_states)
     unresolved = tuple(
-        key for key, body in current.machine.dispatches
+        key
+        for key, body in current.machine.dispatches
         if key.purpose not in {DispatchPurpose.PRIMARY, DispatchPurpose.SETTING_LEVERAGE}
-        and DispatchRecord.from_body(loads_strict(body.encode("ascii"))).scope.book is RiskBook.PAPER
+        and DispatchRecord.from_body(loads_strict(body.encode("ascii"))).scope.book
+        is RiskBook.PAPER
         and states.get(key) not in {"NOT_SENT", "OUTCOME"}
     )
     rows = writer.query(
@@ -121,7 +133,10 @@ def recheck_protection_census(
             raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_CHAIN_REQUIRED")
         covers[trade_id] = (trade_id, digest, raw)
     return NativePaperProtectionCensus(
-        current.event_id, tuple(covers[key] for key in sorted(covers)), pending, unresolved,
+        current.event_id,
+        tuple(covers[key] for key in sorted(covers)),
+        pending,
+        unresolved,
     )
 
 
@@ -146,7 +161,27 @@ class PaperProtectionOrigin:
     plan_json: str
 
 
-def capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Keep same-Writer ancestry/census and complete-fill joins together.
+def protection_cover_kind(paper: PaperRepository) -> type[object]:
+    """Use the already authenticated Source declaration for its original DATA kind."""
+    from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS  # noqa: PLC0415 -- Fixed original declaration, no supplied Source callback.
+
+    operation, code, namespace = _NATIVE_PAPER_ECONOMIC_ACCESS
+    if (
+        operation.__code__ is not code
+        or operation.__globals__ is not namespace
+        or namespace.get("_native_paper_economic_access") is not operation
+    ):
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_SOURCE_ACCESS_REQUIRED")
+    source, methods = operation(paper)
+    if source is None:
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
+    kind = methods["protection_cover_kind"](source)
+    if type(kind) is not type:
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COVER_TYPE_REQUIRED")
+    return kind
+
+
+def capture_protection_origin(
     paper: PaperRepository,
     writer: WriterConnection,
     publication_id: str,
@@ -168,7 +203,10 @@ def capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Keep same-Writ
 
 
 def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only after original journal predecessors are installed.
-    paper: PaperRepository, writer: WriterConnection, publication_id: str, event_ordinal: int,
+    paper: PaperRepository,
+    writer: WriterConnection,
+    publication_id: str,
+    event_ordinal: int,
 ) -> PaperProtectionOrigin:
     paper._home(writer)
     journal, current = paper._risk, paper._risk_publication
@@ -304,23 +342,44 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
 def check_checkpoint(paper: PaperRepository, writer: WriterConnection, payload: object) -> None:
     """Replay joins the stored image to its actual original fill/plan window."""
     fields = {
-        "format", "primary_publication_id", "event_ordinal", "source_publication_id",
-        "trade_id", "boot_id", "cover_json", "cover_sha256", "previous_cover_sha256",
+        "format",
+        "primary_publication_id",
+        "event_ordinal",
+        "source_publication_id",
+        "trade_id",
+        "boot_id",
+        "cover_json",
+        "cover_sha256",
+        "previous_cover_sha256",
     }
     if (
-        type(payload) is not dict or set(payload) != fields
+        type(payload) is not dict
+        or set(payload) != fields
         or payload["format"] != "trader.native-paper-protection-checkpoint.v1"
         or type(payload["event_ordinal"]) is not int
-        or any(type(payload[key]) is not str for key in fields - {"event_ordinal", "previous_cover_sha256"})
-        or (payload["previous_cover_sha256"] is not None and type(payload["previous_cover_sha256"]) is not str)
+        or any(
+            type(payload[key]) is not str
+            for key in fields - {"event_ordinal", "previous_cover_sha256"}
+        )
+        or (
+            payload["previous_cover_sha256"] is not None
+            and type(payload["previous_cover_sha256"]) is not str
+        )
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_CLOSED_CHECKPOINT_REQUIRED")
     origin = _capture_protection_origin(
-        paper, writer, payload["primary_publication_id"], payload["event_ordinal"],
+        paper,
+        writer,
+        payload["primary_publication_id"],
+        payload["event_ordinal"],
     )
     raw = payload["cover_json"].encode("ascii")
     image = loads_strict(raw)
-    if type(image) is not dict or canonical_bytes(image) != raw or sha256(raw).hexdigest() != payload["cover_sha256"]:
+    if (
+        type(image) is not dict
+        or canonical_bytes(image) != raw
+        or sha256(raw).hexdigest() != payload["cover_sha256"]
+    ):
         raise AuditIntegrityError("PAPER_PROTECTION_CANONICAL_CHECKPOINT_REQUIRED")
     trade = TypeAdapter(TradeRecord).validate_json(canonical_bytes(image["trade"]), strict=True)
     binding = image["binding"]
@@ -330,10 +389,12 @@ def check_checkpoint(paper: PaperRepository, writer: WriterConnection, payload: 
     interval = origin.facts.protection_deadline_mono_ns - origin.facts.now_mono_ns
     expected_deadline = origin.first_fill_mono_ns + interval
     if (
-        interval <= 0 or payload["trade_id"] != origin.trade_id
+        interval <= 0
+        or payload["trade_id"] != origin.trade_id
         or payload["source_publication_id"] != origin.current_publication_id
         or payload["boot_id"] != origin.original_boot_id
-        or trade.trade_id != origin.trade_id or initial.trade_id != origin.trade_id
+        or trade.trade_id != origin.trade_id
+        or initial.trade_id != origin.trade_id
         or trade.entry_client_ids != (origin.order.client_id,)
         or initial.entry_client_ids != trade.entry_client_ids
         or trade.first_fill_mono_ns != origin.first_fill_mono_ns
@@ -342,15 +403,19 @@ def check_checkpoint(paper: PaperRepository, writer: WriterConnection, payload: 
         or initial.protection_deadline_mono_ns != expected_deadline
         or image["deadline_mono_ns"] != expected_deadline
         or trade.filled_quantity != origin.order.cumulative_quantity
-        or trade.stop != origin.approval.stop or initial.stop != origin.approval.stop
+        or trade.stop != origin.approval.stop
+        or initial.stop != origin.approval.stop
         or binding["intent_id"] != origin.dispatch.key.intent_id
-        or canonical_bytes(image["fills"]) != canonical_bytes(loads_strict(TypeAdapter(tuple[VenueFill, ...]).dump_json(origin.fills)))
+        or canonical_bytes(image["fills"])
+        != canonical_bytes(loads_strict(TypeAdapter(tuple[VenueFill, ...]).dump_json(origin.fills)))
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_FILL_CHECKPOINT_CHANGED")
 
 
 def latest_checkpoint(
-    paper: PaperRepository, writer: WriterConnection, origin: PaperProtectionOrigin,
+    paper: PaperRepository,
+    writer: WriterConnection,
+    origin: PaperProtectionOrigin,
 ) -> tuple[str, bytes] | None:
     """Verified latest image; a stored status is not an effect ACK."""
     paper._home(writer)
@@ -383,7 +448,9 @@ def latest_checkpoint(
 
 
 def publish_checkpoint(
-    paper: PaperRepository, writer: WriterConnection, captured: object,
+    paper: PaperRepository,
+    writer: WriterConnection,
+    captured: object,
 ) -> str:
     """Actual audited FULL from the fixed Source's retained checkpoint capture."""
     from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL  # noqa: PLC0415 -- Original defining completion precedes callback lookup.
@@ -397,7 +464,9 @@ def publish_checkpoint(
     payload = check(source, captured, writer)
     paper._sync(writer, paper._financial_scopes)
     check_checkpoint(paper, writer, payload)
-    origin = _capture_protection_origin(paper, writer, payload["primary_publication_id"], payload["event_ordinal"])
+    origin = _capture_protection_origin(
+        paper, writer, payload["primary_publication_id"], payload["event_ordinal"]
+    )
     previous = latest_checkpoint(paper, writer, origin)
     if payload["previous_cover_sha256"] != (None if previous is None else previous[0]):
         raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CURRENT_PREDECESSOR_CHANGED")
@@ -407,9 +476,13 @@ def publish_checkpoint(
             raise RepositoryConflictError("PAPER_PROTECTION_CHECKPOINT_CAPTURE_CHANGED")
         context = AuditContext("SYSTEM", "paper.protection.checkpoint", RiskBook.PAPER)
         audit = AuditLog(writer, paper.owner.clock).append_pending(
-            PROTECTION_CHECKPOINT_KIND, payload, context,
+            PROTECTION_CHECKPOINT_KIND,
+            payload,
+            context,
         )
-        outbox_pending(writer, paper.owner.clock, context, PROTECTION_CHECKPOINT_KIND, payload, audit.sequence)
+        outbox_pending(
+            writer, paper.owner.clock, context, PROTECTION_CHECKPOINT_KIND, payload, audit.sequence
+        )
     paper._trust = None
     paper._sync(writer, paper._financial_scopes)
     # Actual caller joins the original return and a subsequent physical barrier.
@@ -419,17 +492,26 @@ def publish_checkpoint(
     return digest
 
 
-def consume_checkpoint(paper: PaperRepository, writer: WriterConnection, event: OutboxEvent) -> None:
+def consume_checkpoint(
+    paper: PaperRepository, writer: WriterConnection, event: OutboxEvent
+) -> None:
     journal = paper._risk
-    if journal is None or event.kind != PROTECTION_CHECKPOINT_KIND or journal._event(writer, event.event_id) != event:
+    if (
+        journal is None
+        or event.kind != PROTECTION_CHECKPOINT_KIND
+        or journal._event(writer, event.event_id) != event
+    ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_EVENT_REQUIRED")
     if AuditLog(writer, paper.owner.clock).payload(event.audit_sequence) != event.payload:
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_AUDIT_CHANGED")
     check_checkpoint(paper, writer, event.payload)
+    trade_id = event.payload["trade_id"]
+    if type(trade_id) is not str:
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_TRADE_REQUIRED")
     rows = writer.query(
         "SELECT payload_json FROM event_outbox WHERE kind=? AND seq<? AND "
         "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
-        (PROTECTION_CHECKPOINT_KIND, event.sequence, event.payload["trade_id"]),
+        (PROTECTION_CHECKPOINT_KIND, event.sequence, trade_id),
     )
     previous = None
     if rows:
@@ -446,28 +528,41 @@ def consume_checkpoint(paper: PaperRepository, writer: WriterConnection, event: 
 def check_system_origin(paper: PaperRepository, writer: WriterConnection, text: str) -> None:
     """Every SYSTEM FULL and replay re-joins its real original PRIMARY debt."""
     data = protection_journal_data(text)
-    origin = _capture_protection_origin(paper, writer, data.primary_publication_id, data.event_ordinal)
+    origin = _capture_protection_origin(
+        paper, writer, data.primary_publication_id, data.event_ordinal
+    )
     if data.plan_json != origin.plan_json or data.boot_id != origin.original_boot_id:
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SYSTEM_PARENT_CHANGED")
-    check_checkpoint(paper, writer, {
-        "format": "trader.native-paper-protection-checkpoint.v1",
-        "primary_publication_id": origin.publication_id,
-        "event_ordinal": origin.event_ordinal,
-        "source_publication_id": origin.current_publication_id,
-        "trade_id": origin.trade_id,
-        "boot_id": origin.original_boot_id,
-        "cover_json": data.cover_json,
-        "cover_sha256": sha256(data.cover_json.encode("ascii")).hexdigest(),
-        "previous_cover_sha256": None,
-    })
+    check_checkpoint(
+        paper,
+        writer,
+        {
+            "format": "trader.native-paper-protection-checkpoint.v1",
+            "primary_publication_id": origin.publication_id,
+            "event_ordinal": origin.event_ordinal,
+            "source_publication_id": origin.current_publication_id,
+            "trade_id": origin.trade_id,
+            "boot_id": origin.original_boot_id,
+            "cover_json": data.cover_json,
+            "cover_sha256": sha256(data.cover_json.encode("ascii")).hexdigest(),
+            "previous_cover_sha256": None,
+        },
+    )
     if data.outcome_json is not None:
         outcome = loads_strict(data.outcome_json.encode("ascii"))
         fields = {
-            "format", "transition_event_id", "transition_audit_sequence", "transition_sha256",
-            "publication_id", "reply_kind", "reply_json", "observed_result_json",
+            "format",
+            "transition_event_id",
+            "transition_audit_sequence",
+            "transition_sha256",
+            "publication_id",
+            "reply_kind",
+            "reply_json",
+            "observed_result_json",
         }
         if (
-            type(outcome) is not dict or set(outcome) != fields
+            type(outcome) is not dict
+            or set(outcome) != fields
             or outcome["format"] != "trader.native-paper-protection-outcome.v1"
             or canonical_bytes(outcome) != data.outcome_json.encode("ascii")
             or type(outcome["transition_audit_sequence"]) is not int
@@ -478,7 +573,8 @@ def check_system_origin(paper: PaperRepository, writer: WriterConnection, text: 
             paper._saved_at(writer, chain, index)
             for chain in paper._chains.values()
             for index, revision in enumerate(chain.revisions)
-            if chain.scope == data.record.scope and revision.event_id == outcome["transition_event_id"]
+            if chain.scope == data.record.scope
+            and revision.event_id == outcome["transition_event_id"]
         )
         if len(matches) != 1 or paper._risk is None:
             raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SAVED_ANCESTRY_REQUIRED")
@@ -486,21 +582,33 @@ def check_system_origin(paper: PaperRepository, writer: WriterConnection, text: 
         publication = paper._risk._event(writer, outcome["publication_id"])
         published = PaperRiskEvent.from_bytes(canonical_bytes(publication.payload))
         expected_operation = (
-            "SUBMIT_ALGO" if data.record.key.purpose is DispatchPurpose.PROTECT_STOP
-            else "CANCEL_ALGO" if isinstance(data.request, CancelRequest) and data.request.store.value == "ALGO"
-            else "CANCEL_ORDER" if data.record.key.purpose in {DispatchPurpose.CLEANUP, DispatchPurpose.CANCEL_ENTRY}
+            "SUBMIT_ALGO"
+            if data.record.key.purpose is DispatchPurpose.PROTECT_STOP
+            else "CANCEL_ALGO"
+            if isinstance(data.request, CancelRequest) and data.request.store.value == "ALGO"
+            else "CANCEL_ORDER"
+            if data.record.key.purpose in {DispatchPurpose.CLEANUP, DispatchPurpose.CANCEL_ENTRY}
             else "SUBMIT_ORDER"
         )
         if (
             saved.audit_sequence != outcome["transition_audit_sequence"]
-            or sha256(encode_transition(saved.transition)).hexdigest() != outcome["transition_sha256"]
+            or sha256(encode_transition(saved.transition)).hexdigest()
+            != outcome["transition_sha256"]
             or saved.transition.reply_kind != outcome["reply_kind"]
             or saved.transition.reply_json != outcome["reply_json"]
             or saved.transition.operation != expected_operation
-            or saved.transition.operation_id != sha256(canonical_bytes((
-                "PAPER_DISPATCH_V1", data.record.key.intent_id, data.record.key.purpose.value,
-                data.record.key.attempt, data.record.key.slice,
-            ))).hexdigest()
+            or saved.transition.operation_id
+            != sha256(
+                canonical_bytes(
+                    (
+                        "PAPER_DISPATCH_V1",
+                        data.record.key.intent_id,
+                        data.record.key.purpose.value,
+                        data.record.key.attempt,
+                        data.record.key.slice,
+                    )
+                )
+            ).hexdigest()
             or published.economic_event_id != saved.event_id
             or published.economic_audit_sequence != saved.audit_sequence
         ):
@@ -513,46 +621,78 @@ def validate_protection_event(value: PaperRiskEvent) -> None:
         raise ValueError("PAPER_PROTECTION_ORIGINAL_EVENT_ORIGIN_REQUIRED")
     data = protection_journal_data(value.plan_origin_json)
     if (
-        value.operation != "JOURNAL" or value.risk_codec != "UNCHANGED"
-        or value.risk_json is not None or value.risk_payload_sha256 is not None
-        or value.risk_audit_sequences or value.effects
+        value.operation != "JOURNAL"
+        or value.risk_codec != "UNCHANGED"
+        or value.risk_json is not None
+        or value.risk_payload_sha256 is not None
+        or value.risk_audit_sequences
+        or value.effects
         or value.dispatch_json != canonical_bytes(data.record.body()).decode("ascii")
-        or value.order_json is not None or value.order_previous_sha256 is not None
+        or value.order_json is not None
+        or value.order_previous_sha256 is not None
     ):
         raise ValueError("PAPER_PROTECTION_CANNOT_BORROW_PRIMARY_OR_RISK_CHANGE")
-    evidence = None if value.order_evidence_json is None else TypeAdapter(LocalEvidence).validate_json(value.order_evidence_json, strict=True)
+    evidence = (
+        None
+        if value.order_evidence_json is None
+        else TypeAdapter(LocalEvidence).validate_json(value.order_evidence_json, strict=True)
+    )
     if (
         (data.phase in {"TX1", "PROTECTION_OUTCOME"} and evidence is not None)
-        or (data.phase == "TX2" and (evidence is None or evidence.action is not LocalAction.TX2_COMMITTED))
-        or (data.phase == "O2" and (evidence is None or evidence.action not in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}))
+        or (
+            data.phase == "TX2"
+            and (evidence is None or evidence.action is not LocalAction.TX2_COMMITTED)
+        )
+        or (
+            data.phase == "O2"
+            and (
+                evidence is None
+                or evidence.action not in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}
+            )
+        )
     ):
         raise ValueError("PAPER_PROTECTION_ORIGINAL_LOCAL_PHASE_REQUIRED")
 
 
 def protection_journal_value(
-    current: PaperRiskPublication, cut: PaperFinancialCut, record: DispatchRecord,
-    evidence: LocalEvidence | None, *, origin_json: str,
+    current: PaperRiskPublication,
+    cut: PaperFinancialCut,
+    record: DispatchRecord,
+    evidence: LocalEvidence | None,
+    *,
+    origin_json: str,
 ) -> PaperRiskEvent:
     """Distinct reducing journal calculation, original publisher owns FULL."""
     data = protection_journal_data(origin_json)
     if data.record != record:
         raise RepositoryConflictError("PAPER_PROTECTION_EXACT_SYSTEM_RECORD_REQUIRED")
     old = dict(current.machine.dispatches).get(record.key)
-    if dict(current.machine.orders).get(record.key) is not None or (evidence is not None and old is None):
+    if dict(current.machine.orders).get(record.key) is not None or (
+        evidence is not None and old is None
+    ):
         raise RepositoryConflictError("PAPER_PROTECTION_CANNOT_BORROW_PRIMARY_ORDER")
     note = None if evidence is None else loads_strict(note_payload(record.key, evidence))
     if note is not None and type(note) is not dict:
         raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_LOCAL_NOTE_REQUIRED")
     return PaperRiskEvent(
-        format="trader.paper-risk-publication.v2", operation="JOURNAL",
-        parent_publication_id=current.event_id, policy_sha256=cut.policy_sha256,
+        format="trader.paper-risk-publication.v2",
+        operation="JOURNAL",
+        parent_publication_id=current.event_id,
+        policy_sha256=cut.policy_sha256,
         economic_event_id=current.value.economic_event_id,
         economic_audit_sequence=current.value.economic_audit_sequence,
         economic_cut_sha256=sha256(encode_financial(cut)).hexdigest(),
-        risk_codec="UNCHANGED", risk_json=None, risk_payload_sha256=None,
-        risk_audit_sequences=(), dispatch_previous_sha256=None if old is None else sha256(old.encode("ascii")).hexdigest(),
-        dispatch_json=canonical_bytes(record.body()).decode("ascii"), effects={},
-        order_previous_sha256=None, order_json=None,
-        order_evidence_json=None if note is None else canonical_bytes(note["evidence"]).decode("ascii"),
+        risk_codec="UNCHANGED",
+        risk_json=None,
+        risk_payload_sha256=None,
+        risk_audit_sequences=(),
+        dispatch_previous_sha256=None if old is None else sha256(old.encode("ascii")).hexdigest(),
+        dispatch_json=canonical_bytes(record.body()).decode("ascii"),
+        effects={},
+        order_previous_sha256=None,
+        order_json=None,
+        order_evidence_json=None
+        if note is None
+        else canonical_bytes(note["evidence"]).decode("ascii"),
         plan_origin_json=origin_json,
     )

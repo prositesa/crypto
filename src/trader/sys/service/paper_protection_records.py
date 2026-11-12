@@ -8,7 +8,6 @@ venue result, or acknowledges a pending PRIMARY effect.
 from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Concrete same-Source native actor and actual retained Work.
-
 import asyncio
 import weakref
 from dataclasses import dataclass, field, replace
@@ -18,24 +17,29 @@ from typing import TYPE_CHECKING, Never, cast
 
 from pydantic import TypeAdapter
 
-from trader.execution.protection import Cover, TradeBinding, system_envelope
+from trader.config.keys import EXEC_REPORT_WAIT_MS
 from trader.execution.dispatch import AcceptanceBounds, send_window
+from trader.execution.protection import Cover, TradeBinding, system_envelope
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import (
+    _JOURNAL_ISSUER_CHECK,
+    _JOURNAL_ISSUER_CLASS,
+    _NATIVE_PAPER_ECONOMIC_ACCESS,
+    NativePaperRiskRepository,
     NativePaperSystemPhase,
+    _journal_issuer_definition,
     _journal_repository_definition,
     native_paper_system_input_type,
 )
 from trader.risk.paper_prepared import _runtime_capture, _runtime_storage, _surface
 from trader.risk.paper_protection import complete_protection_actor
-from trader.config.keys import EXEC_REPORT_WAIT_MS
 from trader.store.repos.paper_protection import PaperProtectionOrigin
 from trader.sys.service.paper_plans import _ENGINE, _original
 from trader_domain.binance_write import build_write_request, frame_sha256
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_machine import (
     LocalAction,
     LocalEvidence,
@@ -59,21 +63,31 @@ from trader_domain.venue_write_binding import WriteOperation
 if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader.execution.protection import ProtectionDesk
-    from trader.sys.service.paper_protection_source import _ProtectionStage
-    from trader_domain.exec_machine import OrderEvidence
     from trader.risk.native_paper import (
         NativePaperMachineSnapshot,
-        NativePaperRiskRepository,
         _NativePaperSystemInput,
     )
     from trader.risk.paper_prepared import _RuntimeMetadata
+    from trader.sys.service.paper_protection_source import _ProtectionStage
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock import Clock
     from trader_domain.exec_ids import DispatchKey
+    from trader_domain.exec_machine import OrderEvidence
     from trader_domain.venue_models import VenueFill
 
 
 _COVER = TypeAdapter(Cover)
+_COVER_SURFACE = _surface(Cover)
+
+
+def protection_cover_type() -> type[Cover]:
+    """Original codec kind DATA, through the fixed protection actor declaration."""
+    from trader.execution import protection  # noqa: PLC0415 -- Validate the defining alias before returning a kind.
+
+    _COVER_SURFACE.check()
+    if Cover is not _COVER_SURFACE.cls or protection.Cover is not Cover:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_COVER_KIND_CHANGED")
+    return Cover
 
 
 def initial_binding(
@@ -140,8 +154,8 @@ def initial_binding(
 
 def cover_bytes(cover: Cover) -> bytes:
     """Encode every original cover field and require the exact typed round trip."""
-    if type(cover) is not Cover:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_COVER_REQUIRED")
+    if type(cover) is not protection_cover_type():
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_COVER_KIND_REQUIRED")
     raw = canonical_bytes(loads_strict(_COVER.dump_json(cover)))
     copied = _COVER.validate_json(raw, strict=True)
     if canonical_bytes(loads_strict(_COVER.dump_json(copied))) != raw:
@@ -155,6 +169,7 @@ def decode_cover(
     """Replay original protection DATA without issuing a new verification window."""
     if type(raw) is not bytes:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_IMAGE_REQUIRED")
+    protection_cover_type()
     cover = _COVER.validate_json(raw, strict=True)
     if cover_bytes(cover) != raw:
         raise InvalidCommit("PAPER_PROTECTION_CANONICAL_IMAGE_REQUIRED")
@@ -337,6 +352,8 @@ class NativePaperProtectionRecords:
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ACTOR_CONSTRUCTION_REQUIRED")
         storage = _runtime_storage(_NATIVE_PAPER_PREPARATION_METADATA, runtime)
         repository = storage.get("repository")
+        if type(repository) is not NativePaperRiskRepository:
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_REPOSITORY_REQUIRED")
         _journal_repository_definition(repository)
         original, metadata, storage, clock, _wait, pins, _publisher, _configuration = (
             _runtime_capture(repository)
@@ -353,8 +370,7 @@ class NativePaperProtectionRecords:
         if (
             owner.state.engine is not None
             or any(
-                value is not self
-                for value in (engine._journal, engine._orders, engine._settlement)
+                value is not self for value in (engine._journal, engine._orders, engine._settlement)
             )
             or engine._clock is not owner.clock
             or engine._machine_port is not None
@@ -437,9 +453,8 @@ class NativePaperProtectionRecords:
         return owner.state.ledger
 
     async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
-        from trader.sys.service.paper_protection_source import checkpoint_protection  # noqa: PLC0415 -- Separate original Source's retained checkpoint.
-
-        await checkpoint_protection(self, desk, trade_id)
+        source, operation = _source_method(_owned(self), "checkpoint_protection_for")
+        await operation(source, self, desk, trade_id)
 
     async def record_outcome(self) -> None:
         owner = _owned(self)
@@ -547,10 +562,7 @@ def _engine(actor: NativePaperProtectionRecords, owner: _ProtectionOwner) -> Exe
         raise InvalidCommit("PAPER_PROTECTION_BOUND_ENGINE_REQUIRED")
     _original(engine, _ENGINE)
     if (
-        any(
-            value is not actor
-            for value in (engine._journal, engine._orders, engine._settlement)
-        )
+        any(value is not actor for value in (engine._journal, engine._orders, engine._settlement))
         or engine._clock is not owner.clock
         or engine._boot_id != owner.state.boot_id
         or engine._system is not owner.state.ledger
@@ -582,12 +594,43 @@ def _snapshot(actor: NativePaperProtectionRecords) -> NativePaperMachineSnapshot
     return _cleanup_owned(actor).repository.machine_snapshot()
 
 
-def _source_stage(actor: NativePaperProtectionRecords) -> _ProtectionStage:
-    from trader.sys.service.paper_protection_source import (  # noqa: PLC0415 -- Completed distinct Source helper, never a donated stage.
-        protection_stage,
-    )
+def _source_stage(
+    actor: NativePaperProtectionRecords, *, cleanup: bool = False
+) -> _ProtectionStage:
+    source, operation = _source_method(_retiring_owned(actor), "protection_stage_for")
+    return cast("_ProtectionStage", operation(source, actor, cleanup=cleanup))
 
-    return protection_stage(actor)
+
+def _source_method(owner: _ProtectionOwner, name: str) -> tuple[object, FunctionType]:
+    original, code, namespace = _NATIVE_PAPER_ECONOMIC_ACCESS
+    if (
+        type(original) is not FunctionType
+        or original.__code__ is not code
+        or original.__globals__ is not namespace
+        or namespace.get("_native_paper_economic_access") is not original
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_DEFINING_SOURCE_ACCESS_REQUIRED")
+    source, operations = original(owner.storage.get("_paper"))
+    operation = operations.get(name)
+    if source is not owner.storage.get("_open_source") or type(operation) is not FunctionType:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_METHOD_REQUIRED")
+    return source, operation
+
+
+def _corrected_sample(repository: NativePaperRiskRepository) -> int | None:
+    from trader.sys.service import paper_order_records  # noqa: PLC0415 -- Retain original defining corrected-clock census.
+
+    _journal_issuer_definition()
+    issuer = vars(paper_order_records).get("_NATIVE_PAPER_JOURNAL_ISSUER")
+    if type(issuer) is not _JOURNAL_ISSUER_CLASS:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CORRECTED_CLOCK_ISSUER_REQUIRED")
+    _JOURNAL_ISSUER_CHECK(issuer)
+    operation = next(
+        operation
+        for label, operation, _code, _globals in issuer.operations
+        if label == "_corrected_sample"
+    )
+    return cast("int | None", operation(repository))
 
 
 def _system_request(
@@ -596,14 +639,10 @@ def _system_request(
     phase: NativePaperSystemPhase,
     deadline_ns: int | None,
 ) -> _NativePaperSystemInput:
-    from trader.sys.service.paper_order_records import (  # noqa: PLC0415 -- Retain original defining corrected-clock census.
-        _corrected_sample,
-    )
-
-    owner = _owned(actor)
+    owner = _cleanup_owned(actor) if phase is NativePaperSystemPhase.O2 else _owned(actor)
     engine = _engine(actor, owner)
     task, lease = _task(actor, owner, engine)
-    stage = _source_stage(actor)
+    stage = _source_stage(actor, cleanup=phase is NativePaperSystemPhase.O2)
     if stage.request is None or stage.cover is None or task is not stage.caller:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PREPARED_REQUEST_REQUIRED")
     check_reducing_dispatch(record, stage.request, stage.origin)
@@ -683,6 +722,11 @@ def _system_capture_current(
 ) -> None:
     if type(captured) is not native_paper_system_input_type():
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CAPTURE_REQUIRED")
+    if any(
+        type(reference) is not weakref.ReferenceType
+        for reference in (captured.actor, captured.engine, captured.task)
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CAPTURE_REFERENCES_REQUIRED")
     actor, engine, task = captured.actor(), captured.engine(), captured.task()
     if type(actor) is not NativePaperProtectionRecords or engine is None or task is None:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CAPTURE_OWNERS_REQUIRED")
@@ -754,13 +798,12 @@ def _finish_system_capture(captured: _NativePaperSystemInput) -> None:
 
 
 def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
-    from trader.sys.service.paper_protection_source import outcome_payload  # noqa: PLC0415 -- Original source-owned physical result, never a supplied successful value.
-
     _system_capture_current(captured, caller=False, current=True)
     actor = captured.actor()
     if type(actor) is not NativePaperProtectionRecords:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_ACTOR_REQUIRED")
-    return outcome_payload(actor, captured.outcome)
+    source, operation = _source_method(_cleanup_owned(actor), "protection_outcome_payload")
+    return cast("str", operation(source, actor, captured.outcome))
 
 
 @dataclass(frozen=True, slots=True)
@@ -788,7 +831,10 @@ def _ledger_actor(ledger: _SystemLedger) -> NativePaperProtectionRecords:
     if type(ledger) is not _SystemLedger or type(ledger.actor) is not weakref.ReferenceType:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SYSTEM_LEDGER_REQUIRED")
     actor = ledger.actor()
-    if type(actor) is not NativePaperProtectionRecords or _retiring_owned(actor).state.ledger is not ledger:
+    if (
+        type(actor) is not NativePaperProtectionRecords
+        or _retiring_owned(actor).state.ledger is not ledger
+    ):
         raise InvalidCommit("PAPER_PROTECTION_ISSUED_SYSTEM_LEDGER_REQUIRED")
     return actor
 

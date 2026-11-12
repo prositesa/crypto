@@ -14,6 +14,13 @@ from the injected pack loader:
   missing pool is CANDIDATE_POOL_REQUIRED, a foreign one CANDIDATE_POOL_BINDING_REFUSED;
 * the data-quality verdict and the session of each symbol come from the cycle's original pack
   (``SymbolFacts.quality.verdict`` and ``SymbolFacts.session``);
+* LATE GATING: a cycle with no CANDIDATE/SKIP record of its own is refused
+  (CANDIDATE_LATE_GATING_REFUSED, nothing appended) when a cycle with a later boundary (the one
+  of its START) already has one. Gated after it, the earlier cycle would be counted by neither:
+  the later cycle's counters end at its own first record, and the earlier one leaves out every
+  later boundary, so together they could pass ``debate.max_per_day`` or ``debate.dedupe_s`` (the
+  plan's C8 discussion quota). A cycle that already has a record of its own is never refused by
+  this guard: its replay reads the journal only up to that record (the HISTORY CUT below);
 * the debate counters (``DebateCounters``) are derived from the journal at the cycle's exchange
   time, ``boundary_exch_ms``, over the CANDIDATE verdicts of the cycles whose boundary is
   earlier: ``started_today`` counts those of the same UTC day; ``last_side`` and
@@ -22,10 +29,12 @@ from the injected pack loader:
   own CANDIDATE/SKIP record, or from the whole journal while it has none (the HISTORY CUT). The
   first gating reads the whole journal and appends after it without an await, and the journal
   is append-only, so the first gating and every replay, a partial publish included, read the
-  same entries and a replay gives the same bytes. An earlier cycle gated late (its gating
-  refused, or cut off by a crash, and finished by ``recover``) still counts for every cycle
-  gated after it, even one that STARTED before that CANDIDATE was journaled; a CANDIDATE of a
-  later cycle gated first is left out, never refused;
+  same CANDIDATE records (the journal itself may insert its CHECKPOINT and DAY_ANCHOR before the
+  first record at a UTC day change, never a CANDIDATE) and a replay gives the same bytes. The
+  CANDIDATEs an earlier cycle journals late (gated by ``recover`` before any later cycle, or the
+  rest of a partial publish cut off by a crash) count for every cycle whose first record follows
+  them, even one that STARTED before they were journaled, and never move the replay of a cycle
+  whose first record precedes them;
 * ``brain_ensemble.candidate_gate`` judges each pool with the injected ``EnsemblePolicy``
   (``min_edge``, ``debate_max_per_day``, ``debate_dedupe_s``; nothing is read from a
   configuration) in content order: ``START.symbols`` (sorted), then the horizons ascending.
@@ -38,6 +47,14 @@ side when ``debate_dedupe_s`` is 0) is recorded as SKIP ``EPISODE_TAKEN``, a rea
 ``brain_ensemble.SkipReason`` for this owner: never a second CANDIDATE of the same episode, which
 would make the runtime refuse the first one too.
 
+EPISODE_TAKEN WIDENS A DURABLE DOMAIN. It is a new value of the closed ``skip_reason`` of the
+durable CANDIDATE/version1 record, with no reader revision: a reader from before it refuses such
+a CANDIDATE line as BAD_RECORD (``brain_records.read_entry``), so its ``BrainJournal`` latches
+JOURNAL_BROKEN on restore, and ``RECORD_READER_REVISION`` 6 and ``record_capability_sha256`` name
+readers by kind/version pairs only. BLOCKING: no release may compose ``CandidateBook`` into a
+deployed runtime until a reader-revision bump covering this value lands (the proposed hunk for
+``brain_records.py``: docs/evidence/phase-9/candidate-skip-reason-reader-hunk.md).
+
 REPLAY (idempotent). The CANDIDATE records already journaled for the cycle must be exactly the
 recomputation (every byte but ``at_utc_ns``), one per pool, after the finish and after their
 pool; otherwise CANDIDATE_REPLAY_BINDING_REFUSED and nothing is appended. Only the missing ones
@@ -48,7 +65,13 @@ to a later slice).
 THE OWNER (``CandidateBook``) holds the custody of the real ``BrainJournal`` (``ForecastPool``'s
 pattern): ``persist(cycle_id)`` replays the journal, runs the kernel, validates every new record
 BEFORE the first append and appends them at the injected clock's time, never before the cycle's
-finish; ``recover()`` does it for every finished cycle in journal order. Refusals are typed codes
+finish; ``recover()`` does it for every finished cycle in journal order, records a refused one (a
+late one included) in ``last_refusal`` and goes on with the next. ``recover`` still walks the
+whole history: the composition must bound it to the recent cycles, and the discussion engine
+ends an episode past its deadline LATE before any call (``debate.step``, ``discussion.is_late``).
+The composition must serialize every ``persist`` and ``recover`` on one journal: a single writer
+of CANDIDATE records, never two books or a worker thread interleaved between a replay and its
+appends (the HISTORY CUT and the LATE GATING guard hold only then). Refusals are typed codes
 (``last_refusal``); there is no timer, no provider call and no trading authority.
 
 Owner document: the brain plan of 2026-10-15, task B4 (``candidate_gate``, DiscussionState
@@ -167,9 +190,12 @@ class Gated:
 
 
 @dataclass(frozen=True, slots=True)
-class CandidatePlan:
+class GatePlan:
     """The gate's verdicts on one cycle's pools in content order, and the CANDIDATE record
-    already journaled for each of them (None where it is missing)."""
+    already journaled for each of them (None where it is missing).
+
+    Not ``discussion.CandidatePlan``, the forecasters' median plan an ``Episode`` carries.
+    """
 
     cycle_id: str
     finish_utc_ns: int
@@ -299,8 +325,10 @@ def gate_pools(
 def debate_history(entries: Sequence[JournalEntry], *, before_ms: int) -> tuple[DebateStart, ...]:
     """Every discussion journaled in ``entries`` that started before ``before_ms``: each
     CANDIDATE verdict of a cycle whose boundary is earlier, started at that boundary. A SKIP
-    started nothing; a CANDIDATE of a cycle at or after ``before_ms`` (a later cycle gated
-    first) is bound like every other one, then left out. In journal order.
+    started nothing; a CANDIDATE of a cycle at or after ``before_ms`` is bound like every other
+    one, then left out (in ``candidate_plan`` the HISTORY CUT and the LATE GATING guard already
+    keep it out of a journal this owner wrote; one written without them may hold it). In journal
+    order.
 
     Raises:
         CandidateRefusedError: a CANDIDATE has not exactly one START of its cycle, journaled
@@ -339,6 +367,28 @@ def _history_cut(entries: tuple[JournalEntry, ...], cycle_id: str) -> tuple[Jour
         if isinstance(record, CandidateRecord) and record.cycle_id == cycle_id:
             return entries[:index]
     return entries
+
+
+def _late_gating(entries: tuple[JournalEntry, ...], cycle: _Cycle) -> bool:
+    """True when the cycle has no CANDIDATE/SKIP record of its own while a cycle with a later
+    boundary already has one (the module docstring's LATE GATING).
+
+    A gated cycle's boundary is the one of its START. A record whose cycle has no START in
+    ``entries`` is not later: as a CANDIDATE it fails ``debate_history``'s binding, and a SKIP
+    started nothing.
+    """
+    gated: set[str] = set()
+    boundaries: dict[str, int] = {}
+    for entry in entries:
+        record = entry.record
+        if isinstance(record, CandidateRecord):
+            gated.add(record.cycle_id)
+        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
+            boundaries[record.cycle_id] = record.boundary_exch_ms
+    if cycle.start.cycle_id in gated:
+        return False
+    boundary = cycle.start.boundary_exch_ms
+    return any(boundaries.get(other, boundary) > boundary for other in gated)
 
 
 def _gate_facts(cycle: _Cycle) -> dict[str, GateFacts]:
@@ -412,19 +462,22 @@ def candidate_plan(
     *,
     load_pack: Callable[[str], EvidencePack | None],
     policy: EnsemblePolicy,
-) -> CandidatePlan:
+) -> GatePlan:
     """The gate's verdicts on the pools of the finished cycle ``cycle_id`` and the CANDIDATE
     records already journaled for them (the module docstring).
 
     Raises:
         PoolRefusedError: ``pool.py`` refuses the cycle or its pools (its own codes).
-        CandidateRefusedError: the policy is not an ``EnsemblePolicy``, a pool is missing or
-            foreign, or the history or a journaled CANDIDATE record does not bind.
+        CandidateRefusedError: the policy is not an ``EnsemblePolicy``, the cycle is gated late
+            (CANDIDATE_LATE_GATING_REFUSED), a pool is missing or foreign, or the history or a
+            journaled CANDIDATE record does not bind.
     """
     if type(policy) is not EnsemblePolicy:
         raise CandidateRefusedError("CANDIDATE_POLICY_REQUIRED")
     journal = tuple(entries)
     cycle = _cycle(journal, cycle_id, load_pack)
+    if _late_gating(journal, cycle):
+        raise CandidateRefusedError("CANDIDATE_LATE_GATING_REFUSED")
     results = _results(cycle)
     pools = _bound_pools(journal, cycle, results)
     history = debate_history(
@@ -438,7 +491,7 @@ def candidate_plan(
         boundary_exch_ms=cycle.start.boundary_exch_ms,
         policy=policy,
     )
-    return CandidatePlan(
+    return GatePlan(
         cycle_id=cycle.start.cycle_id,
         finish_utc_ns=cycle.finish.at_utc_ns,
         gated=gated,
@@ -450,7 +503,12 @@ def candidate_plan(
 
 
 class CandidateBook:
-    """The journal owner of the CANDIDATE records (``ForecastPool``'s custody pattern)."""
+    """The journal owner of the CANDIDATE records (``ForecastPool``'s custody pattern).
+
+    The composition serializes every ``persist`` and ``recover`` on one journal: one writer of
+    CANDIDATE records, never two books or a worker thread interleaved (the module docstring's
+    THE OWNER).
+    """
 
     def __init__(
         self,
@@ -474,14 +532,19 @@ class CandidateBook:
     def recover(self) -> tuple[CandidateRun, ...]:
         """``persist`` every finished cycle of the journal, in the journal order of the FINISH
         records: the CANDIDATEs of a cycle gated here count for each later cycle gated after it
-        (the module docstring's HISTORY CUT)."""
+        (the module docstring's HISTORY CUT). A refused cycle (a late one included) does not
+        stop the walk: ``last_refusal`` is then the walk's last refusal, None when none was
+        refused. The walk covers the whole history (the module docstring's THE OWNER)."""
         entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
         ids = tuple(
             entry.record.cycle_id
             for entry in entries
             if isinstance(entry.record, CycleFinishedRecord)
         )
-        return tuple(self.persist(cycle_id) for cycle_id in ids)
+        runs = tuple(self.persist(cycle_id) for cycle_id in ids)
+        refused = [run.reason for run in runs if run.reason is not None]
+        self.last_refusal = refused[-1] if refused else None
+        return runs
 
     def persist(self, cycle_id: str) -> CandidateRun:
         """Append the missing CANDIDATE/SKIP records of the finished cycle ``cycle_id``."""
@@ -500,16 +563,14 @@ class CandidateBook:
             return CandidateRun(cycle_id, hashes, None)
         return CandidateRun(cycle_id, (), self.last_refusal)
 
-    def _now(self, plan: CandidatePlan) -> int:
+    def _now(self, plan: GatePlan) -> int:
         reading: tuple[object] = (self.clock.now_utc_ns(),)
         now = reading[0]
         if type(now) is not int or not plan.finish_utc_ns <= now <= MAX_INT64:
             raise CandidateRefusedError("CANDIDATE_CLOCK_REFUSED")
         return now
 
-    def _publish(
-        self, plan: CandidatePlan, pending: tuple[CandidateRecord, ...]
-    ) -> tuple[str, ...]:
+    def _publish(self, plan: GatePlan, pending: tuple[CandidateRecord, ...]) -> tuple[str, ...]:
         records = iter(pending)
         hashes: list[str] = []
         for journaled in plan.journaled:

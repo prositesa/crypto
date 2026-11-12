@@ -17,7 +17,9 @@ true division):
 * ``cpcv_split_count`` = C(N, k): 45 for N = 10, k = 2.
 * ``cpcv_path_count`` = k * C(N, k) / N as an exact integer (9); a remainder is refused, never
   rounded. (The quotient always equals C(N-1, k-1); the remainder check guards the arithmetic.)
-* ``cscv_combination_count`` = C(S, S/2): 924 for S = 12, and 12,870 for S = 16 (the erratum).
+* ``cscv_combination_count`` = C(S, S/2): 924 for S = 12. For S = 16 it is 12,870 (the plan's
+  erratum of the paper's 12,780), which exceeds the combination bound below, so S = 16 is refused
+  and its refusal names that count.
 * ``max_grid_params`` = log3(max_candidates): 4 for 81.
 * ``window_ns`` = ``window_days`` whole UTC days, from the ``trader_domain.clock`` constants.
 
@@ -39,11 +41,18 @@ Decisions the plan leaves open, taken here (each only tightens or is neutral):
   3**k points, so any other cap would not be the cap of a whole grid.
 * ``cpcv_groups`` is in 2..64 and C(N, k) is at most 10,000: the Phase 12 split kernel's
   ``MAX_GROUPS`` and ``MAX_FOLDS``, so a declared design is never one that kernel refuses for size.
-* ``cscv_blocks`` is even (CSCV splits the blocks into two halves) and in 2..16, 16 being the
-  largest S the plan quotes.
+* ``cscv_blocks`` is even (CSCV splits the blocks into two halves), in 2..16 (16 being the
+  largest S the plan quotes; this bounds the input before any binomial is formed), and
+  C(S, S/2) is at most 10,000: the Phase 12 PBO kernel's ``MAX_COMBINATIONS``
+  (``trader_domain.lab_stats.pbo_cscv`` refuses more), so a declared design is never one that
+  kernel refuses for size. That makes 14 the largest accepted S (C(14, 7) = 3,432); S = 16
+  (C(16, 8) = 12,870) is refused by the combination bound.
 * ``window_days`` is in 1..3,650.
-* ``stress_multiple`` is exactly a ``Decimal``, finite, with 1 < m <= 10: a stress that does not
-  raise the cost is no stress.
+* ``stress_multiple`` is exactly a ``Decimal``, finite, with 2 <= m <= 10. The floor 2 is the
+  Phase 12 floor of the same key's consumer: ``trader_domain.cost_model.CostPolicy`` declares
+  ``stress_multiple`` with ``Field(ge=2)`` (P12 BT9 reads ``lab.slip.stress_multiple`` 2.0 and
+  lists mutation M12-25, stress multiple 1), so a declared design is never one that cost kernel
+  refuses.
 * ``check_design_consistency`` refuses a schedule whose ``interval_days`` is longer than the
   study window: a re-tune cadence longer than the window it studies would leave trades between
   two re-tunes that no study ever sees.
@@ -87,13 +96,16 @@ MIN_CSCV_BLOCKS: Final = 2
 """The smallest even S: one block in each half."""
 
 MAX_CSCV_BLOCKS: Final = 16
-"""The largest S the plan quotes (LE12: "12,870 for S = 16")."""
+"""The largest S the plan quotes (LE12: "12,870 for S = 16"); a bound on the input only."""
+
+MAX_CSCV_COMBINATIONS: Final = 10_000
+"""The Phase 12 PBO kernel's ``MAX_COMBINATIONS`` (``trader_domain.lab_stats``): most C(S, S/2)."""
 
 CSCV_HALVES: Final = 2
 """CSCV splits the S blocks into two halves of S/2 blocks (in-sample and out-of-sample)."""
 
-MIN_STRESS_MULTIPLE: Final = Decimal(1)
-"""Exclusive: a cost multiple of 1 is no stress."""
+MIN_STRESS_MULTIPLE: Final = Decimal(2)
+"""Inclusive: the Phase 12 ``CostPolicy.stress_multiple`` floor ``Field(ge=2)`` (``cost_model``)."""
 
 MAX_STRESS_MULTIPLE: Final = Decimal(10)
 """Engineering bound, no document id: the largest cost multiple a stress may declare."""
@@ -138,18 +150,29 @@ def _check_cpcv(groups: object, test_groups: object) -> None:
         raise RetuneDesignError(f"C({n}, {k}) = {comb(n, k)} splits exceed {MAX_CPCV_SPLITS}")
 
 
+def _cscv_combinations(blocks: int) -> int:
+    """C(S, S/2): the ways to split S blocks into two halves of S/2 blocks."""
+    return comb(blocks, blocks // CSCV_HALVES)
+
+
 def _check_cscv(blocks: object) -> None:
     s = _require_int("cscv_blocks", blocks, MIN_CSCV_BLOCKS, MAX_CSCV_BLOCKS)
     if s % CSCV_HALVES:
         raise RetuneDesignError(f"cscv_blocks must be even, not {s}")
+    combinations = _cscv_combinations(s)
+    if combinations > MAX_CSCV_COMBINATIONS:
+        raise RetuneDesignError(
+            f"C({s}, {s // CSCV_HALVES}) = {combinations} CSCV combinations exceed "
+            f"{MAX_CSCV_COMBINATIONS}"
+        )
 
 
 def _check_stress(multiple: object) -> None:
     if type(multiple) is not Decimal:
         raise TypeError(f"stress_multiple must be a Decimal, not {type(multiple).__name__}")
-    if not multiple.is_finite() or not MIN_STRESS_MULTIPLE < multiple <= MAX_STRESS_MULTIPLE:
+    if not multiple.is_finite() or not MIN_STRESS_MULTIPLE <= multiple <= MAX_STRESS_MULTIPLE:
         raise RetuneDesignError(
-            f"stress_multiple must be finite with {MIN_STRESS_MULTIPLE} < m <= "
+            f"stress_multiple must be finite with {MIN_STRESS_MULTIPLE} <= m <= "
             f"{MAX_STRESS_MULTIPLE}, not {multiple}"
         )
 
@@ -195,8 +218,8 @@ class RetuneStudyDesign:
 
     @property
     def cscv_combination_count(self) -> int:
-        """C(S, S/2): the number of CSCV combinations (924 for S = 12, 12,870 for S = 16)."""
-        return comb(self.cscv_blocks, self.cscv_blocks // CSCV_HALVES)
+        """C(S, S/2): the number of CSCV combinations (924 for the plan's S = 12)."""
+        return _cscv_combinations(self.cscv_blocks)
 
     @property
     def max_grid_params(self) -> int:

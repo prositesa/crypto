@@ -132,14 +132,18 @@ def _replace_once(text: str, anchor: str, replacement: str) -> str:
     return text.replace(anchor, replacement)
 
 
-def _mutant(monkeypatch: pytest.MonkeyPatch, anchor: str, replacement: str) -> ModuleType:
-    """An executed in-memory copy of the real module text with one anchored replacement."""
-    text = _replace_once(_source(), anchor, replacement)
+def _execute(monkeypatch: pytest.MonkeyPatch, text: str) -> ModuleType:
+    """``text`` executed into a throwaway module object under the real module's file name."""
     module = ModuleType(MUTANT_NAME)
     module.__file__ = str(SOURCE)
     monkeypatch.setitem(sys.modules, MUTANT_NAME, module)
     exec(compile(text, str(SOURCE), "exec"), module.__dict__)  # noqa: S102 - the in-memory mutant
     return module
+
+
+def _mutant(monkeypatch: pytest.MonkeyPatch, anchor: str, replacement: str) -> ModuleType:
+    """An executed in-memory copy of the real module text with one anchored replacement."""
+    return _execute(monkeypatch, _replace_once(_source(), anchor, replacement))
 
 
 # --- module controls: each runs the subject of ``module`` on concrete input ----------------------
@@ -200,10 +204,20 @@ def path_remainder_is_refused(module: ModuleType) -> None:
 
 
 def cscv_counts(module: ModuleType) -> None:
-    """C(S, S/2): 924 for S = 12 and 12,870 (not the paper's 12,780) for S = 16."""
-    for blocks, combinations in ((12, 924), (16, 12_870), (2, 2), (4, 6), (14, 3_432)):
+    """C(S, S/2) for every accepted even S: 924 for the plan's 12, 3,432 for the largest, 14.
+
+    S = 16 is refused (``cscv_bounds``); its refusal names C(16, 8) = 12,870, the erratum value.
+    """
+    for blocks, combinations in (
+        (12, 924),
+        (2, 2),
+        (4, 6),
+        (6, 20),
+        (8, 70),
+        (10, 252),
+        (14, 3_432),
+    ):
         assert _derived(module, "cscv_combination_count", cscv_blocks=blocks) == combinations
-    assert _derived(module, "cscv_combination_count", cscv_blocks=16) != 12_780
 
 
 def grid_params(module: ModuleType) -> None:
@@ -261,13 +275,21 @@ def split_bound(module: ModuleType) -> None:
 
 
 def cscv_bounds(module: ModuleType) -> None:
-    """cscv_blocks 2..16: each bound is accepted and its outer neighbour refused by the range."""
+    """cscv_blocks 2..16 and C(S, S/2) <= 10,000 (the P12 PBO kernel's MAX_COMBINATIONS).
+
+    2 and 14 (C(14, 7) = 3,432) are accepted; 16 is refused by the combination bound with
+    C(16, 8) = 12,870 (PLAN.md:1397, not the paper's 12,780); 0, 1, 17 and 18 by the range.
+    """
     error = module.RetuneDesignError
     assert _derived(module, "cscv_combination_count", cscv_blocks=2) == 2
     assert _make(module, cscv_blocks=1) == Refused(error, "cscv_blocks must be in 2..16, not 1")
     assert _make(module, cscv_blocks=0) == Refused(error, "cscv_blocks must be in 2..16, not 0")
-    assert _derived(module, "cscv_combination_count", cscv_blocks=16) == 12_870
+    assert _derived(module, "cscv_combination_count", cscv_blocks=14) == 3_432
+    assert _make(module, cscv_blocks=16) == Refused(
+        error, "C(16, 8) = 12870 CSCV combinations exceed 10000"
+    )
     assert _make(module, cscv_blocks=17) == Refused(error, "cscv_blocks must be in 2..16, not 17")
+    assert _make(module, cscv_blocks=18) == Refused(error, "cscv_blocks must be in 2..16, not 18")
 
 
 def cscv_even(module: ModuleType) -> None:
@@ -289,12 +311,24 @@ def candidate_cap_powers(module: ModuleType) -> None:
 
 
 def stress_bounds(module: ModuleType) -> None:
-    """stress_multiple: finite, 1 < m <= 10; 1 itself and the values past 10 are refused."""
-    for good in ("1.01", "2.0", "10", "10.00"):
+    """stress_multiple: finite, 2 <= m <= 10 (P12 CostPolicy ge=2); 1.99 and past 10 refused."""
+    for good in ("2", "2.0", "2.00", "10", "10.00"):
         assert _derived(module, "stress_multiple", stress_multiple=Decimal(good)) == Decimal(good)
-    for bad in ("1", "1.00", "0", "-2.0", "10.01", "NaN", "sNaN", "Infinity", "-Infinity"):
+    for bad in (
+        "1.99",
+        "1.01",
+        "1",
+        "1.00",
+        "0",
+        "-2.0",
+        "10.01",
+        "NaN",
+        "sNaN",
+        "Infinity",
+        "-Infinity",
+    ):
         assert _make(module, stress_multiple=Decimal(bad)) == Refused(
-            module.RetuneDesignError, f"stress_multiple must be finite with 1 < m <= 10, not {bad}"
+            module.RetuneDesignError, f"stress_multiple must be finite with 2 <= m <= 10, not {bad}"
         )
 
 
@@ -438,9 +472,12 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
 
 _SPLITS: Final = "return comb(self.cpcv_groups, self.cpcv_test_groups)"
 _PATHS: Final = "self.cpcv_test_groups * self.cpcv_split_count, self.cpcv_groups)"
-_HALF: Final = "self.cscv_blocks // CSCV_HALVES)"
+_HALF: Final = "return comb(blocks, blocks // CSCV_HALVES)"
+_COMBINATIONS_CHECK: Final = "if combinations > MAX_CSCV_COMBINATIONS:"
 _POWERS: Final = "range(1, PLAN_MAX_GRID_PARAMS + 1)"
-_STRESS_RANGE: Final = "MIN_STRESS_MULTIPLE < multiple <= MAX_STRESS_MULTIPLE"
+_STRESS_RANGE: Final = "MIN_STRESS_MULTIPLE <= multiple <= MAX_STRESS_MULTIPLE"
+_EXCLUSIVE_FLOOR: Final = "MIN_STRESS_MULTIPLE < multiple <= MAX_STRESS_MULTIPLE"
+_PLAN_STRESS: Final = 'stress_multiple: Decimal = Decimal("2.0")'
 _CAP_CHECK: Final = "if design.max_candidates != grid_policy.max_candidates:"
 _PARAMS_CHECK: Final = "if design.max_grid_params != grid_policy.max_params:"
 _INTERVAL_CHECK: Final = "if schedule.interval_days > design.window_days:"
@@ -469,7 +506,7 @@ MODULE_MUTANTS: Final = (
     ),
     pytest.param(
         plan_values,
-        'stress_multiple: Decimal = Decimal("2.0")',
+        _PLAN_STRESS,
         'stress_multiple: Decimal = Decimal("2")',
         id="plan_values-stress_digits",
     ),
@@ -485,7 +522,12 @@ MODULE_MUTANTS: Final = (
         "self.cpcv_test_groups * self.cpcv_split_count, self.cpcv_test_groups)",
         id="plan_counts-paths",
     ),
-    pytest.param(plan_counts, _HALF, "self.cscv_blocks // CSCV_HALVES - 1)", id="plan_counts-cscv"),
+    pytest.param(
+        plan_counts,
+        _HALF,
+        "return comb(blocks, blocks // CSCV_HALVES - 1)",
+        id="plan_counts-cscv",
+    ),
     pytest.param(plan_counts, "return exponent", "return exponent + 1", id="plan_counts-log3"),
     pytest.param(
         plan_counts,
@@ -505,7 +547,12 @@ MODULE_MUTANTS: Final = (
         "if remainder < 0:",
         id="path_remainder-floored",
     ),
-    pytest.param(cscv_counts, _HALF, "self.cscv_blocks // CSCV_HALVES + 1)", id="cscv_counts-half"),
+    pytest.param(
+        cscv_counts,
+        _HALF,
+        "return comb(blocks, blocks // CSCV_HALVES + 1)",
+        id="cscv_counts-half",
+    ),
     pytest.param(
         grid_params,
         "GRID_BRANCHING**exponent == max_candidates",
@@ -567,6 +614,18 @@ MODULE_MUTANTS: Final = (
         "MAX_CSCV_BLOCKS: Final = 18",
         id="cscv_bounds-high",
     ),
+    pytest.param(
+        cscv_bounds,
+        "MAX_CSCV_COMBINATIONS: Final = 10_000",
+        "MAX_CSCV_COMBINATIONS: Final = 12_870",
+        id="cscv_bounds-combinations_raised",
+    ),
+    pytest.param(
+        cscv_bounds,
+        _COMBINATIONS_CHECK,
+        "if combinations < 0:",
+        id="cscv_bounds-combinations_removed",
+    ),
     pytest.param(cscv_even, "if s % CSCV_HALVES:", "if s % CSCV_HALVES < 0:", id="cscv_even-odd"),
     pytest.param(
         candidate_cap_powers,
@@ -585,12 +644,18 @@ MODULE_MUTANTS: Final = (
     ),
     pytest.param(
         stress_bounds,
-        _STRESS_RANGE,
-        "MIN_STRESS_MULTIPLE <= multiple <= MAX_STRESS_MULTIPLE",
-        id="stress_bounds-one",
+        "MIN_STRESS_MULTIPLE: Final = Decimal(2)",
+        "MIN_STRESS_MULTIPLE: Final = Decimal(1)",
+        id="stress_bounds-floor_one",
     ),
     pytest.param(
-        stress_bounds, _STRESS_RANGE, "MIN_STRESS_MULTIPLE < multiple", id="stress_bounds-high"
+        stress_bounds,
+        _STRESS_RANGE,
+        "multiple <= MAX_STRESS_MULTIPLE",
+        id="stress_bounds-floor_removed",
+    ),
+    pytest.param(
+        stress_bounds, _STRESS_RANGE, "MIN_STRESS_MULTIPLE <= multiple", id="stress_bounds-high"
     ),
     pytest.param(stress_bounds, "not multiple.is_finite() or ", "", id="stress_bounds-not_finite"),
     pytest.param(
@@ -777,8 +842,8 @@ _LAST_LINE: Final = "RETUNE_STUDY_DESIGN: Final = RetuneStudyDesign()"
 TEXT_MUTANTS: Final = (
     pytest.param(
         exact_integer_arithmetic,
-        "self.cscv_blocks // CSCV_HALVES",
-        "self.cscv_blocks / CSCV_HALVES",
+        _HALF,
+        "return comb(blocks, blocks / CSCV_HALVES)",
         id="integer-true_division",
     ),
     pytest.param(
@@ -849,6 +914,24 @@ def test_the_text_control_kills_its_mutant(
     mutated = _replace_once(_source(), anchor, replacement)
     with pytest.raises(AssertionError):
         control(mutated)
+
+
+def test_stress_bounds_kills_the_exclusive_floor(monkeypatch: pytest.MonkeyPatch) -> None:
+    # `<=` -> `<` at the floor 2 also refuses the plan's own 2.0, so that copy cannot build
+    # RETUNE_STUDY_DESIGN: its import refusal is the copy's own stress guard and message.
+    with pytest.raises(
+        ValueError, match=r"^stress_multiple must be finite with 2 <= m <= 10, not 2\.0$"
+    ) as refused:
+        _mutant(monkeypatch, _STRESS_RANGE, _EXCLUSIVE_FLOOR)
+    assert refused.type.__name__ == "RetuneDesignError"
+    assert refused.type.__module__ == MUTANT_NAME
+    # The same mutant with only the default moved off the floor imports; stress_bounds kills it.
+    exclusive = _replace_once(_source(), _STRESS_RANGE, _EXCLUSIVE_FLOOR)
+    off_floor = 'stress_multiple: Decimal = Decimal("3")'
+    mutant = _execute(monkeypatch, _replace_once(exclusive, _PLAN_STRESS, off_floor))
+    stress_bounds(lab_retune_design)
+    with pytest.raises(AssertionError):
+        stress_bounds(mutant)
 
 
 def test_every_control_has_a_mutant() -> None:

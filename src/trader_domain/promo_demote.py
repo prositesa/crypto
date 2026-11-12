@@ -67,7 +67,12 @@ persistence window, no clock (LR-27).
   the version is UNCHANGED at ``current``.
 * ``refused_landing(current)`` is the rung the version lands on when the LR 8.5 answer itself is
   refused: the lowest landing of both actions, never above the landing of a healthy single
-  trigger and never upward (reading 6).
+  trigger and never upward. ``refusal_episode_landing(current, first_in_episode=...)`` applies it
+  once per refusal episode, at its first evaluation, and holds the stage at every later one
+  (reading 6).
+* ``trigger_demotion_times(entries)`` reads the version's demotion history, one ``DemotionEntry``
+  per demotion with its ``DemotionCause`` (TRIGGER or REFUSAL), and gives the times of the
+  TRIGGER entries: the history ``retire_due`` counts (reading 6).
 
 Readings recorded here (not stated word for word by the owner documents):
 
@@ -106,13 +111,35 @@ Readings recorded here (not stated word for word by the owner documents):
    rung at or above PAPER: the candidates of RD-Q-49 run from CONTROLLED_LIVE down to SHADOW or
    PAPER (LR 8 intro, item 4). So a decided PAPER, or any decided rung below it, is never hidden
    by an UNDECIDED_FIRST_LIVE, and a decided rung above PAPER never hides one: the landing is
-   then UNDECIDED_FIRST_LIVE.
-5. The PROTECTION_FAILURES counting period, a reading for the owner. LR 8.5 gives the row no
-   window. The desk counts the protection failures on rows recorded after the later of the
-   version's last demotion and its entry into its current stage (LR-27, "rows recorded after the
-   demotion"). A lifetime count would fire the row again at once on every re-promoted version
-   that ever had one emergency close and demote it in a loop until it is retired; a narrower
-   count would miss failures. Only an owner decision changes this period.
+   then UNDECIDED_FIRST_LIVE. That UNDECIDED_FIRST_LIVE is bounded above by the lowest decided
+   stage beside it, a reading for the owner: the desk resolves it no higher than that stage, so
+   one more fired trigger still never lands a version higher. Today's ``demotion_target`` cannot
+   reach this case: from FULL_LIVE its only decided stage is PAPER.
+5. The counting period of the LR 8.5 facts, a reading for the owner. The period of a version
+   starts at the later of its last demotion (of either cause, reading 6) and its entry into its
+   current stage (LR-27, "rows recorded after the demotion"). A fact that still holds after a
+   demotion would otherwise fire its row again on the new stage at the next evaluation and walk
+   the version down until it is retired: one execution incident at CONTROLLED_LIVE (template max
+   1, window 30 days) would land it on SHADOW, PAPER and OBSERVE at three evaluations, three
+   demotions inside 90 days (rereview p16 r4).
+
+   - PROTECTION_FAILURES: LR 8.5 gives the row no window. The desk counts the protection
+     failures on rows recorded after the start of the period, never over the version's lifetime:
+     a lifetime count would fire the row again at once on every re-promoted version that ever had
+     one emergency close; a narrower count would miss failures.
+   - EXEC_INCIDENTS: the desk passes the incidents recorded after the start of the period, and
+     the table counts those that lie within ``exec_incidents_window_days``.
+   - AAL and DQ: each since-time is taken no earlier than the start of the period, so a
+     condition that persists fires again only after another full ``aal_max_hours`` or
+     ``dq_max_hours`` on the new stage.
+   - The drawdown, the expectancy alarm and the slippage error are measured on the rows of the
+     period as well: the drawdown from the peak of the stage book within the period, LE1's CUSUM
+     and the slippage error over the fills recorded within it.
+
+   This module takes the facts as given; the desk composition applies the period (LE13). Plan
+   5.9's size action is not cut at that point: it holds while its condition holds (an incident
+   that lies within ``exec_incidents_window_days`` keeps THROTTLE). Only an owner decision
+   changes this period.
 6. A refusal is never an answer: the desk catches ``DemoteError`` and fails closed with the action
    each function's docstring names, and a fail-closed landing never lies above the landing of a
    healthy single trigger (reading 4, INV-05). A demotion never waits (LR-27, LR-47).
@@ -122,21 +149,43 @@ Readings recorded here (not stated word for word by the owner documents):
      action, but PAPER is not the landing: ``demotion_target(current, PAPER)`` leaves LAB,
      OBSERVE and PAPER UNCHANGED while one ONE_RUNG trigger moves OBSERVE to LAB and PAPER to
      OBSERVE, so a refusal landed with PAPER would stay higher than a healthy trigger (review
-     p16 r4). The version lands with ``refused_landing(current)``, the lowest landing of both
-     actions: ``stage_landing(current, r)`` for a result ``r`` with one ONE_RUNG row and one
-     PAPER row fired. LAB stays at LAB, OBSERVE lands on LAB, PAPER on OBSERVE, and SHADOW,
-     CONTROLLED_LIVE and FULL_LIVE on PAPER; RETIRED stays terminal; nothing moves up.
-   - A ``stage_landing`` refused for its ``result`` lands the same way, with
-     ``refused_landing(current)``. A ``stage_landing`` or ``refused_landing`` refused for
+     p16 r4). The landing is ``refused_landing(current)``, the lowest landing of both actions:
+     ``stage_landing(current, r)`` for a result ``r`` with one ONE_RUNG row and one PAPER row
+     fired. LAB stays at LAB, OBSERVE lands on LAB, PAPER on OBSERVE, and SHADOW,
+     CONTROLLED_LIVE and FULL_LIVE on PAPER; RETIRED stays terminal; nothing moves up. The desk
+     lands with it once per refusal episode (below).
+   - A ``stage_landing`` refused for its ``result`` is a refused LR 8.5 answer as well: PAPER in
+     the register and ``refused_landing(current)``, once per refusal episode. A refused
+     ``demotion_policies_from_values`` leaves both tables without a policy, so both refuse: OFF
+     for the size, PAPER in the register and ``refused_landing(current)``, once per refusal
+     episode, for the rung.
+   - A ``stage_landing``, ``refused_landing`` or ``refusal_episode_landing`` refused for
      ``current`` (outside the closed ``Stage`` set) has no rung to land on: the desk holds every
      upward move, stops new entries of the version (OFF, the strictest action of plan 5.9) and
      alerts.
-   - A refused ``demotion_policies_from_values`` leaves both tables without a policy, so both
-     refuse: OFF for the size, PAPER in the register and ``refused_landing(current)`` for the
-     rung.
-   - A refused ``retire_due`` means no upward move and no re-promotion while demotions still
-     apply; the version is never retired and its demotion count never cleared on a refusal, and
-     the desk alerts.
+   - The refusal episode, a reading for the owner (rereview p16 r4). A refusal episode is the run
+     of consecutive evaluations of a version at which its LR 8.5 answer is refused (a refused
+     ``stage_demotion``, a ``stage_landing`` refused for its ``result`` or a refused
+     ``demotion_policies_from_values``); the first evaluation with a healthy answer ends it. The desk lands the
+     version with ``refused_landing(current)`` once per refusal episode, at its first
+     evaluation. While the refusal persists, the desk holds every upward move and every
+     re-promotion, keeps OFF for new entries of the version and alerts; it never lands the
+     version again. ``refusal_episode_landing(current, first_in_episode=...)`` is that rule.
+     Re-applied at every evaluation, ``refused_landing`` would walk one persisting refusal (a
+     misspelt ``promo.demote.dq.action``, a missing slippage measurement) from FULL_LIVE to
+     PAPER, OBSERVE and LAB. A ``refusal_episode_landing`` refused for ``first_in_episode``
+     alone lands as a first evaluation (the strict side) and the desk alerts.
+   - Retirement counts only TRIGGER demotions, a reading for the owner (rereview p16 r4). Each
+     demotion of a version is a ``DemotionEntry`` with its ``DemotionCause``: TRIGGER when fired
+     triggers of plan 5.9 or LR 8.5 caused it, REFUSAL for the landing at the first evaluation
+     of a refusal episode. ``retire_due`` counts ``trigger_demotion_times(entries)``, so the
+     version is never retired on a refusal. A REFUSAL entry is still a demotion for the cooldown
+     and the evidence rows after the demotion (the strict side), and it starts the counting
+     period of reading 5: its landing lies at or below the landing of every trigger that could
+     have fired at that evaluation.
+   - A refused ``retire_due`` or ``trigger_demotion_times`` means no upward move and no
+     re-promotion while demotions still apply; the version is never retired and its demotion
+     count never cleared on a refusal, and the desk alerts.
    - A refused ``repromotion_allowed`` is no re-promotion; a refused ``evidence_rows_after``
      gives no evidence row.
 
@@ -146,8 +195,10 @@ same time is refused with ``TIME_IN_FUTURE`` by ``retire_due`` and ``repromotion
 the desk then takes their fail-closed actions of reading 6.
 
 * ``retire_due``: retirement after ``max_demotions`` demotions inside ``window_days``
-  (``promo.retire.*``). A demotion exactly ``window_days`` old still counts. Times that are
-  unsorted, repeated or after ``now_ns`` are refused, never repaired.
+  (``promo.retire.*``), counted on ``trigger_demotion_times(entries)``: the TRIGGER demotions of
+  the version, never its REFUSAL landings (reading 6). A demotion exactly ``window_days`` old
+  still counts. Times that are unsorted, repeated or after ``now_ns`` are refused, never
+  repaired.
 * ``repromotion_allowed`` and ``evidence_rows_after``: a demoted version is judged again only
   after ``promo.cooldown_s.after_demotion`` and only on rows recorded strictly after the demotion
   (LR-27, LE13).
@@ -156,8 +207,11 @@ Missing policy values fail closed (plan section 8). Every field of ``DemotionPol
 ``StageDemotionPolicy`` defaults to ``None``, the missing key. A record with a missing value, or a
 value of another type or outside its domain, refuses at construction with
 ``SYS.POLICY_INCOMPLETE`` naming the first such field (so ``DemotionPolicy()`` refuses), and each
-table reads its whole policy again before any fact. ``retire_due`` and ``repromotion_allowed``
-take their keys without a default. ``TEMPLATE_PLAN59_DEMOTION``, ``TEMPLATE_LR85_STAGE`` and
+table reads its whole policy again before any fact. A whole-number value is at most
+``(2**63 - 1) // unit``, where ``unit`` is 1 for a count and otherwise the nanoseconds of one
+hour, one day or, for the cooldown, one second: a record built directly has the domain of the
+same key read through the mapping. ``retire_due`` and ``repromotion_allowed`` take their keys without a
+default. ``TEMPLATE_PLAN59_DEMOTION``, ``TEMPLATE_LR85_STAGE`` and
 ``TEMPLATE_RETIRE_*`` are the proposed defaults the owner adopts or changes, never fallbacks.
 ``DEMOTION_POLICY_KEYS`` and ``STAGE_POLICY_KEYS`` name the ``promo.*`` key of every field. Every
 time is an integer count of nanoseconds; fractions are ``Decimal``; there is no float here.
@@ -178,8 +232,10 @@ Owner document: the learning plan of ``.cache/learning-design/PLAN.md`` section 
     ``promo.retire.*`` and ``promo.cooldown_s.after_demotion`` keys).
 Filled in: Phase 16 (LE13d kernel, 2026-11-12; the LR 8.5 stage table, 2026-11-12; its AAL row
     on every version, 2026-11-12; the landing, the one mapping reader and the real-fills fact,
-    2026-11-12; the fail-closed landing of a refusal, 2026-11-12). The keys are plain parameters
-    here; the desk that reads ``promo.*`` through the injected settings binds them (LE13).
+    2026-11-12; the fail-closed landing of a refusal, 2026-11-12; the refusal episode, the
+    TRIGGER-only retirement history and one domain per key, 2026-11-13). The keys are plain
+    parameters here; the desk that reads ``promo.*`` through the injected settings binds them
+    (LE13).
 
 Pure L0: no I/O, no clock, no randomness; the one project import is the sibling
 ``trader_domain.promo_stage`` (the rung actions, the stages and ``demotion_target``).
@@ -204,6 +260,8 @@ from trader_domain.promo_stage import (
 NS_PER_SECOND: Final = 1_000_000_000
 NS_PER_HOUR: Final = 3_600 * NS_PER_SECOND
 NS_PER_DAY: Final = 24 * NS_PER_HOUR
+_PER_COUNT: Final = 1
+"""The unit of a count in ``_policy_int``: one count is one unit (no nanoseconds)."""
 
 TEMPLATE_RETIRE_MAX_DEMOTIONS: Final = 3
 TEMPLATE_RETIRE_WINDOW_DAYS: Final = 90
@@ -217,7 +275,8 @@ _PAIR: Final = 2
 _UNDECIDED_FLOOR: Final = Stage.PAPER
 """Reading 4: an UNDECIDED_FIRST_LIVE landing lies at or above this rung."""
 _EVERY_RUNG_ACTION: Final = tuple(RungAction)
-"""Reading 6: a refused LR 8.5 answer lands as if every action of the table had fired."""
+"""Reading 6: a refused LR 8.5 answer lands, once per refusal episode, as if every action of the
+table had fired."""
 
 
 class DemotionTrigger(StrEnum):
@@ -310,6 +369,11 @@ STAGE_TRIGGER_NAME: Final = MappingProxyType(
 )
 """The LR 8.5 trigger of each row: the ``<trigger>`` of ``promo.demote.<trigger>.*``."""
 
+_TRIGGER_POSITION: Final = MappingProxyType(
+    {trigger: position for position, trigger in enumerate(StageTrigger)}
+)
+"""The position of each LR 8.5 row in ``StageTrigger`` order, the order of ``fired``."""
+
 _RUNG_RANK: Final = MappingProxyType({RungAction.ONE_RUNG: 1, RungAction.PAPER: 2})
 
 DEMOTION_POLICY_KEYS: Final = MappingProxyType(
@@ -345,9 +409,9 @@ STAGE_POLICY_KEYS: Final = MappingProxyType(
 
 _STAGE_UNIT_NS: Final = MappingProxyType(
     {
-        "exec_incidents_max": 1,
+        "exec_incidents_max": _PER_COUNT,
         "exec_incidents_window_days": NS_PER_DAY,
-        "protection_failures_max": 1,
+        "protection_failures_max": _PER_COUNT,
         "aal_max_hours": NS_PER_HOUR,
         "dq_max_hours": NS_PER_HOUR,
     }
@@ -406,8 +470,12 @@ def strictest_rung(actions: Sequence[RungAction]) -> RungAction | None:
 class DemotionPolicy:
     """The keys of the plan 5.9 table. ``None`` is a missing key: ``SYS.POLICY_INCOMPLETE``.
 
-    Every field defaults to the missing key, so ``DemotionPolicy()`` and every record with a
-    missing or invalid value refuse at construction, naming the first such field.
+    Each value is a whole number of at least 1 and at most ``(2**63 - 1) // unit``: the count
+    ``exec_incidents_max`` with unit 1, the days of ``exec_incidents_window_days`` and the hours
+    of ``role_quorum_max_hours`` and ``dq_max_hours`` with the nanoseconds of their unit, the
+    domain of the same key read through ``demotion_policies_from_values``. Every field defaults
+    to the missing key, so ``DemotionPolicy()`` and every record with a missing or invalid value
+    refuse at construction, naming the first such field.
     """
 
     exec_incidents_window_days: int | None = None
@@ -451,9 +519,11 @@ class StageDemotionPolicy:
     """The keys of the LR 8.5 table (``STAGE_POLICY_KEYS``). ``None`` is a missing key.
 
     Fractions and ``slip_error`` are finite ``Decimal`` values above 0 (a fraction at most 1);
-    counts and hours are whole numbers of at least 1; an action is a ``RungAction`` or its exact
-    text. Every field defaults to the missing key, so ``StageDemotionPolicy()`` and every record
-    with a missing or invalid value refuse at construction, naming the first such field.
+    counts, hours and days are whole numbers of at least 1 and at most ``(2**63 - 1) // unit``
+    (unit 1 for a count, the nanoseconds of an hour or a day otherwise), the domain of the same
+    key read through ``demotion_policies_from_values``; an action is a ``RungAction`` or its
+    exact text. Every field defaults to the missing key, so ``StageDemotionPolicy()`` and every
+    record with a missing or invalid value refuse at construction, naming the first such field.
     """
 
     drawdown_soft_fraction: Decimal | None = None
@@ -480,19 +550,30 @@ class StageDemotionPolicy:
 class StageDemotionFacts:
     """What is known about one version at ``now_ns`` for the LR 8.5 table.
 
-    * ``drawdown_fraction`` is the drawdown of the version's stage book, a ``Decimal`` of at least
-      0. A drawdown above 1 (a loss beyond the peak equity of the book) is accepted and fires:
-      refusing it would block a demotion.
-    * ``expectancy_cusum_alarm`` is LE1's alarm.
-    * ``protection_failure_count`` is the count the desk supplies. Reading 5, for the owner: the
-      desk counts the protection failures on rows recorded after the later of the version's last
-      demotion and its entry into its current stage (LR-27), never over the version's lifetime.
+    Every fact covers the counting period of reading 5, a reading for the owner: the rows
+    recorded after the later of the version's last demotion (of either cause, reading 6) and its
+    entry into its current stage (LR-27). The desk composition applies the period (LE13); this
+    table takes the facts as given.
+
+    * ``drawdown_fraction`` is the drawdown of the version's stage book from its peak within the
+      period, a ``Decimal`` of at least 0. A drawdown above 1 (a loss beyond the peak equity of
+      the book) is accepted and fires: refusing it would block a demotion.
+    * ``expectancy_cusum_alarm`` is LE1's alarm on the rows of the period.
+    * ``exec_incident_times_ns`` are the times of the execution incidents recorded within the
+      period; the table counts those that lie within ``exec_incidents_window_days``.
+    * ``protection_failure_count`` is the count of the protection failures on rows recorded
+      within the period, never over the version's lifetime.
     * ``aal_below_full_since_ns`` is the start of the current AAL level below AI_FULL, taken from
       the provider states the AAL aggregates (fewer than two families READY, GLOSSARY D-13), never
-      from the role quorum (reading 3).
-    * ``real_fills_exist`` says whether real fills exist to compare the slippage model with. With
-      real fills ``slip_error`` is required (``None`` is refused); without them it must be
-      ``None`` (an error is refused): PAPER and SHADOW fills are modelled (LR 8.4).
+      from the role quorum (reading 3), and taken no earlier than the start of the period: a level
+      that persists after a demotion fires again only after another full ``aal_max_hours``.
+    * ``dq_failing_since_ns`` is the start of the current data-quality failure, taken no earlier
+      than the start of the period: a failure that persists after a demotion fires again only
+      after another full ``dq_max_hours``.
+    * ``real_fills_exist`` says whether real fills recorded within the period exist to compare
+      the slippage model with, and ``slip_error`` is the model error over those fills. With real
+      fills ``slip_error`` is required (``None`` is refused); without them it must be ``None``
+      (an error is refused): PAPER and SHADOW fills are modelled (LR 8.4).
 
     There is no family fact: every LR 8.5 row, the AAL row included, applies to every version
     (reading 3).
@@ -543,9 +624,14 @@ class _StageLimits:
     actions: Mapping[StageTrigger, RungAction]
 
 
-def _policy_int(value: object, field: str, minimum: int) -> int:
-    """A policy value: a whole number of at least ``minimum``, else SYS.POLICY_INCOMPLETE."""
-    if type(value) is not int or value < minimum:
+def _policy_int(value: object, field: str, minimum: int, *, unit_ns: int) -> int:
+    """A policy value: a whole number from ``minimum`` to ``(2**63 - 1) // unit_ns``.
+
+    ``unit_ns`` is the nanoseconds of one unit of the value (``_PER_COUNT`` for a count), so the
+    value in nanoseconds fits ``2**63 - 1`` on every entry path, as ``_mapping_count`` bounds it
+    before ``int()``. Anything else is SYS.POLICY_INCOMPLETE naming ``field``.
+    """
+    if type(value) is not int or value < minimum or value > _INT64_MAX // unit_ns:
         raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, field)
     return value
 
@@ -652,10 +738,16 @@ def _incidents_in_window(times: object, now_ns: int, window_ns: int) -> int:
 
 def _read_demotion_policy(policy: DemotionPolicy) -> _DemotionLimits:
     """Every key of the plan 5.9 table, in field order (the first bad one is named)."""
-    window_days = _policy_int(policy.exec_incidents_window_days, "exec_incidents_window_days", 1)
-    incidents_max = _policy_int(policy.exec_incidents_max, "exec_incidents_max", 1)
-    quorum_hours = _policy_int(policy.role_quorum_max_hours, "role_quorum_max_hours", 1)
-    dq_hours = _policy_int(policy.dq_max_hours, "dq_max_hours", 1)
+    window_days = _policy_int(
+        policy.exec_incidents_window_days, "exec_incidents_window_days", 1, unit_ns=NS_PER_DAY
+    )
+    incidents_max = _policy_int(
+        policy.exec_incidents_max, "exec_incidents_max", 1, unit_ns=_PER_COUNT
+    )
+    quorum_hours = _policy_int(
+        policy.role_quorum_max_hours, "role_quorum_max_hours", 1, unit_ns=NS_PER_HOUR
+    )
+    dq_hours = _policy_int(policy.dq_max_hours, "dq_max_hours", 1, unit_ns=NS_PER_HOUR)
     return _DemotionLimits(
         incident_window_ns=window_days * NS_PER_DAY,
         incidents_max=incidents_max,
@@ -672,14 +764,20 @@ def _read_stage_policy(policy: StageDemotionPolicy) -> _StageLimits:
         raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, "drawdown_hard_fraction")
     drawdown = _policy_action(policy.drawdown_action, "drawdown_action")
     expectancy = _policy_action(policy.expectancy_action, "expectancy_action")
-    incidents_max = _policy_int(policy.exec_incidents_max, "exec_incidents_max", 1)
-    window_days = _policy_int(policy.exec_incidents_window_days, "exec_incidents_window_days", 1)
+    incidents_max = _policy_int(
+        policy.exec_incidents_max, "exec_incidents_max", 1, unit_ns=_PER_COUNT
+    )
+    window_days = _policy_int(
+        policy.exec_incidents_window_days, "exec_incidents_window_days", 1, unit_ns=NS_PER_DAY
+    )
     incidents = _policy_action(policy.exec_incidents_action, "exec_incidents_action")
-    protection_max = _policy_int(policy.protection_failures_max, "protection_failures_max", 1)
+    protection_max = _policy_int(
+        policy.protection_failures_max, "protection_failures_max", 1, unit_ns=_PER_COUNT
+    )
     protection = _policy_action(policy.protection_failures_action, "protection_failures_action")
-    aal_hours = _policy_int(policy.aal_max_hours, "aal_max_hours", 1)
+    aal_hours = _policy_int(policy.aal_max_hours, "aal_max_hours", 1, unit_ns=NS_PER_HOUR)
     aal = _policy_action(policy.aal_action, "aal_action")
-    dq_hours = _policy_int(policy.dq_max_hours, "dq_max_hours", 1)
+    dq_hours = _policy_int(policy.dq_max_hours, "dq_max_hours", 1, unit_ns=NS_PER_HOUR)
     dq = _policy_action(policy.dq_action, "dq_action")
     slip = _policy_positive(policy.slip_error, "slip_error")
     slip_action = _policy_action(policy.slip_error_action, "slip_error_action")
@@ -710,7 +808,7 @@ def _mapping_value(field: str, key: str, value: object) -> int | Decimal | RungA
     """One ``promo.*`` value of ``StageDemotionPolicy.<field>``, refused naming ``key``."""
     unit_ns = _STAGE_UNIT_NS.get(field)
     if unit_ns is not None:
-        return _policy_int(_mapping_count(value, key, unit_ns), key, 1)
+        return _policy_int(_mapping_count(value, key, unit_ns), key, 1, unit_ns=unit_ns)
     if field in _STAGE_FRACTIONS:
         return _policy_fraction(value, key)
     if field == "slip_error":
@@ -743,7 +841,10 @@ def demotion_policies_from_values(
     turn, then a hard drawdown fraction below the soft one, reading 2); nothing has a default. On
     a refusal both tables have no policy and both refuse: the desk applies OFF for the size,
     records PAPER in the register and lands the version with ``refused_landing(current)``, never
-    with ``demotion_target(current, PAPER)`` (reading 6).
+    with ``demotion_target(current, PAPER)``, once per refusal episode
+    (``refusal_episode_landing``). While the refusal persists the desk holds every upward move and
+    every re-promotion, keeps OFF and alerts; the landing is a REFUSAL demotion, which retirement
+    does not count. Both rules are readings for the owner (reading 6).
     """
     read: dict[str, object] = {}
     for field, key in STAGE_POLICY_KEYS.items():
@@ -793,7 +894,10 @@ def stage_demotion(facts: StageDemotionFacts, policy: StageDemotionPolicy) -> St
     of this table, in the register and lands the version with ``refused_landing(current)``, the
     lowest landing of both actions, never with ``demotion_target(current, PAPER)``, which would
     leave OBSERVE and PAPER above a healthy ONE_RUNG landing: a demotion never waits (LR-27,
-    LR-47; reading 6).
+    LR-47). It lands so once per refusal episode (``refusal_episode_landing``): while the refusal
+    persists the desk holds every upward move and every re-promotion, keeps OFF and alerts, and
+    retirement counts only TRIGGER demotions, never that REFUSAL landing. Both rules are readings
+    for the owner (reading 6).
     """
     limits = _read_stage_policy(policy)
     now_ns = _time_ns(facts.now_ns, "now_ns")
@@ -830,12 +934,34 @@ def _stage_of(value: object, field: str) -> Stage:
     raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
 
 
+def _fired_entry(entry: object, previous: StageTrigger | None) -> tuple[StageTrigger, RungAction]:
+    """One fired entry of a ``StageDemotion``: a ``(StageTrigger, RungAction)`` pair whose trigger
+    comes strictly after ``previous`` in ``StageTrigger`` order, and a DRAWDOWN_HARD only with
+    PAPER (reading 2); anything else is ``VALUE_INVALID`` on ``result``.
+    """
+    field = "result"
+    if type(entry) is not tuple or len(entry) != _PAIR:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    trigger, action = entry
+    if type(trigger) is not StageTrigger or type(action) is not RungAction:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    if previous is not None and _TRIGGER_POSITION[trigger] <= _TRIGGER_POSITION[previous]:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)  # out of order, or repeated
+    if trigger is StageTrigger.DRAWDOWN_HARD and action is not RungAction.PAPER:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    return trigger, action
+
+
 def _fired_actions(result: object) -> tuple[RungAction, ...]:
     """The distinct fired actions of a ``StageDemotion`` (in ``RungAction`` order), checked.
 
-    Anything ``stage_demotion`` could not have produced is refused: another type, a fired entry
-    that is not a ``(StageTrigger, RungAction)`` pair, or an ``action`` that is not the strictest
-    fired action.
+    Refused with ``VALUE_INVALID`` on ``result``, exactly: another type than ``StageDemotion``;
+    a ``fired`` that is not a tuple; an entry that is not a ``(StageTrigger, RungAction)`` pair;
+    triggers that are not strictly ascending in ``StageTrigger`` order (a repeated trigger
+    included); a DRAWDOWN_HARD with an action other than PAPER, or without DRAWDOWN_SOFT (reading
+    2: the hard fraction is at least the soft one, so a hard drawdown always fires the soft row
+    too); an ``action`` that is not the strictest fired action. The action of every other row
+    comes from the policy, which a result does not carry, so it is not checked here.
     """
     field = "result"
     if type(result) is not StageDemotion:
@@ -843,14 +969,14 @@ def _fired_actions(result: object) -> tuple[RungAction, ...]:
     fired: object = result.fired
     if type(fired) is not tuple:
         raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    triggers: list[StageTrigger] = []
     actions: list[RungAction] = []
     for entry in fired:
-        if type(entry) is not tuple or len(entry) != _PAIR:
-            raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
-        trigger, action = entry
-        if type(trigger) is not StageTrigger or type(action) is not RungAction:
-            raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+        trigger, action = _fired_entry(entry, triggers[-1] if triggers else None)
+        triggers.append(trigger)
         actions.append(action)
+    if StageTrigger.DRAWDOWN_HARD in triggers and StageTrigger.DRAWDOWN_SOFT not in triggers:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
     if result.action is not strictest_rung(actions):
         raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
     return tuple(action for action in RungAction if action in actions)
@@ -861,7 +987,9 @@ def _lowest_landing(current: Stage, targets: Sequence[DemotionTarget]) -> Demoti
 
     ``targets`` are the ``demotion_target`` results of the fired actions at ``current``. An
     UNDECIDED_FIRST_LIVE lies at or above ``_UNDECIDED_FLOOR``: a decided stage at or below it
-    wins, a decided stage above it leaves the landing undecided.
+    wins, a decided stage above it leaves the landing undecided. That undecided landing is
+    bounded above by the lowest decided stage beside it: the desk resolves it no higher than that
+    stage (reading 4, a reading for the owner).
     """
     lowest: Stage | None = None
     undecided = False
@@ -882,19 +1010,25 @@ def _lowest_landing(current: Stage, targets: Sequence[DemotionTarget]) -> Demoti
 def stage_landing(current: Stage | str, result: StageDemotion) -> DemotionTarget:
     """The stage a version at ``current`` lands on after the LR 8.5 ``result`` (reading 4).
 
-    ``current`` is parsed through the closed ``Stage`` set and ``result`` must be a
-    ``StageDemotion`` as ``stage_demotion`` produces it; both are checked before anything is
-    decided, so a misspelt stage or a forged result refuses with ``VALUE_INVALID`` even at
-    RETIRED. RETIRED gives RETIRED_TERMINAL; no fired trigger gives UNCHANGED at ``current``.
-    Otherwise ``demotion_target(current, action)`` is applied to each distinct fired action and the
-    decided stage with the lowest rung is taken: MOVED when it lies below ``current``, UNCHANGED
-    when it does not. An UNDECIDED_FIRST_LIVE never hides a decided PAPER, and a decided stage
-    above PAPER never hides an UNDECIDED_FIRST_LIVE. ``result.action`` (the register strictness)
-    is not the landing: PAPER is UNCHANGED at OBSERVE and PAPER while ONE_RUNG moves them down.
-    On a refusal for ``result`` the desk lands the version with ``refused_landing(current)``, the
-    lowest landing of both actions; on a refusal for ``current`` there is no rung to land on, and
-    the desk holds every upward move, stops new entries of the version (OFF, the strictest action
-    of plan 5.9) and alerts (reading 6).
+    ``current`` is parsed through the closed ``Stage`` set and ``result`` is checked against the
+    shape ``stage_demotion`` produces (``_fired_actions`` lists exactly what is checked: the
+    type, the pairs, the strict ``StageTrigger`` order, DRAWDOWN_HARD only with PAPER and only
+    with DRAWDOWN_SOFT, and ``action`` the strictest fired action); both are checked before
+    anything is decided, so a misspelt stage or a malformed result refuses with ``VALUE_INVALID``
+    even at RETIRED. RETIRED gives RETIRED_TERMINAL; no fired trigger gives UNCHANGED at
+    ``current``. Otherwise ``demotion_target(current, action)`` is applied to each distinct fired
+    action and the decided stage with the lowest rung is taken: MOVED when it lies below
+    ``current``, UNCHANGED when it does not. An UNDECIDED_FIRST_LIVE never hides a decided PAPER,
+    and a decided stage above PAPER never hides an UNDECIDED_FIRST_LIVE; the desk then resolves
+    that UNDECIDED_FIRST_LIVE no higher than the lowest decided stage (reading 4).
+    ``result.action`` (the register strictness) is not the landing: PAPER is UNCHANGED at OBSERVE
+    and PAPER while ONE_RUNG moves them down. On a refusal for ``result`` the desk lands the
+    version with ``refused_landing(current)``, the lowest landing of both actions, once per
+    refusal episode (``refusal_episode_landing``); while the refusal persists it holds every
+    upward move and every re-promotion, keeps OFF and alerts, and retirement counts only TRIGGER
+    demotions, never that REFUSAL landing (readings for the owner). On a refusal for ``current``
+    there is no rung to land on, and the desk holds every upward move, stops new entries of the
+    version (OFF, the strictest action of plan 5.9) and alerts (reading 6).
     """
     here = _stage_of(current, "current")
     actions = _fired_actions(result)
@@ -915,9 +1049,39 @@ def refused_landing(current: Stage | str) -> DemotionTarget:
     through the closed ``Stage`` set: a stage outside it is refused with ``VALUE_INVALID``, and
     with no rung to land on the desk holds every upward move, stops new entries of the version
     (OFF, the strictest action of plan 5.9) and alerts.
+
+    The desk lands with it once per refusal episode, at the first evaluation of the episode
+    (``refusal_episode_landing``), never at every evaluation: re-applied, it would walk one
+    persisting refusal from FULL_LIVE to PAPER, OBSERVE and LAB. While the refusal persists the
+    desk holds every upward move and every re-promotion, keeps OFF and alerts. The landing is a
+    REFUSAL demotion (``DemotionEntry``), which retirement does not count
+    (``trigger_demotion_times``). Both rules are readings for the owner (reading 6).
     """
     here = _stage_of(current, "current")
     return _landing(here, _EVERY_RUNG_ACTION)
+
+
+def refusal_episode_landing(current: Stage | str, *, first_in_episode: bool) -> DemotionTarget:
+    """The landing at one evaluation of a refusal episode (reading 6, a reading for the owner).
+
+    A refusal episode is the run of consecutive evaluations of a version at which its LR 8.5
+    answer is refused (a refused ``stage_demotion``, a ``stage_landing`` refused for its
+    ``result`` or a refused ``demotion_policies_from_values``); the first evaluation with a
+    healthy answer ends it. ``first_in_episode`` is True at the first evaluation of the episode
+    and False at every later one, exactly a ``bool``: anything else is refused with
+    ``VALUE_INVALID`` on ``first_in_episode``. True gives ``refused_landing(current)``, which the
+    desk records as a REFUSAL demotion. False gives UNCHANGED at ``current`` (RETIRED_TERMINAL at
+    RETIRED): while the refusal persists the desk holds every upward move and every
+    re-promotion, keeps OFF for new entries of the version and alerts, but never lands the
+    version again. ``current`` is parsed first, through the closed ``Stage`` set, whatever the
+    flag: a stage outside it is refused with ``VALUE_INVALID`` on ``current``, and with no rung
+    to land on the desk holds every upward move, stops new entries (OFF) and alerts. A refusal
+    for ``first_in_episode`` alone is read as a first evaluation: the desk lands with
+    ``refused_landing(current)`` (the strict side) and alerts.
+    """
+    here = _stage_of(current, "current")
+    first = _flag(first_in_episode, "first_in_episode")
+    return _landing(here, _EVERY_RUNG_ACTION if first else ())
 
 
 def _landing(here: Stage, actions: Sequence[RungAction]) -> DemotionTarget:
@@ -929,6 +1093,68 @@ def _landing(here: Stage, actions: Sequence[RungAction]) -> DemotionTarget:
     return _lowest_landing(here, [demotion_target(here, action) for action in actions])
 
 
+class DemotionCause(StrEnum):
+    """Why a version was demoted, the closed set of its demotion history (reading 6).
+
+    TRIGGER: fired triggers of plan 5.9 or LR 8.5 caused the demotion. REFUSAL: the landing with
+    ``refused_landing`` at the first evaluation of a refusal episode. Retirement counts only the
+    TRIGGER demotions (``trigger_demotion_times``), a reading for the owner.
+    """
+
+    TRIGGER = "TRIGGER"
+    REFUSAL = "REFUSAL"
+
+
+def _cause_of(value: object, field: str) -> DemotionCause:
+    """``value`` exactly a ``DemotionCause``; its text or anything else is ``VALUE_INVALID``."""
+    if type(value) is not DemotionCause:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class DemotionEntry:
+    """One demotion of a version: its exchange time ``at_ns`` and its ``cause``.
+
+    ``at_ns`` is exactly an ``int`` of at least 0 and ``cause`` exactly a ``DemotionCause`` (the
+    text ``"TRIGGER"`` is refused): anything else refuses at construction with ``VALUE_INVALID``
+    naming the field.
+    """
+
+    at_ns: int
+    cause: DemotionCause
+
+    def __post_init__(self) -> None:
+        _time_ns(self.at_ns, "at_ns")
+        _cause_of(self.cause, "cause")
+
+
+def trigger_demotion_times(entries: tuple[DemotionEntry, ...]) -> tuple[int, ...]:
+    """The times of the TRIGGER demotions of a version, in the given order (reading 6).
+
+    ``entries`` is the version's demotion history, a tuple of ``DemotionEntry``. Every entry is
+    checked again, REFUSAL entries included: another container, another record, or a time or a
+    cause changed after construction is refused with ``VALUE_INVALID`` on ``entries``. A REFUSAL
+    entry (the landing at the first evaluation of a refusal episode) is never counted, so a
+    refusal never retires a version, a reading for the owner. The times are kept in their given
+    order and never sorted, merged or dropped: ``retire_due``, which the desk passes them to,
+    refuses times that are unsorted, repeated or after ``now_ns``. On a refusal here the desk
+    allows no upward move and no re-promotion while demotions still apply, never retires the
+    version or clears its demotion count, and alerts.
+    """
+    field = "entries"
+    if type(entries) is not tuple:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    times: list[int] = []
+    for entry in entries:
+        if type(entry) is not DemotionEntry:
+            raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+        at_ns = _time_ns(entry.at_ns, field)
+        if _cause_of(entry.cause, field) is DemotionCause.TRIGGER:
+            times.append(at_ns)
+    return tuple(times)
+
+
 def retire_due(
     demotion_times_ns: Sequence[int],
     now_ns: int,
@@ -937,15 +1163,17 @@ def retire_due(
 ) -> bool:
     """True iff at least ``max_demotions`` demotions lie at most ``window_days`` before ``now_ns``.
 
-    ``demotion_times_ns`` is the version's demotion history, strictly ascending and not after
-    ``now_ns``; anything else is refused. Both keys are required (no default). A time after
-    ``now_ns`` is refused here although the demotion tables count it as fired (the clock
-    asymmetry of the module docstring). On a refusal the desk allows no upward move and no
-    re-promotion while demotions still apply; it never retires the version and never clears its
-    demotion count on a refusal, and it alerts (reading 6).
+    ``demotion_times_ns`` is the version's TRIGGER demotion history,
+    ``trigger_demotion_times(entries)``: a REFUSAL landing is never counted (reading 6). It is
+    strictly ascending and not after ``now_ns``; anything else is refused. Both keys are required
+    (no default): ``max_demotions`` from 1 to ``2**63 - 1`` and ``window_days`` from 1 to
+    ``(2**63 - 1) // NS_PER_DAY``. A time after ``now_ns`` is refused here although the demotion
+    tables count it as fired (the clock asymmetry of the module docstring). On a refusal the desk
+    allows no upward move and no re-promotion while demotions still apply; it never retires the
+    version and never clears its demotion count on a refusal, and it alerts (reading 6).
     """
-    limit = _policy_int(max_demotions, "max_demotions", 1)
-    window_ns = _policy_int(window_days, "window_days", 1) * NS_PER_DAY
+    limit = _policy_int(max_demotions, "max_demotions", 1, unit_ns=_PER_COUNT)
+    window_ns = _policy_int(window_days, "window_days", 1, unit_ns=NS_PER_DAY) * NS_PER_DAY
     now = _time_ns(now_ns, "now_ns")
     inside = 0
     previous: int | None = None
@@ -966,13 +1194,15 @@ def retire_due(
 def repromotion_allowed(now_ns: int, last_demotion_ns: int | None, cooldown_s: int | None) -> bool:
     """May the version be judged for promotion again: the cooldown since its last demotion is over.
 
-    A version that was never demoted (``None``) has no cooldown. The cooldown ends exactly
-    ``cooldown_s`` seconds after the demotion (that instant is allowed, one nanosecond earlier is
-    not). A demotion after ``now_ns`` is refused, although the demotion tables count such a time
-    as fired (the clock asymmetry of the module docstring). On a refusal the desk allows no
-    re-promotion (reading 6), never reading the refusal as an allowed re-promotion.
+    A version that was never demoted (``None``) has no cooldown. ``last_demotion_ns`` is its last
+    demotion of either cause, a REFUSAL landing included (reading 6, the strict side).
+    ``cooldown_s`` is required, from 0 to ``(2**63 - 1) // NS_PER_SECOND``. The cooldown ends
+    exactly ``cooldown_s`` seconds after the demotion (that instant is allowed, one nanosecond
+    earlier is not). A demotion after ``now_ns`` is refused, although the demotion tables count
+    such a time as fired (the clock asymmetry of the module docstring). On a refusal the desk
+    allows no re-promotion (reading 6), never reading the refusal as an allowed re-promotion.
     """
-    cooldown_ns = _policy_int(cooldown_s, "cooldown_s", 0) * NS_PER_SECOND
+    cooldown_ns = _policy_int(cooldown_s, "cooldown_s", 0, unit_ns=NS_PER_SECOND) * NS_PER_SECOND
     now = _time_ns(now_ns, "now_ns")
     if last_demotion_ns is None:
         return True
@@ -985,8 +1215,9 @@ def repromotion_allowed(now_ns: int, last_demotion_ns: int | None, cooldown_s: i
 def evidence_rows_after(demotion_ns: int, row_times_ns: Sequence[int]) -> tuple[int, ...]:
     """The row times recorded strictly after the demotion, in their given order.
 
-    A row recorded at the demotion instant itself belongs to the evidence that was demoted. On a
-    refusal the desk takes no row as evidence (reading 6).
+    ``demotion_ns`` is the version's last demotion of either cause, a REFUSAL landing included
+    (reading 6, the strict side). A row recorded at the demotion instant itself belongs to the
+    evidence that was demoted. On a refusal the desk takes no row as evidence (reading 6).
     """
     demotion = _time_ns(demotion_ns, "demotion_ns")
     return tuple(at_ns for at_ns in row_times_ns if _time_ns(at_ns, "row_times_ns") > demotion)

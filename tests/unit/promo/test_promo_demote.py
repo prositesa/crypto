@@ -9,7 +9,7 @@ tables.
 import inspect
 import operator
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, fields, replace
+from dataclasses import FrozenInstanceError, dataclass, fields, replace
 from decimal import Context, Decimal
 from itertools import combinations
 from typing import Any, Final
@@ -30,7 +30,9 @@ from trader_domain.promo_demote import (
     DemoteError,
     DemoteRefusal,
     DemotionAction,
+    DemotionCause,
     DemotionDecision,
+    DemotionEntry,
     DemotionFacts,
     DemotionPolicy,
     DemotionTrigger,
@@ -42,6 +44,7 @@ from trader_domain.promo_demote import (
     demotion_decision,
     demotion_policies_from_values,
     evidence_rows_after,
+    refusal_episode_landing,
     refused_landing,
     repromotion_allowed,
     retire_due,
@@ -49,6 +52,7 @@ from trader_domain.promo_demote import (
     stage_landing,
     strictest,
     strictest_rung,
+    trigger_demotion_times,
 )
 from trader_domain.promo_stage import (
     DemotionOutcome,
@@ -540,9 +544,13 @@ def test_a_malformed_fact_is_refused(change: dict[str, Any], field: str) -> None
     """Mutant: the exact-type check dropped (a truthy 1 then fires, a -1 time reads as old), or
     the quorum time checked only behind the ``is_brain_plan_family`` short-circuit (the r1c gap:
     a malformed time of a family without brain plans then passed silently).
+
+    The facts are built before the ``pytest.raises`` block, so only ``demotion_decision`` can
+    raise inside it.
     """
+    facts = replace(QUIET, **change)
     with pytest.raises(DemoteError) as caught:
-        demotion_decision(replace(QUIET, **change), POLICY)
+        demotion_decision(facts, POLICY)
     assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, field)
 
 
@@ -1162,9 +1170,13 @@ def test_a_stage_policy_changed_after_construction_refuses_even_when_nothing_fir
 def test_a_malformed_stage_fact_is_refused(change: dict[str, Any], field: str) -> None:
     """Mutant: an exact-type or range check dropped (a float drawdown, a truthy 1, a negative
     count, or a ``True`` or negative AAL time read as long ago: the AAL row then fires on it).
+
+    The facts are built before the ``pytest.raises`` block, so only ``stage_demotion`` can raise
+    inside it.
     """
+    facts = replace(STAGE_QUIET, **change)
     with pytest.raises(DemoteError) as caught:
-        stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY)
+        stage_demotion(facts, STAGE_POLICY)
     assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, field)
 
 
@@ -1321,9 +1333,11 @@ def test_the_version_lands_on_the_lowest_decided_rung(
 ) -> None:
     """Mutant 'landing taken from result.action alone' (``demotion_target(current,
     result.action)``): ``both-paper`` and ``both-observe`` go RED, because PAPER is UNCHANGED at
-    PAPER and OBSERVE. Also RED: the highest decided rung taken instead of the lowest
-    (``both-shadow``), an undecided first-live landing hiding a decided PAPER
-    (``both-full-live``), RETIRED or an empty result not handled.
+    PAPER and OBSERVE. Mutant 'the highest decided rung taken instead of the lowest':
+    ``both-controlled-live`` (SHADOW instead of PAPER), ``both-paper`` (UNCHANGED at PAPER
+    instead of OBSERVE) and ``both-observe`` (UNCHANGED at OBSERVE instead of LAB) go RED. Also
+    RED: an undecided first-live landing hiding a decided PAPER (``both-full-live``), RETIRED or
+    an empty result not handled.
     """
     result = stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY)
     assert stage_landing(current, result) == DemotionTarget(outcome, stage)
@@ -1382,6 +1396,27 @@ FORGED_RESULTS: Final[tuple[tuple[str, Any, str], ...]] = (
         "action-not-strictest",
         _forged(ONE, ((StageTrigger.PROTECTION_FAILURES, PAPER), (StageTrigger.DQ, ONE))),
         "the strictness check of action dropped",
+    ),
+    # Review p16 r4 MINOR: each row below is valid but for the one check its mutant drops.
+    (
+        "triggers-descending",
+        _forged(ONE, ((StageTrigger.DQ, ONE), (StageTrigger.AAL, ONE))),
+        "the StageTrigger order check dropped (a reordered result lands)",
+    ),
+    (
+        "trigger-repeated",
+        _forged(ONE, ((StageTrigger.DQ, ONE), (StageTrigger.DQ, ONE))),
+        "the order check made non-strict (a repeated trigger lands)",
+    ),
+    (
+        "hard-with-one-rung",
+        _forged(ONE, ((StageTrigger.DRAWDOWN_SOFT, ONE), (StageTrigger.DRAWDOWN_HARD, ONE))),
+        "the PAPER check of DRAWDOWN_HARD dropped (a hard drawdown lands one rung)",
+    ),
+    (
+        "hard-without-soft",
+        _forged(PAPER, ((StageTrigger.DRAWDOWN_HARD, PAPER),)),
+        "the DRAWDOWN_SOFT check of DRAWDOWN_HARD dropped (a hard drawdown fires alone)",
     ),
 )
 
@@ -1690,6 +1725,14 @@ CAPS: Final = (
     ("promo.demote.aal.max_hours", "aal_max_hours", INT64_MAX // HOUR),
     ("promo.demote.dq.max_hours", "dq_max_hours", INT64_MAX // HOUR),
 )
+# The nanoseconds of one unit of each whole-number key (1 for a count), written out by hand.
+UNITS: Final = {
+    "promo.demote.exec_incidents.max": 1,
+    "promo.demote.exec_incidents.window_days": DAY,
+    "promo.demote.protection_failures.max": 1,
+    "promo.demote.aal.max_hours": HOUR,
+    "promo.demote.dq.max_hours": HOUR,
+}
 
 
 class _CountingValues(Mapping[str, object]):
@@ -1806,14 +1849,28 @@ def test_a_promo_value_of_another_type_or_domain_is_refused_naming_its_key(
     assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
 
 
-@pytest.mark.parametrize("key", COUNT_KEYS)
-def test_a_huge_count_is_refused_before_int(key: str) -> None:
+@pytest.mark.parametrize(
+    ("key", "cap"), [(row[0], row[2]) for row in CAPS], ids=[row[0] for row in CAPS]
+)
+def test_a_huge_count_is_refused_before_int(key: str, cap: int) -> None:
     """``Decimal('1E+999999999')`` is refused naming its key, never turned into an ``int`` of a
-    billion digits. Mutant: the cap removed (``int()`` then runs on it; the cap row below goes
-    RED first).
+    billion digits.
+
+    The value just above the cap is asserted first, on ``_mapping_count`` itself, so a mutant
+    that would hang on the huge value fails fast instead: under the mutant 'the pre-int cap of
+    ``_mapping_count`` removed' (or its unit ignored, for the hour and day keys) it returns that
+    value as an ``int`` at once instead of refusing (the first assertion goes RED). The public
+    path alone cannot show that mutant: the record cap of ``_policy_int`` refuses the same value
+    after ``int()`` (lesson 46). Under the mutant 'both caps removed' the public just-above row
+    is accepted as well.
     """
-    values = {**TEMPLATE_VALUES, key: Decimal("1E+999999999")}
-    refused = _refusal(values)
+    above = Decimal(cap + 1)
+    with pytest.raises(DemoteError) as early:
+        promo_demote._mapping_count(above, key, UNITS[key])
+    assert (early.value.code, early.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+    just_above = _refusal({**TEMPLATE_VALUES, key: above})
+    assert (just_above.code, just_above.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+    refused = _refusal({**TEMPLATE_VALUES, key: Decimal("1E+999999999")})
     assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
 
 
@@ -1821,9 +1878,12 @@ def test_a_huge_count_is_refused_before_int(key: str) -> None:
 def test_a_count_is_accepted_at_the_int64_cap_and_refused_just_above(
     key: str, field: str, cap: int
 ) -> None:
-    """The cap control: a count, or hours or days in nanoseconds, of at most ``2**63 - 1``.
-    Mutant: the cap removed (the value just above is accepted), ``>`` changed to ``>=`` (the cap
-    itself is refused), or the hours and days compared without their nanoseconds.
+    """The cap control through the mapping: a count, or hours or days in nanoseconds, of at most
+    ``2**63 - 1``. Mutant: both caps removed (the value just above is accepted), or ``>``
+    changed to ``>=`` in either cap (the cap itself is refused). A mutant of one cap alone (the
+    cap removed or its unit ignored) is hidden here by the other cap (lesson 46): the
+    ``_mapping_count`` row of ``test_a_huge_count_is_refused_before_int`` and the direct rows of
+    ``test_a_policy_built_directly_has_the_cap_of_its_key`` show those.
     """
     at_cap = {**TEMPLATE_VALUES, key: Decimal(cap)}
     _, stage = demotion_policies_from_values(at_cap)
@@ -1831,6 +1891,86 @@ def test_a_count_is_accepted_at_the_int64_cap_and_refused_just_above(
     above = {**TEMPLATE_VALUES, key: Decimal(cap + 1)}
     refused = _refusal(above)
     assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+
+
+# Review p16 r4 MINOR, one domain per key: the largest value of each whole-number field of a
+# policy built directly, written out by hand (id, record, field, cap).
+DIRECT_CAPS: Final[tuple[tuple[str, Any, str, int], ...]] = (
+    ("plan59-window-days", POLICY, "exec_incidents_window_days", INT64_MAX // DAY),
+    ("plan59-incidents-max", POLICY, "exec_incidents_max", INT64_MAX),
+    ("plan59-quorum-hours", POLICY, "role_quorum_max_hours", INT64_MAX // HOUR),
+    ("plan59-dq-hours", POLICY, "dq_max_hours", INT64_MAX // HOUR),
+    ("lr85-incidents-max", STAGE_POLICY, "exec_incidents_max", INT64_MAX),
+    ("lr85-window-days", STAGE_POLICY, "exec_incidents_window_days", INT64_MAX // DAY),
+    ("lr85-protection-max", STAGE_POLICY, "protection_failures_max", INT64_MAX),
+    ("lr85-aal-hours", STAGE_POLICY, "aal_max_hours", INT64_MAX // HOUR),
+    ("lr85-dq-hours", STAGE_POLICY, "dq_max_hours", INT64_MAX // HOUR),
+)
+
+
+def _decide_quiet(policy: Any) -> object:
+    """The table of ``policy`` on its quiet facts: the table reads the whole policy again."""
+    if type(policy) is DemotionPolicy:
+        return demotion_decision(QUIET, policy)
+    return stage_demotion(STAGE_QUIET, policy)
+
+
+@pytest.mark.parametrize(
+    ("record", "field", "cap"),
+    [row[1:] for row in DIRECT_CAPS],
+    ids=[row[0] for row in DIRECT_CAPS],
+)
+def test_a_policy_built_directly_has_the_cap_of_its_key(record: Any, field: str, cap: int) -> None:
+    """A record built directly has the domain of its key read through the mapping: the cap is
+    accepted and read back by the table, the value just above it is refused at construction
+    naming its field, and again by the table once forced past construction. Mutant: the record
+    cap removed from ``_policy_int`` (the r4b record accepted ``exec_incidents_window_days`` of
+    ``10**30``): every just-above row goes RED; ``>`` changed to ``>=`` (every cap row goes RED);
+    the unit not passed or ignored (a cap of ``2**63 - 1`` for every field): the ``-days`` and
+    ``-hours`` rows go RED.
+    """
+    at_cap = _with(record, **{field: cap})
+    assert getattr(at_cap, field) == cap
+    quiet = (
+        DemotionDecision(DemotionAction.NONE, ())
+        if type(record) is DemotionPolicy
+        else StageDemotion(None, ())
+    )
+    assert _decide_quiet(at_cap) == quiet
+    with pytest.raises(DemoteError) as built:
+        _with(record, **{field: cap + 1})
+    assert (built.value.code, built.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, field)
+    forced = _forced(record, field, cap + 1)
+    with pytest.raises(DemoteError) as read:
+        _decide_quiet(forced)
+    assert (read.value.code, read.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, field)
+
+
+def test_the_retirement_and_cooldown_keys_have_their_caps() -> None:
+    """One domain per key for the keys ``retire_due`` and ``repromotion_allowed`` take:
+    ``max_demotions`` up to ``2**63 - 1``, ``window_days`` up to ``(2**63 - 1) // DAY`` and
+    ``cooldown_s`` up to ``(2**63 - 1) // SECOND``, each cap accepted and deciding. Mutant: the
+    cap removed (every just-above row is accepted), ``>`` changed to ``>=`` (every cap row is
+    refused), or the unit ignored (the ``window_days`` and ``cooldown_s`` just-above rows are
+    accepted).
+    """
+    assert retire_due((NOW - DAY,), NOW, INT64_MAX, 90) is False
+    assert retire_due((NOW - DAY,), NOW, 1, INT64_MAX // DAY) is True
+    assert repromotion_allowed(NOW, NOW - DAY, INT64_MAX // SECOND) is False
+    beyond: tuple[tuple[dict[str, Any], str], ...] = (
+        ({"max_demotions": INT64_MAX + 1, "window_days": 90}, "max_demotions"),
+        ({"max_demotions": 1, "window_days": INT64_MAX // DAY + 1}, "window_days"),
+    )
+    for arguments, field in beyond:
+        with pytest.raises(DemoteError) as caught:
+            retire_due((NOW - DAY,), NOW, **arguments)
+        assert (caught.value.code, caught.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, field)
+    with pytest.raises(DemoteError) as cooled:
+        repromotion_allowed(NOW, NOW - DAY, INT64_MAX // SECOND + 1)
+    assert (cooled.value.code, cooled.value.field) == (
+        DemoteRefusal.POLICY_INCOMPLETE,
+        "cooldown_s",
+    )
 
 
 def test_a_record_refusal_from_the_mapping_names_the_promo_key() -> None:
@@ -1881,3 +2021,311 @@ def test_the_mapping_accepts_every_value_at_its_bound() -> None:
         dq_max_hours=1,
     )
     assert (stage.exec_incidents_window_days, stage.aal_max_hours, stage.dq_max_hours) == (1, 1, 1)
+
+
+# ---- The refusal episode and the retirement history (rereview p16 r4, MAJOR) ------------------
+
+TRIGGER: Final = DemotionCause.TRIGGER
+REFUSAL: Final = DemotionCause.REFUSAL
+# Reading 6, written out by hand: a later evaluation of a refusal episode holds the stage
+# (id, current, outcome, stage).
+EPISODE_HOLDS: Final[tuple[tuple[str, str, DemotionOutcome, Stage | None], ...]] = (
+    ("lab", "LAB", UNCHANGED, Stage.LAB),
+    ("observe", "OBSERVE", UNCHANGED, Stage.OBSERVE),
+    ("paper", "PAPER", UNCHANGED, Stage.PAPER),
+    ("shadow", "SHADOW", UNCHANGED, Stage.SHADOW),
+    ("controlled-live", "CONTROLLED_LIVE", UNCHANGED, Stage.CONTROLLED_LIVE),
+    ("full-live", "FULL_LIVE", UNCHANGED, Stage.FULL_LIVE),
+    ("retired", "RETIRED", TERMINAL, None),
+)
+
+
+@pytest.mark.parametrize(
+    ("current", "outcome", "stage"),
+    [row[1:] for row in REFUSED_LANDINGS],
+    ids=[row[0] for row in REFUSED_LANDINGS],
+)
+def test_the_first_evaluation_of_a_refusal_episode_lands_with_the_refused_landing(
+    current: str, outcome: DemotionOutcome, stage: Stage | None
+) -> None:
+    """Reading 6, the episode rule, on the hand-written ``REFUSED_LANDINGS``. Mutant: the flag
+    ignored and the stage always held (``observe`` to ``full-live`` go RED: a refused version is
+    never landed), or the first evaluation landed with ``demotion_target(current, PAPER)``
+    (``observe`` and ``paper`` go RED).
+    """
+    expected = DemotionTarget(outcome, stage)
+    assert refusal_episode_landing(current, first_in_episode=True) == expected
+    assert refusal_episode_landing(Stage(current), first_in_episode=True) == expected
+
+
+@pytest.mark.parametrize(
+    ("current", "outcome", "stage"),
+    [row[1:] for row in EPISODE_HOLDS],
+    ids=[row[0] for row in EPISODE_HOLDS],
+)
+def test_a_later_evaluation_of_a_refusal_episode_holds_the_stage(
+    current: str, outcome: DemotionOutcome, stage: Stage | None
+) -> None:
+    """Reading 6: while the refusal persists the version is never landed again. Mutant 'always
+    refused_landing' (the flag ignored, the r4b reading 6 applied at every evaluation):
+    ``observe``, ``paper``, ``shadow``, ``controlled-live`` and ``full-live`` go RED (each lands
+    one rung or more lower again). Also RED: RETIRED not answered first on the held path
+    (``retired`` UNCHANGED at RETIRED).
+    """
+    expected = DemotionTarget(outcome, stage)
+    assert refusal_episode_landing(current, first_in_episode=False) == expected
+    assert refusal_episode_landing(Stage(current), first_in_episode=False) == expected
+
+
+def test_one_persisting_refusal_lands_a_full_live_version_once() -> None:
+    """The rereview p16 r4 case on its concrete input: a misspelt ``promo.demote.dq.action``
+    refuses the mapping for every version, and the refusal persists over three evaluations of a
+    FULL_LIVE version. The version lands on PAPER at the first evaluation and stays there, with
+    one REFUSAL demotion in its history, and is not due for retirement. Mutant 'always
+    refused_landing': the stages become PAPER, OBSERVE, LAB (the stage list and the history go
+    RED).
+    """
+    misspelt = _refusal({**TEMPLATE_VALUES, "promo.demote.dq.action": "one_rung"})
+    assert (misspelt.code, misspelt.field) == (
+        DemoteRefusal.POLICY_INCOMPLETE,
+        "promo.demote.dq.action",
+    )
+    stage = Stage.FULL_LIVE
+    stages: list[Stage] = []
+    history: list[DemotionEntry] = []
+    for evaluation, first in enumerate((True, False, False)):
+        landing = refusal_episode_landing(stage, first_in_episode=first)
+        assert landing.stage is not None
+        if landing.outcome is MOVED:
+            history.append(DemotionEntry(NOW - (3 - evaluation) * DAY, REFUSAL))
+        stage = landing.stage
+        stages.append(stage)
+    assert stages == [Stage.PAPER, Stage.PAPER, Stage.PAPER]
+    assert history == [DemotionEntry(NOW - 3 * DAY, REFUSAL)]
+    assert retire_due(trigger_demotion_times(tuple(history)), NOW, 3, 90) is False
+
+
+def test_three_refusal_landings_inside_ninety_days_never_retire_a_version() -> None:
+    """Reading 6: retirement counts only TRIGGER demotions. A FULL_LIVE version lands on PAPER,
+    OBSERVE and LAB at the first evaluations of three refusal episodes inside 90 days: three
+    REFUSAL entries, and the version is not due for retirement (template 3 in 90 days). The same
+    three times as TRIGGER entries retire it, so the times lie inside the window. Mutant
+    'REFUSAL counted' (``trigger_demotion_times`` returns every ``at_ns``): the REFUSAL history
+    retires the version (RED).
+    """
+    times = (NOW - 60 * DAY, NOW - 30 * DAY, NOW - DAY)
+    stage = Stage.FULL_LIVE
+    landed: list[Stage] = []
+    for _ in times:
+        landing = refusal_episode_landing(stage, first_in_episode=True)
+        assert landing.outcome is MOVED
+        assert landing.stage is not None
+        stage = landing.stage
+        landed.append(stage)
+    assert landed == [Stage.PAPER, Stage.OBSERVE, Stage.LAB]
+    refusals = tuple(DemotionEntry(at, REFUSAL) for at in times)
+    assert trigger_demotion_times(refusals) == ()
+    assert retire_due(trigger_demotion_times(refusals), NOW, 3, 90) is False
+    triggers = tuple(DemotionEntry(at, TRIGGER) for at in times)
+    assert trigger_demotion_times(triggers) == times
+    assert retire_due(trigger_demotion_times(triggers), NOW, 3, 90) is True
+
+
+def test_the_retirement_history_keeps_the_trigger_times_in_their_given_order() -> None:
+    """Mutant: REFUSAL counted (the mixed history gives four times), TRIGGER dropped (no time),
+    or the times sorted (the unsorted history comes back reordered).
+    """
+    mixed = (
+        DemotionEntry(NOW - 50 * DAY, TRIGGER),
+        DemotionEntry(NOW - 40 * DAY, REFUSAL),
+        DemotionEntry(NOW - 20 * DAY, TRIGGER),
+        DemotionEntry(NOW - DAY, REFUSAL),
+    )
+    assert trigger_demotion_times(mixed) == (NOW - 50 * DAY, NOW - 20 * DAY)
+    assert trigger_demotion_times(()) == ()
+    unsorted = (DemotionEntry(NOW - DAY, TRIGGER), DemotionEntry(NOW - 2 * DAY, TRIGGER))
+    assert trigger_demotion_times(unsorted) == (NOW - DAY, NOW - 2 * DAY)
+
+
+@pytest.mark.parametrize(
+    ("times", "code"),
+    [
+        ((NOW - DAY, NOW - 2 * DAY), DemoteRefusal.TIMES_UNSORTED),
+        ((NOW - DAY, NOW - DAY), DemoteRefusal.TIMES_DUPLICATE),
+        ((NOW - DAY, NOW + 1), DemoteRefusal.TIME_IN_FUTURE),
+    ],
+    ids=["unsorted", "repeated", "future"],
+)
+def test_the_retirement_history_leaves_order_repeats_and_the_future_to_retire_due(
+    times: tuple[int, ...], code: DemoteRefusal
+) -> None:
+    """``retire_due`` keeps its own checks. Mutant: ``trigger_demotion_times`` sorts, merges or
+    drops times (``retire_due`` then counts a repaired history instead of refusing it).
+    """
+    passed = trigger_demotion_times(tuple(DemotionEntry(at, TRIGGER) for at in times))
+    assert passed == times
+    with pytest.raises(DemoteError) as caught:
+        retire_due(passed, NOW, 3, 90)
+    assert (caught.value.code, caught.value.field) == (code, "demotion_times_ns")
+
+
+def test_the_demotion_causes_are_closed_and_an_entry_is_frozen() -> None:
+    """Mutant: a third cause or a renamed one, a time of 0 refused (``< 0`` changed to ``<= 0``),
+    a field renamed, or the record no longer frozen.
+    """
+    assert [cause.value for cause in DemotionCause] == ["TRIGGER", "REFUSAL"]
+    entry = DemotionEntry(0, TRIGGER)
+    assert (entry.at_ns, entry.cause) == (0, TRIGGER)
+    assert tuple(field.name for field in fields(DemotionEntry)) == ("at_ns", "cause")
+    attribute = "at_ns"
+    with pytest.raises(FrozenInstanceError):
+        setattr(entry, attribute, 1)
+
+
+# A DemotionEntry that construction refuses: (id, at_ns, cause, field, mutant).
+ENTRY_REFUSALS: Final[tuple[tuple[str, Any, Any, str, str], ...]] = (
+    ("negative-time", -1, TRIGGER, "at_ns", "the range check of at_ns dropped"),
+    ("bool-time", True, TRIGGER, "at_ns", "the exact int check of at_ns dropped (True read as 1)"),
+    ("float-time", 1.0, TRIGGER, "at_ns", "the exact int check of at_ns dropped"),
+    ("none-time", None, REFUSAL, "at_ns", "the at_ns check dropped"),
+    (
+        "text-cause",
+        NOW,
+        "TRIGGER",
+        "cause",
+        "the exact DemotionCause check dropped (its text 'TRIGGER' accepted)",
+    ),
+    ("none-cause", NOW, None, "cause", "the cause check dropped"),
+    (
+        "other-enum-cause",
+        NOW,
+        DemotionAction.OFF,
+        "cause",
+        "the cause checked as any StrEnum instead of exactly a DemotionCause",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("at_ns", "cause", "field", "mutant"),
+    [row[1:] for row in ENTRY_REFUSALS],
+    ids=[row[0] for row in ENTRY_REFUSALS],
+)
+def test_a_malformed_demotion_entry_is_refused_at_construction(
+    at_ns: Any, cause: Any, field: str, mutant: str
+) -> None:
+    """Each row is refused with VALUE_INVALID naming its field; its mutant is in the row."""
+    with pytest.raises(DemoteError) as caught:
+        DemotionEntry(at_ns, cause)
+    assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, field), mutant
+
+
+@dataclass(frozen=True, slots=True)
+class _EntryLookAlike:
+    """Not a ``DemotionEntry``, with the same fields and a valid content."""
+
+    at_ns: int
+    cause: DemotionCause
+
+
+_TRIGGER_ENTRY: Final = DemotionEntry(NOW - DAY, TRIGGER)
+_REFUSAL_ENTRY: Final = DemotionEntry(NOW - 2 * DAY, REFUSAL)
+# A demotion history ``trigger_demotion_times`` refuses: (id, entries, mutant).
+HISTORY_REFUSALS: Final[tuple[tuple[str, Any, str], ...]] = (
+    ("list", [_TRIGGER_ENTRY], "the tuple check of entries dropped"),
+    ("plain-pair", ((NOW - DAY, TRIGGER),), "the DemotionEntry type check dropped"),
+    (
+        "look-alike",
+        (_EntryLookAlike(NOW - DAY, TRIGGER),),
+        "the DemotionEntry type check dropped (a look-alike record counts)",
+    ),
+    (
+        "forced-negative-time",
+        (_forced(_TRIGGER_ENTRY, "at_ns", -1),),
+        "the at_ns re-check dropped (a time changed after construction counts)",
+    ),
+    (
+        "forced-bool-time",
+        (_forced(_TRIGGER_ENTRY, "at_ns", value=True),),
+        "the exact int re-check of at_ns dropped (True counts as 1)",
+    ),
+    (
+        "forced-text-cause",
+        (_forced(_TRIGGER_ENTRY, "cause", "TRIGGER"),),
+        "the exact DemotionCause re-check dropped (the text equals the member and counts)",
+    ),
+    (
+        "forced-none-cause",
+        (_forced(_TRIGGER_ENTRY, "cause", None),),
+        "the cause re-check dropped (None silently read as no TRIGGER)",
+    ),
+    (
+        "forced-refusal-time",
+        (_TRIGGER_ENTRY, _forced(_REFUSAL_ENTRY, "at_ns", -1)),
+        "only TRIGGER entries checked (a malformed REFUSAL entry skipped)",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entries", "mutant"),
+    [row[1:] for row in HISTORY_REFUSALS],
+    ids=[row[0] for row in HISTORY_REFUSALS],
+)
+def test_a_malformed_retirement_history_is_refused(entries: Any, mutant: str) -> None:
+    """Each row is refused with VALUE_INVALID on ``entries``; its mutant is in the row."""
+    with pytest.raises(DemoteError) as caught:
+        trigger_demotion_times(entries)
+    assert (caught.value.code, caught.value.field) == (
+        DemoteRefusal.VALUE_INVALID,
+        "entries",
+    ), mutant
+
+
+_FLAG_BAD: Final[tuple[tuple[str, Any], ...]] = (
+    ("int-one", 1),
+    ("int-zero", 0),
+    ("none", None),
+    ("text", "True"),
+    ("empty", ""),
+)
+
+
+@pytest.mark.parametrize("current", ["PAPER", "RETIRED"])
+@pytest.mark.parametrize("flag", [row[1] for row in _FLAG_BAD], ids=[row[0] for row in _FLAG_BAD])
+def test_a_first_in_episode_flag_that_is_no_bool_is_refused(current: str, flag: Any) -> None:
+    """Mutant: the flag read by truthiness (``1`` and ``"True"`` land, ``0``, ``None`` and ``""``
+    hold), or RETIRED answered before the flag is checked (the RETIRED rows go RED).
+    """
+    with pytest.raises(DemoteError) as caught:
+        refusal_episode_landing(current, first_in_episode=flag)
+    assert (caught.value.code, caught.value.field) == (
+        DemoteRefusal.VALUE_INVALID,
+        "first_in_episode",
+    )
+
+
+@pytest.mark.parametrize("first", [True, False, 1], ids=["first", "later", "flag-int"])
+@pytest.mark.parametrize(
+    "current", [row[1] for row in _CURRENT_BAD], ids=[row[0] for row in _CURRENT_BAD]
+)
+def test_a_refusal_episode_outside_the_closed_stage_set_is_refused(
+    current: Any, first: Any
+) -> None:
+    """No rung to land on (reading 6). Mutant: ``current`` parsed only when the version lands
+    (the held path answers UNCHANGED at the raw value: the ``later`` rows go RED), parsed by
+    case-folding, stripping or ``isinstance(str)``, or the flag checked before ``current`` (the
+    ``flag-int`` rows then name ``first_in_episode``).
+    """
+    with pytest.raises(DemoteError) as caught:
+        refusal_episode_landing(current, first_in_episode=first)
+    assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, "current")
+
+
+def test_first_in_episode_is_keyword_only_without_a_default() -> None:
+    """Mutant: a default restored on ``first_in_episode`` (a call that forgets the flag would
+    then land or hold silently), or the flag made positional.
+    """
+    parameter = inspect.signature(refusal_episode_landing).parameters["first_in_episode"]
+    assert parameter.kind is inspect.Parameter.KEYWORD_ONLY
+    assert parameter.default is inspect.Parameter.empty

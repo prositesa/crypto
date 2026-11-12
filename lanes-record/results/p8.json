@@ -161,5 +161,113 @@
   "host_tests": "HOST evidence only (lesson 80), import origin proven inside the worktree (src/trader/__init__.py and src/trader_harness/__init__.py from wf_a4a8534d-aa7-2). Measured environment issue: the venv launcher C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe is denied os.mkdir in the scratchpad (WinError 5, reproduced twice with a bare os.mkdir probe), while C:/Python314/python.exe succeeds. So every tmp_path test errored under the venv launcher. Workaround: base interpreter C:/Python314/python.exe with PYTHONPATH=<worktree>/src;.venv/Lib/site-packages. (1) Slice and direct importers (tests/unit/brain/test_prep_grok.py, test_provider_status_grok.py, tests/unit/deploy/test_build_cli_bundle.py, tests/unit/scaffold/test_qualify_agy_artifact.py, tests/safebox/attestd/test_spawn_profile.py, tests/unit/scaffold/test_layout.py): 1 failed, 387 passed, 2 errors. Failed: test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader.store] (ModuleNotFoundError fcntl, Linux-only). Errors: 2x test_spawn_profile.py::test_malformed_table_bytes_are_refused (ValueError: environment variable longer than 32767 chars, a Windows limit). test_provider_status_grok.py: all passed. (2) tests/architecture with the base interpreter: 133 failed, 1275 passed. Causes measured from E lines: 122 ModuleNotFoundError importlinter plus 6 trader_* in child processes (the workaround's children run without the venv, so they are artifacts), 3 fcntl (test_venue_static binance mapping x3 import trader.store.writer_lock, plus ctl_risk_scope). Under the venv launcher (run r1h), architecture's only FAILED were the same 3 test_venue_static fcntl cases; its errors were the mkdir denial. (3) tests/hardening: interrupted, never completed on the host. The h5 mutation rounds start nested pytest children that ran about 2 min each (faulthandler Timeout 0:02:00 in h5/runner.py run_child), so the run was stopped. It needs the Linux legs. None of the failures is in or caused by the merged Grok files (the merge changed only grok/__init__.py, grok/status.py and test_provider_status_grok.py). No combination failure, no fix commit.",
   "pregate": "GREEN (static), with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base of HEAD and origin/main) on clean HEAD c6f457683: 9 changed files (7 .py). It noted that a changed product file is named in tests/hardening. PREGATE-AFFECTED: tests/architecture, tests/hardening, tests/safebox/attestd/test_spawn_profile.py, tests/unit/brain/test_prep_grok.py, tests/unit/brain/test_provider_status_grok.py, tests/unit/deploy/test_build_cli_bundle.py, tests/unit/scaffold/test_qualify_agy_artifact.py. Docker focused leg it prints, NOT run here: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- <those 7 paths> (both legs, from a detached frozen worktree).",
   "summary": "Phase 08 lane, round 1. The lane head was c962b0b88 as expected. The local name claude/p08-lane is checked out in another worktree (wf_278db439-861-1), so the merge was made on the local alias branch p08-lane-int-r1 at the same commit and pushed as HEAD:claude/p08-lane. Merged claude/p08-grok-status-r1a with --no-ff, no conflicts, giving c6f457683. The push was verified fast-forward (c962b0b88..c6f457683); origin/claude/p08-lane now equals c6f4576836c5b7f57c99ae113056ae2ecf386801. Nothing was skipped and there were no fix commits. Static pre-gate is GREEN. Host evidence: the Grok status tests all pass. Every other host failure has a measured Windows or sandbox cause outside the merged files: fcntl missing, the 32767-char env-var limit, the venv launcher denied mkdir in the scratchpad, and venv-less children under the base-interpreter workaround. tests/hardening did not finish on the host. Still open: the pre-gate's Docker focused leg on the 7 affected paths (both legs, detached worktree) and the router legs. The scratchpad holds untracked host logs bt-p08-int-r1g/h/i/j/k/l.log (k is the interrupted hardening run)."
+ },
+ "plan:p08:r2": {
+  "lane_head": "c6f4576836c5b7f57c99ae113056ae2ecf386801",
+  "phase_area": "src/trader_harness/providers/{gemini,grok,local,kimi(not created yet)}/ (code allowed only in packages already listed in EARLY_BRAIN_PACKAGES of tests/architecture/rules/scope_brain.py:26-35, i.e. gemini and grok; local is a docstring-only stub and kimi does not exist), tests/unit/brain/test_prep_<provider>.py and test_provider_status_<provider>.py for Phase-8 providers, tests/fixtures/brain/grok_cli/ (captured fixtures only), scripts/deploy/build_cli_bundle.py, scripts/qualify_agy_artifact.py with tests/unit/deploy/test_build_cli_bundle.py and tests/unit/scaffold/test_qualify_agy_artifact.py, docs/evidence/phase-8/. src/trader_domain/brain_cli.py is not on any open branch, but parser additions there need captured fixtures. brain_specs.py, config/keys.py, supervisor/runner.py and tests/architecture/rules/scope_brain.py are on Codex's open p5 branches and are forbidden.",
+  "status_summary": "The Phase 8 lane head is c6f457683 (origin/claude/p08-lane). It carries the saved Gemini work (b6941e0e4 and the PR53/PR143 bundle qualifier, both ancestors of the lane) and round 1's Grok L0/L1 status report (merge c6f457683). The lane's Grok L0 is close to complete: GROK_SPEC is in SPECS (src/trader_domain/brain_specs.py:812-884). The parsers parse_grok_envelope and parse_grok_models_status are in brain_cli.py:863,1038. Captured fixtures s01-s26/k01/k02 are under tests/fixtures/brain/grok_cli. prep.py and status.py exist. keys.py:489 already allows GROK_CLI, and the package is in EARLY_BRAIN_PACKAGES. The remaining work for Kimi, the local model and Grok wiring is blocked. Nothing in it can be built honestly without a forbidden shared file or a missing capture:\n(a) A Kimi or local provider package may hold code only after a row is added to EARLY_BRAIN_PACKAGES (tests/architecture/rules/scope_brain.py:26-35). That set is pinned by tests/architecture/test_tripwires.py:1229-1241 and tests/unit/brain/test_prep_grok.py:205-217, and the file is on Codex's open branches (codex/p5-native-contract-price, codex/p5-store-health and others).\n(b) KIMI_SPEC and an Ollama row need brain_specs.py, and Kimi's enable row needs keys.py:491. Both files are on 11 open codex/p5-* branches.\n(c) .cache/brain-design/captures has no Kimi or Ollama capture at all (only agy, claude, codex, copilot and grok). PLAN D25 says Kimi classifiers wait for O2, and the plan requires CAPTURED S01/S02/S10/S11 fixtures, so any Kimi or Ollama parser would be a guess.\n(d) The prep and status modules are consumed by no runner code (grep finds no importer of providers.*.status or providers.*.prep). Wiring them in means editing src/trader_harness/supervisor/runner.py, which is on Codex's p5 branches.\nThe one honest piece buildable now is the Phase 8 evidence report. docs/evidence/phase-8/report.md changes only on the lane's own base, since origin/codex/p8-gemini-provider add652385 and origin/kimi/p8-cli-bundle 38de5d5ec are both ancestors of the lane head. Its status block still names only Gemini. It lacks the GROK-P8 and KIMI-P8 scope, the round-1 Grok delivery and its host evidence, and an exact census of what is blocked. Still open from round 1: the pre-gate's Docker focused legs on the 7 affected paths and the router legs. Both are outside this lane.",
+  "remaining": [
+   {
+    "task": "Update docs/evidence/phase-8/report.md: Phase 8 scope per GROK-P8-20261109/KIMI-P8-20261109 (Gemini, local model, Grok, Kimi), the round-1 Grok L0/L1 status delivery (1dcc33940, merged c6f457683) with its measured host results and static pre-gate, a per-provider census of done vs open items with each blocker, and the unrun x86 focused legs and router legs. No acceptance claim.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Kimi provider spec row (KIMI_SPEC: argv `kimi -p ... --output-format stream-json`, EXTRACT mode, env KIMI_CODE_NO_AUTO_UPDATE/KIMI_DISABLE_TELEMETRY, DEVICE_CODE login) and its SPECS entry",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_domain/brain_specs.py is changed on 11 open codex/p5-* branches (forbidden shared file). There are also no O2 Kimi captures (version, status, call, signed-out); the PLAN.md D25 line says these need router captures. The user has to renew the Kimi subscription and sign in (KIMI-ENDED-20261109)."
+   },
+   {
+    "task": "Kimi stream-json parser, status parser and classifier strings in brain_cli.py, plus captured fixtures tests/fixtures/brain/kimi_cli (S01, S02, S10/S11)",
+    "state": "BLOCKED",
+    "blocked_by": "No captured Kimi output exists (.cache/brain-design/captures has no kimi directory). It needs an O2 capture on the router after the user renews the subscription and signs in. Writing it uncaptured would be guessing."
+   },
+   {
+    "task": "Kimi prep module (providers/kimi/prep.py asserting the 15 deny rules of ~/.kimi-code/config.toml from .cache/ai-tools/plan.txt:766-778, telemetry=false, auto_install=false, credential file modes)",
+    "state": "BLOCKED",
+    "blocked_by": "A new provider package may hold code only after a row is added to EARLY_BRAIN_PACKAGES in tests/architecture/rules/scope_brain.py:26-35. That file is shared and on Codex's open branches, and the set is pinned by test_tripwires.py:1229-1241 and test_prep_grok.py:205-217."
+   },
+   {
+    "task": "Kimi enable row (remove _never_true(_ADAPTER_IN_B14) for KIMI_CLI) and Kimi L0/L1 status report",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py:491 is on Codex's open branches (forbidden). The status report needs KIMI_SPEC from brain_specs.py (forbidden) and a captured status text."
+   },
+   {
+    "task": "Local model client providers/local/ollama.py (httpx2 to 127.0.0.1:11434, /api/generate stream:false think:false format keep_alive) with its SCOPE-NET grant row",
+    "state": "BLOCKED",
+    "blocked_by": "providers/local is not in EARLY_BRAIN_PACKAGES and the SCOPE-NET grant belongs in tests/architecture/rules/scope_brain.py (forbidden, on Codex branches). The import-linter contracts in pyproject.toml are forbidden too. No Ollama response capture exists (O3 on the router)."
+   },
+   {
+    "task": "Ollama response/tags/version parsers and the local L0/L1 status report",
+    "state": "BLOCKED",
+    "blocked_by": "No captured /api/generate, /api/tags or /api/version output exists (O3 router capture). providers/local cannot hold code until scope_brain.py adds it. An Ollama spec or output-kind row needs brain_specs.py (forbidden)."
+   },
+   {
+    "task": "ai-local Ollama supervisor service, deploy verb, model on /data/ollama/models, one call at a time, threads capped, and memory measured under the cap",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/supervisor.py and the supervisor_image and brain_* deploy files are on open Claude SI9 and Codex p5 branches. It needs router acts, the O3 llama-bench measurement and the Ollama bundle download (network)."
+   },
+   {
+    "task": "Local-model settings: cadence 3600 s, LOCAL_ROLES, weight cap 0.15, budget 2/10/24",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py and brain_keys.py are on Codex's open p5 branches (forbidden)."
+   },
+   {
+    "task": "Grok runner wiring (supervisor consumes grok prep/status/spec; LOCKDOWN on tool events) and canary on the router",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_harness/supervisor/runner.py, invocation.py and startup.py are on Codex's open p5 branches (Phase 5/6 runtime). The canary needs a router/native run."
+   },
+   {
+    "task": "Grok sign-in and sign-out details (login_url_hosts, code_regex, logout_argv) and failure-envelope texts",
+    "state": "BLOCKED",
+    "blocked_by": "Needs an O2 router capture of `grok login --device-auth`, `grok logout` and quota/overload envelopes. The user signs in, and the GROK_SPEC change is in the forbidden brain_specs.py."
+   },
+   {
+    "task": "Gemini agy 1.4.10 pin change, installer/activation/runtime (B10 image), native two-build proof",
+    "state": "BLOCKED",
+    "blocked_by": "The pin is in brain_specs.py (forbidden). It needs the B10 image and deploy files on open branches, native whole runs with receipts on the router, and Phase 5/6 closure, as the board row in docs/HANDOFF.md says."
+   },
+   {
+    "task": "CLI bundles for grok, kimi and ollama in the image",
+    "state": "BLOCKED",
+    "blocked_by": "Network downloads of vendor artifacts (none are in .cache), plus the image/deploy files on open branches."
+   },
+   {
+    "task": "Round-1 pre-gate Docker focused legs (A and B) on tests/architecture, tests/hardening, tests/safebox/attestd/test_spawn_profile.py, test_prep_grok.py, test_provider_status_grok.py, test_build_cli_bundle.py and test_qualify_agy_artifact.py; router legs; full gate, train, merge and release",
+    "state": "BLOCKED",
+    "blocked_by": "Docker, router and merges are outside this lane (PARALLEL-PHASES-7-20-20261112). They wait for Root's Phase 5/6 closure and Phase 7's formal closure."
+   },
+   {
+    "task": "B12 rehearsal, portal sign-in per provider (Grok, Kimi), Kimi chip enabled explicitly by the user",
+    "state": "BLOCKED",
+    "blocked_by": "User acts (sign-in, Kimi renewal and enable), router rollout, and the B11 portal after Phases 5 and 6."
+   }
+  ],
+  "slices": [
+   {
+    "title": "Phase 8 evidence report: scope, Grok delivery and blocker census",
+    "goal": "Bring docs/evidence/phase-8/report.md up to date on the lane without claiming acceptance. (1) Scope: Phase 8 = Gemini (agy_cli), local model (Ollama), Grok (grok_cli) and Kimi (kimi_cli), per docs/spec/readme-answers.md GROK-P8-20261109 and KIMI-P8-20261109, quoted by reference, not copied. (2) Add a Grok section listing what exists, each with a file:line citation: GROK_SPEC (src/trader_domain/brain_specs.py:812) and its SPECS row (:884), parse_grok_envelope and parse_grok_models_status (src/trader_domain/brain_cli.py:863,1038), fixtures tests/fixtures/brain/grok_cli s01-s26/k01/k02, providers/grok/prep.py and the round-1 status.py (commit 1dcc33940, merge c6f457683), the keys.py:489 enable row and the EARLY_BRAIN_PACKAGES row. Give round 1's measured host evidence word for word from the lane record: test_provider_status_grok all passed; the other host failures were the fcntl, 32767-char env and venv mkdir causes; tests/hardening did not finish on the host. Give the static pre-gate GREEN and its 7 affected paths, and state that the x86 focused legs and router legs have NOT run. (3) Add Kimi and local-model sections stating that nothing is implemented, with each exact blocker: no capture in .cache/brain-design/captures; EARLY_BRAIN_PACKAGES pinned at tests/architecture/rules/scope_brain.py:26-35; brain_specs.py and keys.py on open Codex branches; KIMI-ENDED-20261109 subscription renewal is a user act; O3 Ollama measurement on the router. (4) Keep the existing Gemini sections and their historical evidence unchanged, and update the Status line so it is truthful (OPEN; owner per the docs/HANDOFF.md board row 'Phase 8 Gemini provider continuation'). Before writing, read the whole current file and the lane's git log. Every commit hash cited must come from git log or ls-remote. No acceptance or GREEN claim beyond what was measured. UTF-8, no secrets, no transcript text.",
+    "plan_reference": ".cache/brain-design/PLAN.md B13 (lines 1238-1255) and B14 (lines 1257-1271); docs/spec/readme-answers.md GROK-P8-20261109 and KIMI-P8-20261109; docs/HANDOFF.md board row 'Phase 8 Gemini provider continuation'; AGENTS.md section 2 phase-completeness rule and COMPONENT-PHASE-EXIT-20261108",
+    "branch_name": "claude/p08-evidence-report-r2a",
+    "owned_files": [
+     "docs/evidence/phase-8/report.md"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/scaffold/test_layout.py",
+     "tests/architecture/test_tripwires.py"
+    ],
+    "contracts_to_read_first": [
+     "docs/evidence/phase-8/report.md",
+     "docs/spec/readme-answers.md (sections GROK-P8-20261109, KIMI-P8-20261109, KIMI-ENDED-20261109)",
+     "src/trader_domain/brain_specs.py:752-885",
+     "src/trader/config/keys.py:477-494",
+     "tests/architecture/rules/scope_brain.py:1-40",
+     "tests/architecture/test_tripwires.py:1229-1241",
+     ".cache/brain-design/PLAN.md:1238-1271"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

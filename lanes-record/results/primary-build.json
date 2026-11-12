@@ -338,5 +338,101 @@
    "Host diagnostic (UNQUALIFIED shim): store test 26 passed; M1-M7 each 1 failed/3 passed on the intended test; paper_risk.py sha256 e4413f7c43df86d3fbdd6347b737819fd35dcce95dc81354094cf99ae2bdeaa7 restored after every mutant",
    "Receiver test on host: setup ERROR in initial_inputs fixture (WinError 5 deleting snapshot under basetemp), subject not reached"
   ]
+ },
+ "review1:r3": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "tests/unit/store/test_paper_primary_effect_completion.py",
+    "issue": "None of the new or affected tests has run on any qualified leg at d838e68d2. On this Windows host both new modules fail at collection: tests/unit/store/conftest.py imports trader.store, which imports writer_lock.py, which imports fcntl (ModuleNotFoundError). With a stub fcntl the import fails next on os.O_NOFOLLOW. So every real-Writer claim (rollback, idempotence, enumerator omission, hostile rows, replay) is UNRUN, and so is every DATA-tier and M1-M7 mutant claim. They rest on an unreceipted host diagnostic only. The 11 affected paths the pre-gate printed (tests/architecture, test_e4_paper, test_native_paper_primary_observed, test_native_paper_order_records and the others) have not run either.",
+    "fix": "Run the pre-gate's focused leg on x86 legs A and B from a detached frozen worktree at the exact head, with a source receipt, covering all 11 printed paths. Then run router legs A and B before any merge or acceptance claim. Until then the piece stays UNQUALIFIED and not merge-ready."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "issue": "No product positive runs on the real Writer. Every durable completion on the real Store is made under synthetic_verify_order_discharge, which replaces the discharge subject itself. The product rules RELEASE_UNFILLED, RELEASE_RESERVATION and KEEP_RESERVATION are shown only on model DATA. That covers _product_completion over hand-shaped RELEASE_UNFILLED-only effects, a shape the measured STREAM producer never emits. It does not cover a publication written and re-read through paper.db. Three things therefore stay unproven end to end: (1) the receiver's cause hash and the decoded STEP item match H1's committed TERMINAL/UNKNOWN fact after the original encode_paper_step and outbox round trip; (2) the from_bytes canonical join holds on real rows; (3) the omission from primary_effects_pending holds under the product table. The builder acknowledges this as HOLD.",
+    "fix": "Keep the piece on HOLD. When Root's VERIFY_ORDER decision or a released producer path yields a fully dischargeable debt, add a real-Writer positive with no patch: original producer, committed FULL, completion, omission, rollback, idempotent retry and full-replay re-verification. Until then no acceptance or merge claim."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "complete_primary_effect_pending calls _primary_effect_completions, which reads and fully re-derives EVERY completion row on each call: an outbox read, an audit read, PaperRiskEvent.from_bytes and a STEP decode per row. The receiver loop calls it once per pending debt, after primary_effects_pending has already re-derived all rows. Work inside one caller-held FULL therefore grows as O(debts x completions), plus a scan of the whole PAPER_RISK_EVENT history. On a long journal this is CPU spent inside a Writer FULL with a production deadline (lesson 63 class). It is unmeasured and not a correctness defect, because the code fails closed.",
+    "fix": "Measure the cost at a production-sized journal before wiring. If it matters, verify the completion set once per FULL and pass it to each completion call, with the same re-verification strength. Never skip verification and never cache across FULLs."
+   }
+  ],
+  "tests_rerun": "Pre-gate (static) on clean detached d838e68d2 against base f82a49486: PREGATE GREEN, 4 changed .py files, 11 affected paths printed; its Docker legs were not run (forbidden). Host pytest of tests/unit/store/test_paper_primary_effect_completion.py and tests/unit/service/test_native_paper_primary_effect_receiver.py: collection ERROR, ModuleNotFoundError fcntl in tests/unit/store/conftest.py via trader.store, writer_lock.py:68. With a scratchpad fcntl stub (diagnostic only) the import fails next with AttributeError os.O_NOFOLLOW (writer_lock.py:96). Zero tests executed, so every result is UNRUN. Code review of the financial-safety lens found no premature discharge. The discharge is a pure function of the debt publication's own durable bytes, so a forged or caller row can only record a discharge that the facts already prove. DUPLICATE dispositions are refused before any fact is read. Every non-reservation kind is refused. One refused effect refuses the whole debt before any write. Rows beyond the verified head, and new rows in the caller's FULL, are refused. A completion row that does not verify raises; PaperPrimaryEffectRefusedError is a ValueError subclass, so it is converted to AuditIntegrityError and never skipped. KEEP_RESERVATION with a committed TERMINAL is refused."
+ },
+ "review2:r3": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "issue": "No new or affected test has run anywhere, so none of the durability, idempotence and replay claims is proven. On HEAD d838e68d2 I measured that the host cannot even collect them: the store conftest import fails with ModuleNotFoundError fcntl, and with a diagnostic fcntl stub it fails with AttributeError os.O_NOFOLLOW in writer_lock.py. The Linux x86 legs A/B and the router legs are out of scope and were not run. The pre-gate is GREEN only for its static part; its focused leg of 11 paths is UNRUN. That leaves unproven every real-Writer oracle: rollback leaves the debt, idempotent retry writes no new row, a conflicting or tampered row raises, and a row still verifies after a full replay.",
+    "fix": "Run the pre-gate focused leg (the 11 printed paths) on both x86 legs and both router legs from a dedicated detached frozen worktree at d838e68d2, with a source receipt (run_with_receipt.py). Record the verdict and counts from the receipt. Until then the piece stays UNQUALIFIED and not merge-ready."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "No durable completion row is ever produced by the product configuration. The branch's own measurement (test_measured_original_stream_debts_are_never_reservation_only) shows every real STREAM debt carries VERIFY_ORDER, which _primary_effect_discharge refuses. So the whole durable path is exercised on the real Writer only under the monkeypatched stand-in: append_pending, outbox_pending, re-verification in primary_effects_pending, idempotent return of the existing id, ORPHANED/DUPLICATED refusal and survival across a full _sync replay. The stand-in replaces both _primary_effect_discharge and _COMPLETION_ROW_KINDS, that is, the subject itself. The no-patch positive with rollback and idempotence oracles is still missing; the builder documents this as HOLD.",
+    "fix": "Keep the piece on HOLD and do not count it as Phase 5 path progress until Root decides VERIFY_ORDER or a released producer yields a fully dischargeable debt. Then add a no-patch real-Writer positive covering complete, commit, restart/full replay, re-verify, idempotent retry (same id, unchanged row counts) and rollback, all under product configuration."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "The re-verification cost has no bound and was never measured. Every primary_effects_pending call and every complete_primary_effect_pending call runs _primary_effect_completions. That re-reads every completion row ever written: two _event reads, one audit payload read and a full derive_primary_effect_completion with decode_paper_step and the JSON validators. complete_primary_effects_pending calls complete_primary_effect_pending once per pending debt, so one caller FULL costs O(pending debts x completions), on top of the existing O(all risk events) scan. Pending debts are never dischargeable today (VERIFY_ORDER is refused), so they grow with every STREAM reception. primary_effects_pending is also consumed inside the FULL by native operating recovery (paper.py _check_native_operating_recovery and _native_primary_effects), so recovery cost grows too. AGENTS test-authoring rule (3) requires a read path to be tested with a real clock on production-sized data; no such test exists for this read path.",
+    "fix": "Verify the completion set once per FULL, for example by passing the verified dict from the receiver into each completion, or by memoising it per writer transaction keyed by verified row ids, while keeping the full pure check unchanged. Add a real-clock test at production-sized debt and completion counts against the Writer/FULL budget before the receiver is wired."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "A stored row is verified only by re-deriving it with the CURRENT code (check_primary_effect_completion compares expected == value and the canonical bytes), and the v1 format does not record the rule version. Any later change would make every existing v1 row fail with PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED or UNVERIFIED. Examples: the KEEP_RESERVATION decision, a VERIFY_ORDER executor, the discharge table, decode_paper_step, or the OrderEffect/ReservationItem codecs. primary_effects_pending would then raise permanently and block the recovery census. No product row can exist yet, so this is latent.",
+    "fix": "Before any discharge rule changes, dispatch verification on the stored format and rule (keep a frozen v1 verifier) and give a new format to rows written under the new rules. Add a test showing that a v1 row still verifies after the table changes."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "The event-time join checks that the cause event is present in this publication's STEP item. It does not check that this publication added it. _committed_lifecycle filters item.events by the cause hash. H1 (_primary_observed_terminal and the UNKNOWN branch) installs the transition only when terminal.changed or unknown.changed. So a TERMINAL or UNKNOWN fact with the same cause, committed by an earlier publication, would satisfy RELEASE_* or KEEP for a later APPLIED debt whose own H1 step changed nothing. Same cause implies identical evidence bytes, which limits the risk, but the rule is weaker than 'committed by the debt event itself'.",
+    "fix": "Also join the parent publication's ledger item and require that the cause event is absent there and present here. Alternatively, require the publication's STEP transition to contain exactly this event. Add a mutant (the same cause already present in the parent) that turns the control RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/store/repos/paper_risk.py",
+    "issue": "A behaviour change escaped the focused scope. primary_effects_pending now omits completed debts and raises on any completion row that does not verify. Its consumers in paper.py (_native_primary_effects and _check_native_operating_recovery) are exercised by the S9-leased tests/unit/service/test_native_paper_operating_recovery.py, which is not in the pre-gate affected set because it does not import paper_risk directly. With zero completion rows the result is unchanged apart from one extra query, but that consumer has not been run against this head (PARALLEL WORK LAW 2, lesson 74).",
+    "fix": "Add tests/unit/service/test_native_paper_operating_recovery.py, and the other tests that reach primary_effects_pending through paper.py, to the focused legs of this piece, and tell the S9 owner in HANDOFF that the enumerator's semantics changed."
+   }
+  ],
+  "tests_rerun": "On HEAD d838e68d2 (detached in my worktree), the static pre-gate with --base f82a49486 was GREEN: 4 changed .py files, 11 affected paths printed. Host pytest could not collect tests/unit/store/test_paper_primary_effect_completion.py or tests/unit/service/test_native_paper_primary_effect_receiver.py. Without a stub it stops on ModuleNotFoundError fcntl in trader/store/writer_lock.py. With a diagnostic fcntl stub it stops on AttributeError os.O_NOFOLLOW. The product is Linux only. No Docker or router legs were run, because the scope forbids them, so 0 tests executed. Verdict UNRUN."
+ },
+ "review3:r3": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "tests/unit/store/test_paper_primary_effect_completion.py, tests/unit/service/test_native_paper_primary_effect_receiver.py (and the 9 existing affected paths)",
+    "issue": "Nothing has run at d838e68d2: not the new tests, and not the existing affected tests. I measured this on the Windows host. The Writer test module cannot import, because src/trader/store/writer_lock.py:68 imports fcntl and fails with 'No module named fcntl'. Even with a stub fcntl, writer_lock.py:96 fails on os.O_NOFOLLOW. Both test files load trader.store, so on Windows they cannot even be collected. The pre-gate lists 11 affected paths, including the existing test_native_paper_primary_observed, test_native_paper_order_records, test_native_paper_system_journal, test_e4_paper, test_paper_runtime, test_paper_configuration, test_native_paper_fresh_bootstrap, test_paper_native_issuer and tests/architecture. None of them has a run on any platform, so no regression check exists. The builder says the M1-M7 mutants were 'measured RED by host diagnostic'. That cannot be reproduced on this host, and I found no mutant log for this piece in the scratchpad or in .cache/claude-85437152/p5-primary-receiver. Every mutant claim written in the docstrings is therefore unverified.",
+    "fix": "Freeze a detached worktree at d838e68d2 and run the pre-gate focused leg on x86 legs A and B with run_with_receipt.py, covering all 11 PREGATE-AFFECTED paths. Then run the router A/B legs. For M1-M7 and for the hostile-row mutants, record per-mutant RED/GREEN results on Linux in a saved log. Until then the tests are UNRUN/UNQUALIFIED and the branch is not mergeable."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "issue": "There is no positive completion of a product reservation-only debt on the real Store/Writer, which the task required. On the real Writer, every check of the durable row, rollback, idempotence, ordering ('last debt completes first'), full replay and the records/Source reader runs under synthetic_verify_order_discharge. That helper monkeypatches defining._primary_effect_discharge and _COMPLETION_ROW_KINDS, which are the subject under test, so these controls cannot fail under a mutant of the product discharge rule. The product rule plus codec has a positive only on DATA rows: _reservation_only in the store test, where the effect list was substituted by hand after the producer ran. The docstring discloses this honestly, and I confirmed that the producer cannot emit such a debt: native_paper.py:1397 accepts only STREAM evidence, and exec_machine.py:672-673 appends VERIFY_ORDER to every STREAM step. The requirement stays unmet all the same.",
+    "fix": "Keep the piece on HOLD, as declared. Once Root's VERIFY_ORDER decision or a released producer path exists, add a real-Writer positive with no patch, plus its rollback and idempotence oracles. Do not count the stand-in phases as acceptance."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "issue": "No test appends a new PAPER_RISK_PUBLICATION_V2 after a committed completion row, and none then replays the whole journal. paper.py _consume (lines 2536-2558) silently skips the new outbox kind. Its completion audit row carries component paper.risk with risk_record_hash NULL, and it sits between risk publications. _synthetic_survives_full_replay replays only a journal whose completion rows come last, so the case where a later publication is interleaved with a completion row is never tested.",
+    "fix": "In the stand-in scenario, after the completion commit, drive one further original PRIMARY reception or publication. Then assert that the full replay and verify() accept the chain and that the existing completion still re-verifies."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/store/test_paper_primary_effect_completion.py",
+    "issue": "test_measured_original_stream_debts_are_never_reservation_only measures five STREAM shapes: ACKED, CANCELED, CANCELED without quantity, UNKNOWN and PARTIAL. It does not measure EXPIRED, REJECTED, FILLED, or a repeated terminal reception, where _terminal_step (exec_machine.py:568-596) returns the effects with no VERIFY. Reading the source supports the claim that no reservation-only debt exists, but the test docstring says the claim is measured for 'every STREAM step'.",
+    "fix": "Add the EXPIRED, REJECTED and FILLED STREAM shapes and one repeated-terminal shape to the measurement, or narrow the docstring claim to the shapes actually measured."
+   }
+  ],
+  "tests_rerun": "Ran no tests successfully. On the Windows host, `pytest tests/unit/store/test_paper_primary_effect_completion.py tests/unit/service/test_native_paper_primary_effect_receiver.py` fails at conftest import: writer_lock.py:68 'No module named fcntl'. A diagnostic run with a stub fcntl then failed on os.O_NOFOLLOW, so the tests cannot be collected on Windows. Pre-gate: `C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <wt> --base f82a49486` gave PREGATE GREEN (static) on d838e68d2, with 4 changed .py files, all inside the allowed set; paper_order_records.py was not touched. It listed 11 affected paths. The focused Docker and router legs were not run, because they are forbidden in this scope."
  }
 }

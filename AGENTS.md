@@ -828,3 +828,9 @@ Current-image DATA rebind (2026-11-10): derive the run R8/bytes and exact record
 - A successor image builder carries the original source, platform, fresh-output, input-stability and free-space preconditions explicitly. Retain the original SI9 5 GiB threshold before materialization; output-equivalence checks alone do not replace resource preconditions. A missing inherited guard supersedes the source-only freeze until repaired and requalified.
 
 - Selector preflight counts literal parameter List/Tuple AST elements without evaluating their values. Arithmetic constants such as 5 * 1024**3 are valid test data but not ast.literal_eval inputs. Preserve a failed preparation and keep runtime UNRUN; do not rewrite valid controls merely to satisfy a faulty counter.
+
+- Owned subprocess bounds are physical: cap stdout/stderr during collection, assign the original child to its supported owner before releasing argv, and retire owned descendants plus pipe EOF under one cleanup budget. Windows subprocess.run capture/timeout is not that proof; do not infer Docker daemon cancellation from CLI retirement. Open image export exclusively and retain its no-follow sink FD through verification; never pass an unheld output pathname to a child. Check changed Windows lifecycle branches with Windows-platform typing as well as Linux typing, then genuine frozen synthetic controls.
+
+- Generated Python source on Windows uses explicit UTF-8 and newline="\n" before the format/source freeze. A later default-newline rewrite invalidates that formatting proof even if the AST is unchanged.
+
+- Windows final write timestamps are captured after writer closure. Preserve the original sink file identity through generation and all oracles, then join read-only metadata to that exact identity and verified bytes; never adopt a fresh pathname or reopen it for output.

@@ -8,10 +8,11 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import shutil
-import subprocess
+import sys
 import tarfile
-from pathlib import Path
+import threading
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
@@ -21,7 +22,10 @@ from scripts import router_test_image as reader
 from scripts.deploy import build_si9b_no_healthcheck as subject
 
 if TYPE_CHECKING:
+    import subprocess
     from collections.abc import Sequence
+    from pathlib import Path
+    from typing import BinaryIO
 
 
 def configuration() -> dict[str, Any]:
@@ -346,15 +350,20 @@ def test_failed_build_never_runs_inspect_save_or_acceptance(
     assert not (owned.root / "variant.tar").exists()
 
 
-def test_command_failure_does_not_expose_output(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def failed(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.CompletedProcess(["docker"], 17, b"DO_NOT_PRINT", b"DO_NOT_PRINT")
-
-    monkeypatch.setattr(subprocess, "run", failed)
-    with pytest.raises(subject.VariantError, match=r"^COMMAND_FAILED_HOLD:17$"):
-        subject._command(("docker", "buildx", "version"), tmp_path)
+def test_command_failure_does_not_expose_output(tmp_path: Path) -> None:
+    with pytest.raises(subject.VariantError, match=r"^COMMAND_FAILED_HOLD:17$") as caught:
+        subject._command(
+            (
+                sys.executable,
+                "-I",
+                "-S",
+                "-c",
+                "import sys;print('DO_NOT_PRINT');sys.stderr.write('DO_NOT_PRINT');sys.exit(17)",
+            ),
+            tmp_path,
+        )
+    assert caught.value.owned_retired
+    assert "DO_NOT_PRINT" not in str(caught.value)
 
 
 @pytest.mark.parametrize("mutation", ["error", "driver", "version", "node", "platform"])
@@ -451,15 +460,21 @@ def test_full_synthetic_build_uses_actual_readers_and_child_oracle(
 
     def command(argv: Sequence[str], cwd: Path, *, timeout: int = subject.COMMAND_SECONDS) -> bytes:
         calls.append(tuple(argv))
+        assert cwd.name == "si9b-nohc-synthetic6"
+        assert timeout in {subject.COMMAND_SECONDS, subject.BUILD_SECONDS}
         if argv[1:3] == ("image", "inspect"):
             return json.dumps(inspection).encode()
-        if argv[1:3] == ("image", "save"):
-            assert timeout == subject.COMMAND_SECONDS
-            assert Path(argv[4]) == cwd / "variant.tar"
-            (cwd / "variant.tar").write_bytes(child_bytes)
         return b""
 
+    def stream_command(argv: Sequence[str], cwd: Path, sink: BinaryIO) -> None:
+        calls.append(tuple(argv))
+        assert tuple(argv) == ("docker", "image", "save", child_manifest)
+        assert os.fstat(sink.fileno()).st_ino == (cwd / "variant.tar").stat().st_ino
+        assert (cwd / "variant.tar").exists()
+        assert sink.write(child_bytes) == len(child_bytes)
+
     monkeypatch.setattr(subject, "_command", command)
+    monkeypatch.setattr(subject, "_stream_command", stream_command)
     destination = tmp_path / "si9b-nohc-synthetic6"
     actual = subject.build(parent, destination, source_head="1" * 40)
     assert actual["archive_sha256"] == hashlib.sha256(child_bytes).hexdigest()
@@ -481,3 +496,187 @@ def test_original_five_gib_threshold_is_retained(
     else:
         assert subject.require_space(tmp_path) == free
     assert list(tmp_path.iterdir()) == []
+
+
+SYNTHETIC_TIMEOUT = 10
+
+
+def test_live_noisy_child_is_refused_before_unbounded_capture(tmp_path: Path) -> None:
+    command = (
+        sys.executable,
+        "-I",
+        "-S",
+        "-c",
+        "import os;block=b'x'*16384\nwhile True: os.write(1,block)",
+    )
+    with pytest.raises(subject.VariantError, match="COMMAND_OUTPUT_LIMIT_HOLD") as caught:
+        subject._run_command(command, tmp_path, timeout=SYNTHETIC_TIMEOUT)
+    assert subject.MAX_OUTPUT < caught.value.stdout_bytes <= subject.MAX_OUTPUT + subject.PIPE_CHUNK
+    assert caught.value.owned_retired
+
+
+def test_descendant_retaining_pipes_retires_in_the_original_owner(tmp_path: Path) -> None:
+    marker = tmp_path / "descendant-started"
+    descendant = (
+        "import pathlib,threading;pathlib.Path("
+        + repr(str(marker))
+        + ").write_text('started',encoding='utf-8');threading.Event().wait(60)"
+    )
+    direct = (
+        "import subprocess,sys;subprocess.Popen([sys.executable,'-I','-S','-c',"
+        + repr(descendant)
+        + "])"
+    )
+    outer_expired = threading.Event()
+    watchdog = threading.Timer(SYNTHETIC_TIMEOUT + subject.RETIRE_SECONDS + 5, outer_expired.set)
+    watchdog.start()
+    try:
+        with pytest.raises(subject.VariantError, match="COMMAND_TIMEOUT_HOLD") as caught:
+            subject._run_command(
+                (sys.executable, "-I", "-S", "-c", direct), tmp_path, timeout=SYNTHETIC_TIMEOUT
+            )
+        assert marker.read_text(encoding="utf-8") == "started"
+        assert caught.value.owned_retired
+        assert not outer_expired.is_set()
+    finally:
+        watchdog.cancel()
+        watchdog.join()
+
+
+def test_assignment_refusal_never_releases_original_argv(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    marker = tmp_path / "must-not-exist"
+    kind = subject._WindowsJob if sys.platform == "win32" else subject._LinuxSession
+
+    def refuse(_self: object, _process: subprocess.Popen[bytes]) -> None:
+        raise subject.VariantError("ASSIGNMENT_FIXTURE_REFUSAL")
+
+    monkeypatch.setattr(kind, "assign", refuse)
+    with pytest.raises(subject.VariantError, match="ASSIGNMENT_FIXTURE_REFUSAL") as caught:
+        subject._run_command(
+            (
+                sys.executable,
+                "-I",
+                "-S",
+                "-c",
+                "from pathlib import Path;Path(" + repr(str(marker)) + ").touch()",
+            ),
+            tmp_path,
+            timeout=SYNTHETIC_TIMEOUT,
+        )
+    assert not marker.exists()
+    assert caught.value.owned_retired
+
+
+def test_live_capture_returns_exact_stdout_bytes(tmp_path: Path) -> None:
+    actual = subject._run_command(
+        (
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            "import os;os.write(1,bytes(range(256)));os.write(2,b'ignored')",
+        ),
+        tmp_path,
+        timeout=SYNTHETIC_TIMEOUT,
+    )
+    assert actual == bytes(range(256))
+
+
+def test_dangling_export_link_refuses_before_child_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-outputlink")
+    external = tmp_path / "must-not-be-created"
+    original_admission = owned.verify
+
+    def admit_then_substitute() -> None:
+        original_admission()
+        (owned.root / "variant.tar").symlink_to(external)
+
+    monkeypatch.setattr(owned, "verify", admit_then_substitute)
+    with pytest.raises((subject.VariantError, FileExistsError)), subject.exclusive_output(owned):
+        pytest.fail("must refuse at exclusive creation before child/sink write")
+    assert (owned.root / "variant.tar").is_symlink()
+    assert not external.exists()
+
+
+def test_stream_sink_survives_path_substitution_without_external_write(tmp_path: Path) -> None:
+    owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-outputswap")
+    external = tmp_path / "external-sentinel"
+    external.write_bytes(b"unchanged")
+    destination = owned.root / "variant.tar"
+    if sys.platform == "win32":
+        with subject.exclusive_output(owned) as sink:
+            with pytest.raises(PermissionError):
+                destination.rename(owned.root / "retained-original")
+            sink.write(b"owned bytes")
+    else:
+
+        def replace_path() -> None:
+            with subject.exclusive_output(owned) as sink:
+                destination.rename(owned.root / "retained-original")
+                destination.symlink_to(external)
+                sink.write(b"owned bytes")
+
+        with pytest.raises(
+            subject.VariantError, match=r"OUTPUT_FILE_SHAPE|OUTPUT_PATH_REPLACED_HOLD"
+        ):
+            replace_path()
+        assert (owned.root / "retained-original").read_bytes() == b"owned bytes"
+    assert external.read_bytes() == b"unchanged"
+
+
+@pytest.mark.parametrize("mode", ["success", "overflow", "failure"])
+def test_live_stream_writes_only_held_sink_and_enforces_limit(tmp_path: Path, mode: str) -> None:
+    owned = subject.OwnedDirectory.create(tmp_path / ("si9b-nohc-stream-" + mode))
+    count = 100 if mode != "overflow" else 1024
+    code = (
+        "import os,sys;os.write(1,b'x'*"
+        + str(count)
+        + ");sys.exit("
+        + ("17" if mode == "failure" else "0")
+        + ")"
+    )
+    with subject.exclusive_output(owned) as sink:
+        if mode == "success":
+            subject._run_command(
+                (sys.executable, "-I", "-S", "-c", code),
+                tmp_path,
+                timeout=SYNTHETIC_TIMEOUT,
+                sink=sink,
+                stdout_limit=100,
+            )
+        else:
+            expected = (
+                "COMMAND_OUTPUT_LIMIT_HOLD" if mode == "overflow" else "COMMAND_FAILED_HOLD:17"
+            )
+            with pytest.raises(subject.VariantError, match=expected) as caught:
+                subject._run_command(
+                    (sys.executable, "-I", "-S", "-c", code),
+                    tmp_path,
+                    timeout=SYNTHETIC_TIMEOUT,
+                    sink=sink,
+                    stdout_limit=100,
+                )
+            assert caught.value.owned_retired
+    actual = (owned.root / "variant.tar").read_bytes()
+    assert len(actual) <= 100
+    if mode == "success":
+        assert actual == b"x" * 100
+
+
+def test_export_registration_cannot_adopt_same_byte_replacement(tmp_path: Path) -> None:
+    owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-finaljoin")
+    with subject.exclusive_output(owned) as sink:
+        sink.write(b"original bytes")
+        original = subject._output_identity(os.fstat(sink.fileno()))
+    path = owned.root / "variant.tar"
+    path.rename(owned.root / "retained-original")
+    path.write_bytes(b"original bytes")
+    digest = hashlib.sha256(b"original bytes").hexdigest()
+    with pytest.raises(subject.VariantError, match="ORIGINAL_EXPORT_REPLACED_HOLD"):
+        subject._register_export(owned, original, digest, len(b"original bytes"))
+    assert "variant.tar" not in owned.files
+    assert path.read_bytes() == (owned.root / "retained-original").read_bytes() == b"original bytes"

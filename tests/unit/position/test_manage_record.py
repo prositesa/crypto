@@ -349,6 +349,60 @@ def test_times_out_of_order_refused(changes: dict[str, Any], message: str) -> No
         _long_observation(**changes)
 
 
+_EXIT_NS = FILL_NS + 2 * HOUR_NS
+"""The long observation's final exit time."""
+
+
+def test_post_exit_marks_out_of_order_refused() -> None:
+    """The review probe: a 1 h mark taken at exit+30 h, after the 4 h (exit+5 h) and 24 h marks,
+    was accepted as the 1 h excursion with path_complete True; it is now refused by the order
+    check itself (the message names the order, not the later staleness check)."""
+    marks = (
+        PostExitMark(at_ns=_EXIT_NS + 30 * HOUR_NS, mark=D(90)),
+        PostExitMark(at_ns=_EXIT_NS + 5 * HOUR_NS, mark=D("101.5")),
+        PostExitMark(at_ns=_EXIT_NS + 24 * HOUR_NS, mark=D("105.7")),
+    )
+    with pytest.raises(ValueError, match=r"post-exit marks are in time order"):
+        _long_observation(post_exit=marks)
+
+
+@pytest.mark.parametrize("index", [0, 1, 2])
+def test_stale_post_exit_mark_refused(index: int) -> None:
+    """Each window: a mark one ns past its window end plus the lag bound is refused."""
+    marks = list(_long_observation().post_exit)
+    window = module.POST_EXIT_WINDOWS_NS[index]
+    marks[index] = PostExitMark(
+        at_ns=_EXIT_NS + window + module.POST_EXIT_MARK_MAX_LAG_NS + 1, mark=D(100)
+    )
+    with pytest.raises(ValueError, match=r"post-exit mark is stale"):
+        _long_observation(post_exit=tuple(marks))
+
+
+def test_post_exit_mark_at_the_lag_bound_accepted() -> None:
+    """The bound is closed: a mark exactly at window end plus the lag still measures the window."""
+    marks = list(_long_observation().post_exit)
+    marks[0] = PostExitMark(
+        at_ns=_EXIT_NS + HOUR_NS + module.POST_EXIT_MARK_MAX_LAG_NS, mark=D("103.50")
+    )
+    path = trade_path(_long_observation(post_exit=tuple(marks)))
+    assert path.post_exit_1h_r == D("0.5")
+    assert path.path_complete is True
+
+
+def test_stale_mark_guard_mutant_turns_red(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Lesson 81 control: with the lag bound widened (the guard disabled), a 1 h mark taken at
+    exit+3 h is accepted and reported as the 1 h excursion with path_complete True, the defect
+    the review measured. The real bound refuses the same input."""
+    marks = list(_long_observation().post_exit)
+    marks[0] = PostExitMark(at_ns=_EXIT_NS + 3 * HOUR_NS, mark=D(90))
+    with pytest.raises(ValueError, match=r"post-exit mark is stale"):
+        _long_observation(post_exit=tuple(marks))
+    monkeypatch.setattr(module, "POST_EXIT_MARK_MAX_LAG_NS", 100 * HOUR_NS)
+    path = trade_path(_long_observation(post_exit=tuple(marks)))
+    assert path.post_exit_1h_r == D("-6.25")
+    assert path.path_complete is True
+
+
 def test_worst_mark_after_exit_refused() -> None:
     state = replace(_long_observation().state, worst_at_ns=FILL_NS + 3 * HOUR_NS)
     with pytest.raises(ValueError, match="worst mark lies"):

@@ -28,7 +28,9 @@ Decimal only by ``ExactRatio.display`` of ``learn_records``, never through a flo
   touches are checked against the extremes: a touch the extremes never reached, or an extreme
   beyond a barrier with no touch, is refused.
 * ``post_exit_{1h,4h,24h}_r`` is the excursion after the final exit, ``R(mark) - R(final exit
-  price)``, from the first mark at or after ``exit + window``; an unknown mark is ``None``.
+  price)``, from the first mark at or after ``exit + window`` and no later than
+  ``POST_EXIT_MARK_MAX_LAG_NS`` after it; an unknown mark is ``None``. Marks out of time order
+  or stale (beyond that bound) are refused, never taken as the window's excursion.
 * ``path_complete`` is True only when the in-trade mark path and all three post-exit marks are
   observed.
 * ``entry_to_stop_window_ms`` is ``(protection VERIFIED - first fill) / 1e6`` exactly, ``None``
@@ -68,6 +70,10 @@ NS_PER_MS: Final = 1_000_000
 HOUR_NS: Final = 3600 * 1_000_000_000
 POST_EXIT_WINDOWS_NS: Final = (HOUR_NS, 4 * HOUR_NS, 24 * HOUR_NS)
 """The three post-exit windows of LE2: 1 h, 4 h and 24 h."""
+POST_EXIT_MARK_MAX_LAG_NS: Final = 15 * 60 * 1_000_000_000
+"""How long after its window's end a post-exit mark may be taken (15 min, a closed bound): a later
+mark does not measure that window, so the caller passes ``None`` (path incomplete) instead. It is
+well under the 3 h gap between the 1 h and 4 h windows, so marks within it stay in window order."""
 SCHEMA_GAPS: Final = ("exit_source", "partials")
 """HLE-01: OP18 fields the TrainingExample schema does not hold yet (carried by ExitSummary)."""
 
@@ -187,14 +193,23 @@ class ManageObservation:
         marks: object = self.post_exit
         if not isinstance(marks, tuple) or len(marks) != len(POST_EXIT_WINDOWS_NS):
             raise ValueError("post-exit marks are a tuple of three (1 h, 4 h, 24 h)")
-        exit_ns = self.exit_ns
-        for window, mark in zip(POST_EXIT_WINDOWS_NS, self.post_exit, strict=True):
+        present: list[PostExitMark] = []
+        for mark in self.post_exit:
             if mark is None:
                 continue
             if not isinstance(mark, PostExitMark):
                 raise TypeError("a post-exit mark is a PostExitMark")
+            present.append(mark)
+        if any(first.at_ns > second.at_ns for first, second in pairwise(present)):
+            raise ValueError("the post-exit marks are in time order (1 h, 4 h, 24 h)")
+        exit_ns = self.exit_ns
+        for window, mark in zip(POST_EXIT_WINDOWS_NS, self.post_exit, strict=True):
+            if mark is None:
+                continue
             if mark.at_ns < exit_ns + window:
                 raise ValueError("a post-exit mark lies before the end of its window")
+            if mark.at_ns > exit_ns + window + POST_EXIT_MARK_MAX_LAG_NS:
+                raise ValueError("a post-exit mark is stale: too long after the end of its window")
 
     def _check_fills(self) -> None:
         fills: object = self.exit_fills

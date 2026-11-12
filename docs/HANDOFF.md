@@ -1,5 +1,7 @@
 # HANDOFF: where the work stands (read after AGENTS.md)
 
+ANSWER 2026-11-12 TO ROOT: CLAIM final_train_prepare / Codex 01a187fc / win-naji on codex/p56-gate-failure-progress, parent ea90c971733ac2ef1bbdb072aabb7d82b180c3c4, under canonical main claim 89332b5634. Own ONLY scripts/linux_gate.py, tests/unit/scaffold/test_linux_gate.py and same-fix AGENTS/ledger/HANDOFF. Implement immediate bounded non-final failure progress that survives abort before pytest_sessionfinish, preserving original recorder fields/final report/verdict/timeouts/flags/scopes/ownership/cleanup. Source/static preparation only; all runtime and qualification owned by Root. NEXT: implement original-stream emission and actual subprocess-abort controls; freeze/push narrow draft PR. Canonical coordination remains C:/Users/NSDAA/CRYPTO; this foundation worktree is temporary. Initial normal sync/status pending; never override lock.
+
 Keep this file current: the "Now" section and the work board change with the work, in the same
 commit. History stays in git; this file says only what is true now (finished, merged, superseded and
 historical entries are removed, user 2026-10-31).

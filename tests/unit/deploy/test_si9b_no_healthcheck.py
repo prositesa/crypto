@@ -1,5 +1,5 @@
 # ruff: noqa: INP001 - existing tests use namespace packages.
-"""Synthetic controls only: no Docker, actual image, protected file or router access."""
+"""Real tiny OCI metadata-transform controls; no Docker, product archive or network."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import io
 import json
 import os
 import shutil
-import sys
 import tarfile
 import threading
 from types import SimpleNamespace
@@ -22,10 +21,9 @@ from scripts import router_test_image as reader
 from scripts.deploy import build_si9b_no_healthcheck as subject
 
 if TYPE_CHECKING:
-    import subprocess
-    from collections.abc import Sequence
+    from collections.abc import Buffer
     from pathlib import Path
-    from typing import BinaryIO
+    from typing import IO
 
 
 def configuration() -> dict[str, Any]:
@@ -52,15 +50,6 @@ def configuration() -> dict[str, Any]:
 def derivative(parent: dict[str, Any]) -> dict[str, Any]:
     child = copy.deepcopy(parent)
     child["config"]["Healthcheck"] = {"Test": ["NONE"]}
-    child["created"] = "2026-11-12T00:01:00Z"
-    child["history"].append(
-        {
-            "created_by": subject.NONE_HISTORY,
-            "comment": "buildkit.dockerfile.v0",
-            "empty_layer": True,
-            "created": "2026-11-12T00:01:00Z",
-        }
-    )
     return child
 
 
@@ -128,6 +117,7 @@ def test_all_other_runtime_configuration_is_held(key: str) -> None:
         "extra_history",
         "wrong_history",
         "extra_field",
+        "created",
     ],
 )
 def test_metadata_derivative_refuses_non_healthcheck_change(mutation: str) -> None:
@@ -141,11 +131,13 @@ def test_metadata_derivative_refuses_non_healthcheck_change(mutation: str) -> No
     elif mutation == "history_prefix":
         child["history"][0]["created_by"] = "different"
     elif mutation == "layer_history":
-        child["history"][-1]["empty_layer"] = False
+        child["history"][-1]["empty_layer"] = True
     elif mutation == "extra_history":
         child["history"].append(copy.deepcopy(child["history"][-1]))
     elif mutation == "wrong_history":
         child["history"][-1]["created_by"] = "RUN true"
+    elif mutation == "created":
+        child["created"] = "2026-11-12T00:01:00Z"
     else:
         child["unreviewed"] = True
     with pytest.raises(subject.VariantError):
@@ -240,43 +232,6 @@ def test_original_closed_graph_readers_refuse_hostile_archive(
         subject.strict_base(stream, manifest)
 
 
-def test_parent_archive_pin_refuses_before_workspace_or_docker(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    source = tmp_path / "synthetic.tar"
-    archive_fixture(source)
-    monkeypatch.setattr(subject, "source_identity", lambda _head: {"fixture": "unchanged"})
-    destination = tmp_path / "si9b-nohc-synthetic1"
-    with pytest.raises(subject.VariantError, match="PINNED_PARENT_ARCHIVE_REQUIRED"):
-        subject.build(source, destination, source_head="1" * 40)
-    assert not destination.exists()
-
-
-def test_materialization_copies_exact_graph_not_rootfs(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    source = tmp_path / "synthetic.tar"
-    manifest, config, files = archive_fixture(source)
-    monkeypatch.setattr(subject, "PARENT_MANIFEST", manifest)
-    monkeypatch.setattr(subject, "PARENT_CONFIG", config)
-    owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-synthetic2")
-    with subject.held_file(source) as stream:
-        parent = subject.strict_base(stream, manifest)
-        subject.materialize(stream, parent, owned)
-    owned.verify()
-    assert (
-        owned.root / "context/Dockerfile"
-    ).read_bytes() == b"FROM si9b-parent\nHEALTHCHECK NONE\n"
-    assert (owned.root / "context/.dockerignore").read_bytes() == b"*\n!Dockerfile\n"
-    copied = {
-        p.relative_to(owned.root / "parent").as_posix(): p.read_bytes()
-        for p in (owned.root / "parent").rglob("*")
-        if p.is_file()
-    }
-    assert copied == {name: data for name, data in files.items() if name != "manifest.json"}
-    assert not (owned.root / "fixture").exists()
-
-
 @pytest.mark.parametrize("change", ["replace", "unknown", "bytes"])
 def test_original_owned_file_identity_and_unknown_entries_hold(tmp_path: Path, change: str) -> None:
     owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-synthetic3")
@@ -302,103 +257,6 @@ def test_workspace_never_overwrites_existing_directory(tmp_path: Path) -> None:
     with pytest.raises(FileExistsError):
         subject.OwnedDirectory.create(root)
     assert sentinel.read_bytes() == b"existing"
-
-
-def test_exact_offline_build_has_no_image_execution_or_registry_fallback() -> None:
-    assert subject.build_argv("trader-si9-nohc:fixture") == (
-        "docker",
-        "buildx",
-        "build",
-        "--builder",
-        "desktop-linux",
-        "--platform",
-        "linux/arm64",
-        "--provenance=false",
-        "--sbom=false",
-        "--network=none",
-        "--load",
-        "--build-context",
-        "si9b-parent=oci-layout://./parent@sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4",
-        "--tag",
-        "trader-si9-nohc:fixture",
-        "context",
-    )
-    assert subject.RECIPE == b"FROM si9b-parent\nHEALTHCHECK NONE\n"
-
-
-def test_failed_build_never_runs_inspect_save_or_acceptance(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-synthetic5")
-    calls: list[tuple[str, ...]] = []
-
-    def command(
-        argv: Sequence[str], _cwd: Path, *, timeout: int = subject.COMMAND_SECONDS
-    ) -> bytes:
-        calls.append(tuple(argv))
-        if argv[1] == "buildx":
-            assert timeout == subject.BUILD_SECONDS
-            raise subject.VariantError("ACTUAL_BUILD_FAILURE_FIXTURE")
-        return b""
-
-    monkeypatch.setattr(subject, "_command", command)
-    base = reader.Base({}, configuration(), [], {}, b"")
-    with pytest.raises(subject.VariantError, match="ACTUAL_BUILD_FAILURE_FIXTURE"):
-        subject._build_child(owned, base)
-    assert len(calls) == 2
-    assert calls[-1][1:3] == ("buildx", "build")
-    assert not (owned.root / "variant.tar").exists()
-
-
-def test_command_failure_does_not_expose_output(tmp_path: Path) -> None:
-    with pytest.raises(subject.VariantError, match=r"^COMMAND_FAILED_HOLD:17$") as caught:
-        subject._command(
-            (
-                sys.executable,
-                "-I",
-                "-S",
-                "-c",
-                "import sys;print('DO_NOT_PRINT');sys.stderr.write('DO_NOT_PRINT');sys.exit(17)",
-            ),
-            tmp_path,
-        )
-    assert caught.value.owned_retired
-    assert "DO_NOT_PRINT" not in str(caught.value)
-
-
-@pytest.mark.parametrize("mutation", ["error", "driver", "version", "node", "platform"])
-def test_builder_facts_require_actual_supported_single_node(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
-) -> None:
-    original = (
-        b"Name: desktop-linux\nDriver: docker\nNodes:\nName: desktop-linux\n"
-        b"Status: running\nBuildKit version: v0.34.0\nPlatforms: linux/amd64, linux/arm64\n"
-    )
-    text = original
-    calls: list[tuple[str, ...]] = []
-
-    def command(argv: Sequence[str], _cwd: Path, *, timeout: int) -> bytes:
-        assert timeout == 20
-        calls.append(tuple(argv))
-        if argv[-1] == "version":
-            return b"github.com/docker/buildx v0.38.1 0dbe87f36ed472fe36b6796c3f70b4210a731fc5\n"
-        return text
-
-    monkeypatch.setattr(subject, "_command", command)
-    assert subject.builder_facts(tmp_path)["driver"] == "docker"
-    if mutation == "error":
-        text += b"Error: actual failure\n"
-    elif mutation == "driver":
-        text = text.replace(b"Driver: docker", b"Driver: docker-container")
-    elif mutation == "version":
-        text = text.replace(b"v0.34.0", b"v0.34.1")
-    elif mutation == "node":
-        text += b"Name: additional-node\n"
-    else:
-        text = text.replace(b", linux/arm64", b"")
-    with pytest.raises(subject.VariantError, match="BUILDER_UNQUALIFIED"):
-        subject.builder_facts(tmp_path)
-    assert all("--bootstrap" not in call for call in calls)
 
 
 @pytest.mark.parametrize("mutation", ["remove", "reorder", "size", "digest"])
@@ -427,64 +285,6 @@ def test_ordered_compressed_layers_are_exact(tmp_path: Path, mutation: str) -> N
         subject.require_layers(parent, child)
 
 
-def test_full_synthetic_build_uses_actual_readers_and_child_oracle(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    parent = tmp_path / "parent.tar"
-    manifest, config, _ = archive_fixture(parent)
-    child = tmp_path / "child.tar"
-    child_manifest, _, _ = archive_fixture(child, child=True)
-    parent_bytes, child_bytes = parent.read_bytes(), child.read_bytes()
-    monkeypatch.setattr(subject, "PARENT_MANIFEST", manifest)
-    monkeypatch.setattr(subject, "PARENT_CONFIG", config)
-    monkeypatch.setattr(subject, "PARENT_SHA256", hashlib.sha256(parent_bytes).hexdigest())
-    monkeypatch.setattr(subject, "PARENT_SIZE", len(parent_bytes))
-    monkeypatch.setattr(subject, "source_identity", lambda _head: {"synthetic_source": "unchanged"})
-    monkeypatch.setattr(subject, "builder_facts", lambda _cwd: {"synthetic_builder": "not actual"})
-    monkeypatch.setattr(subject, "require_space", lambda _cwd: 5 * 1024**3)
-    with subject.held_file(child) as stream:
-        child_base = subject.strict_base(stream, child_manifest)
-    with tarfile.open(child) as archive:
-        member = archive.extractfile("index.json")
-        assert member is not None
-        with member:
-            descriptor = json.loads(member.read())["manifests"][0]
-    inspection = {
-        "Id": child_manifest,
-        "Os": "linux",
-        "Architecture": "arm64",
-        "RootFS": {"Type": "layers", "Layers": child_base.config["rootfs"]["diff_ids"]},
-        "Descriptor": descriptor,
-    }
-    calls: list[tuple[str, ...]] = []
-
-    def command(argv: Sequence[str], cwd: Path, *, timeout: int = subject.COMMAND_SECONDS) -> bytes:
-        calls.append(tuple(argv))
-        assert cwd.name == "si9b-nohc-synthetic6"
-        assert timeout in {subject.COMMAND_SECONDS, subject.BUILD_SECONDS}
-        if argv[1:3] == ("image", "inspect"):
-            return json.dumps(inspection).encode()
-        return b""
-
-    def stream_command(argv: Sequence[str], cwd: Path, sink: BinaryIO) -> None:
-        calls.append(tuple(argv))
-        assert tuple(argv) == ("docker", "image", "save", child_manifest)
-        assert os.fstat(sink.fileno()).st_ino == (cwd / "variant.tar").stat().st_ino
-        assert (cwd / "variant.tar").exists()
-        assert sink.write(child_bytes) == len(child_bytes)
-
-    monkeypatch.setattr(subject, "_command", command)
-    monkeypatch.setattr(subject, "_stream_command", stream_command)
-    destination = tmp_path / "si9b-nohc-synthetic6"
-    actual = subject.build(parent, destination, source_head="1" * 40)
-    assert actual["archive_sha256"] == hashlib.sha256(child_bytes).hexdigest()
-    assert actual["archive_bytes"] == len(child_bytes)
-    assert json.loads((destination / "VARIANT.json").read_text(encoding="utf-8")) == actual
-    assert sum(call[1:3] == ("buildx", "build") for call in calls) == 1
-    assert sum(call[1:3] == ("image", "save") for call in calls) == 1
-    assert parent.read_bytes() == parent_bytes
-
-
 @pytest.mark.parametrize("free", [5 * 1024**3 - 1, 5 * 1024**3])
 def test_original_five_gib_threshold_is_retained(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, free: int
@@ -496,92 +296,6 @@ def test_original_five_gib_threshold_is_retained(
     else:
         assert subject.require_space(tmp_path) == free
     assert list(tmp_path.iterdir()) == []
-
-
-SYNTHETIC_TIMEOUT = 10
-
-
-def test_live_noisy_child_is_refused_before_unbounded_capture(tmp_path: Path) -> None:
-    command = (
-        sys.executable,
-        "-I",
-        "-S",
-        "-c",
-        "import os;block=b'x'*16384\nwhile True: os.write(1,block)",
-    )
-    with pytest.raises(subject.VariantError, match="COMMAND_OUTPUT_LIMIT_HOLD") as caught:
-        subject._run_command(command, tmp_path, timeout=SYNTHETIC_TIMEOUT)
-    assert subject.MAX_OUTPUT < caught.value.stdout_bytes <= subject.MAX_OUTPUT + subject.PIPE_CHUNK
-    assert caught.value.owned_retired
-
-
-def test_descendant_retaining_pipes_retires_in_the_original_owner(tmp_path: Path) -> None:
-    marker = tmp_path / "descendant-started"
-    descendant = (
-        "import pathlib,threading;pathlib.Path("
-        + repr(str(marker))
-        + ").write_text('started',encoding='utf-8');threading.Event().wait(60)"
-    )
-    direct = (
-        "import subprocess,sys;subprocess.Popen([sys.executable,'-I','-S','-c',"
-        + repr(descendant)
-        + "])"
-    )
-    outer_expired = threading.Event()
-    watchdog = threading.Timer(SYNTHETIC_TIMEOUT + subject.RETIRE_SECONDS + 5, outer_expired.set)
-    watchdog.start()
-    try:
-        with pytest.raises(subject.VariantError, match="COMMAND_TIMEOUT_HOLD") as caught:
-            subject._run_command(
-                (sys.executable, "-I", "-S", "-c", direct), tmp_path, timeout=SYNTHETIC_TIMEOUT
-            )
-        assert marker.read_text(encoding="utf-8") == "started"
-        assert caught.value.owned_retired
-        assert not outer_expired.is_set()
-    finally:
-        watchdog.cancel()
-        watchdog.join()
-
-
-def test_assignment_refusal_never_releases_original_argv(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    marker = tmp_path / "must-not-exist"
-    kind = subject._WindowsJob if sys.platform == "win32" else subject._LinuxSession
-
-    def refuse(_self: object, _process: subprocess.Popen[bytes]) -> None:
-        raise subject.VariantError("ASSIGNMENT_FIXTURE_REFUSAL")
-
-    monkeypatch.setattr(kind, "assign", refuse)
-    with pytest.raises(subject.VariantError, match="ASSIGNMENT_FIXTURE_REFUSAL") as caught:
-        subject._run_command(
-            (
-                sys.executable,
-                "-I",
-                "-S",
-                "-c",
-                "from pathlib import Path;Path(" + repr(str(marker)) + ").touch()",
-            ),
-            tmp_path,
-            timeout=SYNTHETIC_TIMEOUT,
-        )
-    assert not marker.exists()
-    assert caught.value.owned_retired
-
-
-def test_live_capture_returns_exact_stdout_bytes(tmp_path: Path) -> None:
-    actual = subject._run_command(
-        (
-            sys.executable,
-            "-I",
-            "-S",
-            "-c",
-            "import os;os.write(1,bytes(range(256)));os.write(2,b'ignored')",
-        ),
-        tmp_path,
-        timeout=SYNTHETIC_TIMEOUT,
-    )
-    assert actual == bytes(range(256))
 
 
 def test_dangling_export_link_refuses_before_child_write(
@@ -602,71 +316,6 @@ def test_dangling_export_link_refuses_before_child_write(
     assert not external.exists()
 
 
-def test_stream_sink_survives_path_substitution_without_external_write(tmp_path: Path) -> None:
-    owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-outputswap")
-    external = tmp_path / "external-sentinel"
-    external.write_bytes(b"unchanged")
-    destination = owned.root / "variant.tar"
-    if sys.platform == "win32":
-        with subject.exclusive_output(owned) as sink:
-            with pytest.raises(PermissionError):
-                destination.rename(owned.root / "retained-original")
-            sink.write(b"owned bytes")
-    else:
-
-        def replace_path() -> None:
-            with subject.exclusive_output(owned) as sink:
-                destination.rename(owned.root / "retained-original")
-                destination.symlink_to(external)
-                sink.write(b"owned bytes")
-
-        with pytest.raises(
-            subject.VariantError, match=r"OUTPUT_FILE_SHAPE|OUTPUT_PATH_REPLACED_HOLD"
-        ):
-            replace_path()
-        assert (owned.root / "retained-original").read_bytes() == b"owned bytes"
-    assert external.read_bytes() == b"unchanged"
-
-
-@pytest.mark.parametrize("mode", ["success", "overflow", "failure"])
-def test_live_stream_writes_only_held_sink_and_enforces_limit(tmp_path: Path, mode: str) -> None:
-    owned = subject.OwnedDirectory.create(tmp_path / ("si9b-nohc-stream-" + mode))
-    count = 100 if mode != "overflow" else 1024
-    code = (
-        "import os,sys;os.write(1,b'x'*"
-        + str(count)
-        + ");sys.exit("
-        + ("17" if mode == "failure" else "0")
-        + ")"
-    )
-    with subject.exclusive_output(owned) as sink:
-        if mode == "success":
-            subject._run_command(
-                (sys.executable, "-I", "-S", "-c", code),
-                tmp_path,
-                timeout=SYNTHETIC_TIMEOUT,
-                sink=sink,
-                stdout_limit=100,
-            )
-        else:
-            expected = (
-                "COMMAND_OUTPUT_LIMIT_HOLD" if mode == "overflow" else "COMMAND_FAILED_HOLD:17"
-            )
-            with pytest.raises(subject.VariantError, match=expected) as caught:
-                subject._run_command(
-                    (sys.executable, "-I", "-S", "-c", code),
-                    tmp_path,
-                    timeout=SYNTHETIC_TIMEOUT,
-                    sink=sink,
-                    stdout_limit=100,
-                )
-            assert caught.value.owned_retired
-    actual = (owned.root / "variant.tar").read_bytes()
-    assert len(actual) <= 100
-    if mode == "success":
-        assert actual == b"x" * 100
-
-
 def test_export_registration_cannot_adopt_same_byte_replacement(tmp_path: Path) -> None:
     owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-finaljoin")
     with subject.exclusive_output(owned) as sink:
@@ -680,3 +329,313 @@ def test_export_registration_cannot_adopt_same_byte_replacement(tmp_path: Path) 
         subject._register_export(owned, original, digest, len(b"original bytes"))
     assert "variant.tar" not in owned.files
     assert path.read_bytes() == (owned.root / "retained-original").read_bytes() == b"original bytes"
+
+
+def expected_source_inputs() -> dict[str, str]:
+    return {
+        name: hashlib.sha256((subject.ROOT / name).read_bytes()).hexdigest()
+        for name in (*subject.READER_PINS, subject.SCRIPT_PATH)
+    }
+
+
+def pin_fixture(parent: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, bytes]:
+    manifest, config, files = archive_fixture(parent)
+    monkeypatch.setattr(subject, "PARENT_MANIFEST", manifest)
+    monkeypatch.setattr(subject, "PARENT_CONFIG", config)
+    data = parent.read_bytes()
+    monkeypatch.setattr(subject, "PARENT_SHA256", hashlib.sha256(data).hexdigest())
+    monkeypatch.setattr(subject, "PARENT_SIZE", len(data))
+    monkeypatch.setattr(subject, "require_space", lambda _cwd: 5 * 1024**3)
+    return files
+
+
+def test_parent_archive_pin_refuses_before_workspace(tmp_path: Path) -> None:
+    parent = tmp_path / "synthetic.tar"
+    archive_fixture(parent)
+    destination = tmp_path / "si9b-nohc-badparent"
+    with pytest.raises(subject.VariantError, match="PINNED_PARENT_ARCHIVE_REQUIRED"):
+        subject.build(parent, destination, expected_source_inputs=expected_source_inputs())
+    assert not destination.exists()
+
+
+def test_native_stream_roundtrip_preserves_every_original_layer_and_config(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    parent = tmp_path / "synthetic.tar"
+    parent_files = pin_fixture(parent, monkeypatch)
+    before = parent.read_bytes()
+    destination = tmp_path / "si9b-nohc-native-roundtrip"
+    inputs = expected_source_inputs()
+    result = subject.build(parent, destination, expected_source_inputs=inputs)
+    output = destination / "variant.tar"
+    actual = output.read_bytes()
+    assert result["archive_sha256"] == hashlib.sha256(actual).hexdigest()
+    assert result["archive_bytes"] == len(actual)
+    assert result["source_inputs"] == inputs
+    assert result["format"] == "si9b.native-metadata-derivative.v1"
+    assert "inspection" not in result
+    assert "builder" not in result
+    assert json.loads((destination / "VARIANT.json").read_text(encoding="utf-8")) == json.loads(
+        json.dumps(result)
+    )
+    with subject.held_file(parent) as source, subject.held_file(output) as sink:
+        original = subject.strict_base(source, subject.PARENT_MANIFEST)
+        child = subject.strict_base(sink, str(result["manifest_digest"]))
+    subject.require_layers(original, child)
+    assert child.config == derivative(original.config)
+    assert child.config["created"] == original.config["created"]
+    assert child.config["history"] == original.config["history"]
+    with tarfile.open(output, "r:") as archive:
+        files = {}
+        for info in archive.getmembers():
+            if info.isfile():
+                member = archive.extractfile(info)
+                assert member is not None
+                with member:
+                    files[info.name] = member.read()
+    layer_paths = {reader.blob_path(row["digest"]) for row in original.layers}
+    assert {name: files[name] for name in layer_paths} == {
+        name: parent_files[name] for name in layer_paths
+    }
+    assert set(files) == layer_paths | {
+        reader.blob_path(str(result["manifest_digest"])),
+        reader.blob_path(str(result["config_digest"])),
+        "index.json",
+        "manifest.json",
+        "oci-layout",
+    }
+    assert reader.blob_path(subject.PARENT_MANIFEST) not in files
+    assert reader.blob_path(subject.PARENT_CONFIG) not in files
+    assert files["oci-layout"] == parent_files["oci-layout"]
+    index = json.loads(files["index.json"])
+    original_index = json.loads(parent_files["index.json"])
+    original_index["manifests"][0].update(
+        {
+            "digest": result["manifest_digest"],
+            "size": len(files[reader.blob_path(str(result["manifest_digest"]))]),
+        }
+    )
+    assert index == original_index
+    docker = json.loads(files["manifest.json"])
+    original_docker = json.loads(parent_files["manifest.json"])
+    original_docker[0]["Config"] = reader.blob_path(str(result["config_digest"]))
+    assert docker == original_docker
+    assert parent.read_bytes() == before
+
+
+@pytest.mark.parametrize("change", ["missing", "extra", "digest", "reader", "bytes"])
+def test_original_source_data_mismatch_refuses_before_output(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    root = tmp_path / "public-source"
+    root.mkdir()
+    names = [*subject.READER_PINS, subject.SCRIPT_PATH]
+    actual = {}
+    for name in names:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(name, encoding="utf-8")
+        actual[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setattr(subject, "ROOT", root)
+    monkeypatch.setattr(subject, "READER_PINS", {name: actual[name] for name in names[:-1]})
+    with subject.Budget.start() as budget:
+        assert subject.source_inputs(actual, budget) == actual
+    proposed = dict(actual)
+    if change == "missing":
+        proposed.pop(names[0])
+    elif change == "extra":
+        proposed["unknown"] = "1" * 64
+    elif change == "digest":
+        proposed[names[-1]] = "invalid"
+    elif change == "reader":
+        proposed[names[0]] = "1" * 64
+    else:
+        (root / names[-1]).write_bytes(b"changed source")
+    out = tmp_path / "si9b-nohc-source-refusal"
+    with pytest.raises(subject.VariantError, match=r"SOURCE_INPUT_SET|SOURCE_INPUT_CHANGED"):
+        subject.build(tmp_path / "absent-parent.tar", out, expected_source_inputs=proposed)
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("change", ["bytes", "same_byte_replacement"])
+def test_parent_changed_after_copy_refuses_acceptance_and_retains_output(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    parent = tmp_path / "synthetic.tar"
+    pin_fixture(parent, monkeypatch)
+    original = subject.write_derivative
+
+    def write(
+        source: IO[bytes], sink: IO[bytes], base: reader.Base, budget: subject.Budget
+    ) -> dict[str, str]:
+        result = original(source, sink, base, budget)
+        if change == "bytes":
+            with parent.open("r+b") as changed:
+                changed.write(b"X")
+        else:
+            data = parent.read_bytes()
+            parent.rename(tmp_path / "retained-original.tar")
+            parent.write_bytes(data)
+        return result
+
+    monkeypatch.setattr(subject, "write_derivative", write)
+    out = tmp_path / "si9b-nohc-parent-changed"
+    with pytest.raises(subject.VariantError, match=r"PARENT_ARCHIVE_CHANGED|INPUT_CHANGED"):
+        subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+    assert (out / "variant.tar").is_file()
+    assert not (out / "VARIANT.json").exists()
+
+
+def test_generated_blob_corruption_cannot_reach_acceptance(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    parent = tmp_path / "synthetic.tar"
+    pin_fixture(parent, monkeypatch)
+    original = subject.write_derivative
+
+    def write(
+        source: IO[bytes], sink: IO[bytes], base: reader.Base, budget: subject.Budget
+    ) -> dict[str, str]:
+        result = original(source, sink, base, budget)
+        sink.seek(0)
+        with tarfile.open(fileobj=sink, mode="r:") as archive:
+            info = archive.getmember(reader.blob_path(base.layers[0]["digest"]))
+            offset = info.offset_data
+        sink.seek(offset)
+        original_byte = sink.read(1)
+        sink.seek(offset)
+        sink.write(bytes([original_byte[0] ^ 1]))
+        return result
+
+    monkeypatch.setattr(subject, "write_derivative", write)
+    out = tmp_path / "si9b-nohc-corrupt-child"
+    with pytest.raises(checks.ControlError, match="IMAGE_DESCRIPTOR_BINDING"):
+        subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+    assert (out / "variant.tar").is_file()
+    assert not (out / "VARIANT.json").exists()
+
+
+def test_stream_sink_survives_path_substitution_without_external_write(tmp_path: Path) -> None:
+    owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-outputswap")
+    external = tmp_path / "external-sentinel"
+    external.write_bytes(b"unchanged")
+    destination = owned.root / "variant.tar"
+
+    def substitute() -> None:
+        with subject.exclusive_output(owned) as sink:
+            destination.rename(owned.root / "retained-original")
+            destination.symlink_to(external)
+            sink.write(b"owned bytes")
+
+    with pytest.raises(subject.VariantError, match=r"OUTPUT_FILE_SHAPE|OUTPUT_PATH_REPLACED_HOLD"):
+        substitute()
+    assert (owned.root / "retained-original").read_bytes() == b"owned bytes"
+    assert external.read_bytes() == b"unchanged"
+
+
+@pytest.mark.parametrize("mode", ["limit", "expired", "short", "success"])
+def test_stream_output_bound_deadline_and_physical_short_write(
+    mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class ShortSink(io.BytesIO):
+        def write(self, data: Buffer) -> int:
+            return super().write(memoryview(data)[:2])
+
+    raw = ShortSink() if mode == "short" else io.BytesIO()
+    budget = expired_budget() if mode == "expired" else subject.Budget(threading.Event())
+    monkeypatch.setattr(subject, "MAX_ARCHIVE", 10)
+    sink = subject._ArchiveOutput(raw, budget)
+    if mode in {"short", "success"}:
+        assert sink.write(b"0123456789") == 10
+        assert raw.getvalue() == b"0123456789"
+    else:
+        with pytest.raises(subject.VariantError, match=r"ARCHIVE_LIMIT|TRANSFORM_DEADLINE_HOLD"):
+            sink.write(b"01234567890")
+        assert raw.getvalue() == b""
+
+
+def test_expired_generation_retains_empty_owned_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parent = tmp_path / "synthetic.tar"
+    manifest, config, _ = archive_fixture(parent)
+    monkeypatch.setattr(subject, "PARENT_CONFIG", config)
+    owned = subject.OwnedDirectory.create(tmp_path / "si9b-nohc-expired-copy")
+    with subject.held_file(parent) as source:
+        base = subject.strict_base(source, manifest)
+        with (
+            subject.exclusive_output(owned) as output,
+            pytest.raises(subject.VariantError, match="TRANSFORM_DEADLINE_HOLD"),
+        ):
+            subject.write_derivative(source, output, base, expired_budget())
+    assert (owned.root / "variant.tar").read_bytes() == b""
+    assert not (owned.root / "VARIANT.json").exists()
+
+
+def test_layer_copy_reader_bounds_before_delivering_extra_bytes() -> None:
+    stream = subject._LayerInput(io.BytesIO(b"12345"), subject.Budget(threading.Event()), 4)
+    assert stream.read(3) == b"123"
+    with pytest.raises(subject.VariantError, match="LAYER_COPY_SIZE"):
+        stream.read(3)
+
+
+def test_generated_orphan_parent_config_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parent = tmp_path / "synthetic.tar"
+    parent_files = pin_fixture(parent, monkeypatch)
+    out = tmp_path / "si9b-nohc-orphan-check"
+    result = subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+    modified = tmp_path / "orphan.tar"
+    with (
+        tarfile.open(out / "variant.tar", "r:") as original,
+        tarfile.open(modified, "w") as archive,
+    ):
+        for info in original.getmembers():
+            member = original.extractfile(info) if info.isfile() else None
+            archive.addfile(info, member)
+            if member is not None:
+                member.close()
+        name = reader.blob_path(subject.PARENT_CONFIG)
+        extra = tarfile.TarInfo(name)
+        extra.size = len(parent_files[name])
+        archive.addfile(extra, io.BytesIO(parent_files[name]))
+    with (
+        subject.held_file(modified) as stream,
+        pytest.raises(subject.VariantError, match="EXTRA_ARCHIVE_ENTRIES"),
+    ):
+        subject.strict_base(stream, str(result["manifest_digest"]))
+
+
+def test_output_copy_limit_keeps_failed_artifacts_without_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parent = tmp_path / "synthetic.tar"
+    pin_fixture(parent, monkeypatch)
+    original = subject.write_derivative
+
+    def limited(
+        source: IO[bytes], sink: IO[bytes], base: reader.Base, budget: subject.Budget
+    ) -> dict[str, str]:
+        with monkeypatch.context() as local:
+            local.setattr(subject, "MAX_ARCHIVE", 1024)
+            return original(source, sink, base, budget)
+
+    monkeypatch.setattr(subject, "write_derivative", limited)
+    out = tmp_path / "si9b-nohc-copy-limit"
+    with pytest.raises(subject.VariantError, match="ARCHIVE_LIMIT"):
+        subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+    assert (out / "variant.tar").stat().st_size <= 1024
+    assert not (out / "VARIANT.json").exists()
+
+
+def expired_budget() -> subject.Budget:
+    expired = threading.Event()
+    expired.set()
+    return subject.Budget(expired)

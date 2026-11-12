@@ -37,8 +37,13 @@ cut-2 was sent; the 429 stranding pattern belongs to test_crash_day_faults).
 
 Each assertion is a plain ``check_*`` function and each has a manager or queue variant below that
 turns that check RED (lesson 81); ``test_power_cut_day_reaches_every_kill_point`` pins which kill
-points and downtime events fired. All numbers are SYNTHETIC. Host evidence of the boundaries only:
-not OP18 acceptance (arm64, container and the thorough run stay with the coordinator).
+points and downtime events fired. The expiry check has one variant per clause, each RED message
+pinned: the host clock opens the funding window early (tick 13), a manager that ignores the end
+of the window closes on the stale publication after a reboot (tick 18), the host clock on a day
+with a harmless 04:20 rate reaches the time stop before the deadline (tick 76), and a manager that
+only settles at its first post-reboot evaluation closes one evaluation late (tick 83). All numbers
+are SYNTHETIC. Host evidence of the boundaries only: not OP18 acceptance (arm64, container and the
+thorough run stay with the coordinator).
 """
 
 import asyncio
@@ -118,6 +123,10 @@ FUNDING_TIMES = tuple(
 """04:20, 12:20, 20:20 and 04:20 the next day."""
 FUNDING_RATES = (D("0.006"), D("0.0001"), D("0.0001"), D("0.0001"))
 """The 04:20 rate pays 0.6 percent of the notional: above phi_hard R_usd for this long."""
+HARMLESS_RATES = (D("0.0001"),) * len(FUNDING_TIMES)
+"""The day of the deadline mutant: a harmless 04:20 rate, so no funding close can come first.
+The product never evaluates inside the 04:20 window (it is down at 04:15), so its decisions are
+the same on both days."""
 
 CUTS: dict[int, tuple[str, int]] = {1: ("cut-1", 3), 16: ("cut-2", 18), 78: ("cut-3", 82)}
 """Cut tick -> (name, reboot tick)."""
@@ -169,12 +178,12 @@ def _at(tick: int) -> int:
     return DAY_START_NS + tick * TICK_NS
 
 
-def _published(now: int) -> FundingFacts:
+def _published(now: int, rates: tuple[Decimal, ...] = FUNDING_RATES) -> FundingFacts:
     """The exchange's current funding publication: the next funding time after ``now``."""
     index = next(i for i, moment in enumerate(FUNDING_TIMES) if moment > now)
     moment = FUNDING_TIMES[index]
     return FundingFacts(
-        rate=FUNDING_RATES[index],
+        rate=rates[index],
         funding_time_ns=moment,
         following_time_ns=moment + FUNDING_INTERVAL_NS,
     )
@@ -664,6 +673,41 @@ class _ReadsHostClock(PositionManager):
         super().__init__(clock=_HostClock(clock), **kwargs)
 
 
+class _IgnoresFundingWindowEnd(PositionManager):
+    """Mutant: the manager takes a funding publication whose time has passed as still ahead (it
+    ignores the end of the window [T_f - lead, T_f)), so the stale publication carried by the
+    first evaluation after a reboot closes the trade."""
+
+    async def handle(self, event: ManagementEvent) -> ManagementRecord:
+        funding = event.facts.funding
+        now = self._clock.corrected_utc_ns()
+        if isinstance(funding, FundingFacts) and funding.funding_time_ns <= now:
+            ahead = replace(funding, funding_time_ns=now + 1)
+            event = replace(event, facts=replace(event.facts, funding=ahead))
+        return await super().handle(event)
+
+
+class _SettlesFirstAfterRecover(PositionManager):
+    """Mutant: the first handle after recover() only settles (it journals the event's mark on the
+    product's no-decision path) and decides from the next event, so the time stop that elapsed
+    while down slips past the first evaluation after the reboot."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.settling = False
+
+    async def recover(self, trade_ref: str) -> ManagementRecord:
+        record = await super().recover(trade_ref)
+        self.settling = True
+        return record
+
+    async def handle(self, event: ManagementEvent) -> ManagementRecord:
+        if self.settling:
+            self.settling = False
+            event = replace(event, availability=ExecutionAvailability.FROZEN)
+        return await super().handle(event)
+
+
 class _ExitsWaitForReview(PositionManager):
     """Mutant: an exit decided while the book has a reserved review call waits for the review."""
 
@@ -717,15 +761,21 @@ class Variant:
     name: str
     manager: type[PositionManager] = PositionManager
     queue: type[ReviewDue] = ReviewDue
+    rates: tuple[Decimal, ...] = FUNDING_RATES
+    """The funding rates of the day (only the deadline mutant and its control change them)."""
 
 
 VARIANTS = {
     variant.name: variant
     for variant in (
         Variant(name="product"),
+        Variant(name="harmless-funding", rates=HARMLESS_RATES),
         Variant(name="reduction-first", manager=_ReductionFirstOnRecover),
         Variant(name="refire", manager=_RefireOnRecover),
         Variant(name="host-clock", manager=_ReadsHostClock),
+        Variant(name="host-clock-harmless-funding", manager=_ReadsHostClock, rates=HARMLESS_RATES),
+        Variant(name="ignores-window-end", manager=_IgnoresFundingWindowEnd),
+        Variant(name="settles-first", manager=_SettlesFirstAfterRecover),
         Variant(name="exits-wait", manager=_ExitsWaitForReview),
         Variant(name="never-expires", queue=_ReservationNeverExpires),
         Variant(name="recalls", queue=_RecallsUncertainCall),
@@ -938,7 +988,7 @@ class _Day:
         """The market source restarts from its last persisted publication: the first evaluation
         after a reboot carries it (stale once its funding time passed while down)."""
         if self.publication is None or not self.first_evaluation:
-            self.publication = _published(now)
+            self.publication = _published(now, self.variant.rates)
         return self.publication
 
     async def _evaluate(self, tick: int) -> None:
@@ -1094,7 +1144,11 @@ def check_no_duplicate_or_refire(run: DayRun) -> None:
 def check_expiry_on_exchange_clock(run: DayRun) -> None:
     """Expiry is honoured on the exchange clock: a clocked exit fires only inside its exchange
     window (a funding close in [T_f - lead, T_f), a time stop at or after the deadline), and the
-    time stop that elapsed while down closes at the first evaluation after the reboot."""
+    time stop that elapsed while down closes once, at the first evaluation after the reboot.
+
+    In this driver the first evaluation of a boot is the one at its reboot tick, so "once",
+    "the first evaluation of its boot" and "at the end of the downtime" are one clause, checked
+    together; each clause has its own variant below (the RED of each is pinned)."""
     decisions = _decisions(run)
     lead_ns = run.journal.rows[TRADE_ID].trade.profile.funding.lead_s * NS_PER_S
     closes: list[Evaluation] = []
@@ -1113,16 +1167,13 @@ def check_expiry_on_exchange_clock(run: DayRun) -> None:
                 f"{evaluation.tick}, before the deadline"
             )
             closes.append(evaluation)
-    assert len(closes) == 1, f"the elapsed time stop closed {len(closes)} times, not once"
     down = [d for d in run.downtimes if d.start_ns < DEADLINE_NS < d.end_ns]
     assert len(down) == 1, "the hard deadline did not elapse while the router was down"
-    close = closes[0]
-    late = (
-        f"the time stop that elapsed while down closed at tick {close.tick}, not at the first "
-        "evaluation after the reboot"
+    found = [(c.tick, c.first_in_boot) for c in closes]
+    assert [(c.first_in_boot, c.exchange_ns) for c in closes] == [(True, down[0].end_ns)], (
+        f"the time stop that elapsed while down closed at (tick, first evaluation of its boot) "
+        f"{found}, not once at the first evaluation after the reboot"
     )
-    assert close.first_in_boot, late
-    assert close.exchange_ns == down[0].end_ns, late
 
 
 def check_every_action_terminal(run: DayRun) -> None:
@@ -1343,7 +1394,54 @@ def test_mutant_resending_on_recover_without_status_is_red() -> None:
 
 
 def test_mutant_reading_the_host_clock_is_red() -> None:
-    _red("host-clock", check_expiry_on_exchange_clock, r"outside its exchange-clock time")
+    """The opening of the funding window: an hour ahead, the host clock is inside [04:10, 04:20)
+    at exchange 03:15 (tick 13), where the 04:20 rate closes the 10 units (0.006 x 10 x 101.20 =
+    6.072 >= phi_hard R_usd = 5), long before the deadline."""
+    _red(
+        "host-clock",
+        check_expiry_on_exchange_clock,
+        r"outside its exchange-clock time: FUNDING_AVOIDANCE at tick 13 for the funding at "
+        rf"{FUNDING_TIMES[0]}",
+    )
+
+
+def test_mutant_ignoring_the_end_of_the_funding_window_is_red() -> None:
+    """The end of the funding window: the first evaluation after the second reboot (04:30, tick
+    18) carries the stale 04:20 publication; taken as still ahead it closes the 7 units (0.006 x
+    7 x 102.00 = 4.284 >= phi_hard R_usd = 3.5) after the funding time."""
+    _red(
+        "ignores-window-end",
+        check_expiry_on_exchange_clock,
+        r"outside its exchange-clock time: FUNDING_AVOIDANCE at tick 18 for the funding at "
+        rf"{FUNDING_TIMES[0]}",
+    )
+
+
+def test_mutant_reaching_the_time_stop_on_the_host_clock_is_red() -> None:
+    """The deadline (never earlier, never on the host clock): on the day with a harmless 04:20
+    rate no funding close comes first, and the host clock reaches the 20:00 deadline at exchange
+    19:00 (tick 76) while the router is up. The control: the product on that day makes the same
+    decisions as on the product day and holds the check, so the RED is the clock's."""
+    control = _day("harmless-funding")
+    assert _decisions(control) == _decisions(_day("product"))
+    check_expiry_on_exchange_clock(control)
+    _red(
+        "host-clock-harmless-funding",
+        check_expiry_on_exchange_clock,
+        r"outside its exchange-clock time: TIME_STOP_HIT at tick 76, before the deadline",
+    )
+
+
+def test_mutant_settling_at_the_first_evaluation_after_a_reboot_is_red() -> None:
+    """Once, at the first evaluation after the reboot: the deadline elapsed while down, and the
+    manager that only settles at its first post-reboot evaluation (20:30, tick 82) closes one
+    evaluation late (20:45, tick 83)."""
+    _red(
+        "settles-first",
+        check_expiry_on_exchange_clock,
+        r"closed at \(tick, first evaluation of its boot\) \[\(83, False\)\], not once at the "
+        r"first evaluation after the reboot",
+    )
 
 
 def test_mutant_whose_reserved_call_never_expires_is_red() -> None:

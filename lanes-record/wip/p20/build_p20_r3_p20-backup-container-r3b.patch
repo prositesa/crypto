@@ -2936,3 +2936,299 @@ index a45afb04c..445f9f7a0 100644
 -- 
 2.56.0.windows.3
 
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/backup_container.py b/src/trader_domain/backup_container.py
+index fbd8a6df4..68df07d97 100644
+--- a/src/trader_domain/backup_container.py
++++ b/src/trader_domain/backup_container.py
+@@ -1,28 +1,49 @@
+ """Pure FN32 `.tbk1` encrypted backup container framing (Phase 20); no I/O, clock or cipher.
+ 
+-Key scheme (P17 AMENDMENT 3 FN32, .cache/p17-design/PLAN.md :1942; si-design C18 and the sbox
++Recipient (P17 AMENDMENT 3 FN32, .cache/p17-design/PLAN.md :1942; si-design C18 :231 and the sbox
+ verb ``backup.public_key``, peer core, si-design :511): a `.tbk1` file is encrypted to sbox's
+-X25519 backup PUBLIC key. Core holds only that public key; the private key never leaves sbox.
+-Per file, the sealing side makes a fresh ephemeral X25519 key pair and a fresh salt, takes the
+-X25519 shared secret of the ephemeral private key and sbox's public key, and derives the file
+-key HKDF-SHA256(ikm = that shared secret, salt = the header salt, info = b"trader-backup-v1").
+-It hands this module the header facts, the ephemeral PUBLIC key and an AEAD owner bound to the
+-file key (AES-256-GCM in version 1). To open, the holder of the private key reads the prefix
+-(``read_prefix``), computes the same shared secret from the ephemeral public key, derives the
+-same file key and passes an AEAD owner bound to it to ``open_container``.
+-
+-The FN32 text "HKDF-SHA256(tvk1, salt, ...)" (:1553) is superseded for `.tbk1` by AMENDMENT 3; the
+-HKDF(tvk1) sealed export there is sbox's own, separate file and does not use this module. This
+-module never sees a private key, a shared secret or a file key: X25519, HKDF, the archive tar,
+-compression and every file, clock or randomness access stay with the caller, because
++X25519 backup PUBLIC key. Core holds only that public key; the private key never leaves sbox. The
++sealing side makes a fresh ephemeral X25519 key pair per file and writes its PUBLIC key into the
++prefix, so every chunk AAD binds it.
++
++PROPOSED key derivation, pending the FN32/SI owner (C18, ``backup.public_key``); no product code
++implements it yet and nothing in this module depends on it. Per file a fresh salt; the X25519
++shared secret of the ephemeral private key and sbox's public key; the file key
++HKDF-SHA256(ikm = that shared secret, salt = the header salt, info = b"trader-backup-v1"). One
++option for the owner is to bind both public keys in the KDF context, as ECIES and HPKE do:
++info = b"trader-backup-v1" || ephemeral_public_key || recipient_public_key. Whatever the owner
++chooses, the sealing side hands this module the header facts, the ephemeral public key and an
++AEAD owner bound to the file key (AES-256-GCM in version 1); to open, the holder of the private
++key reads the prefix (``read_prefix``), derives the same file key and passes an AEAD owner bound
++to it to ``open_container``.
++
++The FN32 text "HKDF-SHA256(tvk1, salt, ...)" (:1553) is superseded for `.tbk1` by AMENDMENT 3.
++This module never sees a private key, a shared secret or a file key: X25519, HKDF, the archive
++tar, compression and every file, clock or randomness access stay with the caller, because
+ AR-B-01-NOCRED and AR-SB-03 forbid ``cryptography`` in ``trader_domain``.
+ 
+-OPEN LAYOUT QUESTION for the FN32/SI owner: opening needs sbox's private key, and AMENDMENT 3
+-routes a restore through ``trader-safebox restore``, but AR-SB-01 forbids ``trader_safebox`` from
+-importing ``trader_domain``. An opener inside sbox therefore needs its own mirror of this framing
+-pinned by a parity test (the pattern of ``trader_domain.guard_wire`` and
+-tests/safebox/test_wire_parity.py), or another placement chosen by that owner. This module fixes
+-the bytes; it does not settle where they are opened.
++Restore routing. ``trader-safebox restore`` (AMENDMENT 3 :1942, si-design :370) restores sbox's
++OWN sealed export (the vault, sbox.db, the journal heads, STATE, the pins), encrypted with
++HKDF(tvk1); that export does not use this module. The `.tbk1` restore wrapper is
++``trader-vault backup restore <file>`` (P17 :556, :1551), and the ``trader-vault`` root wrappers
++run in trader-sbox (si-design :376), where the private key is.
++
++RECORDED PLACEMENT DEPARTURE. P17 :549 and :1551 put `.tbk1` in src/trader/admin/vault/fileformat.py
++(the only AEAD/HKDF importer, L6). That file is under vault custody until SI9 (Q-SI3-1/A3) and
++outside the Phase 20 lane, so this pure framing lives in ``trader_domain``, without a cipher.
++
++OPEN QUESTION for the FN32/SI owner: the key derivation above, and where the opener lives.
++AR-SB-01 forbids ``trader_safebox`` from importing ``trader_domain``, so an opener inside sbox
++needs its own mirror of this framing pinned by a parity test (the pattern of
++``trader_domain.guard_wire`` and tests/safebox/test_wire_parity.py). Another option: sbox unwraps
++only the per-file key and core opens the file through this module, with no mirror. This module
++fixes the bytes; it does not settle where they are opened. FN32 is not delivered until both the
++sealing caller and the opening caller are wired.
++
++DEBT: the API is whole-buffer; ``seal_container`` and ``open_container`` hold the payload and the
++container in memory. A streaming seal/open with the same refusal rules is deferred until the
++exporter is wired. Opening already authenticates record i before it slices record i + 1, so a
++hostile ``chunk_bytes`` from the unauthenticated header costs one record before the first refusal.
+ 
+ Byte layout (integers big-endian, no padding):
+ 
+@@ -57,7 +78,8 @@ The counter nonce is unique only because every file has its own key (a fresh eph
+ and a fresh salt per file): an AEAD owner is never reused for a second file. The prefix inside
+ every AAD refuses a changed header or ephemeral key, the index in nonce and AAD refuses reordered
+ records, and the last flag refuses a file cut at a record boundary or missing its last record. A
+-refusal carries one closed code and nothing else: never payload, header or key bytes.
++refusal carries one closed code and nothing else: never payload, header or key bytes, never a
++foreign exception as its context, and no partly opened plaintext is left in the refusing frame.
+ """
+ 
+ from dataclasses import dataclass
+@@ -84,6 +106,7 @@ _HEADER: Final = Struct(">8sHH16sQHHHI16sH")
+ _INDEX: Final = Struct(">Q")
+ _LAST: Final = b"\x01"
+ _NOT_LAST: Final = b"\x00"
++_REFUSED: Final = object()  # what a refused decrypt leaves; never an AEAD result
+ 
+ 
+ class ContainerCode(StrEnum):
+@@ -294,14 +317,19 @@ def seal_container(
+     return b"".join(parts)
+ 
+ 
+-def _records(body: bytes, chunk_bytes: int) -> tuple[bytes, ...]:
+-    if len(body) < TAG_BYTES:
++def _record_count(body_bytes: int, stride: int) -> int:
++    """How many sealed records a body of ``body_bytes`` holds; arithmetic only, nothing sliced.
++
++    Every record but the last is exactly ``stride`` bytes; the last is shorter or equal and still
++    holds its whole tag. A body shorter than one tag, or ending in a piece shorter than a tag, is
++    TRUNCATED before any record is sliced or authenticated.
++    """
++    if body_bytes < TAG_BYTES:
+         raise BackupContainerError(ContainerCode.TRUNCATED)
+-    stride = chunk_bytes + TAG_BYTES
+-    records = tuple(body[start : start + stride] for start in range(0, len(body), stride))
+-    if len(records[-1]) < TAG_BYTES:
++    count = -(-body_bytes // stride)
++    if body_bytes - (count - 1) * stride < TAG_BYTES:
+         raise BackupContainerError(ContainerCode.TRUNCATED)
+-    return records
++    return count
+ 
+ 
+ def open_container(data: bytes, aead: Aead, *, key_id: bytes) -> tuple[BackupHeader, bytes]:
+@@ -311,6 +339,10 @@ def open_container(data: bytes, aead: Aead, *, key_id: bytes) -> tuple[BackupHea
+     ephemeral public key, derived ``aead``'s file key. Truncation, reordering, a missing last
+     chunk, trailing bytes, a wrong key and a changed header or ephemeral key all refuse; no
+     payload byte is returned unless every chunk authenticated.
++
++    The records are walked by offset: record i is authenticated before record i + 1 is sliced,
++    because ``chunk_bytes`` comes from the header, which nothing has authenticated yet. Every
++    refusal is raised outside the foreign handler, after the partly opened chunks are dropped.
+     """
+     if not _native(key_id, KEY_ID_BYTES):
+         raise BackupContainerError(ContainerCode.INPUT_TYPE)
+@@ -318,17 +350,26 @@ def open_container(data: bytes, aead: Aead, *, key_id: bytes) -> tuple[BackupHea
+     if header.key_id != key_id:
+         raise BackupContainerError(ContainerCode.KEY_ID_MISMATCH)
+     prefix_bytes = data[:PREFIX_BYTES]
+-    records = _records(data[PREFIX_BYTES:], header.chunk_bytes)
+-    last_index = len(records) - 1
++    stride = header.chunk_bytes + TAG_BYTES
++    last_index = _record_count(len(data) - PREFIX_BYTES, stride) - 1
+     chunks: list[bytes] = []
+-    for index, record in enumerate(records):
++    chunk: object
++    for index in range(last_index + 1):
++        start = PREFIX_BYTES + index * stride
++        record = data[start : start + stride]
+         nonce = chunk_nonce(index)
+         aad = chunk_aad(prefix_bytes, index, last=index == last_index)
+         try:
+             chunk = aead.decrypt(nonce, record, aad)
+         except Exception:  # noqa: BLE001 - every AEAD refusal is one closed code, never its text
+-            raise BackupContainerError(ContainerCode.AUTH_FAILED) from None
++            # Raise outside this foreign handler (src/trader/admin/vault/fileformat.py pattern):
++            # the refusal then carries no foreign exception context, text or traceback.
++            chunk = _REFUSED
++        if chunk is _REFUSED:
++            chunks.clear()
++            raise BackupContainerError(ContainerCode.AUTH_FAILED)
+         if type(chunk) is not bytes or len(chunk) != len(record) - TAG_BYTES:
++            chunks.clear()
+             raise BackupContainerError(ContainerCode.AEAD_CONTRACT)
+         chunks.append(chunk)
+     return header, b"".join(chunks)
+diff --git a/tests/unit/domain/test_backup_container.py b/tests/unit/domain/test_backup_container.py
+index 2b43fe5ce..4e94e1058 100644
+--- a/tests/unit/domain/test_backup_container.py
++++ b/tests/unit/domain/test_backup_container.py
+@@ -8,11 +8,17 @@ mutants are "the AAD without the last-flag" and "the nonce reused" (a recording
+ nonce it has already been given). Two independent guards against reordering (the index in the
+ nonce and in the AAD) are mutated together (lesson 46).
+ 
+-The key scheme is P17 AMENDMENT 3 FN32 (si-design C18, verb backup.public_key): the file is sealed
++The recipient is P17 AMENDMENT 3 FN32 (si-design C18, verb backup.public_key): the file is sealed
+ to sbox's X25519 public key and carries the sealing side's 32-byte ephemeral public key right
+ after the 64-byte header. Most controls bind a fixed AESGCM key so that the framing alone (the
+-prefix in every AAD) is what refuses a changed ephemeral key; one control runs the documented
+-X25519 + HKDF-SHA256 derivation end to end with fixed, public test keys.
++prefix in every AAD) is what refuses a changed ephemeral key; one control runs the PROPOSED
++X25519 + HKDF-SHA256 derivation (module docstring, pending the FN32/SI owner) end to end with
++fixed, public test keys. That derivation lives only in this test and pins no product code.
++
++A refusal is raised outside the foreign AEAD handler (no __context__), and the refusing frame
++holds no partly opened plaintext. Opening walks the records by offset: a corrupt first record
++under a hostile chunk_bytes = 1 costs one AEAD call and one record, which tracemalloc measures
++against the len / 17 objects the eager slicing of round 2 made before its first refusal.
+ """
+ 
+ import ast
+@@ -20,6 +26,7 @@ import dataclasses
+ import importlib.util
+ import struct
+ import sys
++import tracemalloc
+ from collections.abc import Callable
+ from functools import partial
+ from pathlib import Path
+@@ -57,6 +64,10 @@ _HEADER = 64
+ _PREFIX = _HEADER + 32
+ _MIB4 = 4 * 1024 * 1024
+ _MARKER = b"payload-marker-must-never-leak"
++# A hostile header with chunk_bytes = 1 over this many 17-byte records: one live object per
++# record would trace at least _HOSTILE_RECORDS * 17 bytes (557 056); the lazy walk holds one.
++_HOSTILE_RECORDS = 2**15
++_LAZY_TRACED_BOUND = 64 * 1024
+ 
+ Control = Callable[[ModuleType], None]
+ Edits = tuple[tuple[str, str], ...]
+@@ -104,6 +115,41 @@ class BytearrayAead:
+         return bytearray(self._inner.decrypt(nonce, data, associated_data))
+ 
+ 
++class CountingAead:
++    """Real AESGCM that counts decrypt calls and records the traced memory at the first one."""
++
++    def __init__(self, key: bytes) -> None:
++        self._inner = AESGCM(key)
++        self.decrypts = 0
++        self.traced_at_first: int | None = None
++
++    def encrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes:
++        return self._inner.encrypt(nonce, data, associated_data)
++
++    def decrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes:
++        self.decrypts += 1
++        if self.traced_at_first is None:
++            self.traced_at_first = tracemalloc.get_traced_memory()[0]
++        return self._inner.decrypt(nonce, data, associated_data)
++
++
++class TurncoatAead:
++    """Real AESGCM that returns the genuine plaintext of chunk ``lie_at`` as a bytearray."""
++
++    def __init__(self, key: bytes, lie_at: int) -> None:
++        self._inner = AESGCM(key)
++        self._lie_at = lie_at
++
++    def encrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes:
++        return self._inner.encrypt(nonce, data, associated_data)
++
++    def decrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes | bytearray:
++        chunk = self._inner.decrypt(nonce, data, associated_data)
++        if int.from_bytes(nonce, "big") == self._lie_at:
++            return bytearray(chunk)
++        return chunk
++
++
+ def _header(m: ModuleType, **overrides: Any) -> Any:
+     fields: dict[str, Any] = {
+         "key_id": _KEY_ID,
+@@ -139,13 +185,37 @@ def _open(m: ModuleType, blob: bytes) -> bytes:
+     return payload
+ 
+ 
+-def _code(m: ModuleType, call: Callable[[], object]) -> str:
++def _error(m: ModuleType, call: Callable[[], object]) -> Any:
+     with pytest.raises(m.BackupContainerError) as caught:
+         call()
+     error = caught.value
+     assert type(error) is m.BackupContainerError
+     assert error.args == (error.code.value,)
+-    return str(error.code.value)
++    return error
++
++
++def _code(m: ModuleType, call: Callable[[], object]) -> str:
++    return str(_error(m, call).code.value)
++
++
++def _plaintext_in_refusing_frame(
++    m: ModuleType, error: BaseException, pieces: frozenset[bytes]
++) -> list[str]:
++    """The names of open_container's locals that still hold a plaintext piece when it refused."""
++    frames = []
++    trace = error.__traceback__
++    while trace is not None:
++        if trace.tb_frame.f_code is m.open_container.__code__:
++            frames.append(trace.tb_frame)
++        trace = trace.tb_next
++    assert len(frames) == 1
++    held: list[str] = []
++    for name, value in frames[0].f_locals.items():
++        items = list(value) if type(value) in {list, tuple} else [value]
++        held.extend(
++            name for item in items if type(item) in {bytes, bytearray} and bytes(item) in pieces
++        )
++    return sorted(held)
+ 
+ 
+ def _refuse(m: ModuleType, blob: object, *, key: bytes = _KEY, key_id: object = _KEY_ID) -> str:
+@@ -158,7 +228,7 @@ def _record(blob: bytes, index: int) -> bytes:
+ 
+ 
+ def _file_key(shared_secret: bytes, salt: bytes) -> bytes:
+-    """The documented derivation: HKDF-SHA256 over the X25519 shared secret with the salt."""
++    """The PROPOSED derivation (pending the FN32/SI owner); test-local, it pins no product code."""
+     return HKDF(algorithm=hashes.SHA256(), length=32, salt=salt, info=_HKDF_INFO).derive(
+         shared_secret
+     )

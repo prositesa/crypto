@@ -1400,5 +1400,53 @@
    }
   ],
   "tests_rerun": "No test was run (Windows host, lesson 82). The pre-gate ran on 493be7960 against base d7ba4fbbc: PREGATE GREEN (static), exit 0, affected set [\"tests/architecture\", \"tests/unit/brain\"]. The focused Linux leg on those two paths is still UNRUN-PENDING-LINUX."
+ },
+ "review:p09:r3:p09-ai-availability-r3a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/availability.py",
+    "issue": "The owner cannot see a provider the user disabled. In this codebase brain.provider.disable writes only a BRAIN_ADMIN record and the settings flag; it writes no ProviderStateRecord (brain_admin.py:741-745 and 790-812; only the runtime's own policy path writes DISABLED, runtime.py:2376). The owner reads readiness only from ProviderBook/AccountBook, and 'routable' defaults to None (lines 214-237). So a provider that is OK and then user-disabled stays READY. view() then returns AI_SINGLE or AI_FULL and ai_available returns True. The same over-statement happens when the runtime is closed or broken, and after a Core restart when no runner or canary is attached (the docstring hand-over, item 4, admits this). This True feeds risk_evaluate:1304 (the AI_UNAVAILABLE entry gate) and settlement.py:320 no_brain, which raises the AI_FAULT trip (risk_state.py:710) and starts the O-04 outage policy. So the default call gives an unsafe-direction answer, and the GLOSSARY/AI_PROVIDERS 'DISABLED (user or policy) is not READY' is honoured only for runtime-written rows. The slice names DISABLED as a downgrade cause; the owner control each_downgrade_cause_applies_at_once covers only a DISABLED book row, never the user's PROVIDER_DISABLE.",
+    "fix": "Remove the unsafe default. Either make 'routable' a required keyword (no None), so every caller must pass the runtime's current routable set, or derive the user-enabled set in the same journal prefix from the latest PROVIDER_ENABLE/PROVIDER_DISABLE BRAIN_ADMIN record per provider (provider.<id>.enabled defaults to False in config/keys.py:507, and enable is journaled before it takes effect), treating DISABLE or no ENABLE as not READY. Add an owner control (connect, hold, AI_FULL, PROVIDER_DISABLE for Codex, AI_SINGLE at once) with a named mutant that ignores the admin row, and state the rule in the hand-over docstring."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/availability.py",
+    "issue": "_canary (lines 179-192) looks only at the single journal entry just before the span's first READY record. When the OK append crosses UTC midnight after its PROBE AiCall append, BrainJournal.append/_day_for (journal.py:185-204, 341-370) inserts the journal-owned CHECKPOINT and DAY_ANCHOR between them. The span then has no canary and never raises the level until the next canary. Because the runtime does no synthetic probing, that can last a long time. The result fails closed but loses availability.",
+    "fix": "When walking back from the span's first record, skip journal-owned DAY_ANCHOR/CHECKPOINT records and stop at any other record. Add a control that crosses midnight between the PROBE and the OK, with a mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/availability.py",
+    "issue": "view()/readiness() read the clock (_now) BEFORE replaying the journal (lines 223-237). A record appended in between with at_utc_ns > now, by a writer on another thread or a writer clock slightly ahead, gives a ready_since after as_of. The kernel then refuses the whole view with AAL_READINESS_FUTURE, a transient spurious ai_available=None. A related point: the 'one prefix' guards (the _tip comparison at line 260 and the _position history equality at lines 172-177, both AAL_JOURNAL_MOVED) have no control. Deleting either check survives every test.",
+    "fix": "Read the clock after the 'after' replay, or ignore records later than now, so ordering cannot cause a refusal. Add an owner control that appends a record between the projections (for example by monkeypatching the lazily imported ProviderBook/AccountBook factory to append once), with a mutant that removes each guard."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_availability.py",
+    "issue": "survives() (lines 1103-1108) counts ANY exception on a mutant as RED. A mutant can therefore be RED through an unrelated crash rather than through the guarded output, which goes against AGENTS lesson 62 ('a negative must prove its intended guard'). Example: under 'ai_available trusts the view', ai_available_refuses_a_malformed_view crashes with AttributeError on refused(lambda: k.ai_available('AI_FULL')) while its code tuple is still being built, so the RED comes from the crash and not from comparing the refusal codes.",
+    "fix": "Let survives() treat only a False return, or AvailabilityRefusedError/AssertionError, as RED, and fail the test on any other exception. Alternatively build the crash-prone inputs (a str or None given to the mutant) after the semantic checks so the guarded output decides."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/availability.py",
+    "issue": "The owner and the runtime disagree on whether an activation needs an AccountRow. _span refuses an active account with no brain.account.add row (lines 151-153: 'added is None', not READY). The runtime's _activation (runtime.py:1534-1544) accepts row None, a legacy activation without an add, as the active account and routes it. In such a legacy journal the AAL understates (fails closed) a provider that is actually routed. Also undocumented: the hand-over says to take 'routable' from forecast_routes, but that set leaves out providers that are only cadence-paced (runtime.py:1340-1350). With one provider, AAL would then drop to AI_NONE between forecasts, and settlement no_brain would raise the AI_FAULT trip every cadence window.",
+    "fix": "Match the runtime rule, refusing only when the row is not None and removed, or document the intended divergence. In the hand-over, specify a routable set that excludes cadence pacing (session, canary, installation and enabled only) instead of the raw forecast_routes."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/brain_availability.py",
+    "issue": "The author's deviation from the slice's canary rule ('a successful PROBE received after it turned READY') is binding the canary by journal order instead. It is recorded only in the module docstrings and the author summary, not as an accepted plan amendment. Its justification overstates the runtime: two PROBEs in flight for one key (the second _one sees CHECKING and appends nothing) put the second PROBE answer inside the READY span, because _set_state(OK) is then a no-op (runtime.py:2329-2343). The effect is that for every runtime-written span the canary condition is always met, so the rule in practice is 'OK for recover_hold_s'. The author's observation also remains open: a Copilot, Kimi or Mistral-only view is AI_SINGLE (ai_available True, so no AI_FAULT trip or outage policy) while DEFAULT_ROUTING cannot seat BULL or BEAR.",
+    "fix": "Have the Phase 9 owner accept the canary binding in the plan or HANDOFF, and correct the 'never' wording. Hand the AI_SINGLE-without-discussion-seat case to the routing/Root owner as an explicit open item."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/availability.py",
+    "issue": "Each view re-reads and re-verifies the whole journal about three times: two BrainJournal.replay calls, ProviderBook verify_chain over every line, AccountBook.of re-parsing every line, and a further replay inside each ProviderBook.history()._healthy for 11 providers x 2 keys. No production-sized measurement backs the hand-over requirement to 'call often enough to stay within operating_max_age_ns' (AGENTS test-authoring lesson 3: test a read path at production-sized data).",
+    "fix": "Measure the cost of view() on a production-sized multi-day journal with a real clock before Root wires it, and record a budget, or reuse a single verified replay for both projections."
+   }
+  ],
+  "tests_rerun": "I ran only the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base d7ba4fbbc91a09e71f939242c710a4751ee8ca18 on detached HEAD 20bcecc00. Result: PREGATE GREEN (static), 3 changed .py files, affected set [\"tests/architecture\", \"tests/unit/brain/test_availability.py\"]. No test was run on this Windows host (lesson 82); the focused leg is still UNRUN-PENDING-LINUX. I also checked statically, without running any test, that each of the 30 mutant 'old' anchors (19 kernel, 11 owner) occurs exactly once in its source and that every mutated source compiles. Script: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\mutcount.py. By reading the tests against the source, every control as written passes on the real modules and turns RED under its named mutant. Scope: only the three owned new files changed."
  }
 }

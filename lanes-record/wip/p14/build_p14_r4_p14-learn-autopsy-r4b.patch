@@ -1,4 +1,50 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From 6c24a3710ca7a83c6d67c9c791aa66c5294f93f8 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:31:22 +0300
+Subject: [PATCH 1/2] learn: LE11 learn_autopsy r4b, LR-11 code verdict, bound
+ review, voiced_by, every brain
+
+Fixes the round-3 re-review of p14-learn-autopsy-r3c (results/p14.json,
+rereview:p14:r3:p14-learn-autopsy-r3c) and closes the LE11 every-brain obligation.
+
+- MAJOR: CodeVerdict gets _guard_code_good_loss_is_clean (GOOD_LOSS only when
+  C1Report.all_clean, the only GOOD that learn_records.loss_class can return).
+  GOOD_LOSS_CODE is now CodeVerdict(c1=report(), GOOD_LOSS); NORMAL_CASES[4]
+  (GOOD beside a TRUE check) and a new GOOD beside an UNKNOWN check are refusal
+  rows. _refuted_by_code mirrors LR-11 with c1.all_clean; its C1 clause is defence
+  in depth, shown by a combined mutant behind the deleted guard (lesson 46).
+- AutopsyReview carries its PASS2_ADMITTED AutopsyJob. Named guards recheck the
+  admitted stage, the trade, pass1_hash, pass2_hash, code == job.pass2.code,
+  reviewer.provider == job.budget.provider and the merge recompute, so revalidating
+  a stored row re-proves the per-provider quota and the two-pass order.
+- voiced_by (PLAN amendment 2026-10-15): Voicer(role, provider, model) copied by
+  voicers_of from the trade's TrainingExample.brains; no number, no AI value.
+  Guards refuse an empty set and a repeated role; revalidate_review refuses a
+  voicer set that is not exactly the example's brains.
+- Every brain: budget isolation, pass order, guard table, stored-review controls
+  and the voiced_by round trip run for every ProviderId member, with two OLLAMA
+  models (Qwen and Llama). No helper defaults to a provider; a static control
+  shows learn_autopsy names no ProviderId member and defaults no provider field.
+  TRADE_REVIEWER eligibility per provider is not invented (Phase 9 question).
+- Structural walker: issubclass matching, numbers.Number for every number type,
+  Literal members by type, PEP 695 aliases, every generic's arguments (dict and
+  Mapping keys and values) and dataclass/NamedTuple fields; one mutant per
+  feature on planted float, IntEnum, Literal-enum, Literal-int, alias, dict and
+  dataclass models.
+- The dead inline 'pass 2 never precedes a stored pass 1' check in
+  AutopsyJob._ordered is removed (_guard_job_stage refuses it first); the
+  docstring names the guards that are in the table and the checks that are not.
+
+Host result: static only. ruff check and ruff format --check pass on both files.
+No test was run on Windows (NO-WINDOWS-TESTS-20261112); every test added or
+touched is UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/learn_autopsy.py     | 285 +++++--
+ tests/unit/learn/test_learn_autopsy.py | 992 +++++++++++++++++++++----
+ 2 files changed, 1088 insertions(+), 189 deletions(-)
+
 diff --git a/src/trader_domain/learn_autopsy.py b/src/trader_domain/learn_autopsy.py
 index b687a070b..5d0efa162 100644
 --- a/src/trader_domain/learn_autopsy.py
@@ -419,7 +465,7 @@ index b687a070b..5d0efa162 100644
 +    _guard_review_voiced_by_example(stored, voicers_of(brains))
 +    return stored
 diff --git a/tests/unit/learn/test_learn_autopsy.py b/tests/unit/learn/test_learn_autopsy.py
-index e1d5e43f1..f0f1f4c9c 100644
+index e1d5e43f1..e70b7c752 100644
 --- a/tests/unit/learn/test_learn_autopsy.py
 +++ b/tests/unit/learn/test_learn_autopsy.py
 @@ -1,30 +1,44 @@
@@ -681,9 +727,9 @@ index e1d5e43f1..f0f1f4c9c 100644
 +    Voicer(role=Role.FORECASTER, provider=ProviderId.OLLAMA, model=LOCAL_QWEN),
 +    Voicer(role=Role.FORECASTER, provider=ProviderId.OLLAMA, model=LOCAL_LLAMA),
 +)
-+GEMINI_API = Brain(ProviderId.GEMINI_API, observed_model(ProviderId.GEMINI_API))
++ABSENT_BRAIN = Brain(ProviderId.GEMINI_API, observed_model(ProviderId.GEMINI_API))
 +FOREIGN_VOICERS = tuple(
-+    Voicer(role=Role.FINAL, provider=GEMINI_API.provider, model=GEMINI_API.model)
++    Voicer(role=Role.FINAL, provider=ABSENT_BRAIN.provider, model=ABSENT_BRAIN.model)
 +    if voicer.role is Role.FINAL
 +    else voicer
 +    for voicer in EXAMPLE_VOICERS
@@ -1011,7 +1057,7 @@ index e1d5e43f1..f0f1f4c9c 100644
 +    ):
 +        with monkeypatch.context() as patch:
 +            patch.setattr(learn_autopsy, guard, _no_guard)
-+            opened = {name: "ADMITTED" for name in golden if name.startswith(step)}
++            opened = dict.fromkeys((name for name in golden if name.startswith(step)), "ADMITTED")
 +            assert isolation_control(brain) == {**golden, **opened}
  
  
@@ -1278,7 +1324,7 @@ index e1d5e43f1..f0f1f4c9c 100644
  )
  GUARD_GOLDEN = {
      **dict.fromkeys(GUARD_NAMES, "REFUSED"),
-@@ -866,33 +1207,113 @@ GUARD_GOLDEN = {
+@@ -866,33 +1207,111 @@ GUARD_GOLDEN = {
  }
  
  
@@ -1361,9 +1407,7 @@ index e1d5e43f1..f0f1f4c9c 100644
 +        (
 +            "pass 1 on a foreign provider",
 +            "pass 1 runs on the provider whose budget was granted",
-+            forged_review(
-+                review, budget(3, brain), foreign, pass2_request(foreign.digest(), 21)
-+            ),
++            forged_review(review, budget(3, brain), foreign, pass2_request(foreign.digest(), 21)),
 +        ),
 +        (
 +            "pass 2 not after pass 1",
@@ -1384,7 +1428,7 @@ index e1d5e43f1..f0f1f4c9c 100644
 +    ("_guard_pass2_later", "pass 2 not after pass 1"),
 +    ("_guard_job_budget_granted", "a denied budget"),
 +)
-+STORED_REVIEW_GOLDEN = {row: "REFUSED" for _, row in STORED_REVIEW_MUTANTS}
++STORED_REVIEW_GOLDEN = dict.fromkeys((row for _, row in STORED_REVIEW_MUTANTS), "REFUSED")
 +
 +
 +@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
@@ -1401,7 +1445,7 @@ index e1d5e43f1..f0f1f4c9c 100644
  # --- (4) merging: the code verdict overrides the AI -----------------------------------------------
  
  AI = AiVerdict(
-@@ -963,25 +1384,26 @@ def test_code_override_golden_and_mutants() -> None:
+@@ -963,25 +1382,26 @@ def test_code_override_golden_and_mutants() -> None:
      assert merge_control(mutant_keeps_refuted_cause) != (MERGE_GOLDEN, AGREE_GOLDEN)
  
  
@@ -1438,7 +1482,7 @@ index e1d5e43f1..f0f1f4c9c 100644
      # code BAD_LOSS with C1 incidents
      MergedClaims(
          loss_class=LossClass.BAD_LOSS,
-@@ -1018,20 +1440,23 @@ NORMAL_GOLDEN = (
+@@ -1018,20 +1438,23 @@ NORMAL_GOLDEN = (
          advisory_ai_causes=(TR,),
          ai_loss_class_overridden=True,
      ),
@@ -1473,7 +1517,7 @@ index e1d5e43f1..f0f1f4c9c 100644
  
  
  def refutes_never(cause: CauseCode, measured: CodeVerdict) -> bool:
-@@ -1041,18 +1466,16 @@ def refutes_never(cause: CauseCode, measured: CodeVerdict) -> bool:
+@@ -1041,18 +1464,16 @@ def refutes_never(cause: CauseCode, measured: CodeVerdict) -> bool:
  
  
  def refutes_on_bad_loss_only(cause: CauseCode, measured: CodeVerdict) -> bool:
@@ -1495,7 +1539,7 @@ index e1d5e43f1..f0f1f4c9c 100644
  def test_an_ai_normal_loss_is_overridden_by_the_code_with_mutants(
      mutant: Callable[[CauseCode, CodeVerdict], bool], monkeypatch: pytest.MonkeyPatch
  ) -> None:
-@@ -1061,18 +1484,52 @@ def test_an_ai_normal_loss_is_overridden_by_the_code_with_mutants(
+@@ -1061,18 +1482,52 @@ def test_an_ai_normal_loss_is_overridden_by_the_code_with_mutants(
      assert normal_loss_control() != NORMAL_GOLDEN
  
  
@@ -1555,11 +1599,11 @@ index e1d5e43f1..f0f1f4c9c 100644
      forged = AutopsyReview.model_construct(
          **{**dict(review), "merged": mutant_ai_overrides(CODE, AI)}
      )
-@@ -1082,6 +1539,137 @@ def test_full_flow_and_a_review_overridden_by_ai_is_refused() -> None:
+@@ -1082,6 +1537,135 @@ def test_full_flow_and_a_review_overridden_by_ai_is_refused() -> None:
          AutopsyReview.model_validate({**dict(review), "reviewer": code_reviewer()})
  
  
-+# --- voiced_by: the brains that voiced the decision, for every brain -------------------------------
++# --- voiced_by: the brains that voiced the decision, for every brain ------------------------------
 +
 +
 +def lone_voice_review(brain: Brain) -> tuple[AutopsyReview, tuple[RoleBrainRecord, ...]]:
@@ -1628,9 +1672,7 @@ index e1d5e43f1..f0f1f4c9c 100644
 +    assert set(Voicer.model_fields) == {"role", "provider", "model"}
 +    require_no_statistic(Voicer)
 +    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
-+        Voicer.model_validate(
-+            {**EXAMPLE_VOICERS[0].model_dump(), "confidence_pct": D(99)}
-+        )
++        Voicer.model_validate({**EXAMPLE_VOICERS[0].model_dump(), "confidence_pct": D(99)})
 +
 +
 +# --- no provider is defaulted or hard-coded in the autopsy ----------------------------------------
@@ -1693,7 +1735,7 @@ index e1d5e43f1..f0f1f4c9c 100644
  # --- the AI text carries no statistic or gate field -----------------------------------------------
  
  
-@@ -1100,24 +1688,47 @@ class PlantedNeutralNumber(LabModel):
+@@ -1100,24 +1684,47 @@ class PlantedNeutralNumber(LabModel):
      extra: int
  
  
@@ -1750,7 +1792,7 @@ index e1d5e43f1..f0f1f4c9c 100644
  
  
  def mutant_names_only(model: type[BaseModel]) -> None:
-@@ -1130,9 +1741,8 @@ def mutant_names_only(model: type[BaseModel]) -> None:
+@@ -1130,9 +1737,8 @@ def mutant_names_only(model: type[BaseModel]) -> None:
  
  
  def test_ai_verdict_has_no_statistic_or_gate_field_with_mutant() -> None:
@@ -1762,7 +1804,7 @@ index e1d5e43f1..f0f1f4c9c 100644
      with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
          AiVerdict.model_validate({**AI.model_dump(), "p_value": D("0.01")})
      with pytest.raises(ValidationError, match="printable ASCII"):
-@@ -1143,9 +1753,109 @@ def test_ai_verdict_has_no_statistic_or_gate_field_with_mutant() -> None:
+@@ -1143,9 +1749,109 @@ def test_ai_verdict_has_no_statistic_or_gate_field_with_mutant() -> None:
          )
  
  
@@ -1840,9 +1882,9 @@ index e1d5e43f1..f0f1f4c9c 100644
 +    assert structural_findings(PlantedDict, types=frozenset({TradeOutcome}), fragments=()) == [
 +        "PlantedDict.by_leg: TradeOutcome"
 +    ]
-+    assert structural_findings(
-+        PlantedLiteralEnum, types=frozenset({LossClass}), fragments=()
-+    ) == ["PlantedLiteralEnum.label: LossClass"]
++    assert structural_findings(PlantedLiteralEnum, types=frozenset({LossClass}), fragments=()) == [
++        "PlantedLiteralEnum.label: LossClass"
++    ]
 +    assert structural_findings(PlantedNestedFloat, types=NUMERIC_TYPES, fragments=()) == [
 +        "PlantedNestedFloat.inner.value: float"
 +    ]
@@ -1872,3 +1914,58 @@ index e1d5e43f1..f0f1f4c9c 100644
      require_no_verdict(AutopsySkipped)
      assert structural_findings(Pass1Input, types=frozenset({TradeOutcome}), fragments=()) == []
      assert structural_findings(PlantedOutcome, types=frozenset({TradeOutcome}), fragments=()) == [
+-- 
+2.56.0.windows.3
+
+
+From 1f77419e772b6e516cfa63830f76817daf9cbb16 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:33:02 +0300
+Subject: [PATCH 2/2] test(learn): build the fabricated-review mutant with
+ every AutopsyReview field
+
+Measured cause: the pre-gate's mypy --strict (pydantic plugin) refused
+AutopsyReview.model_construct at test_learn_autopsy.py:788 for the missing
+named arguments job, reviewer and voiced_by after AutopsyReview gained them.
+The mutant now passes an unvalidated job, the denied budget's provider as
+reviewer and the example voicers; it still returns a review instead of
+SKIPPED_BUDGET, so budget_control stays RED on it.
+
+Host result: static only (ruff check and format pass). Tests UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/learn/test_learn_autopsy.py | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/tests/unit/learn/test_learn_autopsy.py b/tests/unit/learn/test_learn_autopsy.py
+index e70b7c752..16c30a832 100644
+--- a/tests/unit/learn/test_learn_autopsy.py
++++ b/tests/unit/learn/test_learn_autopsy.py
+@@ -785,13 +785,23 @@ def mutant_fabricated_review(selection: AutopsySelection, decision: BudgetDecisi
+             loss_class=LossClass.GOOD_LOSS,
+             text="Looks like a normal loss.",
+         )
++        unreviewed = AutopsyJob.model_construct(
++            selection=selection,
++            budget=decision,
++            stage=AutopsyStage.PASS2_ADMITTED,
++            pass1=None,
++            pass2=None,
++        )
+         return AutopsyReview.model_construct(
+             trade_id=selection.identity.trade_id,
++            job=unreviewed,
+             pass1_hash=HASH,
+             pass2_hash=HASH,
++            reviewer=reviewer(Brain(decision.provider, observed_model(decision.provider))),
+             code=CODE,
+             ai=invented,
+             merged=merge_claims(CODE, invented),
++            voiced_by=EXAMPLE_VOICERS,
+         )
+     return start_autopsy(selection, decision)
+ 
+-- 
+2.56.0.windows.3
+

@@ -427,5 +427,23 @@
    }
   ],
   "tests_rerun": "Pre-gate only, no pytest on this Windows host. pregate.py at 66388ea771a3f0cd429d5480319b799568745a27 with --base d6028d2d3e30d35e33f274b093a1cb6d5c0cb515 was GREEN (static). Its affected set is tests/architecture and tests/unit/deploy/test_build_grok_bundle.py, so the changed tests remain UNRUN-PENDING-LINUX. The fix itself checks out on reading. The manifest control now covers all 7 UNMEASURED_FIELDS. It asserts the code-object path build_bundle -> _manifest -> require_unmeasured_nulls, and deleting the _manifest guard turns all 7 rows RED. The new report control turns RED when the report guard is deleted. Two read-only measurements, neither of them tests, with all scratch files in the scratchpad. (1) A stdlib in-memory header read of the two real pinned tarballs in .cache/p8-cli-artifacts/grok-1.0.52 (nothing extracted or executed). Gzip flag byte 0 with no trailing data. USTAR magic; regular files only; uid and gid 0; uname and gname empty; mtime 499162500. The exact census in order; a 1024-byte zero end marker; the payload sha256 equals the pin; all 5 markers occur once each. The package.json facts match the builder's closed checks, and the platform package has no bin or scripts. So the builder's rules accept the real inputs. (2) A stdlib base64 strictness probe, used for the SRI mutant findings. The worktree is unchanged."
+ },
+ "rereview:p08:r1:p08-pinned-cli-bundle-r3a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "issue": "No control pins the bundle's tar format. In _tar_bytes, a mutant that swaps format=tarfile.USTAR_FORMAT for GNU_FORMAT or PAX_FORMAT still makes two builds byte-identical. It also passes _read_bundle, which checks only names, isreg, uid/gid/mtime/mode and uname/gname. Yet it silently changes tar_sha256, which the module docstring names as the encoder-independent bundle identity shared with the Claude bundle. The accepted test_build_claude_bundle has the same gap, so this is not a regression.",
+    "fix": "In the envelope or two-builds test, decompress the bundle and assert that each member header carries the USTAR magic and version (bytes 257:265 == b'ustar\\x0000'). Name the mutant in a comment (format-not-ustar)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/build_pinned_cli_bundle.py",
+    "issue": "_snapshot (lines 217-218) leaks the raw descriptor when os.fdopen refuses it. If the path is swapped for a directory between the lstat and the O_NOFOLLOW open, os.open succeeds and FileIO raises IsADirectoryError without closing a caller-supplied fd. The refusal itself stays correct: main reports INPUT_INVALID. The fd is only left open for library callers. The pattern comes unchanged from build_claude_bundle, and the test works around it with _closing_descriptors_of.",
+    "fix": "Optional hardening: when os.fdopen raises, close the descriptor and re-raise (try: stream = os.fdopen(...) except BaseException: os.close(descriptor); raise). Keep every identity check unchanged."
+   }
+  ],
+  "tests_rerun": "Ran no tests on this Windows host (lesson 82). Ran the static pre-gate on detached 58ad617d829c2c6c946867a455bcec0224411ea5 with --base d6028d2d3e30d35e33f274b093a1cb6d5c0cb515: PREGATE GREEN (static), 2 changed files. The affected set is tests/architecture and tests/unit/deploy/test_build_pinned_cli_bundle.py. Both focused Linux legs remain UNRUN-PENDING-LINUX. Review method: I read the builder and tests against these real contracts: build_claude_bundle (p07-lane), qualify_agy_artifact (p08-lane), brain_root_policy.tree_sha256 (dir 0o755, files {0o444,0o555}, the json.dumps shape), brain_specs bin_dir/binary_path/CODEX_SPEC, deciders.toml codex_cli and spawn_profile.load_profiles, and the stdlib tarfile 3.14 frombuf/get_info/tobuf. I checked the pins against install-ai-tools.sh lines 87-109 and PROVENANCE.json. I traced all 30 mutant-measurement rows by hand, including the descriptor, ctime and inode behaviour of both replacement fixtures and the directory-size branches on ext4, xfs, tmpfs and btrfs. The other rows' stated mutants were also traced and bite. Architecture scanners over scripts/ and tests/ (CLK host clock, ENC encodings, mojibake) find nothing in either file. The diff touches only the 2 owned new files."
  }
 }

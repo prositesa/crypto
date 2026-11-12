@@ -855,5 +855,53 @@
    }
   ],
   "tests_rerun": "No test was run (Windows host, lesson 82). I ran only the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base ee2aeee7ed6738a1dbfd478891e56c8a8f28353f on HEAD e5481f9e008caf6a56ab3c2ee94d9a674f4aebf3 (merge-base 8e709fbb4, 5 changed .py files). Result: PREGATE GREEN (static). Affected set: tests/architecture, tests/security/test_byte_sweep.py, tests/security/test_faulthandler_sink.py, tests/security/test_proc_sweep.py. These Linux focused legs are still UNRUN-PENDING-LINUX. Scope checked: relative to r1b 143dab59a the slice commit adds only the 3 owned new files. The lane-file deletions in the ee2aeee..HEAD diff come from the r1b base; a 3-way merge keeps the lane's versions. r2a's byte_sweep changes only add labels and stay compatible with proc_sweep's membership-based asserts. I checked these against their sources: run_bounded, CANARIES, scan_text, guard_process, the scope law and the HYG rules."
+ },
+ "review:p18:r2:p18-sqlite-sweep-r2b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "tests/security/test_sqlite_sweep.py",
+    "issue": "Line 266 of test_a_frame_whose_checksum_fails_ends_the_log has a precondition that is 16 bytes off: `assert at + WAL_FRAME <= len(data)`, where at = WAL_HEADER + first_frames*WAL_FRAME + 16. It only passes when the WAL holds at least 16 bytes after the frame being corrupted, which means the second transaction must have written two or more frames. Under SQLite's write rules that transaction writes exactly one frame. The 168-byte INSERT into blobs fits in the blobs leaf, whose only other cell is row 5 (about 830 bytes), so no page is allocated. In WAL mode, page 1 is dirtied only when a page is allocated (allocateBtreePage updates header offset 28) or when the header count is stale, and frames are appended because wal_autocheckpoint is 0. The WAL is therefore exactly 32 + (first_frames+1)*4120 bytes, the assert fails, and the test is RED before it reaches the checksum oracle or its mutant. I derived this from SQLite's pager, btree and WAL source; I did not run it (lesson 82).",
+    "fix": "Change the precondition to check that the targeted frame exists whole: `assert at - FRAME_CHECKSUM_AT + WAL_FRAME <= len(data)`. Better still, measure the second transaction's frame count, e.g. `second = (len(data) - WAL_HEADER) // WAL_FRAME - first_frames; assert second >= 1`. Keep the rest of the oracle and the _frame_checksum mutant unchanged."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/security/test_sqlite_sweep.py",
+    "issue": "Nothing exercises the index interior (0x02) payload path the slice claims (sqlite_sweep.py lines 100, 354; _INTERIOR_HEADER_BYTES). Index b-trees are B-trees, not B+trees, so a live indexed value can sit only in an interior cell. No test plants a canary in an index interior key, and test_a_store_with_interior_free_and_pointer_map_pages_sweeps_without_error measures only that a 0x05 table interior page exists (line 386), not a 0x02 page. A mutant that parses 0x02 cells and their chains but never queues their payload survives every test. A mutant that treats 0x02 like 0x05 is caught only if an interior key happens to overflow, which nothing measures. This conflicts with lesson 81 (each subject path needs a control a mutant turns RED) and lesson 75 (measured preconditions).",
+    "fix": "Add a measured precondition that a 0x02 page exists in the store test. Add a positive test: build an index with enough long keys to get an interior level, find a key that is stored in an interior cell (measured from the bytes), put a canary in that key so it straddles the interior cell's overflow boundary, and assert a finding for canary i on the 0x02 page. Add a mutant control that drops INDEX_INTERIOR payloads and turns that test RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/security/test_sqlite_sweep.py",
+    "issue": "The WAL salt and last-commit rules (_wal_frames, sqlite_sweep.py:428-435) have no causal test. Only the checksum rule has a mutant control. A mutant that ignores the salt comparison, or applies trailing frames that have no commit, passes all tests. Several error reasons are also never produced by any test: OVERFLOW_SHARED, OVERFLOW_LONG, BAD_FREELIST, BAD_CELL, TOO_LARGE, and UNACCOUNTED_PAGE as the primary cause.",
+    "fix": "Add one corruption per reason to CORRUPTIONS, for example two cells pointing at one overflow page, and a last overflow page with a nonzero next pointer. Add a WAL whose trailing frames are uncommitted (cache_size=1 plus a large transaction, copied before COMMIT), and a frame whose salt is changed with its checksum recomputed, each with its mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/sqlite_sweep.py",
+    "issue": "The Limits paragraph of the docstring (lines 38-44) leaves out three kinds of superseded page image that are never reassembled: older committed WAL frames of a page (pending[page_no] keeps only the newest), main-file pages overlaid by an applied frame, and main-file pages beyond the database size. A row deleted after a WAL commit, or left behind by a shrink, can keep a value that overflow pointers cut, and both this sweep and byte_sweep miss it. In addition, `clean` stays True when wal_frames_ignored > 0 or when the main file is larger than database_pages.",
+    "fix": "Name these images in the Limits paragraph. Either expose a count of unswept main-file pages, or let callers treat wal_frames_ignored > 0 and trailing pages as coverage gaps. Have the FN15 harness always pair sweep_sqlite with sweep_file on the .db and the -wal."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/security/test_sqlite_sweep.py",
+    "issue": "The _chain_store docstring (line 286) says the note spills over three overflow pages. By the format's formulas the 12005-byte payload keeps 3821 bytes local and 8184 = 2*4092 bytes in exactly two overflow pages.",
+    "fix": "Correct the docstring to say two overflow pages, or measure the count and assert it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/sqlite_sweep.py",
+    "issue": "_guarded (lines 834-835) reports an OSError raised while reading WAL frames under the db path, not the -wal path. Separately, the lstat-then-Path.open sequence follows a symlink swapped in between the two calls; r1b's byte_sweep has the same window.",
+    "fix": "Track which handle failed and report the -wal path for WAL read errors. Optionally compare fstat of the opened handle with the lstat result (st_dev/st_ino/S_ISREG) before reading."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/sqlite_sweep.py",
+    "issue": "The branch is cut from r1b 143dab59a, not from the lane head ee2aeee7e, so the requested review diff ee2aeee7e..HEAD shows lane files deleted (log_sink, prompt_guard, untrusted_text, the injection corpora, the __main__ wiring, HANDOFF lines). The slice's own change is only the two owned files (143dab59a..HEAD), and the merge-base 8e709fbb4 three-way merge will not delete anything. The deviation is justified and recorded, but taking the branch over the lane, or fast-forwarding it, would drop lane work.",
+    "fix": "Integrate only by an ordinary merge into claude/p18-lane after r1b and r2a. Re-run the pre-gate and the focused legs on the merged lane head."
+   }
+  ],
+  "tests_rerun": "I ran no tests on the Windows host (lesson 82). I ran only the pre-gate: `pregate.py <worktree> --base ee2aeee7e` at HEAD 6c68b96f9 (merge-base 8e709fbb4, 4 changed .py files). Result: PREGATE GREEN (static). The affected set is tests/architecture, tests/security/test_byte_sweep.py and tests/security/test_sqlite_sweep.py, and that focused leg remains UNRUN-PENDING-LINUX. The output is in C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\pregate_r2b_lane.txt."
  }
 }

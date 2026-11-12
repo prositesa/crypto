@@ -1334,5 +1334,41 @@
    }
   ],
   "tests_rerun": "No tests were run on this Windows host (lesson 82). Pre-gate on HEAD 7327c9f7f with --base 349c39a54 (merge-base ed9db45f8): GREEN (static), 4 changed .py files, all owned (crash_log.py, private_record.py, test_crash_log.py, test_private_record.py). Affected set: tests/architecture, tests/unit/sys/power/test_crash_log.py, tests/unit/sys/power/test_private_record.py; the focused leg is still UNRUN-PENDING-LINUX. I checked every counting control by hand against the source, including each mutant's expected RED value (4, 6, 11, 1, 2, 2, 0/1) and that each replacement text occurs exactly once. They are consistent. The private_record recheck controls and their single-guard mutants are consistent with the unchanged source. Scope is clean: no other-owner, wiring, settings or risk file."
+ },
+ "rereview:p19:r3:p19-gap-evidence-r3b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "Evidence is bound to its request and to this window's gap, but not to the plan or the venue. restart_actions (:468) and _plan_invalidation (:440) never check that a plan's GapEvidence is for that plan's symbol. GapKlineRequest has no venue field, and _bound_page (:277) never compares page.venue. ContractVenue includes non-Binance segments, and outage_model notes that two venues list BTCUSDT. Concrete case 1: a plan on ETHUSDT mapped to covered, all-False BTCUSDT GapEvidence gives RELOADABLE. Concrete case 2: a Bybit or COIN-M KlinePage named BTCUSDT is accepted as the gap evidence of a Binance USD-M plan. The caller still supplies the per-bar crossing results, so this protects against mis-wiring only; it is not a forged label.",
+    "fix": "Carry the venue in GapKlineRequest and refuse a page whose venue differs. Have restart_actions take each plan's symbol and venue with its evidence, for example Mapping[plan_id, (VenueScope or symbol, GapEvidence | None)], and refuse evidence of another symbol or venue. Add one control with a mutant built outside pytest.raises that removes each check."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "The S13 request budget is enforced only in gap_kline_requests (_read_status :229). GapKlineRequest (:186) accepts limits from 1001 to 1500, which cost 2 x 10 = 20 weight per symbol, twice PLAN :1737. restart_actions only compares the evidence span with gap_span(window), so evidence for a window whose read status is OVER_BUDGET can still give RELOADABLE. That contradicts the module docstring (:27-28), which says OVER_BUDGET leaves every plan UNKNOWN. Evidence for more than 40 distinct symbols is not refused either. Safety is kept, because the evidence is complete, but the budget can be bypassed by building requests directly.",
+    "fix": "In _plan_invalidation, refuse evidence or return UNKNOWN when _read_status(gap_s, span, n_symbols) is not READ for the window, or cap GapKlineRequest.limit at the largest bar count within the weight budget, with a control and mutant. Also count the distinct evidence symbols against GAP_MAX_SYMBOLS."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "In gap_invalidation, NOT_READY becomes UNKNOWN, and restart_actions turns that into a final INVALIDATED_IN_GAP. The restart_actions docstring (:473-476) even lists 'not read yet' under None, which also means UNKNOWN. The window end is this process start plus a 10 s precision, so the last gap bar closes up to about 70 s after start. A runtime that calls restart_actions before all_closed_exch_ms therefore invalidates every plan permanently. This is conservative and follows the slice, which leaves the wait to the runtime, but the contract does not warn about it.",
+    "fix": "State in the restart_actions and GapEvidence docstrings that evidence must be past NOT_READY (series.coverage) before the decision is made. Alternatively, refuse NOT_READY evidence with a ValueError so that the runtime cannot make the decision too early. Record the choice in the phase evidence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/resume_gap.py",
+    "issue": "With 41 or more plan symbols, _read_status returns OVER_BUDGET, no request is built and every plan becomes UNKNOWN. The slice says 'UNKNOWN for the affected plans', and the PLAN row :1737 only caps the count at 40 symbols. Reading 40 symbols and marking only the rest UNKNOWN would also satisfy it. The all-or-nothing choice is conservative and documented in GapRead, but it is a product decision that is not recorded.",
+    "fix": "Record the all-plans choice and its reason in the phase evidence and HANDOFF. Otherwise return a READ with 40 symbols plus the list of symbols left over, and add a control and mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_resume_gap.py",
+    "issue": "The coverage gate in gap_invalidation is shown RED only on synthetic pages that no producer emits. The not-ready and missing-coverage mutants (:802-821) and the 'not ready' truth-table rows use the FORMING shape (:684): every gap bar present plus forming_dropped=True. With endTime inside the last gap bar, a held-back row means that bar is absent, so its result must be None, and the None rule alone already gives UNKNOWN. The same goes for _check_readiness (:481-484): its mark page with forming_dropped=False and no last bar at cut 959_999 is not what fetch_mark_price_klines produces, since at that cut it returns the forming bar and sets forming_dropped=True. Each fixture is valid DATA for its constructor, so this is not a fake test, but the docstrings imply the inputs are realistic.",
+    "fix": "Label FORMING and the cut-only mark page as synthetic gate-isolation fixtures. Add a producer-shaped NOT_READY control (last bar absent, forming_dropped=True, None on that bar) that shows UNKNOWN, so the realistic path is covered too."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82). Only the pre-gate ran: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 349c39a5499960e50b60d5a349f614f5f2f85575 on HEAD 1edb9c32482d6eabe65ea67ed0ed2ae95faa472a. Result: PREGATE GREEN (static), 2 changed files. The affected set is tests/architecture and tests/unit/domain/test_resume_gap.py. I checked every control and mutant by hand against the source: each mutant anchor is unique, the expected fault lists match exactly, and the fixtures are valid against KlinePage, MarkPriceKlinePage, kline_weight and is_bar_closed. All tests stay UNRUN-PENDING-LINUX; the focused leg still has to run from a detached worktree."
  }
 }

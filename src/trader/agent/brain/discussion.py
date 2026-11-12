@@ -21,8 +21,10 @@ WHO SEES WHAT (``VISIBILITY``, the table the builder and the validator both read
 * round 1, BULL and BEAR: nothing but the subject. No peer answer, no candidate plan, no pool
   number (blind to each other and to the pool);
 * round 1, RISK: the counted BULL and BEAR answers of round 1 and the candidate plan;
-* round 2, each advisor: only the OTHER advisors' counted round-1 answers (mutation "critique
-  round sees the pool before round 1": no pool number reaches an advisor in any round);
+* round 2, each advisor: only the OTHER advisors' counted round-1 STRUCTURED answers, with no
+  thesis (brain plan task B9: "each advisor reads the others' round-1 STRUCTURED answers"; the
+  entry has no ``thesis`` key, ``Visibility.thesis`` is False), and no pool number (mutation
+  "critique round sees the pool before round 1": no pool number reaches an advisor in any round);
 * round 3, FINAL: every counted advisor answer (the latest round of each seat), the candidate
   plan, the pooled numbers and the weights labelled BY ROLE ("forecaster A", "forecaster B"),
   never by vendor: no ``ProviderId`` value may stand outside ``peer_answers`` (brain plan "Must
@@ -227,7 +229,7 @@ class PeerQuote:
     role: Role
     round_no: int
     structured: Mapping[str, object]
-    thesis: str
+    thesis: str | None
 
     def __post_init__(self) -> None:
         if not isinstance(self.role, Role):
@@ -239,18 +241,20 @@ class PeerQuote:
         role, _, letter = self.label.partition(" ")
         if role != self.role.value or len(letter) != 1 or letter not in _LABEL_LETTERS:
             raise ValueError("a peer is labelled by its role and a letter")
-        if not _quotable(self.thesis):
+        if self.thesis is not None and not _quotable(self.thesis):
             raise ValueError("a quoted thesis is cleaned and at most 600 characters")
 
     def view(self) -> dict[str, object]:
-        """The entry as canonical-JSON-ready data."""
-        return {
+        """The entry as canonical-JSON-ready data; no ``thesis`` key when the thesis is absent."""
+        view: dict[str, object] = {
             "label": self.label,
             "role": self.role.value,
             "round": self.round_no,
             "structured": dict(self.structured),
-            "thesis": self.thesis,
         }
+        if self.thesis is not None:
+            view["thesis"] = self.thesis
+        return view
 
 
 def _seat(answer: RoleAnswer) -> tuple[int, str, str]:
@@ -269,8 +273,12 @@ def quote_peers(
     symbol: str,
     roles: frozenset[Role],
     rounds: frozenset[int],
+    thesis: bool,
 ) -> tuple[PeerQuote, ...]:
     """The counted answers of ``roles`` given in ``rounds``, quoted, in a deterministic order.
+
+    With ``thesis`` False an entry holds the structured fields only: its thesis is None (absent),
+    so no byte of a peer's free text is in it (round 2 of the plan).
 
     Answers that do not count, or of another role, are left out. A seat (role, provider, account)
     is quoted once: its latest round. The order is by role, then provider, then account: a
@@ -307,7 +315,7 @@ def quote_peers(
                 answer.role,
                 round_no,
                 structured_view(given),
-                quote_thesis(given.thesis),
+                quote_thesis(given.thesis) if thesis else None,
             )
         )
         seen[answer.role] += 1
@@ -461,21 +469,26 @@ def candidate_plan(
 
 @dataclass(frozen=True, slots=True)
 class Visibility:
-    """What one role reads in one round: whose answers, of which rounds, the plan, the pool."""
+    """What one role reads in one round: whose answers, of which rounds, the plan, the pool.
+
+    ``thesis`` says whether a quoted peer entry carries the peer's (cleaned) thesis; when False
+    the entries are the structured fields only.
+    """
 
     peer_roles: frozenset[Role]
     peer_rounds: frozenset[int]
     candidate_plan: bool
     pool: bool
+    thesis: bool
 
 
-_BLIND: Final = Visibility(frozenset(), frozenset(), candidate_plan=False, pool=False)
+_BLIND: Final = Visibility(frozenset(), frozenset(), candidate_plan=False, pool=False, thesis=False)
 _R1: Final = frozenset({ROUND_1})
 
 
 def _others(role: Role) -> Visibility:
     peers = frozenset(_ADVISORS) - {role}
-    return Visibility(peers, _R1, candidate_plan=False, pool=False)
+    return Visibility(peers, _R1, candidate_plan=False, pool=False, thesis=False)
 
 
 VISIBILITY: Final[Mapping[tuple[int, Role], Visibility]] = MappingProxyType(
@@ -483,13 +496,17 @@ VISIBILITY: Final[Mapping[tuple[int, Role], Visibility]] = MappingProxyType(
         (ROUND_1, Role.BULL): _BLIND,
         (ROUND_1, Role.BEAR): _BLIND,
         (ROUND_1, Role.RISK): Visibility(
-            frozenset({Role.BULL, Role.BEAR}), _R1, candidate_plan=True, pool=False
+            frozenset({Role.BULL, Role.BEAR}), _R1, candidate_plan=True, pool=False, thesis=True
         ),
         (ROUND_2, Role.BULL): _others(Role.BULL),
         (ROUND_2, Role.BEAR): _others(Role.BEAR),
         (ROUND_2, Role.RISK): _others(Role.RISK),
         (ROUND_FINAL, Role.FINAL): Visibility(
-            frozenset(_ADVISORS), frozenset({ROUND_1, ROUND_2}), candidate_plan=True, pool=True
+            frozenset(_ADVISORS),
+            frozenset({ROUND_1, ROUND_2}),
+            candidate_plan=True,
+            pool=True,
+            thesis=True,
         ),
     }
 )
@@ -576,7 +593,8 @@ class RoundMaterial:
 
     Raises:
         ValueError: the fields do not fit ``VISIBILITY`` for this round and role, a peer is of a
-            role or round this role may not read, or a provider name stands outside
+            role or round this role may not read, a peer thesis is present where the role reads
+            no thesis (round 2) or absent where it does, or a provider name stands outside
             ``peer_answers``.
     """
 
@@ -597,6 +615,10 @@ class RoundMaterial:
         for peer in self.peers or ():
             if peer.role not in rule.peer_roles or peer.round_no not in rule.peer_rounds:
                 raise ValueError("a peer answer this role may not read")
+            if (peer.thesis is not None) != rule.thesis:
+                raise ValueError(
+                    "a peer thesis is quoted where the role reads theses, and only there"
+                )
         if self.plan is not None and not rule.candidate_plan:
             raise ValueError("this role does not read the candidate plan")
         if (self.pool is not None) != rule.pool:
@@ -690,6 +712,7 @@ def round_material(
             symbol=subject.symbol,
             roles=rule.peer_roles,
             rounds=rule.peer_rounds,
+            thesis=rule.thesis,
         )
     numbers: Mapping[str, object] | None = None
     if rule.pool:

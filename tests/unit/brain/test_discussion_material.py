@@ -6,6 +6,8 @@ mutant and must turn RED there:
 
 * "peer text placed in the system text": ``_instruction`` built from a peer thesis;
 * "critique round sees the pool before round 1": ``VISIBILITY`` opened for an advisor;
+* "round 2 quotes the thesis": a round-2 row of ``VISIBILITY`` with ``thesis`` True (the plan:
+  round 2 reads the others' round-1 STRUCTURED answers);
 * a vendor name as a forecaster label; accounts counted as voters in the median plan; the drift
   bound included; the drift threshold not scaled by the pack's mark.
 """
@@ -14,6 +16,7 @@ import itertools
 import json
 import unicodedata
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from decimal import Decimal
 from types import MappingProxyType
 from typing import Any, Final, cast
@@ -201,6 +204,10 @@ def data_of(given: RoundMaterial) -> dict[str, Any]:
 READERS: Final = ((1, Role.RISK), (2, Role.BULL), (2, Role.RISK), (3, Role.FINAL))
 """The (round, role) pairs that read the BEAR answer."""
 
+THESIS_READERS: Final = frozenset({(1, Role.RISK), (3, Role.FINAL)})
+"""The readers that see a peer's thesis, from the PLAN (B9 "Behaviour"), not from ``VISIBILITY``:
+round 2 reads the others' round-1 STRUCTURED answers only."""
+
 
 # --- quoting ------------------------------------------------------------------------------------
 
@@ -296,10 +303,31 @@ def test_the_round_of_an_answer_is_proven_from_its_request_id() -> None:
 # --- the injection corpus -------------------------------------------------------------------------
 
 
+def _thesis_free(round_no: int, role: Role, payload: str) -> bool:
+    """True when the material holds no peer thesis: no ``thesis`` key, the same bytes as with a
+    benign thesis, and no byte of ``payload``'s quoted form."""
+    marker = quote_thesis(payload).encode("ascii", "backslashreplace")
+    clean = material(round_no, role)
+    dirty = material(round_no, role, advisors(payload))
+    peers = data_of(dirty)[PEER_ANSWERS_FIELD]
+    return (
+        bool(peers)
+        and all("thesis" not in peer for peer in peers)
+        and all(peer.thesis is None for peer in dirty.peers or ())
+        and dirty.canonical() == clean.canonical()
+        and marker not in dirty.canonical()
+    )
+
+
 def _confined(payload: str) -> bool:
-    """True when ``payload`` as the BEAR thesis reaches nothing but the quoted thesis."""
+    """True when ``payload`` as the BEAR thesis reaches nothing but the quoted thesis, and that
+    only for the plan's thesis readers (round 2 holds no thesis at all)."""
     marker = quote_thesis(payload)
     for round_no, role in READERS:
+        if (round_no, role) not in THESIS_READERS:
+            if not _thesis_free(round_no, role, payload):
+                return False
+            continue
         clean = material(round_no, role)
         dirty = material(round_no, role, advisors(payload))
         outside = dirty.outside_peer_field()
@@ -355,7 +383,8 @@ def test_peer_text_in_the_system_text_turns_the_placement_control_red(
     assert _confined(payload)
 
     def leaking(peers: tuple[PeerQuote, ...] | None) -> str:
-        return "" if peers is None else PEER_INSTRUCTION + " " + " ".join(p.thesis for p in peers)
+        texts = (p.thesis for p in peers or () if p.thesis is not None)
+        return "" if peers is None else PEER_INSTRUCTION + " " + " ".join(texts)
 
     monkeypatch.setattr(discussion, "_instruction", leaking)
     assert material(1, Role.RISK, advisors(payload)).instruction.endswith(payload)
@@ -474,6 +503,11 @@ def test_round_two_reads_only_the_other_advisors_round_one_answers() -> None:
         assert data.keys() == {"peer_answers"}
         assert [peer["label"] for peer in data["peer_answers"]] == others
         assert {peer["round"] for peer in data["peer_answers"]} == {1}
+        # STRUCTURED answers only: label, role, round and the structured fields; no thesis.
+        assert all(
+            peer.keys() == {"label", "role", "round", "structured"} for peer in data["peer_answers"]
+        )
+        assert _thesis_free(2, role, INJECTIONS[-1])
         assert given.plan is None
         assert given.pool is None
     # A round-2 answer is not round-1 material: it is refused, never silently quoted.
@@ -492,20 +526,75 @@ def test_a_critique_round_that_sees_the_pool_turns_the_blindness_controls_red(
     assert _advisors_never_see_the_pool()
     assert _round_one_sides_are_blind()
     seeing = Visibility(
-        frozenset({Role.BEAR, Role.RISK}), frozenset({1}), candidate_plan=False, pool=True
+        frozenset({Role.BEAR, Role.RISK}),
+        frozenset({1}),
+        candidate_plan=False,
+        pool=True,
+        thesis=False,
     )
     opened = {**VISIBILITY, (2, Role.BULL): seeing}
     monkeypatch.setattr(discussion, "VISIBILITY", MappingProxyType(opened))
     assert "pool" in data_of(material(2, Role.BULL))
     assert not _advisors_never_see_the_pool()
-    peeker = Visibility(frozenset({Role.BEAR}), frozenset({1}), candidate_plan=True, pool=False)
+    peeker = Visibility(
+        frozenset({Role.BEAR}), frozenset({1}), candidate_plan=True, pool=False, thesis=False
+    )
     peeking = {**VISIBILITY, (1, Role.BULL): peeker}
     monkeypatch.setattr(discussion, "VISIBILITY", MappingProxyType(peeking))
     assert not _round_one_sides_are_blind()
 
 
+def test_a_round_two_that_quotes_the_thesis_turns_the_structured_only_controls_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mutation "round 2 quotes the thesis": a round-2 row of the table with ``thesis`` True."""
+    payload = INJECTIONS[0]
+    assert _confined(payload)
+    assert _thesis_free(2, Role.BULL, payload)
+    mutant = {
+        key: (replace(rule, thesis=True) if key[0] == 2 else rule)
+        for key, rule in VISIBILITY.items()
+    }
+    monkeypatch.setattr(discussion, "VISIBILITY", MappingProxyType(mutant))
+    bear = next(
+        peer
+        for peer in material(2, Role.BULL, advisors(payload)).peers or ()
+        if peer.role is Role.BEAR
+    )
+    assert bear.thesis == quote_thesis(payload)
+    assert not _thesis_free(2, Role.BULL, payload)
+    assert not _confined(payload)
+
+
+def test_a_round_two_material_with_a_thesis_is_refused() -> None:
+    """The validator, not only the builder: a round-2 peer with a thesis (even an empty one) and
+    a round-1 RISK or FINAL peer without one are refused."""
+    with_thesis = PeerQuote("BEAR A", Role.BEAR, 1, {}, "")
+    without = PeerQuote("BEAR A", Role.BEAR, 1, {}, None)
+    assert RoundMaterial(2, Role.BULL, PACK_REF, SYMBOL, (without,), None, None).peers
+    with pytest.raises(ValueError, match="reads theses, and only there"):
+        RoundMaterial(2, Role.BULL, PACK_REF, SYMBOL, (with_thesis,), None, None)
+    with pytest.raises(ValueError, match="reads theses, and only there"):
+        RoundMaterial(1, Role.RISK, PACK_REF, SYMBOL, (without,), None, None)
+    assert RoundMaterial(1, Role.RISK, PACK_REF, SYMBOL, (with_thesis,), None, None).peers
+    numbers = pool_numbers(POOL, CANDIDATE)
+    with pytest.raises(ValueError, match="reads theses, and only there"):
+        RoundMaterial(3, Role.FINAL, PACK_REF, SYMBOL, (without,), None, numbers)
+    # The builder: quote_peers with thesis=False leaves no peer text in any entry.
+    quotes = quote_peers(
+        advisors(INJECTIONS[3]),
+        episode_id=EPISODE,
+        pack_ref=PACK_REF,
+        symbol=SYMBOL,
+        roles=frozenset({Role.BEAR}),
+        rounds=frozenset({1}),
+        thesis=False,
+    )
+    assert [quote.view().keys() for quote in quotes] == [{"label", "role", "round", "structured"}]
+
+
 def test_a_material_that_does_not_fit_the_table_is_refused() -> None:
-    quote = PeerQuote("BEAR A", Role.BEAR, 1, {}, "")
+    quote = PeerQuote("BEAR A", Role.BEAR, 1, {}, None)
     numbers = pool_numbers(POOL, CANDIDATE)
     cases: list[tuple[tuple[Any, ...], str]] = [
         ((1, Role.BULL, PACK_REF, SYMBOL, (), None, None), "only it"),
@@ -643,6 +732,7 @@ def test_the_order_of_the_answers_changes_no_byte_and_seats_are_lettered() -> No
         symbol=SYMBOL,
         roles=frozenset({Role.RISK}),
         rounds=frozenset({1}),
+        thesis=True,
     )
     assert [quote.structured["objection_level"] for quote in quotes] == ["NONE", "NONE", "MINOR"]
 
@@ -1004,6 +1094,8 @@ def test_the_visibility_table_is_the_plans_rounds() -> None:
     assert pool_readers == [(3, Role.FINAL)]
     plan_readers = {key for key, rule in VISIBILITY.items() if rule.candidate_plan}
     assert plan_readers == {(1, Role.RISK), (3, Role.FINAL)}
+    thesis_readers = {key for key, rule in VISIBILITY.items() if rule.thesis}
+    assert thesis_readers == THESIS_READERS
     for (round_no, role), rule in VISIBILITY.items():
         assert role not in rule.peer_roles
         assert rule.peer_rounds <= ({1} if round_no < 3 else {1, 2})

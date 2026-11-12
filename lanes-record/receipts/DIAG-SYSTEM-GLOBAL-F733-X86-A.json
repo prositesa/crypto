@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-f733-diag-a",
+ "label": "DIAG-SYSTEM-GLOBAL-F733-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SYSTEM-GLOBAL-F733-X86-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once"
+ ],
+ "before": {
+  "utc": "2026-11-09T15:02:29Z",
+  "head": "f7333f521d677403d9d71cf8836deca6ad87c27d",
+  "tree": "6d7e1aefbcdb2aa583c219204334088afc0f720e",
+  "status_porcelain": [],
+  "tracked_files": 2549,
+  "tracked_index_sha256": "2e9ef0fe2994bc31190cfbccb7842fea644a69a3bbc6462fe8f25975f5739c90"
+ },
+ "after": {
+  "utc": "2026-11-09T15:05:14Z",
+  "head": "f7333f521d677403d9d71cf8836deca6ad87c27d",
+  "tree": "6d7e1aefbcdb2aa583c219204334088afc0f720e",
+  "status_porcelain": [],
+  "tracked_files": 2549,
+  "tracked_index_sha256": "2e9ef0fe2994bc31190cfbccb7842fea644a69a3bbc6462fe8f25975f5739c90"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "RED DIAG-SYSTEM-GLOBAL-F733-X86-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

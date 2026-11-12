@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-fresh4c-arm",
+ "label": "DIAG-P5-FRESH4C-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-FRESH4C-ARM-A",
+  "--",
+  "tests/unit/risk/test_market_source_quality_copy.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T20:43:53Z",
+  "head": "4c4200fc3c1153ab101696d04d7b4d7f388e248b",
+  "tree": "cc9743418cbb16a0bb10231d12df745dbd78bcaf",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "99a2d9a692c58d2018692333e6c97f80fa85b01bce5553188ea9a32da9e05a67"
+ },
+ "after": {
+  "utc": "2026-11-10T20:45:44Z",
+  "head": "4c4200fc3c1153ab101696d04d7b4d7f388e248b",
+  "tree": "cc9743418cbb16a0bb10231d12df745dbd78bcaf",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "99a2d9a692c58d2018692333e6c97f80fa85b01bce5553188ea9a32da9e05a67"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution[schedule]",
+  "RED DIAG-P5-FRESH4C-ARM-A: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 82}; .cache/linux-gate/DIAG-P5-FRESH4C-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-deploy00a-x86",
+ "label": "DIAG-P6-DEPLOY00A-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-DEPLOY00A-X86-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py",
+  "tests/unit/test_laptop_consolidation.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T18:12:25Z",
+  "head": "00a4abfb1c3c7b30e33b4837926dfd71d75c10aa",
+  "tree": "07850068586859aec034918d0d0abef083951182",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "893891cef216b45f5b09403420946175a76b1a51f80b99ebe72a13a22be5048c"
+ },
+ "after": {
+  "utc": "2026-11-10T18:19:52Z",
+  "head": "00a4abfb1c3c7b30e33b4837926dfd71d75c10aa",
+  "tree": "07850068586859aec034918d0d0abef083951182",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "893891cef216b45f5b09403420946175a76b1a51f80b99ebe72a13a22be5048c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/scaffold/test_sync_state.py::test_selected_deploy_does_not_bypass_the_existing_lock",
+  "RED DIAG-P6-DEPLOY00A-X86-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

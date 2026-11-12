@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-f82",
+ "label": "DIAG-issuer-f82-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-issuer-f82-A",
+  "--",
+  "tests/unit/risk/test_paper_native_issuer.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T18:21:46Z",
+  "head": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "tree": "13c78db2172e59ae374528766d83cf32097344f4",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "3d6fb943046455d338df2755133b7bb1c2fd69a0b86526914b0e1983b127af90"
+ },
+ "after": {
+  "utc": "2026-11-12T18:43:20Z",
+  "head": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "tree": "13c78db2172e59ae374528766d83cf32097344f4",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "3d6fb943046455d338df2755133b7bb1c2fd69a0b86526914b0e1983b127af90"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-issuer-f82-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

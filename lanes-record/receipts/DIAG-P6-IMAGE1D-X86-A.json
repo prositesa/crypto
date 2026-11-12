@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-image1d-diag-a",
+ "label": "DIAG-P6-IMAGE1D-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-IMAGE1D-X86-A",
+  "--",
+  "tests/unit/deploy/test_si9_route_b_controls.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T14:23:12Z",
+  "head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "tree": "d6c0a47fe1359a09617b5c43b9a33e155cdbc46b",
+  "status_porcelain": [],
+  "tracked_files": 2512,
+  "tracked_index_sha256": "2e4f75f3a643a17bb03ca2f99a67ef265cd8f80b336881d2eb5b718a476dc023"
+ },
+ "after": {
+  "utc": "2026-11-10T14:24:28Z",
+  "head": "1d1d08a8f9aa0c4bda2a0d2bba749451450e63ea",
+  "tree": "d6c0a47fe1359a09617b5c43b9a33e155cdbc46b",
+  "status_porcelain": [],
+  "tracked_files": 2512,
+  "tracked_index_sha256": "2e4f75f3a643a17bb03ca2f99a67ef265cd8f80b336881d2eb5b718a476dc023"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-IMAGE1D-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

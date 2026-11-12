@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-callcost-a80-arm",
+ "label": "DIAG-PAPER-CALLCOST-A80-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PAPER-CALLCOST-A80-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic"
+ ],
+ "before": {
+  "utc": "2026-11-10T15:27:23Z",
+  "head": "a80f5de19b37b5e5a53963c966749fbea1fcdff6",
+  "tree": "c54f76bb77846d06b16b9f38ead8dcf7265551da",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "04e29c56935ca3bfbce88a5928a074830abe1303defb826e4fc24440a6773385"
+ },
+ "after": {
+  "utc": "2026-11-10T15:29:16Z",
+  "head": "a80f5de19b37b5e5a53963c966749fbea1fcdff6",
+  "tree": "c54f76bb77846d06b16b9f38ead8dcf7265551da",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "04e29c56935ca3bfbce88a5928a074830abe1303defb826e4fc24440a6773385"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+  "RED DIAG-PAPER-CALLCOST-A80-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-PAPER-CALLCOST-A80-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,110 @@
+{
+  "format": "root.union.economic-install.source-diagnosis.v1",
+  "utc": "2026-11-12T19:54:42.850238+00:00",
+  "status": "SOURCE_CAUSE_IDENTIFIED; NARROW CANDIDATE, NOT IMPLEMENTED OR TESTED",
+  "observed_runtime": "Claude HANDOFF19:40: all six3fa native cases and3fa memory case refuse during bootstrap at PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED. Claude owns cc4/d838 differential measurements; none duplicated here.",
+  "source": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "cc4be4577f8efd627641cc138311fae6d49e3bee": {
+        "sha256": "80647553f9861f6583740494ee230add77e3abb986369f0721216ec2ed1d11ef",
+        "blob": "03ca11b73a90eac47976584b9d8b37da84474275"
+      },
+      "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0": {
+        "sha256": "b2639fc3257c2b1142f7fa5a1e932b3b06da8498a24cfe7778a97946f52f080b",
+        "blob": "efdc8bdd806babc009206e608c69f0f76c54e2e6"
+      }
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "cc4be4577f8efd627641cc138311fae6d49e3bee": {
+        "sha256": "48e1f057cd8ad2d87ba3f6fe588589ba1874cf4cfaf6affba6b03d1101eb6611",
+        "blob": "7261cf90b0ee08d477a5f69e6bc72679537ca9fa"
+      },
+      "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0": {
+        "sha256": "48e1f057cd8ad2d87ba3f6fe588589ba1874cf4cfaf6affba6b03d1101eb6611",
+        "blob": "7261cf90b0ee08d477a5f69e6bc72679537ca9fa"
+      }
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "cc4be4577f8efd627641cc138311fae6d49e3bee": {
+        "sha256": "5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26",
+        "blob": "e85ef5df8c08aaada2937c135b09b8cec235554b"
+      },
+      "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0": {
+        "sha256": "5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26",
+        "blob": "e85ef5df8c08aaada2937c135b09b8cec235554b"
+      }
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "cc4be4577f8efd627641cc138311fae6d49e3bee": {
+        "sha256": "e4413f7c43df86d3fbdd6347b737819fd35dcce95dc81354094cf99ae2bdeaa7",
+        "blob": "1ea9fbde85097833efd52ac418bbfde3be40dbc0"
+      },
+      "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0": {
+        "sha256": "44db01e256b6c830bd5979bb0245b6a96b5ab49af500569e01b36d60f92b4335",
+        "blob": "cf1ac7b00f9d0b524e73dcdccb39e012080da9e0"
+      }
+    }
+  },
+  "union_sha256": "5477beb7aa87ea43b604f0964b932c2805a61949b014410dee2ed9d6bee3c5c2",
+  "preunion_head": "cc4be4577f8efd627641cc138311fae6d49e3bee",
+  "union_head": "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0",
+  "cause": {
+    "owner": "Root-authored union5477 integration hunk in Claude-owned physical paper_financial_source.py; Claude must apply the repair under his retained lease. Root protection selector source is unchanged between cc4 and3fa.",
+    "old": "cc4 paper_financial_source.py1402+: economic_install_clock returns None when len(origin.bound)!=1 OR origin.bound[0].economic is None.",
+    "new": "3fa1495-1509 removes the economic-is-None early return, selects through Root select_economic(saved=...), then treats None as wrong venue.",
+    "actual_hunk": {
+      "old_function_line": 1402,
+      "old_function": "def economic_install_clock(\n        self, venue: PaperVenue, saved: PaperSaved\n    ) -> PaperOperationClock | None:\n        _economic_originals()\n        origin = _CHECK_SOURCE(self, allow_closed=True)\n        if len(origin.bound) != 1 or origin.bound[0].economic is None:\n            return None\n        binding = origin.bound[0]\n        economic = binding.economic\n        if economic is None or venue is not economic.venue:\n            raise NativePaperFinancialUnavailableError(\n                \"PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED\"\n            )\n        found = tuple(\n            operation\n            for operation, _witness in economic.issued.values()\n            if operation.phase.physical is not None\n            and type(operation.phase.physical) is _NativeEconomicCommit\n            and operation.phase.physical.full.saved is saved\n        )\n        if len(found) != 1:\n            raise NativePaperFinancialUnavailableError(\"PAPER_ECONOMIC_ISSUED_INSTALL_REQUIRED\")\n        actual = _economic_issued(self, _paper(binding), found[0])\n        if type(actual.phase.clock) is not PaperOperationClock:\n            raise NativePaperFinancialUnavailableError(\n                \"PAPER_ECONOMIC_ORIGINAL_OPERATION_CLOCK_REQUIRED\"\n            )\n        return actual.phase.clock",
+      "new_function_line": 1495,
+      "new_function": "def economic_install_clock(\n        self, venue: PaperVenue, saved: PaperSaved\n    ) -> PaperOperationClock | None:\n        _economic_originals()\n        origin = _CHECK_SOURCE(self, allow_closed=True)\n        if len(origin.bound) != 1:\n            return None\n        binding = origin.bound[0]\n        economic: _EconomicBinding | None = _protection_operation(\"select_economic\")(\n            self, saved=saved\n        )\n        if economic is None or venue is not economic.venue:\n            raise NativePaperFinancialUnavailableError(\n                \"PAPER_ECONOMIC_ORIGINAL_INSTALL_VENUE_REQUIRED\"\n            )\n        found = tuple(\n            operation\n            for operation, _witness in economic.issued.values()\n            if operation.phase.physical is not None\n            and type(operation.phase.physical) is _NativeEconomicCommit\n            and operation.phase.physical.full.saved is saved\n        )\n        if len(found) != 1:\n            raise NativePaperFinancialUnavailableError(\"PAPER_ECONOMIC_ISSUED_INSTALL_REQUIRED\")\n        actual = _economic_issued(self, _paper(binding), found[0])\n        if type(actual.phase.clock) is not PaperOperationClock:\n            raise NativePaperFinancialUnavailableError(\n                \"PAPER_ECONOMIC_ORIGINAL_OPERATION_CLOCK_REQUIRED\"\n            )\n        return actual.phase.clock"
+    },
+    "causal_chain": [
+      "3fa _RuntimeBinding299-318 defaults economic=None. bind_entry844-906 is the later completed PRIMARY actor binding, and refuses while bootstrap binding.task is active. Bootstrap2823+ owns that task and constructs/registers original venues before _genesis.",
+      "PaperVenue._genesis266+ calls Source.install for actual Saved truth; Source.install3348-3371 checks original committed Writer/current Saved/venue declaration then calls actual venue._install.",
+      "PaperVenue._install231-248 asks economic_install_clock; its explicit original contract accepts None and then uses original _clock. _clock221-229 retains genuine market operation clock or original market.capture_clock. No fake/default zero clock is needed.",
+      "Root select_economic285-321 finds no protected issued Saved at initial bootstrap and returns origin.bound[0].economic, which is None. economic_bindings324-332 is the existing pinned original inventory, empty when neither primary nor protection binding exists.",
+      "New3fa1506-1509 raises for this legitimate absence before original venue _clock can run. This source branch exactly explains the new observed setup refusal; it is separate from old market-history/funding failures and does not prove those causes."
+    ]
+  },
+  "risk_three_hunks": {
+    "result": "Not the causal install-clock hunk. All three are closed protection-origin data arms; no binding assignment or install-clock selection. Keep them intact.",
+    "locations": [
+      "PaperRiskEvent._check at281+: native-paper-protection-origin.v1 validation arm",
+      "_setting_dispatch_outcome at723+: PROTECTION_OUTCOME requires existing SENT then OUTCOME",
+      "_native_system_journal_value at806+: protection_journal_value arm"
+    ],
+    "diff_sha256": "0197d7a31751b3484c16da6f28edcb2c22ce151e7c7975555b84c1de54aafd16",
+    "measured_diff": "diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py\nindex 1ea9fbde8..cf1ac7b00 100644\n--- a/src/trader/store/repos/paper_risk.py\n+++ b/src/trader/store/repos/paper_risk.py\n@@ -281,6 +281,14 @@ class PaperRiskEvent(BaseModel):\n             ):\n                 _native_primary_observed_origin(self, origin)\n                 return self\n+            if (\n+                isinstance(origin, dict)\n+                and origin.get(\"format\") == \"trader.native-paper-protection-origin.v1\"\n+            ):\n+                from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.\n+\n+                validate_protection_event(self)\n+                return self\n             expected = {\n                 \"format\",\n                 \"approval_json\",\n@@ -715,6 +723,18 @@ def _setting_dispatch_outcome(\n     if value.operation != \"JOURNAL\" or value.plan_origin_json is None:\n         return False\n     origin = loads_strict(_canonical_text(value.plan_origin_json))\n+    if (\n+        isinstance(origin, dict)\n+        and origin.get(\"format\") == \"trader.native-paper-protection-origin.v1\"\n+        and origin.get(\"phase\") == \"PROTECTION_OUTCOME\"\n+    ):\n+        from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.\n+\n+        validate_protection_event(value)\n+        if old_dispatch is None or states.get(record.key) != \"SENT\":\n+            raise AuditIntegrityError(\"PAPER_PROTECTION_OUTCOME_FROM_STATE_REFUSED\")\n+        states[record.key] = \"OUTCOME\"\n+        return True\n     if (\n         not isinstance(origin, dict)\n         or origin.get(\"format\") != \"trader.native-setting-origin.v1\"\n@@ -786,6 +806,19 @@ def _native_system_journal_value(\n     origin_json: str | None,\n ) -> PaperRiskEvent:\n     \"\"\"Original no-order SYSTEM journal DATA; never an actor or FULL witness.\"\"\"\n+    if type(origin_json) is str:\n+        protection_origin = loads_strict(origin_json.encode(\"ascii\"))\n+        if (\n+            type(protection_origin) is dict\n+            and protection_origin.get(\"format\") == \"trader.native-paper-protection-origin.v1\"\n+        ):\n+            from trader.store.repos.paper_protection import protection_journal_value  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.\n+\n+            value = protection_journal_value(\n+                current, cut, record, evidence, origin_json=origin_json\n+            )\n+            _next_machine(value, current.machine)\n+            return value\n     if (\n         type(current) is not PaperRiskPublication\n         or type(origin_json) is not str\n"
+  },
+  "narrow_fix_candidate": {
+    "file": "src/trader/sys/service/paper_financial_source.py",
+    "method": "NativePaperFinancialSource.economic_install_clock",
+    "proposed_hunk": "After original _economic_originals/_CHECK_SOURCE/one-binding check and binding assignment, call existing pinned _protection_operation(\"economic_bindings\")(self). Return None ONLY when that complete original inventory is empty. Otherwise retain select_economic(saved=saved), wrong-venue/None refusal, unique exact issued physical Saved, original _economic_issued check and original PaperOperationClock type check unchanged.",
+    "suggested_lines": [
+      "binding = origin.bound[0]",
+      "if not _protection_operation(\"economic_bindings\")(self):",
+      "    return None",
+      "economic: _EconomicBinding | None = _protection_operation(\"select_economic\")(self, saved=saved)",
+      "# original economic-is-None/wrong-venue and issued/clock checks unchanged"
+    ],
+    "why_inventory": "Restoring only the old primary-binding-is-None check would incorrectly bypass a genuine protection-only binding. Returning None for every unmatched selected binding could mask an existing protection owner whose Saved was not issued. Existing complete original inventory gives the narrow zero-owner condition without caller flags or new authority.",
+    "no_changes": [
+      "No select_economic fallback broadening",
+      "No paper_risk arm removal",
+      "No bootstrap/Store current Saved/Writer guard removal",
+      "No clock/deadline widening or fabricated install witness",
+      "No catch-all exception fallback"
+    ]
+  },
+  "focused_validation_request": [
+    "Reuse Claude ongoing cc4 six-case measurements; do not repeat them for this source diagnosis.",
+    "After the one hunk, first original functional bootstrap control must reach post-bootstrap original binding/operation path. Original six failing controls are changed-scope runtime, Root/Claude dispatch only.",
+    "Add or retain actual Source refusal controls for nonempty economic/protection inventory with wrong venue, missing exact physical Saved and ambiguous owner; they must not fall into None/market-clock route.",
+    "Genuine protection-only issued Saved must still use its original operation clock, while actual zero-binding bootstrap uses original pre-economic clock. Source-only candidate does not claim this passes."
+  ],
+  "limitations": [
+    "No tests/imports/router actions/source edits performed. Handoff status is measured by Claude, causal branch is verified by immutable Git source.",
+    "Two guessed read-only test/module paths were absent during bounded reading; reads stopped and no absent file was treated as evidence. No protected physical path or credentials accessed."
+  ],
+  "next": "Root relays narrow shared-file hunk to Claude; Claude implements in existing lease, preserves3fa failures and qualifies changed actual source. Root protection/historical Q2/Q7 source remains untouched by this diagnosis."
+}

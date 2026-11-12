@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-f82-arm",
+ "label": "DIAG-S9-F82-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S9-F82-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T17:21:16Z",
+  "head": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "tree": "13c78db2172e59ae374528766d83cf32097344f4",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "3d6fb943046455d338df2755133b7bb1c2fd69a0b86526914b0e1983b127af90"
+ },
+ "after": {
+  "utc": "2026-11-10T17:28:04Z",
+  "head": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "tree": "13c78db2172e59ae374528766d83cf32097344f4",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "3d6fb943046455d338df2755133b7bb1c2fd69a0b86526914b0e1983b127af90"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S9-F82-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 38}; .cache/linux-gate/DIAG-S9-F82-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

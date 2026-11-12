@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-routeb-exec4-858-x86-a",
+ "label": "DIAG-SI9B-EXEC4-858D9980-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SI9B-EXEC4-858D9980-X86-A",
+  "--",
+  "-rP",
+  "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+  "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+  "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+  "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap"
+ ],
+ "before": {
+  "utc": "2026-11-10T07:23:55Z",
+  "head": "858d998056b09fab8f422e16a497b392515da9ab",
+  "tree": "9d3b319b638fc059c7e1357c81f71d0214be0e23",
+  "status_porcelain": [],
+  "tracked_files": 2508,
+  "tracked_index_sha256": "e1c721d3460f77a6ee302484f606f82e21eed19ebd31bb195fc1c7162d41a1b1"
+ },
+ "after": {
+  "utc": "2026-11-10T07:24:50Z",
+  "head": "858d998056b09fab8f422e16a497b392515da9ab",
+  "tree": "9d3b319b638fc059c7e1357c81f71d0214be0e23",
+  "status_porcelain": [],
+  "tracked_files": 2508,
+  "tracked_index_sha256": "e1c721d3460f77a6ee302484f606f82e21eed19ebd31bb195fc1c7162d41a1b1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+  "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+  "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+  "  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap",
+  "RED DIAG-SI9B-EXEC4-858D9980-X86-A: pytest-A: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

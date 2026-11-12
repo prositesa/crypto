@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-lock9f346-x86",
+ "label": "DIAG-P6-LOCK9F346-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-LOCK9F346-X86-A",
+  "--",
+  "tests/unit/scaffold/test_sync_state.py::test_selected_deploy_does_not_bypass_the_existing_lock"
+ ],
+ "before": {
+  "utc": "2026-11-10T18:40:24Z",
+  "head": "9f346078ff83aa3755f8ffa3ab7d36eab56a7e14",
+  "tree": "e51cb93366e112ea48d78a3d0d0404b386d1868b",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "06e313aa0c8ddd371c763ca95aeae4fc8f3a8f47effcc3fecc91edfedd86164d"
+ },
+ "after": {
+  "utc": "2026-11-10T18:41:32Z",
+  "head": "9f346078ff83aa3755f8ffa3ab7d36eab56a7e14",
+  "tree": "e51cb93366e112ea48d78a3d0d0404b386d1868b",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "06e313aa0c8ddd371c763ca95aeae4fc8f3a8f47effcc3fecc91edfedd86164d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-LOCK9F346-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

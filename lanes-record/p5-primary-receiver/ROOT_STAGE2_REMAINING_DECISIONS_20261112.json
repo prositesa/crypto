@@ -1,0 +1,30 @@
+{
+  "format": "root.stage2.remaining-decisions.v1",
+  "utc": "2026-11-12 20:08 UTC",
+  "basis": "R4 source3fa, boundary1cf17, effective P5 PLANd89bdc11; not frozen producer implementation or qualification",
+  "Q1a": "ACK unchanged observed-v1 bytes with exact closed SUBMIT_ORDER/MARKET parent derivation and durable replay consumption amendment. Unknown host, future Saved, missing receipt, duplicate fill and cursor jump remain refused. No parser widening from v1 DATA alone.",
+  "Q1b": {
+    "decision": "ACK closed QUERY origin and whole-result/Saved/fill/replay joins in R4 section2.4, but clock provenance needs an explicit source-authenticated boot field before the protection parser can consume it. Root owns that parser; retain pre-FULL refusal until delivered, not permanent acceptance.",
+    "clock_contract": [
+      "Existing proven first observation and its boot win; never reset a known first-fill deadline to QUERY receive time. Raw monotonic from different boots is not comparable.",
+      "For a genuinely first-ever QUERY observation in the original send boot, use actual original QUERY observed_mono_ns with the same authenticated current kernel boot. Preserve Saved fill UTC/event_time as source facts, never convert them to monotonic by subtraction from current wall clock.",
+      "For cross-boot or otherwise unprovable original deadline, do not grant a fresh protect.verify_deadline_ms. Recover and verify actual existing protection if complete; otherwise use the existing safety-reduction/escalation path immediately, retaining original writes/currentness/ownership guards. This requires an explicit uncomparable/deadline-unavailable DATA state, not forged zero mono, caller boolean or fake expired stamp.",
+      "Add closed observed_boot_id from the original registered runtime/engine kernel-boot producer to QUERY origin, pinned and rechecked in original publication path. Keep original TX2 boot a distinct dispatch fact; do not substitute it for receiving boot. Historical replay verifies stored canonical origin/audit/source row."
+    ],
+    "required_controls": [
+      "same-boot first QUERY fill",
+      "earlier actual observation keeps earliest deadline",
+      "cross-boot QUERY cannot renew five-second grace",
+      "UTC jump or fake boot cannot mint comparable monotonic",
+      "actual preexisting protected recovery vs unprotected immediate original safety reduction"
+    ],
+    "implementation": "Root parser/clock DATA and safety-consumer extension OPEN. This is bounded effective E12/AM5 recovery work, not completed by schema ACK."
+  },
+  "Q4": {
+    "a": "ACK pre-S9 protection only from original Source terminal HELD with genuinely protection-only debts, s9_started absent, no pending PRIMARY work/loans/failure/retirement; no caller boolean. S9/new ENTRY remain refused. After actual protection FULLs and physical retirement, allow another original open_primary_stage in SAME runtime with fresh census and original admission/horizon; no reuse of prior captured cut or READY flag. Require zero remaining debt before READY.",
+    "b": "ACK one deterministic original _account_journal_physical source installer for genuine protection SYSTEM receipts too, only after actual physical commit/postcommit accounting. No second source setter or type-name-only authority. Root retains pre-S9 protection actor binding and supplies actual hunk; currently open."
+  },
+  "Q5": "ACK RECEIVER as role in the ONE existing query_current/query_latest/query_install boundary, original issuer/holder code and surface pinned before fields; only order_by_client_id, same task, one active read, exact current venue declaration/inputs/repository/runtime, fixed deadline, served Saved/current root/machine before-after. Event-loop task authentication and Writer-thread custody recheck must be separate valid execution contexts: no asyncio.current_task on Writer. No nested read budget, copied second loan/registry, or binding.task shortcut. Root owns exact PPS role hunk and begin_stage exclusion; Claude supplies defining frozen _PrimaryReadLoan and original accessors. No implementation/qualification claimed.",
+  "Q8": "NO optional stronger global S9 gate. Keep prior exact reciprocal exclusion: refuse OPEN/HELD/FAULTED or outstanding physical work/loan/failure; preserve legitimate UNOPENED direct entry with all original current S9/census/protection checks. Actual service startup must still execute stage then S9 in its original startup path. Do not migrate25 direct fixtures merely for optional policy expansion.",
+  "coordination": "Need one shared current integrated H1-H5 baseline before actual Root function splits. Use already-running Claude1b8 affected qualification if it contains full H1-H5, not duplicate old passes; otherwise announce one exact baseline and source before dispatch."
+}

@@ -1,0 +1,35 @@
+{
+  "utc": "2026-11-12 19:37 UTC",
+  "head": "3fa4d014b49a2cde8ef63a84a0f54befbfd02ef0",
+  "source_sha256": {
+    "src/trader/sys/service/paper_financial_source.py": "b2639fc3257c2b1142f7fa5a1e932b3b06da8498a24cfe7778a97946f52f080b",
+    "src/trader/risk/paper_prepared.py": "2f0920d2f7d8910b5884a38ae64d1cc0f6ef724fb73d882aa9877a372ed8c57c",
+    "tests/unit/service/test_native_paper_primary_observed.py": "611a62c910142d49fc397cdbffbf32e8541a02941233e2669293c50425392144"
+  },
+  "source_anchors": {
+    "src/trader/sys/service/paper_financial_source.py:NativePaperFinancialUnavailableError": {
+      "line": 222,
+      "source": "class NativePaperFinancialUnavailableError(ValueError):\n    \"\"\"Actual provenance/lifetime/current facts unavailable; never an empty fallback.\"\"\""
+    },
+    "src/trader/sys/service/paper_financial_source.py:_economic_originals": {
+      "line": 4901,
+      "source": "def _economic_originals() -> None:\n    for name, kind, surface in _ECONOMIC_HOLDERS:\n        if globals().get(name) is not kind:\n            raise NativePaperFinancialUnavailableError(\"PAPER_ECONOMIC_ORIGINAL_HOLDER_REQUIRED\")\n        surface.check()"
+    },
+    "src/trader/sys/service/paper_financial_source.py:_economic_metadata_check": {
+      "line": 823,
+      "source": "def _economic_metadata_check(self) -> None:\n        \"\"\"Fence defining holders before registry/field access, never grant an operation.\"\"\"\n        _economic_originals()\n        _CHECK_SOURCE(self, allow_closed=True)"
+    },
+    "src/trader/risk/paper_prepared.py:_Surface": {
+      "line": 55,
+      "source": "class _Surface:\n    cls: type[object]\n    mro: tuple[type[object], ...] = field()\n    slots: tuple[tuple[str, object], ...]\n    functions: tuple[tuple[FunctionType, object, object], ...]\n\n    def check(self) -> None:\n        if (\n            self.cls.__mro__ != self.mro\n            or any(vars(self.cls).get(name, _ABSENT) is not value for name, value in self.slots)\n            or any(\n                fn.__code__ is not code or fn.__globals__ is not namespace\n                for fn, code, namespace in self.functions\n            )\n        ):\n            raise InvalidCommit(\"PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED\")"
+    },
+    "tests/unit/service/test_native_paper_primary_observed.py:test_real_source_primary_holder_definition_refuses_before_donor": {
+      "line": 575,
+      "source": "def test_real_source_primary_holder_definition_refuses_before_donor(\n    initial_inputs: InitialInputs,\n    monkeypatch: pytest.MonkeyPatch,\n    holder: str,\n    field: str,\n    mutation: str,\n) -> None:\n    async def scenario() -> None:\n        async with read_cases._active_case(initial_inputs, monkeypatch) as active:\n            source = active.case.financial\n            source._economic_metadata_check()\n            kind = vars(defining_source)[holder]\n            calls: list[None] = []\n\n            def donor(*_args: object, **_kwargs: object) -> object:\n                calls.append(None)\n                raise AssertionError(\"changed primary holder must never execute\")\n\n            with monkeypatch.context() as patch:\n                if mutation == \"property\":\n                    patch.setattr(kind, field, property(donor))\n                else:\n                    patch.setitem(vars(defining_source), holder, donor)\n                with pytest.raises(\n                    NativePaperFinancialUnavailableError, match=r\"ORIGINAL|SURFACE|CHANGED\"\n                ):\n                    source._economic_metadata_check()\n                assert calls == []\n            source._economic_metadata_check()\n            assert vars(defining_source)[holder] is kind\n            assert active.case.owner.machine_snapshot().dispatches == ()\n\n    asyncio.run(scenario())"
+    }
+  },
+  "finding": "Concrete source mismatch: property mutation makes original _Surface.check raise InvalidCommit; _economic_originals/_economic_metadata_check propagate it directly, but the actual property control expects NativePaperFinancialUnavailableError(ValueError). No runtime experiment performed.",
+  "memory_hypothesis": "_Surface generated repr includes functions with full module-global dictionaries. This may explain generated dataclass repr memory growth when pytest reports the unexpected exception; actual throwing frame/formatting cause still requires bounded Linux measurement. No attribution to laptop load.",
+  "next": "Claude owns paper_financial_source and targettest; measure primitive exception type/code from original guard before pytest tries large repr, settle intended boundary exception and repair source if appropriate without donor execution or widened catch-all oracle. Do not transfer known4GiB reporting growth to router.",
+  "no_source_edits_no_import_tests": true
+}

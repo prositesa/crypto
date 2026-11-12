@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-quality-copy-h1-baseline",
+ "label": "DIAG-QUALITY-BASE-H1H5-D312-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-QUALITY-BASE-H1H5-D312-X86-A",
+  "--",
+  "tests/unit/risk/test_market_source_quality_copy.py",
+  "tests/hardening"
+ ],
+ "before": {
+  "utc": "2026-11-09T18:00:10Z",
+  "head": "d3120cea564bcec1680172ec71a8b336b6776a02",
+  "tree": "75120d258274563645a3720680c0687028054451",
+  "status_porcelain": [],
+  "tracked_files": 2546,
+  "tracked_index_sha256": "15fda2eb06185fdf216742cda6c9e0dc9640780a16111c552b3f918daa64f6a9"
+ },
+ "after": {
+  "utc": "2026-11-09T18:40:13Z",
+  "head": "d3120cea564bcec1680172ec71a8b336b6776a02",
+  "tree": "75120d258274563645a3720680c0687028054451",
+  "status_porcelain": [],
+  "tracked_files": 2546,
+  "tracked_index_sha256": "15fda2eb06185fdf216742cda6c9e0dc9640780a16111c552b3f918daa64f6a9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site",
+  "RED DIAG-QUALITY-BASE-H1H5-D312-X86-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

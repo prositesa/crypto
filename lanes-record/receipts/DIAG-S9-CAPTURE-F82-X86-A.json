@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-capture-f82-x86",
+ "label": "DIAG-S9-CAPTURE-F82-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S9-CAPTURE-F82-X86-A",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_operating_capture_defining_origin_before_source_consumer"
+ ],
+ "before": {
+  "utc": "2026-11-10T17:11:43Z",
+  "head": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "tree": "13c78db2172e59ae374528766d83cf32097344f4",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "3d6fb943046455d338df2755133b7bb1c2fd69a0b86526914b0e1983b127af90"
+ },
+ "after": {
+  "utc": "2026-11-10T17:13:14Z",
+  "head": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "tree": "13c78db2172e59ae374528766d83cf32097344f4",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "3d6fb943046455d338df2755133b7bb1c2fd69a0b86526914b0e1983b127af90"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-S9-CAPTURE-F82-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

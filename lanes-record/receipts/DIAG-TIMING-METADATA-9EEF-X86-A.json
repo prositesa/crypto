@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-timing-metadata-9eef-x86",
+ "label": "DIAG-TIMING-METADATA-9EEF-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-TIMING-METADATA-9EEF-X86-A",
+  "--",
+  "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+  "tests/unit/config/test_documented_names.py::test_every_row_of_gl_2_14_is_a_namespace_rule_of_the_registry",
+  "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+  "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.recv_window_write_ms]",
+  "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.acceptance_margin_ms]",
+  "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.latency.source]",
+  "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.impact.coefficient]",
+  "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.queue.ahead_factor]",
+  "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.fault.rate]",
+  "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.seed]",
+  "tests/unit/config/test_defaults.py::test_default_equals_the_user_decision[exec.recv_window_write_ms]",
+  "tests/unit/config/test_defaults.py::test_default_equals_the_user_decision[exec.acceptance_margin_ms]",
+  "tests/unit/config/test_properties.py::test_a_value_is_accepted_only_if_it_has_the_documented_type_of_the_key"
+ ],
+ "before": {
+  "utc": "2026-11-09T20:45:18Z",
+  "head": "9eefe790cb1cd87d47a36beaf018b3361a0b188c",
+  "tree": "9fbb87238057c940039ff9519166a0c75412f74f",
+  "status_porcelain": [],
+  "tracked_files": 2556,
+  "tracked_index_sha256": "353ae75207b12ebd6a8a4915b3cbd02190844367fcff815dcf64098093ebc316"
+ },
+ "after": {
+  "utc": "2026-11-09T20:47:04Z",
+  "head": "9eefe790cb1cd87d47a36beaf018b3361a0b188c",
+  "tree": "9fbb87238057c940039ff9519166a0c75412f74f",
+  "status_porcelain": [],
+  "tracked_files": 2556,
+  "tracked_index_sha256": "353ae75207b12ebd6a8a4915b3cbd02190844367fcff815dcf64098093ebc316"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-TIMING-METADATA-9EEF-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

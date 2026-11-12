@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-d838",
+ "label": "DIAG-mem-d838-long-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-mem-d838-long-A",
+  "--",
+  "-vv",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]"
+ ],
+ "before": {
+  "utc": "2026-11-12T19:45:35Z",
+  "head": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+  "tree": "53fa92d1495b4ef7a9952d148c0a2f556907760d",
+  "status_porcelain": [],
+  "tracked_files": 2569,
+  "tracked_index_sha256": "dd388b776d57bd7acf1b2a0eb317ec09132a3ead01e4731747262599cb00fba4"
+ },
+ "after": {
+  "utc": "2026-11-12T19:53:46Z",
+  "head": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+  "tree": "53fa92d1495b4ef7a9952d148c0a2f556907760d",
+  "status_porcelain": [],
+  "tracked_files": 2569,
+  "tracked_index_sha256": "dd388b776d57bd7acf1b2a0eb317ec09132a3ead01e4731747262599cb00fba4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit -9",
+  "  - step pytest-A wrote no pytest report (exit -9): its tests were not judged",
+  "RED DIAG-mem-d838-long-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-system-9a-target3-native",
+ "label": "DIAG-SYSTEM-9A-T3-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--target",
+  "test3",
+  "--label",
+  "DIAG-SYSTEM-9A-T3-ARM-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once"
+ ],
+ "before": {
+  "utc": "2026-11-09T16:28:06Z",
+  "head": "eb70670651985b9da3091f2c2ba2191a89330421",
+  "tree": "0a5cd348193a7eb19f6ed9f89aba2632aba27b64",
+  "status_porcelain": [],
+  "tracked_files": 2549,
+  "tracked_index_sha256": "5f71b2e9c4b87a115101d6257e2bf73816ffcca50e953bf2c843d15f6def0c4b"
+ },
+ "after": {
+  "utc": "2026-11-09T16:30:47Z",
+  "head": "eb70670651985b9da3091f2c2ba2191a89330421",
+  "tree": "0a5cd348193a7eb19f6ed9f89aba2632aba27b64",
+  "status_porcelain": [],
+  "tracked_files": 2549,
+  "tracked_index_sha256": "5f71b2e9c4b87a115101d6257e2bf73816ffcca50e953bf2c843d15f6def0c4b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "RED DIAG-SYSTEM-9A-T3-ARM-A: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/DIAG-SYSTEM-9A-T3-ARM-A/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

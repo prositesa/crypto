@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-TIMING-METADATA-9EEF-X86-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-09T20:45:32.799981+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 106568,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 84.6,
+   "tail": "{\"files\": 2557, \"directories\": 203, \"skipped\": 0}",
+   "files": 2557,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 4.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

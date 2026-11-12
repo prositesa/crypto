@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si8-pair-23c-pg",
+ "label": "DIAG-SI8PAIR98-23C0A3AC-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SI8PAIR98-23C0A3AC-X86-A",
+  "--",
+  "tests/unit/deploy/test_safebox_pair_client.py",
+  "tests/safebox/approve/test_pairing_root_reference.py",
+  "tests/safebox/approve/test_pairing.py::test_start_status_approve_and_finish_store_only_the_hash_of_each_token"
+ ],
+ "before": {
+  "utc": "2026-11-10T06:38:23Z",
+  "head": "23c0a3ac92648e9d03ecd67356ee385f11d98685",
+  "tree": "39d53b02411f2c476c19ffeff0ed06230f12ae5a",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "004e210e6b1307e17bf62e1800868e3a2c3a841b3f72fefe599d6561704e3492"
+ },
+ "after": {
+  "utc": "2026-11-10T06:39:05Z",
+  "head": "23c0a3ac92648e9d03ecd67356ee385f11d98685",
+  "tree": "39d53b02411f2c476c19ffeff0ed06230f12ae5a",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "004e210e6b1307e17bf62e1800868e3a2c3a841b3f72fefe599d6561704e3492"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-SI8PAIR98-23C0A3AC-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

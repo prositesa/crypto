@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-clone3bd-arm",
+ "label": "DIAG-PAPER-CLONE3BD-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PAPER-CLONE3BD-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+ ],
+ "before": {
+  "utc": "2026-11-10T21:46:02Z",
+  "head": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "tree": "d5a4f2903d5c8601ffecc3aab1d2b592637ea556",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "fa7e9463031f4e12b5a8994942a1aa85c4a60bfa4a4e9498e6f0e2014ac1316e"
+ },
+ "after": {
+  "utc": "2026-11-10T21:47:45Z",
+  "head": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "tree": "d5a4f2903d5c8601ffecc3aab1d2b592637ea556",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "fa7e9463031f4e12b5a8994942a1aa85c4a60bfa4a4e9498e6f0e2014ac1316e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "RED DIAG-PAPER-CLONE3BD-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-PAPER-CLONE3BD-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-anyioe872-arm",
+ "label": "DIAG-P5-ANYIOE872-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-ANYIOE872-ARM-A",
+  "--",
+  "tests/contract/transport/test_lifecycle.py::test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff"
+ ],
+ "before": {
+  "utc": "2026-11-11T00:14:03Z",
+  "head": "e872efb497431c7f4799a969863b6d7f1c9c26ec",
+  "tree": "366c401fd52d610abb59170008fe9e17d0d8d0fc",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "7097132ee5e70cdd6e6fc06377efdd958feaa7b76b25ac79c56f00ffb0cc2bfa"
+ },
+ "after": {
+  "utc": "2026-11-11T00:14:50Z",
+  "head": "e872efb497431c7f4799a969863b6d7f1c9c26ec",
+  "tree": "366c401fd52d610abb59170008fe9e17d0d8d0fc",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "7097132ee5e70cdd6e6fc06377efdd958feaa7b76b25ac79c56f00ffb0cc2bfa"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/contract/transport/test_lifecycle.py::test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff[True]",
+  "RED DIAG-P5-ANYIOE872-ARM-A: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 1}; .cache/linux-gate/DIAG-P5-ANYIOE872-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

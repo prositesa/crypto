@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-cost-owned-off-748c1b2e-arm",
+ "label": "DIAG-COSTONLY-OFF-748C1B2E-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-COSTONLY-OFF-748C1B2E-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+ ],
+ "before": {
+  "utc": "2026-11-10T06:40:37Z",
+  "head": "748c1b2e65d766e2bfc430f0338cf8c9346f3976",
+  "tree": "0102ef7bc61fa266c83b4c995f36176ba8c7c1db",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "5f310337e6fc29144c306a9ee1b52a01832c0c2df4db42a4420df1361bb33a3f"
+ },
+ "after": {
+  "utc": "2026-11-10T06:42:34Z",
+  "head": "748c1b2e65d766e2bfc430f0338cf8c9346f3976",
+  "tree": "0102ef7bc61fa266c83b4c995f36176ba8c7c1db",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "5f310337e6fc29144c306a9ee1b52a01832c0c2df4db42a4420df1361bb33a3f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "RED DIAG-COSTONLY-OFF-748C1B2E-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-COSTONLY-OFF-748C1B2E-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

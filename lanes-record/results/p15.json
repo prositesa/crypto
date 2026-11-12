@@ -1262,5 +1262,29 @@
    "The Linux focused legs (x86 leg A and leg B, plus the router legs) for tests/architecture and tests/unit/domain/test_lab_retune_study.py have not run yet; the coordinator runs them, and until then every test is UNRUN-PENDING-LINUX.",
    "Branch name collision: claude/p15-retune-study-r4a is still checked out in worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-16 at the old head 7e1ce14b7. That worktree is now behind origin, so anyone using it must fast-forward to 5bc943c07 before going further. I did not touch it (lesson 78)."
   ]
+ },
+ "rereview:p15:r4:p15-retune-study-r4a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_study.py",
+    "issue": "The grid-default_bounds mutant changes two things at once: max_params=4 and max_candidates=81. Only the max_params half can ever be killed. lab_retune_design._grid_exponent forces design.max_candidates == 3**design.max_grid_params, so a grid within max_params axes never has more than max_candidates candidates. The candidate bound in the rebuild policy therefore can never fire, and a mutant that changes only max_candidates is equivalent and unkillable. This is the redundant-copy-of-a-guard case from lesson 46, which lab_retune_plan's docstring explicitly avoids for the same cap. It is harmless as behaviour, but the kill is credited to a two-part mutant.",
+    "fix": "Split the mutant into a max_params-only one (for example max_params=4). In decision 8, or in a comment on the mutant, record that the max_candidates bound is implied by max_params (3**k), so its change alone is equivalent. Do not add a second test that pretends to kill it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_study.py",
+    "issue": "_check_grid puts the RetuneGridError text into its refusal message unbounded: f\"...design of {plan.study_id}: {error}\". RetuneGridError messages from the rebuild can carry an axis name, as in _axis_value's f\"{axis.name}: the grid value cannot be formed exactly\", and RetuneAxis only requires the name to be non-empty. The rest of this module cuts foreign text to 40 characters in refusals (candidate_id[:40]), and so does lab_retune_plan (ID_TEXT_MAX). Only a forged grid can reach this, because a genuine grid always rebuilds.",
+    "fix": "Bound the carried text, for example with str(error)[:ID_TEXT_MAX] or a module constant. Keep the chained __cause__, which holds the full error, and change the exact-message assertion in the four-axes case only if its expected text changes (it is shorter than the bound today)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_study.py",
+    "issue": "reduce_study documents RetuneGridError for a grid without exactly one status quo. That error comes from grid.status_quo in _check_grid, before the rebuild. It is exercised only through candidate_changes (the headless grid in candidate_changes_refuses_a_grid_it_cannot_read) and never through reduce_study. So moving the rebuild or the status-quo read could silently change the class reduce_study raises for a headless or two-status-quo grid that carries the plan's ids. This was already the case before this fix.",
+    "fix": "Optionally add one reduce_study case: a grid with the plan's ids and every is_status_quo flag False, asserting Refused(RetuneGridError, 'a grid holds exactly one status quo candidate'). Add the adjacent genuine-grid acceptance next to it."
+   }
+  ],
+  "tests_rerun": "Nothing was run on this Windows host (lesson 82); every test is UNRUN-PENDING-LINUX. Pre-gate on detached HEAD 5bc943c07 (base e84331907): PREGATE GREEN (static), affected set [\"tests/architecture\", \"tests/unit/domain/test_lab_retune_study.py\"]. Static AST anchor census in my scratchpad, which does not import the test module: all 94 mutant anchors (84 MODULE, 10 TEXT) occur exactly once in src/trader_domain/lab_retune_study.py. I checked the fix by reading it against the real contracts: lab_retune_grid retune_grid/_sorted_axes/RetuneGrid eq, lab_retune_design._grid_exponent/max_grid_params, lab_retune_plan plan_retune_study/check_design_consistency, and canonical_json decimal normalisation. A genuine plan grid always equals its rebuild, because the planning policy equals (design.max_grid_params, design.max_candidates, radius 1). Equal ids in equal order plus an equal status quo fix the params and offsets of any genuine grid, so decision 8's claim that the axes are not bound holds. By reading, grid-not_rebuilt, grid-default_bounds and grid-rebuild_refusal_unnamed are each killed by the new control (the swapped and four-axes cases). The earlier grid-order_ignored and grid-status_quo_unchecked mutants are still killed: the first by the distinct roster message, the second by the ValueError 'the status quo changes nothing'. Scope: the diff touches only the two owned files. No clock, sleep or mock of the subject."
  }
 }

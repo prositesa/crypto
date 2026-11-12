@@ -2148,5 +2148,83 @@
   "blockers": [
    "None for the code. The coordinator still owes: (1) the focused Linux Docker legs A/B and the router legs on the 6 affected paths. Every test is UNRUN-PENDING-LINUX. (2) Two BT22 carried items on the board row: a complete order-creating row set including the batch endpoint, and building twin pairs through twin_pair(IntentKey). Both are documented in the code/tests but cannot be recorded in HANDOFF from this slice (forbidden file). Note for the integrator: the gate's install_mutant now binds the module's live globals instead of a copied namespace. This is needed for the Fraction-spy mutant and matches test_paper_evidence's harness."
   ]
+ },
+ "review:p13:r5:p13-shadow-admission-r5b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_shadow_thinning.py",
+    "issue": "Lesson 46 overlap with an existing guard that the author did not report. The new minimum check also refuses the input of the pre-existing duplicate-group test, ThinResult(kept=(one, obs(T0+1)), raw=(one, obs(T0+1)), thinned_out=0): obs(T0+1) is not its group's minimum. With the duplicate-group guard removed, that test still gets a ValueError and turns RED only because match='more than one' fails. The only input that the duplicate-group guard alone refuses is a duplicated identical kept observation: kept=(one, one), raw=(one, one), thinned_out=0. Both copies are the group minimum and are in raw. No test covers that input, and the guard has no named mutant.",
+    "fix": "Add a check that builds kept=(one, one), raw=(one, one), thinned_out=0 and asserts the 'more than one observation of one group' refusal. Add a named mutant that replaces 'if len(set(keys)) != len(keys):' with 'if False:' and must turn that check RED. Do not weaken any guard."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_shadow_thinning.py",
+    "issue": "The author reports this: the 'every kept observation must be in raw' guard follows logically from the group check plus the minimum check. The mutant thin-result-kept-not-in-raw therefore bites only through the message text; the foreign and respelled inputs are still refused, by the minimum check. Lesson 46 also asks to 'mutate the whole refusal with the same check and assertion', and that was not done. No mutant removes both the in-raw and the minimum guard, so no test shows that the foreign/respelled kept observation is refused as behaviour rather than as message routing.",
+    "fix": "Add one combined mutant whose single multi-line anchor covers both the in-raw if-block and the minimum if-block, replaced by a no-op. Give it a check that asserts any ValueError for the foreign (T0 vs T0+5) and respelled (1.50 vs 1.5) inputs, so the combined mutant turns RED by acceptance. Keep the existing single mutant, labelled message-only."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/shadow_thinning.py",
+    "issue": "ThinResult.__post_init__ recomputes _result_key, and so canonical_bytes, for every raw observation. thin() has already computed it once for the sort. A thin() call of up to MAX_OBSERVATIONS (1,000,000) therefore serializes every observation twice. BT20's acceptance is 'arm64 (CPU budget)' and LE9's precondition is a router CPU benchmark. The added cost is not measured.",
+    "fix": "Measure the cost on arm64 at production size before BT20 acceptance (lesson 63, rule 3). If it matters, cut the double serialization without skipping validation of hand-built results. Otherwise record the measured cost as accepted."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/shadow_thinning.py",
+    "issue": "The ThinResult docstring says 'A hand-built result is held to what thin gives'. Validation does not check ordering: thin() sorts both kept and raw by _result_key, but a hand-built ThinResult with permuted raw or kept passes, even though thin never produces it and it compares unequal to thin's output.",
+    "fix": "Either require kept and raw to be sorted by _result_key, with a refusal test and a mutant, or reword the docstring to list only the invariants that are actually enforced."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/shadow_thinning.py",
+    "issue": "The module docstring (line 51, edited in this diff but not here) still cites 'C12 (line 212)'. Learning plan line 212 is blank; C12 is lines 209-211, which the new shadow_admission.py docstring cites correctly.",
+    "fix": "Change the citation to 'C12 (lines 209-211)'."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/shadow_thinning.py",
+    "issue": "The new outcome-guard control proves the guard only when a test calls ShadowObservation.__post_init__ by hand. No product boundary revalidates observations. thin() and ThinResult check only type(item) is ShadowObservation, so a record whose outcome was forged to 'REALISED' passes thin() and ThinResult without refusal. admit_shadow_work, by contrast, revalidates GovernorVerdict at its boundary. The new source comment ('reaches this guard when it is revalidated') is accurate, but no product path revalidates.",
+    "fix": "Either revalidate each observation at the thin/ThinResult boundary (weighed against the CPU finding above), with a forged-outcome refusal test through thin(), or say explicitly in the docstring that observations are not revalidated at the thin boundary."
+   }
+  ],
+  "tests_rerun": "Reviewed in the isolated worktree C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f9eea441-fa7-32, detached at origin/claude/p13-shadow-admission-r5b = d6195a842a76c9aff8186cc4c07938437c7811bc. The diff 9f2278c11..HEAD touches only the 2 owned files and the 2 new files.\n\nThe base 9f2278c11 equals the current origin/claude/p13-lane head. A grep finds no caller of admit_studies, GovernorVerdict or ThinResult outside the 4 files.\n\nPre-gate (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <wt> --base 9f2278c11): GREEN (static), exit 0. Affected set: tests/architecture, tests/unit/domain/test_shadow_admission.py, tests/unit/domain/test_shadow_thinning.py.\n\nI ran no pytest, Docker, router or network step, as instructed; every test stays UNRUN-PENDING-LINUX. Instead I traced by hand, against the source, every named check and all 22 mutants:\n- Every anchor occurs exactly once in its cut-out function, docstrings included.\n- Each check passes on the real product.\n- Each mutant turns its check RED. thin-result-kept-not-in-raw does so only through the message, as the author disclosed.\n\nThe plan citations match the canonical .cache plans: LE9 1272-1301, Instances 1283, the governor at 1292, Must NOT at 1301, C12 at 209-211, BT20 at 1280-1291, AMENDMENT 1 at 1523 and AMENDMENT 2 at 1536. The only mismatch is the old 'C12 (line 212)' in shadow_thinning.py."
+ },
+ "review:p13:r5:p13-bt17-closure-r5c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_feed_plan.py",
+    "issue": "Across stream hosts, all-or-nothing is still only a docstring rule. plan_change_frames is all-or-nothing for the two route connections of ONE host, and that part is correct. But host_feed_plans can now return an fstream plan and a dstream plan for one change. fstream can fit while dstream is over budget. The rule that no host sends a frame until every host's call has returned exists only in prose (plan_change_frames docstring, module 'What is NOT here'). This is the partial-send problem of r4a MINOR 1, moved up to the host level. The slice scoped item 1 to one host, so this is not a slice violation.",
+    "fix": "Either add a pure helper. It takes the previous and new plans per StreamHost (from host_feed_plans) and the held counts per (host, kind). It calls plan_change_frames for every host and returns all the frames or raises. Test it with fstream fitting and dstream over budget, plus a mutant that returns the hosts that fit. Or record cross-host atomicity explicitly as shell debt in the 'What is NOT here' list."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_feed_plan.py",
+    "issue": "The module docstring says 'a USD-M symbol (fstream) and a COIN-M symbol (dstream, or fstream per the key stream.coinm_host) ride different connections'. That is false when stream.coinm_host names fstream: both kinds of symbol then ride the fstream connections. test_host_plans_follow_the_coinm_host_key asserts exactly that, with both in one FSTREAM plan.",
+    "fix": "Reword: each symbol rides the connections of its own stream host (USD-M on fstream; COIN-M on stream.coinm_host, dstream by default), so USD-M and COIN-M may ride different connections."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_paper_feed_plan.py",
+    "issue": "test_a_live_connection_with_its_canary_never_takes_a_ceiling_plan types held = 1 as a literal. It reads stream_names.CANARIES only to check that a canary exists and is on the route. The budget therefore does not follow the canary table, for example if a connection ever needed two keep-alive streams. The loop over StreamHost also repeats the same host-independent connection_frames calls twice.",
+    "fix": "Derive held from the canary table, for example held = sum(1 for key in stream_names.CANARIES if key == (host, route)), and assert it is at least 1. Alternatively, keep the loop only for the CANARIES and route assertions and make the connection_frames calls once."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_paper_feed_plan.py",
+    "issue": "The M51 entry of the hand-traced mutant report is incomplete. With the host_of key/value check removed and the type check kept, the over-the-cap row ({'AUSDT': FSTREAM}, max_symbols 1) also turns RED, because the refusal is returned with no ValueError. The report lists only the missing-symbol, extra-symbol and str-host rows. Exact mutant reports were the subject of r4a MINOR 5.",
+    "fix": "Add the over-the-cap row to M51's expected RED set (M53 remains the mutant that only that row catches), and record the measured counts on the Linux mutation leg."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_paper_feed_plan.py",
+    "issue": "Verification debt, disclosed by the author. Every new and changed test in both test files and tests/architecture is UNRUN-PENDING-LINUX, and mutants M47-M54 and L1-L4 are hand-traced only. I traced every new test by hand against the source and found none that would fail on the real code: MappingProxyType equality and immutability, the 901/900 counts, the str-key collision of the StrEnum, the canary routes and the OUTSIDE/UNKNOWN/REFUSED order. I also checked that each claimed mutant turns its listed tests RED. A hand trace is not a run.",
+    "fix": "Before merge, run the pre-gate focused leg (tests/architecture, tests/unit/domain/test_paper_feed_plan.py, tests/unit/domain/test_latency_measurement.py) on Linux from a detached frozen worktree with a source receipt (lessons 73/74/82). Measure M47-M54 and L1-L4 on the Linux mutation leg."
+   }
+  ],
+  "tests_rerun": "Pre-gate only, as instructed: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py on detached e44041013596fe22beeace65146ca2793e94eadd with --base 9f2278c11 gave PREGATE GREEN (static), 4 changed .py files, affected set [tests/architecture, tests/unit/domain/test_latency_measurement.py, tests/unit/domain/test_paper_feed_plan.py]. No test was run on this Windows host (lesson 82); every test was traced by hand against the source.\n\nWhat I checked by reading:\n- Every slice item 1-9 is implemented, and every finding of review:p13:r4:p13-feed-route-r4a MINORs 1-5 and review:p13:r1:p13-bt17-latency-kernel-r1a is closed.\n- The real contracts match the code and docstrings: stream_names.CANARIES, STREAM_ROUTES and plan_frames (duplicate refusal), trader_domain.stream_seam line 693, market_models.StreamHost and stream_host_for (coinm_host), clock.OffsetEstimate (exact producers only; sign exchange minus host), canonical_json.canonical_bytes (sort_keys, compact separators, ASCII, so the independent EMPTY_WEEK_REF computation matches), and PLAN BT17 lines 1219-1234, H-8, and 4.4 line 423.\n- Lane head claude/p13-lane is still 9f2278c11, so there is no drift on the owned files.\n- Only the 4 owned files changed, and no added line has a non-ASCII character.\n- The new src names hit none of the scope-law trade, setting, bulk or credential rules or the HYG rules. VEN-2 applies to ContractVenue only, not StreamHost.\n- No mocks, no production clock, no busy spin, and no literal pass rows."
  }
 }

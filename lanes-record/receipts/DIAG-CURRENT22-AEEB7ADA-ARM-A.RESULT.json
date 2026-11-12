@@ -1,0 +1,220 @@
+{
+  "format": "recon.current22.actual-native-result.v1",
+  "time_utc": "2026-11-10T03:14:59.266159+00:00",
+  "label": "DIAG-CURRENT22-AEEB7ADA-ARM-A",
+  "head": "aeeb7adab514ffed9dcac964f52ef16a20250e2f",
+  "tree": "60480dfc9906bef39c7b055d978a7f661aa16164",
+  "status": "ACTUAL_STRICT_RED_19PASS3FAIL_CLEAN_COMPLETE_RUN_REMOVED",
+  "wrapper_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "gate_elapsed_seconds": 128.6,
+  "outcomes": {
+    "failed": 3,
+    "passed": 19
+  },
+  "cases": 22,
+  "groups": {
+    "retirement": {
+      "selected": 3,
+      "passed": 2,
+      "failed": 1
+    },
+    "Domain": {
+      "selected": 16,
+      "passed": 16,
+      "failed": 0
+    },
+    "Funding": {
+      "selected": 2,
+      "passed": 1,
+      "failed": 1
+    },
+    "genuine_service": {
+      "selected": 1,
+      "passed": 0,
+      "failed": 1,
+      "subject": "UNREACHED: _public listing fixture beforeService/POINT"
+    }
+  },
+  "failures": [
+    {
+      "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+      "kind": "failed",
+      "fingerprint": "0efac35eac7cfbc64d930d08f0c7c57551e37691be4349c1c8f42ce93ae0d841",
+      "lines": [
+        "+ Exception Group Traceback (most recent call last):",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+        "  |     result: TResult | None = func()",
+        "  |                              ~~~~^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+        "  |     lambda: runtest_hook(item=item, **kwds),",
+        "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+        "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+        "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+        "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+        "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     raise exception",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     teardown.throw(exception)",
+        "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call",
+        "  |     yield",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     teardown.throw(exception)",
+        "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call",
+        "  |     return (yield)",
+        "  |             ^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     teardown.throw(exception)",
+        "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+        "  |     return result.get_result()",
+        "  |            ~~~~~~~~~~~~~~~~~^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result",
+        "  |     raise exc.with_traceback(tb)",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+        "  |     res = yield",
+        "  |           ^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     teardown.throw(exception)",
+        "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call",
+        "  |     return (yield)",
+        "  |             ^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+        "  |     res = hook_impl.function(*args)",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call",
+        "  |     collect_unraisable(item.config)",
+        "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+        "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+        "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+        "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+        "  +-+---------------- 1 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+        "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+        "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=26>",
+        "    |",
+        "    | The above exception was the direct cause of the following exception:",
+        "    |",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+        "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+        "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+        "    |",
+        "    +---------------- 2 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"<tmp>\", line N, in run_async",
+        "    |     gc.collect()",
+        "    |     ~~~~~~~~~~^^",
+        "    | ResourceWarning: unclosed <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 39068), raddr=('127.0.0.1', 42107)>",
+        "    |",
+        "    | The above exception was the direct cause of the following exception:",
+        "    |",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+        "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+        "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 39068), raddr=('127.0.0.1', 42107)>: None"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]",
+      "kind": "failed",
+      "fingerprint": "271658ab602f604e6657795f18f6d15763c550029dd6c3eaf4a68432b54dabde",
+      "lines": [
+        "E               TypeError: cannot delete '__bases__' attribute of immutable type 'ContractRecord'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "kind": "failed",
+      "fingerprint": "da8e90445252a2e9ba8528ae9ad815f99b8d934186319f8900738687b0ff7a3a",
+      "lines": [
+        "E                   AssertionError: original listing unavailable",
+        "E                   assert 1500594883142161 < 1500594880657571",
+        "E                    +  where 1500594883142161 = monotonic_ns()",
+        "E                    +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns",
+        "E                    +      where <trader_domain.clock.SystemClock object at 0x?> = LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x?>, futures=FakeExchange(clock=<trader_domain.clock.SystemClock object at 0x?>, api_key='SYNTHETIC-READ-KEY-0001', public_key=<cryptography.hazmat.bindings._rust.openssl.ed25519.Ed25519PublicKey object at 0x?>, server_offset_ms=0, signed_paths={'/fapi/v"
+      ]
+    }
+  ],
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "source_before": {
+    "utc": "2026-11-10T03:06:34Z",
+    "head": "aeeb7adab514ffed9dcac964f52ef16a20250e2f",
+    "tree": "60480dfc9906bef39c7b055d978a7f661aa16164",
+    "status_porcelain": [],
+    "tracked_files": 2563,
+    "tracked_index_sha256": "a613a8d3c20d24ac8e563903d7d5b76992229d7fbd81b7bb589062650141a8c0"
+  },
+  "source_after": {
+    "utc": "2026-11-10T03:09:01Z",
+    "head": "aeeb7adab514ffed9dcac964f52ef16a20250e2f",
+    "tree": "60480dfc9906bef39c7b055d978a7f661aa16164",
+    "status_porcelain": [],
+    "tracked_files": 2563,
+    "tracked_index_sha256": "a613a8d3c20d24ac8e563903d7d5b76992229d7fbd81b7bb589062650141a8c0"
+  },
+  "embedded_native_head": "unknown as emitted; not rewritten; actualSourceboundbywrapper/courier packet",
+  "native_complete": true,
+  "namespace_removed": true,
+  "actual_target": "root@172.31.0.3",
+  "receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-CURRENT22-AEEB7ADA-ARM-A.json",
+    "sha256": "1c1c7466066d433ee040577409e7265c879e1bc8d6ac52545d700085aab16bbf",
+    "bytes": 4606
+  },
+  "archive": {
+    "router-pytest-A.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-CURRENT22-AEEB7ADA-ARM-A.raw.log",
+      "sha256": "34706697618dbec03440f75ac5d2e52b4c628c69d58edb2fcc4e275c0322816a",
+      "bytes": 46821
+    },
+    "router-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-CURRENT22-AEEB7ADA-ARM-A.native-result.json",
+      "sha256": "cef0c310b2f34dbf53a4af937de9c02da006ecae844d4d355c2564d0d99d88ee",
+      "bytes": 10164
+    },
+    "failures.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-CURRENT22-AEEB7ADA-ARM-A.failures.json",
+      "sha256": "0d89f4022529f887dbf9a55f8e649047720f9a0331bb947e7d17309168b7088b",
+      "bytes": 8995
+    },
+    "observed-results.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-CURRENT22-AEEB7ADA-ARM-A.observed-results.json",
+      "sha256": "c333fa820b1588c18e2b8b7e1f87a5564c7a6f6f372fbfffa5dc367f8697be95",
+      "bytes": 9220
+    },
+    "summary.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-CURRENT22-AEEB7ADA-ARM-A.summary.json",
+      "sha256": "8a4a103312b3e4e5d1f2088a9daccb67b75df4b7053e7ff4b15f27847343a4d6",
+      "bytes": 14187
+    }
+  },
+  "cause_disposition": [
+    {
+      "case": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+      "actual": "Only strictpytestunraisable ResourceWarning pair for actual _SelectorSocketTransport andsocketfd26; newrealreapercancel body/held-release assertions didnotreportfailure. Allocation/ownership/leakcause UNKNOWN, donotcall productcleanupfixed or suppresswarnings.",
+      "next": "Narrow actualallocation/lifetime observation ifneeded using existingqualifiedstdLibweakref diagnostic; no timeout/default/Sourcepermission changes."
+    },
+    {
+      "case": "tests/unit/service/test_paper_funding_cut_currentness.py::test_nearer_native_record_storage_property_refuses_before_getter_then_restores[__dict__]",
+      "actual": "Fixture teardownpatch.setattr(ContractRecord,__bases__) recordedmissingclassnamespace priorvalue, thenMonkeyPatch.undo calleddelattr(__bases__) andraisedTypeError. GenuineMRO/nativeguard/donor0 subject reached, but healthyrestore didnot.",
+      "review_correction": "Prior samebatchc2cba18c assertion that pytestcontext restores exactbases was false; DomainHOSTsetup didnotqualify actualMonkeyPatchClass undo. Preserve oldreview/source/nativefailure; fixstrictrestoration, nooracle weakening.",
+      "next": "Leasedtestonly explicittry/finally holding actualoriginalbases and assigning themback; no monkeypatchsetattr for thisnativeclassdescriptor. Assert exactrestoredMRO/healthyvalidate/donor0. No productedit."
+    },
+    {
+      "case": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "actual": "_public listing timeout before NativePaperService construction/service.start and before observe_original_setup_failure installed, so POINTactualcause remainsUNMEASURED in this run.",
+      "possible_cofactor_not_proven": "Prior __bases__undo failed andcanleave donatedContractRecordbase/property forlatercase; it may contaminate listingproducer. No Clock age/calibration/Sourcecause attribution untilrestorefixed andgenuinefailedcase rerun only."
+    }
+  ],
+  "preserved": "19actualpasses onthissource retained; no19/84/3/38/35GREENreplay. Diagnosticreceipt is notpiece/fullphasequalification; Node Domain16 observedPASS not newwhole47run, Source/default/financial-full/5/6 remainOPEN. Earlier93/af50/currentPGresults retained.",
+  "next": "RecordmainHFsamecommit then claimnarrow actualfixture restoration on sourceauthorW; keepSource/product/timers/guards intact. Rootowns finalphase/queue; no authorSourceedit beforeclaim."
+}

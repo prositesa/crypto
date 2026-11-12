@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-copy2bd-arm",
+ "label": "DIAG-PAPER-COPY2BD-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PAPER-COPY2BD-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic"
+ ],
+ "before": {
+  "utc": "2026-11-10T16:32:05Z",
+  "head": "2bd6888f26ed793c4ba19aa9e287e8a5c55d453f",
+  "tree": "8b409535aff67610baae65c07c1c4c564e0516ff",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "fb9378ab5b8cf27f0482e6116f49b5ff240ca6fba1d35e85adccccc691c6122e"
+ },
+ "after": {
+  "utc": "2026-11-10T16:33:52Z",
+  "head": "2bd6888f26ed793c4ba19aa9e287e8a5c55d453f",
+  "tree": "8b409535aff67610baae65c07c1c4c564e0516ff",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "fb9378ab5b8cf27f0482e6116f49b5ff240ca6fba1d35e85adccccc691c6122e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+  "RED DIAG-PAPER-COPY2BD-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-PAPER-COPY2BD-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

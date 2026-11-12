@@ -1,0 +1,62 @@
+{
+ "started_utc": "2026-11-09T22:15:27.474135+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 261412,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2555 files and 0 other entries; the pack has 2555 files",
+   "files": 2555,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-A": {
+   "exit": 0,
+   "tail": "unpacked 2555 files and 0 other entries; the pack has 2555 files",
+   "files": 2555,
+   "skipped": 0
+  },
+  "install-A": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 50.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+      "kind": "failed",
+      "fingerprint": "398d9b6e6065c6879d5cd7f38438d5f1fcc5cd263d31d2d9fd88b37588c03dc1",
+      "lines": [
+       "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT",
+       "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":7544482110,\"events\":[[\"DRAIN\",\"START\",281474842444992,632795],[\"BOOTSTRAP\",\"START\",281474842444992,4545199203],[\"FUNDING_REFRESH\",\"START\",281474842444992,4594110380],[\"OWNED_POINT\",\"START\",281474842444992,4594373912],[\"OWNED_POINT\",\"RETURN\",281474842444992,4595789595],[\"HISTORY_IO\""
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "DIAG-PRIMARY-KIND-C703-R2-ARM-A-20261109T221521Z",
+  "stale_lock": "",
+  "swept": []
+ }
+}

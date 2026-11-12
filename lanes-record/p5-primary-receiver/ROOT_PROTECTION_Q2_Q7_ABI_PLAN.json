@@ -1,0 +1,123 @@
+{
+  "format": "root.protection.q2-q7.private-abi-plan.v1",
+  "created_utc": "2026-11-12T19:10:49.026427+00:00",
+  "status": "PROPOSED EXACT PRIVATE CONTRACTS; source-only; awaiting rev5 single-loan ABI before physical integration",
+  "decision_inputs": {
+    "ROOT_STAGE2_FOUR_DECISIONS_20261112.json": "c217cd9ada967b91b38eee4a6700698ad3a7487a3f544ce238d93d9fc045d54d",
+    "ROOT_PROTECTION_Q2_Q7_DISPOSITION.json": "5c6dad64715becc34326429d6ade90d10709bac11d4ac28a3242bd78b0303e8b"
+  },
+  "source_basis": {
+    "protection": "bee85fd0c1e4a1c69de4c52cda6c8c6e1573c6a3",
+    "nonflat": "471a58ea99a94656cd22c52fc9463d6fe157b66c",
+    "shared6_patch_sha256": "5477beb7aa87ea43b604f0964b932c2805a61949b014410dee2ed9d6bee3c5c2"
+  },
+  "purpose": "Finite Root implementation plan and minimal private hooks for Claude; no additional execution engine, Writer API, loan registry, queue or acceptance path.",
+  "A_history_and_pending": {
+    "file": "src/trader/store/repos/paper_protection.py",
+    "retain_existing_external_signature": "capture_protection_origin(paper: PaperRepository, writer: WriterConnection, publication_id: str, event_ordinal: int) -> PaperProtectionOrigin",
+    "new_private_signatures": [
+      "_protection_origin_at(paper: PaperRepository, writer: WriterConnection, publication_id: str, event_ordinal: int, at: PaperRiskPublication) -> PaperProtectionOrigin",
+      "_require_pending_protection_origin(paper: PaperRepository, writer: WriterConnection, origin: PaperProtectionOrigin, at: PaperRiskPublication) -> None"
+    ],
+    "exact_hunks": [
+      "Existing _capture_protection_origin at253 becomes the pending-admission composition: take the original installed current journal publication, call _protection_origin_at, then _require_pending_protection_origin. capture_protection_origin retains original owner, committed same-Writer, coordinates and sync fences at232-250. No donated pending/allow_completed boolean.",
+      "_protection_origin_at retains original source event/audit/Saved, actual positive PROTECT_FILL origin, dispatch, original plan/approval/spec/facts, NEW_TRADE policy, original first-fill boot/deadline and complete fill/order joins from272-388. Replace dependence on debts[0] for identity with the actual defining journal debt derivation from the original event; this derivation does not consult the completed index. Require that original event belongs at/before the original installed publication. at is checked against original Store/journal replay position; it is not caller-selected authority.",
+      "Move only the outstanding-debt enumeration/exact comparison from263-271 into _require_pending_protection_origin. It joins the independently reconstructed origin to the actual same-Writer current pending index; no empty/no-fill shortcut.",
+      "check_checkpoint at419, consume_checkpoint replay and publish_checkpoint provenance lookup use historical _protection_origin_at with the exact currently installed replay publication. Current source-publication/predecessor/cover/quantity/stop/fill checks remain. New acquisition stays pending-only; authenticated continuing event processing requires an actual prior trade checkpoint plus original Source task/capture, not merely historical coordinates.",
+      "Completed-origin checkpoint validation must work at replay position before/after a real completion. A future publication or at-head re-derivation cannot validate a prior checkpoint. Historical completion does not confer current cover validity."
+    ],
+    "type_policy": "Retain original PaperProtectionOrigin DATA fields/schema. Keep Q1 QUERY origin schema/first-fill timing undecided; initial implementation only existing authenticated PRIMARY_OBSERVED variant, with unknown variants refused."
+  },
+  "B_one_checkpoint_FULL_hook": {
+    "root_callsite": "publish_checkpoint at499-548: retain actual event = outbox_pending(...) at538, then invoke the pinned private Store callback below before exiting the SAME writer.transaction(). Keep actual audit, before-fingerprint, Source capture/deadline, post-commit sync/barrier and return digest unchanged.",
+    "claude_private_store_signature": "PaperRepository._finish_native_protection_checkpoint_pending(self, writer: WriterConnection, checkpoint: OutboxEvent, captured: object) -> None",
+    "lookup": "Original defining Store completion metadata only. Authenticate imported helper/callee identities independently from mutable tuples, including constructor/class/descriptor dependencies. No getattr-only fallback or first-use self-pinning.",
+    "root_proof_signatures": [
+      "checkpoint_completion_candidate(paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent, captured: object) -> ProtectionCheckpointClosure | None",
+      "checkpoint_consumption_candidate(paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent, captured: object) -> ProtectionDeliveryConsumption | None"
+    ],
+    "root_data_types": {
+      "ProtectionCheckpointClosure": "Frozen slots DATA: origin: PaperProtectionOrigin; checkpoint_event_id: str; checkpoint_sequence: int; checkpoint_audit_sequence: int; source_publication_id: str; saved: PaperSaved; cover_json: bytes; rule: Literal[\"PROTECTION_CHECKPOINT_VERIFIED\", \"PROTECTION_CHECKPOINT_FLAT\"]. Defining original class/layout/code pinned; returned values are never supplied authority.",
+      "ProtectionDeliveryConsumption": "Frozen slots DATA: scope: VenueScope; transition_event_id: str; event_ordinal: int; received_event_json: bytes; dispatch_key: DispatchKey; trade_id: str; checkpoint_event_id: str; processing_saved: PaperSaved. Original Source witness and full-field same-Writer recheck required; this object itself grants nothing."
+    },
+    "callback_behavior": [
+      "Runs only inside the original currently active Writer FULL after exact original Source require_protection_checkpoint validation. Independently reads actual checkpoint audit/outbox identity/payload and original current Saved; rejects wrong Writer, missing pending checkpoint, stale capture or mismatched fields.",
+      "Completion helper returns None for a VALID nonclosing checkpoint state. For eligible VERIFIED it proves original actual live stop/request/quantity/side/IDs and complete actual position/fills with no owed work; FLAT separately proves actual zero exposure, actual reducing fills and completed cancellation/cleanup. Malformed or contradictory purported proof raises and preserves debt, not None-as-success.",
+      "Claude appends v2 completion only if his actual rule derivation discharges EVERY effect in that exact debt, retaining all H1/query/KEEP_RESERVATION semantics. Matching prior receipt is idempotent; conflicting duplicate refuses. Do not drop a PROTECT_FILL member from a mixed debt.",
+      "If a terminal event-processing capture is present, append exactly one real protection-consumption audit/outbox row for its actual delivery and actual checkpoint. Intermediate Desk checkpoints do NOT consume the event. Completion and consumption are independent: a processed rejection can have a receipt while protection remains owed.",
+      "The callback returns no readiness/verdict token. Existing Root protect_primary/receive operation returns only after original post-commit sync and physical barrier. Claude primary-stage/cursor code rereads actual journal indexes; it never ACKs from Python return alone."
+    ],
+    "durable_schema_owner": "Claude owns exact completion v2 codec and protection-consumption codec/replay/index. Suggested new closed outbox kind PAPER_PROTECTION_DELIVERY_CONSUMED_V1, not a new database table or generic Writer API. Canonical payload must retain scope, actual Saved transition/event ordinal, received-event bytes, owned dispatch/trade, actual checkpoint event ID and processing Saved identity; replay derives remaining hashes/sequences from actual original rows. Final codec bytes require Claude rev5 acknowledgement.",
+    "same_FULL_order": "checkpoint audit/outbox -> optional genuine completion audit/outbox -> optional terminal delivery-consumption audit/outbox -> original COMMIT -> original sync/barrier. Replay sees checkpoint before either dependent receipt."
+  },
+  "C_single_Source_delivery_boundary": {
+    "root_producer_signature": "NativePaperProtection.receive_market(self, captured: object) -> None [async]",
+    "claude_required_original_accessor": "NativePaperFinancialSource.check_protection_delivery(self, captured: object, writer: WriterConnection) -> NativePaperProtectionDelivery",
+    "root_data_class": "NativePaperProtectionDelivery frozen slots DATA: venue: PaperVenue; scope: VenueScope; saved: PaperSaved; event_ordinal: int; event: AlgoEvent | OrderEvent; received_event_json: bytes; deadline_ns: int. This class has no grant/lease/ACK boolean. Original class/descriptors pinned before fields are read.",
+    "exact_boundary_contract": [
+      "captured is retained by Claude original MARKET receiver before its first dependent await, using the SAME corrected rev5 delivery/loan mechanism. No second _PrimaryReadLoan, new global registry, role fallback or caller-constructed capture is introduced by Root. The accessor is a typed branch at that original issuer, not another loan implementation.",
+      "Accessor validates source/runtime/venue originals, actual captured window membership and original Saved object/transition/event ordinal, received-event stamp semantics, full serialized event bytes, source-owned task lifetime and original finite deadline. It runs on the original Writer, under the existing original read budget; the deadline is returned from the original witness, never supplied afresh by caller.",
+      "Before dispatch, original MARKET/PRIMARY admission and venue resources must be released while the retained capture remains owned. Root registers its pending task before awaiting it, recaptures current physical Store/head, derives exact protection owner from Saved native parent/child facts and actual checkpoint, and admits only existing reducing protection roles. On head/window/currentness mismatch, refuse with durable debt and physical retirement; never silently rebind authority.",
+      "No cursor action occurs inside the protection handler. Root finishes one authenticated event, publishes a terminal checkpoint+consumption capture, retires all original tasks/read loans and returns. Claude then recaptures the contiguous durable receipt prefix using its original event-window/cursor writer path.",
+      "The witness must remain usable across released MARKET resources and restart must recover by re-reading actual unconsumed Saved events. Its exact rev5 concrete type/lifetime/issuer names are the one remaining ABI response required from Claude; Root will not invent them."
+    ],
+    "root_source_hunks": [
+      "paper_protection_source.py: add delivery-bound ongoing stage admission using historical origin + exact latest cover and original single Source witness; reuse _ProtectionStage, task registration/currentness/read budget/retirement and actual reducing-operation issuer. Do not call initial_binding as a new first-fill grant.",
+      "Extend only private _Checkpoint state with an optional original terminal event capture. Set it only after the actual handler and owned effect work are complete; perform one explicit final checkpoint. Existing intermediate _act/_verify checkpoints have no terminal consumption marker. Candidate helper rechecks that private state and actual Source witness; a supplied bool cannot mark completion.",
+      "paper_protection.py: receive_market registers the real task in the existing owner.pending lifecycle, derives owner against original Saved facts, invokes the original Desk adapter, final-checkpoints under original Source capture, and uses existing retirement/failure handling. It returns no synthetic acknowledgement."
+    ]
+  },
+  "D_thin_existing_Desk_adapter": {
+    "requested_new_root_lease": "src/trader/execution/protection.py (one new narrowly scoped adapter only; existing Guard, venue write roles and domain machines unchanged)",
+    "proposed_signature": "ProtectionDesk.on_native_event(self, trade_id: str, event: AlgoEvent | OrderEvent, fills: tuple[VenueFill, ...]) -> ProtectionStatus [async]",
+    "algorithm": [
+      "Hold the existing per-trade lock. Validate exact Cover/algo scope/key/client and event type before mutation. For AlgoEvent construct original AlgoEvidence(STREAM) and invoke original apply_algo_evidence; use existing _act and checkpoint. Invalid/unbound evidence raises a typed refusal in this adapter rather than the generic on_algo_event silent-return behavior; existing public on_algo_event remains unchanged.",
+      "For stop-child OrderEvent, derive owner from actual Saved native_facts before invocation. If current original AlgoRecord has no matching child binding/TRIGGERED state, invoke the original actual algo query/read-first path (_query/_algo_result) under the SAME stage/deadline; do not synthesize an AlgoEvent from the Saved row or assign child/state directly. If the genuine read still cannot establish the binding, leave the event as cursor debt.",
+      "Build original AlgoEngineEvidence(STREAM) from the exact received child event and the now-authenticated original parent/child record; invoke original apply_algo_evidence and existing _act. Apply only actual new own reducing VenueFill values with original trade_step(TradeFillEvidence)/_merge and existing checkpoint semantics. Root Store proof independently joins fill IDs/quantity to genuine Saved ledger; no direct position/reservation edits.",
+      "Never recursively call lock-taking on_fills/on_algo_event while holding the same lock. The adapter reuses their ORIGINAL pure machine and action operations in one existing lock, not another execution engine. Preserve original generic method bodies. Return status is DATA only; consumption requires the explicit terminal checkpoint receipt.",
+      "Use existing machine idempotence/cumulative/priority rules plus Claude durable delivery and fill index. Out-of-order later parent AlgoEvent remains a genuine received event, not skipped. Real rejected/expired/triggered processing records its actual resulting checkpoint and escalation debt; successful consumption does not claim protection coverage."
+    ],
+    "source_anchors": "Desk1397-1447,935-994; exec_machine1641+; paper_ports483-531; venue511-556. Guard job/role policy, emergency authority and original first-fill horizon remain unchanged.",
+    "not_in_scope": "ADD/changed-boot/expired-debt renewal and unbuilt broader E12 acceptance are not solved by this adapter. It cannot grant ENTRY/settings or renew the original first-fill window."
+  },
+  "E_leases_and_integration": {
+    "root_existing_product_files": [
+      "src/trader/store/repos/paper_protection.py",
+      "src/trader/sys/service/paper_protection.py",
+      "src/trader/sys/service/paper_protection_source.py",
+      "src/trader/sys/service/paper_protection_records.py only original helper/class pin additions if required"
+    ],
+    "root_new_narrow_lease_request": [
+      "src/trader/execution/protection.py adapter above",
+      "existing tests/unit/service/test_native_paper_protection.py plus new tests/unit/service/test_native_paper_protection_events.py; exact file claim before edit"
+    ],
+    "claude_only_files": [
+      "src/trader/store/repos/paper.py shared private hook/defining metadata",
+      "src/trader/store/repos/paper_risk.py schemas, replay, completion and delivery index",
+      "src/trader/sys/service/paper_primary_effects.py as required",
+      "src/trader/sys/service/paper_financial_source.py original MARKET witness/single loan/cursor orchestration",
+      "other currently Claude-owned shared runtime/startup files"
+    ],
+    "handoff": "Root supplies exact owned helper source and finite shared-file integration hunks after Claude freezes his actual rev5 original loan/codec signatures. Claude applies only shared-file hunks on his actual head. No physical shared6 edit by Root and no product edit now.",
+    "checks_before_runtime": "Claim exact files; preserve source snapshots and failures. Function extraction/adapter structure invokes existing H1-H5 obligation under Root dispatch before acceptance; author does not run Windows tests. Focused controls are genuine same-Store/Saved/Writer flows with original 30s functional write waits and unchanged product deadlines. Source/dependency/integration statics precede original native gates; no new gate."
+  },
+  "minimal_request_to_Claude": [
+    "Confirm private PaperRepository._finish_native_protection_checkpoint_pending(writer, checkpoint: OutboxEvent, captured: object) -> None as the single after-checkpoint callback in the SAME FULL. Supply exact v2 completion and protection-consumption replay/index method names; Root will provide pinned candidate helpers, not verdicts.",
+    "Expose the original rev5 SINGLE retained MARKET delivery/loan capture to NativePaperProtection.receive_market(captured). Confirm check_protection_delivery(captured, writer) -> the closed NativePaperProtectionDelivery DATA shape above, or return the exact equivalent original signature. Specify how that same capture remains owned after MARKET resources are released and how revocation/retirement is enforced. Do not add a second receiver loan.",
+    "Expose exact durable consumption lookup to the existing contiguous cursor path. It must compare original transition/ordinal/received bytes/owner/checkpoint and revalidate current head/window. Q1 QUERY-origin first-fill schema and Q5 loan internals remain unresolved until your rev5 answer; Root does not fill those in."
+  ],
+  "required_causal_controls": [
+    "Genuine protected fill -> checkpoint+completion same FULL -> stage census empty -> replay/reopen; actual historical checkpoints remain valid after debt closure.",
+    "Same transaction rollback and interrupted/duplicate replay retain exact debt; wrong checkpoint/Saved/stop/cover/dispatch/fill never completes; mixed undisposed effect stays pending.",
+    "Separate genuine FLAT with real reducing fills and cleanup, and invalid no-fill/partial/unknown closure refusal.",
+    "Actual MARKET stop-child-before-parent event window uses genuine query binding, then actual reducing fills and durable receipts; contiguous cursor passes only complete owned prefix.",
+    "Unknown foreign event, malformed ownership, stale capture, partial handler failure, cancellation and receipt rollback retain cursor/debt and physically retire original resources.",
+    "Repeated delivery and reopened replay do not reapply fills; rejection/expiry consumption preserves unresolved protection/escalation debt."
+  ],
+  "execution": {
+    "product_edits": false,
+    "tests_imports_or_runtime": false,
+    "new_authority_or_schema_claimed_implemented": false,
+    "notes": "Read-only planning. One attempted source path for paper_order_records was absent and stopped that read; subsequent reads used measured paths only. No source changed."
+  }
+}

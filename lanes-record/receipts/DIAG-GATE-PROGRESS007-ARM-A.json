@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-gate-progress-007e-arm",
+ "label": "DIAG-GATE-PROGRESS007-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-GATE-PROGRESS007-ARM-A",
+  "--",
+  "tests/unit/scaffold/test_linux_gate.py::test_the_plugin_reports_a_real_nested_session",
+  "tests/unit/scaffold/test_linux_gate.py::test_failure_progress_survives_abort_before_sessionfinish",
+  "tests/unit/scaffold/test_linux_gate.py::test_failure_progress_is_silent_for_pass_or_disabled_plugin"
+ ],
+ "before": {
+  "utc": "2026-11-12T17:10:41Z",
+  "head": "007e4ba37917227ce4703787a4f39868f33004d2",
+  "tree": "85e65f38e6c27fca665caf44365788df30e9a0f0",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "d765ec98b1fa8ac0b9262a1936b7457a8291ab2bace65eaf1dc48c5441a587fb"
+ },
+ "after": {
+  "utc": "2026-11-12T17:11:23Z",
+  "head": "007e4ba37917227ce4703787a4f39868f33004d2",
+  "tree": "85e65f38e6c27fca665caf44365788df30e9a0f0",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "d765ec98b1fa8ac0b9262a1936b7457a8291ab2bace65eaf1dc48c5441a587fb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-GATE-PROGRESS007-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 7}; .cache/linux-gate/DIAG-GATE-PROGRESS007-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

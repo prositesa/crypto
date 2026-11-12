@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-funding-provenance-5567-x86",
+ "label": "DIAG-H3-FUNDING-5567-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-H3-FUNDING-5567-X86-A",
+  "--",
+  "tests/unit/transport/test_paper_funding_provenance.py",
+  "tests/unit/service/test_paper_funding.py",
+  "tests/hardening/h3/test_write_paths.py"
+ ],
+ "before": {
+  "utc": "2026-11-09T19:43:12Z",
+  "head": "5567bb1274cf55ed434bd1b06a8a67f0718917ea",
+  "tree": "bba99bf77dc1c14c829f172e6ab0591aadaae685",
+  "status_porcelain": [],
+  "tracked_files": 2548,
+  "tracked_index_sha256": "df72cd59656533c5643c89102cebdac3a98d841371419f2e143471fba364e424"
+ },
+ "after": {
+  "utc": "2026-11-09T19:45:58Z",
+  "head": "5567bb1274cf55ed434bd1b06a8a67f0718917ea",
+  "tree": "bba99bf77dc1c14c829f172e6ab0591aadaae685",
+  "status_porcelain": [],
+  "tracked_files": 2548,
+  "tracked_index_sha256": "df72cd59656533c5643c89102cebdac3a98d841371419f2e143471fba364e424"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-H3-FUNDING-5567-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

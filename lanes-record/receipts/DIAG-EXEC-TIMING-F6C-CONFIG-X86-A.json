@@ -1,0 +1,47 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-execution-timing-f6c-config-x86",
+ "label": "DIAG-EXEC-TIMING-F6C-CONFIG-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-EXEC-TIMING-F6C-CONFIG-X86-A",
+  "--",
+  "tests/unit/config"
+ ],
+ "before": {
+  "utc": "2026-11-09T20:34:34Z",
+  "head": "f6c90f3ce09acd3903e74bce2904bdc52832aa04",
+  "tree": "51fec3b602eed506500909b4606879bf20c41f89",
+  "status_porcelain": [],
+  "tracked_files": 2554,
+  "tracked_index_sha256": "779abad655062a06dfac29d7a72f0a4963b508906f983cb2bc8975b2bea54657"
+ },
+ "after": {
+  "utc": "2026-11-09T20:39:46Z",
+  "head": "f6c90f3ce09acd3903e74bce2904bdc52832aa04",
+  "tree": "51fec3b602eed506500909b4606879bf20c41f89",
+  "status_porcelain": [],
+  "tracked_files": 2554,
+  "tracked_index_sha256": "779abad655062a06dfac29d7a72f0a4963b508906f983cb2bc8975b2bea54657"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+  "  - failed: tests/unit/config/test_documented_names.py::test_every_row_of_gl_2_14_is_a_namespace_rule_of_the_registry",
+  "  - failed: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+  "  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.recv_window_write_ms]",
+  "  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.acceptance_margin_ms]",
+  "  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.latency.source]",
+  "  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.impact.coefficient]",
+  "  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.queue.ahead_factor]",
+  "  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.fault.rate]",
+  "  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[paper.seed]",
+  "  - failed: tests/unit/config/test_static_rules.py::test_no_banned_import[native_runtime.py]",
+  "RED DIAG-EXEC-TIMING-F6C-CONFIG-X86-A: pytest-A: 12 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

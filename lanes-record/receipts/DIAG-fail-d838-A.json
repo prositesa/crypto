@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-d838",
+ "label": "DIAG-fail-d838-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-fail-d838-A",
+  "--",
+  "-vv",
+  "tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-12T19:07:02Z",
+  "head": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+  "tree": "53fa92d1495b4ef7a9952d148c0a2f556907760d",
+  "status_porcelain": [],
+  "tracked_files": 2569,
+  "tracked_index_sha256": "dd388b776d57bd7acf1b2a0eb317ec09132a3ead01e4731747262599cb00fba4"
+ },
+ "after": {
+  "utc": "2026-11-12T19:17:08Z",
+  "head": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+  "tree": "53fa92d1495b4ef7a9952d148c0a2f556907760d",
+  "status_porcelain": [],
+  "tracked_files": 2569,
+  "tracked_index_sha256": "dd388b776d57bd7acf1b2a0eb317ec09132a3ead01e4731747262599cb00fba4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - error: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "  - error: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-fail-d838-A: pytest-A: 7 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

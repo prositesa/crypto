@@ -1,0 +1,61 @@
+{
+ "started_utc": "2026-11-10T00:10:59.510612+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 151680,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2559 files and 0 other entries; the pack has 2559 files",
+   "files": 2559,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-A": {
+   "exit": 0,
+   "tail": "unpacked 2559 files and 0 other entries; the pack has 2559 files",
+   "files": 2559,
+   "skipped": 0
+  },
+  "install-A": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 4,
+   "seconds": 10.5,
+   "tail": "",
+   "report": {
+    "exit_status": 4,
+    "outcomes": {
+     "collect": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_service.py",
+      "kind": "collect",
+      "fingerprint": "1bc51d724ea8fd1f82d466267650f9beb20f8c43453b9ef46662f9cf9c06c2e5",
+      "lines": [
+       "E   RuntimeError: PAPER_READ_DEFINING_ORIGIN_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "DIAG-DEFAULT-SERVICE41-1152-ARM-A-20261110T001054Z",
+  "stale_lock": "",
+  "swept": []
+ }
+}

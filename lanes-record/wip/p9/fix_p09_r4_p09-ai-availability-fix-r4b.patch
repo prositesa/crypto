@@ -1,0 +1,68 @@
+From 55fc55e5435632017853a0351cfc087a5f523abf Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:12:41 +0300
+Subject: [PATCH] AAL test: the C13 switch comes one second after the previous
+ view (r4b BLOCKING)
+
+Measured cause (exact ManualClock trace of the real owner and kernel at ae71eac8a):
+in the_active_account_decides_and_two_accounts_are_one_family, view#2 runs at
+V = T0+617 s and counts CLAUDE (A, canary at T0+315 s, held 301 s). No tick
+followed, so b.admin(ACCOUNT_ACTIVATE, B, BLOCKED) journaled the switch at V
+(BLOCKED: effective_utc_ns = V, accounts._Projection.activate). view#3 at V+1 s
+returned B's row with ready_since = max(T0+11 s, V, 0, T0+2 s) = V and canary
+None (B's OK precedes the ACTIVATE), and kernel carry rule (b)
+(brain_availability._counts: family in previous.ready_families and
+since <= previous.as_of_utc_ns, V <= V) carried CLAUDE: levels were
+[S, N, S, S, S, S, N] against the expected [S, N, S, N, N, S, N], so the
+control, its four owner mutant tests and
+test_an_unchanged_recompiled_owner_holds_every_control were RED.
+
+Fix, option (a) of the finding: b.tick() between view#2 and the switch, so the
+switch (V+1 s) falls strictly after previous.as_of (V). Re-traced: levels
+[S, N, S, N, N, S, N], families {CLAUDE}, (added, current, switched) =
+(0, 2, (B, None)), stale (True, None), fresh canary = received. Each mutant on
+the control turns it RED: last added account -> AI_NONE at view#0; switch time
+ignored -> since T0+11 s <= V, carried, AI_SINGLE at view#3; removed account ->
+eligible at view#6; canary before the switch -> eligible after the hold at view#4.
+The tie stays a product property of the time-based carry (the reviewer's MINOR
+finding); option (b) was not taken here. The other ten owner controls were
+re-traced on the same head: no other tie reaches a family the previous view
+counted.
+
+Host result: no test run on Windows (AGENTS lesson 82); the touched tests are
+UNRUN-PENDING-LINUX. Static only: all 43 mutant anchors (19 kernel, 24 owner)
+occur exactly once in their source and every mutated source parses.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/brain/test_availability.py | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/tests/unit/brain/test_availability.py b/tests/unit/brain/test_availability.py
+index 05bcb9759..3ec3a4f59 100644
+--- a/tests/unit/brain/test_availability.py
++++ b/tests/unit/brain/test_availability.py
+@@ -892,8 +892,8 @@ def the_active_account_decides_and_two_accounts_are_one_family(
+     """Two READY accounts of Claude are one family, and only the account in effect counts. B is
+     added and canaried while A is in effect, so in its own context at generation 0
+     (``_probe_context``). After the C13 switch to B its READY run and canary predate the switch:
+-    the switch is not carried, B waits for a canary of the new activation and the full hold, and
+-    a removed account never counts."""
++    the switch, one second after the last view, is not carried, B waits for a canary of the new
++    activation and the full hold, and a removed account never counts."""
+     levels: list[AalLevel] = []
+     with brains(directory / "journal") as b:
+         b.connect(P.CLAUDE_CLI, ACCOUNT_A)
+@@ -912,6 +912,9 @@ def the_active_account_decides_and_two_accounts_are_one_family(
+         b.tick(HOLD_NS)
+         aal = owner.view(aal, routable=ALL)  # A is back with a canary and the hold
+         levels.append(aal.level)
++        # The switch comes one second after that view: carry rule (b) compares B's span start (the
++        # switch time) with the previous view's time, and an equal time would carry the family.
++        b.tick()
+         # BLOCKED takes effect at once and is exempt from the 24 h minimum (BrainAdmin._activate).
+         b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CLAUDE_CLI, ACCOUNT_B, SwitchReason.BLOCKED)
+         switched = b.in_effect(P.CLAUDE_CLI)
+-- 
+2.56.0.windows.3
+

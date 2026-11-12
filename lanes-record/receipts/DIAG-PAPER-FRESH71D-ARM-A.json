@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-paper-fresh71d-arm",
+ "label": "DIAG-PAPER-FRESH71D-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PAPER-FRESH71D-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+ ],
+ "before": {
+  "utc": "2026-11-10T21:09:35Z",
+  "head": "71d38b496e9c40eaf6ee121247aee7cf42b95872",
+  "tree": "0d5ac0d4e8b3ae27f1601e0b19c1ef7347bb60bf",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "ca55d193857cde302e079ac5dd5c5aa5adfd446ed759c1fa6d73ab9e111f1469"
+ },
+ "after": {
+  "utc": "2026-11-10T21:11:25Z",
+  "head": "71d38b496e9c40eaf6ee121247aee7cf42b95872",
+  "tree": "0d5ac0d4e8b3ae27f1601e0b19c1ef7347bb60bf",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "ca55d193857cde302e079ac5dd5c5aa5adfd446ed759c1fa6d73ab9e111f1469"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "RED DIAG-PAPER-FRESH71D-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-PAPER-FRESH71D-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

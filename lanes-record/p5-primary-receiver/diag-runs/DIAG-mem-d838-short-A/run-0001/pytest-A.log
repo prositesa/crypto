@@ -1,0 +1,41 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -vv --tb=short tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 1 item
+
+tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window] _
+tests/unit/service/test_native_paper_primary_observed.py:607: in test_real_source_primary_holder_definition_refuses_before_donor
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:601: in scenario
+    source._economic_metadata_check()
+src/trader/sys/service/paper_financial_source.py:820: in _economic_metadata_check
+    _economic_originals()
+src/trader/sys/service/paper_financial_source.py:4598: in _economic_originals
+    surface.check()
+src/trader/risk/paper_prepared.py:70: in check
+    raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]
+============================== 1 failed in 47.41s ==============================
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T19:54:11.744999+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 252420, "steps": {"snapshot": {"exit": 0, "seconds": 406.4, "tail": "{\"files\": 2570, \"directories\": 203, \"skipped\": 0}", "files": 2570, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 8.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 54.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window]", "kind": "failed", "fingerprint": "cd9267f1b37352502c6bdb215c6369b37b327a5eb573cab8e96ebd234dd7be1e", "lines": ["E   trader.risk.memory_store.InvalidCommit: PAPER_PREPARATION_ORIGINAL_CLASS_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}

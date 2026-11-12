@@ -1,0 +1,85 @@
+{
+ "started_utc": "2026-11-09T17:29:56.939018+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 65248,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2550 files and 0 other entries; the pack has 2550 files",
+   "files": 2550,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-A": {
+   "exit": 0,
+   "tail": "unpacked 2550 files and 0 other entries; the pack has 2550 files",
+   "files": 2550,
+   "skipped": 0
+  },
+  "install-A": {
+   "exit": 0,
+   "seconds": 5.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 8.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 8
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "/data/test-runs/DIAG-GUARD-CONTRACTS-T3-ARM-A-20261109T172951Z",
+  "stale_lock": "",
+  "swept": [],
+  "host": "root@172.31.0.5",
+  "removed": true
+ },
+ "label": "DIAG-GUARD-CONTRACTS-T3-ARM-A",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "A",
+  "args": [
+   "-x",
+   "tests/unit/scaffold/test_bounded_process_contracts.py"
+  ],
+  "floor": 1
+ },
+ "target": {
+  "name": "test3",
+  "hostname": "trader-test3",
+  "host": "root@172.31.0.5",
+  "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+ },
+ "pack": {
+  "files": 2550,
+  "directories": 203,
+  "skipped": 0,
+  "refused": {
+   "secret name": 1
+  }
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "GREEN",
+ "findings": []
+}

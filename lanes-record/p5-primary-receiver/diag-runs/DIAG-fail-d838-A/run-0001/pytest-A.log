@@ -1,0 +1,2149 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -vv tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion] tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 6 items
+
+tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health PASSED [ 16%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation FAILED [ 33%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires ----------------------------------------
+FAILED [ 50%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires ERROR [ 50%]
+tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt FAILED [ 66%]
+tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion] PASSED [ 83%]
+tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified FAILED [100%]
+tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified ERROR [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_actual_manual_created_only_o2_after_original_horizon_expires _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 873, in pytest_runtest_teardown
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 905, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 188, in pytest_runtest_teardown
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (6 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "<string>", line 1, in <lambda>
+    | ResourceWarning: unclosed <socket.socket fd=43, family=2, type=1, proto=6, laddr=('127.0.0.1', 56656), raddr=('127.0.0.1', 40489)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=43, family=2, type=1, proto=6, laddr=('127.0.0.1', 56656), raddr=('127.0.0.1', 40489)>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "<string>", line 1, in <lambda>
+    | ResourceWarning: unclosed <socket.socket fd=42, family=2, type=1, proto=6, laddr=('127.0.0.1', 42980), raddr=('127.0.0.1', 41067)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=42, family=2, type=1, proto=6, laddr=('127.0.0.1', 42980), raddr=('127.0.0.1', 41067)>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=43>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=42>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 5 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=32>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 6 ----------------
+    | Traceback (most recent call last):
+    |   File "<string>", line 1, in <lambda>
+    | ResourceWarning: unclosed <socket.socket fd=32, family=2, type=1, proto=6, laddr=('127.0.0.1', 42950), raddr=('127.0.0.1', 41067)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=32, family=2, type=1, proto=6, laddr=('127.0.0.1', 42950), raddr=('127.0.0.1', 41067)>: None
+    | 
+    +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42602)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 253, in serve
+    self._write(handler, reply, path=recorded.path, with_symbol="symbol" in recorded.query)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 313, in _write
+    handler.wfile.write(reply.body)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+_ ERROR at teardown of test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 873, in pytest_runtest_teardown
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 905, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 188, in pytest_runtest_teardown
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (14 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/quality_publication.py", line 393, in __post_init__
+    |     keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed <socket.socket fd=50, family=2, type=1, proto=6, laddr=('127.0.0.1', 39520), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=50, family=2, type=1, proto=6, laddr=('127.0.0.1', 39520), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=50 read=idle write=<idle, bufsize=0>>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=48 read=idle write=<idle, bufsize=0>>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=46 read=idle write=<idle, bufsize=0>>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 5 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=42 read=idle write=<idle, bufsize=0>>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 6 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/quality_publication.py", line 393, in __post_init__
+    |     keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed <socket.socket fd=48, family=2, type=1, proto=6, laddr=('127.0.0.1', 39504), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=48, family=2, type=1, proto=6, laddr=('127.0.0.1', 39504), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 7 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/quality_publication.py", line 393, in __post_init__
+    |     keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed <socket.socket fd=46, family=2, type=1, proto=6, laddr=('127.0.0.1', 39488), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=46, family=2, type=1, proto=6, laddr=('127.0.0.1', 39488), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 8 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/quality_publication.py", line 393, in __post_init__
+    |     keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed <socket.socket fd=42, family=2, type=1, proto=6, laddr=('127.0.0.1', 39480), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=42, family=2, type=1, proto=6, laddr=('127.0.0.1', 39480), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 9 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=39 read=idle write=<idle, bufsize=0>>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 10 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=37 read=idle write=<idle, bufsize=0>>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 11 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=36 read=idle write=<idle, bufsize=0>>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 12 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/quality_publication.py", line 393, in __post_init__
+    |     keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed <socket.socket fd=39, family=2, type=1, proto=6, laddr=('127.0.0.1', 44830), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=39, family=2, type=1, proto=6, laddr=('127.0.0.1', 44830), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 13 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/quality_publication.py", line 393, in __post_init__
+    |     keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed <socket.socket fd=37, family=2, type=1, proto=6, laddr=('127.0.0.1', 38558), raddr=('127.0.0.1', 43391)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=37, family=2, type=1, proto=6, laddr=('127.0.0.1', 38558), raddr=('127.0.0.1', 43391)>: None
+    | 
+    +---------------- 14 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_domain/quality_publication.py", line 393, in __post_init__
+    |     keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 44818), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 44818), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+Thread 0x00007074667fc6c0 [Thread-246 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x0000707466ffd6c0 [Thread-245 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x0000707467fff6c0 [Thread-244 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x0000707480bfa6c0 [Thread-242 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007074677fe6c0 [Thread-241 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007074837ff6c0 [Thread-240 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Current thread 0x00007074a0cfe6c0 [Thread-229] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074818fb6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074820fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a14ff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a1d006c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a25016c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a35036c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a2d026c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a3d046c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074ae0cd380 [python] (most recent call first):
+  File "/work/src/trader_domain/market_quality.py", line 471 in <genexpr>
+  File "/work/src/trader_domain/market_quality.py", line 471 in _ordered_codes
+  File "/work/src/trader_domain/market_quality.py", line 2352 in _finish_symbol
+  File "/work/src/trader_domain/market_quality.py", line 2419 in aggregate_symbol
+  File "/work/src/trader_domain/quality_publication.py", line 403 in __post_init__
+  File "<string>", line 6 in __init__
+  File "/work/src/trader_domain/quality_publication.py", line 417 in copy_quality_pass
+  File "/work/src/trader/marketdata/state.py", line 272 in publish
+  File "/work/src/trader/marketdata/publisher.py", line 465 in run_pass
+  File "/work/src/trader/marketdata/session.py", line 823 in _run_publisher
+  File "/work/src/trader/marketdata/session.py", line 1311 in job
+  File "/work/src/trader/marketdata/session.py", line 454 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 651 in test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7074a4715a90>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7074a47c79d0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7074a475b1d0>
+
+    def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(  # noqa: PLR0915 -- Keep real FULL, observer loss, installed witness and once-only recovery together.
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _controlled_manual_chain(active, initial_inputs) as chain,
+            ):
+                key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                before = active.case.owner.machine_snapshot()
+                assert chain.records.record(key) is None
+                deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+                with _cancel_original_write_after_tx2() as calls, pytest.raises(asyncio.CancelledError):
+                    await _submit_or_preserve_refusal(chain, deadline, calls)
+                assert len(calls) == 1
+                held = chain.intake.latest(chain.intent)
+                assert held is not None
+                assert held.answer is not None
+                assert held.answer.approval is not None
+                held.answer.approval.verify()
+                record = chain.records.record(key)
+                assert record is not None
+                assert record.origin.value == "MANUAL"
+                assert chain.records.dispatch_state(key) == "SENT"
+                order = chain.records.order(key)
+                assert order is not None
+                assert order.state is OrderState.SENT
+                after = active.case.owner.machine_snapshot()
+                assert after.publication_id != before.publication_id
+                assert after.risk_digest == active.case.owner._digest
+                _assert_installed_checkpoint_origin(chain, after, key, monkeypatch)
+                _assert_actor_helper_origins(chain, after, key, monkeypatch)
+                assert not active.case.owner._works
+                repeated = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+                assert repeated.status is ExecStatus.DUPLICATE
+                assert active.case.owner.machine_snapshot() is after
+                assert chain.records.order(key) == order
+                events = await _actual_paper_risk_events(active)
+                entries = tuple(
+                    (event_id, event) for event_id, event in events if event.operation == "ENTRY"
+                )
+                journals = tuple(
+                    (event_id, event) for event_id, event in events if event.operation == "JOURNAL"
+                )
+                assert len(entries) == 1
+                assert len(journals) == 1
+                entry_id, _entry = entries[0]
+                journal_id, journal = journals[0]
+                assert journal_id == after.publication_id
+                assert journal.parent_publication_id == entry_id
+                assert journal.risk_codec == "UNCHANGED"
+                assert journal.risk_json is None
+                assert journal.risk_audit_sequences == ()
+                recovered, recovered_records = _new_recovery_engine(chain)
+                reports = await recovered.resume()
+                assert len(reports) == 1
+                assert reports[0].status is ExecStatus.UNKNOWN_OUTCOME
+                assert recovered_records.dispatch_state(key) == "SENT"
+                assert recovered_records.order(key) == order
+                assert active.case.owner.machine_snapshot() is after
+                assert await _actual_paper_risk_events(active) == events
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_order_records.py:2167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2111: in scenario
+    _controlled_manual_chain(active, initial_inputs) as chain,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+active = _Active(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x7074a4ece660>, owner...tems=()), cash_holds=()), configured=<trader.risk.paper_config.NativePaperConfigurationOwner object at 0x7074a51ef110>)
+initial = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7074a4715a90>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7074a47c79d0>)
+observe_cost = True, observe_pages = False
+
+    @asynccontextmanager
+    async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composition and its ownership remain in one test helper.
+        active: read_cases._Active,
+        initial: InitialInputs,
+        *,
+        observe_cost: bool = True,
+        observe_pages: bool = False,
+    ) -> AsyncIterator[_ControlledManualChain]:
+        case = active.case
+        settings = case.runtime._settings
+        initial_snapshot = case.owner.read(RiskBook.PAPER)
+        assert initial_snapshot is not None
+        source2 = await case.owner.capture_source_async(initial_snapshot.stamp)
+        projection = native_paper_projection(source2)
+        assert all(
+            not account.positions and not account.working_entries for account in projection.accounts
+        )
+        assert case.owner.machine_snapshot().dispatches == ()
+        cycle = _ScriptedM78Cycle()
+        intent = cycle.parse(canonical_bytes(plain_object(on_book(entry_case(), RiskBook.PAPER)[0])))
+        assert intent.origin is IntentOrigin.MANUAL
+        cycle.begin()
+        db_ok, audit_ok = await _actual_scripted_health(active)
+        assert db_ok
+        assert audit_ok
+        case.peer_quiet[0] = False
+        case.peer_emitting[0] = True
+        http_owner = case.public_source._bundle._transport
+        assert type(http_owner) is Httpx2Transport
+        with (
+            _declared_history_peer(initial) as pages,
+            _declared_native_streams(active, initial),
+            _observe_original_http(
+                http_owner, observe_cost=observe_cost, observe_pages=observe_pages
+            ) as http_trace,
+        ):
+            async with case.wiring.paper_runtime(case.clock) as market:
+                source = market.hub._store._source_operations._sink
+                assert type(source) is original_market_source.BinanceMarketSource
+                assert source._controller is case.owner.market_source()
+                await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+                streams = initial[1]
+                prior_peers = tuple(
+                    peer
+                    for server in (streams.fstream, streams.dstream)
+                    if server is not None
+                    for peer in server.peers
+                )
+                await market.hub.start()
+                try:
+                    await case.clock.metered_rest.fetch_server_time()
+                    cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                    while market.hub.view.symbol(intent.symbol) is None:
+                        assert market.clock.monotonic_ns() < cutoff, (
+                            "actual native listing unavailable before watch admission"
+                        )
+                        await asyncio.sleep(0.002)
+                    watch_result = market.hub.watch((intent.symbol,))
+                    assert intent.symbol in (*watch_result.added, *watch_result.already)
+                    assert not watch_result.unknown
+                    assert not watch_result.not_trading
+                    assert not watch_result.over_limit
+                    while True:
+                        candles = market.hub.candles
+                        coverage = (
+                            None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
+                        )
+                        if (
+                            coverage is not None
+                            and coverage.count >= case.wiring.market_settings().history.min_days
+                            and not coverage.incomplete
+                            and market.hub.view.verdict(intent.symbol).gate_open
+                        ):
+                            break
+                        if market.clock.monotonic_ns() >= cutoff:
+                            verdict = market.hub.view.verdict(intent.symbol)
+                            quality_data: dict[str, object] = {"grade": "UNKNOWN"}
+                            try:
+                                paired_quality = market.hub._store._published_quality_values()
+                            except ValueError:
+                                paired_quality = None
+                            if paired_quality is not None:
+                                paired_symbols, paired_global = paired_quality
+                                evidence_keys = {
+                                    "age_ms",
+                                    "bad",
+                                    "counted",
+                                    "cover_age_ms",
+                                    "deadline_ms",
+                                    "deviation_cbps",
+                                    "excess_ms",
+                                    "frames",
+                                    "lag_p95_ms",
+                                    "lag_plus_uncertainty_ms",
+                                    "limit_ms",
+                                    "local_update_id",
+                                    "loop_p99_ms",
+                                    "minimum",
+                                    "mismatch_streak",
+                                    "proof_age_ms",
+                                    "proof_pending",
+                                    "rate_milli",
+                                    "reconnects",
+                                    "rest_update_id",
+                                    "resyncs",
+                                    "rtt_fapi_ms",
+                                    "rtt_dapi_ms",
+                                    "samples",
+                                    "scored",
+                                    "silence_ms",
+                                    "storm_n",
+                                    "verify_age_ms",
+                                    "waited_ms",
+                                }
+                                quality_supported = (
+                                    paired_symbols.get(intent.symbol) is verdict
+                                    and paired_global.as_of_mono_ns == verdict.as_of_mono_ns
+                                    and len(paired_global.inputs) == 6
+                                    and len(verdict.inputs) <= 6
+                                    and len(paired_global.reasons) <= 16
+                                    and len(paired_global.ntc_codes) <= 6
+                                    and all(
+                                        len(row.reasons) <= 16
+                                        and len(row.evidence) <= 16
+                                        and all(
+                                            type(name) is str
+                                            and name in evidence_keys
+                                            and type(number) is int
+                                            and -(1 << 63) <= number < (1 << 63)
+                                            for name, number in row.evidence
+                                        )
+                                        for row in (*paired_global.inputs, *verdict.inputs)
+                                    )
+                                )
+                                if quality_supported:
+                                    quality_data = {
+                                        "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+                                        "same_stored_symbol": True,
+                                        "same_pass": True,
+                                        "global_state": paired_global.state.value,
+                                        "global_reasons": tuple(
+                                            reason.value for reason in paired_global.reasons
+                                        ),
+                                        "global_codes": tuple(
+                                            code.value for code in paired_global.ntc_codes
+                                        ),
+                                        "global_inputs": tuple(
+                                            (
+                                                row.kind.value,
+                                                row.state.value,
+                                                row.status.value,
+                                                tuple(reason.value for reason in row.reasons),
+                                                row.evidence,
+                                            )
+                                            for row in paired_global.inputs
+                                        ),
+                                        "symbol_inputs": tuple(
+                                            (
+                                                row.kind.value,
+                                                row.state.value,
+                                                row.status.value,
+                                                tuple(reason.value for reason in row.reasons),
+                                                row.evidence,
+                                            )
+                                            for row in verdict.inputs
+                                        ),
+                                    }
+                            diagnostics = market.hub.diagnostics()
+                            keeper = diagnostics.keeper
+                            frame_coverage = tuple(
+                                (
+                                    frame.value,
+                                    None
+                                    if candles is None
+                                    or (covered := candles.coverage(intent.symbol, frame)) is None
+                                    else (covered.count, covered.incomplete, len(covered.gaps)),
+                                )
+                                for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+                            )
+                            books = tuple(
+                                (
+                                    book.state.value,
+                                    book.last_update_id,
+                                    book.buffered_events,
+                                    book.building,
+                                )
+                                for book in diagnostics.books
+                                if book.symbol == intent.symbol
+                            )
+                            peers = tuple(
+                                peer
+                                for server in (streams.fstream, streams.dstream)
+                                if server is not None
+                                for peer in server.peers
+                                if peer not in prior_peers
+                            )
+                            subscribed = {
+                                name: sum(
+                                    name in json.loads(message).get("params", ())
+                                    for peer in peers[:8]
+                                    for message in peer.received[:100]
+                                    if isinstance(message, str)
+                                    and json.loads(message).get("method") == "SUBSCRIBE"
+                                )
+                                for name in ("btcusdt@depth@100ms", "btcusdt@kline_1m")
+                            }
+                            faults = tuple(sorted(diagnostics.sync.snapshot_faults.items()))
+                            page_counts = tuple(
+                                (frame.value, sum(page[0] == frame.value for page in pages))
+                                for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4, Timeframe.D1)
+                            )
+                            http_owner = case.public_source._bundle._transport
+                            http_fields = object.__getattribute__(http_owner, "__dict__")
+                            in_flight = http_fields.get("_in_flight")
+                            holders = http_fields.get("_holders")
+                            http_state = (
+                                type(http_owner).__name__,
+                                in_flight if type(in_flight) is int else None,
+                                len(holders) if type(holders) is set else None,
+                            )
+>                           pytest.fail(
+                                "actual native history/quality unavailable; "
+                                f"coverage_count={None if coverage is None else coverage.count}; "
+                                "coverage_incomplete="
+                                f"{None if coverage is None else coverage.incomplete}; "
+                                f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
+                                f"required_days={case.wiring.market_settings().history.min_days}; "
+                                f"http_pages={len(pages)}; state={verdict.state.value}; "
+                                f"HANDLER_GENERATED={tuple(pages[:32])}; "
+                                f"HANDLER_GENERATED_overflow={len(pages) > 32}; "
+                                f"watch_added={len(watch_result.added)}; "
+                                f"watch_already={len(watch_result.already)}; "
+                                f"watch_unknown={len(watch_result.unknown)}; "
+                                f"watch_not_trading={len(watch_result.not_trading)}; "
+                                f"watch_over_limit={len(watch_result.over_limit)}; "
+                                f"watched_count={len(market.hub.watched)}; "
+                                f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
+                                f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
+                                f"paired_quality={json.dumps(quality_data)}; "
+                                "boot_started="
+                                f"{None if keeper is None else keeper.bootstraps_started}; "
+                                "boot_complete="
+                                f"{None if keeper is None else keeper.bootstraps_complete}; "
+                                "boot_partial="
+                                f"{None if keeper is None else keeper.bootstraps_partial}; "
+                                f"boot_pages={None if keeper is None else keeper.bootstrap_pages}; "
+                                f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
+                                f"plan_refused={None if keeper is None else keeper.plan_refused}; "
+                                f"keeper_crashes={None if keeper is None else keeper.crashes}"
+                                f"; critical={frame_coverage}; books={books[:8]}; "
+                                f"books_overflow={len(books) > 8}; subscribed={subscribed}; "
+                                f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
+                                f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
+                                f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
+                                f"snapshot_faults={faults}; history_pages={page_counts}; "
+                                f"http_peers={(initial[0].futures.origin, initial[0].coin_m.origin)}; "
+                                f"http_owner_inflight_holders={http_state}; "
+                                f"original_http_trace={json.dumps(http_trace.data())}; "
+                                f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
+                                f"peer_overflow={len(peers) > 8}; "
+                                f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"
+                            )
+E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=True; coverage_gaps=0; required_days=30; http_pages=4; state=UNKNOWN; HANDLER_GENERATED=(('3m', 1794420900000, 1794510540000), ('1m', 1794480900000, 1794510780000), ('30m', 1793611800000, 1794508200000), ('1h', 1792713600000, 1794506400000)); HANDLER_GENERATED_overflow=False; watch_added=1; watch_already=0; watch_unknown=0; watch_not_trading=0; watch_over_limit=0; watched_count=1; reasons=('MD-11.AWAITING_FIRST_ROW', 'MD-30.BOOK_SYNCING', 'MD-13.CANDLES_MISSING'); codes=('NTC.STALE_MARKET_DATA', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY'); paired_quality={"grade": "BOUNDED_SAME_PUBLISHED_PASS", "same_stored_symbol": true, "same_pass": true, "global_state": "UNKNOWN", "global_reasons": ["MD-04.RESYNC_PENDING", "MD-52.BREADTH_NO_SYMBOLS", "MD-05.LAG_ABOVE_MAX", "MD-06.LAG_EXCESS_WARN", "MD-08.LOOP_LAG_FAIL", "MD-07.REST_RTT_WARN"], "global_codes": ["NTC.STALE_MARKET_DATA", "NTC.ABNORMAL_LATENCY"], "global_inputs": [["LATENCY", "STALE", "FAIL", ["MD-05.LAG_ABOVE_MAX", "MD-06.LAG_EXCESS_WARN"], [["samples", 263], ["lag_p95_ms", 4736], ["excess_ms", 2064], ["lag_plus_uncertainty_ms", 4740]]], ["REST_RTT", "LAGGING", "WARN", ["MD-07.REST_RTT_WARN"], [["rtt_fapi_ms", 2414]]], ["LOOP_LAG", "STALE", "FAIL", ["MD-08.LOOP_LAG_FAIL"], [["samples", 12], ["loop_p99_ms", 7504]]], ["RECONNECTS", "FRESH", "PASS", [], [["reconnects", 0], ["storm_n", 5]]], ["RESUME", "UNKNOWN", "UNKNOWN", ["MD-04.RESYNC_PENDING"], []], ["BREADTH", "UNKNOWN", "UNKNOWN", ["MD-52.BREADTH_NO_SYMBOLS"], [["scored", 61]]]], "symbol_inputs": [["CONNECTION", "FRESH", "PASS", [], [["silence_ms", 1057], ["limit_ms", 3000]]], ["MARK", "FRESH", "PASS", [], [["age_ms", 354], ["limit_ms", 4000]]], ["BOOK_TOP", "UNKNOWN", "UNKNOWN", ["MD-11.AWAITING_FIRST_ROW"], []], ["PRICE", "FRESH", "PASS", [], []], ["BOOK", "UNKNOWN", "UNKNOWN", ["MD-30.BOOK_SYNCING"], [["resyncs", 0], ["mismatch_streak", 0]]], ["CANDLES", "UNKNOWN", "UNKNOWN", ["MD-13.CANDLES_MISSING"], [["frames", 3]]]]}; boot_started=1; boot_complete=0; boot_partial=0; boot_pages=0; clock_unusable=0; plan_refused=0; keeper_crashes=0; critical=(('15m', (0, True, 0)), ('1h', (0, True, 0)), ('4h', (0, True, 0))); books=(('BUFFERING', None, 76, True),); books_overflow=False; subscribed={'btcusdt@depth@100ms': 1, 'btcusdt@kline_1m': 1}; snapshots_requested=2; snapshots_loaded=0; snapshots_failed=1; snapshot_faults=(('TIMEOUT', 1),); history_pages=(('15m', 0), ('1h', 1), ('4h', 0), ('1d', 0)); http_peers=('http://127.0.0.1:41067', 'http://127.0.0.1:40489'); http_owner_inflight_holders=('Httpx2Transport', 4, 0); original_http_trace={"events": [[1, "GUARDED", "START", 14666272], [1, "EXCHANGE", "START", 14752028], [1, "SEND_ON", "START", 14981833], [1, "COLLECT", "START", 53901562], [1, "COLLECT", "RETURN", 55268269], [1, "SEND_ON", "RETURN", 55282610], [1, "EXCHANGE", "RETURN", 55390725], [1, "GUARDED", "RETURN", 55434452], [2, "GUARDED", "START", 215890368], [2, "EXCHANGE", "START", 215972097], [2, "SEND_ON", "START", 216188210], [3, "GUARDED", "START", 219318559], [3, "EXCHANGE", "START", 219364308], [3, "SEND_ON", "START", 219539322], [1, "GUARDED", "START", 234006998], [1, "EXCHANGE", "START", 234048519], [1, "SEND_ON", "START", 234223719], [4, "GUARDED", "START", 424125606], [4, "EXCHANGE", "START", 424171508], [4, "SEND_ON", "START", 424349736], [2, "COLLECT", "START", 2064462839], [1, "COLLECT", "START", 2065662988], [3, "COLLECT", "START", 2067015355], [2, "COLLECT", "RETURN", 2514935305], [2, "SEND_ON", "RETURN", 2514947981], [2, "EXCHANGE", "RETURN", 2515035776], [2, "GUARDED", "RETURN", 2515072046], [2, "GUARDED", "START", 2645905256], [2, "EXCHANGE", "START", 2645951932], [2, "SEND_ON", "START", 2646118791], [1, "COLLECT", "RETURN", 2647035802], [1, "SEND_ON", "RETURN", 2647046783], [1, "EXCHANGE", "RETURN", 2647118497], [1, "GUARDED", "RETURN", 2647147837], [3, "COLLECT", "RETURN", 2658590713], [3, "SEND_ON", "RETURN", 2658604542], [3, "EXCHANGE", "RETURN", 2658694980], [3, "GUARDED", "RETURN", 2658730748], [4, "COLLECT", "START", 2703089703], [4, "COLLECT", "RETURN", 2720314027], [4, "SEND_ON", "RETURN", 2720327637], [4, "EXCHANGE", "RETURN", 2720425738], [4, "GUARDED", "RETURN", 2720463905], [5, "GUARDED", "START", 3374717606], [5, "EXCHANGE", "START", 3374768842], [5, "SEND_ON", "START", 3374946636], [6, "GUARDED", "START", 3874940196], [6, "EXCHANGE", "START", 3874988527], [6, "SEND_ON", "START", 3875171135], [7, "GUARDED", "START", 3876969414], [7, "EXCHANGE", "START", 3877017519], [7, "SEND_ON", "START", 3877198458], [8, "GUARDED", "START", 3880025719], [9, "GUARDED", "START", 3880973695], [10, "GUARDED", "START", 4466721464], [2, "COLLECT", "START", 4636511135], [2, "COLLECT", "RETURN", 4638726126], [2, "SEND_ON", "RETURN", 4638742290], [2, "EXCHANGE", "RETURN", 4638839342], [2, "GUARDED", "RETURN", 4638936786], [8, "EXCHANGE", "START", 5613135238], [8, "SEND_ON", "START", 5613320128], [5, "COLLECT", "START", 5652741602], [5, "COLLECT", "RETURN", 6579518715], [5, "SEND_ON", "RETURN", 6579528736], [5, "EXCHANGE", "RETURN", 6579587456], [5, "GUARDED", "RETURN", 6579649747], [5, "GUARDED", "START", 6739921910], [9, "EXCHANGE", "START", 6748803964], [9, "SEND_ON", "START", 6749001132], [7, "COLLECT", "START", 6750015336], [6, "COLLECT", "START", 6750910695], [7, "COLLECT", "RETURN", 7532630362], [7, "SEND_ON", "RETURN", 7532645272], [7, "EXCHANGE", "RETURN", 7532738351], [7, "GUARDED", "RETURN", 7532787124], [7, "GUARDED", "START", 8340222422], [6, "COLLECT", "RETURN", 8343112967], [6, "SEND_ON", "RETURN", 8343134328], [6, "EXCHANGE", "RETURN", 8343344688], [6, "GUARDED", "RETURN", 8343398707], [6, "GUARDED", "START", 8708671577], [10, "EXCHANGE", "START", 8710066795], [10, "SEND_ON", "START", 8710264363], [5, "EXCHANGE", "START", 8711010145], [5, "SEND_ON", "START", 8711186265], [11, "GUARDED", "START", 9920319891], [8, "FAULT", "START", 10292107996], [8, "FAULT", "RETURN", 10292309379], [7, "EXCHANGE", "START", 11120742157], [7, "SEND_ON", "START", 11120913507], [9, "FAULT", "START", 11289508274], [9, "FAULT", "RETURN", 11289626006], [6, "EXCHANGE", "START", 12155984323], [6, "SEND_ON", "START", 12156216242], [10, "FAULT", "START", 12161860192], [10, "FAULT", "RETURN", 12161941875], [10, "GUARDED", "START", 12162445066], [5, "FAULT", "START", 12162757387], [5, "FAULT", "RETURN", 12162849047], [11, "EXCHANGE", "START", 12288015115], [11, "SEND_ON", "START", 12288204755], [10, "EXCHANGE", "START", 12288871957], [10, "SEND_ON", "START", 12289001107], [8, "GUARDED", "START", 12927404369], [7, "COLLECT", "START", 14407642562], [11, "FAULT", "START", 14409252904], [11, "FAULT", "RETURN", 14409341352], [11, "GUARDED", "START", 14431457171], [10, "FAULT", "START", 14431792186], [10, "FAULT", "RETURN", 14431871957], [7, "FAULT", "START", 14432399439], [7, "FAULT", "RETURN", 14432454792], [9, "GUARDED", "START", 15832562996], [8, "EXCHANGE", "START", 15833002194], [8, "SEND_ON", "START", 15833211717], [11, "EXCHANGE", "START", 15838974572], [11, "SEND_ON", "START", 15839125836], [12, "GUARDED", "START", 15840319616], [6, "COLLECT", "START", 15840817180], [9, "EXCHANGE", "START", 15843961991], [9, "SEND_ON", "START", 15844235152], [6, "FAULT", "START", 15890368528], [6, "FAULT", "RETURN", 15890493054], [12, "EXCHANGE", "START", 18239419451], [12, "SEND_ON", "START", 18239625383], [7, "GUARDED", "START", 20369050120], [6, "GUARDED", "START", 20370385459]], "faults": [[8, "CONNECT", "TIMEOUT", "deadline_expired", 10292309379], [9, "CONNECT", "TIMEOUT", "deadline_expired", 11289626006], [10, "CONNECT", "TIMEOUT", "deadline_expired", 12161941875], [5, "CONNECT", "TIMEOUT", "deadline_expired", 12162849047], [11, "CONNECT", "TIMEOUT", "deadline_expired", 14409341352], [10, "CONNECT", "TIMEOUT", "deadline_expired", 14431871957], [7, "READ", "TIMEOUT", "deadline_expired", 14432454792], [6, "READ", "TIMEOUT", "deadline_expired", 15890493054], [11, "CONNECT", "TIMEOUT", "deadline_expired", 22055221568], [9, "CONNECT", "TIMEOUT", "deadline_expired", 22067596194], [8, "CONNECT", "TIMEOUT", "deadline_expired", 23454605580], [12, "CONNECT", "TIMEOUT", "deadline_expired", 27797831904], [7, "CONNECT", "TIMEOUT", "deadline_expired", 33078836310], [6, "CONNECT", "TIMEOUT", "deadline_expired", 33079356986], [11, "CONNECT", "TIMEOUT", "deadline_expired", 34544041013]], "overflow": true, "in_flight_at_entry": 0, "max_concurrent": 4, "cost_observer_enabled": true, "cost_measurement": "INCLUSIVE_PREFIX_OVERHEAD_UNQUALIFIED", "cost_count_total_max_ns": {"COST_TYPED_COPY": [4479, 13117732429, 200712706], "COST_RISK_PUBLISH": [4411, 14577409750, 200878566], "COST_QUALITY_PASS": [24, 8101261030, 480836857]}, "cost_open": [], "cost_overlap": false, "monitoring_masks": {"global_before": 0, "local_before": [["GUARDED", 0], ["EXCHANGE", 0], ["SEND_ON", 0], ["COLLECT", 0], ["FAULT", 0], ["COST_QUALITY_PASS", 0], ["COST_RISK_PUBLISH", 0], ["COST_TYPED_COPY", 0]], "global_active": 0, "local_active": [["GUARDED", 5], ["EXCHANGE", 5], ["SEND_ON", 5], ["COLLECT", 5], ["FAULT", 5], ["COST_QUALITY_PASS", 5], ["COST_RISK_PUBLISH", 5], ["COST_TYPED_COPY", 5]], "expected": {"GUARDED": 5, "EXCHANGE": 5, "SEND_ON": 5, "COLLECT": 5, "FAULT": 5, "COST_QUALITY_PASS": 5, "COST_RISK_PUBLISH": 5, "COST_TYPED_COPY": 5}, "qualified": true}, "page_observation": {"enabled": false, "grade": "UNMEASURED", "overflow": false, "unsupported_or_ambiguous": false, "rows": null, "shared_mask_open_at_snapshot": false}}; peer_ports=(('127.0.0.1', 44911), ('127.0.0.1', 44911)); peer_overflow=False; control_overflow=False
+
+tests/unit/service/test_native_paper_order_records.py:1899: Failed
+----------------------------- Captured stderr call -----------------------------
+Thread 0x00007074817fa6c0 [Thread-91 (proc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007074837fe6c0 [Thread-90 (proc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007074827fc6c0 [Thread-89 (proc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x0000707481ffb6c0 [Thread-88 (proc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Current thread 0x00007074a0cfe6c0 [Thread-78] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707482ffd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707483fff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a14ff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a1d006c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a25016c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a3d046c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a35036c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a2d026c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074ae0cd380 [python] (most recent call first):
+  File "/work/src/trader_domain/exchange_models.py", line 120 in _valid_symbol
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 732 in model_validate
+  File "/work/src/trader_domain/quality_publication.py", line 140 in _record
+  File "/work/src/trader_domain/quality_publication.py", line 191 in _snapshot
+  File "/work/src/trader_domain/quality_publication.py", line 328 in __post_init__
+  File "<string>", line 9 in __init__
+  File "/work/src/trader_domain/quality_publication.py", line 345 in _row
+  File "/work/src/trader_domain/quality_publication.py", line 89 in <genexpr>
+  File "/work/src/trader_domain/quality_publication.py", line 89 in _tuple
+  File "/work/src/trader_domain/quality_publication.py", line 377 in __post_init__
+  File "<string>", line 6 in __init__
+  File "/work/src/trader/marketdata/publisher.py", line 466 in run_pass
+  File "/work/src/trader/marketdata/session.py", line 823 in _run_publisher
+  File "/work/src/trader/marketdata/session.py", line 1311 in job
+  File "/work/src/trader/marketdata/session.py", line 454 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2167 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+______ test_actual_manual_created_only_o2_after_original_horizon_expires _______
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7074a4759250>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7074a469b4d0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7074a4aca250>
+
+    def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: PLR0915 -- Keep actual TX1, expiry, original O2 and audited once-only oracles together.
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def scenario() -> None:  # noqa: PLR0915 -- Same complete real transaction lifetime.
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _controlled_manual_chain(active, initial_inputs) as chain,
+            ):
+                key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S
+                with (
+                    _cancel_original_handoff_after_tx1() as calls,
+                    pytest.raises(asyncio.CancelledError),
+                ):
+                    await _submit_or_preserve_refusal(chain, deadline, calls)
+                assert len(calls) == 1
+                record = chain.records.record(key)
+                assert record is not None
+                assert chain.records.dispatch_state(key) == "CREATED"
+                created = chain.records.order(key)
+                assert created is not None
+                assert created.state is OrderState.CREATED
+                before = active.case.owner._capture_root()
+                before_machine = active.case.owner.machine_snapshot()
+                cutoff, _last_sign = send_window(record, chain.engine.bounds)
+                clock = active.case.paper.owner.clock
+                # This is the actual original deadline subject, never a shortened
+                # functional DB wait or a donated/re-stamped clock.
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await AsyncioWaiter(clock).wait_until(cutoff + 1)
+                assert clock.monotonic_ns() > cutoff
+                recovered, recovered_records = _new_recovery_engine(chain)
+                reports = await recovered.resume()
+                assert len(reports) == 1
+                assert reports[0].status is ExecStatus.NOT_SENT
+                assert recovered_records.dispatch_state(key) == "NOT_SENT"
+                rejected = recovered_records.order(key)
+                assert rejected is not None
+                assert rejected.state is OrderState.REJECTED
+                after = active.case.owner._capture_root()
+                assert after.head == before.head
+                assert after.records == before.records
+                assert after.books[RiskBook.PAPER].revision == before.books[RiskBook.PAPER].revision + 1
+                original = tuple(
+                    item
+                    for item in before.books[RiskBook.PAPER].ledger.items
+                    if item.spec.original.intent_id == chain.intent.intent_id
+                )
+                terminal = tuple(
+                    item
+                    for item in after.books[RiskBook.PAPER].ledger.items
+                    if item.spec.original.intent_id == chain.intent.intent_id
+                )
+                assert len(original) == 1
+                assert len(terminal) == 1
+                assert original[0].retained_units > 0
+                assert terminal[0].retained_units == 0
+                assert (
+                    active.case.owner.machine_snapshot().publication_id != before_machine.publication_id
+                )
+                events = await _actual_paper_risk_events(active)
+                journals = tuple(event for _event_id, event in events if event.operation == "JOURNAL")
+                assert len(journals) == 1
+                journal = journals[0]
+                assert journal.parent_publication_id == before_machine.publication_id
+                assert journal.risk_codec == "STEP"
+                assert journal.risk_audit_sequences == ()
+                assert journal.order_evidence_json is not None
+                evidence = TypeAdapter(LocalEvidence).validate_json(
+                    journal.order_evidence_json, strict=True
+                )
+                assert evidence.action is LocalAction.RESTART_NO_TX2
+                assert not active.case.owner._works
+                final_machine = active.case.owner.machine_snapshot()
+                assert await recovered.resume() == ()
+                assert active.case.owner.machine_snapshot() is final_machine
+                assert await _actual_paper_risk_events(active) == events
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_order_records.py:2332: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2259: in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:587: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:818: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:505: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:692: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:426: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:670: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:362: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:2727: in bootstrap
+    await _FUNDING["refresh"](
+src/trader/sys/service/paper_funding.py:631: in refresh
+    observed = await origin.client.fetch_usdm_funding_history_observed(
+src/trader/adapters/binance/market_client.py:693: in fetch_usdm_funding_history_observed
+    observed = await self._get_observed(USD_M_FUNDING_HISTORY, params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.market_client.BinanceMarketClient object at 0x7074a4a582b0>
+endpoint = ReadEndpoint(name='usdm_funding_history', path='/fapi/v1/fundingRate', host=<HostKind.FUTURES: 'FUTURES'>, signed=Fals...eight1; separate shared request quota is required.', evidence=<EvidenceTag.VERIFIED: 'V'>, weight_header_reliable=True)
+params = (('symbol', 'BTCUSDT'), ('limit', '2'))
+
+    async def _get_observed(
+        self, endpoint: ReadEndpoint, params: tuple[tuple[str, str], ...]
+    ) -> _ObservedJson:
+        """Map original pipeline failures without another request or interpretation."""
+        if not any(endpoint is row for row in MARKET_ENDPOINTS.values()):
+            raise self._fail(
+                MarketRestFault.REJECTED, "unlisted_endpoint", RULE_NOT_IN_TABLE
+            ) from None
+        symbol_given = any(name == SYMBOL_PARAM for name, _ in params)
+        try:
+            return await self._client.get_observed(endpoint, params)
+        except ExchangeReadError as error:
+>           raise self._translate(endpoint, error, symbol_given=symbol_given) from None
+E           trader_domain.market_ports.MarketRestError: usdm_funding_history: TIMEOUT (transport:after_write:deadline_expired)
+E           INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":2522915139,"events":[["DRAIN","START",123646438593408,838699],["BOOTSTRAP","START",123646438593408,1459499267],["FUNDING_REFRESH","START",123646438593408,1497763151],["OWNED_POINT","START",123646438593408,1498092289],["OWNED_POINT","RETURN",123646438593408,1499177016],["HISTORY_IO","START",123646438593408,1499483001],["FAKE_HISTORY_GATE","START",123645699536576,1504995140],["MARK_READ","START",123646438593408,2383448726],["MARK_READ","RETURN",123646438593408,2383472465],["FAKE_HISTORY_GATE","RETURN",123645699536576,2519906807]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+
+src/trader/adapters/binance/market_client.py:721: MarketRestError
+----------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42602)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 253, in serve
+    self._write(handler, reply, path=recorded.path, with_symbol="symbol" in recorded.query)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 313, in _write
+    handler.wfile.write(reply.body)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+_ test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7074a482ee00>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7074a4a58c30>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7074a4c2f550>
+
+    def test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       completed = asyncio.run(_actual_primary_scenario(initial_inputs, monkeypatch))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_native_paper_primary_observed.py:538: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:438: in _actual_primary_scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:587: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:818: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:505: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:692: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:426: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:670: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:362: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:2792: in bootstrap
+    await venue._genesis(PaperOperationClock(cut.utc_ns, cut.mono_ns))
+src/trader/adapters/paper/venue.py:337: in _genesis
+    saved = await self.store.commit(transition)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3501: in commit
+    await methods["after_full"](source, proposed)
+src/trader/sys/service/paper_financial_source.py:3368: in after_full
+    _FUNDING["validate"](origin.funding, prepared.cut, max_age_ns=origin.max_age_ns)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.paper_funding.NativePaperFunding object at 0x7074a4acb790>
+cut = NativePaperFundingCut(utc_ns=1794510930996565810, mono_ns=9118365524394, forecasts=(PaperFundingForecast(key=Instrumen...), last_rate=Decimal('-0.0002500'), utc_ns=1794510930996565810, source='BINANCE_USD_M_NATIVE_STREAM_AND_SETTLEMENT'),))
+max_age_ns = 4000000000
+
+    def validate(self, cut: NativePaperFundingCut, *, max_age_ns: int) -> None:
+        origin = _OWNER_ORIGIN(self)
+        age = _age(max_age_ns)
+        _pair_classes_current()
+        issued = _ISSUED.get(cut) if type(cut) is NativePaperFundingCut else None
+        if (
+            issued is None
+            or issued.origin is not origin
+            or cut.utc_ns != issued.point.utc_ns
+            or cut.mono_ns != issued.point.mono_ns
+            or type(cut.forecasts) is not tuple
+            or any(type(row) is not PaperFundingForecast for row in cut.forecasts)
+            or tuple(row.model_dump_json().encode("utf-8") for row in cut.forecasts)
+            != issued.forecasts
+            or type(issued.pairs) is not tuple
+            or any(type(pair) is not _PairSeal for pair in issued.pairs)
+            or tuple(pair.key for pair in issued.pairs) != origin.keys
+        ):
+            raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_CUT_REQUIRED")
+        current = _point(origin)
+        for key in origin.keys:
+            _selected_record_body(origin, key, current)
+        if not all(_history_current(origin, pair) for pair in issued.pairs):
+            raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+        # The original cut can be young while the settlement boundary has
+        # already passed. Check the pair at NOW too, without refreshing its
+        # original mark/history reception times or rewriting the issued cut.
+        for key in origin.keys:
+            _forecast(origin, key, current, age)
+        if (
+            not 0 <= current.mono_ns - cut.mono_ns <= age
+            or current.clock_snapshot != issued.point.clock_snapshot
+            or any(
+                _pair_material(origin, pair.key, current) != pair.material for pair in issued.pairs
+            )
+        ):
+>           raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT
+E           INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":8519747846,"events":[["DRAIN","START",123646438593408,60780313],["BOOTSTRAP","START",123646438593408,5225782289],["FUNDING_REFRESH","START",123646438593408,5380911348],["OWNED_POINT","START",123646438593408,5381234706],["OWNED_POINT","RETURN",123646438593408,5384828322],["HISTORY_IO","START",123646438593408,5385015230],["FAKE_HISTORY_GATE","START",123645700589248,5467395316],["MARK_READ","START",123646438593408,6012762919],["MARK_READ","RETURN",123646438593408,6012791478],["MARK_READ","START",123646438593408,6214129821],["MARK_READ","RETURN",123646438593408,6214257648],["DRAIN","RETURN",123646438593408,6214316120],["FAKE_HISTORY_GATE","RETURN",123645700589248,6214458268],["HISTORY_IO","RETURN",123646438593408,6243484591],["OWNED_POINT","START",123646438593408,6243797114],["OWNED_POINT","RETURN",123646438593408,6245058428],["FUNDING_REFRESH","RETURN",123646438593408,6245323626],["FUNDING_CAPTURE","START",123646438593408,6280228269],["OWNED_POINT","START",123646438593408,6299185006],["OWNED_POINT","RETURN",123646438593408,6300614758],["FUNDING_CAPTURE","RETURN",123646438593408,6302865276],["FUNDING_VALIDATE","START",123646438593408,6325760591],["OWNED_POINT","START",123646438593408,6335387383],["OWNED_POINT","RETURN",123646438593408,6336610372],["FUNDING_VALIDATE","RETURN",123646438593408,6339580349],["FUNDING_VALIDATE","START",123646438593408,6557282076],["OWNED_POINT","START",123646438593408,6558119210],["OWNED_POINT","RETURN",123646438593408,6559308815],["FUNDING_VALIDATE","RETURN",123646438593408,6562304609],["FUNDING_VALIDATE","START",123646438593408,7256393906],["OWNED_POINT","START",123646438593408,7257395295],["OWNED_POINT","RETURN",123646438593408,7258464825],["FUNDING_VALIDATE","RETURN",123646438593408,7261525397],["FUNDING_VALIDATE","START",123646438593408,7316326913],["OWNED_POINT","START",123646438593408,7316980992],["OWNED_POINT","RETURN",123646438593408,7326321474],["FUNDING_VALIDATE","RETURN",123646438593408,7329422588],["FUNDING_VALIDATE","START",123646224889536,7528385761],["OWNED_POINT","START",123646224889536,7529072035],["OWNED_POINT","RETURN",123646224889536,7531263572],["FUNDING_VALIDATE","RETURN",123646224889536,7546896922],["FUNDING_VALIDATE","START",123646438593408,8504686370],["OWNED_POINT","START",123646438593408,8505373580],["OWNED_POINT","RETURN",123646438593408,8506658690]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+
+src/trader/sys/service/paper_funding.py:729: PaperFundingUnavailableError
+_ test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7074a49777a0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7074a4d5deb0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7074a5102eb0>
+
+    def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:651: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:588: in _receiver_scenario
+    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_system_journal.py:515: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+active = _Active(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x7074ab6a5160>, owner...tems=()), cash_holds=()), configured=<trader.risk.paper_config.NativePaperConfigurationOwner object at 0x7074a5095220>)
+initial = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7074a49777a0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7074a4d5deb0>)
+observe_cost = True, observe_pages = False
+
+    @asynccontextmanager
+    async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composition and its ownership remain in one test helper.
+        active: read_cases._Active,
+        initial: InitialInputs,
+        *,
+        observe_cost: bool = True,
+        observe_pages: bool = False,
+    ) -> AsyncIterator[_ControlledManualChain]:
+        case = active.case
+        settings = case.runtime._settings
+        initial_snapshot = case.owner.read(RiskBook.PAPER)
+        assert initial_snapshot is not None
+        source2 = await case.owner.capture_source_async(initial_snapshot.stamp)
+        projection = native_paper_projection(source2)
+        assert all(
+            not account.positions and not account.working_entries for account in projection.accounts
+        )
+        assert case.owner.machine_snapshot().dispatches == ()
+        cycle = _ScriptedM78Cycle()
+        intent = cycle.parse(canonical_bytes(plain_object(on_book(entry_case(), RiskBook.PAPER)[0])))
+        assert intent.origin is IntentOrigin.MANUAL
+        cycle.begin()
+        db_ok, audit_ok = await _actual_scripted_health(active)
+        assert db_ok
+        assert audit_ok
+        case.peer_quiet[0] = False
+        case.peer_emitting[0] = True
+        http_owner = case.public_source._bundle._transport
+        assert type(http_owner) is Httpx2Transport
+        with (
+            _declared_history_peer(initial) as pages,
+            _declared_native_streams(active, initial),
+            _observe_original_http(
+                http_owner, observe_cost=observe_cost, observe_pages=observe_pages
+            ) as http_trace,
+        ):
+            async with case.wiring.paper_runtime(case.clock) as market:
+                source = market.hub._store._source_operations._sink
+                assert type(source) is original_market_source.BinanceMarketSource
+                assert source._controller is case.owner.market_source()
+                await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+                streams = initial[1]
+                prior_peers = tuple(
+                    peer
+                    for server in (streams.fstream, streams.dstream)
+                    if server is not None
+                    for peer in server.peers
+                )
+                await market.hub.start()
+                try:
+                    await case.clock.metered_rest.fetch_server_time()
+                    cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                    while market.hub.view.symbol(intent.symbol) is None:
+                        assert market.clock.monotonic_ns() < cutoff, (
+                            "actual native listing unavailable before watch admission"
+                        )
+                        await asyncio.sleep(0.002)
+                    watch_result = market.hub.watch((intent.symbol,))
+                    assert intent.symbol in (*watch_result.added, *watch_result.already)
+                    assert not watch_result.unknown
+                    assert not watch_result.not_trading
+                    assert not watch_result.over_limit
+                    while True:
+                        candles = market.hub.candles
+                        coverage = (
+                            None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
+                        )
+                        if (
+                            coverage is not None
+                            and coverage.count >= case.wiring.market_settings().history.min_days
+                            and not coverage.incomplete
+                            and market.hub.view.verdict(intent.symbol).gate_open
+                        ):
+                            break
+                        if market.clock.monotonic_ns() >= cutoff:
+                            verdict = market.hub.view.verdict(intent.symbol)
+                            quality_data: dict[str, object] = {"grade": "UNKNOWN"}
+                            try:
+                                paired_quality = market.hub._store._published_quality_values()
+                            except ValueError:
+                                paired_quality = None
+                            if paired_quality is not None:
+                                paired_symbols, paired_global = paired_quality
+                                evidence_keys = {
+                                    "age_ms",
+                                    "bad",
+                                    "counted",
+                                    "cover_age_ms",
+                                    "deadline_ms",
+                                    "deviation_cbps",
+                                    "excess_ms",
+                                    "frames",
+                                    "lag_p95_ms",
+                                    "lag_plus_uncertainty_ms",
+                                    "limit_ms",
+                                    "local_update_id",
+                                    "loop_p99_ms",
+                                    "minimum",
+                                    "mismatch_streak",
+                                    "proof_age_ms",
+                                    "proof_pending",
+                                    "rate_milli",
+                                    "reconnects",
+                                    "rest_update_id",
+                                    "resyncs",
+                                    "rtt_fapi_ms",
+                                    "rtt_dapi_ms",
+                                    "samples",
+                                    "scored",
+                                    "silence_ms",
+                                    "storm_n",
+                                    "verify_age_ms",
+                                    "waited_ms",
+                                }
+                                quality_supported = (
+                                    paired_symbols.get(intent.symbol) is verdict
+                                    and paired_global.as_of_mono_ns == verdict.as_of_mono_ns
+                                    and len(paired_global.inputs) == 6
+                                    and len(verdict.inputs) <= 6
+                                    and len(paired_global.reasons) <= 16
+                                    and len(paired_global.ntc_codes) <= 6
+                                    and all(
+                                        len(row.reasons) <= 16
+                                        and len(row.evidence) <= 16
+                                        and all(
+                                            type(name) is str
+                                            and name in evidence_keys
+                                            and type(number) is int
+                                            and -(1 << 63) <= number < (1 << 63)
+                                            for name, number in row.evidence
+                                        )
+                                        for row in (*paired_global.inputs, *verdict.inputs)
+                                    )
+                                )
+                                if quality_supported:
+                                    quality_data = {
+                                        "grade": "BOUNDED_SAME_PUBLISHED_PASS",
+                                        "same_stored_symbol": True,
+                                        "same_pass": True,
+                                        "global_state": paired_global.state.value,
+                                        "global_reasons": tuple(
+                                            reason.value for reason in paired_global.reasons
+                                        ),
+                                        "global_codes": tuple(
+                                            code.value for code in paired_global.ntc_codes
+                                        ),
+                                        "global_inputs": tuple(
+                                            (
+                                                row.kind.value,
+                                                row.state.value,
+                                                row.status.value,
+                                                tuple(reason.value for reason in row.reasons),
+                                                row.evidence,
+                                            )
+                                            for row in paired_global.inputs
+                                        ),
+                                        "symbol_inputs": tuple(
+                                            (
+                                                row.kind.value,
+                                                row.state.value,
+                                                row.status.value,
+                                                tuple(reason.value for reason in row.reasons),
+                                                row.evidence,
+                                            )
+                                            for row in verdict.inputs
+                                        ),
+                                    }
+                            diagnostics = market.hub.diagnostics()
+                            keeper = diagnostics.keeper
+                            frame_coverage = tuple(
+                                (
+                                    frame.value,
+                                    None
+                                    if candles is None
+                                    or (covered := candles.coverage(intent.symbol, frame)) is None
+                                    else (covered.count, covered.incomplete, len(covered.gaps)),
+                                )
+                                for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+                            )
+                            books = tuple(
+                                (
+                                    book.state.value,
+                                    book.last_update_id,
+                                    book.buffered_events,
+                                    book.building,
+                                )
+                                for book in diagnostics.books
+                                if book.symbol == intent.symbol
+                            )
+                            peers = tuple(
+                                peer
+                                for server in (streams.fstream, streams.dstream)
+                                if server is not None
+                                for peer in server.peers
+                                if peer not in prior_peers
+                            )
+                            subscribed = {
+                                name: sum(
+                                    name in json.loads(message).get("params", ())
+                                    for peer in peers[:8]
+                                    for message in peer.received[:100]
+                                    if isinstance(message, str)
+                                    and json.loads(message).get("method") == "SUBSCRIBE"
+                                )
+                                for name in ("btcusdt@depth@100ms", "btcusdt@kline_1m")
+                            }
+                            faults = tuple(sorted(diagnostics.sync.snapshot_faults.items()))
+                            page_counts = tuple(
+                                (frame.value, sum(page[0] == frame.value for page in pages))
+                                for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4, Timeframe.D1)
+                            )
+                            http_owner = case.public_source._bundle._transport
+                            http_fields = object.__getattribute__(http_owner, "__dict__")
+                            in_flight = http_fields.get("_in_flight")
+                            holders = http_fields.get("_holders")
+                            http_state = (
+                                type(http_owner).__name__,
+                                in_flight if type(in_flight) is int else None,
+                                len(holders) if type(holders) is set else None,
+                            )
+>                           pytest.fail(
+                                "actual native history/quality unavailable; "
+                                f"coverage_count={None if coverage is None else coverage.count}; "
+                                "coverage_incomplete="
+                                f"{None if coverage is None else coverage.incomplete}; "
+                                f"coverage_gaps={None if coverage is None else len(coverage.gaps)}; "
+                                f"required_days={case.wiring.market_settings().history.min_days}; "
+                                f"http_pages={len(pages)}; state={verdict.state.value}; "
+                                f"HANDLER_GENERATED={tuple(pages[:32])}; "
+                                f"HANDLER_GENERATED_overflow={len(pages) > 32}; "
+                                f"watch_added={len(watch_result.added)}; "
+                                f"watch_already={len(watch_result.already)}; "
+                                f"watch_unknown={len(watch_result.unknown)}; "
+                                f"watch_not_trading={len(watch_result.not_trading)}; "
+                                f"watch_over_limit={len(watch_result.over_limit)}; "
+                                f"watched_count={len(market.hub.watched)}; "
+                                f"reasons={tuple(reason.value for reason in verdict.reasons)}; "
+                                f"codes={tuple(code.value for code in verdict.ntc_codes)}; "
+                                f"paired_quality={json.dumps(quality_data)}; "
+                                "boot_started="
+                                f"{None if keeper is None else keeper.bootstraps_started}; "
+                                "boot_complete="
+                                f"{None if keeper is None else keeper.bootstraps_complete}; "
+                                "boot_partial="
+                                f"{None if keeper is None else keeper.bootstraps_partial}; "
+                                f"boot_pages={None if keeper is None else keeper.bootstrap_pages}; "
+                                f"clock_unusable={None if keeper is None else keeper.clock_unusable}; "
+                                f"plan_refused={None if keeper is None else keeper.plan_refused}; "
+                                f"keeper_crashes={None if keeper is None else keeper.crashes}"
+                                f"; critical={frame_coverage}; books={books[:8]}; "
+                                f"books_overflow={len(books) > 8}; subscribed={subscribed}; "
+                                f"snapshots_requested={diagnostics.sync.snapshots_requested}; "
+                                f"snapshots_loaded={diagnostics.sync.snapshots_loaded}; "
+                                f"snapshots_failed={diagnostics.sync.snapshots_failed}; "
+                                f"snapshot_faults={faults}; history_pages={page_counts}; "
+                                f"http_peers={(initial[0].futures.origin, initial[0].coin_m.origin)}; "
+                                f"http_owner_inflight_holders={http_state}; "
+                                f"original_http_trace={json.dumps(http_trace.data())}; "
+                                f"peer_ports={tuple(p.connection.local_address for p in peers[:8])}; "
+                                f"peer_overflow={len(peers) > 8}; "
+                                f"control_overflow={any(len(p.received) > 100 for p in peers[:8])}"
+                            )
+E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=4; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794481020000, 1794510900000), ('3m', 1794421080000, 1794510720000), ('5m', 1794361200000, 1794510600000), ('4h', 1787313600000, 1794484800000)); HANDLER_GENERATED_overflow=False; watch_added=1; watch_already=0; watch_unknown=0; watch_not_trading=0; watch_over_limit=0; watched_count=1; reasons=('MD-30.BOOK_SYNCING', 'MD-13.CANDLES_MISSING', 'MD-01.CONNECTION_SILENT', 'MD-10.DEPENDENCY_DISCONNECTED'); codes=('NTC.STALE_MARKET_DATA', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY'); paired_quality={"grade": "BOUNDED_SAME_PUBLISHED_PASS", "same_stored_symbol": true, "same_pass": true, "global_state": "NO_TRADE", "global_reasons": ["MD-08.LOOP_LAG_FAIL", "MD-52.BREADTH_FEED_FAULT", "MD-05.LAG_ABOVE_WARN"], "global_codes": ["NTC.STALE_MARKET_DATA", "NTC.ABNORMAL_LATENCY"], "global_inputs": [["LATENCY", "LAGGING", "WARN", ["MD-05.LAG_ABOVE_WARN"], [["samples", 271], ["lag_p95_ms", 2578], ["excess_ms", 541], ["lag_plus_uncertainty_ms", 2586]]], ["REST_RTT", "FRESH", "PASS", [], [["rtt_fapi_ms", 351]]], ["LOOP_LAG", "STALE", "FAIL", ["MD-08.LOOP_LAG_FAIL"], [["samples", 20], ["loop_p99_ms", 2624]]], ["RECONNECTS", "FRESH", "PASS", [], [["reconnects", 0], ["storm_n", 5]]], ["RESUME", "FRESH", "PASS", [], []], ["BREADTH", "STALE", "FAIL", ["MD-52.BREADTH_FEED_FAULT"], [["scored", 61], ["counted", 61], ["bad", 61]]]], "symbol_inputs": [["CONNECTION", "DISCONNECTED", "FAIL", ["MD-01.CONNECTION_SILENT"], [["silence_ms", 4371], ["limit_ms", 3000]]], ["MARK", "FRESH", "PASS", [], [["age_ms", 233], ["limit_ms", 4000]]], ["BOOK_TOP", "DISCONNECTED", "FAIL", ["MD-10.DEPENDENCY_DISCONNECTED"], []], ["PRICE", "FRESH", "PASS", [], [["deviation_cbps", 75]]], ["BOOK", "UNKNOWN", "UNKNOWN", ["MD-30.BOOK_SYNCING"], [["resyncs", 0], ["mismatch_streak", 0]]], ["CANDLES", "UNKNOWN", "UNKNOWN", ["MD-13.CANDLES_MISSING"], [["frames", 3]]]]}; boot_started=1; boot_complete=0; boot_partial=0; boot_pages=0; clock_unusable=0; plan_refused=0; keeper_crashes=0; critical=(('15m', (0, False, 0)), ('1h', (0, False, 0)), ('4h', (0, False, 0))); books=(('BUFFERING', None, 95, True),); books_overflow=False; subscribed={'btcusdt@depth@100ms': 1, 'btcusdt@kline_1m': 1}; snapshots_requested=2; snapshots_loaded=0; snapshots_failed=2; snapshot_faults=(('TIMEOUT', 2),); history_pages=(('15m', 0), ('1h', 0), ('4h', 1), ('1d', 0)); http_peers=('http://127.0.0.1:33305', 'http://127.0.0.1:43391'); http_owner_inflight_holders=('Httpx2Transport', 2, 0); original_http_trace={"events": [[1, "GUARDED", "START", 14065566], [1, "EXCHANGE", "START", 14156509], [1, "SEND_ON", "START", 14447896], [1, "COLLECT", "START", 58838439], [1, "COLLECT", "RETURN", 71160831], [1, "SEND_ON", "RETURN", 71175068], [1, "EXCHANGE", "RETURN", 71261179], [1, "GUARDED", "RETURN", 71303761], [2, "GUARDED", "START", 136092511], [2, "EXCHANGE", "START", 136144976], [2, "SEND_ON", "START", 136348109], [3, "GUARDED", "START", 139280796], [3, "EXCHANGE", "START", 139329182], [3, "SEND_ON", "START", 139512834], [1, "GUARDED", "START", 154678570], [1, "EXCHANGE", "START", 154763078], [1, "SEND_ON", "START", 154968804], [4, "GUARDED", "START", 157481189], [4, "EXCHANGE", "START", 157525684], [4, "SEND_ON", "START", 157692398], [2, "COLLECT", "START", 227692625], [3, "COLLECT", "START", 229892483], [2, "COLLECT", "RETURN", 232623120], [2, "SEND_ON", "RETURN", 232638930], [2, "EXCHANGE", "RETURN", 233017391], [2, "GUARDED", "RETURN", 233055236], [2, "GUARDED", "START", 336975602], [2, "EXCHANGE", "START", 337029134], [2, "SEND_ON", "START", 337192159], [3, "COLLECT", "RETURN", 338644143], [3, "SEND_ON", "RETURN", 338659604], [3, "EXCHANGE", "RETURN", 338748834], [3, "GUARDED", "RETURN", 338786981], [1, "COLLECT", "START", 503511185], [4, "COLLECT", "START", 504357367], [1, "COLLECT", "RETURN", 505169388], [1, "SEND_ON", "RETURN", 505178677], [1, "EXCHANGE", "RETURN", 505275447], [1, "GUARDED", "RETURN", 505309752], [4, "COLLECT", "RETURN", 507630485], [4, "SEND_ON", "RETURN", 507642082], [4, "EXCHANGE", "RETURN", 507743693], [4, "GUARDED", "RETURN", 507778093], [2, "COLLECT", "START", 1126663661], [2, "COLLECT", "RETURN", 1128272362], [2, "SEND_ON", "RETURN", 1128288944], [2, "EXCHANGE", "RETURN", 1128526687], [2, "GUARDED", "RETURN", 1128577249], [5, "GUARDED", "START", 1233132203], [5, "EXCHANGE", "START", 1233175060], [5, "SEND_ON", "START", 1233354321], [6, "GUARDED", "START", 1428047813], [6, "EXCHANGE", "START", 1428098560], [6, "SEND_ON", "START", 1428329914], [7, "GUARDED", "START", 1429973889], [7, "EXCHANGE", "START", 1430015275], [7, "SEND_ON", "START", 1430172278], [8, "GUARDED", "START", 1431831349], [8, "EXCHANGE", "START", 1431877161], [8, "SEND_ON", "START", 1432915714], [9, "GUARDED", "START", 1436788986], [5, "COLLECT", "START", 1768852224], [6, "COLLECT", "START", 1778490419], [7, "COLLECT", "START", 1779979165], [5, "COLLECT", "RETURN", 1781015813], [5, "SEND_ON", "RETURN", 1781031231], [5, "EXCHANGE", "RETURN", 1781221287], [5, "GUARDED", "RETURN", 1781284287], [5, "GUARDED", "START", 1908125175], [6, "COLLECT", "RETURN", 1909372539], [6, "SEND_ON", "RETURN", 1909388656], [6, "EXCHANGE", "RETURN", 1909495586], [6, "GUARDED", "RETURN", 1909552066], [6, "GUARDED", "START", 2246912700], [7, "COLLECT", "RETURN", 2248047490], [7, "SEND_ON", "RETURN", 2248065356], [7, "EXCHANGE", "RETURN", 2249704013], [7, "GUARDED", "RETURN", 2249876027], [7, "GUARDED", "START", 2567788657], [8, "COLLECT", "START", 2569365527], [9, "EXCHANGE", "START", 2570231094], [9, "SEND_ON", "START", 2570418413], [5, "EXCHANGE", "START", 2571194800], [5, "SEND_ON", "START", 2571321288], [6, "EXCHANGE", "START", 2571811884], [6, "SEND_ON", "START", 2571921891], [8, "COLLECT", "RETURN", 2572795064], [8, "SEND_ON", "RETURN", 2572808745], [8, "EXCHANGE", "RETURN", 2574929260], [8, "GUARDED", "RETURN", 2574992909], [8, "GUARDED", "START", 2932158458], [7, "EXCHANGE", "START", 3206735339], [7, "SEND_ON", "START", 3206946119], [10, "GUARDED", "START", 4239575690], [11, "GUARDED", "START", 7022071057], [9, "FAULT", "START", 7023377939], [9, "FAULT", "RETURN", 7023499547], [5, "FAULT", "START", 7024097088], [5, "FAULT", "RETURN", 7024167154], [6, "FAULT", "START", 7025561549], [6, "FAULT", "RETURN", 7025741119], [7, "FAULT", "START", 7028192091], [7, "FAULT", "RETURN", 7028291759], [8, "EXCHANGE", "START", 8110514991], [8, "SEND_ON", "START", 8110999028], [10, "EXCHANGE", "START", 8112306183], [10, "SEND_ON", "START", 8112531772], [11, "EXCHANGE", "START", 8113172336], [11, "SEND_ON", "START", 8113287021], [9, "GUARDED", "START", 10124106281], [9, "EXCHANGE", "START", 10124164920], [9, "SEND_ON", "START", 10124360054], [6, "GUARDED", "START", 10126237851], [7, "GUARDED", "START", 10127156849], [8, "FAULT", "START", 11160679998], [8, "FAULT", "RETURN", 11160842044], [10, "FAULT", "START", 11161330536], [10, "FAULT", "RETURN", 11161377309], [10, "GUARDED", "START", 11162040999], [11, "FAULT", "START", 11165460158], [11, "FAULT", "RETURN", 11165551980], [11, "GUARDED", "START", 11166857624], [6, "EXCHANGE", "START", 12523604283], [6, "SEND_ON", "START", 12523815365], [7, "EXCHANGE", "START", 12524605765], [7, "SEND_ON", "START", 12524746244], [10, "EXCHANGE", "START", 12525304977], [10, "SEND_ON", "START", 12525405936]], "faults": [[9, "CONNECT", "TIMEOUT", "deadline_expired", 7023499547], [5, "CONNECT", "TIMEOUT", "deadline_expired", 7024167154], [6, "CONNECT", "TIMEOUT", "deadline_expired", 7025741119], [7, "CONNECT", "TIMEOUT", "deadline_expired", 7028291759], [8, "CONNECT", "TIMEOUT", "deadline_expired", 11160842044], [10, "CONNECT", "TIMEOUT", "deadline_expired", 11161377309], [11, "CONNECT", "TIMEOUT", "deadline_expired", 11165551980], [9, "CONNECT", "TIMEOUT", "deadline_expired", 13657376785], [6, "CONNECT", "TIMEOUT", "deadline_expired", 16256824803], [7, "CONNECT", "TIMEOUT", "deadline_expired", 16257394589], [10, "CONNECT", "TIMEOUT", "deadline_expired", 16265148248], [11, "CONNECT", "TIMEOUT", "deadline_expired", 18269709304], [8, "CONNECT", "TIMEOUT", "deadline_expired", 22447460896], [12, "CONNECT", "TIMEOUT", "deadline_expired", 22448229459], [13, "CONNECT", "TIMEOUT", "deadline_expired", 22448824173], [11, "CONNECT", "TIMEOUT", "deadline_expired", 22450079075]], "overflow": true, "in_flight_at_entry": 0, "max_concurrent": 4, "cost_observer_enabled": true, "cost_measurement": "INCLUSIVE_PREFIX_OVERHEAD_UNQUALIFIED", "cost_count_total_max_ns": {"COST_TYPED_COPY": [5372, 12004315269, 190569592], "COST_RISK_PUBLISH": [5306, 13317646009, 190740219], "COST_QUALITY_PASS": [27, 6994141170, 718822327]}, "cost_open": [], "cost_overlap": false, "monitoring_masks": {"global_before": 0, "local_before": [["GUARDED", 0], ["EXCHANGE", 0], ["SEND_ON", 0], ["COLLECT", 0], ["FAULT", 0], ["COST_QUALITY_PASS", 0], ["COST_RISK_PUBLISH", 0], ["COST_TYPED_COPY", 0]], "global_active": 0, "local_active": [["GUARDED", 5], ["EXCHANGE", 5], ["SEND_ON", 5], ["COLLECT", 5], ["FAULT", 5], ["COST_QUALITY_PASS", 5], ["COST_RISK_PUBLISH", 5], ["COST_TYPED_COPY", 5]], "expected": {"GUARDED": 5, "EXCHANGE": 5, "SEND_ON": 5, "COLLECT": 5, "FAULT": 5, "COST_QUALITY_PASS": 5, "COST_RISK_PUBLISH": 5, "COST_TYPED_COPY": 5}, "qualified": true}, "page_observation": {"enabled": false, "grade": "UNMEASURED", "overflow": false, "unsupported_or_ambiguous": false, "rows": null, "shared_mask_open_at_snapshot": false}}; peer_ports=(('127.0.0.1', 37577), ('127.0.0.1', 37577)); peer_overflow=False; control_overflow=False
+
+tests/unit/service/test_native_paper_order_records.py:1899: Failed
+----------------------------- Captured stderr call -----------------------------
+  + Exception Group Traceback (most recent call last):
+Thread 0x00007074667fc6c0 [Thread-246 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x0000707466ffd6c0 [Thread-245 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x0000707467fff6c0 [Thread-244 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x0000707480bfa6c0 [Thread-242 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007074677fe6c0 [Thread-241 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007074837ff6c0 [Thread-240 (pro] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Current thread 0x00007074a0cfe6c0 [Thread-229] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074818fb6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074820fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a14ff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a1d006c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a25016c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a35036c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a2d026c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074a3d046c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007074ae0cd380 [python] (most recent call first):
+  File "/work/src/trader_domain/market_quality.py", line 471 in <genexpr>
+  File "/work/src/trader_domain/market_quality.py", line 471 in _ordered_codes
+  File "/work/src/trader_domain/market_quality.py", line 2352 in _finish_symbol
+  File "/work/src/trader_domain/market_quality.py", line 2419 in aggregate_symbol
+  File "/work/src/trader_domain/quality_publication.py", line 403 in __post_init__
+  File "<string>", line 6 in __init__
+  File "/work/src/trader_domain/quality_publication.py", line 417 in copy_quality_pass
+  File "/work/src/trader/marketdata/state.py", line 272 in publish
+  File "/work/src/trader/marketdata/publisher.py", line 465 in run_pass
+  File "/work/src/trader/marketdata/session.py", line 823 in _run_publisher
+  File "/work/src/trader/marketdata/session.py", line 1311 in job
+  File "/work/src/trader/marketdata/session.py", line 454 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 651 in test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+ERROR tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires
+FAILED tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+============== 4 failed, 2 passed, 2 errors in 244.35s (0:04:04) ===============
+  |   File "<frozen runpy>", line 203, in _run_module_as_main
+  |   File "<frozen runpy>", line 88, in _run_code
+  |   File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9, in <module>
+  |     raise SystemExit(_console_main())
+  |                      ~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253, in _console_main
+  |     code = _main(prog=_get_prog_name(sys.argv))
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229, in _main
+  |     ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+  |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377, in pytest_cmdline_main
+  |     return wrap_session(config, _main)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 372, in wrap_session
+  |     config._ensure_unconfigure()
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1212, in _ensure_unconfigure
+  |     self.hook.pytest_unconfigure(config=self)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 173, in pytest_unconfigure
+  |     collect_unraisable(config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (24 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=59>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=51>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=50>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=59, family=2, type=1, proto=6, laddr=('127.0.0.1', 47664), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=59, family=2, type=1, proto=6, laddr=('127.0.0.1', 47664), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 5 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=51, family=2, type=1, proto=6, laddr=('127.0.0.1', 47654), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=51, family=2, type=1, proto=6, laddr=('127.0.0.1', 47654), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 6 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=50, family=2, type=1, proto=6, laddr=('127.0.0.1', 47652), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=50, family=2, type=1, proto=6, laddr=('127.0.0.1', 47652), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 7 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=47>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 8 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=43>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 9 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=41>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 10 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=40>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- 11 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=47, family=2, type=1, proto=6, laddr=('127.0.0.1', 54404), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=47, family=2, type=1, proto=6, laddr=('127.0.0.1', 54404), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 12 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=43, family=2, type=1, proto=6, laddr=('127.0.0.1', 54392), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=43, family=2, type=1, proto=6, laddr=('127.0.0.1', 54392), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 13 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=41, family=2, type=1, proto=6, laddr=('127.0.0.1', 54384), raddr=('127.0.0.1', 33305)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=41, family=2, type=1, proto=6, laddr=('127.0.0.1', 54384), raddr=('127.0.0.1', 33305)>: None
+    | 
+    +---------------- 14 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=40, family=2, type=1, proto=6, laddr=('127.0.0.1', 35542), raddr=('127.0.0.1', 43391)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=40, family=2, type=1, proto=6, laddr=('127.0.0.1', 35542), raddr=('127.0.0.1', 43391)>: None
+    | 
+    +---------------- 15 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=37>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x7074acc628d0>: None
+    | 
+    +---------------- ... ----------------
+    | and 9 more exceptions
+    +------------------------------------
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T19:07:19.526001+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 281024, "steps": {"snapshot": {"exit": 0, "seconds": 323.7, "tail": "{\"files\": 2570, \"directories\": 203, \"skipped\": 0}", "files": 2570, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 7.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 252.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 2, "failed": 4, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "be635edd9db72f71de8bbb36bd0e5b1f000848378582de184db9329c39fa97f0", "lines": ["E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=True; coverage_gaps=0; required_days=30; http_pages=4; state=UNKNOWN; HANDLER_GENERATED=(('3m', 1794420900000, 1794510540000), ('1m', 1794480900000, 1794510780000), ('30m', 1793611800000, 1794508200000), ('1h', 1792713600000, 1794506400000)); HANDLER_GENERATED_overflow=False; watch_"]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "failed", "fingerprint": "c1edb078782d0552fce95382dec1baf5111aa71383b29630acb3a7ecb7b51c30", "lines": ["E           trader_domain.market_ports.MarketRestError: usdm_funding_history: TIMEOUT (transport:after_write:deadline_expired)", "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":2522915139,\"events\":[[\"DRAIN\",\"START\",123646438593408,838699],[\"BOOTSTRAP\",\"START\",123646438593408,1459499267],[\"FUNDING_REFRESH\",\"START\",123646438593408,1497763151],[\"OWNED_POINT\",\"START\",123646438593408,1498092289],[\"OWNED_POINT\",\"RETURN\",123646438593408,1499177016],[\"HISTORY_IO\""]}, {"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires", "kind": "error", "fingerprint": "e3649b58e2e57118dcdeec7385e7f3d26609d2c4aabaa4310e2e793d33eb2fad", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (6 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"<string>\", line N, in <lambda>", "    | ResourceWarning: unclosed <socket.socket fd=43, family=2, type=1, proto=6, laddr=('127.0.0.1', 56656), raddr=('127.0.0.1', 40489)>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=43, family=2, type=1, proto=6, laddr=('127.0.0.1', 56656), raddr=('127.0.0.1', 40489)>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"<string>\", line N, in <lambda>", "    | ResourceWarning: unclosed <socket.socket fd=42, family=2, type=1, proto=6, laddr=('127.0.0.1', 42980), raddr=('127.0.0.1', 41067)>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=42, family=2, type=1, proto=6, laddr=('127.0.0.1', 42980), raddr=('127.0.0.1', 41067)>: None", "    |", "    +---------------- 3 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=43>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None", "    |", "    +---------------- 4 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"]}, {"id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt", "kind": "failed", "fingerprint": "a45c8f8d7352df54a474e5bd094c5efa5856824f87ab910cafaa5e5a71baa3fd", "lines": ["E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_CUT_NO_LONGER_CURRENT", "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":8519747846,\"events\":[[\"DRAIN\",\"START\",123646438593408,60780313],[\"BOOTSTRAP\",\"START\",123646438593408,5225782289],[\"FUNDING_REFRESH\",\"START\",123646438593408,5380911348],[\"OWNED_POINT\",\"START\",123646438593408,5381234706],[\"OWNED_POINT\",\"RETURN\",123646438593408,5384828322],[\"HISTORY_I"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified", "kind": "failed", "fingerprint": "437ee2820e0c8dbfa5df1ee4acb6572ae3e0a6cafc86c6b8624a8eef2b23e45e", "lines": ["E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=False; coverage_gaps=0; required_days=30; http_pages=4; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794481020000, 1794510900000), ('3m', 1794421080000, 1794510720000), ('5m', 1794361200000, 1794510600000), ('4h', 1787313600000, 1794484800000)); HANDLER_GENERATED_overflow=False; watch_"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified", "kind": "error", "fingerprint": "7a2febdd4f48fc026bf95b02e33c7359c3bf5ea6e2ed16780d213a1bc01bc269", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (14 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_domain/quality_publication.py\", line N, in __post_init__", "    |     keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]", "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed <socket.socket fd=50, family=2, type=1, proto=6, laddr=('127.0.0.1', 39520), raddr=('127.0.0.1', 33305)>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=50, family=2, type=1, proto=6, laddr=('127.0.0.1', 39520), raddr=('127.0.0.1', 33305)>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=50 read=idle write=<idle, bufsize=0>>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None", "    |", "    +---------------- 3 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=48 read=idle write=<idle, bufsize=0>>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None", "    |", "    +---------------- 4 ----------------"]}], "skips": {}, "skip_ids": {}}}}}

@@ -13,7 +13,13 @@ for f in README.md LANES_STATE.md LANES_STATE.json; do add "$OUT/$f" "lanes-reco
 for f in "$OUT"/results/*.json; do add "$f" "lanes-record/results/$(basename "$f")"; done
 for f in "$OUT"/wip/*/*; do [ -f "$f" ] && add "$f" "lanes-record/wip/$(basename "$(dirname "$f")")/$(basename "$f")"; done
 add "$OUT/last_refresh.txt" "lanes-record/last_refresh.txt" 2>/dev/null || true
-for f in DESIGN_WORKFLOW_RESULT.json ROOT_MESSAGES_NOTES.md; do [ -f "$P5/$f" ] && add "$P5/$f" "lanes-record/p5-primary-receiver/$f"; done
+# SAVE-EVERY-LETTER-20261113: the whole PRIMARY folder (designs, Root decisions, run logs), the handover file, the notes,
+# Claude's own receipts and the session workflow scripts; nothing here holds a secret.
+while IFS= read -r f; do add "$f" "lanes-record/p5-primary-receiver/${f#$P5/}"; done < <(find "$P5" -type f)
+for f in HANDOVER_TO_CODEX.md COORDINATOR_NOTES.md; do [ -f "$OUT/$f" ] && add "$OUT/$f" "lanes-record/$f"; done
+for f in .cache/integration/receipts/DIAG-*.json .cache/integration/receipts/PRE-prim-*.json; do [ -f "$f" ] && add "$f" "lanes-record/receipts/$(basename "$f")"; done
+for f in _wf/claude-85437152/lanes-20261112/session-workflow-scripts/*.js; do [ -f "$f" ] && add "$f" "lanes-record/session-workflow-scripts/$(basename "$f")"; done
+[ -f .cache/p8-cli-artifacts/PROVENANCE.json ] && add .cache/p8-cli-artifacts/PROVENANCE.json "lanes-record/p8-cli-artifacts/PROVENANCE.json"
 for f in _wf/claude-85437152/lanes-20261112/*.sh _wf/claude-85437152/lanes-20261112/*.py _wf/claude-85437152/lanes-20261112/*.json _wf/claude-85437152/lanes-20261112/*.txt _wf/claude-85437152/lanes-20261112/*.js; do [ -f "$f" ] && add "$f" "lanes-record/tools/$(basename "$f")"; done
 tree=$(git write-tree)
 unset GIT_INDEX_FILE

@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-nohc-79c-synthetic-a",
+ "label": "DIAG-NOHC79C-ALL62-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-NOHC79C-ALL62-A",
+  "--",
+  "tests/unit/deploy/test_si9b_no_healthcheck.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T16:55:17Z",
+  "head": "79c78ac1a3c67187a3f61581831f5912e3eb77a7",
+  "tree": "bb11e62ac9bd151f780350a3b354bb00682ea3f2",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "27ff921b1087026b7dda713baf29be3a8b008fa2a3d11ced6089b279bbb8a352"
+ },
+ "after": {
+  "utc": "2026-11-12T16:58:02Z",
+  "head": "79c78ac1a3c67187a3f61581831f5912e3eb77a7",
+  "tree": "bb11e62ac9bd151f780350a3b354bb00682ea3f2",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "27ff921b1087026b7dda713baf29be3a8b008fa2a3d11ced6089b279bbb8a352"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-NOHC79C-ALL62-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

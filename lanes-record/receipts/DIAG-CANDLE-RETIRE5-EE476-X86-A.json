@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-candle-retire5-ee476-x86",
+ "label": "DIAG-CANDLE-RETIRE5-EE476-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CANDLE-RETIRE5-EE476-X86-A",
+  "--",
+  "tests/unit/marketdata/test_candle_keeper.py::test_shutdown_retrieves_original_bootstrap_failure_even_if_already_done",
+  "tests/unit/marketdata/test_candle_keeper.py::test_shutdown_retains_original_read_until_abandoned_despite_repeated_owner_cancel",
+  "tests/unit/marketdata/test_candle_keeper.py::test_read_completion_observes_an_escaped_owned_fault_once_before_discard",
+  "tests/unit/marketdata/test_candle_keeper.py::test_shutdown_keeps_a_completed_original_bootstrap_report_and_store_completion"
+ ],
+ "before": {
+  "utc": "2026-11-12T12:51:44Z",
+  "head": "ee476df3dccf1de40f54be79b3706c92d424965c",
+  "tree": "80a44768db94d55f4fa7738d37df177accee85f7",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "b258e1c3db91fc11ddc8cbff3083bb90ea708bfba5dfeb17e6cfc76aada19a1b"
+ },
+ "after": {
+  "utc": "2026-11-12T12:54:06Z",
+  "head": "ee476df3dccf1de40f54be79b3706c92d424965c",
+  "tree": "80a44768db94d55f4fa7738d37df177accee85f7",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "b258e1c3db91fc11ddc8cbff3083bb90ea708bfba5dfeb17e6cfc76aada19a1b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-CANDLE-RETIRE5-EE476-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

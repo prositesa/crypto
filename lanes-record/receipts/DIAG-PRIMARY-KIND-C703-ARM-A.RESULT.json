@@ -1,0 +1,92 @@
+{
+ "started_utc": "2026-11-09T21:56:30.570410+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 253408,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2555 files and 0 other entries; the pack has 2555 files",
+   "files": 2555,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-A": {
+   "exit": 0,
+   "tail": "unpacked 2555 files and 0 other entries; the pack has 2555 files",
+   "files": 2555,
+   "skipped": 0
+  },
+  "install-A": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 49.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+      "kind": "failed",
+      "fingerprint": "3c7a2e200614498a54a8de53d1dc8c737b2fb28b743ed0d0bdc99f86b4b86675",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: usdm_funding_history: TIMEOUT (transport:after_write:deadline_expired)",
+       "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5510019248,\"events\":[[\"DRAIN\",\"START\",281474842444992,615596],[\"BOOTSTRAP\",\"START\",281474842444992,4452137309],[\"FUNDING_REFRESH\",\"START\",281474842444992,4501277551],[\"OWNED_POINT\",\"START\",281474842444992,4501594936],[\"OWNED_POINT\",\"RETURN\",281474842444992,4503023339],[\"HISTORY_IO\""
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "/data/test-runs/DIAG-PRIMARY-KIND-C703-ARM-A-20261109T215626Z",
+  "stale_lock": "",
+  "swept": [],
+  "host": "root@172.31.0.3",
+  "removed": true
+ },
+ "label": "DIAG-PRIMARY-KIND-C703-ARM-A",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "A",
+  "args": [
+   "-x",
+   "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt"
+  ],
+  "floor": 1
+ },
+ "pack": {
+  "files": 2555,
+  "directories": 203,
+  "skipped": 0,
+  "refused": {
+   "secret name": 1
+  }
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "new pytest failed in leg A: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt"
+ ]
+}

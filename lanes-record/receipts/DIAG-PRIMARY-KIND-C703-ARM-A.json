@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-typed-kind-c703-arm",
+ "label": "DIAG-PRIMARY-KIND-C703-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PRIMARY-KIND-C703-ARM-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt"
+ ],
+ "before": {
+  "utc": "2026-11-09T21:55:30Z",
+  "head": "c703634508100bdc561b731f61eb8008d4e42030",
+  "tree": "88ab24837b98ae0128e86193b486d8c62af99278",
+  "status_porcelain": [],
+  "tracked_files": 2556,
+  "tracked_index_sha256": "7bc1ce66ec4d7bf8b96ddf589de0305d7719c7640e424b5142c3559d4d33336f"
+ },
+ "after": {
+  "utc": "2026-11-09T21:57:26Z",
+  "head": "c703634508100bdc561b731f61eb8008d4e42030",
+  "tree": "88ab24837b98ae0128e86193b486d8c62af99278",
+  "status_porcelain": [],
+  "tracked_files": 2556,
+  "tracked_index_sha256": "7bc1ce66ec4d7bf8b96ddf589de0305d7719c7640e424b5142c3559d4d33336f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "RED DIAG-PRIMARY-KIND-C703-ARM-A: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/DIAG-PRIMARY-KIND-C703-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

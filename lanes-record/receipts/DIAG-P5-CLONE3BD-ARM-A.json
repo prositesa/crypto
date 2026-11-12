@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-clone3bd-arm",
+ "label": "DIAG-P5-CLONE3BD-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-CLONE3BD-ARM-A",
+  "--",
+  "tests/unit/risk/test_market_source_quality_copy.py"
+ ],
+ "before": {
+  "utc": "2026-11-10T21:41:20Z",
+  "head": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "tree": "d5a4f2903d5c8601ffecc3aab1d2b592637ea556",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "fa7e9463031f4e12b5a8994942a1aa85c4a60bfa4a4e9498e6f0e2014ac1316e"
+ },
+ "after": {
+  "utc": "2026-11-10T21:43:08Z",
+  "head": "3bd64d42e0147cd92269b4f8872df09995c22b68",
+  "tree": "d5a4f2903d5c8601ffecc3aab1d2b592637ea556",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "fa7e9463031f4e12b5a8994942a1aa85c4a60bfa4a4e9498e6f0e2014ac1316e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-CLONE3BD-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 126}; .cache/linux-gate/DIAG-P5-CLONE3BD-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

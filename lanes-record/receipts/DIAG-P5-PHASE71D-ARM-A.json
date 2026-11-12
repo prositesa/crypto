@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-phase71d-arm",
+ "label": "DIAG-P5-PHASE71D-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-PHASE71D-ARM-A",
+  "--",
+  "tests/unit/risk/test_market_source_quality_copy.py::test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution"
+ ],
+ "before": {
+  "utc": "2026-11-10T21:02:00Z",
+  "head": "71d38b496e9c40eaf6ee121247aee7cf42b95872",
+  "tree": "0d5ac0d4e8b3ae27f1601e0b19c1ef7347bb60bf",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "ca55d193857cde302e079ac5dd5c5aa5adfd446ed759c1fa6d73ab9e111f1469"
+ },
+ "after": {
+  "utc": "2026-11-10T21:02:27Z",
+  "head": "71d38b496e9c40eaf6ee121247aee7cf42b95872",
+  "tree": "0d5ac0d4e8b3ae27f1601e0b19c1ef7347bb60bf",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "ca55d193857cde302e079ac5dd5c5aa5adfd446ed759c1fa6d73ab9e111f1469"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-PHASE71D-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 2}; .cache/linux-gate/DIAG-P5-PHASE71D-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

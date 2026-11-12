@@ -1,0 +1,63 @@
+{
+ "started_utc": "2026-11-10T01:55:38.651927+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 227240,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2562 files and 0 other entries; the pack has 2562 files",
+   "files": 2562,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-A": {
+   "exit": 0,
+   "tail": "unpacked 2562 files and 0 other entries; the pack has 2562 files",
+   "files": 2562,
+   "skipped": 0
+  },
+  "install-A": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 52.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "kind": "failed",
+      "fingerprint": "9c6905c9da508af95ef67208263658fbc066eb135fe4602d8d31ca5737c0c409",
+      "lines": [
+       "E       asyncio.exceptions.CancelledError",
+       "E                       AssertionError: DEFAULT_PAPER_RETIREMENT_OBSERVATION {\"disposal_ready\": false, \"paper_close\": \"SUCCEEDED\", \"paper_public_read\": \"SUCCEEDED\", \"paper_startup\": \"CANCELLED\", \"profile_release_ready\": false, \"read_release_ready\": false, \"reaping\": \"CANCELLED\", \"service_original\": true, \"stream_release_ready\": false, \"workers_retired\": false}"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "DIAG-DEFAULT4-AF50E073-ARM-A-20261110T015533Z",
+  "stale_lock": "",
+  "swept": []
+ }
+}

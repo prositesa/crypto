@@ -1,0 +1,97 @@
+{
+ "started_utc": "2026-11-09T16:29:10.308977+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 241452,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2548 files and 0 other entries; the pack has 2548 files",
+   "files": 2548,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-A": {
+   "exit": 0,
+   "tail": "unpacked 2548 files and 0 other entries; the pack has 2548 files",
+   "files": 2548,
+   "skipped": 0
+  },
+  "install-A": {
+   "exit": 0,
+   "seconds": 5.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 88.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+      "kind": "failed",
+      "fingerprint": "fb35eeab6c70795a84f305054f2ced8af8d260fe161238b0535b61249811bbc0",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: server_time: TIMEOUT (transport:connect:deadline_expired)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "/data/test-runs/DIAG-SYSTEM-9A-T3-ARM-A-20261109T162905Z",
+  "stale_lock": "",
+  "swept": [],
+  "host": "root@172.31.0.5",
+  "removed": true
+ },
+ "label": "DIAG-SYSTEM-9A-T3-ARM-A",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "A",
+  "args": [
+   "-x",
+   "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once"
+  ],
+  "floor": 1
+ },
+ "target": {
+  "name": "test3",
+  "hostname": "trader-test3",
+  "host": "root@172.31.0.5",
+  "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+ },
+ "pack": {
+  "files": 2548,
+  "directories": 203,
+  "skipped": 0,
+  "refused": {
+   "secret name": 1
+  }
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "new pytest failed in leg A: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once"
+ ]
+}

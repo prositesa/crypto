@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-lock3a8-arm",
+ "label": "DIAG-P6-LOCK3A8-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-LOCK3A8-ARM-A",
+  "--",
+  "tests/unit/scaffold/test_sync_state.py::test_lock_budget_refuses_invalid_wait_before_filesystem_or_timer",
+  "tests/unit/scaffold/test_sync_state.py::test_windows_liveness_probe_timeout_is_explicit_and_unknown_is_alive",
+  "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_expiring_during_probe_never_steals_or_retries",
+  "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_expiring_before_probe_starts_no_liveness_call",
+  "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_wakes_poll_and_never_starts_another_attempt",
+  "tests/unit/scaffold/test_sync_state.py::test_elapsed_lock_budget_retires_its_real_timer_on_every_outcome",
+  "tests/unit/scaffold/test_sync_state.py::test_zero_lock_budget_keeps_original_immediate_and_stale_semantics",
+  "tests/unit/scaffold/test_sync_state.py::test_zero_lock_budget_without_contention_has_no_timer_or_probe"
+ ],
+ "before": {
+  "utc": "2026-11-11T00:31:44Z",
+  "head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+  "tree": "93a63c712f55d710f829d1b08dd789bc25c95dd4",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "448be4954f418d9fda029c46300a072f33acee6a31669869f666ebfbd068a9b9"
+ },
+ "after": {
+  "utc": "2026-11-11T00:32:00Z",
+  "head": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+  "tree": "93a63c712f55d710f829d1b08dd789bc25c95dd4",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "448be4954f418d9fda029c46300a072f33acee6a31669869f666ebfbd068a9b9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-LOCK3A8-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 20}; .cache/linux-gate/DIAG-P6-LOCK3A8-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

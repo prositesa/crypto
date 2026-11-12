@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-page-receipts-3de-pg",
+ "label": "DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt"
+ ],
+ "before": {
+  "utc": "2026-11-10T08:23:36Z",
+  "head": "3deba0214e92b2cba11dc0805018d035a3f847c5",
+  "tree": "8e448dd96142040965ea0ef7a645bbd84596339f",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "b61bda62a4291fa660b76181c741be4d0bdf6acff7ba80da19e338b46aa84726"
+ },
+ "after": {
+  "utc": "2026-11-10T08:25:34Z",
+  "head": "3deba0214e92b2cba11dc0805018d035a3f847c5",
+  "tree": "8e448dd96142040965ea0ef7a645bbd84596339f",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "b61bda62a4291fa660b76181c741be4d0bdf6acff7ba80da19e338b46aa84726"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "  - new pytest failed in leg A: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "RED DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-PAGE-RECEIPT1-3DEBA021-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,126 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -vv tests/unit/service/test_native_paper_fresh_bootstrap.py tests/unit/service/test_native_paper_order_records.py tests/unit/service/test_native_paper_primary_observed.py tests/unit/service/test_native_paper_system_journal.py tests/unit/service/test_paper_configuration.py tests/unit/service/test_paper_runtime.py tests/unit/store/test_e4_paper.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 122 items
+
+tests/unit/service/test_native_paper_fresh_bootstrap.py::test_actual_retained_once_open_rejects_unissued_source_and_creates_no_gr1 PASSED [  0%]
+tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool GENESIS-LEAF-DIAGNOSTIC {"aggregate_cap": 256, "aggregates": [{"inclusive_ns": 21358105, "leaf": "FINANCIAL_CODEC", "maximum_ns": 13833059, "phase": "after-cut", "returned": 2, "role": "worker", "started": 2, "thread_id": 133416758527680}, {"inclusive_ns": 350918181, "leaf": "DERIVE_FINANCIAL", "maximum_ns": 176949995, "phase": "after-cut", "returned": 2, "role": "worker", "started": 2, "thread_id": 133416775313088}, {"inclusive_ns": 1845954941, "leaf": "FINANCIAL_CODEC", "maximum_ns": 97075173, "phase": "after-cut", "returned": 69, "role": "worker", "started": 69, "thread_id": 133416775313088}, {"inclusive_ns": 267329682, "leaf": "POLICY_HASH", "maximum_ns": 38672055, "phase": "after-cut", "returned": 17, "role": "worker", "started": 17, "thread_id": 133416775313088}, {"inclusive_ns": 177115909, "leaf": "PROPOSE", "maximum_ns": 177115909, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 133416775313088}, {"inclusive_ns": 345472, "leaf": "PUBLISH_ECONOMIC", "maximum_ns": 345472, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 133416775313088}, {"inclusive_ns": 54606992, "leaf": "PUBLISH_FINANCIAL", "maximum_ns": 54606992, "phase": "after-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 133416775313088}, {"inclusive_ns": 15054482, "leaf": "TRANSITION_DECODE", "maximum_ns": 6708786, "phase": "after-cut", "returned": 3, "role": "worker", "started": 3, "thread_id": 133416775313088}, {"inclusive_ns": 53509169, "leaf": "TRANSITION_ENCODE", "maximum_ns": 9449729, "phase": "after-cut", "returned": 10, "role": "worker", "started": 10, "thread_id": 133416775313088}, {"inclusive_ns": 286606, "leaf": "STORE_GENERATION", "maximum_ns": 107621, "phase": "after-cut", "returned": 3, "role": "worker", "started": 3, "thread_id": 133416783705792}, {"inclusive_ns": 329608012, "leaf": "FINANCIAL_CODEC", "maximum_ns": 16579053, "phase": "after-cut", "returned": 35, "role": "loop", "started": 35, "thread_id": 133417327567744}, {"inclusive_ns": 3075201, "leaf": "TRANSITION_DECODE", "maximum_ns": 3075201, "phase": "after-cut", "returned": 1, "role": "loop", "started": 1, "thread_id": 133417327567744}, {"inclusive_ns": 25543039, "leaf": "TRANSITION_ENCODE", "maximum_ns": 10733808, "phase": "after-cut", "returned": 3, "role": "loop", "started": 3, "thread_id": 133417327567744}, {"inclusive_ns": 32223, "leaf": "STORE_GENERATION", "maximum_ns": 32223, "phase": "before-cut", "returned": 1, "role": "worker", "started": 1, "thread_id": 133416783705792}, {"inclusive_ns": 35273629, "leaf": "FINANCIAL_CODEC", "maximum_ns": 13541709, "phase": "before-cut", "returned": 6, "role": "loop", "started": 6, "thread_id": 133417327567744}, {"inclusive_ns": 10019324, "leaf": "FINANCIAL_CODEC", "maximum_ns": 5299694, "phase": "pre-bootstrap", "returned": 2, "role": "worker", "started": 2, "thread_id": 133416758527680}, {"inclusive_ns": 17097478, "leaf": "FINANCIAL_CODEC", "maximum_ns": 10120028, "phase": "pre-bootstrap", "returned": 2, "role": "worker", "started": 2, "thread_id": 133416775313088}, {"inclusive_ns": 239766, "leaf": "STORE_GENERATION", "maximum_ns": 95994, "phase": "pre-bootstrap", "returned": 3, "role": "worker", "started": 3, "thread_id": 133416783705792}], "grade": "BOUNDED_LEAF_DIAGNOSTIC_ONLY", "observer_overhead": "fixed-code callbacks and clock reads; inclusive nested times must not be summed", "open_calls": 0, "original_code_sha256": {"DERIVE_FINANCIAL": "54b156a7dd420479e99f5d107bfc487b28ade2243a7dbc2e74c13e366d92d9fc", "FINANCIAL_CODEC": "2777ece695119191f83e1ffe7a26aa998c2fbe06d85d30f93a63379c3095dbc7", "POLICY_HASH": "cb6bd9bd4e86ae65040a6cabfdfcc1fb76b54f3cc82b1cb2c5dc1ce20b76e067", "PROPOSE": "590ff057d9747e908e9f431e1039fbb006111243d8bdfdaff17d593c4ad8abca", "PUBLISH_ECONOMIC": "453d05cdcc09e2835f7ea490ec5eae0c96087fae73e8153e64d8a84d023ab261", "PUBLISH_FINANCIAL": "794d0a33e331536569e7b68d98d304afd2e59be0d3620e6ff07099d3a31f6e79", "STORE_GENERATION": "d5998801a4a6213a6d3b5418582e10ac11eacdb49240d87b2c9c459bfa45a431", "TRANSITION_DECODE": "0c1e67d6b0e027bf79e083254b7bb729d2b61e4867a0304cf63575c657d2530e", "TRANSITION_ENCODE": "fcb455dfd49a7b7742efe7b5eb33eb35f22223de5314265da54bc353402fe690"}, "stack_cap": 16}
+GENESIS-STAGE-DIAGNOSTIC {"cap": 256, "clock_origin_mono_ns": 7782030489011, "events": [{"elapsed_ns": 1255457, "event": "start", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 1306938119, "event": "start", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 1313970799, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1323229964, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 1323301785, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1324042228, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1324886984, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1325251623, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 1325273662, "event": "start", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 1328271869, "event": "start", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 1719232871, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1719296367, "event": "return", "received_mono_ns": 7783309232102, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1919698569, "event": "start", "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1919759181, "event": "return", "received_mono_ns": 7783309232102, "role": "other-loop-task", "stage": "MARK_READ"}, {"elapsed_ns": 1919856763, "event": "return", "role": "other-loop-task", "stage": "DRAIN"}, {"elapsed_ns": 1920103667, "event": "return", "role": "worker", "stage": "DATA_HTTP_GATE"}, {"elapsed_ns": 1926677817, "event": "return", "role": "bootstrap-task", "stage": "REFRESH"}, {"elapsed_ns": 1947987956, "event": "start", "role": "bootstrap-task", "stage": "CAPTURE"}, {"cut_mono_ns": 7783979630505, "cut_utc_ns": 1794509596738488007, "elapsed_ns": 1952278354, "event": "return", "role": "bootstrap-task", "stage": "CAPTURE"}, {"elapsed_ns": 1971796575, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1976449615, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 1980029946, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1981648266, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 1997269785, "event": "start", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 1997428705, "event": "start", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 2043834068, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2045079986, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2045753642, "event": "return", "role": "bootstrap-task", "stage": "LATEST"}, {"elapsed_ns": 2049016496, "event": "start", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 2068560102, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2073412336, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2073436346, "event": "return", "role": "bootstrap-task", "stage": "ENROLL"}, {"elapsed_ns": 2073451894, "event": "start", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 2088065048, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2095556234, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2126248713, "event": "start", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 2182306628, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 2422635690, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 2422653651, "event": "start", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 2432705297, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2458583881, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2459473612, "event": "return", "role": "bootstrap-task", "stage": "HISTORY"}, {"elapsed_ns": 2480086847, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2488505769, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2489829557, "event": "return", "role": "bootstrap-task", "stage": "PREPARE_COMMIT"}, {"elapsed_ns": 2489853440, "event": "start", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 2518753770, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2521907469, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2545373801, "event": "return", "role": "bootstrap-task", "stage": "FINANCIAL_CAPTURE"}, {"elapsed_ns": 2585506967, "event": "start", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 2614507667, "event": "start", "role": "worker", "stage": "VALIDATE"}, {"elapsed_ns": 2621940843, "event": "return", "role": "worker", "stage": "VALIDATE"}, {"elapsed_ns": 2621964592, "event": "return", "role": "worker", "stage": "BEFORE_FULL"}, {"elapsed_ns": 2622058732, "event": "start", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 2622071478, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2623182486, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 2869244465, "event": "return", "role": "worker", "stage": "COMMIT_PENDING"}, {"elapsed_ns": 2888311509, "event": "start", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 2897358345, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 2956502211, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 2956522637, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2960934240, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 2960955944, "event": "return", "role": "bootstrap-task", "stage": "AFTER_FULL"}, {"elapsed_ns": 2961093238, "event": "return", "role": "bootstrap-task", "stage": "COMMIT"}, {"elapsed_ns": 2961137153, "event": "start", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 3005086038, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3015862251, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3027019251, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3028137609, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3063817825, "event": "return", "role": "bootstrap-task", "stage": "INSTALL"}, {"elapsed_ns": 3063930655, "event": "return", "role": "bootstrap-task", "stage": "GENESIS"}, {"elapsed_ns": 3084703747, "event": "start", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 3109207418, "event": "return", "role": "bootstrap-task", "stage": "CORE_GENERATION"}, {"elapsed_ns": 3109226048, "event": "start", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 3114177884, "event": "return", "role": "bootstrap-task", "stage": "VALIDATE"}, {"elapsed_ns": 3114216018, "event": "return", "role": "bootstrap-task", "stage": "BOOTSTRAP"}, {"elapsed_ns": 3115332979, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3116614471, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 3978547647, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 4904235380, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 5167508687, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 5189035073, "event": "return", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 6034272872, "event": "start", "role": "worker", "stage": "SYNC"}, {"elapsed_ns": 6052881532, "event": "return", "role": "worker", "stage": "SYNC"}], "grade": "BOUNDED_TIMING_DIAGNOSTIC_ONLY", "observer_end_elapsed_ns": 6491458070, "observer_overhead": "fixed-code callbacks and clock reads; inclusive diagnostic, not unprofiled performance", "original_code_sha256": {"AFTER_FULL": "a086417a037161a9e6e72daf707fe65b6171ebf2e4db0dacd1502f3d8c058495", "BEFORE_FULL": "c74907fd79dc85bd0f5265302b6e7863e1efe6afa3c749d19bb8eb3fc50b2b6e", "BOOTSTRAP": "d4586546f88a92c727d4df36132be7f2a5076e49d11c66366d63d739ad2e7b65", "CAPTURE": "f161d3af1c8856caaa721550d106cacb333cf5d719f748f1615431877708d34f", "COMMIT": "05c0dc5553cc2c49b677adb22dae41f48c3f251befc60b371eb659876db221fb", "COMMIT_PENDING": "c9a95332f3ea4199d38a8d45c6066b0c96a18e7d1352d0660519e652f8bb2369", "CORE_GENERATION": "0b8daaa11b1ff7dc1afd425d412d24fd8255c091e661d8966059e916e7e5a8c2", "DATA_HTTP_GATE": "76e7732448e581a457b3f2b88dded891c61767e04dad607a34271bdd88bd2a94", "DRAIN": "f3a8d8ea6d89ff5094e05e16698cc9c98a6af699c464352cb550d06c26d5ccad", "ENROLL": "c2b4704b99b82ffc6185ff80fd12f7ea87f300e7c429fc2d2eebb5441653ea9f", "FINANCIAL_CAPTURE": "ff2aa00b251c040e18ba71626bcd7df661fe43bbd5c66afbd3418ff42c6fa83c", "GENESIS": "ccedbe313153cefdbd3ae02a7103b01ade6809059f3aef7add2458f8f9191d51", "HISTORY": "7e34d40dcbbf3f79f41e54176b5af048f12e3fbcb0a77c78c3ecc913aee44b47", "INSTALL": "ca7f55c2920b4bc32fece6e0a37a5370e710d4c92a7727402af57d03d3fac529", "LATEST": "8a7d77e9b5a777e97dedc81958f0c15a5a1586311e1702cc09176e6b5f146fd8", "MARK_READ": "16b68d882fd953b0054f64ffe4fe82a8c2e0ea9740b5f02f097017376e0180d1", "PREPARE_COMMIT": "d1d4047c4cf7d1a91a584a7f8830a2646e63a678dc19ac1311e565341eb93756", "REFRESH": "75ceddb145d5c007910e228cbab0b4ec599d82095d649b0d341abefab7e43507", "SYNC": "96b6cb6dcc2b49df5b8c582280188d14292a930787d71458c13e7d75d17391a1", "VALIDATE": "fe44326164189ffd8337442d5d19585a5e59c55ee7b99963d97c1030659dc88b"}, "probe_changes_schedule": false}
+PASSED [  1%]
+tests/unit/service/test_native_paper_order_records.py::test_original_restore_and_retained_read_install_the_complete_machine PASSED [  2%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_runtime_cannot_substitute_an_unissued_admission PASSED [  3%]
+tests/unit/service/test_native_paper_order_records.py::test_unissued_actor_refuses_before_donated_record_access[claim_sent_async] PASSED [  4%]
+tests/unit/service/test_native_paper_order_records.py::test_unissued_actor_refuses_before_donated_record_access[never_sent] PASSED [  4%]
+tests/unit/service/test_native_paper_order_records.py::test_unissued_actor_refuses_before_donated_record_access[commit_async] PASSED [  5%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_repository_rejects_an_unissued_journal_before_capture_getters PASSED [  6%]
+tests/unit/service/test_native_paper_order_records.py::test_original_repository_guard_refuses_descriptor_before_getter_and_restores PASSED [  7%]
+tests/unit/service/test_native_paper_order_records.py::test_an_exact_capsule_copy_is_not_a_completed_concrete_issuer PASSED [  8%]
+tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health PASSED [  9%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_native_financial_root_cannot_supply_legacy_virtual_stage_a_keys PASSED [  9%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation FAILED [ 10%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation ERROR [ 10%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires FAILED [ 11%]
+tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires ERROR [ 11%]
+tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt FAILED [ 12%]
+tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt ERROR [ 12%]
+tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion] FAILED [ 13%]
+tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryReception] PASSED [ 13%]
+tests/unit/service/test_native_paper_primary_observed.py::test_real_source_primary_holder_definition_refuses_before_donor[property-_PrimaryProgress-window] Timeout (0:02:00)!
+Thread 0x00007957837fe6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000795783fff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079579ab0c6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007957993096c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000795799b0a6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000795798b086c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007957a46aa380 [python] (most recent call first):
+  File "<string>", line 9 in __repr__
+  File "/usr/local/lib/python3.14/reprlib.py", line 21 in wrapper
+  File "<string>", line 9 in __repr__
+  File "/usr/local/lib/python3.14/reprlib.py", line 21 in wrapper
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_io/saferepr.py", line 74 in repr_instance
+  File "/usr/local/lib/python3.14/reprlib.py", line 91 in repr1
+  File "/usr/local/lib/python3.14/reprlib.py", line 71 in repr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_io/saferepr.py", line 63 in repr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_io/saferepr.py", line 136 in saferepr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 926 in repr_args
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 1091 in repr_traceback_entry
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 1150 in repr_traceback
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 1224 in repr_excinfo
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/_code/code.py", line 774 in getrepr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/nodes.py", line 448 in _repr_failure_py
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1749 in repr_failure
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/reports.py", line 263 in _format_failed_longrepr
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/reports.py", line 438 in from_item_and_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 385 in pytest_runtest_makereport
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 254 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T18:45:36.362869+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 4203976, "steps": {"snapshot": {"exit": 0, "seconds": 416.7, "tail": "{\"files\": 2567, \"directories\": 203, \"skipped\": 0}", "files": 2567, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 8.7, "tail": ""}, "pytest-A": {"exit": -9, "seconds": 746.1, "tail": "no report was written", "report": null}}}

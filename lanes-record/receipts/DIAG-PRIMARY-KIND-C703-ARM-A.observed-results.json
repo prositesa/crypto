@@ -1,0 +1,32 @@
+{
+ "label": "DIAG-PRIMARY-KIND-C703-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "3c7a2e200614498a54a8de53d1dc8c737b2fb28b743ed0d0bdc99f86b4b86675",
+   "lines": [
+    "E           trader_domain.market_ports.MarketRestError: usdm_funding_history: TIMEOUT (transport:after_write:deadline_expired)",
+    "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5510019248,\"events\":[[\"DRAIN\",\"START\",281474842444992,615596],[\"BOOTSTRAP\",\"START\",281474842444992,4452137309],[\"FUNDING_REFRESH\",\"START\",281474842444992,4501277551],[\"OWNED_POINT\",\"START\",281474842444992,4501594936],[\"OWNED_POINT\",\"RETURN\",281474842444992,4503023339],[\"HISTORY_IO\""
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {}
+ },
+ "skip_ids": {
+  "A": {}
+ },
+ "step_exits": {
+  "install-A": 0,
+  "pytest-A": 1,
+  "router:snapshot": 0,
+  "tree-A": 0,
+  "venv": 0
+ }
+}

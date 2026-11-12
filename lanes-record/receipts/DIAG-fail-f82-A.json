@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-f82",
+ "label": "DIAG-fail-f82-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-fail-f82-A",
+  "--",
+  "-vv",
+  "tests/unit/service/test_native_paper_order_records.py::test_controlled_script_lifecycle_uses_actual_committed_store_health",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion]"
+ ],
+ "before": {
+  "utc": "2026-11-12T19:06:58Z",
+  "head": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "tree": "13c78db2172e59ae374528766d83cf32097344f4",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "3d6fb943046455d338df2755133b7bb1c2fd69a0b86526914b0e1983b127af90"
+ },
+ "after": {
+  "utc": "2026-11-12T19:17:36Z",
+  "head": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "tree": "13c78db2172e59ae374528766d83cf32097344f4",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "3d6fb943046455d338df2755133b7bb1c2fd69a0b86526914b0e1983b127af90"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - error: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - error: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "  - error: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "  - failed: tests/unit/service/test_native_paper_primary_observed.py::test_real_source_refuses_unissued_primary_holder_before_fields[_PrimaryCompletion]",
+  "RED DIAG-fail-f82-A: pytest-A: 8 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

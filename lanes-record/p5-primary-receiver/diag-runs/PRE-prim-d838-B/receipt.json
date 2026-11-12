@@ -1,0 +1,64 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-d838",
+ "label": "PRE-prim-d838-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-prim-d838-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/risk/test_paper_native_issuer.py",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+  "tests/unit/service/test_native_paper_order_records.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "tests/unit/service/test_native_paper_primary_observed.py",
+  "tests/unit/service/test_native_paper_system_journal.py",
+  "tests/unit/service/test_paper_configuration.py",
+  "tests/unit/service/test_paper_runtime.py",
+  "tests/unit/store/test_e4_paper.py",
+  "tests/unit/store/test_paper_primary_effect_completion.py"
+ ],
+ "before": {
+  "utc": "2026-11-12T16:59:04Z",
+  "head": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+  "tree": "53fa92d1495b4ef7a9952d148c0a2f556907760d",
+  "status_porcelain": [],
+  "tracked_files": 2569,
+  "tracked_index_sha256": "dd388b776d57bd7acf1b2a0eb317ec09132a3ead01e4731747262599cb00fba4"
+ },
+ "after": {
+  "utc": "2026-11-12T18:19:07Z",
+  "head": "d838e68d2d20deb3f8c6f948b30187b76b93663c",
+  "tree": "53fa92d1495b4ef7a9952d148c0a2f556907760d",
+  "status_porcelain": [],
+  "tracked_files": 2569,
+  "tracked_index_sha256": "dd388b776d57bd7acf1b2a0eb317ec09132a3ead01e4731747262599cb00fba4"
+ },
+ "scope": {
+  "base": "f82a4948613e0dcaa63019f430eda318c7499290",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/unit/risk/test_paper_native_issuer.py",
+   "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+   "tests/unit/service/test_native_paper_order_records.py",
+   "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "tests/unit/service/test_native_paper_primary_observed.py",
+   "tests/unit/service/test_native_paper_system_journal.py",
+   "tests/unit/service/test_paper_configuration.py",
+   "tests/unit/service/test_paper_runtime.py",
+   "tests/unit/store/test_e4_paper.py",
+   "tests/unit/store/test_paper_primary_effect_completion.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit -9",
+  "  - step pytest-B wrote no pytest report (exit -9): its tests were not judged",
+  "RED PRE-prim-d838-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

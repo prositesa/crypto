@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-http-handoff-d10-x86",
+ "label": "DIAG-HTTP-HANDOFF-D10-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HTTP-HANDOFF-D10-X86-A",
+  "--",
+  "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion"
+ ],
+ "before": {
+  "utc": "2026-11-10T15:27:23Z",
+  "head": "d10b8e7d8e875a4595f99452d46fbf20db7c4c5a",
+  "tree": "6db1fa81e11263be16fda25b85236d247b7d74d4",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "6930bf474756438ff8e6b618061572fecb206b60c1d8e4e8cc8519401b9ca25f"
+ },
+ "after": {
+  "utc": "2026-11-10T15:28:48Z",
+  "head": "d10b8e7d8e875a4595f99452d46fbf20db7c4c5a",
+  "tree": "6db1fa81e11263be16fda25b85236d247b7d74d4",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "6930bf474756438ff8e6b618061572fecb206b60c1d8e4e8cc8519401b9ca25f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HTTP-HANDOFF-D10-X86-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

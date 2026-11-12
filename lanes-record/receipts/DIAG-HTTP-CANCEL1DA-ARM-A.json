@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-http-cancel1da-arm",
+ "label": "DIAG-HTTP-CANCEL1DA-ARM-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HTTP-CANCEL1DA-ARM-A",
+  "--",
+  "tests/contract/transport/test_lifecycle.py::test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup"
+ ],
+ "before": {
+  "utc": "2026-11-10T16:53:09Z",
+  "head": "1da2f0f73b8049d90664081e0c9d2e3d2bee1af1",
+  "tree": "800c9077d30bc1f0a0488afdf876bfac21aa6153",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "57ae36f3e91c017541de8ff5f2566ecc816ba7d593601da1aabe4f71ed8fa907"
+ },
+ "after": {
+  "utc": "2026-11-10T16:53:56Z",
+  "head": "1da2f0f73b8049d90664081e0c9d2e3d2bee1af1",
+  "tree": "800c9077d30bc1f0a0488afdf876bfac21aa6153",
+  "status_porcelain": [],
+  "tracked_files": 2564,
+  "tracked_index_sha256": "57ae36f3e91c017541de8ff5f2566ecc816ba7d593601da1aabe4f71ed8fa907"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HTTP-CANCEL1DA-ARM-A: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/DIAG-HTTP-CANCEL1DA-ARM-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

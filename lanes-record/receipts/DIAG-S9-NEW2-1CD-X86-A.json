@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s9-new2-1cd-x86",
+ "label": "DIAG-S9-NEW2-1CD-X86-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S9-NEW2-1CD-X86-A",
+  "--",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_cancelled_operating_census_keeps_original_writer_and_locks_until_return",
+  "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph"
+ ],
+ "before": {
+  "utc": "2026-11-12T10:58:45Z",
+  "head": "1cd8ba237acdd12d6e01161c46ec956bde490765",
+  "tree": "b5d7a73529e7a246865b39898f02ba2ed89e8a9d",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "494bd68b0fd4e5156669f98c60c44ab63ae2651b3ffa7d6bd5f22db447386866"
+ },
+ "after": {
+  "utc": "2026-11-12T11:06:13Z",
+  "head": "1cd8ba237acdd12d6e01161c46ec956bde490765",
+  "tree": "b5d7a73529e7a246865b39898f02ba2ed89e8a9d",
+  "status_porcelain": [],
+  "tracked_files": 2566,
+  "tracked_index_sha256": "494bd68b0fd4e5156669f98c60c44ab63ae2651b3ffa7d6bd5f22db447386866"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "RED DIAG-S9-NEW2-1CD-X86-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

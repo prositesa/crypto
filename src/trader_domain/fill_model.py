@@ -258,10 +258,20 @@ class Fill:
     """M_arr: the venue level before costs (bar open, print, limit or stop level)."""
     source_event_ref: str
     low_liquidity: bool
+    order_kind: OrderKind
+    """The order leg of this fill: one outcome can hold a maker take-profit and a stop."""
+    liquidity: Liquidity
+    """Maker or taker of this fill, which drives its fee downstream."""
 
 
 @dataclass(frozen=True, slots=True)
 class ProfileOutcome:
+    """One profile's outcome; order_kind and liquidity name the leg that ended it.
+
+    Each Fill carries its own leg: a partial take-profit followed by a stop holds a MAKER
+    TAKE_PROFIT fill and a TAKER STOP_MARKET fill under one STOP_MARKET outcome.
+    """
+
     profile: Profile
     order_kind: OrderKind
     liquidity: Liquidity
@@ -292,11 +302,11 @@ class FillResult:
     def outcome(self, profile: Profile) -> ProfileOutcome:
         return self.base if profile is Profile.BASE else self.stress
 
-    def fill_path(self, profile: Profile) -> str:
-        outcome = self.outcome(profile)
+    def fill_path(self, profile: Profile, index: int) -> str:
+        """Provenance of one fill: its own order leg and liquidity, not the outcome's."""
+        fill = self.outcome(profile).fills[index]
         return (
-            f"FM2/{self.tier.value}/{outcome.order_kind.value}/{profile.value}"
-            f"/{outcome.liquidity.value}"
+            f"FM2/{self.tier.value}/{fill.order_kind.value}/{profile.value}/{fill.liquidity.value}"
         )
 
 
@@ -465,6 +475,8 @@ def marketable_entry_t0(
             reference_price=level,
             source_event_ref=_bar_ref(found),
             low_liquidity=low,
+            order_kind=slot.kind,
+            liquidity=slot.liquidity,
         )
         outcomes[profile] = slot.outcome("FILLED", (fill,))
     return FillResult(
@@ -561,6 +573,8 @@ def marketable_entry_t1(
             reference_price=level,
             source_event_ref=f"agg:{hit.key.symbol}:{hit.trade_id}",
             low_liquidity=low,
+            order_kind=slot.kind,
+            liquidity=slot.liquidity,
         )
         outcomes[profile] = slot.outcome("FILLED", (fill,))
     symbol = stream[0].key.symbol if stream else (bars[0].symbol if bars else "")
@@ -577,6 +591,7 @@ def marketable_entry_t1(
 
 @dataclass(frozen=True, slots=True)
 class _RuleA:
+    kind: OrderKind
     side: Side
     limit: Decimal
     tick: Decimal
@@ -605,6 +620,8 @@ class _RuleA:
             reference_price=self.limit,
             source_event_ref=_bar_ref(bar),
             low_liquidity=False,
+            order_kind=self.kind,
+            liquidity=Liquidity.MAKER,
         )
 
 
@@ -704,6 +721,7 @@ def resting_limit_t0(
             bars,
             listing,
             _RuleA(
+                kind,
                 order.side,
                 order.limit_price,
                 order.tick_size,
@@ -809,7 +827,13 @@ class _StopRun:
         return None
 
     def taker_fill(
-        self, bar: CandleData, level: Decimal, multiplier: int, match_ns: int, quantity: Decimal
+        self,
+        kind: OrderKind,
+        bar: CandleData,
+        level: Decimal,
+        multiplier: int,
+        match_ns: int,
+        quantity: Decimal,
     ) -> Fill:
         low = _low_liquidity(quantity, level, bar, self.policy.max_participation)
         return Fill(
@@ -819,6 +843,8 @@ class _StopRun:
             reference_price=level,
             source_event_ref=_bar_ref(bar),
             low_liquidity=low,
+            order_kind=kind,
+            liquidity=Liquidity.TAKER,
         )
 
 
@@ -841,7 +867,9 @@ def _rejected_stop(run: _StopRun, profile: Profile, active: int, base: _Exit | N
     if base is not None and base.level is not None:
         level = _worse(run.protection.exit_side(), level, base.level)
     multiplier = 2 if profile is Profile.STRESS else 1
-    fill = run.taker_fill(bar, level, multiplier, _bar_ns(bar)[0], run.protection.quantity)
+    fill = run.taker_fill(
+        slot.kind, bar, level, multiplier, _bar_ns(bar)[0], run.protection.quantity
+    )
     return _Exit(slot.outcome("FILLED", (fill,), "STOP_WOULD_TRIGGER", STOP_WOULD_TRIGGER), level)
 
 
@@ -891,6 +919,7 @@ def _stop_profile(run: _StopRun, profile: Profile, base: _Exit | None) -> _Exit:
     rule = None
     if protection.take_profit is not None:
         rule = _RuleA(
+            OrderKind.TAKE_PROFIT,
             protection.exit_side(),
             protection.take_profit,
             protection.tick_size,
@@ -912,7 +941,9 @@ def _stop_profile(run: _StopRun, profile: Profile, base: _Exit | None) -> _Exit:
             fill_bar = run.contract[live]
             match_ns = max(_bar_ns(fill_bar)[0], active) + budget.algo_ns
             multiplier = 2 if profile is Profile.STRESS else 1
-            fills.append(run.taker_fill(fill_bar, level, multiplier, match_ns, remaining))
+            fills.append(
+                run.taker_fill(stop_slot.kind, fill_bar, level, multiplier, match_ns, remaining)
+            )
             return _Exit(stop_slot.outcome("FILLED", tuple(fills), "STOP"), level)
         fill = None if rule is None else rule.fill(bar, remaining, active)
         if fill is not None:
@@ -1003,6 +1034,6 @@ def fill_audit_record(
         match_ns=fill.match_ns,
         price=fill.price,
         quantity=fill.quantity,
-        fill_path=result.fill_path(profile),
+        fill_path=result.fill_path(profile, index),
         source_event_ref=fill.source_event_ref,
     )

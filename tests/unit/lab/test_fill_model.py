@@ -351,6 +351,55 @@ def test_take_profit_is_rule_a_maker_at_the_limit_and_a_touch_never_fills() -> N
     assert result.stress.fills[0].source_event_ref == f"bar:TRADE:1m:BTCUSDT:{3 * MIN_MS}"
 
 
+def test_partial_take_profit_then_stop_audits_each_fill_with_its_own_leg() -> None:
+    """A maker take-profit fill kept under a later stop outcome keeps TAKE_PROFIT/MAKER."""
+    one_through = (
+        ("101.00", "102.01", "100.50", "101.50"),
+        ("101.00", "102.00", "100.50", "101.50"),
+    )
+    crossed = (("99.00", "99.50", "97.00", "97.50"), ("99.00", "99.50", "97.00", "97.50"))
+    contract, marks = _small_series([(FLAT, FLAT), one_through, crossed, (FLAT, FLAT)])
+    protection = Protection(
+        direction=PositionDirection.LONG,
+        quantity=D("500"),
+        entry_fill_ns=_ns(10_000),
+        stop_price=D("98.00"),
+        take_profit=D("102.00"),
+        tick_size=D("0.01"),
+    )
+    result = _protect(protection, trades=contract, marks=marks)
+    assert result.base.status == "FILLED"
+    assert result.base.order_kind is OrderKind.STOP_MARKET
+    target, stop = result.base.fills
+    # Rule A BASE: one tick through 102.00 fills 0.10 x volume 1000 = 100 at the limit.
+    assert (target.price, target.quantity) == (D("102.00"), D("100.00"))
+    assert (target.order_kind, target.liquidity) == (OrderKind.TAKE_PROFIT, Liquidity.MAKER)
+    assert target.source_event_ref == f"bar:TRADE:1m:BTCUSDT:{MIN_MS}"
+    # The rest stops at min(S_c 98.00, open 99.00) less 4 bps.
+    assert (stop.price, stop.quantity) == (D("98.00") * D("0.9996"), D("400.00"))
+    assert stop.price == D("97.960800")
+    assert (stop.order_kind, stop.liquidity) == (OrderKind.STOP_MARKET, Liquidity.TAKER)
+    assert stop.source_event_ref == f"bar:TRADE:1m:BTCUSDT:{2 * MIN_MS}"
+    # STRESS needs two ticks through: no take-profit, the whole quantity stops.
+    (stress,) = result.stress.fills
+    assert (stress.order_kind, stress.liquidity) == (OrderKind.STOP_MARKET, Liquidity.TAKER)
+    assert stress.quantity == D("500")
+    job = make_job()
+    identity = AuditIdentity(
+        key=KEY,
+        context=job.context,
+        experiment_ref=job.experiment.experiment_ref,
+        trial_ref=job.trial_ref,
+        trade_ref="trade-1",
+        order_ref="order-1",
+    )
+    paths = [
+        fill_audit_record(result, Profile.BASE, i, identity=identity, sequence=i).fill_path
+        for i in (0, 1)
+    ]
+    assert paths == ["FM2/T0/TAKE_PROFIT/BASE/MAKER", "FM2/T0/STOP_MARKET/BASE/TAKER"]
+
+
 def test_stop_on_dead_bar_fills_at_the_next_live_open() -> None:
     contract, marks = _small_series(
         [

@@ -190,6 +190,9 @@ class ManageObservation:
                 raise TypeError("protection incident references are a tuple")
             for ref in self.protection_incident_refs:
                 _ref(ref, "a protection incident")
+        self._check_post_exit()
+
+    def _check_post_exit(self) -> None:
         marks: object = self.post_exit
         if not isinstance(marks, tuple) or len(marks) != len(POST_EXIT_WINDOWS_NS):
             raise ValueError("post-exit marks are a tuple of three (1 h, 4 h, 24 h)")

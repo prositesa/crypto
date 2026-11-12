@@ -11,9 +11,10 @@ come as additive hunks in lane evidence) and the answer of 2026-11-12 18:56 UTC 
 |---|---|
 | Patch | `brain_specs.py.patch` (this folder), 3,589 bytes, sha256 `f7e72658040f458de95711bdfc310c9e01cd669bc68d9deeebdd89d57ccb2acc` |
 | Target | `src/trader_domain/brain_specs.py` |
-| Base commit | `origin/main` `d8243a266400b89af3eb83dbeb48189ebd9e82ab` |
+| Base commit | `origin/main` `d8243a266400b89af3eb83dbeb48189ebd9e82ab` (made from it) |
 | Base blob | `372aea0426885f11ffddc8130b262805e4a6aab2` (sha256 of the bytes `49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a`) |
-| Same blob also on | `origin/main` `6485e752e` and `715900d76`, lane base `be4aaacf3`, lane head `eb3c22cc4` |
+| Current base (round 3) | `origin/main` `9702e44ca1bd66cfc6c22f97b9ea6df8de054816`, blob `372aea0426885f11ffddc8130b262805e4a6aab2`: the patch applies there (see "Round 3 re-measurement") |
+| Same blob also on | `origin/main` `6485e752e` and `715900d76`, lane base `be4aaacf3`, lane heads `eb3c22cc4` and `4ddafd9be` |
 | Result blob | `d6378206f4a613299a4b4adeb564cb4008681d84` |
 | Hunks | 4: `@@ -667,8 +667,8 @@`, `@@ -715,9 +715,11 @@`, `@@ -735,8 +737,11 @@`, `@@ -749,8 +754,10 @@` |
 
@@ -83,7 +84,10 @@ base blob `372aea042`; `codex/p5-native-async-publication` carries `9b2170e80`, 
 the base only at line 66 (another `DECIDERS_PROFILE_SHA256` value). The patch regions (base
 667-674 and 715-756) are disjoint from line 66. Re-measured in round 2 with `git rev-parse
 origin/codex/<branch>:src/trader_domain/brain_specs.py` on all 11: the same ten carry `372aea042`
-and `codex/p5-native-async-publication` still carries `9b2170e80`.
+and `codex/p5-native-async-publication` still carries `9b2170e80`. Re-measured again in round 3
+(2026-11-13) the same way: unchanged, ten carry `372aea042` and
+`codex/p5-native-async-publication` (head `fb29ff70b`) carries `9b2170e80`; the open-branch file
+list of the round still names `src/trader_domain/brain_specs.py` on all 11.
 
 ## Read-only validation done for this record (static, no test)
 
@@ -144,16 +148,40 @@ Round 2 (the 4-hunk patch), the same way and again static only:
 - The tracked `brain_specs.py` was not modified (`git status --short` shows only files under this
   evidence folder; `HEAD:src/trader_domain/brain_specs.py` is still `372aea042`).
 
+Round 3 re-measurement (2026-11-13), the patch bytes unchanged (3,589 bytes, sha256
+`f7e72658040f458de95711bdfc310c9e01cd669bc68d9deeebdd89d57ccb2acc`):
+
+- Base: `origin/main` `9702e44ca1bd66cfc6c22f97b9ea6df8de054816`, whose
+  `src/trader_domain/brain_specs.py` is blob `372aea0426885f11ffddc8130b262805e4a6aab2`, the
+  patch's base blob. The lane head `4ddafd9be` carries the same blob.
+- `git read-tree 9702e44ca` into a scratch index (`GIT_INDEX_FILE` in the session scratchpad;
+  `git ls-files -s` there shows `372aea042` for the target), then
+  `git apply --cached --check` of the patch against that index: exit 0, it applies.
+- Control: the reverse check `git apply --cached --check -R` against the same index fails with
+  exit 1, "patch failed: src/trader_domain/brain_specs.py:667" and "patch does not apply", as it
+  must on the unpatched base.
+- `git apply --numstat`: 16 insertions, 9 deletions.
+- The patch applied with `patch -p1` to a scratch copy of blob `372aea042` (taken with
+  `git cat-file blob`) gives `git hash-object` `d6378206f4a613299a4b4adeb564cb4008681d84`, the
+  recorded result blob (no object written).
+- Against a scratch index of `origin/codex/p5-native-async-publication` (`fb29ff70b`, blob
+  `9b2170e80`): `git apply --cached --check` exit 0.
+- The worktree's own index and tracked files were not touched (separate `GIT_INDEX_FILE`).
+
 These checks are static. They are not test evidence.
 
 ## Tests the coordinator runs on Linux after applying
 
 `tests/unit/brain/test_specs_codex.py` is the direct test of this change: its
-`test_what_is_still_unverified_is_named_with_the_step_that_settles_it` (lines 263-268) stays
-satisfied, since `login_url_hosts`, `code_regex`, `tree_sha256`, `quota` and `sandbox` remain and
-every entry names its step; its `test_the_anchored_texts_and_their_reasons` (lines 233-253) stays
-satisfied by the row-2 change, since the pattern, reason, provenance and `resets` are unchanged and
-the source stays non-empty. `tests/unit/brain/test_specs.py:424-427` applies the same step rule to
+`test_what_is_still_unverified_is_named_with_the_step_that_settles_it` stays satisfied, since
+`login_url_hosts`, `code_regex`, `tree_sha256`, `quota` and `sandbox` remain and every entry
+names its step; its `test_the_anchored_texts_and_their_reasons` stays satisfied by the row-2
+change, since the pattern, reason, provenance and `resets` are unchanged and the source stays
+non-empty. The file differs between the two bases, so the lines do too: on `origin/main`
+`9702e44ca` (blob `a39e430bc`) the two tests are at lines 263-268 and 233-253 (the pattern lines
+at :240 and :246); on the lane head `4ddafd9be` (blob `14a41f89d`, after `04066f8f0` added the
+conflicting-status test) they are at lines 293-298 and 263-283 (:270 and :276).
+`tests/unit/brain/test_specs.py:424-427` (the same blob on both) applies the same step rule to
 every spec. Under AGENTS lessons 17 and 74 the focused legs are the pre-gate's full import-graph
 affected set of the applied change (it imports `trader_domain.brain_specs`), plus
 `tests/architecture`, `tests/hardening` and `tests/safebox/frozen`, on both x86 legs and both
@@ -185,6 +213,8 @@ C:/Python314/python.exe -I scripts/linux_gate.py router-pytest --leg A --label <
 C:/Python314/python.exe -I scripts/linux_gate.py router-pytest --leg B --label <label> -- <printed affected paths>
 ```
 
-When the patch lands, the lane can also correct the matching test docstrings
-(`tests/unit/brain/test_specs_codex.py:6-9`, `tests/unit/brain/test_cli_parsers_codex.py:3-5`),
-which still say the success stream is not captured; they are not part of this hunk.
+The matching test docstrings, which said the success stream is not captured, are already
+corrected on the lane by `04066f8f0` (merged into the lane by `dade7087f`):
+`tests/unit/brain/test_specs_codex.py:1-10` and `tests/unit/brain/test_cli_parsers_codex.py:1-12`
+now say the success and schema streams are CAPTURED. On `origin/main` they keep the old text until
+the lane merges. They are not part of this hunk.

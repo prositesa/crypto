@@ -10,6 +10,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
     """Harden before importing production composition or accepting a key descriptor."""
     try:
         guard_process()
+        # FN15: every later diagnostic line of this process (logging without a handler,
+        # uncaught, thread and unraisable exceptions) is redacted on stderr; stdout stays JsonLog.
+        from trader.obs.log_sink import install_core_log_sinks  # noqa: PLC0415 -- Guard first.
+
+        install_core_log_sinks(sys.stderr)
     except Exception:  # noqa: BLE001 -- Never print a foreign setup exception.
         sys.stdout.write('{"event":"service","state":"PROTECTION_REFUSED"}\n')
         return 75

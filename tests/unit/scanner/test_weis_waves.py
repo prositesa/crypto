@@ -53,6 +53,7 @@ from trader_domain.weis_waves import (
     WaveRecord,
     WaveReplay,
     WaveScale,
+    WaveStep,
     build_waves,
     reading_id,
     reversal_size,
@@ -474,8 +475,10 @@ def test_the_coarse_scale_runs_on_c_mult_times_r() -> None:
 
 
 def wide(count: int, first: int = 0) -> list[Candle]:
-    """A 100 / 108 zigzag from minute ``first``: from its fifth bar both scales confirm a wave at
-    every bar (the first wave completes at the third bar and is discarded)."""
+    """A 100 / 108 zigzag from minute ``first``; every move is 8, above both BASE R 3 and COARSE
+    R 7.5. The second bar sets the direction, the third ends the first wave (discarded) and from
+    the fourth bar on both scales confirm a wave at every bar: after bars 1..6 each scale has
+    confirmed 0, 0, 0, 1, 2, 3 waves."""
     return [bar(first + i, "100" if i % 2 == 0 else "108") for i in range(count)]
 
 
@@ -495,14 +498,24 @@ def test_ready_needs_the_coarse_scale_too() -> None:
     assert not any(step.ready for step in steps)
 
 
+def confirmed_counts(builder: WaveBuilder) -> tuple[int, int]:
+    """(BASE, COARSE) waves confirmed since the last (re)initialisation."""
+    return (builder.reading(BASE).confirmed, builder.reading(COARSE).confirmed)
+
+
 def test_a_gap_reinitialises_and_readiness_starts_again() -> None:
     builder = new_builder()
     for candle in wide(6):
         builder.step(candle, ONE)
     assert builder.ready
-    steps = [builder.step(candle, ONE) for candle in wide(6, first=7)]
+    assert confirmed_counts(builder) == (3, 3)
+    steps: list[WaveStep] = []
+    counts: list[tuple[int, int]] = []
+    for candle in wide(6, first=7):
+        steps.append(builder.step(candle, ONE))
+        counts.append(confirmed_counts(builder))
     assert (steps[0].consumed, steps[0].reset, steps[0].ready) == (True, True, False)
-    assert builder.reading(BASE).confirmed == 2
+    assert counts == [(0, 0), (0, 0), (0, 0), (1, 1), (2, 2), (3, 3)]
     assert [step.reset for step in steps] == [True] + [False] * 5
     assert [step.ready for step in steps] == [False, False, False, False, True, True]
 

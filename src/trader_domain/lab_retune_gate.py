@@ -35,10 +35,14 @@ The rules with a complete policy (every comparison is exact; no number is rounde
     and must be ``<= pbo_max``; a missing PBO or too few candidates is INSUFFICIENT, a PBO above
     the limit is REJECTED;
   - the NO_EDGE finding of the PBO producer (CASH the in-sample best in at least 50% of the CSCV
-    combinations) must be supplied: ``None`` is INSUFFICIENT, ``True`` is REJECTED.
+    combinations) must be supplied: ``None`` is INSUFFICIENT, ``True`` is REJECTED;
+  - the study ``cost_multiple`` (the cost multiple of the CSCV behind the PBO and NO_EDGE) must
+    equal ``stress_multiple``: the PBO and NO_EDGE are read at the stressed costs only, like the
+    ``stress.pbo`` metric of BT13 (Q10); a missing or different multiple is INSUFFICIENT.
   A failing or missing study input admits nobody.
-* ``cost_multiple`` must equal ``stress_multiple`` (the numbers were computed at the stressed
-  costs); a missing or different multiple is INSUFFICIENT, never a failure and never assumed.
+* The candidate ``cost_multiple`` must equal ``stress_multiple`` (the numbers were computed at
+  the stressed costs); a missing or different multiple is INSUFFICIENT, never a failure and
+  never assumed.
 * The LAB judgement must be supplied: ``None`` is INSUFFICIENT, ``INSUFFICIENT`` is INSUFFICIENT,
   ``FAIL`` is REJECTED, ``PASS`` adds nothing. Its reason codes are carried through verbatim.
 * ``plateau_score`` must exist (it is the priority); it has no threshold here.
@@ -66,7 +70,9 @@ Decisions the plans leave open, taken here (each only tightens or is neutral):
   with ``after != before``; the status quo must change none; at most one status quo per study.
   A violation is a ``ValueError`` (malformed input is refused, not judged).
 * Non-finite Decimals (NaN, infinities) and numbers of another type are refused with a
-  ``ValueError`` or ``TypeError`` at construction: they are not statistics.
+  ``ValueError`` or ``TypeError`` at construction: they are not statistics. A PBO outside
+  [0, 1] is not a probability and is refused with ``ValueError`` at construction (BT13 judges
+  ``stress.pbo`` in the unit domain and refuses a value outside it).
 * The cap of 4 changed parameters and 81 candidates is ``lab.retune`` configuration of the study
   builder and is not judged here.
 """
@@ -115,8 +121,8 @@ class LabVerdict(StrEnum):
 
 class GateReason(StrEnum):
     """Why a trial was not admitted. The ``MISSING_*``, ``COST_MULTIPLE_NOT_STRESS``,
-    ``LAB_INSUFFICIENT`` and ``PBO_TOO_FEW_CANDIDATES`` reasons are of the INSUFFICIENT kind;
-    the others are failed rules."""
+    ``STUDY_COST_MULTIPLE_NOT_STRESS``, ``LAB_INSUFFICIENT`` and ``PBO_TOO_FEW_CANDIDATES``
+    reasons are of the INSUFFICIENT kind; the others are failed rules."""
 
     COST_MULTIPLE_NOT_STRESS = "COST_MULTIPLE_NOT_STRESS"
     LAB_FAILED = "LAB_FAILED"
@@ -127,11 +133,13 @@ class GateReason(StrEnum):
     MISSING_PAIRED_LCB = "MISSING_PAIRED_LCB"
     MISSING_PBO = "MISSING_PBO"
     MISSING_PLATEAU_SCORE = "MISSING_PLATEAU_SCORE"
+    MISSING_STUDY_COST_MULTIPLE = "MISSING_STUDY_COST_MULTIPLE"
     NO_EDGE = "NO_EDGE"
     PAIRED_LCB_NOT_ABOVE = "PAIRED_LCB_NOT_ABOVE"
     PBO_ABOVE_MAX = "PBO_ABOVE_MAX"
     PBO_TOO_FEW_CANDIDATES = "PBO_TOO_FEW_CANDIDATES"
     POLICY_INCOMPLETE = "POLICY_INCOMPLETE"
+    STUDY_COST_MULTIPLE_NOT_STRESS = "STUDY_COST_MULTIPLE_NOT_STRESS"
 
 
 _INSUFFICIENT_REASONS: Final = frozenset(
@@ -144,7 +152,9 @@ _INSUFFICIENT_REASONS: Final = frozenset(
         GateReason.MISSING_PAIRED_LCB,
         GateReason.MISSING_PBO,
         GateReason.MISSING_PLATEAU_SCORE,
+        GateReason.MISSING_STUDY_COST_MULTIPLE,
         GateReason.PBO_TOO_FEW_CANDIDATES,
+        GateReason.STUDY_COST_MULTIPLE_NOT_STRESS,
     }
 )
 
@@ -286,17 +296,21 @@ class CandidateNumbers:
 
 @dataclass(frozen=True, slots=True)
 class StudyNumbers:
-    """The study-level inputs: the PBO, its candidate count and the NO_EDGE finding."""
+    """The study-level inputs: the PBO, its candidate count, the NO_EDGE finding and the cost
+    multiple of the CSCV they were computed at."""
 
     pbo: Decimal | None
     candidate_count: int
     no_edge: bool | None
+    cost_multiple: Decimal | None
 
     def __post_init__(self) -> None:
-        _optional("pbo", self.pbo)
+        if self.pbo is not None and not _ZERO <= _finite("pbo", self.pbo) <= _ONE:
+            raise ValueError("pbo must lie in [0, 1]")
         _count("candidate_count", self.candidate_count)
         if self.no_edge is not None and type(self.no_edge) is not bool:
             raise TypeError("no_edge must be a bool or None")
+        _optional("cost_multiple", self.cost_multiple)
 
 
 @dataclass(frozen=True, slots=True)
@@ -329,7 +343,7 @@ class RetuneGateResult:
 
 
 def _study_reasons(
-    study: StudyNumbers, pbo_max: Decimal, min_pbo_candidates: int
+    study: StudyNumbers, pbo_max: Decimal, min_pbo_candidates: int, stress_multiple: Decimal
 ) -> set[GateReason]:
     reasons: set[GateReason] = set()
     if study.pbo is None:
@@ -342,6 +356,10 @@ def _study_reasons(
         reasons.add(GateReason.MISSING_NO_EDGE)
     elif study.no_edge:
         reasons.add(GateReason.NO_EDGE)
+    if study.cost_multiple is None:
+        reasons.add(GateReason.MISSING_STUDY_COST_MULTIPLE)
+    elif study.cost_multiple != stress_multiple:
+        reasons.add(GateReason.STUDY_COST_MULTIPLE_NOT_STRESS)
     return reasons
 
 
@@ -409,9 +427,10 @@ def _judge(row: CandidateNumbers, study: StudyNumbers, policy: RetuneGatePolicy)
         or policy.paired_lcb_above is None
     ):
         return {GateReason.POLICY_INCOMPLETE}
-    return _study_reasons(study, policy.pbo_max, policy.min_pbo_candidates) | _candidate_reasons(
-        row, policy.stress_multiple, policy.paired_lcb_above
+    study_reasons = _study_reasons(
+        study, policy.pbo_max, policy.min_pbo_candidates, policy.stress_multiple
     )
+    return study_reasons | _candidate_reasons(row, policy.stress_multiple, policy.paired_lcb_above)
 
 
 def evaluate_study(

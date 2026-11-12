@@ -51,9 +51,26 @@ def _policy(m: M, **over: object) -> Any:
 
 
 def _study(m: M, **over: object) -> Any:
-    values: dict[str, object] = {"pbo": D("0.10"), "candidate_count": 16, "no_edge": False}
+    values: dict[str, object] = {
+        "pbo": D("0.10"),
+        "candidate_count": 16,
+        "no_edge": False,
+        "cost_multiple": D("2.0"),
+    }
     values.update(over)
     return m.StudyNumbers(**values)
+
+
+def _study_refusal(m: M, **over: object) -> str | None:
+    """The ``ValueError`` message of building these study inputs, or ``None`` when they build.
+
+    A control cannot use ``pytest.raises``: its failure is pytest's ``Failed``, a
+    ``BaseException`` that escapes ``_holds`` instead of counting as a RED control."""
+    try:
+        _study(m, **over)
+    except ValueError as error:
+        return str(error)
+    return None
 
 
 def _pass(m: M) -> Any:
@@ -165,6 +182,48 @@ def control_pbo_missing_is_insufficient_for_all(m: M) -> None:
     )
 
 
+def control_study_pbo_below_zero_is_refused(m: M) -> None:
+    assert _one(m, _cand(m), _study(m, pbo=D("0"))) == _OK
+    for text in ("-1E-28", "-0.5", "-1E+10"):
+        assert _study_refusal(m, pbo=D(text)) == "pbo must lie in [0, 1]"
+
+
+def control_study_pbo_above_one_is_refused(m: M) -> None:
+    unit = _policy(m, pbo_max=D("1"))
+    assert _one(m, _cand(m), _study(m, pbo=D("1")), unit) == _OK
+    assert _one(m, _cand(m), _study(m, pbo=D("1"))) == ("REJECTED", ("PBO_ABOVE_MAX",))
+    for text in ("1.0001", "1E+10"):
+        assert _study_refusal(m, pbo=D(text)) == "pbo must lie in [0, 1]"
+
+
+def control_study_cost_multiple_equals_stress_multiple(m: M) -> None:
+    for text in ("2.0", "2", "2.000"):
+        same = m.evaluate_study(_rows(m), _study(m, cost_multiple=D(text)), _policy(m))
+        assert [v for _, v, _ in _verdicts(same)] == ["ADMITTED"] * 3
+        assert [p.candidate_id for p in same.proposals] == ["a", "b"]
+    for text in ("1.9999", "2.0001", "1", "3"):
+        other = m.evaluate_study(_rows(m), _study(m, cost_multiple=D(text)), _policy(m))
+        _all(other, "INSUFFICIENT", ("STUDY_COST_MULTIPLE_NOT_STRESS",))
+    # The multiple is the supplied policy value, not a constant.
+    three = _policy(m, stress_multiple=D("3"))
+    rows = [_cand(m, "a", cost_multiple=D("3")), _sq(m, cost_multiple=D("3"))]
+    at_three = m.evaluate_study(rows, _study(m, cost_multiple=D("3")), three)
+    assert [v for _, v, _ in _verdicts(at_three)] == ["ADMITTED"] * 2
+    _all(
+        m.evaluate_study(rows, _study(m, cost_multiple=D("2.0")), three),
+        "INSUFFICIENT",
+        ("STUDY_COST_MULTIPLE_NOT_STRESS",),
+    )
+
+
+def control_study_cost_multiple_missing_is_insufficient_for_all(m: M) -> None:
+    _all(
+        m.evaluate_study(_rows(m), _study(m, cost_multiple=None), _policy(m)),
+        "INSUFFICIENT",
+        ("MISSING_STUDY_COST_MULTIPLE",),
+    )
+
+
 def control_pbo_candidate_floor(m: M) -> None:
     assert _one(m, _cand(m), _study(m, candidate_count=16)) == _OK
     assert _one(m, _cand(m), _study(m, candidate_count=15)) == (
@@ -196,9 +255,12 @@ def control_cost_multiple_equals_stress_multiple(m: M) -> None:
             "INSUFFICIENT",
             ("COST_MULTIPLE_NOT_STRESS",),
         )
-    three = _policy(m, stress_multiple=D("3"))
-    assert _one(m, _cand(m, cost_multiple=D("3")), policy=three) == _OK
-    assert _one(m, _cand(m, cost_multiple=D("2.0")), policy=three)[0] == "INSUFFICIENT"
+    three, study_three = _policy(m, stress_multiple=D("3")), _study(m, cost_multiple=D("3"))
+    assert _one(m, _cand(m, cost_multiple=D("3")), study_three, three) == _OK
+    assert _one(m, _cand(m, cost_multiple=D("2.0")), study_three, three) == (
+        "INSUFFICIENT",
+        ("COST_MULTIPLE_NOT_STRESS",),
+    )
 
 
 def control_cost_multiple_missing(m: M) -> None:
@@ -345,6 +407,10 @@ _CONTROLS: Final[tuple[Callable[[M], None], ...]] = (
     *(_control_policy_incomplete(field) for field in _POLICY_FIELDS),
     control_pbo_at_max_admits_and_just_above_rejects_all,
     control_pbo_missing_is_insufficient_for_all,
+    control_study_pbo_below_zero_is_refused,
+    control_study_pbo_above_one_is_refused,
+    control_study_cost_multiple_equals_stress_multiple,
+    control_study_cost_multiple_missing_is_insufficient_for_all,
     control_pbo_candidate_floor,
     control_no_edge_missing_is_insufficient_for_all,
     control_no_edge_admits_nobody,
@@ -389,6 +455,26 @@ _MUTANTS: Final = (
     (
         "control_pbo_missing_is_insufficient_for_all",
         "reasons.add(GateReason.MISSING_PBO)",
+        "pass",
+    ),
+    (
+        "control_study_pbo_below_zero_is_refused",
+        'not _ZERO <= _finite("pbo", self.pbo) <= _ONE',
+        'not _finite("pbo", self.pbo) <= _ONE',
+    ),
+    (
+        "control_study_pbo_above_one_is_refused",
+        'not _ZERO <= _finite("pbo", self.pbo) <= _ONE',
+        'not _ZERO <= _finite("pbo", self.pbo)',
+    ),
+    (
+        "control_study_cost_multiple_equals_stress_multiple",
+        "study.cost_multiple != stress_multiple",
+        "study.cost_multiple > stress_multiple",
+    ),
+    (
+        "control_study_cost_multiple_missing_is_insufficient_for_all",
+        "reasons.add(GateReason.MISSING_STUDY_COST_MULTIPLE)",
         "pass",
     ),
     (
@@ -646,6 +732,16 @@ def test_malformed_candidates_and_studies_are_refused_not_judged() -> None:
         _cand(gate, cost_multiple=2.0)
     with pytest.raises(ValueError, match=r"must be finite"):
         _study(gate, pbo=D("Infinity"))
+    with pytest.raises(TypeError, match=r"must be a Decimal"):
+        _study(gate, pbo=0.1)
+    for text in ("-1E-28", "1.0001"):
+        with pytest.raises(ValueError, match=r"^pbo must lie in \[0, 1\]$"):
+            _study(gate, pbo=D(text))
+    assert [_study(gate, pbo=D(text)).pbo for text in ("0", "1")] == [D(0), D(1)]
+    with pytest.raises(ValueError, match=r"must be finite"):
+        _study(gate, cost_multiple=D("NaN"))
+    with pytest.raises(TypeError, match=r"must be a Decimal"):
+        _study(gate, cost_multiple=2)
     with pytest.raises(TypeError, match=r"must be a bool or None"):
         _study(gate, no_edge=1)
     with pytest.raises(TypeError, match=r"must be an int"):

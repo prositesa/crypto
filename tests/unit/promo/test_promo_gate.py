@@ -5,14 +5,15 @@ with the product helpers. The M§37 golden (Sharpe up, return up, drawdown far u
 CC3 (a better mean with 3% gap losses of -6R: the CVaR veto), a policy with any key missing or of
 another type (SYS.POLICY_INCOMPLETE, nothing promoted), the approval switch, the five no-worse
 members (REQUIRED grades the veto; the members cannot be waived, M§37: NOT_REQUIRED on a member is
-SYS.POLICY_INCOMPLETE naming it, the LM24 control), the paired primary that refuses the waiver
+SYS.POLICY_INCOMPLETE naming it, the LM24 control, and the golden PROMOTED once the drawdown veto
+stops biting, the executed LM24 source mutant), the paired primary that refuses the waiver
 (the M§37 superiority proof: a challenger only no worse than the champion is held), the veto
 boundary at exactly the margin for every metric and both signs of the champion's value, the
 paired primary's strict bound, e-BH against its thresholds (60, 30, 20 for three e-values at
 level 0.05), its cap and refusals, inadmissible and pre-demotion evidence rows, the loss-event
 hold, and a static scan of the module's imports and names.
 
-Tests added or changed in rounds r3a and r4a are UNRUN-PENDING-LINUX: no test runs on the
+Tests added or changed in rounds r3a, r4a and r5b are UNRUN-PENDING-LINUX: no test runs on the
 Windows host.
 """
 
@@ -463,8 +464,10 @@ def test_lm24_a_waived_drawdown_member_is_policy_incomplete_and_the_golden_is_he
     ``promo.gate.vs_champion.noworse_metrics.drawdown`` is SYS.POLICY_INCOMPLETE naming that key,
     so no policy value promotes the M§37 golden, and under the complete policy the golden is HOLD
     on the drawdown row alone. Fails on 23cd45a75, where the same policy was built and the golden
-    PROMOTED. Mutant: the member waiver re-admitted (``_policy_member`` accepting
-    ``NOT_REQUIRED``), shown RED on the mutated source by the next test."""
+    PROMOTED. Mutants: the member waiver re-admitted (``_policy_member`` accepting
+    ``NOT_REQUIRED``), shown RED on the mutated source by the next test (the refusal half); the
+    drawdown veto made inert in ``champion_vetoes`` (``DRAWDOWN_VETO_INERT``), shown RED by
+    ``test_lm24_goes_red_when_the_drawdown_veto_stops_biting`` (the HOLD half)."""
     expected = ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
     assert _lm24_outcome(promo_gate, KEY_NOWORSE_DRAWDOWN) == expected
     held = promotion_verdict(_policy(), _golden_case(promo_gate))
@@ -499,6 +502,51 @@ def test_lm24_goes_red_when_the_member_waiver_is_re_admitted(
     assert _lm24_outcome(original, KEY_NOWORSE_DRAWDOWN) == expected
     assert _lm24_outcome(mutant, KEY_NOWORSE_DRAWDOWN) == ("built", "HOLD")
     assert _lm24_outcome(mutant, KEY_NOWORSE_DRAWDOWN) != expected
+
+
+DRAWDOWN_VETO: Final = "            ok = observed <= bound\n"
+"""The exact line of ``champion_vetoes`` that grades a lower-is-better veto (drawdown, CVaR and
+cost drag) against its bound."""
+DRAWDOWN_VETO_INERT: Final = (
+    "            ok = observed <= bound or criterion is Criterion.DRAWDOWN\n"
+)
+"""The LM24 mutant as plan LE13 names it, "promotion despite the drawdown veto": the drawdown row
+passes whatever the challenger's drawdown, every other veto still graded."""
+
+
+def _golden_outcome(module: types.ModuleType) -> tuple[str, str, tuple[str, ...], str]:
+    """The M§37 golden graded by ``module`` under the complete policy: (verdict, code, failed
+    rows, outcome of the drawdown row)."""
+    verdict = module.promotion_verdict(module.policy_from_values(DEFAULTS), _golden_case(module))
+    (drawdown,) = (row for row in verdict.rows if row.criterion is module.Criterion.DRAWDOWN)
+    failed = tuple(str(criterion.value) for criterion in verdict.failed)
+    return str(verdict.verdict.value), str(verdict.code.value), failed, str(drawdown.outcome.value)
+
+
+def test_lm24_goes_red_when_the_drawdown_veto_stops_biting(monkeypatch: pytest.MonkeyPatch) -> None:
+    """LM24 as plan LE13 defines it ("promotion despite the drawdown veto"), executed (review p16
+    r4a MINOR 3). The golden is the case of the M§37 test
+    ``test_m37_golden_sharpe_up_return_up_drawdown_far_up_is_not_promoted`` (asserted equal
+    below), built from each module's own classes. It fails the drawdown row alone: drawdown 0.35
+    against the bound 0.11, every other veto equal to the champion's, the paired lower bound 0.02
+    above the minimum 0, the e-value 25 selected at level 0.05, no loss event. On the original
+    build it is HOLD with ``drawdown_noworse`` FAILED; on the mutant ``DRAWDOWN_VETO_INERT`` the
+    drawdown veto no longer bites and the same golden is PROMOTE, so the HOLD half of the golden
+    and of the LM24 control above turns RED."""
+    golden = _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))
+    assert _golden_case(promo_gate) == _case(challenger=golden, champion=_metrics())
+    source = MODULE.read_text(encoding="utf-8")
+    assert source.count(DRAWDOWN_VETO) == 1
+    mutated = source.replace(DRAWDOWN_VETO, DRAWDOWN_VETO_INERT)
+    assert isinstance(compile(mutated, str(MODULE), "exec"), types.CodeType)
+    original = _module_from(source, "promo_gate_lm24_veto_original", monkeypatch)
+    mutant = _module_from(mutated, "promo_gate_lm24_veto_mutant", monkeypatch)
+
+    held = ("HOLD", "CRITERIA_FAILED", ("drawdown_noworse",), "FAILED")
+    assert _golden_outcome(promo_gate) == held
+    assert _golden_outcome(original) == held
+    assert _golden_outcome(mutant) == ("PROMOTE", "CRITERIA_PASSED", (), "PASSED")
+    assert _golden_outcome(mutant) != held
 
 
 def test_m37_golden_cannot_be_promoted_by_waiving_any_member() -> None:

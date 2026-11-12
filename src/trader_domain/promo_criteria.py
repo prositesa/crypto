@@ -148,7 +148,8 @@ _EXACT: Final = Context(
 _ZERO: Final = Decimal(0)
 _ONE: Final = Decimal(1)
 _MAX_INT64: Final = 2**63 - 1
-"""The int64 time domain of nanoseconds (the analogy is ``market_models.MAX_INT64``)."""
+"""The int64 domain of the nanosecond times and of the window count
+(``promo.persistence_windows``); the analogy is ``market_models.MAX_INT64``."""
 
 
 class WaiverRefusedError(PromoGateError):

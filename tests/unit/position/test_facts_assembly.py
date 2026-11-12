@@ -275,7 +275,7 @@ DERIVATIVES_SEGMENTS: Final = frozenset(
 liquidation, so no position named by an ``InstrumentKey`` is without one."""
 
 NOT_MARGIN: Final = [None, "CASH", D(100)]
-"""Margins that are not ``MarginInputs``: nothing, the removed cash marker's value, a bare wallet."""
+"""Margins that are not ``MarginInputs``: nothing, the removed cash marker, a bare wallet."""
 
 
 def _only_derivatives(segments: frozenset[str]) -> None:
@@ -314,7 +314,7 @@ def _cash_open(
         auto_reduce=book.auto_reduce,
     )
     assert isinstance(cluster, ClusterBinding)
-    return cluster.manage_facts(manage_facts._base(seen))  # noqa: SLF001
+    return cluster.manage_facts(manage_facts._base(seen))
 
 
 def _golden_margin_refusal(subject: Assemble, margin: object) -> None:
@@ -714,7 +714,7 @@ def test_book_inputs_and_unknowns_are_checked() -> None:
     )
     assert valid.liquidation is made  # the valid unknown, before each single change
     with pytest.raises(TypeError, match="carries the LiquidationReading that was made"):
-        replace(valid, liquidation=None)
+        replace(valid, liquidation=None)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="at least one reason"):
         FactsUnknown(reasons=(), liquidation=made, cluster=binding)
     with pytest.raises(ValueError, match="unique and in FactsUnknownReason order"):

@@ -13,16 +13,37 @@ of ``(code, line)`` findings; line 0 means the whole text:
 * ``rule_well_formed``: quotes and groups balance (the other rules rely on that parse);
 * ``rule_script_policy``: every ``/system/script add|set`` carrying ``source=`` carries ``policy=``;
 * ``rule_show_sensitive``: no ``show-sensitive``;
-* ``rule_file_nvme1``: no ``/file`` operation naming nvme1;
+* ``rule_file_nvme1``: no ``/file`` operation naming nvme1 (one finding per line);
 * ``rule_ip_literal``, ``rule_secret_value``, ``rule_email_address``: no IPv4/IPv6 literal, token,
-  password value or e-mail address (matches end at token boundaries);
+  password value or e-mail address (matches end at token boundaries); a secret-named value may be
+  a $variable, a <placeholder>, an empty string, or a [...] or (...) expression read whole that
+  holds no quoted literal;
 * ``rule_start_order`` / ``rule_stop_order``: trader-sbox, trader-vps, trader-brain,
   trader-workshop and the exact reverse;
 * ``rule_container_add``: every container add is named and carries ``start-on-boot=no``; the two
-  new containers also carry ``restart-policy=on-failure``.
+  new containers also carry ``restart-policy=on-failure``;
+* ``rule_container_set``: no ``/container set`` gives start-on-boot any value but ``no``, nor a new
+  container a restart-policy other than ``on-failure``; the target of a set is every trader-*
+  name in it, and a set naming none ([find], $variable, number) counts as reaching a new one.
 
-Known limits: a ``/system/script add`` nested inside a QUOTED source string is not parsed (a
-braced source is); lowercase hex digests are not treated as tokens.
+Statements are read with their menu. A line that starts with ``/`` sets the menu for the relative
+lines after it in the same group. Every {...}, [...] and (...) group is read in the menu of the
+statement around it: ``:`` commands and expressions keep the enclosing menu, so ``/file`` then
+``:foreach f in=[find ...] do={ remove $f }`` reads find and remove under /file; a menu command's
+groups are read in its path without the last word (``/container/start [find ...]`` reads find under
+/container). A statement that starts with a group, a quoted string or a $variable has no head.
+
+Known limits:
+
+* a ``/system/script add`` nested inside a QUOTED source string is not parsed (a braced source
+  is), so the policy and order rules do not see into it;
+* a ``/`` command line also sets the menu for the relative lines after it, so ``/container/set ...``
+  then ``add ...`` reads as container/set/add, not as a container add;
+* a braced ``source={...}`` or ``on-event={...}`` body is read in the menu where it is written,
+  not in the root menu the script later runs in;
+* an unquoted value of a secret-named ``:local``/``:global``/``:set`` and a ``/container/envs``
+  ``value=`` whose ``key=`` names a secret are not flagged; a [...] or (...) value is read only to
+  the end of its line; lowercase hex digests are not treated as tokens.
 """
 
 from __future__ import annotations
@@ -70,7 +91,8 @@ _SECRET_PARAM = re.compile(
     r"""(?P<value>"(?:[^"\\]|\\.)*"|<[^<>]*>|[^\s;`\]\)\}]*)""",
     re.IGNORECASE,
 )
-_SECRET_ALLOWED = re.compile(r"""|""|<[^<>]+>|\$[A-Za-z0-9_]+|[\[\(].*""")
+_SECRET_ALLOWED = re.compile(r"""|""|<[^<>]+>|\$[A-Za-z0-9_]+""")
+_QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
 _SECRET_VARIABLE = re.compile(
     rf""":(?:local|global|set)\s+\$?[\w-]*{_SECRET_WORDS}\s+"(?:[^"\\]|\\.)+\"""",
     re.IGNORECASE,
@@ -93,7 +115,11 @@ class Word:
 
 @dataclass(frozen=True)
 class Statement:
-    """One command; ``head`` is its menu path and verb, with an inherited menu line in front."""
+    """One command; ``head`` is its menu path and verb, with the inherited menu in front.
+
+    A statement whose first word is not a plain word (an expression that starts with a group, a
+    quoted string or a $variable) runs no menu command: its head is empty.
+    """
 
     line: int
     offset: int
@@ -114,8 +140,25 @@ def _head(words: tuple[Word, ...]) -> tuple[str, ...]:
     return tuple(parts)
 
 
+def _menu(words: list[Word], context: tuple[str, ...]) -> tuple[str, ...]:
+    """The menu a group is read in, from the words of its statement before the group.
+
+    ':' commands (:foreach, :if, :do, :while) and expressions keep the enclosing menu, so their
+    [find ...] calls and do={...} bodies resolve there. The groups of a menu command are read in
+    the menu of its verb: '/container/start [find ...]' reads find under /container.
+    """
+    own = _head(tuple(words))
+    if not own or words[0].text.startswith(":"):
+        return context
+    path = own if words[0].text.startswith("/") else context + own
+    return path[:-1]
+
+
 class _Scanner:
-    """Split RouterOS text into statements, entering {...}, [...] and (...) groups."""
+    """Split RouterOS text into statements, entering {...}, [...] and (...) groups.
+
+    Every group is read in the menu of the statement around it (``_menu``), never from the root.
+    """
 
     def __init__(self, text: str) -> None:
         self.text = text
@@ -123,10 +166,9 @@ class _Scanner:
         self.line = 1
         self.statements: list[Statement] = []
         self.errors: list[Finding] = []
-        self._block("")
+        self._block("", ())
 
-    def _block(self, closer: str) -> None:
-        context: tuple[str, ...] = ()
+    def _block(self, closer: str, context: tuple[str, ...]) -> None:
         text = self.text
         while self.pos < len(text):
             char = text[self.pos]
@@ -144,14 +186,14 @@ class _Scanner:
     def _statement(self, closer: str, context: tuple[str, ...]) -> tuple[str, ...]:
         start = self.pos
         line = self.line
-        words = self._words(closer)
+        words = self._words(closer, context)
         if not words:
             return context
         own = _head(words)
         first = words[0].text
         if first.startswith("/"):
             context = own
-        head = own if first.startswith(("/", ":")) else context + own
+        head = context + own if own and not first.startswith(("/", ":")) else own
         self.statements.append(Statement(line, start, head, words, self.text[start : self.pos]))
         return context
 
@@ -174,19 +216,19 @@ class _Scanner:
         self.errors.append(("UNTERMINATED_QUOTE", opened))
         return "".join(content)
 
-    def _group(self, opener: str) -> str:
+    def _group(self, opener: str, context: tuple[str, ...]) -> str:
         text = self.text
         start = self.pos
         opened = self.line
         self.pos += 1
-        self._block(_GROUPS[opener])
+        self._block(_GROUPS[opener], context)
         if self.pos < len(text):
             self.pos += 1
         else:
             self.errors.append(("UNBALANCED_GROUP", opened))
         return text[start : self.pos]
 
-    def _words(self, closer: str) -> tuple[Word, ...]:
+    def _words(self, closer: str, context: tuple[str, ...]) -> tuple[Word, ...]:
         text = self.text
         words: list[Word] = []
         word = _WordParts()
@@ -204,7 +246,7 @@ class _Scanner:
             elif char == '"':
                 word.opaque(self._quoted())
             elif char in _GROUPS:
-                word.opaque(self._group(char))
+                word.opaque(self._group(char, _menu(words, context)))
             else:
                 if char in "}])":
                     self.errors.append(("UNBALANCED_GROUP", self.line))
@@ -294,10 +336,14 @@ def rule_show_sensitive(text: str) -> tuple[Finding, ...]:
 
 
 def rule_file_nvme1(text: str) -> tuple[Finding, ...]:
+    # '/file/remove [find where name~"nvme1/x"]' holds two /file statements on one line (the
+    # command and the find read in its menu): one finding per line.
     return tuple(
-        ("FILE_OPERATION_ON_NVME1", statement.line)
-        for statement in _statements(text)
-        if statement.head[:1] == ("file",) and _NVME1.search(statement.raw)
+        dict.fromkeys(
+            ("FILE_OPERATION_ON_NVME1", statement.line)
+            for statement in _statements(text)
+            if statement.head[:1] == ("file",) and _NVME1.search(statement.raw)
+        )
     )
 
 
@@ -311,12 +357,47 @@ def rule_ip_literal(text: str) -> tuple[Finding, ...]:
     return tuple(found)
 
 
+def _whole_value(text: str) -> str:
+    """``text`` to the end of its first word, with nested groups and quoted strings read whole."""
+    closers: list[str] = []
+    position = 0
+    while position < len(text):
+        char = text[position]
+        if char == '"':
+            quoted = _QUOTED.match(text, position)
+            position = quoted.end() if quoted else len(text)
+            continue
+        if char in _GROUPS:
+            closers.append(_GROUPS[char])
+        elif closers and char == closers[-1]:
+            closers.pop()
+        elif not closers and (char.isspace() or char in ";}])"):
+            break
+        position += 1
+    return text[:position]
+
+
+def _value_of(line: str, match: re.Match[str]) -> str:
+    """A secret-named parameter's value; a [...] or (...) value is read whole, to its closer."""
+    value = match.group("value")
+    if not value.startswith(("[", "(")):
+        return value
+    return _whole_value(line[match.start("value") :])
+
+
+def _secret_allowed(value: str) -> bool:
+    """A $variable, a <placeholder>, an empty string, or an expression with no quoted literal."""
+    if value.startswith(("[", "(")):
+        stripped = value.replace('""', "")  # an empty string holds no secret
+        return '"' not in stripped
+    return _SECRET_ALLOWED.fullmatch(value) is not None
+
+
 def rule_secret_value(text: str) -> tuple[Finding, ...]:
     found: list[Finding] = []
     for number, line in _lines(text):
         literal = any(
-            not _SECRET_ALLOWED.fullmatch(match.group("value"))
-            for match in _SECRET_PARAM.finditer(line)
+            not _secret_allowed(_value_of(line, match)) for match in _SECRET_PARAM.finditer(line)
         )
         if literal or _SECRET_VARIABLE.search(line):
             found.append(("SECRET_VALUE_LITERAL", number))
@@ -376,6 +457,25 @@ def rule_container_add(text: str) -> tuple[Finding, ...]:
     return tuple(found)
 
 
+def rule_container_set(text: str) -> tuple[Finding, ...]:
+    """A later set keeps the AMENDMENT 3 flags: start-on-boot no, new containers on-failure."""
+    found: list[Finding] = []
+    for statement in _statements(text):
+        if statement.head[:2] != ("container", "set"):
+            continue
+        boot = statement.values("start-on-boot")
+        if boot and boot != ("no",):
+            found.append(("CONTAINER_SET_START_ON_BOOT", statement.line))
+        # The target is every trader-* name in the set; a set naming none ([find], $c, a
+        # number) may reach a new container.
+        names = set(_TRADER_NAME.findall(statement.raw))
+        reaches_new = bool(names & NEW_CONTAINERS) or not names
+        policy = statement.values("restart-policy")
+        if policy and policy != ("on-failure",) and reaches_new:
+            found.append(("CONTAINER_SET_RESTART_POLICY", statement.line))
+    return tuple(found)
+
+
 TEXT_RULES = (rule_ip_literal, rule_secret_value, rule_email_address)
 SCRIPT_RULES = (
     rule_well_formed,
@@ -383,6 +483,7 @@ SCRIPT_RULES = (
     rule_show_sensitive,
     rule_file_nvme1,
     rule_container_add,
+    rule_container_set,
     *TEXT_RULES,
 )
 
@@ -470,6 +571,7 @@ add name=watch policy=read,test source={
     /log info "tick"
 }
 set [find where name=watch] comment="no source here"
+:foreach s in=[find where name=watch] do={ set $s policy=read,test source="/log info tick" }
 /system/scheduler add name=watch-every-minute interval=00:01:00 on-event=watch
 """
     f"""\
@@ -477,6 +579,8 @@ set [find where name=watch] comment="no source here"
 /file print
 /file/remove [find where name="flash/old-export.rsc"]
 /file print where name~"nvme10"
+/file
+:foreach f in=[find where name~"flash/old"] do={{ remove $f }}
 :if ([:len [/disk find where slot="nvme1"]] = 0) do={{ /log error "nvme1 is missing" }}
 /log info "see /file later: nvme1 untouched; never use show-sensitive-like flags"
 /tool/e-mail set tls=starttls password=$mailPassword
@@ -491,6 +595,10 @@ set [find where name=watch] comment="no source here"
     restart-policy=on-failure
 /container/add name=trader-vps root-dir=nvme1/vps/root2 start-on-boot=no
 /container/set [find where name=trader-vps] memory-high=5G
+/container/set [find where name="trader-sbox"] start-on-boot=no restart-policy=on-failure
+/container
+set [find where name=trader-workshop] restart-policy=on-failure
+:if ($brainWanted) do={{ add name=trader-brain root-dir=nvme1/brain/root2 start-on-boot=no }}
 /container/mounts/add name=sbox-data src=/nvme1/sbox/data dst=/data
 /container/envs/add list=sbox key=HOSTNAME value=trader-sbox
 /container mounts
@@ -509,7 +617,11 @@ DO NOT RUN: anything that prints secrets. RouterOS 7.25.1; scheduler interval 00
 
 @dataclass(frozen=True)
 class Control:
-    """Healthy text passes; hostile text yields exactly ``expected``; the mutant breaks that."""
+    """Healthy text passes; hostile text yields exactly ``expected``; the mutant breaks that.
+
+    The mutation edits ``rule`` itself, or the helper ``via`` that the rule calls (the scanner or
+    a value helper); see ``_mutant``.
+    """
 
     name: str
     rule: Callable[[str], tuple[Finding, ...]]
@@ -517,6 +629,7 @@ class Control:
     hostile: str
     expected: tuple[Finding, ...]
     mutation: tuple[str, str]
+    via: Callable[..., Any] | None = None
 
 
 def _appended(
@@ -527,11 +640,12 @@ def _appended(
     mutation: tuple[str, str],
     *,
     at: int = 0,
+    via: Callable[..., Any] | None = None,
 ) -> Control:
     """A control whose hostile text is the healthy script plus one statement at its end."""
     number = HEALTHY_SCRIPTS.count("\n") + 1 + at
     hostile = HEALTHY_SCRIPTS + line + "\n"
-    return Control(name, rule, HEALTHY_SCRIPTS, hostile, ((code, number),), mutation)
+    return Control(name, rule, HEALTHY_SCRIPTS, hostile, ((code, number),), mutation, via)
 
 
 def _swapped(text: str, first: str, second: str) -> str:
@@ -539,9 +653,11 @@ def _swapped(text: str, first: str, second: str) -> str:
 
 
 _POLICY_MUTATION = ('"policy" not in keys', '"policy" in keys')
-_SECRET_MUTATION = ("not _SECRET_ALLOWED.fullmatch", "_SECRET_ALLOWED.fullmatch")
+_SECRET_MUTATION = ("not _secret_allowed(", "_secret_allowed(")
 _START_MUTATION = ("START_ORDER,", "STOP_ORDER,")
 _STOP_MUTATION = ("STOP_ORDER,", "START_ORDER,")
+# A group starts from the root menu again: the defect the r1d re-review measured.
+_GROUP_RESET = ("self._block(_GROUPS[opener], context)", "self._block(_GROUPS[opener], ())")
 
 CONTROLS = (
     _appended(
@@ -581,6 +697,15 @@ CONTROLS = (
         at=1,
     ),
     _appended(
+        "policy-set-in-foreach-body",
+        rule_script_policy,
+        "SCRIPT_SOURCE_WITHOUT_POLICY",
+        '/system script\n:foreach s in=[find] do={ set $s source="x" }',
+        _GROUP_RESET,
+        at=1,
+        via=_Scanner,
+    ),
+    _appended(
         "show-sensitive",
         rule_show_sensitive,
         "SHOW_SENSITIVE",
@@ -601,6 +726,15 @@ CONTROLS = (
         "/file\nremove nvme1/test/old.tar",
         ('== ("file",)', '!= ("file",)'),
         at=1,
+    ),
+    _appended(
+        "file-nvme1-in-foreach-find",
+        rule_file_nvme1,
+        "FILE_OPERATION_ON_NVME1",
+        '/file\n:foreach f in=[find where name~"nvme1/x"] do={ remove $f }',
+        _GROUP_RESET,
+        at=1,
+        via=_Scanner,
     ),
     _appended(
         "ipv4",
@@ -629,6 +763,22 @@ CONTROLS = (
         "SECRET_VALUE_LITERAL",
         f':local apiToken "{_FAKE_VALUE}"',
         _SECRET_MUTATION,
+    ),
+    _appended(
+        "secret-in-parentheses",
+        rule_secret_value,
+        "SECRET_VALUE_LITERAL",
+        f'/tool/e-mail set password=("{_FAKE_VALUE}")',
+        ("return '\"' not in stripped", "return True"),
+        via=_secret_allowed,
+    ),
+    _appended(
+        "secret-in-brackets",
+        rule_secret_value,
+        "SECRET_VALUE_LITERAL",
+        f'/tool/e-mail set password=[:tostr "{_FAKE_VALUE}"]',
+        ('if not value.startswith(("[", "(")):', "if True:"),
+        via=_value_of,
     ),
     _appended(
         "token-shape",
@@ -730,6 +880,37 @@ CONTROLS = (
         "/container/add root-dir=nvme1/x/root start-on-boot=no",
         ("if not name:", "if name:"),
     ),
+    _appended(
+        "add-in-if-body",
+        rule_container_add,
+        "CONTAINER_ADD_START_ON_BOOT",
+        "/container\n:if (true) do={ add name=trader-brain }",
+        _GROUP_RESET,
+        at=1,
+        via=_Scanner,
+    ),
+    _appended(
+        "set-start-on-boot",
+        rule_container_set,
+        "CONTAINER_SET_START_ON_BOOT",
+        "/container/set [find where name=trader-vps] start-on-boot=yes",
+        ('boot != ("no",)', 'boot == ("no",)'),
+    ),
+    _appended(
+        "set-restart-policy",
+        rule_container_set,
+        "CONTAINER_SET_RESTART_POLICY",
+        '/container/set [find where name="trader-sbox"] restart-policy=always',
+        ('policy != ("on-failure",)', 'policy == ("on-failure",)'),
+    ),
+    _appended(
+        "set-restart-policy-unnamed",
+        rule_container_set,
+        "CONTAINER_SET_RESTART_POLICY",
+        "/container\nset [find] restart-policy=always",
+        (" or not names", ""),
+        at=1,
+    ),
 )
 _CONTROL_IDS = [control.name for control in CONTROLS]
 
@@ -738,14 +919,26 @@ def _holds(rule: Callable[[str], tuple[Finding, ...]], control: Control) -> bool
     return rule(control.healthy) == () and rule(control.hostile) == control.expected
 
 
-def _mutant(function: Callable[..., Any], old: str, new: str) -> Callable[..., Any]:
-    """The same function with one source fragment replaced (the fragment must be unique)."""
-    source = inspect.getsource(function)
-    assert source.count(old) == 1, (function.__name__, old)
+def _mutant(
+    function: Callable[..., Any], old: str, new: str, *, via: Callable[..., Any] | None = None
+) -> Callable[..., Any]:
+    """The same function with one source fragment replaced (the fragment must be unique).
+
+    With ``via`` the fragment is replaced in that helper (a function or the scanner class)
+    instead, and ``_statements`` and ``function`` are compiled again beside the mutated helper,
+    so the returned function calls it.
+    """
+    target = function if via is None else via
+    source = inspect.getsource(target)
+    assert source.count(old) == 1, (target.__name__, old)
     namespace = dict(globals())
     exec(compile(source.replace(old, new), "<mutant>", "exec"), namespace)  # noqa: S102
+    callers: tuple[Callable[..., Any], ...] = () if via is None else (_statements, function)
+    for caller in callers:
+        exec(compile(inspect.getsource(caller), "<caller>", "exec"), namespace)  # noqa: S102
     mutant: Callable[..., Any] = namespace[function.__name__]
     assert mutant is not function
+    assert namespace[target.__name__] is not target
     return mutant
 
 
@@ -775,7 +968,7 @@ def test_every_rule_function_is_applied_and_has_a_control() -> None:
     }
     applied = {*SCRIPT_RULES, *rules_for("start-trader.rsc"), *rules_for("stop-trader.rsc")}
     assert set(rules.values()) == applied
-    assert len(rules) == 10
+    assert len(rules) == 11
     assert {control.rule for control in CONTROLS} == applied
     assert len(set(_CONTROL_IDS)) == len(CONTROLS)
     assert set(rules_for(KIT_README)) == set(TEXT_RULES)
@@ -792,7 +985,7 @@ def test_healthy_passes_and_hostile_yields_exactly_its_finding(control: Control)
 @pytest.mark.parametrize("control", CONTROLS, ids=_CONTROL_IDS)
 def test_one_mutant_of_the_rule_turns_its_control_red(control: Control) -> None:
     assert _holds(control.rule, control)
-    assert not _holds(_mutant(control.rule, *control.mutation), control)
+    assert not _holds(_mutant(control.rule, *control.mutation, via=control.via), control)
 
 
 @pytest.mark.parametrize("text", [HEALTHY_SCRIPTS, HEALTHY_START, HEALTHY_STOP])
@@ -838,6 +1031,59 @@ def test_container_sub_menu_adds_are_not_container_creations() -> None:
         ("container", "envs"),
     ]
     assert rule_container_add("/container\nadd name=x") == (("CONTAINER_ADD_START_ON_BOOT", 2),)
+
+
+def test_groups_are_read_in_the_menu_of_the_statement_around_them() -> None:
+    text = (
+        "/file\n"
+        ':foreach f in=[find where name~"x"] do={ remove $f }\n'
+        '/container/start [find where name="trader-sbox"]\n'
+        "/system script\n"
+        "set [find where name=watch] comment=c\n"
+        ":if ([:len [/disk find]] = 0) do={ :log info x }\n"
+    )
+    expected = [
+        (1, ("file",)),
+        (2, (":foreach", "f")),
+        (2, ("file", "find", "where")),
+        (2, ("file", "remove")),
+        (3, ("container", "start")),
+        (3, ("container", "find", "where")),
+        (4, ("system", "script")),
+        (5, ("system", "script", "set")),
+        (5, ("system", "script", "find", "where")),
+        (6, (":if",)),
+        (6, ()),
+        (6, (":len",)),
+        (6, ("disk", "find")),
+        (6, (":log", "info", "x")),
+    ]
+    assert [(item.line, item.head) for item in _statements(text)] == expected
+    reset = _mutant(_statements, *_GROUP_RESET, via=_Scanner)
+    heads = [(item.line, item.head) for item in reset(text)]
+    assert heads[2] == (2, ("find", "where"))
+    assert heads[3] == (2, ("remove",))
+    assert heads[5] == (3, ("find", "where"))
+    assert heads[8] == (5, ("find", "where"))
+
+
+def test_container_set_reaches_a_new_container_or_an_unnamed_target() -> None:
+    existing = "/container/set [find where name=trader-vps] restart-policy=always"
+    new = '/container/set [find where name="trader-sbox"] restart-policy=always'
+    unnamed = "/container/set $target restart-policy=always"
+    sub_menu = "/container/envs/set [find where list=sbox] start-on-boot=yes"
+    assert [rule_container_set(text) for text in (existing, new, unnamed, sub_menu)] == [
+        (),
+        (("CONTAINER_SET_RESTART_POLICY", 1),),
+        (("CONTAINER_SET_RESTART_POLICY", 1),),
+        (),
+    ]
+    every_target = _mutant(rule_container_set, "bool(names & NEW_CONTAINERS) or not names", "True")
+    assert every_target(existing) == (("CONTAINER_SET_RESTART_POLICY", 1),)
+    unnamed_only = _mutant(rule_container_set, "bool(names & NEW_CONTAINERS) or ", "")
+    assert unnamed_only(new) == ()
+    any_menu = _mutant(rule_container_set, '!= ("container", "set")', '[:1] != ("container",)')
+    assert any_menu(sub_menu) == (("CONTAINER_SET_START_ON_BOOT", 1),)
 
 
 def test_kit_discovery_and_findings_on_synthetic_trees(tmp_path: Path) -> None:

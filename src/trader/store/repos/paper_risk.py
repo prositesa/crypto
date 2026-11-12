@@ -893,6 +893,21 @@ _UNAVAILABLE_EFFECTS = frozenset(
         EffectKind.HOLD_SYMBOL_LOCK,
     }
 )
+# The kinds a durable completion row may name (the closed codec). Product value: exactly the
+# discharge table above; kept as its own name so the codec never borrows the rule dispatch.
+_COMPLETION_ROW_KINDS = _RESERVATION_EFFECTS
+# The ONE audit anchor a completion row may have: (action, book, component, database_name,
+# actor, risk_record_hash), as PaperRiskRepository's own context appends it.
+_COMPLETION_AUDIT_OWNER: tuple[object, ...] = (
+    PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
+    RiskBook.PAPER.value,
+    "paper.risk",
+    "paper.db",
+    "SYSTEM",
+    None,
+)
+# One replay entry: (completion row, debt row, audit anchor, audit payload).
+_COMPLETION_ENTRY_FIELDS = 4
 _RELEASED_ORDER_STATES = frozenset({OrderState.CANCELED, OrderState.EXPIRED, OrderState.REJECTED})
 _DISCHARGE_FIELDS = frozenset({"rule", "reservation_id", "reservation_event_id", "units"})
 _DISCHARGE_RULES = frozenset({"H1_TERMINAL_IN_PUBLICATION", "H1_UNKNOWN_IN_PUBLICATION"})
@@ -959,7 +974,7 @@ class PaperPrimaryEffectCompletion(BaseModel):
             or type(rows) is not list
             or len(rows) != len(effects)
             or not all(_discharge_row(row) for row in rows)
-            or any(effect.kind not in _RESERVATION_EFFECTS for effect in effects)
+            or any(effect.kind not in _COMPLETION_ROW_KINDS for effect in effects)
         ):
             raise ValueError("PAPER_PRIMARY_EFFECT_COMPLETION_ROWS_CHANGED")
         return self
@@ -1163,13 +1178,31 @@ def derive_primary_effect_completion(
 
 
 def check_primary_effect_completion(
-    row: OutboxEvent, debt: OutboxEvent, audit_payload: object
+    row: OutboxEvent,
+    debt: OutboxEvent,
+    audit_anchor: object,
+    audit_payload: object,
+    *,
+    head_sequence: int,
 ) -> PaperPrimaryEffectCompletion:
     """Pure replay check of ONE completion row against its debt publication row.
 
-    The caller supplies only rows it read from the SAME verified outbox and audit. The check
-    is exactly as strong as the write: the whole completion is re-derived and must be equal.
+    The caller supplies only DATA it read from the SAME verified outbox and audit:
+    ``audit_anchor`` is the (action, book, component, database_name, actor,
+    risk_record_hash) tuple of the audit row at ``row.audit_sequence``, ``audit_payload``
+    that row's payload, ``head_sequence`` the replay-verified head publication's outbox
+    sequence. The check is exactly as strong as the write: the exact audit owner, the
+    payload join, the order, the head bound and the whole re-derived completion.
     """
+    if (
+        type(audit_anchor) is not tuple
+        or len(audit_anchor) != len(_COMPLETION_AUDIT_OWNER)
+        or any(
+            type(actual) is not type(expected) or actual != expected
+            for actual, expected in zip(audit_anchor, _COMPLETION_AUDIT_OWNER, strict=True)
+        )
+    ):
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_AUDIT_OWNER_CHANGED")
     if (
         type(row) is not OutboxEvent
         or type(debt) is not OutboxEvent
@@ -1180,6 +1213,8 @@ def check_primary_effect_completion(
         raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
     if debt.sequence >= row.sequence or debt.audit_sequence >= row.audit_sequence:
         raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
+    if type(head_sequence) is not int or debt.sequence > head_sequence:
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_BEYOND_VERIFIED_HEAD")
     try:
         value = PaperPrimaryEffectCompletion.from_bytes(canonical_bytes(row.payload))
         expected = derive_primary_effect_completion(
@@ -1192,6 +1227,33 @@ def check_primary_effect_completion(
     if expected != value or expected.to_bytes() != canonical_bytes(row.payload):
         raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
     return value
+
+
+def check_primary_effect_completions(
+    entries: tuple[tuple[OutboxEvent, OutboxEvent, object, object], ...],
+    *,
+    head_sequence: int,
+) -> dict[str, tuple[OutboxEvent, PaperPrimaryEffectCompletion]]:
+    """Pure replay check of EVERY completion row of one journal, in outbox order.
+
+    Each entry is (completion row, its debt publication row, audit anchor, audit payload)
+    as ``check_primary_effect_completion`` takes them. Every row must verify; a second row
+    for one publication raises. The write path and any later replay share this function.
+    """
+    if type(entries) is not tuple:
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+    completed: dict[str, tuple[OutboxEvent, PaperPrimaryEffectCompletion]] = {}
+    for entry in entries:
+        if type(entry) is not tuple or len(entry) != _COMPLETION_ENTRY_FIELDS:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+        row, debt, anchor, payload = entry
+        value = check_primary_effect_completion(
+            row, debt, anchor, payload, head_sequence=head_sequence
+        )
+        if value.publication_id in completed:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED")
+        completed[value.publication_id] = (row, value)
+    return completed
 
 
 class PaperRiskRepository:
@@ -1875,21 +1937,23 @@ class PaperRiskRepository:
     def _primary_effect_completions(
         self, writer: WriterConnection, head: OutboxEvent
     ) -> dict[str, tuple[OutboxEvent, PaperPrimaryEffectCompletion]]:
-        """Every completion row, each re-verified as strongly as its write; fail closed."""
+        """Every completion row, each re-verified as strongly as its write; fail closed.
+
+        This method only READS the DATA; every judgement (exact audit owner, payload join,
+        order, head bound, re-derivation, duplicates) is the pure shared replay check.
+        """
+        if (
+            self.context.actor,
+            self.context.component,
+            self.context.book,
+        ) != (_COMPLETION_AUDIT_OWNER[4], _COMPLETION_AUDIT_OWNER[2], RiskBook.PAPER):
+            raise RepositoryError("PAPER_RISK_NATIVE_WRITER_REQUIRED")
         rows = writer.query(
             "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq",
             (PAPER_PRIMARY_EFFECT_COMPLETION_KIND,),
         )
         audit = AuditLog(writer, self.owner.clock)
-        owner = (
-            PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
-            RiskBook.PAPER.value,
-            self.context.component,
-            "paper.db",
-            self.context.actor,
-            None,
-        )
-        completed: dict[str, tuple[OutboxEvent, PaperPrimaryEffectCompletion]] = {}
+        entries: list[tuple[OutboxEvent, OutboxEvent, object, object]] = []
         for row in rows:
             if len(row) != 1 or type(row[0]) is not str:
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
@@ -1898,22 +1962,14 @@ class PaperRiskRepository:
             if type(publication_id) is not str or _DIGEST_TEXT.fullmatch(publication_id) is None:
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED")
             debt = self._event(writer, publication_id)
-            anchor = writer.query(
+            anchors = writer.query(
                 "SELECT action,book,component,database_name,actor,risk_record_hash "
                 "FROM audit_log WHERE seq=?",
                 (actual.audit_sequence,),
             )
-            if anchor != [owner]:
-                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_AUDIT_OWNER_CHANGED")
-            value = check_primary_effect_completion(
-                actual, debt, audit.payload(actual.audit_sequence)
-            )
-            if debt.sequence > head.sequence:
-                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_BEYOND_VERIFIED_HEAD")
-            if value.publication_id in completed:
-                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED")
-            completed[value.publication_id] = (actual, value)
-        return completed
+            anchor = anchors[0] if len(anchors) == 1 else None
+            entries.append((actual, debt, anchor, audit.payload(actual.audit_sequence)))
+        return check_primary_effect_completions(tuple(entries), head_sequence=head.sequence)
 
     def complete_primary_effect_pending(
         self,

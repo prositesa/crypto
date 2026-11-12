@@ -14,6 +14,14 @@ Two parts, kept apart on purpose:
   product capability): because no real debt can complete, the durable row, idempotence,
   rollback, conflict and the enumerator are exercised with the stand-in; restoring the
   product table then proves a row that does not re-verify RAISES and is never skipped.
+* HOSTILE ROWS (``_hostile_rows``): one fact at a time is forged or mutated from a valid
+  stand-in completion inside an aborted FULL, and each raises its guard-specific code from
+  both the enumerator and the write; the debt tuple never shortens.
+
+Not producible on this rig (measured, ``_actual_primary_scenario``): the original history
+reaches ACKED with ``fills == ()`` and ``cumulative_quantity == 0``, so no real PROTECT_FILL
+or terminal (RELEASE_UNFILLED) reception exists here; those rules are covered on the
+original E2/H1 calculation in ``tests/unit/store/test_paper_primary_effect_completion.py``.
 
 Each control names the mutant of its subject that turns it RED (lesson 81).
 """
@@ -21,6 +29,8 @@ Each control names the mutant of its subject that turns it RED (lesson 81).
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import sqlite3
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -35,21 +45,29 @@ from tests.unit.store.test_paper_primary_effect_completion import (
 )
 from trader.execution.engine import ExecStatus
 from trader.risk.native_paper import encode_paper_root
-from trader.store.audit_db import AuditIntegrityError
-from trader.store.repos.base import RepositoryConflictError, RepositoryError
+from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
 from trader.store.repos.paper_risk import (
     PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
     PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+    PAPER_RISK_EVENT_KIND,
     PaperPrimaryEffectRefusedError,
+    PaperRiskEvent,
+    derive_primary_effect_completion,
 )
 from trader.sys.service.paper_primary_effects import (
     PaperPrimaryEffectReceipt,
     complete_primary_effects_pending,
 )
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import canonical_json
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
@@ -265,6 +283,211 @@ def _synthetic_survives_full_replay(
     assert _completion_rows(writer) == (len(debts), len(debts))
 
 
+_PAPER = RiskBook.PAPER
+_SYSTEM = AuditContext("SYSTEM", "paper.risk", _PAPER)
+
+
+def _forge(  # noqa: PLR0913 - one explicit hostile fact per keyword
+    journal: PaperRiskRepository,
+    writer: WriterConnection,
+    debt: PaperPrimaryEffectDebt,
+    *,
+    action: str = PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
+    context: AuditContext = _SYSTEM,
+    risk_record_hash: str | None = None,
+    payload_change: dict[str, object] | None = None,
+    audit_change: dict[str, object] | None = None,
+) -> str:
+    """Append ONE completion row through the original audit/outbox helpers.
+
+    The payload is the stand-in derivation of ``debt``'s own publication, changed only by
+    the named hostile fact. Test-only; the product write is never bypassed elsewhere.
+    """
+    origin = journal._event(writer, debt.publication_id)
+    value = PaperRiskEvent.from_bytes(canonical_bytes(origin.payload))
+    derived = derive_primary_effect_completion(origin.event_id, origin.audit_sequence, value)
+    payload = loads_strict(derived.to_bytes())
+    assert isinstance(payload, dict)
+    payload |= payload_change or {}
+    audit = AuditLog(writer, journal.owner.clock).append_pending(
+        action, payload | (audit_change or {}), context, risk_record_hash=risk_record_hash
+    )
+    return outbox_pending(
+        writer,
+        journal.owner.clock,
+        context,
+        PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+        payload,
+        audit.sequence,
+    )
+
+
+def _event_of_other_kind(writer: WriterConnection) -> str:
+    rows = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind NOT IN (?,?) ORDER BY seq LIMIT 1",
+        (PAPER_RISK_EVENT_KIND, PAPER_PRIMARY_EFFECT_COMPLETION_KIND),
+    )
+    assert len(rows) == 1
+    assert type(rows[0][0]) is str
+    return rows[0][0]
+
+
+def _first_publication_without_debt(writer: WriterConnection, debts: _Debts) -> str:
+    rows = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq", (PAPER_RISK_EVENT_KIND,)
+    )
+    owed = {debt.publication_id for debt in debts}
+    found = [row[0] for row in rows if type(row[0]) is str and row[0] not in owed]
+    assert found
+    return found[0]
+
+
+def _mutate_in_place(
+    journal: PaperRiskRepository, writer: WriterConnection, debt: PaperPrimaryEffectDebt
+) -> None:
+    """Lesson 62: prove the append-only trigger refuses, then the E4 media-fault pattern.
+
+    The outbox row's payload, hash and id are changed coherently (so the original outbox
+    reader accepts the row) while its audit row keeps the original payload; the exact
+    captured trigger definition is restored inside the same FULL.
+    """
+    event_id = _forge(journal, writer, debt)
+    schema = writer.query(
+        "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='event_outbox_no_update'"
+    )
+    assert len(schema) == 1
+    definition = schema[0][0]
+    assert type(definition) is str
+    row = journal._event(writer, event_id)
+    rows = loads_strict(str(row.payload["discharges_json"]).encode("ascii"))
+    assert isinstance(rows, list)
+    first = rows[0]
+    assert isinstance(first, dict)
+    changed = canonical_bytes([first | {"units": "1/1"}, *rows[1:]]).decode("ascii")
+    forged = row.payload | {"discharges_json": changed}
+    body = canonical_json(forged)
+    digest = hashlib.sha256(body.encode("ascii")).hexdigest()
+    new_id = hashlib.sha256(
+        canonical_json(
+            {"kind": row.kind, "audit_seq": row.audit_sequence, "payload_hash": digest}
+        ).encode("ascii")
+    ).hexdigest()
+    statement = "UPDATE event_outbox SET payload_json=?, payload_hash=?, event_id=? WHERE seq=?"
+    with pytest.raises(sqlite3.IntegrityError, match="append-only row"):
+        writer.execute(statement, (body, digest, new_id, row.sequence))
+    writer.execute("DROP TRIGGER event_outbox_no_update")
+    try:
+        writer.execute(statement, (body, digest, new_id, row.sequence))
+    finally:
+        writer.execute(definition)
+    restored = writer.query(
+        "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='event_outbox_no_update'"
+    )
+    assert restored == [(definition,)]
+    assert journal._event(writer, new_id).payload == forged
+
+
+def _hostile_cases(
+    debts: _Debts,
+) -> tuple[tuple[str, Callable[[PaperRiskRepository, WriterConnection], None], str], ...]:
+    """(name, forge, guard code). Each forge changes ONE fact of a valid completion.
+
+    Mutants, each turning its case RED (the forged row would verify, so the enumerator
+    returns a shortened tuple and the write returns instead of raising):
+    owner/* -> drop the exact audit owner tuple check in ``check_primary_effect_completion``;
+    audit-payload, in-place -> drop the ``audit_payload != row.payload`` join;
+    duplicate -> drop the DUPLICATED check in ``check_primary_effect_completions``;
+    non-debt -> catch and skip an unverified row instead of raising;
+    other-kind -> drop the ``debt.kind`` check (the row then raises UNVERIFIED instead).
+    """
+    debt = debts[-1]
+    owner = "PAPER_PRIMARY_EFFECT_COMPLETION_AUDIT_OWNER_CHANGED"
+
+    def forged(**change: Any) -> Callable[[PaperRiskRepository, WriterConnection], None]:
+        def forge(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+            _forge(journal, writer, debt, **change)
+
+        return forge
+
+    def in_place(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        _mutate_in_place(journal, writer, debt)
+
+    def twice(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        _forge(journal, writer, debt)
+        _forge(journal, writer, debt)
+
+    def non_debt(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        change: dict[str, object] = {
+            "publication_id": _first_publication_without_debt(writer, debts)
+        }
+        _forge(journal, writer, debt, payload_change=change)
+
+    def other_kind(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        change: dict[str, object] = {"publication_id": _event_of_other_kind(writer)}
+        _forge(journal, writer, debt, payload_change=change)
+
+    return (
+        ("owner/action", forged(action="PAPER_PRIMARY_EFFECT_COMPLETION_FORGED"), owner),
+        ("owner/actor", forged(context=AuditContext("HUMAN", "paper.risk", _PAPER)), owner),
+        ("owner/component", forged(context=AuditContext("SYSTEM", "paper.x", _PAPER)), owner),
+        ("owner/book", forged(context=AuditContext("SYSTEM", "paper.risk")), owner),
+        ("owner/risk-record", forged(risk_record_hash="0" * 64), owner),
+        (
+            "audit-payload",
+            forged(audit_change={"saved_sequence": debt.saved_sequence + 1}),
+            "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED",
+        ),
+        ("in-place", in_place, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED"),
+        ("duplicate", twice, "PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED"),
+        ("non-debt", non_debt, "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"),
+        ("other-kind", other_kind, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED"),
+    )
+
+
+def _hostile_full(
+    journal: PaperRiskRepository,
+    writer: WriterConnection,
+    publication: PaperRiskPublication,
+    other: PaperPrimaryEffectDebt,
+    case: tuple[str, Callable[[PaperRiskRepository, WriterConnection], None], str],
+) -> None:
+    """ONE hostile fact inside one FULL that is always aborted (rolled back)."""
+    name, forge, code = case
+    with writer.transaction():
+        forge(journal, writer)
+        with pytest.raises(AuditIntegrityError, match=code):
+            journal.primary_effects_pending(writer, publication)
+        with pytest.raises(AuditIntegrityError, match=code):
+            journal.complete_primary_effect_pending(writer, publication, **_identity(other))
+        raise _AbortFullError(name)
+
+
+def _hostile_rows(paper: PaperRepository, writer: WriterConnection, debts: _Debts) -> None:
+    """SYNTHETIC rows (stand-in active), each case in its own aborted FULL.
+
+    Every case raises its exact guard code from ``primary_effects_pending`` and from
+    ``complete_primary_effect_pending`` (for another debt identity); after the abort no row
+    survives, the trigger definition is the captured one and every debt is still owed.
+    """
+    journal, publication = _current(paper, writer)
+    trigger = writer.query(
+        "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='event_outbox_no_update'"
+    )
+    assert len(trigger) == 1
+    for name, forge, code in _hostile_cases(debts):
+        with pytest.raises(_AbortFullError, match=name):
+            _hostile_full(journal, writer, publication, debts[0], (name, forge, code))
+        assert _completion_rows(writer) == (0, 0), name
+        assert journal.primary_effects_pending(writer, publication) == debts, name
+        assert (
+            writer.query(
+                "SELECT sql FROM sqlite_master WHERE type='trigger' "
+                "AND name='event_outbox_no_update'"
+            )
+            == trigger
+        ), name
+
+
 def _product_refuses_unverifiable_rows(
     paper: PaperRepository, writer: WriterConnection, debts: _Debts
 ) -> None:
@@ -324,6 +547,8 @@ async def _receiver_scenario(
         assert case.owner.machine_snapshot() is machine
 
         with synthetic_verify_order_discharge(monkeypatch):
+            await paper.owner.run(lambda writer: _hostile_rows(paper, writer, debts))
+            assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == debts
             receipt = await paper.owner.run(
                 lambda writer: _synthetic_rollback_then_completion(paper, writer, debts)
             )

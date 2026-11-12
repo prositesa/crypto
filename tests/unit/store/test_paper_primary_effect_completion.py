@@ -20,6 +20,7 @@ Each control names the mutant of its subject that turns it RED (lesson 81).
 
 from __future__ import annotations
 
+import re
 from contextlib import contextmanager
 from decimal import Decimal
 from fractions import Fraction
@@ -42,6 +43,7 @@ from trader.store.repos.paper_risk import (
     PaperPrimaryEffectRefusedError,
     PaperRiskEvent,
     check_primary_effect_completion,
+    check_primary_effect_completions,
     derive_primary_effect_completion,
     primary_effect_debt,
 )
@@ -69,8 +71,20 @@ if TYPE_CHECKING:
     from trader_domain.user_events import OrderEvent
 
 _EVENT_ID = "9" * 64
+_DIGEST = re.compile(r"[0-9a-f]{64}")
 _Model = tuple["_Root", "NativePaperMachineSnapshot", "DispatchRecord", OrderRecord]
 _VERIFY = OrderEffect(EffectKind.VERIFY_ORDER)
+# The PRODUCT configuration, captured at import before any test can patch it.
+_PRODUCT_DISCHARGE = defining._primary_effect_discharge
+_PRODUCT_ROW_KINDS = defining._COMPLETION_ROW_KINDS
+_OWNER = (
+    "PAPER_PRIMARY_EFFECT_COMPLETION",
+    "PAPER",
+    "paper.risk",
+    "paper.db",
+    "SYSTEM",
+    None,
+)
 
 
 @contextmanager
@@ -78,13 +92,20 @@ def synthetic_verify_order_discharge(monkeypatch: pytest.MonkeyPatch) -> Iterato
     """TEST-ONLY SYNTHETIC stand-in, never a product capability or native acceptance.
 
     The original STREAM producer attaches VERIFY_ORDER to every debt and the product
-    refuses VERIFY_ORDER, so no real debt can complete. To exercise the durable row, the
-    enumerator, idempotence and the replay check at all, this stand-in discharges
-    VERIFY_ORDER with a visibly synthetic row. Every other kind still runs the ORIGINAL
-    rule. Leaving the context restores the product rule, under which such a row no longer
-    re-verifies (asserted where it is used).
+    refuses VERIFY_ORDER, so no real debt can complete. To exercise the durable row on the
+    REAL Writer at all, this stand-in discharges VERIFY_ORDER with a visibly synthetic row.
+    It replaces exactly two names: the discharge function (every other kind still runs the
+    ORIGINAL rule) and the codec's row-kind set ``_COMPLETION_ROW_KINDS`` (a VERIFY row is
+    otherwise not a valid completion). The discharge table ``_RESERVATION_EFFECTS`` /
+    ``_UNAVAILABLE_EFFECTS`` is never touched. Every row made under it is UNQUALIFIED
+    synthetic evidence, blocked on Root's VERIFY_ORDER decision, never product acceptance;
+    the PRODUCT-configuration positive is ``test_product_configuration_*`` below (no patch).
+    Leaving the context restores both exact originals (asserted here), under which such a
+    row no longer re-verifies (asserted where it is used).
     """
     original = defining._primary_effect_discharge
+    original_kinds = defining._COMPLETION_ROW_KINDS
+    table = (defining._RESERVATION_EFFECTS, defining._UNAVAILABLE_EFFECTS)
 
     def stand_in(
         event_id: str,
@@ -104,12 +125,12 @@ def synthetic_verify_order_discharge(monkeypatch: pytest.MonkeyPatch) -> Iterato
 
     with monkeypatch.context() as patch:
         patch.setattr(defining, "_primary_effect_discharge", stand_in)
-        patch.setattr(
-            defining,
-            "_RESERVATION_EFFECTS",
-            defining._RESERVATION_EFFECTS | {EffectKind.VERIFY_ORDER},
-        )
+        patch.setattr(defining, "_COMPLETION_ROW_KINDS", original_kinds | {EffectKind.VERIFY_ORDER})
+        assert table == (defining._RESERVATION_EFFECTS, defining._UNAVAILABLE_EFFECTS)
         yield
+    assert defining._primary_effect_discharge is original
+    assert defining._COMPLETION_ROW_KINDS is original_kinds
+    assert table == (defining._RESERVATION_EFFECTS, defining._UNAVAILABLE_EFFECTS)
 
 
 @pytest.fixture(scope="module")
@@ -122,9 +143,18 @@ def _order_json(order: OrderRecord) -> str:
 
 
 def _observe(
-    model: _Model, event: OrderEvent, *, disposition: str = "APPLIED"
+    model: _Model,
+    event: OrderEvent,
+    *,
+    disposition: str = "APPLIED",
+    published_effects: tuple[OrderEffect, ...] | None = None,
 ) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
-    """One ORIGINAL E2/H1 calculation wrapped in explicit MODEL publication coordinates."""
+    """One ORIGINAL E2/H1 calculation wrapped in explicit MODEL publication coordinates.
+
+    ``published_effects`` replaces ONLY the effect list of the published origin, after the
+    original calculation accepted the real one: visibly synthetic MODEL DATA for a debt
+    shape the original STREAM producer never emits (its replay would refuse it).
+    """
     root, machine, record, order = model
     assert record.client_id is not None
     evidence = OrderEvidence(
@@ -169,6 +199,11 @@ def _observe(
         root, machine, record, evidence, origin_json, parent=machine.risk_digest
     )
     assert calculation.effects == effects
+    if published_effects is not None:
+        origin["effects_json"] = canonical_bytes(
+            loads_strict(TypeAdapter(tuple[OrderEffect, ...]).dump_json(published_effects))
+        ).decode("ascii")
+        origin_json = canonical_bytes(origin).decode("ascii")
     step = calculation.step
     previous = dict(machine.orders)[record.key]
     value = PaperRiskEvent(
@@ -200,6 +235,16 @@ def _acked(model: _Model) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
 
 def _canceled(model: _Model) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
     return _observe(model, stream_event(model[3], OrderStatus.CANCELED, Decimal(0)))
+
+
+def _reservation_only(model: _Model) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
+    """The ORIGINAL cancel calculation published with its RELEASE_UNFILLED effect only."""
+    quantity = model[3].quantity
+    return _observe(
+        model,
+        stream_event(model[3], OrderStatus.CANCELED, Decimal(0)),
+        published_effects=(OrderEffect(EffectKind.RELEASE_UNFILLED, quantity),),
+    )
 
 
 def _canceled_without_quantity(model: _Model) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
@@ -363,6 +408,37 @@ def test_real_verify_order_and_protect_fill_debts_are_refused_and_stay_debt(mode
     )
 
 
+def test_product_configuration_reaches_the_first_refusal_of_every_real_debt_shape(
+    model: _Model,
+) -> None:
+    """PRODUCT configuration (asserted unpatched) over every debt shape the original
+    STREAM producer emits: the write derivation runs each effect in order and stops at the
+    first refusal with the exact index, kind and code; no shape completes.
+
+    Mutants: discharge FREEZE_ENTRY, accept KEEP after a committed TERMINAL, or discharge
+    VERIFY_ORDER -> the matching tuple goes RED.
+    """
+    assert defining._primary_effect_discharge is _PRODUCT_DISCHARGE
+    assert defining._COMPLETION_ROW_KINDS is _PRODUCT_ROW_KINDS
+    assert defining._COMPLETION_ROW_KINDS == defining._RESERVATION_EFFECTS
+    shapes = (
+        (_acked, 0, EffectKind.VERIFY_ORDER, "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE"),
+        (_canceled, 1, EffectKind.VERIFY_ORDER, "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE"),
+        (
+            _canceled_without_quantity,
+            0,
+            EffectKind.KEEP_RESERVATION,
+            "PAPER_PRIMARY_EFFECT_KEEP_RESERVATION_TERMINAL_COMMITTED",
+        ),
+        (_unknown, 0, EffectKind.FREEZE_ENTRY, "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE"),
+        (_partial, 0, EffectKind.PROTECT_FILL, "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE"),
+    )
+    for build, index, kind, code in shapes:
+        _calculation, value = build(model)
+        refusal = _refusal(value)
+        assert (refusal.effect_index, refusal.kind, refusal.code) == (index, kind, code), build
+
+
 def test_release_unfilled_is_discharged_only_by_the_terminal_fact_of_its_own_step(
     model: _Model,
 ) -> None:
@@ -486,54 +562,89 @@ def _synthetic_completion(
         return canceled, derive_primary_effect_completion(_EVENT_ID, 7, canceled)
 
 
-def test_completion_is_derived_only_from_the_publication_and_has_a_closed_codec(
-    model: _Model, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """SYNTHETIC positive (VERIFY stand-in); the RELEASE_UNFILLED row is the original rule.
+def _product_completion(model: _Model) -> tuple[PaperRiskEvent, PaperPrimaryEffectCompletion]:
+    """PRODUCT configuration (asserted unpatched) over the reservation-only MODEL shape."""
+    assert defining._primary_effect_discharge is _PRODUCT_DISCHARGE
+    assert defining._COMPLETION_ROW_KINDS is _PRODUCT_ROW_KINDS
+    _calculation, value = _reservation_only(model)
+    return value, derive_primary_effect_completion(_EVENT_ID, 7, value)
 
-    Mutants: drop the canonical-bytes check, allow an extra field, or accept an
-    undischargeable kind in the model -> the matching refusal goes RED.
+
+def test_product_configuration_completes_a_reservation_only_debt_shape(model: _Model) -> None:
+    """PRODUCT write derivation and closed codec, no stand-in, over MODEL DATA.
+
+    The debt shape (RELEASE_UNFILLED only) is never emitted by the original STREAM producer
+    (measured above), so this is DATA evidence of the product rule and codec, never native
+    acceptance. The discharge row is the ORIGINAL rule over the ORIGINAL H1 STEP.
+
+    Mutants: drop the canonical-bytes check, allow an extra field, accept an empty or a
+    VERIFY row in the codec, or discharge with any other quantity -> the matching refusal
+    or equality goes RED.
     """
-    canceled, completion = _synthetic_completion(model, monkeypatch)
+    value, completion = _product_completion(model)
     record = model[2]
     assert completion.publication_id == _EVENT_ID
     assert completion.publication_audit_sequence == 7
     assert completion.key() == record.key
     assert (completion.saved_sequence, completion.event_ordinal) == (1, 0)
-    assert canceled.plan_origin_json is not None
-    origin = loads_strict(canceled.plan_origin_json.encode("ascii"))
+    assert value.plan_origin_json is not None
+    origin = loads_strict(value.plan_origin_json.encode("ascii"))
     assert isinstance(origin, dict)
     assert completion.effects_json == origin["effects_json"]
+    rows = loads_strict(completion.discharges_json.encode("ascii"))
+    assert isinstance(rows, list)
+    assert len(rows) == 1
+    assert rows[0]["rule"] == "H1_TERMINAL_IN_PUBLICATION"
+    assert rows[0]["units"] == "0/1"
+    assert _DIGEST.fullmatch(rows[0]["reservation_event_id"]) is not None
+    raw = completion.to_bytes()
+    assert PaperPrimaryEffectCompletion.from_bytes(raw) == completion
+    with pytest.raises(ValueError, match="PAPER_PRIMARY_EFFECT_COMPLETION_CANONICAL_BYTES"):
+        PaperPrimaryEffectCompletion.from_bytes(raw.replace(b'{"', b'{ "', 1))
+    plain = loads_strict(raw)
+    assert isinstance(plain, dict)
+    with pytest.raises(ValidationError):
+        PaperPrimaryEffectCompletion.from_bytes(canonical_bytes(plain | {"verdict": "DONE"}))
+    for wrong_rows in ("[]", canonical_bytes([rows[0], rows[0]]).decode("ascii")):
+        with pytest.raises(ValidationError, match="PAPER_PRIMARY_EFFECT_COMPLETION_ROWS_CHANGED"):
+            PaperPrimaryEffectCompletion.from_bytes(
+                canonical_bytes(plain | {"discharges_json": wrong_rows})
+            )
+    verify_effects = canonical_bytes(
+        loads_strict(TypeAdapter(tuple[OrderEffect, ...]).dump_json((_VERIFY,)))
+    ).decode("ascii")
+    with pytest.raises(ValidationError, match="PAPER_PRIMARY_EFFECT_COMPLETION_ROWS_CHANGED"):
+        PaperPrimaryEffectCompletion.from_bytes(
+            canonical_bytes(plain | {"effects_json": verify_effects})
+        )
+
+
+def test_synthetic_stand_in_rows_are_not_product_completions(
+    model: _Model, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The stand-in row the real-Writer test commits is invalid under the product codec.
+
+    Mutant: let the codec accept VERIFY_ORDER rows -> the final refusal goes RED.
+    """
+    _canceled_value, completion = _synthetic_completion(model, monkeypatch)
     rows = loads_strict(completion.discharges_json.encode("ascii"))
     assert isinstance(rows, list)
     assert [row["rule"] for row in rows] == [
         "H1_TERMINAL_IN_PUBLICATION",
         "H1_UNKNOWN_IN_PUBLICATION",
     ]
-    assert rows[0]["units"] == "0/1"
     assert rows[1]["reservation_id"] == "SYNTHETIC-TEST-STAND-IN"
     with synthetic_verify_order_discharge(monkeypatch):
         raw = completion.to_bytes()
         assert PaperPrimaryEffectCompletion.from_bytes(raw) == completion
-        with pytest.raises(ValueError, match="PAPER_PRIMARY_EFFECT_COMPLETION_CANONICAL_BYTES"):
-            PaperPrimaryEffectCompletion.from_bytes(raw.replace(b'{"', b'{ "', 1))
-        plain = loads_strict(raw)
-        assert isinstance(plain, dict)
-        with pytest.raises(ValidationError):
-            PaperPrimaryEffectCompletion.from_bytes(canonical_bytes(plain | {"verdict": "DONE"}))
-        with pytest.raises(ValidationError):
-            PaperPrimaryEffectCompletion.from_bytes(
-                canonical_bytes(plain | {"discharges_json": "[]"})
-            )
-    # Under the product table the very same bytes are not a valid completion at all.
     with pytest.raises(ValidationError, match="PAPER_PRIMARY_EFFECT_COMPLETION_ROWS_CHANGED"):
         PaperPrimaryEffectCompletion.from_bytes(raw)
 
 
 def _rows(
-    canceled: PaperRiskEvent, completion: PaperPrimaryEffectCompletion
+    debt_value: PaperRiskEvent, completion: PaperPrimaryEffectCompletion
 ) -> tuple[OutboxEvent, OutboxEvent]:
-    debt_payload = loads_strict(canceled.to_bytes())
+    debt_payload = loads_strict(debt_value.to_bytes())
     row_payload = loads_strict(completion.to_bytes())
     assert isinstance(debt_payload, dict)
     assert isinstance(row_payload, dict)
@@ -545,57 +656,139 @@ def _rows(
 def test_pure_replay_check_is_as_strong_as_the_write(
     model: _Model, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Replay-weaker-than-write and self-ACK findings, on DATA rows.
+    """Replay-weaker-than-write and self-ACK findings, PRODUCT configuration, DATA rows.
 
-    Mutants: skip the re-derivation, the audit payload join, the order check or the kind
-    check in ``check_primary_effect_completion`` -> the matching refusal goes RED. A row
-    with a right label and a wrong witness is refused (re-derived, never trusted).
+    One fact changed at a time from the complete valid input. Mutants: skip the exact
+    audit owner tuple (or compare it without types), the audit payload join, the order
+    check, the head bound, the kind check or the re-derivation in
+    ``check_primary_effect_completion`` -> the matching refusal goes RED. A row with a
+    right label and a wrong witness is refused (re-derived, never trusted).
     """
-    canceled, completion = _synthetic_completion(model, monkeypatch)
+    value, completion = _product_completion(model)
+    row, debt = _rows(value, completion)
+    assert defining._COMPLETION_AUDIT_OWNER == _OWNER
+    head = debt.sequence
+    assert (
+        check_primary_effect_completion(row, debt, _OWNER, row.payload, head_sequence=head)
+        == completion
+    )
+
+    def refused(
+        changed: OutboxEvent,
+        origin: OutboxEvent,
+        audit: object,
+        code: str,
+        *,
+        anchor: object = _OWNER,
+        head_sequence: int = head,
+    ) -> None:
+        with pytest.raises(AuditIntegrityError, match=code):
+            check_primary_effect_completion(
+                changed, origin, anchor, audit, head_sequence=head_sequence
+            )
+
+    # The exact audit owner: every anchor column, a missing row and a non-tuple shape.
+    owner_code = "PAPER_PRIMARY_EFFECT_COMPLETION_AUDIT_OWNER_CHANGED"
+    for position, wrong_column in (
+        (0, "PAPER_RISK_PUBLICATION"),
+        (1, "LIVE"),
+        (2, "paper.other"),
+        (3, "core.db"),
+        (4, "HUMAN"),
+        (5, "0" * 64),
+    ):
+        anchor = (*_OWNER[:position], wrong_column, *_OWNER[position + 1 :])
+        refused(row, debt, row.payload, owner_code, anchor=anchor)
+    for wrong_anchor in (None, list(_OWNER), _OWNER[:-1], (*_OWNER, None)):
+        refused(row, debt, row.payload, owner_code, anchor=wrong_anchor)
+    refused(row, debt, row.payload, owner_code, anchor=(*_OWNER[:5], ""))
+
+    rows = loads_strict(completion.discharges_json.encode("ascii"))
+    assert isinstance(rows, list)
+    for field, wrong in (
+        ("units", "1/1"),
+        ("reservation_event_id", "0" * 64),
+        ("reservation_id", "another-reservation"),
+        ("rule", "H1_UNKNOWN_IN_PUBLICATION"),
+    ):
+        forged = canonical_bytes([rows[0] | {field: wrong}]).decode("ascii")
+        payload = row.payload | {"discharges_json": forged}
+        changed = OutboxEvent(row.sequence, row.event_id, row.kind, payload, 11)
+        refused(changed, debt, payload, "PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
+    for field, wrong_value in (
+        ("saved_sequence", 2),
+        ("event_ordinal", 1),
+        ("publication_audit_sequence", 6),
+        ("publication_id", "7" * 64),
+    ):
+        payload = row.payload | {field: wrong_value}
+        changed = OutboxEvent(row.sequence, row.event_id, row.kind, payload, 11)
+        refused(changed, debt, payload, "PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
+    # The outbox row and its audit payload must be the same bytes.
+    refused(row, debt, row.payload | {"saved_sequence": 2}, "COMPLETION_OUTBOX_CHANGED")
+    early = OutboxEvent(5, row.event_id, row.kind, row.payload, 11)
+    refused(early, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
+    early_audit = OutboxEvent(9, row.event_id, row.kind, row.payload, 7)
+    refused(early_audit, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
+    beyond = "PAPER_PRIMARY_EFFECT_COMPLETION_BEYOND_VERIFIED_HEAD"
+    refused(row, debt, row.payload, beyond, head_sequence=debt.sequence - 1)
+    wrong_kind = OutboxEvent(9, row.event_id, PAPER_RISK_EVENT_KIND, row.payload, 11)
+    refused(wrong_kind, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+    foreign_debt = OutboxEvent(5, _EVENT_ID, row.kind, debt.payload, 7)
+    refused(row, foreign_debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+    # The completion names another publication's bytes: an ACKED event owes VERIFY only, so
+    # its own derivation refuses and the row RAISES as unverified (never a refusal DATA).
+    _calculation, acked = _acked(model)
+    acked_payload = loads_strict(acked.to_bytes())
+    assert isinstance(acked_payload, dict)
+    other = OutboxEvent(5, _EVENT_ID, PAPER_RISK_EVENT_KIND, acked_payload, 7)
+    refused(row, other, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED")
+    # The same real cancel publication WITH its VERIFY_ORDER: the reservation-only row does
+    # not re-derive (that debt owes more than the row discharges).
+    _calculation, canceled = _canceled(model)
+    canceled_payload = loads_strict(canceled.to_bytes())
+    assert isinstance(canceled_payload, dict)
+    whole = OutboxEvent(5, _EVENT_ID, PAPER_RISK_EVENT_KIND, canceled_payload, 7)
+    refused(row, whole, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED")
+    # A stand-in row RAISES under the product codec; it is never skipped.
+    synthetic_value, synthetic = _synthetic_completion(model, monkeypatch)
     with synthetic_verify_order_discharge(monkeypatch):
-        row, debt = _rows(canceled, completion)
-        assert check_primary_effect_completion(row, debt, row.payload) == completion
+        synthetic_row, synthetic_debt = _rows(synthetic_value, synthetic)
+    refused(
+        synthetic_row,
+        synthetic_debt,
+        synthetic_row.payload,
+        "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED",
+    )
 
-        def refused(changed: OutboxEvent, origin: OutboxEvent, audit: object, code: str) -> None:
-            with pytest.raises(AuditIntegrityError, match=code):
-                check_primary_effect_completion(changed, origin, audit)
 
-        rows = loads_strict(completion.discharges_json.encode("ascii"))
-        assert isinstance(rows, list)
-        for field, wrong in (
-            ("units", "1/1"),
-            ("reservation_event_id", "0" * 64),
-            ("reservation_id", "another-reservation"),
-            ("rule", "H1_UNKNOWN_IN_PUBLICATION"),
-        ):
-            forged = canonical_bytes([rows[0] | {field: wrong}, rows[1]]).decode("ascii")
-            payload = row.payload | {"discharges_json": forged}
-            changed = OutboxEvent(row.sequence, row.event_id, row.kind, payload, 11)
-            refused(changed, debt, payload, "PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
-        for field, wrong_value in (
-            ("saved_sequence", 2),
-            ("event_ordinal", 1),
-            ("publication_audit_sequence", 6),
-            ("publication_id", "7" * 64),
-        ):
-            payload = row.payload | {field: wrong_value}
-            changed = OutboxEvent(row.sequence, row.event_id, row.kind, payload, 11)
-            refused(changed, debt, payload, "PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
-        refused(row, debt, row.payload | {"saved_sequence": 2}, "COMPLETION_OUTBOX_CHANGED")
-        early = OutboxEvent(5, row.event_id, row.kind, row.payload, 11)
-        refused(early, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
-        early_audit = OutboxEvent(9, row.event_id, row.kind, row.payload, 7)
-        refused(early_audit, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
-        wrong_kind = OutboxEvent(9, row.event_id, PAPER_RISK_EVENT_KIND, row.payload, 11)
-        refused(wrong_kind, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
-        foreign_debt = OutboxEvent(5, _EVENT_ID, row.kind, debt.payload, 7)
-        refused(row, foreign_debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
-        # The completion names another publication's bytes: an ACKED event owes VERIFY only.
-        _calculation, acked = _acked(model)
-        acked_payload = loads_strict(acked.to_bytes())
-        assert isinstance(acked_payload, dict)
-        other = OutboxEvent(5, _EVENT_ID, PAPER_RISK_EVENT_KIND, acked_payload, 7)
-        refused(row, other, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
-    # Product table restored: the row no longer re-verifies and RAISES; it is never skipped.
-    with pytest.raises(AuditIntegrityError, match="PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"):
-        check_primary_effect_completion(row, debt, row.payload)
+def test_pure_replay_set_check_refuses_a_second_row_for_one_publication(model: _Model) -> None:
+    """The shared set check the enumerator calls.
+
+    Mutants: drop the duplicate check -> the second case returns one entry instead of
+    raising; skip a non-verifying row -> the mixed case returns instead of raising.
+    """
+    value, completion = _product_completion(model)
+    row, debt = _rows(value, completion)
+    entry: tuple[OutboxEvent, OutboxEvent, object, object] = (row, debt, _OWNER, row.payload)
+    assert check_primary_effect_completions((entry,), head_sequence=debt.sequence) == {
+        _EVENT_ID: (row, completion)
+    }
+    assert check_primary_effect_completions((), head_sequence=debt.sequence) == {}
+    second = OutboxEvent(10, "6" * 64, row.kind, row.payload, 12)
+    with pytest.raises(AuditIntegrityError, match="PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED"):
+        check_primary_effect_completions(
+            (entry, (second, debt, _OWNER, row.payload)), head_sequence=debt.sequence
+        )
+    # One bad row among good ones raises; it never shortens the result.
+    with pytest.raises(AuditIntegrityError, match="AUDIT_OWNER_CHANGED"):
+        check_primary_effect_completions(
+            (entry, (second, debt, None, row.payload)), head_sequence=debt.sequence
+        )
+    malformed: object
+    for malformed in ([entry], (entry[:3],)):
+        with pytest.raises(AuditIntegrityError, match="COMPLETION_OUTBOX_CHANGED"):
+            check_primary_effect_completions(
+                malformed,  # type: ignore[arg-type]
+                head_sequence=debt.sequence,
+            )

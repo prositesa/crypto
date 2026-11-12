@@ -769,6 +769,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Source-edit preparation (2026-11-12): anchor branch insertion to its fully qualified function and unique surrounding statement, then prove the exact inverse against the baseline AST before qualification. Preserve a misplaced preparation edit before repairing it. Explicitly annotate mutable test variables that start as an empty tuple and later carry typed rows; an absent genuine supplier remains a dependency error, never a generated fake stub.
 
+- Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

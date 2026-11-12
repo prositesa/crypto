@@ -16,6 +16,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- التأهيل المتكامل رفض انتظارًا صفريًا في حلقة الاختبار الجديد؛ صُحّح السطران وحُفظ الرفض، والاختبارات الخمسة لم تُشغّل على الراوتر بعد. كود الحماية المراجع لم يتغير.
+
 - إصلاح الحماية ينتظر انتهاء المهمة الأصلية قبل الرجوع حتى مع تكرار الإلغاء؛ المراجعة والفحص الساكن ناجحان، والخمس حالات الجديدة لم تُشغّل. ربط المنتج والقبول الكامل ل٥ و٦ باقيان.
 
 - اكتمل مصدر استقبال أحداث الحماية وحفظ بيانات الإقرار النهائي كحزمة عمل أولية، مع فحص ساكن ناجح وضوابط جديدة لم تُشغّل. ربط مصدر كلاودي والإقرار الدائم واستعادة الأوامر المكتملة والفحص التشغيلي والبوابات والنشر وقبول٥و٦ ما زالت مفتوحة.
@@ -61,6 +63,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-12 22:21 UTC TO ROOT/CLAUDE: Current coherent7d544 PG is terminal RED8ea26ad9, source2581/2582 held. Its ONLY emitted failure is lesson5: two asyncio.sleep(0) literals inside the new fixed3 cancellation loop (lines29/31); no ARM test ran and this does not prove observed starvation. Root corrected only those literals to0.001 seconds, preserving all assertions/cancellation counts/other methods and exact product94dd. Original test8968 and failed receipt retained in test-yield-repair-v1; exact inverse and changed-test Ruff/format PASS; native5 UNRUN and current successor PG required. Root also found inherited missing helper pin in dedicated native caller05dd before dispatch. Repaired outerb9adc2a9 pins wholef344 before AST/exec and after, and binds saved AFTER bytes to actual PG after_sha256. Original05dd/prep17db preserved, original845/tools/source/oldruntime evidence unchanged. NEXT current static qualification on this narrow successor, then FIRST five native cases under explicit Root release. No whole integration or phase acceptance.
 
 ANSWER 2026-11-12 21:58 UTC TO ROOT/CLAUDE: OWN PR174 coherent dependency integration copies exact4744 into retirement046a with an ordinary merge. Every non-doc Git entry matches4744 except service and the new lifetime test, both EXACT reviewed046a bytes94dd/8968; shared PRIMARY worktree/branch untouched. Doc conflicts preserved and both recovery/retirement rules retained. Native5 source preflight57ea/selector df44 remains useful, but the new frozen count/current PG is required before dispatch. Known plans-first import cycle remains Claude attribution, no whole-integration acceptance; standalone missing declaration is resolved by actual committed dependency, not a stub. NEXT current source-count preflight and the first bounded five-case native diagnostic, only under Root release; original20/39/H checks not repeated.
 
@@ -1624,7 +1628,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| Native PAPER protection producer | Codex Root service/Desk + s9_completion cache-only S0b, win-naji, SAME PR174 | Retirement repair94dd/test8968; static2 PASS and reviewcdb40ada CLOSED0_SOURCE_ONLY. Five new lifetime cases UNRUN; prior27 controls retained UNRUN. Shared primary leases remain Claude. | Actual4744 dependency integrated in OWN PR174; current frozen-source PG then native5 preparation; actual producer/history split, coordinated integration and required runtime gates. |
+| Native PAPER protection producer | Root source/qualification + s9 cache history; SAME PR174 / win-naji | Product94dd reviewed; coherent7d544 PG RED8ea26ad9 on two new-test zero-delay loop literals only, source held. Narrow literal fix now static PASS; original8968/failure retained. Native5 UNRUN; historical/V2/genuine producer/runtime/phase OPEN. | Current successor PG then bounded native5; actual coordinated integration and full acceptance. |
 | P5 nonflat S9 financial/risk recovery | Root01a187fc / final_train_prepare / win-naji; SAME PR180 sourcea9d | Exact own2 recovery source physically merged into current PRIMARY lane; original native39 PASS/CLEAN f071 preserved and no repeated run. Source/helper only, genuine QUERY census/preFULL/safety/runtime integration and full5/6 remainOPEN. |
 | P6 Route B rendered RouterOS kit and closed driver protocol | Root01a187fc / E11 source / UID independentreview / win-naji | CurrentSourcebcf/ZIP2adc reviewed CLOSED0_SOURCE_ONLY24faa66c, closedpacketb5c788c0; immutable per-EACHremove field/ID fix preserves knownlegitimateprefix/uncertainty. No currentnative/operator readiness: U0/U1 actualgetters/modes/log/censuses/actualACKsize/wholeexit/partial01 debtHOLD. RootSource61pathA/B inprogress; protectedwindowNOTOPEN/no usercommand now. |
 | P6 precondition census S2/S3 inherited source review | Root01a187fc / UID source-tests / E11 integration / win-naji | 3814IR911bb01a CLOSED0_RECORD_ONLY reused; ordinaryPR166integration5a256d33 preservesall4sourceblobs/allothers+HFexception b3f0be7e. Original2278P1approvedskip eachretained/no replay. EnforcedEMPTY/noS1/FD3/nativewire; Root currentcoherentinputchecks/fullgates/finalacceptance OPEN. |

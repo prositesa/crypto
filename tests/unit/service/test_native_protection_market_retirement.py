@@ -26,9 +26,9 @@ def test_repeated_observer_cancellation_cannot_release_child_cleanup() -> None:
         observer = asyncio.create_task(_join_market_retirement(retained))
         try:
             for _ in range(3):
-                await asyncio.sleep(0)
+                await asyncio.sleep(0.001)
                 observer.cancel()
-                await asyncio.sleep(0)
+                await asyncio.sleep(0.001)
                 assert not observer.done()
                 assert not retained.done()
                 assert retained.cancelling() == 0

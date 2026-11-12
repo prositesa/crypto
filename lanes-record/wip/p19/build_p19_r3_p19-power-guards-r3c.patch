@@ -1,0 +1,244 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/sys/power/alive_loop.py b/src/trader/sys/power/alive_loop.py
+index bec25baa4..98f21f6e3 100644
+--- a/src/trader/sys/power/alive_loop.py
++++ b/src/trader/sys/power/alive_loop.py
+@@ -2,9 +2,14 @@
+ 
+ ``AliveLoop`` writes one ``PowerAlive`` per tick through an injected write callable
+ (``AliveRecorder.write`` in production) at the interval its caller supplies. The first write
+-happens before the first sleep, so a fresh start leaves a record at once. A write failure stops
+-the loop and is re-raised unchanged; an fsync is never retried. ``stop()`` sets an event that ends
+-the loop at its next await without waiting for the rest of the interval.
++happens before the first sleep, so a fresh start leaves a record at once. A write failure is
++re-raised unchanged and ends the loop for good: a later ``run()`` raises ``AliveLoopError`` and
++writes nothing, so a failed fsync is never followed by another write (PLAN FN23: never retry an
++fsync). ``stop()`` ends the loop at its next await without waiting for the rest of the interval;
++a stop requested before ``run()`` is honoured too. Each ``run()`` waits on its own stop event,
++made inside that run's event loop, so the loop may run again under a new event loop. A sleeper
++error is raised; a sleeper that ends cancelled while no stop was requested is raised as
++``AliveLoopError``, never taken as a tick.
+ 
+ ``restart_from_alive`` maps the record the previous process left (or its absence) to this start's
+ ``RestartEvidence`` through ``classify_restart``: absence is explicit UNKNOWN, never an invented
+@@ -55,6 +60,10 @@ def restart_from_alive(
+     )
+ 
+ 
++class AliveLoopError(RuntimeError):
++    """The alive loop cannot go on: a write failed, it is running, or its sleeper was cancelled."""
++
++
+ class AliveLoop:
+     """One writer of the power record per tick; stops on request or on the first write failure."""
+ 
+@@ -81,8 +90,10 @@ class AliveLoop:
+         self._mono_ns = mono_ns
+         self._sleep = sleep
+         self._interval_s = interval_s
+-        self._stopped = asyncio.Event()
++        self._stop_requested = False
++        self._wake: asyncio.Event | None = None
+         self._running = False
++        self._failed = False
+         self._writes = 0
+ 
+     @property
+@@ -91,8 +102,13 @@ class AliveLoop:
+         return self._writes
+ 
+     def stop(self) -> None:
+-        """End the loop at its next await; a write already in progress completes or raises."""
+-        self._stopped.set()
++        """End the loop at its next await, or before its first write when it has not started.
++
++        The request is permanent. A write already in progress completes or raises.
++        """
++        self._stop_requested = True
++        if self._wake is not None:
++            self._wake.set()
+ 
+     def _write_once(self) -> None:
+         record = PowerAlive(
+@@ -101,13 +117,21 @@ class AliveLoop:
+             ts_utc_ns=self._utc_ns(),
+             ts_mono_ns=self._mono_ns(),
+         )
+-        self._write(record)
++        try:
++            self._write(record)
++        except BaseException:
++            self._failed = True
++            raise
+         self._writes += 1
+ 
+-    async def _pause(self) -> None:
+-        """Sleep one interval or until stop, whichever is first; a sleeper error is raised."""
++    async def _pause(self, wake: asyncio.Event) -> None:
++        """Sleep one interval or until stop, whichever is first.
++
++        A sleeper error, or an error of the stop wait itself, is raised. A sleeper that ends
++        cancelled while no stop was requested is raised as ``AliveLoopError``, never a tick.
++        """
+         sleeper = asyncio.ensure_future(self._sleep(self._interval_s))
+-        stopper = asyncio.ensure_future(self._stopped.wait())
++        stopper = asyncio.ensure_future(wake.wait())
+         try:
+             await asyncio.wait((sleeper, stopper), return_when=asyncio.FIRST_COMPLETED)
+         finally:
+@@ -115,17 +139,28 @@ class AliveLoop:
+                 if not task.done():
+                     task.cancel()
+             await asyncio.gather(sleeper, stopper, return_exceptions=True)
+-        if sleeper.done() and not sleeper.cancelled():
++        if not stopper.cancelled():
++            stopper.result()
++        if sleeper.cancelled() and self._stop_requested:
++            return
++        try:
+             sleeper.result()
++        except asyncio.CancelledError as error:
++            raise AliveLoopError("the sleeper ended cancelled without a stop request") from error
+ 
+     async def run(self) -> None:
+-        """Write, then pause, until stopped; a write failure ends the loop and is re-raised."""
++        """Write, then pause, until stopped; a write failure ends the loop for good, re-raised."""
++        if self._failed:
++            raise AliveLoopError("alive loop ended on a write failure; it never writes again")
+         if self._running:
+-            raise RuntimeError("alive loop is already running")
++            raise AliveLoopError("alive loop is already running")
+         self._running = True
++        wake = asyncio.Event()
++        self._wake = wake
+         try:
+-            while not self._stopped.is_set():
++            while not self._stop_requested:
+                 self._write_once()
+-                await self._pause()
++                await self._pause(wake)
+         finally:
++            self._wake = None
+             self._running = False
+diff --git a/src/trader/sys/power/battery.py b/src/trader/sys/power/battery.py
+index 00bfcf1a0..ebfbed837 100644
+--- a/src/trader/sys/power/battery.py
++++ b/src/trader/sys/power/battery.py
+@@ -17,7 +17,6 @@ from typing import Annotated, Final
+ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+ 
+ from trader.sys.power.boot import valid_boot_id
+-from trader.sys.power.outage import OUTAGE_PRECISION_NS
+ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_S
+ 
+@@ -25,8 +24,16 @@ POWER_SOURCE_VERSION: Final = 1
+ PROPOSED_BLOCK_AFTER_MIN: Final = 30
+ """PLAN FN24 proposed default of ``power.on_battery.block_after_min``; callers pass their value."""
+ NS_PER_MIN: Final = 60 * NS_PER_S
+-CLOCK_TOLERANCE_NS: Final = OUTAGE_PRECISION_NS
+-"""How far a recorded ``since`` may lie after the caller's ``now`` (heartbeat precision)."""
++CLOCK_TOLERANCE_S: Final = 10
++"""How far, in seconds, a recorded ``since`` may lie after the caller's ``now``.
++
++The reporter (``trader-ctl power``) and the caller stamp from the same host UTC clock, but at
++different moments: the caller may read ``now`` just before the event is recorded, and NTP may
++slew or step the host clock by a few seconds. 10 s covers that and equals one FN24 heartbeat
++interval, the precision the outage window already accepts; a larger gap is a backwards clock jump
++and is refused. It is this module's own value: a change of the outage precision does not move it.
++"""
++CLOCK_TOLERANCE_NS: Final = CLOCK_TOLERANCE_S * NS_PER_S
+ MAX_BLOCK_AFTER_MIN: Final = 7 * 24 * 60
+ """Engineering bound: a threshold beyond one week is a configuration error, not a policy."""
+ 
+diff --git a/src/trader/sys/power/outage.py b/src/trader/sys/power/outage.py
+index c6be603b0..e6b00d5af 100644
+--- a/src/trader/sys/power/outage.py
++++ b/src/trader/sys/power/outage.py
+@@ -13,7 +13,11 @@ class ClockJumpError(ValueError):
+     """Clock evidence cannot produce an honest outage window."""
+ 
+ 
+-def _timestamp(value: object, name: str) -> int:
++def valid_stamp(value: object, name: str) -> int:
++    """Return a nanosecond clock stamp: a non-negative native integer, never a bool or a float.
++
++    The one stamp rule of the power package; ``restart.py`` validates its stamps here too.
++    """
+     if type(value) is not int or value < 0:
+         raise ValueError(f"{name} must be a non-negative native integer")
+     return value
+@@ -31,13 +35,15 @@ def checked_bounds(
+     """Return UTC millisecond bounds [alive.ts, now] from primitive stamps and explicit precision.
+ 
+     The monotonic stamps are compared only within one boot: a new boot restarts that clock.
++    Across boots (``same_boot`` False) only a backwards UTC is refused: a forward UTC step, or a
++    backwards one smaller than the outage, cannot be detected and changes the bounds.
+     """
+-    utc = _timestamp(now_utc_ns, "now_utc_ns")
+-    mono = _timestamp(now_mono_ns, "now_mono_ns")
++    utc = valid_stamp(now_utc_ns, "now_utc_ns")
++    mono = valid_stamp(now_mono_ns, "now_mono_ns")
+     if type(same_boot) is not bool:
+         raise TypeError("same_boot must be explicit native bool evidence")
+-    alive_utc = _timestamp(alive_ts_utc_ns, "alive_ts_utc_ns")
+-    alive_mono = _timestamp(alive_ts_mono_ns, "alive_ts_mono_ns")
++    alive_utc = valid_stamp(alive_ts_utc_ns, "alive_ts_utc_ns")
++    alive_mono = valid_stamp(alive_ts_mono_ns, "alive_ts_mono_ns")
+     if type(precision_ns) is not int or precision_ns <= 0:
+         raise ValueError("precision_ns must be a positive native integer")
+     if utc < alive_utc:
+diff --git a/src/trader/sys/power/restart.py b/src/trader/sys/power/restart.py
+index 57b86c858..17d8e0743 100644
+--- a/src/trader/sys/power/restart.py
++++ b/src/trader/sys/power/restart.py
+@@ -8,19 +8,20 @@ from dataclasses import dataclass
+ from typing import Final
+ 
+ from trader.sys.power.boot import valid_boot_id
+-from trader.sys.power.outage import checked_bounds
++from trader.sys.power.outage import checked_bounds, valid_stamp
+ from trader_domain.clock import NS_PER_S
+ from trader_domain.outage_model import BootClass, OutageWindow, classify_boot
+ 
+ 
+-def _stamp(value: object, name: str) -> None:
+-    if type(value) is not int or value < 0:
+-        raise ValueError(f"{name} must be a non-negative native integer")
+-
+-
+ @dataclass(frozen=True, slots=True)
+ class RestartEvidence:
+-    """Boot class and outage window of this start; both ``None`` means UNKNOWN."""
++    """Boot class and outage window of this start; both ``None`` means UNKNOWN.
++
++    A PROCESS_RESTART window is checked against the monotonic clock of the same boot. A
++    HOST_REBOOT window rests on host UTC alone: only a backwards UTC is refused. A forward UTC
++    step across the reboot, or a backwards one smaller than the outage, cannot be detected and
++    changes the window, so a HOST_REBOOT window is never clock-verified evidence.
++    """
+ 
+     boot_class: BootClass | None
+     window: OutageWindow | None
+@@ -55,12 +56,19 @@ def classify_restart(
+     Same boot gives PROCESS_RESTART with the monotonic check; a different boot gives HOST_REBOOT
+     with no monotonic comparison. Raises ``ClockJumpError`` when the clocks cannot give an honest
+     window, and ``ValueError`` for a partial previous record or an empty window.
++
++    The limit of HOST_REBOOT: the new boot restarted the monotonic clock, so its window rests on
++    host UTC alone and only a UTC earlier than the previous stamp is refused. A forward UTC step
++    across the reboot (a host clock that NTP corrected during the reboot, for example), or a
++    backwards step smaller than the outage, cannot be detected: it lengthens or shortens the
++    window, which is then accepted as given. A consumer (FN25) never reads a HOST_REBOOT window
++    as clock-verified.
+     """
+     if type(precision_s) is not int or precision_s <= 0:
+         raise ValueError("precision_s must be a positive native integer")
+     current = valid_boot_id(current_boot_id)
+-    _stamp(now_utc_ns, "now_utc_ns")
+-    _stamp(now_mono_ns, "now_mono_ns")
++    valid_stamp(now_utc_ns, "now_utc_ns")
++    valid_stamp(now_mono_ns, "now_mono_ns")
+     if previous_boot_id is None and previous_ts_utc_ns is None and previous_ts_mono_ns is None:
+         return RESTART_UNKNOWN
+     if previous_boot_id is None or previous_ts_utc_ns is None or previous_ts_mono_ns is None:

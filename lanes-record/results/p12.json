@@ -1320,6 +1320,23 @@
    "Not a blocker, but worth noting: PLAN BT11 names src/trader_lab/archive_reader.py as the reader that checks every chunk digest against the MANIFEST. This slice delivers only the L0 kernel. The trader_lab reader, its manifest lookup (ImportRecord.chunk_digest, not ManifestFile.sha256) and the RLIMIT_AS memory test are still open BT11 work."
   ]
  },
+ "build:p12:r3:p12-rest-backfill-r3b": {
+  "branch": "claude/p12-rest-backfill-r3b",
+  "head_sha": "8b9bed080da6774236ea46449bcd822cc5e00f5c",
+  "pushed": true,
+  "files_changed": [
+   "src/trader/labdata/rest_backfill.py",
+   "tests/unit/lab/test_rest_backfill.py"
+  ],
+  "host_tests": "No test was run on this Windows host (lesson 82). Every test is UNRUN-PENDING-LINUX. Added: tests/unit/lab/test_rest_backfill.py (new file, about 55 test items once parametrized). It holds 9 controls, each with its own mutant test (10 mutant tests). Controls: BTC Stage 0 327-page golden, page tiling, weight cap, night window, forming bar (two mutants), out of range, held-overlap conflict, residual NO_DATA, 1h/4h/8h funding interval. It also has one hypothesis property test (no minute ever spends more than the cap) and parametrized refusal tests for plan, schedule, kline answer, funding answer and held bars, plus executor order/due/closed, async ports, sync-refuses-async, per-(series, epoch, UTC day) chunks and funding NO_DATA/full/future-window. The pre-gate's focused set for the coordinator's Linux legs is tests/architecture and tests/unit/lab/test_rest_backfill.py. The task also lists tests/unit/lab/test_universe.py; that file is unchanged and the new module only calls its observed_funding_spacing. Only static checks ran on the host: ruff check, ruff format --check and mypy --strict, all clean on both files. A static AST import closure of trader.labdata.rest_backfill (29 internal modules) reaches no trader.* module outside labdata and none of AR-P-12-LABDATA's forbidden modules.",
+  "pregate": "GREEN (static), run on the clean committed tree at 8b9bed080 with --base 0fc27d3935436b986af49ad1a2b70aa5050cccd5: 2 changed .py files, PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/lab/test_rest_backfill.py\"]. The focused leg it prints was not run, as instructed. It must run from a detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/lab/test_rest_backfill.py (and leg B, then the router legs).",
+  "summary": "Built BT6 Stage 0 REST backfill as src/trader/labdata/rest_backfill.py. Every effect goes through an injected port; there are no adapters, network, clock or config imports.\n\nHow it works:\n- **Planner** (`plan_backfill`): pure and canonical; input order does not change the plan. Kline gaps carry a ChunkSpec (key, family, epoch, TRADE/MARK/INDEX, REST source, scales). Pages are built with bar_close_ms and earlier_page_end_ms, so they tile each gap with no overlap or hole. Weight comes from kline_weight; default limit is PAGE_LIMIT 499; direction is BACKWARD or FORWARD.\n- **Funding windows**: COIN-M funding gaps become the existing L0 FundingHistoryRequest (inclusive window, up to 1000 rows), the same type the real adapter fetch_coin_m_funding_history takes and answers with a FundingHistoryPage. Each window holds at most limit-1 settlements at the supplied densest spacing, so a full answer is refused, never truncated.\n- **Funding model**: derived with funding_model_of(margin_model_of(segment)), not assumed.\n- **Schedule** (`schedule_requests`): greedy calendar-minute slots. Weight per slot never exceeds the supplied max_weight_per_min (the 300 of the plan key is passed in as a value). Every slot lies inside a supplied night window; now_ms is an argument.\n- **Executor** (`BackfillExecutor`): replays the planner to check the plan is exactly its output, and requires the schedule to hold exactly the plan's requests. It runs one due slot at a time with sync or async ports. A page whose newest bar is not closed at now_ms, or a funding window that ends after now_ms, is never sent. It refuses, with typed ValueError reasons:\n  - a dropped forming bar, another series or kind, or a mismatched request echo;\n  - an out-of-range, duplicate, descending or off-scale bar;\n  - a held bar that overlaps with different stored int64 columns;\n  - a funding answer with the wrong type or request echo, rows outside the window (the original FundingHistoryPage validator is re-run), duplicates, wrong order, or a full window.\n  \n  A short BACKWARD page ends the history of its gap (page_ends_history).\n- **finish()**: builds every BarChunk, one per (series, epoch, UTC day), before the first sink write. The sink uses the same put_chunk(digest, compressed bytes) contract as the BT5 ImportSink. It also builds FundingSettled events whose interval comes from observed_funding_spacing, never an assumed 8 h. A first row with no known earlier settlement is reported, not emitted. Unfilled bars and empty funding windows are reported as NO_DATA with exact intervals and are never interpolated.\n\n**BTC golden**: the gap from 2019-09-08 to 2019-12-30 (exclusive end) measures 162,720 bars, 327 pages (326 x 499 + 46) and weight 653. That matches the plan's ESTIMATE \"about 327 pages\". The schedule at 300 per minute is 3 slots of 300, 300 and 53. Reading the end date as inclusive would give 329 pages.\n\n**Reused from the predecessor**: its worktree held only an uncommitted source draft, with no test, no commit and no remote branch. I checked the draft against the real contracts and rewrote it in my worktree; the earlier summary lists the changes.\n\n**Branch**: the local name claude/p12-rest-backfill-r3b is checked out in the predecessor's worktree, so I committed on the local branch p12-rest-backfill-r3b-w2 and pushed HEAD to origin claude/p12-rest-backfill-r3b. No PR was opened and claude/p12-lane was not touched.",
+  "blockers": [
+   "None blocking. The tests are UNRUN-PENDING-LINUX: the coordinator must run tests/architecture and tests/unit/lab/test_rest_backfill.py on the Linux Docker legs A and B and on the router legs.",
+   "UNVERIFIED, recorded in the module docstring: whether the venue can answer a short klines page for a hole inside the range. The module follows the existing L0 rule that a short BACKWARD page ends history. It then skips the older pages of that gap and reports them as NO_DATA, never interpolated. A page that reaches older than its range is refused (OUT_OF_RANGE).",
+   "Not in this slice: wiring the composition root that maps KlineRequest/FundingRequest to the real MarketRest reads. That root also reads lab.backfill.max_weight_per_min from Settings and expands the nightly window. Registering the key in keys.py is S7 work outside the owned files. Mark and index kline reads do not exist yet in the adapter (planned as additive BT6 reads)."
+  ]
+ },
  "build:p12:r3:p12-archive-sync-r3c": {
   "branch": "claude/p12-archive-sync-r3c",
   "head_sha": "acd3a9a914118d540514c4ba15d1b1caee698d86",
@@ -1352,5 +1369,119 @@
    "The local branch name claude/p12-filter-history-r3d is still checked out in the predecessor worktree wf_fa724d37-ce8-23, so I could not create it here. I committed on the local branch p12-filter-history-r3d-w2, the same suffix the sibling r3 lanes used, and pushed it to origin as claude/p12-filter-history-r3d. The predecessor worktree was left untouched.",
    "Every test is UNRUN-PENDING-LINUX: the coordinator still needs to run the focused Docker legs A and B (tests/architecture and tests/unit/lab/test_filter_history.py) and the router legs."
   ]
+ },
+ "review:p12:r3:p12-filter-history-r3d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/filter_history.py",
+    "issue": "Reviewer decision 2 is rejected. In `_exact` and `_same_filters` (lines 97-111, used at lines 274-279), the Decimal exponent counts as part of filter identity. Two snapshots at the same available_ns with identical trading rules (tick_size 0.10 against 0.1) therefore raise CONFLICTING_DUPLICATE. FilterSnapshot's own codec does not keep that representation. LabModel.canonical_bytes calls risk_records.plain, which calls contract_family.decimal_text, and that strips trailing zeros: its docstring says 0.10 and 0.1 both give 0.1. from_bytes and parse_event then read back Decimal('0.1'). Binance exchangeInfo sends text such as tickSize '0.10' and minPrice '556.80'. So a snapshot parsed from the raw response and the same snapshot read back through the BT1 wire (store or archive) differ only in exponent. Concrete case: s has tick_size Decimal('0.10'), seq 0, available T. s2 = parse_event(s.canonical_bytes()).model_copy(update={'seq': 1}). Then build_filter_history(KEY, EPOCH, (s, s2)) raises CONFLICTING_DUPLICATE, although s.filters and s2.filters have identical canonical bytes. The instrument's whole history build is refused, and the outcome depends on which codec path an input took, not on its content. This contradicts the slice goal, which refuses only duplicates 'with different filters'. The exact sign/digits/exponent rule of lesson 58 applies to codecs that promise exact representation; this one does not. Not run on this host; established by reading the code.",
+    "fix": "Compare by the record type's content identity, for example `first.filters == second.filters` (pydantic field equality, numeric for Decimal). Another option is `plain(first.filters) == plain(second.filters)`; it adds trader_domain.risk_records, which must then be added to PURE_IMPORTS. Keep the refusal for values that differ numerically. Change test_same_value_other_decimal_text_is_a_conflict so it asserts a collapse to the lowest seq. Add the parse_event round-trip pair with tick_size '0.10'. Replace test_mutant_numeric_filter_equality_accepts_a_text_conflict with a mutant that compares only some fields (for example tick_size only), run against a step_size or min_notional conflict, so CONFLICTING_DUPLICATE still has a mutant that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/filter_history.py",
+    "issue": "Decision 1 (before the first snapshot, return the earliest one labelled FILTERS_CURRENT, with strict=True to refuse instead) is ACCEPTED as the reproducible reading of PLAN 4.4 'today's filters': (a) the earliest snapshot is the filters on the day our snapshots begin; (b) it is the closest known filters to any earlier t; (c) appending newer daily snapshots never changes the answer for an earlier window. A moving 'latest' would need a separately pinned current input. However, the module docstring (lines 8-14) still says 'which snapshot stands in is flagged for the reviewer'. The reading departs from the literal plan wording and is recorded nowhere else, so BT10 rounding and the BT11 replay facts could implement a different rule. No test shows the control turning RED when the fallback returns snapshots[-1].",
+    "fix": "Replace the 'flagged for the reviewer' sentence with the decided rule and the three reasons above. Record the reading in the lane's P12 BT6/BT10 evidence or HANDOFF entry, so BT10 and BT11 consume the same rule. Add a one-line mutant that returns self.snapshots[-1] in the before-first branch. control_before_first_is_filters_current already asserts source_ref 'synthetic snapshot 1000/0', so it should turn RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/filter_history.py",
+    "issue": "Some epochs have no FilterSnapshot at all: every epoch delisted before the BT4 daily snapshots began (most of the survivorship-relevant epochs in an archive that starts in 2019) and the older epochs of relisted symbols. For these, build_filter_history raises EMPTY (lines 133-134). The PLAN 4.4 FILTERS_CURRENT fallback cannot be served through a per-(key, epoch_id) history for them. This is correct for this slice, but neither the module nor the lane says what the consumer does then.",
+    "fix": "State in the module docstring that an epoch without snapshots gets a typed EMPTY, and that its labelled fallback, if any, is decided by BT10/BT11. Add this as an open dependency in the lane's BT10/BT11 notes."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_filter_history.py",
+    "issue": "There are two weaknesses in the mutants. (1) No mutant shows test_strict_mode_refuses_before_first_and_answers_after turning RED when strict is ignored. No mutant shows test_delisted_epoch_interval_refuses_outside_listed_from_to (lines 345-352) turning RED when the epoch check is dropped or listed_to becomes inclusive. The tests would catch both by reading, but lessons 46 and 81 require a demonstrated mutant per control. (2) In the 'record-guard' variants, `_RED = (AssertionError, ValueError)` (line 399) is used with the whole control, history build included, inside pytest.raises. Any ValueError therefore counts as RED, including a FilterHistoryError from the build, so these variants do not prove that the FilterLookup guard fired (AGENTS: assert the guard-specific error). The unguarded variants do prove the control assertions, so the impact is low. Also, PLAN S10 asks for source mutants applied to a temporary copy, run by a script under .cache/bt<n>-mutation, with a report. The lane uses in-test monkeypatch seams instead, as test_epochs and test_import_plan also do; that is a lane-wide decision.",
+    "fix": "Add a mutant that clears the epoch on a built history (object.__setattr__(history, 'epoch', None)) and assert that the OUT_OF_EPOCH test turns RED. Add a small seam for the strict refusal and a mutant that ignores it. In the guarded variants, build the history before the pytest.raises block and match the validator message ('never later than t' / 'FILTERS_CURRENT') instead of bare ValueError. Record the lane's S10 mutation form once in the lane evidence."
+   }
+  ],
+  "tests_rerun": "I ran no tests on this Windows host (lesson 82) and reviewed them only by reading. I ran the static pre-gate (_wf/claude-85437152/pregate.py --base 0fc27d393) on detached HEAD ca67e9e15480a6276ba740a1c96d5452510c92af and it is GREEN: 2 changed .py files, PREGATE-AFFECTED is tests/architecture and tests/unit/lab/test_filter_history.py. The Linux focused leg on those paths has not run. Checked and found correct: the scope is limited to the 2 owned new files. L0 purity holds: it imports only the standard library, pydantic and trader_domain, which satisfies contract AR-D-01-L0. The consumed contracts are used correctly: FilterSnapshot/_ReplayEvent, the InstrumentSpec fields, InstrumentEpoch.listed_at half-open [from, to), InstrumentKey, and LabModel strict/revalidate. The bisect latest-<=-t lookup and the exact boundary at available_ns are correct. Traced by reading, every listed mutant (next snapshot, exchange_ns, dropped label, conflicting duplicate, off-by-one, impure source) turns its control RED in both the guarded and the unguarded variant."
+ },
+ "review:p12:r3:p12-archive-sync-r3c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/labdata/sync.py",
+    "issue": "Republish detection breaks when both prior kinds are supplied for the same key. In _republished (lines 312-320) a file counts as republished only when no prior row at all is _same_version. A prior ManifestFile matches on size alone (lines 292-299), so one same-size ManifestFile hides a prior PlanFile that shows a new LastModified. This is the normal input: the importer (importer.py 395-398) writes ManifestFile(name=relative_path, size_bytes=PlanFile.size_bytes) for every imported PlanFile. Concrete case: prior_files=(PlanFile BTC_KLINES size S, LM T0-1d), prior_manifest=(ManifestFile BTC_KLINES size S), today's listing BTC_KLINES size S, LM T0. Result: republished == (). The PlanFile proves a new LastModified, which the task says must be reported (PLAN BT5: 'a new LastModified and sha means a new manifest row'). This also contradicts the module docstring, which says a same-size republish is seen once a prior PlanFile is supplied. No test covers a key with both kinds: the controls use one kind per key.",
+    "fix": "Choose the evidence per key. If any prior PlanFile exists for the key, the file is republished exactly when no prior PlanFile has the same (size_bytes, last_modified_ms). Use the size-only ManifestFile check only when the key has no prior PlanFile. Return both prior lists unchanged as now. Add a control with a PlanFile (same size, older LM) plus its importer-shaped same-size ManifestFile for one key, expecting that key in republished. Add a mutant (the current 'any prior matches' rule) that turns this control RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/sync.py",
+    "issue": "_binds_day (lines 177-185) checks the filename and that the dataset and symbol appear somewhere in the directories. It never binds the listing segment. A builder that maps a lone COIN-M epoch into the um tree (or the reverse) passes every check. Only the two-instrument collision case (ignores_segment test) is refused. The task asks for built keys bound to day, instrument and dataset, and the instrument is segment plus symbol.",
+    "fix": "In sync.py, consume the parsed key: add a local Protocol extending ArchiveName with a `key: InstrumentKey` property (the real ArchivePath already has it) and require parse(built).key == key and parse(checksum).key == key. Keep the day and timeframe filename check. Add a _swapped_segment builder to FOREIGN_BUILDERS so the _binds_day mutant still turns that control RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/sync.py",
+    "issue": "_priors (lines 281 and 287) calls PlanFile.model_validate and ManifestFile.model_validate without a wrapper. LabModel has revalidate_instances='always', so an invalid typed instance raises pydantic ValidationError, not SyncError. Example: a PlanFile from model_copy(update={'size_bytes': 0}). This breaks the documented contract 'Raises: SyncError: a malformed input' and the slice goal of typed SyncError refusals. test_malformed_inputs_are_refused only covers wrong types.",
+    "fix": "Wrap both model_validate calls in try/except ValueError and re-raise as SyncError(...) from error. Add a refusal test with a model_copy-corrupted PlanFile and ManifestFile."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_archive_sync.py",
+    "issue": "Unmeasured archive-grammar risk; not measured in this review (no network). _binds_day hard-codes '<symbol>-1m-<day>.zip' under the contract symbol's directory for indexPriceKlines too. The golden expects data/futures/cm/daily/indexPriceKlines/ETHUSD_PERP/1m/ETHUSD_PERP-1m-2024-03-10.zip. data.binance.vision may key COIN-M and dated-contract index klines by pair (for example ETHUSD), because the index is per pair. If so, every such expected file is permanently MISSING, and a correct pair-aware injected builder would be refused by _binds_day. .cache/p12-design/hist-data has no cm indexPriceKlines inventory to settle this.",
+    "fix": "Before Stage use, measure one real cm daily indexPriceKlines listing and one um dated-contract listing (router or laptop, per S2 no test fetch). Record the measurement with the BT2 grammar owner. If pairs are used, extend the grammar and the planner's binding rule together, and fix the golden."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/sync.py",
+    "issue": "Process/coordination: origin claude/p12-archive-sync-r3c was created from the local branch p12-archive-sync-r3c-w2. A local branch with the same name is still checked out, with an uncommitted draft, in predecessor worktree wf_fa724d37-ce8-22. A later sync or push from that worktree can diverge from the published head.",
+    "fix": "Record in the lane's HANDOFF row that origin claude/p12-archive-sync-r3c at acd3a9a91 supersedes the predecessor's local branch and draft. Keep that draft preserved; it must not be pushed onto this branch."
+   }
+  ],
+  "tests_rerun": "Pre-gate only, as instructed: PREGATE GREEN (static: ruff/format/mypy/manifest/pins) on acd3a9a914118d540514c4ba15d1b1caee698d86 vs base 0fc27d393. Affected set: tests/architecture and tests/unit/lab/test_archive_sync.py. No pytest run on this Windows host (lesson 82), so the focused leg is still owed on Linux. I traced the tests by reading them against sync.py, plan.py, universe.py, data_manifest.py, importer.py, archive_paths.py, venues.py and canonical_json.py. No collection or assertion error found. Each of the six mutants (delisted dropped, today's volume, unexpected planned, republish deduped, budget skipped, builder trusted) turns its control RED by the subject's own path. The review worktree is left clean and detached at acd3a9a91."
+ },
+ "review:p12:r3:p12-chunk-stream-r3a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/chunk_stream.py",
+    "issue": "The reader accepts bytes that BarChunk.from_bytes refuses, and hands them out. The constructor (lines 171-194) checks only prefix, header, size, canonical form and open-time order, index and gaps. The per-row Candle checks that from_bytes applies through CandleData are never run on the int path: open time on a timeframe bucket boundary, close_time_ms == open_time_ms + tf_ms - 1, nonnegative TRADE/MARK/INDEX prices, low <= min(open,close) <= max(open,close) <= high, nonnegative volume/quote/taker values and trades. iter_blocks, block_columns and row (lines 217-249) return such rows; only candle()/bar_closed() of that single row would refuse. Concrete case: take the fixture _raw(), set row 0 close_time_ms to 86_220_000 (its own open time) and pass the sha256 of the changed bytes. ChunkStream accepts it and the close_time column says the bar closed about 60 s early, so a consumer that derives availability from the int column gets look-ahead. BarChunk.from_bytes refuses the same bytes. The same holds for a row with high < low. No control pins this difference, and the equivalence test (1) only ever runs chunks that from_bytes accepts.",
+    "fix": "Check the Candle invariants on plain ints, with no objects. At construction, check bucket alignment and close == open + tf_ms - 1 for every row (the open column is already scanned; read the close column next to it). Check price ordering, nonnegative prices/volumes/trades and taker values either at construction or in block_columns before a block is returned, with fixed refusal texts. Add structure cases with a correct digest for a shifted close_time, a misaligned open_time and a high<low row, each with a registered mutant that removes its check."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/lab/test_chunk_stream.py",
+    "issue": "The equivalence control cannot detect a quantity/quote scale swap in the reimplemented decode. decode_bar copies BarChunk._decode_bar, and the slice allows that only with an equivalence test. But _spec() (lines 76-87) uses quantity_scale == quote_scale == Decimal('0.001'), and the hypothesis strategy never varies the spec. So a mutant such as 'quote_volume=_amount(quote, spec.quantity_scale)', 'volume=_amount(volume, spec.quote_scale)' or 'taker_buy_volume=_amount(buy, spec.quote_scale)' produces the same Decimals, and every control stays GREEN. The registered scale mutant, volume-on-price-scale (lines 196-198), uses price_scale, the only scale the fixture can tell apart. Right now decode_bar matches _decode_bar line for line, so there is no bug today; the guard against future drift is the part that is blind.",
+    "fix": "Use three distinct scales in the fixture (for example 0.01 / 0.001 / 0.0001), draw the scales (and timeframe/kind) in the property strategy, and register a quantity<->quote swap mutant against the equivalence control. Alternatively, drop the reimplementation: bind the module-level name decode_bar to BarChunk._decode_bar, which is importable, so the laziness spy still works and no drift is possible."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_chunk_stream.py",
+    "issue": "No control on its own covers the zlib allocation bound. The mutant inflate-unbounded (lines 217-223) removes both the decompress max_length and the len(raw) > MAX_CHUNK_BYTES test. A mutant that removes only 'MAX_CHUNK_BYTES + 1' from decoder.decompress (src/trader_domain/chunk_stream.py:114) survives every control: the later length check returns the same EXACTLY_ONCE refusal, but only after inflating the whole input. That is exactly the zip-bomb allocation the bound exists to prevent.",
+    "fix": "Register the max_length-only mutant. Kill it with a decompressobj spy on module.zlib that records the max_length passed and asserts it equals MAX_CHUNK_BYTES + 1, or that asserts the output length never exceeds MAX_CHUNK_BYTES + 1 for a bomb input."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_chunk_stream.py",
+    "issue": "The laziness control (lines 386-403) spies only on module.decode_bar. Two things survive it. (a) A mutant that builds every ColumnBlock on the first next() (blocks = [self.block_columns(b) for b in day_blocks]; yield from blocks) breaks the iter_blocks docstring claim 'each is read only when the caller advances' and is not caught. (b) A bulk decode through BarChunk.from_bytes, BarChunk._decode_bar or direct CandleData construction inside the reader would bypass the spy.",
+    "fix": "Count module.iter_column/block_columns calls and assert only the first block's columns were read after the first next(). Extend the purity AST control so the reader never references BarChunk and builds CandleData only inside decode_bar. Register a mutant for each."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/chunk_stream.py",
+    "issue": "The row_count == 0 refusal (lines 176-181) has no control. The mutant 'not 0 <= row_count <= MAX_CHUNK_ROWS' survives. With that mutant, a prefix with row_count 0 plus a canonical header with empty day_blocks/gaps passes the size and derived-index checks and is accepted. BarChunk.from_bytes refuses it through bars min_length=1.",
+    "fix": "Add a zero-row structure case (canonical _Header with spec, day_blocks=() and gaps=()) that expects FORMAT, and register the mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/chunk_stream.py",
+    "issue": "iter_blocks calls block_columns, which runs 'block not in self._header.day_blocks', a linear scan with pydantic equality, once per block. That makes a full iteration O(blocks^2). A D1 chunk has one block per row, so a few thousand rows already cost millions of model comparisons.",
+    "fix": "Let iter_blocks use an internal unchecked reader for blocks taken from the verified header. Keep the membership check only on the public block_columns, or check it against a frozenset or dict built once."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/chunk_stream.py",
+    "issue": "The verified state can still be changed after construction. The slots _data, _header, _body and _rows can be reassigned on a verified instance, and a subclass can override __init__ while from_compressed calls cls(...). So 'no unchecked instance exists' (docstring, lines 162-167) holds only by convention.",
+    "fix": "Mark the class @final and refuse __setattr__ after __init__ (for example via a sealed flag, with object.__setattr__ inside __init__). Add a control that tries to rebind _data and is refused."
+   }
+  ],
+  "tests_rerun": "Ran only the pre-gate, as instructed: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py on detached HEAD 037d8e7cb76ac30d80dc630c25b2995e74c1cf75, --base 0fc27d3935436b986af49ad1a2b70aa5050cccd5 -> exit 0, 'PREGATE GREEN (static)'. Affected set: tests/architecture and tests/unit/lab/test_chunk_stream.py. No test was run on this Windows host (lesson 82). The tests were reviewed by tracing each registered mutant through its control by hand. All 21 mutants plus the 4 purity mutants, as registered, would raise AssertionError, not another exception type. The new tests have never been run anywhere (the commit says UNRUN-PENDING-LINUX), so the Linux focused leg is still owed."
  }
 }

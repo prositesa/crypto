@@ -1474,5 +1474,280 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "RED (inherited from the lane base, not caused by round 3). Command: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_cda99683-0fd-1 --base 282b758e12c1769625e9f5b6a93113936d46dfda. Run on the clean tree at 6ef5e3d57: 88 changed files, 86 .py, exit 1. Header line: \"base 282b758e... merge-base 282b758e1, HEAD 6ef5e3d57, 88 changed files (86 .py)\". There were exactly 4 RED lines, all from the lesson-6 guard: tests/architecture/test_import_contracts.py:1073 and :1152, tests/unit/lab/test_lab_records.py:93 and tests/unit/learn/test_seq.py:169. Each reads \"subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner\". No other finding: ruff check, ruff format --check, mypy --strict, MANIFEST, sha pins and the async-fixture loop check found nothing. Cause, measured: the flagged lines come from Codex commits already in the lane base before round 1, for example 6fda52cd8 \"feat(positions): evaluate continuous funding\" and the lab/learn commits a5b595d87 and 5c3011bb8. git diff 1274fefe..HEAD on the three files is empty, and round 3 changed only 8 new files, so the same 4 findings exist at 1274fefe. All three files are on Codex's open branch codex/p11-position-management (test_seq.py is also on claude/le1-le2), so this lane may not edit them. Reverting any round-3 merge would not change the result. Because the pre-gate is RED it prints no affected-test list, so the Docker legs are still to be chosen once the blocker is fixed.",
   "summary": "I merged all four round-3 slices into the Phase 11 lane with no conflicts and pushed it, but the pre-gate is RED and no tests have been run. The 4 RED lines come from Codex's code already in the lane, not from these merges. Codex has to fix them on codex/p11-position-management, or decide to mark them guard-ok. Until then the pre-gate prints no list of affected tests, so the Linux legs cannot be chosen yet.\n\n- **Merge and push:** I created my own local branch p11-lane-int-r3-cda from origin/claude/p11-lane (1274fefe, as expected). claude/p11-lane could not be checked out here because the stale local branch is checked out in worktree wf_4816961f-339-4. I merged the four branches in order with --no-ff and checked that the push was a fast-forward. Pushed 1274fefe6..6ef5e3d57 with no force; git ls-remote confirms claude/p11-lane is at 6ef5e3d571a265d22c58a2ab8808feb8022f658e.\n- **What round 3 adds:** 8 new files and no edits to existing files.\n  - src/trader/plans/review_bridge.py\n  - src/trader_domain/manage_pack.py\n  - src/trader_domain/manage_record.py\n  - tests/unit/position/test_review_bridge.py, test_manage_pack.py, test_manage_record.py\n  - tests/integration/campaigns/__init__.py and test_crash_day_faults.py\n\n  None of these is on the open-branch file list (open_branch_files.txt).\n- **Predecessor worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-32):** the isolation guard blocked git -C on it, so I checked it from my own worktree through the shared refs and file times only. Its branch p11-lane-int-r3 (5c2f0d7a1) had the same four merges and was never pushed. Its tree (576d09c5b) is identical to mine. Apart from cache folders, no file there changed after its last commit, so there was no unsaved source work. It does have a fresh .cache/hypothesis folder from after that commit; that hints at a test run on this Windows host. I did not use it as evidence.\n- **Pre-gate:** RED, 4 findings, all from the lesson-6 subprocess guard (subprocess.run with a timeout and captured pipes). Details are in the pregate field. They come from Codex's commits in the lane base (6fda52cd8, a5b595d87, 5c3011bb8), and the three files are byte-identical between 1274fefe and the new head. Those files are on codex/p11-position-management, so this lane may not edit them, and reverting a round-3 merge would not change the result. Nothing was skipped.\n- **Tests:** none run on Windows (lesson 82). Everything is UNRUN-PENDING-LINUX."
+ },
+ "plan:p11:r4": {
+  "lane_head": "6ef5e3d571a265d22c58a2ab8808feb8022f658e",
+  "phase_area": "Phase 11 (OP15-OP18) only: src/trader/positions/** (PositionManager), src/trader/plans/review.py and src/trader/plans/review_bridge.py (OP17; the plan's future src/trader/plans/exits.py), src/trader_domain/manage_*.py (L0: vocab, eval, liquidation, params, cluster, facts, entry, review, pack, record, campaign), tests/unit/position/**, and tests/integration/campaigns/** including a new tests/integration/campaigns/data/. The following are outside the area and must not be edited: tests/architecture/** (shared OP0 and contract rules; scope.py/contracts.py/test_tripwires.py also change on open Phase 5 branches), src/trader/agent/brain/** (Phase 8/OP10), src/trader_domain/learn_*.py (claude/le1-le2), src/trader/config/keys.py and deferred.py (on 11 open branches), the Store/service composition, and every file of rule 3.",
+  "status_summary": "The lane head is 6ef5e3d57 (origin/claude/p11-lane). It holds rounds 1-3 (24 files, +11,877 lines) on top of Codex's frozen PR28 head a578b26f4, and has not been merged with main: its base is 282b758e1 of 2026-10-27.\n\nBuilt so far, at component level only:\n- OP15 bindings: liquidation PM-1 and M10-43; 5 ParamSpecs; cluster PM-7 and PP-9; facts assembly; the ExitProfile fixed at entry.\n- OP16 exit-scenario goldens through PositionManager's ports.\n- OP17: ReviewV1 parser and validator, MANAGE pack, review bridge and apply sink.\n- OP18: worst-intrabar path, a SYNTHETIC fault campaign, and the manage_record mapper.\n\nNot one test result exists for this lane. Every pass that rounds 1-3 reported was a Windows host run. NO-WINDOWS-TESTS-20261112 (readme-answers line 1983; the user's relayed message repeats it) withdraws those results. Every lane test is therefore UNRUN-PENDING-LINUX until the coordinator runs the Linux Docker legs on 6ef5e3d57. No slice of this round runs any test on Windows.\n\nTwo defects are known on the lane. Both are established by reading the code, not by any test run:\n1. PLN-5 static RED. src/trader/positions/manager.py builds a TradeIntent at line 166 (_checked_intent) and line 470 (_intent). That file is outside TRADE_INTENT_HOMES (tests/architecture/rules/plans_static.py:53-61; rule at 786-794). tests/architecture/test_plans_static.py:480-482 scans the whole real tree, so this fails there. The home the rule names for OP15 is manage_eval.py.\n2. PP-8 strict xfail, PositionManager.recover. In manager.py:852-853, an exit proven NOT_SENT is dropped when its state_ver is stale. The version goes stale because the stop confirmation calls tighten_state_stop, which bumps state_ver (manage_eval.py:674-682). The result is that a decided REDUCE is never sent; the strict xfail is test_crash_day_faults.py:823-845.\n\nCorrection to round 3: X-M1 to X-M3 are NOT blocked on data. The FX-4 crash days were captured on 2026-10-15 by lane P0-5 and sit in .cache/p10-design/fixtures/fx4/. They include mark klines; the copy already in the tree, tests/unit/scanner/data/fx4_crash.json.gz, holds only trade [open_ms, c, q] and so is not enough.\n\nStill not done: native and arm64 runs, the thorough run, mutation runs, hardening H1-H5, V, the integrated review, the merge with main, and phase acceptance.\n\nYour relayed question about Gemini, Codex and Facebook's Llama is outside this planner step. It is for the main session to answer.",
+  "remaining": [
+   {
+    "task": "PP-8: PositionManager.recover drops a decided REDUCE/CLOSE proven NOT_SENT when its state_ver went stale through a protection confirmation (manager.py:852-853; tighten_state_stop bumps state_ver at manage_eval.py:682); strict xfail test_crash_day_faults.py:841-845",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "PLN-5 static RED: TradeIntent constructed in src/trader/positions/manager.py:166 and :470, outside TRADE_INTENT_HOMES (plans_static.py:53-61, 786-794); move construction to the OP15 home manage_eval.py without widening the homes",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP18 crash-day replays X-M1 (2020-03-12), X-M2 (2021-05-19), X-M3 (2025-10-10) on CAPTURED FX-4 trade+mark 1m klines with SimExchange-style faults (PLAN 2150-2152, assertions 2158/2162/2165/2166)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP18 virtual 24 h power-cut day with 3 reboots through PositionManager and ReviewDue (PLAN 2156; assertions 2162, 2165, 2166)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP17 quota properties: never above manage.review.max_per_day, FAST reviews served first; mutant for 'a FAST entry review not queued at HEAD' (PLAN 2121, 2125, 2131)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP18/PM-7 BTC-shock break-even and regime-STRESS hysteresis on FX-4 BTC (L0 btc_state/regime_v1 into ManageFacts) for a multi-long cluster through PositionManager (PLAN 2163, PM-7 1972-1979); FX-6 1h warm-up is already tracked at tests/unit/risk/data/klines_1h.json.gz",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP18 management-state read model (pure projection of ManagementRecord/ReviewQueueState for the Trading Center and 'ctl manage status', no balance field; PLAN 2147, 556, 2286)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Serve the management-state view through an admin verb / ctl manage status",
+    "state": "BLOCKED",
+    "blocked_by": "E17 admin read surface and admin_composition.py are Root/Codex Phase 5 files (forbidden; on codex/p5-e17-admin-reads and 10 other open branches)"
+   },
+   {
+    "task": "Bring the lane's new L0 modules (manage_liquidation/params/cluster/facts/entry/review/pack/record/campaign) under the PLN-1/2/3 L0 scans (L0_PLAN_FILES in tests/architecture/rules/plans_static.py)",
+    "state": "BLOCKED",
+    "blocked_by": "Shared tests/architecture rule file of OP0 (Phase 10 plan, shared with the Phase 10 lane); needs a HANDOFF notice/coordinator approval before any edit (PARALLEL WORK LAW item 4)"
+   },
+   {
+    "task": "OP15 remaining six numeric tunables as ParamSpecs (trail.min_step_atr, trail.min_interval_s, time.soft_mu, funding.phi_hard, funding.phi, tradfi.pre_close_s)",
+    "state": "BLOCKED",
+    "blocked_by": "Decision: neither PLAN nor manage_vocab gives a closed range or grid; rules-designer/user default needed (NO GUESSING)"
+   },
+   {
+    "task": "Register manage.* (class H) Settings keys and bind the ParamSpecs to the LE2 registry",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py and deferred.py change on 11 open Phase 5 branches; learn_adapt.py is on claude/le1-le2; later-phase keys are not registered before their turn"
+   },
+   {
+    "task": "Property file 3 runtime budget (at most 3 s at the dev profile, PLAN 2023)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs a Linux Docker measurement by the coordinator; the earlier 14.8 s figure is a Windows host run and is not evidence"
+   },
+   {
+    "task": "Confirm/resolve the 2 test_import_contracts.py failures (trader.labdata frontier asserts) seen on the lane base",
+    "state": "BLOCKED",
+    "blocked_by": "Seen only in a Windows host run; needs a Linux leg first (NO GUESSING); tests/architecture/rules/contracts.py is also on codex/p5-native-async-publication"
+   },
+   {
+    "task": "Isolated-funding drift golden (does funding move the isolated wallet; F18 STILL UNVERIFIED, PLAN 2536)",
+    "state": "BLOCKED",
+    "blocked_by": "P5 must read positionRisk isolatedWallet before and after one funding time on the router (native/venue read, user/Root)"
+   },
+   {
+    "task": "OP16 Store repos for manage_action and ReviewQueueStore over the E4 journal",
+    "state": "BLOCKED",
+    "blocked_by": "P5 Store schema/migrations owned by Root (Phase 5/6 first)"
+   },
+   {
+    "task": "OP16 wiring of PositionManager into the service composition",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/sys/service/app.py and execution_bootstrap.py / oms_runtime.py are Root-owned and forbidden; P5 E12 composition (first fill -> PROTECT not wired, gate.replace_stop missing; HANDOFF 1856)"
+   },
+   {
+    "task": "OP16 goldens on SimExchange through the real ExecEngine and the replace-gap campaign",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E12 composition and HO11-01..03; OP11 (Phase 10 lane, not built); lane not merged with main where adapters/sim lives"
+   },
+   {
+    "task": "OP16 scope: PHASE_11_GRANTS SCOPE-LATER row and LATER_PHASE_CLASSES reservation for ExitEngine; reconcile plan name src/trader/plans/exits.py with the built trader/positions/manager.py",
+    "state": "BLOCKED",
+    "blocked_by": "tests/architecture/rules/scope.py changes on 12 open branches (forbidden); the name/file reconciliation is a decision"
+   },
+   {
+    "task": "OP17 brain ReviewV1 call (role POSITION_MANAGER, CallBudget purposes FAST_REVIEW/MANAGE) and the ReviewProducer implementation",
+    "state": "BLOCKED",
+    "blocked_by": "OP10 (Phase 10) not built; belongs to trader.agent.brain (Phase 8 area, brain lead review); PLN-10 forbids trader.plans importing trader.agent"
+   },
+   {
+    "task": "OP17 SET_TRAIL reading (currently refused as CODE_ONLY) and MANAGE pack context records from Phase 10 producers",
+    "state": "BLOCKED",
+    "blocked_by": "Brain lead decision; OP4/OP7 producers wired in Phase 10"
+   },
+   {
+    "task": "OP18 process kills TP-D, TP-E, TP-F on top of OP11's (real SIGKILL)",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E19 real-kill harness (Root, queued) and OP11 (Phase 10)"
+   },
+   {
+    "task": "OP18 X-M4 real cascade replay from the router tape",
+    "state": "BLOCKED",
+    "blocked_by": "Router tape (no cascade recorded yet); router access is Root's capacity"
+   },
+   {
+    "task": "OP18 TrainingExample fields (exit_source, partials, etc.; manage_record SCHEMA_GAPS)",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_domain/learn_records.py is on claude/le1-le2 (forbidden); learning lead HLE-01"
+   },
+   {
+    "task": "OP18 entry-side assertions: BTC-shock veto blocks new alt longs; daily-loss/drawdown/fast-budget limits hold; missed records written; every position protected within protect.verify_deadline_ms or closed by Guard",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 10 OP2/OP11/OP14 (risk files on claude/p10-op2) and P5 Guard/E12"
+   },
+   {
+    "task": "OP18 trailing state rebuilt from the exchange's algo orders on recovery",
+    "state": "BLOCKED",
+    "blocked_by": "Needs a P5 algo-order reconciliation read contract in ManagementExecutionPort (P5 owner decision)"
+   },
+   {
+    "task": "OP18 thorough exit (three property files at 10,000 examples, full crash days), arm64 and container acceptance",
+    "state": "BLOCKED",
+    "blocked_by": "Linux Docker and router native runs by the coordinator/Root; router capacity stays with Phase 5/6"
+   },
+   {
+    "task": "Merge main into the lane (ordinary dependency merge; Phase 10 lane also changes risk_intent.py which TradeIntent use depends on)",
+    "state": "BLOCKED",
+    "blocked_by": "Conflicts in forbidden shared files (pyproject.toml, docs/HANDOFF.md, tests/architecture/*); PR28 held until Phase 5/6 close"
+   },
+   {
+    "task": "Hummingbot P10-11 component obligation (TWAP/child orders, maker/taker, cancel/reprice reference)",
+    "state": "BLOCKED",
+    "blocked_by": "Upstream source acquisition is a network download (not allowed); joint with Phase 10 execution owners"
+   },
+   {
+    "task": "OP-H1..OP-H4 hardening adversaries and OP-H5 mutation testing",
+    "state": "BLOCKED",
+    "blocked_by": "Dependency order: after OP18 acceptance (PLAN 2209), which waits on E19, OP11, OP10 and native runs"
+   },
+   {
+    "task": "OP-V verifier and the user's ctl plans/manage/bench runs and approval",
+    "state": "BLOCKED",
+    "blocked_by": "OP-H5; router; user act"
+   }
+  ],
+  "slices": [
+   {
+    "title": "PositionManager: never strand a decided exit on recover (PP-8) and build TradeIntent in its OP15 home (PLN-5)",
+    "goal": "Two fixes in one manager.py slice. The causes are established statically. The earlier db3ad503d measurement was a Windows host run and is NOT evidence. The coordinator confirms on Linux that the strict xfail is XFAIL on lane head 6ef5e3d57 before merge.\n\n(1) PP-8. Today recover applies NOT_SENT to a pending REDUCE or CLOSE whose command.state_ver differs from record.state.state_ver (manager.py:852-853). After a stop confirmation inside the same recover, tighten_state_stop bumps state_ver (manage_eval.py:674-682). The decided exit is then never sent while the position stays open. Make a decided exit that is proven NOT_SENT never disappear silently while the position is open.\n- Never resend the old stale-version intent; P5 refuses a stale state_ver.\n- Journal a re-prepared equivalent exit at the current state_ver as PREPARED before any submit, with a new intent id from _intent's leg rule.\n- Submit it only after every pending protective request (protection first on recover).\n- Its quantity never exceeds the current remaining position and it never adds. A CLOSE covers the full remaining quantity.\n- If the basis changed (the quantity moved through after_reduce), state the measured choice in the commit: clamp, or keep the exit for re-decision at the next evaluation. Never drop it silently.\n- A closed or flat record still ends the exit as today.\n- No duplicate venue write for any intent id.\n- Read whether progress() (_apply with an external NOT_SENT) has the same hole. Change it only with a causal test.\n\n(2) PLN-5. Move the TradeIntent construction (the _intent translation at manager.py:436-498 and the _checked_intent revalidation at 157-169) into src/trader_domain/manage_eval.py, the OP15 home listed in TRADE_INTENT_HOMES, as public functions. manager.py calls them.\n- Do NOT edit tests/architecture/rules/plans_static.py or widen the homes.\n- Before writing, read every L0 rule that applies to manage_eval.py (PLN-1 imports, PLN-2 host clock, PLN-3 float, the reference findings).\n- Keep behaviour byte-identical; the existing manager tests are the oracle.\n\n(3) tests/integration/campaigns/test_crash_day_faults.py:\n- Turn the PP8_DEFECT strict xfail into a passing check and move CRASH_LONG into CAMPAIGNS.\n- Rewrite the intended-situation pins (test_fault_campaigns_reach_the_intended_situations) to the new truthful sequence: stop first, then the re-prepared reduction filled. Do not weaken them.\n- Keep the drop_exits mutant RED.\n- Add a manager mutant restoring the old drop, which must turn CRASH_LONG's PP-8 check RED.\n- Do NOT rename or change the signatures of _FaultPort, FaultPlan, Campaign, CampaignRun, CHECKS, golden_campaign or any check_* function. Slices r4b and r4c import them.\n\n(4) New tests/unit/position/test_manager_recover.py:\n- Unit goldens: stop plus stranded REDUCE; stranded CLOSE; a basis changed by an external fill; a closed record; no duplicate across two recovers; protection-first order.\n- Intent-translation goldens for the moved functions.\n- Each control has an in-test mutant that turns it RED (lesson 81).\n\nDo not edit test_manager_runtime.py or test_manager_scenarios.py. If an existing assertion there encodes the old drop, report it instead.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Static pre-gate GREEN on the committed tree.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP15 PP-8 (line 1999), M10-37 (2014); OP16 'Each intent carries state_ver; a stale one is refused' (2047) and 'the ONLY submitter of management intents' (2056); OP18 Assertions 'reductions are always accepted' (2162), 'no duplicate order and no re-fire' (2165), 'protection comes first on recovery' (2166); tests/architecture/rules/plans_static.py TRADE_INTENT_HOMES 53-61, PLN-5 786-794; lane commit db3ad503d (defect record)",
+    "branch_name": "claude/p11-recover-exits-r4a",
+    "owned_files": [
+     "src/trader/positions/manager.py",
+     "src/trader_domain/manage_eval.py",
+     "tests/integration/campaigns/test_crash_day_faults.py",
+     "tests/unit/position/test_manager_recover.py"
+    ],
+    "new_files": [
+     "tests/unit/position/test_manager_recover.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position",
+     "tests/integration/campaigns",
+     "tests/architecture/test_plans_static.py",
+     "tests/architecture/test_import_contracts.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/positions/manager.py (recover 834-858, _apply 736-788, _observed_state 790-816, _prepare 663-700, _submit 702-728, _intent 436-498, _checked_intent 157-169, ManagementRequest 290-321, PendingAction 355-369)",
+     "src/trader_domain/manage_eval.py (state transitions 628-724: tighten_state_stop, after_reduce, trail_placed, shorten_hold; module docstring and imports 94-120)",
+     "src/trader_domain/manage_vocab.py (ManageState, ManageStep, ManageAction, INTENT_ACTION_OF)",
+     "src/trader_domain/risk_intent.py (TradeIntent validators, ProtectionSpec, IntentKey leg rule)",
+     "tests/architecture/rules/plans_static.py (L0_PLAN_FILES ~30-47, FORBIDDEN_IMPORTS 136-151, _CONSTRUCTORS 152-160, _boundary_findings 779-800, scan_plans_static 819-845)",
+     "tests/architecture/test_plans_static.py:480-500",
+     "tests/architecture/rules/contracts.py (trader_domain layering, read-only)",
+     "tests/integration/campaigns/test_crash_day_faults.py (CRASH_LONG ~405-434, check_decided_exits_reach_venue 668-690, PP8 xfail 823-845, intended-situation pins 848-886, recover mutants 948-1000)",
+     "tests/unit/position/test_manager_runtime.py (recover tests 348-415, doubles _Journal/_Risk/_Execution/_runtime)",
+     "git show db3ad503d (the recorded defect description)"
+    ]
+   },
+   {
+    "title": "OP18 crash-day replays X-M1..X-M3 on the CAPTURED FX-4 trade and mark klines",
+    "goal": "Build tests/integration/campaigns/test_crash_days.py, the OP18 replays of X-M1 (2020-03-12), X-M2 (2021-05-19) and X-M3 (2025-10-10). Round 3 wrongly marked them BLOCKED on data.\n\nData:\n- Make a trimmed, byte-reproducible copy of the FX-4 LEAN windows in tests/integration/campaigns/data/fx4_crash_paths.json.gz: trade o/h/l/c and mark o/h/l/c per 1m bar, only for the symbols and bar ranges the campaigns use. Write it like tests/unit/scanner/data: sorted compact JSON, gzip mtime 0, no file name in the header.\n- The source is .cache/p10-design/fixtures/fx4/fx4_<day>.lean.json.gz plus its README.md and manifest.json. Read them only; never edit .cache. Tests never read .cache (L11).\n- Write the copy with a stdlib-only data transform (gzip/json) that imports nothing from trader or trader_domain. Keep it in your scratchpad, not in the tree.\n- tests/integration/campaigns/data/README.md records:\n  - label CAPTURED;\n  - the source files and their sha256;\n  - the transform's sha256 and exact recipe;\n  - the output sha256;\n  - the L11 budget: 3.5 MB gz for Phases 10-11, of which the scanner fixtures already use 490,311 bytes.\n\nTest:\n- Positions are SYNTHETIC and labelled so, at the real price scale. Mainly a long held into each crash; a short into a rebound where the data shows one.\n- Build ExitProfile, ManageFilters and margin inputs only after reading their validators. Compute the liquidation through the existing P4 binding (manage_facts.assemble_facts / manage_liquidation), never a second formula.\n- Each bar is a closed trade kline plus its markPriceKlines bar, turned into 4 events by manage_campaign.worst_intrabar_path (adverse extreme first for the held side).\n- Drive them through the real PositionManager, with the OP18 SimExchange-style faults from _FaultPort/FaultPlan. Import those and the check_* functions read-only from test_crash_day_faults.py; do not edit that file (r4a owns it).\n- Do not build a fault plan that strands a decided reduction behind a 429 on its stop in the same handle; that is r4a's case.\n- Assert:\n  - no LIQUIDATION_PATH on the mark path (liquidation_path_events);\n  - exits always accepted, no ADD and no risk increase;\n  - no duplicate venue order and no re-fire;\n  - protection first on recover;\n  - every pending action terminal;\n  - decided exits reach the venue.\n- Pin what each day exercised (bars replayed, the low and its minute from the README table, the faults fired) so no check passes vacuously.\n- Each check keeps a mutant that turns it RED on the real data (lesson 81).\n\nRuntime cannot be measured here:\n- Bound the event counts to the crash core of each window, about 120-400 bars per campaign.\n- Use no real waits, and use FUNCTIONAL_JOURNAL_WAIT_MS where a functional wait is needed.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Static pre-gate GREEN.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP18 (2138-2170): Files 'FX-4 fixtures (from lane P0-5, trimmed)' (2144), crash-day replays with worst intrabar order and SimExchange faults (2150-2152), Assertions 2158, 2162, 2165, 2166; Must NOT use data.binance.vision or download (2172); lane P0-5 (663); .cache/p10-design/fixtures/README.md and fx4/README.md",
+    "branch_name": "claude/p11-crash-days-r4b",
+    "owned_files": [
+     "tests/integration/campaigns/test_crash_days.py",
+     "tests/integration/campaigns/data/fx4_crash_paths.json.gz",
+     "tests/integration/campaigns/data/README.md"
+    ],
+    "new_files": [
+     "tests/integration/campaigns/test_crash_days.py",
+     "tests/integration/campaigns/data/fx4_crash_paths.json.gz",
+     "tests/integration/campaigns/data/README.md"
+    ],
+    "host_test_paths": [
+     "tests/integration/campaigns"
+    ],
+    "contracts_to_read_first": [
+     ".cache/p10-design/fixtures/fx4/README.md and manifest.json (LEAN windows, field order, symbols, NOT_LISTED symbols)",
+     "tests/unit/scanner/data/README.md (byte-reproducible fixture convention, L11 budget) and tests/unit/scanner/support.py fx4() loader",
+     "src/trader_domain/manage_campaign.py (worst_intrabar_path, liquidation_path_events, PathObservation, PathLeg)",
+     "src/trader_domain/candles.py (Candle, CandleKind, Timeframe constructors)",
+     "tests/integration/campaigns/test_crash_day_faults.py (_FaultPort, FaultPlan, Campaign, CampaignRun, _run/golden_campaign, CHECKS and check_* functions; read-only)",
+     "src/trader_domain/manage_facts.py (MarketObservation, assemble_facts) and src/trader_domain/manage_liquidation.py (MarginInputs, liquidation_reading)",
+     "src/trader_domain/manage_vocab.py (ExitProfile, ManageFilters, ManageFacts validators)",
+     "tests/unit/position/support.py (make_profile, make_facts) and tests/unit/position/test_manager_runtime.py doubles",
+     "src/trader/positions/manager.py (open/handle/recover/filled)"
+    ]
+   },
+   {
+    "title": "OP18 virtual 24 h power-cut day with 3 reboots",
+    "goal": "Build tests/integration/campaigns/test_power_cut_day.py. It drives one SYNTHETIC 24 h exchange-clock day (ManualClock; no real wait, no busy spin) with 3 reboots, through the real PositionManager and the real ReviewDue.\n\nA reboot:\n- discards the PositionManager and ReviewDue instances;\n- keeps their durable journal/queue stores and the venue double;\n- builds new instances and calls recover() and drain() before any new event.\n\nKill points, one per durable boundary:\n- after the PREPARED commit, before submit;\n- the venue applied the write but the reply was lost;\n- between progress commits of a partial exit (the virtual TP-F);\n- a ReviewDue call reserved with an uncertain reply.\n\nDowntime events:\n- the hard time stop elapses;\n- a funding time passes;\n- a mark-stream gap occurs.\n\nAssert:\n- protection comes first on every recovery;\n- no duplicate venue order and no re-fire across reboots (by intent id);\n- expiry is honoured on the exchange clock: a time stop that elapsed while down closes at the first post-reboot evaluation, never earlier and never on the host clock;\n- every pending action is terminal by the end of the day;\n- a lost provider review reply is never re-called after a reboot;\n- the first missed review cycle is alerted exactly once;\n- code exits never wait for a review.\n\nEach assertion is a plain check with an in-test mutant (manager or queue variant) that turns it RED (lesson 81). Pin which kill points and downtime events actually fired.\n\nRules for imports and scope:\n- Use your own venue double, or import read-only the doubles from tests/unit/position/test_manager_runtime.py, tests/unit/position/test_review_due.py and test_crash_day_faults.py. Do not edit any of them.\n- Do not build the stranded-exit pattern (a 429 on a stop with a reduction decided in the same handle); r4a fixes that.\n- This is not the E19 real-kill harness; say so in the module docstring.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Static pre-gate GREEN.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP18 'A virtual 24 h power-cut day with 3 router reboots' (2156), Process kills TP-F (2154-2155, virtual only), Assertions 2162, 2165, 2166; OP17 'No answer means HOLD, and code exits keep running. An alert is raised at the first missed cycle' (2119-2120); AGENTS lessons 3/5/6 (no production clocks, no spin, bounded nested runs)",
+    "branch_name": "claude/p11-power-cut-r4c",
+    "owned_files": [
+     "tests/integration/campaigns/test_power_cut_day.py"
+    ],
+    "new_files": [
+     "tests/integration/campaigns/test_power_cut_day.py"
+    ],
+    "host_test_paths": [
+     "tests/integration/campaigns/test_power_cut_day.py",
+     "tests/unit/position/test_manager_runtime.py",
+     "tests/unit/position/test_review_due.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/positions/manager.py (ManagementJournal/ManagementExecutionPort protocols 396-428, open 569-588, handle 590-661, _submit 702-728, progress/_apply 730-788, recover 834-858, filled 860-899, shorten 901-907)",
+     "src/trader/plans/review.py (ReviewQueueState 221-232, ReviewQueueStore 240-248, ReviewDue __init__/_load day roll 287-331, observe/notice 348-440, _miss 441-452, _begin 454-535, run_once 536-614, _finish/drain 615-709)",
+     "src/trader_domain/manage_eval.py (hard_deadline 453, time_stop_due 459, funding rules 482-590)",
+     "tests/unit/position/test_manager_runtime.py (doubles _Clock, _Journal, _Risk, _Execution, _trade, _event, _runtime)",
+     "tests/unit/position/test_review_due.py (doubles _Clock, _Store, _Sink, _Producer, _position, _queue)",
+     "tests/integration/campaigns/test_crash_day_faults.py (_FaultPort pattern; read-only)",
+     "tests/support/journal_wait.py (FUNCTIONAL_JOURNAL_WAIT_MS; read-only)"
+    ]
+   },
+   {
+    "title": "OP17 quota properties: never above the cap, FAST reviews served first",
+    "goal": "Build tests/unit/position/test_review_quota_properties.py: hypothesis properties over the real ReviewDue. Use the repo's registered profiles (tests/conftest.py); read them and do not hard-code max_examples against the profile.\n\nThe properties run over arbitrary interleavings of observe/notice/run_once/drain, exchange-clock advances (including UTC day boundaries), several books (PAPER/LIVE) and lost or late replies:\n- P1: reservations per UTC day never exceed max_per_day.\n- P2: whenever a FIRST_FILL (FAST) slot and a non-FAST slot are due in the same run, the FAST batch is reserved first.\n- P3: quota exhaustion never drops a FAST wake silently. A REVIEW_QUOTA alert is raised, and the review is served after the day roll if the position is still open.\n- P4: a reserved uncertain call consumes quota and is never repeated.\n\nMutants:\n- Each property has an in-test mutant of ReviewDue that turns it RED (lesson 81): the cap compared with '>', the FIRST_FILL priority key removed, the day roll not applied, an uncertain call re-reserved.\n- Add a named mutant test for the OP17 mutation 'a FAST entry review not queued at HEAD'.\n\nreview.py:\n- You may change src/trader/plans/review.py only for a defect shown by a stated static causal chain (exact lines), with a test that would be RED before the fix.\n- Keep its public API and the PositionManager-independence rule.\n- Otherwise do not edit it, and report suspicions instead.\n\nImport the doubles read-only from tests/unit/position/test_review_due.py; do not edit it.\n\nEvery test is UNRUN-PENDING-LINUX; run nothing on Windows. Static pre-gate GREEN.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP17 (2099-2136): quota purposes FAST_REVIEW and MANAGE, manage.review.max_per_day 24 (2121), Tests 'quota properties: never above the cap, and FAST reviews are served first' (2125), Mutations 'a FAST entry review not queued at HEAD' (2131); CallBudget order ARMING > FAST_REVIEW > DISCUSSION > MANAGE > FORECAST (309, 1519); quota table (2358)",
+    "branch_name": "claude/p11-review-quota-r4d",
+    "owned_files": [
+     "src/trader/plans/review.py",
+     "tests/unit/position/test_review_quota_properties.py"
+    ],
+    "new_files": [
+     "tests/unit/position/test_review_quota_properties.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_review_quota_properties.py",
+     "tests/unit/position/test_review_due.py",
+     "tests/unit/position/test_review_bridge.py",
+     "tests/architecture/test_plans_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader/plans/review.py (ReviewPurpose/ReviewWake 37-55, ReviewPosition/ReviewBatch 82-139, ReviewQueueState 221-232, _load day roll 307-331, _wake/observe/notice 342-440, _miss 441-452, _begin quota and FAST priority 454-535, run_once 536-614, _finish/drain 615-709)",
+     "tests/unit/position/test_review_due.py (doubles 45-190 and test_fast_book_is_served_before_a_periodic_book_and_quota_never_exceeds_cap 286-305)",
+     "tests/conftest.py (hypothesis profiles 55-65; read-only)",
+     "tests/unit/position/test_position_properties.py (repo property-file conventions)",
+     "tests/architecture/rules/plans_static.py (PLAN_ROOT rules PLN-7/PLN-10 that apply to src/trader/plans/*)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

@@ -595,5 +595,47 @@
    "HANDOFF (forbidden to me) still has to record that the Windows results of 112bcf017 are UNQUALIFIED and the tests are UNRUN-PENDING-LINUX. The future PR body must say the same.",
    "Lane prompts still list host_test_paths for Windows (the cause recorded by lesson 82). The orchestration script in _wf is forbidden to me, so the coordinator has to remove them."
   ]
+ },
+ "rereview:p15:r2:p15-retune-gate-r2a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "The gate admits and proposes non-status-quo candidates from a study that has no status quo at all. _checked_rows (lines 406-419) only refuses MORE than one status quo, and the docstring decision on lines 69-70 says 'at most one status quo per study'. LE12 admission rests on 'paired status quo by stationary bootstrap, LCB > 0' (learning PLAN.md:1390-1399). That pair has no in-study counterpart without the status quo, and the status quo is itself an evaluated trial ('Every evaluated candidate is a trial in the ledger'). lab_retune_grid.RetuneGrid.status_quo also refuses any grid that does not hold exactly one status quo. Allowing zero loosens the plan, which contradicts the module's own claim on line 62 that each open decision 'only tightens or is neutral'. The tests treat this as correct behaviour: control_baseline_admitted_with_exact_proposal (test lines 142-155) runs evaluate_study([_cand(m)]) with no status quo and expects ADMITTED with proposal rank 1, and the _one helper judges every lone candidate the same way. Concrete case: evaluate_study([c1], healthy study, complete policy) returns c1 ADMITTED and proposed, with its paired_lcb 0.01 measured against a status quo that is in neither the outcomes nor the trial ledger.",
+    "fix": "Require exactly one status quo whenever any candidate is supplied: either raise ValueError('a study holds exactly one status quo') in _checked_rows, or give every candidate INSUFFICIENT with a new MISSING_STATUS_QUO reason (the INSUFFICIENT kind), and choose one and document it. Rewrite the docstring decision on lines 69-70. Rework _one and the baseline control so every study carries _sq(m). Add a control with its adjacent value (one status quo admits; none refuses, or is INSUFFICIENT for all) and a source mutant that turns it RED (lesson 81)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "Nothing binds the study-level PBO to the candidates being judged. candidate_count is an unchecked int: a PBO over 16 columns admits all 81 candidates of a 4-axis grid, including ones that were never columns of the CSCV matrix. The docstring also never says whether the CASH column, which P12 PLAN:528 says is always included, counts toward min_pbo_candidates, so a matrix of 15 strategies plus CASH passes or fails the floor of 16 depending on how the caller reads it. The baseline fixtures show the gap: 3 supplied rows with candidate_count 16.",
+    "fix": "State in StudyNumbers and the module docstring whether candidate_count includes CASH. Better: carry the CSCV column ids (excluding CASH), derive the count from them, and give any candidate that is not a column the INSUFFICIENT kind. At minimum, record the coverage binding as composition debt for the RetuneStudy layer."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_gate.py",
+    "issue": "The policy-domain refusal tests (lines 683-702) check only the refused side, never the adjacent accepted value: stress_multiple 1, min_pbo_candidates 1 and pbo_max 0 are never built. The boundary mutants '< _ONE' to '<= _ONE' on stress_multiple, '< 1' to '<= 1' on min_pbo_candidates, and '_ZERO <=' to '_ZERO <' on pbo_max all survive. The 'all reasons sorted' part of control_missing_wins_and_all_reasons_sorted also has no deterministic mutant: removing sorted() gives a set order that depends on the hash seed, so the RED is random rather than guaranteed.",
+    "fix": "Add the accepted adjacent values (stress_multiple D('1'), min_pbo_candidates 1, pbo_max D('0')) next to each refusal. Add a mutant that replaces tuple(sorted(reasons)) with a fixed non-sorted order (for example tuple(sorted(reasons, reverse=True))) so the sort clause has a deterministic RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "Proposals are not checked to be coherent with each other. Two candidates may give different 'before' values for the same parameter name, or a 'before' that differs from the status quo. Two candidates with different ids may also carry identical change sets, and both are then proposed. Separately, the output types TrialOutcome, RetuneProposal and RetuneGateResult carry no invariant: ADMITTED with reasons, rank 0, or proposals that do not match the outcomes can all be built. The P12 LabGateResult validates that its verdict and reasons agree.",
+    "fix": "In _checked_rows, refuse a parameter name whose 'before' differs across candidates, and refuse duplicate change sets. Optionally add __post_init__ invariants to the result types (verdict consistent with reasons, ranks 1..n contiguous, every proposal an ADMITTED non-status-quo outcome)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_gate.py",
+    "issue": "Contract spelling against the real producer. LabVerdict.INSUFFICIENT does not match the BT13 producer's LabGateVerdict.INSUFFICIENT_DATA value, so a by-value mapping raises ValueError. The test fixtures use member names such as 'PARAM_UNSTABLE' and 'DSR_GLOBAL_LOW' rather than the producer's actual values 'LAB.PARAM_UNSTABLE' and 'LAB.DSR_GLOBAL_LOW' (lesson 62: derive labels from the original enum value). min_pbo_candidates and paired_lcb_above also have no registered key named, so a caller reading Settings gets POLICY_INCOMPLETE permanently until they are registered.",
+    "fix": "Document the explicit adapter from LabGateVerdict and LabGateReason, and use the producer's real value spellings in the fixtures (still opaque here). Name, or record as open composition debt, the keys for the PBO candidate floor and the paired LCB floor."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_gate.py",
+    "issue": "Process state. Every test in this file, including the 29 source mutants and the quantized-score mutant, is UNRUN on Linux. 112bcf017 repeated the lesson-82 Windows run ('70 passed'; '3 failed, 1389 passed, 131 errors' blamed on fcntl without measurement). 1129a614b only disowns those results in its commit message: there is no HANDOFF or mistakes-ledger record yet. This review checked by reading only that each control holds on the real gate and that each listed mutant turns it RED, and found no defect, but a reading is not a run.",
+    "fix": "Coordinator: record the lesson-82 repeat and the UNRUN state in HANDOFF and docs/spec/mistakes-ledger.md. Before any merge claim, run the pre-gate focused leg (tests/architecture and tests/unit/domain/test_lab_retune_gate.py) on Linux, from a detached frozen worktree with a source receipt."
+   }
+  ],
+  "tests_rerun": "None. No test or probe was run on this Windows host (lesson 82, which the user restated in this run). The only command run was the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-4 --base 7913386ff371eb018b9f28b1f3a204da391a64b5 on HEAD 1129a614b881f614019edbc475a3b3f540e82492. Result: PREGATE GREEN (static), exit 0; 2 changed files; affected set [\"tests/architecture\", \"tests/unit/domain/test_lab_retune_gate.py\"]. The focused Linux leg is still to run."
  }
 }

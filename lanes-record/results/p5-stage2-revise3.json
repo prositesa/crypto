@@ -1022,5 +1022,64 @@
    "Q7 Non-PRIMARY events in MARKET windows. Protection AlgoEvents and stop-child OrderEvents become typed cursor debt with no ACK. With durable consumption, PRIMARY events in the same and later batches are still received and journaled, but the cursor cannot advance past an unreceived non-PRIMARY event. Which protection-owned path receives them?",
    "Q8 (optional) Strong S9 gate. I implemented exactly your stated form: refuse while OPEN, HELD or FAULTED, or while work, loans or failures remain; UNOPENED passes. Only if you want S9 to require READY (the stage ran in this runtime) would I migrate the ~25 direct S9 fixture calls in 8 test files in the same PR. Otherwise no change."
   ]
+ },
+ "challenge4:1": {
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "issue": "Decision 6 is broken at stage open: the S9 exclusion state is checked first, then open awaits, and only then sets OPEN. During that await gap S9 can start, and both then run.",
+    "evidence": "Design section 7.2 says open checks binding.task None, primary None or HELD, s9_started None and no operating_*/has_pending/economic.*. It then refreshes per key and captures and validates one funding cut 'as at U:PFS:2935-2950', and only then sets OPEN. That refresh is `await _FUNDING[\"refresh\"](...)` (U:PFS:2845, 2927), followed by the open census Writer call. The stage never sets binding.task (section 7.4 rejects that). The S9 fences check only binding.task, initial_cuts, operating_*, has_pending and economic.* (U:PFS:3864-3891, 3504-3510, 4039-4059), plus primary in {OPEN, HELD, FAULTED} in the design. So while open is suspended, restore_startup_state from another task passes its fence, sets s9_started and registers its owned task (U:PFS:3909). Open then resumes and sets OPEN. Root required 'Set/check state at the existing admission boundary without an await gap' and 'Stage open is refused after S9 has started'. The section 7.2 heading ('synchronous ... before any await') contradicts the open text.",
+    "change": "In the same synchronous block as the open checks, register a distinct OPENING lifecycle state before the first await. It is registered DATA bound to the runtime, receiver and caller, and quiesce/close treat it as retained. S9 entries and bind_entry must refuse while OPENING. After every await inside open, recheck s9_started, operating_*, has_pending and revocation. Then move OPENING to OPEN synchronously; any open failure becomes FAULTED (an error), never UNOPENED. Add two controls: restore_startup_state from a second task while open is suspended in the funding refresh is refused with s9_started unset; and the mirror case where open is refused once an S9 fence has passed."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "Decision 1's restart criterion ('a genuine working ACKED order must not force a forever-HELD restart') is not applied. It is deferred to Q3 with an 'expected RED' control. Meanwhile every failed restart writes new durable QUERY rows.",
+    "evidence": "Design sections 2.9 and 9: a resting order stays ACKED and S9 still refuses it. The census marks any non-terminal PRIMARY order unresolved: U:STORE:1124-1139 and 1212-1222 (04e paper.py:1079-1093 and 1140-1154, a Claude-owned shared file). Root's nonflat module refuses unresolved_dispatches and non-terminal orders (nf:199-200, nf:243-246 PAPER_RECOVERY_COMPLETED_PRIMARY_REQUIRED). The section 2.1 key set reselects every SENT non-terminal head on every open, and ACKED + QUERY NEW reaches COMMITTED with effects (). So each restart with a resting order journals another QUERY row per order and then fails in S9. History grows for every later census and for the M-COST bound, while startup never passes.",
+    "change": "Ship the stage together with the exact Claude-owned census hunk and the exact nf:199/246 request to Root. The census rule: a SENT non-terminal PRIMARY order whose pending debts are all closed by a verified later E2_QUERY row is not unresolved; every other rule stays. Make the S7 ACKED-restart control an acceptance GREEN, not an expected RED. Make S7/S8 (wiring into Service._start) depend on Root's Q3 answer. Measure and state how re-journaling an already verified, unchanged resting order on every restart is bounded."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "Decision 1 asks for 'the corresponding original RAM source accounting'. The design instead invents a RAM-derived NativePaperSourceV2 formula and explicitly says 'no read'. The original economic accounting installs a source the Store captured after commit.",
+    "evidence": "Original ECONOMIC path: after COMMIT, on the same Writer turn, `self._sync`, then `captured = journal.capture_source(writer, cut)`, then the receipt `_NativeEconomicCommit(full, publication, captured, machine)` (U:STORE:3623-3629). verify_economic_commit authenticates it (U:STORE:3443-3500), and the original installer installs it (U:NP:3788). Design section 2.8 synthesizes `risk_ledger_json=canonical(after_book.ledger)` and the other fields in RAM. capture_source builds the ledger from `graph.ledger()` plus `TypeAdapter(type(ledger)).dump_json` (U:RISK:1640-1641). Equivalence is only promised by a later Linux control.",
+    "change": "Carry the Store's own committed capture_source (and machine) in the QUERY JOURNAL receipt, registered and verified by the issuer exactly as the ECONOMIC receipt is, and install it through the original installer. Produce it inside the existing post-commit `_sync` budget block (section 2.7 step 4); a deadline refusal there stays CommittedThenRefused, per decision 4. If the derived formula is kept, present it to Root as an explicit contract amendment, not as 'original' accounting."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "S5 assumes Root's agreement before it exists: it changes how Root's protection SYSTEM receipts are accounted, although the design itself says Root's ACK is still pending in Q4.",
+    "evidence": "Section 2.8 adds the `_source` install inside `_account_journal_physical`, which also serves NativePaperSystemCommitReceipt (U:NP:3800-3815). That is the accounting for Root's protection SYSTEM FULLs, and Root's nonflat S9 consumes that source (nf:190-193, `source.risk_publication_id != machine.publication_id`). Disposition c3:2-7 says 'Root's ACK is requested inside Q4'. Yet build slice S5 depends only on 'S0b (parallel)', and its tests already assert behaviour after 'a protection SYSTEM FULL'.",
+    "change": "Make S5's SYSTEM-receipt arm depend on Root's explicit ACK (Q4). Until then, limit S5 to the receiver's own QUERY JOURNAL receipts and leave SYSTEM accounting byte-identical."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "Decision 6 says to reuse the one protection read-loan boundary with no duplicate latest/install loan arm. The RECEIVER extension instead adds a second loan type, a second reads adapter and type-branched latest/install bodies with different semantics.",
+    "evidence": "bee:PPS has one loan record (_ProtectionStage.reads, 111-121), one adapter (ProtectionReads._read, 1321-1344) and one body each for query_current, query_latest and query_install (1347-1393). Design sections 2.2 and 7.4 add a `_PrimaryReadLoan` type defined in Claude's PFS for Root's module to branch on. They add `_ReceiverReads`, which re-implements `_read` (declaration lookup, reads counter, min deadline). query_latest and query_install get `type(...) is _PrimaryReadLoan` branches that take the repository from `loan.repository` instead of `records_module._owned(...)`, wrap latest in `read_budget(loan.check)` (the protection arm has no budget), and check install against `loan.served`. There is also a separate clock arm in market_operation_clock.",
+    "change": "Express RECEIVER as a role of the same loan record, using the same latest/install bodies: one owner/root/machine identity check and one budget policy for both roles. Keep the role's authenticating inputs and its one-method allowlist as DATA, and deliver this as the Q5 hunk for Root to ACK. If two loan types are kept, get Root's explicit ruling that this is not a 'duplicate arm' before S7."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "Decision 3 (new work needs fresh original admission/census): every key's venue read uses the frozen funding cut captured at open. That makes the venue deadline check impossible to trigger, and the READ_UNAVAILABLE class can never occur.",
+    "evidence": "Section 7.4: market_operation_clock returns `loan.clock = PaperOperationClock(cut.utc_ns, cut.mono_ns)`, the open's cut, for every key. PaperOperationClock is a fixed instant (adapters/paper/state.py:17-29). The venue read refuses only when `clock.monotonic_ns() >= deadline_ns` (bee:V:1291-1293), so it cannot fire for any key bound later than open. Therefore the section 7.3 claim 'the bound is the venue deadline' is false. READ_UNAVAILABLE, defined as NOT_SENT paper:deadline (sections 2.2 and 7.3) and the only retryable reason besides HORIZON_NOT_SENT, cannot be reached. Snapshots are computed at the open instant, up to report_wait (8000 ms, keys.py:2542-2548) earlier than query_order's live observed_mono_ns (tools.py:931-943). The existing market op refreshes, captures and validates a fresh cut right before its own lock (U:PFS:1117-1131).",
+    "change": "For each key, after admission and before the read, refresh, capture and validate a fresh funding cut exactly as U:PFS:1117-1124 does, and give the loan that clock; recheck it before capture and before commit. Either drop READ_UNAVAILABLE from the ABI or prove it can occur with a causal control. Correct the 'bound' claim: the real bound is the loan's read_budget."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "Decision 4 lists 'dispatch' among the loops that need explicit checkpoints. The checkpoint list leaves out the census dispatch loops, and the twin step's 'under budget' wording conflicts with the no-nesting rule.",
+    "evidence": "Section 5 does not name the per-dispatch `TypeAdapter(OrderRecord).validate_json` loops (no SQL inside) in `_read_native_operating_recovery` (U:STORE:1124) and `_check_native_operating_recovery` (U:STORE:1212), nor the section 2.1 key-set loop. A read_budget block checks only on SQL progress and at block exit (bee:conn:665-723). Section 7.3 step 6 runs the twin 'under budget', but `_check_native_operating_recovery` opens its own budget for the protection recheck (U:STORE:1201, 2663-2669), and nesting raises WRITER_READ_BUDGET_OWNERSHIP_REQUIRED (bee:conn:673-676). Section 5 itself says 'No caller wraps the census'.",
+    "change": "Add `writer.check_read_budget()` per dispatch in both census loops and in the key-set loop, each with a mutant measured to bite (lesson 46). State explicitly that the twin is called outside any budget block, with its Claude segments opening their own."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The schema and replay plan sent to Root, and the slice gates, cover only part of the replay-contract changes Root must see under decision 2's 'no silent format widening'.",
+    "evidence": "S6's Root gate (section 2.10) names only section 2.4, the QUERY origin. Section 2.5's completion grammar v2 changes what `primary_effects_pending` returns. That function is read by Root's census (bee:SPP:152-157), Root's parser (bee:SPP:262-268) and nonflat S9 (nf:199). Section 3.2's any-host consumption refusals and skip amendment change the SUBMIT contract Root quoted (04e paper_risk.py:1287-1396, prefix rules at 1363 and 1390). S2, however, depends only on 'Root ACK Q1a' (MARKET hosting).",
+    "change": "Make the Root ACK packet and the S2/S6 dependencies name all three changes, each with its closed schema and replay plan: the QUERY origin v1 (section 2.4), completion v2 with its replay rule (section 2.5), and the any-host consumption and skip amendment (section 3.2)."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The design misstates the existing refusal code for one of the S9 entries.",
+    "evidence": "Section 7.2 says all three S9 entries refuse 'with their existing code PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED'. restore_initial_state's existing fence raises PAPER_INITIAL_STATE_ORIGINAL_RUNTIME_REQUIRED (U:PFS:3504-3508).",
+    "change": "Keep each entry's own existing refusal code and assert it per entry in the S7 controls."
+   }
+  ]
  }
 }

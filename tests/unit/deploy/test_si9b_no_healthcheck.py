@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 import copy
+import errno
 import gzip
 import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import tarfile
 import threading
@@ -21,7 +23,7 @@ from scripts import router_test_image as reader
 from scripts.deploy import build_si9b_no_healthcheck as subject
 
 if TYPE_CHECKING:
-    from collections.abc import Buffer
+    from collections.abc import Buffer, Callable
     from pathlib import Path
     from typing import IO
 
@@ -639,3 +641,82 @@ def expired_budget() -> subject.Budget:
     expired = threading.Event()
     expired.set()
     return subject.Budget(expired)
+
+
+def test_real_fifo_refuses_at_nonblocking_open_shape_and_closes_original_fd(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    target = tmp_path / "actual-input-fifo"
+    os.mkfifo(target, 0o600)
+    original_open = os.open
+    observed: list[int] = []
+
+    def guarded_original_open(
+        path: str | Path,
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        # Refuse an unsafe test launch before it could hang. Successful calls use
+        # the actual FIFO and original syscall, with no substituted file result.
+        assert path == target
+        assert flags & os.O_NONBLOCK
+        descriptor = original_open(path, flags, mode, dir_fd=dir_fd)
+        observed.append(descriptor)
+        return descriptor
+
+    assert vars(subject)["os"] is os
+    monkeypatch.setattr(os, "open", guarded_original_open)
+    with pytest.raises(subject.VariantError, match="INPUT_FILE_SHAPE"), subject.held_file(target):
+        pytest.fail("FIFO must be refused before caller access")
+    assert len(observed) == 1
+    with pytest.raises(OSError, match=re.escape(os.strerror(errno.EBADF))) as closed:
+        os.fstat(observed[0])
+    assert closed.value.errno == errno.EBADF
+    assert list(tmp_path.iterdir()) == [target]
+
+
+@pytest.mark.parametrize("outcome", ["success", "body_failure"])
+def test_real_timer_expiry_after_body_check_refuses_success_after_retirement(
+    monkeypatch: pytest.MonkeyPatch,
+    outcome: str,
+) -> None:
+    release = threading.Event()
+    original_timer = threading.Timer
+    timers: list[threading.Timer] = []
+    original_failure = LookupError("original body failure")
+
+    def timer(interval: int, function: Callable[[], None]) -> threading.Timer:
+        assert interval == subject.BUILD_SECONDS
+
+        def fire_after_body_check() -> None:
+            if release.wait(30):
+                function()
+
+        actual = original_timer(0, fire_after_body_check)
+        timers.append(actual)
+        return actual
+
+    def operation() -> None:
+        with subject.Budget.start() as budget:
+            budget.check()
+            release.set()
+            assert budget.expired.wait(30)
+            # No caller recheck: the context must refuse this late expiry after
+            # retiring the original actual Timer, before returning success.
+            if outcome == "body_failure":
+                raise original_failure
+
+    assert vars(subject)["threading"] is threading
+    monkeypatch.setattr(threading, "Timer", timer)
+    if outcome == "body_failure":
+        with pytest.raises(LookupError) as caught:
+            operation()
+        assert caught.value is original_failure
+    else:
+        with pytest.raises(subject.VariantError, match="TRANSFORM_DEADLINE_HOLD"):
+            operation()
+    assert len(timers) == 1
+    assert not timers[0].is_alive()

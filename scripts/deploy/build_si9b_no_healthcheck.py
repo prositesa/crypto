@@ -88,11 +88,13 @@ class Budget:
         expired = threading.Event()
         timer = threading.Timer(BUILD_SECONDS, expired.set)
         timer.start()
+        budget = cls(expired)
         try:
-            yield cls(expired)
+            yield budget
         finally:
             timer.cancel()
             timer.join()
+        budget.check()
 
     def check(self) -> None:
         if self.expired.is_set():
@@ -174,7 +176,9 @@ def held_file(path: Path) -> Iterator[IO[bytes]]:
     """One original nofollow Linux file descriptor, joined to the same path."""
     _linux()
     custody._directory(path.absolute().parent)  # noqa: SLF001
-    descriptor = os.open(path.absolute(), os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    descriptor = os.open(
+        path.absolute(), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+    )
     with os.fdopen(descriptor, "rb") as stream:
         identity = _file_id(stream)
         if _path_id(path) != identity:

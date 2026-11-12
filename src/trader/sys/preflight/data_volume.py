@@ -9,12 +9,13 @@ A bounded, pure component: nothing here is wired into the service, the Store or 
 * ``InstallAnchor`` is the record ``{install_id, created_utc, release}``. Its file form is the
   canonical JSON of exactly those three members and nothing else (no newline); a file with any
   other bytes is refused.
-* ``derive_install_id`` is the first 32 hex characters of HKDF-SHA256 (RFC 5869, no salt, info
-  ``trader-install-id-v1``) over key material that the CALLER supplies as bytes. This module
-  never opens a vault or a key file. The identifier is a public label of one installation: it
-  names the pair (volume, key), it authorizes nothing and it signs nothing. The import contracts
-  keep the KDF library inside ``trader.admin`` (AR-B-01-VAULT-PRIMITIVES, SCOPE-CRED), so the
-  two RFC 5869 steps are written here over ``hashlib.sha256`` and pinned by the RFC vectors.
+* The install identifier is a public label of one installation (32 lowercase hex): it names the
+  pair (volume, key), it authorizes nothing and it signs nothing. This module holds only its
+  grammar and compares a read anchor with an EXPECTED identifier (``anchor_state``). It never
+  derives the identifier and never touches key material: the derivation (the first 32 hex
+  characters of HKDF-SHA256 over the vault key, no salt, info ``trader-install-id-v1``) belongs
+  to the vault owner, which holds the key as a wipeable ``VaultKey`` and keeps the KDF library
+  (AR-B-01-VAULT-PRIMITIVES, SCOPE-CRED, EXC-8). ``INSTALL_ID_INFO`` is the label it must use.
 * ``write_install_anchor`` writes the record once: a private temporary file (``O_EXCL``, mode
   0600), one ``fsync``, a rename onto ``install.json`` and one ``fsync`` of the directory. An
   ``fsync`` is NEVER repeated: after a failed one nothing more is written (not even the removal
@@ -31,7 +32,6 @@ A bounded, pure component: nothing here is wired into the service, the Store or 
 """
 
 import contextlib
-import hashlib
 import os
 import re
 import stat
@@ -61,19 +61,12 @@ ANCHOR_TEMP_NAME: Final = ".install.json.pending"
 EXIT_DATA_VOLUME: Final = 78
 
 INSTALL_ID_INFO: Final = b"trader-install-id-v1"
-INSTALL_ID_HEX_CHARS: Final = 32
 INSTALL_ID_PATTERN: Final = r"^[0-9a-f]{32}$"
-# The vault key of the program (trader.admin.vault.vaultkey.KEY_BYTES).
-KEY_MATERIAL_BYTES: Final = 32
 CREATED_UTC_PATTERN: Final = r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$"
 RELEASE_PATTERN: Final = r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$"
 # A canonical anchor is about 110 bytes; anything larger is not this record.
 MAX_ANCHOR_BYTES: Final = 512
 
-_SHA256_BLOCK_BYTES: Final = 64
-_SHA256_DIGEST_BYTES: Final = 32
-_INNER_PAD: Final = 0x36
-_OUTER_PAD: Final = 0x5C
 _FILE_MODE: Final = 0o600
 _FOREIGN_WRITABLE: Final = 0o022
 _READ_CHUNK: Final = 4096
@@ -156,42 +149,6 @@ def parse_install_anchor(raw: bytes) -> InstallAnchor:
     if anchor.canonical() != raw:
         raise AnchorError(AnchorRefusal.RECORD_MALFORMED)
     return anchor
-
-
-# ---------------------------------------------------------------------------
-# The install identifier (RFC 5869 over SHA-256; RFC 2104 for the keyed hash)
-# ---------------------------------------------------------------------------
-
-
-def _keyed_sha256(key: bytes, message: bytes) -> bytes:
-    """RFC 2104 with SHA-256 (pinned by the RFC 4231 vectors in the tests)."""
-    if len(key) > _SHA256_BLOCK_BYTES:
-        key = hashlib.sha256(key).digest()
-    block = key.ljust(_SHA256_BLOCK_BYTES, b"\x00")
-    inner = hashlib.sha256(bytes(byte ^ _INNER_PAD for byte in block) + message).digest()
-    return hashlib.sha256(bytes(byte ^ _OUTER_PAD for byte in block) + inner).digest()
-
-
-def _hkdf_sha256_first_block(key_material: bytes, info: bytes) -> bytes:
-    """RFC 5869 without a salt: extract, then the first expand block T(1) (32 bytes)."""
-    pseudo_random = _keyed_sha256(bytes(_SHA256_DIGEST_BYTES), key_material)
-    return _keyed_sha256(pseudo_random, info + b"\x01")
-
-
-def derive_install_id(key_material: bytes) -> str:
-    """The first 32 hex characters of HKDF-SHA256(key material, info ``trader-install-id-v1``).
-
-    The caller supplies the 32 bytes; nothing is read from a file and nothing is kept.
-
-    Raises:
-        TypeError: ``key_material`` is not ``bytes``.
-        ValueError: it is not exactly 32 bytes.
-    """
-    if type(key_material) is not bytes:
-        raise TypeError("key material must be bytes")
-    if len(key_material) != KEY_MATERIAL_BYTES:
-        raise ValueError("key material must be exactly 32 bytes")
-    return _hkdf_sha256_first_block(key_material, INSTALL_ID_INFO).hex()[:INSTALL_ID_HEX_CHARS]
 
 
 # ---------------------------------------------------------------------------
@@ -435,7 +392,7 @@ class VolumeFacts:
 
 
 def anchor_state(anchor: InstallAnchor | None, expected_install_id: str) -> AnchorState:
-    """Compare the anchor that was read with the identifier derived from the supplied key."""
+    """Compare the anchor that was read with the identifier the vault owner derived."""
     if type(expected_install_id) is not str or not re.fullmatch(
         INSTALL_ID_PATTERN, expected_install_id
     ):

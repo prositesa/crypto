@@ -18,6 +18,7 @@ from trader.sys.preflight.data_volume import (
     ANCHOR_NAME,
     ANCHOR_TEMP_NAME,
     EXIT_DATA_VOLUME,
+    INSTALL_ID_INFO,
     MAX_ANCHOR_BYTES,
     REFUSING_DECISIONS,
     WRITING_DECISIONS,
@@ -32,7 +33,6 @@ from trader.sys.preflight.data_volume import (
     anchor_state,
     assess_data_mount,
     decide,
-    derive_install_id,
     parse_install_anchor,
     read_install_anchor,
     write_install_anchor,
@@ -63,67 +63,54 @@ def _anchor(install_id: str = KEY_INSTALL_ID) -> InstallAnchor:
 # ---------------------------------------------------------------------------
 
 
-def test_the_install_id_is_the_known_answer() -> None:
-    assert derive_install_id(KEY) == KEY_INSTALL_ID
-    assert derive_install_id(bytes(32)) == ZERO_KEY_INSTALL_ID
+def _reference_first_block(key_material: bytes, info: bytes) -> bytes:
+    """Test-only RFC 5869 reference (no salt, first expand block); the product never runs it."""
+    pseudo_random = hmac.new(bytes(32), key_material, hashlib.sha256).digest()
+    return hmac.new(pseudo_random, info + b"\x01", hashlib.sha256).digest()
 
 
-def test_the_install_id_equals_an_independent_rfc5869_computation() -> None:
-    pseudo_random = hmac.new(bytes(32), KEY, hashlib.sha256).digest()
-    block = hmac.new(pseudo_random, b"trader-install-id-v1\x01", hashlib.sha256).digest()
-    assert derive_install_id(KEY) == block.hex()[:32]
-    assert len(block.hex()[:32]) == 32
-
-
-@pytest.mark.parametrize(
-    ("key", "message", "expected"),
-    [
-        (  # RFC 4231 test case 1
-            bytes([0x0B]) * 20,
-            b"Hi There",
-            "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7",
-        ),
-        (  # RFC 4231 test case 2
-            b"Jefe",
-            b"what do ya want for nothing?",
-            "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
-        ),
-        (  # RFC 4231 test case 6: a key longer than the block is hashed first
-            bytes([0xAA]) * 131,
-            b"Test Using Larger Than Block-Size Key - Hash Key First",
-            "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54",
-        ),
-    ],
-)
-def test_the_keyed_hash_gives_the_rfc4231_vectors(
-    key: bytes, message: bytes, expected: str
-) -> None:
-    assert data_volume._keyed_sha256(key, message).hex() == expected
-
-
-def test_extract_and_expand_give_the_rfc5869_vector_without_salt_and_info() -> None:
+def test_the_reference_gives_the_rfc5869_vector_without_salt_and_info() -> None:
     # RFC 5869 A.3: IKM 22 bytes of 0x0b, no salt, no info; the first 32 bytes of the OKM.
-    block = data_volume._hkdf_sha256_first_block(bytes([0x0B]) * 22, b"")
+    block = _reference_first_block(bytes([0x0B]) * 22, b"")
     assert block.hex() == "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d"
 
 
-def test_another_key_or_another_label_gives_another_id() -> None:
-    changed = bytes([1, *range(1, 32)])
-    assert derive_install_id(changed) != KEY_INSTALL_ID
-    other = data_volume._hkdf_sha256_first_block(KEY, b"trader-install-id-v2").hex()[:32]
-    assert other != KEY_INSTALL_ID
+def test_the_known_answer_vector_for_the_vault_owner_derivation() -> None:
+    # The cross-check the vault owner's derivation must reproduce (label INSTALL_ID_INFO).
+    assert INSTALL_ID_INFO == b"trader-install-id-v1"
+    assert _reference_first_block(KEY, INSTALL_ID_INFO).hex()[:32] == KEY_INSTALL_ID
+    assert _reference_first_block(bytes(32), INSTALL_ID_INFO).hex()[:32] == ZERO_KEY_INSTALL_ID
+    assert _reference_first_block(KEY, b"trader-install-id-v2").hex()[:32] != KEY_INSTALL_ID
 
 
-@pytest.mark.parametrize("material", [b"", bytes(31), bytes(33), bytes(64)])
-def test_key_material_of_another_length_is_refused(material: bytes) -> None:
-    with pytest.raises(ValueError, match=r"exactly 32 bytes"):
-        derive_install_id(material)
+_KEYED_MODULES: Final = ("hashlib", "hmac", "cryptography", "trader.admin")
 
 
-@pytest.mark.parametrize("material", [bytearray(32), memoryview(bytes(32)), "0" * 32, None])
-def test_key_material_that_is_not_bytes_is_refused(material: object) -> None:
-    with pytest.raises(TypeError, match=r"must be bytes"):
-        derive_install_id(material)  # type: ignore[arg-type]
+def _keyed_imports(source: str) -> list[str]:
+    found = []
+    for node in ast.walk(ast.parse(source)):
+        names: list[str] = []
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            names = [node.module or ""]
+        found += [
+            name
+            for name in names
+            if any(name == root or name.startswith(root + ".") for root in _KEYED_MODULES)
+        ]
+    return found
+
+
+def test_the_module_holds_no_key_derivation_and_no_keyed_primitive() -> None:
+    source = Path(data_volume.__file__).read_text(encoding="utf-8")
+    assert _keyed_imports(source) == []
+    assert not hasattr(data_volume, "derive_install_id")
+    # The control bites: the same scan finds a keyed import that is added.
+    assert _keyed_imports(source + "\nimport hashlib\n") == ["hashlib"]
+    assert _keyed_imports(source + "\nfrom trader.admin.vault import fileformat\n") == [
+        "trader.admin.vault"
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -848,10 +835,10 @@ def test_the_exit_value_is_78_and_equals_the_service_config_exit() -> None:
     assert values == [EXIT_DATA_VOLUME]
 
 
-def test_the_anchor_state_compares_the_read_anchor_with_the_derived_id() -> None:
+def test_the_anchor_state_compares_the_read_anchor_with_the_expected_id() -> None:
     assert anchor_state(None, KEY_INSTALL_ID) is AnchorState.ABSENT
-    assert anchor_state(_anchor(), derive_install_id(KEY)) is AnchorState.MATCH
-    assert anchor_state(_anchor(), derive_install_id(bytes(32))) is AnchorState.MISMATCH
+    assert anchor_state(_anchor(), KEY_INSTALL_ID) is AnchorState.MATCH
+    assert anchor_state(_anchor(), ZERO_KEY_INSTALL_ID) is AnchorState.MISMATCH
     assert anchor_state(_anchor(OTHER_INSTALL_ID), KEY_INSTALL_ID) is AnchorState.MISMATCH
 
 

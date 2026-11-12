@@ -1,13 +1,15 @@
 """B4-R01 = WYK-F01 = B8-R01 swing pivots and the B4-R05 trend state (OP7-C knowledge part 2).
 
 The hand goldens hold the ATR at exactly 10: every bar spans 10 and holds the previous close, so
-every true range is 10. They pin an up-down-up series with its exact confirm bars, the threshold
-exactly at k x ATR on both sides, the close confirmation, equal highs, an outside bar, the ATR of
-the confirm bar, the warm-up, the unpublished first-bar candidate, the re-initialisation after a
-gap, a forming bar or a foreign bar, and the fractal edges; then the trend state at its tol edges
-and the alignment. The product is compared with the independent reference
-(``oracles.swing_reference``) on generated series, its ATR with ``risk_stats.wilder_atr`` at every
-bar, and it passes the WYK-F01 truncation invariance and a leakage canary.
+every true range is 10 (the opening-tie goldens hold it at 15). They pin an up-down-up series with
+its exact confirm bars, the threshold exactly at k x ATR on both sides, the close confirmation,
+equal highs, an outside bar, the ATR of the confirm bar, the warm-up, the unpublished first-bar
+candidate, the initial-direction tie rule (both opening candidates passing at one bar: the earlier
+one first, the HIGH on one bar), the re-initialisation after a gap, a forming bar or a foreign
+bar, and the fractal edges; then the trend state at its tol edges and the alignment. The product
+is compared with the independent reference (``oracles.swing_reference``) on generated series, its
+ATR with ``risk_stats.wilder_atr`` at every bar, and it passes the WYK-F01 truncation invariance
+and a leakage canary.
 """
 
 from collections import Counter
@@ -360,6 +362,135 @@ def test_a_candidate_on_the_first_bar_of_a_run_turns_the_engine_but_is_not_publi
     assert (low.pivot_type, low.price) == (PivotType.LOW, Decimal(102))
     assert (_index(low.pivot_open_ms), _index(low.confirm_open_ms)) == (15, 17)
     assert low.prominence is None
+
+
+TIE_ATR: Final = Decimal(15)
+"""The ATR of the opening-tie goldens at their bar 13: true ranges summing to 210."""
+TIE_HIGH_EARLIER: Final[tuple[Row, ...]] = (
+    ("100", "105", "95", "100"),
+    ("100", "120", "100", "120"),
+    ("120", "140", "120", "138"),
+    ("138", "138", "118", "120"),
+    ("120", "120", "100", "100"),
+    ("100", "100", "80", "80"),
+    ("80", "80", "60", "62"),
+    ("62", "82", "62", "80"),
+    ("80", "100", "80", "100"),
+    *((("100", "104", "96", "100"),) * 5),
+)
+"""Bar 0 sits inside both later extremes: the high 140 at bar 2, then the low 60 at bar 6. True
+ranges 10, eight of 20 and five of 8: the ATR forms at bar 13 at 15 (k 2.0: a reach of 30). Bar 13
+is 44 below the high and 44 above the low (40 by its close): both candidates pass at the first bar
+with an ATR; the highest high after the low (104 at bar 9) is only 8 above bar 13's low."""
+TIE_LOW_EARLIER: Final[tuple[Row, ...]] = (
+    ("100", "105", "95", "100"),
+    ("100", "100", "80", "80"),
+    ("80", "80", "60", "62"),
+    ("62", "82", "62", "80"),
+    ("80", "100", "80", "100"),
+    ("100", "120", "100", "120"),
+    ("120", "140", "120", "138"),
+    ("138", "138", "118", "120"),
+    ("120", "120", "100", "100"),
+    *((("100", "104", "96", "100"),) * 5),
+)
+"""The mirror of ``TIE_HIGH_EARLIER`` (each price p read as 200 - p, so the same true ranges): the
+low 60 at bar 2, then the high 140 at bar 6, both passing at bar 13."""
+TIE_OUTSIDE_BAR: Final[tuple[Row, ...]] = (
+    *((("100", "105", "95", "100"),) * 3),
+    ("100", "140", "60", "100"),
+    *((("100", "105", "95", "100"),) * 10),
+    ("100", "100", "85", "85"),
+    ("85", "85", "70", "70"),
+    ("70", "85", "70", "85"),
+    ("85", "100", "85", "100"),
+)
+"""Bar 3, after the first bar, holds both the highest high 140 and the lowest low 60 of the run.
+True ranges three of 10, 80 and ten of 10: the ATR forms at bar 13 at 15, and the true ranges of
+15 after it keep it there. Bar 13 is 45 from both extremes (40 by its close): both pass on one bar.
+The down leg after the HIGH starts after bar 3 (the low 95 of bar 4), so the outside bar's low 60
+is never published; that leg's low 70 (bar 15) is confirmed at bar 17, exactly 30 above it."""
+TiePublished = dict[int, list[tuple[PivotType, Decimal, int, int, Decimal | None]]]
+"""Output bar -> (type, price, pivot bar, confirm bar, prominence) of each published pivot."""
+
+
+@pytest.mark.parametrize(
+    ("rows", "expected"),
+    [
+        pytest.param(
+            TIE_HIGH_EARLIER,
+            {
+                13: [
+                    (PivotType.HIGH, Decimal(140), 2, 13, None),
+                    (PivotType.LOW, Decimal(60), 6, 13, Decimal("5.333333333")),
+                ]
+            },
+            id="high-earlier",
+        ),
+        pytest.param(
+            TIE_LOW_EARLIER,
+            {
+                13: [
+                    (PivotType.LOW, Decimal(60), 2, 13, None),
+                    (PivotType.HIGH, Decimal(140), 6, 13, Decimal("5.333333333")),
+                ]
+            },
+            id="low-earlier",
+        ),
+        pytest.param(
+            TIE_OUTSIDE_BAR,
+            {
+                13: [(PivotType.HIGH, Decimal(140), 3, 13, None)],
+                17: [(PivotType.LOW, Decimal(70), 15, 17, Decimal("4.666666667"))],
+            },
+            id="outside-bar",
+        ),
+    ],
+)
+def test_both_opening_candidates_passing_at_one_bar_open_with_the_earlier_one(
+    rows: tuple[Row, ...], expected: TiePublished
+) -> None:
+    """The initial-direction tie rule: when both opening candidates pass at one bar, the one on
+    the earlier bar is published first and the other follows at that bar by the turn; on one bar
+    the HIGH is taken. Neither candidate is on the run's first bar, so both are published."""
+    bars = _bars(rows)
+    head = bars[:ATR_BARS]
+    opening = head[-1]
+    assert _wilder(head[:-1]) is None
+    assert _wilder(head) == TIE_ATR
+    top = max(head, key=lambda bar: bar.high)
+    bottom = min(head, key=lambda bar: bar.low)
+    assert top is not head[0]
+    assert bottom is not head[0]
+    reach = K_BASE * TIE_ATR
+    for spec in (DEFAULT_ZIGZAG, CLOSE_BASE):
+        by_close = spec.confirm_price is ConfirmPrice.CLOSE
+        assert top.high - (opening.close if by_close else opening.low) >= reach, spec
+        assert (opening.close if by_close else opening.high) - bottom.low >= reach, spec
+        engine = SwingEngine(spec)
+        outputs = [engine.push(bar) for bar in bars]
+        published = [pivot for found in outputs for pivot in found]
+        assert {
+            index: [
+                (
+                    pivot.pivot_type,
+                    pivot.price,
+                    _index(pivot.pivot_open_ms),
+                    _index(pivot.confirm_open_ms),
+                    pivot.prominence,
+                )
+                for pivot in found
+            ]
+            for index, found in enumerate(outputs)
+            if found
+        } == expected, spec
+        assert all(pivot.atr == TIE_ATR for pivot in published), spec
+        k = spec.k
+        assert k is not None
+        reference, _ = reference_swings(
+            [_ref(bar) for bar in bars], k=Fraction(k), by_close=by_close, fractal_bars=None
+        )
+        assert [_as_ref(pivot) for pivot in published] == reference, spec
 
 
 BREAK_ROW: Final[Row] = ("116", "120", "110", "115")

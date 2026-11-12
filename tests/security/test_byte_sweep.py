@@ -253,6 +253,11 @@ def _journal_lines(plants: list[Plant], *, ensure_ascii: bool) -> Iterator[Journ
         assert json.loads(line)["note"] == text
         expected = plant
         if json.dumps(text, ensure_ascii=ensure_ascii) != '"' + text + '"':
+            # Only the canary's own text can need escaping: every other plant with a note is hex,
+            # base64 or percent text, which JSON leaves as it is; a JSON plant or a plant that is
+            # not printable ASCII has no note.
+            assert plant.form is CanaryForm.VALUE, (plant.form, plant.encoding)
+            assert plant.encoding is E.UTF8, (plant.form, plant.encoding)
             escaped = [p for p in plants if p.form is plant.form and p.encoding is spelling]
             assert len(escaped) == 1, (plant.form, plant.encoding, spelling)
             expected = escaped[0]

@@ -96,6 +96,19 @@ volume (RV, VREF: CANON E12 R1, NIS-C00 VREF and W5-P02 name three different bas
 lead's PLAN record decides), ``open_loc`` (REJECT, W5P2-84), the TA-Lib reference arm (a new
 dependency) and every candle pattern (Lab).
 
+OP7-C knowledge part 6, the NIS-C01 context gates (exact ``Fraction``; zero-weight DATA under
+REQ-10-25, measurements only, never a trade signal): ``bar_context`` reads, at the evaluated bar s,
+the closed bars up to s - 1 only (BATCH-3.md 7.0 B, primary T1): CTX_DN when (C[s-1] - C[s-8]) /
+ATRr <= -1.0 and C[s-1] < EMA20[s-1], CTX_UP mirrored; the EXT components RSI14 (Wilder) >= 70 /
+<= 30 and (C[s-1] - EMA20) / ATRr >= 2 / <= -2, with the 50-bar high and low for the consumer's
+pattern-high component; RANGE when ER20 < 0.30 and neither CTX, with the edge distances in ATRr
+and the 0.25 ATRr edge; and the major trend from the last completed higher-timeframe bar (15m and
+1h -> 4h, 4h -> 1d; 1d -> 1w is UNKNOWN, ``Timeframe`` has no 1w). ATRr is the ATR of
+``bar_primitives``; EMA20, EMA50 and RSI14 carry the TA-Lib-documented seeds over declared windows
+(engineering defaults with the prefix rule of ``ATR_WINDOW_BARS``); the TA-Lib comparison is OPEN
+(PLAN AMENDMENT EXTERNAL-COMPONENTS-20261107). Not here: the counted arms T2-T4, the ungated
+variant and the action mapping (Lab).
+
 Cross-section: ``market_breadth`` (the share of rising ``r_15m`` among the pairs given, CIQ-REG-04,
 the S10 BREADTH input). Scan rows: ``merge_features`` carries every symbol that did not change with
 its old snapshot, ``scan_rows`` gives each symbol its age and freshness (an unchanged pair is
@@ -123,7 +136,12 @@ Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Not here (stated in 
     .cache/knowledge/BATCH-3.md 7.0 A and the NIS-C00 row, BATCH-5.md 6.4 W5-P04, BATCH-2.md
     VSA-P0 and HS1-P01, CANON.md E11 and E12), and the r2b ordering refusal of donchian_break;
     review r3: the close class reads the close location in use (CLV_TR on a jump bar), not the
-    raw CLV. The other REQ-10-25 cards stay in the hand-off.
+    raw CLV. OP7-C knowledge part 6 (round 4): ``bar_context`` (PLAN REQ-10-25 NIS-C01 and
+    AMENDMENT EXTERNAL-COMPONENTS-20261107 P10 TA-Lib indicators; BATCH-3.md 7.0 B); the r3b
+    review MINORs: ``_series_head`` takes any Sequence (a deque could not be sliced), an impossible
+    taker-buy volume above the volume voids the taker net, and the docstrings say that a repeated
+    open time is refused and when ATRr replays exactly. The other REQ-10-25 cards stay in the
+    hand-off.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -151,7 +169,10 @@ from trader_domain.scan_vocab import (
     CandleSize,
     CloseClass,
     DonchianToken,
+    ExtensionArm,
     FeatureState,
+    MajorTrend,
+    MarketContext,
     RangeClass,
     SurgeKind,
     ValueLabel,
@@ -1624,8 +1645,11 @@ class FootprintAbsorption:
 # ---------------------------------------------------------------------------------------------
 
 
-def _series_head(bars: Sequence[Candle], evaluated_open_ms: int) -> Sequence[Candle]:
-    """The bars opening at or before ``evaluated_open_ms``, after one pass over the whole input.
+def _series_head(bars: Sequence[Candle], evaluated_open_ms: int) -> list[Candle]:
+    """The bars opening at or before ``evaluated_open_ms``, collected in one pass over the whole
+    input. Any ``Sequence`` is accepted: the head is gathered, never sliced (review r3b: a
+    ``collections.deque``, the store of ``regime_v1.BarSeries``, takes integer indexes only, so
+    the former ``bars[:count]`` raised TypeError on it).
 
     Raises:
         TypeError: an element of ``bars`` is not a ``Candle``.
@@ -1634,7 +1658,7 @@ def _series_head(bars: Sequence[Candle], evaluated_open_ms: int) -> Sequence[Can
     """
     rows: Sequence[object] = bars
     previous: int | None = None
-    count = 0
+    head: list[Candle] = []
     for row in rows:
         if not isinstance(row, Candle):
             raise TypeError("bars must hold Candle values only")
@@ -1642,8 +1666,8 @@ def _series_head(bars: Sequence[Candle], evaluated_open_ms: int) -> Sequence[Can
             raise ValueError("bars must be in strictly ascending open time")
         previous = row.open_time_ms
         if row.open_time_ms <= evaluated_open_ms:
-            count += 1
-    return bars[:count]
+            head.append(row)
+    return head
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1722,8 +1746,11 @@ ATR_REFERENCE_PERIOD: Final = 14
 """NIS-C00 7.0 A ATRr and W5-P04 ``A``: Wilder ATR(14) through the bar before the evaluated one."""
 ATR_WINDOW_BARS: Final = 150
 """Engineering bound, no document id (as ``regime_v1.ADX_WINDOW_BARS``): ATRr runs over the last
-150 clean bars before the evaluated one only, so a replay from the bar store gives the same value
-whatever older history it holds; the seed's weight is then below 1e-4."""
+150 clean bars before the evaluated one only. A replay gives the same value whatever older history
+the input holds only when at least 150 clean bars precede the evaluated one (a clean run of 151);
+the seed's weight is then below 1e-4. With fewer (state OK starts at 21 predecessors) the Wilder
+seed depends on where the input starts, so a caller passes every clean bar it holds, up to 150
+before the evaluated one, for live and backtest parity (review r3b)."""
 BAR_REFERENCE_BARS: Final = 20
 """NIS-C00 7.0 A: BREF is the median body of the 20 prior bars and the hygiene reference window is
 20 bars; W5-P04 ``N_b`` = 20 for rng_pct."""
@@ -1837,7 +1864,9 @@ class BarRanges:
     ``clv`` on any other, and None on a zero range even where ``clv_tr`` is measured (CANON E11
     and VSA-P0's ZERO_RANGE: a zero-range bar has no close location and holds back every rule
     over it); ``close_class`` is the class of ``close_location``. ``taker_net`` (2 x taker-buy
-    base volume / base volume - 1) is None on a zero volume.
+    base volume / base volume - 1) is None on a zero volume and on a bar whose taker-buy volume
+    exceeds its volume (an impossible bar, net above 1: a data check here, review r3b; the Candle
+    validation itself is Phase 3's).
     """
 
     range_atr: Fraction | None
@@ -2070,6 +2099,15 @@ def _range_pct(true_range: Fraction, window_ranges: Sequence[Fraction]) -> Fract
     return Fraction(2 * below + equal, 2 * len(window_ranges))
 
 
+def _taker_net(volume: Decimal, taker_buy: Decimal) -> Fraction | None:
+    """W5-P04 net = 2 x taker-buy base volume / base volume - 1, in [-1, 1]; None on a zero volume
+    and on a taker-buy volume above the volume (review r3b: such a bar gave a net above 1 reported
+    as EXACT DATA)."""
+    if volume <= 0 or taker_buy > volume:
+        return None
+    return 2 * Fraction(taker_buy) / Fraction(volume) - 1
+
+
 def _bar_ranges(
     bar: _Prices,
     previous: _Prices,
@@ -2103,7 +2141,7 @@ def _bar_ranges(
         outside=bar.high > previous.high and bar.low < previous.low,
         inside=bar.high <= previous.high and bar.low >= previous.low,
         direction=_bar_direction(bar.close, previous.close),
-        taker_net=2 * Fraction(taker_buy) / Fraction(volume) - 1 if volume > 0 else None,
+        taker_net=_taker_net(volume, taker_buy),
     )
 
 
@@ -2118,8 +2156,12 @@ def bar_primitives(
     percentile of the ``BAR_REFERENCE_BARS`` bars before it. The values of the bars opening after
     the evaluated one are never read. State UNKNOWN when the evaluated bar is absent, or it or one
     of its ``PRIMITIVE_SPAN_BARS - 1`` predecessors is missing, forming, of another symbol or
-    timeframe, or not a TRADE bar; INSUFFICIENT when the clean run reaches the oldest bar of the
-    input first (warm-up). A zero-volume bar voids only the taker net.
+    timeframe, or not a TRADE bar, where that bar takes the series' slot; a bar of another symbol
+    or kind BESIDE a series bar repeats its open time and is refused (ValueError), never voided
+    (review r3b). INSUFFICIENT when the clean run reaches the oldest bar of the input first
+    (warm-up). A zero-volume bar, or one whose taker-buy volume exceeds its volume, voids only the
+    taker net. ATRr replays exactly only with 150 clean bars before the evaluated one
+    (``ATR_WINDOW_BARS``). Any ``Sequence`` of bars is accepted, a ``deque`` included.
 
     Not here (BATCH-3.md 5.1, BATCH-5.md 6.4, CANON.md E12): relative volume RV/VREF (CANON E12 R1,
     NIS-C00 VREF and W5-P02 give three different baselines; the lead's PLAN record decides);
@@ -2130,7 +2172,8 @@ def bar_primitives(
         TypeError: ``timeframe`` is not a ``Timeframe`` or an element of ``bars`` is not a
             ``Candle``.
         ValueError: ``evaluated_open_ms`` is not a plain int, ``tick`` is not a finite Decimal
-            above zero, or ``bars`` are not in strictly ascending open time.
+            above zero, or ``bars`` are not in strictly ascending open time (a repeated open time
+            included, whatever the symbol or kind of the two bars).
     """
     timeframe_value: object = timeframe
     if not isinstance(timeframe_value, Timeframe):
@@ -2171,6 +2214,409 @@ def bar_primitives(
         ranges=_bar_ranges(
             bar, previous, atr, window_ranges, (evaluated.volume, evaluated.taker_buy_volume)
         ),
+    )
+
+
+# ---------------------------------------------------------------------------------------------
+# OP7-C knowledge part 6: NIS-C01 context gates (exact, zero-weight DATA)
+# ---------------------------------------------------------------------------------------------
+
+BAR_CONTEXT_VERSION: Final = "bar-context/1"
+"""NIS-C00 (BATCH-3.md 5.1) as ``BAR_PRIMITIVES_VERSION``: every constant of this section belongs
+to version 1, frozen before any backtest; a changed number is a new version."""
+CONTEXT_MOVE_BARS: Final = 7
+"""NIS-C01 7.0 B T1: the move C[s-1] - C[s-8] spans 7 bars."""
+CONTEXT_MOVE_ATR: Final = Fraction(1)
+"""NIS-C01 7.0 B T1: CTX_DN when the move is at most -1.0 ATRr, CTX_UP when it is at least 1.0."""
+CONTEXT_EMA_PERIOD: Final = 20
+"""NIS-C01 7.0 B T1 and EXT: EMA20 of the closes."""
+RSI_PERIOD: Final = 14
+"""NIS-C01 7.0 B EXT: RSI14 (Wilder)."""
+RSI_SCALE: Final = Fraction(100)
+"""The RSI scale, 0 .. 100."""
+RSI_HIGH: Final = Fraction(70)
+"""NIS-C01 7.0 B EXT_UP: RSI14 >= 70."""
+RSI_LOW: Final = Fraction(30)
+"""NIS-C01 7.0 B EXT_DN: RSI14 <= 30."""
+EXTENSION_GAP_ATR: Final = Fraction(2)
+"""NIS-C01 7.0 B EXT_UP: (C[s-1] - EMA20) / ATRr >= 2; EXT_DN: <= -2."""
+EFFICIENCY_BARS: Final = 20
+"""NIS-C01 7.0 B RANGE: the efficiency ratio over 20 bars (20 close changes, 21 closes)."""
+RANGE_EFFICIENCY: Final = Fraction("0.30")
+"""NIS-C01 7.0 B RANGE: ER20 < 0.30."""
+EXTREME_BARS: Final = 50
+"""NIS-C01 7.0 B EXT and RANGE: the 50-bar high and low, of the bars s-50 .. s-1."""
+RANGE_EDGE_ATR: Final = Fraction("0.25")
+"""NIS-C01 7.0 B RANGE: a reversal counts in a range only at an edge, its pattern's high within
+0.25 ATRr of the 50-bar high for tops (the low and the 50-bar low for bottoms)."""
+MAJOR_EMA_PERIOD: Final = 50
+"""NIS-C01 7.0 B major trend: EMA50 of the higher-timeframe closes."""
+MAJOR_SLOPE_BARS: Final = 3
+"""NIS-C01 7.0 B major trend: EMA50 rising (falling) over 3 HTF bars, read as EMA50[h] against
+EMA50[h-3] (ours: the slope over the span, as the card's T3 arm reads "EMA20 slope over 5 bars")."""
+MAJOR_TIMEFRAME: Final = MappingProxyType(
+    {Timeframe.M15: Timeframe.H4, Timeframe.H1: Timeframe.H4, Timeframe.H4: Timeframe.D1}
+)
+"""NIS-C01 7.0 B: 15m -> 4h, 1h -> 4h, 4h -> 1d. The card's 1d -> 1w has no row: ``Timeframe``
+has no 1w member, so a 1d major trend is UNKNOWN; the card names no other timeframe, so theirs is
+UNKNOWN too."""
+CONTEXT_WINDOW_BARS: Final = ATR_WINDOW_BARS
+"""Engineering default, no document id (the prefix rule of ``ATR_WINDOW_BARS``): ATRr, EMA20 and
+RSI14 run over the last 150 clean bars up to s-1 only. With at least 150 such bars a replay gives
+the same values whatever older history the input holds (seed weights: EMA20 (19/21)^130 and RSI14
+(13/14)^135, both below 1e-4); with fewer, the seeds depend on where the input starts, so a caller
+passes every clean bar it holds, up to 150, for live and backtest parity."""
+MAJOR_WINDOW_BARS: Final = 300
+"""Engineering default, no document id (the same prefix rule): EMA50 runs over the last 300 clean
+higher-timeframe bars ending at the last completed one only; with all 300 the seed weight is
+(49/51)^250, below 1e-4, and a replay is exact whatever older history the input holds."""
+CONTEXT_MIN_BARS: Final = EXTREME_BARS
+"""The clean bars up to s-1 a reading needs: the longest card window, the 50-bar high and low
+(EMA20 needs 20, ER20 21, the move 8, ATR(14) 14); it is also NIS-C00's 50 clean bars."""
+MAJOR_MIN_BARS: Final = MAJOR_EMA_PERIOD + MAJOR_SLOPE_BARS
+"""The clean higher-timeframe bars ending at the last completed one a major reading needs: EMA50
+formed at h-3."""
+
+_FRACTION_ZERO: Final = Fraction(0)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ContextValues:
+    """NIS-C01 7.0 B, primary T1, read at the evaluated bar s from the clean bars up to s-1 only,
+    exact (zero-weight DATA: it never opens a trade, sets a size or reaches a score).
+
+    ``close`` is C[s-1]; ``atr_ref`` is ATRr, the ATR ``bar_primitives`` gives the bar s;
+    ``move_atr`` is (C[s-1] - C[s-8]) / ATRr; ``ema20`` is EMA20[s-1]; ``ema_gap_atr`` is (C[s-1] -
+    EMA20) / ATRr; ``rsi14`` is Wilder's RSI(14) at s-1, None when no close of the window changed;
+    ``efficiency`` is ER20, |C[s-1] - C[s-21]| over the sum of the 20 absolute close changes, 0 on a
+    zero path (as ``regime_v1``'s ER10); ``high_50`` and ``low_50`` are the highest high and lowest
+    low of s-50 .. s-1; ``top_distance_atr`` and ``bottom_distance_atr`` are the edge distances of
+    the close, (high_50 - C[s-1]) / ATRr and (C[s-1] - low_50) / ATRr; ``edge_tolerance`` is 0.25
+    ATRr in price. The ATR-unit values are None when ATRr is zero (a flat window). ``context`` is
+    CTX_DN, CTX_UP, RANGE or NEITHER. ``ext_up`` and ``ext_down`` are the EXT components met
+    (RSI, EMA_GAP) whatever the context: EXT_UP is CTX_UP with one of them, or with the pattern's
+    high at or above ``high_50``, which only the pattern consumer can tell (EXT_DN mirrors it).
+    """
+
+    atr_ref: Fraction
+    close: Fraction
+    move_atr: Fraction | None
+    ema20: Fraction
+    ema_gap_atr: Fraction | None
+    rsi14: Fraction | None
+    efficiency: Fraction
+    high_50: Fraction
+    low_50: Fraction
+    top_distance_atr: Fraction | None
+    bottom_distance_atr: Fraction | None
+    edge_tolerance: Fraction
+    context: MarketContext
+    ext_up: frozenset[ExtensionArm]
+    ext_down: frozenset[ExtensionArm]
+
+    def at_top_edge(self, pattern_high: Decimal) -> bool:
+        """NIS-C01 7.0 B RANGE edge for tops: the pattern's high (the consumer's) within 0.25 ATRr
+        of the 50-bar high, |pattern_high - high_50| <= ``edge_tolerance`` (ours: the literal
+        "within", on either side). A flag of the reading only; it authorises nothing.
+
+        Raises:
+            ValueError: ``pattern_high`` is not a finite Decimal of at least zero.
+        """
+        price = Fraction(_source_exact(pattern_high, "pattern_high"))
+        return abs(price - self.high_50) <= self.edge_tolerance
+
+    def at_bottom_edge(self, pattern_low: Decimal) -> bool:
+        """The mirror of ``at_top_edge``: |pattern_low - low_50| <= ``edge_tolerance``.
+
+        Raises:
+            ValueError: ``pattern_low`` is not a finite Decimal of at least zero.
+        """
+        price = Fraction(_source_exact(pattern_low, "pattern_low"))
+        return abs(price - self.low_50) <= self.edge_tolerance
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MajorReading:
+    """NIS-C01 7.0 B major trend from the last completed higher-timeframe bar h only, exact.
+
+    ``timeframe`` and ``open_time_ms`` (h) are None when the signal timeframe has no higher one
+    (``MAJOR_TIMEFRAME``). ``state`` is OK when h and its ``MAJOR_MIN_BARS - 1`` predecessors are
+    clean higher-timeframe TRADE bars of the symbol of the clean bar s-1; then ``close`` (C[h]),
+    ``ema50`` (EMA50[h]), ``ema50_before`` (EMA50[h-3]) and ``trend`` are set, otherwise all four
+    are None. ``clean_bars`` counts the clean higher-timeframe bars ending at h.
+    """
+
+    timeframe: Timeframe | None
+    open_time_ms: int | None
+    state: BarState
+    clean_bars: int
+    close: Fraction | None
+    ema50: Fraction | None
+    ema50_before: Fraction | None
+    trend: MajorTrend | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BarContext:
+    """The NIS-C01 context of the evaluated bar s (zero-weight DATA, never a trade signal).
+
+    ``state`` is OK when the bar s-1 and its ``CONTEXT_MIN_BARS - 1`` predecessors are clean; then
+    ``values`` is set, otherwise it is None. ``clean_bars`` counts the clean bars ending at s-1 in
+    every state. ``major`` is read on its own and has its own state.
+    """
+
+    open_time_ms: int
+    state: BarState
+    clean_bars: int
+    values: ContextValues | None
+    major: MajorReading
+    version: str = BAR_CONTEXT_VERSION
+    label: ValueLabel = ValueLabel.EXACT
+
+
+def _ema_levels(values: Sequence[Fraction], period: int) -> list[Fraction]:
+    """EMA(``period``) of ``values`` (oldest first, at least ``period``) at each value from the
+    ``period``-th on, exact, with the TA-Lib-documented seed: the mean of the first ``period``
+    values, then E + 2 / (period + 1) x (value - E)."""
+    weight = Fraction(2, period + 1)
+    level = sum(values[:period], _FRACTION_ZERO) / period
+    levels = [level]
+    for value in values[period:]:
+        level += weight * (value - level)
+        levels.append(level)
+    return levels
+
+
+def _wilder_rsi(closes: Sequence[Fraction]) -> Fraction | None:
+    """Wilder's RSI(14) at the last of ``closes`` (oldest first, at least 15), exact, with the
+    TA-Lib-documented seed: the means of the first 14 gains and losses, then (A x 13 + x) / 14 for
+    each; 100 x gains / (gains + losses), None when both are zero (no close changed)."""
+    changes = [after - before for before, after in pairwise(closes)]
+    period = RSI_PERIOD
+    gains = [max(change, _FRACTION_ZERO) for change in changes]
+    losses = [max(-change, _FRACTION_ZERO) for change in changes]
+    gain = sum(gains[:period], _FRACTION_ZERO) / period
+    loss = sum(losses[:period], _FRACTION_ZERO) / period
+    for up, down in zip(gains[period:], losses[period:], strict=True):
+        gain = (gain * (period - 1) + up) / period
+        loss = (loss * (period - 1) + down) / period
+    total = gain + loss
+    return None if total == 0 else RSI_SCALE * gain / total
+
+
+def _efficiency_ratio(closes: Sequence[Fraction]) -> Fraction:
+    """ER20: the net change of the last 21 closes over the sum of their 20 absolute changes, 0 on
+    a zero path (as ``regime_v1``'s ER10)."""
+    window = closes[-(EFFICIENCY_BARS + 1) :]
+    path = sum((abs(after - before) for before, after in pairwise(window)), _FRACTION_ZERO)
+    if path == 0:
+        return _FRACTION_ZERO
+    return abs(window[-1] - window[0]) / path
+
+
+def _market_context(
+    move: Fraction | None, close: Fraction, ema: Fraction, efficiency: Fraction
+) -> MarketContext:
+    if move is not None and move <= -CONTEXT_MOVE_ATR and close < ema:
+        return MarketContext.CTX_DN
+    if move is not None and move >= CONTEXT_MOVE_ATR and close > ema:
+        return MarketContext.CTX_UP
+    if efficiency < RANGE_EFFICIENCY:
+        return MarketContext.RANGE
+    return MarketContext.NEITHER
+
+
+def _extension_arms(
+    rsi: Fraction | None, gap: Fraction | None
+) -> tuple[frozenset[ExtensionArm], frozenset[ExtensionArm]]:
+    """The EXT components met on the up side and on the down side."""
+    up: set[ExtensionArm] = set()
+    down: set[ExtensionArm] = set()
+    if rsi is not None and rsi >= RSI_HIGH:
+        up.add(ExtensionArm.RSI)
+    if rsi is not None and rsi <= RSI_LOW:
+        down.add(ExtensionArm.RSI)
+    if gap is not None and gap >= EXTENSION_GAP_ATR:
+        up.add(ExtensionArm.EMA_GAP)
+    if gap is not None and gap <= -EXTENSION_GAP_ATR:
+        down.add(ExtensionArm.EMA_GAP)
+    return frozenset(up), frozenset(down)
+
+
+def _context_values(run: Sequence[Candle]) -> ContextValues:
+    """The reading of ``run``, the clean bars up to s-1 (oldest first, at least
+    ``CONTEXT_MIN_BARS``)."""
+    window = [_prices(bar) for bar in run[-CONTEXT_WINDOW_BARS:]]
+    closes = [bar.close for bar in window]
+    atr = _wilder_atr(window)
+    close = closes[-1]
+    ema = _ema_levels(closes, CONTEXT_EMA_PERIOD)[-1]
+    gap = _per_atr(close - ema, atr)
+    move = _per_atr(close - closes[-(CONTEXT_MOVE_BARS + 1)], atr)
+    rsi = _wilder_rsi(closes)
+    efficiency = _efficiency_ratio(closes)
+    extremes = window[-EXTREME_BARS:]
+    high = max(bar.high for bar in extremes)
+    low = min(bar.low for bar in extremes)
+    ext_up, ext_down = _extension_arms(rsi, gap)
+    return ContextValues(
+        atr_ref=atr,
+        close=close,
+        move_atr=move,
+        ema20=ema,
+        ema_gap_atr=gap,
+        rsi14=rsi,
+        efficiency=efficiency,
+        high_50=high,
+        low_50=low,
+        top_distance_atr=_per_atr(high - close, atr),
+        bottom_distance_atr=_per_atr(close - low, atr),
+        edge_tolerance=RANGE_EDGE_ATR * atr,
+        context=_market_context(move, close, ema, efficiency),
+        ext_up=ext_up,
+        ext_down=ext_down,
+    )
+
+
+def _major_trend(close: Fraction, level: Fraction, before: Fraction) -> MajorTrend:
+    if close > level > before:
+        return MajorTrend.MAJ_UP
+    if close < level < before:
+        return MajorTrend.MAJ_DN
+    return MajorTrend.MAJ_FLAT
+
+
+def _major_reading(
+    htf_bars: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int, symbol: str | None
+) -> MajorReading:
+    """The major trend of ``symbol`` at s from ``htf_bars``; ``symbol`` is None when the bar s-1
+    is not clean (no symbol to read for)."""
+    higher = MAJOR_TIMEFRAME.get(timeframe)
+    if higher is None:
+        _series_head(htf_bars, evaluated_open_ms)  # the input checks run on every call
+        return MajorReading(
+            timeframe=None,
+            open_time_ms=None,
+            state=BarState.UNKNOWN,
+            clean_bars=0,
+            close=None,
+            ema50=None,
+            ema50_before=None,
+            trend=None,
+        )
+    length = higher.milliseconds
+    last = evaluated_open_ms // length * length - length
+    head = _series_head(htf_bars, last)
+    clean = 0 if symbol is None else _clean_run(head, higher, last)
+    if clean and head[-1].symbol != symbol:
+        clean = 0
+    if clean < MAJOR_MIN_BARS:
+        warm_up = 0 < clean == len(head)
+        return MajorReading(
+            timeframe=higher,
+            open_time_ms=last,
+            state=BarState.INSUFFICIENT if warm_up else BarState.UNKNOWN,
+            clean_bars=clean,
+            close=None,
+            ema50=None,
+            ema50_before=None,
+            trend=None,
+        )
+    closes = [Fraction(bar.close) for bar in head[-min(clean, MAJOR_WINDOW_BARS) :]]
+    levels = _ema_levels(closes, MAJOR_EMA_PERIOD)
+    close, level, before = closes[-1], levels[-1], levels[-1 - MAJOR_SLOPE_BARS]
+    return MajorReading(
+        timeframe=higher,
+        open_time_ms=last,
+        state=BarState.OK,
+        clean_bars=clean,
+        close=close,
+        ema50=level,
+        ema50_before=before,
+        trend=_major_trend(close, level, before),
+    )
+
+
+def bar_context(
+    bars: Sequence[Candle],
+    timeframe: Timeframe,
+    evaluated_open_ms: int,
+    *,
+    htf_bars: Sequence[Candle],
+) -> BarContext:
+    """The NIS-C01 context (BATCH-3.md 7.0 B, primary T1) of the ``timeframe`` bar s opening at
+    ``evaluated_open_ms``, read from the closed bars up to s-1 only, exact.
+
+    From ``bars``: the clean run ending at the bar s-1 (opening at ``evaluated_open_ms`` minus one
+    bar length): closed TRADE bars of ``timeframe`` and of one symbol, one bar length apart. The
+    reading needs ``CONTEXT_MIN_BARS`` of them: CTX_DN when (C[s-1] - C[s-8]) / ATRr <= -1.0 and
+    C[s-1] < EMA20[s-1], CTX_UP mirrored; otherwise RANGE when ER20 < 0.30, else NEITHER; the EXT
+    components (RSI14 >= 70 / <= 30, (C[s-1] - EMA20) / ATRr >= 2 / <= -2), the 50-bar high and
+    low, the edge distances of the close in ATRr and the 0.25 ATRr edge tolerance (``ContextValues``
+    holds the edge test of a pattern's own high or low). ATRr is Wilder's ATR(14) of
+    ``bar_primitives`` over the last ``CONTEXT_WINDOW_BARS`` clean bars; EMA20 and RSI14 run over
+    the same window. State UNKNOWN when s-1 is absent, or it or a bar of the needed run is missing,
+    forming, of another symbol or timeframe, or not a TRADE bar; INSUFFICIENT when the clean run
+    reaches the oldest bar of the input first (warm-up).
+
+    From ``htf_bars``, the major trend: the higher timeframe of ``MAJOR_TIMEFRAME``, its last
+    completed bar h (the newest one closing before s opens), and the ``MAJOR_MIN_BARS`` clean
+    higher-timeframe TRADE bars ending at h, of the symbol of the clean bar s-1: MAJ_UP when C[h] >
+    EMA50[h] and EMA50[h] > EMA50[h-3], MAJ_DN mirrored, else MAJ_FLAT; EMA50 runs over the last
+    ``MAJOR_WINDOW_BARS`` of them. A 1d signal (1w bars do not exist here) and a timeframe the card
+    does not map read UNKNOWN.
+
+    Never read: the bar s and every bar after it, every bar opening after s-1 (a stray bar between
+    s-1 and s included), and every higher-timeframe bar after h (the forming one, even marked
+    closed, as in a stored backtest series). Both inputs must open in strictly ascending time; any
+    ``Sequence`` is accepted.
+
+    Seeds and windows (engineering defaults): EMA(n) is seeded with the mean of its first n
+    closes, RSI14 with the means of its first 14 gains and losses (the TA-Lib-documented seeds);
+    the readings replay exactly only with ``CONTEXT_WINDOW_BARS`` clean bars up to s-1 and
+    ``MAJOR_WINDOW_BARS`` clean higher-timeframe bars up to h (the prefix rule of
+    ``ATR_WINDOW_BARS``). The TA-Lib comparison is OPEN (PLAN AMENDMENT
+    EXTERNAL-COMPONENTS-20261107, P10 TA-Lib indicators: a pinned adapter or comparison oracle must
+    still prove formula, seed and warm-up agreement); the RSI with no close change (None here) and
+    ER20 on a zero path (0 here) are among the cases it must settle.
+
+    Not here (BATCH-3.md 7.0 B): the counted arms T2 (pivot structure), T3 (EMA20 slope) and T4
+    (Caginalp-Laurent) and the ungated variant (Strategy Lab arms in the T163 ledger); the action
+    mapping (OPEN, REDUCE, EXIT, TIGHTEN: Lab, it needs a pattern and a position); the pattern-high
+    EXT component (the pattern consumer's).
+
+    Raises:
+        TypeError: ``timeframe`` is not a ``Timeframe`` or an element of ``bars`` or
+            ``htf_bars`` is not a ``Candle``.
+        ValueError: ``evaluated_open_ms`` is not a plain int, or ``bars`` or ``htf_bars`` are not
+            in strictly ascending open time (a repeated open time included).
+    """
+    timeframe_value: object = timeframe
+    if not isinstance(timeframe_value, Timeframe):
+        raise TypeError("timeframe must be a Timeframe")
+    moment: object = evaluated_open_ms
+    if type(moment) is not int:
+        raise ValueError("evaluated_open_ms must be an int")
+    last = evaluated_open_ms - timeframe_value.milliseconds
+    head = _series_head(bars, last)
+    clean = _clean_run(head, timeframe_value, last)
+    symbol = head[-1].symbol if clean else None
+    major = _major_reading(htf_bars, timeframe_value, evaluated_open_ms, symbol)
+    if clean < CONTEXT_MIN_BARS:
+        warm_up = 0 < clean == len(head)
+        return BarContext(
+            open_time_ms=evaluated_open_ms,
+            state=BarState.INSUFFICIENT if warm_up else BarState.UNKNOWN,
+            clean_bars=clean,
+            values=None,
+            major=major,
+        )
+    return BarContext(
+        open_time_ms=evaluated_open_ms,
+        state=BarState.OK,
+        clean_bars=clean,
+        values=_context_values(head[-clean:]),
+        major=major,
     )
 
 

@@ -23,7 +23,10 @@ from trader_domain.scan_vocab import (
     CandleSize,
     CloseClass,
     DonchianToken,
+    ExtensionArm,
     FeatureState,
+    MajorTrend,
+    MarketContext,
     MissGroup,
     MissReason,
     RangeClass,
@@ -231,4 +234,18 @@ def test_the_bar_primitive_vocabularies_are_pinned() -> None:
     ]  # fmt: skip
     assert [m.value for m in BarDirection] == [m.name for m in BarDirection] == [
         "UP", "DOWN", "UNCHANGED",
+    ]  # fmt: skip
+
+
+def test_the_bar_context_vocabularies_are_pinned() -> None:
+    """OP7-C knowledge part 6 (NIS-C01 7.0 B): closed, append-only token sets whose names are
+    their values."""
+    assert [m.value for m in MarketContext] == [m.name for m in MarketContext] == [
+        "CTX_UP", "CTX_DN", "RANGE", "NEITHER",
+    ]  # fmt: skip
+    assert [m.value for m in ExtensionArm] == [m.name for m in ExtensionArm] == [
+        "RSI", "EMA_GAP",
+    ]  # fmt: skip
+    assert [m.value for m in MajorTrend] == [m.name for m in MajorTrend] == [
+        "MAJ_UP", "MAJ_DN", "MAJ_FLAT",
     ]  # fmt: skip

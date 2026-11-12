@@ -6,7 +6,8 @@ the close location in use (CLV_TR on a jump bar, CLV otherwise). Hand-computed g
 boundary of the card numbers, the reference scales from the bars before only, the exact ATR against
 ``risk_stats.wilder_atr``, the data hygiene (warm-up, gap, forming and mixed bars, the clean count
 and its 50-bar rule), a leakage canary and the product against the independent reference
-(``oracles.scan_reference.reference_bar_primitives``) on generated series.
+(``oracles.scan_reference.reference_bar_primitives``) on generated series. Review r3b MINORs (round
+4): a ``deque`` input and a taker-buy volume above the volume.
 
 Unless a test says otherwise the evaluated bar follows 21 reference bars (O 100, H 105, L 95,
 C 102): every true range is 10, so ATRr = 10, BREF = 2 and C(t-1) = 102, H(t-1) = 105,
@@ -22,7 +23,9 @@ Mutations (listed for the Linux leg, not run here); each must turn the named nod
   test_the_close_class_reads_clv_tr_on_a_jump_bar[clv-tr-at-0.33].
 * the close location from CLV_TR on a zero-range jump bar (E11 not applied to it):
   test_a_zero_range_bar_has_no_close_location.
-* the evaluated bar inside its own percentile window: every case of test_rng_pct_edges.
+* the evaluated bar inside its own percentile window: test_rng_pct_edges[at-0.2],
+  test_rng_pct_edges[above-0.2], test_rng_pct_edges[ties], test_rng_pct_edges[at-0.8],
+  test_rng_pct_edges[below-0.8].
 * the evaluated bar inside its own BREF window; BREF over 19 or over 21 bars:
   test_bref_is_the_median_body_of_exactly_twenty_prior_bars.
 * '<' for '<=' at the DOJI body edges: test_doji_edges[b-at-a-tenth-of-r-and-a-quarter-bref],
@@ -36,8 +39,13 @@ Mutations (listed for the Linux leg, not run here); each must turn the named nod
 * the clean count ignoring a gap (no open-time check in the run):
   test_a_gap_inside_the_span_is_unknown_and_the_clean_count_stops_at_it,
   test_fifty_clean_bars_clear_the_entry_rule.
+* taker_net unbounded (no taker-buy <= volume check):
+  test_a_taker_buy_volume_above_the_volume_voids_the_taker_net.
+* the deque slice restored in ``_series_head`` (``bars[:count]``):
+  test_a_deque_input_gives_the_same_primitives.
 """
 
+from collections import deque
 from collections.abc import Iterator, Sequence
 from dataclasses import fields, replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal
@@ -647,6 +655,38 @@ def test_taker_net_reads_base_volumes_and_a_zero_volume_voids_it_only() -> None:
     assert formed.taker_net == Fraction(1, 5)
 
 
+@pytest.mark.parametrize(
+    ("flow", "net"),
+    [
+        pytest.param(("10", "11"), None, id="above-the-volume"),
+        pytest.param(("10", "10.000001"), None, id="just-above-the-volume"),
+        pytest.param(("10", "10"), Fraction(1), id="all-bought"),
+        pytest.param(("10", "0"), Fraction(-1), id="none-bought"),
+    ],
+)
+def test_a_taker_buy_volume_above_the_volume_voids_the_taker_net(
+    flow: tuple[str, str], net: Fraction | None
+) -> None:
+    """Review r3b: the Candle validation (Phase 3, not edited here) lets a taker-buy volume exceed
+    the volume, and such a bar gave 2 x 11 / 10 - 1 = 1.2, an impossible imbalance reported as EXACT
+    DATA. It voids the taker net only: the other outputs are formed. The valid range is -1 .. 1."""
+    _, classes, ranges = _parts(_evaluate(_series(REFERENCE, flow=flow)))
+    assert ranges.taker_net == net
+    assert ranges.clv == Fraction(7, 10)
+    assert classes.atr_ref == 10
+
+
+def test_a_deque_input_gives_the_same_primitives() -> None:
+    """Review r3b: ``_series_head`` sliced its input, and a ``collections.deque`` (the store of
+    ``regime_v1.BarSeries``) takes integer indexes only, so the primitives raised TypeError on
+    it."""
+    bars = _walk(9, 40)
+    for index in (PRIOR, 30, 39):
+        expected = _evaluate(bars, index)
+        assert expected.state is BarState.OK
+        assert _evaluate(deque(bars), index) == expected
+
+
 def test_a_zero_reference_scale_gives_no_size_class_or_shape() -> None:
     """Flat bars before: ATRr 0 and BREF 0, so no class, no shape and no value in ATR units.
     Bodiless bars of range 10 before: ATRr 10 but BREF 0, so no class and no shape."""
@@ -834,7 +874,8 @@ def test_the_compared_keys_are_every_output_field() -> None:
 
 def _rough(seed: int, length: int) -> list[Candle]:
     """``_walk`` with hygiene faults after bar 30: fixed ones (a gap at 40, a forming bar at 55, a
-    foreign symbol at 70, a mark-price bar at 85, a 1m bar after 95) and rare drawn ones."""
+    taker-buy volume above the volume at 65, a foreign symbol at 70, a mark-price bar at 85, a 1m
+    bar after 95) and rare drawn ones."""
     draws = _draws(seed + 1000)
     bars: list[Candle] = []
     for index, bar in enumerate(_walk(seed, length)):
@@ -848,6 +889,8 @@ def _rough(seed: int, length: int) -> list[Candle]:
             kept = replace(bar, symbol="BTCUSDT")
         elif index == 85 or roll in {7, 8}:
             kept = replace(bar, kind=CandleKind.MARK)
+        elif index == 65 or roll in {11, 12}:
+            kept = replace(bar, taker_buy_volume=bar.volume + 1)
         bars.append(kept)
         if index == 95 or roll in {9, 10}:
             minute = (str(bar.open), str(bar.high), str(bar.low), str(bar.close))

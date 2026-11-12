@@ -331,7 +331,8 @@ def reference_donchian(bars: Sequence[RefBar], timeframe: str, evaluated_open_ms
 #   * rng_pct is the percentile rank (number below + half the number equal) / 20;
 #   * a zero ATRr or BREF gives no size class and no shape; a zero range no CLV, close location,
 #     close class, NEARHI or NEARLO (its CLV_TR is still measured on a jump); a zero ATRr no value
-#     in ATR units; a zero volume no net;
+#     in ATR units; a zero volume no net, nor a taker-buy volume above the volume (an impossible
+#     bar whose net would exceed 1; review r3b);
 #   * the state is UNKNOWN unless that span is clean, INSUFFICIENT when the clean run reaches the
 #     oldest bar of the input (warm-up); a clean bar is the only bar at its time, a closed TRADE bar
 #     of the timeframe and the evaluated symbol, with no other bar opening between it and the next.
@@ -370,7 +371,8 @@ class RefKline:
 def _clean_bars(
     table: dict[int, list[RefKline]], evaluated_open_ms: int, timeframe: str
 ) -> list[RefKline]:
-    """The clean run ending at the evaluated bar, oldest first."""
+    """The clean run ending at the evaluated bar, oldest first. (Two bars at one time never come
+    from the product's inputs: it refuses a repeated open time, review r3b.)"""
     found = table.get(evaluated_open_ms, [])
     if len(found) != 1:
         return []
@@ -523,7 +525,11 @@ def _w5_p04(
         "outside": bar.high > prior.high and bar.low < prior.low,
         "inside": bar.high <= prior.high and bar.low >= prior.low,
         "direction": direction,
-        "taker_net": 2 * bar.taker_buy / bar.volume - 1 if bar.volume != 0 else None,
+        "taker_net": (
+            2 * bar.taker_buy / bar.volume - 1
+            if bar.volume != 0 and bar.taker_buy <= bar.volume
+            else None
+        ),
     }
 
 
@@ -563,4 +569,194 @@ def reference_bar_primitives(
     ]
     result.update(_nis_c00(bar, prior, (atr, bref), tick))
     result.update(_w5_p04(bar, prior, atr, window_tr))
+    return result
+
+
+# --- OP7-C knowledge part 6: NIS-C01 context gates (BATCH-3.md 7.0 B, primary T1) -------------
+#
+# Restated from the card text, not from the product: at the evaluated bar s, from the closed bars
+# up to s - 1 only (7.0 A: "reference scales use only bars up to s - 1"):
+#   * CTX_DN(s): (C[s-1] - C[s-8]) / ATRr <= -1.0 and C[s-1] < EMA20[s-1]; CTX_UP mirrors it;
+#   * the EXT components: RSI14 (Wilder) >= 70 (<= 30) and (C[s-1] - EMA20) / ATRr >= 2 (<= -2);
+#     the 50-bar high and low (s-50 .. s-1) for the consumer's "pattern's high >= the 50-bar high";
+#   * RANGE(s): the efficiency ratio over 20 bars < 0.30 and neither CTX; the edge tolerance
+#     0.25 ATRr, the close's distances to the 50-bar high and low in ATRr;
+#   * the major trend: 15m -> 4h, 1h -> 4h, 4h -> 1d, 1d -> 1w (no 1w bars exist here: UNKNOWN);
+#     the last completed HTF bar h only; MAJ_UP: C_htf > EMA50_htf and EMA50_htf rising over 3 HTF
+#     bars, MAJ_DN mirrored, MAJ_FLAT otherwise.
+# Every bar is looked up by its open time in a table of the bars opening at or before the bar read
+# last (s - 1, or h), so no later bar is ever looked at. The choices the card leaves open are the
+# product's documented ones, restated:
+#   * ATRr is this oracle's Wilder ATR(14) (``_reference_atr``) over the last 150 clean bars up to
+#     s - 1; EMA20 and RSI14 run over the same closes, EMA50 over the last 300 clean HTF closes;
+#   * EMA(n) starts at the mean of the first n closes, then E <- (1 - k) E + k C, k = 2 / (n + 1);
+#     RSI14 starts at the means of the first 14 gains and losses, then (A x 13 + x) / 14; it is
+#     100 x gains / (gains + losses) and none when both are zero;
+#   * ER20 = |C[s-1] - C[s-21]| / (the sum of the 20 absolute changes), 0 when that sum is 0;
+#   * "rising over 3 HTF bars" is EMA50[h] > EMA50[h-3]; h opens at s - (s mod L) - L for the HTF
+#     length L;
+#   * the reading is OK with 50 clean bars up to s - 1, INSUFFICIENT when the clean run reaches the
+#     oldest bar of the table, UNKNOWN otherwise; the major reading needs the bar s - 1 clean (its
+#     symbol) and 53 clean HTF bars of that symbol ending at h, with the same INSUFFICIENT rule;
+#   * values in ATR units are none when ATRr is zero; a range edge is |x - high_50| <= 0.25 ATRr.
+
+CONTEXT_KEYS: Final = (
+    "atr_ref", "close", "move_atr", "ema20", "ema_gap_atr", "rsi14", "efficiency", "high_50",
+    "low_50", "top_distance_atr", "bottom_distance_atr", "edge_tolerance", "context", "ext_up",
+    "ext_down",
+)  # fmt: skip
+"""The measured values of one context reading (all None unless its state is OK)."""
+MAJOR_KEYS: Final = (
+    "timeframe", "open_time_ms", "state", "clean_bars", "close", "ema50", "ema50_before", "trend",
+)  # fmt: skip
+"""The major reading; each key is prefixed ``major_`` in the result."""
+CONTEXT_MINUTES: Final = {
+    "1m": 1, "3m": 3, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440,
+}  # fmt: skip
+CONTEXT_HIGHER: Final = {"15m": "4h", "1h": "4h", "4h": "1d"}
+CONTEXT_WINDOW: Final = 150
+CONTEXT_CLEAN: Final = 50
+MAJOR_WINDOW: Final = 300
+MAJOR_CLEAN: Final = 53
+
+
+def _table_up_to(bars: Sequence[RefKline], last_open_ms: int) -> dict[int, list[RefKline]]:
+    table: dict[int, list[RefKline]] = {}
+    for bar in bars:
+        if bar.open_ms <= last_open_ms:
+            table.setdefault(bar.open_ms, []).append(bar)
+    return table
+
+
+def _ema_at(closes: Sequence[Fraction], period: int, index: int) -> Fraction:
+    """EMA(period) of closes[0 .. index]."""
+    k = Fraction(2, period + 1)
+    value = sum(closes[:period], Fraction(0)) / period
+    for close in closes[period : index + 1]:
+        value = (1 - k) * value + k * close
+    return value
+
+
+def _rsi14(closes: Sequence[Fraction]) -> Fraction | None:
+    ups: list[Fraction] = []
+    downs: list[Fraction] = []
+    for k in range(1, len(closes)):
+        delta = closes[k] - closes[k - 1]
+        ups.append(delta if delta > 0 else Fraction(0))
+        downs.append(-delta if delta < 0 else Fraction(0))
+    up = sum(ups[:14], Fraction(0)) / 14
+    down = sum(downs[:14], Fraction(0)) / 14
+    for k in range(14, len(ups)):
+        up = (up * 13 + ups[k]) / 14
+        down = (down * 13 + downs[k]) / 14
+    if up + down == 0:
+        return None
+    return 100 * up / (up + down)
+
+
+def _er20(closes: Sequence[Fraction]) -> Fraction:
+    window = closes[-21:]
+    path = sum((abs(window[k] - window[k - 1]) for k in range(1, 21)), Fraction(0))
+    return Fraction(0) if path == 0 else abs(window[20] - window[0]) / path
+
+
+def _context_token(move: Fraction | None, close: Fraction, ema: Fraction, er: Fraction) -> str:
+    if move is not None and move <= -1 and close < ema:
+        return "CTX_DN"
+    if move is not None and move >= 1 and close > ema:
+        return "CTX_UP"
+    return "RANGE" if er < Fraction(3, 10) else "NEITHER"
+
+
+def _context_reading(run: list[RefKline]) -> dict[str, object]:
+    window = run[-CONTEXT_WINDOW:]
+    closes = [bar.close for bar in window]
+    atr = _reference_atr(window)
+    close = closes[-1]
+    ema = _ema_at(closes, 20, len(closes) - 1)
+    move = _in_atr(close - closes[-8], atr)
+    gap = _in_atr(close - ema, atr)
+    rsi = _rsi14(closes)
+    er = _er20(closes)
+    high = max(bar.high for bar in window[-50:])
+    low = min(bar.low for bar in window[-50:])
+    up = [("RSI", rsi is not None and rsi >= 70), ("EMA_GAP", gap is not None and gap >= 2)]
+    down = [("RSI", rsi is not None and rsi <= 30), ("EMA_GAP", gap is not None and gap <= -2)]
+    return {
+        "atr_ref": atr,
+        "close": close,
+        "move_atr": move,
+        "ema20": ema,
+        "ema_gap_atr": gap,
+        "rsi14": rsi,
+        "efficiency": er,
+        "high_50": high,
+        "low_50": low,
+        "top_distance_atr": _in_atr(high - close, atr),
+        "bottom_distance_atr": _in_atr(close - low, atr),
+        "edge_tolerance": atr / 4,
+        "context": _context_token(move, close, ema, er),
+        "ext_up": tuple(sorted(name for name, met in up if met)),
+        "ext_down": tuple(sorted(name for name, met in down if met)),
+    }
+
+
+def _major_reference(
+    htf_bars: Sequence[RefKline], timeframe: str, evaluated_open_ms: int, symbol: str | None
+) -> dict[str, object]:
+    higher = CONTEXT_HIGHER.get(timeframe)
+    reading: dict[str, object] = dict.fromkeys(MAJOR_KEYS)
+    reading.update(timeframe=higher, state="UNKNOWN", clean_bars=0)
+    if higher is None:
+        return reading
+    length = CONTEXT_MINUTES[higher] * MINUTE_MS
+    last = evaluated_open_ms - evaluated_open_ms % length - length
+    reading["open_time_ms"] = last
+    if symbol is None:
+        return reading
+    table = _table_up_to(htf_bars, last)
+    run = _clean_bars(table, last, higher)
+    if run and run[-1].series[0] != symbol:
+        run = []
+    reading["clean_bars"] = len(run)
+    if len(run) < MAJOR_CLEAN:
+        if run and min(table) == run[0].open_ms:
+            reading["state"] = "INSUFFICIENT"
+        return reading
+    closes = [bar.close for bar in run[-MAJOR_WINDOW:]]
+    level = _ema_at(closes, 50, len(closes) - 1)
+    before = _ema_at(closes, 50, len(closes) - 4)
+    close = closes[-1]
+    trend = "MAJ_FLAT"
+    if before < level < close:
+        trend = "MAJ_UP"
+    elif before > level > close:
+        trend = "MAJ_DN"
+    reading.update(state="OK", close=close, ema50=level, ema50_before=before, trend=trend)
+    return reading
+
+
+def reference_bar_context(
+    bars: Sequence[RefKline],
+    timeframe: str,
+    evaluated_open_ms: int,
+    htf_bars: Sequence[RefKline],
+) -> dict[str, object]:
+    """state, clean_bars, every ``CONTEXT_KEYS`` value and every ``major_`` + ``MAJOR_KEYS`` value
+    of the context of the bar opening at ``evaluated_open_ms``."""
+    last = evaluated_open_ms - CONTEXT_MINUTES[timeframe] * MINUTE_MS
+    table = _table_up_to(bars, last)
+    run = _clean_bars(table, last, timeframe)
+    result: dict[str, object] = dict.fromkeys(CONTEXT_KEYS)
+    result["clean_bars"] = len(run)
+    anchor = run[-1].series[0] if run else None
+    major = _major_reference(htf_bars, timeframe, evaluated_open_ms, anchor)
+    result.update({f"major_{key}": value for key, value in major.items()})
+    if len(run) >= CONTEXT_CLEAN:
+        result["state"] = "OK"
+        result.update(_context_reading(run))
+    elif run and min(table) == run[0].open_ms:
+        result["state"] = "INSUFFICIENT"
+    else:
+        result["state"] = "UNKNOWN"
     return result

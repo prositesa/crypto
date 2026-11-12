@@ -24,12 +24,13 @@ for the brains' conditional plans (brain task B2), the code rules (task OP12) an
   brains). The G4 fire margin is the configured key ``plans.fire_margin_ms``, never a plan field.
 * A ``ref`` names a token of its kind's closed state enum (``KindRule.refs``): S1 SHOCK_UP or
   SHOCK_DOWN (task OP7), S3 the regime groups of K13, C6 the Phase 3 session types without
-  UNKNOWN (PLAN amendment LR-2). S4, S6 and S8 need a ref but no task has pinned their enums
-  yet, so every ref of them is refused (``REF_NOT_FOR_KIND``): a misspelled or invented token
-  would otherwise never match, and a NOT or an INVALIDATION holding it would fail open. S5 needs
-  a ref (UP or DOWN) and a timeframe, but the function that defines its tokens is not on main
-  yet (OP7-C), so S5 is refused with a ref (``REF_NOT_FOR_KIND``) and without one
-  (``REF_REQUIRED``).
+  UNKNOWN, S5 UP or DOWN (PLAN amendment LR-2). S4, S6 and S8 need a ref but no task has pinned
+  their enums yet, so every ref of them is refused (``REF_NOT_FOR_KIND``): a misspelled or
+  invented token would otherwise never match, and a NOT or an INVALIDATION holding it would fail
+  open. S5 DONCHIAN_BREAK needs its ref and a timeframe (``REF_REQUIRED`` and
+  ``FRAME_REQUIRED`` without them); it is admitted with both since the function that defines
+  its tokens, ``scan_features.donchian_break``, landed with task OP7-C. Its third token, INSIDE,
+  is never a ref (the evaluator reads it as FALSE for both refs, LR-10 item 2 (d)).
 * ``plan_spec_of`` and ``predicate_of`` read a record (the decoded strict JSON) and refuse an
   unknown field: free text has nowhere to go (T-SEQ-11). ``plan_id_of`` is ``pln_`` plus 26
   Crockford characters of the SHA-256 of the canonical record (``canonical_json.content_id``).
@@ -77,8 +78,9 @@ Filled in: Phase 10 (AR-P-10), lane E of task OP6 (2026-10-23): vocabulary, vali
     reason, the B2 VOLUME_RATIO refusal. OP6-R part 2a (PLAN amendment LR-1, LR-2, LR-6):
     the B2 VOLUME_RATIO migration to V1 (the median baseline), C6's session refs pinned, S5's
     ref and timeframe required with S5 refused until its producer, and every SAMPLE or ESTIMATE
-    kind a market condition. ParamSpec bindings, the entry spec and ``intent_of_plan`` come
-    with OP6 itself.
+    kind a market condition. OP6-R part 2a with OP7-C (LR-2, LR-10 item 2 (d)): S5 admitted
+    with ref UP or DOWN and a timeframe once its producer landed. ParamSpec bindings, the entry
+    spec and ``intent_of_plan`` come with OP6 itself.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -719,18 +721,12 @@ MARKET_GROUPS: Final = frozenset({KindGroup.PRICE, KindGroup.FLOW, KindGroup.DER
 DATA price predicate (S5 included) and every SAMPLE or ESTIMATE kind (S11 included, PLAN
 amendment LR-6) is one too."""
 LABELLED_GRADES: Final = frozenset({DataGrade.SAMPLE, DataGrade.ESTIMATE})
-REFS_WITHOUT_PRODUCER: Final = frozenset({PredicateKind.DONCHIAN_BREAK})
-"""PLAN amendment LR-2: kinds whose ref enum is pinned but whose defining L0 function is not on
-main yet (S5: OP7-C). Every ref of them is refused until it lands."""
-UNPINNED_REF_KINDS: Final = (
-    frozenset(
-        kind for kind, rule in KIND_RULES.items() if rule.ref is FieldUse.REQUIRED and not rule.refs
-    )
-    | REFS_WITHOUT_PRODUCER
+UNPINNED_REF_KINDS: Final = frozenset(
+    kind for kind, rule in KIND_RULES.items() if rule.ref is FieldUse.REQUIRED and not rule.refs
 )
 """The kinds that need a ref no plan may name yet (S4, S6 and S8, whose state enums no task has
-pinned, and S5, whose producer is not on main): every plan naming one is refused, with a ref
-(REF_NOT_FOR_KIND) and without one (REF_REQUIRED)."""
+pinned, PLAN amendment LR-2): every plan naming one is refused, with a ref (REF_NOT_FOR_KIND)
+and without one (REF_REQUIRED). S5 left this set when its producer landed (OP7-C)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1585,10 +1581,9 @@ def migrate_b2_triggers(triggers: Sequence[B2Trigger]) -> B2Migration | PlanRefu
     PRICE_CROSS becomes P1 (ABOVE = CROSS_UP; a bar-close confirm is refused until OP6 binds its
     filter); VOLUME_RATIO becomes V1 GE ratio_min with tf the B2 timeframe and window_s one bar
     of it (the median of the 60 closed bars before it, PLAN amendment LR-1); BTC_STATE CALM
-    becomes S2,
-    SHOCK_UP and SHOCK_DOWN become S1 IS with that ref, NO_SHOCK becomes NOT S1 for both refs;
-    FUNDING_RANGE becomes D1 GE min and D1 LE max (FRACTION); TIME_WINDOW narrows the activation.
-    Every predicate is validated for TRIGGER.all.
+    becomes S2, SHOCK_UP and SHOCK_DOWN become S1 IS with that ref, NO_SHOCK becomes NOT S1 for
+    both refs; FUNDING_RANGE becomes D1 GE min and D1 LE max (FRACTION); TIME_WINDOW narrows the
+    activation. Every predicate is validated for TRIGGER.all.
     """
     preds: list[Predicate] = []
     faults: list[Fault] = []

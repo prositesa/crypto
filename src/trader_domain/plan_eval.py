@@ -88,6 +88,8 @@ Filled in: Phase 10 (AR-P-10), lane E of task OP6 (2026-10-23); review round 2 (
     and both latches, the fire margin as a parameter. ``intent_of_plan`` and the ParamSpec
     bindings of the max ages and kappa come with OP6 itself. OP6-R part 1 (2026-11-12): the
     lower-bound rule, the C5 coverage, the pre-activation observation and the BTC age's bound.
+    With OP7-C (PLAN amendment LR-10 item 2 (d)): S5's closed token set UP, DOWN and INSIDE,
+    INSIDE reading FALSE for both refs.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -129,6 +131,7 @@ from trader_domain.plan_vocab import (
     PriceSource,
 )
 from trader_domain.risk_intent import AuthorityKind
+from trader_domain.scan_vocab import DonchianToken
 
 # ---------------------------------------------------------------------------------------------
 # Constants
@@ -138,8 +141,15 @@ BTC_REFERENCE_SYMBOL: Final = "BTCUSDT"
 """Plan 6.6 G6: the BTC filter applies to every other symbol."""
 HOLDS: Final = "TRUE"
 NOT_HOLDS: Final = "FALSE"
-"""The tokens of a boolean state (SURGE_ALARM, COMPRESSION, BTC_CALM, CHANGE_ALARM, a ref-less
-DONCHIAN_BREAK); any other token of such a state, UNKNOWN included, is no reading."""
+"""The tokens of a boolean state (SURGE_ALARM, COMPRESSION, BTC_CALM, CHANGE_ALARM); any other
+token of such a state, UNKNOWN included, is no reading."""
+DONCHIAN_TOKENS: Final = frozenset(
+    token.value for token in DonchianToken if token is not DonchianToken.UNKNOWN
+)
+"""PLAN amendment LR-10 item 2 (d): S5 DONCHIAN_BREAK's closed token set, UP, DOWN and INSIDE
+(its producer's ``scan_vocab.DonchianToken`` without the fail-closed UNKNOWN). Its refs stay UP
+and DOWN; INSIDE is a known token that reads FALSE for both, so an INVALIDATION on S5 does not
+suspend its plan on an INSIDE bar. UNKNOWN or any other token reads UNKNOWN."""
 SHOCK_DOWN: Final = "SHOCK_DOWN"
 SHOCK_UP: Final = "SHOCK_UP"
 SHOCK_BOTH: Final = "SHOCK_BOTH"
@@ -1112,6 +1122,11 @@ def _clock_value(kind: PredicateKind, exch_ms: int) -> Fraction:
 
 
 _BOOLEAN_TOKENS: Final = MappingProxyType({HOLDS: True, NOT_HOLDS: False})
+_STATE_TOKENS: Final[Mapping[PredicateKind, frozenset[str]]] = MappingProxyType(
+    {PredicateKind.DONCHIAN_BREAK: DONCHIAN_TOKENS}
+)
+"""The kinds whose closed token set is wider than their refs; every other kind with a ref
+publishes its refs only."""
 
 
 def _token_holds(pred: Predicate, token: str) -> bool | None:
@@ -1119,7 +1134,9 @@ def _token_holds(pred: Predicate, token: str) -> bool | None:
     reading of the kind (UNKNOWN, or outside the kind's closed vocabulary).
 
     S1 holds for the latch its ref names (both latch in SHOCK_BOTH); a ref-less state is a
-    boolean (TRUE or FALSE); a state with a ref compares within the kind's pinned enum.
+    boolean (TRUE or FALSE); a state with a ref compares within the kind's closed token set,
+    its pinned refs unless ``_STATE_TOKENS`` names a wider one (S5: INSIDE is FALSE for UP and
+    for DOWN).
     """
     if pred.kind is PredicateKind.BTC_SHOCK:
         latches = BTC_LATCHES.get(token)
@@ -1129,7 +1146,8 @@ def _token_holds(pred: Predicate, token: str) -> bool | None:
         return up if pred.ref == SHOCK_UP else down
     if pred.ref == NONE:
         return _BOOLEAN_TOKENS.get(token)
-    return token == pred.ref if token in pred.rule.refs else None
+    tokens = _STATE_TOKENS.get(pred.kind, pred.rule.refs)
+    return token == pred.ref if token in tokens else None
 
 
 _OBSERVATION_SOURCES: Final = MappingProxyType(

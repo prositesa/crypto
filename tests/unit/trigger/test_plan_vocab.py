@@ -16,6 +16,13 @@ and a timeframe and stays refused until its producer lands; every SAMPLE or ESTI
 market condition (an ARM of S11 alone is refused). The re-pinned kind table differs from lane
 E's in exactly C6, S5 and V6, and from round 1's (``data/kind_table_op6r1.json``) in exactly C6's
 refs and S5's tf, ref and refs. Product and oracle agree on every vocabulary case.
+
+OP6-R part 2a with OP7-C (PLAN amendment LR-2, LR-10 item 2 (d)): S5's producer
+(``scan_features.donchian_break``) landed, so S5 IS UP and IS DOWN with a timeframe are admitted
+in ARM, ALL, ANY and INVALIDATION; S5 without a ref stays REF_REQUIRED, without a timeframe
+FRAME_REQUIRED, and INSIDE is never a ref. An S5-only TRIGGER satisfies the strict DATA price
+predicate (the same plan without S5 is refused NO_DATA_PRICE_PREDICATE). The kinds without an
+admissible ref are exactly S4, S6 and S8; the kind table is unchanged by this step.
 """
 
 import base64
@@ -276,6 +283,10 @@ VALID: Final = {
     K.BTC_SHOCK: (pred(K.BTC_SHOCK, IS, "0", U.STATE, ref="SHOCK_DOWN"), Block.ARM),
     K.BTC_CALM: (pred(K.BTC_CALM, IS, "1", U.STATE), Block.ALL),
     K.REGIME_IS: (pred(K.REGIME_IS, IS, "0", U.STATE, ref="STRESS"), Block.ALL),
+    K.DONCHIAN_BREAK: (
+        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1, ref="UP"),
+        Block.ALL,
+    ),
     K.COMPRESSION: (pred(K.COMPRESSION, IS, "1", U.STATE, tf=BarFrame.M5), Block.ARM),
     K.CHANGE_ALARM: (pred(K.CHANGE_ALARM, IS, "1", U.STATE), Block.INVALIDATION),
     K.BREADTH: (pred(K.BREADTH, GE, "0.6", U.FRACTION), Block.ARM),
@@ -284,16 +295,19 @@ VALID: Final = {
 }
 
 
-def test_every_kind_has_a_valid_example_but_those_whose_ref_enum_is_not_pinned() -> None:
-    unpinned = {K.TREND_STATE, K.DONCHIAN_BREAK, K.RANGE_STATE, K.VOL_REGIME}
+def test_every_kind_but_s4_s6_and_s8_has_a_valid_example() -> None:
+    """LR-2: the kinds without an admissible ref are exactly S4, S6 and S8 (no task has pinned
+    their enums); S5 left them when its producer landed (OP7-C) and has a valid example."""
+    unpinned = {K.TREND_STATE, K.RANGE_STATE, K.VOL_REGIME}
     assert set(UNPINNED_REF_KINDS) == unpinned
-    assert set(VALID) == set(PredicateKind) - UNPINNED_REF_KINDS
+    assert set(VALID) == set(PredicateKind) - unpinned
+    assert K.DONCHIAN_BREAK in VALID
 
 
 @pytest.mark.parametrize("kind", sorted(UNPINNED_REF_KINDS))
 def test_a_kind_without_an_admissible_ref_is_refused_with_any_ref(kind: PredicateKind) -> None:
-    """Plan 6.6: "ref: a state enum or NONE"; S4, S6 and S8 have no pinned enum, S5 no producer
-    on main (LR-2): every ref is refused and so is the ref-less form (S5 with its timeframe)."""
+    """Plan 6.6: "ref: a state enum or NONE"; S4, S6 and S8 have no pinned enum (LR-2): every
+    ref is refused and so is the ref-less form."""
     for ref in ("UP", "DOWN", "OPEN", "INSIDE", "LOW"):
         named = pred(kind, IS, "1", U.STATE, tf=BarFrame.H1, ref=ref)
         assert _fault_codes(named, Block.ALL) == {FaultCode.REF_NOT_FOR_KIND}, ref
@@ -355,35 +369,91 @@ def test_c6s_refs_are_the_phase_3_session_types_without_unknown() -> None:
     assert "UNKNOWN" not in KIND_RULES[K.SESSION_STATE].refs
 
 
-@pytest.mark.parametrize("block", [Block.ARM, Block.ALL, Block.ANY, Block.INVALIDATION])
-def test_s5_needs_a_ref_and_a_timeframe_and_is_refused_until_its_producer(block: Block) -> None:
-    """LR-2: S5's ref (UP or DOWN) and its tf are required; until OP7-C lands its producer, S5 is
-    refused with or without a ref (REF_REQUIRED without, REF_NOT_FOR_KIND with)."""
+S5_BLOCKS: Final = (Block.ARM, Block.ALL, Block.ANY, Block.INVALIDATION)
+
+
+def _s5(ref: str = "NONE", tf: BarFrame = BarFrame.H1) -> Predicate:
+    return pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=tf, ref=ref)
+
+
+def _with_in(predicate: Predicate, block: Block) -> PlanSpec:
+    """A brain plan holding ``predicate`` in ``block``, beside a cross in its TRIGGER.all."""
+    if block is Block.ARM:
+        return spec(arm=(predicate,), arm_window_s=60)
+    if block is Block.ANY:
+        return spec(trigger_any=(predicate,))
+    if block is Block.INVALIDATION:
+        return spec(invalidation=(predicate,))
+    return spec((cross_up("2000"), predicate))
+
+
+def _oracle_with_in(predicate: Predicate, block: Block) -> oracle.Plan:
+    """The oracle's record of ``_with_in(predicate, block)``."""
+    record = _oracle_pred(predicate)
+    plan = oplan("in_block", (ocross("2000"),))
+    if block is Block.ARM:
+        return replace(plan, arm=(record,), arm_window_s=60)
+    if block is Block.ANY:
+        return replace(plan, trig_any=(record,))
+    if block is Block.INVALIDATION:
+        return replace(plan, inv=(record,))
+    return replace(plan, trig_all=(ocross("2000"), record))
+
+
+@pytest.mark.parametrize("block", S5_BLOCKS)
+@pytest.mark.parametrize("ref", ["UP", "DOWN"])
+def test_s5_is_up_and_is_down_with_a_timeframe_are_admitted_in_every_block(
+    ref: str, block: Block
+) -> None:
+    """LR-2 with OP7-C: S5's producer (``scan_features.donchian_break``) landed, so S5 IS UP
+    and IS DOWN with a timeframe are admitted in ARM, ALL, ANY and INVALIDATION, by the product
+    and by the oracle."""
+    donchian = _s5(ref)
+    assert _fault_codes(donchian, block) == set()
+    assert oracle.validate_predicate(_oracle_pred(donchian), "p") == []
+    admitted = admit_plan(_with_in(donchian, block))
+    assert isinstance(admitted, AdmittedPlan), admitted
+    assert donchian in {p for _, preds in admitted.spec.blocks() for p in preds}
+    assert oracle.validate_plan(_oracle_with_in(donchian, block)) == []
+
+
+@pytest.mark.parametrize("block", S5_BLOCKS)
+def test_s5_without_a_ref_or_a_timeframe_or_naming_another_token_is_refused(block: Block) -> None:
+    """LR-2: S5's ref (UP or DOWN) and its tf are required: without a ref REF_REQUIRED, without
+    a tf FRAME_REQUIRED; INSIDE (a token, never a ref), the producer's UNKNOWN and an invented
+    token are REF_NOT_FOR_KIND. The plan holding one is refused for that fault alone."""
     rule = KIND_RULES[K.DONCHIAN_BREAK]
     assert (rule.ref, rule.frame, rule.refs) == (
         FieldUse.REQUIRED,
         FieldUse.REQUIRED,
         frozenset({"UP", "DOWN"}),
     )
-    bare = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1)
-    assert _fault_codes(bare, block) == {FaultCode.REF_REQUIRED}
-    for ref in ("UP", "DOWN"):
-        up = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1, ref=ref)
-        assert _fault_codes(up, block) == {FaultCode.REF_NOT_FOR_KIND}, ref
-    no_tf = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, ref="UP")
-    assert _fault_codes(no_tf, block) == {FaultCode.FRAME_REQUIRED, FaultCode.REF_NOT_FOR_KIND}
-    assert oracle.validate_predicate(_oracle_pred(no_tf), "p") == [
-        "p: DONCHIAN_BREAK ref UP is not in its pinned enum",
-        "p: DONCHIAN_BREAK needs a timeframe",
+    bare, no_tf = _s5(), _s5("UP", BarFrame.NONE)
+    cases = [
+        (bare, FaultCode.REF_REQUIRED, "p: DONCHIAN_BREAK needs a ref"),
+        (no_tf, FaultCode.FRAME_REQUIRED, "p: DONCHIAN_BREAK needs a timeframe"),
     ]
-    for refused_pred in (bare, no_tf):
-        refused = admit_plan(spec((refused_pred,)))
+    cases += [
+        (
+            _s5(token),
+            FaultCode.REF_NOT_FOR_KIND,
+            f"p: DONCHIAN_BREAK ref {token} is not in its pinned enum",
+        )
+        for token in ("INSIDE", "UNKNOWN", "BREAK_UP")
+    ]
+    for refused_pred, code, oracle_error in cases:
+        assert _fault_codes(refused_pred, block) == {code}, refused_pred.ref
+        assert oracle.validate_predicate(_oracle_pred(refused_pred), "p") == [oracle_error]
+        refused = admit_plan(_with_in(refused_pred, block))
         assert isinstance(refused, PlanRefusal)
-        assert FaultCode.NO_DATA_PRICE_PREDICATE not in refused.codes
-        assert oracle.validate_plan(oplan("s5", (_oracle_pred(refused_pred),))) != []
+        assert refused.codes == {code}, refused_pred.ref
+        assert oracle.validate_plan(_oracle_with_in(refused_pred, block)) != []
 
 
-def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> None:
+def test_the_pinned_ref_enums_are_s1s_shocks_s3s_groups_c6s_sessions_and_s5s_directions() -> None:
+    """LR-2: OP7's shock directions, K13's groups, the Phase 3 session types without UNKNOWN and
+    S5's two directions; every pinned enum is admissible (S5's producer landed with OP7-C) and
+    matches the oracle's own spelling."""
     assert KIND_RULES[K.BTC_SHOCK].refs == {"SHOCK_UP", "SHOCK_DOWN"}
     assert KIND_RULES[K.REGIME_IS].refs == {
         "TREND_UP",
@@ -405,7 +475,9 @@ def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> Non
     for kind, refs in oracle.REF_LISTS.items():
         assert KIND_RULES[PredicateKind(kind)].refs == set(refs)
     admissible = {kind for kind, rule in KIND_RULES.items() if rule.refs} - UNPINNED_REF_KINDS
+    assert admissible == {K.BTC_SHOCK, K.REGIME_IS, K.SESSION_STATE, K.DONCHIAN_BREAK}
     assert admissible == {PredicateKind(kind) for kind in oracle.REF_LISTS}
+    assert oracle.REF_LISTS["DONCHIAN_BREAK"] == ("DOWN", "UP")
 
 
 @pytest.mark.parametrize("kind", [k for k in PredicateKind if k not in UNPINNED_REF_KINDS])
@@ -528,10 +600,22 @@ BAD: Final = [
         FaultCode.REF_NOT_FOR_KIND,
     ),
     (
-        "a ref on DONCHIAN_BREAK (its producer is not on main)",
-        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1, ref="UP"),
+        "INSIDE as a DONCHIAN_BREAK ref (a token, never a ref)",
+        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.H1, ref="INSIDE"),
         Block.ALL,
         FaultCode.REF_NOT_FOR_KIND,
+    ),
+    (
+        "DONCHIAN_BREAK without a timeframe",
+        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, ref="UP"),
+        Block.ALL,
+        FaultCode.FRAME_REQUIRED,
+    ),
+    (
+        "NOT on DONCHIAN_BREAK",
+        pred(K.DONCHIAN_BREAK, IS, "0", U.STATE, tf=BarFrame.H1, ref="DOWN"),
+        Block.INVALIDATION,
+        FaultCode.NOT_NOT_ALLOWED,
     ),
     (
         "a symbol on a clock kind",
@@ -672,7 +756,11 @@ V6_LE: Final = pred(K.LIQ_FLOW, LE, "1000000", U.USD)
 
 def test_v6_is_a_lower_bound_ge_only_in_arm_and_trigger() -> None:
     """LR-10 item 5 (b): V6 LE can never be TRUE (OP_NOT_FOR_KIND); V6 in an INVALIDATION is
-    refused with either op (GE would suspend below the level, LE never kills)."""
+    refused with either op (GE would suspend below the level, LE never kills).
+
+    V6 LE in an INVALIDATION reports OP_NOT_FOR_KIND alone, not KIND_NOT_IN_BLOCK too: the
+    operator fault takes precedence, because ``validate_predicate`` checks the placement only
+    when the predicate has no other fault (r1a review MINOR)."""
     assert KIND_RULES[K.LIQ_FLOW].ops == {GE}
     assert KIND_RULES[K.LIQ_FLOW].blocks == {Block.ARM, Block.ALL, Block.ANY}
     for block in (Block.ARM, Block.ALL, Block.ANY):
@@ -935,24 +1023,39 @@ def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None
     assert FaultCode.ONLY_SAMPLE_OR_ESTIMATE in armed(liq, book)
 
 
-def test_s5_stays_a_data_price_predicate_but_every_s5_trigger_is_refused_until_its_producer() -> (
-    None
-):
-    """Plan 6.6 names S5 a DATA price predicate (it stays one, so OP7-C only has to admit its
-    ref); until then a trigger on S5, alone or beside V3 or V6, is refused for S5 itself, never
-    for a missing price predicate or a labelled-only trigger (LR-2)."""
-    for ref in ("NONE", "UP", "DOWN"):
-        donchian = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.M5, ref=ref)
-        code = FaultCode.REF_REQUIRED if ref == "NONE" else FaultCode.REF_NOT_FOR_KIND
-        for others in (
-            (),
-            (pred(K.BOOK_IMBALANCE, GE, "0.2", U.RATIO),),
-            (pred(K.LIQ_FLOW, GE, "1000", U.USD),),
-        ):
-            plan = spec((donchian, *others))
-            assert _codes(plan) == {code}, (ref, others)
-            oplan_ = oplan("s5", tuple(_oracle_pred(p) for p in plan.trigger_all))
-            assert oracle.validate_plan(oplan_) != [], (ref, others)
+NO_PRICE_ERROR: Final = "TRIGGER.all must hold a DATA price predicate (P1, P3, P4 or S5)"
+LABELLED_ONLY_ERROR: Final = "trigger: SAMPLE or ESTIMATE kinds are the only market condition"
+
+
+@pytest.mark.parametrize("ref", ["UP", "DOWN"])
+@pytest.mark.parametrize(
+    "others",
+    [(), (pred(K.BOOK_IMBALANCE, GE, "0.2", U.RATIO),), (pred(K.LIQ_FLOW, GE, "1000", U.USD),)],
+    ids=["S5 alone", "S5 + V3", "S5 + V6"],
+)
+def test_an_s5_only_trigger_satisfies_the_strict_data_price_predicate(
+    ref: str, others: tuple[Predicate, ...]
+) -> None:
+    """Plan 6.6 names S5 one of the four DATA price predicates (the reason LR-2 makes its
+    direction required). With its producer landed (OP7-C), a TRIGGER whose ALL part holds S5 as
+    its only price predicate, alone or beside V3 or V6, is admitted by the product and the
+    oracle; the same plan without S5 is refused NO_DATA_PRICE_PREDICATE (beside V3 or V6 alone
+    also ONLY_SAMPLE_OR_ESTIMATE: S5 is the market condition that kept them company)."""
+    donchian = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=BarFrame.M5, ref=ref)
+    plan = spec((donchian, *others))
+    assert plan.trigger_all == (donchian, *others)
+    admitted = admit_plan(plan)
+    assert isinstance(admitted, AdmittedPlan), admitted
+    mirror = oplan("s5", tuple(_oracle_pred(p) for p in plan.trigger_all))
+    assert oracle.validate_plan(mirror) == []
+    without = replace(plan, trigger_all=others)
+    expected = {FaultCode.NO_DATA_PRICE_PREDICATE}
+    oracle_expected = [NO_PRICE_ERROR]
+    if others:
+        expected.add(FaultCode.ONLY_SAMPLE_OR_ESTIMATE)
+        oracle_expected.append(LABELLED_ONLY_ERROR)
+    assert _codes(without) == expected
+    assert oracle.validate_plan(replace(mirror, trig_all=mirror.trig_all[1:])) == oracle_expected
 
 
 S11: Final = pred(K.LIQ_CLUSTER_DIST, LE, "50", U.BPS)

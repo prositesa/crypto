@@ -1,4 +1,61 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From 34431557158bfc44bd1dbba5dad0ad6d92c100fd Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 21:38:03 +0300
+Subject: [PATCH] P17 FN2 r1 review: decoded markup attributes, reviewed
+ third-party allowance, mutant setup
+
+Review round 1 of claude/p17-asset-rules-r1d (base 8e709fbb4), findings 2-4 fixed here;
+finding 1 (BLOCKING, SCOPE-EMPTY for trader_dash) needs shared files and is NOT fixed here.
+
+MAJOR 4, measured cause: _MarkupScanner.handle_starttag received entity-decoded attribute
+values but used them only for the javascript: check; EXTERNAL_URL, the protocol-relative
+check and PASSWORD_FIELD ran on the raw text, so https&#58;//, &#47;&#47;, &#x68;ttps://
+and pass&#119;ord passed (reviewer's measurement). Now _check_attribute runs, on the decoded
+value of every attribute: the URL-token check (tab/newline removed, as the URL parser does),
+the protocol-relative check (control/space removed, a backslash taken for a slash, URL
+standard special schemes), type == password and name containing password. New cases
+url-entity-colon, url-entity-slashes, url-entity-svg-href, url-entity-tab,
+url-backslash-relative, password-entity-type, password-entity-name and the control
+url-entity-local; six new mutants (markup-url-raw-only, markup-url-tab-kept,
+markup-relative-off, markup-relative-slash-only, markup-password-type-off,
+markup-password-name-off). The raw password-row mutants are retargeted to their script
+fixtures (password-js-type, password-js-name), because the decoded check now also finds the
+HTML fixtures they named.
+
+MAJOR 2: the docstring's "no exemption list" made a real React DOM chunk, a vendor @license
+header and the Apache-2.0/OFL-1.1 notice texts of the closed licence set unshippable
+(reviewer measured innerHTML, dangerouslySetInnerHTML and the react.dev error URL). Chosen:
+option 1, a closed, reviewed, hash-bound allowance. AssetAllowance(path, sha256, line, rule,
+detail, reason) exists only for ALLOWABLE_RULES = {EXTERNAL_URL, UNSAFE_HTML_SINK};
+apply_allowances removes exactly the named findings, only while the bytes keep the sha256
+and the manifest lists the path under a third-party licence (never PROJECT), and reports
+every row that covers nothing (STALE_ALLOWANCE, NOT_THIRD_PARTY). The table must be a tuple,
+strictly ascending, each row once. Vendor files stay fully scanned. The reviewed rows live in
+THIRD_PARTY_ALLOWANCES, empty now (pinned by a test). Option 2 was not taken: a bundled,
+minified vendor chunk is not byte-identical to an upstream file, so an upstream sha256 cannot
+pin it. Seven allowance checks, row/table refusals and 13 mutants. The lane decision record
+(plan/HANDOFF) is left to the coordinator (forbidden files for this fixer).
+
+MAJOR 3: _load_mutant asserted its anchor count inside pytest.raises(AssertionError), and
+manifest checks asserted fixture preconditions there, so a drifted anchor or failed setup
+would pass as a kill. Now _load_mutant runs before the with-block and raises FixtureError
+(a RuntimeError); preconditions use _require (FixtureError). _hashed_bundle names the entry
+document by the fixture's own expectation (.html fixed), so entry-document-hashed is killed by
+the verify_manifest oracle instead of the former setup assertion.
+
+Host evidence (Windows, static only; NO test run, lesson 82): ruff check and ruff format
+--check clean, mypy --strict clean on both files; an AST/compile-only scan of the test
+module: 79 mutants, every anchor occurs exactly once in the new source, every mutated source
+compiles, every red label exists. All tests of tests/unit/dash/test_asset_rules.py are
+UNRUN-PENDING-LINUX. tests/architecture stays RED on
+test_packages_that_a_later_phase_owns_are_empty until the coordinator opens trader_dash.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_dash/asset_rules.py      | 186 ++++++++++-
+ tests/unit/dash/test_asset_rules.py | 483 +++++++++++++++++++++++++++-
+ 2 files changed, 647 insertions(+), 22 deletions(-)
+
 diff --git a/src/trader_dash/asset_rules.py b/src/trader_dash/asset_rules.py
 index eb8baf84c..09a3b8425 100644
 --- a/src/trader_dash/asset_rules.py
@@ -222,7 +279,7 @@ index eb8baf84c..09a3b8425 100644
 +    )
 +    return remaining, tuple(sorted(problems))
 diff --git a/tests/unit/dash/test_asset_rules.py b/tests/unit/dash/test_asset_rules.py
-index dada488ff..e751d730f 100644
+index dada488ff..9b00eb499 100644
 --- a/tests/unit/dash/test_asset_rules.py
 +++ b/tests/unit/dash/test_asset_rules.py
 @@ -16,14 +16,14 @@ import sys
@@ -242,15 +299,20 @@ index dada488ff..e751d730f 100644
  
  SOURCE = Path(asset_rules.__file__).read_text(encoding="utf-8")
  
-@@ -124,6 +124,20 @@ CASES: tuple[Case, ...] = (
+@@ -124,6 +124,25 @@ CASES: tuple[Case, ...] = (
      ),
      _ok("url-js-comment", "app.js", "const a=1;// a comment\nconst b=a/2//2\n"),
      _ok("url-binary-not-scanned", "logo.png", "ÿ https://example.com eval("),
 +    # markup attributes are read decoded, as the browser reads them
 +    _bad(
-+        "url-entity-colon", "EXTERNAL_URL", "shell.html", '<img src="https&#58;//evil.example/x.png">'
++        "url-entity-colon",
++        "EXTERNAL_URL",
++        "shell.html",
++        '<img src="https&#58;//evil.example/x.png">',
 +    ),
-+    _bad("url-entity-slashes", "EXTERNAL_URL", "shell.html", '<img src="&#47;&#47;evil.example/x">'),
++    _bad(
++        "url-entity-slashes", "EXTERNAL_URL", "shell.html", '<img src="&#47;&#47;evil.example/x">'
++    ),
 +    _bad(
 +        "url-entity-svg-href",
 +        "EXTERNAL_URL",
@@ -263,7 +325,7 @@ index dada488ff..e751d730f 100644
      # --- UNSAFE_HTML_SINK ---------------------------------------------------------------------
      _bad("sink-innerhtml", "UNSAFE_HTML_SINK", "app.js", "el.innerHTML=x"),
      _bad("sink-outerhtml", "UNSAFE_HTML_SINK", "app.js", "el.outerHTML=x"),
-@@ -192,6 +206,8 @@ CASES: tuple[Case, ...] = (
+@@ -192,6 +211,8 @@ CASES: tuple[Case, ...] = (
      ),
      _bad("password-js-type", "PASSWORD_FIELD", "app.js", 'h(input,{type:"password"})'),
      _bad("password-js-name", "PASSWORD_FIELD", "app.js", "h(input,{name:'new-password'})"),
@@ -272,7 +334,7 @@ index dada488ff..e751d730f 100644
      _ok("password-other-fields", "shell.html", '<input type="text" name="pairing_code">'),
      _ok(
          "password-longer-words",
-@@ -321,12 +337,27 @@ def test_plan_mutation_of_a_clean_asset_is_found(name: str, addition: bytes, rul
+@@ -321,12 +342,27 @@ def test_plan_mutation_of_a_clean_asset_is_found(name: str, addition: bytes, rul
  # --- the asset manifest -------------------------------------------------------------------------
  
  PROJECT = "PROJECT"
@@ -302,7 +364,7 @@ index dada488ff..e751d730f 100644
          for name, data in CLEAN_BUNDLE.items()
      }
  
-@@ -368,8 +399,7 @@ def _leaf(files: dict[str, bytes], suffix: str) -> str:
+@@ -368,8 +404,7 @@ def _leaf(files: dict[str, bytes], suffix: str) -> str:
  
  def check_manifest_clean(module: types.ModuleType, root: Path) -> None:
      files = _clean_tree(module, root)
@@ -312,7 +374,7 @@ index dada488ff..e751d730f 100644
      assert _verify_tree(module, root) == []
  
  
-@@ -389,8 +419,7 @@ def check_manifest_substituted_leaf(module: types.ModuleType, root: Path) -> Non
+@@ -389,8 +424,7 @@ def check_manifest_substituted_leaf(module: types.ModuleType, root: Path) -> Non
      files = _clean_tree(module, root)
      leaf = _leaf(files, ".js")
      swapped = files[leaf].replace(b"evaluate(1)", b"evaluate(2)")
@@ -322,7 +384,7 @@ index dada488ff..e751d730f 100644
      (root / leaf).write_bytes(swapped)
      assert _verify_tree(module, root) == [(leaf, "SHA256_MISMATCH")]
  
-@@ -425,7 +454,7 @@ def check_manifest_foreign_hash_in_name(module: types.ModuleType, root: Path) ->
+@@ -425,7 +459,7 @@ def check_manifest_foreign_hash_in_name(module: types.ModuleType, root: Path) ->
      files = _hashed_bundle(module)
      leaf = _leaf(files, ".css")
      renamed = module.hashed_name("assets/shell.css", b"other bytes")
@@ -331,7 +393,7 @@ index dada488ff..e751d730f 100644
      files[renamed] = files.pop(leaf)
      _write_tree(root, files)
      (root / module.MANIFEST_NAME).write_bytes(module.render_manifest(_manifest_of(module, files)))
-@@ -610,6 +639,285 @@ if sys.platform != "win32":
+@@ -610,6 +644,297 @@ if sys.platform != "win32":
              asset_rules.load_tree(tmp_path)
  
  
@@ -354,7 +416,7 @@ index dada488ff..e751d730f 100644
 +
 +@dataclass(frozen=True, slots=True)
 +class VendorTree:
-+    """The clean bundle plus the vendor files, all under content-hashed names, and its manifest."""
++    """The hashed clean bundle plus the hashed vendor files, and the manifest of the tree."""
 +
 +    files: dict[str, bytes]
 +    manifest: object
@@ -415,7 +477,11 @@ index dada488ff..e751d730f 100644
 +    tree.files[tree.chunk] += b";\n"
 +    findings = module.scan_assets(tree.files)
 +    remaining, problems = module.apply_allowances(findings, tree.files, tree.manifest, rows)
-+    assert [(f.name, f.line) for f in remaining] == [(tree.chunk, 1), (tree.chunk, 2), (tree.chunk, 2)]
++    assert [(f.name, f.line) for f in remaining] == [
++        (tree.chunk, 1),
++        (tree.chunk, 2),
++        (tree.chunk, 2),
++    ]
 +    assert [(p.allowance.path, p.rule.value) for p in problems] == [
 +        (tree.chunk, "STALE_ALLOWANCE")
 +    ] * 3
@@ -428,7 +494,9 @@ index dada488ff..e751d730f 100644
 +    findings = module.scan_assets(tree.files)
 +    remaining, problems = module.apply_allowances(findings, tree.files, tree.manifest, rows)
 +    assert remaining == ()
-+    assert [(p.allowance.path, p.rule.value) for p in problems] == [(tree.notice, "STALE_ALLOWANCE")]
++    assert [(p.allowance.path, p.rule.value) for p in problems] == [
++        (tree.notice, "STALE_ALLOWANCE")
++    ]
 +
 +
 +def check_allowance_project_file(module: types.ModuleType) -> None:
@@ -558,7 +626,12 @@ index dada488ff..e751d730f 100644
 +    raise AssertionError(f"{label}: the allowance table was accepted")
 +
 +
-+BAD_ALLOWANCE_TABLES = ("rows-duplicate", "rows-unsorted", "rows-not-a-tuple", "row-not-an-allowance")
++BAD_ALLOWANCE_TABLES = (
++    "rows-duplicate",
++    "rows-unsorted",
++    "rows-not-a-tuple",
++    "row-not-an-allowance",
++)
 +
 +
 +@pytest.mark.parametrize("label", sorted(BAD_ALLOWANCE_ROWS))
@@ -608,6 +681,7 @@ index dada488ff..e751d730f 100644
 +    assert asset_rules.THIRD_PARTY_ALLOWANCES == ()
 +    files = _hashed_bundle(asset_rules)
 +    manifest = _manifest_of(asset_rules, files)
++    assert isinstance(manifest, asset_rules.AssetManifest)
 +    findings = asset_rules.scan_assets(files)
 +    assert asset_rules.apply_allowances(
 +        findings, files, manifest, asset_rules.THIRD_PARTY_ALLOWANCES
@@ -617,7 +691,7 @@ index dada488ff..e751d730f 100644
  # --- mutants: every rule and boundary above is seen by a named check ----------------------------
  
  
-@@ -748,21 +1056,60 @@ MUTANTS: tuple[Mutant, ...] = (
+@@ -748,21 +1073,60 @@ MUTANTS: tuple[Mutant, ...] = (
      ),
      Mutant("style-attribute-off", 'if attribute == "style":', "if False:", "style-attribute"),
      Mutant("style-element-off", 'if tag == "style":', "if False:", "style-element"),
@@ -680,7 +754,7 @@ index dada488ff..e751d730f 100644
      ),
      Mutant(
          "password-type-no-boundary",
-@@ -865,11 +1212,91 @@ MUTANTS: tuple[Mutant, ...] = (
+@@ -865,11 +1229,91 @@ MUTANTS: tuple[Mutant, ...] = (
          "    if False:\n",
          "schema:path-is-the-manifest",
      ),
@@ -773,7 +847,7 @@ index dada488ff..e751d730f 100644
      module = types.ModuleType(f"asset_rules_mutant_{mutant.label.replace('-', '_')}")
      code = compile(SOURCE.replace(mutant.old, mutant.new), f"{module.__name__}.py", "exec")
      exec(code, module.__dict__)  # noqa: S102 - the module's own source with one mutated line
-@@ -882,6 +1309,12 @@ def _run_named_check(module: types.ModuleType, red: str, root: Path) -> None:
+@@ -882,6 +1326,12 @@ def _run_named_check(module: types.ModuleType, red: str, root: Path) -> None:
          MANIFEST_CHECKS[label](module, root)
      elif kind == "schema":
          check_bad_manifest(module, label)
@@ -786,7 +860,7 @@ index dada488ff..e751d730f 100644
      elif red == "bundle":
          check_clean_bundle(module)
      else:
-@@ -894,8 +1327,9 @@ def test_mutant_turns_its_named_check_red(mutant: Mutant, tmp_path: Path) -> Non
+@@ -894,8 +1344,9 @@ def test_mutant_turns_its_named_check_red(mutant: Mutant, tmp_path: Path) -> Non
      real.mkdir()
      mutated.mkdir()
      _run_named_check(asset_rules, mutant.red, real)
@@ -797,7 +871,7 @@ index dada488ff..e751d730f 100644
  
  
  def test_mutant_labels_are_unique_and_cover_every_rule() -> None:
-@@ -917,3 +1351,9 @@ def test_mutant_labels_are_unique_and_cover_every_rule() -> None:
+@@ -917,3 +1368,9 @@ def test_mutant_labels_are_unique_and_cover_every_rule() -> None:
          "wrong-size-row",
          "unhashed-name",
      }
@@ -807,3 +881,6 @@ index dada488ff..e751d730f 100644
 +    assert red_allowance == set(ALLOWANCE_CHECKS)
 +    red_kinds = {mutant.red.partition(":")[0] for mutant in MUTANTS if ":" in mutant.red}
 +    assert red_kinds == {"manifest", "schema", "allowance", "allowance-row", "allowance-table"}
+-- 
+2.56.0.windows.3
+

@@ -1253,5 +1253,41 @@
    "A mistakes-ledger entry for the Windows-evidence lesson and the pre-gate's blind spot for tests that read files by glob would go in docs/spec/** or _wf/**. This task forbids editing either, so the coordinator or Root has to record it.",
    "The local branch claude/p14-learn-autopsy-r3c in worktree wf_741a4312-39c-24 is still at 0bfc9525e, behind the pushed remote head. Its owner should fast-forward it before reusing it."
   ]
+ },
+ "rereview:p14:r3:p14-learn-autopsy-r3c": {
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/learn_autopsy.py",
+    "issue": "CodeVerdict (lines 406-410) accepts verdicts that the LR-11 contract it consumes can never produce. learn_records.loss_class returns GOOD_LOSS only when report.all_clean holds, meaning every C1 check is FALSE (no TRUE and no UNKNOWN). CodeVerdict does not check this, so for example CodeVerdict(c1=report(SLIPPAGE=TRUE), loss_class=GOOD_LOSS) or CodeVerdict(c1=report(NEWS=UNKNOWN), loss_class=GOOD_LOSS) is accepted. That self-contradictory 'code verdict' then becomes the final one through merge_claims: merged.loss_class=GOOD_LOSS while code_causes lists a TRUE incident. With GOOD_LOSS plus an UNKNOWN check, an AI NORMAL_LOSS stays advisory, although the _refuted_by_code docstring says this cannot happen under LR-11. This is the broken-pipeline input that the round-3 fix (5) now refuses for selection, but here it is merged instead of refused. The tests pin the impossible case as accepted (GOOD_LOSS_CODE at test line 668, built on CODE.c1 with incidents, and NORMAL_CASES[4] with its golden at lines 980 and 1021-1029, 'LR-11 cannot produce this verdict'). Per lesson 5, the fixture contradicts the contract it was supposed to be read against.",
+    "fix": "Add a named guard on CodeVerdict, for example _guard_code_good_loss_is_clean: if loss_class is GOOD_LOSS and not c1.all_clean, raise. Add its row to the guard table (one changed field, golden REFUSED, deletion mutant flips only that row). Change the _guard_pass2_loss_class row to a consistent GOOD_LOSS verdict, CodeVerdict(c1=report(), loss_class=GOOD_LOSS). Replace NORMAL_CASES[4] with a refusal row; the incident clause in _refuted_by_code may stay as defence in depth, but no golden should accept an LR-11-impossible verdict. Rerun only the affected learn_autopsy tests on Linux."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_autopsy.py",
+    "issue": "The provider, order and code bindings exist only in merge_review (lines 681-705). AutopsyReview (lines 660-678), the row that is actually kept, does not carry or recheck them. A direct AutopsyReview(...) or model_validate of a stored row accepts any AI provider, arbitrary pass1_hash and pass2_hash, and a code verdict that is not the one in the Pass2Request behind pass2_hash. Revalidating a persisted review therefore proves only that merged == merge_claims(code, ai), not the per-provider quota or the two-pass order that round 3 fixed.",
+    "fix": "Have AutopsyReview carry the PASS2_ADMITTED AutopsyJob (or its budget provider and the Pass2Request) and derive or recheck code == job.pass2.code, pass1_hash, pass2_hash and reviewer.provider == job.budget.provider in its own validator, using named guards. Alternatively, document in the module and in HANDOFF that only merge_review may produce the row, and that the persisting owner (LE11 storage) must bind it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_autopsy.py",
+    "issue": "The structural checks that 'AI carries no number' and that pass 1 is outcome-blind (lines 98-117, 134-194) test membership by type equality and walk only BaseModel, Union, tuple, list, set and frozenset. NUMERIC_TYPES leaves out float and complex. An IntEnum, or any subclass of a forbidden type, passes because `leaf in types` is equality, not issubclass. dict, Mapping or Sequence annotations, dataclasses and NamedTuples are not walked, so a field typed dict[str, TradeOutcome] or a dataclass holding net_r escapes the type check; only the field-name fragment check applies. The current record types are clean, so this is not a live defect, only a weak future guard.",
+    "fix": "Use issubclass(leaf, tuple(types)) for type leaves. Add float and complex to NUMERIC_TYPES. Walk dict and Mapping key/value args and dataclass fields, or refuse an unknown container origin as a finding. Add a planted float field, a planted dict[str, TradeOutcome] field and a planted IntEnum field, each with a mutant control."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_autopsy.py",
+    "issue": "The claim that 'every validator rule is now its own _guard_* function' is overstated. AutopsyJob._ordered keeps an inline rule (lines 479-481, 'pass 2 never precedes a stored pass 1') that _guard_job_stage always pre-empts, so it is dead code that no test ever reaches. Other inline rules remain outside the guard table and its deletion mutants: AutopsyReview reviewer kind and merged recompute, AiVerdict text and cause uniqueness, AutopsySelection reason recompute, and the stage checks in record_pass1, admit_pass2, merge_review and start_autopsy. Plain pytest.raises tests do cover them.",
+    "fix": "Either remove the unreachable inline check or make it a named guard with its own row. Reword the module docstring and commit claim to 'every model-validator guard of the job, skip and pass records'. Optionally move the remaining inline validator rules into _guard_* functions so the pinned table really is complete."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_autopsy.py",
+    "issue": "The LE11 obligation from the PLAN amendment (PLAN line 1743, 2026-10-15: 'the AI autopsy records which brain voiced the decision so its own wrong calls reach its own self-review') is not covered. AutopsyReview records only the reviewer, with no role or provider of the deciding brain(s) from TrainingExample.brains. It is outside this slice's stated goal, but it is part of LE11 phase scope.",
+    "fix": "Record it as remaining LE11 scope on the HANDOFF board or the phase evidence, assigned to the slice that wires the autopsy into memory and self-review. Alternatively, add a typed voiced_by field (Role and ProviderId from the trade's RoleBrainRecords, with no AI-supplied number) to AutopsyReview now."
+   }
+  ],
+  "verdict": "FINDINGS",
+  "tests_rerun": "Only the pre-gate was run, as required (no test on Windows, lesson 82). Command: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 698d2050823acb8c3a2d45e8355f033f547e23ff at HEAD 1caee59525cb6bc98274fdf4c7a9202e8bb76b77. Result: PREGATE GREEN (static), 2 changed .py files; affected set [\"tests/architecture\", \"tests/unit/learn/test_learn_autopsy.py\"]. Every test is still UNRUN-PENDING-LINUX. The focused Linux leg must add tests/unit/learn/test_learn_static.py by hand, because it reads learn_*.py by glob and the import graph does not select it. Reading the tests against the source (guard table, the per-guard deletion mutants, selection, sample, order, budget and merge goldens), I found them consistent with the module and with no literal-pass rows; the MAJOR is about the semantics of the accepted CodeVerdict. Review worktree: C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_87c750d3-cef-6 (detached at 1caee5952, no edits)."
  }
 }

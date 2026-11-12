@@ -37,8 +37,10 @@ and repeats nothing.
 
 - A slice is reviewed only where its lane shows a review (or re-review) verdict CLEAN and an integrate entry lists its
   branch as merged. Any other slice branch is work in progress to review, not to trust.
-- Evidence level everywhere: Windows HOST pytest plus the pre-gate static part. No Docker x86 leg, no native run, no
-  PR, nothing merged to main. Phase acceptance needs the project's gates and the phases it depends on (5 and 6 first).
+- Evidence level everywhere: the pre-gate static part only. Windows host test runs that agents made before the
+  18:10 UTC restart are UNQUALIFIED and never cited (AGENTS lesson 82, readme-answers NO-WINDOWS-TESTS-20261112); since
+  the restart every lane test is UNRUN-PENDING-LINUX until a Linux Docker leg or a router leg runs it. No Docker x86
+  leg, no native run, no PR, nothing merged to main. Phase acceptance needs the project's gates and the phases it depends on (5 and 6 first).
 - No lane edited shared infrastructure (scripts/linux_gate.py, tests/conftest.py, tests/support, the safe-box MANIFEST,
   AGENTS, HANDOFF, docs/spec, pyproject, deps), a file changed on another owner's open branch, or a Phase 5/6 runtime
   file outside the PRIMARY receiver leases.

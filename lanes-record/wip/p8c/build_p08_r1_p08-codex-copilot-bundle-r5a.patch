@@ -1,9 +1,53 @@
+From 5a43f36c95a1d74a8498b72e5a0357e1b8a44bcd Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 21:37:49 +0300
+Subject: [PATCH] feat(phase-8): Codex/Copilot static artifact qualifier and
+ offline B10 bundle builder
+
+Adds scripts/deploy/build_codex_copilot_bundle.py (P8-CODEX-COPILOT-LLAMA-20261112, brain
+B13 via the B10 bundle path), following the Claude bundle builder pattern:
+
+- closed provider table PROVIDERS (plain dict of frozen ProviderPin rows) with the approved
+  archive pins of install-ai-tools.sh:87-103 (PROVENANCE.json pin_match) and the planner's
+  measured member pins (stdlib tarfile 2026-11-12, never executed): codex_cli 0.162.1 and
+  copilot_cli 1.0.95;
+- qualify(provider, artifact): no-follow bounded snapshot with stat identity checks; archive
+  size and sha256 equal to the pin before any parsing; bounded streaming gunzip of exactly
+  one gzip member (fed in 64 KiB slices, output bound member pin + 1 MiB); exactly one tar
+  header, a regular file with the exact member name (links, directories, devices, PAX/GNU
+  extension headers, any second or hidden member refused); member size/sha256 equal to the
+  measured pins; ELF64 LE AArch64 EXEC/DYN header. Fixed reason codes, no untrusted text;
+- build_bundle: trader.cli-bundle.v1 keeping the ORIGINAL vendor archive at
+  artifact/<archive name> (artifact_format tar.gz-single-elf), member pins, the
+  trader.cli-tree.v1 inventory bin/<binary> 0555, the brain.cli.tree.v1 candidate installed
+  tree, flags installed_tree_measured/signature_verified/executed/installed False,
+  canonical USTAR + fixed gzip header, exclusive 'xb' create with fsync (OUTPUT_EXISTS),
+  report with bundle_sha256 and tar_sha256. Copilot's SHA256SUMS.txt is not on disk and is
+  not checked (stated in the docstring).
+
+Tests: tests/unit/deploy/test_build_codex_copilot_bundle.py, synthetic archives only (pin rows
+monkeypatched); exact pin literals, byte-identical rebuilds, tar_sha256, IMAGE tree algorithm,
+admitted-mode AST read, Codex binding to CODEX_SPEC and the packaged deciders.toml profile,
+Copilot binding asserted OPEN, one refusal control per guard with its one-line mutant noted.
+
+Measured host result: ruff check, ruff format --check and mypy --strict clean on both files.
+No pytest run on Windows (lesson 82): every added test is UNRUN-PENDING-LINUX. The real
+vendor archives were not read, run, installed or unpacked.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ scripts/deploy/build_codex_copilot_bundle.py  | 513 ++++++++++
+ .../deploy/test_build_codex_copilot_bundle.py | 897 ++++++++++++++++++
+ 2 files changed, 1410 insertions(+)
+ create mode 100644 scripts/deploy/build_codex_copilot_bundle.py
+ create mode 100644 tests/unit/deploy/test_build_codex_copilot_bundle.py
+
 diff --git a/scripts/deploy/build_codex_copilot_bundle.py b/scripts/deploy/build_codex_copilot_bundle.py
 new file mode 100644
-index 000000000..3e501c415
+index 000000000..032d48fa2
 --- /dev/null
 +++ b/scripts/deploy/build_codex_copilot_bundle.py
-@@ -0,0 +1,496 @@
+@@ -0,0 +1,513 @@
 +"""Qualify and bundle the approved Codex and Copilot CLI archives for offline B10 delivery.
 +
 +Phase 8 (P8-CODEX-COPILOT-LLAMA-20261112, brain B13 providers through the B10 bundle path).
@@ -130,6 +174,7 @@ index 000000000..3e501c415
 +TAR_SLACK_BYTES: Final = 1024 * 1024
 +GZIP_WBITS: Final = 31
 +CHUNK_BYTES: Final = 1024 * 1024
++INPUT_CHUNK_BYTES: Final = 64 * 1024
 +_REGULAR_TYPES: Final = frozenset({tarfile.REGTYPE, tarfile.AREGTYPE})
 +_LINK_TYPES: Final = frozenset({tarfile.LNKTYPE, tarfile.SYMTYPE})
 +_DEVICE_TYPES: Final = frozenset({tarfile.CHRTYPE, tarfile.BLKTYPE, tarfile.FIFOTYPE})
@@ -187,40 +232,56 @@ index 000000000..3e501c415
 +
 +
 +class _Inflater:
-+    """Bounded streaming gunzip of one in-memory gzip member; nothing is written anywhere."""
++    """Bounded streaming gunzip of one in-memory gzip member; nothing is written anywhere.
++
++    Compressed input is fed in INPUT_CHUNK_BYTES slices and the decompressed total never
++    exceeds ``limit`` (a gzip bomb stops at ``limit + 1`` bytes).
++    """
 +
 +    def __init__(self, compressed: bytes, limit: int) -> None:
 +        self._engine = zlib.decompressobj(wbits=GZIP_WBITS)
-+        self._pending = compressed
++        self._compressed = compressed
++        self._offset = 0
 +        self._limit = limit
 +        self._total = 0
 +
++    def _input(self) -> bytes:
++        tail = self._engine.unconsumed_tail
++        if tail:
++            return tail
++        piece = self._compressed[self._offset : self._offset + INPUT_CHUNK_BYTES]
++        self._offset += len(piece)
++        return piece
++
 +    def read(self, size: int) -> bytes:
-+        """Return ``size`` bytes, or fewer only where the compressed input ends."""
++        """Return ``size`` bytes, or fewer only where the gzip member or the input ends."""
 +        parts: list[bytes] = []
 +        wanted = size
 +        while wanted > 0 and not self._engine.eof:
++            data = self._input()
++            if not data:
++                break
 +            try:
-+                chunk = self._engine.decompress(
-+                    self._pending, min(wanted, self._limit - self._total + 1)
-+                )
++                chunk = self._engine.decompress(data, min(wanted, self._limit - self._total + 1))
 +            except zlib.error as exc:
 +                raise QualificationError("ARCHIVE_GZIP") from exc
-+            self._pending = self._engine.unconsumed_tail
-+            if not chunk:
-+                break
 +            self._total += len(chunk)
 +            if self._total > self._limit:
 +                raise QualificationError("ARCHIVE_TAR_SIZE")
-+            parts.append(chunk)
-+            wanted -= len(chunk)
++            if chunk:
++                parts.append(chunk)
++                wanted -= len(chunk)
 +        return b"".join(parts)
 +
 +    def finish(self) -> None:
 +        """Require one complete gzip member (CRC32 and ISIZE checked) and nothing after it."""
 +        if not self._engine.eof:
 +            raise QualificationError("ARCHIVE_GZIP")
-+        if self._engine.unused_data or self._pending:
++        if (
++            self._engine.unused_data
++            or self._engine.unconsumed_tail
++            or self._offset != len(self._compressed)
++        ):
 +            raise QualificationError("ARCHIVE_GZIP_TRAILING")
 +
 +
@@ -256,7 +317,7 @@ index 000000000..3e501c415
 +        wanted = min(CHUNK_BYTES, remaining)
 +        chunk = stream.read(wanted)
 +        if len(chunk) != wanted:
-+            raise QualificationError("ARCHIVE_TRUNCATED")
++            raise QualificationError("MEMBER_TRUNCATED")
 +        if len(head) < ELF_HEADER_BYTES:
 +            head += chunk[: ELF_HEADER_BYTES - len(head)]
 +        digest.update(chunk)
@@ -283,13 +344,13 @@ index 000000000..3e501c415
 +    stream = _Inflater(archive, pin.member_bytes + TAR_SLACK_BYTES)
 +    header = stream.read(TAR_BLOCK_BYTES)
 +    if len(header) != TAR_BLOCK_BYTES:
-+        raise QualificationError("ARCHIVE_TRUNCATED")
++        raise QualificationError("ARCHIVE_HEADER_TRUNCATED")
 +    size = _entry(header, pin)
 +    digest, head = _content(stream, size)
 +    padding_bytes = -size % TAR_BLOCK_BYTES
 +    padding = stream.read(padding_bytes)
 +    if len(padding) != padding_bytes:
-+        raise QualificationError("ARCHIVE_TRUNCATED")
++        raise QualificationError("ARCHIVE_PADDING_TRUNCATED")
 +    if padding.strip(b"\0"):
 +        raise QualificationError("ARCHIVE_PADDING")
 +    _end(stream)
@@ -502,10 +563,10 @@ index 000000000..3e501c415
 +    raise SystemExit(main())
 diff --git a/tests/unit/deploy/test_build_codex_copilot_bundle.py b/tests/unit/deploy/test_build_codex_copilot_bundle.py
 new file mode 100644
-index 000000000..9a0872f55
+index 000000000..da362b353
 --- /dev/null
 +++ b/tests/unit/deploy/test_build_codex_copilot_bundle.py
-@@ -0,0 +1,878 @@
+@@ -0,0 +1,897 @@
 +# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 +"""Offline Codex/Copilot bundle controls; synthetic archives never qualify a native release.
 +
@@ -591,9 +652,7 @@ index 000000000..9a0872f55
 +    return info, payload
 +
 +
-+def _tar(
-+    *entries: tuple[tarfile.TarInfo, bytes], tar_format: int = tarfile.USTAR_FORMAT
-+) -> bytes:
++def _tar(*entries: tuple[tarfile.TarInfo, bytes], tar_format: int = tarfile.USTAR_FORMAT) -> bytes:
 +    output = io.BytesIO()
 +    with tarfile.open(fileobj=output, mode="w", format=tar_format) as archive:
 +        for info, payload in entries:
@@ -1063,6 +1122,12 @@ index 000000000..9a0872f55
 +    assert not output.exists()
 +
 +
++def _pax_tar(name: str) -> bytes:
++    info, payload = _entry(name, _elf())
++    info.pax_headers = {"comment": "fixture"}
++    return _tar((info, payload), tar_format=tarfile.PAX_FORMAT)
++
++
 +ARCHIVE_CASES = [
 +    # Mutant: in _end, `if block.strip(b"\0"):` -> `if False:`.
 +    pytest.param(
@@ -1092,7 +1157,8 @@ index 000000000..9a0872f55
 +        "ARCHIVE_MEMBER_NAME",
 +        id="other-name",
 +    ),
-+    # Mutant: `_LINK_TYPES = frozenset()` (then MEMBER_SIZE for the empty link entry).
++    # Mutant: delete the whole `if info.type in _LINK_TYPES or info.linkname: raise` line
++    # (then ARCHIVE_MEMBER_TYPE).
 +    pytest.param(
 +        lambda p: _gz(_tar(_entry(_name(p), kind=tarfile.SYMTYPE, linkname="/bin/sh"))),
 +        "ARCHIVE_LINK",
@@ -1102,6 +1168,18 @@ index 000000000..9a0872f55
 +        lambda p: _gz(_tar(_entry(_name(p), kind=tarfile.LNKTYPE, linkname="other"))),
 +        "ARCHIVE_LINK",
 +        id="hardlink-member",
++    ),
++    # Mutant: `_LINK_TYPES = frozenset()` (an empty link target then reaches
++    # ARCHIVE_MEMBER_TYPE; the linkname clause cannot catch these two rows).
++    pytest.param(
++        lambda p: _gz(_tar(_entry(_name(p), kind=tarfile.SYMTYPE))),
++        "ARCHIVE_LINK",
++        id="symlink-without-target",
++    ),
++    pytest.param(
++        lambda p: _gz(_tar(_entry(_name(p), kind=tarfile.LNKTYPE))),
++        "ARCHIVE_LINK",
++        id="hardlink-without-target",
 +    ),
 +    # Mutant: delete `or info.linkname` (then it qualifies).
 +    pytest.param(
@@ -1149,7 +1227,7 @@ index 000000000..9a0872f55
 +        id="gnu-long-name-header",
 +    ),
 +    # Mutant: delete `if not header.strip(b"\0"): raise` (then ARCHIVE_HEADER).
-+    pytest.param(lambda p: _gz(_tar()), "ARCHIVE_EMPTY", id="empty-tar"),
++    pytest.param(lambda _p: _gz(_tar()), "ARCHIVE_EMPTY", id="empty-tar"),
 +    # Mutant: `except (tarfile.TarError, UnicodeError)` -> `except UnicodeError` (escapes).
 +    pytest.param(
 +        lambda p: _gz(_with_header(_member_tar(p), 265, b"x", checksum=False)),
@@ -1163,10 +1241,18 @@ index 000000000..9a0872f55
 +        id="non-utf8-name",
 +    ),
 +    # Mutant: delete the short-header check in _member (then ARCHIVE_HEADER from frombuf).
-+    pytest.param(lambda p: _gz(_member_tar(p)[:100]), "ARCHIVE_TRUNCATED", id="short-header"),
-+    # Mutant: delete `if len(chunk) != wanted: raise` in _content (then MEMBER_SHA256).
 +    pytest.param(
-+        lambda p: _gz(_member_tar(p)[: 512 + 64]), "ARCHIVE_TRUNCATED", id="short-content"
++        lambda p: _gz(_member_tar(p)[:100]), "ARCHIVE_HEADER_TRUNCATED", id="short-header"
++    ),
++    pytest.param(lambda _p: _gz(b""), "ARCHIVE_HEADER_TRUNCATED", id="empty-gzip"),
++    # Mutant: delete `if len(chunk) != wanted: raise` in _content (then
++    # ARCHIVE_PADDING_TRUNCATED).
++    pytest.param(lambda p: _gz(_member_tar(p)[: 512 + 64]), "MEMBER_TRUNCATED", id="short-content"),
++    # Mutant: delete `if len(padding) != padding_bytes: raise` (then ARCHIVE_TRUNCATED).
++    pytest.param(
++        lambda p: _gz(_member_tar(p)[: 512 + 128 + 100]),
++        "ARCHIVE_PADDING_TRUNCATED",
++        id="short-padding",
 +    ),
 +    # Mutant: delete `if zero_blocks < TAR_END_BLOCKS: raise` (then it qualifies).
 +    pytest.param(lambda p: _gz(_member_tar(p)[:1024]), "ARCHIVE_TRUNCATED", id="no-end-blocks"),
@@ -1190,7 +1276,7 @@ index 000000000..9a0872f55
 +        id="decompression-bound",
 +    ),
 +    # Mutant: delete the `except zlib.error` conversion in _Inflater.read (zlib.error escapes).
-+    pytest.param(lambda p: _member_tar(p), "ARCHIVE_GZIP", id="not-gzip"),
++    pytest.param(_member_tar, "ARCHIVE_GZIP", id="not-gzip"),
 +    pytest.param(
 +        lambda p: _poke(_gz(_member_tar(p)), -8, b"\x00\x00\x00\x00"),
 +        "ARCHIVE_GZIP",
@@ -1198,7 +1284,7 @@ index 000000000..9a0872f55
 +    ),
 +    # Mutant: delete `if not self._engine.eof: raise` in finish (then it qualifies).
 +    pytest.param(lambda p: _gz(_member_tar(p))[:-8], "ARCHIVE_GZIP", id="missing-gzip-trailer"),
-+    # Mutant: delete `if self._engine.unused_data or self._pending: raise` (then it qualifies).
++    # Mutant: in finish, `self._engine.unused_data` -> `b""` (then these qualify).
 +    pytest.param(
 +        lambda p: _gz(_member_tar(p)) + b"junk", "ARCHIVE_GZIP_TRAILING", id="trailing-bytes"
 +    ),
@@ -1211,12 +1297,6 @@ index 000000000..9a0872f55
 +        id="second-gzip-member",
 +    ),
 +]
-+
-+
-+def _pax_tar(name: str) -> bytes:
-+    info, payload = _entry(name, _elf())
-+    info.pax_headers = {"comment": "fixture"}
-+    return _tar((info, payload), tar_format=tarfile.PAX_FORMAT)
 +
 +
 +@pytest.mark.parametrize("provider", PROVIDER_IDS)
@@ -1301,7 +1381,7 @@ index 000000000..9a0872f55
 +    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str, kind: str
 +) -> None:
 +    # Mutant: delete `if not stat.S_ISREG(before.st_mode): raise` in _snapshot (then
-+    # INPUT_CHANGED for the directory and INPUT_SIZE for the FIFO).
++    # INPUT_SIZE, or INPUT_CHANGED for a directory no larger than the synthetic pin).
 +    artifact = _artifact(tmp_path, monkeypatch, provider)
 +    artifact.unlink()
 +    if kind == "directory":
@@ -1384,3 +1464,6 @@ index 000000000..9a0872f55
 +    assert json.loads(captured.out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
 +    assert "secret-marker" not in captured.out + captured.err
 +    assert not fresh.exists()
+-- 
+2.56.0.windows.3
+

@@ -175,5 +175,35 @@
    "None for this slice. The new and affected tests are UNRUN-PENDING-LINUX until the coordinator runs the focused Linux Docker legs and the router legs.",
    "Follow-up (not done here, on purpose): parse_codex_login_status in src/trader_domain/brain_cli.py:1004-1011 reports signed in when both 'Logged in using ChatGPT' and 'Not logged in' appear. Making it report UNKNOWN (CLI_ERROR) like parse_grok_models_status needs its own slice that owns brain_cli.py and its parser tests."
   ]
+ },
+ "review:p08:r1:p08-codex-status-r5b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_harness/providers/chatgpt/status.py",
+    "issue": "The docstring (lines 5-8) names trader_harness.supervisor.account_control as the runner path that hands the stderr of 'codex login status' to the parser, and says O2 exits 1 when signed out. account_control._report (account_control.py:351-363) only parses when terminal['wait_status'] == 0. That is a raw waitpid status, so exit 1 arrives as 256. On that path a signed-out Codex is never parsed: it reports CLI_ERROR (Error) where it should report NOT_SIGNED_IN (AuthRequired). attest_result.auth_status (attest_result.py:58-77) hands stderr whatever the exit code is. The gap predates this slice and is outside its files (no runtime wiring is allowed here), but the docstring makes the account_control path look complete for the signed-out case.",
+    "fix": "Record a follow-up for the owner of account_control: for CODEX_LOGIN_STATUS, also parse stderr when WIFEXITED and the exit code is 1 (O2 case1b), with a control that uses the S11 capture. Or make the status.py docstring cite attest_result.auth_status and state the exit-0-only limit of account_control. Leave account_control.py unedited in this slice."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scaffold/test_layout.py",
+    "issue": "The pre-gate's affected set (tests/architecture, tests/hardening, tests/safebox/attestd/test_spawn_profile.py, tests/unit/brain/test_prep_chatgpt.py, tests/unit/brain/test_provider_status_codex.py) leaves out tests/unit/scaffold/test_layout.py. That test imports 'trader_harness.providers.chatgpt' by string through importlib (EXPECTED_PACKAGES) and checks the changed package docstring against OWNER_RE and PHASE_RE, so the import graph cannot see it. The slice's host_test_paths named it. I applied both regexes and scope.names_phase/_FILLED_IN to the new docstring by reading the code: OWNER_RE and PHASE_RE match, Phase 6 and Phase 8 are found, and Phase 1 is not named. It should therefore pass, but it is not in the printed focused leg.",
+    "fix": "Add tests/unit/scaffold/test_layout.py to the Linux focused leg of this piece. Under the META rule, teach pregate.py to resolve importlib.import_module string literals and string package lists, so a changed package __init__ selects test_layout on its own."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_provider_status_codex.py",
+    "issue": "Every control has one mutant listed in the module docstring. I checked each listed mutant against status.py by reading, and each would turn its control RED (method dropped, status_refusal None, status read despite a refused version, unknown taken as signed in, None parsed as '', tree check removed, order swapped, None version taken as CLI_ERROR, account not passed, digest lower-cased, import os). None of these kills has been measured (UNRUN-PENDING-LINUX), and L46/L81 ask for the kill to be shown. The docstring heading also calls every mutant 'one mutant of status.py', but the fixture-texts control's mutant edits a fixture, not status.py.",
+    "fix": "On the Linux focused leg, measure at least the listed mutants of status.py (in memory, or as a diagnostic run that does not qualify the piece) and record the RED or GREEN of each. Reword the fixture-texts bullet as a mutant of the input."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/report.md",
+    "issue": "The Phase 8 evidence report lists providers/grok/status.py and test_provider_status_grok.py (lines 55 and 75) but has no row for the new Codex status module or its test. This slice does not own that file.",
+    "fix": "When the lane integrator merges this slice into the Phase 8 lane, add the Codex status.py and test rows with their UNRUN-PENDING-LINUX status."
+   }
+  ],
+  "tests_rerun": "No test was run (Windows host, lesson 82 NO-WINDOWS-TESTS-20261112). I ran only the static pre-gate on the clean detached HEAD 8f213dc55508b2a4f1da822c325f03dd40d9cbc9, after checking that git status was empty: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base d6028d2d3e30d35e33f274b093a1cb6d5c0cb515. Result: 'PREGATE GREEN (static)', exit 0, 3 changed files (3 .py). The tests/hardening entry comes from a name-only match on __init__.py/status.py and is a false positive. The printed focused leg, UNRUN and pending Linux/Docker: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/hardening tests/safebox/attestd/test_spawn_profile.py tests/unit/brain/test_prep_chatgpt.py tests/unit/brain/test_provider_status_codex.py. Leg B and the router A/B runs would cover the same set; tests/unit/scaffold/test_layout.py should be added (finding 2). Everything else was reviewed by reading against the real contracts: brain_cli.parse_codex_login_status/version_of/version_reason/_anchored_lines/_ERROR_PREFIX, CODEX_SPEC (version_regex 'codex-cli (\\d+\\.\\d+\\.\\d+)', pin 0.162.1), the ProviderStatusReport validator, WireCode, AccountId and Sha256Hex patterns, brain_status.probe_display/EFFECT_DISPLAY, the codex_cli fixtures k01/k02/s11/s12/s25, cli_fixtures._joined, scope._FILLED_IN/names_phase, test_layout OWNER_RE/PHASE_RE, tripwires 1229-1262, and the lane's grok status.py and test, which status.py matches line for line apart from the spec and parser binding."
  }
 }

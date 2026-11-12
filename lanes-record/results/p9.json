@@ -955,5 +955,251 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static), exit 0. Ran C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base of HEAD and origin/main) on the clean tree at HEAD d7ba4fbbc. It found 14 changed files, 13 of them .py. Affected set: tests/architecture, tests/safebox/attestd/test_protocol.py, tests/safebox/attestd/test_render.py, tests/safebox/attestd/test_spawn_profile.py, tests/unit/brain, tests/unit/trigger/test_plan_vocab.py. Nobody has run the focused Docker leg it prints: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- <those 6 paths>. The coordinator needs to run it on Linux.",
   "summary": "Both slice merges were already on origin before I started. The cut-off predecessor had made them and pushed claude/p09-lane from 4d99736c9 to d7ba4fbbc, so this run made no new commits.\n\nThe predecessor worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-21 is on local branch p09-lane-int-r2 at d7ba4fbbc. I could not inspect it with git, because the isolation hook refuses git -C into another worktree. I compared file times instead: since its last merge commit only directory times and its .cache folders (hypothesis, mypy, ruff) changed, and no source files did. So it holds no unpushed source work.\n\nIts .cache/hypothesis entries are dated after the merge. That suggests something ran pytest/hypothesis on this Windows host, which lesson 82 forbids; I cite no such run as evidence.\n\nHow I checked the merges myself:\n- Commit 3bf36b1b7 has parents 4d99736c9 and 8f29f6272 (head of advisor-critiques-r2b).\n- Commit d7ba4fbbc has parents 3bf36b1b7 and 46d0db0a6 (head of debate-engine-r2c).\n- `git merge-tree --write-tree` gives exactly the trees of both commits (607568103 and db08580e6), so both are pure automatic merges with no hand conflict resolution.\n- In my own worktree I used local branch p09-lane-int-r2c tracking origin/claude/p09-lane. The local ref claude/p09-lane is checked out in another worktree (wf_d02b348a-16c-8) at the old 4d99736c9, so I did not take that branch name.\n- Running `git merge --no-ff` for both branches in order printed \"Already up to date\" each time.\n\nFiles the merges changed against 4d99736c9:\n- src/trader/agent/brain/debate.py\n- src/trader_domain/brain_outputs.py\n- tests/unit/brain/data/brain.advisor.v1.schema.json\n- tests/unit/brain/test_advisor_critiques.py\n- tests/unit/brain/test_debate.py\n- tests/unit/brain/test_outputs.py\n\nNone of these is on the forbidden list or in open_branch_files.txt.\n\nThe pre-gate is GREEN (static) against merge-base 8e709fbb4. `git push origin HEAD:claude/p09-lane` (no force) answered \"Everything up-to-date\", and ls-remote confirms claude/p09-lane = d7ba4fbbc91a09e71f939242c710a4751ee8ca18. No tests ran on this host; every test is UNRUN-PENDING-LINUX. The coordinator still needs to run the focused Linux Docker legs and router legs on the six affected paths."
+ },
+ "plan:p09:r3": {
+  "lane_head": "d7ba4fbbc91a09e71f939242c710a4751ee8ca18",
+  "phase_area": "src/trader/agent/brain/: the lane's own modules (labels.py, scores.py, discussion.py, debate.py, readviews.py from r2a) and new modules. NOT these, which codex/p5-native-contract-price also changes: accounts.py, budget.py, cycle.py, journal.py, pack.py, pool.py, providers_state.py, routing.py, runtime.py, settings.py. The lane may read and import them but must not edit them. src/trader_domain/brain_*.py: allowed are brain_ensemble, brain_outputs, brain_targets, brain_scoring, brain_weights, brain_calibration, brain_catalog, brain_ids, brain_status and new brain_* modules. Not allowed (open branch): brain_records, brain_work, brain_specs, brain_wire, brain_invocation, brain_adminwire, brain_calibration_cohort. tests/unit/brain/: new test files and the lane's own test files (test_labels, test_scores, test_ensemble_units, test_discussion_material, test_advisor_critiques, test_debate, test_outputs). Not allowed: record_builders.py, short_paths.py, test_records.py, test_record_v2.py, test_work.py and the other open-branch tests. tests/integration/brain/: new files only. docs/evidence/phase-9/: new.",
+  "status_summary": "Phase 9 is OPEN and not accepted. Lane head d7ba4fbbc merges six slices: r1a outcome labels (2e0167f2d), r1b score/weight books (0a83cd403), r1c family voting units (20823ac0a), r1d discussion material (4d99736c9), r2b advisor critiques (3bf36b1b7) and r2c debate engine kernel (d7ba4fbbc). r2a read views exist on claude/p09-read-views-r2a at 213b32604 (readviews.py + test_readviews.py) but are NOT merged into the lane. Its commit message cites a Windows host pytest run, which is not evidence under NO-WINDOWS-TESTS-20261112. The planner knows of no Linux receipt for any lane test, so every lane test is UNRUN-PENDING-LINUX. Nothing ran on the router and nothing is merged to main; Phase 9 acceptance waits for Phase 5/6.\n\nCodex's codex/p9-ensemble (PR #31) is one docs commit ahead of main (14e012367), so its code is already in main. sync-wip/win-naji/codex/p9-ensemble 29ad9691 (2026-10-30) is preserved; main's later brain_wire/brain_invocation appear to supersede it, but that was not checked line by line.\n\nBuilt by phase plan item:\n- On main: B3 targets/scoring/weights/calibration, the B4 kernel (brain_ensemble.py, brain_records.py), the B8 owners (cycle.py, pack.py, prompts.py, routing.py, check.py, pool.py) and the bounded worker-identity data contracts (brain_work.py).\n- On the lane: B8 labels/scores and the B9 material/critiques/debate kernels.\n\nMeasured gaps:\n1. No AAL (AI Availability Level) and no ai_available producer exist anywhere. risk_codes.py:29 says 'the AAL factor has no producer yet'; HANDOFF 1548-1549; P5 plan HO9-05 assigns it to Phase 9. ARCHITECTURE.md:359 (AR-P-09) lists it as an exit metric (aal_scenarios_pass, invented_decisions = 0).\n2. Nothing writes CANDIDATE records. There is no CandidateRecord.of caller on main, the lane or Codex's branches, yet runtime.py:394-418 refuses every discussion call without one.\n3. No M§9 performance-by-regime/latency projection exists (AR-P-09 'ProvPerf recording').\n4. Decision labels and the debate-value measurement are blocked: DecisionRecord (brain_records.py:949-993) has no exchange-time receipt.\n\nAll-brains coverage:\n- FAMILY_OF (brain_catalog.py:143-157) covers Claude, Codex, Gemini/agy, Grok, Copilot, Kimi, Mistral and the local model. FORECASTER is every READY brain, local included.\n- The default discussion chains (brain_ensemble.py:721-728) name only agy, grok, codex and claude.\n- Running Llama beside Qwen in one cycle is blocked: request_id_of (brain_ids.py:221) has no model/worker discriminator, so two models of one provider collide on the request id. That needs the logical worker identity runtime, whose files are on Codex's open branch.\n- The 'first GOVERN cycle' in AR-P-09 depends on AI-authored limits, which RULES-PRECEDENCE voids; r3d proposes NOT_APPLICABLE for confirmation.\n\nThis round: four disjoint slices (AAL, candidate gate, M§9 performance view, Phase 9 evidence/component report). Every test they add is UNRUN-PENDING-LINUX.",
+  "done": [
+   "B8 OutcomeLabeller, DIRECTION labels only: src/trader/agent/brain/labels.py + tests/unit/brain/test_labels.py (branch claude/p09-outcome-labels-r1a b1e2d2491, merged into lane at 2e0167f2d)",
+   "B8 ScoreBook/WeightBook: src/trader/agent/brain/scores.py + tests/unit/brain/test_scores.py (claude/p09-score-weight-books-r1b 2e1348b51, merged at 0a83cd403)",
+   "B4 one voting unit per family in the quorum and the risk veto: src/trader_domain/brain_ensemble.py + tests/unit/brain/test_ensemble_units.py (claude/p09-family-voting-units-r1c 6ce5cc86b, merged at 20823ac0a)",
+   "B9 discussion material kernel (quoted peer answers, round visibility, median candidate plan, drift): src/trader/agent/brain/discussion.py + tests/unit/brain/test_discussion_material.py (claude/p09-discussion-material-r1d 60bb7ee84, merged at 4d99736c9)",
+   "B9 advisor critique fields round/peer_refs/critiques, append-only: brain_outputs.py + schema + tests/unit/brain/test_advisor_critiques.py (claude/p09-advisor-critiques-r2b 8f29f6272, merged at 3bf36b1b7)",
+   "B9 debate engine kernel (rounds, hops, cap/dedupe, deadlines, drift, DECISION record): src/trader/agent/brain/debate.py + tests/unit/brain/test_debate.py (claude/p09-debate-engine-r2c 46d0db0a6, merged at d7ba4fbbc)",
+   "B8 read views (status/scoreboard/calibration/log): src/trader/agent/brain/readviews.py + tests/unit/brain/test_readviews.py built on claude/p09-read-views-r2a 213b32604 but NOT merged into claude/p09-lane",
+   "Before the lane, on main: B3 targets/scoring/weights/calibration, B4 pool/routing/quorum/veto/records, B8 cycle/pack/prompts/routing/check/pool owners, and the logical worker identity data contracts (brain_work.py; board row 'Brain logical worker identity' says BOUNDED identity CLOSED)"
+  ],
+  "remaining": [
+   {
+    "task": "AAL (AI Availability Level: AI_FULL/AI_SINGLE/AI_LOCAL_ONLY/AI_NONE with recover hold and canary) and the ai_available operating fact it supplies, with the AAL outage scenario corpus (AR-P-09, GLOSSARY D-13/2.4/O-01, P5 HO9-05): slice r3a",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "CANDIDATE gate owner: POOL records to CANDIDATE/SKIP records with debate counters derived from the journal (B4 gate + B9 cap/dedupe); runtime.py:394-418 needs exactly one CANDIDATE per episode: slice r3b",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "M§9 provider performance projection (ProvPerf): per provider/model/role/horizon/regime and per symbol Brier/skill/n_eff, abstain and plan-side shares, latency and failures, INSUFFICIENT_DATA below the n_eff floor: slice r3c",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Phase 9 evidence report: exit-criteria map, mutation coverage map, OpenMausBot B4/B9 reference comparison, component dispositions: slice r3d",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Coordinator: review claude/p09-read-views-r2a 213b32604 and merge it into claude/p09-lane (new files only), then run its tests on the Linux legs (its commit cites a Windows run, which is not evidence)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Coordinator: Linux Docker focused legs for every lane test of rounds 1-3 (all UNRUN-PENDING-LINUX), at most Claude's 2 slots, none during a full gate",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B9 discussion engine owner over BrainRuntime: CANDIDATE -> open_episode/step -> submit BULL/BEAR/RISK/FINAL jobs -> receipts to RoleAnswers -> DECISION append; restart never reruns a call that already went out; refuses before any call while the SI6 discussion preparer is missing. Round 4, reusing r3b's counters",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "ensemble.mode SINGLE/MULTI/DISCUSSION (M§7; brain plan 5.4 key, default DISCUSSION already behaves as pool + debate): SINGLE = every role on one provider with diversity LOW, MULTI = pool and candidates without a discussion; touches brain_ensemble/debate/candidates, so after r3b",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B8 code baselines CLIMATOLOGY and NAIVE MOMENTUM (z1/z24 fitted walk-forward) scored the same way, as a read-only comparison (ScoreCell.provider is a closed ProviderId, so they are not journaled)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B8 integration replay test tests/integration/brain/test_cycle_replay.py (fake runners, ManualClock, expected PREDICTION and label counts), plus a weight-change > 0.05 notice detector kernel",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "brain.discussion read view (declared in brain_adminwire READ_VERBS, no projection yet) for the B11 discussion room: rounds, seats, hops, structured answers, outcome",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Decision outcome labels (DIRECTION from FINAL h1/h4, BARRIER of the ENTER plan, NO_TRADE as the hypothetical candidate plan)",
+    "state": "BLOCKED",
+    "blocked_by": "DecisionRecord (src/trader_domain/brain_records.py:949-993) records no exchange-time receipt of the FINAL answer (at_utc_ns only), and B3 target v1 needs P_ref at the exchange-time receipt. Adding the field edits brain_records.py, which codex/p5-native-contract-price also changes; a record-version decision by Root/Codex is needed."
+   },
+   {
+    "task": "B9 debate value measurement (FINAL Brier vs the pool on candidate cycles, LCB90 <= 0 at n_eff >= 300 -> code may only lower debate.max_per_day, user told)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs the dec_ labels above (blocked). Also lowering debate.max_per_day writes a key in src/trader/config/brain_keys.py, on codex/p5-native-contract-price, and the user notice is portal/Phase 17."
+   },
+   {
+    "task": "Wire the AAL ai_available fact into OperatingFacts (NativeOperatingReader / risk inputs, HO9-05 consumer)",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/sys/service/operating_reader.py and src/trader/risk/inputs.py are Root's Phase 5 composition and on open branches codex/p5-native-contract-price and codex/p5-store-health"
+   },
+   {
+    "task": "Composition wiring of the B8/B9 owners: labeller and score/weight books daily at 00:30 UTC, candidate gate, discussion engine, REST kline candle port, read views into the brain_adminwire listener",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/sys/service/brain*.py and src/trader_domain/brain_adminwire.py are Root's composition root and on codex/p5-native-contract-price"
+   },
+   {
+    "task": "Logical worker identity runtime consumers (v2 dispatch through wire/journal/runtime), including several same-provider workers such as Llama beside Qwen in one cycle",
+    "state": "BLOCKED",
+    "blocked_by": "brain_work.py, brain_records.py, brain_wire.py, journal.py and runtime.py are on codex/p5-native-contract-price (board row 'Brain logical worker identity': NEXT ordinary main input integration). request_id_of (brain_ids.py:221) has no model/worker discriminator."
+   },
+   {
+    "task": "Specialist hierarchy and audit acceptance (bounded worker DAG, closed judge questions, WATCH, dossier, decision-to-money audit trail, portal provider/account/worker tree), BR-REF-20261026-1..7",
+    "state": "BLOCKED",
+    "blocked_by": "Needs the worker identity runtime above, B17 (Phase 5 hookup: decision -> intent -> order -> fill linkage HO9-03) and the P17 portal"
+   },
+   {
+    "task": "malformed_ai_response operating fact producer",
+    "state": "BLOCKED",
+    "blocked_by": "Defined only once decisions reach intents (B17/HO9-03); the wiring is Root's operating reader (open branch)"
+   },
+   {
+    "task": "Default discussion seats (BULL/BEAR/RISK/FINAL chains) for Kimi, Copilot and Mistral beside agy/grok/codex/claude",
+    "state": "BLOCKED",
+    "blocked_by": "Decision: brain plan B4 fixes DEFAULT_CHAINS (brain_ensemble.py:721-728) to agy/grok/codex/claude. P8-CODEX-COPILOT-LLAMA-20261112 adds the providers to Phase 8 but records no routing default for advisor/FINAL seats (routing.<ROLE> is a HUMAN key)."
+   },
+   {
+    "task": "External components for Phase 9: TradingAgents and AI Hedge Fund (virattt) for B4/B8/B9, HKUDS AI-Trader for B4/B9 (COMPONENT-PHASE-EXIT-20261108)",
+    "state": "BLOCKED",
+    "blocked_by": "Pinned upstream source and licence/NOTICE review need a network download (lane rule 4); the HKUDS licence returned 404 (.cache/ROADMAP.md:778)"
+   },
+   {
+    "task": "Provider readiness for the full ensemble (Codex, Copilot, Gemini/agy, Grok, Kimi and the local model incl. Llama signed in, canaried and installed)",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 8 lane and user sign-ins/model choice (P8-CODEX-COPILOT-LLAMA-20261112: the Llama model file is proposed to the user before any download)"
+   },
+   {
+    "task": "Router/native B4/B8/B9 acceptance runs, integrated review, merge of the lane to main, release",
+    "state": "BLOCKED",
+    "blocked_by": "PARALLEL-PHASES-7-20-20261112: Phase 5/6 must be accepted first and the router test capacity stays with Root's 5/6 work"
+   }
+  ],
+  "slices": [
+   {
+    "title": "AAL: AI Availability Level kernel, journal owner and the ai_available fact (HO9-05)",
+    "goal": "Build the AI Availability Level of GLOSSARY D-13/2.4 and O-01..O-05 (AR-P-09 exit: aal_scenarios_pass = all, invented_decisions = 0). Today no producer exists anywhere (risk_codes.py:29; HANDOFF 1548-1549); risk_evaluate.py:1304 and settlement.py:320 read OperatingFacts.ai_available.\n\nPure L0 kernel in src/trader_domain/brain_availability.py:\n- Input: per-ProviderId readiness DATA (ready, ready_since_utc_ns, last canary OK utc_ns), the previous level and AalPolicy(recover_hold_s default 300 from docs/AI_AGENT.md:333, injected; no config read).\n- Output: AalView(level, ready_families, entries_allowed, management FULL|REDUCE_ONLY|GUARD_ONLY, as_of_utc_ns).\n- Levels: AI_FULL = at least 2 distinct external families READY. AI_SINGLE = exactly one external family. AI_LOCAL_ONLY = only the LOCAL family (ollama, whatever local model: Qwen or Llama). AI_NONE = none.\n- API_KEY_PROVIDERS never count. OK and OK_WARN are READY (brain_status CONNECTED).\n- A downgrade applies at once. A provider counts toward a rise only after it has been READY continuously for recover_hold_s AND a successful PROBE call was received after it turned READY (O-01).\n- ai_available(view) is True exactly for AI_SINGLE and AI_FULL. Any malformed or inconsistent input is a typed refusal, never True.\n\nOwner in src/trader/agent/brain/availability.py:\n- AvailabilityBook(journal, clock): BrainJournal custody with the lazy journal import used by labels.py/scores.py.\n- Replays the journal and derives readiness through the existing ProviderBook/AccountBook projections plus PROBE AiCallRecords. Consume these; never copy or edit providers_state.py/accounts.py.\n- Takes an optional 'routable' frozenset[ProviderId] filter for the runtime's current routes. Read-only, no append, no timer.\n- The module docstring states the hand-over contract for Root's operating reader (OperatingFacts.ai_available StrictBool|None and its as_of freshness). That wiring is not done here.\n\nTests: the aal_scenarios corpus:\n- every level;\n- each downgrade cause (QUOTA, SIGN_IN_NEEDED, ERROR, DISABLED, NOT_INSTALLED);\n- a rise refused before the hold and without a canary;\n- local-only with a Qwen model id and with a Llama model id;\n- two accounts of one provider = one family; API adapters ignored; input-order invariance;\n- every ProviderId and ProviderFamily enumerated, so no brain is left out (Claude, Codex, Gemini/agy, Grok, Copilot, Kimi, Mistral/vibe, local);\n- a cross-check that the debate kernel (debate.step with SeatStates from the same view) ends NO_DECISION AI_UNAVAILABLE under AI_NONE and AI_LOCAL_ONLY.\nEach control runs its subject on a concrete input and has a named mutant that turns it RED (lesson 81). Tests are UNRUN-PENDING-LINUX. Pre-gate base: d7ba4fbbc.",
+    "plan_reference": "docs/ARCHITECTURE.md:359 (AR-P-09: AAL, aal_scenarios_pass = all, invented_decisions = 0); docs/GLOSSARY.md:117 (D-13), :440-450 (O-01..O-05), :676-690 (AAL table); docs/AI_PROVIDERS.md:153, :393-398; docs/AI_AGENT.md:333 (ai.aal.recover_hold_s 300); .cache/p5-design/PLAN.md:1841 (HO9-05: the AAL itself is Phase 9); docs/HANDOFF.md:944, :1548-1549; master prompt M§5, M§54, M§55",
+    "branch_name": "claude/p09-ai-availability-r3a",
+    "owned_files": [
+     "src/trader_domain/brain_availability.py",
+     "src/trader/agent/brain/availability.py",
+     "tests/unit/brain/test_availability.py"
+    ],
+    "new_files": [
+     "src/trader_domain/brain_availability.py",
+     "src/trader/agent/brain/availability.py",
+     "tests/unit/brain/test_availability.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_availability.py"
+    ],
+    "contracts_to_read_first": [
+     "docs/GLOSSARY.md:117,440-450,676-690",
+     "docs/AI_PROVIDERS.md:130-160,393-398",
+     "docs/AI_AGENT.md:333",
+     "src/trader_domain/brain_catalog.py:42-91,143-163 (ProviderId, ProviderFamily, Role, LOCAL_ROLES, FAMILY_OF, API_KEY_PROVIDERS)",
+     "src/trader_domain/brain_records.py (lane) :241 CheckStatus, :270-296 ProviderBookState/DisabledReason, :685-760 AiCallRecord, :1283-1307 ProviderStateRecord, :1683-1760 JournalEntry/read_entry/verify_chain",
+     "src/trader_domain/brain_wire.py:271-283 (CallOutcome, CallPurpose), :457-500 (BrainCallResult)",
+     "src/trader/agent/brain/providers_state.py (ProviderBook projection; read only)",
+     "src/trader/agent/brain/accounts.py:406 (AccountBook.current; read only)",
+     "src/trader_domain/brain_status.py:52-142 (book_display, canary_display)",
+     "src/trader/agent/brain/runtime.py:1295-1352 (available, forecast_routes: what READY means for routing now)",
+     "src/trader_domain/risk_inputs.py:1352-1365 (OperatingFacts), src/trader_domain/risk_evaluate.py:1304, src/trader/risk/settlement.py:320",
+     "src/trader/agent/brain/debate.py:582-636 (step) and src/trader_domain/brain_ensemble.py:736-800 (SeatState, RoleRouting.eligible) on the lane",
+     "src/trader/agent/brain/labels.py on the lane (owner custody and lazy journal import pattern)"
+    ]
+   },
+   {
+    "title": "CANDIDATE gate owner: POOL to CANDIDATE/SKIP records with journal debate counters",
+    "goal": "Build the missing producer of CANDIDATE records between ForecastPool and the discussion. runtime.py:394-418 refuses every BULL/BEAR/RISK/FINAL call without exactly one durable CANDIDATE per episode, and no CandidateRecord.of caller exists on main, the lane or Codex's branches.\n\nPure kernel in src/trader/agent/brain/candidates.py, over journal entries for one finished v2 cycle:\n- Recompute every (symbol, horizon) PoolResult by reusing pool.py's own _cycle/_results read-only (never copy them, never edit pool.py). Bind each result to its journaled PoolRecord by pool_sha256; a missing or mismatched pool is a typed refusal. If reusing private pool.py functions is judged unsafe, STOP and report.\n- Take the dq verdict and session from the cycle's pack (EvidencePack.verdict/facts_of).\n- Derive DebateCounters from the journal:\n  - exchange time is the cycle's boundary_exch_ms;\n  - started_today = CANDIDATE verdicts of earlier cycles in the same UTC day, plus those admitted earlier in this cycle;\n  - last_side/last_start_ms = the symbol's latest CANDIDATE.\n- Call brain_ensemble.candidate_gate with an injected EnsemblePolicy (min_edge, debate_max_per_day, debate_dedupe_s; no config read).\n- Emit one CandidateRecord.of per pool in content order (START.symbols, which is sorted, then horizons ascending). After an admitted candidate, update the counters with debate.counters_after.\n\nOne episode per (cycle, symbol), because episode_id_of has no horizon:\n- a later horizon on the same side is DEDUPED by the gate itself;\n- one the gate would admit on the flipped side must not become a second CANDIDATE. Record it as SKIP with a new append-only SkipReason member in brain_ensemble.py (e.g. EPISODE_TAKEN), documented as a design decision for the reviewer.\n\nIdempotent replay: CANDIDATE records already in the journal for the cycle must equal the recomputation (else CANDIDATE_REPLAY_BINDING_REFUSED); only missing ones are appended. Owner CandidateBook(journal, clock, *, load_pack, policy) has BrainJournal custody and persist(cycle_id)/recover() like ForecastPool, with typed refusal codes and no timer.\n\nTests use real record constructors:\n- every SkipReason path;\n- cap and dedupe across cycles and UTC days; side flip admitted;\n- second horizon same side and flipped;\n- replay idempotence; refusal on a missing or foreign pool; input-order invariance;\n- a consumer proof that the runtime's candidate selection (runtime.py:394-418) finds exactly one CANDIDATE per admitted episode and none for SKIPs.\nEach control has a named mutant that turns it RED. Tests are UNRUN-PENDING-LINUX. Pre-gate base: d7ba4fbbc.",
+    "plan_reference": ".cache/brain-design/PLAN.md:770-813 (B4 candidate_gate, DiscussionState POOLED -> CANDIDATE), :1059-1067 (B9: on a CANDIDATE, debate.max_per_day 12, dedupe 3600 s unless the side flips), :113 (C6 gated debate), :483-497 (ensemble.candidate.min_edge, debate.* keys); src/trader/agent/brain/runtime.py:394-418 (DURABLE_CANDIDATE_REQUIRED)",
+    "branch_name": "claude/p09-candidate-gate-r3b",
+    "owned_files": [
+     "src/trader/agent/brain/candidates.py",
+     "tests/unit/brain/test_candidates.py",
+     "src/trader_domain/brain_ensemble.py"
+    ],
+    "new_files": [
+     "src/trader/agent/brain/candidates.py",
+     "tests/unit/brain/test_candidates.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_candidates.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/brain_ensemble.py (lane) :241-277 EnsemblePolicy, :613-716 SkipReason/DebateCounters/Candidate/Skip/pool_edge/candidate_gate",
+     "src/trader/agent/brain/debate.py (lane) :136-183 admission/counters_after, :185-247 Episode/open_episode",
+     "src/trader_domain/brain_records.py (lane) :250-255 GateVerdict, :446-483 CycleStartedRecordV2, :547 CycleFinishedRecord, :802-887 PoolRecord/CandidateRecord, :949-993 DecisionRecord",
+     "src/trader/agent/brain/pool.py:79-139 (_Cycle/_cycle), :390-414 (_results), :417-454 (_matches), :457-524 (ForecastPool)",
+     "src/trader/agent/brain/runtime.py:384-418 (CoreInvocationProducer._scope, the CANDIDATE consumer)",
+     "src/trader_domain/brain_pack.py:150-160 PackSession, :340-350 verdict, :416-425 SymbolFacts.session, :659-695 facts_of/verdict",
+     "src/trader_domain/brain_ids.py:181-204 (episode_id_of, decision_id_of)",
+     "src/trader/agent/brain/scores.py (lane; custody pattern recognising BrainJournal through sys.modules)"
+    ]
+   },
+   {
+    "title": "M§9 provider performance projection (ProvPerf) by regime, horizon, role and latency",
+    "goal": "Build the master-prompt M§9 performance view (AR-P-09 'ProvPerf recording') as a pure read kernel in src/trader/agent/brain/provperf.py.\n\nJoin: reuse ScoreBook's exact join (label -> PredictionRecord -> AiCallRecord -> original pack: scores.py _journal/_call_of/_scored/_rows). Add a public wrapper in scores.py only if needed, with no behaviour change and test_scores.py unchanged.\n\nReport per (provider, model, role, horizon, regime bucket v0 = brain_targets.regime_of(pack z24, vol_ratio)) and per symbol:\n- row, resolved, void and excluded counts;\n- 3-class Brier, log loss and paired skill vs climatology through brain_scoring (n_eff with HAC, lcb);\n- Wilson hit rate, display only;\n- ABSTAIN share and plan-side shares (NONE/LONG/SHORT): M§9's 'too conservative / overtrades' as counts, never a verdict word;\n- mean confidence_pct labelled as self-rated data adequacy, never a probability (C7, BR-REF-20261026-5);\n- call latency order statistics (integers) and failure counts by BrainReason from AiCallRecord.result.\n\nA 'strongest provider' per regime and horizon is named only when n_eff >= min_n_eff (injected; ensemble.weights.min_n_eff default 150) and the paired difference's lower bound is above 0. Otherwise the cell is INSUFFICIENT_DATA (M§9: never promote on a tiny sample).\n\nRules:\n- Exchange-time as_of_ms cut: labels with ready_ms > as_of are left out.\n- Output ordered by content; refusal on ambiguous joins exactly as ScoreBook refuses.\n- No journal write and no weight or routing change (routing AUTO is deferred by the plan to L9).\n\nTests use the real record builders and Fraction oracles. Controls each have a named mutant that turns them RED: naming a strongest provider below the floor, mixing regimes, counting a VOID as a miss, reading a label before ready_ms, and treating confidence as a probability. Tests are UNRUN-PENDING-LINUX. Pre-gate base: d7ba4fbbc.",
+    "plan_reference": "docs/spec/master-prompt.md:27-31 (M§8 task router learning, M§9 AI provider performance learning); docs/ARCHITECTURE.md:359 (AR-P-09 ProvPerf recording); .cache/brain-design/PLAN.md:707-769 (B3 scores, regime bucket v0 at :721), :1175 (B11 regime heatmap greyed while INSUFFICIENT_DATA), :497 (routing.mode AUTO later, L9), :1768 (BR-REF-20261026-5)",
+    "branch_name": "claude/p09-provider-performance-r3c",
+    "owned_files": [
+     "src/trader/agent/brain/provperf.py",
+     "tests/unit/brain/test_provperf.py",
+     "src/trader/agent/brain/scores.py"
+    ],
+    "new_files": [
+     "src/trader/agent/brain/provperf.py",
+     "tests/unit/brain/test_provperf.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_provperf.py",
+     "tests/unit/brain/test_scores.py"
+    ],
+    "contracts_to_read_first": [
+     "docs/spec/master-prompt.md:27-31",
+     "src/trader/agent/brain/scores.py (lane) :1-120 docstring and policy, :224-366 _journal/_Packs/_call_of/_scored/_rows",
+     "src/trader_domain/brain_scoring.py (ScoreKind :255, ScoredForecast :263, cell_score, skill_estimates, diebold_mariano, Wilson)",
+     "src/trader_domain/brain_targets.py:139-167 (LabelStatus, VoidReason), :242-255 (regime_of)",
+     "src/trader_domain/brain_pack.py:174 (RegimeBucket), :400-414 (SymbolStats z24/vol_ratio)",
+     "src/trader_domain/brain_records.py (lane) :1014-1100 PredictionRecord, OutcomeLabelRecord (~1140-1230), :685 AiCallRecord",
+     "src/trader_domain/brain_wire.py:457-480 (BrainCallResult latency_ms, reason)",
+     "src/trader_domain/brain_outputs.py (lane) :229 PlanSide, :582 ForecastPlan, :197 ForecastStatus",
+     "tests/unit/brain/score_builders.py and tests/unit/brain/test_scores.py on the lane (fixtures to reuse)"
+    ]
+   },
+   {
+    "title": "Phase 9 evidence report: exit map, mutation coverage and component dispositions",
+    "goal": "Write docs/evidence/phase-9/report.md, the honest Phase 9 acceptance map on lane head d7ba4fbbc. Status: OPEN, no acceptance or GREEN claim. Use the format of origin/claude/p08-lane:docs/evidence/phase-8/report.md.\n\nScope to cover:\n- master prompt phase 9 (M§3-M§11, M§16-M§17);\n- ARCHITECTURE AR-P-09 deliverables and metrics;\n- brain plan B4/B8/B9 behaviour, tests, mutations and acceptance lines;\n- BRAIN AMENDMENT 2026-10-26 BR-REF-1..7 acceptance additions;\n- the EXTERNAL-COMPONENTS / AGENT-ENGINE-REFERENCES / COMPONENT-PHASE-EXIT obligations allocated to phase 9.\n\nFor each item give: code path (file:line on main and the lane), branch/commit, test files, Linux test status and blocker. Every lane test is UNRUN-PENDING-LINUX unless a coordinator receipt exists; no Windows result is evidence (NO-WINDOWS-TESTS-20261112). List r3a-r3c as in flight this round.\n\nMutation coverage map: each mutation the plan assigns to B4/B8/B9 (PLAN.md section 8 list :1383-1396: M34, M38-M51, M54-M57, M59, plus the named extras such as 'pack includes the forming bar', 'peer text placed in the system text', 'critique round sees the pool before round 1') mapped to the test that names a mutant for it, or MISSING.\n\nComponent dispositions, proposed for review:\n- OpenMausBot B4/B9 against .cache/claude-85437152/openmausbot-20261107/ANALYSIS.md items 6-7 (pinned 5e3b9922, Apache-2.0 except enterprise/). Compare its loop guards, restart policy and clocks with debate.py's bounds (MAX_HOPS 2, fixed rounds, deadlines) and cycle.recover's no-replay. Compare its marker-imitation escaping with the existing injection corpus (tests/unit/brain/test_discussion_material.py INJECTIONS, which already imitates PEER_INSTRUCTION). State each finding and the open obligation on the future discussion engine: never rerun a call that already acted outward.\n- TradingAgents, AI Hedge Fund (virattt) and HKUDS AI-Trader: OPEN/BLOCKING, because pinned source and licence review need a network download, and HKUDS's licence returned 404.\n\nAlso record:\n- AR-P-09's 'first GOVERN cycle' against RULES-PRECEDENCE (AI-authored limits void), as a proposed NOT_APPLICABLE for Root/user confirmation;\n- the all-brains coverage facts: FAMILY_OF, FORECASTER = every READY brain, DEFAULT_CHAINS limited to agy/grok/codex/claude, and Llama beside Qwen in one cycle blocked by request_id_of.\n\nFacts with paths only. Do not copy readme-answers text, and do not edit docs/spec, HANDOFF or .cache. Docs only; no test runs.",
+    "plan_reference": ".cache/brain-design/PLAN.md:770-813 (B4), :1007-1095 (B8, B9), :1334-1396 (section 8 hardening and mutation list), :1750-1822 (BRAIN AMENDMENT 2026-10-26), :1832-1862 (EXTERNAL-COMPONENTS P6-9 phase-9 paragraph :1842, AGENT-ENGINE-REFERENCES :1844-1850, COMPONENT-PHASE-EXIT :1852-1862); docs/ARCHITECTURE.md:359; .cache/ROADMAP.md:728, :775-778",
+    "branch_name": "claude/p09-phase-evidence-r3d",
+    "owned_files": [
+     "docs/evidence/phase-9/report.md"
+    ],
+    "new_files": [
+     "docs/evidence/phase-9/report.md"
+    ],
+    "host_test_paths": [],
+    "contracts_to_read_first": [
+     ".cache/brain-design/PLAN.md:770-813,1007-1095,1334-1396,1750-1862",
+     "docs/ARCHITECTURE.md:355-362 (AR-P-05..AR-P-12 rows)",
+     "docs/spec/master-prompt.md:12-56,256",
+     "docs/spec/RULES-PRECEDENCE.md:1-20 (void AI-authored limits)",
+     ".cache/claude-85437152/openmausbot-20261107/ANALYSIS.md (items 6-7)",
+     ".cache/ROADMAP.md:728,775-778",
+     "docs/HANDOFF.md:2017-2020 (Phase 9 board rows), :944, :1548-1549",
+     "origin/claude/p08-lane:docs/evidence/phase-8/report.md (format)",
+     "lane tests: tests/unit/brain/test_labels.py, test_scores.py, test_ensemble_units.py, test_discussion_material.py, test_advisor_critiques.py, test_debate.py, plus main's test_ensemble*.py, test_targets.py, test_scoring*.py, test_cycle*.py, test_pool_runtime.py (mutant names)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

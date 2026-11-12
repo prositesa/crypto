@@ -637,5 +637,41 @@
    }
   ],
   "tests_rerun": "None. No test or probe was run on this Windows host (lesson 82, which the user restated in this run). The only command run was the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-4 --base 7913386ff371eb018b9f28b1f3a204da391a64b5 on HEAD 1129a614b881f614019edbc475a3b3f540e82492. Result: PREGATE GREEN (static), exit 0; 2 changed files; affected set [\"tests/architecture\", \"tests/unit/domain/test_lab_retune_gate.py\"]. The focused Linux leg is still to run."
+ },
+ "review:p15:r2:p15-retune-design-r2b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "cscv_blocks accepts S = 16, and tests/unit/domain/test_lab_retune_design.py (cscv_bounds, cscv_counts) pins 16 as the accepted upper bound. The real P12 PBO-CSCV kernel that will consume S refuses it. In origin/claude/p12-lane:src/trader_domain/lab_stats.py, pbo_cscv raises ValueError(\"CSCV has even blocks and bounded exhaustive combinations\") when comb(blocks, blocks // 2) > MAX_COMBINATIONS (10_000), and C(16, 8) = 12,870. For CPCV the module copies the P12 bounds on purpose, and its docstring says \"so a declared design is never one that kernel refuses for size\". It does not apply the same rule to CSCV, so a declared design with S = 16 is valid here and refused at study time. In the plan, 16 appears only in the erratum note about the paper's count (PLAN.md:1397). It is not a design value.",
+    "fix": "Add a size bound comb(S, S/2) <= 10_000, citing P12 lab_stats.MAX_COMBINATIONS. This makes S at most 14. Refuse S = 16 with a message that names C(16, 8) = 12870, which still pins the erratum value as the slice asks. Update the docstring decision and cscv_bounds: 14 is accepted, 16 is refused by the combination bound, and 18 is refused by the range. Add a mutant that removes or raises the bound."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "The stress_multiple domain, 1 < m <= 10, is wider than the real consumer of the same key. In origin/claude/p12-lane:src/trader_domain/cost_model.py, CostPolicy declares stress_multiple: Annotated[LearningRawDecimal, Field(ge=2)]. The P12 plan BT9 consumes `lab.slip.stress_multiple` 2.0 under its LE12 name (.cache/p12-design/PLAN.md:1006) and lists mutation M12-25 (stress multiple 1). This module accepts a design with Decimal(\"1.5\"), which the P12 cost kernel refuses. stress_bounds then pins 1.01 as a valid value. The sibling P15 gate branch (claude/p15-retune-gate-r2a, lab_retune_gate.py) uses yet another floor (>= 1), so this one key now has three different domains.",
+    "fix": "Align the lower bound with P12: m >= 2, inclusive (or name the P12 constant in the docstring). Change stress_bounds so that 2 and 2.0 are accepted and 1.99 and 1.01 are refused, and give the mutant `<` the same treatment at 2. If a floor below 2 is meant, record it as a decision with the P12/LE10 owner instead of accepting values silently."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "The P12 split-kernel bounds MAX_CPCV_GROUPS 64 and MAX_CPCV_SPLITS 10_000 (and MAX_COMBINATIONS once the CSCV fix lands) are literal copies of constants on an unmerged lane. They cannot be imported at this base, and no equality pin exists, so a later P12 change would silently break the module's claim that the kernel never refuses a declared design for size (lesson 10 pattern).",
+    "fix": "Record a follow-up on the lane board. Once lab_splits and lab_stats reach the lane base, add an equality test that pins these copies to lab_splits.MAX_GROUPS, lab_splits.MAX_FOLDS and lab_stats.MAX_COMBINATIONS, or import them directly."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "The stated reason for the interval check does not hold. check_design_consistency refuses only interval_days > window_days, \"so no trades between two re-tunes go unseen\". But retune_due makes a lineage with few trades wait for quiet_days (30), rounded up to the slot grid, so the real gap with the defaults is up to 35 days. Example: window_days 14 and interval 7 pass the check, yet trades from days 0-21 are never seen by any study. The check is vacuous for the plan design, because 365 is more than the largest allowed interval of 364.",
+    "fix": "Either compare the window with the actual maximum gap (quiet_days rounded up to a multiple of interval_days, or the larger of that and interval_days) or reword the docstring decision to say it checks the cadence only, without the coverage guarantee. Keep the bound/neighbour controls and their mutants."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_design.py",
+    "issue": "check_design_consistency type-checks only the policy classes, not their fields. RetuneGridPolicy has no __post_init__, so RetuneGridPolicy(max_params=4.0, max_candidates=Decimal(81)) passes, because 81 != Decimal(81) is False. A grid policy with radius=2 also passes, even though the design's 3**k rule (GRID_BRANCHING = len(GRID_OFFSETS)) is defined only for radius 1.",
+    "fix": "In the consistency check, require type(...) is int for grid_policy.max_params and grid_policy.max_candidates, and require grid_policy.radius == 1, with the exact refusal. Add a control and a mutant for each."
+   }
+  ],
+  "tests_rerun": "No test was run on this Windows host (lesson 82). The pre-gate is GREEN (static) on c8ae67771ec0e08880f7b74500217dd5ef6a1855 against base 7913386ff371eb018b9f28b1f3a204da391a64b5; its affected set is tests/architecture and tests/unit/domain/test_lab_retune_design.py. I also checked statically, by AST extraction, that all 52 mutant anchors (46 module, 6 text) occur exactly once in the module source and that every mutated text compiles. I traced each control by reading it and found that each kills its mutant through an AssertionError. The Linux focused legs are still UNRUN."
  }
 }

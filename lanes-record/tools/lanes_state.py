@@ -138,8 +138,10 @@ header = [
     f"P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `{state['primary_receiver_branch_on_origin']}`.",
     "",
     "This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How to read it and how to continue a "
-    "lane from its exact stopping point: README.md in this folder. Evidence level of every lane: Windows host pytest and "
-    "the pre-gate static part only; nothing merged to main, no Docker leg, no native run.",
+    "lane from its exact stopping point: README.md in this folder. Evidence level of every lane: the pre-gate static part "
+    "only. Any Windows host test run an agent made before the 18:10 UTC restart is UNQUALIFIED and never cited (AGENTS "
+    "lesson 82, readme-answers NO-WINDOWS-TESTS-20261112); since the restart lane tests are UNRUN-PENDING-LINUX. Nothing "
+    "merged to main, no Docker leg, no native run.",
 ]
 open(os.path.join(out_dir, "LANES_STATE.md"), "w", encoding="utf-8", newline="\n").write("\n".join(header + md) + "\n")
 print(hashlib.sha256(text.encode("utf-8")).hexdigest(), done, run_n, pushed, state["primary_receiver_branch_on_origin"])

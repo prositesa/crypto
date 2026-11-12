@@ -1,24 +1,34 @@
 """FN25 crash-loop evidence: the last starts of the Core and whether each run stopped cleanly.
 
 ``crashes.json`` lives in a persistent data directory and is written only through the atomic
-private-record writer. It holds the last ``MAX_CRASH_ENTRIES`` starts, oldest first, each
-``{boot_id, start_utc_ns, start_mono_ns, clean_stop}``. A start whose predecessor run did not stop
-cleanly is a crash; ``crashes_in_hour`` counts them within the last hour and feeds
-``ResumeFacts.crashes_in_hour`` (PLAN.md FN25: more than ``CRASH_LOOP_LIMIT`` crashes in one hour
-is ENGINE_FAULT, HUMAN-only).
+private-record writer. It holds the last ``MAX_CRASH_ENTRIES`` starts in append order, each
+``{boot_id, start_utc_ns, start_mono_ns, clean_stop}``, and ``truncated``: whether a start was
+ever dropped. A start whose predecessor run did not stop cleanly is a crash; ``crashes_in_hour``
+counts them within the last hour and feeds ``ResumeFacts.crashes_in_hour`` (PLAN.md FN25: more
+than ``CRASH_LOOP_LIMIT`` crashes in one hour is ENGINE_FAULT, HUMAN-only).
 
-Ordering: start UTC stamps strictly increase along the log, and within one boot so do the
-monotonic stamps. A log that breaks this, or a UTC stamp more than ``FUTURE_TOLERANCE_NS`` past
-the caller's ``now``, is refused with ``CrashLogError``. The caller treats that refusal as a
-blocked resume and never as zero crashes.
+Ordering. Append order is the log order. A boot id never returns once a later boot has started,
+and within one boot the start UTC and monotonic stamps strictly increase: a backward UTC step
+inside one boot is a clock jump and is refused with ``CrashLogError``, until the next boot or
+until real time passes the earlier stamp. UTC stamps of different boots are never compared, so
+one start stamped under a clock that ran ahead (bad RTC or NTP after a power cut) never refuses
+the starts of later boots: they are appended after it, and no acknowledged start is dropped for
+it. A start of a boot not yet in the log is therefore always accepted.
 
-When the log is full, the predecessor of its oldest entry was dropped and is unknown, so that
-entry counts as a crash when it falls in the hour: unknown evidence never lowers the count.
+Counting. The newest entry's boot is the current boot (the caller records its start before it
+counts). Its newest stamp more than ``FUTURE_TOLERANCE_NS`` past the caller's ``now`` is refused
+with ``CrashLogError``. A stamp of an older boot that lies ahead of ``now`` has an unknown true
+time and counts as within the hour, so a clock that ran ahead never lowers the count. Every
+refusal is a blocked resume for the caller, never zero crashes.
+
+Truncation. Past ``MAX_CRASH_ENTRIES`` the oldest start is dropped and ``truncated`` becomes true
+for good. The oldest start of a truncated log counts as a crash when it falls in the hour, since
+its predecessor is unknown; the first start of a log never truncated has no predecessor and is
+not a crash.
 
 Nothing here reads a clock or a setting: every stamp and ``now`` is supplied by the caller.
 """
 
-import re
 from pathlib import Path
 from typing import Annotated, Final
 
@@ -33,19 +43,16 @@ from trader.sys.power.private_record import (
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 
 CRASHES_JSON_NAME: Final = "crashes.json"
-CRASH_LOG_VERSION: Final = 1
+CRASH_LOG_VERSION: Final = 2
+"""Version 2 adds ``truncated`` and orders UTC stamps only within one boot."""
 MAX_CRASH_ENTRIES: Final = 64
 """Engineering bound: well above CRASH_LOOP_LIMIT + 1, so a crash loop is always visible."""
 MAX_CRASH_LOG_BYTES: Final = 16 * 1024
 """Engineering bound: one canonical entry is about 120 bytes, 64 entries about 8 KiB."""
 HOUR_NS: Final = 3600 * 1_000_000_000
 FUTURE_TOLERANCE_NS: Final = 5 * 1_000_000_000
-"""Engineering bound on a stamp ahead of ``now``; beyond it the log is refused, never zero."""
-CRASH_RECORD: Final = RecordSpec(
-    name=CRASHES_JSON_NAME,
-    temp_pattern=re.compile(r"\.crashes\.json\.[0-9]+\.[0-9]+"),
-    max_bytes=MAX_CRASH_LOG_BYTES,
-)
+"""Engineering bound on a current-boot stamp ahead of ``now``; beyond it the count is refused."""
+CRASH_RECORD: Final = RecordSpec(name=CRASHES_JSON_NAME, max_bytes=MAX_CRASH_LOG_BYTES)
 
 _Nat = Annotated[int, Field(strict=True, ge=0, le=2**63 - 1)]
 _MODEL: Final = ConfigDict(
@@ -74,18 +81,19 @@ class CrashEntry(BaseModel):
 
 
 class CrashLog(BaseModel):
-    """The last starts, oldest first, in strict start order."""
+    """The last starts in append order; whether an older start was ever dropped."""
 
     model_config = _MODEL
 
     v: int
+    truncated: bool
     entries: tuple[CrashEntry, ...] = Field(min_length=1, max_length=MAX_CRASH_ENTRIES)
 
     @field_validator("v", mode="before")
     @classmethod
     def _native_version(cls, value: object) -> object:
         if type(value) is not int or value != CRASH_LOG_VERSION:
-            raise ValueError("version must be native integer one")
+            raise ValueError("version must be native integer two")
         return value
 
     @field_validator("entries", mode="before")
@@ -96,10 +104,18 @@ class CrashLog(BaseModel):
 
     @model_validator(mode="after")
     def _ordered(self) -> "CrashLog":
+        if self.truncated and len(self.entries) != MAX_CRASH_ENTRIES:
+            raise ValueError("a truncated log holds exactly MAX_CRASH_ENTRIES starts")
+        ended: set[str] = set()
         for earlier, later in zip(self.entries, self.entries[1:], strict=False):
+            if later.boot_id != earlier.boot_id:
+                ended.add(earlier.boot_id)
+                if later.boot_id in ended:
+                    raise ValueError("a boot id never returns once a later boot has started")
+                continue
             if later.start_utc_ns <= earlier.start_utc_ns:
-                raise ValueError("start UTC stamps must strictly increase")
-            if later.boot_id == earlier.boot_id and later.start_mono_ns <= earlier.start_mono_ns:
+                raise ValueError("start UTC stamps of one boot must strictly increase")
+            if later.start_mono_ns <= earlier.start_mono_ns:
                 raise ValueError("start monotonic stamps of one boot must strictly increase")
         return self
 
@@ -130,14 +146,19 @@ def _log_or_none(log: object) -> CrashLog | None:
 def append_start(
     log: CrashLog | None, *, boot_id: str, start_utc_ns: int, start_mono_ns: int
 ) -> CrashLog:
-    """The log with one more start; the oldest start is dropped past ``MAX_CRASH_ENTRIES``."""
+    """The log with one more start; past ``MAX_CRASH_ENTRIES`` the oldest is dropped for good."""
     current = _log_or_none(log)
     entry = CrashEntry(
         boot_id=boot_id, start_utc_ns=start_utc_ns, start_mono_ns=start_mono_ns, clean_stop=False
     )
-    kept = () if current is None else current.entries[-(MAX_CRASH_ENTRIES - 1) :]
+    if current is None:
+        kept: tuple[CrashEntry, ...] = ()
+        dropped = False
+    else:
+        dropped = len(current.entries) == MAX_CRASH_ENTRIES
+        kept = current.entries[1:] if dropped else current.entries
     try:
-        return CrashLog(v=CRASH_LOG_VERSION, entries=(*kept, entry))
+        return CrashLog(v=CRASH_LOG_VERSION, truncated=dropped, entries=(*kept, entry))
     except ValidationError as error:
         raise CrashLogError("the new start breaks the log order") from error
 
@@ -154,13 +175,17 @@ def mark_clean_stop(log: CrashLog | None, *, boot_id: str) -> CrashLog:
     if newest.clean_stop:
         raise CrashLogError("the newest start already stopped cleanly")
     stopped = newest.model_copy(update={"clean_stop": True})
-    return CrashLog(v=CRASH_LOG_VERSION, entries=(*current.entries[:-1], stopped))
+    return CrashLog(
+        v=CRASH_LOG_VERSION, truncated=current.truncated, entries=(*current.entries[:-1], stopped)
+    )
 
 
 def crashes_in_hour(log: CrashLog | None, now_utc_ns: int) -> int:
     """Starts within 3600 s of ``now`` whose predecessor run did not stop cleanly.
 
-    Raises ``CrashLogError`` for a stamp beyond the future tolerance; never returns zero for it.
+    Call it after the current start is recorded: the newest entry's boot is the current boot.
+    Raises ``CrashLogError`` when that boot's newest stamp lies beyond the future tolerance;
+    never returns zero for it. A stamp of an older boot ahead of ``now`` counts as in the hour.
     """
     current = _log_or_none(log)
     if type(now_utc_ns) is not int or now_utc_ns < 0:
@@ -174,10 +199,7 @@ def crashes_in_hour(log: CrashLog | None, now_utc_ns: int) -> int:
     for index, entry in enumerate(entries):
         if now_utc_ns - entry.start_utc_ns > HOUR_NS:
             continue
-        if index == 0:
-            crashed = len(entries) == MAX_CRASH_ENTRIES
-        else:
-            crashed = not entries[index - 1].clean_stop
+        crashed = current.truncated if index == 0 else not entries[index - 1].clean_stop
         count += crashed
     return count
 

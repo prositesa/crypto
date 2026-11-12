@@ -1,11 +1,13 @@
 """The generic private-record writer and reader: atomic, fsynced, refusing, and kill -9 safe.
 
 Each control runs the real subject on a concrete input, and each named mutant of the subject
-(built from its own source text) turns its control RED. The spec and the mutant-construction
-tests run on any host; everything that needs POSIX directory descriptors, sessions and SIGKILL
-is Linux only. The kill loop follows tests/unit/sys/power/test_alive_kill.py: a child in its own
-session parks at one chosen call of the writer, the parent kills the whole session there, and
-the reader must then return a whole record not older than the last acknowledged write.
+(built from its own source text, every replacement applied exactly once, and built before the
+block that expects its RED) turns its control RED. The spec, its derived temporary names and the
+mutant-construction tests run on any host; everything that needs POSIX directory descriptors,
+sessions and SIGKILL is Linux only. The kill loop follows tests/unit/sys/power/test_alive_kill.py:
+a child in its own session parks at one chosen call of the writer, the parent kills the whole
+session there, and the reader must then return a whole record not older than the last
+acknowledged write.
 """
 
 import contextlib
@@ -42,9 +44,32 @@ linux_only = pytest.mark.skipif(
 
 NAME = "probe.json"
 TEMP = re.compile(r"\.probe\.json\.[0-9]+\.[0-9]+")
+"""The test's own oracle of the temporary names, written out independently of the subject."""
 MAX_BYTES = 64
-SPEC = RecordSpec(name=NAME, temp_pattern=TEMP, max_bytes=MAX_BYTES)
+SPEC = RecordSpec(name=NAME, max_bytes=MAX_BYTES)
 RECORD = re.compile(rb"n=[0-9]{20}")
+OTHER_RECORD = "crashes.json"
+OTHER_FILES = {
+    "alive.json": b"another record",
+    ".alive.json.1.1": b"another record's live temporary file",
+    "crashes.json.1": b"a name that is no temporary name of any record",
+}
+"""What a writer of crashes.json finds beside it and must leave untouched."""
+NOT_CRASHES_TEMP = (
+    "crashes.json",
+    "alive.json",
+    ".alive.json.1.1",
+    "crashes.json.1",
+    ".crashes.json",
+    ".crashes.json.1",
+    ".crashes.json.1.2.3",
+    ".crashesxjson.1.2",
+    "x.crashes.json.1.2",
+    ".crashes.json.1.",
+    ".crashes.json..1",
+    ".crashes.json." + chr(0x0661) + ".2",  # an Arabic-Indic digit is not [0-9]
+    ".crashes.json.1.2\n",
+)
 
 # Each mutant is the subject's own source with exact text replaced; every old text must occur
 # exactly once, so a refactoring that moves a guard fails here instead of emptying a mutant.
@@ -66,9 +91,52 @@ MUTANT_WRITER_IN_PLACE = (
     ("            os.replace(name, target, src_dir_fd=fd, dst_dir_fd=fd)\n", ""),
     ("                    os.unlink(name, dir_fd=fd)\n", "                    pass\n"),
 )
+MUTANT_TEMP_PATTERN_ANY_RECORD = (
+    (
+        '        return re.compile(re.escape(f".{self.name}.") + "[0-9]+[.][0-9]+")\n',
+        '        return re.compile("[.]?[a-z0-9_.-]+[.][0-9]+(?:[.][0-9]+)?")\n',
+    ),
+)
+"""The derived pattern widened to the temporary names of every record and more."""
+MUTANT_WRITER_SKIPS_PARENT_RECHECK = (
+    (
+        "            os.fsync(opened)\n            self._parent()\n",
+        "            os.fsync(opened)\n",
+    ),
+)
+MUTANT_WRITER_SKIPS_TARGET_RECHECK = (
+    (
+        "            self._parent()\n            self._target(fd)\n",
+        "            self._parent()\n",
+    ),
+)
+MUTANT_WRITER_SKIPS_TEMP_RECHECK = (("            self._own_temp(fd, name, written)\n", ""),)
+MUTANT_DIRECTORY_FSYNC_RETRIED = (
+    (
+        "            os.fsync(fd)\n",
+        (
+            "            try:\n"
+            "                os.fsync(fd)\n"
+            "            except OSError:\n"
+            "                os.fsync(fd)\n"
+        ),
+    ),
+)
+MUTANT_PREVIOUS_AFTER_DIRECTORY_FSYNC = (
+    (
+        "            self._previous = _identity(written)\n            os.fsync(fd)\n",
+        "            os.fsync(fd)\n            self._previous = _identity(written)\n",
+    ),
+)
 MUTANTS = {
     "reader_none_on_any_error": MUTANT_READER_NONE_ON_ANY_ERROR,
     "writer_in_place": MUTANT_WRITER_IN_PLACE,
+    "temp_pattern_any_record": MUTANT_TEMP_PATTERN_ANY_RECORD,
+    "writer_skips_parent_recheck": MUTANT_WRITER_SKIPS_PARENT_RECHECK,
+    "writer_skips_target_recheck": MUTANT_WRITER_SKIPS_TARGET_RECHECK,
+    "writer_skips_temp_recheck": MUTANT_WRITER_SKIPS_TEMP_RECHECK,
+    "directory_fsync_retried": MUTANT_DIRECTORY_FSYNC_RETRIED,
+    "previous_after_directory_fsync": MUTANT_PREVIOUS_AFTER_DIRECTORY_FSYNC,
 }
 
 
@@ -116,7 +184,7 @@ def _data(tmp_path: Path) -> Path:
 
 
 def _spec(module: ModuleType) -> RecordSpec:
-    spec: RecordSpec = module.RecordSpec(name=NAME, temp_pattern=TEMP, max_bytes=MAX_BYTES)
+    spec: RecordSpec = module.RecordSpec(name=NAME, max_bytes=MAX_BYTES)
     return spec
 
 
@@ -133,30 +201,57 @@ def _plant(path: Path, data: bytes, mode: int = 0o600) -> None:
     path.chmod(mode)
 
 
-# --- the spec (any host) ------------------------------------------------------------------------
+@contextlib.contextmanager
+def swap_after_file_fsync(
+    monkeypatch: pytest.MonkeyPatch, swap: Callable[[], None]
+) -> Iterator[list[int]]:
+    """Run ``swap`` once, after the writer's file fsync returned and before its ``os.replace``."""
+    real_fsync = os.fsync
+    calls: list[int] = []
+
+    def sync_then_swap(descriptor: int) -> None:
+        real_fsync(descriptor)
+        calls.append(descriptor)
+        if len(calls) == 1:
+            swap()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "fsync", sync_then_swap)
+        yield calls
 
 
-def test_the_spec_binds_a_plain_name_its_temporary_names_and_a_size_bound() -> None:
+# --- the spec and its derived temporary names (any host) ----------------------------------------
+
+
+def test_the_spec_binds_a_plain_name_and_a_size_bound_and_derives_its_temporary_names() -> None:
     assert temp_name(NAME, 12, 3) == ".probe.json.12.3"
     assert TEMP.fullmatch(temp_name(NAME, 12, 3)) is not None
+    assert SPEC.temp_pattern.pattern == re.escape(".probe.json.") + "[0-9]+[.][0-9]+"
     assert SPEC.max_bytes == MAX_BYTES
     for name in ("Probe.json", "a/b", "", ".probe", "x" * 65, 7):
         with pytest.raises(ValueError, match="plain lowercase file name"):
-            RecordSpec(name=name, temp_pattern=TEMP, max_bytes=MAX_BYTES)  # type: ignore[arg-type]
-    for pattern in (re.compile(r".*"), re.compile(r"\.other\.[0-9]+\.[0-9]+")):
-        with pytest.raises(ValueError, match="temp_pattern"):
-            RecordSpec(name=NAME, temp_pattern=pattern, max_bytes=MAX_BYTES)
-    with pytest.raises(TypeError, match="compiled pattern"):
-        RecordSpec(name=NAME, temp_pattern=TEMP.pattern, max_bytes=MAX_BYTES)  # type: ignore[arg-type]
+            RecordSpec(name=name, max_bytes=MAX_BYTES)  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="temp_pattern"):
+        RecordSpec(name=NAME, temp_pattern=TEMP, max_bytes=MAX_BYTES)  # type: ignore[call-arg]
     for size in (0, -1, 1024 * 1024 + 1, True, 1.0):
         with pytest.raises(ValueError, match="max_bytes"):
-            RecordSpec(name=NAME, temp_pattern=TEMP, max_bytes=size)  # type: ignore[arg-type]
-    assert RecordSpec(name=NAME, temp_pattern=TEMP, max_bytes=1024 * 1024).max_bytes == 1 << 20
+            RecordSpec(name=NAME, max_bytes=size)  # type: ignore[arg-type]
+    assert RecordSpec(name=NAME, max_bytes=1024 * 1024).max_bytes == 1 << 20
+
+
+def test_the_temporary_names_of_distinct_records_never_meet() -> None:
+    records = ("alive.json", "crashes.json", "probe.json", "a", "a.1", "a.1.2", "crashes.json.1")
+    for owner in records:
+        pattern = RecordSpec(name=owner, max_bytes=MAX_BYTES).temp_pattern
+        for other in records:
+            assert pattern.fullmatch(other) is None, (owner, other)
+            matched = pattern.fullmatch(temp_name(other, 7, 9)) is not None
+            assert matched == (other == owner), (owner, other)
 
 
 def test_reader_and_writer_refuse_a_spec_that_is_not_a_native_spec(tmp_path: Path) -> None:
     with pytest.raises(TypeError, match="native RecordSpec"):
-        read_private_record(tmp_path, (NAME, TEMP, MAX_BYTES), owner_uid=0)  # type: ignore[arg-type]
+        read_private_record(tmp_path, (NAME, MAX_BYTES), owner_uid=0)  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="native RecordSpec"):
         PrivateRecordWriter(tmp_path, None)  # type: ignore[arg-type]
 
@@ -169,6 +264,25 @@ def test_every_mutant_changes_the_subject_once_and_still_loads(
     assert source != mutated_source(())
     module = mutant(name)
     assert _spec(module).name == NAME
+
+
+def _control_temp_names_are_exactly_the_records_own(module: ModuleType) -> None:
+    pattern = module.RecordSpec(name=OTHER_RECORD, max_bytes=MAX_BYTES).temp_pattern
+    assert pattern.fullmatch(module.temp_name(OTHER_RECORD, 12, 3)) is not None
+    for other in NOT_CRASHES_TEMP:
+        assert pattern.fullmatch(other) is None, f"the crashes.json temp pattern matches {other!r}"
+
+
+def test_the_temporary_pattern_matches_only_the_records_own_temporary_names() -> None:
+    _control_temp_names_are_exactly_the_records_own(private_record)
+
+
+def test_mutant_deriving_a_broader_temporary_pattern_turns_the_name_control_red(
+    mutant: Callable[[str], ModuleType],
+) -> None:
+    module = mutant("temp_pattern_any_record")
+    with pytest.raises(AssertionError, match=re.escape("matches '.alive.json.1.1'")):
+        _control_temp_names_are_exactly_the_records_own(module)
 
 
 # --- controls: each takes the subject module, so a mutant can be put in its place ---------------
@@ -231,7 +345,136 @@ def _control_failed_file_fsync_keeps_the_previous_record(
     writer.close()
 
 
-# --- the controls on the real subject (Linux) ---------------------------------------------------
+def _control_failed_directory_fsync_installs_the_new_record(
+    module: ModuleType, directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The documented outcome: raised, not retried, the NEW record installed and tracked."""
+    writer = module.PrivateRecordWriter(directory, _spec(module))
+    try:
+        writer.write(payload(60))
+        real_fsync = os.fsync
+        calls: list[int] = []
+
+        def refuse_second(descriptor: int) -> None:
+            calls.append(descriptor)
+            if len(calls) == 2:
+                raise OSError(errno.EIO, "injected directory fsync failure")
+            real_fsync(descriptor)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "fsync", refuse_second)
+            with pytest.raises(OSError, match="injected directory fsync failure"):
+                writer.write(payload(61))
+        assert len(calls) == 2, "the directory fsync was retried"
+        assert names(directory) == [NAME], "the failed write left a temporary file"
+        stored = module.read_private_record(directory, _spec(module), owner_uid=os.geteuid())
+        assert stored == payload(61), "the new record is not the installed one"
+        writer.write(payload(62))
+        assert writer.read() == payload(62)
+    finally:
+        writer.close()
+
+
+def _control_stale_removal_spares_other_records(module: ModuleType, directory: Path) -> None:
+    for other, data in OTHER_FILES.items():
+        _plant(directory / other, data)
+    _plant(directory / f".{OTHER_RECORD}.7.8", b"n=")
+    writer = module.PrivateRecordWriter(
+        directory, module.RecordSpec(name=OTHER_RECORD, max_bytes=MAX_BYTES)
+    )
+    try:
+        writer.write(payload(1))
+    finally:
+        writer.close()
+    left = names(directory)
+    assert left == sorted([*OTHER_FILES, OTHER_RECORD]), f"the writer left {left}"
+    for other, data in OTHER_FILES.items():
+        assert (directory / other).read_bytes() == data, other
+    assert (directory / OTHER_RECORD).read_bytes() == payload(1)
+
+
+def _control_directory_swapped_before_replace(
+    module: ModuleType, directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    moved = directory.with_name("moved")
+
+    def swap() -> None:
+        directory.rename(moved)
+        directory.mkdir(mode=0o700)
+
+    writer = module.PrivateRecordWriter(directory, _spec(module))
+    try:
+        writer.write(payload(20))
+        with (
+            swap_after_file_fsync(monkeypatch, swap) as calls,
+            pytest.raises(
+                module.PrivateRecordError, match=r"\Arecord directory identity changed\Z"
+            ),
+        ):
+            writer.write(payload(21))
+        assert len(calls) == 1, "the refused write reached the directory fsync"
+    finally:
+        writer.close()
+    assert names(directory) == [], "a record was installed in the new directory"
+    assert names(moved) == [NAME], "the refused write left a temporary file"
+    assert (moved / NAME).read_bytes() == payload(20), "the refused write replaced the record"
+
+
+def _control_target_swapped_before_replace(
+    module: ModuleType, directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def swap() -> None:
+        _plant(directory / "planted", payload(99))
+        (directory / "planted").replace(directory / NAME)
+
+    writer = module.PrivateRecordWriter(directory, _spec(module))
+    try:
+        writer.write(payload(40))
+        with (
+            swap_after_file_fsync(monkeypatch, swap) as calls,
+            pytest.raises(module.PrivateRecordError, match=r"\Arecord identity changed\Z"),
+        ):
+            writer.write(payload(41))
+        assert len(calls) == 1, "the refused write reached the directory fsync"
+    finally:
+        writer.close()
+    assert names(directory) == [NAME], "the refused write left a temporary file"
+    assert (directory / NAME).read_bytes() == payload(99), "the swapped record was overwritten"
+
+
+def _control_temp_swapped_before_replace(
+    module: ModuleType, directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    swapped: list[str] = []
+
+    def swap() -> None:
+        (temp,) = (name for name in names(directory) if TEMP.fullmatch(name) is not None)
+        _plant(directory / "planted", payload(98))
+        (directory / "planted").replace(directory / temp)
+        swapped.append(temp)
+
+    writer = module.PrivateRecordWriter(directory, _spec(module))
+    try:
+        writer.write(payload(50))
+        with (
+            swap_after_file_fsync(monkeypatch, swap) as calls,
+            pytest.raises(
+                module.PrivateRecordError, match=r"\Arecord temporary file identity changed\Z"
+            ),
+        ):
+            writer.write(payload(51))
+        assert len(calls) == 1, "the refused write reached the directory fsync"
+    finally:
+        writer.close()
+    assert len(swapped) == 1
+    assert names(directory) == sorted([*swapped, NAME])
+    assert (directory / NAME).read_bytes() == payload(50), (
+        "the swapped temporary file was installed"
+    )
+    assert (directory / swapped[0]).read_bytes() == payload(98), "a file not its own was unlinked"
+
+
+# --- the controls on the real subject and their mutants (Linux) ---------------------------------
 
 
 @linux_only
@@ -259,8 +502,10 @@ def test_the_reader_refuses_a_symlink_without_reading_its_target(tmp_path: Path)
 def test_mutant_none_on_any_error_turns_the_symlink_control_red(
     tmp_path: Path, mutant: Callable[[str], ModuleType]
 ) -> None:
+    module = mutant("reader_none_on_any_error")
+    directory = _data(tmp_path)
     with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
-        _control_symlink(mutant("reader_none_on_any_error"), _data(tmp_path))
+        _control_symlink(module, directory)
 
 
 @linux_only
@@ -329,10 +574,90 @@ def test_a_failed_file_fsync_is_not_retried_and_keeps_the_previous_record(
 def test_mutant_in_place_writer_turns_the_failed_fsync_control_red(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutant: Callable[[str], ModuleType]
 ) -> None:
+    module = mutant("writer_in_place")
+    directory = _data(tmp_path)
     with pytest.raises(AssertionError, match="the failed write replaced the record"):
-        _control_failed_file_fsync_keeps_the_previous_record(
-            mutant("writer_in_place"), _data(tmp_path), monkeypatch
-        )
+        _control_failed_file_fsync_keeps_the_previous_record(module, directory, monkeypatch)
+
+
+@linux_only
+def test_a_failed_directory_fsync_raises_unretried_with_the_new_record_installed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _control_failed_directory_fsync_installs_the_new_record(
+        private_record, _data(tmp_path), monkeypatch
+    )
+
+
+@linux_only
+def test_mutant_retrying_the_directory_fsync_turns_its_control_red(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutant: Callable[[str], ModuleType]
+) -> None:
+    module = mutant("directory_fsync_retried")
+    directory = _data(tmp_path)
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        _control_failed_directory_fsync_installs_the_new_record(module, directory, monkeypatch)
+
+
+@linux_only
+def test_mutant_tracking_the_new_record_only_after_the_directory_fsync_turns_its_control_red(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutant: Callable[[str], ModuleType]
+) -> None:
+    module = mutant("previous_after_directory_fsync")
+    directory = _data(tmp_path)
+    with pytest.raises(module.PrivateRecordError, match=r"\Arecord identity changed\Z"):
+        _control_failed_directory_fsync_installs_the_new_record(module, directory, monkeypatch)
+
+
+@linux_only
+def test_the_writer_refuses_a_directory_swapped_between_fsync_and_replace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _control_directory_swapped_before_replace(private_record, _data(tmp_path), monkeypatch)
+
+
+@linux_only
+def test_mutant_without_the_directory_recheck_turns_its_control_red(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutant: Callable[[str], ModuleType]
+) -> None:
+    module = mutant("writer_skips_parent_recheck")
+    directory = _data(tmp_path)
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        _control_directory_swapped_before_replace(module, directory, monkeypatch)
+
+
+@linux_only
+def test_the_writer_refuses_a_record_swapped_between_fsync_and_replace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _control_target_swapped_before_replace(private_record, _data(tmp_path), monkeypatch)
+
+
+@linux_only
+def test_mutant_without_the_record_recheck_turns_its_control_red(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutant: Callable[[str], ModuleType]
+) -> None:
+    module = mutant("writer_skips_target_recheck")
+    directory = _data(tmp_path)
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        _control_target_swapped_before_replace(module, directory, monkeypatch)
+
+
+@linux_only
+def test_the_writer_refuses_a_temporary_file_swapped_between_fsync_and_replace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _control_temp_swapped_before_replace(private_record, _data(tmp_path), monkeypatch)
+
+
+@linux_only
+def test_mutant_without_the_temporary_file_recheck_turns_its_control_red(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutant: Callable[[str], ModuleType]
+) -> None:
+    module = mutant("writer_skips_temp_recheck")
+    directory = _data(tmp_path)
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        _control_temp_swapped_before_replace(module, directory, monkeypatch)
 
 
 @linux_only
@@ -373,6 +698,23 @@ def test_a_fresh_writer_removes_only_its_own_leftover_temporary_files(tmp_path: 
         PrivateRecordWriter(directory, SPEC)
 
 
+@linux_only
+def test_a_fresh_writer_spares_every_other_record_and_its_temporary_files(tmp_path: Path) -> None:
+    _control_stale_removal_spares_other_records(private_record, _data(tmp_path))
+
+
+@linux_only
+def test_mutant_deriving_a_broader_temporary_pattern_turns_the_directory_control_red(
+    tmp_path: Path, mutant: Callable[[str], ModuleType]
+) -> None:
+    module = mutant("temp_pattern_any_record")
+    directory = _data(tmp_path)
+    with pytest.raises(
+        AssertionError, match=re.escape("the writer left ['alive.json', 'crashes.json']")
+    ):
+        _control_stale_removal_spares_other_records(module, directory)
+
+
 # --- kill -9 at every writer call (Linux) -------------------------------------------------------
 
 WRITES = 4
@@ -388,7 +730,6 @@ BOOT = "123e4567-e89b-12d3-a456-426614174000"
 CHILD = r"""
 import importlib.util
 import os
-import re
 import signal
 import sys
 from pathlib import Path
@@ -443,11 +784,7 @@ class CountedOs:
 counted = CountedOs()
 private_record.os = counted
 if kind == "raw":
-    record_spec = private_record.RecordSpec(
-        name="probe.json",
-        temp_pattern=re.compile(r"\.probe\.json\.[0-9]+\.[0-9]+"),
-        max_bytes=64,
-    )
+    record_spec = private_record.RecordSpec(name="probe.json", max_bytes=64)
     writer = private_record.PrivateRecordWriter(directory, record_spec)
 
     def one(stamp):

@@ -7,6 +7,12 @@ real module source with exact text replacements, imported from a temporary file.
 mutants are "the AAD without the last-flag" and "the nonce reused" (a recording AEAD refuses a
 nonce it has already been given). Two independent guards against reordering (the index in the
 nonce and in the AAD) are mutated together (lesson 46).
+
+The key scheme is P17 AMENDMENT 3 FN32 (si-design C18, verb backup.public_key): the file is sealed
+to sbox's X25519 public key and carries the sealing side's 32-byte ephemeral public key right
+after the 64-byte header. Most controls bind a fixed AESGCM key so that the framing alone (the
+prefix in every AAD) is what refuses a changed ephemeral key; one control runs the documented
+X25519 + HKDF-SHA256 derivation end to end with fixed, public test keys.
 """
 
 import ast
@@ -21,7 +27,10 @@ from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from tests.conftest import PROJECT_ROOT
 from trader_domain import backup_container
@@ -32,12 +41,20 @@ _OTHER_KEY = bytes(range(1, 33))
 _KEY_ID = b"K" * 16
 _OTHER_KEY_ID = b"Q" * 16
 _SALT = b"S" * 16
+_EPHEMERAL = bytes(range(100, 132))
+_OTHER_EPHEMERAL = bytes(range(140, 172))
+_RECIPIENT_PRIVATE = bytes(range(64, 96))
+_WRONG_RECIPIENT_PRIVATE = bytes(range(96, 128))
+_EPHEMERAL_PRIVATE = bytes(range(128, 160))
+_OTHER_EPHEMERAL_PRIVATE = bytes(range(160, 192))
+_HKDF_INFO = b"trader-backup-v1"
 _CREATED = 1_700_000_000_000
 _RELEASE = (0, 3, 1)
 _CHUNK = 8
 _TAG = 16
 _STRIDE = _CHUNK + _TAG
 _HEADER = 64
+_PREFIX = _HEADER + 32
 _MIB4 = 4 * 1024 * 1024
 _MARKER = b"payload-marker-must-never-leak"
 
@@ -110,7 +127,7 @@ def _payload(size: int) -> bytes:
 
 
 def _seal(m: ModuleType, payload: bytes) -> bytes:
-    blob = m.seal_container(payload, _header(m), AESGCM(_KEY))
+    blob = m.seal_container(payload, _header(m), AESGCM(_KEY), ephemeral_public_key=_EPHEMERAL)
     assert type(blob) is bytes
     return blob
 
@@ -136,8 +153,27 @@ def _refuse(m: ModuleType, blob: object, *, key: bytes = _KEY, key_id: object = 
 
 
 def _record(blob: bytes, index: int) -> bytes:
-    start = _HEADER + index * _STRIDE
+    start = _PREFIX + index * _STRIDE
     return blob[start : start + _STRIDE]
+
+
+def _file_key(shared_secret: bytes, salt: bytes) -> bytes:
+    """The documented derivation: HKDF-SHA256 over the X25519 shared secret with the salt."""
+    return HKDF(algorithm=hashes.SHA256(), length=32, salt=salt, info=_HKDF_INFO).derive(
+        shared_secret
+    )
+
+
+def _x25519_public(private: bytes) -> bytes:
+    return X25519PrivateKey.from_private_bytes(private).public_key().public_bytes_raw()
+
+
+def _recipient_aead(m: ModuleType, blob: bytes, private: bytes) -> AESGCM:
+    """What the private-key holder does: read the prefix, derive the file key, bind an AEAD."""
+    header, ephemeral_public_key = m.read_prefix(blob)
+    peer = X25519PublicKey.from_public_bytes(ephemeral_public_key)
+    shared_secret = X25519PrivateKey.from_private_bytes(private).exchange(peer)
+    return AESGCM(_file_key(shared_secret, header.salt))
 
 
 # --- controls ---------------------------------------------------------------------------------
@@ -148,29 +184,29 @@ def round_trip_at_chunk_edges(m: ModuleType) -> None:
         payload = _payload(size)
         blob = _seal(m, payload)
         records = max(1, -(-size // _CHUNK))
-        assert len(blob) == _HEADER + size + records * _TAG
+        assert len(blob) == _PREFIX + size + records * _TAG
         assert _open(m, blob) == payload
 
 
 def boundary_truncation_and_missing_last_refused(m: ModuleType) -> None:
     blob = _seal(m, _payload(3 * _CHUNK + 2))
-    assert _refuse(m, blob[: _HEADER + 3 * _STRIDE]) == "AUTH_FAILED"
+    assert _refuse(m, blob[: _PREFIX + 3 * _STRIDE]) == "AUTH_FAILED"
     two_full = _seal(m, _payload(2 * _CHUNK))
-    assert _refuse(m, two_full[: _HEADER + _STRIDE]) == "AUTH_FAILED"
+    assert _refuse(m, two_full[: _PREFIX + _STRIDE]) == "AUTH_FAILED"
     assert _refuse(m, blob[:-1]) == "AUTH_FAILED"
 
 
 def nonces_are_never_reused(m: ModuleType) -> None:
     aead = RecordingAead(_KEY)
     payload = _payload(4 * _CHUNK + 1)
-    blob = m.seal_container(payload, _header(m), aead)
+    blob = m.seal_container(payload, _header(m), aead, ephemeral_public_key=_EPHEMERAL)
     assert aead.nonces == [index.to_bytes(12, "big") for index in range(5)]
     assert m.open_container(blob, aead, key_id=_KEY_ID) == (_header(m), payload)
 
 
 def reorder_refused(m: ModuleType) -> None:
     blob = _seal(m, _payload(3 * _CHUNK + 1))
-    swapped = blob[:_HEADER] + _record(blob, 1) + _record(blob, 0) + blob[_HEADER + 2 * _STRIDE :]
+    swapped = blob[:_PREFIX] + _record(blob, 1) + _record(blob, 0) + blob[_PREFIX + 2 * _STRIDE :]
     assert len(swapped) == len(blob)
     assert swapped != blob
     assert _refuse(m, swapped) == "AUTH_FAILED"
@@ -205,11 +241,48 @@ def header_change_refused(m: ModuleType) -> None:
         assert _refuse(m, bytes(flipped)) == "AUTH_FAILED"
 
 
+def ephemeral_key_change_refused(m: ModuleType) -> None:
+    payload = _payload(2 * _CHUNK + 3)
+    blob = _seal(m, payload)
+    assert _open(m, blob) == payload
+    assert m.read_prefix(blob) == (_header(m), _EPHEMERAL)
+    swapped = blob[:_HEADER] + _OTHER_EPHEMERAL + blob[_PREFIX:]
+    assert len(swapped) == len(blob)
+    assert _refuse(m, swapped) == "AUTH_FAILED"
+    for offset in (_HEADER, _HEADER + 17, _PREFIX - 1):
+        flipped = bytearray(blob)
+        flipped[offset] ^= 0x01
+        assert _refuse(m, bytes(flipped)) == "AUTH_FAILED"
+
+
+def x25519_recipient_scheme_round_trips(m: ModuleType) -> None:
+    """Sealed to the recipient PUBLIC key; only its private key opens the file."""
+    recipient_public = X25519PublicKey.from_public_bytes(_x25519_public(_RECIPIENT_PRIVATE))
+    ephemeral = X25519PrivateKey.from_private_bytes(_EPHEMERAL_PRIVATE)
+    ephemeral_public_key = ephemeral.public_key().public_bytes_raw()
+    sealing_aead = AESGCM(_file_key(ephemeral.exchange(recipient_public), _SALT))
+    payload = _payload(2 * _CHUNK + 5)
+    blob = m.seal_container(
+        payload, _header(m), sealing_aead, ephemeral_public_key=ephemeral_public_key
+    )
+    assert blob[_HEADER:_PREFIX] == ephemeral_public_key
+    opened = m.open_container(blob, _recipient_aead(m, blob, _RECIPIENT_PRIVATE), key_id=_KEY_ID)
+    assert opened == (_header(m), payload)
+    wrong = _recipient_aead(m, blob, _WRONG_RECIPIENT_PRIVATE)
+    assert _code(m, partial(m.open_container, blob, wrong, key_id=_KEY_ID)) == "AUTH_FAILED"
+    swapped = blob[:_HEADER] + _x25519_public(_OTHER_EPHEMERAL_PRIVATE) + blob[_PREFIX:]
+    rederived = _recipient_aead(m, swapped, _RECIPIENT_PRIVATE)
+    open_swapped = partial(m.open_container, swapped, rederived, key_id=_KEY_ID)
+    assert _code(m, open_swapped) == "AUTH_FAILED"
+
+
 def short_tail_and_trailing_bytes_refused(m: ModuleType) -> None:
     full = _seal(m, _payload(_CHUNK))
     assert _refuse(m, full + b"x") == "TRUNCATED"
-    assert _refuse(m, full[:_HEADER]) == "TRUNCATED"
+    assert _refuse(m, full[:_PREFIX]) == "TRUNCATED"
+    assert _refuse(m, full[: _PREFIX - 1]) == "TRUNCATED"
     assert _refuse(m, full[: _HEADER - 1]) == "TRUNCATED"
+    assert _code(m, partial(m.read_prefix, full[: _PREFIX - 1])) == "TRUNCATED"
     short = _seal(m, _payload(3))
     assert _refuse(m, short + b"x") == "AUTH_FAILED"
     assert _refuse(m, short + _record(full, 0)) == "AUTH_FAILED"
@@ -261,6 +334,12 @@ def header_fields_validated(m: ModuleType) -> None:
         {"chunk_bytes": True},
     ):
         assert _code(m, partial(_header, m, **overrides)) == "HEADER_FIELDS"
+    header = _header(m)
+    assert m.encode_prefix(header, _EPHEMERAL)[_HEADER:] == _EPHEMERAL
+    for ephemeral in (_EPHEMERAL[:-1], _EPHEMERAL + b"E", bytearray(_EPHEMERAL), None):
+        assert _code(m, partial(m.encode_prefix, header, ephemeral)) == "HEADER_FIELDS"
+        seal = partial(m.seal_container, b"x", header, AESGCM(_KEY), ephemeral_public_key=ephemeral)
+        assert _code(m, seal) == "HEADER_FIELDS"
 
 
 def wire_layout_matches_the_documented_bytes(m: ModuleType) -> None:
@@ -278,54 +357,69 @@ def wire_layout_matches_the_documented_bytes(m: ModuleType) -> None:
     )
     assert encoded == b"".join(documented)
     assert len(encoded) == _HEADER
+    prefix = m.encode_prefix(_header(m), _EPHEMERAL)
+    assert prefix == encoded + _EPHEMERAL
+    assert len(prefix) == _PREFIX
     assert m.chunk_nonce(0) == bytes(12)
     assert m.chunk_nonce(1) == bytes(11) + b"\x01"
     assert m.chunk_nonce(2**32 - 1) == bytes(8) + b"\xff" * 4
-    assert m.chunk_aad(encoded, 2, last=True) == encoded + bytes(7) + b"\x02\x01"
-    assert m.chunk_aad(encoded, 2, last=False) == encoded + bytes(7) + b"\x02\x00"
+    assert m.chunk_aad(prefix, 2, last=True) == prefix + bytes(7) + b"\x02\x01"
+    assert m.chunk_aad(prefix, 2, last=False) == prefix + bytes(7) + b"\x02\x00"
     payload = _payload(_CHUNK + 1)
     blob = _seal(m, payload)
-    assert blob[:_HEADER] == encoded
-    first = AESGCM(_KEY).decrypt(bytes(12), _record(blob, 0), encoded + bytes(8) + b"\x00")
+    assert blob[:_PREFIX] == prefix
+    assert m.read_prefix(blob) == (_header(m), _EPHEMERAL)
+    first = AESGCM(_KEY).decrypt(bytes(12), _record(blob, 0), prefix + bytes(8) + b"\x00")
     assert first == payload[:_CHUNK]
     tail_nonce = bytes(11) + b"\x01"
     tail = AESGCM(_KEY).decrypt(
-        tail_nonce, blob[_HEADER + _STRIDE :], encoded + bytes(7) + b"\x01\x01"
+        tail_nonce, blob[_PREFIX + _STRIDE :], prefix + bytes(7) + b"\x01\x01"
     )
     assert tail == payload[_CHUNK:]
     assert _code(m, partial(m.chunk_nonce, 2**32)) == "INDEX_RANGE"
     assert _code(m, partial(m.chunk_nonce, -1)) == "INDEX_RANGE"
     for index in (True, 1.0, "1", None):
         assert _code(m, partial(m.chunk_nonce, index)) == "INPUT_TYPE"
-    assert _code(m, partial(m.chunk_aad, encoded, 0, last=1)) == "INPUT_TYPE"
-    assert _code(m, partial(m.chunk_aad, encoded[:-1], 0, last=True)) == "HEADER_GRAMMAR"
+    assert _code(m, partial(m.chunk_aad, prefix, 0, last=1)) == "INPUT_TYPE"
+    assert _code(m, partial(m.chunk_aad, prefix[:-1], 0, last=True)) == "HEADER_GRAMMAR"
+    assert _code(m, partial(m.chunk_aad, encoded, 0, last=True)) == "HEADER_GRAMMAR"
 
 
 def native_inputs_required(m: ModuleType) -> None:
     payload = _payload(3)
     header = _header(m)
-    seal = partial(m.seal_container, bytearray(payload), header, AESGCM(_KEY))
+    aead = AESGCM(_KEY)
+    seal = partial(
+        m.seal_container, bytearray(payload), header, aead, ephemeral_public_key=_EPHEMERAL
+    )
     assert _code(m, seal) == "INPUT_TYPE"
     lookalike = SimpleNamespace(
         key_id=_KEY_ID, created_utc_ms=_CREATED, release=_RELEASE, salt=_SALT, chunk_bytes=_CHUNK
     )
-    seal = partial(m.seal_container, payload, lookalike, AESGCM(_KEY))
+    seal = partial(m.seal_container, payload, lookalike, aead, ephemeral_public_key=_EPHEMERAL)
     assert _code(m, seal) == "INPUT_TYPE"
     blob = _seal(m, payload)
     assert _refuse(m, blob, key_id=b"K" * 15) == "INPUT_TYPE"
+    assert _refuse(m, blob, key_id=bytearray(_KEY_ID)) == "INPUT_TYPE"
     assert _refuse(m, bytearray(blob)) == "INPUT_TYPE"
     assert _refuse(m, None) == "INPUT_TYPE"
+    assert _code(m, partial(m.read_prefix, None)) == "INPUT_TYPE"
     assert _code(m, partial(m.split_chunks, b"", 0)) == "HEADER_FIELDS"
 
 
 def aead_length_contract_enforced(m: ModuleType) -> None:
     payload = _payload(3)
     header = _header(m)
-    assert _code(m, partial(m.seal_container, payload, header, LyingAead())) == "AEAD_CONTRACT"
+    seal_lying = partial(
+        m.seal_container, payload, header, LyingAead(), ephemeral_public_key=_EPHEMERAL
+    )
+    assert _code(m, seal_lying) == "AEAD_CONTRACT"
     blob = _seal(m, payload)
     open_lying = partial(m.open_container, blob, LyingAead(), key_id=_KEY_ID)
     assert _code(m, open_lying) == "AEAD_CONTRACT"
-    seal_bytearray = partial(m.seal_container, payload, header, BytearrayAead(_KEY))
+    seal_bytearray = partial(
+        m.seal_container, payload, header, BytearrayAead(_KEY), ephemeral_public_key=_EPHEMERAL
+    )
     assert _code(m, seal_bytearray) == "AEAD_CONTRACT"
     open_bytearray = partial(m.open_container, blob, BytearrayAead(_KEY), key_id=_KEY_ID)
     assert _code(m, open_bytearray) == "AEAD_CONTRACT"
@@ -339,6 +433,8 @@ _CONTROLS: tuple[Control, ...] = (
     wrong_key_is_a_closed_auth_failure,
     foreign_key_id_refused,
     header_change_refused,
+    ephemeral_key_change_refused,
+    x25519_recipient_scheme_round_trips,
     short_tail_and_trailing_bytes_refused,
     header_grammar_refused,
     header_fields_validated,
@@ -350,14 +446,19 @@ _CONTROLS: tuple[Control, ...] = (
 _IF_FALSE = "    if False:\n"
 _FIELD_IF_FALSE = "        if False:\n"
 _AAD_RETURN = (
-    "    return header_bytes + _INDEX.pack(_index(index)) + (_LAST if last else _NOT_LAST)\n"
+    "    return prefix_bytes + _INDEX.pack(_index(index)) + (_LAST if last else _NOT_LAST)\n"
 )
+_AAD_PREFIX = "    return prefix_bytes + _INDEX.pack("
 _NONCE_RETURN = 'return _index(index).to_bytes(NONCE_BYTES, "big")'
 _AUTH_RAISE = "raise BackupContainerError(ContainerCode.AUTH_FAILED) from None"
 _NATIVE = "    return type(value) is bytes and len(value) == size\n"
 _U16 = "    return type(value) is int and 0 <= value < _U16_LIMIT\n"
 _CHUNK_SIZE = "    return type(value) is int and 1 <= value <= MAX_CHUNK_BYTES\n"
-_OPEN_INPUT = "    if type(data) is not bytes or not _native(key_id, KEY_ID_BYTES):\n"
+_OPEN_INPUT = "    if not _native(key_id, KEY_ID_BYTES):\n"
+_RAISE_INPUT = "        raise BackupContainerError(ContainerCode.INPUT_TYPE)\n"
+_DATA_TYPE = "    if type(data) is not bytes:\n"
+_PREFIX_LENGTH = "    if len(data) < PREFIX_BYTES:\n"
+_HEADER_LENGTH = "    if len(data) != HEADER_BYTES:\n"
 _SEAL_CONTRACT = "if type(record) is not bytes or len(record) != len(chunk) + TAG_BYTES:"
 _OPEN_CONTRACT = "if type(chunk) is not bytes or len(chunk) != len(record) - TAG_BYTES:"
 
@@ -367,9 +468,23 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
         (("    stride = chunk_bytes + TAG_BYTES\n", "    stride = chunk_bytes + TAG_BYTES + 1\n"),),
         round_trip_at_chunk_edges,
     ),
+    # open_container takes the ephemeral key from the file into the AAD and skips it in the body.
+    (
+        (
+            (
+                "    prefix_bytes = data[:PREFIX_BYTES]\n",
+                "    prefix_bytes = data[:HEADER_BYTES] + bytes(EPHEMERAL_KEY_BYTES)\n",
+            ),
+        ),
+        round_trip_at_chunk_edges,
+    ),
+    (
+        (("_records(data[PREFIX_BYTES:], ", "_records(data[HEADER_BYTES:], "),),
+        round_trip_at_chunk_edges,
+    ),
     # Plan mutant 1: the AAD without the last-flag.
     (
-        ((_AAD_RETURN, "    return header_bytes + _INDEX.pack(_index(index))\n"),),
+        ((_AAD_RETURN, "    return prefix_bytes + _INDEX.pack(_index(index))\n"),),
         boundary_truncation_and_missing_last_refused,
     ),
     # Plan mutant 2: the nonce reused.
@@ -399,8 +514,22 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
     ),
     ((("    if header.key_id != key_id:\n", _IF_FALSE),), foreign_key_id_refused),
     (
-        (("    return header_bytes + _INDEX.pack(", "    return _INDEX.pack("),),
+        ((_AAD_PREFIX, "    return prefix_bytes[HEADER_BYTES:] + _INDEX.pack("),),
         header_change_refused,
+    ),
+    # The new field: the AAD without the ephemeral key accepts a swapped ephemeral key.
+    (
+        ((_AAD_PREFIX, "    return prefix_bytes[:HEADER_BYTES] + _INDEX.pack("),),
+        ephemeral_key_change_refused,
+    ),
+    (
+        (
+            (
+                "data[HEADER_BYTES:PREFIX_BYTES]",
+                "data[HEADER_BYTES - 1 : PREFIX_BYTES - 1]",
+            ),
+        ),
+        x25519_recipient_scheme_round_trips,
     ),
     (
         (("    if len(records[-1]) < TAG_BYTES:\n", _IF_FALSE),),
@@ -416,7 +545,11 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
         ),
         short_tail_and_trailing_bytes_refused,
     ),
-    ((("    if len(data) < HEADER_BYTES:\n", _IF_FALSE),), short_tail_and_trailing_bytes_refused),
+    (((_PREFIX_LENGTH, _IF_FALSE),), short_tail_and_trailing_bytes_refused),
+    (
+        ((_PREFIX_LENGTH, "    if len(data) < HEADER_BYTES:\n"),),
+        short_tail_and_trailing_bytes_refused,
+    ),
     ((("        magic != MAGIC\n", "        False\n"),), header_grammar_refused),
     ((("        or version != FORMAT_VERSION\n", "        or False\n"),), header_grammar_refused),
     ((("        or flags != 0\n", "        or False\n"),), header_grammar_refused),
@@ -425,8 +558,16 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
         (("        or not _chunk_size(chunk_bytes)\n", "        or False\n"),),
         header_grammar_refused,
     ),
-    ((("    if len(data) != HEADER_BYTES:\n", _IF_FALSE),), header_grammar_refused),
-    ((("    if type(data) is not bytes:\n", _IF_FALSE),), header_grammar_refused),
+    (((_HEADER_LENGTH, _IF_FALSE),), header_grammar_refused),
+    (
+        (
+            (
+                _DATA_TYPE + _RAISE_INPUT + _HEADER_LENGTH,
+                _IF_FALSE + _RAISE_INPUT + _HEADER_LENGTH,
+            ),
+        ),
+        header_grammar_refused,
+    ),
     (
         (("        if not _native(self.key_id, KEY_ID_BYTES):\n", _FIELD_IF_FALSE),),
         header_fields_validated,
@@ -463,6 +604,10 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
     ),
     (
         (("        if not _chunk_size(self.chunk_bytes):\n", _FIELD_IF_FALSE),),
+        header_fields_validated,
+    ),
+    (
+        (("    if not _native(ephemeral_public_key, EPHEMERAL_KEY_BYTES):\n", _IF_FALSE),),
         header_fields_validated,
     ),
     (
@@ -515,13 +660,30 @@ _MUTANTS: tuple[tuple[Edits, Control], ...] = (
         wire_layout_matches_the_documented_bytes,
     ),
     (
-        (("    if not _native(header_bytes, HEADER_BYTES):\n", _IF_FALSE),),
+        (("    if not _native(prefix_bytes, PREFIX_BYTES):\n", _IF_FALSE),),
+        wire_layout_matches_the_documented_bytes,
+    ),
+    (
+        (
+            (
+                "    return header_bytes + ephemeral_public_key\n",
+                "    return header_bytes + bytes(EPHEMERAL_KEY_BYTES)\n",
+            ),
+        ),
         wire_layout_matches_the_documented_bytes,
     ),
     ((("    if type(payload) is not bytes:\n", _IF_FALSE),), native_inputs_required),
     ((("    if type(header) is not BackupHeader:\n", _IF_FALSE),), native_inputs_required),
-    (((_OPEN_INPUT, "    if type(data) is not bytes:\n"),), native_inputs_required),
-    (((_OPEN_INPUT, "    if not _native(key_id, KEY_ID_BYTES):\n"),), native_inputs_required),
+    (((_OPEN_INPUT, _IF_FALSE),), native_inputs_required),
+    (
+        (
+            (
+                _DATA_TYPE + _RAISE_INPUT + _PREFIX_LENGTH,
+                _IF_FALSE + _RAISE_INPUT + _PREFIX_LENGTH,
+            ),
+        ),
+        native_inputs_required,
+    ),
     ((("    if not _chunk_size(chunk_bytes):\n", _IF_FALSE),), native_inputs_required),
     (((_SEAL_CONTRACT, "if type(record) is not bytes:"),), aead_length_contract_enforced),
     (
@@ -592,7 +754,7 @@ def test_an_unchanged_copy_passes_every_control(tmp_path: Path) -> None:
 def test_real_aesgcm_is_an_aead_owner() -> None:
     aead: backup_container.Aead = AESGCM(_KEY)
     header = _typed_header()
-    blob = backup_container.seal_container(_MARKER, header, aead)
+    blob = backup_container.seal_container(_MARKER, header, aead, ephemeral_public_key=_EPHEMERAL)
     assert _MARKER not in blob
     assert backup_container.open_container(blob, aead, key_id=_KEY_ID) == (header, _MARKER)
 
@@ -607,9 +769,9 @@ def test_default_chunk_is_four_mebibytes_and_round_trips_past_it() -> None:
     payload = _payload(251) * (_MIB4 // 251 + 1)
     assert len(payload) > _MIB4
     aead = RecordingAead(_KEY)
-    blob = backup_container.seal_container(payload, header, aead)
+    blob = backup_container.seal_container(payload, header, aead, ephemeral_public_key=_EPHEMERAL)
     assert aead.nonces == [bytes(12), bytes(11) + b"\x01"]
-    assert len(blob) == _HEADER + len(payload) + 2 * _TAG
+    assert len(blob) == _PREFIX + len(payload) + 2 * _TAG
     assert backup_container.open_container(blob, aead, key_id=_KEY_ID) == (header, payload)
 
 
@@ -618,6 +780,12 @@ def test_header_is_immutable() -> None:
     with pytest.raises(dataclasses.FrozenInstanceError):
         header.salt = b"T" * 16  # type: ignore[misc]
     assert header.salt == _SALT
+
+
+def test_prefix_sizes_are_the_documented_ones() -> None:
+    assert backup_container.HEADER_BYTES == _HEADER
+    assert len(_x25519_public(_EPHEMERAL_PRIVATE)) == backup_container.EPHEMERAL_KEY_BYTES
+    assert backup_container.PREFIX_BYTES == _PREFIX
 
 
 def test_refusal_codes_are_closed_and_carry_only_their_code() -> None:

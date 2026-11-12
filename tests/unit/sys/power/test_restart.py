@@ -4,6 +4,7 @@ import dataclasses
 
 import pytest
 
+from trader.sys.power import outage, restart
 from trader.sys.power.outage import (
     OUTAGE_PRECISION_NS,
     OUTAGE_PRECISION_S,
@@ -155,6 +156,57 @@ def test_c2_precision_is_the_supplied_heartbeat_interval() -> None:
     )
     with pytest.raises(ClockJumpError, match="disagree beyond precision"):
         _classify(now_utc_ns=six_s, precision_s=HEARTBEAT_S)
+
+
+def test_host_reboot_window_rests_on_host_utc_alone_golden() -> None:
+    """The documented HOST_REBOOT limit: across a reboot only a backwards UTC is refused."""
+    new_boot_mono_ns = 2 * NS_PER_S
+    # A real 30 s outage, host UTC stepped 3 h forward across the reboot: a 3 h 30 s window.
+    forward = _classify(
+        current_boot_id=BOOT_B,
+        now_utc_ns=ALIVE_UTC_NS + 30 * NS_PER_S + THREE_HOURS_NS,
+        now_mono_ns=new_boot_mono_ns,
+    )
+    assert forward == RestartEvidence(
+        boot_class=BootClass.HOST_REBOOT,
+        window=OutageWindow(start_ms=100_000_000, end_ms=110_830_000, precision_s=HEARTBEAT_S),
+    )
+    # A real 1 h outage, host UTC stepped 30 min back across the reboot: a 30 min window.
+    backward = _classify(
+        current_boot_id=BOOT_B,
+        now_utc_ns=ALIVE_UTC_NS + 3600 * NS_PER_S - 1800 * NS_PER_S,
+        now_mono_ns=new_boot_mono_ns,
+    )
+    assert backward == RestartEvidence(
+        boot_class=BootClass.HOST_REBOOT,
+        window=OutageWindow(start_ms=100_000_000, end_ms=101_800_000, precision_s=HEARTBEAT_S),
+    )
+    # The same two steps within one boot are refused: only there does the monotonic clock check.
+    with pytest.raises(ClockJumpError, match="disagree beyond precision"):
+        _classify(
+            now_utc_ns=ALIVE_UTC_NS + 30 * NS_PER_S + THREE_HOURS_NS,
+            now_mono_ns=ALIVE_MONO_NS + 30 * NS_PER_S,
+        )
+    with pytest.raises(ClockJumpError, match="disagree beyond precision"):
+        _classify(
+            now_utc_ns=ALIVE_UTC_NS + 1800 * NS_PER_S,
+            now_mono_ns=ALIVE_MONO_NS + 3600 * NS_PER_S,
+        )
+    # Across the reboot only a UTC behind the previous stamp is refused, by one nanosecond.
+    with pytest.raises(ClockJumpError, match="UTC clock moved backwards"):
+        _classify(current_boot_id=BOOT_B, now_utc_ns=ALIVE_UTC_NS - 1, now_mono_ns=new_boot_mono_ns)
+
+
+def test_restart_and_outage_share_one_stamp_rule() -> None:
+    assert vars(restart)["valid_stamp"] is outage.valid_stamp
+    assert not hasattr(restart, "_stamp")
+    assert not hasattr(outage, "_timestamp")
+    # The UNKNOWN path validates the current stamps with that rule and its unchanged message.
+    for now_utc_ns in (True, -1):
+        with pytest.raises(ValueError, match=r"^now_utc_ns must be a non-negative native integer$"):
+            _no_previous(now_utc_ns=now_utc_ns)
+    with pytest.raises(ValueError, match=r"^now_mono_ns must be a non-negative native integer$"):
+        _no_previous(now_mono_ns=1.0)  # type: ignore[arg-type]
 
 
 def test_an_empty_window_is_refused() -> None:

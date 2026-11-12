@@ -1268,5 +1268,47 @@
    "Llama beside Qwen, and the BR-REF-1..3 worker runtime, are blocked by files changed on codex/p5-native-contract-price and codex/p5-store-health: brain_work.py, brain_records.py, brain_wire.py, journal.py, runtime.py. Settings keys (brain_keys.py) and the ai_available wiring (risk/inputs.py, operating_reader.py) are blocked by the same two branches.",
    "The HANDOFF Phase 9 board row is not updated: HANDOFF is forbidden for this lane, so the coordinator must update it."
   ]
+ },
+ "review:p09:r3:p09-provider-performance-r3c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/agent/brain/provperf.py",
+    "issue": "The Strongest gate (_strongest lines 339-380 and _clears lines 333-336) does not work on real journals and has no floor on the paired comparison. (1) It blocks naming for good. Every cell that ever had a REGIME row is a rival, and a rival is 'beaten' only when diebold_mariano gives at least 2 shared (cycle, symbol) pairs. A successor cell (new model_id or CLI major, C32, ScoreCell.successor_of) never shares rows with its predecessor, because there is one forecast call per provider per cycle. A rival whose only rows in the regime are VOID or EXCLUDED_LATE has no losses at all. So DM returns None, _clears is False and beaten < rivals. Example: A runs on CLI 2 for cycles 0-199 and on CLI 3 for cycles 200-499. A3 is the best brain with n_eff 600 and lcb90 > 0, but every regime where A2 ever had a row stays INSUFFICIENT_DATA forever, because rows are all-time with no window. The same happens when a provider joins after another left. (2) The candidate is the largest raw skill_all.mean whatever its n. A retired cell with 3 lucky rows outranks a cell with n_eff 600, fails min_n_eff, and the whole bucket reports INSUFFICIENT_DATA for good. (3) In the other direction, the pairwise test has no sample floor. A rival that shares only 2 rows counts as 'beaten' once a 2-point DM statistic (normal approximation) is above 1.2816, so a leader is named against that rival on a tiny paired sample, against M§9 ('never promote on a tiny sample'). None of these cases is tested: every test journal has fully overlapping cells, and the only rival case is near_tie.",
+    "fix": "Choose the candidate only among cells that meet min_n_eff (or rank by lcb90). Compare it only with comparable rivals, that is cells with a paired sample at a floor (for example paired n or n_eff >= min_n_eff), and leave out superseded cells (successor_of, or cells with no row since a stated window). Report a non-comparable rival separately; never count it as beaten and never let it block forever. Add controls, each with a named mutant: a successor cell, a VOID-only rival, a rival that overlaps on 2 rows, and a lucky small-sample candidate."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/provperf.py",
+    "issue": "_leaders passes hac_lag(horizon, cadence), a lag counted in cycles, to diebold_mariano. diebold_mariano runs one Bartlett lag over a single series that mixes all symbols, sorted by (cycle, symbol). With S symbols in a regime per cycle, the lag covers only lag/S cycles, so the long-run variance is too small and the statistic too large at production cadence (15 min: lag 3 for 1h and 15 for 4h). The skill's own HAC is computed per symbol. brain_paired_eval and brain_calibration_eval follow the same convention, but the provperf docstring says 'the skill's HAC lag'. Every test uses a 2h cadence with a 1h horizon (lag 0), so neither the Bartlett path nor the lag argument is exercised: a mutant 'lag=0' survives.",
+    "fix": "Use the lag in rows (lag x symbols per cycle), or pair per symbol, or document the convention. Add a test with a cadence below the horizon, where a lag mutant turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/scores.py",
+    "issue": "The scored_join docstring says 'the same join, the same cut and the same refusals', but score_books also refuses through _seen. An unlabelled FORECAST prediction (as_of_exch_ms <= as_of) whose call is missing or unbound, or whose CLI version does not parse, raises SCORE_CALL_UNAVAILABLE, SCORE_CALL_BINDING_REFUSED or SCORE_CLI_MAJOR_UNAVAILABLE in score_books, while provider_performance accepts the same journal. The ambiguous-join refusals (_unique) do match.",
+    "fix": "Say exactly what matches (the labelled-row join and the ambiguity refusals), or run the same _seen binding pass in scored_join, and test that case."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/provperf.py",
+    "issue": "_call_rows cuts calls by the cycle boundary (boundary <= as_of_ms). At as_of_ms = boundary(k), cycle k's calls are counted with their latency, failures and check refusals, although they ended after as_of: a small look-ahead in a view that is otherwise cut by exchange time.",
+    "fix": "State this as a deliberate DATA approximation in the docstring and in ProvPerf, or exclude the cycle whose forecast deadline is after as_of."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/provperf.py",
+    "issue": "Strongest uses only skill_all. M§9 lists 'recent performance' among the conditions for promotion, and B3 uses the estimate nearer 0 when the all-time and recent signs differ. A brain that is strong all-time but recently below climatology can still be named.",
+    "fix": "Also require skill_recent.lcb90 > 0 (or apply the B3 sign rule), or record why recent skill is only shown and not used."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/brain/test_provperf.py",
+    "issue": "pack_of builds SymbolStats and SymbolFacts with model_copy(update=...), which skips their validators (lessons 5 and 22). Cycle also carries stats and regime as two independent fields, so a fixture can freeze a pack regime that disagrees with regime_of(stats). The current fixtures are consistent, but the bypass is not qualified against the original constructors.",
+    "fix": "Build them through SymbolStats/SymbolFacts model_validate (or the constructors), and derive the frozen regime from regime_of(z24, vol_ratio) instead of passing it separately."
+   }
+  ],
+  "tests_rerun": "No tests run on this Windows host (lesson 82). The pre-gate (pregate.py --base d7ba4fbbc on HEAD 8178b4bce) is GREEN (static): ruff, format, mypy, MANIFEST and pins. Its affected set is tests/architecture, tests/unit/brain/test_provperf.py and tests/unit/brain/test_scores.py; the focused legs are UNRUN-PENDING-LINUX. Static checks done: each of the 9 mutant anchors occurs exactly once in its target file, and no string literal in test_scores.py changed its occurrence count in scores.py in a way that would break a test_scores mutant."
  }
 }

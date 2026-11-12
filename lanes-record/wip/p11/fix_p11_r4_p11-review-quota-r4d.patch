@@ -1,0 +1,386 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/plans/review.py b/src/trader/plans/review.py
+index 70282ee06..146a02ba7 100644
+--- a/src/trader/plans/review.py
++++ b/src/trader/plans/review.py
+@@ -282,6 +282,8 @@ class ReviewDue:
+     interval_ns/max_per_day come from manage.review settings; timeout_ns from the
+     real caller's response budget. The fixed 30m dedupe and 15m notice are OP17.
+     A reserved uncertain call consumes quota and is never automatically repeated.
++    FAST_REVIEW is served before MANAGE: a MANAGE batch never takes the last daily units
++    while FIRST_FILL entries wait behind their own book's call in flight.
+     """
+ 
+     def __init__(
+@@ -520,7 +522,20 @@ class ReviewDue:
+             created_ns=now,
+             deadline_ns=now + self._timeout_ns,
+         )
+-        if state.reserved_today >= self._max_per_day:
++        # FAST_REVIEW before MANAGE (OP17, CallBudget order): a MANAGE batch never takes the
++        # units still needed by FIRST_FILL entries waiting behind their own book's call in flight.
++        held = (
++            0
++            if batch.purpose is ReviewPurpose.FAST_REVIEW
++            else len(
++                {
++                    s.position.book
++                    for s in slots
++                    if s.position.book in occupied and ReviewWake.FIRST_FILL in s.wakes
++                }
++            )
++        )
++        if state.reserved_today + held >= self._max_per_day:
+             return self._miss(state, batch, "REVIEW_QUOTA"), None
+         state = replace(
+             state,
+@@ -534,12 +549,16 @@ class ReviewDue:
+         return state, batch
+ 
+     async def run_once(self, producer: ReviewProducer, sink: ReviewSink) -> ReviewBatch | None:
+-        """Reserve one book batch, call outside the queue lock, persist then deliver."""
++        """Drain the intake outbox, reserve one book batch, call outside the lock, then deliver.
++
++        The outbox is drained before the reservation: a stuck intake stops the run before any
++        quota is spent or wake cleared, so every reservation is prepared in its own run.
++        """
++        await self.drain(sink)
+         async with self._lock:
+             state, expected, now = self._load()
+             state, batch = self._begin(state, now)
+             self._save(state, expected, now)
+-        await self.drain(sink)
+         if batch is None:
+             return None
+         try:
+diff --git a/tests/unit/position/test_review_quota_properties.py b/tests/unit/position/test_review_quota_properties.py
+index 0cbfcd4e2..2042f290c 100644
+--- a/tests/unit/position/test_review_quota_properties.py
++++ b/tests/unit/position/test_review_quota_properties.py
+@@ -11,8 +11,10 @@ come, arrive late, are lost, or are refused before any call, and checks:
+ * P1: the reservations of every UTC day never exceed max_per_day.
+ * P2: while a FAST entry awaits its first review in a book without a call in flight, a run with
+   quota left reserves that book's FAST_REVIEW batch with a FAST entry at its HEAD, so a FAST batch
+-  is reserved before any non-FAST one due in the same run. A batch is FAST_REVIEW exactly when its
+-  book holds such an entry, and it covers every open position of its book.
++  is reserved before any non-FAST one due in the same run. While FAST entries wait behind their
++  own book's call in flight, a MANAGE batch never takes the units they need: it is reserved only
++  while the day's reservations plus those books stay below the cap. A batch is FAST_REVIEW exactly
++  when its book holds such an entry, and it covers every open position of its book.
+ * P3: quota exhaustion never drops a FAST wake silently. The FIRST_FILL wake stays queued, the
+   book is left in the missed-cycle state with its alert (a REVIEW_QUOTA alert, unless the book's
+   earlier miss is still unresolved or its own uncertain call expires in that run), every book
+@@ -20,8 +22,11 @@ come, arrive late, are lost, or are refused before any call, and checks:
+   while the position is open.
+ * P4: a reserved call consumes quota and is never repeated. In every committed state
+   reserved_today equals the reservations of its UTC day (lost, empty, late and refused calls
+-  included); no batch is prepared or called twice; and a book is reserved again only after a new
+-  cause: a FAST entry, an event notice, the cadence or the time-stop notice window.
++  included); no batch is prepared or called twice; every reservation is prepared in its own run
++  (a run whose intake outbox holds a delivery the intake does not acknowledge stops before it
++  reserves, so no unit is spent on a call that is certainly never sent); and a book is reserved
++  again only after a new cause: a FAST entry, an event notice, the cadence or the time-stop
++  notice window.
+ 
+ The oracle is a model the test keeps from its own operations (opened, closed and noticed
+ positions, the clock) and from the reservations journalled in the store; it never asks ReviewDue
+@@ -64,6 +69,7 @@ from trader.plans.review import (
+     PreparedReview,
+     ReviewAlert,
+     ReviewBatch,
++    ReviewDelivery,
+     ReviewDue,
+     ReviewedPosition,
+     ReviewPosition,
+@@ -211,16 +217,25 @@ class RunRecord:
+     """One run_once: the model before it and the journalled outcome after it.
+ 
+     ``free_fast``: FAST entries awaiting their first review whose book has no call in flight;
++    ``held_fast_books``: books with a call in flight that hold a FAST entry awaiting review;
++    ``intake_blocked``: the intake loses its acknowledgement while the journalled outbox holds a
++    delivery the drain hands to it (an open position at the answered version, before the
++    prepared deadline), so the run stops at its first drain;
+     ``reserved_before``: reservations already journalled on the UTC day of ``at_ns``;
++    ``reserved_after``: the journalled reserved_today after the run;
+     ``expiring_books``: books whose reserved call reaches its deadline at this run;
+     ``caused_books``: books holding a position with a new cause (``_Entry.caused``);
++    ``queued_fast_after``: positions whose FIRST_FILL wake is journalled after the run;
+     ``lost_fast_wakes``: FAST entries still awaiting review whose FIRST_FILL wake is gone.
+     """
+ 
+     at_ns: int
+     settle: bool
+     reserved_before: int
++    reserved_after: int
+     free_fast: frozenset[Key]
++    held_fast_books: frozenset[RiskBook]
++    intake_blocked: bool
+     fast_books: frozenset[RiskBook]
+     expiring_books: frozenset[RiskBook]
+     open_keys: frozenset[Key]
+@@ -230,6 +245,7 @@ class RunRecord:
+     missed_after: frozenset[RiskBook]
+     alerts_after: tuple[ReviewAlert, ...]
+     reservations: tuple[ReviewBatch, ...]
++    queued_fast_after: frozenset[Key]
+     lost_fast_wakes: frozenset[Key]
+ 
+ 
+@@ -276,10 +292,12 @@ def _occupancy(
+     return live, frozenset(expiring)
+ 
+ 
+-def _first_fill_queued(state: ReviewQueueState, key: Key) -> bool:
+-    return any(
+-        (slot.position.book, slot.position.trade_ref) == key and ReviewWake.FIRST_FILL in slot.wakes
++def _queued_fast(state: ReviewQueueState) -> frozenset[Key]:
++    """The positions whose FIRST_FILL wake is journalled in ``state``."""
++    return frozenset(
++        (slot.position.book, slot.position.trade_ref)
+         for slot in state.slots
++        if ReviewWake.FIRST_FILL in slot.wakes
+     )
+ 
+ 
+@@ -452,6 +470,16 @@ class _Executor:
+             await self.queue.notice(key[0], key[1], op.reason, sequence=self._next_sequence())
+             entry.noticed = True
+ 
++    def _handed_to_intake(self, delivery: ReviewDelivery, at_ns: int) -> bool:
++        """The drain hands this journalled delivery to the intake: its position is open at the
++        answered version and the prepared deadline has not passed."""
++        entry = self.entries.get((delivery.book, delivery.answer.trade_ref))
++        return (
++            entry is not None
++            and entry.position.state.state_ver == delivery.answer.state_ver
++            and at_ns < delivery.prepared.deadline_ns
++        )
++
+     async def _drain(self, *, lose_ack: bool) -> None:
+         self.sink.lose_ack = lose_ack
+         try:
+@@ -473,6 +501,8 @@ class _Executor:
+         alerts_before = (
+             frozenset(a.alert_ref for a in before.alerts) if before is not None else frozenset()
+         )
++        outbox = before.deliveries if before is not None else ()
++        stuck = lose_ack and any(self._handed_to_intake(d, at_ns) for d in outbox)
+         self.producer.reply, self.sink.lose_ack = reply, lose_ack
+         try:
+             await self.queue.run_once(self.producer, self.sink)
+@@ -485,12 +515,16 @@ class _Executor:
+         after = self.store.state
+         assert after is not None, "run_once journals its queue state before any call"
+         still = frozenset(k for k, e in self.entries.items() if e.awaiting_fast)
++        queued = _queued_fast(after)
+         self.runs.append(
+             RunRecord(
+                 at_ns=at_ns,
+                 settle=settle,
+                 reserved_before=reserved_before,
++                reserved_after=after.reserved_today,
+                 free_fast=frozenset(k for k in awaiting if k[0] not in live),
++                held_fast_books=frozenset(k[0] for k in awaiting if k[0] in live),
++                intake_blocked=stuck,
+                 fast_books=frozenset(k[0] for k in awaiting),
+                 expiring_books=expiring,
+                 open_keys=open_keys,
+@@ -500,7 +534,8 @@ class _Executor:
+                 missed_after=frozenset(after.missed_books),
+                 alerts_after=after.alerts,
+                 reservations=reservations,
+-                lost_fast_wakes=frozenset(k for k in still if not _first_fill_queued(after, k)),
++                queued_fast_after=queued,
++                lost_fast_wakes=still - queued,
+             )
+         )
+ 
+@@ -551,9 +586,10 @@ def check_p1(trace: Trace) -> None:
+ 
+ 
+ def check_p2(trace: Trace) -> None:
+-    """P2: a FAST entry waiting in a free book is served first, at the HEAD of its batch."""
++    """P2: a FAST entry waiting in a free book is served first, at the HEAD of its batch, and a
++    MANAGE batch never takes the units of FAST entries waiting behind their book's call."""
+     for run in trace.runs:
+-        if run.free_fast and run.reserved_before < trace.cap:
++        if run.free_fast and run.reserved_before < trace.cap and not run.intake_blocked:
+             assert run.reservations, (
+                 f"P2: FAST entries {sorted(run.free_fast)} wait in free books with quota left "
+                 f"at {run.at_ns}, but nothing was reserved"
+@@ -580,6 +616,12 @@ def check_p2(trace: Trace) -> None:
+                 f"P2: the batch of {batch.book} at {run.at_ns} covers {sorted(covered)}, not "
+                 f"every open position {sorted(book_keys)}"
+             )
++            if batch.purpose is ReviewPurpose.MANAGE:
++                assert run.reserved_before + len(run.held_fast_books) < trace.cap, (
++                    f"P2: a MANAGE batch of {batch.book} took the last quota units at "
++                    f"{run.at_ns} while FAST entries wait behind the calls in flight of "
++                    f"{sorted(run.held_fast_books)}"
++                )
+ 
+ 
+ def _missed_only_with_an_alert(history: tuple[ReviewQueueState, ...]) -> None:
+@@ -608,6 +650,10 @@ def check_p3(trace: Trace) -> None:
+             continue
+         books = frozenset(book for book, _ref in run.free_fast)
+         assert not run.reservations, f"P3: a batch was reserved at {run.at_ns} without quota"
++        if run.intake_blocked:
++            # The run stopped at its stuck intake before deciding anything; the FIRST_FILL wake
++            # stays queued (lost_fast_wakes above) for the next run.
++            continue
+         assert books & run.missed_after, (
+             f"P3: the exhausted quota left the FAST books {sorted(books)} at {run.at_ns} outside "
+             f"the missed-cycle state"
+@@ -642,6 +688,10 @@ def check_p4(trace: Trace) -> None:
+         repeated = sorted(ref for ref, count in Counter(refs).items() if count > 1)
+         assert not repeated, f"P4: the batches {repeated} were {what} twice"
+     assert set(trace.called_refs) <= seen, "P4: a call was sent without a reservation"
++    unprepared = sorted(seen - set(trace.prepared_refs))
++    assert not unprepared, (
++        f"P4: the reservations {unprepared} consumed quota but were never prepared"
++    )
+     for run in trace.runs:
+         for batch in run.reservations:
+             assert batch.book in run.caused_books, (
+@@ -738,6 +788,27 @@ FAST_BEHIND = _program(
+     _HEALTHY,
+ )
+ """A FAST entry whose trade reference sorts after a non-FAST position of its book."""
++HELD = _program(
++    Open(book=RiskBook.PAPER, fast=True, lag_ns=0),
++    Run(reply=Reply.LOST, lose_ack=False),
++    Open(book=RiskBook.PAPER, fast=True, lag_ns=0),
++    Open(book=RiskBook.LIVE, fast=False, lag_ns=INTERVAL_NS),
++    _HEALTHY,
++    Advance(ns=TIMEOUT_NS),
++    _HEALTHY,
++    cap=2,
++)
++"""PAPER's lost call holds its book until START_NS + TIMEOUT_NS while a second PAPER FAST entry
++waits behind it; a cadence-due LIVE position must not take the last unit that entry needs."""
++STUCK = _program(
++    Open(book=RiskBook.PAPER, fast=True, lag_ns=0),
++    Run(reply=Reply.ANSWER, lose_ack=True),
++    Open(book=RiskBook.LIVE, fast=True, lag_ns=0),
++    Run(reply=Reply.ANSWER, lose_ack=True),
++    cap=2,
++)
++"""PAPER's answered delivery stays in the outbox (its intake acknowledgement is lost) when LIVE's
++FAST entry meets a run whose intake loses its acknowledgement again."""
+ 
+ 
+ def golden_quota(trace: Trace) -> None:
+@@ -770,6 +841,45 @@ def golden_uncertain(trace: Trace) -> None:
+     assert [a.reason for a in trace.history[-1].alerts] == ["NO_REVIEW_REPLY"]
+ 
+ 
++def golden_held(trace: Trace) -> None:
++    """HELD: LIVE's MANAGE batch is refused with REVIEW_QUOTA while PAPER's second FAST entry waits
++    behind PAPER's call in flight; at that call's deadline PAPER's FAST batch takes the unit, with
++    the waiting entry at its HEAD."""
++    held, served = trace.runs[1], trace.runs[2]
++    assert held.caused_books == frozenset(BOOKS)
++    assert held.held_fast_books == frozenset({RiskBook.PAPER})
++    assert held.reserved_before == 1
++    assert not held.reservations
++    assert [(a.book, a.reason) for a in held.alerts_after] == [(RiskBook.LIVE, "REVIEW_QUOTA")]
++    assert held.queued_fast_after == frozenset({(RiskBook.PAPER, _trade_ref(1))})
++    assert served.at_ns == START_NS + TIMEOUT_NS
++    assert [(b.book, b.purpose) for b in served.reservations] == [
++        (RiskBook.PAPER, ReviewPurpose.FAST_REVIEW)
++    ]
++    assert served.reservations[0].positions[0].trade_ref == _trade_ref(1)
++    assert served.reserved_after == 2
++    assert not trace.unserved_fast
++
++
++def golden_stuck_intake(trace: Trace) -> None:
++    """STUCK: the run whose intake is stuck reserves nothing, keeps LIVE's FIRST_FILL queued and the
++    day's quota at 1; the next healthy run delivers PAPER's answer and serves LIVE at once."""
++    stuck = trace.runs[1]
++    assert stuck.intake_blocked
++    assert not stuck.reservations
++    assert stuck.reserved_after == 1
++    assert (RiskBook.LIVE, _trade_ref(1)) in stuck.queued_fast_after
++    assert len(trace.runs) == 3
++    served = trace.runs[2]
++    assert served.settle
++    assert served.at_ns == START_NS
++    assert [(b.book, b.purpose) for b in served.reservations] == [
++        (RiskBook.LIVE, ReviewPurpose.FAST_REVIEW)
++    ]
++    assert len(trace.called_refs) == 2
++    assert not trace.unserved_fast
++
++
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class _Mutant:
+     """One method of ReviewDue recompiled with ``pattern`` replaced by ``replacement`` once;
+@@ -813,12 +923,19 @@ def _mutant_queue(mutant: _Mutant) -> type[ReviewDue]:
+ 
+ 
+ _EXPIRED_MISS = r'state = self\._miss\(state, item\.batch, "NO_REVIEW_REPLY"\)'
++_QUOTA_TEST = r"state\.reserved_today \+ held >= self\._max_per_day"
++_RESERVATION = (
++    "async with self._lock:\n"
++    "        state, expected, now = self._load()\n"
++    "        state, batch = self._begin(state, now)\n"
++    "        self._save(state, expected, now)\n"
++)
+ MUTANTS: dict[str, _Mutant] = {
+     "cap_compared_with_greater": _Mutant(
+         prop="P1",
+         method="_begin",
+-        pattern=r"state\.reserved_today >= self\._max_per_day",
+-        replacement="state.reserved_today > self._max_per_day",
++        pattern=_QUOTA_TEST,
++        replacement="state.reserved_today + held > self._max_per_day",
+         program=QUOTA,
+         red=r"P1: 2 reservations on UTC day",
+     ),
+@@ -830,6 +947,22 @@ MUTANTS: dict[str, _Mutant] = {
+         program=PRIORITY,
+         red=r"P2: a MANAGE batch of LIVE was reserved",
+     ),
++    "fast_hold_removed": _Mutant(
++        prop="P2",
++        method="_begin",
++        pattern=_QUOTA_TEST,
++        replacement="state.reserved_today >= self._max_per_day",
++        program=HELD,
++        red=r"P2: a MANAGE batch of LIVE took the last quota units at \d+ while FAST entries",
++    ),
++    "intake_drained_after_reservation": _Mutant(
++        prop="P4",
++        method="run_once",
++        pattern=r"await self\.drain\(sink\)\n    " + re.escape(_RESERVATION),
++        replacement=_RESERVATION + "    await self.drain(sink)\n",
++        program=STUCK,
++        red=r"P4: the reservations \[.+\] consumed quota but were never prepared",
++    ),
+     "day_roll_not_applied": _Mutant(
+         prop="P3",
+         method="_load",
+@@ -862,8 +995,10 @@ MUTANTS: dict[str, _Mutant] = {
+         red=r"P4: reserved_today 0 on UTC day \d+, but 1 reservations",
+     ),
+ }
+-"""The property mutants: the cap compared with '>', the FIRST_FILL priority key removed, the
+-day roll not applied, and an uncertain call re-reserved (put back in the queue) or refunded."""
++"""The property mutants: the cap compared with '>', the FIRST_FILL priority key removed, the hold
++of the units FAST entries behind a call in flight need removed, the day roll not applied, an
++uncertain call re-reserved (put back in the queue) or refunded, and the intake outbox drained
++after the reservation (the order before the round-4 fix)."""
+ HEAD_MUTANTS: dict[str, _Mutant] = {
+     "fast_entry_not_queued": _Mutant(
+         prop="P2",
+@@ -890,6 +1025,8 @@ GOLDENS: dict[str, tuple[Callable[[Trace], None], Program, str]] = {
+     "quota": (golden_quota, QUOTA, "day_roll_not_applied"),
+     "priority": (golden_priority, PRIORITY, "first_fill_priority_key_removed"),
+     "uncertain": (golden_uncertain, UNCERTAIN, "uncertain_call_re_reserved"),
++    "held": (golden_held, HELD, "fast_hold_removed"),
++    "stuck_intake": (golden_stuck_intake, STUCK, "intake_drained_after_reservation"),
+ }
+ """Each golden with its program and the property mutant that turns it RED."""
+ 

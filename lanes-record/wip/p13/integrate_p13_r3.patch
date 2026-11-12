@@ -1,0 +1,4013 @@
+From b6a5e12e10d6c0dfd56d7af47fd69fe4c97174fe Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:00:25 +0300
+Subject: [PATCH 1/3] fix(p13): BT21b live ladder kernel follows the automatic
+ pre-authorised ladder
+
+Measured cause, read from source (no guess):
+- src/trader_domain/live_ladder.py at 004bf1fbf, docstring lines 23-26: "The kernel only
+  PROPOSES ... applying a step is the user's one tap in the shell, which writes the HUMAN row";
+  propose_step (lines 341-389) demoted only to the step directly below and had no input for the
+  brains' objection or the Freeze switch.
+- This contradicts docs/spec/readme-answers.md lines 196-197 (AUTOMATIC LADDER pre-authorised at
+  the single GO LIVE press; steps up by itself when the code criteria hold AND the brains'
+  discussion does not object; the brains can delay a step, never force one; steps down are
+  immediate; a Freeze switch stops step ups; every step sends a notice with Undo),
+  .cache/p12-design/PLAN.md line 1531 (Q15 LADDER IS AUTOMATIC, no tap per step, after a DRAWDOWN
+  resume the ladder restarts at 10%), .cache/p4-design/PLAN.md line 1569 (the DRAWDOWN resume
+  restarts the allocation at the LOWEST ladder step) and origin/main
+  src/trader_domain/admin_wire.py lines 447-449 and 541-549 (portal verbs live.ladder.freeze,
+  step_down and unfreeze only; no step-up verb).
+
+Changes (src/trader_domain/live_ladder.py):
+- decide_step(thresholds, facts, *, demotion, brains_object, frozen): the three gate inputs are
+  keyword-only with no default. brains_object and frozen only withhold a step up, reported as
+  the new LadderReason values BRAINS_OBJECT and FROZEN after the code criteria and before
+  TOP_STEP; with a failing criterion the verdict and the other reasons are unchanged; neither
+  delays or changes a DEMOTE.
+- DemotionKind (ONE_STEP, DRAWDOWN_RESTART) is a required field of DemotionCondition:
+  ONE_STEP keeps the old target (directly below, None at the first step); DRAWDOWN_RESTART
+  targets ladder[0] from any step and stays at ladder[0] from ladder[0]. LadderDecision carries
+  demotion_kind.
+- Rename for truthfulness (the old names encoded the superseded per-step tap):
+  propose_step -> decide_step, LadderProposal -> LadderDecision, PROPOSE_STEP -> STEP_UP,
+  NO_PROPOSAL -> HOLD. No other module imports them (grep of the lane head).
+- Docstring rewritten: the decision is the SYSTEM's under the GO LIVE pre-authorisation; the
+  shell writes the step and sends the notice with Undo; the kernel writes nothing and returns no
+  HUMAN row. The small-account full-balance rule (readme-answers line 182, P4 Q-KR19) is P4
+  sizing, not this kernel's. LineageStart values stay explicit; the learning plan line 1746
+  (50 trades, 5 days for probation to ACTIVE) differs from BT21 (100, 14), left open.
+- The BACKTEST-consistency half is unchanged in API and behaviour (its tests are byte-identical).
+
+Tests (tests/unit/domain/test_live_ladder.py), all UNRUN-PENDING-LINUX: frozen and objection each
+withhold a step up whose criteria hold; no gate combination forces a step up for any failing
+criterion (7 x 4 cases); DRAWDOWN_RESTART lands on the first step from every step; one-step
+demotion unchanged; neither gate delays a demotion; explicit keyword-only inputs pinned by
+signature; enum values pinned. Each new control also runs against a mutant recompiled in-test from
+the real source with exactly one expression replaced by False (frozen ignored, objection ignored,
+restart to one step below) and must turn RED, while the mutant still passes the unbroken sibling
+control.
+
+Host result (Windows, static only, no test run): ruff check, ruff format --check and
+mypy --strict clean on both files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/live_ladder.py      | 205 +++++++----
+ tests/unit/domain/test_live_ladder.py | 500 ++++++++++++++++++++++----
+ 2 files changed, 568 insertions(+), 137 deletions(-)
+
+diff --git a/src/trader_domain/live_ladder.py b/src/trader_domain/live_ladder.py
+index 9af0b8640..00213fe2d 100644
+--- a/src/trader_domain/live_ladder.py
++++ b/src/trader_domain/live_ladder.py
+@@ -1,34 +1,54 @@
+-"""The live ladder proposal kernel and the BACKTEST consistency check of PAPER forward (L0).
+-
+-"May the program PROPOSE the following ladder step to the user, and is the PAPER forward result
+-still consistent with the backtest it came from?" Two pure kernels over facts the caller supplies.
+-
+-* Ladder (BT21): the ladder is a tuple of strictly increasing fractions in (0, 1] (the plan's
+-  0.10, 0.25, 0.50, 1.00, passed explicitly). ``base_fraction`` is ``E_base`` as a FRACTION only:
+-  ``min(E as a share of the reference capital, the first ladder fraction)``; no amount is formed
+-  here. ``propose_step`` reads one frozen ``StepFacts`` record of the CURRENT step and returns a
+-  ``LadderProposal``:
+-
+-  - PROPOSE_STEP of the step directly above the current one, only when ALL hold: whole days at
+-    the step (exchange-clock milliseconds, floor) >= ``step_min_days``; live trades at the step
+-    >= ``step_min_trades``; the live LCB95 at real costs >= 0; the drawdown as a fraction of
+-    E_base <= ``step_max_dd_of_base``; the slippage model error <= ``step_slip_model_error_max``;
+-    zero incidents; no loss event. A step is never skipped and nothing lies above the top step.
+-  - NO_PROPOSAL otherwise, with EVERY failing reason in the fixed order of ``LadderReason``
+-    (TOP_STEP included when the current step is the last one).
+-  - DEMOTE at once when a ``DemotionCondition`` is given: no waiting condition is read, the
+-    target is the step directly below (None at the first step: the caller decides what leaving
+-    the first step means) and no proposal upwards is ever returned with it.
+-
+-* The kernel only PROPOSES. It has no writer and no port, it names no settings key as an output
+-  target, and it returns no HUMAN row: applying a step is the user's one tap in the shell, which
+-  writes the HUMAN row of the controlled live capital fraction limit. That limit's own domain is
+-  (0, 1] (``trader_domain.risk_limits.Share``); a ladder fraction is validated to the same domain.
++"""The automatic live ladder kernel and the BACKTEST consistency check of PAPER forward (L0).
++
++"Does the real-money ladder step up, hold or step down now, and is the PAPER forward result still
++consistent with the backtest it came from?" Two pure kernels over facts the caller supplies.
++
++* Ladder (BT21 as amended by Q15, the AUTOMATIC ladder): the ladder is a tuple of strictly
++  increasing fractions in (0, 1] (the plan's 0.10, 0.25, 0.50, 1.00, passed explicitly).
++  ``base_fraction`` is ``E_base`` as a FRACTION only: ``min(E as a share of the reference
++  capital, the first ladder fraction)``; no amount is formed here. ``decide_step`` reads one
++  frozen ``StepFacts`` record of the CURRENT step and three explicit gate inputs, none of them
++  with a default: ``demotion`` (the demotion condition the caller observed, or None),
++  ``brains_object`` (the outcome of the brains' discussion as a whole, read by the caller,
++  objects to a step up) and ``frozen`` (the Freeze switch is on). It returns a
++  ``LadderDecision``:
++
++  - STEP_UP to the step directly above the current one, only when ALL hold: whole days at the
++    step (exchange-clock milliseconds, floor) >= ``step_min_days``; live trades at the step >=
++    ``step_min_trades``; the live LCB95 at real costs >= 0; the drawdown as a fraction of E_base
++    <= ``step_max_dd_of_base``; the slippage model error <= ``step_slip_model_error_max``; zero
++    incidents; no loss event; the brains do not object; the ladder is not frozen. A step is never
++    skipped and nothing lies above the top step.
++  - HOLD otherwise, with EVERY withholding reason in the fixed order of ``LadderReason``: the
++    failing code criteria, then BRAINS_OBJECT, then FROZEN, then TOP_STEP at the last step. The
++    objection and the switch can only WITHHOLD a step up: they never grant or force one, and with
++    a failing criterion the verdict and the other reasons are the same whatever they say.
++  - DEMOTE at once when a ``DemotionCondition`` is given, whatever the objection or the switch
++    say (steps down are immediate): no waiting condition is read and no step up is returned with
++    it. Its ``DemotionKind`` sets the target: ONE_STEP lands on the step directly below (None at
++    the first step: the caller decides what leaving the first step means); DRAWDOWN_RESTART (the
++    resume after a DRAWDOWN flatten) lands on the FIRST step from any step, the first step itself
++    included, and the ladder climbs again only by the criteria above.
++
++* The decision is the SYSTEM's, under the pre-authorisation the user gives once at the single
++  GO LIVE press: there is no tap per step and no step-up verb (the portal's ladder verbs are
++  freeze and step down, both risk-reducing, and the typed unfreeze). The shell that calls this
++  kernel writes the step it returns and sends the user the notice with Undo. This kernel has no
++  writer and no port, names no settings key as an output target, writes nothing and returns no
++  HUMAN row. A ladder fraction is validated to the (0, 1] domain of the controlled live capital
++  fraction limit (``trader_domain.risk_limits.Share``).
++
++* Not this kernel's: the small-account rule (the bot trades the whole available balance with no
++  ladder fraction below 1,000 USD; P4 Q-KR19 returns to the full balance only below 950) is P4
++  risk sizing. The kernel reads only the step it is given.
+ 
+ * Lineage start (BT21): each lineage starts at a multiplier (0.5) until it has BOTH the minimum
+   trades (100) and the minimum whole days (14), i.e. for the longer of the two. ``LineageStart``
+   holds the three explicit values; ``lineage_start_active`` is the predicate and
+-  ``lineage_multiplier`` the factor (the start multiplier while active, else 1).
++  ``lineage_multiplier`` the factor (the start multiplier while active, else 1). The values stay
++  explicit because the plans differ: the learning plan's LIVE probation to ACTIVE rule uses 50
++  book trades and 5 days without alarm, BT21 uses 100 trades and 14 days. The caller that reads
++  the settings settles which applies; it is open, not decided here.
+ 
+ * BACKTEST consistency (plan 4.2, PAPER forward): with the forward sample (m_f, s_f, n_f) and the
+   backtest sample (m_b, s_b, n_b),
+@@ -47,12 +67,21 @@ Thresholds are explicit validated arguments in frozen records (``LadderThreshold
+ the caller that reads them is a later task.
+ 
+ Owner document: .cache/p12-design/PLAN.md, the Live ladder paragraph of BT21 and its Keys
+-    (``promo.live.*``), and the PAPER forward paragraph (BACKTEST consistency z).
+-Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12. Decisions taken here (the plan gives
+-    the conditions and the formula): days are WHOLE days (floor) between two exchange-clock
+-    millisecond readings; the demotion target is the step directly below and None at the first
+-    step; a failing top step reports TOP_STEP together with its failing conditions; zero variance
+-    means the whole variance term is zero; UNKNOWN below ``min_n_eff`` in both directions.
++    (``promo.live.*``) as amended by AMENDMENT 1 ("Q15 LADDER IS AUTOMATIC": no tap per step;
++    after a DRAWDOWN resume the ladder restarts at 10%), and the PAPER forward paragraph
++    (BACKTEST consistency z); .cache/p4-design/PLAN.md AMENDMENT 4 (the DRAWDOWN resume restarts
++    the allocation at the LOWEST ladder step); docs/spec/readme-answers.md, the rows "The bot
++    raises the real money itself; how alerts reach him" and "One press of GO LIVE, then the bot
++    runs everything", which supersede the same day's "each step up ... is his tap".
++Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12; corrected the same day to the
++    automatic ladder (the first version modelled the superseded tap per step and had no input
++    for the brains' objection or the Freeze switch and no DRAWDOWN restart). Decisions taken
++    here (the plan gives the conditions and the formula): days are WHOLE days (floor) between
++    two exchange-clock millisecond readings; the ONE_STEP target is the step directly below and
++    None at the first step; a DRAWDOWN_RESTART at the first step stays there with the verdict
++    DEMOTE; the objection and the switch are reported after the code criteria and never change a
++    DEMOTE; a held top step reports TOP_STEP last, after its other reasons; zero variance means
++    the whole variance term is zero; UNKNOWN below ``min_n_eff`` in both directions.
+ 
+ Pure L0: no I/O, no clock, no randomness.
+ """
+@@ -83,15 +112,15 @@ class LadderError(ValueError):
+ 
+ 
+ class LadderVerdict(StrEnum):
+-    """What the ladder kernel says about the current step."""
++    """What the ladder kernel decides for the current step."""
+ 
+-    PROPOSE_STEP = "PROPOSE_STEP"
+-    NO_PROPOSAL = "NO_PROPOSAL"
++    STEP_UP = "STEP_UP"
++    HOLD = "HOLD"
+     DEMOTE = "DEMOTE"
+ 
+ 
+ class LadderReason(StrEnum):
+-    """Why no step is proposed; the declaration order is the order of ``reasons``."""
++    """Why a step up is withheld; the declaration order is the order of ``reasons``."""
+ 
+     DAYS_BELOW_MIN = "DAYS_BELOW_MIN"
+     TRADES_BELOW_MIN = "TRADES_BELOW_MIN"
+@@ -100,9 +129,18 @@ class LadderReason(StrEnum):
+     SLIP_MODEL_ERROR_ABOVE_MAX = "SLIP_MODEL_ERROR_ABOVE_MAX"
+     INCIDENTS_PRESENT = "INCIDENTS_PRESENT"
+     LOSS_EVENT = "LOSS_EVENT"
++    BRAINS_OBJECT = "BRAINS_OBJECT"
++    FROZEN = "FROZEN"
+     TOP_STEP = "TOP_STEP"
+ 
+ 
++class DemotionKind(StrEnum):
++    """How far a demotion goes: one step down, or back to the first step after a DRAWDOWN."""
++
++    ONE_STEP = "ONE_STEP"
++    DRAWDOWN_RESTART = "DRAWDOWN_RESTART"
++
++
+ class ConsistencyVerdict(StrEnum):
+     """The BACKTEST consistency of a PAPER forward sample."""
+ 
+@@ -267,23 +305,28 @@ class StepFacts:
+ 
+ @dataclass(frozen=True, slots=True)
+ class DemotionCondition:
+-    """A demotion condition the caller observed; ``code`` names it (``[A-Z][A-Z0-9_]*``)."""
++    """A demotion condition the caller observed: ``code`` names it (``[A-Z][A-Z0-9_]*``) and
++    ``kind`` says how far it goes (explicit, no default)."""
+ 
+     code: str
++    kind: DemotionKind
+ 
+     def __post_init__(self) -> None:
+-        """Validate the code."""
++        """Validate the code and the kind."""
+         if not _is(self.code, str) or _CODE.fullmatch(self.code) is None:
+             raise LadderError("a demotion code is 1 to 64 characters of A-Z, 0-9 and _")
++        if not _is(self.kind, DemotionKind):
++            raise LadderError("a demotion kind is a DemotionKind")
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+-class LadderProposal:
+-    """The kernel's answer. It is a proposal only: nothing here is a settings row.
++class LadderDecision:
++    """The kernel's decision for the shell to apply; nothing here is a settings row.
+ 
+-    ``target_fraction`` is the step directly above (PROPOSE_STEP), the step directly below or
+-    None at the first step (DEMOTE), and None for NO_PROPOSAL. ``reasons`` is empty unless the
+-    verdict is NO_PROPOSAL; ``demotion_code`` is set only for DEMOTE.
++    ``target_fraction`` is the step directly above (STEP_UP); for DEMOTE the step directly below
++    or None at the first step (ONE_STEP) or the first step (DRAWDOWN_RESTART); None for HOLD.
++    ``reasons`` is empty unless the verdict is HOLD; ``demotion_code`` and ``demotion_kind`` are
++    set only for DEMOTE.
+     """
+ 
+     verdict: LadderVerdict
+@@ -292,6 +335,7 @@ class LadderProposal:
+     days_at_step: int
+     reasons: tuple[LadderReason, ...]
+     demotion_code: str | None
++    demotion_kind: DemotionKind | None
+ 
+ 
+ def base_fraction(ladder: tuple[Decimal, ...], equity_share: Decimal) -> Decimal:
+@@ -338,54 +382,87 @@ def _conditions(
+     )
+ 
+ 
+-def propose_step(
++def _withheld(*, brains_object: bool, frozen: bool) -> tuple[LadderReason, ...]:
++    """The reasons the brains' objection and the Freeze switch add, in the fixed order of
++    ``LadderReason``. Each can only withhold a step up; neither ever grants one."""
++    inputs = ((brains_object, LadderReason.BRAINS_OBJECT), (frozen, LadderReason.FROZEN))
++    return tuple(reason for withholds, reason in inputs if withholds)
++
++
++def _demotion_target(ladder: tuple[Decimal, ...], index: int, kind: DemotionKind) -> Decimal | None:
++    """The step a demotion lands on: the FIRST step for DRAWDOWN_RESTART from any step (the
++    first step itself included), else the step directly below (None at the first step)."""
++    if kind is DemotionKind.DRAWDOWN_RESTART:
++        return ladder[0]
++    return ladder[index - 1] if index > 0 else None
++
++
++def _check_inputs(
++    thresholds: object, facts: object, demotion: object, *, brains_object: object, frozen: object
++) -> None:
++    """Refuse an argument of ``decide_step`` that is not of its declared type."""
++    if not _is(thresholds, LadderThresholds) or not _is(facts, StepFacts):
++        raise LadderError("decide_step reads a LadderThresholds and a StepFacts")
++    if demotion is not None and not _is(demotion, DemotionCondition):
++        raise LadderError("a demotion is a DemotionCondition or None")
++    if not _is(brains_object, bool) or not _is(frozen, bool):
++        raise LadderError("brains_object and frozen are bools")
++
++
++def decide_step(
+     thresholds: LadderThresholds,
+     facts: StepFacts,
+-    demotion: DemotionCondition | None = None,
+-) -> LadderProposal:
+-    """Propose the step directly above the current one, say why not, or demote at once.
++    *,
++    demotion: DemotionCondition | None,
++    brains_object: bool,
++    frozen: bool,
++) -> LadderDecision:
++    """Step up to the step directly above the current one, hold and say why, or demote at once.
++
++    ``demotion`` is the demotion condition the caller observed (None when there is none);
++    ``brains_object`` is True while the brains' discussion objects to a step up; ``frozen`` is
++    True while the Freeze switch is on. All three are explicit (no default); see the module text.
+ 
+     Raises:
+         LadderError: an argument of the wrong type, or a ``current_fraction`` off the ladder.
+     """
+-    if not _is(thresholds, LadderThresholds) or not _is(facts, StepFacts):
+-        raise LadderError("propose_step reads a LadderThresholds and a StepFacts")
+-    if demotion is not None and not isinstance(demotion, DemotionCondition):
+-        raise LadderError("a demotion is a DemotionCondition or None")
++    _check_inputs(thresholds, facts, demotion, brains_object=brains_object, frozen=frozen)
+     ladder = thresholds.ladder
+     index = _step_index(ladder, facts.current_fraction)
+     current = ladder[index]
+     days = facts.days_at_step
+     if demotion is not None:
+-        return LadderProposal(
++        return LadderDecision(
+             verdict=LadderVerdict.DEMOTE,
+             current_fraction=current,
+-            target_fraction=ladder[index - 1] if index > 0 else None,
++            target_fraction=_demotion_target(ladder, index, demotion.kind),
+             days_at_step=days,
+             reasons=(),
+             demotion_code=demotion.code,
++            demotion_kind=demotion.kind,
+         )
+-    conditions = _conditions(thresholds, facts)
++    failing = tuple(reason for holds, reason in _conditions(thresholds, facts) if not holds)
++    withheld = _withheld(brains_object=brains_object, frozen=frozen)
+     above = ladder[index + 1] if index + 1 < len(ladder) else None
+-    if above is not None and all(holds for holds, _ in conditions):
+-        return LadderProposal(
+-            verdict=LadderVerdict.PROPOSE_STEP,
++    if above is not None and not failing and not withheld:
++        return LadderDecision(
++            verdict=LadderVerdict.STEP_UP,
+             current_fraction=current,
+             target_fraction=above,
+             days_at_step=days,
+             reasons=(),
+             demotion_code=None,
++            demotion_kind=None,
+         )
+-    failing = tuple(reason for holds, reason in conditions if not holds)
+-    if above is None:
+-        failing = (*failing, LadderReason.TOP_STEP)
+-    return LadderProposal(
+-        verdict=LadderVerdict.NO_PROPOSAL,
++    top = (LadderReason.TOP_STEP,) if above is None else ()
++    return LadderDecision(
++        verdict=LadderVerdict.HOLD,
+         current_fraction=current,
+         target_fraction=None,
+         days_at_step=days,
+-        reasons=failing,
++        reasons=(*failing, *withheld, *top),
+         demotion_code=None,
++        demotion_kind=None,
+     )
+ 
+ 
+diff --git a/tests/unit/domain/test_live_ladder.py b/tests/unit/domain/test_live_ladder.py
+index df5e6ecc9..d084eaf52 100644
+--- a/tests/unit/domain/test_live_ladder.py
++++ b/tests/unit/domain/test_live_ladder.py
+@@ -1,15 +1,22 @@
+-"""BT21b: the live ladder proposal kernel and the BACKTEST consistency z (L0, pure).
++"""BT21b: the automatic live ladder kernel and the BACKTEST consistency z (L0, pure).
+ 
+ Every threshold is the plan's literal (45 days, 100 trades, 0.10, 0.25, z -2.33, n_eff 100), never a
+-module constant, so a changed kernel is caught. The kernel only proposes: the static tests at the
+-end pin that it names no limits key and has no writer.
++module constant, so a changed kernel is caught. The ladder is automatic (P12 AMENDMENT 1 Q15, P4
++AMENDMENT 4): the kernel decides, the brains' objection and the Freeze switch only withhold a step
++up, steps down are immediate and a DRAWDOWN restart lands on the first step. Each of those three
++controls runs against the real kernel AND against a mutant recompiled from the real source with
++one expression replaced (frozen ignored, objection ignored, restart to one step below), which must
++turn it RED. The static tests at the end pin that the kernel names no limits key and has no writer.
+ """
+ 
+ import ast
++import inspect
+ import math
++import types
++from collections.abc import Callable
+ from dataclasses import FrozenInstanceError, fields, replace
+ from decimal import Decimal
+-from typing import Final
++from typing import Final, cast
+ 
+ import pytest
+ 
+@@ -23,8 +30,9 @@ from trader_domain.live_ladder import (
+     ConsistencyThresholds,
+     ConsistencyVerdict,
+     DemotionCondition,
++    DemotionKind,
++    LadderDecision,
+     LadderError,
+-    LadderProposal,
+     LadderReason,
+     LadderThresholds,
+     LadderVerdict,
+@@ -34,9 +42,9 @@ from trader_domain.live_ladder import (
+     backtest_consistency,
+     base_fraction,
+     consistency_z,
++    decide_step,
+     lineage_multiplier,
+     lineage_start_active,
+-    propose_step,
+     whole_days,
+ )
+ 
+@@ -65,6 +73,41 @@ _AT_BOUNDARY: Final = StepFacts(
+     loss_event=False,
+ )
+ _Z: Final = ConsistencyThresholds(z_min=-2.33, min_n_eff=100)
++_ONE_STEP: Final = DemotionCondition(code="PROTECTION_INCIDENT", kind=DemotionKind.ONE_STEP)
++_RESTART: Final = DemotionCondition(code="DRAWDOWN_RESUME", kind=DemotionKind.DRAWDOWN_RESTART)
++# Each condition just past its passing boundary, alone, with the reason it reports.
++_ONE_FAILING: Final = (
++    ("now_exchange_ms", _START_MS + 45 * _DAY_MS - 1, LadderReason.DAYS_BELOW_MIN),
++    ("live_trades", 99, LadderReason.TRADES_BELOW_MIN),
++    ("live_lcb95", Decimal("-0.000001"), LadderReason.LCB95_NEGATIVE),
++    ("drawdown_of_base", Decimal("0.100001"), LadderReason.DRAWDOWN_ABOVE_MAX),
++    ("slip_model_error", Decimal("0.250001"), LadderReason.SLIP_MODEL_ERROR_ABOVE_MAX),
++    ("incidents", 1, LadderReason.INCIDENTS_PRESENT),
++    ("loss_event", True, LadderReason.LOSS_EVENT),
++)
++# (brains_object, frozen) with the reasons they add, in the fixed order.
++_WITHHOLDING_GATES: Final = (
++    (True, False, (LadderReason.BRAINS_OBJECT,)),
++    (False, True, (LadderReason.FROZEN,)),
++    (True, True, (LadderReason.BRAINS_OBJECT, LadderReason.FROZEN)),
++)
++_EVERY_GATE: Final = ((False, False, ()), *_WITHHOLDING_GATES)
++
++_Decide = Callable[..., LadderDecision]
++
++
++def _decide(
++    facts: StepFacts,
++    *,
++    demotion: DemotionCondition | None = None,
++    brains_object: bool = False,
++    frozen: bool = False,
++) -> LadderDecision:
++    """``decide_step`` on the plan thresholds. The defaults (no demotion, no objection, not
++    frozen) belong to this test helper only: the kernel itself has none."""
++    return decide_step(
++        _THRESHOLDS, facts, demotion=demotion, brains_object=brains_object, frozen=frozen
++    )
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -211,42 +254,33 @@ def test_a_now_before_the_start_is_refused() -> None:
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+-# The proposal
++# The decision: step up or hold
+ # ---------------------------------------------------------------------------------------------
+ 
+ 
+-def test_every_condition_at_its_boundary_proposes_the_step_above() -> None:
+-    assert propose_step(_THRESHOLDS, _AT_BOUNDARY) == LadderProposal(
+-        verdict=LadderVerdict.PROPOSE_STEP,
++def test_every_condition_at_its_boundary_steps_up() -> None:
++    assert _decide(_AT_BOUNDARY) == LadderDecision(
++        verdict=LadderVerdict.STEP_UP,
+         current_fraction=Decimal("0.10"),
+         target_fraction=Decimal("0.25"),
+         days_at_step=45,
+         reasons=(),
+         demotion_code=None,
++        demotion_kind=None,
+     )
+ 
+ 
+-@pytest.mark.parametrize(
+-    ("field", "value", "reason"),
+-    [
+-        ("now_exchange_ms", _START_MS + 45 * _DAY_MS - 1, LadderReason.DAYS_BELOW_MIN),
+-        ("live_trades", 99, LadderReason.TRADES_BELOW_MIN),
+-        ("live_lcb95", Decimal("-0.000001"), LadderReason.LCB95_NEGATIVE),
+-        ("drawdown_of_base", Decimal("0.100001"), LadderReason.DRAWDOWN_ABOVE_MAX),
+-        ("slip_model_error", Decimal("0.250001"), LadderReason.SLIP_MODEL_ERROR_ABOVE_MAX),
+-        ("incidents", 1, LadderReason.INCIDENTS_PRESENT),
+-        ("loss_event", True, LadderReason.LOSS_EVENT),
+-    ],
+-)
+-def test_one_condition_just_past_its_boundary_gives_no_proposal(
++@pytest.mark.parametrize(("field", "value", "reason"), _ONE_FAILING)
++def test_one_condition_just_past_its_boundary_holds(
+     field: str, value: object, reason: LadderReason
+ ) -> None:
+     facts = replace(_AT_BOUNDARY, **{field: value})  # type: ignore[arg-type]
+-    proposal = propose_step(_THRESHOLDS, facts)
+-    assert proposal.verdict is LadderVerdict.NO_PROPOSAL
+-    assert proposal.target_fraction is None
+-    assert proposal.reasons == (reason,)
+-    assert proposal.demotion_code is None
++    decision = _decide(facts)
++    assert decision.verdict is LadderVerdict.HOLD
++    assert decision.target_fraction is None
++    assert decision.reasons == (reason,)
++    assert decision.demotion_code is None
++    assert decision.demotion_kind is None
+ 
+ 
+ def test_every_failing_reason_is_reported_in_order() -> None:
+@@ -261,9 +295,9 @@ def test_every_failing_reason_is_reported_in_order() -> None:
+         incidents=2,
+         loss_event=True,
+     )
+-    proposal = propose_step(_THRESHOLDS, facts)
+-    assert proposal.verdict is LadderVerdict.NO_PROPOSAL
+-    assert proposal.reasons == (
++    decision = _decide(facts)
++    assert decision.verdict is LadderVerdict.HOLD
++    assert decision.reasons == (
+         LadderReason.DAYS_BELOW_MIN,
+         LadderReason.TRADES_BELOW_MIN,
+         LadderReason.LCB95_NEGATIVE,
+@@ -272,7 +306,30 @@ def test_every_failing_reason_is_reported_in_order() -> None:
+         LadderReason.INCIDENTS_PRESENT,
+         LadderReason.LOSS_EVENT,
+     )
+-    assert proposal.days_at_step == 44
++    assert decision.days_at_step == 44
++
++
++def test_every_reason_at_once_follows_the_declaration_order() -> None:
++    # The top step, every criterion failing, the brains objecting and the switch on.
++    facts = StepFacts(
++        current_fraction=Decimal("1.00"),
++        step_started_exchange_ms=_START_MS,
++        now_exchange_ms=_START_MS,
++        live_trades=0,
++        live_lcb95=Decimal(-1),
++        drawdown_of_base=Decimal("0.5"),
++        slip_model_error=Decimal(1),
++        incidents=1,
++        loss_event=True,
++    )
++    decision = _decide(facts, brains_object=True, frozen=True)
++    assert decision.verdict is LadderVerdict.HOLD
++    assert decision.reasons == tuple(LadderReason)
++    assert decision.reasons[-3:] == (
++        LadderReason.BRAINS_OBJECT,
++        LadderReason.FROZEN,
++        LadderReason.TOP_STEP,
++    )
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -294,45 +351,147 @@ def test_a_step_is_never_skipped(current: Decimal, above: Decimal) -> None:
+         drawdown_of_base=Decimal(0),
+         slip_model_error=Decimal(0),
+     )
+-    proposal = propose_step(_THRESHOLDS, facts)
+-    assert proposal.verdict is LadderVerdict.PROPOSE_STEP
+-    assert proposal.target_fraction == above
+-    assert proposal.current_fraction == current
++    decision = _decide(facts)
++    assert decision.verdict is LadderVerdict.STEP_UP
++    assert decision.target_fraction == above
++    assert decision.current_fraction == current
+ 
+ 
+-def test_nothing_is_proposed_above_the_top_step() -> None:
++def test_nothing_lies_above_the_top_step() -> None:
+     facts = replace(_AT_BOUNDARY, current_fraction=Decimal("1.00"))
+-    proposal = propose_step(_THRESHOLDS, facts)
+-    assert proposal.verdict is LadderVerdict.NO_PROPOSAL
+-    assert proposal.target_fraction is None
+-    assert proposal.reasons == (LadderReason.TOP_STEP,)
++    decision = _decide(facts)
++    assert decision.verdict is LadderVerdict.HOLD
++    assert decision.target_fraction is None
++    assert decision.reasons == (LadderReason.TOP_STEP,)
+ 
+ 
+-def test_a_failing_top_step_reports_its_conditions_and_the_top() -> None:
++def test_a_held_top_step_reports_its_conditions_and_the_top_last() -> None:
+     facts = replace(_AT_BOUNDARY, current_fraction=Decimal("1.00"), incidents=1)
+-    assert propose_step(_THRESHOLDS, facts).reasons == (
++    assert _decide(facts, frozen=True).reasons == (
+         LadderReason.INCIDENTS_PRESENT,
++        LadderReason.FROZEN,
+         LadderReason.TOP_STEP,
+     )
+ 
+ 
+ def test_a_fraction_off_the_ladder_is_refused() -> None:
+     with pytest.raises(LadderError, match=r"not a step of the ladder"):
+-        propose_step(_THRESHOLDS, replace(_AT_BOUNDARY, current_fraction=Decimal("0.30")))
++        _decide(replace(_AT_BOUNDARY, current_fraction=Decimal("0.30")))
+ 
+ 
+ def test_the_step_is_found_by_value_not_by_spelling() -> None:
+     facts = replace(_AT_BOUNDARY, current_fraction=Decimal("0.1"))
+-    assert propose_step(_THRESHOLDS, facts).target_fraction == Decimal("0.25")
++    assert _decide(facts).target_fraction == Decimal("0.25")
+ 
+ 
+-def test_propose_step_refuses_other_argument_types() -> None:
++def test_decide_step_refuses_other_argument_types() -> None:
+     with pytest.raises(LadderError):
+-        propose_step(object(), _AT_BOUNDARY)  # type: ignore[arg-type]
++        decide_step(object(), _AT_BOUNDARY, demotion=None, brains_object=False, frozen=False)  # type: ignore[arg-type]
+     with pytest.raises(LadderError):
+-        propose_step(_THRESHOLDS, object())  # type: ignore[arg-type]
++        decide_step(_THRESHOLDS, object(), demotion=None, brains_object=False, frozen=False)  # type: ignore[arg-type]
+     with pytest.raises(LadderError):
+-        propose_step(_THRESHOLDS, _AT_BOUNDARY, "INCIDENT")  # type: ignore[arg-type]
++        _decide(_AT_BOUNDARY, demotion="INCIDENT")  # type: ignore[arg-type]
++
++
++@pytest.mark.parametrize(
++    ("brains_object", "frozen"), [(1, False), (False, 0), (None, False), (False, "no")]
++)
++def test_a_gate_input_that_is_not_a_bool_is_refused(brains_object: object, frozen: object) -> None:
++    gates = {"brains_object": brains_object, "frozen": frozen}
++    with pytest.raises(LadderError, match=r"brains_object and frozen are bools"):
++        decide_step(_THRESHOLDS, _AT_BOUNDARY, demotion=None, **gates)  # type: ignore[arg-type]
++
++
++def test_the_gate_inputs_are_explicit_keyword_only_and_have_no_default() -> None:
++    parameters = inspect.signature(decide_step).parameters
++    assert list(parameters) == ["thresholds", "facts", "demotion", "brains_object", "frozen"]
++    for name in ("demotion", "brains_object", "frozen"):
++        assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
++        assert parameters[name].default is inspect.Parameter.empty
++    with pytest.raises(TypeError):
++        DemotionCondition("DRAWDOWN")  # type: ignore[call-arg]
++
++
++def test_the_verdicts_reasons_and_demotion_kinds_are_pinned() -> None:
++    assert [verdict.value for verdict in LadderVerdict] == ["STEP_UP", "HOLD", "DEMOTE"]
++    assert [kind.value for kind in DemotionKind] == ["ONE_STEP", "DRAWDOWN_RESTART"]
++    assert [reason.value for reason in LadderReason] == [
++        "DAYS_BELOW_MIN",
++        "TRADES_BELOW_MIN",
++        "LCB95_NEGATIVE",
++        "DRAWDOWN_ABOVE_MAX",
++        "SLIP_MODEL_ERROR_ABOVE_MAX",
++        "INCIDENTS_PRESENT",
++        "LOSS_EVENT",
++        "BRAINS_OBJECT",
++        "FROZEN",
++        "TOP_STEP",
++    ]
++
++
++# ---------------------------------------------------------------------------------------------
++# The brains' objection and the Freeze switch only withhold a step up
++# ---------------------------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize(("brains_object", "frozen", "added"), _WITHHOLDING_GATES)
++def test_an_objection_or_the_switch_withholds_a_step_up_whose_criteria_hold(
++    brains_object: bool, frozen: bool, added: tuple[LadderReason, ...]
++) -> None:
++    decision = _decide(_AT_BOUNDARY, brains_object=brains_object, frozen=frozen)
++    assert decision.verdict is LadderVerdict.HOLD
++    assert decision.target_fraction is None
++    assert decision.reasons == added
++    # The same facts step up with neither (the gates are the only difference).
++    assert _decide(_AT_BOUNDARY).verdict is LadderVerdict.STEP_UP
++
++
++@pytest.mark.parametrize(("brains_object", "frozen", "added"), _EVERY_GATE)
++@pytest.mark.parametrize(("field", "value", "reason"), _ONE_FAILING)
++def test_no_gate_input_forces_a_step_up_when_a_criterion_fails(
++    field: str,
++    value: object,
++    reason: LadderReason,
++    brains_object: bool,
++    frozen: bool,
++    added: tuple[LadderReason, ...],
++) -> None:
++    facts = replace(_AT_BOUNDARY, **{field: value})  # type: ignore[arg-type]
++    decision = _decide(facts, brains_object=brains_object, frozen=frozen)
++    # Verdict and reasons are those of the failing criterion, plus only the added reasons.
++    assert decision.verdict is LadderVerdict.HOLD
++    assert decision.target_fraction is None
++    assert decision.reasons == (reason, *added)
++    assert decision.demotion_code is None
++    assert decision.demotion_kind is None
++
++
++def _frozen_withholds(decide: _Decide) -> bool:
++    """Control: every criterion holds and the brains do not object, but the switch is on."""
++    decision = decide(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_object=False, frozen=True)
++    return (
++        decision.verdict is LadderVerdict.HOLD
++        and decision.target_fraction is None
++        and decision.reasons == (LadderReason.FROZEN,)
++    )
++
++
++def _objection_withholds(decide: _Decide) -> bool:
++    """Control: every criterion holds and the switch is off, but the brains object."""
++    decision = decide(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_object=True, frozen=False)
++    return (
++        decision.verdict is LadderVerdict.HOLD
++        and decision.target_fraction is None
++        and decision.reasons == (LadderReason.BRAINS_OBJECT,)
++    )
++
++
++def test_the_switch_withholds_a_step_up() -> None:
++    assert _frozen_withholds(decide_step)
++
++
++def test_the_objection_withholds_a_step_up() -> None:
++    assert _objection_withholds(decide_step)
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -342,15 +501,14 @@ def test_propose_step_refuses_other_argument_types() -> None:
+ 
+ def test_a_demotion_is_immediate_even_when_every_condition_holds() -> None:
+     facts = replace(_AT_BOUNDARY, current_fraction=Decimal("0.50"))
+-    assert propose_step(_THRESHOLDS, facts, DemotionCondition("PROTECTION_INCIDENT")) == (
+-        LadderProposal(
+-            verdict=LadderVerdict.DEMOTE,
+-            current_fraction=Decimal("0.50"),
+-            target_fraction=Decimal("0.25"),
+-            days_at_step=45,
+-            reasons=(),
+-            demotion_code="PROTECTION_INCIDENT",
+-        )
++    assert _decide(facts, demotion=_ONE_STEP) == LadderDecision(
++        verdict=LadderVerdict.DEMOTE,
++        current_fraction=Decimal("0.50"),
++        target_fraction=Decimal("0.25"),
++        days_at_step=45,
++        reasons=(),
++        demotion_code="PROTECTION_INCIDENT",
++        demotion_kind=DemotionKind.ONE_STEP,
+     )
+ 
+ 
+@@ -358,22 +516,215 @@ def test_a_demotion_does_not_wait_for_days_or_trades() -> None:
+     facts = replace(
+         _AT_BOUNDARY, current_fraction=Decimal("1.00"), now_exchange_ms=_START_MS, live_trades=0
+     )
+-    proposal = propose_step(_THRESHOLDS, facts, DemotionCondition("LOSS_EVENT"))
+-    assert proposal.verdict is LadderVerdict.DEMOTE
+-    assert proposal.target_fraction == Decimal("0.50")
+-    assert proposal.days_at_step == 0
++    decision = _decide(facts, demotion=DemotionCondition("LOSS_EVENT", DemotionKind.ONE_STEP))
++    assert decision.verdict is LadderVerdict.DEMOTE
++    assert decision.target_fraction == Decimal("0.50")
++    assert decision.days_at_step == 0
+ 
+ 
+-def test_a_demotion_at_the_first_step_has_no_target() -> None:
+-    proposal = propose_step(_THRESHOLDS, _AT_BOUNDARY, DemotionCondition("DRAWDOWN"))
+-    assert proposal.verdict is LadderVerdict.DEMOTE
+-    assert proposal.target_fraction is None
++def test_a_one_step_demotion_at_the_first_step_has_no_target() -> None:
++    decision = _decide(_AT_BOUNDARY, demotion=DemotionCondition("DRAWDOWN", DemotionKind.ONE_STEP))
++    assert decision.verdict is LadderVerdict.DEMOTE
++    assert decision.target_fraction is None
++    assert decision.demotion_kind is DemotionKind.ONE_STEP
++
++
++@pytest.mark.parametrize(
++    ("current", "below"),
++    [
++        (Decimal("0.10"), None),
++        (Decimal("0.25"), Decimal("0.10")),
++        (Decimal("0.50"), Decimal("0.25")),
++        (Decimal("1.00"), Decimal("0.50")),
++    ],
++)
++def test_a_one_step_demotion_lands_directly_below(current: Decimal, below: Decimal | None) -> None:
++    decision = _decide(replace(_AT_BOUNDARY, current_fraction=current), demotion=_ONE_STEP)
++    assert decision.verdict is LadderVerdict.DEMOTE
++    assert decision.target_fraction == below
++    assert decision.demotion_kind is DemotionKind.ONE_STEP
++
++
++@pytest.mark.parametrize("current", _LADDER)
++def test_a_drawdown_restart_lands_on_the_first_step_from_every_step(current: Decimal) -> None:
++    decision = _decide(replace(_AT_BOUNDARY, current_fraction=current), demotion=_RESTART)
++    assert decision == LadderDecision(
++        verdict=LadderVerdict.DEMOTE,
++        current_fraction=current,
++        target_fraction=Decimal("0.10"),
++        days_at_step=45,
++        reasons=(),
++        demotion_code="DRAWDOWN_RESUME",
++        demotion_kind=DemotionKind.DRAWDOWN_RESTART,
++    )
++
++
++@pytest.mark.parametrize(
++    ("brains_object", "frozen"), [(False, False), (True, False), (False, True), (True, True)]
++)
++@pytest.mark.parametrize(
++    ("demotion", "target"), [(_ONE_STEP, Decimal("0.25")), (_RESTART, Decimal("0.10"))]
++)
++def test_neither_the_objection_nor_the_switch_delays_a_demotion(
++    demotion: DemotionCondition, target: Decimal, brains_object: bool, frozen: bool
++) -> None:
++    facts = replace(_AT_BOUNDARY, current_fraction=Decimal("0.50"))
++    decision = _decide(facts, demotion=demotion, brains_object=brains_object, frozen=frozen)
++    assert decision == LadderDecision(
++        verdict=LadderVerdict.DEMOTE,
++        current_fraction=Decimal("0.50"),
++        target_fraction=target,
++        days_at_step=45,
++        reasons=(),
++        demotion_code=demotion.code,
++        demotion_kind=demotion.kind,
++    )
++
++
++def _restart_lands_on_the_first_step(decide: _Decide) -> bool:
++    """Control: a DRAWDOWN restart from every step of the ladder lands on its first step."""
++    decisions = [
++        decide(
++            _THRESHOLDS,
++            replace(_AT_BOUNDARY, current_fraction=step),
++            demotion=_RESTART,
++            brains_object=False,
++            frozen=False,
++        )
++        for step in _LADDER
++    ]
++    return all(
++        decision.verdict is LadderVerdict.DEMOTE
++        and decision.target_fraction == _LADDER[0]
++        and decision.demotion_kind is DemotionKind.DRAWDOWN_RESTART
++        for decision in decisions
++    )
++
++
++def _one_step_lands_directly_below(decide: _Decide) -> bool:
++    """Control: a ONE_STEP demotion from every step lands directly below (None at the first)."""
++    decisions = [
++        decide(
++            _THRESHOLDS,
++            replace(_AT_BOUNDARY, current_fraction=step),
++            demotion=_ONE_STEP,
++            brains_object=False,
++            frozen=False,
++        )
++        for step in _LADDER
++    ]
++    verdicts = {decision.verdict for decision in decisions}
++    targets = [decision.target_fraction for decision in decisions]
++    return verdicts == {LadderVerdict.DEMOTE} and targets == [None, *_LADDER[:-1]]
++
++
++def test_the_restart_lands_on_the_first_step() -> None:
++    assert _restart_lands_on_the_first_step(decide_step)
++    assert _one_step_lands_directly_below(decide_step)
++
++
++@pytest.mark.parametrize("kind", ["ONE_STEP", None, 0])
++def test_a_demotion_kind_that_is_not_a_demotion_kind_is_refused(kind: object) -> None:
++    with pytest.raises(LadderError, match=r"a demotion kind is a DemotionKind"):
++        DemotionCondition(code="DRAWDOWN", kind=kind)  # type: ignore[arg-type]
+ 
+ 
+ @pytest.mark.parametrize("code", ["", "lower", "HAS SPACE", "9LEADING", "A" * 65, 7])
+ def test_a_malformed_demotion_code_is_refused(code: object) -> None:
+     with pytest.raises(LadderError):
+-        DemotionCondition(code)  # type: ignore[arg-type]
++        DemotionCondition(code, DemotionKind.ONE_STEP)  # type: ignore[arg-type]
++
++
++# ---------------------------------------------------------------------------------------------
++# The mutants: each control above turns RED on a kernel recompiled with one expression changed
++# ---------------------------------------------------------------------------------------------
++
++
++class _FalseFor(ast.NodeTransformer):
++    """Replaces each expression ``matches`` selects with the constant False and counts them."""
++
++    def __init__(self, matches: Callable[[ast.expr], bool]) -> None:
++        self._matches = matches
++        self.replaced = 0
++
++    def visit(self, node: ast.AST) -> ast.AST:
++        if isinstance(node, ast.expr) and self._matches(node):
++            self.replaced += 1
++            return ast.copy_location(ast.Constant(value=False), node)
++        visited: ast.AST = super().visit(node)
++        return visited
++
++
++def _load_of(identifier: str) -> Callable[[ast.expr], bool]:
++    return lambda node: (
++        isinstance(node, ast.Name) and node.id == identifier and isinstance(node.ctx, ast.Load)
++    )
++
++
++def _source_is(text: str) -> Callable[[ast.expr], bool]:
++    return lambda node: ast.unparse(node) == text
++
++
++def _mutant(helper: str, matches: Callable[[ast.expr], bool]) -> _Decide:
++    """``decide_step`` over a copy of the module namespace in which the module function
++    ``helper`` is recompiled from its real source with exactly ONE expression replaced by False.
++
++    The copy keeps the real classes and every other real function, so the mutant reads and
++    returns the same records and differs from the kernel in that one expression only.
++    """
++    tree = ast.parse(_source(), filename=str(_SOURCE))
++    definition = next(
++        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == helper
++    )
++    original = ast.unparse(definition)
++    replacer = _FalseFor(matches)
++    mutated = replacer.visit(definition)
++    assert replacer.replaced == 1, (helper, replacer.replaced)
++    assert isinstance(mutated, ast.FunctionDef)
++    assert ast.unparse(mutated) != original
++    module = ast.fix_missing_locations(ast.Module(body=[mutated], type_ignores=[]))
++    compiled = compile(module, str(_SOURCE), "exec")
++    code = next(
++        constant
++        for constant in compiled.co_consts
++        if isinstance(constant, types.CodeType) and constant.co_name == helper
++    )
++    namespace = dict(vars(live_ladder))
++    namespace[helper] = types.FunctionType(code, namespace, helper)
++    return cast("_Decide", types.FunctionType(decide_step.__code__, namespace, "decide_step"))
++
++
++def test_the_switch_control_turns_red_when_frozen_is_ignored() -> None:
++    mutant = _mutant("_withheld", _load_of("frozen"))
++    assert not _frozen_withholds(mutant)
++    # Only the switch is broken: the same mutant still honours the objection.
++    assert _objection_withholds(mutant)
++    switched = mutant(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_object=False, frozen=True)
++    assert switched.verdict is LadderVerdict.STEP_UP
++
++
++def test_the_objection_control_turns_red_when_the_objection_is_ignored() -> None:
++    mutant = _mutant("_withheld", _load_of("brains_object"))
++    assert not _objection_withholds(mutant)
++    # Only the objection is broken: the same mutant still honours the switch.
++    assert _frozen_withholds(mutant)
++    objected = mutant(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_object=True, frozen=False)
++    assert objected.verdict is LadderVerdict.STEP_UP
++
++
++def test_the_restart_control_turns_red_when_the_restart_goes_one_step_below() -> None:
++    mutant = _mutant("_demotion_target", _source_is("kind is DemotionKind.DRAWDOWN_RESTART"))
++    assert not _restart_lands_on_the_first_step(mutant)
++    # Only the restart is broken: the same mutant still demotes one step correctly.
++    assert _one_step_lands_directly_below(mutant)
++    restart_from_half = mutant(
++        _THRESHOLDS,
++        replace(_AT_BOUNDARY, current_fraction=Decimal("0.50")),
++        demotion=_RESTART,
++        brains_object=False,
++        frozen=False,
++    )
++    assert restart_from_half.target_fraction == Decimal("0.25")
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -574,7 +925,7 @@ def test_backtest_consistency_refuses_other_argument_types() -> None:
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+-# The kernel only proposes (static)
++# The kernel decides and writes nothing (static)
+ # ---------------------------------------------------------------------------------------------
+ 
+ 
+@@ -591,7 +942,7 @@ def test_the_module_names_no_limits_key() -> None:
+ def test_the_static_scan_reads_the_real_module() -> None:
+     # Positive control of the scan above: the same text does contain what the kernel defines.
+     text = _source()
+-    assert "def propose_step(" in text
++    assert "def decide_step(" in text
+     assert _SOURCE.samefile(str(live_ladder.__file__))
+ 
+ 
+@@ -618,21 +969,24 @@ def test_the_module_imports_only_the_standard_library_and_the_domain_clock() ->
+ def test_no_function_returns_a_settings_row_or_takes_a_writer() -> None:
+     tree = ast.parse(_source())
+     functions = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)]
+-    assert {function.name for function in functions} >= {"propose_step", "backtest_consistency"}
++    assert {function.name for function in functions} >= {"decide_step", "backtest_consistency"}
+     forbidden = ("human", "writer", "write", "setting", "row", "store", "journal", "audit")
+     for function in functions:
+-        names = [function.name, *(argument.arg for argument in function.args.args)]
++        arguments = function.args
++        every = (*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs)
++        names = [function.name, *(argument.arg for argument in every)]
+         returned = ast.unparse(function.returns) if function.returns is not None else ""
+         for name in (*names, returned):
+             assert not any(word in name.lower() for word in forbidden), (function.name, name)
+ 
+ 
+-def test_the_proposal_carries_no_key_actor_or_value_field() -> None:
+-    assert [field.name for field in fields(LadderProposal)] == [
++def test_the_decision_carries_no_key_actor_or_value_field() -> None:
++    assert [field.name for field in fields(LadderDecision)] == [
+         "verdict",
+         "current_fraction",
+         "target_fraction",
+         "days_at_step",
+         "reasons",
+         "demotion_code",
++        "demotion_kind",
+     ]
+-- 
+2.56.0.windows.3
+
+
+From e0959d2d73fd1a627c7fa2c63f3dec633ba0e26f Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:02:44 +0300
+Subject: [PATCH 2/3] feat(p13): BT22b L0 producers of the Phase 13 exit facts
+
+Adds src/trader_domain/phase13_exit_facts.py (pure L0; imports only trader_domain
+fill_calibration, paper_twin, phase13_exit and venue_write_binding; phase13_exit.py and
+paper_readiness are not edited or imported directly) and its tests.
+
+- RequestOrigin {PAPER, SHADOW, CALIBRATION}; frozen SpyRequest(origin, method, path):
+  method is exactly [A-Z]{1,16} (a lower or mixed case get is refused, never folded); path is
+  / or /segment repeated of RFC 3986 unreserved characters, at most one trailing /, no . or ..
+  step, at most MAX_PATH_LENGTH 512 (white space, ?, #, %, backslash refused).
+- audit_requests(requests, write_rows) -> RequestAudit of per-origin OriginCounts (requests,
+  non_get, order_creating; order_creating <= non_get <= requests), order-independent. Non-GET
+  is method != GET; order-creating is non-GET with a path equal to, or under path + /, the path
+  of a WriteRow whose operation is ORDER_NEW or ALGO_NEW (ASCII case folded; any non-GET verb
+  counts, conservatively). The test order endpoint is caught by its place under the order path;
+  src names no write verb, no write path and no test endpoint. Empty write_rows, rows that
+  create no order, foreign rows/requests and forged records are refused.
+- label_census(labels) -> (total, unlabelled): None is unlabelled; UNCALIBRATED is a label.
+- void_soak_absent(setting_keys): False when any dotted segment of any key contains soak in
+  any case (AR-P-13 paper_soak_days void, PLAN C15, RULES-PRECEDENCE line 21); a bare string,
+  an empty collection and non-string keys are refused.
+- assemble_exit_facts(audit, twin_pairs, labels, setting_keys, paper_to_account_paths,
+  gap_replay_goldens_green, readiness_computed) -> Phase13ExitFacts; a None source gives a None
+  fact (UNKNOWN), never 0; the last three are typed pass-through (BT18/BT22 shells blocked).
+
+Tests feed the real binance WRITE_TABLE, READ_ENDPOINTS and REGISTERED_KEYS, run the facts
+through phase13_exit.evaluate_exit end to end, and hold 14 in-test mutants (tests/hardening/h2
+mutants.py, plus one combined) that each check must bite: case-insensitive method, CALIBRATION
+or SHADOW dropped from the paper count, sub-path rule removed, segment boundary removed, path
+case kept, GET order path counted as creating, None as 0 (requests, twins, labels), None soak as
+absent, unlabelled not counted, soak scan removed, soak scan case-sensitive.
+
+Host (Windows): NO test was run (lesson 82); every test is UNRUN-PENDING-LINUX. Static only:
+ruff check, ruff format and mypy --strict on the two files clean.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/phase13_exit_facts.py      | 339 +++++++++
+ tests/unit/domain/test_phase13_exit_facts.py | 751 +++++++++++++++++++
+ 2 files changed, 1090 insertions(+)
+ create mode 100644 src/trader_domain/phase13_exit_facts.py
+ create mode 100644 tests/unit/domain/test_phase13_exit_facts.py
+
+diff --git a/src/trader_domain/phase13_exit_facts.py b/src/trader_domain/phase13_exit_facts.py
+new file mode 100644
+index 000000000..bc1c90c12
+--- /dev/null
++++ b/src/trader_domain/phase13_exit_facts.py
+@@ -0,0 +1,339 @@
++"""BT22b: the L0 producers of the Phase 13 exit facts (plan BT22).
++
++Owner document: the Phase 12/13 plan (.cache/p12-design/PLAN.md), task BT22 (the exit keys and
++the transport spy: "zero non-GET over a paper, shadow and calibration session", the venue's test
++order endpoint refused by name), C15 (AR-P-13 ``paper_soak_days`` is void, RULES-PRECEDENCE.md
++line 21) and BT18 (v1 rows keep the label UNCALIBRATED until BT19).
++
++``phase13_exit.evaluate_exit`` judges one frozen ``Phase13ExitFacts``; this module produces that
++record from observed DATA:
++
++* ``audit_requests`` counts, per origin, what a transport spy recorded over one session: every
++  request, the non-GET ones and the order-creating ones;
++* ``label_census`` counts the paper rows and the rows without a calibration label;
++* ``void_soak_absent`` checks that no setting key names the void soak;
++* ``assemble_exit_facts`` puts them together with ``paper_twin.count_twin_collisions`` and the
++  three facts whose producers are the blocked BT18/BT22 shells, passed through typed.
++
++A source given as ``None`` (not measured) gives a ``None`` fact, which ``evaluate_exit`` judges
++UNKNOWN; it never becomes 0, and a soak scan that did not run never becomes "absent".
++
++Order-creating. A request is order-creating when its method is not GET and its path equals, or
++lies under (``path + "/"``), the path of a ``WriteRow`` whose operation creates an order
++(ORDER_NEW, ALGO_NEW). The sub-path rule catches a venue's test endpoint below its order path by
++its place in the venue table, without this module naming it. Any non-GET method on such a path
++counts, not only the row's own, and paths are compared without ASCII case: a zero key is judged
++conservatively and the venue's routing is not assumed. The rows are an explicit input: this
++module holds no endpoint table.
++
++Grammar. A method is the exact token ``[A-Z]{1,16}``: HTTP methods are case-sensitive (RFC 9110
++section 9.1), so a lower case ``get`` is not GET and is refused, never folded. A path is ``/`` or
++``/segment`` repeated, each segment of RFC 3986 unreserved characters, at most one trailing ``/``
++(a venue row has none), no ``.`` segment, no ``..`` anywhere and at most ``MAX_PATH_LENGTH``
++characters. White space, ``?``, ``#``, ``%`` (an encoded ``/``, ``.`` or ``?`` could hide a
++sub-path or a parent step) and ``\\`` are refused, never normalised.
++
++What is deliberately NOT here (recorded debt, never invented): proof that the spy was attached for
++the whole session is the shell's (BT22 ``tests/security/test_paper_zero_writes.py``); this kernel
++counts what it is given, and an empty session is a count of zero. ``paper_to_account_paths``,
++``gap_replay_goldens_green`` and ``readiness_computed`` are pass-through inputs until their
++producers (the BT18 and BT22 shells) exist.
++
++This module reads no clock, does no I/O and unlocks nothing: its facts are DATA for the phase
++acceptance record, not a permission.
++"""
++
++import re
++from collections.abc import Iterable
++from dataclasses import dataclass
++from enum import StrEnum
++from typing import Final
++
++from trader_domain.fill_calibration import CalibrationLabel
++from trader_domain.paper_twin import TwinPair, count_twin_collisions
++from trader_domain.phase13_exit import MAX_COUNT, Phase13ExitFacts
++from trader_domain.venue_write_binding import WriteOperation, WriteRow
++
++MAX_PATH_LENGTH: Final = 512
++"""The longest path a spy record may carry; longer is refused, never cut."""
++
++_GET: Final = "GET"
++_METHOD: Final = re.compile(r"[A-Z]{1,16}")
++_SEGMENTS: Final = r"(?:/[A-Za-z0-9._~-]+)+"
++_REQUEST_PATH: Final = re.compile(_SEGMENTS + r"/?|/")
++_ROW_PATH: Final = re.compile(_SEGMENTS)
++_PARENT_STEP: Final = ".."
++_CURRENT_STEP: Final = "."
++_SEPARATOR: Final = "/"
++_KEY_SEPARATOR: Final = "."
++_SOAK: Final = "soak"
++_CREATING_OPERATIONS: Final = frozenset({WriteOperation.ORDER_NEW, WriteOperation.ALGO_NEW})
++
++
++class RequestOrigin(StrEnum):
++    """The part of the BT22 session a recorded request came from."""
++
++    PAPER = "PAPER"
++    SHADOW = "SHADOW"
++    CALIBRATION = "CALIBRATION"
++
++
++_ORIGINS: Final = tuple(RequestOrigin)
++
++
++def _method(value: object) -> None:
++    if type(value) is not str or _METHOD.fullmatch(value) is None:
++        raise ValueError("method must be an exact upper case token of 1 to 16 letters A-Z")
++
++
++def _path_ok(value: str, grammar: re.Pattern[str]) -> bool:
++    return (
++        len(value) <= MAX_PATH_LENGTH
++        and grammar.fullmatch(value) is not None
++        and _PARENT_STEP not in value
++        and _CURRENT_STEP not in value.split(_SEPARATOR)
++    )
++
++
++def _request_path(value: object) -> None:
++    if type(value) is not str or not _path_ok(value, _REQUEST_PATH):
++        raise ValueError(
++            f"path must start with /, hold only unreserved characters, no . or .. step and at "
++            f"most {MAX_PATH_LENGTH} characters"
++        )
++
++
++@dataclass(frozen=True, slots=True)
++class SpyRequest:
++    """One request the transport spy recorded: its origin, exact method token and path."""
++
++    origin: RequestOrigin
++    method: str
++    path: str
++
++    def __post_init__(self) -> None:
++        if type(self.origin) is not RequestOrigin:
++            raise ValueError("origin must be a RequestOrigin")
++        _method(self.method)
++        _request_path(self.path)
++
++
++_COUNT_FIELDS: Final = ("requests", "non_get", "order_creating")
++
++
++def _count(value: object, name: str) -> None:
++    if type(value) is not int or not 0 <= value <= MAX_COUNT:
++        raise ValueError(f"{name} must be an int from 0 to {MAX_COUNT}")
++
++
++@dataclass(frozen=True, slots=True)
++class OriginCounts:
++    """What the spy recorded for one origin: requests, non-GET and order-creating requests."""
++
++    origin: RequestOrigin
++    requests: int
++    non_get: int
++    order_creating: int
++
++    def __post_init__(self) -> None:
++        if type(self.origin) is not RequestOrigin:
++            raise ValueError("origin must be a RequestOrigin")
++        for name in _COUNT_FIELDS:
++            _count(getattr(self, name), name)
++        if not self.order_creating <= self.non_get <= self.requests:
++            raise ValueError("counts must keep order_creating <= non_get <= requests")
++
++
++@dataclass(frozen=True, slots=True)
++class RequestAudit:
++    """The per-origin counts of one session: every origin once, in ``RequestOrigin`` order."""
++
++    counts: tuple[OriginCounts, ...]
++
++    def __post_init__(self) -> None:
++        if type(self.counts) is not tuple or any(
++            type(counts) is not OriginCounts for counts in self.counts
++        ):
++            raise ValueError("counts must be a tuple of OriginCounts")
++        for counts in self.counts:
++            # Revalidate each record, including one forged outside its constructor.
++            OriginCounts.__post_init__(counts)
++        if tuple(counts.origin for counts in self.counts) != _ORIGINS:
++            raise ValueError("an audit holds every origin once, in order")
++
++    def for_origin(self, origin: RequestOrigin) -> OriginCounts:
++        """The counts of ``origin``."""
++        if type(origin) is not RequestOrigin:
++            raise TypeError("origin must be a RequestOrigin")
++        return self.counts[_ORIGINS.index(origin)]
++
++
++def _creating_bases(write_rows: Iterable[WriteRow]) -> frozenset[str]:
++    rows = tuple(write_rows)
++    if not rows:
++        raise ValueError("write_rows is empty: which request creates an order cannot be judged")
++    for row in rows:
++        if type(row) is not WriteRow or type(row.operation) is not WriteOperation:
++            raise TypeError("write_rows must hold WriteRow records with a WriteOperation")
++        if type(row.path) is not str or not _path_ok(row.path, _ROW_PATH):
++            raise ValueError("a write row path must be /segment repeated, without a trailing /")
++    bases = frozenset(row.path.lower() for row in rows if row.operation in _CREATING_OPERATIONS)
++    if not bases:
++        raise ValueError("write_rows creates no order: which request does cannot be judged")
++    return bases
++
++
++def _is_non_get(method: str) -> bool:
++    return method != _GET
++
++
++def _creating(request: SpyRequest, bases: frozenset[str]) -> bool:
++    if not _is_non_get(request.method):
++        return False
++    path = request.path.lower()
++    return any(path == base or path.startswith(base + _SEPARATOR) for base in bases)
++
++
++def audit_requests(requests: Iterable[SpyRequest], write_rows: Iterable[WriteRow]) -> RequestAudit:
++    """Count the recorded requests per origin; the result does not depend on any order.
++
++    A request is non-GET when its method is not exactly ``GET``; it is order-creating when it is
++    non-GET and its path equals, or lies under, the path of an order-creating ``WriteRow``.
++
++    Raises:
++        TypeError: an element is not a ``SpyRequest``, or a row is not a ``WriteRow``.
++        ValueError: ``write_rows`` is empty or creates no order (nothing to judge against), a row
++            path is malformed, or a recorded request fails its own validation.
++    """
++    bases = _creating_bases(write_rows)
++    totals = dict.fromkeys(_ORIGINS, 0)
++    non_get = dict.fromkeys(_ORIGINS, 0)
++    creating = dict.fromkeys(_ORIGINS, 0)
++    for request in requests:
++        if type(request) is not SpyRequest:
++            raise TypeError("requests must hold SpyRequest records")
++        # Revalidate at the call boundary, including a record forged outside its constructor.
++        SpyRequest.__post_init__(request)
++        totals[request.origin] += 1
++        if _is_non_get(request.method):
++            non_get[request.origin] += 1
++        if _creating(request, bases):
++            creating[request.origin] += 1
++    return RequestAudit(
++        counts=tuple(
++            OriginCounts(
++                origin=origin,
++                requests=totals[origin],
++                non_get=non_get[origin],
++                order_creating=creating[origin],
++            )
++            for origin in _ORIGINS
++        )
++    )
++
++
++def label_census(labels: Iterable[CalibrationLabel | None]) -> tuple[int, int]:
++    """``(total, unlabelled)`` over the paper rows' calibration labels.
++
++    ``None`` is a row without a label. Every ``CalibrationLabel``, UNCALIBRATED included, is a
++    label: a v1 row keeps UNCALIBRATED until BT19 (plan BT18) and is labelled.
++
++    Raises:
++        TypeError: an element is neither a ``CalibrationLabel`` nor ``None``.
++    """
++    total = 0
++    unlabelled = 0
++    for label in labels:
++        if label is None:
++            unlabelled += 1
++        elif type(label) is not CalibrationLabel:
++            raise TypeError("labels must hold CalibrationLabel or None")
++        total += 1
++    return total, unlabelled
++
++
++def void_soak_absent(setting_keys: Iterable[str]) -> bool:
++    """False when a dotted segment of any key contains ``soak`` in any case, else True.
++
++    AR-P-13 ``paper_soak_days`` is void (plan C15, RULES-PRECEDENCE.md line 21): no setting may
++    bring it back under any spelling. Every key is checked, so the answer does not depend on the
++    order of the keys.
++
++    Raises:
++        TypeError: ``setting_keys`` is a single string, or an element is not a non-empty string.
++        ValueError: ``setting_keys`` is empty (an empty scan is no evidence of absence).
++    """
++    if isinstance(setting_keys, str):
++        raise TypeError("setting_keys must be a collection of keys, not one string")
++    seen = 0
++    absent = True
++    for key in setting_keys:
++        if type(key) is not str or not key:
++            raise TypeError("setting_keys must hold non-empty strings")
++        seen += 1
++        if any(_SOAK in segment.casefold() for segment in key.split(_KEY_SEPARATOR)):
++            absent = False
++    if seen == 0:
++        raise ValueError("setting_keys is empty: the absence of the soak cannot be judged")
++    return absent
++
++
++def _checked(audit: RequestAudit) -> RequestAudit:
++    if type(audit) is not RequestAudit:
++        raise TypeError("audit must be a RequestAudit")
++    # Revalidate at the call boundary, including a record forged outside its constructor.
++    RequestAudit.__post_init__(audit)
++    return audit
++
++
++def _non_get_total(audit: RequestAudit) -> int:
++    return sum(counts.non_get for counts in audit.counts)
++
++
++def _request_facts(audit: RequestAudit | None) -> tuple[int | None, int | None]:
++    if audit is None:
++        return None, None
++    checked = _checked(audit)
++    return _non_get_total(checked), checked.for_origin(RequestOrigin.SHADOW).order_creating
++
++
++def assemble_exit_facts(
++    *,
++    audit: RequestAudit | None,
++    twin_pairs: Iterable[TwinPair] | None,
++    labels: Iterable[CalibrationLabel | None] | None,
++    setting_keys: Iterable[str] | None,
++    paper_to_account_paths: int | None,
++    gap_replay_goldens_green: bool | None,
++    readiness_computed: bool | None,
++) -> Phase13ExitFacts:
++    """The Phase 13 exit facts from their sources; a source given as ``None`` gives ``None``.
++
++    * ``paper_non_get_requests``: the non-GET requests of every origin (PAPER, SHADOW and
++      CALIBRATION) of ``audit``;
++    * ``shadow_order_creating_requests``: the order-creating requests of SHADOW;
++    * ``twin_collisions``: ``paper_twin.count_twin_collisions`` over ``twin_pairs``;
++    * ``paper_rows_total`` and ``paper_rows_unlabelled``: ``label_census`` over ``labels``;
++    * ``void_soak_absent``: ``void_soak_absent`` over ``setting_keys``;
++    * ``paper_to_account_paths``, ``gap_replay_goldens_green`` and ``readiness_computed``: passed
++      through; ``Phase13ExitFacts`` validates them.
++
++    Raises:
++        TypeError: a source holds a foreign type.
++        ValueError: a source or a pass-through fact fails its validation.
++    """
++    non_get, shadow_creating = _request_facts(audit)
++    collisions = None if twin_pairs is None else count_twin_collisions(twin_pairs)
++    rows: tuple[int | None, int | None] = (None, None) if labels is None else label_census(labels)
++    soak_absent = None if setting_keys is None else void_soak_absent(setting_keys)
++    return Phase13ExitFacts(
++        paper_non_get_requests=non_get,
++        shadow_order_creating_requests=shadow_creating,
++        paper_to_account_paths=paper_to_account_paths,
++        twin_collisions=collisions,
++        gap_replay_goldens_green=gap_replay_goldens_green,
++        readiness_computed=readiness_computed,
++        void_soak_absent=soak_absent,
++        paper_rows_total=rows[0],
++        paper_rows_unlabelled=rows[1],
++    )
+diff --git a/tests/unit/domain/test_phase13_exit_facts.py b/tests/unit/domain/test_phase13_exit_facts.py
+new file mode 100644
+index 000000000..071553b0a
+--- /dev/null
++++ b/tests/unit/domain/test_phase13_exit_facts.py
+@@ -0,0 +1,751 @@
++"""BT22b: the producers of the Phase 13 exit facts.
++
++Every check runs its subject on a concrete input and compares the actual output with a literal
++typed in from the plan (BT22: zero non-GET over a paper, shadow and calibration session, the
++venue's test order endpoint caught by name; C15: the soak is void; BT18: UNCALIBRATED is a
++label). The real venue table (``trader.adapters.binance.trade_endpoints.WRITE_TABLE``), the real
++READ table and the real key registry feed them.
++
++The mutation tests at the end recompile ONE real function of the module from its source text with
++one textual change (tests/hardening/h2/mutants.py: a missing or ambiguous anchor is
++``MutantNotAppliedError``, never a pass) and install it for that test only. Each named check first
++passes on the real product, then must fail with an AssertionError on the mutant.
++"""
++
++from collections.abc import Callable
++from dataclasses import replace
++from functools import partial
++from pathlib import Path
++from typing import Any, Final
++
++import pytest
++
++import trader_domain.phase13_exit_facts as facts_module
++from tests.hardening.h2.mutants import MutantNotAppliedError, assert_bites, install, mutant
++from trader.adapters.binance.endpoints import READ_ENDPOINTS
++from trader.adapters.binance.trade_endpoints import WRITE_TABLE
++from trader.config.keys import REGISTERED_KEYS
++from trader_domain.contract_family import ContractVenue
++from trader_domain.fill_calibration import CalibrationLabel
++from trader_domain.paper_twin import TwinPair
++from trader_domain.phase13_exit import ExitKey, ExitReason, Phase13ExitFacts, evaluate_exit
++from trader_domain.phase13_exit_facts import (
++    MAX_PATH_LENGTH,
++    OriginCounts,
++    RequestAudit,
++    RequestOrigin,
++    SpyRequest,
++)
++from trader_domain.venue_write_binding import WriteOperation, WriteRow
++
++PAPER: Final = RequestOrigin.PAPER
++SHADOW: Final = RequestOrigin.SHADOW
++CALIBRATION: Final = RequestOrigin.CALIBRATION
++LIVE: Final = CalibrationLabel.CALIBRATED_LIVE
++PRELIVE: Final = CalibrationLabel.CALIBRATED_PRELIVE
++UNCALIBRATED: Final = CalibrationLabel.UNCALIBRATED
++
++_NOTHING_MEASURED: Final = Phase13ExitFacts(*([None] * 9))
++
++
++def _req(origin: RequestOrigin, method: str, path: str) -> SpyRequest:
++    return SpyRequest(origin=origin, method=method, path=path)
++
++
++def _id(n: int) -> str:
++    return "ti_" + format(n, "026d")
++
++
++def _healthy[T](call: Callable[[], T]) -> T:
++    """Run the product on a healthy input: a refusal there is a wrong answer, a failed check."""
++    try:
++        return call()
++    except (TypeError, ValueError) as error:
++        raise AssertionError(f"a healthy input was refused: {error}") from error
++
++
++def _refused(call: Callable[[], object], error: type[Exception], text: str) -> bool:
++    try:
++        call()
++    except error as caught:
++        return text in str(caught)
++    return False
++
++
++def _audit(*requests: SpyRequest) -> RequestAudit:
++    return _healthy(lambda: facts_module.audit_requests(requests, WRITE_TABLE))
++
++
++def _counts(audit: RequestAudit, origin: RequestOrigin) -> tuple[int, int, int]:
++    counts = audit.for_origin(origin)
++    return counts.requests, counts.non_get, counts.order_creating
++
++
++def _read_session() -> list[SpyRequest]:
++    """Every READ endpoint, as GET, from every origin: what a clean session may send."""
++    return [
++        _req(origin, "GET", endpoint.path)
++        for origin in RequestOrigin
++        for endpoint in READ_ENDPOINTS.values()
++    ]
++
++
++def _key_names() -> list[str]:
++    return [key.name for key in REGISTERED_KEYS]
++
++
++def _sources(**changes: object) -> dict[str, Any]:
++    return {
++        "audit": facts_module.audit_requests(_read_session(), WRITE_TABLE),
++        "twin_pairs": [TwinPair(_id(1), _id(2)), TwinPair(_id(3), _id(4))],
++        "labels": [UNCALIBRATED, PRELIVE, LIVE],
++        "setting_keys": _key_names(),
++        "paper_to_account_paths": 0,
++        "gap_replay_goldens_green": True,
++        "readiness_computed": True,
++        **changes,
++    }
++
++
++def _assemble(**changes: object) -> Phase13ExitFacts:
++    return facts_module.assemble_exit_facts(**_sources(**changes))
++
++
++def _statuses(facts: Phase13ExitFacts) -> dict[str, str]:
++    return {item.key.value: item.status.value for item in evaluate_exit(facts).items}
++
++
++def _not_passing(facts: Phase13ExitFacts) -> dict[str, str]:
++    return {key: status for key, status in _statuses(facts).items() if status != "PASS"}
++
++
++def _nothing_measured() -> Phase13ExitFacts:
++    return facts_module.assemble_exit_facts(
++        audit=None,
++        twin_pairs=None,
++        labels=None,
++        setting_keys=None,
++        paper_to_account_paths=None,
++        gap_replay_goldens_green=None,
++        readiness_computed=None,
++    )
++
++
++# --- checks (each runs the product on a concrete input; reused by the mutation tests) -----------
++
++
++def check_test_order_endpoints_are_creating() -> None:
++    """The venue's test order endpoints lie under the order path: order-creating by the table."""
++    audit = _audit(
++        _req(SHADOW, "POST", "/fapi/v1/order/test"),
++        _req(SHADOW, "POST", "/dapi/v1/order/test"),
++    )
++    assert _counts(audit, SHADOW) == (2, 2, 2)
++
++
++def check_get_is_a_read_and_leverage_is_not_creating() -> None:
++    audit = _audit(
++        _req(SHADOW, "GET", "/fapi/v1/order"),
++        _req(SHADOW, "POST", "/fapi/v1/leverage"),
++    )
++    assert _counts(audit, SHADOW) == (2, 1, 0)
++
++
++def check_order_path_boundary_is_a_segment() -> None:
++    """A path that only starts with the order path's letters is not under it."""
++    audit = _audit(_req(SHADOW, "POST", "/fapi/v1/orderAmendment"))
++    assert _counts(audit, SHADOW) == (1, 1, 0)
++
++
++def check_path_case_is_folded() -> None:
++    audit = _audit(
++        _req(SHADOW, "POST", "/FAPI/V1/ORDER/TEST"),
++        _req(SHADOW, "PUT", "/Dapi/v1/AlgoOrder"),
++    )
++    assert _counts(audit, SHADOW) == (2, 2, 2)
++
++
++def check_method_case_is_exact() -> None:
++    """HTTP methods are case-sensitive: a lower or mixed case GET is refused, never folded."""
++    for method in ("get", "Get", "gET"):
++        assert _refused(partial(_req, PAPER, method, "/fapi/v1/time"), ValueError, "method")
++
++
++def check_calibration_counts_toward_paper_non_get() -> None:
++    audit = _audit(_req(CALIBRATION, "POST", "/fapi/v1/leverage"))
++    facts = _healthy(lambda: _assemble(audit=audit))
++    assert facts.paper_non_get_requests == 1
++    assert facts.shadow_order_creating_requests == 0
++    assert _not_passing(facts) == {"paper_non_get_requests": "FAIL"}
++
++
++def check_every_origin_counts_toward_paper_non_get() -> None:
++    audit = _audit(
++        _req(PAPER, "POST", "/fapi/v1/leverage"),
++        _req(SHADOW, "POST", "/dapi/v1/marginType"),
++        _req(CALIBRATION, "PUT", "/fapi/v1/marginType"),
++        _req(PAPER, "GET", "/fapi/v1/time"),
++    )
++    facts = _healthy(lambda: _assemble(audit=audit))
++    assert facts.paper_non_get_requests == 3
++    assert facts.shadow_order_creating_requests == 0
++
++
++def check_none_sources_stay_unknown() -> None:
++    """Nothing measured is UNKNOWN everywhere: never 0, never a vacuous absence of the soak."""
++    facts = _healthy(_nothing_measured)
++    assert facts == _NOTHING_MEASURED
++    verdict = evaluate_exit(facts)
++    assert verdict.overall.value == "UNKNOWN"
++    assert {item.reason for item in verdict.items} == {ExitReason.NOT_MEASURED}
++
++
++def check_label_census() -> None:
++    labels = [LIVE, None, UNCALIBRATED, None, PRELIVE]
++    assert _healthy(lambda: facts_module.label_census(labels)) == (5, 2)
++    assert _healthy(lambda: facts_module.label_census([None])) == (1, 1)
++    # Every label counts as a label, UNCALIBRATED included (plan BT18).
++    assert _healthy(lambda: facts_module.label_census([UNCALIBRATED] * 3)) == (3, 0)
++    assert _healthy(lambda: facts_module.label_census([])) == (0, 0)
++
++
++def check_void_soak() -> None:
++    names = _key_names()
++    assert _healthy(lambda: facts_module.void_soak_absent(names)) is True
++    assert _healthy(lambda: facts_module.void_soak_absent([*names, "paper_soak_days"])) is False
++    # Any case, any segment, any position in the collection.
++    assert _healthy(lambda: facts_module.void_soak_absent(["paper.Soak_Days", *names])) is False
++    assert _healthy(lambda: facts_module.void_soak_absent(["PAPER.SOAK.DAYS"])) is False
++    assert _healthy(lambda: facts_module.void_soak_absent(["risk.presoaked"])) is False
++
++
++_CHECKS: Final = (
++    check_test_order_endpoints_are_creating,
++    check_get_is_a_read_and_leverage_is_not_creating,
++    check_order_path_boundary_is_a_segment,
++    check_path_case_is_folded,
++    check_method_case_is_exact,
++    check_calibration_counts_toward_paper_non_get,
++    check_every_origin_counts_toward_paper_non_get,
++    check_none_sources_stay_unknown,
++    check_label_census,
++    check_void_soak,
++)
++
++
++@pytest.mark.parametrize("check", _CHECKS, ids=[check.__name__ for check in _CHECKS])
++def test_check_holds_on_the_product(check: Callable[[], None]) -> None:
++    check()
++
++
++# --- requests --------------------------------------------------------------------------------
++
++
++def test_a_clean_read_session_has_no_non_get_and_nothing_creating() -> None:
++    audit = _audit(*_read_session())
++    reads = len(READ_ENDPOINTS)
++    assert reads > 0
++    for origin in RequestOrigin:
++        assert _counts(audit, origin) == (reads, 0, 0)
++
++
++@pytest.mark.parametrize("method", ["POST", "DELETE", "PUT", "PATCH", "HEAD"])
++def test_any_non_get_on_an_order_creating_path_counts(method: str) -> None:
++    # Conservative: the table rows of the cancel and amend share the order path.
++    audit = _audit(
++        _req(SHADOW, method, "/fapi/v1/order"),
++        _req(SHADOW, method, "/dapi/v1/algoOrder"),
++        _req(SHADOW, method, "/fapi/v1/algoOrder/"),
++    )
++    assert _counts(audit, SHADOW) == (3, 3, 3)
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "/fapi/v1/leverage",
++        "/dapi/v1/leverage",
++        "/fapi/v1/marginType",
++        "/dapi/v1/marginType",
++        "/fapi/v1/openOrders",
++        "/fapi/v1/openAlgoOrders",
++        "/fapi/v1/orders",
++    ],
++)
++def test_other_write_and_read_paths_are_not_creating(path: str) -> None:
++    audit = _audit(_req(SHADOW, "POST", path))
++    assert _counts(audit, SHADOW) == (1, 1, 0)
++
++
++def test_counts_are_kept_per_origin() -> None:
++    audit = _audit(
++        _req(PAPER, "GET", "/fapi/v1/time"),
++        _req(PAPER, "POST", "/fapi/v1/order/test"),
++        _req(SHADOW, "GET", "/fapi/v1/exchangeInfo"),
++        _req(SHADOW, "GET", "/fapi/v1/order"),
++        _req(SHADOW, "POST", "/fapi/v1/leverage"),
++        _req(CALIBRATION, "DELETE", "/dapi/v1/order"),
++    )
++    assert _counts(audit, PAPER) == (2, 1, 1)
++    assert _counts(audit, SHADOW) == (3, 1, 0)
++    assert _counts(audit, CALIBRATION) == (1, 1, 1)
++    assert tuple(counts.origin for counts in audit.counts) == (PAPER, SHADOW, CALIBRATION)
++
++
++def test_audit_does_not_depend_on_any_order() -> None:
++    session = [
++        _req(PAPER, "GET", "/fapi/v1/time"),
++        _req(PAPER, "POST", "/fapi/v1/order/test"),
++        _req(SHADOW, "POST", "/dapi/v1/order/test"),
++        _req(SHADOW, "GET", "/fapi/v1/order"),
++        _req(SHADOW, "POST", "/fapi/v1/leverage"),
++        _req(CALIBRATION, "PUT", "/fapi/v1/algoOrder"),
++        _req(CALIBRATION, "GET", "/dapi/v1/openOrders"),
++    ]
++    rows = list(WRITE_TABLE)
++    first = facts_module.audit_requests(session, rows)
++    assert facts_module.audit_requests(session[::-1], rows[::-1]) == first
++    assert facts_module.audit_requests(session[3:] + session[:3], rows[5:] + rows[:5]) == first
++    assert facts_module.audit_requests(iter(session), iter(rows)) == first
++    assert _counts(first, SHADOW) == (3, 2, 1)
++
++
++def test_an_empty_session_is_a_count_of_zero() -> None:
++    audit = facts_module.audit_requests([], WRITE_TABLE)
++    for origin in RequestOrigin:
++        assert _counts(audit, origin) == (0, 0, 0)
++
++
++def test_write_rows_that_cannot_judge_are_refused() -> None:
++    session = [_req(SHADOW, "POST", "/fapi/v1/order/test")]
++    with pytest.raises(ValueError, match="write_rows is empty"):
++        facts_module.audit_requests(session, [])
++    settings_only = [row for row in WRITE_TABLE if row.operation is WriteOperation.LEVERAGE]
++    assert settings_only
++    with pytest.raises(ValueError, match="creates no order"):
++        facts_module.audit_requests(session, settings_only)
++    # An empty table is refused even when no request was recorded.
++    with pytest.raises(ValueError, match="write_rows is empty"):
++        facts_module.audit_requests([], [])
++
++
++def test_foreign_rows_and_malformed_row_paths_are_refused() -> None:
++    session = [_req(SHADOW, "GET", "/fapi/v1/time")]
++    with pytest.raises(TypeError, match="WriteRow"):
++        facts_module.audit_requests(session, [("POST", "/fapi/v1/order")])  # type: ignore[list-item]
++    forged = replace(WRITE_TABLE[0])
++    object.__setattr__(forged, "operation", "ORDER_NEW")
++    with pytest.raises(TypeError, match="WriteOperation"):
++        facts_module.audit_requests(session, [forged])
++    for path in ("/fapi/v1/order/", "/", "fapi/v1/order", "/fapi/v1/order?x", "/fapi//order"):
++        row = WriteRow(
++            "BN-UM-ORDER-NEW", ContractVenue.USD_M, WriteOperation.ORDER_NEW, "POST", path, None
++        )
++        with pytest.raises(ValueError, match="write row path"):
++            facts_module.audit_requests(session, [row])
++
++
++def test_foreign_and_forged_requests_are_refused() -> None:
++    with pytest.raises(TypeError, match="SpyRequest"):
++        facts_module.audit_requests([("SHADOW", "POST", "/x")], WRITE_TABLE)  # type: ignore[list-item]
++    forged = _req(PAPER, "GET", "/fapi/v1/time")
++    object.__setattr__(forged, "method", "get")
++    with pytest.raises(ValueError, match="method"):
++        facts_module.audit_requests([forged], WRITE_TABLE)
++    forged_path = _req(SHADOW, "POST", "/fapi/v1/leverage")
++    object.__setattr__(forged_path, "path", "/fapi/v1/order/../order")
++    with pytest.raises(ValueError, match="path"):
++        facts_module.audit_requests([forged_path], WRITE_TABLE)
++
++
++@pytest.mark.parametrize("method", ["GET", "POST", "HEAD", "A" * 16])
++def test_method_grammar_accepts_exact_tokens(method: str) -> None:
++    assert _req(PAPER, method, "/fapi/v1/time").method == method
++
++
++@pytest.mark.parametrize(
++    "method", ["get", "Get", "", "G ET", "GET ", "GET1", "G-T", "A" * 17, "ĠET", 1, None, b"GET"]
++)
++def test_method_grammar_refuses_everything_else(method: object) -> None:
++    with pytest.raises(ValueError, match="method"):
++        SpyRequest(origin=PAPER, method=method, path="/fapi/v1/time")  # type: ignore[arg-type]
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "/",
++        "/fapi/v1/order",
++        "/fapi/v1/order/",
++        "/a.b/~c-d_e/F9",
++        "/" + "a" * (MAX_PATH_LENGTH - 1),
++    ],
++)
++def test_path_grammar_accepts(path: str) -> None:
++    assert _req(SHADOW, "GET", path).path == path
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "",
++        "fapi/v1/order",
++        "//",
++        "/fapi//v1",
++        "/fapi/v1/order//",
++        "/fapi v1/order",
++        "/fapi/v1/order\t",
++        "/fapi/v1/order\n",
++        "/fapi/v1/order?symbol=BTCUSDT",
++        "/fapi/v1/order#test",
++        "/fapi/v1/order/../order",
++        "/fapi/v1/order/..",
++        "/a..b",
++        "/./fapi",
++        "/fapi/.",
++        "/fapi/v1/order%2Ftest",
++        "/fapi/v1/order\\test",
++        "/fapi/v1/örder",
++        "/" + "a" * MAX_PATH_LENGTH,
++        None,
++        b"/fapi/v1/order",
++    ],
++)
++def test_path_grammar_refuses(path: object) -> None:
++    with pytest.raises(ValueError, match="path"):
++        SpyRequest(origin=SHADOW, method="GET", path=path)  # type: ignore[arg-type]
++
++
++def test_origin_must_be_the_enum() -> None:
++    with pytest.raises(ValueError, match="origin"):
++        SpyRequest(origin="SHADOW", method="GET", path="/fapi/v1/time")  # type: ignore[arg-type]
++    audit = facts_module.audit_requests([], WRITE_TABLE)
++    with pytest.raises(TypeError, match="RequestOrigin"):
++        audit.for_origin("SHADOW")  # type: ignore[arg-type]
++
++
++def test_audit_records_refuse_inconsistent_counts() -> None:
++    with pytest.raises(ValueError, match="order_creating <= non_get <= requests"):
++        OriginCounts(origin=SHADOW, requests=1, non_get=0, order_creating=1)
++    with pytest.raises(ValueError, match="order_creating <= non_get <= requests"):
++        OriginCounts(origin=SHADOW, requests=1, non_get=2, order_creating=0)
++    with pytest.raises(ValueError, match="requests"):
++        OriginCounts(origin=SHADOW, requests=True, non_get=0, order_creating=0)
++    with pytest.raises(ValueError, match="non_get"):
++        OriginCounts(origin=SHADOW, requests=1, non_get=-1, order_creating=0)
++    with pytest.raises(ValueError, match="origin"):
++        OriginCounts(origin="SHADOW", requests=0, non_get=0, order_creating=0)  # type: ignore[arg-type]
++    counts = facts_module.audit_requests([], WRITE_TABLE).counts
++    with pytest.raises(ValueError, match="every origin once"):
++        RequestAudit(counts=counts[:2])
++    with pytest.raises(ValueError, match="every origin once"):
++        RequestAudit(counts=(counts[1], counts[0], counts[2]))
++    with pytest.raises(ValueError, match="tuple of OriginCounts"):
++        RequestAudit(counts=list(counts))  # type: ignore[arg-type]
++
++
++# --- labels and the void soak ----------------------------------------------------------------
++
++
++def test_label_census_refuses_foreign_labels() -> None:
++    with pytest.raises(TypeError, match="CalibrationLabel"):
++        facts_module.label_census(["UNCALIBRATED"])  # type: ignore[list-item]
++    with pytest.raises(TypeError, match="CalibrationLabel"):
++        facts_module.label_census([LIVE, 0])  # type: ignore[list-item]
++
++
++def test_the_registered_keys_hold_no_soak() -> None:
++    names = _key_names()
++    assert len(names) == len(REGISTERED_KEYS) > 0
++    assert facts_module.void_soak_absent(names) is True
++    assert facts_module.void_soak_absent([*names, "paper_soak_days"]) is False
++
++
++def test_void_soak_scan_refuses_what_it_cannot_judge() -> None:
++    with pytest.raises(TypeError, match="not one string"):
++        facts_module.void_soak_absent("paper_soak_days")
++    with pytest.raises(ValueError, match="setting_keys is empty"):
++        facts_module.void_soak_absent([])
++    with pytest.raises(TypeError, match="non-empty strings"):
++        facts_module.void_soak_absent(["paper.latency.source", ""])
++    with pytest.raises(TypeError, match="non-empty strings"):
++        facts_module.void_soak_absent(["paper.latency.source", 7])  # type: ignore[list-item]
++    # A foreign key after a soak key is still refused: the answer does not depend on order.
++    with pytest.raises(TypeError, match="non-empty strings"):
++        facts_module.void_soak_absent(["paper_soak_days", b"paper"])  # type: ignore[list-item]
++
++
++# --- assembly and the exit verdict, end to end ------------------------------------------------
++
++
++def test_a_clean_session_passes_every_exit_key() -> None:
++    facts = _assemble()
++    assert facts == Phase13ExitFacts(
++        paper_non_get_requests=0,
++        shadow_order_creating_requests=0,
++        paper_to_account_paths=0,
++        twin_collisions=0,
++        gap_replay_goldens_green=True,
++        readiness_computed=True,
++        void_soak_absent=True,
++        paper_rows_total=3,
++        paper_rows_unlabelled=0,
++    )
++    verdict = evaluate_exit(facts)
++    assert verdict.overall.value == "PASS"
++    assert all(item.reason is ExitReason.MET for item in verdict.items)
++
++
++def test_a_shadow_test_order_fails_both_request_keys() -> None:
++    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/order/test")]
++    facts = _assemble(audit=facts_module.audit_requests(session, WRITE_TABLE))
++    assert (facts.paper_non_get_requests, facts.shadow_order_creating_requests) == (1, 1)
++    assert _not_passing(facts) == {
++        "paper_non_get_requests": "FAIL",
++        "shadow_order_creating_requests": "FAIL",
++    }
++    assert evaluate_exit(facts).overall.value == "FAIL"
++
++
++def test_a_paper_test_order_fails_only_the_non_get_key() -> None:
++    session = [*_read_session(), _req(PAPER, "POST", "/dapi/v1/order/test")]
++    facts = _assemble(audit=facts_module.audit_requests(session, WRITE_TABLE))
++    assert _not_passing(facts) == {"paper_non_get_requests": "FAIL"}
++
++
++def test_a_shadow_leverage_write_is_non_get_but_not_creating() -> None:
++    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/leverage")]
++    facts = _assemble(audit=facts_module.audit_requests(session, WRITE_TABLE))
++    assert (facts.paper_non_get_requests, facts.shadow_order_creating_requests) == (1, 0)
++    assert _not_passing(facts) == {"paper_non_get_requests": "FAIL"}
++
++
++def test_a_twin_collision_fails_its_key() -> None:
++    pairs = [TwinPair(_id(1), _id(9)), TwinPair(_id(2), _id(9)), TwinPair(_id(3), _id(4))]
++    facts = _assemble(twin_pairs=pairs)
++    assert facts.twin_collisions == 1
++    assert _not_passing(facts) == {"twin_collisions": "FAIL"}
++
++
++def test_an_unlabelled_paper_row_fails_its_key() -> None:
++    facts = _assemble(labels=[LIVE, None, UNCALIBRATED])
++    assert (facts.paper_rows_total, facts.paper_rows_unlabelled) == (3, 1)
++    assert _not_passing(facts) == {"calibration_labels_present": "FAIL"}
++
++
++def test_no_paper_row_is_unknown_never_a_vacuous_pass() -> None:
++    facts = _assemble(labels=[])
++    assert (facts.paper_rows_total, facts.paper_rows_unlabelled) == (0, 0)
++    verdict = evaluate_exit(facts)
++    item = next(item for item in verdict.items if item.key is ExitKey.CALIBRATION_LABELS_PRESENT)
++    assert (item.status.value, item.reason) == ("UNKNOWN", ExitReason.NO_PAPER_ROWS)
++    assert verdict.overall.value == "UNKNOWN"
++
++
++def test_the_void_soak_key_fails_when_a_setting_names_it() -> None:
++    facts = _assemble(setting_keys=[*_key_names(), "paper_soak_days"])
++    assert facts.void_soak_absent is False
++    assert _not_passing(facts) == {"void_soak_absent": "FAIL"}
++
++
++@pytest.mark.parametrize(
++    ("source", "keys"),
++    [
++        ("audit", {"paper_non_get_requests", "shadow_order_creating_requests"}),
++        ("twin_pairs", {"twin_collisions"}),
++        ("labels", {"calibration_labels_present"}),
++        ("setting_keys", {"void_soak_absent"}),
++        ("paper_to_account_paths", {"paper_to_account_paths"}),
++        ("gap_replay_goldens_green", {"gap_replay_goldens_green"}),
++        ("readiness_computed", {"readiness_computed"}),
++    ],
++)
++def test_one_unmeasured_source_makes_exactly_its_keys_unknown(source: str, keys: set[str]) -> None:
++    changes: dict[str, Any] = {source: None}
++    facts = _assemble(**changes)
++    verdict = evaluate_exit(facts)
++    assert _not_passing(facts) == dict.fromkeys(keys, "UNKNOWN")
++    assert all(
++        item.reason is ExitReason.NOT_MEASURED for item in verdict.items if item.key.value in keys
++    )
++    assert verdict.overall.value == "UNKNOWN"
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("paper_to_account_paths", True),
++        ("paper_to_account_paths", -1),
++        ("gap_replay_goldens_green", 1),
++        ("readiness_computed", "True"),
++    ],
++)
++def test_pass_through_facts_are_validated(field: str, value: object) -> None:
++    changes: dict[str, Any] = {field: value}
++    with pytest.raises(ValueError, match=field):
++        _assemble(**changes)
++
++
++def test_assembly_refuses_a_foreign_or_forged_audit() -> None:
++    with pytest.raises(TypeError, match="RequestAudit"):
++        _assemble(audit=object())
++    audit = facts_module.audit_requests([_req(SHADOW, "POST", "/fapi/v1/leverage")], WRITE_TABLE)
++    object.__setattr__(audit.for_origin(SHADOW), "order_creating", 5)
++    with pytest.raises(ValueError, match="order_creating <= non_get <= requests"):
++        _assemble(audit=audit)
++
++
++def test_assembly_refuses_foreign_source_elements() -> None:
++    with pytest.raises(TypeError, match="TwinPair"):
++        _assemble(twin_pairs=[(_id(1), _id(2))])
++    with pytest.raises(TypeError, match="CalibrationLabel"):
++        _assemble(labels=["CALIBRATED_LIVE"])
++    with pytest.raises(TypeError, match="not one string"):
++        _assemble(setting_keys="paper.latency.source")
++
++
++def test_src_names_neither_a_write_verb_nor_the_test_endpoint() -> None:
++    """The test order endpoint is caught by its place under the order path, not by its name."""
++    text = Path(facts_module.__file__).read_text(encoding="utf-8")
++    assert "order/test" not in text
++    assert "/fapi/" not in text
++    assert "/dapi/" not in text
++    for verb in ("POST", "PUT", "DELETE", "PATCH"):
++        assert f'"{verb}"' not in text
++        assert f"'{verb}'" not in text
++
++
++# --- mutations ---------------------------------------------------------------------------------
++
++_MUTANTS: Final = [
++    pytest.param(
++        "_method",
++        "_METHOD.fullmatch(value)",
++        "_METHOD.fullmatch(value.upper())",
++        check_method_case_is_exact,
++        id="method-case-insensitive",
++    ),
++    pytest.param(
++        "_non_get_total",
++        "for counts in audit.counts",
++        "for counts in audit.counts if counts.origin is not RequestOrigin.CALIBRATION",
++        check_calibration_counts_toward_paper_non_get,
++        id="calibration-dropped-from-paper-count",
++    ),
++    pytest.param(
++        "_non_get_total",
++        "for counts in audit.counts",
++        "for counts in audit.counts if counts.origin is not RequestOrigin.SHADOW",
++        check_every_origin_counts_toward_paper_non_get,
++        id="shadow-dropped-from-paper-count",
++    ),
++    pytest.param(
++        "_creating",
++        " or path.startswith(base + _SEPARATOR)",
++        "",
++        check_test_order_endpoints_are_creating,
++        id="sub-path-rule-removed",
++    ),
++    pytest.param(
++        "_creating",
++        "path.startswith(base + _SEPARATOR)",
++        "path.startswith(base)",
++        check_order_path_boundary_is_a_segment,
++        id="sub-path-without-segment-boundary",
++    ),
++    pytest.param(
++        "_creating",
++        "path = request.path.lower()",
++        "path = request.path",
++        check_path_case_is_folded,
++        id="path-case-kept",
++    ),
++    pytest.param(
++        "_creating",
++        "if not _is_non_get(request.method):",
++        "if False:",
++        check_get_is_a_read_and_leverage_is_not_creating,
++        id="get-order-path-counted-as-creating",
++    ),
++    pytest.param(
++        "_request_facts",
++        "return None, None",
++        "return 0, 0",
++        check_none_sources_stay_unknown,
++        id="unmeasured-requests-as-zero",
++    ),
++    pytest.param(
++        "assemble_exit_facts",
++        "None if twin_pairs is None",
++        "0 if twin_pairs is None",
++        check_none_sources_stay_unknown,
++        id="unmeasured-twins-as-zero",
++    ),
++    pytest.param(
++        "assemble_exit_facts",
++        "(None, None) if labels is None",
++        "(0, 0) if labels is None",
++        check_none_sources_stay_unknown,
++        id="unmeasured-labels-as-zero",
++    ),
++    pytest.param(
++        "assemble_exit_facts",
++        "None if setting_keys is None",
++        "True if setting_keys is None",
++        check_none_sources_stay_unknown,
++        id="unmeasured-soak-as-absent",
++    ),
++    pytest.param(
++        "label_census",
++        "unlabelled += 1",
++        "pass",
++        check_label_census,
++        id="unlabelled-not-counted",
++    ),
++    pytest.param(
++        "void_soak_absent",
++        "absent = False",
++        "pass",
++        check_void_soak,
++        id="soak-scan-removed",
++    ),
++    pytest.param(
++        "void_soak_absent",
++        "segment.casefold()",
++        "segment",
++        check_void_soak,
++        id="soak-scan-case-sensitive",
++    ),
++]
++
++
++@pytest.mark.parametrize(("function", "old", "new", "check"), _MUTANTS)
++def test_mutant_is_caught(
++    monkeypatch: pytest.MonkeyPatch,
++    function: str,
++    old: str,
++    new: str,
++    check: Callable[[], None],
++) -> None:
++    check()
++    install(monkeypatch, facts_module, function, old, new)
++    assert_bites(check)
++
++
++def test_a_fully_case_insensitive_get_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
++    """Both halves of a folded GET at once: the token accepted in any case AND compared folded."""
++    check_method_case_is_exact()
++    install(
++        monkeypatch,
++        facts_module,
++        "_method",
++        "_METHOD.fullmatch(value)",
++        "_METHOD.fullmatch(value.upper())",
++    )
++    install(monkeypatch, facts_module, "_is_non_get", "method != _GET", "method.upper() != _GET")
++    assert_bites(check_method_case_is_exact)
++
++
++def test_a_missing_anchor_never_passes_for_a_bite() -> None:
++    with pytest.raises(MutantNotAppliedError):
++        mutant(facts_module, "_creating", "no such text in _creating", "x")
+-- 
+2.56.0.windows.3
+
+
+From 6673dde83a2ae4456013e9802807933f1507c611 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:05:48 +0300
+Subject: [PATCH 3/3] BT21e: L0 PaperGate kernel (PAPER-forward evidence status
+ of one lineage)
+
+Add src/trader_domain/paper_gate.py: evaluate_paper_gate(evidence, lineage_ref,
+facts, thresholds) judges the nine PAPER-forward items of ONE lineage of PAPER
+PaperEvidence in a fixed order (TRADES, N_EFF, PAPER_DAYS, REGIMES, E_PROCESS,
+CHAMPION, SLIPPAGE, PROTECTION_INCIDENTS, BACKTEST_CONSISTENCY), reusing
+paper_readiness.ReadinessStatus with its own PaperGateReason. Overall PASS
+only when every item is PASS; a value not measured is UNKNOWN and never
+passes. Evidence of another book and an unknown lineage are refused with
+PaperGateError, never filtered. E_PROCESS: e*alpha >= 1 exactly; with elond
+the e-LOND threshold is an input refused unless threshold*alpha >= 2 exactly
+(and refused when elond is false). CHAMPION is NOT_REQUIRED without a
+champion. SLIPPAGE is exact. BACKTEST_INCONSISTENT fails and sets
+verdict.throttle; the verdict refuses a throttle that disagrees with that item,
+reordered or missing items, foreign status/reason pairs and a wrong overall.
+Consumed LineageEvidence counts are checked against its episodes and span;
+ConsistencyResult against the producer's verdict/action/reason shapes.
+Thresholds (promo.paper.*) are a frozen validated record with no defaults.
+The docstring states P12 AMENDMENT 1 / learning plan line 1746 (DATA for
+LE13, never a lock), the LE1/LE13 debts (n_eff, e-process, e-LOND budget and
+vetoes are inputs), the unregistered keys, and the overlap with
+origin/claude/p16-lane promo_criteria.py paper_to_shadow.
+
+Add tests/unit/domain/test_paper_gate.py: boundary goldens below/at/above every
+threshold, exactness goldens, C14 e-LOND thresholds 40/120/240/400 accepted and
+39.99 refused, HYPOTHETICAL rows through build_episodes never counted, other
+books refused, verdict and record forgeries refused, and 19 in-memory mutants
+plus the two-site throttle mutant (lesson 81).
+
+Measured on this host (static only; no test or product code run here, rule 6):
+ruff check GREEN, ruff format --check GREEN, mypy --strict GREEN on both files;
+an ast-only script found every mutant anchor exactly once in its target and
+all 21 mutated sources compile; stdlib Decimal arithmetic confirmed that the
+three exactness goldens round onto the wrong side under a 28-digit context.
+All tests are UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/paper_gate.py      |  583 +++++++++++++
+ tests/unit/domain/test_paper_gate.py | 1190 ++++++++++++++++++++++++++
+ 2 files changed, 1773 insertions(+)
+ create mode 100644 src/trader_domain/paper_gate.py
+ create mode 100644 tests/unit/domain/test_paper_gate.py
+
+diff --git a/src/trader_domain/paper_gate.py b/src/trader_domain/paper_gate.py
+new file mode 100644
+index 000000000..793b6334b
+--- /dev/null
++++ b/src/trader_domain/paper_gate.py
+@@ -0,0 +1,583 @@
++"""BT21e: the pure L0 PaperGate kernel: the PAPER-forward evidence status of ONE lineage.
++
++One ``PaperEvidence`` of the PAPER book (``paper_evidence.build_episodes``), the ref of one of its
++lineages, one frozen record of the other MEASURED inputs and one frozen record of thresholds go
++in; an ordered tuple of per-item results (PASS, FAIL or UNKNOWN, each with a reason), one overall
++verdict and the THROTTLE flag come out. The pattern is the one of ``paper_readiness`` and
++``phase13_exit``, reusing ``paper_readiness.ReadinessStatus``. The overall verdict is PASS only
++when EVERY item is PASS: an input that was not measured (``None``) makes its item UNKNOWN and
++UNKNOWN never passes.
++
++What the gate is (P12 AMENDMENT 1, .cache/p12-design/PLAN.md lines 1528-1529, and the learning
++plan line 1746, "LIVE FROM THE FIRST DAY"): paper runs IN PARALLEL with live as learning and
++comparison data. The PaperGate is DATA: the PAPER-forward comparison status that LE13 consumes,
++plus the THROTTLE action of the BACKTEST consistency check. It is NEVER a lock in front of GO LIVE
++or of LIVE probation, and nothing here unlocks, admits or refuses an entry.
++
++The items, in their fixed order (plan section 4.5 PAPER forward, lines 559-566; learning plan 5.9):
++
++* TRADES: ``LineageEvidence.trade_count >= min_trades`` (HYPOTHETICAL shadow rows are never in it).
++* N_EFF: the input ``n_eff >= min_n_eff``.
++* PAPER_DAYS: ``LineageEvidence.paper_days >= min_days``, whole days on the exchange clock only.
++* REGIMES: the input count of distinct regime buckets ``>= min_regimes``.
++* E_PROCESS: the input ``e_value`` of the absolute e-process on clipped net R at 2x stress. With
++  ``elond`` false the test is ``e_value * alpha >= 1``, computed exactly. With ``elond`` true the
++  e-LOND threshold ``1/alpha_j`` is an INPUT (LE1 ``ELondBudget``) and the test is also
++  ``e_value >= threshold``. A threshold is refused unless ``threshold * alpha >= 2`` exactly: with
++  ``gamma_j = 1/(j(j+1))`` and ``D_(j-1) + 1 <= j``, every ``alpha_j <= alpha/2``, so every e-LOND
++  threshold is at least ``2/alpha`` (C14 thresholds 40, 120, 240, 400 at alpha 0.05). A
++  threshold given while ``elond`` is false is refused too, never silently ignored.
++* CHAMPION: no champion (``champion_ref`` None) makes the item NOT_REQUIRED. With a champion,
++  ``vetoes_hold`` must be true and ``paired_lcb_r`` strictly above 0.
++* SLIPPAGE: ``paper_slippage_bps <= slip_ratio_max * model_slippage_bps``, computed exactly.
++* PROTECTION_INCIDENTS: zero.
++* BACKTEST_CONSISTENCY: a ``live_ladder.ConsistencyResult``. CONSISTENT is PASS;
++  BACKTEST_INCONSISTENT is FAIL and sets ``throttle`` (the producer's THROTTLE action); UNKNOWN
++  is UNKNOWN.
++
++Books are never pooled: evidence of another book is REFUSED with ``PaperGateError``, never
++filtered, and so is a lineage ref the evidence does not hold.
++
++R, basis points and counts only: no USD and no equity field. No clock is read: there is no "now"
++parameter; the days come from the exchange-clock span of the evidence (M13-08). Every comparison
++of Decimal values with a product is done on exact rationals (``Fraction``), so the verdict never
++depends on the caller's ambient decimal context.
++
++Thresholds arrive in ``PaperGateThresholds`` as explicit, validated arguments with no default:
++``promo.paper.min_trades`` (100), ``.min_n_eff`` (80), ``.min_days`` (14), ``.min_regimes`` (2),
++``.eprocess_alpha`` (0.05), ``.elond`` (true) and ``.slip_ratio_max`` (1.5). Debt: these keys are
++not registered in the settings registry yet; the caller that reads them is a later task.
++
++Debts stated, not hidden:
++
++* LE1 (``learn_stats``, not on this base) computes ``n_eff`` (Kish / DEFF / HAC over the
++  ``episode_values`` and ``episode_clusters`` of the evidence), the e-process on clipped net R at
++  2x stress and the e-LOND budget (``ELondBudget``). This module implements NONE of them: they are
++  inputs.
++* LE13 computes the M§37 vetoes against the champion of the niche (drawdown, CVaR95, cost drag,
++  stability and regime robustness, each no worse than 10% relative) and the paired primary LCB.
++  This module implements neither: ``vetoes_hold`` and ``paired_lcb_r`` are inputs.
++* Overlap flagged for the integrating owner: ``origin/claude/p16-lane``
++  ``src/trader_domain/promo_criteria.py`` grades the gate ``paper_to_shadow`` with the plan 5.9
++  PAPER-forward floors (``TEMPLATE_PLAN59``: 100 trades, 14 days, 2 regimes) and the same
++  absolute e-process test ``e * alpha >= 1`` (alpha ``1 - promo.ci_level`` there, the separate key
++  ``promo.paper.eprocess_alpha`` here). The two must be reconciled to one source of these numbers
++  when the lanes meet; this module does not import or duplicate its policy mapping.
++
++Pure L0: no I/O, no clock, no randomness.
++"""
++
++import math
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from fractions import Fraction
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.live_ladder import (
++    ConsistencyAction,
++    ConsistencyReason,
++    ConsistencyResult,
++    ConsistencyVerdict,
++)
++from trader_domain.paper_evidence import (
++    LineageEvidence,
++    PaperEpisode,
++    PaperEvidence,
++    paper_days_between,
++)
++from trader_domain.paper_readiness import ReadinessStatus
++from trader_domain.risk_intent import RiskBook
++
++MAX_COUNT: Final = 10**12
++MAX_REF_LENGTH: Final = 200
++DECIMAL_DIGIT_LIMIT: Final = 100
++"""At most this many significant digits in an input Decimal."""
++DECIMAL_EXPONENT_LIMIT: Final = 1000
++"""An input Decimal's exponent lies in ``[-DECIMAL_EXPONENT_LIMIT, DECIMAL_EXPONENT_LIMIT]``, so
++its exact rational stays small."""
++ELOND_MIN_THRESHOLD_TIMES_ALPHA: Final = 2
++"""Every e-LOND threshold ``1/alpha_j`` is at least ``2/alpha`` (``alpha_j <= alpha/2``)."""
++
++_ZERO: Final = Decimal(0)
++
++
++class PaperGateError(ValueError):
++    """An input the PaperGate refuses: another book, an unknown lineage, a malformed record."""
++
++
++class PaperGateItem(StrEnum):
++    """The PAPER-forward items, in their fixed order."""
++
++    TRADES = "TRADES"
++    N_EFF = "N_EFF"
++    PAPER_DAYS = "PAPER_DAYS"
++    REGIMES = "REGIMES"
++    E_PROCESS = "E_PROCESS"
++    CHAMPION = "CHAMPION"
++    SLIPPAGE = "SLIPPAGE"
++    PROTECTION_INCIDENTS = "PROTECTION_INCIDENTS"
++    BACKTEST_CONSISTENCY = "BACKTEST_CONSISTENCY"
++
++
++PAPER_GATE_ITEMS: Final = tuple(PaperGateItem)
++
++
++class PaperGateReason(StrEnum):
++    """Why an item has its status."""
++
++    MET = "MET"
++    NOT_REQUIRED = "NOT_REQUIRED"
++    NOT_MET = "NOT_MET"
++    BACKTEST_INCONSISTENT = "BACKTEST_INCONSISTENT"
++    NOT_MEASURED = "NOT_MEASURED"
++    INCONCLUSIVE = "INCONCLUSIVE"
++    """The consistency check ran and could not decide (its UNKNOWN)."""
++
++
++_Outcome = tuple[ReadinessStatus, PaperGateReason]
++_MET: Final[_Outcome] = (ReadinessStatus.PASS, PaperGateReason.MET)
++_NOT_REQUIRED: Final[_Outcome] = (ReadinessStatus.PASS, PaperGateReason.NOT_REQUIRED)
++_NOT_MET: Final[_Outcome] = (ReadinessStatus.FAIL, PaperGateReason.NOT_MET)
++_INCONSISTENT: Final[_Outcome] = (ReadinessStatus.FAIL, PaperGateReason.BACKTEST_INCONSISTENT)
++_NOT_MEASURED: Final[_Outcome] = (ReadinessStatus.UNKNOWN, PaperGateReason.NOT_MEASURED)
++_INCONCLUSIVE: Final[_Outcome] = (ReadinessStatus.UNKNOWN, PaperGateReason.INCONCLUSIVE)
++
++_PLAIN: Final = frozenset({_MET, _NOT_MET, _NOT_MEASURED})
++_ALLOWED: Final = MappingProxyType(
++    {
++        **dict.fromkeys(PAPER_GATE_ITEMS, _PLAIN),
++        PaperGateItem.CHAMPION: _PLAIN | {_NOT_REQUIRED},
++        PaperGateItem.BACKTEST_CONSISTENCY: frozenset(
++            {_MET, _INCONSISTENT, _NOT_MEASURED, _INCONCLUSIVE}
++        ),
++    }
++)
++"""The (status, reason) pairs each item may carry."""
++
++_CONSISTENCY_OUTCOMES: Final = MappingProxyType(
++    {
++        ConsistencyVerdict.CONSISTENT: _MET,
++        ConsistencyVerdict.BACKTEST_INCONSISTENT: _INCONSISTENT,
++        ConsistencyVerdict.UNKNOWN: _INCONCLUSIVE,
++    }
++)
++_CONSISTENCY_SHAPES: Final = MappingProxyType(
++    {
++        ConsistencyVerdict.CONSISTENT: (
++            ConsistencyAction.NONE,
++            frozenset({ConsistencyReason.Z_AT_OR_ABOVE_MIN}),
++        ),
++        ConsistencyVerdict.BACKTEST_INCONSISTENT: (
++            ConsistencyAction.THROTTLE,
++            frozenset({ConsistencyReason.Z_BELOW_MIN}),
++        ),
++        ConsistencyVerdict.UNKNOWN: (
++            ConsistencyAction.NONE,
++            frozenset(
++                {
++                    ConsistencyReason.SAMPLE_TOO_SMALL,
++                    ConsistencyReason.ZERO_VARIANCE,
++                    ConsistencyReason.NOT_FINITE,
++                    ConsistencyReason.N_EFF_BELOW_MIN,
++                }
++            ),
++        ),
++    }
++)
++"""What ``live_ladder.backtest_consistency`` produces for each verdict: (action, reasons)."""
++
++
++# ---------------------------------------------------------------------------------------------
++# Validation helpers
++# ---------------------------------------------------------------------------------------------
++
++
++def _text(value: object, name: str) -> None:
++    if (
++        type(value) is not str
++        or not value
++        or len(value) > MAX_REF_LENGTH
++        or any(not char.isprintable() or char.isspace() for char in value)
++    ):
++        raise PaperGateError(f"{name} must be a non-empty printable text without spaces")
++
++
++def _count(value: object, name: str, *, optional: bool = True) -> None:
++    if value is None and optional:
++        return
++    if type(value) is not int or not 0 <= value <= MAX_COUNT:
++        raise PaperGateError(f"{name} must be an int from 0 to {MAX_COUNT}")
++
++
++def _decimal(
++    value: object,
++    name: str,
++    *,
++    optional: bool = True,
++    minimum: Decimal | None = None,
++    positive: bool = False,
++) -> None:
++    if value is None:
++        if optional:
++            return
++        raise PaperGateError(f"{name} is required")
++    if type(value) is not Decimal or not value.is_finite():
++        raise PaperGateError(f"{name} must be a finite Decimal")
++    shape = value.as_tuple()
++    if (
++        not isinstance(shape.exponent, int)
++        or len(shape.digits) > DECIMAL_DIGIT_LIMIT
++        or not -DECIMAL_EXPONENT_LIMIT <= shape.exponent <= DECIMAL_EXPONENT_LIMIT
++    ):
++        raise PaperGateError(f"{name} is outside the Decimal bounds of the gate")
++    if minimum is not None and value < minimum:
++        raise PaperGateError(f"{name} must be at least {minimum}")
++    if positive and value <= 0:
++        raise PaperGateError(f"{name} must be positive")
++
++
++def _flag(value: object, name: str) -> None:
++    if value is not None and type(value) is not bool:
++        raise PaperGateError(f"{name} must be a bool")
++
++
++def _check_consistency(result: object) -> None:
++    """A ``ConsistencyResult`` with the exact shape ``live_ladder.backtest_consistency`` gives."""
++    if result is None:
++        return
++    if type(result) is not ConsistencyResult:
++        raise PaperGateError("consistency must be a live_ladder.ConsistencyResult")
++    if (
++        type(result.verdict) is not ConsistencyVerdict
++        or type(result.action) is not ConsistencyAction
++        or type(result.reason) is not ConsistencyReason
++    ):
++        raise PaperGateError("consistency must carry its own verdict, action and reason enums")
++    action, reasons = _CONSISTENCY_SHAPES[result.verdict]
++    if result.action is not action or result.reason not in reasons:
++        raise PaperGateError("the consistency action or reason does not belong to its verdict")
++    z = result.z
++    if z is None:
++        if result.verdict is not ConsistencyVerdict.UNKNOWN:
++            raise PaperGateError("a decided consistency verdict carries its z")
++    elif type(z) is not float or not math.isfinite(z):
++        raise PaperGateError("the consistency z must be a finite float")
++
++
++# ---------------------------------------------------------------------------------------------
++# Input records
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class PaperGateThresholds:
++    """The human-owned thresholds, each named after its key; none has a default here."""
++
++    min_trades: int
++    """``promo.paper.min_trades`` (plan value 100)."""
++    min_n_eff: Decimal
++    """``promo.paper.min_n_eff`` (80)."""
++    min_days: int
++    """``promo.paper.min_days`` (14), whole exchange days."""
++    min_regimes: int
++    """``promo.paper.min_regimes`` (2)."""
++    eprocess_alpha: Decimal
++    """``promo.paper.eprocess_alpha`` (0.05), in the open interval (0, 1)."""
++    elond: bool
++    """``promo.paper.elond`` (true): the e-LOND threshold applies as well."""
++    slip_ratio_max: Decimal
++    """``promo.paper.slip_ratio_max`` (1.5), positive."""
++
++    def __post_init__(self) -> None:
++        for name in ("min_trades", "min_days", "min_regimes"):
++            _count(getattr(self, name), name, optional=False)
++        _decimal(self.min_n_eff, "min_n_eff", optional=False, minimum=_ZERO)
++        _decimal(self.eprocess_alpha, "eprocess_alpha", optional=False, positive=True)
++        if self.eprocess_alpha >= 1:
++            raise PaperGateError("eprocess_alpha must be below 1")
++        if type(self.elond) is not bool:
++            raise PaperGateError("elond must be a bool")
++        _decimal(self.slip_ratio_max, "slip_ratio_max", optional=False, positive=True)
++
++
++@dataclass(frozen=True, slots=True)
++class PaperGateFacts:
++    """The measured inputs that do not come from the evidence. ``None`` means "not measured"."""
++
++    n_eff: Decimal | None
++    """LE1's effective number of independent episodes (>= 0)."""
++    distinct_regimes: int | None
++    """How many distinct regime buckets the lineage's paper trades covered."""
++    e_value: Decimal | None
++    """LE1's e-process value on clipped net R at 2x stress (>= 0)."""
++    elond_threshold: Decimal | None
++    """LE1 ``ELondBudget``'s current threshold ``1/alpha_j`` (only with ``elond`` true)."""
++    champion_ref: str | None
++    """The champion of the niche; None when there is no champion."""
++    vetoes_hold: bool | None
++    """LE13's M§37 vetoes against that champion (only with a champion)."""
++    paired_lcb_r: Decimal | None
++    """LE13's paired primary lower bound against that champion, in R (only with a champion)."""
++    paper_slippage_bps: Decimal | None
++    """The observed paper slippage; negative is price improvement."""
++    model_slippage_bps: Decimal | None
++    """The model's slippage for the same fills (>= 0)."""
++    protection_incidents: int | None
++    consistency: ConsistencyResult | None
++    """``live_ladder.backtest_consistency`` of the lineage's forward sample."""
++
++    def __post_init__(self) -> None:
++        _decimal(self.n_eff, "n_eff", minimum=_ZERO)
++        _count(self.distinct_regimes, "distinct_regimes")
++        _decimal(self.e_value, "e_value", minimum=_ZERO)
++        _decimal(self.elond_threshold, "elond_threshold", positive=True)
++        if self.champion_ref is None:
++            if self.vetoes_hold is not None or self.paired_lcb_r is not None:
++                raise PaperGateError("vetoes and a paired LCB exist only against a champion")
++        else:
++            _text(self.champion_ref, "champion_ref")
++        _flag(self.vetoes_hold, "vetoes_hold")
++        _decimal(self.paired_lcb_r, "paired_lcb_r")
++        _decimal(self.paper_slippage_bps, "paper_slippage_bps")
++        _decimal(self.model_slippage_bps, "model_slippage_bps", minimum=_ZERO)
++        _count(self.protection_incidents, "protection_incidents")
++        _check_consistency(self.consistency)
++
++
++# ---------------------------------------------------------------------------------------------
++# The verdict
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class PaperGateItemResult:
++    """The verdict of one item."""
++
++    item: PaperGateItem
++    status: ReadinessStatus
++    reason: PaperGateReason
++
++    def __post_init__(self) -> None:
++        if (
++            type(self.item) is not PaperGateItem
++            or type(self.status) is not ReadinessStatus
++            or type(self.reason) is not PaperGateReason
++        ):
++            raise PaperGateError("an item result carries its own item, status and reason enums")
++
++
++def overall_gate_status(items: tuple[PaperGateItemResult, ...]) -> ReadinessStatus:
++    """PASS only when every item is PASS; else FAIL when any failed; else UNKNOWN."""
++    statuses = [result.status for result in items]
++    if statuses and all(status is ReadinessStatus.PASS for status in statuses):
++        return ReadinessStatus.PASS
++    if ReadinessStatus.FAIL in statuses:
++        return ReadinessStatus.FAIL
++    return ReadinessStatus.UNKNOWN
++
++
++@dataclass(frozen=True, slots=True)
++class PaperGateVerdict:
++    """Every item once, in order, the overall verdict they give and the THROTTLE flag.
++
++    DATA for LE13, never a lock (see the module docstring). A record that omits or reorders an
++    item, pairs an item with a status or reason it cannot have, carries an overall verdict other
++    than the one its items give, or a ``throttle`` that is not exactly "the BACKTEST consistency
++    item failed", cannot be constructed.
++    """
++
++    lineage_ref: str
++    items: tuple[PaperGateItemResult, ...]
++    overall: ReadinessStatus
++    throttle: bool
++    """True exactly when the consistency check said BACKTEST_INCONSISTENT (its THROTTLE)."""
++
++    def __post_init__(self) -> None:
++        _text(self.lineage_ref, "lineage_ref")
++        if type(self.items) is not tuple or any(
++            type(result) is not PaperGateItemResult for result in self.items
++        ):
++            raise PaperGateError("items must be a tuple of PaperGateItemResult")
++        for result in self.items:
++            PaperGateItemResult.__post_init__(result)
++        if tuple(result.item for result in self.items) != PAPER_GATE_ITEMS:
++            raise PaperGateError("a verdict holds every PaperGate item once, in order")
++        for result in self.items:
++            if (result.status, result.reason) not in _ALLOWED[result.item]:
++                raise PaperGateError("an item status or reason does not belong to its item")
++        if type(self.overall) is not ReadinessStatus:
++            raise PaperGateError("overall must be a ReadinessStatus")
++        if self.overall is not overall_gate_status(self.items):
++            raise PaperGateError("the overall verdict must be the one the items give")
++        if type(self.throttle) is not bool:
++            raise PaperGateError("throttle must be a bool")
++        if self.throttle is not (self.items[-1].status is ReadinessStatus.FAIL):
++            raise PaperGateError("throttle is set exactly when the BACKTEST consistency failed")
++
++
++# ---------------------------------------------------------------------------------------------
++# The items
++# ---------------------------------------------------------------------------------------------
++
++
++def _judge(*, met: bool) -> _Outcome:
++    return _MET if met else _NOT_MET
++
++
++def _at_least(value: int | Decimal | None, minimum: int | Decimal) -> _Outcome:
++    if value is None:
++        return _NOT_MEASURED
++    return _judge(met=Fraction(value) >= Fraction(minimum))
++
++
++def _e_process(facts: PaperGateFacts, thresholds: PaperGateThresholds) -> _Outcome:
++    e_value, threshold = facts.e_value, facts.elond_threshold
++    if e_value is None:
++        return _NOT_MEASURED
++    if Fraction(e_value) * Fraction(thresholds.eprocess_alpha) < 1:
++        return _NOT_MET
++    if not thresholds.elond:
++        return _MET
++    if threshold is None:
++        return _NOT_MEASURED
++    return _judge(met=Fraction(e_value) >= Fraction(threshold))
++
++
++def _champion(facts: PaperGateFacts) -> _Outcome:
++    if facts.champion_ref is None:
++        return _NOT_REQUIRED
++    lcb = facts.paired_lcb_r
++    if facts.vetoes_hold is False or (lcb is not None and lcb <= 0):
++        return _NOT_MET
++    if facts.vetoes_hold is None or lcb is None:
++        return _NOT_MEASURED
++    return _MET
++
++
++def _slippage(facts: PaperGateFacts, thresholds: PaperGateThresholds) -> _Outcome:
++    paper, model = facts.paper_slippage_bps, facts.model_slippage_bps
++    if paper is None or model is None:
++        return _NOT_MEASURED
++    return _judge(met=Fraction(paper) <= Fraction(thresholds.slip_ratio_max) * Fraction(model))
++
++
++def _incidents(facts: PaperGateFacts) -> _Outcome:
++    if facts.protection_incidents is None:
++        return _NOT_MEASURED
++    return _judge(met=facts.protection_incidents == 0)
++
++
++def _consistency(facts: PaperGateFacts) -> _Outcome:
++    if facts.consistency is None:
++        return _NOT_MEASURED
++    return _CONSISTENCY_OUTCOMES[facts.consistency.verdict]
++
++
++def _throttle(facts: PaperGateFacts) -> bool:
++    result = facts.consistency
++    return result is not None and result.action is ConsistencyAction.THROTTLE
++
++
++# ---------------------------------------------------------------------------------------------
++# Refusals at the call boundary
++# ---------------------------------------------------------------------------------------------
++
++
++def _check_lineage(lineage: LineageEvidence) -> None:
++    """The consumed counts agree with the lineage's own episodes and exchange span."""
++    episodes = lineage.episodes
++    if type(episodes) is not tuple or any(
++        type(episode) is not PaperEpisode
++        or episode.lineage_ref != lineage.lineage_ref
++        or type(episode.trade_count) is not int
++        for episode in episodes
++    ):
++        raise PaperGateError("a lineage holds a tuple of its own PaperEpisode records")
++    _count(lineage.trade_count, "trade_count", optional=False)
++    if (
++        type(lineage.episode_count) is not int
++        or lineage.episode_count != len(episodes)
++        or lineage.trade_count != sum(episode.trade_count for episode in episodes)
++    ):
++        raise PaperGateError("the lineage counts do not match its episodes")
++    try:
++        days = paper_days_between(lineage.first_exchange_ms, lineage.last_exchange_ms)
++    except ValueError as error:
++        raise PaperGateError("the lineage exchange span is invalid") from error
++    if type(lineage.paper_days) is not int or lineage.paper_days != days:
++        raise PaperGateError("paper_days must be the whole exchange days of the lineage span")
++
++
++def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
++    """The one lineage of PAPER evidence that is judged; another book is refused, not filtered."""
++    if type(evidence) is not PaperEvidence:
++        raise PaperGateError("evidence must be a paper_evidence.PaperEvidence")
++    if evidence.book is not RiskBook.PAPER:
++        raise PaperGateError(
++            f"books are never pooled: the PaperGate reads PAPER evidence, not {evidence.book!r}"
++        )
++    _text(lineage_ref, "lineage_ref")
++    lineages = evidence.lineages
++    if type(lineages) is not tuple or any(
++        type(lineage) is not LineageEvidence for lineage in lineages
++    ):
++        raise PaperGateError("evidence lineages must be a tuple of LineageEvidence")
++    refs = [lineage.lineage_ref for lineage in lineages]
++    if len(set(refs)) != len(refs):
++        raise PaperGateError("a lineage appears twice in the evidence")
++    found = [lineage for lineage in lineages if lineage.lineage_ref == lineage_ref]
++    if not found:
++        raise PaperGateError(f"unknown lineage_ref {lineage_ref!r}: the evidence does not hold it")
++    _check_lineage(found[0])
++    return found[0]
++
++
++def _check_elond_threshold(facts: PaperGateFacts, thresholds: PaperGateThresholds) -> None:
++    threshold = facts.elond_threshold
++    if threshold is None:
++        return
++    if not thresholds.elond:
++        raise PaperGateError("an e-LOND threshold is given while promo.paper.elond is false")
++    if Fraction(threshold) * Fraction(thresholds.eprocess_alpha) < ELOND_MIN_THRESHOLD_TIMES_ALPHA:
++        raise PaperGateError("an e-LOND threshold is at least 2/alpha; this one is below it")
++
++
++def evaluate_paper_gate(
++    evidence: PaperEvidence,
++    lineage_ref: str,
++    facts: PaperGateFacts,
++    thresholds: PaperGateThresholds,
++) -> PaperGateVerdict:
++    """Judge every PaperGate item of one PAPER lineage; pure, no clock, no I/O.
++
++    Raises:
++        PaperGateError: evidence of another book, a lineage ref the evidence does not hold, a
++            record that is not its exact type or is malformed (checked again here, including a
++            record forged outside its constructor), or an e-LOND threshold the key refuses.
++    """
++    if type(facts) is not PaperGateFacts or type(thresholds) is not PaperGateThresholds:
++        raise PaperGateError("evaluate_paper_gate takes PaperGateFacts and PaperGateThresholds")
++    PaperGateFacts.__post_init__(facts)
++    PaperGateThresholds.__post_init__(thresholds)
++    lineage = _paper_lineage(evidence, lineage_ref)
++    _check_elond_threshold(facts, thresholds)
++    outcomes: dict[PaperGateItem, _Outcome] = {
++        PaperGateItem.TRADES: _at_least(lineage.trade_count, thresholds.min_trades),
++        PaperGateItem.N_EFF: _at_least(facts.n_eff, thresholds.min_n_eff),
++        PaperGateItem.PAPER_DAYS: _at_least(lineage.paper_days, thresholds.min_days),
++        PaperGateItem.REGIMES: _at_least(facts.distinct_regimes, thresholds.min_regimes),
++        PaperGateItem.E_PROCESS: _e_process(facts, thresholds),
++        PaperGateItem.CHAMPION: _champion(facts),
++        PaperGateItem.SLIPPAGE: _slippage(facts, thresholds),
++        PaperGateItem.PROTECTION_INCIDENTS: _incidents(facts),
++        PaperGateItem.BACKTEST_CONSISTENCY: _consistency(facts),
++    }
++    items = tuple(PaperGateItemResult(item, *outcomes[item]) for item in PAPER_GATE_ITEMS)
++    return PaperGateVerdict(
++        lineage_ref=lineage_ref,
++        items=items,
++        overall=overall_gate_status(items),
++        throttle=_throttle(facts),
++    )
+diff --git a/tests/unit/domain/test_paper_gate.py b/tests/unit/domain/test_paper_gate.py
+new file mode 100644
+index 000000000..2a26af10f
+--- /dev/null
++++ b/tests/unit/domain/test_paper_gate.py
+@@ -0,0 +1,1190 @@
++"""BT21e: the PaperGate (PAPER-forward evidence status) of one PAPER lineage.
++
++Boundary goldens for every item (just below, at and just above its threshold), the exact
++e-process and slippage arithmetic, the e-LOND threshold floor, HYPOTHETICAL rows that never count,
++books that are never pooled, and the verdict invariants. The consistency fixtures come from the
++real ``live_ladder.backtest_consistency`` and the evidence from the real
++``paper_evidence.build_episodes``.
++
++Lesson 81: every control is killed by a named mutant. The mutant tests at the end rewrite the REAL
++source of one function of ``trader_domain.paper_gate`` in memory with exact anchors (the
++``tests/unit/execution/two_leg_support.py`` install_mutant pattern: a missing or ambiguous anchor
++is ``MutantNotAppliedError``, never an AssertionError) and put it in place with monkeypatch;
++nothing on disk changes. Each one first runs its scenario on the real kernel (it passes), then on
++the mutant, where one of the scenario's own assertions must fail.
++"""
++
++import ast
++import inspect
++import math
++import textwrap
++from collections.abc import Callable
++from dataclasses import MISSING, FrozenInstanceError, fields, replace
++from decimal import ROUND_DOWN, ROUND_HALF_EVEN, ROUND_UP, Decimal, localcontext
++from fractions import Fraction
++from pathlib import Path
++from typing import Any, cast
++
++import pytest
++
++from trader_domain import paper_gate
++from trader_domain.live_ladder import (
++    ConsistencyAction,
++    ConsistencyReason,
++    ConsistencyResult,
++    ConsistencyThresholds,
++    ConsistencyVerdict,
++    SampleSummary,
++    backtest_consistency,
++)
++from trader_domain.paper_evidence import (
++    EPISODE_BUCKET_MS,
++    PaperEvidence,
++    PaperOutcomeKind,
++    PaperTrade,
++    build_episodes,
++)
++from trader_domain.paper_gate import (
++    ELOND_MIN_THRESHOLD_TIMES_ALPHA,
++    PAPER_GATE_ITEMS,
++    PaperGateError,
++    PaperGateFacts,
++    PaperGateItem,
++    PaperGateItemResult,
++    PaperGateReason,
++    PaperGateThresholds,
++    PaperGateVerdict,
++)
++from trader_domain.paper_readiness import EXCHANGE_DAY_MS, ReadinessStatus
++from trader_domain.risk_intent import RiskBook
++
++HOUR = EPISODE_BUCKET_MS
++DAY = EXCHANGE_DAY_MS
++T0 = 1_700_000_000_000 // HOUR * HOUR  # the start of an exchange hour
++PAPER = RiskBook.PAPER
++PT, HYP = PaperOutcomeKind.PAPER_TRADE, PaperOutcomeKind.HYPOTHETICAL
++PASS, FAIL, UNKNOWN = ReadinessStatus.PASS, ReadinessStatus.FAIL, ReadinessStatus.UNKNOWN
++ITEM = PaperGateItem
++R = PaperGateReason
++ALPHA = Decimal("0.05")
++
++THRESHOLDS = PaperGateThresholds(
++    min_trades=100,
++    min_n_eff=Decimal(80),
++    min_days=14,
++    min_regimes=2,
++    eprocess_alpha=ALPHA,
++    elond=True,
++    slip_ratio_max=Decimal("1.5"),
++)
++"""The plan's values (BT21 Keys), passed explicitly: the module has no default."""
++ABSOLUTE = replace(THRESHOLDS, elond=False)
++
++_Z = ConsistencyThresholds(z_min=-2.33, min_n_eff=100)
++
++
++def consistency(forward_mean: float, n_eff: float) -> ConsistencyResult:
++    """The real producer: the forward sample against a backtest mean of 0.4 (s 1, n 100)."""
++    return backtest_consistency(
++        _Z,
++        SampleSummary(mean=forward_mean, deviation=1.0, count=100),
++        SampleSummary(mean=0.4, deviation=1.0, count=100),
++        n_eff,
++    )
++
++
++CONSISTENT = consistency(0.5, 100.0)
++INCONSISTENT = consistency(-0.5, 100.0)
++UNDECIDED = consistency(-0.5, 50.0)
++
++# Exactness goldens: under a 28-digit context the products round onto the wrong side.
++E_JUST_BELOW_20 = Decimal("19.99999999999999999999999999999")  # x 0.05 = 0.99...95 < 1
++THRESHOLD_JUST_BELOW_40 = Decimal("39.99999999999999999999999999999")  # x 0.05 < 2
++MODEL_JUST_ABOVE_2 = Decimal("2.000000000000000000000000000001")
++PAPER_JUST_ABOVE_3 = Decimal("3.000000000000000000000000000001")  # < 1.5 x MODEL_JUST_ABOVE_2
++
++
++def rows(
++    count: int,
++    *,
++    last_ms: int = T0 + 14 * DAY,
++    lineage: str = "lin-a",
++    book: RiskBook = PAPER,
++    kind: PaperOutcomeKind = PT,
++) -> list[PaperTrade]:
++    """``count`` rows of one lineage: ``count - 1`` in the first exchange hour, 1 at ``last_ms``."""
++    stamps = [*(T0 + index for index in range(count - 1)), last_ms]
++    return [
++        PaperTrade(
++            lineage_ref=lineage,
++            source="rule-1",
++            book=book,
++            cluster_ref="cl-btc",
++            symbol="BTCUSDT",
++            trigger_exchange_ms=stamp,
++            net_r=Decimal(1),
++            kind=kind,
++        )
++        for stamp in stamps
++    ]
++
++
++def evidence(count: int = 100, *, last_ms: int = T0 + 14 * DAY) -> PaperEvidence:
++    """PAPER evidence of ``lin-a`` through the real ``build_episodes``."""
++    return build_episodes(rows(count, last_ms=last_ms), PAPER)
++
++
++def facts(**changes: Any) -> PaperGateFacts:
++    """Every input exactly at its threshold under ``THRESHOLDS``; no champion."""
++    base: dict[str, Any] = {
++        "n_eff": Decimal(80),
++        "distinct_regimes": 2,
++        "e_value": Decimal(40),
++        "elond_threshold": Decimal(40),
++        "champion_ref": None,
++        "vetoes_hold": None,
++        "paired_lcb_r": None,
++        "paper_slippage_bps": Decimal(3),
++        "model_slippage_bps": Decimal(2),
++        "protection_incidents": 0,
++        "consistency": CONSISTENT,
++    }
++    base.update(changes)
++    return PaperGateFacts(**base)
++
++
++def judge(
++    gate_facts: PaperGateFacts | None = None,
++    *,
++    book_evidence: PaperEvidence | None = None,
++    thresholds: PaperGateThresholds = THRESHOLDS,
++    lineage: str = "lin-a",
++) -> PaperGateVerdict:
++    """The kernel through its module attribute, so an installed mutant is the one called."""
++    return paper_gate.evaluate_paper_gate(
++        evidence() if book_evidence is None else book_evidence,
++        lineage,
++        facts() if gate_facts is None else gate_facts,
++        thresholds,
++    )
++
++
++def outcome(verdict: PaperGateVerdict, item: PaperGateItem) -> tuple[ReadinessStatus, R]:
++    (result,) = [entry for entry in verdict.items if entry.item is item]
++    return result.status, result.reason
++
++
++# --- the fixtures are what the real producers give ---------------------------------------------
++
++
++def test_the_fixtures_come_from_the_real_producers() -> None:
++    assert (CONSISTENT.verdict, CONSISTENT.action) == (
++        ConsistencyVerdict.CONSISTENT,
++        ConsistencyAction.NONE,
++    )
++    assert (INCONSISTENT.verdict, INCONSISTENT.action) == (
++        ConsistencyVerdict.BACKTEST_INCONSISTENT,
++        ConsistencyAction.THROTTLE,
++    )
++    assert (UNDECIDED.verdict, UNDECIDED.reason) == (
++        ConsistencyVerdict.UNKNOWN,
++        ConsistencyReason.N_EFF_BELOW_MIN,
++    )
++    (lineage,) = evidence().lineages
++    assert (lineage.trade_count, lineage.episode_count, lineage.paper_days) == (100, 2, 14)
++
++
++# --- the whole gate, its order and its shape ---------------------------------------------------
++
++
++def test_every_item_passes_exactly_at_its_threshold() -> None:
++    verdict = judge()
++    assert tuple(entry.item for entry in verdict.items) == PAPER_GATE_ITEMS
++    assert [outcome(verdict, item) for item in PAPER_GATE_ITEMS] == (
++        [(PASS, R.MET)] * 5 + [(PASS, R.NOT_REQUIRED)] + [(PASS, R.MET)] * 3
++    )
++    assert verdict.overall is PASS
++    assert verdict.throttle is False
++    assert verdict.lineage_ref == "lin-a"
++
++
++def test_the_item_order_is_fixed() -> None:
++    assert [item.value for item in PAPER_GATE_ITEMS] == [
++        "TRADES",
++        "N_EFF",
++        "PAPER_DAYS",
++        "REGIMES",
++        "E_PROCESS",
++        "CHAMPION",
++        "SLIPPAGE",
++        "PROTECTION_INCIDENTS",
++        "BACKTEST_CONSISTENCY",
++    ]
++
++
++def test_the_verdict_is_data_with_no_lock_field() -> None:
++    assert [field.name for field in fields(PaperGateVerdict)] == [
++        "lineage_ref",
++        "items",
++        "overall",
++        "throttle",
++    ]
++
++
++# --- boundary goldens, one item at a time ------------------------------------------------------
++
++
++@pytest.mark.parametrize(("count", "status"), [(99, FAIL), (100, PASS), (101, PASS)])
++def test_trades_boundary(count: int, status: ReadinessStatus) -> None:
++    verdict = judge(book_evidence=evidence(count))
++    assert outcome(verdict, ITEM.TRADES)[0] is status
++    assert verdict.overall is status
++
++
++@pytest.mark.parametrize(
++    ("last_ms", "days", "status"),
++    [(T0 + 14 * DAY - 1, 13, FAIL), (T0 + 14 * DAY, 14, PASS), (T0 + 15 * DAY, 15, PASS)],
++)
++def test_paper_days_boundary_on_the_exchange_clock(
++    last_ms: int, days: int, status: ReadinessStatus
++) -> None:
++    book = evidence(last_ms=last_ms)
++    assert book.lineages[0].paper_days == days
++    verdict = judge(book_evidence=book)
++    assert outcome(verdict, ITEM.PAPER_DAYS)[0] is status
++    assert verdict.overall is status
++
++
++@pytest.mark.parametrize(
++    ("n_eff", "status"), [("79.999999999999", FAIL), ("80", PASS), ("80.000000000001", PASS)]
++)
++def test_n_eff_boundary(n_eff: str, status: ReadinessStatus) -> None:
++    verdict = judge(facts(n_eff=Decimal(n_eff)))
++    assert outcome(verdict, ITEM.N_EFF)[0] is status
++    assert verdict.overall is status
++
++
++@pytest.mark.parametrize(("regimes", "status"), [(1, FAIL), (2, PASS), (3, PASS)])
++def test_regimes_boundary(regimes: int, status: ReadinessStatus) -> None:
++    verdict = judge(facts(distinct_regimes=regimes))
++    assert outcome(verdict, ITEM.REGIMES)[0] is status
++    assert verdict.overall is status
++
++
++@pytest.mark.parametrize(
++    ("e_value", "status"),
++    [("19.99", FAIL), ("20", PASS), ("20.01", PASS), (str(E_JUST_BELOW_20), FAIL)],
++)
++def test_absolute_e_process_boundary_is_exact(e_value: str, status: ReadinessStatus) -> None:
++    verdict = judge(facts(e_value=Decimal(e_value), elond_threshold=None), thresholds=ABSOLUTE)
++    assert outcome(verdict, ITEM.E_PROCESS)[0] is status
++    assert verdict.overall is status
++
++
++@pytest.mark.parametrize(
++    ("e_value", "threshold", "status"),
++    [
++        ("39.99", "40", FAIL),
++        ("40", "40", PASS),
++        ("40.01", "40", PASS),
++        ("119.99", "120", FAIL),
++        ("120", "120", PASS),
++        ("120.01", "120", PASS),
++    ],
++)
++def test_elond_e_process_boundary(e_value: str, threshold: str, status: ReadinessStatus) -> None:
++    verdict = judge(facts(e_value=Decimal(e_value), elond_threshold=Decimal(threshold)))
++    assert outcome(verdict, ITEM.E_PROCESS)[0] is status
++    assert verdict.overall is status
++
++
++def test_elond_without_its_threshold_is_unknown_unless_the_absolute_test_fails() -> None:
++    unmeasured = judge(facts(e_value=Decimal(50), elond_threshold=None))
++    assert outcome(unmeasured, ITEM.E_PROCESS) == (UNKNOWN, R.NOT_MEASURED)
++    failed = judge(facts(e_value=Decimal(19), elond_threshold=None))
++    assert outcome(failed, ITEM.E_PROCESS) == (FAIL, R.NOT_MET)
++
++
++@pytest.mark.parametrize(
++    ("champion", "vetoes", "lcb", "expected"),
++    [
++        (None, None, None, (PASS, R.NOT_REQUIRED)),
++        ("champ-1", True, "0.000001", (PASS, R.MET)),
++        ("champ-1", True, "0", (FAIL, R.NOT_MET)),
++        ("champ-1", True, "-0.000001", (FAIL, R.NOT_MET)),
++        ("champ-1", False, "1", (FAIL, R.NOT_MET)),
++        ("champ-1", False, None, (FAIL, R.NOT_MET)),
++        ("champ-1", None, "-1", (FAIL, R.NOT_MET)),
++        ("champ-1", None, "1", (UNKNOWN, R.NOT_MEASURED)),
++        ("champ-1", True, None, (UNKNOWN, R.NOT_MEASURED)),
++        ("champ-1", None, None, (UNKNOWN, R.NOT_MEASURED)),
++    ],
++)
++def test_champion_item(
++    champion: str | None,
++    vetoes: bool | None,
++    lcb: str | None,
++    expected: tuple[ReadinessStatus, R],
++) -> None:
++    gate_facts = facts(
++        champion_ref=champion,
++        vetoes_hold=vetoes,
++        paired_lcb_r=None if lcb is None else Decimal(lcb),
++    )
++    verdict = judge(gate_facts)
++    assert outcome(verdict, ITEM.CHAMPION) == expected
++    assert verdict.overall is expected[0]
++
++
++@pytest.mark.parametrize(
++    ("paper_bps", "model_bps", "status"),
++    [
++        ("2.999999999999", "2", PASS),
++        ("3", "2", PASS),
++        ("3.000000000001", "2", FAIL),
++        ("-1", "2", PASS),
++        ("0.000001", "0", FAIL),
++        (str(PAPER_JUST_ABOVE_3), str(MODEL_JUST_ABOVE_2), PASS),
++    ],
++)
++def test_slippage_boundary_is_exact(
++    paper_bps: str, model_bps: str, status: ReadinessStatus
++) -> None:
++    gate_facts = facts(paper_slippage_bps=Decimal(paper_bps), model_slippage_bps=Decimal(model_bps))
++    verdict = judge(gate_facts)
++    assert outcome(verdict, ITEM.SLIPPAGE)[0] is status
++    assert verdict.overall is status
++
++
++@pytest.mark.parametrize(
++    ("incidents", "expected"),
++    [(0, (PASS, R.MET)), (1, (FAIL, R.NOT_MET)), (None, (UNKNOWN, R.NOT_MEASURED))],
++)
++def test_protection_incidents_item(
++    incidents: int | None, expected: tuple[ReadinessStatus, R]
++) -> None:
++    verdict = judge(facts(protection_incidents=incidents))
++    assert outcome(verdict, ITEM.PROTECTION_INCIDENTS) == expected
++    assert verdict.overall is expected[0]
++
++
++@pytest.mark.parametrize(
++    ("result", "expected", "throttle"),
++    [
++        (CONSISTENT, (PASS, R.MET), False),
++        (INCONSISTENT, (FAIL, R.BACKTEST_INCONSISTENT), True),
++        (UNDECIDED, (UNKNOWN, R.INCONCLUSIVE), False),
++        (None, (UNKNOWN, R.NOT_MEASURED), False),
++    ],
++)
++def test_backtest_consistency_item_and_throttle(
++    result: ConsistencyResult | None, expected: tuple[ReadinessStatus, R], throttle: bool
++) -> None:
++    verdict = judge(facts(consistency=result))
++    assert outcome(verdict, ITEM.BACKTEST_CONSISTENCY) == expected
++    assert verdict.throttle is throttle
++    assert verdict.overall is expected[0]
++
++
++# --- UNKNOWN never passes; FAIL wins over UNKNOWN ----------------------------------------------
++
++
++@pytest.mark.parametrize(
++    ("change", "item"),
++    [
++        ({"n_eff": None}, ITEM.N_EFF),
++        ({"distinct_regimes": None}, ITEM.REGIMES),
++        ({"e_value": None}, ITEM.E_PROCESS),
++        ({"elond_threshold": None, "e_value": Decimal(50)}, ITEM.E_PROCESS),
++        ({"champion_ref": "champ-1", "paired_lcb_r": Decimal(1)}, ITEM.CHAMPION),
++        ({"paper_slippage_bps": None}, ITEM.SLIPPAGE),
++        ({"model_slippage_bps": None}, ITEM.SLIPPAGE),
++        ({"protection_incidents": None}, ITEM.PROTECTION_INCIDENTS),
++        ({"consistency": None}, ITEM.BACKTEST_CONSISTENCY),
++    ],
++)
++def test_a_value_not_measured_is_unknown_and_never_passes(
++    change: dict[str, Any], item: PaperGateItem
++) -> None:
++    verdict = judge(facts(**change))
++    assert outcome(verdict, item) == (UNKNOWN, R.NOT_MEASURED)
++    assert [entry.item for entry in verdict.items if entry.status is not PASS] == [item]
++    assert verdict.overall is UNKNOWN
++
++
++def test_a_failed_item_wins_over_an_unknown_one() -> None:
++    verdict = judge(facts(n_eff=None, protection_incidents=1))
++    assert outcome(verdict, ITEM.N_EFF)[0] is UNKNOWN
++    assert verdict.overall is FAIL
++
++
++# --- HYPOTHETICAL rows and episodes never count as paper trades --------------------------------
++
++
++def test_a_hypothetical_row_never_counts_toward_trades() -> None:
++    shadow = rows(1, kind=HYP)
++    short = build_episodes([*rows(99), *shadow], PAPER)
++    assert short.excluded_hypothetical == 1
++    assert short.lineages[0].trade_count == 99
++    assert outcome(judge(book_evidence=short), ITEM.TRADES) == (FAIL, R.NOT_MET)
++    full = build_episodes([*rows(100), *shadow], PAPER)
++    assert outcome(judge(book_evidence=full), ITEM.TRADES) == (PASS, R.MET)
++
++
++def test_a_hypothetical_row_never_extends_the_paper_days() -> None:
++    late_shadow = rows(1, last_ms=T0 + 30 * DAY, kind=HYP)
++    book = build_episodes([*rows(100, last_ms=T0 + 13 * DAY), *late_shadow], PAPER)
++    assert book.lineages[0].paper_days == 13
++    assert outcome(judge(book_evidence=book), ITEM.PAPER_DAYS) == (FAIL, R.NOT_MET)
++
++
++def test_trades_count_trades_not_episodes() -> None:
++    book = evidence(100)
++    lineage = book.lineages[0]
++    assert (lineage.trade_count, lineage.episode_count) == (100, 2)
++    assert outcome(judge(book_evidence=book), ITEM.TRADES) == (PASS, R.MET)
++
++
++# --- books are never pooled; one lineage at a time ---------------------------------------------
++
++
++@pytest.mark.parametrize("book", [RiskBook.LIVE, RiskBook.BACKTEST, RiskBook.SIMULATION])
++def test_evidence_of_another_book_is_refused_not_filtered(book: RiskBook) -> None:
++    other = build_episodes(rows(100, book=book), book)
++    gate_facts = facts()
++    with pytest.raises(PaperGateError, match=r"books are never pooled"):
++        paper_gate.evaluate_paper_gate(other, "lin-a", gate_facts, THRESHOLDS)
++
++
++def test_an_unknown_lineage_is_refused() -> None:
++    book = evidence()
++    gate_facts = facts()
++    with pytest.raises(PaperGateError, match=r"unknown lineage_ref"):
++        paper_gate.evaluate_paper_gate(book, "lin-z", gate_facts, THRESHOLDS)
++
++
++def test_each_lineage_is_judged_on_its_own_counts() -> None:
++    book = build_episodes([*rows(100), *rows(50, lineage="lin-b")], PAPER)
++    assert outcome(judge(book_evidence=book, lineage="lin-a"), ITEM.TRADES)[0] is PASS
++    other = judge(book_evidence=book, lineage="lin-b")
++    assert outcome(other, ITEM.TRADES)[0] is FAIL
++    assert other.lineage_ref == "lin-b"
++
++
++def _forged(**changes: Any) -> PaperEvidence:
++    (lineage,) = evidence().lineages
++    return PaperEvidence(
++        book=PAPER, lineages=(replace(lineage, **changes),), excluded_hypothetical=0
++    )
++
++
++def _foreign_episode() -> PaperEvidence:
++    (lineage,) = evidence().lineages
++    first, *others = lineage.episodes
++    episodes = (replace(first, lineage_ref="lin-b"), *others)
++    return _forged(episodes=episodes)
++
++
++def _twice() -> PaperEvidence:
++    (lineage,) = evidence().lineages
++    return PaperEvidence(book=PAPER, lineages=(lineage, lineage), excluded_hypothetical=0)
++
++
++EVIDENCE_FORGERIES: dict[str, Callable[[], object]] = {
++    "paper days off the span": lambda: _forged(paper_days=30),
++    "paper days as a bool": lambda: _forged(paper_days=True, last_exchange_ms=T0 + DAY),
++    "trades off the episodes": lambda: _forged(trade_count=500),
++    "episode count off the episodes": lambda: _forged(episode_count=1),
++    "an episode of another lineage": _foreign_episode,
++    "a reversed span": lambda: _forged(first_exchange_ms=T0 + 20 * DAY),
++    "a lineage twice": _twice,
++    "a list of lineages": lambda: PaperEvidence(
++        book=PAPER, lineages=cast("Any", list(evidence().lineages)), excluded_hypothetical=0
++    ),
++    "the book as text": lambda: PaperEvidence(
++        book=cast("Any", "PAPER"), lineages=evidence().lineages, excluded_hypothetical=0
++    ),
++    "a lineage, not evidence": lambda: evidence().lineages[0],
++}
++
++
++@pytest.mark.parametrize("name", sorted(EVIDENCE_FORGERIES))
++def test_forged_evidence_is_refused(name: str) -> None:
++    gate_facts = facts()
++    accepted = paper_gate.evaluate_paper_gate(_forged(), "lin-a", gate_facts, THRESHOLDS)
++    assert accepted.overall is PASS  # the unforged copy passes: the refusal is the forgery's
++    forged = cast("Any", EVIDENCE_FORGERIES[name]())
++    with pytest.raises(PaperGateError):
++        paper_gate.evaluate_paper_gate(forged, "lin-a", gate_facts, THRESHOLDS)
++
++
++@pytest.mark.parametrize("lineage", [None, "", "lin a", 7])
++def test_the_lineage_ref_argument_is_text(lineage: object) -> None:
++    book, gate_facts = evidence(), facts()
++    with pytest.raises(PaperGateError):
++        paper_gate.evaluate_paper_gate(book, cast("Any", lineage), gate_facts, THRESHOLDS)
++
++
++# --- e-LOND thresholds -------------------------------------------------------------------------
++
++
++def test_every_elond_threshold_is_at_least_two_over_alpha() -> None:
++    alpha = Fraction(ALPHA)
++    computed = [1 / (alpha * Fraction(1, j * (j + 1))) for j in range(1, 5)]
++    assert computed == [40, 120, 240, 400]  # C14 thresholds at alpha 0.05, no discovery
++    for j in range(1, 60):
++        for discoveries in range(j):
++            alpha_j = alpha * Fraction(1, j * (j + 1)) * (discoveries + 1)
++            assert (1 / alpha_j) * alpha >= ELOND_MIN_THRESHOLD_TIMES_ALPHA
++
++
++@pytest.mark.parametrize("threshold", ["40", "120", "240", "400"])
++def test_the_c14_elond_thresholds_are_accepted(threshold: str) -> None:
++    bound = Decimal(threshold)
++    at = judge(facts(e_value=bound, elond_threshold=bound))
++    below = judge(facts(e_value=bound - Decimal("0.01"), elond_threshold=bound))
++    assert outcome(at, ITEM.E_PROCESS) == (PASS, R.MET)
++    assert outcome(below, ITEM.E_PROCESS) == (FAIL, R.NOT_MET)
++
++
++@pytest.mark.parametrize("threshold", ["39.99", str(THRESHOLD_JUST_BELOW_40), "20", "1"])
++def test_an_elond_threshold_below_two_over_alpha_is_refused(threshold: str) -> None:
++    book, gate_facts = evidence(), facts(elond_threshold=Decimal(threshold))
++    with pytest.raises(PaperGateError, match=r"2/alpha"):
++        paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, THRESHOLDS)
++
++
++def test_an_elond_threshold_without_elond_is_refused() -> None:
++    book, gate_facts = evidence(), facts(elond_threshold=Decimal(40))
++    with pytest.raises(PaperGateError, match=r"promo\.paper\.elond is false"):
++        paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, ABSOLUTE)
++
++
++# --- the verdict cannot be forged --------------------------------------------------------------
++
++
++def _swap(
++    verdict: PaperGateVerdict, item: PaperGateItem, status: ReadinessStatus, reason: R
++) -> tuple[PaperGateItemResult, ...]:
++    return tuple(
++        PaperGateItemResult(item, status, reason) if entry.item is item else entry
++        for entry in verdict.items
++    )
++
++
++VERDICT_FORGERIES: dict[str, Callable[[PaperGateVerdict], dict[str, Any]]] = {
++    "reordered": lambda good: {"items": tuple(reversed(good.items))},
++    "an item omitted": lambda good: {"items": good.items[:-1]},
++    "an item twice": lambda good: {"items": (*good.items, good.items[0])},
++    "a list of items": lambda good: {"items": list(good.items)},
++    "overall FAIL over passing items": lambda _good: {"overall": FAIL},
++    "overall as text": lambda _good: {"overall": "PASS"},
++    "throttle without inconsistency": lambda _good: {"throttle": True},
++    "throttle as an int": lambda _good: {"throttle": 0},
++    "NOT_REQUIRED on TRADES": lambda good: {
++        "items": _swap(good, ITEM.TRADES, PASS, R.NOT_REQUIRED)
++    },
++    "BACKTEST_INCONSISTENT on SLIPPAGE": lambda good: {
++        "items": _swap(good, ITEM.SLIPPAGE, FAIL, R.BACKTEST_INCONSISTENT),
++        "overall": FAIL,
++    },
++    "INCONCLUSIVE on N_EFF": lambda good: {
++        "items": _swap(good, ITEM.N_EFF, UNKNOWN, R.INCONCLUSIVE),
++        "overall": UNKNOWN,
++    },
++    "a reason of another status": lambda good: {"items": _swap(good, ITEM.N_EFF, PASS, R.NOT_MET)},
++    "consistency failed without throttle": lambda good: {
++        "items": _swap(good, ITEM.BACKTEST_CONSISTENCY, FAIL, R.BACKTEST_INCONSISTENT),
++        "overall": FAIL,
++    },
++    "a lineage ref with a space": lambda _good: {"lineage_ref": "lin a"},
++}
++
++
++@pytest.mark.parametrize("name", sorted(VERDICT_FORGERIES))
++def test_a_verdict_cannot_be_forged(name: str) -> None:
++    good = judge()
++    assert replace(good) == good  # the genuine record is accepted as it is
++    changes = VERDICT_FORGERIES[name](good)
++    with pytest.raises(PaperGateError):
++        replace(good, **changes)
++
++
++def test_a_genuine_throttled_verdict_is_accepted_as_it_is() -> None:
++    throttled = judge(facts(consistency=INCONSISTENT))
++    assert replace(throttled) == throttled
++    assert throttled.throttle is True
++
++
++@pytest.mark.parametrize("field", ["item", "status", "reason"])
++def test_an_item_result_carries_its_own_enums(field: str) -> None:
++    genuine = PaperGateItemResult(ITEM.TRADES, PASS, R.MET)
++    plain_text: Any = {"item": "TRADES", "status": "PASS", "reason": "MET"}[field]
++    with pytest.raises(PaperGateError):
++        replace(genuine, **{field: plain_text})
++
++
++# --- input records -----------------------------------------------------------------------------
++
++
++def test_thresholds_have_no_default_and_name_their_keys() -> None:
++    assert all(
++        field.default is MISSING and field.default_factory is MISSING
++        for field in fields(PaperGateThresholds)
++    )
++    assert [field.name for field in fields(PaperGateThresholds)] == [
++        "min_trades",
++        "min_n_eff",
++        "min_days",
++        "min_regimes",
++        "eprocess_alpha",
++        "elond",
++        "slip_ratio_max",
++    ]
++
++
++def test_zero_thresholds_are_accepted() -> None:
++    lowest = replace(
++        THRESHOLDS, min_trades=0, min_n_eff=Decimal(0), min_days=0, min_regimes=0, elond=False
++    )
++    verdict = judge(
++        facts(n_eff=Decimal(0), distinct_regimes=0, elond_threshold=None), thresholds=lowest
++    )
++    assert verdict.overall is PASS
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"min_trades": -1},
++        {"min_trades": True},
++        {"min_trades": 100.0},
++        {"min_days": None},
++        {"min_regimes": 10**13},
++        {"min_n_eff": 80},
++        {"min_n_eff": Decimal(-1)},
++        {"min_n_eff": Decimal("NaN")},
++        {"eprocess_alpha": Decimal(0)},
++        {"eprocess_alpha": Decimal(1)},
++        {"eprocess_alpha": Decimal("-0.05")},
++        {"eprocess_alpha": 0.05},
++        {"eprocess_alpha": None},
++        {"elond": "true"},
++        {"elond": 1},
++        {"elond": None},
++        {"slip_ratio_max": Decimal(0)},
++        {"slip_ratio_max": Decimal("-1.5")},
++        {"slip_ratio_max": Decimal("Infinity")},
++        {"slip_ratio_max": Decimal("1E+1001")},
++    ],
++)
++def test_invalid_thresholds_are_refused(changes: dict[str, Any]) -> None:
++    with pytest.raises(PaperGateError):
++        replace(THRESHOLDS, **changes)
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"n_eff": Decimal(-1)},
++        {"n_eff": 80},
++        {"n_eff": Decimal("sNaN")},
++        {"n_eff": Decimal("1E+1001")},
++        {"n_eff": Decimal("1" * 101)},
++        {"distinct_regimes": -1},
++        {"distinct_regimes": True},
++        {"e_value": Decimal(-1)},
++        {"e_value": 40.0},
++        {"e_value": Decimal(1).scaleb(-1001)},
++        {"elond_threshold": Decimal(0)},
++        {"elond_threshold": Decimal(-40)},
++        {"champion_ref": ""},
++        {"champion_ref": "champ 1"},
++        {"champion_ref": 7},
++        {"vetoes_hold": True},
++        {"paired_lcb_r": Decimal(1)},
++        {"champion_ref": "champ-1", "vetoes_hold": "yes"},
++        {"champion_ref": "champ-1", "paired_lcb_r": 0.5},
++        {"paper_slippage_bps": 3.0},
++        {"model_slippage_bps": Decimal(-1)},
++        {"protection_incidents": -1},
++        {"protection_incidents": False},
++        {"consistency": "CONSISTENT"},
++    ],
++)
++def test_invalid_facts_are_refused(changes: dict[str, Any]) -> None:
++    with pytest.raises(PaperGateError):
++        facts(**changes)
++
++
++FORGED_CONSISTENCY: dict[str, dict[str, Any]] = {
++    "inconsistent without THROTTLE": {"action": ConsistencyAction.NONE},
++    "inconsistent with a foreign reason": {"reason": ConsistencyReason.Z_AT_OR_ABOVE_MIN},
++    "inconsistent without z": {"z": None},
++    "a NaN z": {"z": math.nan},
++    "an int z": {"z": -3},
++    "the verdict as text": {"verdict": "BACKTEST_INCONSISTENT"},
++    "consistent with THROTTLE": {
++        "verdict": ConsistencyVerdict.CONSISTENT,
++        "reason": ConsistencyReason.Z_AT_OR_ABOVE_MIN,
++    },
++    "unknown with THROTTLE": {
++        "verdict": ConsistencyVerdict.UNKNOWN,
++        "reason": ConsistencyReason.N_EFF_BELOW_MIN,
++    },
++}
++
++
++@pytest.mark.parametrize("name", sorted(FORGED_CONSISTENCY))
++def test_a_consistency_result_the_producer_cannot_give_is_refused(name: str) -> None:
++    forged = replace(INCONSISTENT, **FORGED_CONSISTENCY[name])
++    with pytest.raises(PaperGateError):
++        facts(consistency=forged)
++
++
++def test_a_record_forged_after_construction_is_refused_at_the_boundary() -> None:
++    book = evidence()
++    gate_facts = facts()
++    object.__setattr__(gate_facts, "n_eff", Decimal(-1))
++    with pytest.raises(PaperGateError):
++        paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, THRESHOLDS)
++    limits = replace(THRESHOLDS)
++    object.__setattr__(limits, "eprocess_alpha", Decimal(2))
++    healthy = facts()
++    with pytest.raises(PaperGateError):
++        paper_gate.evaluate_paper_gate(book, "lin-a", healthy, limits)
++
++
++@pytest.mark.parametrize("which", ["facts", "thresholds"])
++def test_records_of_another_type_are_refused(which: str) -> None:
++    book = evidence()
++    gate_facts: Any = None if which == "facts" else facts()
++    limits: Any = None if which == "thresholds" else THRESHOLDS
++    with pytest.raises(PaperGateError):
++        paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, limits)
++
++
++def test_records_are_frozen() -> None:
++    verdict = judge()
++    with pytest.raises(FrozenInstanceError):
++        verdict.throttle = True  # type: ignore[misc]
++    with pytest.raises(FrozenInstanceError):
++        THRESHOLDS.elond = False  # type: ignore[misc]
++    with pytest.raises(FrozenInstanceError):
++        facts().n_eff = None  # type: ignore[misc]
++
++
++# --- no clock, no money, no ambient context ----------------------------------------------------
++
++
++def test_no_host_clock_and_no_now_parameter() -> None:
++    assert list(inspect.signature(paper_gate.evaluate_paper_gate).parameters) == [
++        "evidence",
++        "lineage_ref",
++        "facts",
++        "thresholds",
++    ]
++    tree = ast.parse(inspect.getsource(paper_gate))
++    imported = {
++        alias.name.split(".")[0]
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Import)
++        for alias in node.names
++    } | {
++        node.module.split(".")[0]
++        for node in ast.walk(tree)
++        if isinstance(node, ast.ImportFrom) and node.module
++    }
++    assert imported.isdisjoint({"time", "datetime", "calendar"})
++    assert "trader_domain" in imported
++
++
++@pytest.mark.parametrize("record", [PaperGateThresholds, PaperGateFacts, PaperGateVerdict])
++def test_no_money_field(record: type) -> None:
++    names = [field.name.lower() for field in fields(record)]
++    for banned in ("usd", "equity", "pnl", "notional", "balance"):
++        assert not any(banned in name for name in names)
++
++
++def test_the_verdict_does_not_depend_on_the_ambient_decimal_context() -> None:
++    book = evidence()
++    cases = [
++        (facts(e_value=E_JUST_BELOW_20, elond_threshold=None), ABSOLUTE),
++        (
++            facts(paper_slippage_bps=PAPER_JUST_ABOVE_3, model_slippage_bps=MODEL_JUST_ABOVE_2),
++            THRESHOLDS,
++        ),
++        (
++            facts(champion_ref="champ-1", vetoes_hold=True, paired_lcb_r=Decimal("1E-30")),
++            THRESHOLDS,
++        ),
++        (facts(), THRESHOLDS),
++    ]
++    expected = [
++        paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, limits)
++        for gate_facts, limits in cases
++    ]
++    assert outcome(expected[0], ITEM.E_PROCESS)[0] is FAIL
++    assert outcome(expected[1], ITEM.SLIPPAGE)[0] is PASS
++    assert outcome(expected[2], ITEM.CHAMPION)[0] is PASS
++    for precision, rounding in ((3, ROUND_UP), (5, ROUND_DOWN), (40, ROUND_HALF_EVEN)):
++        with localcontext() as context:
++            context.prec = precision
++            context.rounding = rounding
++            again = [
++                paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, limits)
++                for gate_facts, limits in cases
++            ]
++        assert again == expected
++
++
++# --- lesson 81: each control has a mutant that turns it RED ------------------------------------
++
++
++class MutantNotAppliedError(LookupError):
++    """A mutation anchor is missing or ambiguous: never an AssertionError, so a broken mutant
++    cannot pass for a guard that bites."""
++
++
++def install_mutant(
++    monkeypatch: pytest.MonkeyPatch, qualname: str, edits: list[tuple[str, str]]
++) -> None:
++    """The REAL source of ``paper_gate.<qualname>`` with ``edits`` (each anchor exactly once),
++    compiled with the module's globals and put in place with monkeypatch; nothing on disk changes.
++    """
++    path = Path(inspect.getfile(paper_gate))
++    text = path.read_bytes().decode("utf-8")
++    owner_name, _, name = qualname.rpartition(".")
++    body: list[ast.stmt] = ast.parse(text).body
++    found: ast.stmt | None = None
++    for part in qualname.split("."):
++        found = next(
++            (
++                node
++                for node in body
++                if isinstance(node, ast.ClassDef | ast.FunctionDef) and node.name == part
++            ),
++            None,
++        )
++        if found is None:
++            raise MutantNotAppliedError(qualname)
++        body = found.body if isinstance(found, ast.ClassDef) else []
++    if not isinstance(found, ast.FunctionDef) or found.decorator_list:
++        raise MutantNotAppliedError(qualname)
++    segment = ast.get_source_segment(text, found, padded=True)
++    if segment is None:
++        raise MutantNotAppliedError(qualname)
++    source = original = textwrap.dedent(segment)
++    for old, new in edits:
++        if source.count(old) != 1:
++            raise MutantNotAppliedError(old)
++        source = source.replace(old, new)
++    if source == original:
++        raise MutantNotAppliedError(qualname)
++    namespace: dict[str, object] = dict(vars(paper_gate))
++    exec(compile(source, str(path), "exec"), namespace)  # noqa: S102 - the in-memory mutant
++    owner: object = getattr(paper_gate, owner_name) if owner_name else paper_gate
++    monkeypatch.setattr(owner, name, namespace[name])
++
++
++def assert_bites(scenario: Callable[[], object]) -> None:
++    """Run a killing scenario on the mutant: one of its own assertions must fail."""
++    try:
++        scenario()
++    except AssertionError:
++        return
++    pytest.fail("the scenario passed on the mutant: this guard does not bite")
++
++
++def assert_refused(call: Callable[[], object]) -> None:
++    """The call is refused with PaperGateError; a returned value fails the scenario."""
++    try:
++        call()
++    except PaperGateError:
++        return
++    raise AssertionError("the call was not refused")
++
++
++def scenario_every_boundary_passes() -> None:
++    verdict = judge()
++    for item in (ITEM.TRADES, ITEM.N_EFF, ITEM.PAPER_DAYS, ITEM.REGIMES):
++        assert outcome(verdict, item) == (PASS, R.MET)
++
++
++def scenario_the_elond_threshold_binds() -> None:
++    verdict = judge(facts(e_value=Decimal(39), elond_threshold=Decimal(40)))
++    assert outcome(verdict, ITEM.E_PROCESS) == (FAIL, R.NOT_MET)
++
++
++def scenario_a_champion_is_never_waived() -> None:
++    verdict = judge(facts(champion_ref="champ-1", vetoes_hold=False))
++    assert outcome(verdict, ITEM.CHAMPION) == (FAIL, R.NOT_MET)
++
++
++def scenario_unknown_never_passes() -> None:
++    assert judge(facts(n_eff=None)).overall is UNKNOWN
++
++
++def scenario_trades_are_counted_not_episodes() -> None:
++    assert outcome(judge(book_evidence=evidence(100)), ITEM.TRADES) == (PASS, R.MET)
++
++
++def scenario_live_evidence_is_refused() -> None:
++    live = build_episodes(rows(100, book=RiskBook.LIVE), RiskBook.LIVE)
++    gate_facts = facts()
++    assert_refused(lambda: paper_gate.evaluate_paper_gate(live, "lin-a", gate_facts, THRESHOLDS))
++
++
++def scenario_inconsistency_throttles() -> None:
++    verdict = judge(facts(consistency=INCONSISTENT))
++    assert verdict.throttle is True
++    assert outcome(verdict, ITEM.BACKTEST_CONSISTENCY) == (FAIL, R.BACKTEST_INCONSISTENT)
++
++
++def scenario_hypothetical_rows_never_count() -> None:
++    book = build_episodes([*rows(99), *rows(1, kind=HYP)], PAPER)
++    assert outcome(judge(book_evidence=book), ITEM.TRADES) == (FAIL, R.NOT_MET)
++
++
++def scenario_the_elond_floor_refuses() -> None:
++    book, gate_facts = evidence(), facts(elond_threshold=Decimal("39.99"))
++    assert_refused(lambda: paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, THRESHOLDS))
++
++
++def scenario_a_threshold_without_elond_is_refused() -> None:
++    book, gate_facts = evidence(), facts(elond_threshold=Decimal(40))
++    assert_refused(lambda: paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, ABSOLUTE))
++
++
++def scenario_the_e_process_is_exact() -> None:
++    with localcontext() as context:
++        context.prec = 28
++        context.rounding = ROUND_HALF_EVEN
++        verdict = judge(facts(e_value=E_JUST_BELOW_20, elond_threshold=None), thresholds=ABSOLUTE)
++    assert outcome(verdict, ITEM.E_PROCESS) == (FAIL, R.NOT_MET)
++
++
++def scenario_the_slippage_boundary_is_exact() -> None:
++    at = judge(facts(paper_slippage_bps=Decimal(3), model_slippage_bps=Decimal(2)))
++    assert outcome(at, ITEM.SLIPPAGE) == (PASS, R.MET)
++    with localcontext() as context:
++        context.prec = 28
++        context.rounding = ROUND_HALF_EVEN
++        exact = judge(
++            facts(paper_slippage_bps=PAPER_JUST_ABOVE_3, model_slippage_bps=MODEL_JUST_ABOVE_2)
++        )
++    assert outcome(exact, ITEM.SLIPPAGE) == (PASS, R.MET)
++
++
++def scenario_one_incident_fails() -> None:
++    verdict = judge(facts(protection_incidents=1))
++    assert outcome(verdict, ITEM.PROTECTION_INCIDENTS) == (FAIL, R.NOT_MET)
++
++
++def scenario_a_zero_paired_lcb_fails() -> None:
++    verdict = judge(facts(champion_ref="champ-1", vetoes_hold=True, paired_lcb_r=Decimal(0)))
++    assert outcome(verdict, ITEM.CHAMPION) == (FAIL, R.NOT_MET)
++
++
++def scenario_a_forged_consistency_is_refused() -> None:
++    forged = replace(INCONSISTENT, action=ConsistencyAction.NONE)
++    assert_refused(lambda: facts(consistency=forged))
++
++
++def scenario_a_forged_throttle_is_refused() -> None:
++    good = judge()
++    assert_refused(lambda: replace(good, throttle=True))
++    throttled = judge(facts(consistency=INCONSISTENT))
++    assert_refused(lambda: replace(throttled, throttle=False))
++
++
++def scenario_the_item_order_is_enforced() -> None:
++    good = judge()
++    assert_refused(lambda: replace(good, items=tuple(reversed(good.items))))
++
++
++def scenario_a_paper_days_forgery_is_refused() -> None:
++    forged, gate_facts = _forged(paper_days=30), facts()
++    assert_refused(lambda: paper_gate.evaluate_paper_gate(forged, "lin-a", gate_facts, THRESHOLDS))
++
++
++def scenario_an_unknown_lineage_is_refused() -> None:
++    book, gate_facts = evidence(), facts()
++    assert_refused(lambda: paper_gate.evaluate_paper_gate(book, "lin-z", gate_facts, THRESHOLDS))
++
++
++_THROTTLE_CHECK = "if self.throttle is not (self.items[-1].status is ReadinessStatus.FAIL):"
++
++MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
++    ">= changed to >": (
++        "_at_least",
++        [(">= Fraction(minimum)", "> Fraction(minimum)")],
++        scenario_every_boundary_passes,
++    ),
++    "elond ignored": (
++        "_e_process",
++        [("if not thresholds.elond:", "if True:")],
++        scenario_the_elond_threshold_binds,
++    ),
++    "NOT_REQUIRED given with a champion present": (
++        "_champion",
++        [("if facts.champion_ref is None:", "if facts.paired_lcb_r is None:")],
++        scenario_a_champion_is_never_waived,
++    ),
++    "UNKNOWN treated as PASS": (
++        "overall_gate_status",
++        [
++            (
++                "all(status is ReadinessStatus.PASS for status in statuses)",
++                "all(status is not ReadinessStatus.FAIL for status in statuses)",
++            )
++        ],
++        scenario_unknown_never_passes,
++    ),
++    "episode_count used for TRADES": (
++        "evaluate_paper_gate",
++        [
++            (
++                "_at_least(lineage.trade_count, thresholds.min_trades)",
++                "_at_least(lineage.episode_count, thresholds.min_trades)",
++            )
++        ],
++        scenario_trades_are_counted_not_episodes,
++    ),
++    "LIVE book accepted": (
++        "_paper_lineage",
++        [("if evidence.book is not RiskBook.PAPER:", "if type(evidence.book) is not RiskBook:")],
++        scenario_live_evidence_is_refused,
++    ),
++    "HYPOTHETICAL rows counted": (
++        "evaluate_paper_gate",
++        [
++            (
++                "_at_least(lineage.trade_count, thresholds.min_trades)",
++                (
++                    "_at_least(lineage.trade_count + evidence.excluded_hypothetical,"
++                    " thresholds.min_trades)"
++                ),
++            )
++        ],
++        scenario_hypothetical_rows_never_count,
++    ),
++    "e-LOND floor lowered to 1/alpha": (
++        "_check_elond_threshold",
++        [("< ELOND_MIN_THRESHOLD_TIMES_ALPHA:", "< 1:")],
++        scenario_the_elond_floor_refuses,
++    ),
++    "threshold without elond ignored": (
++        "_check_elond_threshold",
++        [("if not thresholds.elond:", "if False:")],
++        scenario_a_threshold_without_elond_is_refused,
++    ),
++    "e-process in the ambient context": (
++        "_e_process",
++        [
++            (
++                "if Fraction(e_value) * Fraction(thresholds.eprocess_alpha) < 1:",
++                "if e_value * thresholds.eprocess_alpha < 1:",
++            )
++        ],
++        scenario_the_e_process_is_exact,
++    ),
++    "slippage <= changed to <": (
++        "_slippage",
++        [("Fraction(paper) <= Fraction", "Fraction(paper) < Fraction")],
++        scenario_the_slippage_boundary_is_exact,
++    ),
++    "slippage in the ambient context": (
++        "_slippage",
++        [
++            (
++                "Fraction(paper) <= Fraction(thresholds.slip_ratio_max) * Fraction(model)",
++                "paper <= thresholds.slip_ratio_max * model",
++            )
++        ],
++        scenario_the_slippage_boundary_is_exact,
++    ),
++    "one incident tolerated": (
++        "_incidents",
++        [("facts.protection_incidents == 0", "facts.protection_incidents <= 1")],
++        scenario_one_incident_fails,
++    ),
++    "a zero paired LCB passes": (
++        "_champion",
++        [("lcb <= 0", "lcb < 0")],
++        scenario_a_zero_paired_lcb_fails,
++    ),
++    "consistency action not checked": (
++        "_check_consistency",
++        [
++            (
++                "if result.action is not action or result.reason not in reasons:",
++                "if result.reason not in reasons:",
++            )
++        ],
++        scenario_a_forged_consistency_is_refused,
++    ),
++    "verdict throttle invariant dropped": (
++        "PaperGateVerdict.__post_init__",
++        [(_THROTTLE_CHECK, "if False:")],
++        scenario_a_forged_throttle_is_refused,
++    ),
++    "verdict item order not checked": (
++        "PaperGateVerdict.__post_init__",
++        [("if tuple(result.item for result in self.items) != PAPER_GATE_ITEMS:", "if False:")],
++        scenario_the_item_order_is_enforced,
++    ),
++    "paper days not checked against the span": (
++        "_check_lineage",
++        [
++            (
++                "if type(lineage.paper_days) is not int or lineage.paper_days != days:",
++                "if type(lineage.paper_days) is not int:",
++            )
++        ],
++        scenario_a_paper_days_forgery_is_refused,
++    ),
++    "an unknown lineage falls back to the first": (
++        "_paper_lineage",
++        [
++            (
++                "found = [lineage for lineage in lineages if lineage.lineage_ref == lineage_ref]",
++                "found = list(lineages)",
++            )
++        ],
++        scenario_an_unknown_lineage_is_refused,
++    ),
++}
++
++
++@pytest.mark.parametrize("name", list(MUTANTS))
++def test_each_control_has_a_mutant_that_turns_it_red(
++    name: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    qualname, edits, scenario = MUTANTS[name]
++    scenario()  # GREEN on the real kernel
++    install_mutant(monkeypatch, qualname, edits)
++    assert_bites(scenario)  # RED on the mutant
++
++
++def test_throttle_dropped_is_refused_by_the_verdict_and_bites_without_it(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The mutant "throttle dropped": alone it is refused by the verdict's own invariant; with
++    that invariant removed as well, the dropped flag reaches the caller and the control bites."""
++    scenario_inconsistency_throttles()
++    install_mutant(
++        monkeypatch, "evaluate_paper_gate", [("throttle=_throttle(facts),", "throttle=False,")]
++    )
++    book, gate_facts = evidence(), facts(consistency=INCONSISTENT)
++    with pytest.raises(PaperGateError, match=r"throttle is set exactly"):
++        paper_gate.evaluate_paper_gate(book, "lin-a", gate_facts, THRESHOLDS)
++    install_mutant(monkeypatch, "PaperGateVerdict.__post_init__", [(_THROTTLE_CHECK, "if False:")])
++    assert_bites(scenario_inconsistency_throttles)
++
++
++def test_a_missing_mutant_anchor_is_not_an_assertion(monkeypatch: pytest.MonkeyPatch) -> None:
++    with pytest.raises(MutantNotAppliedError):
++        install_mutant(monkeypatch, "_e_process", [("no such anchor", "x")])
++    with pytest.raises(MutantNotAppliedError):
++        install_mutant(monkeypatch, "no_such_function", [("a", "b")])
+-- 
+2.56.0.windows.3
+

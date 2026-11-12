@@ -1213,5 +1213,53 @@
    "Coordinator: one finding item (MAJOR), outside the slice's owned files. In the lane integration commit that carries 612ab43d1, add one row to docs/spec/mistakes-ledger.md with these fields. Date: 2026-11-12. Who: Claude. What: the BT21a readiness kernel was built against the BT21 GoLiveReadiness text, PLAN.md lines 1304-1314 and the promo.golive keys of line 1324, which P12 AMENDMENT 1 (lines 1523-1531) superseded. Cost: one extra review and fix round, r3c. Cause: the AMENDMENTS block of the same PLAN was not read. This is the second occurrence of ledger line 201, 'Plan amendments not checked'. Rule: the guard below.",
    "Coordinator: META RULE automated guard, a shared-tooling change. Announce it in HANDOFF first (parallel-work law 4). Then add a check to _wf/claude-85437152/pregate.py, which runs on the laptop where .cache is present. The check parses the PLAN AMENDMENT blocks in .cache/*/PLAN.md for keys and items they declare REMOVED, such as promo.golive.min_paper_days and promo.golive.recon_clean_days. It fails when a changed src/ file defines them as a field, Settings key or enum member. Docstrings that state the removal stay allowed. A tests/architecture check alone cannot read the plans: .cache is git-ignored and absent from the Linux and router snapshots. Per lesson 81, one mutant must turn the guard RED, for example re-adding min_paper_days to ReadinessThresholds."
   ]
+ },
+ "review:p13:r3:p13-paper-gate-r3a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_gate.py",
+    "issue": "_check_lineage (lines 488-510) checks trade_count and episode_count against the episodes, and paper_days against first/last_exchange_ms. It never checks the span itself against the episodes' hour_bucket values, and it never requires an episode trade_count of at least 1. Two forgeries therefore pass. (a) A LineageEvidence with last_exchange_ms=T0+30d and paper_days=30 is accepted while its episodes still cover only T0..T0+14d, so PAPER_DAYS passes on 30 forged days. (b) Episodes with trade_count (150, -50) satisfy the sum check. The author says the consumed fields are 'checked against the lineage's own episodes and exchange span'; that claim covers only part of this.",
+    "fix": "Require every episode trade_count >= 1 and a non-empty episode tuple. Require first_exchange_ms // EPISODE_BUCKET_MS == min(hour_bucket) and last_exchange_ms // EPISODE_BUCKET_MS == max(hour_bucket). Add an EVIDENCE_FORGERIES row for 'span stretched with matching paper_days' and one for 'negative episode count', each with a mutant (lesson 81). Otherwise narrow the docstring and commit claim."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_gate.py",
+    "issue": "_check_consistency (lines 246-266) is documented as refusing every result live_ladder.backtest_consistency cannot give, but it accepts three such shapes. (1) UNKNOWN with SAMPLE_TOO_SMALL, ZERO_VARIANCE or NOT_FINITE plus a float z; the producer's _unknown gives z=None for these. (2) UNKNOWN with N_EFF_BELOW_MIN and z=None; the producer always passes z there. (3) BACKTEST_INCONSISTENT with z >= 0, which is impossible because ConsistencyThresholds refuses z_min > 0, so an inconsistent z is always below 0. The item status is unaffected (it follows the verdict), but the claim is overstated.",
+    "fix": "Tie z to the reason: None exactly for SAMPLE_TOO_SMALL, ZERO_VARIANCE and NOT_FINITE, a finite float otherwise. Require z < 0 for BACKTEST_INCONSISTENT. Add the matching FORGED_CONSISTENCY rows."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_gate.py",
+    "issue": "PaperGateFacts has no lineage_ref. The per-lineage inputs (n_eff, e_value, distinct_regimes, slippage, incidents, consistency, champion vetoes and LCB) are not tied to the lineage being judged, so a caller that passes another lineage's LE1 or LE13 outputs cannot be caught. Only the evidence half enforces 'ONE lineage, never pooled'.",
+    "fix": "Add lineage_ref to PaperGateFacts and refuse a value that differs from the lineage_ref argument, with a refusal test and a mutant. Otherwise record the binding in the docstring as a caller or composition debt."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_gate.py",
+    "issue": "DECIMAL_DIGIT_LIMIT=100 treats very strong evidence as a malformed input. An e_value of about 1e88 or more quantized at 1E-12 has 101 digits and raises PaperGateError instead of giving E_PROCESS PASS. With lambda <= 0.75 in the learning plan's e-process, log E can grow by up to 0.375 per episode, so a few hundred strongly positive episodes reach this size. No LE1 output contract is quoted for these bounds.",
+    "fix": "State the LE1 output form these bounds assume (quantum and magnitude) in the docstring. Otherwise bound by magnitude or exponent only (for example the adjusted exponent) rather than the digit count, so a large but well-formed e-value is judged and not refused."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_gate.py",
+    "issue": "_check_elond_threshold refuses an elond_threshold when promo.paper.elond is false. The slice does not ask for this; the author made the choice and stated it. Once the key is switched off, a composition caller that always forwards LE1's ELondBudget threshold will get an exception on every evaluation, unless it drops the threshold itself.",
+    "fix": "Record this caller obligation (drop the threshold when elond is false) as an explicit debt for the integrating or composition owner in the lane HANDOFF row. Alternatively, return to the slice's plain semantics and ignore the threshold with a documented reason."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/paper_gate.py",
+    "issue": "There are two documentation gaps. (1) The docstring lists seven promo.paper.* keys but leaves out promo.paper.backtest_consistency_z (-2.33). The plan's BT21 Keys list includes it, and it is consumed upstream through live_ladder.ConsistencyThresholds.z_min. (2) A lineage with no counted paper trades (only HYPOTHETICAL rows, or none yet) is absent from build_episodes, so the gate raises 'unknown lineage_ref' instead of reporting TRADES FAIL. This follows the slice, but the caller is not told.",
+    "fix": "Add one sentence saying where backtest_consistency_z lands. Add one debt line saying the caller must tell a lineage with no counted paper trades yet from an unknown lineage before it calls evaluate_paper_gate."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_paper_gate.py",
+    "issue": "Every mutant the slice lists is present and bites; the scenarios and anchors were checked by reading. Two controls have no named mutant of their own: the item status/reason pairing check (_ALLOWED in PaperGateVerdict.__post_init__) and the e-LOND comparison Fraction(e_value) >= Fraction(threshold) in _e_process. The parametrized forgery and boundary tests would turn RED under those mutants, so this affects completeness only.",
+    "fix": "Optional: add a MUTANTS entry that replaces the _ALLOWED check with 'if False:', run against the 'NOT_REQUIRED on TRADES' forgery, and one that changes '>= Fraction(threshold)' to '>', run with e_value equal to the threshold (40/40)."
+   }
+  ],
+  "tests_rerun": "Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <this worktree> --base 004bf1fbf82e30dd607c4d1994be92adf0d606bd on HEAD 6673dde83 printed PREGATE GREEN (static), with affected set tests/architecture and tests/unit/domain/test_paper_gate.py. No pytest was run on this Windows host (lesson 82); all tests remain UNRUN-PENDING-LINUX. Using stdlib Decimal arithmetic only (no product code), I confirmed that the three exactness goldens (E_JUST_BELOW_20, THRESHOLD_JUST_BELOW_40, PAPER_JUST_ABOVE_3 against MODEL_JUST_ABOVE_2) hold exactly and land on the wrong side under a 28-digit context, so the ambient-context mutants do bite. I read every mutant anchor and scenario against the source: each anchor occurs exactly once and each scenario fails with an AssertionError under its mutant. The diff touches only the two owned new files."
  }
 }

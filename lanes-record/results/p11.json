@@ -1850,5 +1850,83 @@
    }
   ],
   "tests_rerun": "I ran no tests on this Windows host (lesson 82). The pre-gate on HEAD 1c7387beb9a679290aa09a7745ecbf4872ca39de against base 6ef5e3d57 gave PREGATE GREEN (static), with affected set [\"tests/unit/position/test_review_quota_properties.py\"]. Every test stays UNRUN-PENDING-LINUX. I read the oracle against review.py to look for false REDs on the real queue and found none. Checks: P1 day attribution, P4 reserved_today equality, the cause model (FIRST_FILL, notice, cadence, time-stop window), free_fast equals the FIRST_FILL slots in non-occupied books, and the settle loop terminates (at most about 6 of 12 steps). Each mutant anchor matches once and fails with its stated message on its program: P1 'P1: 2 reservations', P2 'a MANAGE batch of LIVE', P3 'never served after the day roll', P4 'reserved again without a new cause' and 'reserved_today 0', and the two HEAD mutants. Scope: one new test file only. review.py and test_review_due.py are unchanged, and no max_examples override is set. The per-profile runtime is unmeasured; record it in the focused Linux leg."
+ },
+ "review:p11:r4:p11-recover-exits-r4a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/positions/manager.py",
+    "issue": "The PP-8 re-prepare brings back a stale CLOSE but drops the CANCEL_ENTRY decided with it (PM-8: a CLOSE goes out with the cancel of a working entry). A decision made while facts.entry_working is set journals [CLOSE, CANCEL_ENTRY, stop] (_assemble, manage_eval 1012-1030); _prepare lets the cancel through next to the CLOSE. Example: the CLOSE submit faults, then state_ver moves before or during recover (an earlier pending stop confirmed in the loop, or filled/shorten/progress). In recover (775-779) the CLOSE goes to `stale`, but the stale CANCEL_ENTRY is not in _EXIT_ACTIONS, so _apply ends it NOT_SENT. _requeued (790-837) then journals the CLOSE successor and sends it; it fills, so the record closes. handle returns early on a closed record, so the cancel is never decided again and the entry order stays working after the manager closed the trade (a possible unmanaged re-entry). The old code dropped both, so the next evaluation would decide CLOSE plus CANCEL_ENTRY again together. This path is a regression the fix introduces. A related older case: a current-version CLOSE that fills in recover also makes the next CANCEL_ENTRY end NOT_SENT through the `record.closed` branch. No golden covers entry_working.",
+    "fix": "Treat a NOT_SENT CANCEL_ENTRY as the companion of its CLOSE (same command.event_ref). When the stale CLOSE is re-prepared, also re-prepare the cancel at the current state_ver (new leg id, target entry_client_id) in the same _requeued commit. Send it with or before the CLOSE as PM-8 orders. Also never end a NOT_SENT CANCEL_ENTRY just because the record closed. Add a test_manager_recover golden with make_facts(entry_working=True) (stale CLOSE + cancel, cancel reaches the venue before the record closes), plus a mutant that restores the drop and turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/positions/manager.py",
+    "issue": "The same PP-8 drop still exists outside recover. This is disclosed by the author; the slice allowed leaving it. progress() (634-638 -> _applied 689-690) ends any external NOT_SENT for a REDUCE/CLOSE as terminal at any version while the position is open. _submit does the same when the port answers NOT_SENT, including for a re-prepared successor, so a re-prepared exit can still disappear silently if P5's view moved again.",
+    "fix": "Add a board/HANDOFF follow-up row (owner: PositionManager) with a causal test: a stale-version external NOT_SENT through progress() is re-prepared like in recover. Do not leave it only in the commit message."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_eval.py",
+    "issue": "The rebased_exit clamp (1332-1353) can leave dust, against PP-4 / M10-33. Example with the support filters (step 0.001, min_qty 0.001, min_notional 5): a REDUCE 3.000 decided at 10, then an external fill of 6.999 (3.001 held). The REDUCE stays a REDUCE of 3.000 and leaves 0.001 units, about 0.1 USD notional. The docstring and commit say the minimum-remainder rule is 'left to the next evaluation', but no evaluation rule closes a dust remainder: _below_minimum is only used by _partial_exit (845) and the TP ladder (454/460). The min_qty half of that rule needs no mark.",
+    "fix": "Turn the rebased REDUCE into a CLOSE when held minus quantity is below filters.min_qty (no mark needed), and use a conservative mark or keep-for-re-decision for the notional half. Alternatively, correct the docstring and commit text and record the residual dust gap. Add a basis golden for the dust case."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/positions/manager.py",
+    "issue": "The fix rests on 'P5 refuses a stale state_ver', but handle (555-556) still submits a stale-version exit. If a stop confirms synchronously inside handle, tighten_state_stop bumps state_ver, and the REDUCE prepared at the old version is then submitted with that old state_ver. CRASH_LONG_DIRECT does exactly this today, and _FaultPort/_Venue accept it. Neither double models OP16's 'a stale one is refused', so this same PP-8 class is not detectable by the campaign or the unit goldens. This behaviour predates the slice.",
+    "fix": "Record it as a follow-up for the PositionManager owner, either re-preparing at the current version after an in-handle version bump or documenting P5's accepted version semantics. Give the fault port an optional stale-state_ver refusal so the class becomes visible."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/positions/manager.py",
+    "issue": "Protection-first is only partly enforced, and the ordering conflicts with PM-8. The deferral covers stale exits only. A current-version REDUCE journalled before a pending stop at the same version (REDUCE prepared by one handle, stop by a later handle before any recover) is still read and sent before the stop (761-781), against OP18 'protection comes first on recovery'; this predates the slice. In the other direction, a stale CLOSE now waits behind every stop resend, while PM-8 and check_protection_first's own docstring say a CLOSE is sent first. The slice text required this, but the plan owner should confirm it.",
+    "fix": "Order recover so protective requests are read and resent first for current-version reductions too (CLOSE excepted, if PM-8 is kept). Ask the plan owner whether a stale CLOSE should be exempt from the deferral, and pin the decision with a golden."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manager_recover.py",
+    "issue": "Mutant oracles are broad. At line 511, test_mutant_rebasing_turns_the_basis_golden_red uses pytest.raises((AssertionError, ValueError)) without match, so the 'unchanged' mutant passes on any ValueError, including a setup refusal, not only the intended PartText refusal (lesson 62: prove the intended guard). The _blind_load mutants (298; used by the closed and Guard goldens) blind every _load, so shorten/filled also persist the blinded field. They turn RED, but they do not isolate the recover-side guards (`not record.closed`, `availability is ACTIVE` before the successor submit).",
+    "fix": "Pin the validator message with match= for the ValueError branch. Add precise subclass mutants that drop only the recover-side `not record.closed` and ACTIVE conditions, next to or in place of the global _load blinding."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/integration/campaigns/test_crash_day_faults.py",
+    "issue": "Parallel slices depend on this file. claude/p11-crash-days-r4b imports CHECKS, check_decided_exits_reach_venue, _FaultPort, _settle and others from this file, and its docstring (lines 49-50) still cites 'the recorded PP-8 defect of test_crash_day_faults'. check_decided_exits_reach_venue now groups intent ids by event_ref, and recover behaviour changed. r4b and r4c (test_power_cut_day pins exact per-boot recover sequences) were written against 6ef5e3d57.",
+    "fix": "Before merge, the coordinator runs r4b's and r4c's tests against this head (Parallel Work Law 2: cross-impact). r4b updates its stale PP-8 sentence on its own branch."
+   }
+  ],
+  "tests_rerun": "Only the static pre-gate was run, on 22da2fb5b against base 6ef5e3d57: PREGATE GREEN (static), with affected paths tests/architecture, tests/integration/campaigns/test_crash_day_faults.py and tests/unit/position. No pytest was run (Windows host, lesson 82), so every added or changed test remains UNRUN-PENDING-LINUX. I traced the unit goldens (1)-(8), the CRASH_LONG pins (429 x3 and 503_status x1 hold, since the RNG draws come before the divergence; fills REDUCE 3 then STOP 7; stop 100.27) and every new mutant by hand against manager.py and manage_eval.py. All of them look consistent with the source."
+ },
+ "review:p11:r4:p11-power-cut-r4c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/integration/campaigns/test_power_cut_day.py",
+    "issue": "No mutant ever reaches the time-stop part of check_expiry_on_exchange_clock (lines 1094-1125), and that part is the assertion the slice names: a time stop that elapsed while down closes at the first evaluation after the reboot, never earlier and never on the host clock. The only mutant for this check is host-clock (test_mutant_reading_the_host_clock_is_red). It goes RED on the funding clause instead. Traced against manage_eval.funding_close_due: host time is 04:15 at exchange tick 13 (03:15), which is inside [04:10, 04:20). The 04:20 rate of 0.006 gives 0.006*10*101.20 = 6.072, which is at least phi_hard*R_usd = 5, so the mutant closes with FUNDING_AVOIDANCE at 03:15. The trade is then flat long before 20:00, so TIME_STOP_HIT never occurs in that run. As a result, these clauses are never shown to fail (lesson 81): `exchange_ns >= DEADLINE_NS` ('never earlier / never on the host clock'), `len(closes) == 1`, `close.first_in_boot` and `close.exchange_ns == down[0].end_ns` ('first post-reboot evaluation'). The deadline also elapses only while the router is down (19:30-20:30), so in the product run 'never earlier' holds by the schedule alone. Neither is there a mutant for a funding close after the window has ended, which the stale publication at the first evaluation of each boot exists to test.",
+    "fix": "Add manager variants that each turn one time-stop clause RED, and pin the message each one produces: (1) a host-clock skew that reaches TIME_STOP_HIT before 20:00 exchange time while the funding close cannot happen first, for example a variant whose day uses a harmless 04:20 rate, or a manager that reads the skewed clock only from a late tick; (2) a manager whose first handle after recover() only settles and does not decide, so the close slips to tick 83 and `first_in_boot` / `== end_ns` go RED; (3) optionally, a manager that ignores the end of the funding window, so the stale 04:20 publication closes at 04:30 after the reboot. Keep the host-clock mutant for the funding clause. Pin which variant made each clause fail."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/integration/campaigns/test_power_cut_day.py",
+    "issue": "The duplicate-write assertion in check_no_duplicate_or_refire (lines 1087-1089) can never fail. _Venue.submit (lines 361-372) returns early for any intent id already in `truth` and appends to `writes` only for a new id, so `writes` cannot hold a duplicate by construction. Lesson 81 calls such a row 'not a control'. The real duplicate coverage is the refire clause, which the refire mutant does turn RED. The check also says nothing about a re-decided exit under a new intent id. That case cannot arise in this day because cluster_reduce is supplied only at ticks 16 and 78; the slice's wording '(by intent id)' does allow this.",
+    "fix": "Remove the dead `duplicates` clause, or make it able to fail: record every write the venue accepts, or add a non-idempotent venue variant together with a mutant that turns the clause RED. Say in the docstring that duplicates are detected through the refire flag, because the venue is idempotent."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/integration/campaigns/test_power_cut_day.py",
+    "issue": "In check_every_action_terminal (lines 1128-1143), only the queue clause ('a reserved review call never ended') is shown RED, by the never-expires mutant. The manager clauses have no mutant: journal pending, completed_ids, and venue orders still working. The driver's _stream also heals ACK leftovers from venue truth on every tick, so a manager defect that leaves an action non-terminal may never appear in this day.",
+    "fix": "Add one manager variant that leaves a journalled action non-terminal and is not healed by _stream. An example is a progress()/recover() that drops the final COMPLETED of a split exit. Show that the journal clause goes RED. Otherwise, document that the manager clauses are covered by the unit tests."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/integration/campaigns/test_power_cut_day.py",
+    "issue": "Some diagnostics are never used. _Venue.submit records detail='ANSWER' when the GateAnswer does not bind the intent (line 366), but no check or pin reads it. The time at which the first-miss alert is raised (04:30, at the reboot, for a call whose deadline was 04:02) is also not pinned; only the alert's identity is asserted. In addition, _Intake never applies the delivered HOLD reviews through PositionManager.handle(REVIEW), so the step from review to manager is outside this day. The docstring states this and defers it to the unit tests.",
+    "fix": "Either assert the 'ANSWER' detail (no unbound answer was ever sent) or remove it. Optionally pin the store history revision or tick at which the single alert first appears."
+   }
+  ],
+  "tests_rerun": "Only the static pre-gate was run, as instructed (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 6ef5e3d571a265d22c58a2ab8808feb8022f658e), at HEAD 85d556e7ab7239a2ddc0ed3bd64b5dc96da13884. Result: PREGATE GREEN (static), EXIT 0. One file changed. Affected set: tests/integration/campaigns/test_power_cut_day.py. No pytest was run on Windows (lesson 82). The focused Linux leg is still UNRUN-PENDING-LINUX. I traced the whole product day by hand against manager.py, review.py, manage_eval.py and manage_vocab.py, and every pinned value matched: boots [0,3,18,82]; cut points K1, K2+K4, K3; venue fills 3/1.050/1.050/4.900; provider calls ANSWERED/CUT/SILENT/ANSWERED x3; 4 intake effects; downtime marks; stale funding publications; recovery entries; final state closed, state_ver 6, 5 completed actions, venue stop 100.27. I also traced each of the 7 mutant days: each completes and turns its target check RED with the pinned regex. No forbidden or other-owner file is touched."
  }
 }

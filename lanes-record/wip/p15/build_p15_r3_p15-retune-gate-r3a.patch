@@ -1,7 +1,7 @@
 From c8ae67771ec0e08880f7b74500217dd5ef6a1855 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 21:22:13 +0300
-Subject: [PATCH 1/2] feat(p15): LE12 study design bundle with exact CPCV/CSCV
+Subject: [PATCH 1/3] feat(p15): LE12 study design bundle with exact CPCV/CSCV
  counts (L0)
 
 New pure module trader_domain.lab_retune_design: a frozen RetuneStudyDesign
@@ -1207,7 +1207,7 @@ index 000000000..52fa696dd
 From 481b6615d08be4e0b6236a5e5d2eb1dc1550642f Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 21:40:19 +0300
-Subject: [PATCH 2/2] fix(p15): LE12 study design bounds match the P12 kernels
+Subject: [PATCH 2/3] fix(p15): LE12 study design bounds match the P12 kernels
  that consume them
 
 Two review findings, both measured against origin/claude/p12-lane (0fc27d393):
@@ -1578,6 +1578,474 @@ index 52fa696dd..98cd5eb4a 100644
  def test_every_control_has_a_mutant() -> None:
      assert {row.values[0] for row in MODULE_MUTANTS} == set(MODULE_CONTROLS)
      assert {row.values[0] for row in TEXT_MUTANTS} == set(TEXT_CONTROLS)
+-- 
+2.56.0.windows.3
+
+
+From 971d15ef786a17d337cf221fec058d173f1854db Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:23:49 +0300
+Subject: [PATCH 3/3] fix(p15): LE12 re-tune gate takes the design stress
+ bounds and refuses a PBO over no candidate
+
+Round 3 of the LE12 re-tune gate: claude/p15-retune-gate-r2a (1129a614b) with
+claude/p15-lane (c09ac2242) merged by an ordinary merge commit (disjoint files, no conflict).
+
+1. Stress floor. Measured cause, read from source: RetuneGatePolicy refused only
+   stress_multiple < 1 (r2a lab_retune_gate.py:208-210), while lab_retune_design.py:107/110
+   bounds the same key lab.slip.stress_multiple to [2, 10] (the P12 CostPolicy Field(ge=2);
+   P12 mutation M12-25 is a stress multiple of 1), so the gate built a policy at 1 or 1.9999
+   that the design refuses. Fix: the gate imports MIN_STRESS_MULTIPLE and MAX_STRESS_MULTIPLE
+   from trader_domain.lab_retune_design (no second copy, lesson 10) and refuses a value outside
+   them with "stress_multiple must lie in [2, 10]". Controls
+   control_policy_stress_multiple_floor_is_two (2, 2.0, 2.0001 admitted; 1.9999, 1, 0 refused)
+   and control_policy_stress_multiple_cap_is_ten (10, 10.000, 9.9999 admitted; 10.0001, 11,
+   1E+3 refused), each with its own source mutant (floor removed, cap removed); equality test
+   test_the_stress_bounds_are_those_of_the_study_design (gate and RetuneStudyDesign accept the
+   same values and the gate holds the design module's own objects).
+
+2. Study counts. Measured cause, read from source: StudyNumbers built a pbo with
+   candidate_count 0, while the P12 PboEstimate.candidate_count is gt=0 (origin/claude/p12-lane
+   lab_stats.py PboEstimate). Fix: a non-None pbo with candidate_count < 1 is refused with
+   "a PBO is estimated over at least one candidate"; without a PBO a count of 0 still builds and
+   is INSUFFICIENT. Control control_study_pbo_needs_a_candidate with mutant (< 1 to < 0). The
+   StudyNumbers docstring records the PboEstimate mapping read from pbo_cscv: probability -> pbo;
+   candidate_count without CASH; NO_EDGE -> no_edge True (pbo_cscv sets NO_EDGE after
+   INSUFFICIENT_CANDIDATES, so it takes precedence), ESTIMATE and INSUFFICIENT_CANDIDATES -> False
+   with the shortfall judged from candidate_count against min_pbo_candidates. Reference only;
+   lab_stats is not imported.
+
+3. Import guard. test_the_module_imports_only_the_standard_library replaced by
+   test_the_module_imports_only_the_standard_library_and_the_design_bounds: exactly the stdlib
+   modules plus trader_domain.lab_retune_design (names MAX_STRESS_MULTIPLE and
+   MIN_STRESS_MULTIPLE only); no code name (tokenized, strings excluded) contains lab_stats,
+   lab_splits, lab_gate or learn_, and no __import__/import_module/exec/eval. New
+   test_no_forbidden_module_is_reached_through_the_design_module walks the trader_domain import
+   closure from the source files. The module docstring no longer claims stdlib-only.
+
+4. Self-review of the merged module against learning PLAN LE12 1384-1399 and p12 lab_gate.py:
+   one outcome per supplied candidate in input order, failures included (evaluate_study appends
+   for every row); INSUFFICIENT before REJECTED (_verdict), POLICY_INCOMPLETE REJECTED alone like
+   BT13 REFUSED -> FAIL; proposals ordered by (-Fraction, id) with exact Fractions; result,
+   outcome and proposal slots carry no authority field. No behavioural defect found. One
+   documentation finding, cause read from lab_gate.py:40-43 and _text: BT13 names the verdict
+   INSUFFICIENT_DATA and its reasons are LabGateReason members, which LabJudgement refuses as
+   non-str; the LabJudgement docstring now records that mapping.
+
+Measured host result: no test or probe run on this Windows host (lesson 82). Static only:
+ruff format and ruff check clean, mypy clean on the two files; every one of the 32 mutant
+anchors occurs exactly once in the source (static text count). Every test in
+tests/unit/domain/test_lab_retune_gate.py is UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_gate.py      |  68 ++++++--
+ tests/unit/domain/test_lab_retune_gate.py | 192 ++++++++++++++++++++--
+ 2 files changed, 231 insertions(+), 29 deletions(-)
+
+diff --git a/src/trader_domain/lab_retune_gate.py b/src/trader_domain/lab_retune_gate.py
+index 72081c149..d1fda4152 100644
+--- a/src/trader_domain/lab_retune_gate.py
++++ b/src/trader_domain/lab_retune_gate.py
+@@ -14,9 +14,13 @@ Filled in: Phase 15 (AR-P-15), task LE12, the pure L0 admission part.
+ What this module is NOT: it is not the BT13 LAB_to_PAPER evaluator. The LAB thresholds
+ (``param_stability``, ``dsr_family``, ``dsr_global``) are judged once, by that evaluator; their
+ result reaches this gate per candidate as DATA (``LabJudgement``: a verdict and opaque reason
+-codes) and is never judged again from numbers here. This module imports nothing of the statistics
+-kernel, the splitters, the BT13 evaluator or the learning records, reads no clock, no file and no
+-setting, holds no default policy value and has no randomness.
++codes) and is never judged again from numbers here. Besides the standard library, this module
++imports only the inclusive stress-multiple bounds ``MIN_STRESS_MULTIPLE`` and
++``MAX_STRESS_MULTIPLE`` of ``trader_domain.lab_retune_design``, the one owner of the domain of
++``lab.slip.stress_multiple`` (no second copy is kept here). It imports nothing of the statistics
++kernel, the splitters, the BT13 evaluator or the learning records, directly or through that
++module, reads no clock, no file and no setting, holds no default policy value and has no
++randomness.
+ 
+ What its output is: DATA only. A ``RetuneGateResult`` carries NO authority: it is not a
+ permission, a promotion, an activation or a configuration change, and nothing may treat an
+@@ -61,8 +65,15 @@ that differ below 1E-12 tie and fall back to the id order; it is refused with ``
+ 
+ Decisions the plans leave open, taken here (each only tightens or is neutral):
+ 
++* ``stress_multiple`` lies in [``MIN_STRESS_MULTIPLE``, ``MAX_STRESS_MULTIPLE``] = [2, 10], the
++  bounds ``lab_retune_design`` declares for the same key: the floor 2 is the Phase 12
++  ``CostPolicy.stress_multiple`` floor ``Field(ge=2)`` (mutation M12-25 is a stress multiple of 1).
++  A value outside them is refused with ``ValueError``.
+ * ``paired_lcb_above`` must not be negative: a negative floor would admit a candidate whose paired
+   LCB is not above zero, which loosens the plan rule "LCB > 0".
++* A PBO is estimated over at least one candidate: a ``pbo`` with ``candidate_count`` below 1 is
++  refused with ``ValueError`` (the Phase 12 ``PboEstimate.candidate_count`` is ``gt=0``). Without
++  a PBO a count of 0 builds and is judged INSUFFICIENT.
+ * A ``PASS`` judgement carries no reason code; a ``FAIL`` or ``INSUFFICIENT`` judgement carries at
+   least one, each a non-empty code without outer white space and named once. A judgement without
+   that shape is refused with ``ValueError``.
+@@ -84,6 +95,8 @@ from enum import StrEnum
+ from fractions import Fraction
+ from typing import Final
+ 
++from trader_domain.lab_retune_design import MAX_STRESS_MULTIPLE, MIN_STRESS_MULTIPLE
++
+ __all__ = [
+     "CandidateNumbers",
+     "GateReason",
+@@ -188,13 +201,18 @@ def _count(name: str, value: object) -> int:
+     return value
+ 
+ 
++def _in_stress_bounds(value: object) -> bool:
++    """True when ``value`` is a finite Decimal inside the ``lab_retune_design`` stress bounds."""
++    return MIN_STRESS_MULTIPLE <= _finite("stress_multiple", value) <= MAX_STRESS_MULTIPLE
++
++
+ @dataclass(frozen=True, slots=True)
+ class RetuneGatePolicy:
+     """The policy values of the gate, each explicit; ``None`` states a missing key, no default.
+ 
+-    ``stress_multiple`` is ``lab.slip.stress_multiple``, ``pbo_max`` is ``promo.lab.pbo_max``,
+-    ``min_pbo_candidates`` is the PBO candidate floor and ``paired_lcb_above`` the value the paired
+-    status-quo LCB must strictly exceed.
++    ``stress_multiple`` is ``lab.slip.stress_multiple`` (inside the ``lab_retune_design`` bounds),
++    ``pbo_max`` is ``promo.lab.pbo_max``, ``min_pbo_candidates`` is the PBO candidate floor and
++    ``paired_lcb_above`` the value the paired status-quo LCB must strictly exceed.
+     """
+ 
+     stress_multiple: Decimal | None
+@@ -203,11 +221,10 @@ class RetuneGatePolicy:
+     paired_lcb_above: Decimal | None
+ 
+     def __post_init__(self) -> None:
+-        if (
+-            self.stress_multiple is not None
+-            and _finite("stress_multiple", self.stress_multiple) < _ONE
+-        ):
+-            raise ValueError("stress_multiple must be at least 1")
++        if self.stress_multiple is not None and not _in_stress_bounds(self.stress_multiple):
++            raise ValueError(
++                f"stress_multiple must lie in [{MIN_STRESS_MULTIPLE}, {MAX_STRESS_MULTIPLE}]"
++            )
+         if (
+             self.min_pbo_candidates is not None
+             and _count("min_pbo_candidates", self.min_pbo_candidates) < 1
+@@ -224,7 +241,13 @@ class RetuneGatePolicy:
+ 
+ @dataclass(frozen=True, slots=True)
+ class LabJudgement:
+-    """The BT13 LAB judgement of one candidate (param_stability, DSR family/global), as DATA."""
++    """The BT13 LAB judgement of one candidate (param_stability, DSR family/global), as DATA.
++
++    From a BT13 ``LabGateResult`` (a reference only): its verdict by name, with
++    ``INSUFFICIENT_DATA`` -> ``INSUFFICIENT``; its reason codes as plain ``str`` values in their
++    order (an enum member is not a ``str`` here and is refused). BT13 gives PASS exactly when it
++    has no finding, so the reason shape below is the shape of its result.
++    """
+ 
+     verdict: LabVerdict
+     reasons: tuple[str, ...]
+@@ -297,7 +320,24 @@ class CandidateNumbers:
+ @dataclass(frozen=True, slots=True)
+ class StudyNumbers:
+     """The study-level inputs: the PBO, its candidate count, the NO_EDGE finding and the cost
+-    multiple of the CSCV they were computed at."""
++    multiple of the CSCV they were computed at.
++
++    How a Phase 12 ``PboEstimate`` (``trader_domain.lab_stats.pbo_cscv``) fills these fields, a
++    reference only (this module imports neither):
++
++    * ``probability`` -> ``pbo``.
++    * ``candidate_count`` -> ``candidate_count``: the supplied candidates without the CASH column
++      (``pbo_cscv`` adds CASH itself and counts only the supplied rows). It is declared ``gt=0``
++      there, so a ``pbo`` with a count below 1 is refused here.
++    * ``status`` ``NO_EDGE`` -> ``no_edge`` True; ``ESTIMATE`` -> False. ``pbo_cscv`` sets NO_EDGE
++      after INSUFFICIENT_CANDIDATES, so NO_EDGE takes precedence and ``INSUFFICIENT_CANDIDATES``
++      means CASH did not dominate: it maps to False as well, and the shortfall is judged here
++      from ``candidate_count`` against ``min_pbo_candidates``. The producer's
++      ``minimum_candidates`` is not carried, so the caller supplies the same floor
++      (``lab.pbo.min_candidates``) to both.
++    * ``cost_multiple`` is the cost multiple of the block scores the CSCV ran on; the estimate
++      does not carry it. ``cash_selection_share`` is not read (``status`` carries its finding).
++    """
+ 
+     pbo: Decimal | None
+     candidate_count: int
+@@ -308,6 +348,8 @@ class StudyNumbers:
+         if self.pbo is not None and not _ZERO <= _finite("pbo", self.pbo) <= _ONE:
+             raise ValueError("pbo must lie in [0, 1]")
+         _count("candidate_count", self.candidate_count)
++        if self.pbo is not None and self.candidate_count < 1:
++            raise ValueError("a PBO is estimated over at least one candidate")
+         if self.no_edge is not None and type(self.no_edge) is not bool:
+             raise TypeError("no_edge must be a bool or None")
+         _optional("cost_multiple", self.cost_multiple)
+diff --git a/tests/unit/domain/test_lab_retune_gate.py b/tests/unit/domain/test_lab_retune_gate.py
+index f6b1528c0..37768927e 100644
+--- a/tests/unit/domain/test_lab_retune_gate.py
++++ b/tests/unit/domain/test_lab_retune_gate.py
+@@ -7,7 +7,9 @@ control RED (lesson 81).
+ """
+ 
+ import ast
++import io
+ import sys
++import tokenize
+ import types
+ from collections.abc import Callable
+ from dataclasses import FrozenInstanceError, fields, replace
+@@ -18,7 +20,9 @@ from typing import Any, Final
+ 
+ import pytest
+ 
++from trader_domain import lab_retune_design as design
+ from trader_domain import lab_retune_gate as gate
++from trader_domain.lab_retune_design import RetuneStudyDesign
+ from trader_domain.lab_retune_grid import (
+     RetuneAxis,
+     plateau_scores,
+@@ -50,6 +54,16 @@ def _policy(m: M, **over: object) -> Any:
+     return m.RetuneGatePolicy(**values)
+ 
+ 
++def _policy_refusal(m: M, **over: object) -> str | None:
++    """The ``ValueError`` message of building this policy, or ``None`` when it builds (a control
++    cannot use ``pytest.raises``; see ``_study_refusal``)."""
++    try:
++        _policy(m, **over)
++    except ValueError as error:
++        return str(error)
++    return None
++
++
+ def _study(m: M, **over: object) -> Any:
+     values: dict[str, object] = {
+         "pbo": D("0.10"),
+@@ -166,6 +180,35 @@ def _control_policy_incomplete(field: str) -> Callable[[M], None]:
+     return control
+ 
+ 
++# The bounds of lab.slip.stress_multiple written as literals (lab_retune_design: the P12
++# CostPolicy floor Field(ge=2) and the cap 10), never read from the module.
++_STRESS_REFUSAL: Final = "stress_multiple must lie in [2, 10]"
++
++
++def _verdicts_at_stress(m: M, multiple: Decimal) -> list[str]:
++    """The verdicts of a candidate and the status quo whose study, rows and policy all use
++    ``multiple`` as the stress multiple."""
++    rows = [_cand(m, "a", cost_multiple=multiple), _sq(m, cost_multiple=multiple)]
++    study = _study(m, cost_multiple=multiple)
++    result = m.evaluate_study(rows, study, _policy(m, stress_multiple=multiple))
++    return [v for _, v, _ in _verdicts(result)]
++
++
++def control_policy_stress_multiple_floor_is_two(m: M) -> None:
++    for text in ("2", "2.0", "2.0001"):
++        assert _verdicts_at_stress(m, D(text)) == ["ADMITTED"] * 2
++    # 1 is the P12 mutation M12-25; 1.9999 is the adjacent value below the floor.
++    for text in ("1.9999", "1", "0"):
++        assert _policy_refusal(m, stress_multiple=D(text)) == _STRESS_REFUSAL
++
++
++def control_policy_stress_multiple_cap_is_ten(m: M) -> None:
++    for text in ("10", "10.000", "9.9999"):
++        assert _verdicts_at_stress(m, D(text)) == ["ADMITTED"] * 2
++    for text in ("10.0001", "11", "1E+3"):
++        assert _policy_refusal(m, stress_multiple=D(text)) == _STRESS_REFUSAL
++
++
+ def control_pbo_at_max_admits_and_just_above_rejects_all(m: M) -> None:
+     at_limit = m.evaluate_study(_rows(m), _study(m, pbo=D("0.20")), _policy(m))
+     assert [v for _, v, _ in _verdicts(at_limit)] == ["ADMITTED"] * 3
+@@ -236,6 +279,22 @@ def control_pbo_candidate_floor(m: M) -> None:
+     assert _one(m, _cand(m), _study(m, candidate_count=3), loose)[0] == "INSUFFICIENT"
+ 
+ 
++def control_study_pbo_needs_a_candidate(m: M) -> None:
++    # The P12 PboEstimate.candidate_count is gt=0: a PBO over no candidate is not a PBO.
++    one = _policy(m, min_pbo_candidates=1)
++    assert _one(m, _cand(m), _study(m, candidate_count=1), one) == _OK
++    for text in ("0", "0.10", "1"):
++        assert (
++            _study_refusal(m, pbo=D(text), candidate_count=0)
++            == "a PBO is estimated over at least one candidate"
++        )
++    # Without a PBO a count of 0 builds and is judged, never admitted.
++    assert _one(m, _cand(m), _study(m, pbo=None, candidate_count=0), one) == (
++        "INSUFFICIENT",
++        ("MISSING_PBO", "PBO_TOO_FEW_CANDIDATES"),
++    )
++
++
+ def control_no_edge_missing_is_insufficient_for_all(m: M) -> None:
+     result = m.evaluate_study(_rows(m), _study(m, no_edge=None), _policy(m))
+     _all(result, "INSUFFICIENT", ("MISSING_NO_EDGE",))
+@@ -405,6 +464,8 @@ def control_status_quo_never_proposed(m: M) -> None:
+ _CONTROLS: Final[tuple[Callable[[M], None], ...]] = (
+     control_baseline_admitted_with_exact_proposal,
+     *(_control_policy_incomplete(field) for field in _POLICY_FIELDS),
++    control_policy_stress_multiple_floor_is_two,
++    control_policy_stress_multiple_cap_is_ten,
+     control_pbo_at_max_admits_and_just_above_rejects_all,
+     control_pbo_missing_is_insufficient_for_all,
+     control_study_pbo_below_zero_is_refused,
+@@ -412,6 +473,7 @@ _CONTROLS: Final[tuple[Callable[[M], None], ...]] = (
+     control_study_cost_multiple_equals_stress_multiple,
+     control_study_cost_multiple_missing_is_insufficient_for_all,
+     control_pbo_candidate_floor,
++    control_study_pbo_needs_a_candidate,
+     control_no_edge_missing_is_insufficient_for_all,
+     control_no_edge_admits_nobody,
+     control_cost_multiple_equals_stress_multiple,
+@@ -447,6 +509,21 @@ _MUTANTS: Final = (
+     ("control_policy_incomplete_min_pbo_candidates", "policy.min_pbo_candidates is None", "False"),
+     ("control_policy_incomplete_pbo_max", "policy.pbo_max is None", "False"),
+     ("control_policy_incomplete_paired_lcb_above", "policy.paired_lcb_above is None", "False"),
++    (
++        "control_policy_stress_multiple_floor_is_two",
++        'MIN_STRESS_MULTIPLE <= _finite("stress_multiple", value) <= MAX_STRESS_MULTIPLE',
++        '_finite("stress_multiple", value) <= MAX_STRESS_MULTIPLE',
++    ),
++    (
++        "control_policy_stress_multiple_cap_is_ten",
++        'MIN_STRESS_MULTIPLE <= _finite("stress_multiple", value) <= MAX_STRESS_MULTIPLE',
++        'MIN_STRESS_MULTIPLE <= _finite("stress_multiple", value)',
++    ),
++    (
++        "control_study_pbo_needs_a_candidate",
++        "self.pbo is not None and self.candidate_count < 1",
++        "self.pbo is not None and self.candidate_count < 0",
++    ),
+     (
+         "control_pbo_at_max_admits_and_just_above_rejects_all",
+         "study.pbo > pbo_max",
+@@ -638,21 +715,102 @@ def test_the_lab_thresholds_are_not_judged_again_here() -> None:
+     }
+ 
+ 
+-def test_the_module_imports_only_the_standard_library() -> None:
+-    tree = ast.parse(_SOURCE)
+-    imported = {
+-        alias.name.split(".")[0]
+-        for node in ast.walk(tree)
+-        if isinstance(node, ast.Import)
+-        for alias in node.names
+-    } | {
+-        (node.module or "").split(".")[0]
+-        for node in ast.walk(tree)
+-        if isinstance(node, ast.ImportFrom)
+-    }
+-    assert imported == {"collections", "dataclasses", "decimal", "enum", "fractions", "typing"}
+-    for forbidden in ("lab_stats", "lab_splits", "lab_gate", "learn_"):
+-        assert forbidden not in _SOURCE.split('"""', 2)[2]
++_STDLIB_IMPORTS: Final = frozenset(
++    {"collections.abc", "dataclasses", "decimal", "enum", "fractions", "typing"}
++)
++_DESIGN_MODULE: Final = "trader_domain.lab_retune_design"
++_FORBIDDEN_MODULES: Final = ("lab_stats", "lab_splits", "lab_gate", "learn_")
++
++
++def _imports(source: str) -> list[tuple[str, tuple[str, ...]]]:
++    """(module, imported names) of every import statement of ``source``, at any depth; an
++    ``import x`` lists no names. A relative import is refused: it would hide its target."""
++    found: list[tuple[str, tuple[str, ...]]] = []
++    for node in ast.walk(ast.parse(source)):
++        if isinstance(node, ast.Import):
++            found.extend((alias.name, ()) for alias in node.names)
++        elif isinstance(node, ast.ImportFrom):
++            assert node.level == 0, node.module
++            assert node.module is not None
++            found.append((node.module, tuple(alias.name for alias in node.names)))
++    return found
++
++
++def _project_closure(start: str) -> set[str]:
++    """Every ``trader_domain`` module ``start`` imports, directly or through another one, read
++    from the source files (``from trader_domain import x`` included when ``x`` is a module)."""
++    root = Path(gate.__file__).parent
++    seen: set[str] = set()
++    todo = [start]
++    while todo:
++        module = todo.pop()
++        if module in seen:
++            continue
++        seen.add(module)
++        relative = module.removeprefix("trader_domain.").replace(".", "/")
++        path = root / f"{relative}.py"
++        if not path.is_file():
++            path = root / relative / "__init__.py"
++        for name, names in _imports(path.read_text(encoding="utf-8")):
++            if name == "trader_domain":
++                todo.extend(f"{name}.{n}" for n in names if (root / f"{n}.py").is_file())
++            elif name.startswith("trader_domain."):
++                todo.append(name)
++    return seen
++
++
++def test_the_module_imports_only_the_standard_library_and_the_design_bounds() -> None:
++    imports = _imports(_SOURCE)
++    assert {module for module, _ in imports} == _STDLIB_IMPORTS | {_DESIGN_MODULE}
++    assert [names for module, names in imports if module == _DESIGN_MODULE] == [
++        ("MAX_STRESS_MULTIPLE", "MIN_STRESS_MULTIPLE")
++    ]
++    # No code name (docstrings and string literals excluded) reaches a forbidden module, and no
++    # dynamic import could reach one by a string.
++    tokens = tokenize.generate_tokens(io.StringIO(_SOURCE).readline)
++    names = {token.string for token in tokens if token.type == tokenize.NAME}
++    for forbidden in _FORBIDDEN_MODULES:
++        assert not [name for name in names if forbidden in name], forbidden
++    assert not names & {"__import__", "import_module", "exec", "eval"}
++
++
++def test_no_forbidden_module_is_reached_through_the_design_module() -> None:
++    closure = _project_closure("trader_domain.lab_retune_gate")
++    # The walk recurses: the design module and a module only the grid imports are reached.
++    assert {_DESIGN_MODULE, "trader_domain.lab_retune_grid", "trader_domain.canonical_json"} <= (
++        closure
++    )
++    assert not [m for m in closure for f in _FORBIDDEN_MODULES if f in m.rpartition(".")[2]]
++
++
++@pytest.mark.parametrize(
++    ("text", "accepted"),
++    [
++        ("1", False),
++        ("1.9999", False),
++        ("2", True),
++        ("2.0", True),
++        ("5.5", True),
++        ("10", True),
++        ("10.000", True),
++        ("10.0001", False),
++        ("-2", False),
++    ],
++)
++def test_the_stress_bounds_are_those_of_the_study_design(text: str, accepted: bool) -> None:
++    def builds(build: Callable[[], object]) -> bool:
++        try:
++            build()
++        except ValueError:  # RetuneDesignError is a ValueError
++            return False
++        return True
++
++    value = D(text)
++    assert builds(lambda: RetuneStudyDesign(stress_multiple=value)) is accepted
++    assert builds(lambda: _policy(gate, stress_multiple=value)) is accepted
++    # The gate holds the design module's own objects, not a copy of their values.
++    assert vars(gate)["MIN_STRESS_MULTIPLE"] is design.MIN_STRESS_MULTIPLE
++    assert vars(gate)["MAX_STRESS_MULTIPLE"] is design.MAX_STRESS_MULTIPLE
+ 
+ 
+ def test_the_plateau_scores_of_a_real_grid_feed_the_gate() -> None:
+@@ -683,8 +841,10 @@ def test_the_plateau_scores_of_a_real_grid_feed_the_gate() -> None:
+ @pytest.mark.parametrize(
+     ("field", "value", "error", "pattern"),
+     [
+-        ("stress_multiple", D("0.99"), ValueError, r"at least 1"),
++        ("stress_multiple", D("1.9999"), ValueError, r"^stress_multiple must lie in \[2, 10\]$"),
++        ("stress_multiple", D("10.0001"), ValueError, r"^stress_multiple must lie in \[2, 10\]$"),
+         ("stress_multiple", D("NaN"), ValueError, r"must be finite"),
++        ("stress_multiple", D("Infinity"), ValueError, r"must be finite"),
+         ("stress_multiple", 2, TypeError, r"must be a Decimal"),
+         ("min_pbo_candidates", 0, ValueError, r"at least 1"),
+         ("min_pbo_candidates", True, TypeError, r"must be an int"),
 -- 
 2.56.0.windows.3
 

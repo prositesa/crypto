@@ -182,12 +182,14 @@ def sbox_export_not_downloaded_blocks(m: ModuleType) -> None:
 
 
 def tbk1_restore_drill_not_passed_blocks(m: ModuleType) -> None:
-    # the .tbk1 route: the root wrapper trader-vault backup restore <file> (P17 :556, :1551)
+    # the .tbk1 export: sealed to sbox's X25519 key, the daily snapshot (P17 :1554, :1942); its
+    # route (trader-vault backup restore, P17 :556) is the NARROW reading of :1942, FN32 Q2 open
     assert _missing(m, tbk1_restore_drill_passed=False) == (_EXPORT_ITEM,)
 
 
 def sbox_restore_drill_not_passed_blocks(m: ModuleType) -> None:
-    # the sbox sealed export route: trader-safebox restore plus his act (si-design :370)
+    # the sbox sealed export: HKDF(tvk1), the vault, sbox.db, journal heads, STATE, the pins;
+    # restored only through trader-safebox restore plus his act (P17 :1942, si-design :370)
     assert _missing(m, sbox_restore_drill_passed=False) == (_EXPORT_ITEM,)
 
 

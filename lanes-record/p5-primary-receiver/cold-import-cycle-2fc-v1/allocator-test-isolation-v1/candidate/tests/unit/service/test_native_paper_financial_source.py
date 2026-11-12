@@ -176,6 +176,7 @@ def test_original_factory_refuses_replaced_constructor_before_donated_callback(
         timeout_s=FUNCTIONAL_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
+    assert result.stderr == "", result.stderr
     assert result.stdout.splitlines() == [
         "PAPER_FINANCIAL_CONSTRUCTOR_REFUSED_CALLBACK_ZERO_CORE_UNCHANGED"
     ]

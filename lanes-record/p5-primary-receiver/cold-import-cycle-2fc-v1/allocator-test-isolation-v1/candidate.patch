@@ -24,7 +24,7 @@
  
  
  @contextmanager
-@@ -131,8 +134,54 @@
+@@ -131,8 +134,55 @@
          assert not (Path(settings.bootstrap.paths.data_dir) / "paper.db").exists()
  
  
@@ -70,6 +70,7 @@
 +        timeout_s=FUNCTIONAL_SECONDS,
 +    )
 +    assert result.returncode == 0, (result.stdout, result.stderr)
++    assert result.stderr == "", result.stderr
 +    assert result.stdout.splitlines() == [
 +        "PAPER_FINANCIAL_CONSTRUCTOR_REFUSED_CALLBACK_ZERO_CORE_UNCHANGED"
 +    ]

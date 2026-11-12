@@ -528,5 +528,196 @@
   "host_tests": "The import origin was checked first: trader and trader_domain both load from inside the worktree. On HEAD 8f1bd405e, tests/unit/position gave 392 passed. That covers all 4 merged slices and the only tests that import the new modules manage_liquidation, manage_params and manage_cluster. The pre-gate also listed tests/architecture as affected, and the host run there gave 6 failed, 1113 passed, 130 errors. The 6 failures are about trader.labdata and trader.positions in the import-contract frontiers, PLN-5 TradeIntent at src/trader/positions/manager.py:166 and :470, VEN-1 archive_paths branches, and market_render_observe _REST_HOST. None of them touch the merged files. I reran those same 6 tests on the lane base a578b26f4 and all 6 failed there too, so they were already on the lane before this round. The 130 errors were not examined one by one; on this Windows host they are probably platform-related (lesson 80). Host evidence only.",
   "pregate": "RED with --base 282b758e1 (the merge-base with origin/main; 71 changed files). The only RED lines are lesson-6 guards for subprocess.run(timeout=...) at tests/architecture/test_import_contracts.py:1073 and :1152, tests/unit/lab/test_lab_records.py:93 and tests/unit/learn/test_seq.py:169. All three files were already changed on the lane base (commits e2ed29d72, 5c3011bb8, 8efb7125b), are outside this round's merges and belong to other phases' areas. With --base a578b26f4 (the lane base, covering only this round's 7 files) the pre-gate is GREEN (static), and its affected set is tests/architecture plus the 4 tests/unit/position test files. Not run: the Docker focused leg it prints (run_with_receipt.py PRE-<label> pytest --leg A on those 5 paths).",
   "summary": "I moved claude/p11-lane from a578b26f4 to 8f1bd405e by merging the 4 slices in order with ordinary --no-ff merges and pushed it as a fast-forward. The slices only add disjoint files (src/trader_domain/manage_liquidation.py, manage_params.py, manage_cluster.py and tests/unit/position/test_liquidation_binding.py, test_manage_params.py, test_cluster_binding.py, test_manager_scenarios.py), so there were no conflicts, nothing was skipped and no fix commit was needed. The combined position tests pass on the host (392 passed).\n\nStill open, and all of it was already on the lane base a578b26f4 rather than caused by this round:\n- The pre-gate against the main merge-base is RED on 4 lesson-6 subprocess.run(timeout=...) uses in the architecture, lab and learn tests.\n- 6 tests/architecture tests fail on the host (labdata/positions frontiers, PLN-5 TradeIntent in positions/manager.py, VEN-1, market_render_observe).\n\nThese need repairs by the owners of those files, which are outside this lane's area. The Docker focused leg was not run."
+ },
+ "plan:p11:r2": {
+  "lane_head": "8f1bd405ee2e2e75f98ea56e476dfc12d7d8cb7a",
+  "phase_area": "src/trader_domain/manage_*.py (manage_vocab.py and manage_eval.py are PR28 base bytes; only this lane's base changes them, but round 1 kept them unchanged and new work should go in new manage_* modules); src/trader/positions/** (PositionManager, the OP16 ExitEngine role; PR28 base at a578b26f4, which is an ancestor of the lane head, so it is editable by this lane); src/trader/plans/review.py (OP17 ReviewDue, PR28 base); tests/unit/position/** (except tests/support/**); a new tests/integration/campaigns/** later for OP18. NOT in the area: brain runtime files src/trader/agent/brain/{pack,cycle,runtime,routing,budget,...}.py (open codex/p5-* branches), src/trader/config/keys.py (open on 11 branches), learn_*.py (open claude/le1-le2), tests/architecture/** (open branches), brain_outputs.py (shared brain-lead schema file).",
+  "status_summary": "Lane head 8f1bd405e merges the four round-1 slices onto the PR28 base a578b26f4 (codex/p11-position-management, an ancestor of the head):\n- r1a: liquidation binding plus M10-43 (manage_liquidation.py).\n- r1b: ParamSpecs for 5 of the 11 numeric keys (manage_params.py).\n- r1c: PM-7/PP-9 from P4 BookMetrics (manage_cluster.py).\n- r1d: OP16 exit-scenario goldens and mutants through PositionManager's ports (test_manager_scenarios.py).\n\nOP15 L0 is substantially built:\n- PP-1..PP-9 exist (test_position_properties.py, test_cluster_binding.py).\n- Every mutation M10-29..M10-44 has a named test (grep of tests/unit/position).\n- The M22/M23 pins are in test_manage_vocab.py.\n\nOP16 exists as PositionManager (src/trader/positions/manager.py), with the runtime and scenario goldens. What is not built: anything that assembles ManageFacts from P4 and market inputs. ManagementEvent.facts is caller-supplied (manager.py:256-281), and the three binders are not called from any producer.\n\nOP17 has ReviewDue (src/trader/plans/review.py). No ReviewV1 parser or validator exists: review.py:251 raises ReviewUnavailableError, and plan 6.10 (PLAN.md:1495-1500) defines the schema.\n\nOP18, OP-H1..H5 and OP-V have no code.\n\nAcceptance status: nothing is accepted. arm64/router runs, Docker legs, full gates, the integrated review, merges and the manage.* key registration all remain OPEN.",
+  "remaining": [
+   {
+    "task": "OP15/OP16: assemble ManageFacts from P4 and market inputs. A producer calls liquidation_reading/liquidation_after_funding and bind_cluster, and fails closed when an isolated-futures liquidation reading or the cluster binding is unknown. M10-43 at runtime: a FUNDING event through PositionManager recomputes liquidation. PP-1 'after funding' using the real P4 function. Measure the property file 3 time at dev against its 3 s budget.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP17: an L0 ReviewV1 parser/validator (plan 6.10, PLAN.md:1495-1500) that maps onto manage_vocab.ReviewDirective. It refuses ADD, widening, a horizon field, an unknown or stale pack_ref (M10-42) and an unknown trade_ref.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP15/OP16: build the ExitProfile fixed at entry from a validated DecisionV1 (brain_outputs.py:849: stop, take_profits, horizon) plus the manage_params values and the actual fill price.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP18 prerequisite (L0): the worst-intrabar mark path, 4 events per bar in the worst order for the held side. Plus a SYNTHETIC X-M4 cascade driven through PositionManager with in-memory ports, asserting the PM-1 invariant (no LIQUIDATION_PATH) on every mark.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP16: register the manage.* class-H keys in Settings and bind the ParamSpecs to the LE2 change path.",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py is changed on 11 open other-owner branches (open_branch_files.txt). The LE2 ParamSpec binding is in the PR44 stack claude/le1-le2 / claude/stack-s1, which is not merged."
+   },
+   {
+    "task": "OP16: one golden per action on SimExchange through the real ExecEngine, plus the replace-gap campaign.",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 5: E12 protection and the native order machine are unfinished, and src/trader/adapters/sim holds only __init__.py. BX-PROBE-06 is unverified."
+   },
+   {
+    "task": "OP16: wire ExitEngine/PositionManager into the core service composition (one per core; the PHASE_11_GRANTS SCOPE-LATER row).",
+    "state": "BLOCKED",
+    "blocked_by": "These are Root-owned Phase 5/6 runtime files (src/trader/sys/service/app.py, admin_composition.py, execution_bootstrap.py, oms_runtime.py). tests/architecture/rules/scope.py and contracts.py are on open branches."
+   },
+   {
+    "task": "OP17: the brain side: the MANAGE pack, the ReviewV1 provider call with role POSITION_MANAGER, ReviewSink, the FAST_REVIEW/MANAGE CallBudget purposes, and the brain lead's review.",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/agent/brain/{pack,cycle,runtime,routing,budget,journal}.py are changed on open codex/p5-* branches, OP10 (Phase 10 lane) is not done, and the SET_TRAIL mapping is an open decision with the brain lead (manage_vocab.py:815-817)."
+   },
+   {
+    "task": "OP18: the TrainingExample fields in the LE2 recorder.",
+    "state": "BLOCKED",
+    "blocked_by": "learn_records.py and the other learn_*.py files are changed on the open branch claude/le1-le2 (PR44 stack)."
+   },
+   {
+    "task": "OP18: the crash-day replays X-M1..X-M3 and kill points TP-D/E/F with the real-kill harness; the 24 h power-cut day; the thorough run; arm64 and container.",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 5 E19 (real-kill harness) and the real SimExchange are not on main. The archive data lives only on the router (no downloads allowed). These are router/native runs."
+   },
+   {
+    "task": "OP18: the Trading Center management-state views.",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 17 portal."
+   },
+   {
+    "task": "OP-H1..OP-H5 hardening and mutation testing.",
+    "state": "BLOCKED",
+    "blocked_by": "Acceptance order: after OP18 (PLAN.md section 7)."
+   },
+   {
+    "task": "OP-V verifier; the user runs ctl plans/manage/bench and approves.",
+    "state": "BLOCKED",
+    "blocked_by": "After OP-H5, plus a user act."
+   },
+   {
+    "task": "OP15/OP16 acceptance: arm64 plus full gates.",
+    "state": "BLOCKED",
+    "blocked_by": "Router native run and FINAL TRAIN; not part of this lane."
+   }
+  ],
+  "slices": [
+   {
+    "title": "OP15/OP16 ManageFacts assembler bound to P4, with the runtime M10-43 recompute",
+    "goal": "Add an L0 module, src/trader_domain/manage_facts.py, that builds one ManageFacts for a position from:\n- an explicit market observation: now_ns, mark, atr, spread, cost_rt, bar_closed, session close, btc_shock_down, invalidation readings, funding facts, entry_working;\n- P4 MarginInputs, through manage_liquidation.liquidation_reading;\n- P4 BookMetrics plus RiskLimitSet, through manage_cluster.bind_cluster(...).manage_facts.\n\nFail closed. When the liquidation reading has no facts (NONE/IMMEDIATE/CALC_FAILURE) for an isolated futures position, or bind_cluster returns ClusterUnknown, return an explicit typed Unknown with a reason. Never a ManageFacts with liquidation=None silently standing in for missing data.\n\nAdd funding_recomputed(...), which applies liquidation_after_funding with the measured wallet delta before assembly.\n\nTests:\n- tests/unit/position/test_facts_assembly.py: goldens for each input path, each Unknown reason, and a mutant per control (for example skipping the recompute, or dropping the cluster binding, must turn the test RED).\n- An end-to-end case: a FUNDING ManagementEvent built by the assembler, fed to the real PositionManager.handle with the in-memory journal, risk and execution fakes already used in tests/unit/position, yields TIGHTEN_STOP or CLOSE when funding moves the liquidation price inside the buffer. A variant without the recompute must fail.\n- tests/unit/position/test_position_properties_bound.py: a hypothesis property PP-1 'after funding' using the real P4 liquidation_price, with the repo's hypothesis profile conventions.\n\nReport the measured wall time of tests/unit/position/test_position_properties.py at the dev profile against the 3 s budget.\n\nDo not edit manager.py, manage_eval.py, manage_vocab.py, manage_liquidation.py, manage_cluster.py or any risk_*.py.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP15 PM-1/PM-6/PM-7 (lines 1920-2026, M10-43 at line 2017) and OP16 'Events consumed' (lines 2028-2060); F18 funding note at PLAN.md:2506-2536",
+    "branch_name": "claude/p11-facts-assembly-r2a",
+    "owned_files": [
+     "src/trader_domain/manage_facts.py",
+     "tests/unit/position/test_facts_assembly.py",
+     "tests/unit/position/test_position_properties_bound.py"
+    ],
+    "new_files": [
+     "src/trader_domain/manage_facts.py",
+     "tests/unit/position/test_facts_assembly.py",
+     "tests/unit/position/test_position_properties_bound.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_facts_assembly.py",
+     "tests/unit/position/test_position_properties_bound.py",
+     "tests/unit/position/test_liquidation_binding.py",
+     "tests/unit/position/test_cluster_binding.py",
+     "tests/unit/position/test_manager_runtime.py",
+     "tests/unit/position/test_position_properties.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/manage_vocab.py (ManageFacts at line 705, LiquidationFacts, FundingFacts, ContinuousFundingFacts)",
+     "src/trader_domain/manage_liquidation.py (MarginInputs, liquidation_reading, liquidation_after_funding, with_liquidation)",
+     "src/trader_domain/manage_cluster.py (bind_cluster, ClusterBinding.manage_facts, ClusterUnknown)",
+     "src/trader/positions/manager.py (ManagementEvent at lines 256-290, PositionManager.handle at lines 590-662)",
+     "tests/unit/position/support.py and tests/unit/position/test_manager_scenarios.py (the existing in-memory ports)",
+     "src/trader_domain/risk_money.py liquidation_price and src/trader_domain/risk_metrics/BookMetrics as used by manage_cluster"
+    ]
+   },
+   {
+    "title": "OP17 ReviewV1 L0 parser and validator mapped to ReviewDirective",
+    "goal": "Add src/trader_domain/manage_review.py, a pure L0 module in the style of arming.py's arming_sheet_of: refusals are returned as values and it never raises on a record.\n\nParse ReviewV1 per plan 6.10:\n- top level: {schema 'review.v1', pack_ref, positions[]};\n- each position: {trade_ref, action HOLD|REDUCE|CLOSE|TIGHTEN_STOP|SET_TRAIL, reduce_fraction '0'|'0.25'|'0.5'|'0.75', stop_price (decimal string or 'NONE'), trail_callback_pct ('NONE' or a decimal 0.1..10), reason (the M23 ExitCategory enum), data_used}.\n- Strict: an unknown field (horizon included), a JSON number where a decimal string belongs, an off-list fraction, ADD or any other action, or a duplicate trade_ref is refused.\n\nThen validate against an explicit pack index: pack_ref plus, per trade_ref, the captured state_ver, side and current stop.\n- A reply whose pack_ref is not the pack's is refused as stale (M10-42).\n- An unknown trade_ref is refused.\n- A TIGHTEN_STOP whose stop is not strictly tighter than the captured stop for the side is refused as widening (M10-41).\n- Valid entries become manage_vocab.ReviewDirective values (state_ver from the pack, REDUCE fraction > 0).\n- SET_TRAIL is refused as CODE_ONLY, per manage_vocab.py:815-817 (ADD_TRAIL is code-only). Record this as the conservative reading pending the brain lead's agreement; it is not a decision.\n\nTests in tests/unit/position/test_review_v1.py: a validator corpus (every refusal class plus valid HOLD/REDUCE/CLOSE/TIGHTEN_STOP), each control with a mutant that turns it RED, and one end-to-end check that a validated directive passes manage_eval.manage_merge unchanged while a widening one never reaches it.\n\nDo not edit review.py, brain_outputs.py or any agent/brain file.",
+    "plan_reference": ".cache/p10-design/PLAN.md 6.10 ReviewV1 (lines 1495-1500), OP15 PM-8 (line 1983), OP17 (lines 2099-2133) and mutations M10-41/M10-42",
+    "branch_name": "claude/p11-review-v1-r2b",
+    "owned_files": [
+     "src/trader_domain/manage_review.py",
+     "tests/unit/position/test_review_v1.py"
+    ],
+    "new_files": [
+     "src/trader_domain/manage_review.py",
+     "tests/unit/position/test_review_v1.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_review_v1.py",
+     "tests/unit/position/test_manage_vocab.py",
+     "tests/unit/position/test_manage_eval.py",
+     "tests/unit/position/test_review_due.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/manage_vocab.py (ReviewDirective at lines 809-844, ManageAction, ExitCategory, ReviewOutcome)",
+     "src/trader_domain/manage_eval.py (manage_merge from line 1130, _review_step, _review_tightening)",
+     "src/trader_domain/arming.py (the ArmingV1 parser pattern: values-not-raises, decimal strings, closed enums)",
+     "src/trader_domain/canonical_json.py (loads_strict)",
+     "src/trader/plans/review.py (ReviewReply/ReviewDelivery shapes the validator will later feed)"
+    ]
+   },
+   {
+    "title": "OP15/OP16 ExitProfile fixed at entry from DecisionV1 and manage params",
+    "goal": "Add src/trader_domain/manage_entry.py with one function. It builds the ExitProfile fixed at entry from:\n- a validated brain_outputs.DecisionV1 (stop.price, take_profits with fraction_pct, horizon.max_hold_min);\n- the ACTUAL first-fill price, quantity and side, never the planned entry price;\n- the manage_params checked values, through break_even_spec, trail_spec, time_stop_spec, funding_policy and session_policy;\n- optional quarterly expiry_close_ns and a TradFi session flag.\n\nRefusals are explicit values, never a repair:\n- a stop on the wrong side of the fill, or through it;\n- more than 3 TPs, or fractions summing above 1;\n- a TP on the wrong side;\n- a hold of zero;\n- a non-trading side.\n\nTPs use TpKind.LEVEL at the decision's price; the quantity math stays with manage_eval.tp_ladder. Before choosing LEVEL versus R_MULTIPLE, read ExitProfile and TpTarget (manage_vocab.py:425-548) and state the reading.\n\nTests in tests/unit/position/test_entry_profile.py: goldens long and short, each refusal with its mutant, and that decide_manage on the built profile at the fill instant gives HOLD (no step). Check that the defaults equal tests/unit/position/support.py make_profile() where they overlap.\n\nDo not edit manage_vocab.py, manage_eval.py, manage_params.py or brain_outputs.py.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP15 'ExitProfile per trade, fixed at entry' (lines 1928-1936), PM-4/PM-5 (lines 1955-1970), OP16 keys table (lines 2062-2080)",
+    "branch_name": "claude/p11-entry-profile-r2c",
+    "owned_files": [
+     "src/trader_domain/manage_entry.py",
+     "tests/unit/position/test_entry_profile.py"
+    ],
+    "new_files": [
+     "src/trader_domain/manage_entry.py",
+     "tests/unit/position/test_entry_profile.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_entry_profile.py",
+     "tests/unit/position/test_manage_params.py",
+     "tests/unit/position/test_manage_eval.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/manage_vocab.py (ExitProfile at lines 530-560, TpTarget at line 425, BreakEvenSpec, TrailSpec, TimeStopSpec, FundingPolicy, ClusterPolicy, SessionPolicy)",
+     "src/trader_domain/manage_params.py (builders at lines 229-305)",
+     "src/trader_domain/brain_outputs.py (DecisionV1 at line 849, Stop, TakeProfit, Horizon at lines 699-730)",
+     "src/trader_domain/manage_eval.py (start_state, tp_ladder, decide_manage)",
+     "tests/unit/position/support.py (make_profile)"
+    ]
+   },
+   {
+    "title": "OP18 prerequisite: worst-intrabar mark path and SYNTHETIC X-M4 cascade through PositionManager",
+    "goal": "Add src/trader_domain/manage_campaign.py (pure L0, no I/O, no clock). worst_intrabar_path turns one closed 1m bar (open/high/low/close of klines and of markPriceKlines) into 4 ordered mark events in the worst intrabar order for the held side: for a long, open, high, low, close is NOT worst; open, low, high, close is. Derive the rule from the plan and pin it with a test. Events carry exchange-clock timestamps inside the bar.\n\nAdd a checker, liquidation_path_events, that reports every event where the PM-1 invariant fails (LP < S < mark for a long, mirrored for a short).\n\nTests in tests/unit/position/test_campaign_paths.py:\n- path goldens long and short, plus a mutant that uses the best order and must turn RED;\n- a SYNTHETIC X-M4 cascade, labelled SYNTHETIC in its name and docstring as PLAN.md requires: a falling-mark sequence driven through the real PositionManager.handle with the existing in-memory journal, risk and execution ports from tests/unit/position, asserting zero LIQUIDATION_PATH events and that reduce/close is never blocked;\n- a mutant manager variant that skips the liquidation rule must turn the cascade RED.\n\nBuild no SimExchange, no fault injection beyond the fakes, no real-kill harness and no archive data. This is a host-level prerequisite only, not OP18 acceptance.",
+    "plan_reference": ".cache/p10-design/PLAN.md OP18 Behaviour (lines 2145-2168: the 4-events-per-bar worst intrabar order, X-M4 SYNTHETIC until recorded, the 'no LIQUIDATION_PATH on the mark path' assertion)",
+    "branch_name": "claude/p11-campaign-paths-r2d",
+    "owned_files": [
+     "src/trader_domain/manage_campaign.py",
+     "tests/unit/position/test_campaign_paths.py"
+    ],
+    "new_files": [
+     "src/trader_domain/manage_campaign.py",
+     "tests/unit/position/test_campaign_paths.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/position/test_campaign_paths.py",
+     "tests/unit/position/test_manager_scenarios.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/candles.py (Candle, CandleKind, Timeframe)",
+     "src/trader_domain/manage_vocab.py (LiquidationFacts, ManageFacts)",
+     "src/trader_domain/manage_eval.py (stop_beyond_liquidation, liquidation_restore_level, decide_manage)",
+     "src/trader/positions/manager.py (ManagementEvent, PositionManager.handle, EventKind.MARK)",
+     "tests/unit/position/test_manager_scenarios.py and tests/unit/position/support.py (the in-memory ports)",
+     "src/trader_domain/brain_targets.py:772 (the existing _worst pattern, for consistency)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

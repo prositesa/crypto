@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader_domain/learn_gate.py b/src/trader_domain/learn_gate.py
-index bec6ff0b5..fc125f5c0 100644
+index bec6ff0b5..d28c42698 100644
 --- a/src/trader_domain/learn_gate.py
 +++ b/src/trader_domain/learn_gate.py
 @@ -9,7 +9,8 @@ pre-registration, journal order, e-LOND epoch and evidence source before any eff
@@ -43,7 +43,7 @@ index bec6ff0b5..fc125f5c0 100644
  PositiveShare = Annotated[LearningRawDecimal, Field(gt=0, le=1)]
  
  
-@@ -108,6 +118,63 @@ class GatePolicy(LabModel):
+@@ -108,6 +118,80 @@ class GatePolicy(LabModel):
      max_excluded_share: Share
      stress_multiple: Annotated[LearningRawDecimal, Field(ge=1)]
      """Provenance of the cost stress both sides were filled at; not applied by this module."""
@@ -99,6 +99,23 @@ index bec6ff0b5..fc125f5c0 100644
 +        return found
 +
 +
++class LoosenEvidence(LabModel):
++    """The caller-measured cell facts of one S1 LOOSEN (PLAN 5.6), all required.
++
++    ``neighbour_centres`` are the CS centres of the existing grid neighbours of ``grid_point``,
++    ``long_mean``/``recent_mean`` the long- and recent-window means of the cell,
++    ``change_point`` its change-point test (None: no change point) and ``estimate_share`` the
++    share of the LOOSEN carried by ESTIMATE-labelled features (None: unknown, read as mainly
++    ESTIMATE). A missing measurement fails its check or tightens its floor; never the reverse."""
++
++    grid_point: GridPoint
++    neighbour_centres: tuple[LearningRawDecimal | None, ...] | None
++    long_mean: LearningRawDecimal | None
++    recent_mean: LearningRawDecimal | None
++    change_point: ChangePoint | None
++    estimate_share: Share | None
++
++
 +class SlippageEvidence(LabModel):
 +    """Measured paper slippage and the fill model's slippage for the same trades."""
 +
@@ -107,7 +124,7 @@ index bec6ff0b5..fc125f5c0 100644
  
  
  class PairedEpisode(LabModel):
-@@ -175,6 +242,9 @@ class StudyVerdict(LabModel):
+@@ -175,6 +259,9 @@ class StudyVerdict(LabModel):
      cs_upper: LearningRecordDecimal
      own_n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
      own_lcb90: LearningRecordDecimal | None
@@ -117,7 +134,7 @@ index bec6ff0b5..fc125f5c0 100644
      symbols: Nanoseconds
      regimes: Nanoseconds
      days: Nanoseconds
-@@ -363,19 +433,38 @@ def _halves(rows: tuple[_Row, ...]) -> RobustnessCheck:
+@@ -363,19 +450,38 @@ def _halves(rows: tuple[_Row, ...]) -> RobustnessCheck:
      )
  
  
@@ -160,7 +177,7 @@ index bec6ff0b5..fc125f5c0 100644
      )
  
  
-@@ -385,6 +474,8 @@ def _robustness(
+@@ -385,6 +491,8 @@ def _robustness(
      neighbour_centres: Sequence[Decimal | None] | None,
      long_mean: Decimal | None,
      recent_mean: Decimal | None,
@@ -169,7 +186,7 @@ index bec6ff0b5..fc125f5c0 100644
  ) -> RobustnessReport:
      rows = window.rows
      excluded = Fraction(window.excluded, window.total)
-@@ -404,8 +495,8 @@ def _robustness(
+@@ -404,8 +512,8 @@ def _robustness(
                  policy.concentration_day,
              ),
              _halves(rows),
@@ -180,7 +197,7 @@ index bec6ff0b5..fc125f5c0 100644
              _check(
                  RobustnessName.EXCLUDED_SHARE,
                  passed=excluded <= Fraction(policy.max_excluded_share),
-@@ -422,15 +513,25 @@ def robustness(
+@@ -422,15 +530,25 @@ def robustness(
      neighbour_centres: Sequence[Decimal | None] | None,
      long_mean: Decimal | None,
      recent_mean: Decimal | None,
@@ -210,29 +227,14 @@ index bec6ff0b5..fc125f5c0 100644
      )
  
  
-@@ -465,6 +566,15 @@ def _effective(
-     )
- 
- 
-+def _estimate_share(value: Decimal | None) -> Decimal | None:
-+    if value is None:
-+        return None
-+    share = native_decimal(value)
-+    if not 0 <= share <= 1:
-+        raise ValueError("the ESTIMATE attribution share lies in [0, 1]")
-+    return share
-+
-+
- def _known_regimes(rows: tuple[_Row, ...], minimum: int) -> int:
-     counts: dict[RegimeBucket, int] = {}
-     for row in rows:
-@@ -483,13 +593,22 @@ def evaluate_study(
-     neighbour_centres: Sequence[Decimal | None] | None,
-     long_mean: Decimal | None,
-     recent_mean: Decimal | None,
-+    grid_point: GridPoint,
-+    change_point: ChangePoint | None,
-+    estimate_share: Decimal | None,
+@@ -480,16 +598,21 @@ def evaluate_study(
+     policy: GatePolicy,
+     budget: ELondBudget,
+     overlap_lags: int | None,
+-    neighbour_centres: Sequence[Decimal | None] | None,
+-    long_mean: Decimal | None,
+-    recent_mean: Decimal | None,
++    evidence: LoosenEvidence,
  ) -> StudyVerdict:
      """S1 SHADOW verdict of one pre-registered variant against its champion (PLAN 5.5).
  
@@ -240,17 +242,18 @@ index bec6ff0b5..fc125f5c0 100644
      level this study is tested at. ``overlap_lags`` is the measured episode overlap for the
 -    Newey-West correction; None leaves the effective sample unknown, which fails its floor."""
 +    Newey-West correction; None leaves the effective sample unknown, which fails its floor.
-+    ``estimate_share`` is the share of the LOOSEN carried by ESTIMATE-labelled features
-+    (PLAN 5.6): above one half, or unknown (None), the n_eff floor is doubled."""
++    ``evidence`` holds the measured cell facts; an ESTIMATE share above one half, or an
++    unknown one (None), doubles the n_eff floor (PLAN 5.6)."""
      checked = GatePolicy.model_validate(policy)
-+    share = _estimate_share(estimate_share)
++    cell = LoosenEvidence.model_validate(evidence)
++    share = cell.estimate_share
 +    min_obs = checked.s1_min_obs * (
 +        ESTIMATE_FLOOR_MULTIPLE if share is None or Fraction(share) > ESTIMATE_MAJORITY else 1
 +    )
      if type(budget) is not ELondBudget or budget.alpha != checked.fdr_alpha:
          raise ValueError("the e-LOND budget must be the policy's own FDR budget")
      alpha_j = budget.next_level
-@@ -507,10 +626,18 @@ def evaluate_study(
+@@ -507,10 +630,18 @@ def evaluate_study(
      symbols = len({row.episode.symbol for row in rows})
      regimes = _known_regimes(rows, checked.s1_min_per_regime)
      days = len({row.day for row in rows})
@@ -258,11 +261,11 @@ index bec6ff0b5..fc125f5c0 100644
 +    report = _robustness(
 +        window,
 +        checked,
-+        neighbour_centres,
-+        long_mean,
-+        recent_mean,
-+        GridPoint.model_validate(grid_point),
-+        change_point,
++        cell.neighbour_centres,
++        cell.long_mean,
++        cell.recent_mean,
++        cell.grid_point,
++        cell.change_point,
 +    )
      failed = {
          GateRefusal.NO_DISCOVERY: not discovered,
@@ -271,7 +274,7 @@ index bec6ff0b5..fc125f5c0 100644
          GateRefusal.SYMBOLS_BELOW_FLOOR: symbols < checked.s1_min_symbols,
          GateRefusal.REGIMES_BELOW_FLOOR: regimes < checked.s1_min_regimes,
          GateRefusal.DAYS_BELOW_FLOOR: days < checked.s1_min_days,
-@@ -542,6 +669,8 @@ def evaluate_study(
+@@ -542,6 +673,8 @@ def evaluate_study(
          cs_upper=cs_upper,
          own_n_eff=own_effective,
          own_lcb90=own_lcb,
@@ -280,7 +283,7 @@ index bec6ff0b5..fc125f5c0 100644
          symbols=symbols,
          regimes=regimes,
          days=days,
-@@ -550,3 +679,167 @@ def evaluate_study(
+@@ -550,3 +683,167 @@ def evaluate_study(
          window_end_ns=window.end_ns,
          robustness=report,
      )
@@ -449,7 +452,7 @@ index bec6ff0b5..fc125f5c0 100644
 +        window_end_ns=window.end_ns,
 +    )
 diff --git a/tests/unit/learn/test_learn_gate.py b/tests/unit/learn/test_learn_gate.py
-index 48ec0557a..7ba93b059 100644
+index 48ec0557a..fcabb65fd 100644
 --- a/tests/unit/learn/test_learn_gate.py
 +++ b/tests/unit/learn/test_learn_gate.py
 @@ -1,4 +1,4 @@
@@ -466,7 +469,7 @@ index 48ec0557a..7ba93b059 100644
  from typing import Any, Final
  
  import pytest
-@@ -18,13 +19,19 @@ from trader_domain.learn_adapt import EvidenceSnapshot, ParamSpec
+@@ -18,13 +19,20 @@ from trader_domain.learn_adapt import EvidenceSnapshot, ParamSpec
  from trader_domain.learn_gate import (
      DAY_NS,
      ROBUSTNESS_ORDER,
@@ -475,6 +478,7 @@ index 48ec0557a..7ba93b059 100644
      GatePolicy,
      GateRefusal,
 +    GridPoint,
++    LoosenEvidence,
      PairedEpisode,
 +    PaperRefusal,
 +    PaperVerdict,
@@ -486,7 +490,7 @@ index 48ec0557a..7ba93b059 100644
      evaluate_study,
      next_variants,
      paired_d,
-@@ -66,6 +73,13 @@ POLICY_VALUES: Final[dict[str, Any]] = {
+@@ -66,6 +74,13 @@ POLICY_VALUES: Final[dict[str, Any]] = {
      "trim": D("0.05"),
      "max_excluded_share": D("0.30"),
      "stress_multiple": D(2),
@@ -500,7 +504,7 @@ index 48ec0557a..7ba93b059 100644
  }
  
  
-@@ -73,6 +87,25 @@ def policy(**changes: Any) -> GatePolicy:
+@@ -73,6 +88,26 @@ def policy(**changes: Any) -> GatePolicy:
      return GatePolicy(**(POLICY_VALUES | changes))
  
  
@@ -521,32 +525,40 @@ index 48ec0557a..7ba93b059 100644
 +
 +
 +INTERIOR: Final = grid()
++NO_ESTIMATE: Final = D(0)
 +
 +
  def slot(
      index: int,
      *,
-@@ -120,6 +153,9 @@ def verdict(
+@@ -120,15 +155,23 @@ def verdict(
      centres: Sequence[Decimal | None] | None = CENTRES,
      long_mean: Decimal | None = LONG_MEAN,
      recent_mean: Decimal | None = RECENT_MEAN,
-+    grid_point: GridPoint = INTERIOR,
-+    change_point: ChangePoint | None = None,
-+    estimate_share: Decimal | None = D(0),
++    **cell: Any,
  ) -> StudyVerdict:
++    """``cell`` may set grid_point, change_point or estimate_share of the LoosenEvidence."""
++    evidence = {
++        "grid_point": INTERIOR,
++        "neighbour_centres": None if centres is None else tuple(centres),
++        "long_mean": long_mean,
++        "recent_mean": recent_mean,
++        "change_point": None,
++        "estimate_share": NO_ESTIMATE,
++    } | cell
      return evaluate_study(
          episodes,
-@@ -129,6 +165,9 @@ def verdict(
-         neighbour_centres=centres,
-         long_mean=long_mean,
-         recent_mean=recent_mean,
-+        grid_point=grid_point,
-+        change_point=change_point,
-+        estimate_share=estimate_share,
+         policy=gate or policy(),
+         budget=budget or ELondBudget(alpha=D("0.10")),
+         overlap_lags=overlap_lags,
+-        neighbour_centres=centres,
+-        long_mean=long_mean,
+-        recent_mean=recent_mean,
++        evidence=LoosenEvidence(**evidence),
      )
  
  
-@@ -378,6 +417,8 @@ def report(
+@@ -378,6 +421,8 @@ def report(
      centres: Sequence[Decimal | None] | None = CENTRES,
      long_mean: Decimal | None = LONG_MEAN,
      recent_mean: Decimal | None = RECENT_MEAN,
@@ -555,7 +567,7 @@ index 48ec0557a..7ba93b059 100644
  ) -> RobustnessReport:
      return robustness(
          episodes,
-@@ -385,6 +426,8 @@ def report(
+@@ -385,6 +430,8 @@ def report(
          neighbour_centres=centres,
          long_mean=long_mean,
          recent_mean=recent_mean,
@@ -564,7 +576,7 @@ index 48ec0557a..7ba93b059 100644
      )
  
  
-@@ -1019,3 +1062,499 @@ def test_an_episode_is_strict_native_data() -> None:
+@@ -1019,3 +1066,517 @@ def test_an_episode_is_strict_native_data() -> None:
          with pytest.raises(ValidationError):
              PairedEpisode.model_validate(good.model_dump() | {name: value})
      assert PairedEpisode.model_validate(good.model_dump()) == good
@@ -730,10 +742,27 @@ index 48ec0557a..7ba93b059 100644
 +    assert (above.min_obs, above.refusals) == (122, (GateRefusal.N_EFF_BELOW_FLOOR,))
 +
 +
-+@pytest.mark.parametrize("share", [D("-0.1"), D("1.1")])
-+def test_an_estimate_share_outside_the_unit_interval_is_refused(share: Decimal) -> None:
-+    with pytest.raises(ValueError, match="ESTIMATE attribution share"):
++@pytest.mark.parametrize("share", [D("-0.1"), D("1.1"), 0.5])
++def test_an_estimate_share_outside_the_unit_interval_is_refused(share: object) -> None:
++    with pytest.raises(ValidationError, match="estimate_share"):
 +        verdict(study(), estimate_share=share)
++
++
++def test_the_evidence_is_strict_and_complete() -> None:
++    values: dict[str, Any] = {
++        "grid_point": INTERIOR,
++        "neighbour_centres": CENTRES,
++        "long_mean": LONG_MEAN,
++        "recent_mean": RECENT_MEAN,
++        "change_point": None,
++        "estimate_share": NO_ESTIMATE,
++    }
++    assert LoosenEvidence(**values).neighbour_centres == CENTRES
++    for missing in sorted(values):
++        with pytest.raises(ValidationError, match=missing):
++            LoosenEvidence(**{k: v for k, v in values.items() if k != missing})
++    with pytest.raises(ValidationError):
++        LoosenEvidence(**(values | {"long_mean": 0.5}))
 +
 +
 +# --- round 2: evaluate_paper_stage (S2) --------------------------------------------------------
@@ -741,6 +770,7 @@ index 48ec0557a..7ba93b059 100644
 +PAPER_SIZE: Final = 60
 +PAPER_D: Final = (D("1.0"), D("0.5"))
 +GOOD_SLIP: Final = SlippageEvidence(paper=D("1.2"), model=D(1))
++PREDICTED: Final = D(30)
 +
 +
 +@cache
@@ -785,7 +815,7 @@ index 48ec0557a..7ba93b059 100644
 +    s1: StudyVerdict | None = None,
 +    overlap_lags: int | None = 0,
 +    slippage: SlippageEvidence | None = GOOD_SLIP,
-+    predicted: Decimal | None = D(30),
++    predicted: Decimal | None = PREDICTED,
 +    incidents: int | None = 0,
 +) -> PaperVerdict:
 +    return evaluate_paper_stage(
@@ -1064,9 +1094,9 @@ index 48ec0557a..7ba93b059 100644
 +            PaperVerdict.model_validate(tampered)
 +    assert PaperVerdict.model_validate(passed) == passed
 +    assert PaperVerdict.model_validate(refused) == refused
-diff --git a/tmpw4m7qz6d b/tmpw4m7qz6d
+diff --git a/tmpo2zrmgxs b/tmpo2zrmgxs
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmpynf04pde b/tmpynf04pde
+diff --git a/tmpx1qlt0zv b/tmpx1qlt0zv
 new file mode 100644
 index 000000000..e69de29bb

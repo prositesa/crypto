@@ -1,50 +1,43 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
-diff --git a/src/trader_domain/resume_model.py b/src/trader_domain/resume_model.py
-index e1c72c714..3985334b3 100644
---- a/src/trader_domain/resume_model.py
-+++ b/src/trader_domain/resume_model.py
-@@ -188,3 +188,41 @@ def fresh_transition(*, previous: bool, current: bool) -> bool:
-     _bool(previous, "previous")
-     _bool(current, "current")
-     return not previous and current
-+
-+
-+URGENT_REMINDER_PERIOD_MS: Final = 6 * 60 * 60 * 1000
-+"""S14: while WAITING_FOR_YOU, the urgent e-mail repeats every 6 hours."""
-+
-+
-+@dataclass(frozen=True, slots=True)
-+class UrgentReminder:
-+    """Whether the WAITING_FOR_YOU urgent e-mail is due now, and when the next one is due.
-+
-+    ``due`` means send it now; ``next_due_utc_ms`` is then six hours after now (the e-mail sent
-+    now restarts the period). Otherwise ``next_due_utc_ms`` is six hours after the last one sent.
-+    """
-+
-+    due: bool
-+    next_due_utc_ms: int
-+
-+    def __post_init__(self) -> None:
-+        _bool(self.due, "due")
-+        _nonnegative(self.next_due_utc_ms, "next_due_utc_ms")
-+
-+
-+def next_urgent_reminder(last_sent_utc_ms: int | None, now_utc_ms: int) -> UrgentReminder:
-+    """The S14 reminder schedule: the first urgent e-mail at once, then one every 6 hours.
-+
-+    ``last_sent_utc_ms`` is the UTC time of the last urgent e-mail sent for this WAITING_FOR_YOU
-+    state, or None when none was sent yet. A ``now_utc_ms`` before it means the clock went back:
-+    that is refused (ValueError), never read as "not due" or "due".
-+    """
-+    now = _nonnegative(now_utc_ms, "now_utc_ms")
-+    if last_sent_utc_ms is None:
-+        return UrgentReminder(due=True, next_due_utc_ms=now + URGENT_REMINDER_PERIOD_MS)
-+    last = _nonnegative(last_sent_utc_ms, "last_sent_utc_ms")
-+    if now < last:
-+        raise ValueError("now_utc_ms is before last_sent_utc_ms: the clock went backwards")
-+    if now - last >= URGENT_REMINDER_PERIOD_MS:
-+        return UrgentReminder(due=True, next_due_utc_ms=now + URGENT_REMINDER_PERIOD_MS)
-+    return UrgentReminder(due=False, next_due_utc_ms=last + URGENT_REMINDER_PERIOD_MS)
+From 58db3c1fea9d527a6310c095d520298558d43e71 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 18:40:15 +0300
+Subject: [PATCH] feat(p19): FN25 S13 gap evidence and S14 WAITING_FOR_YOU
+ reminder (pure L0)
+
+src/trader_domain/resume_gap.py (new, pure: no I/O, clock or settings):
+- gap_span/gap_kline_requests: one LAST_PRICE and one MARK_PRICE 1m request per unique plan
+  symbol over [start_ms - precision_ms, end_ms + precision_ms]; more than 1500 bars gives None
+  (caller records UNKNOWN), never a truncated request.
+- gap_coverage over a tuple of KlineBar or a MarkPriceKlinePage: contiguous 1m coverage of the
+  widened gap; wrong interval, non-1m shape, unordered/repeated opens or a missing minute are
+  not covered.
+- gap_invalidation(*, coverage_ok, per_bar_crossed): any True CROSSED; any None, no coverage or
+  no bar UNKNOWN; NOT_CROSSED only with full coverage and every bar False.
+- restart_actions(gap_s, plans, armings): evaluate_plan_gap per plan id, evaluate_arming per arm
+  id, a re-arm request per DISARMED_AFTER_GAP arming, all_plans_invalidated above 900 s.
+src/trader_domain/resume_model.py: adds URGENT_REMINDER_PERIOD_MS (6 h), UrgentReminder and
+next_urgent_reminder(last_sent_utc_ms | None, now_utc_ms) with a clock-backwards refusal; no
+existing name or behaviour changed.
+tests/unit/domain/test_resume_gap.py: controls run on concrete inputs; each has a source mutant
+(exact single-anchor rewrite executed in a fresh namespace) that turns it RED: truncation over
+1500 bars, a dropped inner gap bar, UNKNOWN read as NOT_CROSSED, missing coverage ignored, the
+900 s boundary off by one (resume_gap and resume_model), the reminder firing at 6 h - 1 ms, and
+the backwards-clock refusal removed.
+
+Host (Windows, import origin in this worktree): test_resume_gap.py + test_resume_model.py
+163 passed. tests/architecture on the Windows host: 3 failed, 1437 passed, 131 errors, measured
+causes ModuleNotFoundError fcntl (Linux-only modules) and a basetemp PermissionError, in files
+outside this slice; Linux legs not run here.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/resume_gap.py      | 246 ++++++++++++++
+ src/trader_domain/resume_model.py    |  38 +++
+ tests/unit/domain/test_resume_gap.py | 485 +++++++++++++++++++++++++++
+ 3 files changed, 769 insertions(+)
+ create mode 100644 src/trader_domain/resume_gap.py
+ create mode 100644 tests/unit/domain/test_resume_gap.py
+
 diff --git a/src/trader_domain/resume_gap.py b/src/trader_domain/resume_gap.py
 new file mode 100644
 index 000000000..84f3aa6ae
@@ -297,6 +290,52 @@ index 000000000..84f3aa6ae
 +        rearm_requests=rearm,
 +        all_plans_invalidated=gap_s > PLAN_MAX_GAP_S,
 +    )
+diff --git a/src/trader_domain/resume_model.py b/src/trader_domain/resume_model.py
+index e1c72c714..3985334b3 100644
+--- a/src/trader_domain/resume_model.py
++++ b/src/trader_domain/resume_model.py
+@@ -188,3 +188,41 @@ def fresh_transition(*, previous: bool, current: bool) -> bool:
+     _bool(previous, "previous")
+     _bool(current, "current")
+     return not previous and current
++
++
++URGENT_REMINDER_PERIOD_MS: Final = 6 * 60 * 60 * 1000
++"""S14: while WAITING_FOR_YOU, the urgent e-mail repeats every 6 hours."""
++
++
++@dataclass(frozen=True, slots=True)
++class UrgentReminder:
++    """Whether the WAITING_FOR_YOU urgent e-mail is due now, and when the next one is due.
++
++    ``due`` means send it now; ``next_due_utc_ms`` is then six hours after now (the e-mail sent
++    now restarts the period). Otherwise ``next_due_utc_ms`` is six hours after the last one sent.
++    """
++
++    due: bool
++    next_due_utc_ms: int
++
++    def __post_init__(self) -> None:
++        _bool(self.due, "due")
++        _nonnegative(self.next_due_utc_ms, "next_due_utc_ms")
++
++
++def next_urgent_reminder(last_sent_utc_ms: int | None, now_utc_ms: int) -> UrgentReminder:
++    """The S14 reminder schedule: the first urgent e-mail at once, then one every 6 hours.
++
++    ``last_sent_utc_ms`` is the UTC time of the last urgent e-mail sent for this WAITING_FOR_YOU
++    state, or None when none was sent yet. A ``now_utc_ms`` before it means the clock went back:
++    that is refused (ValueError), never read as "not due" or "due".
++    """
++    now = _nonnegative(now_utc_ms, "now_utc_ms")
++    if last_sent_utc_ms is None:
++        return UrgentReminder(due=True, next_due_utc_ms=now + URGENT_REMINDER_PERIOD_MS)
++    last = _nonnegative(last_sent_utc_ms, "last_sent_utc_ms")
++    if now < last:
++        raise ValueError("now_utc_ms is before last_sent_utc_ms: the clock went backwards")
++    if now - last >= URGENT_REMINDER_PERIOD_MS:
++        return UrgentReminder(due=True, next_due_utc_ms=now + URGENT_REMINDER_PERIOD_MS)
++    return UrgentReminder(due=False, next_due_utc_ms=last + URGENT_REMINDER_PERIOD_MS)
 diff --git a/tests/unit/domain/test_resume_gap.py b/tests/unit/domain/test_resume_gap.py
 new file mode 100644
 index 000000000..c47ae15a0
@@ -788,9 +827,6 @@ index 000000000..c47ae15a0
 +    assert {name for name in imported if not name.startswith("trader_domain.")} <= stdlib
 +    names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
 +    assert not names & {"open", "time", "datetime", "Settings", "os"}
-diff --git a/tmp7044tghj b/tmp7044tghj
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/tmpzw_v7yzw b/tmpzw_v7yzw
-new file mode 100644
-index 000000000..e69de29bb
+-- 
+2.56.0.windows.3
+

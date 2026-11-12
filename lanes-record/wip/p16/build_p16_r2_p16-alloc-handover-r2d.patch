@@ -1,7 +1,7 @@
 From c509529f0a05c2e29de952e6f10dd78fce93eafc Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 14:14:08 +0300
-Subject: [PATCH 1/2] feat(p16): LE13a L0 Champion/Challenger verdict kernel
+Subject: [PATCH 1/3] feat(p16): LE13a L0 Champion/Challenger verdict kernel
  (trader_domain.promo_gate)
 
 Pure standard-library Decimal module (own Context: prec 34, ROUND_HALF_EVEN, traps on); no
@@ -1332,7 +1332,7 @@ index 000000000..394d8bc37
 From 2967f9d3085131aa85e6fb8c4ee253d50d1bd73c Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 16:41:55 +0300
-Subject: [PATCH 2/2] fix(p16): exact promo-gate arithmetic and a non-empty
+Subject: [PATCH 2/3] fix(p16): exact promo-gate arithmetic and a non-empty
  e-BH selection control
 
 Review round 1 of LE13a (two MAJOR findings).
@@ -1675,6 +1675,45 @@ index 394d8bc37..6b9ad0625 100644
      with pytest.raises(PromoGateError) as error:
 -- 
 2.56.0.windows.3
+
+
+From 5ce86c202e0aa2ac7774764845690c8a14ac595d Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 18:30:52 +0300
+Subject: [PATCH 3/3] feat(p16): LE13g allocation share, handover and
+ loss-event raise kernel (trader_domain.promo_alloc)
+
+New pure L0 module src/trader_domain/promo_alloc.py (LR-45, LR-A6, LR-47):
+- alloc_policy_from_values / AllocPolicy: promo.alloc.{CONTROLLED_LIVE,FULL_LIVE}.cap_fraction and
+  promo.handover.champion_share as Decimal in (0, 1], promo.max_concurrent_challengers int >= 1;
+  a missing, mistyped or out-of-domain key is SYS.POLICY_INCOMPLETE naming the key (no defaults).
+- effective_share: c = cap_fraction at a live tier, 1 off the live tiers (RK-40); the Champion in a
+  handover has c = FULL_LIVE cap x champion_share (LR-A6); a handover flag off FULL_LIVE is INPUT.
+- raises_share: promotion into a live tier, end of a handover, or a larger c reaching a live
+  version; a demotion, the start of a handover and a lowered cap never raise.
+- loss_event_hold: HOLD with criterion loss_event_inactive failed on a raise while any RK-28 flag
+  (daily/weekly latch, breach grace/action, loss state, warn zone) is set; the persistence count
+  is returned unchanged; flags are a read-only frozen input. share_in_force keeps the earlier c
+  while held, applies a lower c at once.
+- challenger_admission (CAP at promo.max_concurrent_challengers) and the exact summed live-share
+  bound check against a caller-supplied account-wide bound.
+Exact Decimal under the module's own trapping Context (INEXACT refusal); reuses promo_gate's
+PromoGateError/GateRefusal/Criterion/Verdict by import. Computes c only; never sizes orders.
+
+The branch merges origin/claude/p16-verdict-kernel-r1a (2967f9d30, unchanged) as its base so
+promo_gate and tests/unit/promo/__init__.py exist.
+
+Host (Windows, HOST evidence only): tests/unit/promo/test_promo_alloc.py 149 passed;
+tests/unit/promo 311 passed. Mutation probe (scratchpad script, 26 mutants incl. "loss hold
+removed", each RK-28 flag dropped, persistence reset, demotion guard removed): 26 killed, 0 survived.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_alloc.py     | 345 ++++++++++++++++++
+ tests/unit/promo/test_promo_alloc.py | 517 +++++++++++++++++++++++++++
+ 2 files changed, 862 insertions(+)
+ create mode 100644 src/trader_domain/promo_alloc.py
+ create mode 100644 tests/unit/promo/test_promo_alloc.py
 
 diff --git a/src/trader_domain/promo_alloc.py b/src/trader_domain/promo_alloc.py
 new file mode 100644
@@ -2550,3 +2589,12 @@ index 000000000..88884d36d
 +    source = MODULE.read_text(encoding="utf-8")
 +    assert "def effective_share(" in source
 +    assert _static_findings(source) == []
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpdr_n4tqt b/tmpdr_n4tqt
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpyhgy8gf2 b/tmpyhgy8gf2
+new file mode 100644
+index 000000000..e69de29bb

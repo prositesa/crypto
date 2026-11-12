@@ -1,3 +1,28 @@
+From 38a9fcdf0006a31b4d85e9623a346e8bffeac5ef Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 18:31:30 +0300
+Subject: [PATCH] BT9 labdata/cost_table.py: point-in-time CostTable builder
+
+Builds trader_domain.cost_model.CostTableRow per (epoch, 15-minute UTC bucket)
+from supplied recorder/archive samples: spread p50/p90 from bookTicker samples
+and depth p50/p10 on the fixed 5/10/25/50/100/200 bps grid via
+lab_stats.empirical_quantile; only samples available at or before as_of;
+source rank RECORDED_BOOK > ARCHIVE_DEPTH > ARCHIVE_TICKER > TERCILE_PRIOR
+(prior is LIQUIDITY_PROXY and labelled ESTIMATE); tercile priors by 24h quote
+volume; touch-relative band summaries from book levels (exact Decimal);
+aggTrades buyer-minus-seller, Corwin-Schultz and Abdi-Ranaldo (cross-check
+only) under LEARN_CTX Decimal ln/sqrt/exp. lab_cost_table store rows out of scope.
+
+Host (Windows): tests/unit/lab/test_cost_table.py 14 passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader/labdata/cost_table.py  | 511 ++++++++++++++++++++++++++++++
+ tests/unit/lab/test_cost_table.py | 453 ++++++++++++++++++++++++++
+ 2 files changed, 964 insertions(+)
+ create mode 100644 src/trader/labdata/cost_table.py
+ create mode 100644 tests/unit/lab/test_cost_table.py
+
 diff --git a/src/trader/labdata/cost_table.py b/src/trader/labdata/cost_table.py
 new file mode 100644
 index 000000000..7cd002130
@@ -974,3 +999,12 @@ index 000000000..f5286e8d3
 +    assert stress.terms is not None
 +    assert base.terms.half_spread_bps == D("2.5")
 +    assert stress.terms.model_total_quote.fraction() >= base.terms.model_total_quote.fraction()
+-- 
+2.56.0.windows.3
+
+diff --git a/tmptk18gpjd b/tmptk18gpjd
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpygonsx3_ b/tmpygonsx3_
+new file mode 100644
+index 000000000..e69de29bb

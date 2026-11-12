@@ -41,7 +41,7 @@ index 055c8da9f..ad2723a17 100644
  The SELF-REVIEW (brain plan AMENDMENT 3) is a capped (2 KiB) section built by CODE from the
  brain's own record (task B8), never written by an AI: its format mistakes with the exact
 diff --git a/src/trader_domain/plan_vocab.py b/src/trader_domain/plan_vocab.py
-index 60253304b..94530d239 100644
+index 60253304b..310ab4003 100644
 --- a/src/trader_domain/plan_vocab.py
 +++ b/src/trader_domain/plan_vocab.py
 @@ -16,16 +16,20 @@ for the brains' conditional plans (brain task B2), the code rules (task OP12) an
@@ -154,7 +154,7 @@ index 60253304b..94530d239 100644
          ),
          PredicateKind.RANGE_STATE: KindRule(
              "S6", _S, _DATA, _IS_OPS, _STATE_UNIT, frame=_OPT, ref=_REQ
-@@ -693,14 +716,23 @@ DATA_PRICE_KINDS: Final = frozenset(
+@@ -693,14 +716,21 @@ DATA_PRICE_KINDS: Final = frozenset(
  """Plan 6.6: every TRIGGER holds at least one of P1, P3, P4 or S5 on strict data."""
  MARKET_GROUPS: Final = frozenset({KindGroup.PRICE, KindGroup.FLOW, KindGroup.DERIVATIVES})
  """The groups whose kinds are market conditions (SAMPLE and ESTIMATE never stand alone); every
@@ -169,9 +169,7 @@ index 60253304b..94530d239 100644
 +main yet (S5: OP7-C). Every ref of them is refused until it lands."""
 +UNPINNED_REF_KINDS: Final = (
 +    frozenset(
-+        kind
-+        for kind, rule in KIND_RULES.items()
-+        if rule.ref is FieldUse.REQUIRED and not rule.refs
++        kind for kind, rule in KIND_RULES.items() if rule.ref is FieldUse.REQUIRED and not rule.refs
 +    )
 +    | REFS_WITHOUT_PRODUCER
  )
@@ -184,7 +182,7 @@ index 60253304b..94530d239 100644
  
  
  # ---------------------------------------------------------------------------------------------
-@@ -850,7 +882,9 @@ def _text_faults(pred: Predicate, rule: KindRule, where: str) -> list[Fault]:
+@@ -850,7 +880,9 @@ def _text_faults(pred: Predicate, rule: KindRule, where: str) -> list[Fault]:
      if pred.ref != NONE:
          if not is_state_token(pred.ref):
              faults.append(Fault(FaultCode.REF_MALFORMED, where))
@@ -195,7 +193,7 @@ index 60253304b..94530d239 100644
              faults.append(Fault(FaultCode.REF_NOT_FOR_KIND, where))
      if pred.window_s not in WINDOWS_S:
          faults.append(Fault(FaultCode.OUTSIDE_ENUM, where))
-@@ -974,11 +1008,15 @@ def _grammar_faults(plan: PlanSpec) -> list[Fault]:
+@@ -974,11 +1006,15 @@ def _grammar_faults(plan: PlanSpec) -> list[Fault]:
  
  def _only_labelled(preds: Sequence[Predicate]) -> bool:
      """True when the market conditions among ``preds`` exist and are all SAMPLE or ESTIMATE (a
@@ -213,7 +211,7 @@ index 60253304b..94530d239 100644
      ]
      return bool(market) and all(rule.grade in LABELLED_GRADES for rule in market)
  
-@@ -1434,6 +1472,10 @@ _B2_CROSS_OPS: Final = MappingProxyType(
+@@ -1434,6 +1470,10 @@ _B2_CROSS_OPS: Final = MappingProxyType(
  )
  _B2_SOURCES: Final = MappingProxyType({"LAST": PriceSource.LAST, "MARK": PriceSource.MARK})
  _B2_TOUCH: Final = "TOUCH"
@@ -224,7 +222,7 @@ index 60253304b..94530d239 100644
  
  
  def _flat(
-@@ -1475,14 +1517,26 @@ def _b2_cross(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
+@@ -1475,14 +1515,26 @@ def _b2_cross(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
      return (cross,)
  
  
@@ -259,7 +257,7 @@ index 60253304b..94530d239 100644
  
  
  def _b2_btc(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
-@@ -1531,8 +1585,9 @@ def migrate_b2_triggers(triggers: Sequence[B2Trigger]) -> B2Migration | PlanRefu
+@@ -1531,8 +1583,9 @@ def migrate_b2_triggers(triggers: Sequence[B2Trigger]) -> B2Migration | PlanRefu
      """The TV v1 predicates of a B2 trigger list, or every fault (HB-01: one vocabulary).
  
      PRICE_CROSS becomes P1 (ABOVE = CROSS_UP; a bar-close confirm is refused until OP6 binds its
@@ -271,6 +269,31 @@ index 60253304b..94530d239 100644
      SHOCK_UP and SHOCK_DOWN become S1 IS with that ref, NO_SHOCK becomes NOT S1 for both refs;
      FUNDING_RANGE becomes D1 GE min and D1 LE max (FRACTION); TIME_WINDOW narrows the activation.
      Every predicate is validated for TRIGGER.all.
+diff --git a/tests/unit/trigger/data/README.md b/tests/unit/trigger/data/README.md
+index c53abf195..04dfd6cee 100644
+--- a/tests/unit/trigger/data/README.md
++++ b/tests/unit/trigger/data/README.md
+@@ -23,6 +23,20 @@ nothing signed):
+ Built by `.cache/claude-85437152/ope6/build_gt01.py` (gzip mtime 0; two builds gave the same sha256
+ `5cb4a27c56746c4cb427a68cfb2e6bac25b9e0ef8acf2537c4121ddd41df5a36`).
+ 
++## `kind_table_lane_e.json` and `kind_table_op6r1.json` (previous kind tables, test data)
++
++The rows of `plan_vocab.KIND_RULES` as `test_plan_vocab._kind_table()` renders them (one row per
++kind, 17 columns), each file the table of an earlier pin, kept so that a re-pin of
++`KIND_TABLE_SHA256` cannot absorb an unintended row (PLAN amendment LR-10 item 8 (a)). Each file's
++own digest (compact JSON, `separators=(",", ":")`) is pinned beside it in `test_plan_vocab.py`.
++
++- `kind_table_lane_e.json`: lane E's table (PR24, digest `53a73559...`). Against it the current
++  table differs in exactly C6, S5 and V6.
++- `kind_table_op6r1.json`: OP6-R part 1's table (V6 GE only and never in an INVALIDATION; digest
++  `d3719796...`), written from `src/trader_domain/plan_vocab.py` at the lane head `8ec06a86a`.
++  Against it the current table (OP6-R part 2a, LR-2) differs in exactly C6's refs and S5's tf, ref
++  and refs.
++
+ ## `goldens.json` (expected decisions of the oracle only)
+ 
+ Written by `tests/unit/trigger/support/goldens.py`, which runs ONLY `tests/unit/trigger/oracles/
 diff --git a/tests/unit/trigger/oracles/fraction_eval.py b/tests/unit/trigger/oracles/fraction_eval.py
 index caf2ea12e..b4aec8935 100644
 --- a/tests/unit/trigger/oracles/fraction_eval.py
@@ -451,7 +474,7 @@ index 65f12b55b..7b844de42 100644
      ("token", "down", "up"),
      [
 diff --git a/tests/unit/trigger/test_plan_vocab.py b/tests/unit/trigger/test_plan_vocab.py
-index d15090fac..7b14426d5 100644
+index d15090fac..88268d176 100644
 --- a/tests/unit/trigger/test_plan_vocab.py
 +++ b/tests/unit/trigger/test_plan_vocab.py
 @@ -9,6 +9,13 @@ from the code under test. The B2 migration is fed real ``brain_outputs.Trigger``
@@ -516,7 +539,7 @@ index d15090fac..7b14426d5 100644
  
  
  def _kind_table() -> list[list[object]]:
-@@ -145,25 +164,66 @@ def test_the_kind_table_is_pinned_append_only() -> None:
+@@ -145,25 +164,64 @@ def test_the_kind_table_is_pinned_append_only() -> None:
      assert _table_digest(_kind_table()) == KIND_TABLE_SHA256
  
  
@@ -557,9 +580,7 @@ index d15090fac..7b14426d5 100644
 +    current = _kind_table()
 +    changed = _changed_rows(previous, current)
 +    assert set(changed) == {"SESSION_STATE", "DONCHIAN_BREAK", "LIQ_FLOW"}
-+    old, new = next(
-+        (o, n) for o, n in zip(previous, current, strict=True) if n[0] == "LIQ_FLOW"
-+    )
++    old, new = next((o, n) for o, n in zip(previous, current, strict=True) if n[0] == "LIQ_FLOW")
 +    assert changed["LIQ_FLOW"] == [OPS_COLUMN, BLOCKS_COLUMN]
      assert (old[OPS_COLUMN], new[OPS_COLUMN]) == (["GE", "LE"], ["GE"])
      assert old[BLOCKS_COLUMN] == ["arm", "invalidation", "trigger.all", "trigger.any"]
@@ -595,7 +616,7 @@ index d15090fac..7b14426d5 100644
  def test_the_record_enumerations_are_plan_6_6s() -> None:
      assert [s.value for s in PriceSource] == list(oracle.SOURCES)
      assert [f.value for f in BarFrame] == list(oracle.TFS)
-@@ -214,10 +274,10 @@ VALID: Final = {
+@@ -214,10 +272,10 @@ VALID: Final = {
      K.DAY_OF_WEEK: (pred(K.DAY_OF_WEEK, GE, "1", U.RATIO), Block.ALL),
      K.TIME_TO_HOUR_CLOSE: (pred(K.TIME_TO_HOUR_CLOSE, LE, "600", U.SECONDS), Block.ALL),
      K.EVENT_WINDOW: (pred(K.EVENT_WINDOW, IS, "0", U.STATE), Block.ALL),
@@ -607,7 +628,7 @@ index d15090fac..7b14426d5 100644
      K.COMPRESSION: (pred(K.COMPRESSION, IS, "1", U.STATE, tf=BarFrame.M5), Block.ARM),
      K.CHANGE_ALARM: (pred(K.CHANGE_ALARM, IS, "1", U.STATE), Block.INVALIDATION),
      K.BREADTH: (pred(K.BREADTH, GE, "0.6", U.FRACTION), Block.ARM),
-@@ -227,19 +287,102 @@ VALID: Final = {
+@@ -227,19 +285,102 @@ VALID: Final = {
  
  
  def test_every_kind_has_a_valid_example_but_those_whose_ref_enum_is_not_pinned() -> None:
@@ -718,7 +739,7 @@ index d15090fac..7b14426d5 100644
  
  
  def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> None:
-@@ -253,9 +396,18 @@ def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> Non
+@@ -253,9 +394,18 @@ def test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups() -> Non
          "EVENT",
          "THIN",
      }
@@ -738,7 +759,7 @@ index d15090fac..7b14426d5 100644
  
  
  @pytest.mark.parametrize("kind", [k for k in PredicateKind if k not in UNPINNED_REF_KINDS])
-@@ -378,8 +530,8 @@ BAD: Final = [
+@@ -378,8 +528,8 @@ BAD: Final = [
          FaultCode.REF_NOT_FOR_KIND,
      ),
      (
@@ -749,19 +770,19 @@ index d15090fac..7b14426d5 100644
          Block.ALL,
          FaultCode.REF_NOT_FOR_KIND,
      ),
-@@ -765,9 +917,10 @@ def test_every_trigger_holds_a_data_price_predicate_in_its_all_part() -> None:
+@@ -765,9 +915,10 @@ def test_every_trigger_holds_a_data_price_predicate_in_its_all_part() -> None:
          cross_up("1"),
          pred(K.RETURN, GE, "0", U.BPS, source=PriceSource.LAST, window_s=1),
          pred(K.HOUR_TO_DATE, GE, "10", U.BPS),
 -        pred(K.DONCHIAN_BREAK, IS, "1", U.STATE),
      ):
          assert _codes(spec((price,))) == set(), price.kind
-+    assert DATA_PRICE_KINDS == {K.PRICE_CROSS, K.RETURN, K.HOUR_TO_DATE, K.DONCHIAN_BREAK}
++    assert set(DATA_PRICE_KINDS) == {K.PRICE_CROSS, K.RETURN, K.HOUR_TO_DATE, K.DONCHIAN_BREAK}
 +    assert set(oracle.PRICE_DATA) == {kind.value for kind in DATA_PRICE_KINDS}
  
  
  def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None:
-@@ -784,13 +937,77 @@ def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None
+@@ -784,13 +935,77 @@ def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None
      assert FaultCode.ONLY_SAMPLE_OR_ESTIMATE in armed(liq, book)
  
  
@@ -846,7 +867,7 @@ index d15090fac..7b14426d5 100644
  
  
  def test_max_entries_side_ids_and_authority() -> None:
-@@ -986,14 +1203,51 @@ def test_b2_price_cross_becomes_p1() -> None:
+@@ -986,14 +1201,51 @@ def test_b2_price_cross_becomes_p1() -> None:
      assert validate_plan(spec(migrated.predicates)) == ()
  
  
@@ -948,9 +969,3 @@ index 000000000..44844d4b2
 + ["LIQ_CLUSTER_DIST","S11","STATE","ESTIMATE",["GE","LE"],["BPS"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm","invalidation"],[],"0",null,false,[]],
 + ["SURGE_ALARM","S12","STATE","SCAN",["IS"],["STATE"],"SYMBOL","UNUSED","UNUSED","UNUSED","UNUSED",["arm"],[],null,null,false,[]]
 +]
-diff --git a/tmp0osbwcr2 b/tmp0osbwcr2
-new file mode 100644
-index 000000000..e69de29bb
-diff --git a/tmpik8gkd9b b/tmpik8gkd9b
-new file mode 100644
-index 000000000..e69de29bb

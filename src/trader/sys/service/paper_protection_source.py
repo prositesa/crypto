@@ -15,6 +15,8 @@ from dataclasses import dataclass, field
 from types import FunctionType
 from typing import TYPE_CHECKING, Any, cast
 
+from pydantic import TypeAdapter
+
 from trader.adapters.paper.venue import _NATIVE_FLAT_VENUE_DECLARATION, PaperVenue
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
 from trader.execution.system import SystemReport
@@ -28,7 +30,10 @@ from trader.risk.native_paper import (
 from trader.risk.paper_prepared import _runtime_capture, _surface
 from trader.risk.prepared import _fingerprint
 from trader.store.repos.paper import _NativeEconomicCommit
-from trader.store.repos.paper_protection import PaperProtectionOrigin
+from trader.store.repos.paper_protection import (
+    PaperProtectionOrigin,
+    ProtectionCheckpointDeliveryData,
+)
 from trader.store.repos.paper_risk import PaperRiskPublication
 from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service import paper_protection_records as records_module
@@ -43,9 +48,10 @@ from trader.sys.service.paper_plans import (
     _original,
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.risk_intent import RiskBook
+from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_write_binding import WriteOperation
@@ -119,6 +125,7 @@ class _ProtectionStage:
     revoked: bool = False
     reads: int = 0
     outcome: _ProtectionOutcome | None = None
+    delivery: ProtectionCheckpointDeliveryData | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -129,6 +136,7 @@ class _Checkpoint:
     payload_bytes: bytes
     root: object
     machine: object
+    delivery: ProtectionCheckpointDeliveryData | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -147,6 +155,7 @@ _OUTCOMES: weakref.WeakKeyDictionary[_ProtectionOutcome, tuple[object, ...]] = (
 )
 _ORIGINS: dict[int, tuple[PaperProtectionOrigin, _ProtectionBinding, asyncio.Task[object]]] = {}
 _STAGES: dict[int, tuple[object, ...]] = {}
+_MARKET_ORIGIN_ARITY = 2
 
 
 _BINDINGS: weakref.WeakKeyDictionary[
@@ -249,11 +258,40 @@ def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
     if type(stage) is not _ProtectionStage:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_REQUIRED")
     fixed = _STAGES.get(id(stage))
-    if fixed is None or any(
+    if (
+        fixed is None
+        or stage.delivery is not fixed[6]
+        or (
+            stage.delivery is not None
+            and type(stage.delivery) is not ProtectionCheckpointDeliveryData
+        )
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_STAGE_DELIVERY_CHANGED")
+    if any(
         before is not current
         for before, current in zip(
             fixed,
-            (stage, stage.binding, stage.caller, stage.origin, stage.deadline_ns, stage.desk),
+            (
+                stage,
+                stage.binding,
+                stage.caller,
+                stage.origin,
+                stage.deadline_ns,
+                stage.desk,
+                stage.delivery,
+                *(
+                    ()
+                    if stage.delivery is None
+                    else (
+                        stage.delivery.delivery,
+                        stage.delivery.scope,
+                        stage.delivery.saved,
+                        stage.delivery.event_ordinal,
+                        stage.delivery.received_event_json,
+                        stage.delivery.deadline_ns,
+                    )
+                ),
+            ),
             strict=True,
         )
     ):
@@ -877,7 +915,7 @@ async def begin_stage(
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OBSERVED_ORIGIN_REQUIRED")
     stage = _ProtectionStage(binding, caller, origin, deadline_ns, None, desk)
-    _STAGES[id(stage)] = stage, binding, caller, origin, deadline_ns, desk
+    _STAGES[id(stage)] = stage, binding, caller, origin, deadline_ns, desk, None
     binding.stages[caller] = stage
     del _ORIGINS[id(origin)]
     paper = source_module._paper(source_module._CHECK_SOURCE(binding.source).bound[0])
@@ -989,6 +1027,208 @@ def checkpoint_read_deadline(
 ) -> int:
     require_protection_checkpoint(source, captured, writer)
     return cast("_Checkpoint", captured).stage.deadline_ns
+
+
+def checkpoint_delivery(
+    source: NativePaperFinancialSource, captured: object, writer: WriterConnection
+) -> ProtectionCheckpointDeliveryData | None:
+    """Original terminal issuance only; intermediate checkpoints never consume delivery."""
+    require_protection_checkpoint(source, captured, writer)
+    if type(captured) is not _Checkpoint:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CHECKPOINT_CAPTURE_REQUIRED")
+    data = captured.delivery
+    if data is not None and (
+        type(data) is not ProtectionCheckpointDeliveryData
+        or captured.stage.delivery is not data
+        or data.deadline_ns != captured.stage.deadline_ns
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_TERMINAL_DELIVERY_REQUIRED")
+    return data
+
+
+async def _market_origin(
+    binding: _ProtectionBinding, captured: object
+) -> tuple[PaperProtectionOrigin, ProtectionCheckpointDeliveryData]:
+    """The existing retained read lifetime, with a genuine reception-owned deadline."""
+    _originals()
+    source = binding.source
+    origin, runtime_binding = source_module._economic_bound(source)
+    owner = records_module._owned(binding.records)
+    caller = asyncio.current_task()
+    pending = _PENDING.setdefault(source, {})
+    if (
+        caller is None
+        or pending
+        or runtime_binding.operating_pending
+        or runtime_binding.operating_cuts
+        or binding.stages
+        or binding.closing
+        or caller in binding.revoked
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_EXCLUSIVE_ORIGINAL_READ_REQUIRED")
+    paper = source_module._paper(runtime_binding)
+    method = source_module._economic_store_method(paper, "_read_native_protection_delivery")
+    root, machine = owner.repository._capture_root(), owner.repository.machine_snapshot()
+    pending[caller] = binding, root, machine, captured
+    try:
+        async with owner.repository.admission(RiskBook.PAPER):
+            result = await paper.owner.run(lambda writer: method(paper, writer, captured))
+        if (
+            type(result) is not tuple
+            or len(result) != _MARKET_ORIGIN_ARITY
+            or type(result[0]) is not PaperProtectionOrigin
+            or type(result[1]) is not ProtectionCheckpointDeliveryData
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_MARKET_DELIVERY_REQUIRED")
+        observed, data = result
+        if (
+            owner.repository._capture_root() is not root
+            or owner.repository.machine_snapshot() is not machine
+            or observed.current_publication_id != machine.publication_id
+            or data.delivery is not captured
+            or data.scope != binding.economic.venue.scope
+            or origin.clock.monotonic_ns() >= data.deadline_ns
+            or caller in binding.revoked
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_MARKET_RETURN_CHANGED")
+        _ORIGINS[id(observed)] = observed, binding, caller
+        return observed, data
+    finally:
+        await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+        del pending[caller]
+
+
+async def begin_market_stage(
+    binding: _ProtectionBinding,
+    captured: object,
+    desk: ProtectionDesk,
+    *,
+    verify_deadline_ms: int,
+) -> tuple[_ProtectionStage, AlgoEvent | OrderEvent, tuple[VenueFill, ...]]:
+    """Adopt the actual retained MARKET delivery through original Store/Source checks."""
+    observed, data = await _market_origin(binding, captured)
+    stage = await begin_stage(
+        binding,
+        observed,
+        desk,
+        deadline_ns=data.deadline_ns,
+        verify_deadline_ms=verify_deadline_ms,
+    )
+    stage.delivery = data
+    _STAGES[id(stage)] = (
+        stage,
+        binding,
+        stage.caller,
+        observed,
+        stage.deadline_ns,
+        desk,
+        data,
+        data.delivery,
+        data.scope,
+        data.saved,
+        data.event_ordinal,
+        data.received_event_json,
+        data.deadline_ns,
+    )
+    _stage_current(stage)
+    event: AlgoEvent | OrderEvent = TypeAdapter(AlgoEvent | OrderEvent).validate_json(
+        data.received_event_json, strict=True
+    )
+    if event.stamp.scope != data.scope:
+        raise InvalidCommit("PAPER_PROTECTION_DELIVERY_EVENT_SCOPE_CHANGED")
+    return stage, event, _market_stage_fills(stage, data, event)
+
+
+def _market_stage_fills(
+    stage: _ProtectionStage,
+    data: ProtectionCheckpointDeliveryData,
+    event: AlgoEvent | OrderEvent,
+) -> tuple[VenueFill, ...]:
+    """The original Saved contains the complete native fill ledger, not only deltas."""
+    identity: str | None
+    if type(event) is OrderEvent:
+        identity = event.order_id
+    elif type(event) is AlgoEvent:
+        identity = event.child_order_id
+    else:
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_DELIVERY_EVENT_REQUIRED")
+    if identity is None:
+        return ()
+    fills: list[VenueFill] = []
+    for row in data.saved.transition.fills:
+        _stage_current(stage)
+        fill = row.fill
+        if fill.order_id != identity:
+            continue
+        if (
+            fill.scope != data.scope
+            or fill.key != stage.origin.dispatch.instrument
+            or fill.ownership is not Ownership.OWN
+        ):
+            raise InvalidCommit("PAPER_PROTECTION_ACTUAL_OWN_DELIVERY_FILL_REQUIRED")
+        fills.append(fill)
+    _stage_current(stage)
+    return tuple(fills)
+
+
+async def finish_market_stage(stage: _ProtectionStage, captured: object) -> None:
+    """Persist terminal delivery only after the original service's Desk handler returns."""
+    from hashlib import sha256  # noqa: PLC0415 -- Canonical DATA only.
+
+    _stage_current(stage)
+    data = stage.delivery
+    if data is None or data.delivery is not captured or stage.caller is not asyncio.current_task():
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_FINISHED_MARKET_STAGE_REQUIRED")
+    owner = records_module._owned(stage.binding.records)
+    source = stage.binding.source
+    paper = source_module._paper(source_module._CHECK_SOURCE(source).bound[0])
+    source_, check = records_module._source_method(owner, "check_protection_delivery")
+    if source_ is not source:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_SOURCE_REQUIRED")
+    # This original method owns its read budget. It is outside checkpoint FULL,
+    # and the Store completion repeats it in its own sequential budget before ACK.
+    await paper.owner.run(lambda writer: check(source, captured, writer))
+    _stage_current(stage)
+    cover = stage.desk.cover(stage.origin.trade_id)
+    if stage.cover is None:
+        stage.cover = cover
+    image = records_module.cover_bytes(cover)
+    read = source_module._economic_store_method(paper, "_read_native_protection_checkpoint")
+    previous = await paper.owner.run(
+        lambda writer: read(paper, writer, stage.origin, deadline_ns=stage.deadline_ns)
+    )
+    current = owner.repository.machine_snapshot()
+    payload = {
+        "format": "trader.native-paper-protection-checkpoint.v1",
+        "primary_publication_id": stage.origin.publication_id,
+        "event_ordinal": stage.origin.event_ordinal,
+        "source_publication_id": current.publication_id,
+        "trade_id": stage.origin.trade_id,
+        "boot_id": stage.origin.original_boot_id,
+        "cover_json": image.decode("ascii"),
+        "cover_sha256": sha256(image).hexdigest(),
+        "previous_cover_sha256": None if previous is None else previous[0],
+    }
+    capture = _Checkpoint(
+        stage,
+        image,
+        payload,
+        canonical_bytes(payload),
+        owner.repository._capture_root(),
+        current,
+        data,
+    )
+    _CHECKPOINTS[capture] = tuple(
+        getattr(capture, name) for name in _Checkpoint.__dataclass_fields__
+    )
+    method = source_module._economic_store_method(paper, "_publish_native_protection_checkpoint")
+    try:
+        result = await paper.owner.run(lambda writer: method(paper, writer, capture))
+        if result != payload["cover_sha256"]:
+            raise InvalidCommit("PAPER_PROTECTION_ACTUAL_CHECKPOINT_RETURN_REQUIRED")
+    finally:
+        await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+        _CHECKPOINTS.pop(capture, None)
 
 
 def prepare_request(stage: _ProtectionStage, request: object) -> None:
@@ -1410,7 +1650,15 @@ def _originals() -> None:
 _STAGE_SURFACE = _surface(_ProtectionStage)
 _READS_SURFACE = _surface(ProtectionReads)
 _SURFACES = tuple(
-    (kind, _surface(kind))
+    (
+        kind,
+        _surface(
+            kind,
+            ("__pydantic_core_schema__", "__pydantic_validator__", "__pydantic_serializer__")
+            if kind in (AlgoEvent, OrderEvent)
+            else (),
+        ),
+    )
     for kind in (
         _ProtectionPlanOwners,
         _ProtectionBinding,
@@ -1418,6 +1666,11 @@ _SURFACES = tuple(
         _Checkpoint,
         _ProtectionOutcome,
         ProtectionReads,
+        ProtectionCheckpointDeliveryData,
+        TypeAdapter,
+        AlgoEvent,
+        OrderEvent,
+        Ownership,
     )
 )
 _FUNCTIONS = tuple(

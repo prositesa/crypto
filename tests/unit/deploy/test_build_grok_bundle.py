@@ -17,6 +17,7 @@ import json
 import tarfile
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
+from types import CodeType
 from typing import Literal
 
 import pytest
@@ -78,6 +79,25 @@ NPM_KEYS = frozenset(
         "install_plan",
     }
 )
+# One forged measurement per field only a decoded binary could fill. JSON values, so a build
+# whose guard is missing serialises them into a written bundle instead of failing elsewhere.
+FORGED_MEASUREMENTS: dict[str, object] = {
+    "tree_inventory": [{"path": "bin/grok", "sha256": "b" * 64}],
+    "tree_sha256": "b" * 64,
+    "candidate_installed_tree_inventory": [{"path": "bin/grok", "sha256": "b" * 64}],
+    "candidate_installed_tree_sha256": "b" * 64,
+    "decoded_binary_bytes": 1,
+    "decoded_binary_sha256": "b" * 64,
+    "decoded_elf_header": "7f454c46",
+}
+# The two unmeasured fields build_bundle copies from the manifest into its report.
+REPORT_COPIED_FIELDS = frozenset({"tree_sha256", "candidate_installed_tree_sha256"})
+# Captured at import (lesson 38): the two call sites of the one checker are told apart by the
+# code objects on the refusal's traceback, from build_bundle down to the raising guard.
+ORIGINAL_MANIFEST = builder._manifest
+BUILD_CODE = builder.build_bundle.__code__
+MANIFEST_CODE = builder._manifest.__code__
+GUARD_CODE = builder.require_unmeasured_nulls.__code__
 
 
 def _sha256(data: bytes) -> str:
@@ -252,6 +272,20 @@ def _refused(reason: str, wrapper: Path, platform: Path, output: Path) -> None:
         builder.build_bundle(wrapper, platform, output)
     assert str(caught.value) == reason
     assert not output.exists()
+
+
+def _refusal_path(reason: str, wrapper: Path, platform: Path, output: Path) -> list[CodeType]:
+    """Refuse one build like ``_refused``; return the code objects from build_bundle down."""
+    with pytest.raises(builder.QualificationError) as caught:
+        builder.build_bundle(wrapper, platform, output)
+    assert str(caught.value) == reason
+    assert not output.exists()
+    codes: list[CodeType] = []
+    trace = caught.value.__traceback__
+    while trace is not None:
+        codes.append(trace.tb_frame.f_code)
+        trace = trace.tb_next
+    return codes[codes.index(BUILD_CODE) :]
 
 
 def _replace_pin(monkeypatch: pytest.MonkeyPatch, role: str, **changes: object) -> None:
@@ -529,14 +563,44 @@ def test_no_tree_digest_is_reported_while_the_binary_is_unmeasured(
         assert str(caught.value) == "DECODED_BINARY_STATE"
 
 
+@pytest.mark.parametrize("name", builder.UNMEASURED_FIELDS)
 def test_build_refuses_a_digest_that_reaches_the_manifest(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
 ) -> None:
-    # Mutant: removing the guard call from the manifest path writes a bundle, turning this RED.
+    # Mutant: deleting require_unmeasured_nulls(record) at the end of _manifest turns every
+    # row RED. The five fields the report does not copy then reach a written bundle with no
+    # refusal. tree_sha256 and candidate_installed_tree_sha256 are copied into the report and
+    # its own guard still refuses them (lesson 46), so on those two rows only the asserted
+    # path through _manifest turns RED: the refusal then comes from build_bundle directly.
     wrapper, platform = _inputs(tmp_path, monkeypatch)
-    forged = {**dict.fromkeys(builder.UNMEASURED_FIELDS), "tree_sha256": "b" * 64}
+    forged = {**dict.fromkeys(builder.UNMEASURED_FIELDS), name: FORGED_MEASUREMENTS[name]}
     monkeypatch.setattr(builder, "_unmeasured_fields", lambda: dict(forged))
-    _refused("DIGEST_WITHOUT_MEASUREMENT", wrapper, platform, tmp_path / "out.tar.gz")
+    path = _refusal_path("DIGEST_WITHOUT_MEASUREMENT", wrapper, platform, tmp_path / "out.tar.gz")
+    assert path == [BUILD_CODE, MANIFEST_CODE, GUARD_CODE]
+
+
+@pytest.mark.parametrize("name", sorted(REPORT_COPIED_FIELDS))
+def test_build_refuses_a_digest_that_reaches_the_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    # Mutant: deleting require_unmeasured_nulls(report) in build_bundle writes the bundle with
+    # the forged digest, turning this RED. The manifest is forged only after its own guard ran
+    # on the genuine record, so the report guard is the one left before the output.
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    healthy = builder.build_bundle(wrapper, platform, tmp_path / "healthy.tar.gz")
+    copied = {field for field in builder.UNMEASURED_FIELDS if field in healthy}
+    assert copied == REPORT_COPIED_FIELDS
+
+    def forged_manifest(
+        wrapper_qualified: builder._Qualified, platform_qualified: builder._Qualified
+    ) -> dict[str, object]:
+        record = ORIGINAL_MANIFEST(wrapper_qualified, platform_qualified)
+        record[name] = FORGED_MEASUREMENTS[name]
+        return record
+
+    monkeypatch.setattr(builder, "_manifest", forged_manifest)
+    path = _refusal_path("DIGEST_WITHOUT_MEASUREMENT", wrapper, platform, tmp_path / "out.tar.gz")
+    assert path == [BUILD_CODE, GUARD_CODE]
 
 
 # --- SRI, size and SHA256 pins -------------------------------------------------------------

@@ -10,9 +10,16 @@ Fail closed: a missing input (None) never passes a floor or a robustness check, 
 unpaired episode slots are refused outright, and the UNKNOWN regime never counts as a bucket.
 The e-LOND budget is only READ (level and threshold of the next test); it is never advanced.
 Round 2 adds the S2 PAPER verdict, the change-point exception of the long/recent check, the
-plateau at a grid bound and the doubled n_eff floor of an ESTIMATE-carried LOOSEN. Round 5 makes
-a PaperVerdict carry every refusal its own numbers decide without the policy (freshness,
-protection incidents, unmeasured inputs and the sign of mean_d), one named guard per refusal.
+plateau at a grid bound and the doubled n_eff floor of an ESTIMATE-carried LOOSEN. Round 5 gives
+a PaperVerdict seven named policy-free guards: the window order, DATA_NOT_FRESH against the S1
+window end, PROTECTION_INCIDENT against the incident count, the unmeasured n_eff, slippage and
+frequency ratios, and the sign of mean_d. Not guarded yet (next-round work): the count
+implications (every s2_min_* is at least 1, so n == 0 refuses TRADES_BELOW_FLOOR, days == 0
+DAYS_BELOW_FLOOR and n_eff < 1 N_EFF_BELOW_FLOOR) and the n/days/mean_d cross-field check.
+Round 6 binds every S1 and S2 verdict to its pre-registration hash and variant (the S2 producer
+refuses an S1 verdict of another registration or variant) and reads the e-LOND discovery from
+one threshold source, ``elond_log_threshold``: the comparison ELondBudget.advance makes. The
+hash is only named here; Core still binds it to the trial ledger's actual registration.
 """
 
 from collections.abc import Sequence
@@ -248,10 +255,16 @@ class StudyVerdict(LabModel):
 
     cs_lower/cs_upper are the confidence sequence of the clipped paired difference d in R;
     a running intersection may be empty and is reported as measured. n_eff is the effective
-    sample of d; own_n_eff that of the variant's own unclipped net R, which own_lcb90 uses."""
+    sample of d; own_n_eff that of the variant's own unclipped net R, which own_lcb90 uses.
+    ``prereg_hash`` and ``variant_ref`` name the pre-registration and the registered variant
+    the study measured (the caller's inputs, never derived here; Core binds the hash to the
+    trial ledger). ``log_threshold`` is ``elond_log_threshold`` of the budget and ``discovered``
+    is log_e >= log_threshold, exactly the test ELondBudget.advance passes."""
 
     stage: Literal["S1"]
     policy_hash: Sha256Hex
+    prereg_hash: Sha256Hex
+    variant_ref: Ref
     passed: StrictBool
     refusals: tuple[GateRefusal, ...]
     discovered: StrictBool
@@ -600,6 +613,22 @@ def _known_regimes(rows: tuple[_Row, ...], minimum: int) -> int:
     return sum(1 for count in counts.values() if count >= minimum)
 
 
+def elond_log_threshold(budget: ELondBudget) -> Decimal:
+    """quantize(ln(next_threshold)): the one e-LOND discovery threshold (PLAN 5.5 E >= 1/alpha_j).
+
+    ELondBudget.advance passes a test exactly when quantize(log E) is at least this value, so
+    the S1 verdict (``log_threshold``, ``discovered``) and learn_admission read the very test
+    the budget's own advance applies. ln(1/alpha_j) of the floored level alpha_j is a different
+    number for most j >= 2 (40 quanta above it at j = 2: 1/0.016666666666 against exactly 60)
+    and is never the discovery threshold; alpha_j still sets the e-process and its confidence
+    sequence."""
+    threshold = budget.next_threshold
+    if threshold is None:
+        raise ValueError("the e-LOND budget has no testable level left")
+    with localcontext(LEARN_CTX):
+        return quantize(threshold.ln())
+
+
 def evaluate_study(
     episodes: Sequence[PairedEpisode],
     *,
@@ -607,14 +636,18 @@ def evaluate_study(
     budget: ELondBudget,
     overlap_lags: int | None,
     evidence: LoosenEvidence,
+    prereg_hash: str,
+    variant_ref: str,
 ) -> StudyVerdict:
     """S1 SHADOW verdict of one pre-registered variant against its champion (PLAN 5.5).
 
     ``budget`` is the lineage's e-LOND state at registration: its next level alpha_j is the
-    level this study is tested at. ``overlap_lags`` is the measured episode overlap for the
-    Newey-West correction; None leaves the effective sample unknown, which fails its floor.
-    ``evidence`` holds the measured cell facts; an ESTIMATE share above one half, or an
-    unknown one (None), doubles the n_eff floor (PLAN 5.6)."""
+    level this study is tested at, and ``elond_log_threshold`` of it the discovery threshold.
+    ``overlap_lags`` is the measured episode overlap for the Newey-West correction; None leaves
+    the effective sample unknown, which fails its floor. ``evidence`` holds the measured cell
+    facts; an ESTIMATE share above one half, or an unknown one (None), doubles the n_eff floor
+    (PLAN 5.6). ``prereg_hash`` and ``variant_ref`` are the registration and the registered
+    variant this study measured; the verdict carries them (required, no default)."""
     checked = GatePolicy.model_validate(policy)
     cell = LoosenEvidence.model_validate(evidence)
     share = cell.estimate_share
@@ -631,7 +664,9 @@ def evaluate_study(
     process = EbEProcess(alpha=alpha_j, lambda_cap=checked.lambda_cap)
     for row in rows:
         process = process.update(row.x)
-    discovered = process.crossed(alpha=alpha_j)
+    log_e = quantize(process.log_e)
+    log_threshold = elond_log_threshold(budget)
+    discovered = log_e >= log_threshold
     effective = _effective(tuple(row.d for row in rows), rows, overlap_lags)
     own_effective = _effective(tuple(row.own for row in rows), rows, overlap_lags)
     own_lcb = _own_lcb(rows, own_effective)
@@ -660,18 +695,19 @@ def evaluate_study(
     sequence = process.confidence_sequence
     with localcontext(LEARN_CTX):
         clip = checked.clip_r
-        log_threshold = quantize((1 / alpha_j).ln())
         cs_lower = quantize(sequence.lower * 2 * clip - clip)
         cs_upper = quantize(sequence.upper * 2 * clip - clip)
     return StudyVerdict(
         stage="S1",
         policy_hash=checked.policy_hash,
+        prereg_hash=prereg_hash,
+        variant_ref=variant_ref,
         passed=not refusals,
         refusals=refusals,
         discovered=discovered,
         n=len(rows),
         n_eff=effective,
-        log_e=quantize(process.log_e),
+        log_e=log_e,
         log_threshold=log_threshold,
         e_value=process.e_value(),
         threshold=budget.next_threshold,
@@ -714,16 +750,23 @@ class PaperVerdict(LabModel):
 
     cs_lower/cs_upper are the confidence sequence of the clipped paired difference d in R at
     the one-sided level s2_cs_alpha per side. A ratio is None when its input was not measured,
-    which refuses its floor.
+    which refuses its floor. ``prereg_hash`` and ``variant_ref`` are the S1 verdict's own
+    registration and variant (evaluate_paper_stage refuses an S1 verdict of another one); Core
+    binds the hash to the trial ledger.
 
-    Every refusal the verdict's own numbers decide without the policy is checked by its own
-    named guard below, so a hand-built verdict cannot pass beside numbers that refuse it: stale
-    data, a protection incident, an unmeasured n_eff, slippage or frequency, and the sign of
-    mean_d. The floors that need the policy (trades, n_eff, days, cs_lower, slippage, frequency
-    band, excluded share) stay the producer's; Core re-derives them from the bound policy."""
+    Seven named guards below check what the verdict's own numbers decide without the policy, so
+    a hand-built verdict cannot pass beside them: the window order, stale data, a protection
+    incident, an unmeasured n_eff, slippage or frequency, and the sign of mean_d. Not guarded
+    yet (next-round work): the count implications (every s2_min_* is at least 1, so n == 0
+    refuses TRADES_BELOW_FLOOR, days == 0 DAYS_BELOW_FLOOR and n_eff < 1 N_EFF_BELOW_FLOOR) and
+    the n/days/mean_d cross-field check. The floors that need the policy (trades, n_eff, days,
+    cs_lower, slippage, frequency band, excluded share) stay the producer's; Core re-derives
+    them from the bound policy."""
 
     stage: Literal["S2"]
     policy_hash: Sha256Hex
+    prereg_hash: Sha256Hex
+    variant_ref: Ref
     passed: StrictBool
     refusals: tuple[PaperRefusal, ...]
     n: NonNegativeCount
@@ -843,7 +886,20 @@ def _predicted(value: Decimal | None) -> Decimal | None:
     return predicted
 
 
-def evaluate_paper_stage(
+def _s1_same_registration(prior: StudyVerdict, prereg_hash: str) -> None:
+    """S2 follows the S1 verdict of its own pre-registration (named so a mutant can delete it)."""
+    if prior.prereg_hash != prereg_hash:
+        raise ValueError("the S1 verdict belongs to another pre-registration")
+
+
+def _s1_same_variant(prior: StudyVerdict, variant_ref: str) -> None:
+    """S2 follows the S1 verdict of its own variant: a passed S1 of variant A never carries the
+    paper trades of variant B (named so a mutant can delete it)."""
+    if prior.variant_ref != variant_ref:
+        raise ValueError("the S1 verdict measured another variant")
+
+
+def evaluate_paper_stage(  # noqa: PLR0913 - every fact, policy and identity input is explicit
     episodes: Sequence[PairedEpisode],
     *,
     policy: GatePolicy,
@@ -852,20 +908,26 @@ def evaluate_paper_stage(
     slippage: SlippageEvidence | None,
     predicted_trades_per_day: Decimal | None,
     protection_incidents: int | None,
+    prereg_hash: str,
+    variant_ref: str,
 ) -> PaperVerdict:
     """S2 PAPER verdict (PLAN 5.5 stage table) of the variant's paired paper trades.
 
     ``episodes`` are the paired paper trades (one slot per trade, both versions on the same
     fill model); their frequency is every slot, excluded ones too, over the UTC days the window
-    spans. ``s1`` is the variant's S1 verdict under the same policy: S2 never passes without a
-    passed S1 (no stage skip) and uses only trades after its window. ``slippage`` is the
-    measured paper slippage beside the model's, ``predicted_trades_per_day`` the S1 frequency
-    prediction and ``protection_incidents`` the count of protection incidents in the window.
-    A missing input (None) refuses its floor; it is never read as a pass."""
+    spans. ``s1`` is the variant's S1 verdict under the same policy, registration and variant:
+    S2 never passes without a passed S1 (no stage skip) and uses only trades after its window.
+    ``slippage`` is the measured paper slippage beside the model's, ``predicted_trades_per_day``
+    the S1 frequency prediction and ``protection_incidents`` the count of protection incidents
+    in the window. ``prereg_hash`` and ``variant_ref`` are the registration and the variant the
+    paper trades belong to (required, no default); an S1 verdict of another one is refused. A
+    missing input (None) refuses its floor; it is never read as a pass."""
     checked = GatePolicy.model_validate(policy)
     prior = StudyVerdict.model_validate(s1)
     if prior.policy_hash != checked.policy_hash:
         raise ValueError("the S1 verdict was made under another policy")
+    _s1_same_registration(prior, prereg_hash)
+    _s1_same_variant(prior, variant_ref)
     incidents = _incidents(protection_incidents)
     predicted = _predicted(predicted_trades_per_day)
     evidence = None if slippage is None else SlippageEvidence.model_validate(slippage)
@@ -912,6 +974,8 @@ def evaluate_paper_stage(
     return PaperVerdict(
         stage="S2",
         policy_hash=checked.policy_hash,
+        prereg_hash=prereg_hash,
+        variant_ref=variant_ref,
         passed=not refusals,
         refusals=refusals,
         n=len(rows),

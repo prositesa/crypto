@@ -3,8 +3,17 @@
 Every expected number is computed here with fractions.Fraction or an own Decimal context
 (PLAN section 8: oracles never use the product helpers). Each control runs the subject on a
 concrete input and has a neighbouring input, or a named mutant, that turns it RED.
+
+Round 6: every S1 and S2 verdict names its pre-registration hash and variant, and the S2
+producer refuses an S1 verdict of another one; the S1 discovery reads the e-LOND threshold
+ELondBudget.advance reads, quantize(ln(next_threshold)), checked at j = 1..5. The j where the
+round-5 threshold ln(1/alpha_j) differs (j = 2: 4.094344562262 against ln 60 = 4.094344562222)
+was derived from LEARN_CTX (prec 34, half even) and OUTPUT_QUANTUM (1e-12) by an arithmetic aid
+that imports no product code. These tests are UNRUN-PENDING-LINUX (lesson 82).
 """
 
+import ast
+import inspect
 from collections.abc import Callable, Sequence
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from fractions import Fraction
@@ -48,6 +57,15 @@ D = Decimal
 F = Fraction
 ORACLE_CTX: Final = Context(prec=60, rounding=ROUND_HALF_EVEN)
 TOLERANCE: Final = D("1e-9")
+QUANTUM: Final = D("1e-12")
+"""learn_stats.OUTPUT_QUANTUM as the source writes it; the oracles quantize half even to it."""
+QUANTUM_FRACTION: Final = F(1, 10**12)
+PREREG_HASH: Final = "9a" * 32
+"""The pre-registration every S1 and S2 verdict of these tests names (DATA, never derived)."""
+VARIANT: Final = "rv_" + "1" * 26
+"""The registered variant those verdicts measured (the new rule version test_learn_admission's
+candidates create)."""
+OTHER_VARIANT: Final = "rv_" + "2" * 26
 SYMBOLS: Final = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT", "DOGEUSDT")
 UP: Final = RegimeBucket.UP_NORMAL
 RANGE: Final = RegimeBucket.RANGE_NORMAL
@@ -148,7 +166,7 @@ def study(
     ]
 
 
-def verdict(
+def verdict(  # noqa: PLR0913 - every evaluate_study input stays an explicit keyword
     episodes: Sequence[PairedEpisode],
     *,
     gate: GatePolicy | None = None,
@@ -157,6 +175,8 @@ def verdict(
     centres: Sequence[Decimal | None] | None = CENTRES,
     long_mean: Decimal | None = LONG_MEAN,
     recent_mean: Decimal | None = RECENT_MEAN,
+    prereg_hash: str = PREREG_HASH,
+    variant_ref: str = VARIANT,
     **cell: Any,
 ) -> StudyVerdict:
     """``cell`` may set grid_point, change_point or estimate_share of the LoosenEvidence."""
@@ -174,6 +194,8 @@ def verdict(
         budget=budget or ELondBudget(alpha=D("0.10")),
         overlap_lags=overlap_lags,
         evidence=LoosenEvidence(**evidence),
+        prereg_hash=prereg_hash,
+        variant_ref=variant_ref,
     )
 
 
@@ -234,6 +256,31 @@ def oracle_own_lcb(own: Sequence[Fraction], effective: Fraction) -> Decimal:
 def decimal_of(value: Fraction) -> Decimal:
     with localcontext(ORACLE_CTX):
         return D(value.numerator) / D(value.denominator)
+
+
+def oracle_threshold(j: int) -> Fraction:
+    """PLAN 5.5 e-LOND with no earlier discovery: 1/alpha_j = j (j + 1)/alpha at alpha 0.10,
+    rounded UP to the quantum (an e-LOND threshold never undershoots its exact level)."""
+    scaled = F(j * (j + 1)) / F(1, 10) / QUANTUM_FRACTION
+    return F(-(-scaled.numerator // scaled.denominator)) * QUANTUM_FRACTION
+
+
+def oracle_floored_level(j: int) -> Fraction:
+    """alpha_j = alpha/(j (j + 1)) rounded DOWN to the quantum (never overspends alpha)."""
+    scaled = F(1, 10) / (j * (j + 1)) / QUANTUM_FRACTION
+    return F(scaled.numerator // scaled.denominator) * QUANTUM_FRACTION
+
+
+def oracle_log(value: Fraction) -> Decimal:
+    """ln(value) at 60 digits, rounded half even to the quantum."""
+    with localcontext(ORACLE_CTX):
+        return (D(value.numerator) / D(value.denominator)).ln().quantize(QUANTUM)
+
+
+LN_60: Final = D("4.094344562222")
+"""oracle_log(60): the e-LOND discovery threshold at j = 2 (next_threshold exactly 60)."""
+LN_INVERSE_FLOORED_LEVEL_2: Final = D("4.094344562262")
+"""oracle_log(1/alpha_2) with alpha_2 = 0.016666666666: the round-5 threshold, 40 quanta up."""
 
 
 # --- GatePolicy ---------------------------------------------------------------------------------
@@ -635,6 +682,7 @@ def test_strong_positive_stream_passes_s1_at_the_first_e_lond_level() -> None:
     assert got.excluded_counts == ()
     assert (got.window_start_ns, got.window_end_ns) == (0, 4 * DAY_NS + 119)
     assert got.policy_hash == "ab" * 32
+    assert (got.prereg_hash, got.variant_ref) == (PREREG_HASH, VARIANT)
     # The true mean difference (+0.75R) lies inside the confidence sequence, which excludes 0.
     assert D(0) < got.cs_lower <= D("0.75") <= got.cs_upper
     assert got.robustness.all_pass is True
@@ -1017,6 +1065,69 @@ def test_budget_must_be_the_policy_fdr_budget_and_is_only_read() -> None:
         verdict(study(), budget=ELondBudget(alpha=D("0.10"), tests=10**7))
 
 
+# --- round 6: one e-LOND threshold source (review r2c [3]) --------------------------------------
+
+
+def threshold_mismatches(j: int) -> list[str]:
+    """The S1 verdicts at e-LOND test j against the budget's own advance.
+
+    The healthy study (log E about 9.99) is a discovery at every j <= 5 (ln 300 = 5.70); the
+    small edge (d = +0.05R: each of 120 updates adds at most 0.75 x 0.05/6, so log E <= 0.75)
+    is a discovery at none. Each verdict's log_threshold must be the oracle's
+    ln(next_threshold) and its ``discovered`` the result ELondBudget.advance gives."""
+    budget = ELondBudget(alpha=D("0.10"), tests=j - 1)
+    expected = oracle_log(oracle_threshold(j))
+    found: list[str] = []
+    for name, episodes, discovered in (
+        ("healthy", study(), True),
+        ("small-edge", study(d=lambda _: D("0.05")), False),
+    ):
+        got = verdict(episodes, budget=budget)
+        _, advanced = budget.advance(log_e_value=got.log_e)
+        if got.log_threshold != expected:
+            found.append(f"{name}: log_threshold")
+        if (got.discovered, advanced) != (discovered, discovered):
+            found.append(f"{name}: discovered")
+    return found
+
+
+@pytest.mark.parametrize("j", range(1, 6))
+def test_s1_discovery_is_the_test_the_e_lond_advance_applies(j: int) -> None:
+    budget = ELondBudget(alpha=D("0.10"), tests=j - 1)
+    assert budget.next_threshold == decimal_of(oracle_threshold(j))
+    assert budget.next_level == decimal_of(oracle_floored_level(j))
+    assert gate_module.elond_log_threshold(budget) == oracle_log(oracle_threshold(j))
+    assert threshold_mismatches(j) == []
+
+
+def floored_level_log_threshold(budget: ELondBudget) -> Decimal:
+    """Mutant (the round-5 producer): ln(1/alpha_j) of the floored level alpha_j."""
+    with localcontext(ORACLE_CTX):
+        return (1 / budget.next_level).ln().quantize(QUANTUM)
+
+
+def test_restoring_the_floored_level_threshold_turns_the_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """At j = 2 the floored alpha_2 = 0.016666666666 gives 1/alpha_2 = 60.0000000024 while the
+    threshold is exactly 60: the two quantized logs lie 40 quanta apart. At j = 1 (0.05 and 20,
+    both exact) they agree, so the mutant is RED only where the source differs."""
+    assert oracle_floored_level(2) == F(16666666666, 10**12)
+    assert oracle_threshold(2) == 60
+    assert (oracle_log(F(60)), oracle_log(1 / oracle_floored_level(2))) == (
+        LN_60,
+        LN_INVERSE_FLOORED_LEVEL_2,
+    )
+    assert oracle_log(F(20)) == oracle_log(1 / oracle_floored_level(1))
+    assert threshold_mismatches(2) == []
+    monkeypatch.setattr(gate_module, "elond_log_threshold", floored_level_log_threshold)
+    assert threshold_mismatches(1) == []
+    assert threshold_mismatches(2) == ["healthy: log_threshold", "small-edge: log_threshold"]
+    assert verdict(study(), budget=ELondBudget(alpha=D("0.10"), tests=1)).log_threshold == (
+        LN_INVERSE_FLOORED_LEVEL_2
+    )
+
+
 def test_the_caller_policy_decides_the_clip_and_the_lambda_cap() -> None:
     episodes = study(d=lambda i: PERIOD_D[i // 30] * 4)  # +6R, +4R, -2R, +4R before clipping
     clipped = verdict(episodes)
@@ -1296,7 +1407,7 @@ def paper(
     ]
 
 
-def paper_verdict(
+def paper_verdict(  # noqa: PLR0913 - every evaluate_paper_stage input stays an explicit keyword
     episodes: Sequence[PairedEpisode],
     *,
     gate: GatePolicy | None = None,
@@ -1305,6 +1416,8 @@ def paper_verdict(
     slippage: SlippageEvidence | None = GOOD_SLIP,
     predicted: Decimal | None = PREDICTED,
     incidents: int | None = 0,
+    prereg_hash: str = PREREG_HASH,
+    variant_ref: str = VARIANT,
 ) -> PaperVerdict:
     return evaluate_paper_stage(
         episodes,
@@ -1314,6 +1427,8 @@ def paper_verdict(
         slippage=slippage,
         predicted_trades_per_day=predicted,
         protection_incidents=incidents,
+        prereg_hash=prereg_hash,
+        variant_ref=variant_ref,
     )
 
 
@@ -1368,6 +1483,7 @@ def test_healthy_paper_window_passes_s2_with_its_measured_numbers() -> None:
     assert got.s1_window_end_ns == 4 * DAY_NS + 119
     assert (got.window_start_ns, got.window_end_ns) == (10 * DAY_NS, 11 * DAY_NS + 59)
     assert got.policy_hash == "ab" * 32
+    assert (got.prereg_hash, got.variant_ref) == (PREREG_HASH, VARIANT)
     assert PaperVerdict.from_bytes(got.canonical_bytes()) == got
 
 
@@ -1402,6 +1518,48 @@ def test_s2_takes_only_trades_after_the_s1_window() -> None:
 def test_s2_refuses_an_s1_verdict_of_another_policy() -> None:
     with pytest.raises(ValueError, match="another policy"):
         paper_verdict(paper(), gate=policy(policy_hash="cd" * 32))
+
+
+S1_OF_ANOTHER_REGISTRATION: Final = "the S1 verdict belongs to another pre-registration"
+S1_OF_ANOTHER_VARIANT: Final = "the S1 verdict measured another variant"
+
+
+@pytest.mark.parametrize(
+    ("guard", "identity", "message"),
+    [
+        ("_s1_same_registration", {"prereg_hash": "ce" * 32}, S1_OF_ANOTHER_REGISTRATION),
+        ("_s1_same_variant", {"variant_ref": OTHER_VARIANT}, S1_OF_ANOTHER_VARIANT),
+    ],
+    ids=["registration", "variant"],
+)
+def test_s2_refuses_the_s1_verdict_of_another_registration_or_variant(
+    monkeypatch: pytest.MonkeyPatch, guard: str, identity: dict[str, Any], message: str
+) -> None:
+    """Review r2a [0]: a passed S1 of variant A never carries the paper trades of variant B.
+    The S1 verdict is the real producer's, passed under the same policy and window; only one
+    identity field differs from the paper study's."""
+    foreign = verdict(study(), **identity)
+    assert (foreign.passed, foreign.policy_hash) == (True, s1_passed().policy_hash)
+    assert foreign.window_end_ns == s1_passed().window_end_ns
+    with pytest.raises(ValueError, match=message):
+        paper_verdict(paper(), s1=foreign)
+    # Lesson 81: without exactly this binding the same call yields a passed S2 verdict.
+    monkeypatch.setattr(gate_module, guard, lambda *_: None)
+    got = paper_verdict(paper(), s1=foreign)
+    assert (got.passed, got.refusals) == (True, ())
+    assert (got.prereg_hash, got.variant_ref) == (PREREG_HASH, VARIANT)
+
+
+@pytest.mark.parametrize("producer", [evaluate_study, evaluate_paper_stage])
+def test_the_verdict_identity_is_a_required_keyword_without_default(
+    producer: Callable[..., object],
+) -> None:
+    parameters = inspect.signature(producer).parameters
+    for name in ("prereg_hash", "variant_ref"):
+        assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
+        assert parameters[name].default is inspect.Parameter.empty
+    with pytest.raises(TypeError, match="prereg_hash"):
+        producer(study(), policy=policy())
 
 
 def test_paired_paper_trades_below_the_floor_fail_alone() -> None:
@@ -1599,7 +1757,7 @@ def test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal() -> None:
     assert PaperVerdict.model_validate(refused) == refused
 
 
-# --- round 5: a PaperVerdict carries every refusal its own numbers decide -----------------------
+# --- round 5: the seven policy-free guards of a PaperVerdict -------------------------------------
 
 PAPER_GUARDS: Final = (
     "_paper_window_ordered",
@@ -1610,8 +1768,11 @@ PAPER_GUARDS: Final = (
     "_paper_frequency_measured",
     "_paper_mean_sign",
 )
-"""The named policy-free guards of PaperVerdict (the window order and every refusal its own
-numbers decide); a mutant deletes exactly one of them."""
+"""The seven named policy-free guards of PaperVerdict: the window order, freshness, protection
+incidents, the unmeasured n_eff, slippage and frequency ratios and the sign of mean_d; a mutant
+deletes exactly one of them. The count implications of n, days and n_eff (every s2_min_* is at
+least 1) and the n/days/mean_d cross-field check are not guarded yet: next-round work. The
+tuple is compared with the calls the AST of PaperVerdict._consistent makes."""
 FRESH_REFUSAL: Final = (
     "DATA_NOT_FRESH is carried exactly when the paper window starts at or before the S1 window end"
 )
@@ -1631,7 +1792,8 @@ def low_floor() -> GatePolicy:
 
 
 PAPER_GOLDENS: Final[dict[str, Callable[[], PaperVerdict]]] = {
-    # Every evaluate_paper_stage golden of the round-2 tests above, with its exact inputs.
+    # Representative evaluate_paper_stage goldens of the round-2 tests above, with their exact
+    # inputs (each other producer call above builds, and so validates, its own PaperVerdict).
     "healthy": lambda: paper_verdict(paper()),
     "stale": lambda: paper_verdict(paper(days=(4, 5), offset=119)),
     "fresh": lambda: paper_verdict(paper(days=(4, 5), offset=120)),
@@ -1692,6 +1854,42 @@ TAMPER_IDS: Final = [
 def test_every_policy_free_guard_has_its_tampering_row() -> None:
     assert sorted({row[0] for row in PAPER_TAMPERS}) == sorted(PAPER_GUARDS)
     assert all(callable(getattr(gate_module, name)) for name in PAPER_GUARDS)
+
+
+def paper_guard_calls(source: str) -> tuple[str, ...]:
+    """The ``_paper_*`` functions PaperVerdict._consistent calls, in source order (from the AST,
+    not from a hand-kept list)."""
+    tree = ast.parse(source)
+    verdict_class = next(
+        node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "PaperVerdict"
+    )
+    consistent = next(
+        node
+        for node in verdict_class.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_consistent"
+    )
+    found: list[tuple[int, int, str]] = [
+        (node.lineno, node.col_offset, node.func.id)
+        for node in ast.walk(consistent)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id.startswith("_paper_")
+    ]
+    return tuple(name for _, _, name in sorted(found))
+
+
+GUARD_ANCHOR: Final = "        _paper_mean_sign(self)\n"
+
+
+def test_paper_guards_are_the_guard_calls_of_the_validator() -> None:
+    """Review r5a [1]: PAPER_GUARDS is the list PaperVerdict._consistent actually calls, so a
+    guard added there without its tampering row is found."""
+    source = inspect.getsource(gate_module)
+    assert paper_guard_calls(source) == PAPER_GUARDS
+    # Lesson 81: a guard planted into the real validator source is found by the same reading.
+    assert source.count(GUARD_ANCHOR) == 1
+    planted = source.replace(GUARD_ANCHOR, GUARD_ANCHOR + "        _paper_counts(self)\n")
+    assert paper_guard_calls(planted) == (*PAPER_GUARDS, "_paper_counts")
 
 
 @pytest.mark.parametrize(("guard", "golden", "update", "message"), PAPER_TAMPERS, ids=TAMPER_IDS)
@@ -1778,3 +1976,27 @@ def test_paper_verdict_counts_are_native_non_negative_int64(field: str, bad: obj
         assert PaperVerdict.model_validate(checked) == checked
     with pytest.raises(ValidationError):
         PaperVerdict.model_validate(genuine.model_copy(update={field: bad}))
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("prereg_hash", "9A" * 32),
+        ("prereg_hash", "9a" * 31),
+        ("prereg_hash", None),
+        ("variant_ref", ""),
+        ("variant_ref", "v" * 161),
+        ("variant_ref", None),
+    ],
+)
+def test_the_verdict_identity_is_strict_data(field: str, bad: object) -> None:
+    """Both verdicts carry a lower-case sha256 registration and a non-empty bounded variant."""
+    changes: dict[str, Any] = {field: bad}
+    s1 = s1_passed()
+    s2 = PAPER_GOLDENS["healthy"]()
+    for genuine in (s1, s2):
+        assert type(genuine).model_validate(genuine) == genuine
+        with pytest.raises(ValidationError, match=field):
+            type(genuine).model_validate(genuine.model_copy(update=changes))
+    with pytest.raises(ValidationError, match=field):
+        verdict(study(), **changes)

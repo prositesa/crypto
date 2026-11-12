@@ -5,10 +5,11 @@ Every archive here is synthetic: the pin table is monkeypatched to the synthetic
 vendor artifact is opened. Each refusal control names, in a comment, the mutant of the builder
 that turns it RED. Where guards overlap (the member type and link-name checks, the first-block
 length check and tarfile's own header checks, the three input identity comparisons, stat
-against lstat, the gzip MTIME, the archive pin against parsing), test_named_mutant_measurement
-executes every named mutant of those controls in memory on the real builder text, singly and
-combined, and records each single mutant that the overlap leaves GREEN (AGENTS lesson 46). The
-mutants named by the other rows are stated in their comments and not executed here.
+against lstat, the gzip MTIME, the bundle member typeflag, the archive pin against parsing),
+test_named_mutant_measurement executes every named mutant of those controls in memory on the
+real builder text, singly and combined, and records each single mutant that the overlap leaves
+GREEN (AGENTS lesson 46). The mutants named by the other rows are stated in their comments and
+not executed here.
 
 This is the one control set of the single B10 producer for Kimi, Codex and Copilot. The rows
 and tests marked "ported" come from the retired duplicate producer build_codex_copilot_bundle.py
@@ -73,6 +74,8 @@ POSIX_TAR_MAGIC = b"ustar\x0000"
 GNU_TAR_MAGIC = b"ustar  \x00"
 # The tar header field that holds the magic.
 TAR_MAGIC = slice(257, 265)
+# The tar header typeflag byte (POSIX ustar: after name, mode, uid, gid, size, mtime, chksum).
+TAR_TYPEFLAG = slice(156, 157)
 ENVELOPE_KEYS = {
     "format",
     "provider",
@@ -251,7 +254,11 @@ def _read_bundle(path: Path, artifact_path: str) -> tuple[dict[str, object], byt
         members = archive.getmembers()
         assert [member.name for member in members] == [artifact_path, "manifest.json"]
         for member in members:
-            assert member.isreg()
+            # Ported (the retired reader's exact type check). RED if _tar_bytes writes another
+            # regular-file typeflag (`entry.type = tarfile.AREGTYPE`, bundle-old-regular, measured
+            # below; or CONTTYPE): isreg() admits AREGTYPE, CONTTYPE and GNUTYPE_SPARSE, and
+            # names, owners, times, modes, magic and payloads stay equal.
+            assert member.type == tarfile.REGTYPE
             assert (member.uid, member.gid, member.mtime, member.mode) == (0, 0, 0, 0o644)
             assert member.uname == member.gname == ""
         manifest = archive.extractfile("manifest.json")
@@ -480,7 +487,10 @@ def test_bundle_members_are_posix_ustar(
 ) -> None:
     # Ported. RED if the bundle is serialised in another tar format (`format=tarfile.GNU_FORMAT`
     # in _tar_bytes writes the GNU magic): names, owners, times and modes stay equal, so only
-    # the header magic of each member shows it.
+    # the header magic of each member shows it. Ported too: RED if a member header carries
+    # another typeflag than "0" (`entry.type = tarfile.AREGTYPE` in _tar_bytes writes NUL,
+    # bundle-old-regular, measured below; CONTTYPE writes "7", bundle-contiguous): the magic
+    # stays ustar and tarfile's isreg() still admits the member.
     artifact = _prepare(tmp_path, monkeypatch, provider)
     output = tmp_path / "bundle.tar.gz"
     builder.build_bundle(provider, artifact, output)
@@ -489,6 +499,7 @@ def test_bundle_members_are_posix_ustar(
     assert len(offsets) == 2
     for offset in offsets:
         assert serialised[offset + TAR_MAGIC.start : offset + TAR_MAGIC.stop] == POSIX_TAR_MAGIC
+        assert serialised[offset + TAR_TYPEFLAG.start : offset + TAR_TYPEFLAG.stop] == b"0"
 
 
 @pytest.mark.parametrize("provider", builder.PROVIDERS)
@@ -1446,6 +1457,19 @@ def _gzip_header_mtime(root: Path, monkeypatch: pytest.MonkeyPatch, module: Modu
     return output.read_bytes()[GZIP_MTIME].hex()
 
 
+def _bundle_typeflags(root: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> str:
+    """The raw typeflag bytes of the built bundle's member headers, in hex: the ustar test's
+    [156:157] check."""
+    artifact = _prepare(root, monkeypatch, module=module)
+    output = root / "out.tar.gz"
+    assert _outcome(module, "kimi_cli", artifact, output) == "BUILT"
+    serialised, _, offsets = _bundle_tar(output)
+    flags = [
+        serialised[offset + TAR_TYPEFLAG.start : offset + TAR_TYPEFLAG.stop] for offset in offsets
+    ]
+    return b"".join(flags).hex()
+
+
 # Each control whose named mutant is executed, with the result the real builder gives it.
 CASES: Final[Mapping[str, tuple[Runner, str]]] = MappingProxyType(
     {
@@ -1455,6 +1479,8 @@ CASES: Final[Mapping[str, tuple[Runner, str]]] = MappingProxyType(
         "input-directory": (_input_directory, "INPUT_NOT_REGULAR"),
         "input-symlink": (_input_symlink, "INPUT_NOT_REGULAR"),
         "gzip-header-mtime": (_gzip_header_mtime, bytes(4).hex()),
+        # Two members, each with the ustar regular-file typeflag "0".
+        "bundle-member-typeflag": (_bundle_typeflags, b"00".hex()),
         "archive-pin-before-parse": (_archive_pin_before_parse, "ARTIFACT_PIN parser_calls=0"),
     }
 )
@@ -1493,6 +1519,8 @@ MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = MappingProxyType(
         "stat-follows-link": (("before = path.lstat()", "before = path.stat()"),),
         "drop-lstat-regular": (("if not stat.S_ISREG(before.st_mode):", "if False:"),),
         "gzip-mtime-clock": (('filename="", mtime=0)', 'filename="", mtime=None)'),),
+        "bundle-old-regular": (("entry.type = tarfile.REGTYPE", "entry.type = tarfile.AREGTYPE"),),
+        "bundle-contiguous": (("entry.type = tarfile.REGTYPE", "entry.type = tarfile.CONTTYPE"),),
         "parse-before-archive-pin": (
             (
                 "archive_sha256 = _archive_pin(content, row)",
@@ -1534,6 +1562,8 @@ MEASURED: Final = (
     ("input-directory", "drop-lstat-regular", True),
     ("input-symlink", "stat-follows-link", True),
     ("gzip-header-mtime", "gzip-mtime-clock", True),
+    ("bundle-member-typeflag", "bundle-old-regular", True),
+    ("bundle-member-typeflag", "bundle-contiguous", True),
     ("archive-pin-before-parse", "parse-before-archive-pin", True),
 )
 

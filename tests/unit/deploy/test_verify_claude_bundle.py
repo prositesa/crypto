@@ -14,6 +14,7 @@ import io
 import json
 import struct
 import tarfile
+import zlib
 from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
@@ -78,6 +79,22 @@ def _gz(archive: bytes, *, mtime: int = 0, level: int = 9) -> bytes:
     ) as zipped:
         zipped.write(archive)
     return output.getvalue()
+
+
+def _reencoded(
+    archive: bytes,
+    *,
+    level: int = 9,
+    split: bool = False,
+    header: bytes = verifier.GZIP_HEADER,
+    optional: bytes = b"",
+) -> bytes:
+    """One gzip member built by hand: any deflate encoding, any header bytes."""
+    raw = zlib.compressobj(level, zlib.DEFLATED, -zlib.MAX_WBITS)
+    half = len(archive) // 2 if split else len(archive)
+    body = raw.compress(archive[:half]) + raw.flush(zlib.Z_FULL_FLUSH if split else zlib.Z_NO_FLUSH)
+    body += raw.compress(archive[half:]) + raw.flush()
+    return header + optional + body + struct.pack("<II", zlib.crc32(archive), len(archive))
 
 
 def _unpack(archive: bytes) -> Entries:
@@ -147,6 +164,8 @@ def test_mutation_helpers_are_identities_on_the_built_bundle(built: Built) -> No
     assert [entry.name for entry, _payload in entries] == [ARTIFACT, MANIFEST]
     assert _pack(entries) == archive
     assert _gz(archive) == built.bundle
+    assert _reencoded(archive) == built.bundle
+    assert built.bundle[:10] == verifier.GZIP_HEADER
     data = json.loads(entries[1][1])
     assert _canonical(data) == entries[1][1]
 
@@ -179,6 +198,8 @@ def test_built_bundle_verifies_and_report_matches_the_builder(built: Built) -> N
         "version": built.report["version"],
         "bundle_bytes": built.report["bundle_bytes"],
         "bundle_sha256": built.report["bundle_sha256"],
+        "tar_bytes": len(gzip.decompress(built.bundle)),
+        "tar_sha256": hashlib.sha256(gzip.decompress(built.bundle)).hexdigest(),
         "artifact_bytes": len(built.content),
         "artifact_sha256": digest,
         "source_manifest_sha256": built.vendor_sha256,
@@ -357,10 +378,65 @@ def test_gzip_envelope_is_one_complete_member(built: Built) -> None:
     assert _refused(_write(built, gzip.decompress(built.bundle))) == "GZIP_INVALID"
 
 
-def test_only_the_rebuild_equality_refuses_a_noncanonical_envelope(built: Built) -> None:
+@pytest.mark.parametrize(
+    ("level", "split"),
+    [
+        pytest.param(0, False, id="stored"),
+        pytest.param(1, False, id="fastest"),
+        pytest.param(9, True, id="two-deflate-blocks"),
+    ],
+)
+def test_acceptance_does_not_depend_on_the_deflate_encoder(
+    built: Built, level: int, split: bool
+) -> None:
+    # What another zlib build does to the same payload: other compressed bytes, same tar.
     archive = gzip.decompress(built.bundle)
-    assert _refused(_write(built, _gz(archive, mtime=1))) == "BUNDLE_NOT_CANONICAL"
-    assert _refused(_write(built, _gz(archive, level=1))) == "BUNDLE_NOT_CANONICAL"
+    bundle = _reencoded(archive, level=level, split=split)
+    assert gzip.decompress(bundle) == archive
+    report = verifier.verify_bundle(_write(built, bundle))
+    reference = verifier.verify_bundle(built.path)
+    assert report["bundle_sha256"] == hashlib.sha256(bundle).hexdigest()
+    assert report["bundle_sha256"] != reference["bundle_sha256"]
+    assert report["bundle_bytes"] == len(bundle)
+    assert report["tar_sha256"] == reference["tar_sha256"] == hashlib.sha256(archive).hexdigest()
+    variable = {"bundle_bytes", "bundle_sha256"}
+    assert {key: value for key, value in report.items() if key not in variable} == {
+        key: value for key, value in reference.items() if key not in variable
+    }
+
+
+def _header(flg: int = 0, mtime: int = 0, xfl: int = 2, system: int = 255) -> bytes:
+    return b"\x1f\x8b\x08" + bytes([flg]) + struct.pack("<I", mtime) + bytes([xfl, system])
+
+
+@pytest.mark.parametrize(
+    ("header", "optional"),
+    [
+        pytest.param(_header(mtime=1), b"", id="mtime"),
+        pytest.param(_header(xfl=0), b"", id="xfl-default"),
+        pytest.param(_header(xfl=4), b"", id="xfl-fastest"),
+        pytest.param(_header(system=3), b"", id="os-unix"),
+        pytest.param(_header(flg=8), b"name\0", id="file-name"),
+        pytest.param(_header(flg=16), b"comment\0", id="comment"),
+        pytest.param(_header(flg=4), struct.pack("<H", 4) + b"data", id="extra-field"),
+        pytest.param(
+            _header(flg=2), struct.pack("<H", zlib.crc32(_header(flg=2)) & 0xFFFF), id="header-crc"
+        ),
+    ],
+)
+def test_gzip_header_is_the_fixed_builder_envelope(
+    built: Built, header: bytes, optional: bytes
+) -> None:
+    archive = gzip.decompress(built.bundle)
+    bundle = _reencoded(archive, header=header, optional=optional)
+    # A well-formed member with the canonical payload: only the header differs.
+    assert gzip.decompress(bundle) == archive
+    assert sum(left != right for left, right in zip(header, verifier.GZIP_HEADER, strict=True)) == 1
+    assert _refused(_write(built, bundle)) == "GZIP_ENVELOPE"
+
+
+def test_only_the_rebuild_equality_refuses_a_noncanonical_tar(built: Built) -> None:
+    archive = gzip.decompress(built.bundle)
     # Exactly two end blocks is a complete tar, but not the builder's full record.
     manifest_bytes = len(_unpack(archive)[1][1])
     two_end_blocks = 1536 + manifest_bytes + (-manifest_bytes % 512) + 1024

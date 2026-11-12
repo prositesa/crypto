@@ -5,8 +5,20 @@ a later ``cli-install`` must apply before it unpacks anything, and the checker o
 two-build acceptance. One bounded no-follow snapshot of the bundle is read; the gzip
 stream, the USTAR members, the canonical manifest and the artifact are checked; the
 manifest and both tree digests are recomputed from the artifact bytes (the embedded ones
-are never trusted); and the builder must reproduce the input bytes exactly. The whole
-bundle and its rebuilt copy are held in memory, a few times the artifact size.
+are never trusted); and the builder must reproduce the tar payload exactly. The whole
+bundle, its payload and the rebuilt copy are held in memory, a few times the artifact size.
+
+Canonical form is judged on the DECOMPRESSED tar, never on the compressed bytes: the same
+payload deflates to different bytes under different zlib builds (measured on 201139 input
+bytes at level 9, mtime 0: 72573 bytes under zlib 1.3.1.zlib-ng, 72576 under classic zlib
+1.3.1), so a byte comparison of the gzip file would make acceptance depend on the verifying
+host. The gzip envelope is instead checked explicitly: the builder's fixed ten-byte header
+(deflate, FLG 0 so no name, comment, extra field or header CRC, MTIME 0, XFL 2, OS 255),
+exactly one member, CRC32 and ISIZE checked by zlib, nothing after it. Any deflate encoding
+of the canonical tar inside that envelope is accepted, so ``bundle_sha256`` identifies this
+file only and ``tar_sha256`` is the encoder-independent identity. The header constant is
+what CPython's gzip module writes itself; it and the decompression have NOT been measured
+on the router's Python, which stays an open item before any wiring.
 
 Nothing is extracted, written, installed or executed here. The returned install plan is
 pure DATA. Installation, ownership, the measured installed-tree pin and activation remain
@@ -36,6 +48,8 @@ MEMBER_MODE: Final = 0o644
 SHA256_HEX_CHARS: Final = 64
 GZIP_WINDOW: Final = 31
 GZIP_MAGIC: Final = b"\x1f\x8b"
+# magic, CM=8 deflate, FLG=0, MTIME=0 (4 bytes), XFL=2 (level 9), OS=255 (unknown).
+GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
 # Two headers, both payloads padded to a block, and one full tar record of end padding.
 TAR_OVERHEAD_BYTES: Final = 4 * 10_240
 # Stored (incompressible) deflate plus the gzip envelope stays far below this margin.
@@ -78,6 +92,10 @@ def _gunzip(bundle: bytes) -> bytes:
         if stream.unused_data.startswith(GZIP_MAGIC):
             raise QualificationError("GZIP_SECOND_MEMBER")
         raise QualificationError("GZIP_TRAILING_BYTES")
+    # zlib accepted one whole member (CRC32 and ISIZE included). With FLG=0 the fixed
+    # header is the entire envelope before the deflate stream: no optional field remains.
+    if bundle[: len(GZIP_HEADER)] != GZIP_HEADER:
+        raise QualificationError("GZIP_ENVELOPE")
     return payload
 
 
@@ -250,9 +268,12 @@ def _install_plan(expected: dict[str, object]) -> dict[str, object]:
 def verify_bundle(path: Path) -> dict[str, object]:
     """Verify one bundle snapshot offline; never extract, install or execute it."""
     bundle = builder._snapshot(path, _bundle_limit())  # noqa: SLF001 - same input custody.
-    content, raw = _member_set(_members(_gunzip(bundle)))
+    archive = _gunzip(bundle)
+    content, raw = _member_set(_members(archive))
     expected = _expected(_embedded(raw), content)
-    if builder._bundle_bytes(expected, content) != bundle:  # noqa: SLF001
+    # Compare the builder's tar, not its compressed bytes: deflate output is not portable
+    # across zlib builds, the decompressed serialisation is.
+    if _gunzip(builder._bundle_bytes(expected, content)) != archive:  # noqa: SLF001
         raise QualificationError("BUNDLE_NOT_CANONICAL")
     return {
         "status": STATUS,
@@ -261,6 +282,8 @@ def verify_bundle(path: Path) -> dict[str, object]:
         "version": expected["version"],
         "bundle_bytes": len(bundle),
         "bundle_sha256": hashlib.sha256(bundle).hexdigest(),
+        "tar_bytes": len(archive),
+        "tar_sha256": hashlib.sha256(archive).hexdigest(),
         "artifact_bytes": expected["artifact_bytes"],
         "artifact_sha256": expected["artifact_sha256"],
         "source_manifest_sha256": expected["source_manifest_sha256"],

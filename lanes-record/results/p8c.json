@@ -599,5 +599,35 @@
    "src/trader_domain/brain_specs.py is changed on 11 open codex/p5-* branches, each only at line 66. The patch is applied by the coordinator through the hunk route, not on this lane.",
    "Record for the coordinator: the header of .cache/brain-design/captures/codex/case2-exec-dead-token.txt still reads 'case2-exec-success', and that folder's README is stale. .cache is outside this lane's scope."
   ]
+ },
+ "rereview:p08:r2:p08-codex-copilot-evidence-r2b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/hunks/codex-copilot/README.md",
+    "issue": "The exact verification commands cannot be run as written. (1) They are to run 'from a clean, detached worktree of the target base', which the identity table gives as origin/main d8243a266. That commit has no docs/evidence/phase-8/ at all (git ls-tree is empty; current origin/main is the same), so `sha256sum docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch` and `git apply --check docs/...patch` fail with 'No such file'. The obvious workaround, copying the patch into that worktree, leaves an untracked file, and run_with_receipt.py then refuses the worktree as DIRTY in step 3. (2) Step 4 runs `scripts/linux_gate.py router-pytest` directly, without run_with_receipt.py. That contradicts the README's own line 160 ('each with a source receipt') and AGENTS lesson 12 / golden rule 4: a router run that may support a merge records its source identity before and after.",
+    "fix": "Make step 1 read the patch from outside the worktree, for example `git show origin/claude/p08-codex-copilot-evidence-r2b:docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch > <scratch>/brain_specs.py.patch`, then check its sha256 and run `git apply --check <scratch>/...`. Run the router legs through `run_with_receipt.py <detached-worktree> <label> router-pytest --leg A|B --label <label> -- <paths>` from the same frozen detached worktree."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/codex-copilot.md",
+    "issue": "The census is not complete. Blocker 23 and Section 9 claim to list the remaining stale 'not captured' texts and records, but they name only the two test docstrings. They miss these stale texts on the lane (all with blobs equal to main): (a) src/trader_domain/brain_cli.py:15-17 and :776-779, which say no codex stream or end-to-end call is captured yet; (b) brain_cli.py:687-688 and :754, which say the usage and answer field names are UNVERIFIED until O2 case 2/3; (c) brain_cli.py:776, which says '-o writes the same message to its file for the runner', although AMENDMENT 6/PC2-19 removed -o from CODEX_ARGV; (d) brain_cli.py:33-36, which says the codex signed-out text is not captured and so is never NOT_SIGNED_IN, contradicting the code at :1012 that maps the CAPTURED 'Not logged in' to NOT_SIGNED_IN; (e) tests/fixtures/brain/README.md:22-23, which names runB2-out.txt, runC-out.txt and runB-out.txt as the codex capture files, while the CAPTURED fixtures s01, s02 and s10 cite case2-exec-success.txt, case3-exec-schema-unsatisfiable.txt and case2-exec-dead-token.txt. After the hunk lands, brain_specs.py will say the success shape is CAPTURED while brain_cli.py still says it is not.",
+    "fix": "Add these locations to blocker 23 (product docstrings, for a later slice or the coordinator) and to Section 9 (the fixtures README). Do not edit brain_cli.py or the fixtures README in this docs slice."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/codex-copilot.md",
+    "issue": "Line 252-253 cites the HANDOFF row 'Phase 8 Gemini provider continuation' as line 2063 of `docs/HANDOFF.md` on origin/main 6485e752e. In 6485e752e the row is at line 2059. Line 2063 matches 1b56798aa, and the row is at 2093 on the current main 9a416db96.",
+    "fix": "Cite line 2059 for 6485e752e, or cite only the row title and the commit. HANDOFF line numbers drift with every commit."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/hunks/codex-copilot/README.md",
+    "issue": "Round 2 fixes a measured defect class but records no mistakes-ledger entry and asks no one to add one (AGENTS: every new mistake gets its ledger entry in the same commit as its fix). The class: a CAPTURED provenance pointer in brain_specs.py (row :670) went stale when its capture file was renamed after the row was written, and round 1 missed it. No test guards it either: test_specs_codex.py:252-253 only asserts that `source` is non-empty. A repo-only check could compare each CAPTURED ErrorText source file name with the CAPTURED fixtures' `source` fields.",
+    "fix": "Add a note for the coordinator (Root), who keeps rules on main: a ledger entry, and optionally a guard test that cross-checks CAPTURED ErrorText.source file names against the CAPTURED fixture sources. Do not edit the shared ledger from this lane."
+   }
+  ],
+  "tests_rerun": "No tests were run (no tests on the Windows host). Static and read-only checks only:\n- Pre-gate with --base be4aaacf3: GREEN (static), 4 changed files (0 .py), PREGATE-AFFECTED [].\n- Pre-gate with --base 8e709fbb: GREEN (static), 17 changed files (12 .py), the same 10 affected paths the record lists.\n- Patch: 3,589 bytes, sha256 f7e72658..., no CR bytes. `git apply --cached --check` passes on a scratch index of d8243a266; numstat is 16/9; the result blob is d6378206f4a613299a4b4adeb564cb4008681d84.\n- The patched copy parses with ast.parse; ruff 0.16.10 check and format --diff (project configuration) report nothing. The AST comparison shows only CODEX_ERROR_TEXTS, the CODEX_SPEC.unverified entries 0 and 5 and the docstring changed. Row 2 keeps its pattern, reason, provenance and resets; its source equals the exact replacement. There are still 8 entries, each names (B<n> or O2, and the five required words remain.\n- The capture claims were checked against canonical .cache: hashes, string counts 13/5/1 versus 0/0/0, event types, the -o pair in all three argvs, the original case2-exec-success run path in the dead-token argv, and the 18:03:46 mtimes.\n- Measured on all 121 codex/p5-* remote branches: only line 66 of brain_specs.py changes (blob 372aea042 or 9b2170e80).\n- `git merge-tree` against the lane head eb3c22cc4 is clean. The worktree is still clean at 6f697d7aa."
  }
 }

@@ -1,0 +1,678 @@
+From 61acdc4bee60807ce034403030ad44d8b4138dad Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:57:25 +0300
+Subject: [PATCH] LE10 r5a: PaperVerdict self-consistency, stale S2 at advance,
+ pinned stage mutants
+
+learn_gate.py
+- PaperVerdict._consistent now calls six named policy-free guards, one per refusal
+  its own numbers decide: _paper_fresh (DATA_NOT_FRESH iff window_start_ns <=
+  s1_window_end_ns), _paper_protection (PROTECTION_INCIDENT iff incidents None or
+  > 0), _paper_n_eff_measured, _paper_slippage_measured, _paper_frequency_measured
+  (None refuses its floor) and _paper_mean_sign. The mean guard follows _display
+  (34-digit LEARN_CTX quotient, quantize half even to 1e-12): mean_d None or < 0
+  needs MEAN_NOT_POSITIVE, > 0 forbids it, a displayed 0 or -0 decides nothing
+  (the existing tilted golden has mean 5e-13, mean_d 0E-12 and no refusal).
+- New NonNegativeCount alias (StrictInt, ge=0, le=INT64_MAX) for PaperVerdict n,
+  days, protection_incidents and the excluded counts; same bounds as Nanoseconds.
+- GatePolicy docstring: policy_hash is only a label; Core must bind it.
+
+learn_stage.py
+- ProbationRecord/ProbationVerdict book_trades and alarms use NonNegativeCount.
+- The StageState evidence-count invariant is the named second skip guard
+  _one_evidence_per_step (same message).
+- StagePolicy docstring: policy_hash is only a label; Core must bind it.
+- No second freshness check in _check_chain, measured from source: advance runs
+  StageEvidence.model_validate (LabModel revalidate_instances="always", and pydantic
+  2.13.5 applies mode="after" model validators as an outer wrapper of the model
+  schema, _generate_schema.py:2648-2652), so every PaperVerdict reaching
+  _check_chain passed _paper_fresh, and _check_chain already equates
+  s1_window_end_ns with the state's S1 end. A second check would be unreachable
+  (lesson 46); the new mutant test shows _paper_fresh is the only guard.
+
+Tests (all UNRUN-PENDING-LINUX; nothing was run on this Windows host)
+- test_learn_gate.py: one tampering row per guard (11 rows) with its deletion
+  mutant; a positive row over 25 evaluate_paper_stage goldens; displayed-zero mean
+  edges and two over-strict mean mutants; count-alias bounds.
+- test_learn_stage.py: stale passed PaperVerdict (model_construct) refused by
+  advance with the exact guard message, ACCEPTED under the _paper_fresh deletion;
+  mutant table pins ACCEPTED for each row, the skip row as a combined mutant with
+  _one_evidence_per_step; the single _check_next mutant asserts the exact
+  StageState message; probation count bounds.
+
+Host result: static pre-gate only (no test or probe of product code on Windows).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/learn_gate.py      |  92 ++++++++++++--
+ src/trader_domain/learn_stage.py     |  28 +++--
+ tests/unit/learn/test_learn_gate.py  | 180 +++++++++++++++++++++++++++
+ tests/unit/learn/test_learn_stage.py | 146 +++++++++++++++++++---
+ 4 files changed, 413 insertions(+), 33 deletions(-)
+
+diff --git a/src/trader_domain/learn_gate.py b/src/trader_domain/learn_gate.py
+index d28c42698..2473a6e78 100644
+--- a/src/trader_domain/learn_gate.py
++++ b/src/trader_domain/learn_gate.py
+@@ -10,7 +10,9 @@ Fail closed: a missing input (None) never passes a floor or a robustness check,
+ unpaired episode slots are refused outright, and the UNKNOWN regime never counts as a bucket.
+ The e-LOND budget is only READ (level and threshold of the next test); it is never advanced.
+ Round 2 adds the S2 PAPER verdict, the change-point exception of the long/recent check, the
+-plateau at a grid bound and the doubled n_eff floor of an ESTIMATE-carried LOOSEN.
++plateau at a grid bound and the doubled n_eff floor of an ESTIMATE-carried LOOSEN. Round 5 makes
++a PaperVerdict carry every refusal its own numbers decide without the policy (freshness,
++protection incidents, unmeasured inputs and the sign of mean_d), one named guard per refusal.
+ """
+ 
+ from collections.abc import Sequence
+@@ -56,6 +58,8 @@ ESTIMATE_MAJORITY: Final = Fraction(1, 2)
+ ESTIMATE_FLOOR_MULTIPLE: Final = 2
+ 
+ Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
++NonNegativeCount = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
++"""A count that may be zero (trades, days, incidents, alarms); the Nanoseconds bounds, by name."""
+ OpenShare = Annotated[LearningRawDecimal, Field(gt=0, lt=1)]
+ OneSidedLevel = Annotated[LearningRawDecimal, Field(gt=0, lt=D("0.5"))]
+ PositiveShare = Annotated[LearningRawDecimal, Field(gt=0, le=1)]
+@@ -99,7 +103,11 @@ ROBUSTNESS_ORDER: Final = tuple(RobustnessName)
+ 
+ 
+ class GatePolicy(LabModel):
+-    """Required caller-owned thresholds (PLAN section 7 learn.gate.*); no defaults live here."""
++    """Required caller-owned thresholds (PLAN section 7 learn.gate.*); no defaults live here.
++
++    ``policy_hash`` is only a label here: this module never derives it from the thresholds or
++    checks it against them, so two policies with different thresholds can carry the same hash.
++    Core (ChangeGate) must bind the hash to the policy content before any verdict counts."""
+ 
+     policy_hash: Sha256Hex
+     fdr_alpha: OpenShare
+@@ -706,15 +714,21 @@ class PaperVerdict(LabModel):
+ 
+     cs_lower/cs_upper are the confidence sequence of the clipped paired difference d in R at
+     the one-sided level s2_cs_alpha per side. A ratio is None when its input was not measured,
+-    which refuses its floor."""
++    which refuses its floor.
++
++    Every refusal the verdict's own numbers decide without the policy is checked by its own
++    named guard below, so a hand-built verdict cannot pass beside numbers that refuse it: stale
++    data, a protection incident, an unmeasured n_eff, slippage or frequency, and the sign of
++    mean_d. The floors that need the policy (trades, n_eff, days, cs_lower, slippage, frequency
++    band, excluded share) stay the producer's; Core re-derives them from the bound policy."""
+ 
+     stage: Literal["S2"]
+     policy_hash: Sha256Hex
+     passed: StrictBool
+     refusals: tuple[PaperRefusal, ...]
+-    n: Nanoseconds
++    n: NonNegativeCount
+     n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
+-    days: Nanoseconds
++    days: NonNegativeCount
+     mean_d: LearningRecordDecimal | None
+     cs_alpha: OneSidedLevel
+     cs_lower: LearningRecordDecimal
+@@ -722,8 +736,8 @@ class PaperVerdict(LabModel):
+     slippage_ratio: Annotated[LearningRecordDecimal, Field(ge=0)] | None
+     trades_per_day: Annotated[LearningRecordDecimal, Field(ge=0)]
+     frequency_ratio: Annotated[LearningRecordDecimal, Field(ge=0)] | None
+-    protection_incidents: Nanoseconds | None
+-    excluded_counts: tuple[tuple[Ref, Nanoseconds], ...]
++    protection_incidents: NonNegativeCount | None
++    excluded_counts: tuple[tuple[Ref, NonNegativeCount], ...]
+     s1_window_end_ns: Nanoseconds
+     window_start_ns: Nanoseconds
+     window_end_ns: Nanoseconds
+@@ -739,9 +753,73 @@ class PaperVerdict(LabModel):
+         names = tuple(key for key, _ in self.excluded_counts)
+         if names != tuple(sorted(set(names))):
+             raise ValueError("excluded counts use distinct sorted reasons")
++        _paper_fresh(self)
++        _paper_protection(self)
++        _paper_n_eff_measured(self)
++        _paper_slippage_measured(self)
++        _paper_frequency_measured(self)
++        _paper_mean_sign(self)
+         return self
+ 
+ 
++def _paper_fresh(verdict: PaperVerdict) -> None:
++    """DATA_NOT_FRESH exactly when the paper window starts at or before the S1 window end."""
++    stale = verdict.window_start_ns <= verdict.s1_window_end_ns
++    if stale is not (PaperRefusal.DATA_NOT_FRESH in verdict.refusals):
++        raise ValueError(
++            "DATA_NOT_FRESH is carried exactly when the paper window starts at or before"
++            " the S1 window end"
++        )
++
++
++def _paper_protection(verdict: PaperVerdict) -> None:
++    """PROTECTION_INCIDENT exactly when the incident count is unmeasured or positive."""
++    incidents = verdict.protection_incidents
++    raised = incidents is None or incidents > 0
++    if raised is not (PaperRefusal.PROTECTION_INCIDENT in verdict.refusals):
++        raise ValueError(
++            "PROTECTION_INCIDENT is carried exactly when the incidents are unmeasured or positive"
++        )
++
++
++def _paper_n_eff_measured(verdict: PaperVerdict) -> None:
++    """An unknown effective sample refuses its floor (a known one needs the policy)."""
++    if verdict.n_eff is None and PaperRefusal.N_EFF_BELOW_FLOOR not in verdict.refusals:
++        raise ValueError("an unmeasured n_eff carries N_EFF_BELOW_FLOOR")
++
++
++def _paper_slippage_measured(verdict: PaperVerdict) -> None:
++    """An unmeasured slippage ratio refuses its multiple (a measured one needs the policy)."""
++    if verdict.slippage_ratio is None and PaperRefusal.SLIPPAGE_ABOVE_MODEL not in verdict.refusals:
++        raise ValueError("an unmeasured slippage ratio carries SLIPPAGE_ABOVE_MODEL")
++
++
++def _paper_frequency_measured(verdict: PaperVerdict) -> None:
++    """An unmeasured frequency ratio refuses its band (a measured one needs the policy)."""
++    if (
++        verdict.frequency_ratio is None
++        and PaperRefusal.FREQUENCY_OUTSIDE_BAND not in verdict.refusals
++    ):
++        raise ValueError("an unmeasured frequency ratio carries FREQUENCY_OUTSIDE_BAND")
++
++
++def _paper_mean_sign(verdict: PaperVerdict) -> None:
++    """MEAN_NOT_POSITIVE against the displayed mean_d.
++
++    mean_d is ``_display`` of the exact Fraction mean: a 34-digit LEARN_CTX quotient (sign
++    kept, never zero for a nonzero mean) quantized half even to OUTPUT_QUANTUM. Rounding is
++    monotone and maps 0 to 0, so a positive mean_d implies a positive mean and a negative one a
++    negative mean, but a displayed zero (0 or -0) can come from a mean of 0 or of +/- half a
++    quantum or less. None or a negative mean_d needs the refusal, a positive one forbids it and
++    a displayed zero decides nothing."""
++    refused = PaperRefusal.MEAN_NOT_POSITIVE in verdict.refusals
++    mean = verdict.mean_d
++    if (mean is None or mean < 0) and not refused:
++        raise ValueError("an unmeasured or negative mean_d carries MEAN_NOT_POSITIVE")
++    if mean is not None and mean > 0 and refused:
++        raise ValueError("a positive mean_d never carries MEAN_NOT_POSITIVE")
++
++
+ def _incidents(value: int | None) -> int | None:
+     incidents: object = value
+     if incidents is None:
+diff --git a/src/trader_domain/learn_stage.py b/src/trader_domain/learn_stage.py
+index 7ae9e29a6..6a0ec3b73 100644
+--- a/src/trader_domain/learn_stage.py
++++ b/src/trader_domain/learn_stage.py
+@@ -28,7 +28,7 @@ from trader_domain.learn_adapt import (
+     Proposer,
+     RuleState,
+ )
+-from trader_domain.learn_gate import DAY_NS, PaperVerdict, StudyVerdict
++from trader_domain.learn_gate import DAY_NS, NonNegativeCount, PaperVerdict, StudyVerdict
+ from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal, Positive
+ from trader_domain.risk_records import Sha256Hex
+ 
+@@ -93,7 +93,10 @@ class PairingKey(LabModel):
+ class StagePolicy(LabModel):
+     """Required caller-owned stage thresholds (learn.gate.*); no defaults live here.
+ 
+-    ``policy_hash`` is the same success-criteria hash GatePolicy.policy_hash carries."""
++    ``policy_hash`` is the same success-criteria hash GatePolicy.policy_hash carries. It is only
++    a label here: nothing in this module derives it from the thresholds below or checks it
++    against them, so a laxer StagePolicy carrying the registered hash passes advance's re-checks.
++    Core (ChangeGate) must bind the hash to the policy content before any step counts."""
+ 
+     policy_hash: Sha256Hex
+     replay_min_mean_d: LearningRawDecimal
+@@ -264,8 +267,8 @@ class ProbationRecord(LabModel):
+     prereg_hash: Sha256Hex
+     start_ns: Nanoseconds
+     end_ns: Nanoseconds
+-    book_trades: Nanoseconds
+-    alarms: Nanoseconds | None
++    book_trades: NonNegativeCount
++    alarms: NonNegativeCount | None
+ 
+     @model_validator(mode="after")
+     def _ordered(self) -> Self:
+@@ -289,9 +292,9 @@ class ProbationVerdict(LabModel):
+     passed: StrictBool
+     refusals: tuple[ProbationRefusal, ...]
+     m_state: Factor
+-    book_trades: Nanoseconds
++    book_trades: NonNegativeCount
+     elapsed_ns: Nanoseconds
+-    alarms: Nanoseconds | None
++    alarms: NonNegativeCount | None
+     start_ns: Nanoseconds
+     end_ns: Nanoseconds
+ 
+@@ -366,6 +369,12 @@ def _m_state(stage: Stage) -> Decimal | None:
+     return None
+ 
+ 
++def _one_evidence_per_step(stage: Stage, evidence_digests: tuple[str, ...]) -> bool:
++    """The second skip guard, kept on purpose behind ``_check_next``: a state at stage k holds
++    exactly k passed evidence digests, so a state that skipped a stage cannot even be built."""
++    return len(evidence_digests) == STAGE_ORDER.index(stage)
++
++
+ class StageState(LabModel):
+     """Where one pre-registered variant stands. ``m_state`` is None before S3 (no book
+     presence), the PROBATION factor at S3 and the ACTIVE factor at S4. ``evidence_digests``
+@@ -384,7 +393,7 @@ class StageState(LabModel):
+     def _consistent(self) -> Self:
+         if self.m_state != _m_state(self.stage):
+             raise ValueError("a stage carries its exact m_state")
+-        if len(self.evidence_digests) != STAGE_ORDER.index(self.stage):
++        if not _one_evidence_per_step(self.stage, self.evidence_digests):
+             raise ValueError("every reached stage carries one passed evidence per step")
+         return self
+ 
+@@ -461,6 +470,11 @@ def _window(verdict: StageVerdict) -> tuple[int, int] | None:
+ def _check_chain(
+     state: StageState, registration: PreRegistration, verdict: StageVerdict, at_ns: int
+ ) -> None:
++    """Evidence follows the registered window, its own stage and the evidence before it.
++
++    S2 freshness needs no second check here: advance revalidates the bound PaperVerdict, whose
++    own guard keeps DATA_NOT_FRESH exactly when window_start_ns <= s1_window_end_ns, so a passed
++    one starts after s1_window_end_ns, and this chain makes that equal to the state's S1 end."""
+     window = _window(verdict)
+     if window is not None and window[0] < registration.window_open_ns:
+         raise StageRefusedError(
+diff --git a/tests/unit/learn/test_learn_gate.py b/tests/unit/learn/test_learn_gate.py
+index fcabb65fd..810facbad 100644
+--- a/tests/unit/learn/test_learn_gate.py
++++ b/tests/unit/learn/test_learn_gate.py
+@@ -14,7 +14,9 @@ from typing import Any, Final
+ import pytest
+ from pydantic import ValidationError
+ 
++import trader_domain.learn_gate as gate_module
+ from trader_domain.brain_pack import RegimeBucket
++from trader_domain.lab_vocab import INT64_MAX
+ from trader_domain.learn_adapt import EvidenceSnapshot, ParamSpec
+ from trader_domain.learn_gate import (
+     DAY_NS,
+@@ -1580,3 +1582,181 @@ def test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal() -> None:
+             PaperVerdict.model_validate(tampered)
+     assert PaperVerdict.model_validate(passed) == passed
+     assert PaperVerdict.model_validate(refused) == refused
++
++
++# --- round 5: a PaperVerdict carries every refusal its own numbers decide -----------------------
++
++PAPER_GUARDS: Final = (
++    "_paper_fresh",
++    "_paper_protection",
++    "_paper_n_eff_measured",
++    "_paper_slippage_measured",
++    "_paper_frequency_measured",
++    "_paper_mean_sign",
++)
++"""The named policy-free guards of PaperVerdict; a mutant deletes exactly one of them."""
++FRESH_REFUSAL: Final = (
++    "DATA_NOT_FRESH is carried exactly when the paper window starts at or before the S1 window end"
++)
++PROTECTION_REFUSAL: Final = (
++    "PROTECTION_INCIDENT is carried exactly when the incidents are unmeasured or positive"
++)
++N_EFF_UNMEASURED: Final = "an unmeasured n_eff carries N_EFF_BELOW_FLOOR"
++SLIPPAGE_UNMEASURED: Final = "an unmeasured slippage ratio carries SLIPPAGE_ABOVE_MODEL"
++FREQUENCY_UNMEASURED: Final = "an unmeasured frequency ratio carries FREQUENCY_OUTSIDE_BAND"
++MEAN_NOT_ABOVE_ZERO: Final = "an unmeasured or negative mean_d carries MEAN_NOT_POSITIVE"
++MEAN_ABOVE_ZERO: Final = "a positive mean_d never carries MEAN_NOT_POSITIVE"
++
++
++def low_floor() -> GatePolicy:
++    """A CS floor no window misses (-clip_r), so the mean alone decides, as in the goldens above."""
++    return policy(s2_cs_lower_floor=D(-3))
++
++
++PAPER_GOLDENS: Final[dict[str, Callable[[], PaperVerdict]]] = {
++    # Every evaluate_paper_stage golden of the round-2 tests above, with its exact inputs.
++    "healthy": lambda: paper_verdict(paper()),
++    "stale": lambda: paper_verdict(paper(days=(4, 5), offset=119)),
++    "fresh": lambda: paper_verdict(paper(days=(4, 5), offset=120)),
++    "s1-not-passed": lambda: paper_verdict(paper(), s1=verdict(study(regime=lambda _: UP))),
++    "cs-tighter-level": lambda: paper_verdict(paper(), gate=policy(s2_cs_alpha=D("0.025"))),
++    "trades-at-floor": lambda: paper_verdict(paper(50), predicted=D(25)),
++    "trades-below-floor": lambda: paper_verdict(paper(49), predicted=D(25)),
++    "n-eff-at-floor": lambda: paper_verdict(paper(), gate=policy(s2_min_n_eff=60)),
++    "n-eff-below-floor": lambda: paper_verdict(paper(), gate=policy(s2_min_n_eff=61)),
++    "n-eff-unknown": lambda: paper_verdict(paper(), overlap_lags=None),
++    "one-day": lambda: paper_verdict(paper(days=(10,)), predicted=D(60)),
++    "cs-lower-noisy": lambda: paper_verdict(paper(d=lambda i: (D(2), D("-1.9"))[i % 2])),
++    "mean-zero": lambda: paper_verdict(paper(d=lambda i: (D(1), D(-1))[i % 2]), gate=low_floor()),
++    "mean-tilted": lambda: paper_verdict(
++        paper(d=lambda i: (D("1.000000000001"), D(-1))[i % 2]), gate=low_floor()
++    ),
++    # New edge: a mean of -5e-13 R is displayed as -0E-12 and still refuses.
++    "mean-negative-zero": lambda: paper_verdict(
++        paper(d=lambda i: (D(1), D("-1.000000000001"))[i % 2]), gate=low_floor()
++    ),
++    "slippage-above": lambda: paper_verdict(
++        paper(), slippage=SlippageEvidence(paper=D("1.500000000001"), model=D(1))
++    ),
++    "slippage-unmeasured": lambda: paper_verdict(paper(), slippage=None),
++    "frequency-outside": lambda: paper_verdict(paper(), predicted=D("19.99")),
++    "frequency-unmeasured": lambda: paper_verdict(paper(), predicted=None),
++    "frequency-spanned-days": lambda: paper_verdict(paper(days=(10, 12)), predicted=D(20)),
++    "incident": lambda: paper_verdict(paper(), incidents=1),
++    "incident-unmeasured": lambda: paper_verdict(paper(), incidents=None),
++    "excluded-within": lambda: paper_verdict(paper(excluded=25), predicted=D("42.5")),
++    "excluded-above": lambda: paper_verdict(paper(excluded=26), predicted=D(43)),
++    "fully-excluded": lambda: paper_verdict(paper(0, excluded=6), predicted=D(6)),
++    "every-input-missing": lambda: paper_verdict(
++        paper(), overlap_lags=None, slippage=None, predicted=None, incidents=None
++    ),
++}
++PAPER_TAMPERS: Final[list[tuple[str, str, dict[str, Any], str]]] = [
++    # (guard, golden it tampers, the one changed field, the guard's own message)
++    ("_paper_fresh", "healthy", {"window_start_ns": 4 * DAY_NS + 119}, FRESH_REFUSAL),
++    ("_paper_fresh", "stale", {"window_start_ns": 4 * DAY_NS + 120}, FRESH_REFUSAL),
++    ("_paper_protection", "healthy", {"protection_incidents": 1}, PROTECTION_REFUSAL),
++    ("_paper_protection", "healthy", {"protection_incidents": None}, PROTECTION_REFUSAL),
++    ("_paper_protection", "incident", {"protection_incidents": 0}, PROTECTION_REFUSAL),
++    ("_paper_n_eff_measured", "healthy", {"n_eff": None}, N_EFF_UNMEASURED),
++    ("_paper_slippage_measured", "healthy", {"slippage_ratio": None}, SLIPPAGE_UNMEASURED),
++    ("_paper_frequency_measured", "healthy", {"frequency_ratio": None}, FREQUENCY_UNMEASURED),
++    ("_paper_mean_sign", "healthy", {"mean_d": D("-0.75")}, MEAN_NOT_ABOVE_ZERO),
++    ("_paper_mean_sign", "healthy", {"mean_d": None}, MEAN_NOT_ABOVE_ZERO),
++    ("_paper_mean_sign", "mean-zero", {"mean_d": D("0.5")}, MEAN_ABOVE_ZERO),
++]
++TAMPER_IDS: Final = [
++    f"{guard}-{golden}-{'-'.join(f'{key}={value}' for key, value in update.items())}"
++    for guard, golden, update, _ in PAPER_TAMPERS
++]
++
++
++def test_every_policy_free_guard_has_its_tampering_row() -> None:
++    assert sorted({row[0] for row in PAPER_TAMPERS}) == sorted(PAPER_GUARDS)
++    assert all(callable(getattr(gate_module, name)) for name in PAPER_GUARDS)
++
++
++@pytest.mark.parametrize(("guard", "golden", "update", "message"), PAPER_TAMPERS, ids=TAMPER_IDS)
++def test_a_paper_verdict_tampered_in_one_field_is_refused_by_its_own_guard(
++    monkeypatch: pytest.MonkeyPatch, guard: str, golden: str, update: dict[str, Any], message: str
++) -> None:
++    genuine = PAPER_GOLDENS[golden]()
++    assert PaperVerdict.model_validate(genuine) == genuine
++    tampered = genuine.model_copy(update=update)
++    with pytest.raises(ValidationError, match=message):
++        PaperVerdict.model_validate(tampered)
++    # Lesson 81: deleting exactly this guard lets the same tampered verdict through.
++    monkeypatch.setattr(gate_module, guard, lambda *_: None)
++    assert PaperVerdict.model_validate(tampered) == tampered
++
++
++@pytest.mark.parametrize("name", sorted(PAPER_GOLDENS))
++def test_every_paper_golden_satisfies_each_policy_free_guard(name: str) -> None:
++    genuine = PAPER_GOLDENS[name]()
++    assert PaperVerdict.model_validate(genuine) == genuine
++    for guard in PAPER_GUARDS:
++        getattr(gate_module, guard)(genuine)
++
++
++def test_a_displayed_zero_mean_comes_from_a_zero_and_from_either_side_of_it() -> None:
++    zero, tilted, negative = (
++        PAPER_GOLDENS[name]() for name in ("mean-zero", "mean-tilted", "mean-negative-zero")
++    )
++    assert zero.mean_d == tilted.mean_d == negative.mean_d == 0
++    assert PaperRefusal.MEAN_NOT_POSITIVE in zero.refusals
++    assert PaperRefusal.MEAN_NOT_POSITIVE not in tilted.refusals
++    assert PaperRefusal.MEAN_NOT_POSITIVE in negative.refusals
++
++
++def zero_mean_refuses(verdict: PaperVerdict) -> None:
++    """Over-strict mutant of _paper_mean_sign: a displayed zero is read as not positive."""
++    mean = verdict.mean_d
++    if (mean is None or mean <= 0) is not (PaperRefusal.MEAN_NOT_POSITIVE in verdict.refusals):
++        raise ValueError("over-strict mean guard")
++
++
++def zero_mean_passes(verdict: PaperVerdict) -> None:
++    """Over-strict mutant of _paper_mean_sign: a displayed zero is read as positive."""
++    mean = verdict.mean_d
++    if (mean is None or mean < 0) is not (PaperRefusal.MEAN_NOT_POSITIVE in verdict.refusals):
++        raise ValueError("over-strict mean guard")
++
++
++@pytest.mark.parametrize(
++    ("mutant", "golden"),
++    [
++        (zero_mean_refuses, "mean-tilted"),
++        (zero_mean_passes, "mean-zero"),
++        (zero_mean_passes, "mean-negative-zero"),
++    ],
++    ids=["zero-read-as-refusing", "zero-read-as-positive", "negative-zero-read-as-positive"],
++)
++def test_a_mean_guard_that_decides_a_displayed_zero_refuses_a_genuine_golden(
++    monkeypatch: pytest.MonkeyPatch, mutant: Callable[[PaperVerdict], None], golden: str
++) -> None:
++    assert PAPER_GOLDENS[golden]().mean_d == 0
++    monkeypatch.setattr(gate_module, "_paper_mean_sign", mutant)
++    with pytest.raises(ValidationError, match="over-strict mean guard"):
++        PAPER_GOLDENS[golden]()
++
++
++@pytest.mark.parametrize(
++    ("field", "bad"),
++    [
++        ("n", -1),
++        ("n", True),
++        ("n", INT64_MAX + 1),
++        ("days", -1),
++        ("days", D(2)),
++        ("protection_incidents", -1),
++        ("protection_incidents", True),
++        ("excluded_counts", (("DATA_QUALITY", -1),)),
++    ],
++)
++def test_paper_verdict_counts_are_native_non_negative_int64(field: str, bad: object) -> None:
++    genuine = PAPER_GOLDENS["healthy"]()
++    for good in ({"n": INT64_MAX}, {"days": 0}, {"excluded_counts": (("DATA_QUALITY", 0),)}):
++        checked = genuine.model_copy(update=good)
++        assert PaperVerdict.model_validate(checked) == checked
++    with pytest.raises(ValidationError):
++        PaperVerdict.model_validate(genuine.model_copy(update={field: bad}))
+diff --git a/tests/unit/learn/test_learn_stage.py b/tests/unit/learn/test_learn_stage.py
+index 49a00d028..b4d5751e8 100644
+--- a/tests/unit/learn/test_learn_stage.py
++++ b/tests/unit/learn/test_learn_stage.py
+@@ -1,10 +1,10 @@
+ """LE10 learn_stage: S0 pre-registration, the replay screen and the S0-S4 ladder (PLAN 5.5).
+ 
+ The S1 and S2 verdicts come from the real producers (evaluate_study, evaluate_paper_stage) on
+-concrete paired windows; nothing here hand-builds a passing StudyVerdict or PaperVerdict.
+-Every refusal control runs its subject on a concrete input, and the mutant tests at the end
+-remove each guard in turn and show that the same control then no longer sees its refusal
+-(lesson 81).
++concrete paired windows. The one hand-built passing PaperVerdict is the stale S2 control, built
++WITHOUT validation so that only advance's own revalidation can refuse it. Every refusal control
++runs its subject on a concrete input, and the mutant tests at the end remove each guard in turn
++and pin the exact outcome the same control then reaches (lesson 81).
+ """
+ 
+ from collections.abc import Callable
+@@ -15,9 +15,11 @@ from typing import Any, Final
+ import pytest
+ from pydantic import ValidationError
+ 
++import trader_domain.learn_gate as gate_module
+ import trader_domain.learn_stage as stage_module
+ from trader_domain.brain_pack import RegimeBucket
+ from trader_domain.contract_family import ContractFamily
++from trader_domain.lab_vocab import INT64_MAX
+ from trader_domain.learn_adapt import CellKey, ParamChange, ParamSpec, Proposer
+ from trader_domain.learn_gate import (
+     DAY_NS,
+@@ -703,6 +705,70 @@ def test_paper_evidence_chained_to_another_s1_study_is_refused() -> None:
+     assert got is StageRefusal.EVIDENCE_NOT_CHAINED
+ 
+ 
++PAPER_FRESH_REFUSAL: Final = (
++    "DATA_NOT_FRESH is carried exactly when the paper window starts at or before the S1 window end"
++)
++
++
++def stale_paper_evidence() -> StageEvidence:
++    """The passed S2 verdict with its window moved to start AT the S1 window end (not fresh),
++    built and bound WITHOUT validation, so only advance's own revalidation can refuse it."""
++    stale = PaperVerdict.model_construct(**(dict(s2()) | {"window_start_ns": s1().window_end_ns}))
++    return StageEvidence.model_construct(
++        prereg_hash=PREREG.prereg_hash,
++        pairing_key=PAIRING,
++        source=EvidenceBook.PAPER,
++        verdict=stale,
++    )
++
++
++def stale_paper_control() -> StageRefusal | str:
++    state = reached(Stage.S2_PAPER)
++    evidence = stale_paper_evidence()
++    return refusal_of(
++        lambda: advance(
++            state,
++            target=Stage.S3_PROBATION,
++            prereg=PREREG,
++            policy=POLICY,
++            evidence=evidence,
++            at_ns=S3_AT,
++        )
++    )
++
++
++def test_a_stale_passed_paper_verdict_never_reaches_probation() -> None:
++    state = reached(Stage.S2_PAPER)
++    stale = stale_paper_evidence()
++    assert isinstance(stale.verdict, PaperVerdict)
++    # The stale verdict names the S1 end that moved the state, so _check_chain alone accepts
++    # it; it starts inside the S1 window, which only the PaperVerdict freshness guard refuses.
++    assert stale.verdict.s1_window_end_ns == state.window_end_ns == s1().window_end_ns
++    assert BASE <= stale.verdict.window_start_ns == state.window_end_ns
++    assert (stale.verdict.passed, stale.verdict.refusals) == (True, ())
++    with pytest.raises(ValidationError, match=PAPER_FRESH_REFUSAL):
++        advance(
++            state,
++            target=Stage.S3_PROBATION,
++            prereg=PREREG,
++            policy=POLICY,
++            evidence=stale,
++            at_ns=S3_AT,
++        )
++    assert stale_paper_control() == "ValidationError"
++    # The genuine S2 verdict at the same step is accepted.
++    assert s2().window_start_ns > state.window_end_ns
++    assert step(state).stage is Stage.S3_PROBATION
++
++
++def test_removing_the_paper_freshness_guard_lets_the_stale_verdict_advance(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    assert stale_paper_control() == "ValidationError"
++    monkeypatch.setattr(gate_module, "_paper_fresh", lambda *_: None)
++    assert stale_paper_control() == "ACCEPTED"
++
++
+ def test_probation_from_before_its_stage_and_steps_before_their_evidence_are_refused() -> None:
+     state = reached(Stage.S3_PROBATION)
+ 
+@@ -886,38 +952,80 @@ def test_each_control_sees_its_refusal_on_the_healthy_module() -> None:
+     assert prereg_after_window_control() == "ValidationError"
+ 
+ 
++EVIDENCE_COUNT_REFUSAL: Final = "every reached stage carries one passed evidence per step"
++
++
+ @pytest.mark.parametrize(
+-    ("guard", "mutant", "control", "healthy"),
++    ("mutants", "control", "healthy"),
+     [
+-        ("_check_next", lambda *_: None, skip_control, StageRefusal.STAGE_SKIP),
+         (
+-            "_check_pairing",
+-            lambda *_: None,
+-            lm19_control,
+-            StageRefusal.PAIRING_KEY_MISMATCH,
++            # The skip has two deliberate guards (see the next test): both are removed here.
++            (("_check_next", lambda *_: None), ("_one_evidence_per_step", lambda *_: True)),
++            skip_control,
++            StageRefusal.STAGE_SKIP,
+         ),
++        ((("_check_pairing", lambda *_: None),), lm19_control, StageRefusal.PAIRING_KEY_MISMATCH),
+         (
+-            "_check_source",
+-            lambda *_: None,
++            (("_check_source", lambda *_: None),),
+             lm18_control,
+             StageRefusal.HYPOTHETICAL_OR_PAPER_FOR_LIVE,
+         ),
+         (
+-            "_registered_before_window",
+-            lambda *_: True,
++            (("_registered_before_window", lambda *_: True),),
+             prereg_after_window_control,
+             "ValidationError",
+         ),
+     ],
+-    ids=["skip", "lm19", "lm18", "prereg-after-window"],
++    ids=["skip-and-evidence-count", "lm19", "lm18", "prereg-after-window"],
+ )
+ def test_removing_a_guard_turns_its_control_red(
+     monkeypatch: pytest.MonkeyPatch,
+-    guard: str,
+-    mutant: Callable[..., object],
++    mutants: tuple[tuple[str, Callable[..., object]], ...],
+     control: Callable[[], StageRefusal | str],
+     healthy: StageRefusal | str,
+ ) -> None:
+     assert control() == healthy
+-    monkeypatch.setattr(stage_module, guard, mutant)
+-    assert control() != healthy
++    for guard, mutant in mutants:
++        monkeypatch.setattr(stage_module, guard, mutant)
++    assert control() == "ACCEPTED"
++
++
++def test_the_evidence_count_invariant_is_the_deliberate_second_skip_guard(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    # Without the evidence-count invariant, _check_next alone still refuses the skip.
++    with monkeypatch.context() as patch:
++        patch.setattr(stage_module, "_one_evidence_per_step", lambda *_: True)
++        assert skip_control() is StageRefusal.STAGE_SKIP
++    # Without _check_next, the skipped state is refused by StageState's invariant instead.
++    monkeypatch.setattr(stage_module, "_check_next", lambda *_: None)
++    state = reached(Stage.S0_PROPOSED)
++    with pytest.raises(ValidationError, match=EVIDENCE_COUNT_REFUSAL):
++        advance(
++            state,
++            target=Stage.S2_PAPER,
++            prereg=PREREG,
++            policy=POLICY,
++            evidence=healthy_evidence(Stage.S0_PROPOSED),
++            at_ns=BASE,
++        )
++
++
++@pytest.mark.parametrize("field", ["book_trades", "alarms"])
++def test_probation_counts_are_native_non_negative_int64(field: str) -> None:
++    values: dict[str, Any] = {
++        "prereg_hash": PREREG.prereg_hash,
++        "start_ns": S3_AT,
++        "end_ns": S3_AT + 5 * DAY_NS,
++        "book_trades": 50,
++        "alarms": 0,
++    }
++    for good in (0, INT64_MAX):
++        assert getattr(ProbationRecord(**(values | {field: good})), field) == good
++    bads: tuple[Any, ...] = (-1, INT64_MAX + 1, True, D(1))
++    for bad in bads:
++        with pytest.raises(ValidationError):
++            ProbationRecord(**(values | {field: bad}))
++    passed = probation()
++    with pytest.raises(ValidationError):
++        ProbationVerdict.model_validate(passed.model_copy(update={field: -1}))
+-- 
+2.56.0.windows.3
+

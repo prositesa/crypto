@@ -1,0 +1,116 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/learn_memory.py b/src/trader_domain/learn_memory.py
+index e50715036..38b17a41c 100644
+--- a/src/trader_domain/learn_memory.py
++++ b/src/trader_domain/learn_memory.py
+@@ -7,18 +7,26 @@ storage, table, brain call or configuration default. The caller supplies the exc
+ (``at_ns``), the latest observation time (``last_observed_ns``), the independent events and the
+ 1,000 matched-baseline draws; nothing here draws a random number.
+ 
+-Lesson text is DATA: at most 300 characters (brain_pack.MAX_LESSON_CHARS, read, never edited),
+-printable ASCII, and no decision here ever reads it. A lesson never sets a gate statistic or a
+-prior. A verdict or record is DATA; it publishes, persists and authenticates nothing.
++Lesson text is DATA typed ``brain_pack.LessonText`` (1 to 300 printable ASCII characters, the
++brain pack's own rule, reused rather than restated); this module never edits it and no decision
++here ever reads it. A lesson never sets a gate statistic or a prior. A verdict or record is DATA;
++it publishes, persists and authenticates nothing.
+ 
+ Pattern pipeline stages (each stage refuses with its own closed verdict):
+     V0  independent events: per symbol, consecutive events at least ``min_spacing_ns`` apart, and
+-        at least ``min_events`` discovery events;
++        at least ``min_events`` discovery events; the confirmation check (V3) applies the same
++        spacing inside the confirmation data and across the registration boundary (each symbol's
++        first confirmation event at least ``min_spacing_ns`` after its last discovery event).
++        Cross-symbol clustering is the caller's duty: events arrive already thinned across
++        symbols (learning PLAN section 6: correlated trades in one cluster-hour count as about
++        one; M§43: LONG BTC + ETH + SOL is not three independent risks). No cross-symbol spacing
++        rule is set here; such a policy is an owner decision, not invented by this kernel;
+     V1  empirical one-sided p-value against the 1,000 matched-baseline draws:
+-        (1 + #{draw >= mean}) / 1001;
++        (1 + #{draw >= mean}) / 1001, with the EXACT rational mean (``_exact_mean``); only the
++        means stored in a PatternResult are quantized to 1e-12;
+     V2  Benjamini-Hochberg step-up over the family at the caller-owned q (0.10 by the plan);
+     V3  pre-registered confirmation on later data (every event after ``registered_ns``) with its
+-        own 1,000 draws, at the caller-owned ``confirm_alpha``;
++        own 1,000 draws and its own exact mean, at the caller-owned ``confirm_alpha``;
+     V4  at least 3 symbols, and both chronological halves of the discovery data above the
+         discovery baseline mean;
+     V5  regime split: per regime bucket with at least ``min_regime_events`` events; all positive is
+@@ -33,9 +41,9 @@ from fractions import Fraction
+ from types import MappingProxyType
+ from typing import Annotated, Final, Literal, Self
+ 
+-from pydantic import Field, StrictBool, StrictInt, StrictStr, model_validator
++from pydantic import Field, StrictBool, StrictInt, model_validator
+ 
+-from trader_domain.brain_pack import MAX_LESSON_CHARS, RegimeBucket
++from trader_domain.brain_pack import LessonText, RegimeBucket
+ from trader_domain.exchange_models import Symbol
+ from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
+ from trader_domain.learn_records import (
+@@ -44,7 +52,15 @@ from trader_domain.learn_records import (
+     LearningRecordDecimal,
+     Share,
+ )
+-from trader_domain.learn_stats import LEARN_CTX, Z90, bounds, n_eff, native_decimal, quantize
++from trader_domain.learn_stats import (
++    LEARN_CTX,
++    OUTPUT_QUANTUM,
++    Z90,
++    bounds,
++    n_eff,
++    native_decimal,
++    quantize,
++)
+ from trader_domain.learn_stats import wilson as wilson_bounds
+ from trader_domain.risk_records import Sha256Hex
+ 
+@@ -66,8 +82,19 @@ MAX_PATTERN_FAMILY: Final = 10_000
+ """Engineering allocation bound for one Benjamini-Hochberg family, not a statistical rule."""
+ MAX_CONDITIONS: Final = 16
+ """Engineering bound for the references naming one pattern's conditions."""
+-_PRINTABLE_LOW: Final = " "
+-_PRINTABLE_HIGH: Final = "~"
++MAX_CENTRE_SKEW_QUANTA: Final = 2
++"""The largest skew ``(upper - mean) - (mean - lower)`` of a genuine ``window_estimate`` interval,
++in 1e-12 output quanta (learn_stats.OUTPUT_QUANTUM), measured from the producer:
++
++learn_stats.bounds rounds ``mean - w`` and ``mean + w`` from the UNQUANTIZED mean (each a sum at
++34 digits, then quantize) and window_estimate rounds the mean itself (one quantize). The three
++rounding errors are at most 0.55, 0.55 and 0.5 quanta (the 34-digit sum adds at most 0.05 quanta
++below 1e21; from 1e21 it already lands on the grid, and from 1e22 quantize refuses). Upper, lower
++and mean are all on the grid, so the skew is a whole number of quanta of size at most
++0.55 + 0.55 + 2 x 0.5 = 2.1, hence at most 2. Mean 0.2000000000005 with standard error 6.25E-10
++(w = 8.01E-10 exactly) reaches it: lower 0.199999999200, mean 0.200000000000, upper
++0.200000000802."""
++_QUANTUM: Final = Fraction(OUTPUT_QUANTUM)
+ 
+ Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
+ OpenShare = Annotated[LearningRawDecimal, Field(gt=0, lt=1)]
+@@ -109,24 +136,17 @@ class IllegalLessonTransitionError(ValueError):
+     """A move outside LEGAL_TRANSITIONS, from a terminal state, or against the 180-day rule."""
+ 
+ 
+-def _lesson_text(value: str) -> str:
+-    if any(not _PRINTABLE_LOW <= char <= _PRINTABLE_HIGH for char in value):
+-        raise ValueError("lesson text is printable ASCII")
+-    return value
+-
+-
+ class Lesson(LabModel):
+-    """One claim. ``text`` is DATA: no decision in this module reads it."""
++    """One claim. ``text`` is DATA (``brain_pack.LessonText``): no decision here reads it."""
+ 
+     lesson_ref: Ref
+-    text: Annotated[StrictStr, Field(min_length=1, max_length=MAX_LESSON_CHARS)]
++    text: LessonText
+     state: LessonState
+     created_ns: Nanoseconds
+     last_observed_ns: Nanoseconds
+ 
+     @model_validator(mode="after")
+     def _coherent(self) -> Self:
+-        _lesson_text(self.text)
+         if self.last_observed_ns < self.created_ns:
+             raise ValueError("a lesson is not observed before it exists")
+         return self

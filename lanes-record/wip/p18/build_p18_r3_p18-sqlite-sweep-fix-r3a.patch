@@ -4903,3 +4903,449 @@ index 000000000..83b359f1f
 -- 
 2.56.0.windows.3
 
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/tests/security/test_sqlite_sweep.py b/tests/security/test_sqlite_sweep.py
+index 3a94e6c6a..68211dcb3 100644
+--- a/tests/security/test_sqlite_sweep.py
++++ b/tests/security/test_sqlite_sweep.py
+@@ -4,20 +4,28 @@ Every database here is written by the real sqlite3 module with 4096-byte pages;
+ test imports no database library. Where a value is cut is MEASURED from the real file bytes (a
+ probe value of unique 8-byte chunks shows how many of its bytes stay on the b-tree page and on the
+ first overflow page), never assumed. Index interior cells are found by walking the index b-tree
+-from its root in the stored bytes, so the 0x02 payload path is exercised on live keys. No real
+-secret is used.
++from its root in the stored bytes, so the 0x02 payload path is exercised on live keys. WAL frame
++counts, commit fields, salts and checksums are read from the -wal bytes the real writer left; the
++checksum is recomputed by a test-local function that first reproduces the checksums SQLite stored.
++A mutant is the module's own source compiled again with one exact edit that removes one rule
++(lesson 81); the unedited recompile passes the same assertions first. No real secret is used.
+ """
+ 
+ import ast
+ import dataclasses
++import inspect
+ import re
+ import shutil
+ import sqlite3
+ import struct
+ import sys
++import textwrap
++from collections.abc import Callable, Sequence
+ from contextlib import closing
++from functools import partial
+ from pathlib import Path
+-from typing import Any, cast
++from types import CodeType, FunctionType
++from typing import Any, NamedTuple, cast
+ 
+ import pytest
+ 
+@@ -52,6 +60,41 @@ ROW_ID = 5
+ WAL_HEADER = 32
+ WAL_FRAME = 24 + PAGE_SIZE
+ FRAME_CHECKSUM_AT = 16
++# The WAL format (fileformat2 section 4): header salts and checksum, frame salts, the frame-header
++# bytes the checksum covers, and the magic numbers that name the checksum's word order.
++FRAME_HEADER = 24
++FRAME_SALTS_AT = 8
++FRAME_SUMMED = 8
++WAL_SALTS_AT = 16
++WAL_CHECKSUM_AT = 24
++SALT_BYTES = 8
++WAL_MAGIC_LITTLE = 0x377F0682
++WAL_MAGIC_BIG = 0x377F0683
++WORD_MASK = 0xFFFFFFFF
++# Canaries the log tests plant inside PAD filler bytes, short enough to stay on their page.
++KEPT = 0
++DROPPED = 10
++SPILLED = 11
++OLD_GENERATION = 9
++PAD = 64
++# The spill store: rows of a fixed size updated in place under a cache of a few pages.
++SPILL_ROWS = 800
++SPILL_BODY = 200
++SPILL_CACHE_PAGES = 10
++# Lesson 81: one exact edit of sqlite_sweep's own source removes one rule of _wal_frames.
++COMMIT_RULE = ("if commit:", "if True:")
++PENDING_RULE = (
++    "    return committed, database_pages, applied",
++    "    committed.update(pending)\n    return committed, database_pages, applied",
++)
++SALT_RULE = (
++    "page_no == 0 or salted != salts or state != stored",
++    "page_no == 0 or state != stored",
++)
++FREELIST_RULE = (
++    "    if len(free) != expected:\n        raise _StructureError(SqliteErrorReason.BAD_FREELIST)\n",
++    "",
++)
+ # An index b-tree keeps live keys in its interior cells too. Each indexed key starts with a
+ # unique tag that alone orders the keys, so the tree shape does not depend on what follows the
+ # tag; keys of this length overflow in every index cell (the cut is measured by index_layout).
+@@ -64,6 +107,8 @@ TAG_WINDOW = 32
+ INDEX_INTERIOR_PAGE = 0x02
+ INDEX_LEAF_PAGE = 0x0A
+ INTERIOR_HEADER = 12
++TABLE_LEAF_PAGE = 0x0D
++LEAF_HEADER = 8
+ 
+ 
+ @dataclasses.dataclass(frozen=True)
+@@ -308,6 +353,357 @@ def test_a_frame_whose_checksum_fails_ends_the_log(
+     assert 10 in _canaries(sweep_sqlite(needles, copied))
+ 
+ 
++def _source_mutant(function: FunctionType, old: str, new: str) -> FunctionType:
++    """``function`` compiled again from its own source, ``old`` replaced once by ``new``."""
++    source = textwrap.dedent(inspect.getsource(function))
++    assert source.count(old) == 1, old
++    compiled = compile(source.replace(old, new), f"<edited {function.__name__}>", "exec")
++    codes = [
++        const
++        for const in compiled.co_consts
++        if isinstance(const, CodeType) and const.co_name == function.__name__
++    ]
++    assert len(codes) == 1
++    assert codes[0].co_freevars == ()
++    return FunctionType(codes[0], vars(sqlite_sweep))
++
++
++def _edit_source(
++    monkeypatch: pytest.MonkeyPatch, owner: object, name: str, old: str, new: str
++) -> None:
++    """Put the edited function in place of ``owner.name`` until ``monkeypatch.undo()``."""
++    function = getattr(owner, name)
++    assert isinstance(function, FunctionType)
++    assert function.__globals__ is vars(sqlite_sweep)
++    monkeypatch.setattr(owner, name, _source_mutant(function, old, new))
++
++
++def _edited_sweeps(
++    monkeypatch: pytest.MonkeyPatch,
++    path: Path,
++    target: tuple[object, str],
++    edits: Sequence[tuple[str, str]],
++    check: Callable[[SqliteSweepResult], None],
++) -> list[SqliteSweepResult]:
++    """Sweep ``path`` once per edit of ``target``; the unedited recompile passes ``check`` first."""
++    owner, name = target
++    results: list[SqliteSweepResult] = []
++    for old, new in edits:
++        _edit_source(monkeypatch, owner, name, old, old)
++        check(sweep_sqlite(CanaryNeedles(VALUES), path))
++        monkeypatch.undo()
++        _edit_source(monkeypatch, owner, name, old, new)
++        results.append(sweep_sqlite(CanaryNeedles(VALUES), path))
++        monkeypatch.undo()
++    return results
++
++
++class Frame(NamedTuple):
++    """One stored WAL frame: page number, commit size (0 in a non-commit frame), salts, image."""
++
++    page: int
++    commit: int
++    salts: bytes
++    image: bytes
++
++
++def _frames(wal: bytes) -> list[Frame]:
++    count, rest = divmod(len(wal) - WAL_HEADER, WAL_FRAME)
++    assert rest == 0
++    frames: list[Frame] = []
++    for number in range(count):
++        at = WAL_HEADER + number * WAL_FRAME
++        page, commit = struct.unpack_from(">2I", wal, at)
++        salts = wal[at + FRAME_SALTS_AT : at + FRAME_SALTS_AT + SALT_BYTES]
++        frames.append(Frame(page, commit, salts, wal[at + FRAME_HEADER : at + WAL_FRAME]))
++    return frames
++
++
++def _wal_order(wal: bytes) -> str:
++    """The checksum word order that the magic number names; the header page size is checked."""
++    magic, _version, page_size = struct.unpack_from(">3I", wal)
++    assert magic in {WAL_MAGIC_LITTLE, WAL_MAGIC_BIG}, hex(magic)
++    assert page_size == PAGE_SIZE
++    return ">" if magic == WAL_MAGIC_BIG else "<"
++
++
++def _wal_sum(data: bytes, order: str, state: tuple[int, int]) -> tuple[int, int]:
++    """The WAL checksum (fileformat2 section 4.3), written here; _verified checks it on SQLite's."""
++    words = struct.unpack(f"{order}{len(data) // 4}I", data)
++    first, second = state
++    for one, two in zip(words[::2], words[1::2], strict=True):
++        first = (first + one + second) & WORD_MASK
++        second = (second + two + first) & WORD_MASK
++    return first, second
++
++
++def _frame_sum(frame: bytes, order: str, state: tuple[int, int]) -> tuple[int, int]:
++    return _wal_sum(frame[:FRAME_SUMMED] + frame[FRAME_HEADER:], order, state)
++
++
++def _stored_sum(wal: bytes | bytearray, at: int) -> tuple[int, int]:
++    first, second = struct.unpack_from(">2I", wal, at)
++    return first, second
++
++
++def _verified(wal: bytes) -> int:
++    """How many leading frames hold the checksum that continues the chain; salts are not read."""
++    order = _wal_order(wal)
++    state = _wal_sum(wal[:WAL_CHECKSUM_AT], order, (0, 0))
++    # The local checksum reproduces the one the real writer stored in the header.
++    assert state == _stored_sum(wal, WAL_CHECKSUM_AT)
++    count = 0
++    for number in range(len(_frames(wal))):
++        at = WAL_HEADER + number * WAL_FRAME
++        state = _frame_sum(wal[at : at + WAL_FRAME], order, state)
++        if state != _stored_sum(wal, at + FRAME_CHECKSUM_AT):
++            break
++        count += 1
++    return count
++
++
++def _forged(wal: bytes, start: int) -> bytes:
++    """The log with the checksums of frames ``start``.. rewritten to continue the chain."""
++    assert 0 < start <= len(_frames(wal))
++    order = _wal_order(wal)
++    data = bytearray(wal)
++    state = _stored_sum(data, WAL_HEADER + (start - 1) * WAL_FRAME + FRAME_CHECKSUM_AT)
++    for number in range(start, len(_frames(wal))):
++        at = WAL_HEADER + number * WAL_FRAME
++        state = _frame_sum(bytes(data[at : at + WAL_FRAME]), order, state)
++        struct.pack_into(">2I", data, at + FRAME_CHECKSUM_AT, *state)
++    return bytes(data)
++
++
++def _copied(path: Path, folder: Path) -> Path:
++    """Copy the database and its -wal into ``folder`` as they are while the writer holds them."""
++    folder.mkdir()
++    copied = folder / path.name
++    for source, target in ((path, copied), (_wal_of(path), _wal_of(copied))):
++        shutil.copyfile(source, target)
++    return copied
++
++
++def _padded(value: str) -> str:
++    return "." * PAD + value + "." * PAD
++
++
++def _assert_log_cut(result: SqliteSweepResult, absent: int, applied: int, ignored: int) -> None:
++    """The log is applied through ``applied`` frames only, and the ``absent`` canary is not found."""
++    assert result.errors == ()
++    assert not result.truncated
++    assert absent not in _canaries(result)
++    assert (result.wal_frames_applied, result.wal_frames_ignored) == (applied, ignored)
++
++
++def test_a_transaction_whose_commit_frame_fails_applies_none_of_its_frames(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """A later transaction of several frames: only its LAST (commit) frame fails its checksum.
++
++    Its earlier frames verify, but they are not applied, so a canary that only they hold is not
++    found. Mutants: every verified frame commits (``if True:``), or the frames still pending
++    after the loop are applied; each finds what the log never committed.
++    """
++    needles = CanaryNeedles(VALUES)
++    held = VALUES[DROPPED].encode("utf-8")
++    (tmp_path / "live").mkdir()
++    path = tmp_path / "live" / "market.db"
++    with closing(_open_store(path, journal="WAL")) as connection:
++        connection.execute(
++            "INSERT INTO notes (id, note) VALUES (?, ?)", (ROW_ID, _padded(VALUES[KEPT]))
++        )
++        first_size = _wal_of(path).stat().st_size
++        connection.execute("BEGIN")
++        connection.execute(
++            "INSERT INTO notes (id, note) VALUES (?, ?)", (ROW_ID + 1, _padded(VALUES[DROPPED]))
++        )
++        connection.execute("INSERT INTO blobs (id, body) VALUES (?, ?)", (ROW_ID + 1, FILLER * 256))
++        connection.execute("COMMIT")
++        copied = _copied(path, tmp_path / "copy")
++    wal = _wal_of(copied).read_bytes()
++    frames = _frames(wal)
++    # Measured, never assumed: the later transaction wrote at least 2 frames after the first
++    # transaction's commit frame; its commit field (frame bytes 4..8) is 0 on all but its last;
++    # the canary is held only by its non-commit frames, on pages the first commit already counts;
++    # and every frame verifies, so only the commit rule can keep the non-commit frames out.
++    first_frames, first_rest = divmod(first_size - WAL_HEADER, WAL_FRAME)
++    assert first_rest == 0
++    assert frames[first_frames - 1].commit > 0
++    later = frames[first_frames:]
++    later_frames = len(later)
++    assert later_frames >= 2
++    assert [frame.commit for frame in later[:-1]] == [0] * (later_frames - 1)
++    assert later[-1].commit > 0
++    holders = [frame for frame in later[:-1] if held in frame.image]
++    assert holders
++    assert held not in later[-1].image
++    assert held not in wal[:first_size]
++    assert held not in copied.read_bytes()
++    assert all(frame.page <= frames[first_frames - 1].commit for frame in holders)
++    assert _verified(wal) == len(frames)
++
++    healthy = sweep_sqlite(needles, copied)
++    assert healthy.errors == ()
++    assert {KEPT, DROPPED} <= _canaries(healthy)
++    assert healthy.wal_frames_applied == len(frames)
++
++    damaged = bytearray(wal)
++    damaged[WAL_HEADER + (len(frames) - 1) * WAL_FRAME + FRAME_CHECKSUM_AT] ^= 0xFF
++    _wal_of(copied).write_bytes(bytes(damaged))
++    assert _verified(bytes(damaged)) == len(frames) - 1
++    cut = sweep_sqlite(needles, copied)
++    _assert_log_cut(cut, DROPPED, first_frames, later_frames)
++    assert KEPT in _canaries(cut)
++
++    check = partial(_assert_log_cut, absent=DROPPED, applied=first_frames, ignored=later_frames)
++    every, pending = _edited_sweeps(
++        monkeypatch, copied, (sqlite_sweep, "_wal_frames"), [COMMIT_RULE, PENDING_RULE], check
++    )
++    for mutant in (every, pending):
++        with pytest.raises(AssertionError):
++            check(mutant)
++    assert every.wal_frames_applied > first_frames
++    assert DROPPED in _canaries(pending)
++    assert pending.wal_frames_applied == first_frames
++
++
++def test_frames_spilled_by_an_open_transaction_are_not_applied(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """A copy taken while a transaction is open: its small cache spilled frames into the log.
++
++    They verify but no commit frame follows them, so they are not applied; once the transaction
++    commits, the same rows are found. The two mutants of the commit rule apply them.
++    """
++    needles = CanaryNeedles(VALUES)
++    held = VALUES[SPILLED].encode("utf-8")
++    lead = (SPILL_BODY - len(held)) // 2
++    body = FILLER * lead + held + FILLER * (SPILL_BODY - lead - len(held))
++    rows = [(number, FILLER * SPILL_BODY) for number in range(SPILL_ROWS)]
++    (tmp_path / "live").mkdir()
++    path = tmp_path / "live" / "tape.db"
++    with closing(sqlite3.connect(path, isolation_level=None)) as connection:
++        connection.execute(f"PRAGMA page_size = {PAGE_SIZE}")
++        connection.execute("PRAGMA journal_mode = WAL")
++        connection.execute("PRAGMA wal_autocheckpoint = 0")
++        connection.execute("CREATE TABLE tape (id INTEGER PRIMARY KEY, body BLOB)")
++        connection.execute("BEGIN")
++        connection.executemany("INSERT INTO tape (id, body) VALUES (?, ?)", rows)
++        connection.execute("COMMIT")
++        connection.execute(f"PRAGMA cache_size = {SPILL_CACHE_PAGES}")
++        connection.execute("BEGIN")
++        connection.execute("UPDATE tape SET body = ?", (body,))
++        spilled = _copied(path, tmp_path / "spilled")
++        connection.execute("COMMIT")
++        committed = _copied(path, tmp_path / "committed")
++    wal = _wal_of(spilled).read_bytes()
++    frames = _frames(wal)
++    # Measured: frames follow the last commit frame (the spill), all of this log generation;
++    # every frame verifies; the canary is held only by spilled frames, on pages the last commit
++    # counts, never by the main file or a committed frame.
++    commits = [number for number, frame in enumerate(frames) if frame.commit]
++    assert commits
++    kept = commits[-1] + 1
++    pending = frames[kept:]
++    assert pending
++    assert {frame.salts for frame in frames} == {wal[WAL_SALTS_AT : WAL_SALTS_AT + SALT_BYTES]}
++    assert _verified(wal) == len(frames)
++    holders = [frame for frame in pending if held in frame.image]
++    assert holders
++    assert not any(held in frame.image for frame in frames[:kept])
++    assert held not in spilled.read_bytes()
++    assert all(frame.page <= frames[kept - 1].commit for frame in holders)
++
++    whole = sweep_sqlite(needles, committed)
++    assert whole.errors == ()
++    assert SPILLED in _canaries(whole)
++    assert whole.wal_frames_applied == len(_frames(_wal_of(committed).read_bytes()))
++
++    _assert_log_cut(sweep_sqlite(needles, spilled), SPILLED, kept, len(pending))
++    check = partial(_assert_log_cut, absent=SPILLED, applied=kept, ignored=len(pending))
++    every, applied = _edited_sweeps(
++        monkeypatch, spilled, (sqlite_sweep, "_wal_frames"), [COMMIT_RULE, PENDING_RULE], check
++    )
++    for mutant in (every, applied):
++        with pytest.raises(AssertionError):
++            check(mutant)
++    assert every.wal_frames_applied > kept
++    assert SPILLED in _canaries(applied)
++
++
++def test_frames_of_an_older_log_generation_are_not_applied(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """After a RESTART checkpoint, a shorter write leaves the older generation's frames behind.
++
++    Those frames carry the older salts. Their checksums are forged here to continue the new
++    chain, so the salt test alone keeps them out; a mutant without it applies them.
++    """
++    needles = CanaryNeedles(VALUES)
++    planted = _padded(VALUES[OLD_GENERATION]).encode("utf-8")
++    held = VALUES[OLD_GENERATION].encode("utf-8")
++    (tmp_path / "live").mkdir()
++    path = tmp_path / "live" / "market.db"
++    with closing(_open_store(path, journal="WAL")) as connection:
++        connection.execute("INSERT INTO blobs (id, body) VALUES (?, ?)", (ROW_ID, planted))
++        busy, logged, moved = connection.execute("PRAGMA wal_checkpoint(RESTART)").fetchone()
++        assert busy == 0
++        assert logged == moved > 0
++        connection.execute(
++            "UPDATE blobs SET body = ? WHERE id = ?", (FILLER * len(planted), ROW_ID)
++        )
++        copied = _copied(path, tmp_path / "copy")
++    wal = _wal_of(copied).read_bytes()
++    frames = _frames(wal)
++    salts = wal[WAL_SALTS_AT : WAL_SALTS_AT + SALT_BYTES]
++    # Measured: a prefix of frames carries the header's salts and ends in a commit frame; every
++    # frame after it carries other salts and breaks the new checksum chain too (two rules overlap
++    # there, hence the forging below); the older generation's last frame commits a page image
++    # with the canary; the checkpoint copied that page to the main file, and a new frame of the
++    # same page no longer holds it.
++    fresh = 0
++    while fresh < len(frames) and frames[fresh].salts == salts:
++        fresh += 1
++    old = frames[fresh:]
++    assert fresh >= 1
++    assert old
++    assert all(frame.salts != salts for frame in old)
++    assert frames[fresh - 1].commit > 0
++    assert _verified(wal) == fresh
++    assert held in old[-1].image
++    assert old[-1].commit > 0
++    assert not any(held in frame.image for frame in frames[:fresh])
++    main = copied.read_bytes()
++    assert held in main
++    assert main.find(held) // PAGE_SIZE + 1 in {frame.page for frame in frames[:fresh]}
++
++    check = partial(_assert_log_cut, absent=OLD_GENERATION, applied=fresh, ignored=len(old))
++    check(sweep_sqlite(needles, copied))
++    # Unforged, the checksum still stops the older frames when the salt test is gone.
++    (overlapped,) = _edited_sweeps(
++        monkeypatch, copied, (sqlite_sweep, "_wal_frames"), [SALT_RULE], check
++    )
++    check(overlapped)
++
++    forged = _forged(wal, fresh)
++    assert forged[:WAL_HEADER] == wal[:WAL_HEADER]
++    for number in range(len(frames)):
++        at = WAL_HEADER + number * WAL_FRAME
++        assert forged[at : at + FRAME_CHECKSUM_AT] == wal[at : at + FRAME_CHECKSUM_AT]
++        assert forged[at + FRAME_HEADER : at + WAL_FRAME] == wal[at + FRAME_HEADER : at + WAL_FRAME]
++    assert _verified(forged) == len(frames)
++    _wal_of(copied).write_bytes(forged)
++    check(sweep_sqlite(needles, copied))
++    (mutant,) = _edited_sweeps(
++        monkeypatch, copied, (sqlite_sweep, "_wal_frames"), [SALT_RULE], check
++    )
++    with pytest.raises(AssertionError):
++        check(mutant)
++    assert OLD_GENERATION in _canaries(mutant)
++    assert mutant.wal_frames_applied == len(frames)
++
++
+ @dataclasses.dataclass(frozen=True)
+ class IndexLayout:
+     """Measured: bytes of a key, after its tag, that an interior index cell keeps on its page."""

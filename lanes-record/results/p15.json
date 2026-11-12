@@ -1122,5 +1122,35 @@
    "None for this slice.",
    "Observation, not a violation: LRT-1 is a deny-list of direct imports, as specified. lab_retune_design and lab_retune_schedule import only the constants NS_PER_S and SECONDS_PER_DAY from trader_domain.clock, but clock itself imports time, datetime and pydantic, because it is the one allowed host-clock reader. canonical_json imports hashlib, json and re. The census does not walk that closure, by design. Stdlib I/O or process modules that are not on the listed set (for example socketserver, selectors, ctypes, sys, logging, pickle) are also not refused. A stricter allow-list would need the coordinator's decision; no rule was widened or added beyond the slice."
   ]
+ },
+ "review:p15:r4:p15-retune-static-r4b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/domain/test_lab_retune_static.py",
+    "issue": "LRT-1 accepts any name from any trader_domain module, so one import gets past the census's own rules. trader_domain is not pure. src/trader_domain/clock.py:24,28 imports time and datetime and defines SystemClock (clock.py:96-115, which calls time.time_ns and monotonic_ns). risk_stats.py:545 (math.sqrt) and brain_calibration.py:227-234 (math.log/math.exp on floats) are libm float code, and market_source.py:14 imports threading. By reading check_imports/check_floats/check_dynamic, findings() returns [] for each of these: `from trader_domain.clock import SystemClock`, `from trader_domain.clock import time as wall` (a module re-export; `wall.time_ns()` is not checked), `from trader_domain.clock import DEFAULT_DEGRADED_FRACTION` (a float 0.5, clock.py:205), and `from trader_domain.risk_stats import <fn>`. These are plausible honest mistakes: a future lab_retune module reuses an existing domain helper. Each one breaks the rules the census says it pins: PLAN L0 'no clock, no float' and p12 C8 'no libm transcendental in decision paths'. The docstring (lines 26-29) also says these modules are covered by AR-D-01-L0 and by the gate closure walk. Neither checks stdlib reach. AR-D-01-L0 forbids only other project packages. test_lab_retune_gate.py:722,777-783 checks the closure only for the names lab_stats/lab_splits/lab_gate/learn_. So the clock's time/datetime and libm float paths are guarded nowhere.",
+    "fix": "Restrict trader_domain imports the same way math is restricted to comb. Use a measured (module -> names) allowlist: trader_domain.canonical_json {content_id, CanonicalJsonError}, trader_domain.clock {NS_PER_S, SECONDS_PER_DAY}, trader_domain.plan_vocab {is_lineage_id}, and trader_domain.lab_retune_* (any name). Refuse any other trader_domain module or name, and refuse `from trader_domain import <module>`. Add planted controls (`from trader_domain.clock import SystemClock`, `from trader_domain.clock import time`, `from trader_domain.risk_stats import x`), each with a named mutant of findings() (for example imports_any_domain_name) that misses it. Correct the docstring at lines 26-29 so it does not claim coverage that AR-D-01-L0 and the gate closure walk do not give."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_static.py",
+    "issue": "_imports() skips relative imports silently (line 103, level == 0 only). So `from .clock import SystemClock` or `from . import clock` is never read by LRT-1. test_lab_retune_gate.py:725-727 refuses relative imports for exactly this reason ('it would hide its target'). The census docstring calls them harmless because they can only name a trader_domain module, but that is precisely the hole in the MAJOR finding.",
+    "fix": "Refuse any ImportFrom with level > 0 under LRT-1 (the measured modules use none). Add a planted control `from .clock import SystemClock` with a mutant that keeps the level == 0 filter."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_static.py",
+    "issue": "The LRT-1 denylist is far from closed, measured against the plan's 'no I/O, no clock' and LE12 'write any database' that the docstring cites. `import dbm` and `import shelve` (databases), `logging`, `sys` (`sys.modules['time']`, stdout), `_thread`, `sched`, `zoneinfo` (reads tz files), `importlib` and `builtins` all give findings() == []. LRT-3 can also be bypassed by string lookup: `getattr(importlib, 'import_' + 'module')` or `__builtins__['ex' + 'ec']`.",
+    "fix": "Either add sys, importlib, builtins, _thread, sched, zoneinfo, logging, dbm, shelve, pickle, mmap, ctypes, glob, fileinput, signal, select and selectors to the refused roots, with ROOT_CONTROLS covering them automatically, and refuse the name __builtins__ under LRT-3. Or switch to an allowlist of the measured stdlib roots, as test_lab_retune_gate.py does with _STDLIB_IMPORTS, and record that later modules widen it only by measurement."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_lab_retune_static.py",
+    "issue": "LRT-2 cannot see floats created without a literal or a name. Examples: true division of ints (`len(a) / len(b)`, `2 ** -1`), a string annotation `'float'`, or `x.__float__()`. The real modules are clean today: the only Div is Fraction/int at lab_retune_grid.py:275. But int true division is a plausible honest float path that the census reports as clean.",
+    "fix": "State this limit in the docstring. Optionally refuse the attribute names __float__/__complex__ and a str-constant annotation 'float'/'complex' under LRT-2, each with a planted control and a mutant. Exact-number typing of the outputs stays with the modules' runtime type checks."
+   }
+  ],
+  "tests_rerun": "Pre-gate only, on detached HEAD 1054cd9fd7bb919b5a14ea7db6456dda85d4eb58: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base e84331907791f3ea5dab1da7fddb3df309332e23 gave PREGATE GREEN (static), 1 changed file, affected [\"tests/unit/domain/test_lab_retune_static.py\"]. No pytest run on Windows (lesson 82): the focused leg is UNRUN-PENDING-LINUX. I reviewed every planted, root, real-plant, clean and list control and the meta test by reading them against the source, and they hold. I also measured the 5 modules' imports, float literals and names, and dynamic names, and their Div/Pow, with a static AST read of the source text (no product import); this matches the author's measured set. The diff touches only tests/unit/domain/test_lab_retune_static.py, and the worktree is still clean."
  }
 }

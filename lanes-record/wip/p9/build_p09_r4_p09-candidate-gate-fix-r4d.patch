@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader/agent/brain/candidates.py b/src/trader/agent/brain/candidates.py
-index 0cb599b21..aced32721 100644
+index 0cb599b21..380048f91 100644
 --- a/src/trader/agent/brain/candidates.py
 +++ b/src/trader/agent/brain/candidates.py
 @@ -14,6 +14,13 @@ from the injected pack loader:
@@ -79,3 +79,471 @@ index 0cb599b21..aced32721 100644
  
      cycle_id: str
      finish_utc_ns: int
+@@ -299,8 +325,10 @@ def gate_pools(
+ def debate_history(entries: Sequence[JournalEntry], *, before_ms: int) -> tuple[DebateStart, ...]:
+     """Every discussion journaled in ``entries`` that started before ``before_ms``: each
+     CANDIDATE verdict of a cycle whose boundary is earlier, started at that boundary. A SKIP
+-    started nothing; a CANDIDATE of a cycle at or after ``before_ms`` (a later cycle gated
+-    first) is bound like every other one, then left out. In journal order.
++    started nothing; a CANDIDATE of a cycle at or after ``before_ms`` is bound like every other
++    one, then left out (in ``candidate_plan`` the HISTORY CUT and the LATE GATING guard already
++    keep it out of a journal this owner wrote; one written without them may hold it). In journal
++    order.
+ 
+     Raises:
+         CandidateRefusedError: a CANDIDATE has not exactly one START of its cycle, journaled
+@@ -341,6 +369,28 @@ def _history_cut(entries: tuple[JournalEntry, ...], cycle_id: str) -> tuple[Jour
+     return entries
+ 
+ 
++def _late_gating(entries: tuple[JournalEntry, ...], cycle: _Cycle) -> bool:
++    """True when the cycle has no CANDIDATE/SKIP record of its own while a cycle with a later
++    boundary already has one (the module docstring's LATE GATING).
++
++    A gated cycle's boundary is the one of its START. A record whose cycle has no START in
++    ``entries`` is not later: as a CANDIDATE it fails ``debate_history``'s binding, and a SKIP
++    started nothing.
++    """
++    gated: set[str] = set()
++    boundaries: dict[str, int] = {}
++    for entry in entries:
++        record = entry.record
++        if isinstance(record, CandidateRecord):
++            gated.add(record.cycle_id)
++        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
++            boundaries[record.cycle_id] = record.boundary_exch_ms
++    if cycle.start.cycle_id in gated:
++        return False
++    boundary = cycle.start.boundary_exch_ms
++    return any(boundaries.get(other, boundary) > boundary for other in gated)
++
++
+ def _gate_facts(cycle: _Cycle) -> dict[str, GateFacts]:
+     """Each symbol's data-quality verdict and session in the cycle's original pack."""
+     facts: dict[str, GateFacts] = {}
+@@ -412,19 +462,22 @@ def candidate_plan(
+     *,
+     load_pack: Callable[[str], EvidencePack | None],
+     policy: EnsemblePolicy,
+-) -> CandidatePlan:
++) -> GatePlan:
+     """The gate's verdicts on the pools of the finished cycle ``cycle_id`` and the CANDIDATE
+     records already journaled for them (the module docstring).
+ 
+     Raises:
+         PoolRefusedError: ``pool.py`` refuses the cycle or its pools (its own codes).
+-        CandidateRefusedError: the policy is not an ``EnsemblePolicy``, a pool is missing or
+-            foreign, or the history or a journaled CANDIDATE record does not bind.
++        CandidateRefusedError: the policy is not an ``EnsemblePolicy``, the cycle is gated late
++            (CANDIDATE_LATE_GATING_REFUSED), a pool is missing or foreign, or the history or a
++            journaled CANDIDATE record does not bind.
+     """
+     if type(policy) is not EnsemblePolicy:
+         raise CandidateRefusedError("CANDIDATE_POLICY_REQUIRED")
+     journal = tuple(entries)
+     cycle = _cycle(journal, cycle_id, load_pack)
++    if _late_gating(journal, cycle):
++        raise CandidateRefusedError("CANDIDATE_LATE_GATING_REFUSED")
+     results = _results(cycle)
+     pools = _bound_pools(journal, cycle, results)
+     history = debate_history(
+@@ -438,7 +491,7 @@ def candidate_plan(
+         boundary_exch_ms=cycle.start.boundary_exch_ms,
+         policy=policy,
+     )
+-    return CandidatePlan(
++    return GatePlan(
+         cycle_id=cycle.start.cycle_id,
+         finish_utc_ns=cycle.finish.at_utc_ns,
+         gated=gated,
+@@ -474,14 +527,19 @@ class CandidateBook:
+     def recover(self) -> tuple[CandidateRun, ...]:
+         """``persist`` every finished cycle of the journal, in the journal order of the FINISH
+         records: the CANDIDATEs of a cycle gated here count for each later cycle gated after it
+-        (the module docstring's HISTORY CUT)."""
++        (the module docstring's HISTORY CUT). A refused cycle (a late one included) does not
++        stop the walk: ``last_refusal`` is then the walk's last refusal, None when none was
++        refused. The walk covers the whole history (the module docstring's THE OWNER)."""
+         entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
+         ids = tuple(
+             entry.record.cycle_id
+             for entry in entries
+             if isinstance(entry.record, CycleFinishedRecord)
+         )
+-        return tuple(self.persist(cycle_id) for cycle_id in ids)
++        runs = tuple(self.persist(cycle_id) for cycle_id in ids)
++        refused = [run.reason for run in runs if run.reason is not None]
++        self.last_refusal = refused[-1] if refused else None
++        return runs
+ 
+     def persist(self, cycle_id: str) -> CandidateRun:
+         """Append the missing CANDIDATE/SKIP records of the finished cycle ``cycle_id``."""
+@@ -500,16 +558,14 @@ class CandidateBook:
+             return CandidateRun(cycle_id, hashes, None)
+         return CandidateRun(cycle_id, (), self.last_refusal)
+ 
+-    def _now(self, plan: CandidatePlan) -> int:
++    def _now(self, plan: GatePlan) -> int:
+         reading: tuple[object] = (self.clock.now_utc_ns(),)
+         now = reading[0]
+         if type(now) is not int or not plan.finish_utc_ns <= now <= MAX_INT64:
+             raise CandidateRefusedError("CANDIDATE_CLOCK_REFUSED")
+         return now
+ 
+-    def _publish(
+-        self, plan: CandidatePlan, pending: tuple[CandidateRecord, ...]
+-    ) -> tuple[str, ...]:
++    def _publish(self, plan: GatePlan, pending: tuple[CandidateRecord, ...]) -> tuple[str, ...]:
+         records = iter(pending)
+         hashes: list[str] = []
+         for journaled in plan.journaled:
+diff --git a/src/trader_domain/brain_ensemble.py b/src/trader_domain/brain_ensemble.py
+index 5beeffbe8..a6f9927e9 100644
+--- a/src/trader_domain/brain_ensemble.py
++++ b/src/trader_domain/brain_ensemble.py
+@@ -618,6 +618,16 @@ class SkipReason(StrEnum):
+     is never returned by ``candidate_gate``: the gate would admit this pool, but its symbol's one
+     discussion of the cycle (``brain_ids.episode_id_of`` has no horizon) is already the CANDIDATE
+     of an earlier horizon, so a second CANDIDATE of the same episode is never recorded.
++
++    This is the closed value domain of the durable CANDIDATE/version1 ``skip_reason``
++    (``brain_records.CandidateRecord``). EPISODE_TAKEN widens it without a reader revision: a
++    reader from before EPISODE_TAKEN refuses such a CANDIDATE line as BAD_RECORD
++    (``brain_records.read_entry``) and its ``BrainJournal`` latches JOURNAL_BROKEN on restore,
++    while ``RECORD_READER_REVISION`` 6 and ``record_capability_sha256`` name readers by
++    kind/version pairs only. BLOCKING: no release may compose ``candidates.CandidateBook`` into a
++    deployed runtime until a reader-revision bump covering this value lands (the proposed hunk:
++    docs/evidence/phase-9/candidate-skip-reason-reader-hunk.md). The members and their order are
++    pinned by ``tests/unit/brain/test_candidates.py``.
+     """
+ 
+     DATA_QUALITY = "DATA_QUALITY"
+diff --git a/tests/unit/brain/test_candidates.py b/tests/unit/brain/test_candidates.py
+index 71a510f96..9ad4b5511 100644
+--- a/tests/unit/brain/test_candidates.py
++++ b/tests/unit/brain/test_candidates.py
+@@ -5,7 +5,9 @@ ETHUSDT) a quarter of an hour apart, one brain (Claude, weight 1, identity calib
+ and 4h triplets are set per cycle and symbol, and ``pool.py``'s own kernel for the POOL records.
+ The kernel controls run on in-memory sealed journals; the owner controls and the consumer proof
+ run on the real Linux journal. Each named control runs its subject on a concrete journal and is
+-shown RED on one in-memory mutant of ``candidates.py`` (lesson 81).
++shown RED on one in-memory mutant of ``candidates.py`` (lesson 81). The pin of the closed
++``SkipReason`` domain runs on ``SkipReason`` itself and is shown RED on one in-memory mutant of
++its definition in ``brain_ensemble.py``.
+ 
+ With the pack's climatology and the weight snapshot's ``w_clim`` 0.25 the edges are: UP (60, 20,
+ 20) +0.32 at 1h and +0.30 at 4h, DOWN (20, 20, 60) -0.28 and -0.30, FLAT (34, 33, 33) +0.03 and
+@@ -42,6 +44,7 @@ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.pool import ForecastPool, PoolRefusedError, _cycle, _results
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainJob, CoreInvocationProducer, RuntimeRefusedError
++from trader_domain import brain_ensemble
+ from trader_domain.brain_calibration import (
+     CalibrationSource,
+     CellCalibration,
+@@ -656,39 +659,58 @@ def check_the_dedupe_spans_cycles_and_a_flip_is_admitted(module: ModuleType) ->
+ 
+ 
+ def check_the_latest_discussion_is_by_exchange_time(module: ModuleType) -> None:
+-    """The 18:00 cycle is gated late, after the 18:15 one: the 18:15 SHORT journaled first is
+-    left out of the 18:00 gating (a later cycle, not refused); at 18:30 the latest BTCUSDT
+-    discussion is still the 18:15 SHORT, so a SHORT is DEDUPED; the 18:15 replay is unmoved."""
++    """The 18:00 cycle publishes its two BTCUSDT SKIPs (a partial publish cut off by a crash),
++    the 18:15 cycle is gated (an ETHUSDT SHORT), then the 18:00 replay journals its ETHUSDT LONG
++    after that SHORT. At 18:30 the latest ETHUSDT discussion by exchange time (never by journal
++    position) is still the 18:15 SHORT, so a SHORT is DEDUPED. Over the whole journal the
++    history at the 18:15 boundary is the 18:00 LONG alone: the 18:15 SHORT is left out."""
+     chain = open_chain(AS_OF_MS)
+-    first = add_cycle(chain, Spec(AS_OF_MS, btc=(UP, UP)))
++    first = add_cycle(chain, Spec(AS_OF_MS, eth=(UP, UP)))
+     add_pools(chain, first)
+-    second = add_cycle(chain, Spec(AS_OF_MS + 15 * MINUTE_MS, btc=(DOWN, DOWN)))
++    second_ms = AS_OF_MS + 15 * MINUTE_MS
++    second = add_cycle(chain, Spec(second_ms, eth=(DOWN, DOWN)))
+     add_pools(chain, second)
+-    assert labels(gate(chain, second, module))[0] == (BTC, HOUR_S, SHORT)
+-    assert labels(gate(chain, first, module))[0] == (BTC, HOUR_S, LONG)
+-    assert plan_of(chain, second, module).complete
+-    third = add_cycle(chain, Spec(AS_OF_MS + 30 * MINUTE_MS, btc=(DOWN, DOWN)))
++    early = plan_of(chain, first, module)
++    for record in early.pending(at_utc_ns=early.finish_utc_ns + 2)[:2]:
++        chain.add(record)
++    assert labels(gate(chain, second, module)) == rows("NO_EDGE", "NO_EDGE", SHORT, "DEDUPED")
++    assert labels(gate(chain, first, module)) == rows("NO_EDGE", "NO_EDGE", LONG, "DEDUPED")
++    third = add_cycle(chain, Spec(AS_OF_MS + 30 * MINUTE_MS, eth=(DOWN, DOWN)))
+     add_pools(chain, third)
+-    assert labels(gate(chain, third, module)) == rows("DEDUPED", "DEDUPED", "NO_EDGE", "NO_EDGE")
++    assert labels(gate(chain, third, module)) == rows("NO_EDGE", "NO_EDGE", "DEDUPED", "DEDUPED")
++    history = module.debate_history(chain.entries, before_ms=second_ms)
++    assert history == (module.DebateStart(ETH, PlanSide.LONG, AS_OF_MS),)
+ 
+ 
+ def check_a_late_earlier_cycle_never_moves_a_replay(module: ModuleType) -> None:
+-    """The 18:15 cycle publishes two of its four records (a partial publish cut off by a crash)
+-    and the 18:00 cycle is gated late, after them: the 18:15 replay reads the journal only up to
+-    its own first record, so the 18:00 LONG does not turn its BTCUSDT LONG into DEDUPED, and only
+-    its two missing records are offered."""
++    """The 18:00 cycle publishes its two BTCUSDT records (a partial publish cut off by a crash),
++    then the 18:15 cycle publishes two of its four. The 18:00 replay still binds under the LATE
++    GATING guard (it has records of its own) and journals its ETHUSDT LONG after them; the 18:15
++    replay reads the journal only up to its own first record, so that LONG does not turn its
++    ETHUSDT LONG into DEDUPED, and only its two missing records are offered."""
+     chain = open_chain(AS_OF_MS)
+-    first = add_cycle(chain, Spec(AS_OF_MS, btc=(UP, UP)))
++    first = add_cycle(chain, Spec(AS_OF_MS, btc=(UP, UP), eth=(UP, UP)))
+     add_pools(chain, first)
+-    second = add_cycle(chain, Spec(AS_OF_MS + 15 * MINUTE_MS, btc=(UP, UP)))
++    second = add_cycle(chain, Spec(AS_OF_MS + 15 * MINUTE_MS, btc=(DOWN, DOWN), eth=(UP, UP)))
+     add_pools(chain, second)
++    early = plan_of(chain, first, module)
++    assert labels(early) == rows(LONG, "DEDUPED", LONG, "DEDUPED")
++    early_at = early.finish_utc_ns + 2
++    head = early.pending(at_utc_ns=early_at)
++    for record in head[:2]:
++        chain.add(record)
+     plan = plan_of(chain, second, module)
+-    assert labels(plan) == rows(LONG, "DEDUPED", "NO_EDGE", "NO_EDGE")
++    assert labels(plan) == rows(SHORT, "DEDUPED", LONG, "DEDUPED")
+     at = plan.finish_utc_ns + 2
+     records = plan.pending(at_utc_ns=at)
+     for record in records[:2]:
+         chain.add(record)
+-    assert labels(gate(chain, first, module)) == rows(LONG, "DEDUPED", "NO_EDGE", "NO_EDGE")
++    late = plan_of(chain, first, module)
++    assert late.gated == early.gated
++    assert [entry is not None for entry in late.journaled] == [True, True, False, False]
++    assert late.pending(at_utc_ns=early_at) == head[2:]
++    for record in head[2:]:
++        chain.add(record)
+     replay = plan_of(chain, second, module)
+     assert replay.gated == plan.gated
+     assert replay.pending(at_utc_ns=at) == records[2:]
+@@ -868,6 +890,16 @@ LATER_CYCLE_FILTER: Final = (
+     "            found.append(DebateStart(record.symbol, side, boundary))\n"
+ )
+ """The boundary filter of ``debate_history``: its mutant keeps a later cycle's CANDIDATE."""
++LATE_GUARD: Final = (
++    "    if _late_gating(journal, cycle):\n"
++    '        raise CandidateRefusedError("CANDIDATE_LATE_GATING_REFUSED")\n'
++)
++"""The LATE GATING guard of ``candidate_plan``: its mutant gates a late earlier cycle."""
++REPLAY_EXEMPTION: Final = "    if cycle.start.cycle_id in gated:\n        return False\n"
++"""The replay exemption of ``_late_gating``: its mutant applies the guard to replays too."""
++RECOVER_REFUSAL: Final = "        self.last_refusal = refused[-1] if refused else None\n"
++"""The walk's refusal kept by ``recover``: its mutant leaves the last cycle's outcome."""
++LATE_GATING: Final = "CANDIDATE_LATE_GATING_REFUSED"
+ 
+ KERNEL_CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] = (
+     (
+@@ -930,6 +962,12 @@ KERNEL_CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str],
+         "            return entries[:index]\n",
+         "            return entries\n",
+     ),
++    (
++        "late-gating-spares-a-replay",
++        check_a_late_earlier_cycle_never_moves_a_replay,
++        REPLAY_EXEMPTION,
++        "",
++    ),
+     (
+         "one-episode-per-cycle-and-symbol",
+         check_one_episode_per_cycle_and_symbol,
+@@ -1181,6 +1219,111 @@ def check_a_recovery_counts_the_earlier_cycle_it_gates_first(
+     )
+ 
+ 
++LATE_NOW_NS: Final = (AS_OF_MS + 40 * MINUTE_MS) * NS_PER_MS
++"""The late-gating control's clock: after its three cycles (18:00, 18:15 and 18:30), the same UTC
++day."""
++LATE_POLICY: Final = EnsemblePolicy(debate_max_per_day=1)
++"""A cap of one discussion a day: two CANDIDATE verdicts of the day pass it."""
++
++
++@dataclass(frozen=True)
++class LateWalk:
++    """What the late-gating walk measured on the real journal (``late_walk``)."""
++
++    ids: tuple[str, ...]
++    gated: tuple[str, ...]
++    late: Any
++    kept: bool
++    day_after_late: int
++    refusal_after_late: str | None
++    runs: tuple[Any, ...]
++    refusal_after_recover: str | None
++    later: list[Row]
++    day_after_recover: int
++
++
++def day_candidates(journal: BrainJournal) -> int:
++    """The CANDIDATE verdicts in ``journal``: every cycle of the walk is on one UTC day, so this
++    is the day's count ``debate.max_per_day`` bounds."""
++    return sum(
++        1
++        for entry in journal.replay()
++        if isinstance(entry.record, CandidateRecord)
++        and entry.record.verdict is GateVerdict.CANDIDATE
++    )
++
++
++def late_walk(module: ModuleType, directory: Path) -> LateWalk:
++    """On the real journal, under a cap of one: the POOLs (``ForecastPool``) of an 18:00
++    BTCUSDT UP cycle and an 18:15 ETHUSDT UP cycle; the 18:15 cycle is gated first (its ETHUSDT
++    LONG fills the cap), then the 18:00 one is persisted late; then an 18:30 BTCUSDT UP cycle is
++    pooled and one ``recover()`` walks all three."""
++    clock = ManualClock(LATE_NOW_NS)
++    directory.mkdir(mode=0o700)
++    with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
++        chain = open_chain(AS_OF_MS, journal)
++        pools = ForecastPool(journal, clock, load_pack=chain.packs.get, minimum_ok=lambda: 1)
++
++        def finished(spec: Spec) -> str:
++            cycle_id = add_cycle(chain, spec)
++            written = pools.persist(cycle_id)
++            assert (written.reason, len(written.record_hashes)) == (None, 4)
++            return cycle_id
++
++        first = finished(Spec(AS_OF_MS, btc=(UP, UP)))
++        second = finished(Spec(AS_OF_MS + 15 * MINUTE_MS, eth=(UP, UP)))
++        book = module.CandidateBook(journal, clock, load_pack=chain.packs.get, policy=LATE_POLICY)
++        gated = book.persist(second)
++        assert (gated.reason, len(gated.record_hashes)) == (None, 4)
++        before = tuple(entry.line() for entry in journal.replay())
++        late = book.persist(first)
++        kept = tuple(entry.line() for entry in journal.replay()) == before
++        day_after_late, refusal_after_late = day_candidates(journal), book.last_refusal
++        third = finished(Spec(AS_OF_MS + 30 * MINUTE_MS, btc=(UP, UP)))
++        runs = book.recover()
++        later = [
++            recorded_row(entry.record)
++            for entry in journal.replay()
++            if isinstance(entry.record, CandidateRecord) and entry.record.cycle_id == third
++        ]
++        return LateWalk(
++            ids=(first, second, third),
++            gated=gated.record_hashes,
++            late=late,
++            kept=kept,
++            day_after_late=day_after_late,
++            refusal_after_late=refusal_after_late,
++            runs=runs,
++            refusal_after_recover=book.last_refusal,
++            later=later,
++            day_after_recover=day_candidates(journal),
++        )
++
++
++def check_a_late_earlier_cycle_is_refused_and_the_cap_holds(
++    module: ModuleType, directory: Path
++) -> None:
++    """The 18:00 cycle persisted after the 18:15 one would be counted by neither: it is refused
++    (CANDIDATE_LATE_GATING_REFUSED), appends nothing, and the day keeps its one CANDIDATE. The
++    ``recover()`` that follows records the same refusal and goes on: the 18:15 replay gives the
++    same hashes and the 18:30 BTCUSDT UP cycle is DEBATE_CAP."""
++    walk = late_walk(module, directory)
++    cap = LATE_POLICY.debate_max_per_day
++    assert walk.day_after_late <= cap
++    assert (walk.late.reason, walk.late.record_hashes, walk.kept) == (LATE_GATING, (), True)
++    assert walk.refusal_after_late == LATE_GATING
++    first, second, third = walk.ids
++    assert [(run.cycle_id, run.reason, len(run.record_hashes)) for run in walk.runs] == [
++        (first, LATE_GATING, 0),
++        (second, None, 4),
++        (third, None, 4),
++    ]
++    assert walk.runs[1].record_hashes == walk.gated
++    assert walk.refusal_after_recover == LATE_GATING
++    assert walk.later == rows("DEBATE_CAP", "DEBATE_CAP", "NO_EDGE", "NO_EDGE")
++    assert walk.day_after_recover <= cap
++
++
+ def check_a_record_is_never_dated_before_the_finish(module: ModuleType, directory: Path) -> None:
+     """A clock before the cycle's FINISH appends nothing (CANDIDATE_CLOCK_REFUSED)."""
+     clock = ManualClock(OWNER_NOW_NS)
+@@ -1264,6 +1407,18 @@ OWNER_CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType, Path], None], str,
+         "_history_cut(journal, cycle.start.cycle_id)",
+         PREFIX_ONLY_HISTORY,
+     ),
++    (
++        "late-gating-refused",
++        check_a_late_earlier_cycle_is_refused_and_the_cap_holds,
++        LATE_GUARD,
++        "",
++    ),
++    (
++        "recover-keeps-the-refusal",
++        check_a_late_earlier_cycle_is_refused_and_the_cap_holds,
++        RECOVER_REFUSAL,
++        "",
++    ),
+     (
+         "owner-clock-after-the-finish",
+         check_a_record_is_never_dated_before_the_finish,
+@@ -1364,6 +1519,67 @@ def test_the_unchanged_source_as_a_mutant_module_stays_green(tmp_path: Path) ->
+         assert not red(in_directory(owner_check, tmp_path / f"same-{index}"), same)
+ 
+ 
++def test_without_the_late_gating_guard_the_day_passes_its_cap(tmp_path: Path) -> None:
++    """The named mutant ``late-gating-refused`` measured: the late 18:00 persist appends its four
++    records, and the day then holds two CANDIDATE verdicts under a cap of one."""
++    walk = late_walk(mutant(LATE_GUARD, ""), tmp_path / "mutant")
++    assert (walk.late.reason, len(walk.late.record_hashes), walk.kept) == (None, 4, False)
++    assert walk.day_after_late == 2
++    assert walk.day_after_late > LATE_POLICY.debate_max_per_day
++
++
++# --- the closed SkipReason domain ----------------------------------------------------------------
++
++ENSEMBLE_SOURCE: Final = Path(brain_ensemble.__file__).read_text(encoding="utf-8")
++SKIP_REASONS: Final = (
++    "DATA_QUALITY",
++    "SESSION_CLOSED",
++    "NO_QUORUM",
++    "NO_EDGE",
++    "DEDUPED",
++    "DEBATE_CAP",
++    "EPISODE_TAKEN",
++)
++"""The closed value domain of the durable CANDIDATE/version1 ``skip_reason``, in order, each
++member named as its value. A reader from before EPISODE_TAKEN refuses its line (BAD_RECORD):
++a change here needs a reader-revision bump first (the BLOCKING hunk in
++docs/evidence/phase-9/candidate-skip-reason-reader-hunk.md)."""
++APPENDED_REASON: Final = (
++    '    EPISODE_TAKEN = "EPISODE_TAKEN"\n',
++    '    EPISODE_TAKEN = "EPISODE_TAKEN"\n    STALE_POOL = "STALE_POOL"\n',
++)
++"""The pin's named mutant ``skip-reason-appended``: one member appended to ``SkipReason``."""
++
++
++def skip_reasons_of(source: str) -> ModuleType:
++    """``SkipReason`` compiled from its own class definition in ``source`` (the text of
++    ``brain_ensemble.py``), as a module."""
++    tree = ast.parse(source)
++    (node,) = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "SkipReason"]
++    segment = ast.get_source_segment(source, node)
++    assert segment is not None
++    text = f"from enum import StrEnum\n\n\n{segment}\n"
++    return loaded("skip_reason_mutant", compile(text, "skip_reason_mutant.py", "exec"))
++
++
++def check_the_skip_reasons_are_pinned(module: ModuleType) -> None:
++    """``module.SkipReason`` holds exactly SKIP_REASONS, in order, each named as its value."""
++    members = [(member.name, member.value) for member in module.SkipReason]
++    assert members == [(value, value) for value in SKIP_REASONS]
++
++
++def test_the_skip_reason_domain_is_pinned_and_an_appended_member_turns_it_red() -> None:
++    """The real enumeration and its compiled definition hold the pin; the named mutant
++    ``skip-reason-appended`` (one more member) turns it RED."""
++    check_the_skip_reasons_are_pinned(brain_ensemble)
++    check_the_skip_reasons_are_pinned(skip_reasons_of(ENSEMBLE_SOURCE))
++    old, new = APPENDED_REASON
++    assert ENSEMBLE_SOURCE.count(old) == 1
++    assert red(
++        check_the_skip_reasons_are_pinned, skip_reasons_of(ENSEMBLE_SOURCE.replace(old, new))
++    )
++
++
+ # --- the source -----------------------------------------------------------------------------------
+ 
+ POOL_KERNEL: Final = frozenset({"_cycle", "_results", "_matches"})

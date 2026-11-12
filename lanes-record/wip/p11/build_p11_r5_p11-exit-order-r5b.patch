@@ -1,0 +1,631 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/positions/manager.py b/src/trader/positions/manager.py
+index 8d9722974..1da4abf5d 100644
+--- a/src/trader/positions/manager.py
++++ b/src/trader/positions/manager.py
+@@ -579,9 +579,38 @@ class PositionManager:
+                 ),
+             )
+             for pending in commands:
+-                record = await self._submit(record, pending.command.intent.intent_id)
++                record = await self._send_decided(record, pending.command.intent.intent_id)
+             return deepcopy(record)
+ 
++    async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
++        """Submit one request ``handle`` just journalled, in its decision's order (PM-8: the CLOSE
++        first, then the cancel of a working entry, then the fallback stop).
++
++        A CANCEL_ENTRY whose state version an earlier step of the same decision moved (a CLOSE's
++        fill bumps it, ``_observed_state``) is never sent stale: P5 refuses a stale ``state_ver``
++        (OP16), and the closed trade is never evaluated again, so the entry order would stay
++        working with nothing managing it. This call journalled it and never submitted it, so it
++        is NOT_SENT: it ends, and its equivalent at the current version is journalled PREPARED in
++        the same commit and submitted (the REPREPARE rule of ``recover``: ``_requeued``). Every
++        other request is submitted as decided.
++        """
++        pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
++        command = pending.command
++        if (
++            command.step.action is not ManageAction.CANCEL_ENTRY
++            or command.state_ver == record.state.state_ver
++        ):
++            return await self._submit(record, intent_id)
++        never_sent = ExecutionProgress(
++            intent_id=intent_id,
++            sequence=pending.progress_sequence + 1,
++            state=DispatchState.NOT_SENT,
++        )
++        record, again = self._requeued(record, [(pending, never_sent)])
++        for again_id in again:
++            record = await self._submit(record, again_id)
++        return record
++
+     def _prepare(
+         self,
+         record: ManagementRecord,
+@@ -778,11 +807,14 @@ class PositionManager:
+         decided exit is never silently dropped) and the cancel of a working entry (PM-8: it goes
+         out with its CLOSE; a version moved by the CLOSE's own fill or a closed record never ends
+         it). Such a request waits until every pending request was read and resent (protection
+-        first on recovery); then, one deciding evaluation at a time, it ends NOT_SENT and its
+-        equivalent at the current state version (``rebased_exit`` for an exit, the same cancel
+-        for a cancel) is journalled PREPARED in the same commit, under the new intent id of its
+-        leg, and only then submitted, the cancel before the exit (``_requeued``). The old id was
+-        proven never sent and is never sent again, so no venue write repeats.
++        first on recovery); then, one deciding evaluation at a time and the exit first
++        (``_exit_first``), it ends NOT_SENT and its equivalent at the current state version
++        (``rebased_exit`` for an exit, the same cancel for a cancel) is journalled PREPARED in the
++        same commit, under the new intent id of its leg, and only then submitted (``_requeued``).
++        The cancel of the same decision stays pending as it was until the exit was submitted, and
++        is then re-prepared at the version the exit's fill left, so a cancel submit that keeps
++        failing never holds the exit back (PP-8) and the cancel never goes out stale (OP16). The
++        old id was proven never sent and is never sent again, so no venue write repeats.
+         """
+         async with self._lock(trade_ref):
+             record = self._load(trade_ref)
+@@ -811,12 +843,30 @@ class PositionManager:
+                 else:
+                     record = self._apply(record, progress, expected_intent_id=intent_id)
+             for group in _by_decision(stale):
+-                record, again = self._requeued(record, group)
+-                for intent_id in again:
+-                    if record.availability is ExecutionAvailability.ACTIVE:
+-                        record = await self._submit(record, intent_id)
++                for part in self._exit_first(group):
++                    record, again = self._requeued(record, part)
++                    for intent_id in again:
++                        if record.availability is ExecutionAvailability.ACTIVE:
++                            record = await self._submit(record, intent_id)
+             return deepcopy(record)
+ 
++    @staticmethod
++    def _exit_first(group: Sequence[_Unsent]) -> list[list[_Unsent]]:
++        """The journal steps of one deciding evaluation's stale requests, in PM-8 send order: its
++        decided exit first, then the cancel of a working entry decided with it.
++
++        Each step is one ``_requeued`` commit followed by its submit, so the cancel is ended and
++        re-prepared only after the exit was submitted, at the state version the exit's fill left
++        (a CLOSE that flattens the position bumps it, ``_observed_state``). A cancel whose submit
++        keeps raising (a 429, a lost 503) therefore never holds the exit back (PP-8: reduce and
++        close are never blocked), and a cancel journalled before the exit's fill is never sent
++        with the version that fill made stale (OP16).
++        """
++        cancel = ManageAction.CANCEL_ENTRY
++        exits = [item for item in group if item[0].command.step.action is not cancel]
++        cancels = [item for item in group if item[0].command.step.action is cancel]
++        return [part for part in (exits, cancels) if part]
++
+     @staticmethod
+     def _unsent_fate(record: ManagementRecord, old: PendingAction) -> _UnsentFate:
+         """The fate of ``old``, proven NOT_SENT, in ``record`` as recover has it now.
+@@ -843,14 +893,15 @@ class PositionManager:
+     def _requeued(
+         self, record: ManagementRecord, group: Sequence[_Unsent]
+     ) -> tuple[ManagementRecord, tuple[str, ...]]:
+-        """End the stale NOT_SENT requests one evaluation decided and journal their re-prepared
++        """End the stale NOT_SENT requests of one journal step and journal their re-prepared
+         equivalents in ONE commit.
+ 
+-        Returns the journalled record and the new intent ids in their send order: the cancel of
+-        a working entry before the exit, because a CLOSE that flattens the position bumps the
+-        state version (``_observed_state``), so a cancel sent after it would be stale. Nothing
+-        is re-prepared for a request whose observation is old (it stays pending as it was), for
+-        an exit of a closed position (it ends as before) or for a request a pending one already
++        ``group`` is one part of ``_exit_first`` in ``recover`` (the exit, or the cancel of a
++        working entry after the exit was submitted) or the one stale cancel of ``_send_decided``.
++        Returns the journalled record and the new intent ids, the exit before the cancel
++        (``_successors``), each at the state version in force at this commit. Nothing is
++        re-prepared for a request whose observation is old (it stays pending as it was), for an
++        exit of a closed position (it ends as before) or for a request a pending one already
+         covers (the rule of ``_prepare``: one request of each action, and a CLOSE covers every
+         reduction).
+         """
+@@ -904,7 +955,9 @@ class PositionManager:
+     def _successors(
+         retired: ManagementRecord, ended: Sequence[PendingAction]
+     ) -> list[tuple[PendingAction, ManageStep]]:
+-        """The step each ended request is re-prepared as, cancels first (``_requeued``)."""
++        """The step each ended request is re-prepared as, the exit before the cancel (PM-8,
++        ``_exit_first``). A REDUCE is re-based with the trade's filters (``rebased_exit``: no
++        dust below the minimum quantity, PP-4)."""
+         actions = {p.command.step.action for p in retired.pending}
+         cancels: list[tuple[PendingAction, ManageStep]] = []
+         exits: list[tuple[PendingAction, ManageStep]] = []
+@@ -916,11 +969,11 @@ class PositionManager:
+                 continue
+             if retired.closed:
+                 continue
+-            step = rebased_exit(old.command.step, retired.state)
++            step = rebased_exit(old.command.step, retired.state, retired.trade.filters)
+             if step.action not in actions and ManageAction.CLOSE not in actions:
+                 exits.append((old, step))
+                 actions.add(step.action)
+-        return [*cancels, *exits]
++        return [*exits, *cancels]
+ 
+     async def filled(
+         self,
+diff --git a/src/trader_domain/manage_eval.py b/src/trader_domain/manage_eval.py
+index abcbb1d2a..077376866 100644
+--- a/src/trader_domain/manage_eval.py
++++ b/src/trader_domain/manage_eval.py
+@@ -91,7 +91,8 @@ The P4 intent of a step (PLN-5: this module is OP15's ``TradeIntent`` home): ``m
+ translates one step through the real ``TradeIntent`` validator, ``checked_trade_intent`` revalidates
+ a native intent without repairing corrupted field types, and ``rebased_exit`` re-bases a decided
+ REDUCE or CLOSE that was never sent on the state in force (PP-8: it is re-prepared, never silently
+-dropped). ``trader.positions.manager`` (OP16) calls them; it builds no intent itself.
++dropped; PP-4: a REDUCE that would leave less than the minimum quantity becomes a CLOSE).
++``trader.positions.manager`` (OP16) calls them; it builds no intent itself.
+ 
+ Fail closed: a malformed input raises ``ValueError`` (a corrupted native intent ``TypeError``).
+ Exact rationals throughout, no float, no I/O, no clock read.
+@@ -1329,23 +1330,28 @@ def management_intent(
+     )
+ 
+ 
+-def rebased_exit(step: ManageStep, state: ManageState) -> ManageStep:
++def rebased_exit(step: ManageStep, state: ManageState, filters: ManageFilters) -> ManageStep:
+     """A decided REDUCE or CLOSE re-based on the quantity ``state`` holds now (PP-8: an exit that
+     was never sent while the state version moved is re-prepared, never silently dropped).
+ 
+-    A CLOSE covers the whole remaining quantity. A REDUCE keeps its decided quantity, clamped to
+-    the remaining quantity: a clamp that reaches the whole remaining position is a CLOSE of it
+-    (what a reduce-only order of the decided size does at the venue; a REDUCE intent is a strict
+-    part of the position). It never adds and never exceeds the quantity held; the reason and the
+-    category stay the decision's. The minimum-remainder rule of ``_partial_exit`` needs the mark
+-    of an evaluation and is left to the next one.
++    A CLOSE covers the whole remaining quantity. A REDUCE keeps its decided quantity while it is
++    a strict part of the remaining quantity that leaves at least ``filters.min_qty`` held. A
++    REDUCE that reaches the whole remaining position (what a reduce-only order of the decided
++    size does at the venue; a REDUCE intent is a strict part of the position), or that would
++    leave less than the minimum quantity (dust, PP-4 and M10-33: the min_qty half of the
++    minimum-remainder rule of ``_partial_exit``), is a CLOSE of the whole remaining position. It
++    never adds and never exceeds the quantity held; the reason and the category stay the
++    decision's. Only the min_notional half of that rule needs the mark of an evaluation; it is
++    left to the next one.
+ 
+     Raises:
+         ValueError: ``step`` is not a REDUCE or a CLOSE.
+     """
+-    if step.action is ManageAction.CLOSE or (
+-        step.action is ManageAction.REDUCE and _amount(step.quantity) >= state.quantity
+-    ):
++    closes = step.action is ManageAction.CLOSE
++    if step.action is ManageAction.REDUCE:
++        left = Fraction(state.quantity) - Fraction(_amount(step.quantity))
++        closes = left <= 0 or left < Fraction(filters.min_qty)
++    if closes:
+         close = ManageAction.CLOSE
+         return replace(step, action=close, style=STYLE_OF[close], quantity=state.quantity)
+     if step.action is not ManageAction.REDUCE:
+diff --git a/tests/unit/position/test_manager_recover.py b/tests/unit/position/test_manager_recover.py
+index 4a6bc1e81..155531af5 100644
+--- a/tests/unit/position/test_manager_recover.py
++++ b/tests/unit/position/test_manager_recover.py
+@@ -1,6 +1,7 @@
+ """OP16/OP18 recovery goldens: a decided exit proven NOT_SENT is never dropped (PP-8), nor the
+-cancel of a working entry decided with a CLOSE (PM-8), and the OP15 intent translation moved into
+-``trader_domain.manage_eval`` (PLN-5).
++cancel of a working entry decided with a CLOSE (PM-8: the exit is re-prepared and sent first, the
++cancel after it at the version the exit's fill left), a re-based REDUCE never leaves dust (PP-4),
++and the OP15 intent translation moved into ``trader_domain.manage_eval`` (PLN-5).
+ 
+ The recovery goldens drive the real ``PositionManager`` (``open``/``handle``/``recover``/
+ ``filled``/``shorten``) with the in-memory journal and risk doubles of ``test_manager_runtime``
+@@ -22,7 +23,7 @@ from typing import Any, cast
+ 
+ import pytest
+ 
+-from tests.unit.position.support import FILL_NS, HOLD_NS, HOUR_NS, make_profile
++from tests.unit.position.support import FILL_NS, HOLD_NS, HOUR_NS, make_filters, make_profile
+ from tests.unit.position.test_manager_runtime import (
+     INTERVAL_NS,
+     _Clock,
+@@ -60,6 +61,7 @@ from trader_domain.manage_vocab import (
+     STYLE_OF,
+     ClusterPolicy,
+     ManageAction,
++    ManageFilters,
+     ManageReason,
+     ManageState,
+     ManageStep,
+@@ -79,6 +81,8 @@ SHORTER_NS = FILL_NS + HOLD_NS - 1
+ """A shortened hard deadline: it bumps ``state_ver`` and nothing else."""
+ STEP_NS = 7 * NS_PER_S
+ """How far the exchange clock moves before a recovery, so the re-prepared time is observable."""
++DUST_MIN_QTY = D("0.010")
++"""A minimum quantity above the step (0.001), so a step-aligned remainder can be dust."""
+ 
+ TIGHTEN_STOP = ManageAction.TIGHTEN_STOP
+ ADD_TRAIL = ManageAction.ADD_TRAIL
+@@ -105,9 +109,10 @@ class _Venue:
+ 
+     ``refuse`` fails that many next submits before dispatch; ``lose`` names an action whose next
+     write the venue applies and then loses the reply of. Every submit records the dispatch state
+-    its id had in the journal at that moment (so PREPARED is proven durable before the call); a
+-    submit of an id the book already holds is a re-fire, answered from the book without a write.
+-    An exit fills at most the position; a larger request is recorded as oversize."""
++    its id had in the journal at that moment (so PREPARED is proven durable before the call) and
++    the pair (its ``state_ver``, the journalled record's ``state_ver``); a submit of an id the
++    book already holds is a re-fire, answered from the book without a write. An exit fills at
++    most the position; a larger request is recorded as oversize."""
+ 
+     def __init__(self, journal: _Journal, *, position: Decimal) -> None:
+         self.journal = journal
+@@ -116,6 +121,7 @@ class _Venue:
+         self.lose: ManageAction | None = None
+         self.submits: list[ManagementRequest] = []
+         self.journalled: list[DispatchState] = []
++        self.versions: list[tuple[int, int]] = []
+         self.statuses: list[str] = []
+         self.writes: list[str] = []
+         self.refired: list[str] = []
+@@ -125,9 +131,11 @@ class _Venue:
+     async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+         intent_id = command.intent.intent_id
+         assert answer.verdict.intent_id == intent_id
+-        saved = {p.command.intent.intent_id: p for p in self.journal.rows[TRADE_ID].pending}
++        row = self.journal.rows[TRADE_ID]
++        saved = {p.command.intent.intent_id: p for p in row.pending}
+         assert intent_id in saved, "a request was submitted before it was journalled"
+         self.journalled.append(saved[intent_id].state)
++        self.versions.append((command.state_ver, row.state.state_ver))
+         self.submits.append(deepcopy(command))
+         if self.refuse:
+             self.refuse -= 1
+@@ -315,14 +323,22 @@ class _StaleCancelDropped(PositionManager):
+         return fate.END
+ 
+ 
+-class _CloseBeforeCancel(PositionManager):
+-    """Mutant: the re-prepared CLOSE is sent before the cancel journalled with it."""
++type Unsent = tuple[PendingAction, ExecutionProgress]
++"""A pending request and the status that proved it NOT_SENT (``manager._Unsent``)."""
+ 
+-    def _requeued(
+-        self, record: ManagementRecord, group: Sequence[tuple[PendingAction, ExecutionProgress]]
+-    ) -> tuple[ManagementRecord, tuple[str, ...]]:
+-        record, again = super()._requeued(record, group)
+-        return record, tuple(reversed(again))
++
++class _CancelBeforeClose(PositionManager):
++    """Mutant: the order before this fix, the cancel of a working entry ended, re-prepared and
++    sent before the exit decided with it (so it carries the version before the exit's fill)."""
++
++    @staticmethod
++    def _exit_first(group: Sequence[Unsent]) -> list[list[Unsent]]:
++        return list(reversed(PositionManager._exit_first(group)))
++
++
++def _one_group(items: Sequence[Unsent]) -> list[list[Unsent]]:
++    """Mutant of ``_by_decision``: every stale request in ONE group, whatever decided it."""
++    return [list(items)] if items else []
+ 
+ 
+ def _blind_load(monkeypatch: pytest.MonkeyPatch, **changes: Any) -> None:
+@@ -517,14 +533,26 @@ def test_recovery_clamps_a_stale_reduction_to_the_quantity_held(
+     _golden_basis_changed(external, action, quantity, fraction)
+ 
+ 
+-def _unchanged(step: ManageStep, _state: ManageState) -> ManageStep:
++def _unchanged(step: ManageStep, _state: ManageState, _filters: ManageFilters) -> ManageStep:
+     return step
+ 
+ 
+-def _always_close(step: ManageStep, state: ManageState) -> ManageStep:
++def _always_close(step: ManageStep, state: ManageState, _filters: ManageFilters) -> ManageStep:
+     return replace(step, action=CLOSE, style=STYLE_OF[CLOSE], quantity=state.quantity)
+ 
+ 
++def _clamp_only(step: ManageStep, state: ManageState, _filters: ManageFilters) -> ManageStep:
++    """Mutant: the re-base before the PP-4 fix (the lane head's rule), which clamps to the
++    quantity held and ignores the minimum quantity, so a REDUCE can leave dust."""
++    if step.action is CLOSE or (
++        step.action is REDUCE and step.quantity is not None and step.quantity >= state.quantity
++    ):
++        return replace(step, action=CLOSE, style=STYLE_OF[CLOSE], quantity=state.quantity)
++    if step.action is not REDUCE:
++        raise ValueError("only a decided REDUCE or CLOSE is re-based")
++    return replace(step)
++
++
+ @pytest.mark.parametrize(("external", "action", "quantity", "fraction", "mutant"), _BASIS_CASES)
+ def test_mutant_rebasing_turns_the_basis_golden_red(
+     external: str,
+@@ -542,6 +570,67 @@ def test_mutant_rebasing_turns_the_basis_golden_red(
+         _golden_basis_changed(external, action, quantity, fraction)
+ 
+ 
++# ---------------------------------------------------------------------------------------------
++# (3b) PP-4 on the re-base: a stale REDUCE that would leave less than the minimum quantity held
++#      is re-prepared as a CLOSE of the whole remaining position, never left as dust
++# ---------------------------------------------------------------------------------------------
++
++
++def _golden_no_dust_on_reprepare() -> None:
++    """A REDUCE of 3 decided on 10 held; an external fill of 6.995 leaves 3.005. Re-based, the
++    REDUCE would leave 0.005, below the trade's minimum quantity 0.010: recovery re-prepares a
++    CLOSE of 3.005 instead, and the position ends flat."""
++
++    async def scenario() -> None:
++        trade = replace(_cluster_trade(), filters=make_filters(min_qty=DUST_MIN_QTY))
++        manager, _, venue, journal = await _opened(trade)
++        held = await _stranded(manager, venue, _decided(0, "101", 0))
++        (reduction,) = held.pending
++        assert reduction.command.step.action is REDUCE
++        assert reduction.command.step.quantity == D(3)
++        venue.position -= D("6.995")
++        after = await manager.filled(
++            TRADE_ID, sequence=1, event_ref="fill:external", quantity=D("6.995")
++        )
++        assert after.state.quantity == D("3.005")
++        assert after.state.state_ver == 1
++        result = await manager.recover(TRADE_ID)
++        exits = _exit_ids(journal)
++        assert len(exits) == 2
++        again = _commands(journal)[exits[1]]
++        assert again.step.action is CLOSE
++        assert again.step.style is STYLE_OF[CLOSE]
++        assert again.step.quantity == D("3.005")
++        assert (again.step.reason, again.step.category) == (
++            reduction.command.step.reason,
++            reduction.command.step.category,
++        )
++        assert again.intent.action is IntentAction.CLOSE
++        assert again.intent.reduce_fraction is None
++        assert again.state_ver == 1
++        assert venue.writes == [exits[1]]
++        assert not venue.oversize
++        assert result.closed
++        assert result.pending == ()
++        assert result.completed_ids == (reduction.command.intent.intent_id, exits[1])
++        assert venue.position == 0
++
++    asyncio.run(scenario())
++
++
++def test_recovery_closes_a_stale_reduction_that_would_leave_dust() -> None:
++    _golden_no_dust_on_reprepare()
++
++
++def test_mutant_ignoring_the_minimum_quantity_turns_the_dust_golden_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The lane head's re-base keeps the REDUCE of 3: 0.005 stays open at the venue."""
++    monkeypatch.setattr(manager_module, "rebased_exit", _clamp_only)
++    with pytest.raises(AssertionError):
++        _golden_no_dust_on_reprepare()
++
++
+ # ---------------------------------------------------------------------------------------------
+ # (4) A closed record still ends the stale exit as before: no re-prepare, nothing sent
+ # ---------------------------------------------------------------------------------------------
+@@ -715,9 +804,11 @@ def test_mutant_blind_to_guard_ownership_turns_the_guard_golden_red(
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+-# (7b) PM-8: a CLOSE goes out with the cancel of a working entry. Recovery never ends that
+-#      cancel because its version moved or its record closed: the closed trade is never evaluated
+-#      again, so an ended cancel would leave the entry order working with nothing managing it.
++# (7b) PM-8: a CLOSE goes out first, with the cancel of a working entry after it. Recovery never
++#      ends that cancel because its version moved or its record closed: the closed trade is never
++#      evaluated again, so an ended cancel would leave the entry order working with nothing
++#      managing it. The stale cancel is re-prepared only after the exit was sent, at the version
++#      the exit's fill left, so it is never sent stale and never holds the exit back (PP-8).
+ # ---------------------------------------------------------------------------------------------
+ 
+ 
+@@ -745,76 +836,109 @@ async def _stranded_close_and_cancel(
+ 
+ 
+ def _golden_stale_close_and_its_cancel(manager_type: type[PositionManager]) -> None:
+-    """The version moved (a shortened deadline) under a stranded CLOSE and its cancel: ONE commit
+-    ends both and journals both successors; the cancel reaches the venue before the CLOSE fills
+-    and closes the record (a CLOSE fill bumps the version, so a cancel after it is stale)."""
++    """The version moved (a shortened deadline) under a stranded CLOSE and its cancel. The exit
++    goes first: ONE commit ends the stranded CLOSE and journals its successor at version 1, which
++    is sent and fills (the record closes, the version moves to 2); only then ONE commit ends the
++    stranded cancel and journals its successor at version 2, which is sent. Every request reaches
++    the venue at the version of the journalled record."""
+ 
+     async def scenario() -> None:
+         manager, clock, venue, journal = await _opened(_trade(), manager_type)
+         close_id, cancel_id, held = await _stranded_close_and_cancel(manager, clock, venue)
+-        close, cancel = held.pending
+         assert (await manager.shorten(TRADE_ID, deadline_ns=SHORTER_NS)).state.state_ver == 1
+         clock.now += STEP_NS
+         result = await manager.recover(TRADE_ID)
+         commands = _commands(journal)
+         assert list(commands)[:2] == [close_id, cancel_id]
+         successors = list(commands)[2:]
+-        assert [commands[i].step.action for i in successors] == [CANCEL_ENTRY, CLOSE]
+-        cancel_again_id, close_again_id = successors
+-        cancel_again, close_again = commands[cancel_again_id], commands[close_again_id]
+-        # Both read; the cancel successor written first, then the CLOSE successor.
++        assert [commands[i].step.action for i in successors] == [CLOSE, CANCEL_ENTRY]
++        close_again_id, cancel_again_id = successors
++        # Both read; the CLOSE successor written first, then the cancel successor.
+         assert venue.statuses == [close_id, cancel_id]
+-        assert _ids(venue.submits) == [close_id, cancel_again_id, close_again_id]
+-        assert venue.writes == [cancel_again_id, close_again_id]
++        assert _ids(venue.submits) == [close_id, close_again_id, cancel_again_id]
++        assert venue.writes == [close_again_id, cancel_again_id]
+         assert venue.journalled[-2:] == [DispatchState.PREPARED, DispatchState.PREPARED]
++        assert venue.versions == [(0, 0), (1, 1), (2, 2)]
+         assert not venue.refired
+         assert not venue.oversize
+-        # The same decided steps at version 1, under new leg ids, for the same decision.
+-        for again, old in ((cancel_again, cancel), (close_again, close)):
+-            assert again.step == old.command.step
+-            assert again.event_ref == old.command.event_ref
+-            assert again.parent_decision_id == old.command.parent_decision_id
+-            assert again.state_ver == 1
+-            assert again.created_ns == clock.now
+-            assert again.intent.intent_id != old.command.intent.intent_id
+-        assert cancel_again.intent.action is IntentAction.CANCEL_ENTRY
+-        assert cancel_again.intent.target_ref == CLIENT_ORDER_ID
+-        assert cancel_again.intent.leg == 9
+-        assert close_again.intent.action is IntentAction.CLOSE
+-        assert close_again.intent.leg == 8
+-        # ONE commit ended both stranded ids and journalled both successors, before any submit.
+-        swap = _first_holding(journal, cancel_again_id)
+-        assert [p.command.intent.intent_id for p in swap.pending] == [
+-            cancel_again_id,
+-            close_again_id,
+-        ]
+-        assert [p.state for p in swap.pending] == [DispatchState.PREPARED, DispatchState.PREPARED]
+-        assert swap.completed_ids == (close_id, cancel_id)
+-        # The cancel completed while the record was still open; the CLOSE then closed it.
+-        assert not _first_completing(journal, cancel_again_id).closed
+-        assert _first_completing(journal, close_again_id).closed
++        _assert_exit_then_cancel(
++            held, commands[close_again_id], commands[cancel_again_id], now=clock.now
++        )
++        _assert_exit_then_cancel_commits(
++            journal, (close_id, cancel_id), (close_again_id, cancel_again_id)
++        )
+         assert result.closed
+         assert result.pending == ()
+-        assert result.completed_ids == (close_id, cancel_id, cancel_again_id, close_again_id)
++        assert result.completed_ids == (close_id, close_again_id, cancel_id, cancel_again_id)
+         assert venue.position == 0
+ 
+     asyncio.run(scenario())
+ 
+ 
+-def test_recovery_reprepares_a_stale_close_with_its_cancel_and_sends_the_cancel_first() -> None:
++def _assert_exit_then_cancel(
++    held: ManagementRecord,
++    close_again: ManagementRequest,
++    cancel_again: ManagementRequest,
++    *,
++    now: int,
++) -> None:
++    """The same decided steps for the same decision under new leg ids: the CLOSE at version 1,
++    the cancel at version 2 (the one the CLOSE's fill left), both created at ``now``."""
++    close, cancel = held.pending
++    for again, old in ((close_again, close), (cancel_again, cancel)):
++        assert again.step == old.command.step
++        assert again.event_ref == old.command.event_ref
++        assert again.parent_decision_id == old.command.parent_decision_id
++        assert again.created_ns == now
++        assert again.intent.intent_id != old.command.intent.intent_id
++    assert close_again.state_ver == 1
++    assert close_again.intent.action is IntentAction.CLOSE
++    assert close_again.intent.leg == 8
++    assert cancel_again.state_ver == 2
++    assert cancel_again.intent.action is IntentAction.CANCEL_ENTRY
++    assert cancel_again.intent.target_ref == CLIENT_ORDER_ID
++    assert cancel_again.intent.leg == 14
++
++
++def _assert_exit_then_cancel_commits(
++    journal: _Journal, stranded: tuple[str, str], successors: tuple[str, str]
++) -> None:
++    """ONE commit ended the stranded CLOSE and journalled its successor while the stranded cancel
++    stayed pending as it was; after the CLOSE's fill closed the record, ONE commit ended the
++    stranded cancel and journalled its successor."""
++    close_id, cancel_id = stranded
++    close_again_id, cancel_again_id = successors
++    exit_swap = _first_holding(journal, close_again_id)
++    assert [p.command.intent.intent_id for p in exit_swap.pending] == [cancel_id, close_again_id]
++    assert [p.state for p in exit_swap.pending] == [DispatchState.PREPARED] * 2
++    assert exit_swap.completed_ids == (close_id,)
++    assert not exit_swap.closed
++    assert exit_swap.state.state_ver == 1
++    cancel_swap = _first_holding(journal, cancel_again_id)
++    assert [p.command.intent.intent_id for p in cancel_swap.pending] == [cancel_again_id]
++    assert [p.state for p in cancel_swap.pending] == [DispatchState.PREPARED]
++    assert cancel_swap.completed_ids == (close_id, close_again_id, cancel_id)
++    assert cancel_swap.closed
++    assert cancel_swap.state.state_ver == 2
++    assert _first_completing(journal, cancel_again_id).closed
++
++
++def test_recovery_reprepares_a_stale_close_with_its_cancel_and_sends_the_close_first() -> None:
+     _golden_stale_close_and_its_cancel(PositionManager)
+ 
+ 
+ def test_mutant_dropping_the_stale_cancel_turns_the_close_and_cancel_golden_red() -> None:
+-    """The drop this fix removes: the CLOSE is re-prepared and fills; the cancel is never sent."""
++    """The drop the round-4 fix removed: the CLOSE is re-prepared and fills; the cancel is never
++    sent."""
+     with pytest.raises(AssertionError):
+         _golden_stale_close_and_its_cancel(_StaleCancelDropped)
+ 
+ 
+-def test_mutant_sending_the_close_first_turns_the_close_and_cancel_golden_red() -> None:
+-    """The CLOSE fills and closes the record first; its cancel then goes out stale."""
++def test_mutant_sending_the_cancel_first_turns_the_close_and_cancel_golden_red() -> None:
++    """The order before this fix: the cancel is re-prepared at version 1 and sent before the
++    CLOSE, so a cancel submit that keeps raising holds the CLOSE back."""
+     with pytest.raises(AssertionError):
+-        _golden_stale_close_and_its_cancel(_CloseBeforeCancel)
++        _golden_stale_close_and_its_cancel(_CancelBeforeClose)
+ 
+ 
+ def _golden_cancel_after_a_close_filled_in_recovery(manager_type: type[PositionManager]) -> None:
+@@ -1116,23 +1240,45 @@ def test_mutant_value_equality_turns_the_same_native_golden_red() -> None:
+         _golden_same_native(lambda left, right: left == right)
+ 
+ 
+-def _golden_rebase(rebase: Callable[[ManageStep, ManageState], ManageStep]) -> None:
++Rebase = Callable[[ManageStep, ManageState, ManageFilters], ManageStep]
++
++
++def _golden_rebase(rebase: Rebase) -> None:
+     steps = _steps()
+     reduction, close = steps[REDUCE], steps[CLOSE]
+-    held = _held()
+-    assert rebase(reduction, held) == reduction
+-    assert rebase(close, held) == close
+-    assert rebase(reduction, _held(quantity=D("5.000"))) == reduction
++    held, filters = _held(), make_filters()
++    assert rebase(reduction, held, filters) == reduction
++    assert rebase(close, held, filters) == close
++    assert rebase(reduction, _held(quantity=D("5.000")), filters) == reduction
+     for remaining in ("2.000", "3"):
+-        clamped = rebase(reduction, _held(quantity=D(remaining)))
++        clamped = rebase(reduction, _held(quantity=D(remaining)), filters)
+         assert clamped.action is CLOSE
+         assert clamped.style is STYLE_OF[CLOSE]
+         assert clamped.quantity == D(remaining)
+         assert (clamped.reason, clamped.category) == (reduction.reason, reduction.category)
+-    assert rebase(close, _held(quantity=D("2.000"))).quantity == D(2)
++    assert rebase(close, _held(quantity=D("2.000")), filters).quantity == D(2)
++    _assert_no_dust(rebase)
+     for action in (TIGHTEN_STOP, ADD_TRAIL, CANCEL_ENTRY):
+         with pytest.raises(ValueError, match="only a decided REDUCE or CLOSE"):
+-            rebase(steps[action], held)
++            rebase(steps[action], held, filters)
++
++
++def _assert_no_dust(rebase: Rebase) -> None:
++    """PP-4: a REDUCE of 3 that would leave less than ``min_qty`` held is a CLOSE of all of it;
++    exactly ``min_qty`` left keeps the REDUCE; ``min_qty`` 0 switches off the dust half only,
++    never the clamp to the quantity held."""
++    reduction = _steps()[REDUCE]
++    dusty = make_filters(min_qty=DUST_MIN_QTY)
++    closed = rebase(reduction, _held(quantity=D("3.005")), dusty)
++    assert closed.action is CLOSE
++    assert closed.style is STYLE_OF[CLOSE]
++    assert closed.quantity == D("3.005")
++    assert (closed.reason, closed.category) == (reduction.reason, reduction.category)
++    assert rebase(reduction, _held(quantity=D("3.010")), dusty) == reduction
++    assert rebase(reduction, _held(quantity=D("3.005")), make_filters()) == reduction
++    disabled = make_filters(min_qty=D(0))
++    assert rebase(reduction, _held(quantity=D("3.001")), disabled) == reduction
++    assert rebase(reduction, _held(quantity=D(3)), disabled).action is CLOSE
+ 
+ 
+ def test_rebased_exit_clamps_to_the_quantity_held_and_never_adds() -> None:
+@@ -1142,3 +1288,9 @@ def test_rebased_exit_clamps_to_the_quantity_held_and_never_adds() -> None:
+ def test_mutant_without_the_clamp_turns_the_rebase_golden_red() -> None:
+     with pytest.raises(AssertionError):
+         _golden_rebase(_unchanged)
++
++
++def test_mutant_ignoring_the_minimum_quantity_turns_the_rebase_golden_red() -> None:
++    """M10-33 (dust left): the lane head's rule keeps the REDUCE of 3 against 3.005 held."""
++    with pytest.raises(AssertionError):
++        _golden_rebase(_clamp_only)

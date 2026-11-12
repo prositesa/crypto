@@ -2574,3 +2574,437 @@ index 2a49206ed..2af409712 100644
 -- 
 2.56.0.windows.3
 
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/agent/brain/readviews.py b/src/trader/agent/brain/readviews.py
+index 28b02bccb..fdfef9830 100644
+--- a/src/trader/agent/brain/readviews.py
++++ b/src/trader/agent/brain/readviews.py
+@@ -14,34 +14,57 @@ Every view is taken at ``as_of_ms`` in EXCHANGE time, never the host clock:
+   journaled snapshots hold: nothing here derives a weight, and no ordering prefers a vendor
+   (rows are sorted by the closed enum values).
+ * calibration: the latest CALIBRATION_SNAPSHOT at or before ``as_of_ms``.
+-* log: the PREDICTION, CANDIDATE and DECISION records, each joined to its cycle's
+-  CYCLE_STARTED boundary, ordered by content (cycle boundary, then PREDICTION, CANDIDATE,
+-  DECISION, then symbol, horizon, id and the record's own content hash), never by journal
+-  position. A PREDICTION is visible once its answer's ``receipt_exch_ms`` is at or before
+-  ``as_of_ms``. A CANDIDATE or DECISION is derived from the pool of its (cycle, symbol), which
+-  is built from that cycle's PREDICTIONs of that symbol: it is visible only once the largest
++* log: the PREDICTION and CANDIDATE records, each joined to its cycle's CYCLE_STARTED
++  boundary, ordered by content (cycle boundary, then PREDICTION, CANDIDATE, then symbol,
++  horizon, id and the record's own hash), never by journal position. A PREDICTION is visible
++  once its answer's ``receipt_exch_ms`` is at or before ``as_of_ms``. A CANDIDATE is the gate's
++  verdict on the pool of its (cycle, symbol), and the gate reads that pool only, which is built
++  from that cycle's PREDICTIONs of that symbol: it is visible only once the largest
+   ``receipt_exch_ms`` of ALL those PREDICTIONs in the journal (and the cycle boundary) is at or
+   before ``as_of_ms``, so nothing derived is shown before every answer it could stand on could
+   exist. The bound is conservative (a late answer of the symbol delays it too). When the
+   (cycle, symbol) has no PREDICTION the time of its inputs cannot be established and the record
+-  is hidden, never placed at the boundary. Rows are the records themselves: structured fields
+-  only (``brain_records`` keeps no AI free text in these kinds).
++  is hidden, never placed at the boundary. A DECISION is hidden from every ``as_of_ms`` view
++  (this log and the status counts): it stands on the discussion calls made after the CANDIDATE
++  gate (``debate.step``, then ``debate.decision_record``), and their answers carry no exchange
++  time (``AiCallRecord.result`` is a ``BrainCallResult`` with ``received_utc_ns`` only, host
++  time) while the DECISION record holds ``at_utc_ns`` only. Its pool's receipts are NOT a bound
++  of it: a DECISION shown at the last forecast receipt would be shown before the answers it
++  stands on. An exchange-time bound needs a ``receipt_exch_ms`` on the DECISION record
++  (``trader_domain.brain_records``, not released here; owner Root/Codex). DECISION records are
++  still read and checked (id conflicts and unknown cycles refuse the view). Rows are the
++  records themselves: structured fields only (``brain_records`` keeps no AI free text in these
++  kinds).
+ * status: the latest provider-book transition per (provider, account) with its M§80 tile
+   (``brain_status.book_display``), the as_of of the newest score, weight and calibration
+-  snapshot, and the cycle counts. ``cycles_started`` counts the CYCLE_STARTED boundaries at or
+-  before ``as_of_ms``; ``cycles_skipped`` the distinct cycles skipped whole (CYCLE_SKIPPED with
+-  symbol None) and ``symbols_skipped`` the distinct (cycle, symbol) skips, both at their
+-  boundary at or before ``as_of_ms``. PROVIDER_STATE transitions, CYCLE_FINISHED and
+-  CYCLE_ABORTED carry no exchange time: they are NOT filtered by ``as_of_ms``; they are taken
+-  from the whole journal in the authenticated hash-chain order of the entries (the entries must
+-  link), which is the order the journal wrote them. ``cycles_finished`` and ``cycles_aborted``
+-  count distinct started cycles; one naming a cycle without CYCLE_STARTED is refused
+-  (``READ_CYCLE_END_UNKNOWN``).
++  snapshot, the visible PREDICTION and CANDIDATE rows of the log (no DECISION count: see log)
++  and the cycle counts. ``cycles_started`` counts the CYCLE_STARTED boundaries at or before
++  ``as_of_ms``; ``cycles_skipped`` the distinct cycles skipped whole (CYCLE_SKIPPED with symbol
++  None) and ``symbols_skipped`` the distinct (cycle, symbol) skips, both at their boundary at or
++  before ``as_of_ms``. CYCLE_FINISHED and CYCLE_ABORTED carry no exchange time, so they count
++  by the derived-record rule: a CYCLE_FINISHED once its cycle boundary and the
++  ``receipt_exch_ms`` of every PREDICTION it names (``prediction_ids``) are at or before
++  ``as_of_ms``, a CYCLE_ABORTED once its cycle boundary and the ``receipt_exch_ms`` of every
++  PREDICTION of its cycle in the journal are. A named PREDICTION that is not in the journal, or
++  is of another cycle, refuses the view (``READ_PREDICTION_UNKNOWN``): its time cannot be
++  established. This is the latest exchange time the journal establishes for an end's inputs,
++  not the moment the end was written: a request without a PREDICTION (a refusal, a failed call,
++  an unknown delivery) and the crash before an abort carry no exchange time, so an end can be
++  counted before it was written. An exact bound needs an exchange time on CYCLE_FINISHED and
++  CYCLE_ABORTED (``trader_domain.brain_records``, not released here; owner Root/Codex).
++  ``cycles_finished`` and ``cycles_aborted`` count distinct started cycles; an end
++  naming a cycle without CYCLE_STARTED is refused (``READ_CYCLE_END_UNKNOWN``). PROVIDER_STATE
++  transitions carry no exchange time either and no input to bound them: they are NOT filtered
++  by ``as_of_ms``; they are taken from the whole journal in the authenticated hash-chain order
++  of the entries (the entries must link), which is the order the journal wrote them.
+ 
+ Selection is by content: any two records of one key and one ``as_of_ms`` (or one id) that
+-differ refuse the view (``ReadViewRefusedError``) instead of picking one; an exact repeat is the
+-same record. A record whose cycle has no CYCLE_STARTED is refused, never placed at a guessed
+-time.
++differ refuse the view (``ReadViewRefusedError``) instead of picking one. A repeat is the same
++record when its content without ``at_utc_ns`` (the host write time) is the same: a log record or
++a CYCLE_SKIPPED written again later is one record, and the log shows the copy with the smallest
++``at_utc_ns`` (so the view does not depend on journal order). Two CYCLE_STARTED of one cycle
++with different contents refuse the view (``READ_CYCLE_AMBIGUOUS``). A record whose cycle has no
++CYCLE_STARTED is refused, never placed at a guessed time.
+ """
+ 
+ from __future__ import annotations
+@@ -92,6 +115,8 @@ MAX_LOG_ROWS: Final = 4_096
+ """Engineering bound, no document id: the newest log rows one read returns."""
+ DEFAULT_LOG_ROWS: Final = 512
+ _LOG_RANK: Final = {RecordKind.PREDICTION: 0, RecordKind.CANDIDATE: 1, RecordKind.DECISION: 2}
++_TIMED_LOG_KINDS: Final = frozenset({RecordKind.PREDICTION, RecordKind.CANDIDATE})
++"""The log kinds an exchange time bounds; a DECISION has none (module docstring, log)."""
+ 
+ type _CellKey = tuple[str, str, str, int, int, int]
+ type _AggregateKey = tuple[str, str, int, int]
+@@ -171,7 +196,7 @@ class CalibrationView:
+ 
+ @dataclass(frozen=True, slots=True)
+ class LogRow:
+-    """One log row: the structured record, its cycle boundary and its content hash."""
++    """One log row: the structured record, its cycle boundary and the hash of its body."""
+ 
+     cycle_ms: int
+     kind: RecordKind
+@@ -203,7 +228,10 @@ class ProviderTile:
+ 
+ @dataclass(frozen=True, slots=True)
+ class StatusView:
+-    """brain.status: provider tiles, cycle counts and the newest book of each kind."""
++    """brain.status: provider tiles, cycle counts and the newest book of each kind.
++
++    No DECISION count: a DECISION has no exchange time (module docstring, log).
++    """
+ 
+     as_of_ms: int
+     providers: tuple[ProviderTile, ...]
+@@ -215,7 +243,6 @@ class StatusView:
+     latest_cycle_ms: int | None
+     predictions: int
+     candidates: int
+-    decisions: int
+     score_as_of_ms: int | None
+     weights_as_of_ms: int | None
+     calibration_as_of_ms: int | None
+@@ -227,6 +254,10 @@ class _Journal:
+     cycles: dict[str, int]
+     answered: dict[tuple[str, str], int]
+     """Per (cycle, symbol) the largest ``receipt_exch_ms`` of its PREDICTIONs."""
++    cycle_answered: dict[str, int]
++    """Per cycle the largest ``receipt_exch_ms`` of its PREDICTIONs (every symbol)."""
++    receipts: dict[str, tuple[str, int]]
++    """Per prediction id its cycle and the largest ``receipt_exch_ms`` of that id."""
+ 
+ 
+ def _as_of(value: object) -> int:
+@@ -235,8 +266,32 @@ def _as_of(value: object) -> int:
+     return value
+ 
+ 
++def _content_sha256(record: JournalRecord) -> str:
++    """The record's content hash without ``at_utc_ns`` (the host write time): a repeat that
++    differs only in when it was written is the same record (module docstring)."""
++    return canonical_sha256(
++        {name: value for name, value in record.body().items() if name != "at_utc_ns"}
++    )
++
++
++def _started(records: Sequence[JournalRecord]) -> dict[str, int]:
++    """Each started cycle's boundary; two CYCLE_STARTED of one cycle that differ refuse."""
++    cycles: dict[str, int] = {}
++    started: dict[str, str] = {}
++    for row in records:
++        if type(row) not in {CycleStartedRecord, CycleStartedRecordV2}:
++            continue
++        if not isinstance(row, (CycleStartedRecord, CycleStartedRecordV2)):
++            continue
++        content = _content_sha256(row)
++        if started.setdefault(row.cycle_id, content) != content:
++            raise ReadViewRefusedError("READ_CYCLE_AMBIGUOUS")
++        cycles[row.cycle_id] = row.boundary_exch_ms
++    return cycles
++
++
+ def _journal(entries: Sequence[JournalEntry]) -> _Journal:
+-    """The native records of linked entries, and each started cycle's boundary."""
++    """The native records of linked entries, each started cycle's boundary and the receipts."""
+     if type(entries) not in {tuple, list}:
+         raise ReadViewRefusedError("READ_ENTRIES_REQUIRED")
+     records: list[JournalRecord] = []
+@@ -252,18 +307,18 @@ def _journal(entries: Sequence[JournalEntry]) -> _Journal:
+             raise ReadViewRefusedError("READ_CHAIN_BROKEN")
+         previous = native.record_hash
+         records.append(native.record)
+-    cycles = {
+-        row.cycle_id: row.boundary_exch_ms
+-        for row in records
+-        if type(row) in {CycleStartedRecord, CycleStartedRecordV2}
+-        and isinstance(row, (CycleStartedRecord, CycleStartedRecordV2))
+-    }
+     answered: dict[tuple[str, str], int] = {}
++    receipts: dict[str, tuple[str, int]] = {}
+     for row in records:
+         if type(row) is PredictionRecord and isinstance(row, PredictionRecord):
+             key = (row.cycle_id, row.symbol)
+             answered[key] = max(answered.get(key, row.receipt_exch_ms), row.receipt_exch_ms)
+-    return _Journal(tuple(records), cycles, answered)
++            _, named = receipts.get(row.prediction_id, (row.cycle_id, row.receipt_exch_ms))
++            receipts[row.prediction_id] = (row.cycle_id, max(named, row.receipt_exch_ms))
++    cycle_answered: dict[str, int] = {}
++    for (cycle_id, _), received in answered.items():
++        cycle_answered[cycle_id] = max(cycle_answered.get(cycle_id, received), received)
++    return _Journal(tuple(records), _started(records), answered, cycle_answered, receipts)
+ 
+ 
+ def _latest[K: Hashable, T](
+@@ -448,8 +503,10 @@ def _log_key(row: LogRow) -> tuple[int, int, str, int, str, str]:
+ 
+ 
+ def _visible(record: _LogRecord, journal: _Journal, cycle_ms: int, as_of_ms: int) -> bool:
+-    """A PREDICTION from its receipt; a CANDIDATE or DECISION from the receipt of the last
+-    PREDICTION of its (cycle, symbol), hidden when there is none (module docstring)."""
++    """A PREDICTION from its receipt; a CANDIDATE from the receipt of the last PREDICTION of its
++    (cycle, symbol), hidden when there is none; a DECISION never (module docstring)."""
++    if record.kind not in _TIMED_LOG_KINDS:
++        return False
+     if isinstance(record, PredictionRecord):
+         return record.receipt_exch_ms <= as_of_ms
+     symbol = record.symbol if isinstance(record, CandidateRecord) else record.outcome.symbol
+@@ -458,6 +515,7 @@ def _visible(record: _LogRecord, journal: _Journal, cycle_ms: int, as_of_ms: int
+ 
+ 
+ def _log_rows(journal: _Journal, as_of_ms: int) -> list[LogRow]:
++    """The visible log rows; per content (without ``at_utc_ns``) the earliest written copy."""
+     known: dict[tuple[str, ...], str] = {}
+     rows: dict[str, LogRow] = {}
+     for record in journal.records:
+@@ -465,15 +523,21 @@ def _log_rows(journal: _Journal, as_of_ms: int) -> list[LogRow]:
+             continue
+         if not isinstance(record, (PredictionRecord, CandidateRecord, DecisionRecord)):
+             continue
+-        digest = canonical_sha256(record.body())
+-        if known.setdefault(_log_identity(record), digest) != digest:
++        content = _content_sha256(record)
++        if known.setdefault(_log_identity(record), content) != content:
+             raise ReadViewRefusedError("READ_LOG_AMBIGUOUS")
+         cycle_ms = journal.cycles.get(record.cycle_id)
+         if cycle_ms is None:
+             raise ReadViewRefusedError("READ_CYCLE_UNKNOWN")
+-        if _visible(record, journal, cycle_ms, as_of_ms):
+-            rows[digest] = LogRow(
+-                cycle_ms=cycle_ms, kind=record.kind, record=record, record_sha256=digest
++        if not _visible(record, journal, cycle_ms, as_of_ms):
++            continue
++        shown = rows.get(content)
++        if shown is None or record.at_utc_ns < shown.record.at_utc_ns:
++            rows[content] = LogRow(
++                cycle_ms=cycle_ms,
++                kind=record.kind,
++                record=record,
++                record_sha256=canonical_sha256(record.body()),
+             )
+     return sorted(rows.values(), key=_log_key)
+ 
+@@ -520,14 +584,15 @@ def _newest(values: Iterable[int]) -> int | None:
+ 
+ def _skips(journal: _Journal, as_of_ms: int) -> set[tuple[str, str | None]]:
+     """The distinct (cycle, symbol) skips at or before ``as_of_ms`` (symbol None: the whole
+-    cycle); two different CYCLE_SKIPPED records of one key refuse the view."""
++    cycle); two CYCLE_SKIPPED records of one key whose contents (without ``at_utc_ns``) differ
++    refuse the view."""
+     seen: dict[tuple[str, str | None], str] = {}
+     found: list[tuple[str, str | None]] = []
+     for row in journal.records:
+         if type(row) is not CycleSkippedRecord or not isinstance(row, CycleSkippedRecord):
+             continue
+         key = (row.cycle_id, row.symbol)
+-        digest = canonical_sha256(row.body())
++        digest = _content_sha256(row)
+         if seen.setdefault(key, digest) != digest:
+             raise ReadViewRefusedError("READ_SKIP_AMBIGUOUS")
+         if row.boundary_exch_ms <= as_of_ms:
+@@ -535,13 +600,37 @@ def _skips(journal: _Journal, as_of_ms: int) -> set[tuple[str, str | None]]:
+     return set(found)
+ 
+ 
+-def _ended(journal: _Journal, kind: type[CycleAbortedRecord | CycleFinishedRecord]) -> int:
+-    """The distinct started cycles with a record of ``kind`` (no exchange time: not by as_of)."""
++def _end_inputs_ms(
++    row: CycleAbortedRecord | CycleFinishedRecord, journal: _Journal, cycle_ms: int
++) -> int:
++    """The exchange time a cycle end stands on (module docstring, status): a CYCLE_FINISHED its
++    boundary and the receipts of the PREDICTIONs it names, each one of its cycle in the journal
++    or the view is refused; a CYCLE_ABORTED its boundary and the receipts of every PREDICTION of
++    its cycle."""
++    if isinstance(row, CycleAbortedRecord):
++        return max(cycle_ms, journal.cycle_answered.get(row.cycle_id, cycle_ms))
++    inputs = [cycle_ms]
++    for prediction_id in row.prediction_ids:
++        named = journal.receipts.get(prediction_id)
++        if named is None or named[0] != row.cycle_id:
++            raise ReadViewRefusedError("READ_PREDICTION_UNKNOWN")
++        inputs.append(named[1])
++    return max(inputs)
++
++
++def _ended(
++    journal: _Journal, kind: type[CycleAbortedRecord | CycleFinishedRecord], as_of_ms: int
++) -> int:
++    """The distinct started cycles with a record of ``kind`` whose inputs are at or before
++    ``as_of_ms`` (``_end_inputs_ms``); every such record is checked, counted or not."""
+     ended: set[str] = set()
+     for row in journal.records:
+-        if type(row) is kind and isinstance(row, (CycleAbortedRecord, CycleFinishedRecord)):
+-            if row.cycle_id not in journal.cycles:
+-                raise ReadViewRefusedError("READ_CYCLE_END_UNKNOWN")
++        if type(row) is not kind or not isinstance(row, (CycleAbortedRecord, CycleFinishedRecord)):
++            continue
++        cycle_ms = journal.cycles.get(row.cycle_id)
++        if cycle_ms is None:
++            raise ReadViewRefusedError("READ_CYCLE_END_UNKNOWN")
++        if _end_inputs_ms(row, journal, cycle_ms) <= as_of_ms:
+             ended.add(row.cycle_id)
+     return len(ended)
+ 
+@@ -566,12 +655,11 @@ def status_view(entries: Sequence[JournalEntry], *, as_of_ms: int) -> StatusView
+         cycles_started=len(started),
+         cycles_skipped=sum(1 for _, symbol in skips if symbol is None),
+         symbols_skipped=sum(1 for _, symbol in skips if symbol is not None),
+-        cycles_aborted=_ended(journal, CycleAbortedRecord),
+-        cycles_finished=_ended(journal, CycleFinishedRecord),
++        cycles_aborted=_ended(journal, CycleAbortedRecord, as_of),
++        cycles_finished=_ended(journal, CycleFinishedRecord, as_of),
+         latest_cycle_ms=_newest(journal.cycles[cycle] for cycle in started),
+         predictions=sum(1 for row in log if row.kind is RecordKind.PREDICTION),
+         candidates=sum(1 for row in log if row.kind is RecordKind.CANDIDATE),
+-        decisions=sum(1 for row in log if row.kind is RecordKind.DECISION),
+         score_as_of_ms=_newest(row.score.as_of_ms for row in cells),
+         weights_as_of_ms=_newest(row.snapshot.as_of_ms for row in weights),
+         calibration_as_of_ms=(
+diff --git a/tests/unit/brain/test_readviews.py b/tests/unit/brain/test_readviews.py
+index 57771cefb..fa41c0335 100644
+--- a/tests/unit/brain/test_readviews.py
++++ b/tests/unit/brain/test_readviews.py
+@@ -4,8 +4,11 @@ Every value is SYNTHETIC: the cycles, answers and labels of ``test_scores`` (thr
+ hours apart, Claude with a model change in the third, Codex in all three), the SCORE,
+ WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records the real ``score_books`` kernel produces at two
+ exchange times, the sample CANDIDATE and DECISION of cycle 0 (``record_builders``) and two
+-provider-book transitions. Each named control runs the view on a concrete journal and is shown
+-RED on one in-memory mutant of ``readviews.py`` (lesson 81); an identity mutant stays GREEN.
++provider-book transitions; the cycle-end journal adds a COMPLETE CYCLE_FINISHED of cycle 0 built
++as the cycle engine journals it (its start's entry hash, each brain's recorded call, every
++PREDICTION of the cycle) and a CYCLE_ABORTED of cycle 1. Each named control runs the view on a
++concrete journal and is shown RED on one in-memory mutant of ``readviews.py`` (lesson 81); an
++identity mutant stays GREEN.
+ """
+ 
+ from __future__ import annotations
+@@ -35,13 +38,20 @@ from tests.unit.brain.test_scores import (
+ )
+ from trader.agent.brain import readviews, scores
+ from trader_domain.brain_adminwire import READ_VERBS
+-from trader_domain.brain_ids import cycle_id_of, prediction_id_of
++from trader_domain.brain_ids import MAX_INT64, cycle_id_of, prediction_id_of
+ from trader_domain.brain_records import (
++    AbortReason,
++    AiCallRecord,
+     CalibrationSnapshotRecord,
+     CandidateRecord,
+     CycleAbortedRecord,
++    CycleFinishedRecord,
++    CycleFinishState,
++    CycleRequestFinish,
++    CycleRequestState,
+     CycleSkippedRecord,
+     CycleStartedRecord,
++    CycleStartedRecordV2,
+     DecisionRecord,
+     PredictionRecord,
+     ProviderBookState,
+@@ -213,35 +223,34 @@ def check_the_log_is_ordered_by_content(module: ModuleType) -> None:
+     assert [row.kind for row in forward.rows[:2]] == [RecordKind.PREDICTION] * 2
+ 
+ 
+-def symbol_of(record: Any) -> str:
+-    return str(record.outcome.symbol if type(record) is DecisionRecord else record.symbol)
+-
+-
+ def assert_inputs_shown_first(module: ModuleType, given: World, as_of_ms: int) -> None:
+     """No row of the log is visible before the answers it stands on: a PREDICTION from its
+-    receipt, a CANDIDATE or DECISION from the receipt of every PREDICTION of its (cycle, symbol)
+-    in the whole journal, and a status count is the count of the visible log rows."""
++    receipt, a CANDIDATE from the receipt of every PREDICTION of its (cycle, symbol) in the whole
++    journal, a DECISION never (its discussion answers carry no exchange time), and a status count
++    is the count of the visible log rows."""
+     view = module.log_view(given.entries, as_of_ms=as_of_ms)
+     answers = [row for row in given.records if type(row) is PredictionRecord]
+     for row in view.rows:
+         record = row.record
++        assert type(record) is not DecisionRecord, as_of_ms
++        assert row.kind is not RecordKind.DECISION, as_of_ms
+         if type(record) is PredictionRecord:
+             assert record.receipt_exch_ms <= as_of_ms
+             continue
+         inputs = [
+             answer.receipt_exch_ms
+             for answer in answers
+-            if (answer.cycle_id, answer.symbol) == (record.cycle_id, symbol_of(record))
++            if (answer.cycle_id, answer.symbol) == (record.cycle_id, record.symbol)
+         ]
+         assert inputs
+         assert max(inputs) <= as_of_ms
+     status = module.status_view(given.entries, as_of_ms=as_of_ms)
+     kinds = [row.kind for row in view.rows]
+-    assert (status.predictions, status.candidates, status.decisions) == (
++    assert (status.predictions, status.candidates) == (
+         kinds.count(RecordKind.PREDICTION),
+         kinds.count(RecordKind.CANDIDATE),
+-        kinds.count(RecordKind.DECISION),
+     )
++    assert len(kinds) == status.predictions + status.candidates
+ 
+ 
+ def cycle_zero_received(given: World) -> int:
+@@ -261,12 +270,10 @@ def check_nothing_derived_is_visible_before_its_inputs(module: ModuleType) -> No
+     assert received > boundary(0)
+     for as_of in (boundary(0), received - 1):
+         assert module.log_view(given.entries, as_of_ms=as_of).rows == ()
++    assert any(type(row) is DecisionRecord for row in given.records)
+     view = module.log_view(given.entries, as_of_ms=received)
+-    assert [row.kind for row in view.rows] == [RecordKind.PREDICTION] * 4 + [
+-        RecordKind.CANDIDATE,
+-        RecordKind.DECISION,
+-    ]
+-    for as_of in (boundary(0), received - 1, received, AS_OF_A, AS_OF_B):
++    assert [row.kind for row in view.rows] == [RecordKind.PREDICTION] * 4 + [RecordKind.CANDIDATE]
++    for as_of in (boundary(0), received - 1, received, AS_OF_A, AS_OF_B, MAX_INT64):
+         assert_inputs_shown_first(module, given, as_of)
+ 
+ 
+@@ -300,7 +307,7 @@ def check_the_last_answer_bounds_what_is_derived(module: ModuleType) -> None:
+     kinds = [row.kind for row in module.log_view(given.entries, as_of_ms=received).rows]
+     assert kinds == [RecordKind.PREDICTION] * 4
+     later = [row.kind for row in module.log_view(given.entries, as_of_ms=received + 1_000).rows]
+-    assert later == [RecordKind.PREDICTION] * 5 + [RecordKind.CANDIDATE, RecordKind.DECISION]
++    assert later == [RecordKind.PREDICTION] * 5 + [RecordKind.CANDIDATE]
+     for as_of in (received, received + 999, received + 1_000):
+         assert_inputs_shown_first(module, given, as_of)
+ 
+@@ -309,7 +316,7 @@ def check_a_derived_record_without_answers_is_hidden(module: ModuleType) -> None
+     given = golden().journal.without(PredictionRecord)
+     assert module.log_view(given.entries, as_of_ms=AS_OF_B).rows == ()
+     status = module.status_view(given.entries, as_of_ms=AS_OF_B)
+-    assert (status.candidates, status.decisions) == (0, 0)
++    assert (status.predictions, status.candidates) == (0, 0)
+ 
+ 
+ def skip(index: int, symbol: str | None, reasons: tuple[str, ...]) -> CycleSkippedRecord:

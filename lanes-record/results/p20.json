@@ -1434,5 +1434,224 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static) on 96079ee8a with --base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base with origin/main); 13 changed .py files. Affected focused set for the Linux legs (not run here): tests/architecture tests/unit/deploy/test_routeros_static.py tests/unit/domain/test_deploy_checklist.py tests/unit/domain/test_ops_alerts.py tests/unit/domain/test_release_gates.py tests/unit/domain/test_release_status.py tests/unit/domain/test_restore_plan.py tests/unit/domain/test_wizard_status.py. Output saved at C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_p20_r3_integ.txt",
   "summary": "Round 3 of the Phase 20 lane is integrated and pushed. The lane started at the expected head 27c24b936. The local branch name claude/p20-lane is already checked out in another worktree (wf_a1c7c87f-885-11), so I did not touch it. Instead I worked on a local branch, wf-p20-lane-r3-integrator, created from origin/claude/p20-lane. I then pushed HEAD:refs/heads/claude/p20-lane as a fast-forward (27c24b936..96079ee8a, no force). Before pushing I checked that the remote head was still 27c24b936 and was an ancestor of the new head.\n\nTwo ordinary --no-ff merges were made, in order, with no conflicts:\n(1) claude/p20-restore-plan-r3a at 92ed91a68 adds the FN32 pure restore plan: src/trader_domain/restore_plan.py and tests/unit/domain/test_restore_plan.py.\n(2) claude/p20-routeros-static-r3c at 14c021975 adds the FN33 RouterOS static rule checker test: tests/unit/deploy/test_routeros_static.py.\n\nNone of these three files appears in open_branch_files.txt (grep found no match), and none is on the forbidden or shared list. The merges needed no extra commit to fix anything. The static pre-gate is GREEN on the committed clean tree, base 8e709fbb4 (the merge-base with origin/main). Following lesson 82, no tests or probes ran on this Windows host. The coordinator still has to run the 8 affected paths listed in the pre-gate on the Linux Docker legs and on the router legs, from a detached worktree."
+ },
+ "plan:p20:r4": {
+  "lane_head": "96079ee8a992a148d18b25b299ebaa61470e8e10",
+  "phase_area": "The Phase 20 pure L0 modules in src/trader_domain/ that this lane owns, with their tests in tests/unit/domain/:\n- On the lane: release_gates.py, release_status.py, deploy_checklist.py, wizard_status.py, ops_alerts.py, restore_plan.py.\n- On main, written by Kimi and now owned by the lane: release_model.py, wizard_model.py.\n- Only on lane branches so far: backup_container.py (r3b) and the FN35 four-container deploy_checklist.py (r3d).\n- New sibling modules and tests.\n- The FN33 checker tests/unit/deploy/test_routeros_static.py.\n- The future kit directory deploy/router/routeros/, which is blocked.\n\nThe lane may NOT edit any of these:\n- deploy/router/*.py, *.sh and Dockerfile. They are changed on open branches, for example codex/p5-native-contract-price and claude/p6-si9-init.\n- src/trader_domain/admin_wire.py and src/trader/admin/api/api.py. These are under the E17 lease (codex/p5-e17-admin-reads), and admin_wire.py is also changed on claude/p17-lane.\n- src/trader/admin/vault/*, which stays in vault custody until SI9 (Q-SI3-1/A3).\n- src/trader_safebox/** (SI9; AR-SB-01/02).\n- src/trader/store/migrations and migrate.py (0005 is on codex/p5-native-contract-price).\n- The shared and forbidden files: docs/spec/**, AGENTS.md, docs/HANDOFF.md, _wf/**, .cache/**, scripts/linux_gate.py, tests/conftest.py, tests/support/**, the MANIFEST and pyproject.toml.\n\nMeasured on this round: none of the r4 owned files appears in open_branch_files.txt (grep found no match), and no claude/p20-*r4* branch exists on origin (ls-remote found none).",
+  "status_summary": "Lane head is 96079ee8a on origin/claude/p20-lane. Nothing is qualified on Linux yet: every lane test is UNRUN-PENDING-LINUX (NO-WINDOWS-TESTS-20261112, AGENTS lesson 82).\n\n**Merged into the lane**\n- Round 1: FN31 release_gates (0e1ecf13f), FN35 deploy_checklist (6d8d1ae61), FN34 wizard_status (cf50c3384).\n- Round 2: FN31 release_status (ea68d1d9b), FN32/FN33 ops_alerts (ef8eba932).\n- Round 3: FN32 restore_plan r3a (92ed91a68), FN33 RouterOS static checker r3c (14c021975). Integrate is at 96079ee8a.\n\n**Not merged, with open findings** (results/p20.json)\n- claude/p20-backup-container-r3b (67bf192a4): FINDINGS.\n  - One MAJOR process finding, which is the coordinator's: a mistakes-ledger row, a numbered AGENTS lesson, and an automated planner/pre-gate guard for \"FN32 slice planned from P17 :1553 despite AMENDMENT 3 :1942\".\n  - One MINOR docstring finding: the owner question leaves out AR-SB-03 and AR-B-01 and states the :1942 restore routing as fact. Its fix round changed nothing.\n- claude/p20-deploy-checklist-r3d (b2cb0c00e): FINDINGS.\n  - One MAJOR: the paired-device clause (si-design :2537) is not modelled.\n  - Two MINOR: the restore-drill question, and the DR-9-V D0-D8 steps.\n- Round 4 continues both on new branches: r4a supersedes r3d and r4b supersedes r3b. The integrator should merge r4a and r4b, not r3b or r3d.\n\n**New measured findings this round** (the mistake class the user wants never repeated)\n\n1. P17 AMENDMENT 4 (KRAKEN) exists only in .cache/kr-design/PLAN.md:2415-2434 (its header reads \"Append to .cache/p17-design/PLAN.md\"), and p17-design/PLAN.md has no \"AMENDMENT 4 ... KRAKEN\" text (grep found nothing).\n   - The round-3 planner checked AMENDMENTS 1-3, FV, PORTAL-REACT-TS and COMPONENT-PHASE-EXIT, not this one.\n   - It bears on Phase 20 as follows: FN34 gets the Kraken wizard step on the safe-box page; FN35 rehearses with four venues; FN29 gets DR-9-V for Kraken.\n   - The draft guard found it: plan_ref_guard.py (scratchpad, sha256 416ed4f58e404cb0672837454994daae4521c1393bb0cb8ed88c2bb9e623d414) refused my first slice-A reference for the missing kr-design :2433. All three r4 references now pass it.\n   - The guard ran only over .cache plan text: no product code and no test.\n2. Three merged lane modules were written without AMENDMENT 3 :1942/:1933/:1934:\n   - ops_alerts.backup_reminder (\"export the vault\") and rotation_status. Under the amendment the vault travels only in sbox's sealed export, `trader-vault` rotate runs in trader-sbox (si-design :376, :428), and AR-SB-01 (contracts.py:416-426) forbids trader_safebox from importing trader_domain.\n   - release_status: the STUCK_SAFE \"typed portal action\" restore.\n   - restore_plan: its routing paragraph states the narrow reading of :1942 as fact.\n   - Slice r4b records the owner questions in all four FN32/FN31 modules. Any behaviour change waits for the owner.\n3. Correction to round 3: the \"portal release manifest model\" is BLOCKED, not BUILDABLE_NOW. P17 PLAN :2094 says the actual numbered FN task owner is resolved before source edits, and that owner is unresolved. Its producer (build_bundle.py with content-hashed names, assets.lock.json and the Cache-Control rule, P17 FN2 :857-872) exists neither on main nor on claude/p17-lane.\n\n**Process item for the coordinator, before r4b merges**\n- Add the ledger row and the numbered AGENTS.md lesson. AGENTS.md is the file Claude, Codex, Gemini, Kimi and any other AI read.\n- Install the guard, with its 8 controls and 10 mutants, in the _wf planner and pre-gate.\n- Extend its census to amendments that live only in a source plan (kr-design AMENDMENT 4).\n\n**This planner ran no test or probe on Windows.** Every slice tells its builder: static pre-gate only, and every added or touched test is reported UNRUN-PENDING-LINUX.\n\n**On Gemini, Codex and Meta, within Phase 20's scope**\n- The FN34 wizard tests ChatGPT (Codex CLI) at step 4, Claude at step 5 and Gemini (agy) at step 6.\n- Step 7 accepts a local model, so Meta Llama beside Qwen counts there (P8-CODEX-COPILOT-LLAMA-20261112).\n- Connecting those providers is Phase 8.\n\n**Phase acceptance** is far off: V19, V20, the hardening round and the user's approval are all still ahead. Every Phase 20 piece is a pure model with no wired consumer.",
+  "remaining": [
+   {
+    "task": "FN35 GO LIVE checklist completion: the paired-device fact (si-design :2537, r3d MAJOR), the restore drill required for each export (fail-closed), the DR-9-V D0-D8 exclusion, and the four-venue rehearsal named as outside the checklist (P17 AMENDMENT 4, kr-design :2433). Slice r4a.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN32/FN31 AMENDMENT 3 owner questions recorded in backup_container.py (the r3b MINOR), ops_alerts.py (placement of the reminder and the vault rotation), release_status.py (the surface of the STUCK_SAFE restore) and restore_plan.py (the scope of the :1942 restore sentence). Docstrings only. Slice r4b.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN31 plan mutations as lesson-81 source-mutant controls for release_model: activate with LIVE RUNNING; a rollback across the schema; the lva_ voided by UPDATE_HOLD; each precondition; the HX3 resume after a HUMAN-only stop. Slice r4c.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Process fix the user asked for: a mistakes-ledger row and a numbered AGENTS lesson for plan amendments that were not checked; install the planner/pre-gate plan-reference guard; extend it to amendments that live only in source plans (kr-design AMENDMENT 4).",
+    "state": "BLOCKED",
+    "blocked_by": "The edits are to forbidden shared files: docs/spec/mistakes-ledger.md, AGENTS.md, _wf/claude-85437152/* and docs/HANDOFF.md. The coordinator must do them. The draft guard and its controls are in the scratchpad (plan_ref_guard.py sha256 416ed4f5..., plan_ref_guard_controls.py sha256 6e75ab2f...). r3b and r4b merge only after this."
+   },
+   {
+    "task": "Linux qualification of every lane test (release_gates, release_status, deploy_checklist, wizard_status, ops_alerts, restore_plan, routeros_static, plus the r4 slices) and tests/architecture.",
+    "state": "BLOCKED",
+    "blocked_by": "NO-WINDOWS-TESTS-20261112. The coordinator runs the focused Linux Docker legs A and B that the pre-gate prints, from detached frozen worktrees with receipts, then the router legs. No Windows count is evidence."
+   },
+   {
+    "task": "FN35 Root confirmations: (a) whether the paired-device assertion belongs to the FN35 checklist or to SI28-R's exit report (si-design :2537, :2528, :2552); (b) whether the restore drill must cover both exports. r4a models both fail-closed, so an answer can only relax them.",
+    "state": "BLOCKED",
+    "blocked_by": "A Root decision. The coordinator posts the TO ROOT text that r4a reports. This does not block r4a's merge, because the model is the stricter reading."
+   },
+   {
+    "task": "FN32 behaviour under AMENDMENT 3:\n- the reminder for sbox's sealed export and the export owed after a vault rotate (FN32 :1556-1558);\n- whether core keeps a weekly reminder for the .tbk1 alone, and what its never-exported anchor is;\n- the opener and sealer placement for .tbk1 and its KDF.",
+    "state": "BLOCKED",
+    "blocked_by": "A decision by the FN32/SI owner:\n- The vault travels only in sbox's export (:1942, si-design :370).\n- `trader-vault` rotate runs in trader-sbox (si-design :376, :428), and the sender is sbox (:1934).\n- AR-SB-01 (contracts.py:416-426) forbids trader_safebox from importing trader_domain.\n- AR-SB-03 and AR-B-01 (contracts.py:94-102, :441-468) forbid cipher and KDF primitives in trader_domain and trader.sys.\nr4b records the questions."
+   },
+   {
+    "task": "P20 portal release duties under PORTAL-REACT-TS (P17 :2102): immutable asset hashes, the version manifest, the cache policy, a compatible frontend/API rollout, and cleanup-free rollback.",
+    "state": "BLOCKED",
+    "blocked_by": "- P17 :2094: the actual numbered FN task owner must be resolved before source edits, and it is not.\n- The producer is P17 FN2 (:857-872: scripts/deploy/build_bundle.py with content-hashed names, static/assets.lock.json, Cache-Control immutable/no-store). It is on neither main nor claude/p17-lane.\n- The wire schema exists only on claude/p17-lane (portal_wire_schema.py)."
+   },
+   {
+    "task": "FN33 alert.rsc mailbox cap \"at most 48 a day\", and the trader-workshop WARN e-mail once a day (AMENDMENT 3 :1947-1948).",
+    "state": "BLOCKED",
+    "blocked_by": "A decision: the plan states no window (UTC day or rolling 24 h) and no threshold or recovery rule for the workshop WARN. The ops_alerts docstring lists both as OPEN, and nothing is recorded in readme-answers or HANDOFF."
+   },
+   {
+    "task": "FN34 wizard \"exchanges\" step for each venue: AMENDMENT 2 :1929, P17 AMENDMENT 4 kr-design :2432 (the Kraken connect wizard on the safe-box page with the KR23 checklist), and MV28.",
+    "state": "BLOCKED",
+    "blocked_by": "MV28's per-venue connect-status contract is Phase 17 work and is not on main. Which of the four venues the first run requires is undecided. wizard_model keeps one exchange_ready fact."
+   },
+   {
+    "task": "FN30 image 0.3.0: the Dockerfile, the entrypoint's /data/.layout exit 78, trader_release image-receive, container checks C15-C17, two reproducible arm64 builds, and the compression.zstd build check (P17-08).",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/{Dockerfile,entrypoint.sh,trader_release.py} and scripts/container_checks.py are on open Codex and claude/p6-si9-init branches. The /data/.layout grammar is not defined in any plan. The builds need Docker and the router."
+   },
+   {
+    "task": "FN30 /healthz/brain answered by the portal from core's link state.",
+    "state": "BLOCKED",
+    "blocked_by": "The portal service is Phase 17. Core's link state is Phase 5/6 runtime owned by Root."
+   },
+   {
+    "task": "FN31 wiring: trader_release activate/rollback with gates, src/trader/admin/api/release.py, control.sock peer 1001, and static/updates.*; C19 one-tap parent rollback (si-design :233; web.sock release.rollback_parent :522, :537).",
+    "state": "BLOCKED",
+    "blocked_by": "- deploy/router/trader_release.py is on open branches.\n- Measured: trader_release.py imports no trader_domain, and release_manifest.py:3 says it \"uses only the standard library\". Consuming release_model, release_gates and release_status there needs an FN31 composition decision.\n- The verbs need admin_wire.py and api.py (E17 lease and the P17 lane).\n- control.sock is Root's.\n- The portal static files are P17.\n- The rollback verb is sbox (SI9)."
+   },
+   {
+    "task": "FN31 AMENDMENT 3 items (:1941): G0 \"safe box READY\", the sbgk-token stage, the G8 refinement for SI releases, the si peer, staged activation at START, and pending/tries for /data/releases/current.",
+    "state": "BLOCKED",
+    "blocked_by": "SI22 needs SI9 and SI16 (ROADMAP 163+11). No G0 deadline is defined. pending/tries lives in trader_release.py, which is on open branches."
+   },
+   {
+    "task": "FN31 activation precondition producers: order_in_flight from exec_machine.OrderState SENT/UNKNOWN, positions VERIFIED, a fresh pre-activation snapshot COMPLETE, and disk free.",
+    "state": "BLOCKED",
+    "blocked_by": "- recon_model.py is changed on codex/p5-native-contract-price.\n- \"Fresh\" has no numeric definition.\n- The FN27 snapshot producer is Phase 19 and is not on main."
+   },
+   {
+    "task": "FN31 G2 adapter from core.alive to G2Observation.",
+    "state": "BLOCKED",
+    "blocked_by": "The core.alive writer exists only on claude/p19-lane (src/trader/sys/power/alive.py), not on main."
+   },
+   {
+    "task": "FN31 STUCK_SAFE urgent e-mail: the mapping from release outcome to notification.",
+    "state": "BLOCKED",
+    "blocked_by": "notify_model.UPDATE_RESULT is IMMEDIATE (notify_model.py:74-86), so an URGENT release outcome needs a P17 FN12 decision on the EventKind or template. The templates are on claude/p17-lane (notify_templates_ar.py), and the sender is in sbox (:1934)."
+   },
+   {
+    "task": "FN31 \"migrations are expand-only; a destructive change takes two releases\" (:1543; si-design :1235, :925).",
+    "state": "BLOCKED",
+    "blocked_by": "- The enforcement point (the release bundle and manifest) is on open branches.\n- store/migrations and migrate.py are changed on codex/p5-native-contract-price (0005).\n- The SI bench owns migration classification for SI releases.\n- Which owner holds a shared classifier is undecided."
+   },
+   {
+    "task": "FN32 .tbk1 key derivation and streaming seal/open; the backup.export verb; trader_release backup-pull; the `trader-vault backup restore` wrapper; src/trader/sys/recovery/export.py.",
+    "state": "BLOCKED",
+    "blocked_by": "- The FN32/SI owner decides the KDF and placement (C18 :231; backup.public_key :511 is an sbox.sock verb of SI9).\n- vault custody stays until SI9.\n- trader_release.py and wrappers.sh are on open branches, and the verb needs the E17 lease.\n- The FN27 snapshot producer is Phase 19."
+   },
+   {
+    "task": "The sbox sealed export and `trader-safebox restore` (AMENDMENT 3 :1942; si-design :370, :2100).",
+    "state": "BLOCKED",
+    "blocked_by": "This is SI9 safe-box work owned by Root and Codex, not this lane's."
+   },
+   {
+    "task": "FN33 RouterOS kit (deploy/router/routeros/*.rsc and its Arabic/English README).",
+    "state": "BLOCKED",
+    "blocked_by": "It waits for SI9's interim edits of LA-5 (PC2-28) and the user's RS0 /console/inspect readings. Installing the kit is his RouterOS act."
+   },
+   {
+    "task": "FN33 portal monitoring page, and the disk alarms re-based on the readme :169 reserve (AMENDMENT 3 :1952; AMENDMENT 4 storage line, kr-design :2434).",
+    "state": "BLOCKED",
+    "blocked_by": "The page is Phase 17 and E17 reads. The storage governor (si-design 4.16) is SI work and is not built."
+   },
+   {
+    "task": "FN34 wizard.status verb (src/trader/admin/api/wizard.py) and static/wizard.*.",
+    "state": "BLOCKED",
+    "blocked_by": "A new verb needs admin_wire.py and api.py (E17 lease; claude/p17-lane). The static files are Phase 17."
+   },
+   {
+    "task": "FN35 work that runs on the router or needs the user:\n- the dress rehearsal (four venues, AMENDMENT 4);\n- the RS blocks, DR-1..DR-8 and D1-D6;\n- phone pairing;\n- the UM>85% memory-high trigger (:1951);\n- V20, together with SI28.",
+    "state": "BLOCKED",
+    "blocked_by": "These are native router runs and user acts, and emulated arm64 is forbidden. They depend on FN30-FN34, SI28 and V19."
+   },
+   {
+    "task": "Phase 20 acceptance: V20 GREEN, the section 7 hardening round, the user's approval, and the COMPONENT-PHASE-EXIT checklist.",
+    "state": "BLOCKED",
+    "blocked_by": "It depends on Phases 5-19 closing (V19), router gates, the user's approval and merges to main."
+   }
+  ],
+  "slices": [
+   {
+    "title": "FN35 GO LIVE checklist: paired-device fact, restore drill per export (fail-closed), DR-9-V steps excluded",
+    "goal": "Starting point and pre-gate:\n- Start from origin/claude/p20-deploy-checklist-r3d at b2cb0c00e. First make an ordinary merge of origin/claude/p20-lane at 96079ee8a; no conflict is expected, because the lane does not touch the two owned files.\n- Pre-gate with --base 96079ee8a992a148d18b25b299ebaa61470e8e10.\n\nClose the findings of rereview:p20:r3:p20-deploy-checklist-r3d (.cache/claude-85437152/lanes-20261112/results/p20.json).\n\n(1) MAJOR, the paired-device clause\n- Add one required native-bool fact, paired_devices_only_his_phone (si-design :2537: \"the checklist asserts that, before the hardening round, the paired-device table holds only his phone\", ADV-12).\n- It blocks a new ChecklistItem PAIRED_DEVICES_ONLY_HIS_PHONE, appended after ACTIVE_HASH_IS_APPROVED so the seven FN35 items keep their plan order. Add its _CHECKS entry and correct every item count in the docstrings.\n- Replace the 'Open with Root, not modelled here' paragraph with the fail-closed model. Cite :2537 together with :2528 and :2552: SI28's own record is the 'exit report', never 'the checklist'.\n\n(2) MINOR, the restore drill (fail-closed, the stricter reading)\n- Split restore_drill_passed into tbk1_restore_drill_passed and sbox_restore_drill_passed. Both are required for OFF_ROUTER_EXPORT_AND_RESTORE_DRILL.\n- The routes differ: .tbk1 goes through `trader-vault backup restore <file>` (P17 :556, :1551). The sbox sealed export, which alone carries the vault and every exchange key, goes only through `trader-safebox restore` plus his act on the safe-box page (:1942, si-design :370).\n- The docstring says this is the stricter reading pending Root's confirmation, and that relaxing it needs his recorded decision.\n\n(3) MINOR, DR-9-V\n- Add one docstring sentence: DrillCode D1-D6 are only FN35's \"D1-D6 deployment drills\"; DR-9-V's own steps D0-D8 (mv-design :1920-1929; P17 AMENDMENT 2 :1929) are neither recorded nor accepted here.\n- Also name P17 AMENDMENT 4 (kr-design :2415-2434, which exists only in kr-design): \"FN35: the rehearsal with four venues\" and \"FN29: DR-9-V for Kraken\" are the rehearsal's and FN29's, not checklist items.\n\nTests (lesson 81: each control runs the real model on concrete facts, and each has a source mutant that turns it RED)\n- 'paired_devices_only_his_phone False blocks PAIRED_DEVICES_ONLY_HIS_PHONE', with mutant 'return facts.paired_devices_only_his_phone' -> 'return True'.\n- One control and one mutant for each of the two restore-drill facts, including 'both -> either'.\n- Extend the ordered-missing test, the bool-to-item parametrize, the native-type checks (a bool is not an int, 1 is not a bool), the field and bool counts, and the banned-name control.\n- READY_FOR_HARDENING stays the best verdict. The purity AST test and the RESULT_INCONSISTENT invariant stay unchanged.\n- Check statically, without running anything, that every mutant anchor is unique in the edited source and every mutated source parses.\n\nRules\n- NO test or probe runs on Windows (lesson 82). Report every added or touched test as UNRUN-PENDING-LINUX.\n- Run the static pre-gate on the clean committed tree.\n- Commit with explicit paths, ending with 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>', and push only this branch.\n- Report ready-to-paste TO ROOT HANDOFF text asking Root to confirm both fail-closed readings. The coordinator posts it.",
+    "plan_reference": "p17-design/PLAN.md:1598-1611 (FN35 and its GO LIVE deployment checklist); p17-design/PLAN.md:1929 (P17 AMENDMENT 2: DR-9 -> DR-9-V, FN35 rehearsal with three venues); kr-design/PLAN.md:2415-2434 (P17 AMENDMENT 4 KRAKEN, kept only in kr-design: FN29 DR-9-V for Kraken, FN34 the wizard step, FN35 the rehearsal with four venues); p17-design/PLAN.md:1942 (P17 AMENDMENT 3 FN32: .tbk1 plus the sbox sealed export, restore only through trader-safebox restore); p17-design/PLAN.md:1951 (P17 AMENDMENT 3: FN35 runs together with SI28); p17-design/PLAN.md:556 and p17-design/PLAN.md:1551 (the .tbk1 wrapper trader-vault backup restore); si-design/PLAN.md:2535-2537 (SI28-R: the checklist asserts the paired-device table holds only his phone, ADV-12); si-design/PLAN.md:2528 and si-design/PLAN.md:2552 (SI28's own record is the exit report); si-design/PLAN.md:370 (sbox sealed export and trader-safebox restore); si-design/PLAN.md:376 (trader-vault wrappers run in trader-sbox); mv-design/PLAN.md:1920-1929 and mv-design/PLAN.md:654 (DR-9-V steps D0-D8); review findings rereview:p20:r3:p20-deploy-checklist-r3d in .cache/claude-85437152/lanes-20261112/results/p20.json. Passed the draft plan_ref_guard.py (missing=0).",
+    "branch_name": "claude/p20-deploy-checklist-r4a",
+    "owned_files": [
+     "src/trader_domain/deploy_checklist.py",
+     "tests/unit/domain/test_deploy_checklist.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_deploy_checklist.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/deploy_checklist.py at origin/claude/p20-deploy-checklist-r3d b2cb0c00e (DeployChecklistFacts, _BOOL_FIELDS, _CHECKS, CHECKLIST_ORDER, evaluate)",
+     "tests/unit/domain/test_deploy_checklist.py at b2cb0c00e (the 50 controls and 59 mutant rows; the anchor rules)",
+     "src/trader_domain/wizard_model.py (PeerRecreationState)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p20.json label rereview:p20:r3:p20-deploy-checklist-r3d",
+     "C:/Users/NSDAA/CRYPTO/.cache/si-design/PLAN.md:2528-2552 and :370, :376",
+     "C:/Users/NSDAA/CRYPTO/.cache/p17-design/PLAN.md:1598-1611, :1929, :1942, :1951",
+     "C:/Users/NSDAA/CRYPTO/.cache/kr-design/PLAN.md:2415-2434",
+     "C:/Users/NSDAA/CRYPTO/.cache/mv-design/PLAN.md:1920-1929",
+     "AGENTS.md lessons 46, 81, 82"
+    ]
+   },
+   {
+    "title": "FN32/FN31 AMENDMENT 3 owner questions recorded in the four lane modules written before it was checked (.tbk1 sealing placement, export reminder and vault-rotation placement, the STUCK_SAFE and .tbk1 restore surface)",
+    "goal": "Starting point and pre-gate:\n- Start from origin/claude/p20-backup-container-r3b at 67bf192a4. First make an ordinary merge of origin/claude/p20-lane at 96079ee8a; no conflict is expected.\n- Pre-gate with --base 96079ee8a992a148d18b25b299ebaa61470e8e10.\n- DOCSTRINGS ONLY: no behaviour, field, API, control or mutant semantics change.\n\nThe one owner question set, worded the same in each module where it applies:\n\n(Q1) Where does .tbk1 SEALING run (X25519 keygen and exchange, HKDF, AES-GCM)?\n- trader_domain and trader.sys are in SB03_SOURCES (tests/architecture/rules/contracts.py:94-102), and AR-SB-03 (:441-455) forbids cryptography there.\n- AR-B-01-VAULT-PRIMITIVES (:456-468) confines cipher and KDF primitives to trader.admin, and the legacy-holder exception ends at LX L6 (:693-703).\n- Option (c), where core opens the file with an sbox-unwrapped key, would need an AEAD and a per-file symmetric key in core, against these contracts and against C18 (si-design :231).\n- The KDF stays PROPOSED.\n\n(Q2) Does AMENDMENT 3 :1942, \"a restore runs only through `trader-safebox restore` and his act on the safe-box page\", cover only sbox's own sealed export, or every restore?\n- If only sbox's export, .tbk1 stays `trader-vault backup restore <file>` (P17 :1551).\n- If every restore, then the .tbk1 restore, restore_plan's typed confirmation and release_status's STUCK_SAFE \"restore the pre-update snapshot\" typed portal action (P17 :1542) also need his act on the safe-box page. Compare AMENDMENT 3 FN4 :1933, which moved GO LIVE, resumes and START there.\n\n(Q3) Who owns the post-amendment export reminders?\n- The vault travels only in sbox's sealed export (:1942, si-design :370).\n- `trader-vault`, including rotate, runs in trader-sbox (si-design :376, :428), and the sender is sbox (:1934).\n- AR-SB-01 (contracts.py:416-426) forbids trader_safebox from importing trader_domain.\n- So who owns the reminder for the sbox export and the export owed after a vault rotate (FN32 :1556-1558)? Does core keep a weekly reminder for the .tbk1 alone, and what is its never-exported anchor?\n\nPer module\n- backup_container.py, closing review finding 2 of review:p20:r3:p20-backup-container-r3b: add Q1 to the OPEN QUESTION paragraph, and restate the routing sentence as the narrow reading pending Q2.\n- ops_alerts.py: mark backup_reminder ('Intent: export the vault') and rotation_status as written from FN32 :1556-1558 before AMENDMENT 3. Ask Q3, and state that no sbox consumer may use them and that no consumer is wired before the answer.\n- release_status.py: add Q2 for RestorePreUpdateSnapshot and restore_offer.\n- restore_plan.py: restate its 'Routing.' paragraph as the narrow reading pending Q2.\n- Cite P17 AMENDMENT 4 (kr-design :2415-2434) once, as checked with no FN31 or FN32 change.\n\nTests and rules\n- Touch a test file only if a mutant anchor or a docstring assertion needs it. Check statically, without running anything, that every mutant anchor in the four test files is still unique and every mutated source parses.\n- NO test or probe runs on Windows (lesson 82). Report every test as UNRUN-PENDING-LINUX.\n- Run the static pre-gate on the clean committed tree.\n- Commit with explicit paths, ending with the Opus 5.5 trailer, and push only this branch.\n- Report Q1-Q3 as ready-to-paste TO ROOT / FN32-SI owner HANDOFF text. The coordinator posts it.\n- State in the report that this branch contains r3b and may merge only after the coordinator's process fix: the ledger row, the AGENTS lesson and the installed plan-reference guard.",
+    "plan_reference": "p17-design/PLAN.md:1550-1561 (FN32, the superseded :1553 and :1556-1558 text); p17-design/PLAN.md:1942 and si-design/PLAN.md:3009 (P17 AMENDMENT 3 FN32, including 'a restore runs only through trader-safebox restore and his act on the safe-box page'); p17-design/PLAN.md:1941 and si-design/PLAN.md:3008 (P17 AMENDMENT 3 FN31); p17-design/PLAN.md:1933 (P17 AMENDMENT 3 FN4: GO LIVE, Save, resumes and START move to the safe-box page; the portal keeps displays and links); p17-design/PLAN.md:1934 (P17 AMENDMENT 3 FN12: the sender moves into sbox, core uses mail.send); p17-design/PLAN.md:1542 (FN31 STUCK_SAFE: restore the pre-update snapshot becomes a typed portal action); p17-design/PLAN.md:549 and p17-design/PLAN.md:556 (placement of .tbk1 and the trader-vault wrappers); p17-design/PLAN.md:607 (backup.export verb); si-design/PLAN.md:231 (C18); si-design/PLAN.md:233 (C19); si-design/PLAN.md:370 (sbox sealed export and trader-safebox restore); si-design/PLAN.md:376 (trader-vault wrappers run in trader-sbox); si-design/PLAN.md:428 (trader_safebox/vault holds rotate, LX L6); si-design/PLAN.md:511 (backup.public_key); si-design/PLAN.md:519-537 (web.sock human-act verbs; release.rollback_parent); si-design/PLAN.md:860-862 (safe-box page actions); kr-design/PLAN.md:2415-2434 (P17 AMENDMENT 4: no FN31/FN32 change; storage line on :1555); tests/architecture/rules/contracts.py:90-102, :416-426, :441-468, :693-703 (SB03_SOURCES, AR-SB-01, AR-SB-03, AR-B-01-VAULT-PRIMITIVES, the legacy-holder deferral); review finding 2 of review:p20:r3:p20-backup-container-r3b in .cache/claude-85437152/lanes-20261112/results/p20.json. Passed the draft plan_ref_guard.py (missing=0).",
+    "branch_name": "claude/p20-fn32-owner-questions-r4b",
+    "owned_files": [
+     "src/trader_domain/backup_container.py",
+     "tests/unit/domain/test_backup_container.py",
+     "src/trader_domain/ops_alerts.py",
+     "tests/unit/domain/test_ops_alerts.py",
+     "src/trader_domain/release_status.py",
+     "tests/unit/domain/test_release_status.py",
+     "src/trader_domain/restore_plan.py",
+     "tests/unit/domain/test_restore_plan.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_backup_container.py",
+     "tests/unit/domain/test_ops_alerts.py",
+     "tests/unit/domain/test_release_status.py",
+     "tests/unit/domain/test_restore_plan.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/backup_container.py at origin/claude/p20-backup-container-r3b 67bf192a4 (module docstring lines 1-60)",
+     "src/trader_domain/ops_alerts.py, release_status.py and restore_plan.py at origin/claude/p20-lane 96079ee8a",
+     "tests/architecture/rules/contracts.py:90-102, :416-470, :690-705",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p20.json labels review:p20:r3:p20-backup-container-r3b and fix:p20:r3:p20-backup-container-r3b",
+     "C:/Users/NSDAA/CRYPTO/.cache/p17-design/PLAN.md:1519-1561, :1933-1942",
+     "C:/Users/NSDAA/CRYPTO/.cache/si-design/PLAN.md:229-234, :368-378, :428, :509-537, :858-862",
+     "C:/Users/NSDAA/CRYPTO/.cache/kr-design/PLAN.md:2415-2434",
+     "the mutant-anchor tables in the four test files (each anchor must stay unique)"
+    ]
+   },
+   {
+    "title": "FN31 plan mutations as source-mutant controls for release_model (LIVE RUNNING activation, rollback across the schema, lva_ voided by UPDATE_HOLD, preconditions, HX3 resume)",
+    "goal": "Starting point and pre-gate:\n- Start from origin/claude/p20-lane at 96079ee8a.\n- Pre-gate with --base 96079ee8a992a148d18b25b299ebaa61470e8e10.\n- Add ONE new test module, tests/unit/domain/test_release_model_mutants.py. Change no product file and do not edit test_release_model.py.\n\nPurpose: V20 needs \"every mutation of FN30-FN34\" (P17 :1602), and release_model.py (main; tests/unit/domain/test_release_model.py) has no lesson-81 source mutants. FN31's 'skip G5' is already a release_gates mutant on the lane, so cite it and do not repeat it.\n\nControls: write each against the real module on concrete ReleaseFacts and ReleaseProgress values, asserting exact ReleaseRefusalCode members and states.\n\n(a) Activate with LIVE RUNNING (live_authorized True, update_hold False, brain_release False) raises exactly UPDATE_HOLD_REQUIRED.\n\n(b) A failed gate with previous_schema_supported False is STUCK_SAFE, with failed_gate set, next_gate None and an empty rollback_history: a rollback across the schema is never attempted.\n\n(c) Under UPDATE_HOLD with LIVE, lva_at_start stays True through all eight gates to ACTIVE, through ROLLING_BACK to ROLLED_BACK and to STUCK_SAFE: the lva_ is not voided by UPDATE_HOLD.\n\n(d) Each precondition refusal: ORDER_IN_FLIGHT, UNPROTECTED, SNAPSHOT_REQUIRED, DISK_LOW (9 refused, exactly 10 passes) and SELFCHECK_FAILED.\n\n(e) HX3 and C9:\n- record_human_stop, then the remaining gates to ACTIVE, gives resume_path HUMAN.\n- STUCK_SAFE gives HUMAN.\n- ACTIVE and ROLLED_BACK without a stop give PREDICATE.\n\nMutants\n- At least one source mutant per control, applied to release_model.py read with encoding='utf-8' and exec'd in a fresh ModuleType. Use the rig pattern of the lane's tests/unit/domain/test_release_gates.py:668-692: assert that each anchor occurs exactly once; build the mutant OUTSIDE pytest.raises; run the control on the real module first.\n- An unmutated copy passes every control.\n- Lesson 46: ReleaseProgress.__post_init__ has overlapping guards ('LIVE requires UPDATE_HOLD after activation starts'; update_hold without lva_at_start). Measure each single mutant and the combined one: remove the begin_activation check AND the invariant, and change lva_at_start AND the invariant. Keep every mutant that still bites. Record any equivalent single mutant with its measured reason in a comment. Never weaken or delete it.\n- A ValueError from an invariant is not ReleaseRefusalError(UPDATE_HOLD_REQUIRED); assert the exact type and code.\n\nRules\n- NO test or probe runs on Windows (lesson 82). Report the module as UNRUN-PENDING-LINUX, with the static facts: every anchor unique, every mutant source parses, every control has a mutant.\n- Run the static pre-gate (ruff, format, mypy strict on the new file) on the clean committed tree.\n- Commit with explicit paths, ending with the Opus 5.5 trailer, and push only this branch.",
+    "plan_reference": "p17-design/PLAN.md:1519-1548 (FN31: preconditions, gates, rollback, STUCK_SAFE, tests and the four mutations); p17-design/PLAN.md:1941 and si-design/PLAN.md:3008 (P17 AMENDMENT 3 FN31: G0, sbgk stage, G8 refinement, si peer, staged START, pending/tries; deferred to SI22 by release_model.py:22-28 and not mutated here); p17-design/PLAN.md:606 (system.release.activate and rollback verbs); si-design/PLAN.md:233 (C19 one-tap parent rollback, a verb rule, not mutated here); p17-design/PLAN.md:1602 (V20: every mutation of FN30-FN34 twice); p17-design/PLAN.md:1636-1642 (HX3: UPDATE_HOLD abused to resume after a HUMAN-only stop); p17-design/PLAN.md:1419 (FN25: UPDATE_HOLD enters only through FN31 activation and leaves through the same predicate); si-design/PLAN.md:1222-1236 (SI release preconditions, SI22); kr-design/PLAN.md:2415-2434 (P17 AMENDMENT 4: no FN31 change). Passed the draft plan_ref_guard.py (missing=0).",
+    "branch_name": "claude/p20-release-mutants-r4c",
+    "owned_files": [
+     "tests/unit/domain/test_release_model_mutants.py"
+    ],
+    "new_files": [
+     "tests/unit/domain/test_release_model_mutants.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_release_model_mutants.py",
+     "tests/unit/domain/test_release_model.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/release_model.py (ReleaseFacts, ReleaseProgress.__post_init__ invariants, begin_activation :301-332, apply_gate :335-380, _rollback_gate, record_human_stop, resume_path)",
+     "tests/unit/domain/test_release_model.py (existing controls and fixtures, e.g. _PASSING and _CAUSES)",
+     "tests/unit/domain/test_release_gates.py at origin/claude/p20-lane (mutant rig :482-692; the existing 'skip G5' mutant)",
+     "C:/Users/NSDAA/CRYPTO/.cache/p17-design/PLAN.md:1519-1548, :1602, :1636-1642",
+     "AGENTS.md lessons 46, 81, 82"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

@@ -1,24 +1,28 @@
-"""The LE12 ingest of one Lab study result file, authenticated by running its producer again (L0).
+"""The LE12 ingest of one Lab study result file, checked against its producer (L0).
 
 Owner document: .cache/learning-design/PLAN.md, task LE12 "Lab bridge" (PLAN.md:1380-1410):
     "Every evaluated candidate is a trial in the ledger, failures included", "Output: ORDERED
     proposals (priority = plateau score) for LE10" and "A Lab result never activates anything by
-    itself"; PLAN.md:366 (the ``trader_lab`` process writes hashed result files only); the Phase
-    12 plan (.cache/p12-design/PLAN.md:182-189, C8: core recomputes the gate statistics on
-    ingest, and :378, BundleIngest: seal check, recompute, trial count = registered grid);
-    .cache/ROADMAP.md:450 (LE-12).
+    itself"; PLAN.md:366 (the ``trader_lab`` process writes hashed result files only);
+    .cache/ROADMAP.md:450 (LE-12). The Phase 12 plan (.cache/p12-design/PLAN.md:182-189, C8, and
+    :378, BundleIngest: seal check, recompute, trial count = registered grid) has the core
+    recompute DSR and PBO on ingest. This module does NOT do that recompute (see "What acceptance
+    does not establish" below).
 Filled in: Phase 15 (LE12), the study result ingest slice.
 
 "Are these bytes, written by another process, the result of this pre-registered study, and if
-they are, which result?" The Lab writes a study result as a file; the core never takes the word
-of that file for anything the gate decides. This module:
+they are, which result?" The Lab writes a study result as a file. The core never takes the word
+of that file for the gate's answer: the outcomes, the proposals, and each row's plateau score,
+changes and ``is_status_quo``. Nor does it take the file's word for the gate policy, which is
+the core's own (decision 6). This module:
 
 * ``study_result_bytes`` gives the file bytes of a result: ``canonical_bytes`` of its payload
   (``RetuneStudyResult.to_payload``).
-* ``ingest_study_result`` reads such bytes for the plan and the grid the core registered, in this
-  order:
+* ``ingest_study_result`` reads such bytes for the plan, the grid and the gate policy the core
+  holds, in this order:
 
-  1. the exact argument types (``RetuneStudyPlan``, ``RetuneGrid``, ``bytes``, ``str``);
+  1. the exact argument types (``RetuneStudyPlan``, ``RetuneGrid``, ``bytes``, ``str`` and
+     ``RetuneGatePolicy``);
   2. at most ``STUDY_RESULT_BYTES_MAX`` bytes, judged before anything is parsed;
   3. strict JSON (``loads_strict``: no byte order mark, no number with a fraction or an
      exponent, no key twice in one object);
@@ -29,21 +33,35 @@ of that file for anything the gate decides. This module:
   6. ONLY the producer inputs, each through its record's constructor: per candidate row its cost
      multiple, paired LCB and LAB judgement, with its J from the aligned objectives (a
      ``CandidateEvaluation``); the failures (``EvaluationFailure``); the study numbers
-     (``StudyNumbers``) and the policy (``RetuneGatePolicy``);
-  7. the original producer again: ``reduce_study(plan, grid, evaluations, study, policy)``;
-  8. acceptance only when the canonical bytes of that rebuilt result are the given bytes, byte
+     (``StudyNumbers``) and the policy written in the file (``RetuneGatePolicy``);
+  7. the policy written in the file must equal the core's ``policy`` argument (decision 6);
+  8. the original producer again, with the core's policy:
+     ``reduce_study(plan, grid, evaluations, study, policy)``;
+  9. acceptance only when the canonical bytes of that rebuilt result are the given bytes, byte
      for byte, and its ``result_id`` is the given id.
 
 The derived fields of the file (each row's changes, ``is_status_quo`` and plateau score, the
-outcomes and the proposals) are never read as authority: the byte equality of step 8
-authenticates them against the producer's own answer. This follows AGENTS.md lesson 31: the
-original selector runs again; its answer is never copied from the file.
+outcomes and the proposals) are never read as authority: the byte equality of step 9 checks
+them against the producer's own answer. This follows AGENTS.md lesson 31: the original selector
+runs again; its answer is never copied from the file.
+
+What acceptance establishes: the bytes are the producer's canonical answer to the inputs they
+state themselves, for this plan (its study id, lineage and roster), this grid and the core's
+gate policy. The ``result_id`` is an unkeyed content hash that anyone can compute: it names the
+bytes and proves no origin.
+
+What acceptance does not establish: the numbers the file states are Lab-reported DATA that
+are NOT recomputed here. That is, each candidate's J, paired LCB, cost multiple and LAB (DSR)
+judgement, and the study's PBO, NO_EDGE and candidate_count. A file that states other numbers is
+accepted as the producer's answer to those numbers. The C8 / BundleIngest recompute of DSR and
+PBO on ingest stays OPEN and is owned by a later slice. Until it is done, no consumer
+(BundleIngest, LE10) may treat the admissions of an accepted file as core-verified statistics.
 
 A refusal of an argument's type is a ``TypeError``. Every other refusal is one
 ``RetuneIngestError`` (a ``ValueError``), chained to the error of the supplier that refused
 when one did: ``CanonicalJsonError``, ``RetuneStudyError``, ``RetuneRosterError``,
 ``RetuneGridError``, or a record's ``ValueError`` or ``TypeError``. A grid that is not the
-plan's is refused by the study reduction of step 7 and reported the same way.
+plan's is refused by the study reduction of step 8 and reported the same way.
 
 What its output is: DATA only. The ``RetuneStudyResult`` it returns carries NO authority: it is
 not a permission, a promotion, an activation or a configuration change, and an accepted file is
@@ -65,11 +83,18 @@ Decisions the plans leave open, taken here (each only tightens or is neutral):
 5. The failures are evaluations of their own; a row of a failed candidate gives no evaluation.
    So a failure of an id that is not planned, or given twice, reaches ``require_full_roster``
    and is refused there.
+6. The gate policy is the core's: the caller passes its own settings as ``policy``, exactly a
+   ``RetuneGatePolicy``. The policy written in the file is still read with its key set and its
+   record, and a file whose policy is not equal to the core's is refused before the producer
+   runs, naming the fields that differ. The producer then runs with the core's policy, so the
+   byte equality of step 9 also checks the policy text of the file, and the returned result
+   holds the core's policy record itself. The Lab never chooses ``stress_multiple``,
+   ``min_pbo_candidates``, ``pbo_max`` or ``paired_lcb_above``.
 
 No I/O, no clock read, no float, no randomness.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from decimal import Decimal, InvalidOperation
 from typing import Final
 
@@ -163,7 +188,9 @@ def study_result_bytes(result: RetuneStudyResult) -> bytes:
     return canonical_bytes(result.to_payload())
 
 
-def _check_arguments(plan: object, grid: object, data: object, result_id: object) -> None:
+def _check_arguments(
+    plan: object, grid: object, data: object, result_id: object, policy: object
+) -> None:
     if type(plan) is not RetuneStudyPlan:
         raise TypeError("plan must be a RetuneStudyPlan")
     if type(grid) is not RetuneGrid:
@@ -172,6 +199,8 @@ def _check_arguments(plan: object, grid: object, data: object, result_id: object
         raise TypeError(f"data must be bytes, not {type(data).__name__}")
     if type(result_id) is not str:
         raise TypeError(f"result_id must be a str, not {type(result_id).__name__}")
+    if type(policy) is not RetuneGatePolicy:
+        raise TypeError(f"policy must be a RetuneGatePolicy, not {type(policy).__name__}")
 
 
 def _parsed(data: bytes) -> object:
@@ -368,7 +397,8 @@ def _policy(raw: dict[str, object]) -> RetuneGatePolicy:
 def _producer_inputs(
     shape: _Shape,
 ) -> tuple[list[Evaluation], StudyNumbers, RetuneGatePolicy]:
-    """Step 6: only the producer inputs, each through its record's constructor."""
+    """Step 6: only the producer inputs, each through its record's constructor; the policy is
+    the one written in the file, which step 7 compares with the core's."""
     try:
         evaluations = _evaluations(shape)
         study = _study(shape.study)
@@ -380,24 +410,49 @@ def _producer_inputs(
     return evaluations, study, policy
 
 
-def ingest_study_result(
-    plan: RetuneStudyPlan, grid: RetuneGrid, data: bytes, *, result_id: str
-) -> RetuneStudyResult:
-    """The result of ``plan`` that ``data`` holds, when the producer gives exactly these bytes.
+def _check_policy(written: RetuneGatePolicy, policy: RetuneGatePolicy) -> None:
+    """Step 7: the policy written in the file is the core's (decision 6)."""
+    if written != policy:
+        differing = [
+            field.name
+            for field in fields(RetuneGatePolicy)
+            if getattr(written, field.name) != getattr(policy, field.name)
+        ]
+        raise RetuneIngestError(
+            f"the policy of the study result file is not the core's: it differs in {differing}"
+        )
 
-    The steps and their order are those of the module docstring. The result is DATA only: it
-    carries no authority and activates nothing.
+
+def ingest_study_result(
+    plan: RetuneStudyPlan,
+    grid: RetuneGrid,
+    data: bytes,
+    *,
+    result_id: str,
+    policy: RetuneGatePolicy,
+) -> RetuneStudyResult:
+    """The result of ``plan`` that ``data`` holds, when the producer gives exactly these bytes
+    under the core's gate ``policy``.
+
+    ``policy`` is the core's own gate settings; the file's policy must equal it, and the result
+    returned holds ``policy`` itself (decision 6). The steps and their order are those of the
+    module docstring. Acceptance checks the file against its producer, not its numbers: J, the
+    paired LCB, the cost multiples, the LAB judgement, the PBO, NO_EDGE and candidate_count stay
+    Lab-reported DATA (the module docstring). The result is DATA only: it carries no authority
+    and activates nothing.
 
     Raises:
-        TypeError: ``plan``, ``grid``, ``data`` or ``result_id`` is not exactly a
-            ``RetuneStudyPlan``, a ``RetuneGrid``, ``bytes`` or a ``str``.
+        TypeError: ``plan``, ``grid``, ``data``, ``result_id`` or ``policy`` is not exactly a
+            ``RetuneStudyPlan``, a ``RetuneGrid``, ``bytes``, a ``str`` or a
+            ``RetuneGatePolicy``.
         RetuneIngestError: every other refusal (the module docstring), chained to the error of
             the supplier that refused when one did.
     """
-    _check_arguments(plan, grid, data, result_id)
+    _check_arguments(plan, grid, data, result_id, policy)
     shape = _shape(_parsed(data))
     _check_ids(plan, shape.result)
-    evaluations, study, policy = _producer_inputs(shape)
+    evaluations, study, written_policy = _producer_inputs(shape)
+    _check_policy(written_policy, policy)
     try:
         rebuilt = reduce_study(plan, grid, evaluations, study, policy)
     except (ValueError, TypeError) as error:

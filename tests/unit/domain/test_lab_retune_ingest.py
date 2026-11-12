@@ -1,4 +1,4 @@
-"""LE12 study result ingest: a Lab result file authenticated by its producer (PLAN.md:1380-1410).
+"""LE12 study result ingest: a Lab result file checked against its producer (PLAN.md:1380-1410).
 
 Every fixture comes from the real producers: the plan from ``plan_retune_study`` at the literal
 instant of the plan test (2026-01-04T01:00:00Z = 1_767_488_400 s, a TRADES slot), the grid from
@@ -9,9 +9,10 @@ sequence replaced. No clock is read and nothing sleeps.
 
 Each control runs the real module on concrete bytes and names the exact refusal of the intended
 guard (its class, its message and the class of its cause), so a refusal by a later guard does not
-pass. Each control has at least one mutant (AGENTS.md lesson 81): an in-memory copy of the real
-module text with one anchored replacement, executed into a throwaway module object (the file is
-never touched). The control holds on the real module and on an unchanged copy, and fails with an
+pass. The core's gate policy is the ``policy`` argument: POLICY unless a control names another.
+Each control has at least one mutant (AGENTS.md lesson 81): an in-memory copy of the real module
+text with one anchored replacement, executed into a throwaway module object (the file is never
+touched). The control holds on the real module and on an unchanged copy, and fails with an
 AssertionError on its mutant. A missing or repeated anchor is a ``MutantNotAppliedError``, never a
 kill. Only the ingest is ever mutated: the producer (``lab_retune_study``) is the real one, so the
 genuine file is the same for every module under test.
@@ -47,6 +48,7 @@ from trader_domain.lab_retune_gate import (
     LabVerdict,
     RetuneGatePolicy,
     StudyNumbers,
+    TrialVerdict,
 )
 from trader_domain.lab_retune_grid import (
     PLATEAU_SCORE_QUANTUM,
@@ -169,10 +171,22 @@ EVALUATIONS: Final = tuple(
 RESULT: Final = reduce_study(PLAN, GRID, EVALUATIONS, STUDY, POLICY)
 RESULT_ID: Final = RESULT.result_id
 GENUINE: Final = canonical_bytes(RESULT.to_payload())
-# The same study under another PBO limit: another genuine result.
-OTHER_RESULT: Final = reduce_study(
-    PLAN, GRID, EVALUATIONS, STUDY, replace(POLICY, pbo_max=D("0.19"))
+# The same study under another PBO limit: another genuine result, under another core policy.
+OTHER_POLICY: Final = replace(POLICY, pbo_max=D("0.19"))
+OTHER_RESULT: Final = reduce_study(PLAN, GRID, EVALUATIONS, STUDY, OTHER_POLICY)
+# A self-consistent forgery: the real producer under a Lab's own policy (any PBO up to 1, over a
+# single candidate), written canonically and named by its own content id.
+FORGED_POLICY: Final = RetuneGatePolicy(
+    stress_multiple=D(2), min_pbo_candidates=1, pbo_max=D(1), paired_lcb_above=D(0)
 )
+FORGED_STUDY: Final = StudyNumbers(
+    pbo=D("0.9"), candidate_count=1, no_edge=False, cost_multiple=D("2.0")
+)
+FORGED_RESULT: Final = reduce_study(PLAN, GRID, EVALUATIONS, FORGED_STUDY, FORGED_POLICY)
+FORGED: Final = canonical_bytes(FORGED_RESULT.to_payload())
+FORGED_ID: Final = FORGED_RESULT.result_id
+# The core's gate on the same numbers.
+CORE_ON_FORGED: Final = reduce_study(PLAN, GRID, EVALUATIONS, FORGED_STUDY, POLICY)
 
 # The largest planned result: 81 candidates on four axes, 32-character names, 40-digit values.
 LONG_CURRENT: Final = D("1234567890123456789.012345678901234567891")
@@ -195,6 +209,10 @@ class MutantNotAppliedError(LookupError):
 
 class LooseGrid(RetuneGrid):
     """A grid subclass: not exactly the grid class."""
+
+
+class LoosePolicy(RetuneGatePolicy):
+    """A policy subclass: not exactly the policy class."""
 
 
 @cache
@@ -237,9 +255,13 @@ def _ingest(
     result_id: object = RESULT_ID,
     plan: object = PLAN,
     grid: object = GRID,
+    policy: object = POLICY,
 ) -> object:
-    """``ingest_study_result`` of ``module`` on ``data``, or its refusal."""
-    return _outcome(partial(module.ingest_study_result, plan, grid, data, result_id=result_id))
+    """``ingest_study_result`` of ``module`` on ``data`` under the core ``policy``, or its
+    refusal."""
+    return _outcome(
+        partial(module.ingest_study_result, plan, grid, data, result_id=result_id, policy=policy)
+    )
 
 
 def _refused(module: ModuleType, message: str, cause: type[BaseException] | None = None) -> Refused:
@@ -297,6 +319,10 @@ def _keys_message(where: str, missing: list[str], unknown: list[str]) -> str:
     return f"{where} does not have exactly its keys: missing {missing}, unknown {unknown}"
 
 
+def _policy_message(differing: list[str]) -> str:
+    return f"the policy of the study result file is not the core's: it differs in {differing}"
+
+
 def _source() -> str:
     return SOURCE.read_text(encoding="utf-8")
 
@@ -339,12 +365,25 @@ def a_genuine_file_is_accepted_as_its_result(module: ModuleType) -> None:
     assert ingested.failures == (FAILURE,)
     assert ingested.objectives == RESULT.objectives
     assert ingested.proposals == RESULT.proposals
-    # The adjacent value: another genuine file of the same study is its own result and id.
+    # The producer ran with the core's policy record itself, never the one read from the file.
+    assert ingested.policy is POLICY
+    respelled = RetuneGatePolicy(
+        stress_multiple=D(2), min_pbo_candidates=16, pbo_max=D("0.2"), paired_lcb_above=D("0.00")
+    )
+    assert respelled == POLICY
+    assert respelled is not POLICY
+    held = _ingest(module, GENUINE, policy=respelled)
+    assert type(held) is RetuneStudyResult
+    assert held == RESULT
+    assert held.policy is respelled
+    # The adjacent value: another genuine file of the same study, under the core policy it was
+    # judged with, is its own result and id.
     other = canonical_bytes(OTHER_RESULT.to_payload())
     assert other != GENUINE
-    again = _ingest(module, other, result_id=OTHER_RESULT.result_id)
+    again = _ingest(module, other, result_id=OTHER_RESULT.result_id, policy=OTHER_POLICY)
     assert type(again) is RetuneStudyResult
     assert again == OTHER_RESULT
+    assert again.policy is OTHER_POLICY
     assert again.result_id == OTHER_RESULT.result_id != RESULT_ID
 
 
@@ -693,6 +732,43 @@ def a_flipped_status_quo_flag_is_refused(module: ModuleType) -> None:
             assert _ingest(module, data, result_id=result_id) == _refused(module, NOT_THE_BYTES)
 
 
+def a_policy_that_is_not_the_cores_is_refused(module: ModuleType) -> None:
+    """A file judged under a policy that is not the core's is refused before the producer runs,
+    a self-consistent forgery under its own content id included (decision 6)."""
+    # The forgery is the real producer's answer under the Lab's own policy: it admits.
+    assert FORGED_RESULT.policy is FORGED_POLICY
+    assert TrialVerdict.ADMITTED in {outcome.verdict for outcome in FORGED_RESULT.outcomes}
+    assert len(FORGED_RESULT.proposals) >= 2
+    assert _own_id(FORGED) == FORGED_ID
+    # The core's gate admits none of the same numbers.
+    assert CORE_ON_FORGED.proposals == ()
+    assert TrialVerdict.ADMITTED not in {outcome.verdict for outcome in CORE_ON_FORGED.outcomes}
+    assert _ingest(module, FORGED, result_id=FORGED_ID) == _refused(
+        module, _policy_message(["min_pbo_candidates", "pbo_max"])
+    )
+    # A genuine result judged at a pbo_max of 0.19 is not under the core's policy either.
+    other = canonical_bytes(OTHER_RESULT.to_payload())
+    assert _ingest(module, other, result_id=OTHER_RESULT.result_id) == _refused(
+        module, _policy_message(["pbo_max"])
+    )
+    # Every field is compared: each one changed alone in the genuine file is refused.
+    cases: tuple[tuple[str, object], ...] = (
+        ("stress_multiple", "3"),
+        ("min_pbo_candidates", 15),
+        ("pbo_max", None),
+        ("paired_lcb_above", "0.001"),
+    )
+    for key, value in cases:
+        payload = _payload()
+        payload["policy"][key] = value
+        assert _ingest(module, _written(payload)) == _refused(module, _policy_message([key]))
+    # The adjacent value: the same forged bytes under a core that holds the forger's policy are
+    # accepted, so the policy alone refused them above.
+    accepted = _ingest(module, FORGED, result_id=FORGED_ID, policy=FORGED_POLICY)
+    assert type(accepted) is RetuneStudyResult
+    assert accepted == FORGED_RESULT
+
+
 def a_wrong_result_id_is_refused(module: ModuleType) -> None:
     """The genuine bytes under any id other than their result's id are refused."""
     near = RESULT_ID[:-1] + ("1" if RESULT_ID.endswith("0") else "0")
@@ -755,19 +831,27 @@ def a_refusal_of_the_reduction_is_chained_to_it(module: ModuleType) -> None:
         assert _ingest(module, _written(payload)) == _refused(
             module, BY_THE_REDUCTION + str(roster), RetuneRosterError
         )
+    # A core policy whose stress multiple is not the design's, written in the file as the core's.
     payload = _payload()
     payload["policy"]["stress_multiple"] = "3"
     stress_policy = replace(POLICY, stress_multiple=D(3))
     stress = _raised(partial(reduce_study, PLAN, GRID, EVALUATIONS, STUDY, stress_policy))
     assert type(stress) is RetuneStudyError
-    assert _ingest(module, _written(payload)) == _refused(
+    assert _ingest(module, _written(payload), policy=stress_policy) == _refused(
         module, BY_THE_REDUCTION + str(stress), RetuneStudyError
     )
 
 
 def wrong_argument_types_are_refused(module: ModuleType) -> None:
-    """Exactly a RetuneStudyPlan, a RetuneGrid, bytes and a str; anything else is a TypeError."""
+    """Exactly a RetuneStudyPlan, a RetuneGrid, bytes, a str and a RetuneGatePolicy; anything
+    else is a TypeError."""
     loose = LooseGrid(axes=GRID.axes, candidates=GRID.candidates)
+    loose_policy = LoosePolicy(
+        stress_multiple=POLICY.stress_multiple,
+        min_pbo_candidates=POLICY.min_pbo_candidates,
+        pbo_max=POLICY.pbo_max,
+        paired_lcb_above=POLICY.paired_lcb_above,
+    )
     cases: tuple[tuple[dict[str, object], str], ...] = (
         ({"plan": object()}, "plan must be a RetuneStudyPlan"),
         ({"grid": loose}, "grid must be a RetuneGrid"),
@@ -776,22 +860,34 @@ def wrong_argument_types_are_refused(module: ModuleType) -> None:
         ({"data": GENUINE.decode("ascii")}, "data must be bytes, not str"),
         ({"result_id": None}, "result_id must be a str, not NoneType"),
         ({"result_id": RESULT_ID.encode("ascii")}, "result_id must be a str, not bytes"),
+        ({"policy": loose_policy}, "policy must be a RetuneGatePolicy, not LoosePolicy"),
+        ({"policy": None}, "policy must be a RetuneGatePolicy, not NoneType"),
+        ({"policy": _payload()["policy"]}, "policy must be a RetuneGatePolicy, not dict"),
     )
     for changes, message in cases:
-        call: dict[str, object] = {"plan": PLAN, "grid": GRID, "data": GENUINE, **changes}
+        call: dict[str, object] = {
+            "plan": PLAN,
+            "grid": GRID,
+            "data": GENUINE,
+            "result_id": RESULT_ID,
+            "policy": POLICY,
+            **changes,
+        }
         assert _ingest(
             module,
             call["data"],
             plan=call["plan"],
             grid=call["grid"],
-            result_id=changes.get("result_id", RESULT_ID),
+            result_id=call["result_id"],
+            policy=call["policy"],
         ) == Refused(TypeError, message, None)
     # The adjacent value: the exact types are accepted.
     assert type(_ingest(module, GENUINE)) is RetuneStudyResult
 
 
 def the_steps_run_in_their_order(module: ModuleType) -> None:
-    """Length, strict JSON, keys, ids, inputs, reduction, bytes, id: the first failing step wins."""
+    """Length, strict JSON, keys, ids, inputs, policy, reduction, bytes, id: the first failing
+    step wins."""
     # 2 before 3: an oversized file behind a byte order mark.
     assert _ingest(module, BOM + b"[" * BOUND) == _refused(
         module, f"a study result file has at most {BOUND} bytes, not {BOUND + 3}"
@@ -816,13 +912,26 @@ def the_steps_run_in_their_order(module: ModuleType) -> None:
         module,
         f"the study result is of the study {STRESS3_PLAN.study_id!r}, not of {PLAN.study_id}",
     )
-    # 6 before 7: a decimal in another spelling under a grid that is not the plan's.
+    # 6 before 8: a decimal in another spelling under a grid that is not the plan's.
     payload = _payload()
     payload["policy"]["pbo_max"] = "0.20"
     assert _ingest(module, _written(payload), grid=retune_grid(AXES[:2])) == _refused(
         module, "policy.pbo_max is not the canonical text of its number: '0.20'"
     )
-    # 8: the bytes before the id: a changed verdict under a wrong id.
+    # 6 before 7: a decimal in another spelling beside a policy that is not the core's.
+    payload = _payload()
+    payload["study"]["pbo"] = "0.10"
+    payload["policy"]["pbo_max"] = "1"
+    assert _ingest(module, _written(payload)) == _refused(
+        module, "study.pbo is not the canonical text of its number: '0.10'"
+    )
+    # 7 before 8: a policy that is not the core's under a grid that is not the plan's.
+    payload = _payload()
+    payload["policy"]["pbo_max"] = "1"
+    assert _ingest(module, _written(payload), grid=retune_grid(AXES[:2])) == _refused(
+        module, _policy_message(["pbo_max"])
+    )
+    # 9: the bytes before the id: a changed verdict under a wrong id.
     payload = _payload()
     payload["outcomes"][0]["verdict"] = "ADMITTED"
     assert _ingest(module, _written(payload), result_id="") == _refused(module, NOT_THE_BYTES)
@@ -851,6 +960,7 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     swapped_proposal_ranks_are_refused,
     an_edited_plateau_score_is_refused,
     a_flipped_status_quo_flag_is_refused,
+    a_policy_that_is_not_the_cores_is_refused,
     a_wrong_result_id_is_refused,
     a_value_its_record_refuses_is_chained_to_that_refusal,
     a_refusal_of_the_reduction_is_chained_to_it,
@@ -871,11 +981,16 @@ _ID_CHECK: Final = (
     '            f"the study result is {rebuilt.result_id}, not {result_id[:_SHOWN_TEXT]!r}"\n'
     "        )\n"
 )
-_IDS_THEN_INPUTS: Final = (
-    "    _check_ids(plan, shape.result)\n    evaluations, study, policy = _producer_inputs(shape)\n"
-)
-_INPUTS_THEN_IDS: Final = (
-    "    evaluations, study, policy = _producer_inputs(shape)\n    _check_ids(plan, shape.result)\n"
+_INPUTS_LINE: Final = "    evaluations, study, written_policy = _producer_inputs(shape)\n"
+_IDS_LINE: Final = "    _check_ids(plan, shape.result)\n"
+_POLICY_CHECK: Final = "    _check_policy(written_policy, policy)\n"
+_REDUCTION_CALL: Final = "        rebuilt = reduce_study(plan, grid, evaluations, study, policy)\n"
+_REDUCTION_BLOCK: Final = (
+    "    try:\n"
+    + _REDUCTION_CALL
+    + "    except (ValueError, TypeError) as error:\n"
+    + '        raise RetuneIngestError(f"the study reduction refuses the inputs: {error}") '
+    + "from error\n"
 )
 _RECORD_WRAPPER: Final = (
     "    except (ValueError, TypeError) as error:\n"
@@ -910,6 +1025,12 @@ MODULE_MUTANTS: Final = (
         '            j=_decimal(f"objectives[{index}]", objective),\n',
         "            j=None,\n",
         id="genuine-j_not_read",
+    ),
+    pytest.param(
+        a_genuine_file_is_accepted_as_its_result,
+        _REDUCTION_CALL,
+        "        rebuilt = reduce_study(plan, grid, evaluations, study, written_policy)\n",
+        id="genuine-reduced_with_the_written_policy",
     ),
     pytest.param(
         a_genuine_file_is_accepted_as_its_result,
@@ -1103,6 +1224,24 @@ MODULE_MUTANTS: Final = (
         id="flag-bytes_not_compared",
     ),
     pytest.param(
+        a_policy_that_is_not_the_cores_is_refused,
+        _POLICY_CHECK,
+        "",
+        id="policy-not_compared",
+    ),
+    pytest.param(
+        a_policy_that_is_not_the_cores_is_refused,
+        _POLICY_CHECK + "    try:\n" + _REDUCTION_CALL,
+        "    try:\n        rebuilt = reduce_study(plan, grid, evaluations, study, written_policy)\n",
+        id="policy-from_the_file",
+    ),
+    pytest.param(
+        a_policy_that_is_not_the_cores_is_refused,
+        "    if written != policy:\n",
+        "    if written.pbo_max != policy.pbo_max:\n",
+        id="policy-one_field_compared",
+    ),
+    pytest.param(
         a_wrong_result_id_is_refused,
         *_drop_condition("    if rebuilt.result_id != result_id:\n"),
         id="id-not_compared",
@@ -1139,10 +1278,22 @@ MODULE_MUTANTS: Final = (
         id="types-any_result_id",
     ),
     pytest.param(
+        wrong_argument_types_are_refused,
+        "    if type(policy) is not RetuneGatePolicy:\n",
+        "    if policy is None:\n",
+        id="types-any_policy",
+    ),
+    pytest.param(
         the_steps_run_in_their_order,
-        _IDS_THEN_INPUTS,
-        _INPUTS_THEN_IDS,
+        _IDS_LINE + _INPUTS_LINE,
+        _INPUTS_LINE + _IDS_LINE,
         id="order-inputs_before_ids",
+    ),
+    pytest.param(
+        the_steps_run_in_their_order,
+        _POLICY_CHECK + _REDUCTION_BLOCK,
+        _REDUCTION_BLOCK + _POLICY_CHECK,
+        id="order-reduction_before_policy",
     ),
     pytest.param(
         the_steps_run_in_their_order,
@@ -1211,8 +1362,12 @@ def exact_and_pure(text: str) -> None:
     assert IMPURE_MODULES.isdisjoint(_imports(text))
 
 
+OLD_CLAIMS: Final = ("authenticated by running its producer again", "anything the gate decides")
+
+
 def docstring_records_the_decisions(text: str) -> None:
-    """The owner, the slice, DATA only, no authority, the lesson 31 rule and the length rule."""
+    """The owner, the slice, DATA only, no authority, the lesson 31 rule, the length rule, what
+    acceptance does and does not establish, the OPEN recompute and the core's policy."""
     doc = ast.get_docstring(ast.parse(text))
     assert doc is not None
     flat = " ".join(doc.split())
@@ -1223,6 +1378,41 @@ def docstring_records_the_decisions(text: str) -> None:
     assert "are never read as authority" in flat
     assert "This follows AGENTS.md lesson 31" in flat
     assert "is refused before it is parsed" in flat
+    assert flat.startswith("The LE12 ingest of one Lab study result file, checked against its ")
+    assert "This module does NOT do that recompute" in flat
+    assert (
+        "The core never takes the word of that file for the gate's answer: the outcomes, the "
+        "proposals, and each row's plateau score, changes and ``is_status_quo``." in flat
+    )
+    assert (
+        "What acceptance establishes: the bytes are the producer's canonical answer to the "
+        "inputs they state themselves" in flat
+    )
+    assert "it names the bytes and proves no origin." in flat
+    assert (
+        "the numbers the file states are Lab-reported DATA that are NOT recomputed here." in flat
+    )
+    assert (
+        "each candidate's J, paired LCB, cost multiple and LAB (DSR) judgement, and the study's "
+        "PBO, NO_EDGE and candidate_count." in flat
+    )
+    assert (
+        "The C8 / BundleIngest recompute of DSR and PBO on ingest stays OPEN and is owned by a "
+        "later slice." in flat
+    )
+    assert (
+        "no consumer (BundleIngest, LE10) may treat the admissions of an accepted file as "
+        "core-verified statistics." in flat
+    )
+    assert "7. the policy written in the file must equal the core's ``policy`` argument" in flat
+    assert "8. the original producer again, with the core's policy:" in flat
+    assert "6. The gate policy is the core's:" in flat
+    assert (
+        "The Lab never chooses ``stress_multiple``, ``min_pbo_candidates``, ``pbo_max`` or "
+        "``paired_lcb_above``." in flat
+    )
+    for claim in OLD_CLAIMS:
+        assert claim not in flat, claim
 
 
 TEXT_CONTROLS: Final[tuple[TextControl, ...]] = (
@@ -1310,6 +1500,97 @@ TEXT_MUTANTS: Final = (
         "is refused after it is parsed",
         id="doc-length_first",
     ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "file, checked against its producer (L0).",
+        "file, authenticated by running its producer again (L0).",
+        id="doc-checked_not_authenticated",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "This module does NOT do that recompute",
+        "This module does that recompute",
+        id="doc-no_recompute_here",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "of that file for the gate's answer:",
+        "of that file for anything the gate decides:",
+        id="doc-gate_answer_only",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "the bytes are the producer's canonical answer to the inputs they",
+        "the numbers are the core's own verified statistics for the inputs they",
+        id="doc-acceptance_establishes",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "bytes and proves no origin.",
+        "bytes and proves their origin.",
+        id="doc-id_proves_no_origin",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "are NOT recomputed here.",
+        "are recomputed here.",
+        id="doc-numbers_not_recomputed",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "judgement, and the study's PBO, NO_EDGE and candidate_count.",
+        "judgement.",
+        id="doc-study_numbers_named",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "PBO on ingest stays OPEN and is owned by a later slice.",
+        "PBO on ingest is done here.",
+        id="doc-recompute_open",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "Until it is done, no consumer",
+        "Until it is done, any consumer",
+        id="doc-no_consumer_verified",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "must equal the core's ``policy`` argument",
+        "may differ from the core's ``policy`` argument",
+        id="doc-step_policy_compared",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "the original producer again, with the core's policy:",
+        "the original producer again, with the file's policy:",
+        id="doc-step_core_policy_reduced",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "6. The gate policy is the core's:",
+        "6. The gate policy is the Lab's:",
+        id="doc-decision_core_policy",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "The Lab never chooses",
+        "The Lab chooses",
+        id="doc-lab_never_chooses",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "Filled in: Phase 15 (LE12), the study result ingest slice.",
+        "Filled in: Phase 15 (LE12), the study result ingest slice, authenticated by running its "
+        "producer again.",
+        id="doc-old_claim_authenticated",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
+        "the core's own (decision 6). This module:",
+        "the core's own (decision 6), nor for anything the gate decides. This module:",
+        id="doc-old_claim_gate_decides",
+    ),
 )
 
 
@@ -1333,6 +1614,10 @@ def test_the_fixture_is_what_the_controls_assume() -> None:
     assert RESULT.failures == (FAILURE,)
     assert len(RESULT.proposals) >= 2
     assert OTHER_RESULT.result_id != RESULT_ID
+    assert OTHER_POLICY != POLICY
+    assert FORGED_POLICY != POLICY
+    assert FORGED_RESULT.study_id == PLAN.study_id
+    assert FORGED_ID not in {RESULT_ID, OTHER_RESULT.result_id}
     assert canonical_bytes(loads_strict(GENUINE)) == GENUINE
     assert len(GENUINE) < BOUND
     payload = _payload()

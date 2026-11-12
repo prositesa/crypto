@@ -650,16 +650,16 @@ async def dispatch_economic(operation: _EconomicOperation) -> object:
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_TYPED_OPERATION_REQUIRED")
     require_protection_envelope(source, venue, token, request, operation.deadline_ns)
-    name = {
-        "SUBMIT_ALGO": "submit_algo",
-        "SUBMIT_ORDER": "submit_order",
-        "CANCEL_ALGO": "cancel_algo",
-        "CANCEL_ORDER": "cancel_order",
+    selected = {
+        "SUBMIT_ALGO": WriteOperation.ALGO_NEW,
+        "SUBMIT_ORDER": WriteOperation.ORDER_NEW,
+        "CANCEL_ALGO": WriteOperation.ALGO_CANCEL,
+        "CANCEL_ORDER": WriteOperation.ORDER_CANCEL,
     }[transition_operation(operation)]
     source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
-    original = dict(_NATIVE_FLAT_VENUE_DECLARATION[1])[name]
+    original = source_module._economic_dispatch_originals()["_write"]
     return await original(
-        venue, operation.token, operation.request, deadline_ns=operation.deadline_ns
+        venue, selected, operation.token, operation.request, operation.deadline_ns
     )
 
 

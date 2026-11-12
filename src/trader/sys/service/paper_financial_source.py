@@ -58,6 +58,9 @@ from trader.execution.dispatch import (
 from trader.execution.dispatch import (
     _bind as _dispatch_bind,
 )
+from trader.execution.dispatch import (
+    _write as _dispatch_write,
+)
 from trader.recon.recovery import _NATIVE_PAPER_RESTORE_ORIGINALS
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import DecisionReceipt, InvalidCommit, PreparedStateEvents
@@ -2476,16 +2479,20 @@ class NativePaperFinancialSource:
                 if operation.phase.physical is not None:
                     _protection_operation("retain_outcome")(operation, outcome.value)
             elif operation.setting is None:
-                outcome.value = await operation.binding.venue.submit_order(
+                outcome.value = await _economic_dispatch_originals()["_write"](
+                    operation.binding.venue,
+                    WriteOperation.ORDER_NEW,
                     cast("DispatchToken", operation.token),
                     cast("OrderRequest", operation.request),
-                    deadline_ns=operation.deadline_ns,
+                    operation.deadline_ns,
                 )
             else:
-                outcome.value = await operation.binding.venue.set_leverage(
+                outcome.value = await _economic_dispatch_originals()["_write"](
+                    operation.binding.venue,
+                    WriteOperation.LEVERAGE,
                     cast("DispatchToken", operation.token),
                     cast("SettingRequest", operation.request),
-                    deadline_ns=operation.deadline_ns,
+                    operation.deadline_ns,
                 )
                 if operation.phase.physical is not None:
                     self._retain_setting_result(operation, outcome.value)
@@ -5130,10 +5137,14 @@ def _economic_dispatch_originals() -> dict[str, FunctionType]:
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_DISPATCH_CHECKER_REQUIRED")
     # This actual defining closure rejects a substituted holder/getter/tuple
-    # before returning the two originals. The tuple itself is not authority.
+    # before returning the defining originals. The tuple itself is not authority.
     roles = cast("FunctionType", operation)(_DISPATCH_BINDING_ORIGINALS)
     originals = {name: function for name, function, _code, _globals in roles}
-    if originals != {"_bind": _dispatch_bind, "send_window": send_window}:
+    if originals != {
+        "_bind": _dispatch_bind,
+        "send_window": send_window,
+        "_write": _dispatch_write,
+    }:
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_DISPATCH_ALIAS_CHANGED")
     return cast("dict[str, FunctionType]", originals)
 

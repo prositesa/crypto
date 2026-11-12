@@ -295,11 +295,11 @@ def test_actual_queued_writer_observes_admission_close_before_owner_return(
     run_async(scenario())
 
 
-@pytest.mark.parametrize("component", ["getter", "roles", "holder"])
+@pytest.mark.parametrize("component", ["getter", "roles", "holder", "write_function", "write_code"])
 def test_defining_dispatch_metadata_refuses_replacement_before_consumer_import(
     component: str,
 ) -> None:
-    """Pure provenance in an isolated process, no Runtime/approval/FULL grant."""
+    """Defining provenance in an isolated process, no Runtime/approval/FULL grant."""
     root = Path(__file__).resolve().parents[3]
     script = r"""
 import sys
@@ -309,6 +309,8 @@ called = []
 original_getter = defining._dispatch_binding_originals
 original_roles = defining._DISPATCH_BINDING_ROLES
 original_holder = defining._DISPATCH_BINDING_ORIGINALS
+original_write = defining._write
+original_write_code = original_write.__code__
 def donated(*args, **kwargs):
     called.append(True)
     return original_roles
@@ -316,24 +318,32 @@ if COMPONENT == "getter":
     defining._dispatch_binding_originals = donated
 elif COMPONENT == "roles":
     defining._DISPATCH_BINDING_ROLES = (("_bind", donated, donated.__code__, donated.__globals__),)
-else:
+elif COMPONENT == "holder":
     defining._DISPATCH_BINDING_ORIGINALS = object.__new__(type(original_holder))
+elif COMPONENT == "write_function":
+    defining._write = donated
+else:
+    original_write.__code__ = donated.__code__
 from trader.sys.service import paper_financial_source as consumer
 try:
     consumer._economic_dispatch_originals()
 except ValueError as error:
     assert str(error) == "DISPATCH_ORIGINAL_DEFINING_ROLES_REQUIRED", type(error).__name__
 else:
-    raise AssertionError("replaced pure provenance was accepted")
+    raise AssertionError("replaced defining provenance was accepted")
 assert called == []
 defining._dispatch_binding_originals = original_getter
 defining._DISPATCH_BINDING_ROLES = original_roles
 defining._DISPATCH_BINDING_ORIGINALS = original_holder
+defining._write = original_write
+original_write.__code__ = original_write_code
 # Restore the consumer's imported hostile holder alias, never an issued actor.
 consumer._DISPATCH_BINDING_ORIGINALS = original_holder
+consumer._dispatch_write = original_write
 restored = consumer._economic_dispatch_originals()
 assert restored["_bind"] is defining._bind
 assert restored["send_window"] is defining.send_window
+assert restored["_write"] is defining._write
 assert called == []
 """
     prefix = "ROOT_PATHS = " + repr([str(root / "src"), str(root)]) + "\n"

@@ -341,7 +341,7 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
 
 
 class _DispatchBindingOriginals:
-    """Opaque pure-function provenance, never a caller's write capability."""
+    """Opaque defining-function provenance, never a caller's write capability."""
 
     __slots__ = ()
     check: object
@@ -350,13 +350,13 @@ class _DispatchBindingOriginals:
         raise DispatchBindingError("DISPATCH_ORIGINALS_CLOSED_COMPLETION_REQUIRED")
 
 
-type _DispatchPureRoles = tuple[tuple[str, object, object, object], ...]
+type _DispatchFunctionRoles = tuple[tuple[str, object, object, object], ...]
 type _DispatchCheckerRole = tuple[object, object, object, object, tuple[object, ...]]
 
 
 def _complete_dispatch_binding_originals() -> tuple[
     _DispatchBindingOriginals,
-    _DispatchPureRoles,
+    _DispatchFunctionRoles,
     object,
     object,
     type[_DispatchBindingOriginals],
@@ -367,15 +367,15 @@ def _complete_dispatch_binding_originals() -> tuple[
     namespace: dict[str, object] = globals()
     holder = object.__new__(kind)
     function_type = type(_bind)
-    roles: _DispatchPureRoles = tuple(
+    roles: _DispatchFunctionRoles = tuple(
         (name, operation, operation.__code__, operation.__globals__)
-        for name, operation in (("_bind", _bind), ("send_window", send_window))
+        for name, operation in (("_bind", _bind), ("send_window", send_window), ("_write", _write))
     )
 
-    def getter() -> _DispatchPureRoles:
+    def getter() -> _DispatchFunctionRoles:
         return check(holder)
 
-    def check(candidate: object) -> _DispatchPureRoles:
+    def check(candidate: object) -> _DispatchFunctionRoles:
         if (
             candidate is not holder
             or type(candidate) is not kind

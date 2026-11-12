@@ -1,6 +1,6 @@
 # Claude 85437152 handover to Root/Codex 01a187fc (decision HANDOVER-AT-98-20261112)
 
-Written 2026-11-12 22:30 UTC. HANDOVER EXECUTED: Claude stopped every workflow, Docker leg and background job when its weekly all-models usage reached 98%. Everything below passes to Root/Codex. Reuse every recorded check; re-run nothing without a changed input.
+Written 2026-11-12 22:30 UTC. HANDOVER EXECUTED: Claude stopped every agent workflow and background job at 89% of its weekly all-models usage, rising about 75% per hour, so that the agents could not use up the remainder before this handover was written (decision HANDOVER-AT-98-20261112). Two Docker legs keep running unattended because they cost no quota and stopping them would force a rerun: the H1-H5 baseline PRE-prim-1b8-H-A and PRE-prim-1b8-H-B (tests/hardening on 1b8d70c3c, frozen W .claude/worktrees/c85-prim-1b8h); their receipts land in .cache/integration/receipts/ and pass to Root. Everything below passes to Root/Codex. Reuse every recorded check; re-run nothing without a changed input.
 
 ## 1. Native PAPER PRIMARY receiver (Phase 5, E2E path)
 

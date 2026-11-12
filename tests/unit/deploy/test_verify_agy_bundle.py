@@ -40,6 +40,13 @@ URL = (
 )
 # A small qualifier archive bound keeps every size refusal cheap; one test restores the real one.
 SMALL_ARCHIVE_LIMIT = 4096
+# The verifier's input bound, worked out by hand from its source arithmetic and never read from
+# verifier._bundle_limit() itself (lessons 46 and 81): the tar bound is the archive bound plus the
+# 64 KiB manifest bound plus 4 * 10 240 tar overhead, and the bundle bound adds tar // 512 and a
+# 1 MiB margin. Small: 4096 + 65 536 + 40 960 = 110 592; 110 592 + 216 + 1 048 576 = 1 159 384.
+SMALL_BUNDLE_LIMIT = 1_159_384
+# Real: 268 435 456 + 65 536 + 40 960 = 268 541 952; 268 541 952 + 524 496 + 1 048 576.
+REAL_BUNDLE_LIMIT = 270_115_024
 # RFC 1952 member header as gzip.GzipFile writes it with no file name, MTIME 0 and level 9
 # (FLG 0, MTIME 0, XFL 2, OS 255): the builder's fixed envelope, the same bytes
 # test_build_cli_bundle compares with the built bundle. The fixtures and oracles below use this
@@ -813,14 +820,28 @@ def test_changed_artifact_is_not_authenticated_by_its_manifest(built: Built) -> 
     assert _refused(_with_artifact(built, oversized)) == "ARTIFACT_SIZE"
 
 
+def _size_boundary(built: Built) -> tuple[Path, Path]:
+    """Zero-filled inputs of exactly SMALL_BUNDLE_LIMIT and SMALL_BUNDLE_LIMIT + 1 bytes."""
+    at_limit = built.root / "at-limit.tar.gz"
+    at_limit.write_bytes(bytes(SMALL_BUNDLE_LIMIT))
+    over_limit = built.root / "over-limit.tar.gz"
+    over_limit.write_bytes(bytes(SMALL_BUNDLE_LIMIT + 1))
+    return at_limit, over_limit
+
+
 def test_input_snapshot_is_bounded_and_regular(built: Built) -> None:
     # Mutant (executed below): _snapshot without its regular-file check opens the symlink
-    # and fails with an OS error instead of INPUT_NOT_REGULAR (RED).
-    limit = verifier._bundle_limit()
-    assert len(built.bundle) < limit
-    huge = built.root / "huge.tar.gz"
-    huge.write_bytes(built.bundle + bytes(limit))
-    assert _refused(huge) == "INPUT_SIZE"
+    # and fails with an OS error instead of INPUT_NOT_REGULAR (RED). The size fixtures use the
+    # literal SMALL_BUNDLE_LIMIT, never verifier._bundle_limit(): the margin and divisor
+    # mutants of test_literal_size_bound_bites_the_limit_mutants are executed against them.
+    assert verifier.BUNDLE_MARGIN_BYTES == 1024 * 1024
+    assert verifier._bundle_limit() == SMALL_BUNDLE_LIMIT
+    assert len(built.bundle) < SMALL_BUNDLE_LIMIT
+    at_limit, over_limit = _size_boundary(built)
+    # Positive boundary control: exactly at the bound the size check passes and the zero
+    # bytes reach the gzip parser, which refuses them.
+    assert _refused(at_limit) == "GZIP_INVALID"
+    assert _refused(over_limit) == "INPUT_SIZE"
     empty = built.root / "empty.tar.gz"
     empty.write_bytes(b"")
     assert _refused(empty) == "INPUT_SIZE"
@@ -854,9 +875,11 @@ def test_bound_follows_the_qualifier_archive_bound(
 ) -> None:
     # Mutant: a verifier with its own fixed archive bound ignores the qualifier's (RED).
     assert verifier._tar_limit() == SMALL_ARCHIVE_LIMIT + 64 * 1024 + 40_960
+    assert verifier._bundle_limit() == SMALL_BUNDLE_LIMIT
     monkeypatch.undo()
     assert qualifier.MAX_ARCHIVE_BYTES == 256 * 1024 * 1024
     assert verifier._tar_limit() == 256 * 1024 * 1024 + 64 * 1024 + 40_960
+    assert verifier._bundle_limit() == REAL_BUNDLE_LIMIT
     assert verifier._bundle_limit() < 2 * qualifier.MAX_ARCHIVE_BYTES
     # The synthetic bundle stays valid under the real bound.
     assert verifier.verify_bundle(built.path)["status"] == STATUS
@@ -1141,6 +1164,70 @@ def test_gzip_header_literal_bites_the_header_constant_mutant(built: Built) -> N
     followed = built.root / "followed.tar.gz"
     followed.write_bytes(_reencoded(archive, level=1, header=mutant.GZIP_HEADER))
     assert _verify_code(mutant, followed) == STATUS
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement", "small_limit", "real_limit", "verdicts"),
+    [
+        pytest.param(
+            "BUNDLE_MARGIN_BYTES: Final = 1024 * 1024",
+            "BUNDLE_MARGIN_BYTES: Final = 2 * 1024 * 1024",
+            # 110 592 + 216 + 2 097 152; 268 541 952 + 524 496 + 2 097 152.
+            2_207_960,
+            271_163_600,
+            ("GZIP_INVALID", "GZIP_INVALID"),
+            id="margin-doubled",
+        ),
+        pytest.param(
+            "BUNDLE_MARGIN_BYTES: Final = 1024 * 1024",
+            "BUNDLE_MARGIN_BYTES: Final = 0",
+            # 110 592 + 216; 268 541 952 + 524 496.
+            110_808,
+            269_066_448,
+            ("INPUT_SIZE", "INPUT_SIZE"),
+            id="margin-zero",
+        ),
+        pytest.param(
+            "return limit + limit // 512 + BUNDLE_MARGIN_BYTES",
+            "return limit + limit // 4 + BUNDLE_MARGIN_BYTES",
+            # 110 592 + 27 648 + 1 048 576; 268 541 952 + 67 135 488 + 1 048 576.
+            1_186_816,
+            336_726_016,
+            ("GZIP_INVALID", "GZIP_INVALID"),
+            id="tar-divisor-4",
+        ),
+    ],
+)
+def test_literal_size_bound_bites_the_limit_mutants(
+    built: Built,
+    monkeypatch: pytest.MonkeyPatch,
+    original: str,
+    replacement: str,
+    small_limit: int,
+    real_limit: int,
+    verdicts: tuple[str, str],
+) -> None:
+    # Lessons 46 and 81: each mutant moves the verifier's input bound. The literal-size pair
+    # (exactly SMALL_BUNDLE_LIMIT: GZIP_INVALID, one byte over: INPUT_SIZE) gets other verdicts
+    # under it, while the old fixture sized by the subject's own _bundle_limit() still gets
+    # INPUT_SIZE under every mutant and so could not see any of them.
+    at_limit, over_limit = _size_boundary(built)
+    healthy = ("GZIP_INVALID", "INPUT_SIZE")
+    assert (_verify_code(verifier, at_limit), _verify_code(verifier, over_limit)) == healthy
+    mutant = _mutant_verifier(original, replacement)
+    assert mutant._bundle_limit() == small_limit
+    # Only the bound moved: the built bundle still verifies under the mutant.
+    assert _verify_code(mutant, built.path) == STATUS
+    assert (_verify_code(mutant, at_limit), _verify_code(mutant, over_limit)) == verdicts
+    assert verdicts != healthy
+    derived = built.root / "derived.tar.gz"
+    derived.write_bytes(built.bundle + bytes(mutant._bundle_limit()))
+    assert _verify_code(mutant, derived) == "INPUT_SIZE"
+    # The real-bound pin of test_bound_follows_the_qualifier_archive_bound bites it too.
+    monkeypatch.undo()
+    assert verifier._bundle_limit() == REAL_BUNDLE_LIMIT
+    assert mutant._bundle_limit() == real_limit
+    assert real_limit != REAL_BUNDLE_LIMIT
 
 
 def test_every_verifier_refusal_code_is_exercised() -> None:

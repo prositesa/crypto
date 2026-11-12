@@ -34,6 +34,7 @@ import sys
 import weakref
 from asyncio import get_running_loop
 from bisect import bisect_right
+from contextlib import nullcontext
 from contextvars import Context, copy_context
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -134,7 +135,9 @@ from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
 from trader.store.repos.paper_risk import (
+    _DECLARE_PRIMARY_EFFECT_REPLAY,
     PAPER_CONFIGURATION_EVENT_KIND,
+    PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
     PAPER_RISK_EVENT_KIND,
     PaperConfigurationEvent,
     PaperConfigurationPublication,
@@ -2587,30 +2590,36 @@ class PaperRepository:
 
     def _sync(self, writer: WriterConnection, scopes: Iterable[VenueScope]) -> None:
         """Bring the verified replay to the database's current end, or refuse."""
-        self._home(writer)
-        requested = {_scope(scope) for scope in scopes}
-        fingerprint = self._fingerprint(writer)
-        incremental = self._trusted(writer, fingerprint)
-        self._trust = None
-        audit = AuditLog(writer, self.owner.clock)
-        if incremental:
-            audit.verify_new()
-        else:
+        try:
+            self._home(writer)
+            requested = {_scope(scope) for scope in scopes}
+            fingerprint = self._fingerprint(writer)
+            incremental = self._trusted(writer, fingerprint)
+            self._trust = None
+            audit = AuditLog(writer, self.owner.clock)
+            if incremental:
+                audit.verify_new()
+            else:
+                if self._risk is not None:
+                    self._risk.reset_replay(writer)
+                self._reset()
+                audit.verify()
+            self._consume(writer)
+            for key, chain in self._chains.items():
+                if chain.mirrored:
+                    self._verify_changed(writer, chain)
+                elif key in requested:
+                    self._verify_mirrors(writer, chain)
+                    chain.mirrored = True
+                chain.changed_orders.clear()
+                chain.changed_fills.clear()
+                chain.fills_removed = False
+            self._trust = _Trust(weakref.ref(writer), fingerprint)
+        except BaseException:
+            self._trust = None
             if self._risk is not None:
-                self._risk.reset_replay(writer)
-            self._reset()
-            audit.verify()
-        self._consume(writer)
-        for key, chain in self._chains.items():
-            if chain.mirrored:
-                self._verify_changed(writer, chain)
-            elif key in requested:
-                self._verify_mirrors(writer, chain)
-                chain.mirrored = True
-            chain.changed_orders.clear()
-            chain.changed_fills.clear()
-            chain.fills_removed = False
-        self._trust = _Trust(weakref.ref(writer), fingerprint)
+                self._risk.invalidate_primary_effect_index()
+            raise
 
     def _configuration_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
         if self._risk is None or self.financial is None or self._financial_cut is None:
@@ -2672,51 +2681,68 @@ class PaperRepository:
         return cast("type[object]", _protection_store_operation("protection_cover_kind")(self))
 
     def _consume(self, writer: WriterConnection) -> None:  # noqa: C901, PLR0912 -- Preserve original replay branches and add authenticated protection consumers.
-        while events := read_events(writer, after=self._after, limit=_BATCH):
-            for event in events:
-                if event.kind == _KIND:
-                    self._transition_event(event)
-                elif event.kind == FINANCIAL_EVENT_KIND and self.financial is not None:
-                    self._financial_event(writer, event)
-                elif event.kind == "PAPER_RISK_PUBLICATION_V1":
-                    raise AuditIntegrityError("PAPER_UNQUALIFIED_RISK_V1_REFUSED")
-                elif event.kind == PAPER_RISK_EVENT_KIND:
-                    if self._risk is None or self._financial_cut is None:
-                        raise AuditIntegrityError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
-                    protection_text = event.payload.get("plan_origin_json")
-                    if type(protection_text) is str:
-                        protection_origin = loads_strict(protection_text.encode("ascii"))
-                        if (
-                            type(protection_origin) is dict
-                            and protection_origin.get("format")
-                            == "trader.native-paper-protection-origin.v1"
-                        ):
-                            _protection_store_operation("check_system_origin")(
-                                self, writer, protection_text
-                            )
-                    self._risk_publication = self._risk.verify(
-                        writer,
-                        event,
-                        self._financial_cut,
-                        self._risk_publication,
-                        economic_saved=self._financial_saved,
-                        observed_saved=self._primary_observed_saved(writer, event.payload),
-                    )
-                elif event.kind == "PAPER_PROTECTION_CHECKPOINT_V1":
-                    _protection_store_operation("consume_checkpoint")(self, writer, event)
-                elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
-                    self._configuration_event(writer, event)
-                self._after = event.sequence
-        if self._risk is not None:
-            self._risk.check_complete(writer)
-        if self.financial is not None and self._unpublished:
-            raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")
-        if self._risk_publication is not None and (
-            self._financial_cut is None
-            or self._risk_publication.value.economic_cut_sha256
-            != sha256(encode_financial(self._financial_cut)).hexdigest()
+        journal = self._risk
+        with (
+            nullcontext()
+            if journal is None
+            else journal.replay_primary_effects(writer, self._after)
         ):
-            raise AuditIntegrityError("PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED")
+            while events := read_events(writer, after=self._after, limit=_BATCH):
+                for event in events:
+                    with (
+                        nullcontext()
+                        if journal is None
+                        else journal.replay_primary_effect_event(writer, event)
+                    ):
+                        if event.kind == _KIND:
+                            self._transition_event(event)
+                        elif event.kind == FINANCIAL_EVENT_KIND and self.financial is not None:
+                            self._financial_event(writer, event)
+                        elif event.kind == "PAPER_RISK_PUBLICATION_V1":
+                            raise AuditIntegrityError("PAPER_UNQUALIFIED_RISK_V1_REFUSED")
+                        elif event.kind == PAPER_RISK_EVENT_KIND:
+                            if self._risk is None or self._financial_cut is None:
+                                raise AuditIntegrityError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
+                            protection_text = event.payload.get("plan_origin_json")
+                            if type(protection_text) is str:
+                                protection_origin = loads_strict(protection_text.encode("ascii"))
+                                if (
+                                    type(protection_origin) is dict
+                                    and protection_origin.get("format")
+                                    == "trader.native-paper-protection-origin.v1"
+                                ):
+                                    _protection_store_operation("check_system_origin")(
+                                        self, writer, protection_text
+                                    )
+                            self._risk_publication = self._risk.verify(
+                                writer,
+                                event,
+                                self._financial_cut,
+                                self._risk_publication,
+                                economic_saved=self._financial_saved,
+                                observed_saved=self._primary_observed_saved(writer, event.payload),
+                            )
+                        elif event.kind == PAPER_PRIMARY_EFFECT_COMPLETION_KIND:
+                            if self._risk is None:
+                                raise AuditIntegrityError(
+                                    "PAPER_PRIMARY_EFFECT_COMPLETION_OWNER_REQUIRED"
+                                )
+                            # The event scope re-verifies this actual row before its index update.
+                        elif event.kind == "PAPER_PROTECTION_CHECKPOINT_V1":
+                            _protection_store_operation("consume_checkpoint")(self, writer, event)
+                        elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
+                            self._configuration_event(writer, event)
+                        self._after = event.sequence
+            if self._risk is not None:
+                self._risk.check_complete(writer)
+            if self.financial is not None and self._unpublished:
+                raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")
+            if self._risk_publication is not None and (
+                self._financial_cut is None
+                or self._risk_publication.value.economic_cut_sha256
+                != sha256(encode_financial(self._financial_cut)).hexdigest()
+            ):
+                raise AuditIntegrityError("PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED")
 
     def _primary_observed_saved(
         self, writer: WriterConnection, payload: Mapping[str, JsonValue]
@@ -4098,3 +4124,7 @@ def _native_system_return_owner(value: PaperRepository) -> PaperRepository:
     ):
         raise RepositoryError("PAPER_SYSTEM_ORIGINAL_RETURN_VERIFIER_REQUIRED")
     return value
+
+
+# One original defining completion, not a runtime caller registration.
+_DECLARE_PRIMARY_EFFECT_REPLAY()

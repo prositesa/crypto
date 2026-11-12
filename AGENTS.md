@@ -771,6 +771,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result.
 
+- When paginating an existing read API, preserve its actual ordering, cursor and exhaustion semantics. Respect its documented batch cap without inventing a total-history cap or assuming contiguous IDs. Prefix checks stop/filter at the target coordinate, advance by actual returned coordinates and retain the original read budget. Preserve rejected attempts and add causal gap/cap coverage only within the changed scope.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

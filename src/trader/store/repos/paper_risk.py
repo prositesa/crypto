@@ -6,10 +6,14 @@ No venue transition, approval or durability is inferred from a parsed payload.
 """
 
 import re
+import sys
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from hashlib import sha256
-from types import FunctionType
+from sys import _getframe
+from types import BuiltinFunctionType, CodeType, FrameType, FunctionType, ModuleType
 from typing import Annotated, Any, Literal, Self
 
 from pydantic import (
@@ -1289,6 +1293,11 @@ def check_primary_effect_completions(
     return completed
 
 
+type _PrimaryEffectReplayEntry = tuple[
+    int, PaperPrimaryEffectDebt, tuple[OutboxEvent, PaperPrimaryEffectCompletion] | None
+]
+
+
 class PaperRiskRepository:
     """Pending writes on the original FULL owner, without an independent commit."""
 
@@ -1299,6 +1308,10 @@ class PaperRiskRepository:
         self._clock = owner.clock
         self._publication: PaperRiskPublication | None = None
         self._risk_graph: PaperRiskGraph | None = None
+        self._effect_index: dict[str, _PrimaryEffectReplayEntry] = {}
+        self._effect_index_state: Literal["EMPTY", "REPLAYING", "COMPLETE", "UNTRUSTED"] = "EMPTY"
+        self._effect_index_after = 0
+        self._consuming_sequence: int | None = None
         self.context = self._context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
 
     def _home(self, writer: WriterConnection) -> None:
@@ -1470,6 +1483,195 @@ class PaperRiskRepository:
         self._home(writer)
         self._publication = None
         self._risk_graph = None
+        self._effect_index = {}
+        self._effect_index_state = "EMPTY"
+        self._effect_index_after = 0
+        self._consuming_sequence = None
+
+    def invalidate_primary_effect_index(self) -> None:
+        """Cleanup-only refusal state; never grants access or discards a durable debt."""
+        self._effect_index_state = "UNTRUSTED"
+        self._consuming_sequence = None
+
+    @contextmanager
+    def replay_primary_effects(self, writer: WriterConnection, after: int) -> Iterator[None]:
+        """The original Store owns this whole replay frame, including terminal checks."""
+        _require_primary_effect_replay_frame(self, writer)
+        try:
+            self._begin_effect_replay(writer, after)
+            yield
+            self._complete_effect_replay(writer, self._effect_index_after)
+        except BaseException:
+            self.invalidate_primary_effect_index()
+            raise
+        finally:
+            self._consuming_sequence = None
+
+    @contextmanager
+    def replay_primary_effect_event(
+        self, writer: WriterConnection, event: OutboxEvent
+    ) -> Iterator[None]:
+        """The index exposes only predecessors while the original row is being replayed."""
+        _require_primary_effect_replay_frame(self, writer)
+        try:
+            self._enter_effect_event(writer, event.sequence)
+            yield
+            self._finish_effect_event(writer, event)
+        except BaseException:
+            self.invalidate_primary_effect_index()
+            raise
+        finally:
+            self._consuming_sequence = None
+
+    def _begin_effect_replay(self, writer: WriterConnection, after: int) -> None:
+        """Only the original Store replay enters this read-only position scope."""
+        _require_primary_effect_replay_frame(self, writer)
+        self._home(writer)
+        if (
+            self._effect_index_state not in {"EMPTY", "COMPLETE"}
+            or self._consuming_sequence is not None
+            or type(after) is not int
+            or after != self._effect_index_after
+        ):
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        writer.check_read_budget()
+        self._effect_index_state = "REPLAYING"
+
+    def _enter_effect_event(self, writer: WriterConnection, sequence: int) -> None:
+        _require_primary_effect_replay_frame(self, writer)
+        self._home(writer)
+        if (
+            self._effect_index_state != "REPLAYING"
+            or self._consuming_sequence is not None
+            or type(sequence) is not int
+            or sequence <= self._effect_index_after
+        ):
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        writer.check_read_budget()
+        self._consuming_sequence = sequence
+
+    def _effect_publication_entry(
+        self, event: OutboxEvent
+    ) -> tuple[str, _PrimaryEffectReplayEntry] | None:
+        current = self._publication
+        if (
+            current is None
+            or current.event_id != event.event_id
+            or current.audit_sequence != event.audit_sequence
+            or current.value.to_bytes() != canonical_bytes(event.payload)
+        ):
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_INDEX_PUBLICATION_CHANGED")
+        debt = primary_effect_debt(event.event_id, current.value)
+        if debt is None:
+            return None
+        if event.event_id in self._effect_index:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_INDEX_PUBLICATION_DUPLICATED")
+        return event.event_id, (event.sequence, debt, None)
+
+    def _effect_completion_entry(
+        self, writer: WriterConnection, event: OutboxEvent
+    ) -> tuple[str, _PrimaryEffectReplayEntry]:
+        if (
+            self.context.actor,
+            self.context.component,
+            self.context.book,
+        ) != (_COMPLETION_AUDIT_OWNER[4], _COMPLETION_AUDIT_OWNER[2], RiskBook.PAPER):
+            raise RepositoryError("PAPER_RISK_NATIVE_WRITER_REQUIRED")
+        actual = self._event(writer, event.event_id)
+        if actual != event:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+        publication_id = actual.payload.get("publication_id")
+        if type(publication_id) is not str or _DIGEST_TEXT.fullmatch(publication_id) is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED")
+        origin = self._event(writer, publication_id)
+        current = self._publication
+        if current is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED")
+        head = self._event(writer, current.event_id)
+        anchors = writer.query(
+            "SELECT action,book,component,database_name,actor,risk_record_hash "
+            "FROM audit_log WHERE seq=?",
+            (actual.audit_sequence,),
+        )
+        anchor = anchors[0] if len(anchors) == 1 else None
+        completed = check_primary_effect_completion(
+            actual,
+            origin,
+            anchor,
+            AuditLog(writer, self.owner.clock).payload(actual.audit_sequence),
+            head_sequence=head.sequence,
+        )
+        expected = primary_effect_debt(
+            origin.event_id, PaperRiskEvent.from_bytes(canonical_bytes(origin.payload))
+        )
+        prior = self._effect_index.get(publication_id)
+        if expected is None or prior is None or prior[0] != origin.sequence or prior[1] != expected:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED")
+        if prior[2] is not None:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED")
+        return publication_id, (origin.sequence, expected, (actual, completed))
+
+    def _finish_effect_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
+        """Validate in locals, then replace one index entry after the final checkpoint."""
+        _require_primary_effect_replay_frame(self, writer)
+        self._home(writer)
+        if (
+            self._effect_index_state != "REPLAYING"
+            or self._consuming_sequence != event.sequence
+            or event.sequence <= self._effect_index_after
+        ):
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        entry = None
+        if event.kind == PAPER_RISK_EVENT_KIND:
+            entry = self._effect_publication_entry(event)
+        elif event.kind == PAPER_PRIMARY_EFFECT_COMPLETION_KIND:
+            entry = self._effect_completion_entry(writer, event)
+        writer.check_read_budget()
+        if entry is not None:
+            self._effect_index[entry[0]] = entry[1]
+        self._effect_index_after = event.sequence
+
+    def _complete_effect_replay(self, writer: WriterConnection, after: int) -> None:
+        _require_primary_effect_replay_frame(self, writer)
+        self._home(writer)
+        if (
+            self._effect_index_state != "REPLAYING"
+            or self._consuming_sequence is not None
+            or after != self._effect_index_after
+        ):
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        writer.check_read_budget()
+        self._effect_index_state = "COMPLETE"
+
+    def _replaying_effects_pending(
+        self, writer: WriterConnection
+    ) -> tuple[PaperPrimaryEffectDebt, ...]:
+        """Only verified predecessor rows, never an outside-replay cache."""
+        frame = _require_primary_effect_replay_frame(self, writer)
+        sequence = self._consuming_sequence
+        event = frame.f_locals.get("event")
+        if (
+            type(event) is not OutboxEvent
+            or event.sequence != sequence
+            or self._effect_index_state != "REPLAYING"
+            or type(sequence) is not int
+            or sequence <= self._effect_index_after
+        ):
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        pending = []
+        for publication_id, (at, debt, done) in self._effect_index.items():
+            writer.check_read_budget()
+            if (
+                debt.publication_id != publication_id
+                or at >= sequence
+                or at > self._effect_index_after
+                or (done is not None and done[0].sequence >= sequence)
+            ):
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_INDEX_POSITION_CHANGED")
+            if done is None:
+                pending.append(debt)
+        writer.check_read_budget()
+        return tuple(pending)
 
     @staticmethod
     def _event(writer: WriterConnection, event_id: str) -> OutboxEvent:
@@ -1922,6 +2124,12 @@ class PaperRiskRepository:
         self._home(writer)
         if current is not self._publication:
             raise AuditIntegrityError("PAPER_PRIMARY_CURRENT_EFFECT_PUBLICATION_REQUIRED")
+        if self._effect_index_state == "UNTRUSTED":
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        if self._effect_index_state == "REPLAYING":
+            return self._replaying_effects_pending(writer)
+        if self._consuming_sequence is not None or self._effect_index_state != "COMPLETE":
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
         head = self._event(writer, current.event_id)
         rows = writer.query(
             "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? ORDER BY seq",
@@ -2273,3 +2481,99 @@ class PaperRiskRepository:
         expected = GENESIS_HASH if self._risk_graph is None else self._risk_graph.audit_head
         if _head(writer) != expected:
             raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")
+
+
+def _make_primary_effect_replay_frame() -> tuple[
+    Callable[[], None], Callable[[PaperRiskRepository, WriterConnection], FrameType]
+]:
+    """Pin one defining Store function; no runtime enrollment or execution permission."""
+    system, stack = sys, _getframe
+    if (
+        type(stack) is not BuiltinFunctionType
+        or stack.__name__ != "_getframe"
+        or stack.__self__ is not system
+    ):
+        raise RepositoryError("PAPER_PRIMARY_EFFECT_REPLAY_ORIGINAL_FRAME_REQUIRED")
+    issued: list[
+        tuple[
+            type[Any],
+            tuple[type[Any], ...],
+            FunctionType,
+            CodeType,
+            dict[str, Any],
+            object,
+            object,
+            object,
+        ]
+    ] = []
+
+    def declare() -> None:
+        module = system.modules.get("trader.store.repos.paper")
+        caller = stack(1)
+        if (
+            type(module) is not ModuleType
+            or issued
+            or caller.f_globals is not vars(module)
+            or caller.f_code.co_name != "<module>"
+            or caller.f_code.co_filename != vars(module).get("__file__")
+        ):
+            raise RepositoryError("PAPER_PRIMARY_EFFECT_REPLAY_DEFINITION_REQUIRED_ONCE")
+        scope = vars(module)
+        kind = scope.get("PaperRepository")
+        if type(kind) is not type or kind.__module__ != "trader.store.repos.paper":
+            raise RepositoryError("PAPER_PRIMARY_EFFECT_REPLAY_ORIGINAL_STORE_REQUIRED")
+        method = vars(kind).get("_consume")
+        if type(method) is not FunctionType or method.__globals__ is not scope:
+            raise RepositoryError("PAPER_PRIMARY_EFFECT_REPLAY_ORIGINAL_STORE_REQUIRED")
+        issued.append(
+            (
+                kind,
+                kind.__mro__,
+                method,
+                method.__code__,
+                scope,
+                method.__closure__,
+                method.__defaults__,
+                method.__kwdefaults__,
+            )
+        )
+
+    def current(journal: PaperRiskRepository, writer: WriterConnection) -> FrameType:
+        if len(issued) != 1:
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        kind, mro, method, code, scope, closure, defaults, kwdefaults = issued[0]
+        module = system.modules.get("trader.store.repos.paper")
+        if (
+            type(module) is not ModuleType
+            or vars(module) is not scope
+            or scope.get("PaperRepository") is not kind
+            or kind.__mro__ != mro
+            or vars(kind).get("_consume") is not method
+            or method.__code__ is not code
+            or method.__globals__ is not scope
+            or method.__closure__ is not closure
+            or method.__defaults__ is not defaults
+            or method.__kwdefaults__ is not kwdefaults
+        ):
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        frame: FrameType | None = stack(1)
+        while frame is not None:
+            if frame.f_code is code and frame.f_globals is scope:
+                owner = frame.f_locals.get("self")
+                if (
+                    type(owner) is kind
+                    and object.__getattribute__(owner, "__dict__").get("_risk") is journal
+                    and frame.f_locals.get("journal") is journal
+                    and frame.f_locals.get("writer") is writer
+                ):
+                    return frame
+                break
+            frame = frame.f_back
+        raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+
+    return declare, current
+
+
+_DECLARE_PRIMARY_EFFECT_REPLAY, _require_primary_effect_replay_frame = (
+    _make_primary_effect_replay_frame()
+)

@@ -11,11 +11,16 @@ exactly one daily and one weekly window. A window that would start before the ep
 
 Sections are built only from typed rows: ``learn_adapt.ChangeRecord`` (by its ``effect_ns``),
 ``learn_rollback.RollbackEvent`` (by its ``at_ns``) and ``learn_rollback.RollbackDecision`` with
-the caller's decision time (``TimedRollbackDecision``). A change lands in the learning sections by
-two closed, total tables (by ChangeKind and by ReasonCode); every change in the window is listed in
-``changes``. Every list has a canonical order (time, then identity), so the input order never
-changes the report bytes. A report is DATA: it publishes, schedules, persists and authenticates
-nothing; the Core ReportBuilder owns the clock, the tables and delivery.
+the caller's decision time (``TimedRollbackDecision``). Every change in the window is listed in
+``changes`` with what changed (its typed scope payload, proposal and before/after hashes). A change
+that took effect lands in the learning sections by two closed, total tables (by ChangeKind and by
+ReasonCode); a PROPOSE or STAGE_* row took no effect, so it is listed in ``changes`` only, whatever
+its reason (``NO_EFFECT_KINDS``). A rollback decision is listed when any of its triggers FIRED,
+whatever that trigger targets (RB5-RB7 roll back other changes, RB10 pauses the probation clock),
+or when a fact was MISSING, so neither an acting trigger nor an absent fact reads as all clear.
+Every list has a canonical order (time, then identity), so the input order never changes the
+report bytes. A report is DATA: it publishes, schedules, persists and authenticates nothing; the
+Core ReportBuilder owns the clock, the tables and delivery.
 
 Pure L0: no clock, entropy, I/O, storage, configuration default or trader import.
 """
@@ -29,12 +34,15 @@ from typing import Annotated, Final, Self
 from pydantic import Field, StrictBool, StrictInt, model_validator
 
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
-from trader_domain.learn_adapt import ChangeId, ChangeRecord
+from trader_domain.learn_adapt import ChangeId, ChangePayload, ChangeRecord, ProposalId
 from trader_domain.learn_rollback import (
+    QUARANTINE_ROLLBACKS,
+    TRIGGER_ORDER,
     RollbackAction,
     RollbackDecision,
     RollbackEvent,
     RollbackTrigger,
+    TriggerStatus,
     quarantine_after_rollbacks,
 )
 from trader_domain.learn_vocab import ChangeKind, Direction, LearnLayer, ReasonCode
@@ -74,7 +82,7 @@ KIND_SECTIONS: Final[Mapping[ChangeKind, frozenset[LearningSection]]] = MappingP
         ChangeKind.EFFECT: _NONE,
         ChangeKind.THROTTLE: frozenset({_R.DEGRADATIONS}),
         ChangeKind.OFF: frozenset({_R.DEGRADATIONS}),
-        ChangeKind.RECOVER: _NONE,
+        ChangeKind.RECOVER: frozenset({_R.PROMOTIONS}),
         ChangeKind.ROLLBACK: frozenset({_R.ROLLBACKS}),
         ChangeKind.DEMOTE: frozenset({_R.DEGRADATIONS}),
         ChangeKind.RETIRE: frozenset({_R.DEGRADATIONS}),
@@ -86,17 +94,29 @@ KIND_SECTIONS: Final[Mapping[ChangeKind, frozenset[LearningSection]]] = MappingP
         ChangeKind.SAFE_CLEAR: frozenset({_R.FREEZES}),
         ChangeKind.PIN: _NONE,
         ChangeKind.UNPIN: _NONE,
-        ChangeKind.EXPIRE: _NONE,
+        ChangeKind.EXPIRE: frozenset({_R.DEGRADATIONS}),
     }
 )
-"""Closed and total over ChangeKind (a test pins that); an empty set means 'changes' only."""
+"""Closed and total over ChangeKind (a test pins that); an empty set means 'changes' only.
+
+PLAN 5.4 (rule-state machine): every move down (THROTTLE, OFF, DEMOTE, RETIRE) is a degradation
+and every way back is a promotion, so a reader sees each degradation's recovery: RECOVER is
+THROTTLED to ACTIVE or OFF to PROBATION (with RECOVERY_PROBATION below), PROBATION to ACTIVE is
+PROBATION_PASSED. EXPIRE ends a learned item's standing at the end of its term (the LE11 lesson
+ladder's EXPIRED, unobserved for 180 days), so it is a degradation."""
+
+NO_EFFECT_KINDS: Final[frozenset[ChangeKind]] = frozenset(
+    {ChangeKind.PROPOSE, ChangeKind.STAGE_ENTER, ChangeKind.STAGE_PASS, ChangeKind.STAGE_FAIL}
+)
+"""Kinds that take no effect: their rows go to 'changes' only, whatever their reason, so a failed
+or pending stage with a promoting (or rolling back, or degrading) reason is never filed as one."""
 
 REASON_SECTIONS: Final[Mapping[ReasonCode, frozenset[LearningSection]]] = MappingProxyType(
     {
         ReasonCode.DECAY_THROTTLE: frozenset({_R.DEGRADATIONS}),
         ReasonCode.DECAY_OFF: frozenset({_R.DEGRADATIONS}),
         ReasonCode.FAST_BREAK_OFF: frozenset({_R.DEGRADATIONS}),
-        ReasonCode.RECOVERY_PROBATION: _NONE,
+        ReasonCode.RECOVERY_PROBATION: frozenset({_R.PROMOTIONS}),
         ReasonCode.PROBATION_PASSED: frozenset({_R.PROMOTIONS}),
         ReasonCode.PARAM_STEP_PROMOTED: frozenset({_R.PROMOTIONS}),
         ReasonCode.ROLLBACK_PAIRED: frozenset({_R.ROLLBACKS}),
@@ -105,7 +125,7 @@ REASON_SECTIONS: Final[Mapping[ReasonCode, frozenset[LearningSection]]] = Mappin
         ReasonCode.ROLLBACK_TRIP: frozenset({_R.ROLLBACKS}),
         ReasonCode.ROLLBACK_RUNAWAY: frozenset({_R.ROLLBACKS}),
         ReasonCode.REGIME_DOWN: frozenset({_R.DEGRADATIONS}),
-        ReasonCode.REGIME_UP: _NONE,
+        ReasonCode.REGIME_UP: frozenset({_R.PROMOTIONS}),
         ReasonCode.EXEC_THROTTLE: frozenset({_R.DEGRADATIONS}),
         ReasonCode.SYMBOL_THROTTLE: frozenset({_R.DEGRADATIONS}),
         ReasonCode.COST_MODEL_RAISE: _NONE,
@@ -126,12 +146,19 @@ REASON_SECTIONS: Final[Mapping[ReasonCode, frozenset[LearningSection]]] = Mappin
         ReasonCode.SAFE_HOLD: frozenset({_R.FREEZES}),
     }
 )
-"""Closed and total over ReasonCode (a test pins that)."""
+"""Closed and total over ReasonCode (a test pins that). PLAN 5.4: RECOVERY_PROBATION (OFF to
+PROBATION) and REGIME_UP (the way back from REGIME_DOWN) are promotions."""
+
+
+def _sections(kind: ChangeKind, reason: ReasonCode) -> frozenset[LearningSection]:
+    if kind in NO_EFFECT_KINDS:
+        return _NONE
+    return KIND_SECTIONS[kind] | REASON_SECTIONS[reason]
 
 
 def sections_of(record: ChangeRecord) -> frozenset[LearningSection]:
     checked = ChangeRecord.model_validate(record)
-    return KIND_SECTIONS[checked.kind] | REASON_SECTIONS[checked.reason_code]
+    return _sections(checked.kind, checked.reason_code)
 
 
 # --- windows ------------------------------------------------------------------------------------
@@ -195,13 +222,20 @@ class TimedRollbackDecision:
 
 
 class ReportChange(LabModel):
+    """One change as the report lists it: what changed (the typed scope payload, so its lineage,
+    cell, parameter or reference key), the proposal it came from and the before/after hashes."""
+
     change_id: ChangeId
+    proposal_id: ProposalId
+    release_id: Ref
     effect_ns: Nanoseconds
     kind: ChangeKind
     layer: LearnLayer
     direction: Direction
     reason_code: ReasonCode
-    release_id: Ref
+    scope: ChangePayload
+    before_hash: Sha256Hex
+    after_hash: Sha256Hex
 
 
 class ReportRollbackEvent(LabModel):
@@ -210,18 +244,72 @@ class ReportRollbackEvent(LabModel):
 
 
 class ReportRollbackDecision(LabModel):
+    """One evaluated decision: the triggers that FIRED or were MISSING and what they ask for.
+
+    PLAN 5.7: RB5 raises the cost model (L8) and RB10 pauses the probation clock, so each flag is
+    set exactly when its trigger fired; nothing acts (component action or target) unless a trigger
+    fired. ``learn_rollback.rollback_triggers`` produces exactly such decisions."""
+
     change_ref: Ref
     at_ns: Nanoseconds
     component_action: RollbackAction
+    fired: tuple[RollbackTrigger, ...]
+    missing: tuple[RollbackTrigger, ...]
     rollback_refs: tuple[Ref, ...]
     revert_refs: tuple[Ref, ...]
-    missing: tuple[RollbackTrigger, ...]
+    pause_clock: StrictBool
+    raise_cost_model: StrictBool
+
+    @model_validator(mode="after")
+    def _coherent(self) -> Self:
+        fault = _decision_fault(self)
+        if fault is not None:
+            raise ValueError(fault)
+        return self
+
+
+def _decision_fault(row: ReportRollbackDecision) -> str | None:
+    """Why a decision row is incoherent, or None."""
+    for triggers in (row.fired, row.missing):
+        if triggers != tuple(trigger for trigger in TRIGGER_ORDER if trigger in triggers):
+            return "fired and missing triggers are distinct, in RB1..RB10 order"
+    if set(row.fired) & set(row.missing):
+        return "a trigger is FIRED or MISSING, never both"
+    for refs in (row.rollback_refs, row.revert_refs):
+        if refs != tuple(sorted(set(refs))):
+            return "target references are distinct and sorted"
+    if row.pause_clock != (RollbackTrigger.RB10 in row.fired) or row.raise_cost_model != (
+        RollbackTrigger.RB5 in row.fired
+    ):
+        return "RB10 pauses the clock and RB5 raises the cost model, exactly when fired"
+    if not row.fired and (
+        row.component_action is not RollbackAction.NONE or row.rollback_refs or row.revert_refs
+    ):
+        return "a decision acts only through a FIRED trigger"
+    return None
+
+
+def _shown(row: ReportRollbackDecision) -> bool:
+    """A decision is reported when a trigger FIRED, whatever it targets, or a fact was MISSING.
+
+    A FIRED trigger always carries an action (learn_rollback.TriggerRow), and nothing acts unless a
+    trigger fired (``_decision_fault``), so this never hides a decision that asks for anything."""
+    return bool(row.fired or row.missing)
 
 
 class QuarantineRow(LabModel):
+    """PLAN 5.7: a vector rolled back QUARANTINE_ROLLBACKS times in the trailing window is
+    quarantined, and only then."""
+
     vector_hash: Sha256Hex
     rollbacks_in_window: Annotated[StrictInt, Field(ge=0, le=MAX_REPORT_ROWS)]
     quarantined: StrictBool
+
+    @model_validator(mode="after")
+    def _rule(self) -> Self:
+        if self.quarantined != (self.rollbacks_in_window >= QUARANTINE_ROLLBACKS):
+            raise ValueError("a vector is quarantined exactly when its rollbacks reach the limit")
+        return self
 
 
 Changes = Annotated[tuple[ReportChange, ...], Field(max_length=MAX_REPORT_ROWS)]
@@ -247,6 +335,8 @@ class RollbackSection(LabModel):
         )
         if any(key != sorted(set(key)) for key in keys):
             raise ValueError("rollback rows are distinct and in canonical order")
+        if any(not _shown(row) for row in self.decisions):
+            raise ValueError("a listed rollback decision has a FIRED or MISSING trigger")
         return self
 
 
@@ -278,9 +368,7 @@ class LearningReport(LabModel):
             (LearningSection.DEGRADATIONS, self.degradations),
         ):
             expected = tuple(
-                row
-                for row in self.changes
-                if section in KIND_SECTIONS[row.kind] | REASON_SECTIONS[row.reason_code]
+                row for row in self.changes if section in _sections(row.kind, row.reason_code)
             )
             if rows != expected:
                 raise ValueError(f"the {section} section lists exactly its window changes")
@@ -294,12 +382,31 @@ class LearningReport(LabModel):
 def _report_change(record: ChangeRecord) -> ReportChange:
     return ReportChange(
         change_id=record.change_id,
+        proposal_id=record.proposal_id,
+        release_id=record.release_id,
         effect_ns=record.effect_ns,
         kind=record.kind,
         layer=record.layer,
         direction=record.direction,
         reason_code=record.reason_code,
-        release_id=record.release_id,
+        scope=record.scope,
+        before_hash=record.before_hash,
+        after_hash=record.after_hash,
+    )
+
+
+def _report_decision(item: TimedRollbackDecision) -> ReportRollbackDecision:
+    decision = item.decision
+    return ReportRollbackDecision(
+        change_ref=decision.change_ref,
+        at_ns=item.at_ns,
+        component_action=decision.component_action,
+        fired=tuple(row.trigger for row in decision.rows if row.status is TriggerStatus.FIRED),
+        missing=decision.missing,
+        rollback_refs=decision.rollback_refs,
+        revert_refs=decision.revert_refs,
+        pause_clock=decision.pause_clock,
+        raise_cost_model=decision.raise_cost_model,
     )
 
 
@@ -347,17 +454,9 @@ def _rollback_section(
             for vector_hash in sorted({event.vector_hash for event in in_window})
         )
     )
-    shown = sorted(
-        (
-            item
-            for item in decisions
-            if window.contains(item.at_ns)
-            and (
-                item.decision.component_action is not RollbackAction.NONE
-                or not item.decision.complete
-            )
-        ),
-        key=lambda item: (item.at_ns, item.decision.change_ref),
+    evaluated = sorted(
+        (_report_decision(item) for item in decisions if window.contains(item.at_ns)),
+        key=lambda row: (row.at_ns, row.change_ref),
     )
     return RollbackSection(
         changes=rollback_changes,
@@ -365,17 +464,7 @@ def _rollback_section(
             ReportRollbackEvent(vector_hash=event.vector_hash, at_ns=event.at_ns)
             for event in in_window
         ),
-        decisions=tuple(
-            ReportRollbackDecision(
-                change_ref=item.decision.change_ref,
-                at_ns=item.at_ns,
-                component_action=item.decision.component_action,
-                rollback_refs=item.decision.rollback_refs,
-                revert_refs=item.decision.revert_refs,
-                missing=item.decision.missing,
-            )
-            for item in shown
-        ),
+        decisions=tuple(row for row in evaluated if _shown(row)),
         quarantine=quarantine,
     )
 
@@ -391,9 +480,10 @@ def build_report(
     """The learning sections of the latest complete ``kind`` window ending at or before ``at_ns``.
 
     Rows outside the window are left out (the caller may pass a longer history); a rollback
-    decision is shown when it acts (action other than NONE) or is incomplete (a MISSING fact), so
-    an absent fact is never reported as all clear. The quarantine rows use the full history up to
-    the window's last nanosecond.
+    decision is shown when any trigger FIRED (including RB5-RB7 that roll back other changes and
+    RB10 that pauses the probation clock while the evaluated change's own action stays NONE) or is
+    incomplete (a MISSING fact), so neither an acting trigger nor an absent fact is reported as all
+    clear. The quarantine rows use the full history up to the window's last nanosecond.
     """
     window = report_window(kind, at_ns)
     records, events, decisions = _checked_rows(changes, rollback_events, rollback_decisions)
@@ -405,11 +495,7 @@ def build_report(
     )
 
     def section(name: LearningSection) -> tuple[ReportChange, ...]:
-        return tuple(
-            row
-            for row in rows
-            if name in KIND_SECTIONS[row.kind] | REASON_SECTIONS[row.reason_code]
-        )
+        return tuple(row for row in rows if name in _sections(row.kind, row.reason_code))
 
     return LearningReport(
         kind=window.kind,

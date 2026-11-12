@@ -14,30 +14,34 @@ Every view is taken at ``as_of_ms`` in EXCHANGE time, never the host clock:
   journaled snapshots hold: nothing here derives a weight, and no ordering prefers a vendor
   (rows are sorted by the closed enum values).
 * calibration: the latest CALIBRATION_SNAPSHOT at or before ``as_of_ms``.
-* log: the PREDICTION and CANDIDATE records, each joined to its cycle's CYCLE_STARTED
-  boundary, ordered by content (cycle boundary, then PREDICTION, CANDIDATE, then symbol,
-  horizon, id and the record's own hash), never by journal position. A PREDICTION is visible
-  once its answer's ``receipt_exch_ms`` is at or before ``as_of_ms``. A CANDIDATE is the gate's
-  verdict on the pool of its (cycle, symbol), and the gate reads that pool only, which is built
-  from that cycle's PREDICTIONs of that symbol: it is visible only once the largest
-  ``receipt_exch_ms`` of ALL those PREDICTIONs in the journal (and the cycle boundary) is at or
-  before ``as_of_ms``, so nothing derived is shown before every answer it could stand on could
-  exist. The bound is conservative (a late answer of the symbol delays it too). When the
-  (cycle, symbol) has no PREDICTION the time of its inputs cannot be established and the record
-  is hidden, never placed at the boundary. A DECISION is hidden from every ``as_of_ms`` view
-  (this log and the status counts): it stands on the discussion calls made after the CANDIDATE
-  gate (``debate.step``, then ``debate.decision_record``), and their answers carry no exchange
-  time (``AiCallRecord.result`` is a ``BrainCallResult`` with ``received_utc_ns`` only, host
-  time) while the DECISION record holds ``at_utc_ns`` only. Its pool's receipts are NOT a bound
-  of it: a DECISION shown at the last forecast receipt would be shown before the answers it
-  stands on. An exchange-time bound needs a ``receipt_exch_ms`` on the DECISION record
-  (``trader_domain.brain_records``, not released here; owner Root/Codex). DECISION records are
-  still read and checked (id conflicts and unknown cycles refuse the view). Rows are the
-  records themselves: structured fields only (``brain_records`` keeps no AI free text in these
-  kinds).
+* log: the PREDICTION, CANDIDATE and DECISION records, each joined to its cycle's
+  CYCLE_STARTED boundary, ordered by content (cycle boundary, then PREDICTION, CANDIDATE,
+  DECISION, then symbol, horizon, id and the record's own hash), never by journal position. A
+  PREDICTION is visible once its answer's ``receipt_exch_ms`` is at or before ``as_of_ms``. A
+  CANDIDATE and a DECISION are hidden from every ``as_of_ms`` view (this log and the status
+  counts): no record holds the exchange time either was made at, and the receipts of the
+  forecasts are NOT a bound of either. A CANDIDATE is the verdict of
+  ``brain_ensemble.candidate_gate(result, dq, session, counters)``. Its pool exists only once
+  the cycle is closed (``pool._cycle`` needs one COMPLETE CYCLE_FINISHED and a version 2
+  CYCLE_STARTED), and ``BrainCycleEngine.run_boundary`` (``cycle.py``) writes that
+  CYCLE_FINISHED only after every forecast request ended, a failed call included, which can end
+  at the forecast deadline (up to 600 s after the cycle's due time) and leaves no exchange time.
+  The gate also reads ``DebateCounters`` at its own exchange time (``now_ms``; ``started_today``
+  and ``last_start_ms`` decide DEDUPED and DEBATE_CAP), while ``CandidateRecord`` holds
+  ``at_utc_ns`` only. Shown at the last forecast receipt, a verdict would be shown minutes before
+  its pool could exist, and a verdict the gate made at its own time is not the verdict at that
+  earlier ``as_of_ms``. A DECISION stands on the discussion calls made after the gate
+  (``debate.step``, then ``debate.decision_record``), whose answers carry no exchange time
+  (``AiCallRecord.result`` is a ``BrainCallResult`` with ``received_utc_ns`` only, host time),
+  while ``DecisionRecord`` holds ``at_utc_ns`` only. An exchange-time bound needs the gate's
+  exchange time on the CANDIDATE record and a ``receipt_exch_ms`` on the DECISION record
+  (``trader_domain.brain_records``, not released here; owner Root/Codex); until then neither is
+  shown. Both kinds are still read and checked (id conflicts and unknown cycles refuse the view).
+  Rows are the records themselves: structured fields only (``brain_records`` keeps no AI free
+  text in these kinds).
 * status: the latest provider-book transition per (provider, account) with its M§80 tile
   (``brain_status.book_display``), the as_of of the newest score, weight and calibration
-  snapshot, the visible PREDICTION and CANDIDATE rows of the log (no DECISION count: see log)
+  snapshot, the visible PREDICTION rows of the log (no CANDIDATE or DECISION count: see log)
   and the cycle counts. ``cycles_started`` counts the CYCLE_STARTED boundaries at or before
   ``as_of_ms``; ``cycles_skipped`` the distinct cycles skipped whole (CYCLE_SKIPPED with symbol
   None) and ``symbols_skipped`` the distinct (cycle, symbol) skips, both at their boundary at or
@@ -115,8 +119,6 @@ MAX_LOG_ROWS: Final = 4_096
 """Engineering bound, no document id: the newest log rows one read returns."""
 DEFAULT_LOG_ROWS: Final = 512
 _LOG_RANK: Final = {RecordKind.PREDICTION: 0, RecordKind.CANDIDATE: 1, RecordKind.DECISION: 2}
-_TIMED_LOG_KINDS: Final = frozenset({RecordKind.PREDICTION, RecordKind.CANDIDATE})
-"""The log kinds an exchange time bounds; a DECISION has none (module docstring, log)."""
 
 type _CellKey = tuple[str, str, str, int, int, int]
 type _AggregateKey = tuple[str, str, int, int]
@@ -230,7 +232,8 @@ class ProviderTile:
 class StatusView:
     """brain.status: provider tiles, cycle counts and the newest book of each kind.
 
-    No DECISION count: a DECISION has no exchange time (module docstring, log).
+    No CANDIDATE or DECISION count: neither record holds the exchange time it was made at
+    (module docstring, log).
     """
 
     as_of_ms: int
@@ -242,7 +245,6 @@ class StatusView:
     cycles_finished: int
     latest_cycle_ms: int | None
     predictions: int
-    candidates: int
     score_as_of_ms: int | None
     weights_as_of_ms: int | None
     calibration_as_of_ms: int | None
@@ -252,8 +254,6 @@ class StatusView:
 class _Journal:
     records: tuple[JournalRecord, ...]
     cycles: dict[str, int]
-    answered: dict[tuple[str, str], int]
-    """Per (cycle, symbol) the largest ``receipt_exch_ms`` of its PREDICTIONs."""
     cycle_answered: dict[str, int]
     """Per cycle the largest ``receipt_exch_ms`` of its PREDICTIONs (every symbol)."""
     receipts: dict[str, tuple[str, int]]
@@ -307,18 +307,15 @@ def _journal(entries: Sequence[JournalEntry]) -> _Journal:
             raise ReadViewRefusedError("READ_CHAIN_BROKEN")
         previous = native.record_hash
         records.append(native.record)
-    answered: dict[tuple[str, str], int] = {}
+    cycle_answered: dict[str, int] = {}
     receipts: dict[str, tuple[str, int]] = {}
     for row in records:
         if type(row) is PredictionRecord and isinstance(row, PredictionRecord):
-            key = (row.cycle_id, row.symbol)
-            answered[key] = max(answered.get(key, row.receipt_exch_ms), row.receipt_exch_ms)
-            _, named = receipts.get(row.prediction_id, (row.cycle_id, row.receipt_exch_ms))
-            receipts[row.prediction_id] = (row.cycle_id, max(named, row.receipt_exch_ms))
-    cycle_answered: dict[str, int] = {}
-    for (cycle_id, _), received in answered.items():
-        cycle_answered[cycle_id] = max(cycle_answered.get(cycle_id, received), received)
-    return _Journal(tuple(records), _started(records), answered, cycle_answered, receipts)
+            received, cycle_id = row.receipt_exch_ms, row.cycle_id
+            cycle_answered[cycle_id] = max(cycle_answered.get(cycle_id, received), received)
+            _, named = receipts.get(row.prediction_id, (cycle_id, received))
+            receipts[row.prediction_id] = (cycle_id, max(named, received))
+    return _Journal(tuple(records), _started(records), cycle_answered, receipts)
 
 
 def _latest[K: Hashable, T](
@@ -502,16 +499,10 @@ def _log_key(row: LogRow) -> tuple[int, int, str, int, str, str]:
     return (row.cycle_ms, _LOG_RANK[row.kind], symbol, horizon, subject, row.record_sha256)
 
 
-def _visible(record: _LogRecord, journal: _Journal, cycle_ms: int, as_of_ms: int) -> bool:
-    """A PREDICTION from its receipt; a CANDIDATE from the receipt of the last PREDICTION of its
-    (cycle, symbol), hidden when there is none; a DECISION never (module docstring)."""
-    if record.kind not in _TIMED_LOG_KINDS:
-        return False
-    if isinstance(record, PredictionRecord):
-        return record.receipt_exch_ms <= as_of_ms
-    symbol = record.symbol if isinstance(record, CandidateRecord) else record.outcome.symbol
-    inputs = journal.answered.get((record.cycle_id, symbol))
-    return inputs is not None and max(inputs, cycle_ms) <= as_of_ms
+def _visible(record: _LogRecord, as_of_ms: int) -> bool:
+    """A PREDICTION from its receipt; a CANDIDATE or a DECISION never: no record holds the
+    exchange time either was made at (module docstring, log)."""
+    return isinstance(record, PredictionRecord) and record.receipt_exch_ms <= as_of_ms
 
 
 def _log_rows(journal: _Journal, as_of_ms: int) -> list[LogRow]:
@@ -529,7 +520,7 @@ def _log_rows(journal: _Journal, as_of_ms: int) -> list[LogRow]:
         cycle_ms = journal.cycles.get(record.cycle_id)
         if cycle_ms is None:
             raise ReadViewRefusedError("READ_CYCLE_UNKNOWN")
-        if not _visible(record, journal, cycle_ms, as_of_ms):
+        if not _visible(record, as_of_ms):
             continue
         shown = rows.get(content)
         if shown is None or record.at_utc_ns < shown.record.at_utc_ns:
@@ -659,7 +650,6 @@ def status_view(entries: Sequence[JournalEntry], *, as_of_ms: int) -> StatusView
         cycles_finished=_ended(journal, CycleFinishedRecord, as_of),
         latest_cycle_ms=_newest(journal.cycles[cycle] for cycle in started),
         predictions=sum(1 for row in log if row.kind is RecordKind.PREDICTION),
-        candidates=sum(1 for row in log if row.kind is RecordKind.CANDIDATE),
         score_as_of_ms=_newest(row.score.as_of_ms for row in cells),
         weights_as_of_ms=_newest(row.snapshot.as_of_ms for row in weights),
         calibration_as_of_ms=(

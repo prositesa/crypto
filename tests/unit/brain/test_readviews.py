@@ -6,9 +6,11 @@ WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records the real ``score_books`` kernel
 exchange times, the sample CANDIDATE and DECISION of cycle 0 (``record_builders``) and two
 provider-book transitions; the cycle-end journal adds a COMPLETE CYCLE_FINISHED of cycle 0 built
 as the cycle engine journals it (its start's entry hash, each brain's recorded call, every
-PREDICTION of the cycle) and a CYCLE_ABORTED of cycle 1. Each named control runs the view on a
-concrete journal and is shown RED on one in-memory mutant of ``readviews.py`` (lesson 81); an
-identity mutant stays GREEN.
+PREDICTION of the cycle) and a CYCLE_ABORTED of cycle 1. The gated journal is cycle 0 as the
+engine closes it before a gate can run (a version 2 START, Claude's answers, Codex's call ending
+ABSTAIN at the forecast deadline with no PREDICTION, the COMPLETE CYCLE_FINISHED) and then the
+sample CANDIDATE. Each named control runs the view on a concrete journal and is shown RED on one
+in-memory mutant of ``readviews.py`` (lesson 81); an identity mutant stays GREEN.
 """
 
 from __future__ import annotations
@@ -44,6 +46,7 @@ from trader_domain.brain_records import (
     AiCallRecord,
     CalibrationSnapshotRecord,
     CandidateRecord,
+    CheckStatus,
     CycleAbortedRecord,
     CycleFinishedRecord,
     CycleFinishState,
@@ -62,6 +65,7 @@ from trader_domain.brain_records import (
 )
 from trader_domain.brain_scoring import quantised
 from trader_domain.brain_status import ProviderDisplay
+from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
 from trader_domain.canonical_json import canonical_sha256
 
 if TYPE_CHECKING:
@@ -82,6 +86,8 @@ CYCLES: Final = (
     (Answer(A), Answer(B, h1=(30, 30, 40))),
     (Answer(A, h1=(70, 20, 10), model="model-b"), Answer(B, h1=(30, 30, 40), outcome=None)),
 )
+FORECAST_DEADLINE_MS: Final = 600_000
+"""The longest forecast deadline after a cycle's due time (``cycle.py`` ``_MAX_DEADLINE_S``)."""
 
 
 def transition(
@@ -224,33 +230,17 @@ def check_the_log_is_ordered_by_content(module: ModuleType) -> None:
 
 
 def assert_inputs_shown_first(module: ModuleType, given: World, as_of_ms: int) -> None:
-    """No row of the log is visible before the answers it stands on: a PREDICTION from its
-    receipt, a CANDIDATE from the receipt of every PREDICTION of its (cycle, symbol) in the whole
-    journal, a DECISION never (its discussion answers carry no exchange time), and a status count
-    is the count of the visible log rows."""
+    """No row of the log is visible before the answer it stands on: every row is a PREDICTION
+    shown from its receipt; a CANDIDATE and a DECISION never (neither record holds the exchange
+    time it was made at), and the status count is the count of the visible log rows."""
     view = module.log_view(given.entries, as_of_ms=as_of_ms)
-    answers = [row for row in given.records if type(row) is PredictionRecord]
     for row in view.rows:
-        record = row.record
-        assert type(record) is not DecisionRecord, as_of_ms
-        assert row.kind is not RecordKind.DECISION, as_of_ms
-        if type(record) is PredictionRecord:
-            assert record.receipt_exch_ms <= as_of_ms
-            continue
-        inputs = [
-            answer.receipt_exch_ms
-            for answer in answers
-            if (answer.cycle_id, answer.symbol) == (record.cycle_id, record.symbol)
-        ]
-        assert inputs
-        assert max(inputs) <= as_of_ms
+        assert type(row.record) is PredictionRecord, as_of_ms
+        assert row.kind is RecordKind.PREDICTION, as_of_ms
+        assert row.record.receipt_exch_ms <= as_of_ms
     status = module.status_view(given.entries, as_of_ms=as_of_ms)
-    kinds = [row.kind for row in view.rows]
-    assert (status.predictions, status.candidates) == (
-        kinds.count(RecordKind.PREDICTION),
-        kinds.count(RecordKind.CANDIDATE),
-    )
-    assert len(kinds) == status.predictions + status.candidates
+    assert status.predictions == len(view.rows) == view.visible
+    assert not hasattr(status, "candidates")
 
 
 def cycle_zero_received(given: World) -> int:
@@ -270,9 +260,10 @@ def check_nothing_derived_is_visible_before_its_inputs(module: ModuleType) -> No
     assert received > boundary(0)
     for as_of in (boundary(0), received - 1):
         assert module.log_view(given.entries, as_of_ms=as_of).rows == ()
+    assert any(type(row) is CandidateRecord for row in given.records)
     assert any(type(row) is DecisionRecord for row in given.records)
     view = module.log_view(given.entries, as_of_ms=received)
-    assert [row.kind for row in view.rows] == [RecordKind.PREDICTION] * 4 + [RecordKind.CANDIDATE]
+    assert [row.kind for row in view.rows] == [RecordKind.PREDICTION] * 4
     for as_of in (boundary(0), received - 1, received, AS_OF_A, AS_OF_B, MAX_INT64):
         assert_inputs_shown_first(module, given, as_of)
 
@@ -301,22 +292,28 @@ def late_answer(given: World, delay_ms: int) -> PredictionRecord:
 
 
 def check_the_last_answer_bounds_what_is_derived(module: ModuleType) -> None:
+    """A late answer of cycle 0 is shown from its own receipt, and the abort of cycle 0 (no
+    exchange time of its own) counts only once that last answer of the cycle is in."""
     base = golden().journal
     received = cycle_zero_received(base)
-    given = base.plus(late_answer(base, 1_000))
-    kinds = [row.kind for row in module.log_view(given.entries, as_of_ms=received).rows]
-    assert kinds == [RecordKind.PREDICTION] * 4
-    later = [row.kind for row in module.log_view(given.entries, as_of_ms=received + 1_000).rows]
-    assert later == [RecordKind.PREDICTION] * 5 + [RecordKind.CANDIDATE]
-    for as_of in (received, received + 999, received + 1_000):
+    aborted = sample_records()[RecordKind.CYCLE_ABORTED]
+    given = base.plus(late_answer(base, 1_000), aborted)
+    entries = given.entries
+
+    def seen(as_of: int) -> tuple[int, int]:
+        rows = module.log_view(entries, as_of_ms=as_of).rows
+        return (len(rows), module.status_view(entries, as_of_ms=as_of).cycles_aborted)
+
+    times = (received, received + 999, received + 1_000)
+    assert [seen(at) for at in times] == [(4, 0), (4, 0), (5, 1)]
+    for as_of in times:
         assert_inputs_shown_first(module, given, as_of)
 
 
 def check_a_derived_record_without_answers_is_hidden(module: ModuleType) -> None:
     given = golden().journal.without(PredictionRecord)
     assert module.log_view(given.entries, as_of_ms=AS_OF_B).rows == ()
-    status = module.status_view(given.entries, as_of_ms=AS_OF_B)
-    assert (status.predictions, status.candidates) == (0, 0)
+    assert module.status_view(given.entries, as_of_ms=AS_OF_B).predictions == 0
 
 
 def skip(index: int, symbol: str | None, reasons: tuple[str, ...]) -> CycleSkippedRecord:
@@ -379,15 +376,22 @@ def cycle_received(given: World, index: int) -> int:
 
 def finished(given: World, index: int, *, extra: tuple[str, ...] = ()) -> CycleFinishedRecord:
     """The COMPLETE finish of cycle ``index`` as the cycle engine journals it (``cycle.py``): its
-    start's entry hash, each brain's recorded call, every PREDICTION of the cycle and ``extra``."""
+    start's entry hash, each brain's recorded call (a call that ended ABSTAIN with its reason, as
+    the original context's ``Abstain`` gives it), every PREDICTION of the cycle and ``extra``,
+    written after the last answer and the last call."""
     cycle = cycle_id_of(boundary(index))
     start_hash, pack_sha = "", ""
+    written = (cycle_received(given, index) + 1) * NS_PER_MS
     requests: list[CycleRequestFinish] = []
     for entry in given.entries:
         record = entry.record
-        if isinstance(record, CycleStartedRecord) and record.cycle_id == cycle:
+        if (
+            isinstance(record, (CycleStartedRecord, CycleStartedRecordV2))
+            and record.cycle_id == cycle
+        ):
             start_hash, pack_sha = entry.record_hash, record.pack_sha256
         elif isinstance(record, AiCallRecord) and record.cycle_id == cycle:
+            reason = record.result.reason
             requests.append(
                 CycleRequestFinish(
                     provider_id=record.result.provider_id,
@@ -395,16 +399,17 @@ def finished(given: World, index: int, *, extra: tuple[str, ...] = ()) -> CycleF
                     attempt=record.attempt,
                     state=CycleRequestState.RESULT_RECORDED,
                     result_record_hash=entry.record_hash,
-                    reason_code=None,
+                    reason_code=None if reason is None else reason.value,
                 )
             )
+            written = max(written, record.at_utc_ns + 1)
     named = {
         row.prediction_id
         for row in given.records
         if isinstance(row, PredictionRecord) and row.cycle_id == cycle
     }
     return CycleFinishedRecord(
-        at_utc_ns=(cycle_received(given, index) + 1) * NS_PER_MS,
+        at_utc_ns=written,
         cycle_id=cycle,
         started_record_hash=start_hash,
         pack_sha256=pack_sha,
@@ -431,7 +436,7 @@ def moments(given: World) -> list[int]:
     """Every boundary and receipt of ``given`` and the ms before it, and the ends of time."""
     times = {0, AS_OF_A, AS_OF_B, MAX_INT64}
     for row in given.records:
-        if isinstance(row, (CycleStartedRecord, CycleSkippedRecord)):
+        if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2, CycleSkippedRecord)):
             times.add(row.boundary_exch_ms)
         elif isinstance(row, PredictionRecord):
             times.add(row.receipt_exch_ms)
@@ -440,9 +445,10 @@ def moments(given: World) -> list[int]:
 
 def check_cycle_ends_never_outnumber_started_cycles(module: ModuleType) -> None:
     """At every as_of of the fixture journals with cycle ends (the golden one with the sample
-    abort of cycle 0 twice, the skipping one, the ending one) no cycle ends before it started."""
+    abort of cycle 0 twice, the skipping one, the ending one, the gated one) no cycle ends before
+    it started."""
     aborted = sample_records()[RecordKind.CYCLE_ABORTED]
-    for given in (golden().journal.plus(aborted, aborted), skipping(), ending()):
+    for given in (golden().journal.plus(aborted, aborted), skipping(), ending(), gated()):
         entries = given.entries
         for as_of in moments(given):
             status = module.status_view(entries, as_of_ms=as_of)
@@ -504,6 +510,75 @@ def check_a_repeat_written_later_is_the_same_record(module: ModuleType) -> None:
         for repeated in (after, before):
             assert module.log_view(repeated.entries, as_of_ms=as_of) == log
             assert module.status_view(repeated.entries, as_of_ms=as_of) == status
+
+
+@cache
+def gated() -> World:
+    """Cycle 0 as the engine closes it, then the gate's verdict: a version 2 START, Claude's call
+    and answers (received 4 s after the boundary), Codex's call ending ABSTAIN (PROV.TIMEOUT) at
+    the forecast deadline with no PREDICTION, the COMPLETE CYCLE_FINISHED written after it (the
+    pool's closed cycle, ``pool._cycle``), then the sample CANDIDATE on a symbol Claude answered."""
+    base = world((Answer(A), Answer(B)))
+    start = next(row for row in base.records if isinstance(row, CycleStartedRecord))
+    policy = CycleStartedRecordV2.model_validate(
+        {**start.model_dump(mode="python"), "v": 2, "horizons_s": (3_600,), "pool_min_ok": 1}
+    )
+    call = next(
+        row for row in base.records if isinstance(row, AiCallRecord) and row.result.provider_id is B
+    )
+    late_ns = (boundary(0) + FORECAST_DEADLINE_MS) * NS_PER_MS
+    timed_out = BrainCallResult.model_validate(
+        {
+            **call.result.model_dump(mode="python"),
+            "outcome": CallOutcome.ABSTAIN,
+            "reason": BrainReason.TIMEOUT,
+            "output_json": None,
+            "output_sha256": None,
+            "received_utc_ns": late_ns,
+            "latency_ms": FORECAST_DEADLINE_MS,
+            "exit_code": None,
+            "usage": call.result.usage,
+        }
+    )
+    failed = AiCallRecord.model_validate(
+        {
+            **call.model_dump(mode="python"),
+            "at_utc_ns": late_ns + 1,
+            "deadline_utc_ns": late_ns,
+            "result": timed_out,
+            "check": CheckStatus.NOT_CHECKED,
+        }
+    )
+    answered = [
+        row
+        for row in base.records
+        if (isinstance(row, AiCallRecord) and row.result.provider_id is A)
+        or (isinstance(row, PredictionRecord) and row.provider is A)
+    ]
+    closed = World((policy, *answered, failed), base.packs)
+    finish = finished(closed, 0)
+    candidate = sample_records()[RecordKind.CANDIDATE]
+    return closed.plus(finish, again(candidate, finish.at_utc_ns + 1 - candidate.at_utc_ns))
+
+
+def check_a_gate_verdict_is_never_shown_by_as_of(module: ModuleType) -> None:
+    """On the gated journal Claude answered 4 s after the boundary and the cycle closed only after
+    Codex's call ended at the forecast deadline. The CANDIDATE is the gate's verdict at the gate's
+    own exchange time, which no record holds: no as_of shows it, neither at Claude's receipt
+    (minutes before its pool could exist) nor after the cycle closed. Claude's answers are shown
+    from their receipt."""
+    given = gated()
+    entries = given.entries
+    received = cycle_received(given, 0)
+    deadline = boundary(0) + FORECAST_DEADLINE_MS
+    assert boundary(0) < received < deadline
+    assert [type(row) for row in given.records[-2:]] == [CycleFinishedRecord, CandidateRecord]
+    answers = sum(1 for row in given.records if type(row) is PredictionRecord)
+    assert answers > 0
+    for as_of in (*moments(given), deadline, deadline + 1):
+        assert_inputs_shown_first(module, given, as_of)
+    assert module.log_view(entries, as_of_ms=received).visible == answers
+    assert module.status_view(entries, as_of_ms=deadline).cycles_finished == 1
 
 
 def check_two_starts_of_one_cycle_are_refused(module: ModuleType) -> None:
@@ -577,6 +652,25 @@ def check_the_latest_calibration_is_shown(module: ModuleType) -> None:
     assert late.snapshot == given.books_b.calibration.snapshot
 
 
+VISIBLE_CALL: Final = "if not _visible(record, as_of_ms):"
+"""The log's visibility call in ``_log_rows``; the mutants below widen it in that one place."""
+
+
+def receipt_bound(kind: str, symbol: str) -> str:
+    """A mutant of ``VISIBLE_CALL``: ``kind`` records are shown once their cycle boundary and the
+    last receipt of the PREDICTIONs of their (cycle, ``record.<symbol>``) are at or before as_of,
+    and hidden without such a PREDICTION. This is the bound the r2 source gave a DECISION and the
+    r4a source gave a CANDIDATE."""
+    inputs = (
+        "[row.receipt_exch_ms for row in journal.records if type(row) is PredictionRecord"
+        f" and (row.cycle_id, row.symbol) == (record.cycle_id, record.{symbol})]"
+    )
+    return (
+        f"if not (_visible(record, as_of_ms) or (type(record) is {kind}"
+        f" and bool({inputs}) and max([cycle_ms, *{inputs}]) <= as_of_ms)):"
+    )
+
+
 CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] = (
     (
         "score_after_as_of_hidden",
@@ -605,32 +699,39 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "prediction_from_receipt",
         check_nothing_derived_is_visible_before_its_inputs,
-        "return record.receipt_exch_ms <= as_of_ms",
-        "return record.as_of_exch_ms <= as_of_ms",
+        "and record.receipt_exch_ms <= as_of_ms",
+        "and record.as_of_exch_ms <= as_of_ms",
     ),
     (
         "derived_not_at_cycle_boundary",
         check_nothing_derived_is_visible_before_its_inputs,
-        "inputs = journal.answered.get((record.cycle_id, symbol))",
-        "inputs = journal.cycles.get(record.cycle_id)",
+        VISIBLE_CALL,
+        "if not (_visible(record, as_of_ms) or"
+        " (record.kind is not RecordKind.PREDICTION and cycle_ms <= as_of_ms)):",
     ),
     (
         "decision_hidden_without_exchange_time",
         check_nothing_derived_is_visible_before_its_inputs,
-        "_TIMED_LOG_KINDS: Final = frozenset({RecordKind.PREDICTION, RecordKind.CANDIDATE})",
-        "_TIMED_LOG_KINDS: Final = frozenset(_LOG_RANK)",
+        VISIBLE_CALL,
+        receipt_bound("DecisionRecord", "outcome.symbol"),
+    ),
+    (
+        "candidate_hidden_without_gate_time",
+        check_a_gate_verdict_is_never_shown_by_as_of,
+        VISIBLE_CALL,
+        receipt_bound("CandidateRecord", "symbol"),
     ),
     (
         "derived_after_last_answer",
         check_the_last_answer_bounds_what_is_derived,
-        "answered[key] = max(answered.get(key, row.receipt_exch_ms), row.receipt_exch_ms)",
-        "answered.setdefault(key, row.receipt_exch_ms)",
+        "cycle_answered[cycle_id] = max(cycle_answered.get(cycle_id, received), received)",
+        "cycle_answered.setdefault(cycle_id, received)",
     ),
     (
         "derived_without_answers_hidden",
         check_a_derived_record_without_answers_is_hidden,
-        "return inputs is not None and max(inputs, cycle_ms) <= as_of_ms",
-        "return inputs is None or max(inputs, cycle_ms) <= as_of_ms",
+        "return isinstance(record, PredictionRecord) and",
+        "return not isinstance(record, PredictionRecord) or",
     ),
     (
         "whole_cycle_skips_only",
@@ -778,8 +879,9 @@ def test_the_status_counts_on_the_golden_journal() -> None:
     assert view.latest_cycle_ms == boundary(2)
     predictions = sum(1 for e in entries if type(e.record) is PredictionRecord)
     assert view.predictions == predictions
-    assert view.candidates == 1
+    assert sum(1 for e in entries if type(e.record) is CandidateRecord) == 1
     assert sum(1 for e in entries if type(e.record) is DecisionRecord) == 1
+    assert not hasattr(view, "candidates")
     assert not hasattr(view, "decisions")
     assert (view.score_as_of_ms, view.weights_as_of_ms, view.calibration_as_of_ms) == (
         AS_OF_B,
@@ -814,13 +916,11 @@ def test_the_log_rows_are_the_structured_records() -> None:
     entries = golden().entries
     view = readviews.log_view(entries, as_of_ms=AS_OF_B)
     expected = {
-        canonical_sha256(e.record.body())
-        for e in entries
-        if type(e.record) in {PredictionRecord, CandidateRecord}
+        canonical_sha256(e.record.body()) for e in entries if type(e.record) is PredictionRecord
     }
     assert {row.record_sha256 for row in view.rows} == expected
     assert view.visible == len(expected)
-    assert RecordKind.DECISION not in {row.kind for row in view.rows}
+    assert {row.kind for row in view.rows} == {RecordKind.PREDICTION}
     for row in view.rows:
         assert row.record_sha256 == canonical_sha256(row.record.body())
         assert row.kind is row.record.kind

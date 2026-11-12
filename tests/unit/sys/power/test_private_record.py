@@ -795,7 +795,13 @@ else:
     recorder = crash_log.CrashLogRecorder(directory)
 
     def one(stamp):
-        recorder.record_start(boot_id=boot, start_utc_ns=stamp, start_mono_ns=stamp)
+        recorder.record_start(
+            boot_id=boot,
+            start_utc_ns=stamp,
+            start_mono_ns=stamp,
+            alive_boot_id=None,
+            alive_mono_ns=None,
+        )
 
 for index in range(writes):
     stamp = base + index

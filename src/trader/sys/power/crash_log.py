@@ -2,10 +2,21 @@
 
 ``crashes.json`` lives in a persistent data directory and is written only through the atomic
 private-record writer. It holds the last ``MAX_CRASH_ENTRIES`` starts in append order, each
-``{boot_id, start_utc_ns, start_mono_ns, clean_stop}``, and ``truncated``: whether a start was
-ever dropped. A start whose predecessor run did not stop cleanly is a crash; ``crashes_in_hour``
-counts them within the last hour and feeds ``ResumeFacts.crashes_in_hour`` (PLAN.md FN25: more
-than ``CRASH_LOOP_LIMIT`` crashes in one hour is ENGINE_FAULT, HUMAN-only).
+``{boot_id, start_utc_ns, start_mono_ns, clean_stop, last_alive_mono_ns}``, and ``truncated``:
+whether a start was ever dropped. A start whose predecessor run did not stop cleanly is a crash;
+``crashes_in_hour`` counts them within the last hour and feeds ``ResumeFacts.crashes_in_hour``
+(PLAN.md FN25: more than ``CRASH_LOOP_LIMIT`` crashes in one hour is ENGINE_FAULT, HUMAN-only).
+
+Clocks. Nothing here reads a clock or a setting: the caller supplies every stamp. UTC stamps come
+from the host UTC clock. Every monotonic stamp, ``start_mono_ns``, ``now_mono_ns`` and the FN24
+heartbeat's ``ts_mono_ns``, comes from ONE clock, CLOCK_BOOTTIME, never a mix: it restarts with
+each boot, is never stepped and runs while the host is suspended, so a distance between two of
+its readings in one boot is the real time between them up to its slew. Its readings are compared
+only within one boot. NTP slews its frequency by at most the kernel's MAXFREQ, ``SLEW_PPM``, so it
+can run that much faster than real time: every monotonic distance is scaled down by ``SLEW_PPM``
+and rounded down before it is compared with the hour, and a crash at the hour boundary is never
+dropped. A time daemon that slews faster through the kernel tick (adjtimex ADJ_TICK) is outside
+this bound.
 
 Ordering. Append order is the log order. A boot id never returns once a later boot has started,
 and within one boot the start UTC and monotonic stamps strictly increase: a backward UTC step
@@ -15,38 +26,47 @@ one start stamped under a clock that ran ahead (bad RTC or NTP after a power cut
 the starts of later boots: they are appended after it, and no acknowledged start is dropped for
 it. A start of a boot not yet in the log is therefore always accepted.
 
-Counting. The newest entry's boot is the current boot: the caller records its start, reads
-``now`` right after it, then counts. That start's stamp more than ``FUTURE_TOLERANCE_NS`` past
-``now`` is refused with ``CrashLogError``; every refusal is a blocked resume for the caller, never
-zero crashes. Every start is aged by the least age the log proves, never by its own UTC stamp:
+Heartbeat credit (version 3). Each start takes the FN24 heartbeat the caller read from
+``alive.json`` before it (its boot id and ``ts_mono_ns``), or none. Only a heartbeat of the boot of
+the newest entry before this start counts; one of any other boot is ignored, and one of that boot
+whose monotonic stamp lies before that entry's start is refused with ``CrashLogError``. When this
+start opens a new boot, that heartbeat proves the older boot ran at least ``last_alive_mono_ns -
+start_mono_ns`` after its last start, both read on that boot's clock. The credit is stored on the
+older boot's entry, its last start, as ``last_alive_mono_ns``, not on the new entry: there it sits
+beside the start stamp of the same clock, so the entry alone checks that it is never below its
+start, and it stays valid when the entries before it are dropped. Within one boot nothing is
+stored, since the monotonic distance between its starts already ages them. Only the last start of a
+boot that a later boot followed carries a heartbeat; the newest start never does.
 
-- the newest start is ``now`` minus its UTC stamp old (the one UTC comparison);
-- a start of the same boot as the start after it is older than that start by their monotonic
-  distance (monotonic time of one boot is never stepped, and does not run while the host is
-  suspended, so the distance is never more than the real time between them);
-- the last start of an older boot happened before the first start of the boot after it, so it is
-  at least as old as that start.
+Counting. ``crashes_in_hour`` takes the current boot id, ``now_utc_ns`` and ``now_mono_ns``, read
+right after the current start is recorded. The newest entry must be that start: no start, or a
+newest start of another boot, is refused, and so are ``now_mono_ns`` before its monotonic stamp and
+its UTC stamp more than ``FUTURE_TOLERANCE_NS`` past ``now_utc_ns``. Every refusal is a blocked
+resume for the caller, never zero crashes. Every start is aged by the least age the log proves,
+all of it monotonic time of one boot at a time, never a UTC stamp:
 
-A start counts when its least age is within the hour. The UTC stamp of an earlier start can have
-been read under a clock that was behind (no time source yet after a power cut) or ahead (bad RTC
-or NTP): a stamp behind would make a recent start look old and lower the count, a stamp ahead
-would keep an old start in the hour for as long as the error lasted. Even inside the current boot
-a step back makes an earlier UTC stamp understate its start's age, so the UTC age of a start
-never adds it to the count either. The least age is never more
-than the true age, so the count never falls below the true count, and an older boot's starts
-leave the hour once the current boot's first start is more than an hour old by the current
-boot's monotonic time. The price is that time between two boots is never credited: the crashes
-of an older boot's last hour still count during the first hour of the next boot, however long
-the host was down. A UTC step between the newest start and ``now`` shifts every age by that step,
-which is why ``now`` is read right after the start is recorded (a backward step beyond the
-tolerance is refused).
+- a start of the current boot is ``now_mono_ns`` minus its monotonic stamp old;
+- the last start of an older boot is at least as old as the first start of the boot after it,
+  plus the run time its heartbeat proves (none without a heartbeat);
+- an earlier start of an older boot is older than that boot's last start by their monotonic
+  distance.
+
+A start counts when its least age is within the hour. The least age is never more than the true
+age, so the count never falls below the true count, whatever error a UTC stamp carries and however
+the UTC clock steps between the newest start and ``now``. The price is the time no heartbeat
+proves, plus the slew margin: the time from an older boot's last heartbeat to the next boot's
+first start (the rest of that boot's run, at most one heartbeat interval, the outage and the
+next boot up to its Core start) is never credited, so a crash keeps counting for that much
+longer than an hour. An older boot without a heartbeat is credited nothing after its last start,
+and that chains across boots: when no boot left a heartbeat, the last start of every older boot is
+proven only as old as the current boot's first start, so twelve single-start boots that all ended
+uncleanly count 11 crashes at the twelfth start however far apart they were, until that start is
+more than an hour old by the current boot's clock.
 
 Truncation. Past ``MAX_CRASH_ENTRIES`` the oldest start is dropped and ``truncated`` becomes true
 for good. The oldest start of a truncated log counts as a crash when it falls in the hour, since
 its predecessor is unknown; the first start of a log never truncated has no predecessor and is
 not a crash.
-
-Nothing here reads a clock or a setting: every stamp and ``now`` is supplied by the caller.
 """
 
 from pathlib import Path
@@ -63,18 +83,22 @@ from trader.sys.power.private_record import (
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 
 CRASHES_JSON_NAME: Final = "crashes.json"
-CRASH_LOG_VERSION: Final = 2
-"""Version 2 adds ``truncated`` and orders UTC stamps only within one boot."""
+CRASH_LOG_VERSION: Final = 3
+"""Version 3 adds ``last_alive_mono_ns``; versions 2 and 3 were never released, so no migration."""
 MAX_CRASH_ENTRIES: Final = 64
 """Engineering bound: well above CRASH_LOOP_LIMIT + 1, so a crash loop is always visible."""
 MAX_CRASH_LOG_BYTES: Final = 16 * 1024
-"""Engineering bound: one canonical entry is about 120 bytes, 64 entries about 8 KiB."""
+"""Engineering bound: one canonical entry is at most 181 bytes, 64 entries under 12 KiB."""
 HOUR_NS: Final = 3600 * 1_000_000_000
 FUTURE_TOLERANCE_NS: Final = 5 * 1_000_000_000
 """Engineering bound on a current-boot stamp ahead of ``now``; beyond it the count is refused."""
+SLEW_PPM: Final = 500
+"""The kernel's MAXFREQ: NTP runs CLOCK_BOOTTIME at most this many ppm faster than real time."""
 CRASH_RECORD: Final = RecordSpec(name=CRASHES_JSON_NAME, max_bytes=MAX_CRASH_LOG_BYTES)
 
-_Nat = Annotated[int, Field(strict=True, ge=0, le=2**63 - 1)]
+_PPM: Final = 1_000_000
+_MAX_NS: Final = 2**63 - 1
+_Nat = Annotated[int, Field(strict=True, ge=0, le=_MAX_NS)]
 _MODEL: Final = ConfigDict(
     frozen=True, strict=True, extra="forbid", revalidate_instances="always", allow_inf_nan=False
 )
@@ -85,7 +109,7 @@ class CrashLogError(ValueError):
 
 
 class CrashEntry(BaseModel):
-    """One start of the Core and whether that run later stopped cleanly."""
+    """One start of the Core, whether that run later stopped cleanly, and its boot's heartbeat."""
 
     model_config = _MODEL
 
@@ -93,11 +117,19 @@ class CrashEntry(BaseModel):
     start_utc_ns: _Nat
     start_mono_ns: _Nat
     clean_stop: bool
+    last_alive_mono_ns: _Nat | None
+    """The last heartbeat of this boot, proven when the next boot started; ``None`` otherwise."""
 
     @field_validator("boot_id", mode="before")
     @classmethod
     def _boot_id(cls, value: object) -> object:
         return valid_boot_id(value)
+
+    @model_validator(mode="after")
+    def _alive_after_start(self) -> "CrashEntry":
+        if self.last_alive_mono_ns is not None and self.last_alive_mono_ns < self.start_mono_ns:
+            raise ValueError("a boot's heartbeat never lies before its last start")
+        return self
 
 
 class CrashLog(BaseModel):
@@ -113,7 +145,7 @@ class CrashLog(BaseModel):
     @classmethod
     def _native_version(cls, value: object) -> object:
         if type(value) is not int or value != CRASH_LOG_VERSION:
-            raise ValueError("version must be native integer two")
+            raise ValueError("version must be native integer three")
         return value
 
     @field_validator("entries", mode="before")
@@ -126,6 +158,8 @@ class CrashLog(BaseModel):
     def _ordered(self) -> "CrashLog":
         if self.truncated and len(self.entries) != MAX_CRASH_ENTRIES:
             raise ValueError("a truncated log holds exactly MAX_CRASH_ENTRIES starts")
+        if self.entries[-1].last_alive_mono_ns is not None:
+            raise ValueError("the newest start carries no heartbeat")
         ended: set[str] = set()
         for earlier, later in zip(self.entries, self.entries[1:], strict=False):
             if later.boot_id != earlier.boot_id:
@@ -137,6 +171,8 @@ class CrashLog(BaseModel):
                 raise ValueError("start UTC stamps of one boot must strictly increase")
             if later.start_mono_ns <= earlier.start_mono_ns:
                 raise ValueError("start monotonic stamps of one boot must strictly increase")
+            if earlier.last_alive_mono_ns is not None:
+                raise ValueError("only the last start of a boot carries its heartbeat")
         return self
 
     def to_bytes(self) -> bytes:
@@ -163,20 +199,68 @@ def _log_or_none(log: object) -> CrashLog | None:
     return log
 
 
+def _ns(value: object, name: str) -> int:
+    if type(value) is not int or not 0 <= value <= _MAX_NS:
+        raise ValueError(f"{name} must be a non-negative native integer")
+    return value
+
+
+def _heartbeat(boot_id: object, mono_ns: object) -> tuple[str, int] | None:
+    """The heartbeat read before a start as (boot id, monotonic stamp); both parts or neither."""
+    if boot_id is None and mono_ns is None:
+        return None
+    return valid_boot_id(boot_id), _ns(mono_ns, "alive_mono_ns")
+
+
+def _credited(
+    entries: tuple[CrashEntry, ...], boot_id: str, heartbeat: tuple[str, int] | None
+) -> tuple[CrashEntry, ...]:
+    """The entries with their newest start credited with its boot's heartbeat at a boot change."""
+    if heartbeat is None:
+        return entries
+    previous = entries[-1]
+    alive_boot, alive_mono = heartbeat
+    if alive_boot != previous.boot_id:
+        return entries
+    if alive_mono < previous.start_mono_ns:
+        raise CrashLogError("the heartbeat of the newest start's boot lies before that start")
+    if boot_id == previous.boot_id:
+        return entries
+    return (*entries[:-1], previous.model_copy(update={"last_alive_mono_ns": alive_mono}))
+
+
 def append_start(
-    log: CrashLog | None, *, boot_id: str, start_utc_ns: int, start_mono_ns: int
+    log: CrashLog | None,
+    *,
+    boot_id: str,
+    start_utc_ns: int,
+    start_mono_ns: int,
+    alive_boot_id: str | None,
+    alive_mono_ns: int | None,
 ) -> CrashLog:
-    """The log with one more start; past ``MAX_CRASH_ENTRIES`` the oldest is dropped for good."""
+    """The log with one more start; past ``MAX_CRASH_ENTRIES`` the oldest is dropped for good.
+
+    ``alive_boot_id`` and ``alive_mono_ns`` are the boot id and ``ts_mono_ns`` of the FN24
+    heartbeat the caller read from ``alive.json`` before this start, or both ``None`` when there
+    is no such record. A heartbeat of the newest entry's boot is credited to that entry when this
+    start opens a new boot (module docstring).
+    """
     current = _log_or_none(log)
+    heartbeat = _heartbeat(alive_boot_id, alive_mono_ns)
     entry = CrashEntry(
-        boot_id=boot_id, start_utc_ns=start_utc_ns, start_mono_ns=start_mono_ns, clean_stop=False
+        boot_id=boot_id,
+        start_utc_ns=start_utc_ns,
+        start_mono_ns=start_mono_ns,
+        clean_stop=False,
+        last_alive_mono_ns=None,
     )
     if current is None:
         kept: tuple[CrashEntry, ...] = ()
         dropped = False
     else:
         dropped = len(current.entries) == MAX_CRASH_ENTRIES
-        kept = current.entries[1:] if dropped else current.entries
+        credited = _credited(current.entries, entry.boot_id, heartbeat)
+        kept = credited[1:] if dropped else credited
     try:
         return CrashLog(v=CRASH_LOG_VERSION, truncated=dropped, entries=(*kept, entry))
     except ValidationError as error:
@@ -200,42 +284,62 @@ def mark_clean_stop(log: CrashLog | None, *, boot_id: str) -> CrashLog:
     )
 
 
-def _least_ages(entries: tuple[CrashEntry, ...], now_utc_ns: int) -> list[int]:
+def _proven(distance_ns: int) -> int:
+    """The least real time a monotonic distance proves: scaled down by the slew, rounded down."""
+    return distance_ns * (_PPM - SLEW_PPM) // _PPM
+
+
+def _least_ages(entries: tuple[CrashEntry, ...], now_mono_ns: int) -> list[int]:
     """The least age of each start before ``now`` that the log proves, in nanoseconds.
 
-    Only the newest start's UTC stamp is read. Walking back, a start of the same boot as the
-    start after it is older by their monotonic distance; the last start of an older boot is at
-    least as old as the first start of the boot after it.
+    Walking back, each start is aged by its monotonic distance from the reference of its boot,
+    scaled down by the slew: ``now`` for the current boot. An older boot's reference is its
+    heartbeat, or its last start without one, and its starts are older still by the age of the
+    first start of the boot after it.
     """
     later = entries[-1]
-    age = now_utc_ns - later.start_utc_ns
+    base = 0
+    reference = now_mono_ns
     ages: list[int] = []
     for entry in reversed(entries):
-        if entry.boot_id == later.boot_id:
-            age += later.start_mono_ns - entry.start_mono_ns
-        ages.append(age)
+        if entry.boot_id != later.boot_id:
+            base = ages[-1]
+            reference = entry.start_mono_ns
+            if entry.last_alive_mono_ns is not None:
+                reference = entry.last_alive_mono_ns
+        ages.append(base + _proven(reference - entry.start_mono_ns))
         later = entry
     ages.reverse()
     return ages
 
 
-def crashes_in_hour(log: CrashLog | None, now_utc_ns: int) -> int:
-    """Starts at most 3600 s old whose predecessor run did not stop cleanly.
+def crashes_in_hour(
+    log: CrashLog | None, *, boot_id: str, now_utc_ns: int, now_mono_ns: int
+) -> int:
+    """Starts at most an hour old whose predecessor run did not stop cleanly.
 
-    Call it right after the current start is recorded: the newest entry's boot is the current
-    boot. Raises ``CrashLogError`` when that start's stamp lies beyond the future tolerance; never
-    returns zero for it. Each start is aged by its least proven age (module docstring), so the
-    count never falls below the true count, whatever clock error an earlier stamp carries.
+    Call it right after the current start is recorded, with the current boot id and ``now`` read
+    from the same clocks as the start stamps. Raises ``CrashLogError`` when no start is recorded,
+    when the newest start is not of the current boot, when ``now_mono_ns`` lies before that start,
+    or when its UTC stamp lies beyond the future tolerance; never returns zero for them. Each start
+    is aged by its least proven age (module docstring), so the count never falls below the true
+    count, whatever clock error a UTC stamp carries.
     """
     current = _log_or_none(log)
-    if type(now_utc_ns) is not int or now_utc_ns < 0:
-        raise ValueError("now_utc_ns must be a non-negative native integer")
+    boot = valid_boot_id(boot_id)
+    _ns(now_utc_ns, "now_utc_ns")
+    _ns(now_mono_ns, "now_mono_ns")
     if current is None:
-        return 0
+        raise CrashLogError("the current boot's start is not recorded")
     entries = current.entries
-    if entries[-1].start_utc_ns > now_utc_ns + FUTURE_TOLERANCE_NS:
+    newest = entries[-1]
+    if newest.boot_id != boot:
+        raise CrashLogError("the newest start is not of the current boot")
+    if now_mono_ns < newest.start_mono_ns:
+        raise CrashLogError("now lies before the newest start in monotonic time")
+    if newest.start_utc_ns > now_utc_ns + FUTURE_TOLERANCE_NS:
         raise CrashLogError("a start stamp lies beyond the future tolerance")
-    ages = _least_ages(entries, now_utc_ns)
+    ages = _least_ages(entries, now_mono_ns)
     count = 0
     for index, age in enumerate(ages):
         if age > HOUR_NS:
@@ -261,10 +365,23 @@ class CrashLogRecorder:
         payload = self._writer.read()
         return None if payload is None else decode_crash_log(payload)
 
-    def record_start(self, *, boot_id: str, start_utc_ns: int, start_mono_ns: int) -> CrashLog:
-        """Append this start durably and return the log as stored."""
+    def record_start(
+        self,
+        *,
+        boot_id: str,
+        start_utc_ns: int,
+        start_mono_ns: int,
+        alive_boot_id: str | None,
+        alive_mono_ns: int | None,
+    ) -> CrashLog:
+        """Append this start, with the heartbeat read before it, durably; return the stored log."""
         log = append_start(
-            self._stored(), boot_id=boot_id, start_utc_ns=start_utc_ns, start_mono_ns=start_mono_ns
+            self._stored(),
+            boot_id=boot_id,
+            start_utc_ns=start_utc_ns,
+            start_mono_ns=start_mono_ns,
+            alive_boot_id=alive_boot_id,
+            alive_mono_ns=alive_mono_ns,
         )
         self._writer.write(log.to_bytes())
         return log

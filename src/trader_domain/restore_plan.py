@@ -1,23 +1,36 @@
 """Pure FN32 restore plan: verified backup, manifest diff and typed confirmation.
 
 This module reads nothing and writes nothing (no I/O, no clock, no secret). It receives the
-chunk verification result of an off-router backup as plain DATA (the ``.tbk1`` container code
-is not imported) together with the current installation's manifest, and it computes what a
-restore would change and the exact phrase the user must type before anything happens.
+chunk verification result of an off-router ``.tbk1`` backup as plain DATA (the ``.tbk1``
+container code is not imported) together with the current installation's manifest, and it
+computes what a restore would change and the exact phrase the user must type before anything
+happens.
 
-Plan sources (P17 PLAN FN32 and P17 AMENDMENT 3):
+Plan sources (P17 PLAN FN32 :1550-1561 as amended by P17 AMENDMENT 3 :1932-1951):
 
 - "Restore: verifies every chunk; shows a diff; typed confirmation; core restarts and
   reconciles before any entry." A backup whose chunks are not all verified is refused; the diff
   is sorted; the confirmation phrase is bound to the backup id and a short hash of the whole
   plan; the returned steps are fixed: stop entries, stop core, restore the files, start core,
-  reconcile, and only then may entries resume. The restart is split around the file restore
-  because FN27 ("Restore: only while core is stopped (SW-5)") and ARCHITECTURE SW-5 forbid
-  replacing core.db or vault.tv1 under a running core.
-- Contents: the daily snapshot, vault.tv1 and the portal leaf key. The FN32 text also names the
-  portal CA key, but P17 AMENDMENT 3 (FN32 and FN17 TLS) says the export never contains a CA
-  key and the old CA key files are excluded from it; the amendment wins, so the CA key is in
-  the never-restored list.
+  reconcile, and only then may entries resume (after a MATCH reconcile only, see RestoreStep).
+  The restart is split around the file restore because FN27 ("Restore: only while core is
+  stopped (SW-5)") and ARCHITECTURE SW-5 forbid replacing core.db under a running core.
+- Contents. FN32 (:1554) lists the daily snapshot, vault.tv1 and the portal CA and leaf keys.
+  P17 AMENDMENT 3 leaves only the daily snapshot in a ``.tbk1``, so a ``.tbk1`` that holds the
+  daily snapshot alone is complete:
+  - the CA key: a ``.tbk1`` "never contains a CA key" and the old CA key files are excluded
+    from it (FN32 :1942, FN17 TLS :1938);
+  - vault.tv1: the vault leaves trader-vps at SI9 (si-design :374, V8 :2114) and travels only
+    in sbox's own sealed export (FN32 :1942, si-design :370), restored through
+    ``trader-safebox restore`` and his act on the safe-box page, never by a ``.tbk1``;
+  - the portal leaf key: root makes it in trader-vps, 0600, and it never leaves trader-vps
+    (FN17 TLS :1938, si-design :818, :2123). After a restore the trader-vps supervisor gets a
+    fresh key and leaf through tls.portal_leaf, so neither the key nor its certificate is
+    restored.
+- The daily snapshot is exactly ONE entry ``snapshot/daily/<name>`` (FN32 says "the daily
+  snapshot"). Its file name is NOT bound here: no FN27 snapshot producer exists yet
+  (src/trader/sys/recovery/snapshots.py is absent and src/trader_domain/backup_model.py names
+  no files), so binding the exact name is open debt of the FN27 owner.
 - Not included: "brain logins (Q14), the archive (re-downloadable; its manifests are inside),
   the tape". The archive data is never restored, but its manifests are restored so the archive
   can be downloaded again and verified after a restore. Their only accepted paths are the files
@@ -26,12 +39,18 @@ Plan sources (P17 PLAN FN32 and P17 AMENDMENT 3):
   every other ``archive/`` path, the mirror's .tmp files included, stays never-restored. They
   are optional: the mirror writes them only after its first listing, so a backup without them
   is still complete.
+- The release is ``major.minor.patch`` with each part in 0..65535: the ``.tbk1`` header carries
+  the three parts as u16 fields. The bound is written here as plain data; the container code
+  is not imported.
 
 Staleness needs the current manifest observed when the phrase is typed, so ``confirm`` takes
 it as a keyword: the plan is recomputed from its own backup and must come out unchanged.
 
-A confirmed restore sequence is DATA: it opens no entry and grants no authority. Under P17
-AMENDMENT 3 the restore itself runs only through the safe box and the user's act there.
+Routing. A confirmed restore sequence is DATA: it opens no entry and grants no authority. A
+``.tbk1`` is restored by the root wrapper ``trader-vault backup restore <file>`` (P17 :556,
+:1551), and the ``trader-vault`` root wrappers run in trader-sbox (si-design :376).
+``trader-safebox restore`` is a different path: it restores sbox's own sealed export, the
+vault included (si-design :370).
 """
 
 import hashlib
@@ -45,7 +64,9 @@ SHA256_HEX_LENGTH: Final = 64
 SHORT_HASH_LENGTH: Final = 12
 PATH_MAX_LENGTH: Final = 255
 DAILY_SNAPSHOT_DEPTH: Final = 3
+DAILY_SNAPSHOTS_PER_BACKUP: Final = 1
 ARCHIVE_MANIFEST_DEPTH: Final = 3
+RELEASE_PART_MAX: Final = 65535
 _HEX: Final = frozenset("0123456789abcdef")
 _ID: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 _ID_FIELDS: Final = ("backup_id", "key_id")
@@ -60,47 +81,44 @@ _DIGEST_DOMAIN: Final = "trader-restore-plan-v1"
 
 
 class RestoreItem(StrEnum):
-    """What a restore puts back (FN32 Contents without the CA key, plus the archive manifests)."""
+    """What a ``.tbk1`` restore puts back: the daily snapshot and the archive manifests."""
 
     DAILY_SNAPSHOT = "DAILY_SNAPSHOT"
-    VAULT_TV1 = "VAULT_TV1"
-    PORTAL_LEAF_KEY = "PORTAL_LEAF_KEY"
     ARCHIVE_MANIFESTS = "ARCHIVE_MANIFESTS"
 
 
 class NeverRestored(StrEnum):
-    """What a restore never puts back (FN32 Not included, plus the CA key of AMENDMENT 3)."""
+    """What a ``.tbk1`` restore never puts back (FN32 Not included and P17 AMENDMENT 3).
+
+    VAULT_TV1 travels only in sbox's sealed export (``trader-safebox restore``); the portal
+    leaf key and its certificate are issued again through tls.portal_leaf; a ``.tbk1`` never
+    contains a CA key.
+    """
 
     BRAIN_LOGINS = "BRAIN_LOGINS"
     ARCHIVE = "ARCHIVE"
     TAPE = "TAPE"
+    VAULT_TV1 = "VAULT_TV1"
     PORTAL_CA_KEY = "PORTAL_CA_KEY"
+    PORTAL_LEAF_KEY = "PORTAL_LEAF_KEY"
+    PORTAL_LEAF_CERT = "PORTAL_LEAF_CERT"
 
 
 RESTORED_ITEMS: Final[tuple[RestoreItem, ...]] = (
     RestoreItem.DAILY_SNAPSHOT,
-    RestoreItem.VAULT_TV1,
-    RestoreItem.PORTAL_LEAF_KEY,
     RestoreItem.ARCHIVE_MANIFESTS,
 )
-REQUIRED_ITEMS: Final[tuple[RestoreItem, ...]] = (
-    RestoreItem.DAILY_SNAPSHOT,
-    RestoreItem.VAULT_TV1,
-    RestoreItem.PORTAL_LEAF_KEY,
-)
+REQUIRED_ITEMS: Final[tuple[RestoreItem, ...]] = (RestoreItem.DAILY_SNAPSHOT,)
 NEVER_RESTORED: Final[tuple[NeverRestored, ...]] = (
     NeverRestored.BRAIN_LOGINS,
     NeverRestored.ARCHIVE,
     NeverRestored.TAPE,
+    NeverRestored.VAULT_TV1,
     NeverRestored.PORTAL_CA_KEY,
+    NeverRestored.PORTAL_LEAF_KEY,
+    NeverRestored.PORTAL_LEAF_CERT,
 )
 
-_EXACT_PATHS: Final = MappingProxyType(
-    {
-        "vault/vault.tv1": RestoreItem.VAULT_TV1,
-        "portal/leaf.key": RestoreItem.PORTAL_LEAF_KEY,
-    }
-)
 _NEVER_PREFIXES: Final = MappingProxyType(
     {
         "brain": NeverRestored.BRAIN_LOGINS,
@@ -108,11 +126,23 @@ _NEVER_PREFIXES: Final = MappingProxyType(
         "tape": NeverRestored.TAPE,
     }
 )
-_NEVER_EXACT: Final = MappingProxyType({"portal/ca.key": NeverRestored.PORTAL_CA_KEY})
+_NEVER_EXACT: Final = MappingProxyType(
+    {
+        "vault/vault.tv1": NeverRestored.VAULT_TV1,
+        "portal/ca.key": NeverRestored.PORTAL_CA_KEY,
+        "portal/leaf.key": NeverRestored.PORTAL_LEAF_KEY,
+        "portal/leaf.crt": NeverRestored.PORTAL_LEAF_CERT,
+    }
+)
 
 
 class RestoreStep(StrEnum):
-    """The confirmed restore steps: files only while core is stopped, entries after RECONCILE."""
+    """The confirmed restore steps: files only while core is stopped, entries after RECONCILE.
+
+    RESUME_ENTRIES_ALLOWED applies only after a MATCH reconcile. A reconciliation mismatch is a
+    HUMAN-only stop (P17 AMENDMENT 1 :1914): entries stay stopped until he acts. The steps are
+    DATA: they open no entry and grant no authority.
+    """
 
     STOP_ENTRIES = "STOP_ENTRIES"
     STOP_CORE = "STOP_CORE"
@@ -145,6 +175,7 @@ class RestoreRefusalCode(StrEnum):
     CREATED_RANGE = "CREATED_RANGE"
     UNVERIFIED_BACKUP = "UNVERIFIED_BACKUP"
     INCOMPLETE_BACKUP = "INCOMPLETE_BACKUP"
+    DAILY_SNAPSHOT_COUNT = "DAILY_SNAPSHOT_COUNT"
     PLAN_INCONSISTENT = "PLAN_INCONSISTENT"
     STALE_PLAN = "STALE_PLAN"
     WRONG_PHRASE = "WRONG_PHRASE"
@@ -169,6 +200,13 @@ def _hex64(value: object, what: str) -> str:
     if len(text) != SHA256_HEX_LENGTH or any(char not in _HEX for char in text):
         raise RestoreRefusalError(RestoreRefusalCode.HASH_GRAMMAR)
     return text
+
+
+def _release_ok(text: str) -> bool:
+    """``major.minor.patch`` without leading zeros, each part 0..65535 (the u16 header fields)."""
+    if _VERSION.fullmatch(text) is None:
+        return False
+    return all(int(part) <= RELEASE_PART_MAX for part in text.split("."))
 
 
 def _segments_ok(path: str) -> bool:
@@ -196,8 +234,6 @@ def classify_path(path: object) -> RestoreItem:
         return RestoreItem.ARCHIVE_MANIFESTS
     if text in _NEVER_EXACT or parts[0] in _NEVER_PREFIXES:
         raise RestoreRefusalError(RestoreRefusalCode.PATH_NEVER_RESTORED)
-    if text in _EXACT_PATHS:
-        return _EXACT_PATHS[text]
     if len(parts) == DAILY_SNAPSHOT_DEPTH and tuple(parts[: len(_DAILY_PREFIX)]) == _DAILY_PREFIX:
         return RestoreItem.DAILY_SNAPSHOT
     raise RestoreRefusalError(RestoreRefusalCode.PATH_OUTSIDE_SET)
@@ -251,7 +287,7 @@ class Manifest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class VerifiedBackup:
-    """The verification summary of one backup, delivered as plain DATA."""
+    """The verification summary of one ``.tbk1`` backup, delivered as plain DATA."""
 
     backup_id: str
     key_id: str
@@ -264,7 +300,7 @@ class VerifiedBackup:
         for name in _ID_FIELDS:
             if _ID.fullmatch(_native_str(getattr(self, name), name)) is None:
                 raise RestoreRefusalError(RestoreRefusalCode.IDENTIFIER_GRAMMAR)
-        if _VERSION.fullmatch(_native_str(self.release, "release")) is None:
+        if not _release_ok(_native_str(self.release, "release")):
             raise RestoreRefusalError(RestoreRefusalCode.VERSION_GRAMMAR)
         if type(self.created_utc_ms) is not int:
             raise TypeError("created_utc_ms must be a native int")
@@ -342,16 +378,22 @@ class RestorePlan:
 
 
 def plan_restore(backup: VerifiedBackup, current: Manifest) -> RestorePlan:
-    """Diff a fully verified backup against the current installation; refuse anything else."""
+    """Diff a fully verified backup against the current installation; refuse anything else.
+
+    The backup must hold exactly one daily snapshot; the archive manifests are optional.
+    """
     if type(backup) is not VerifiedBackup:
         raise TypeError("backup must be a VerifiedBackup")
     if type(current) is not Manifest:
         raise TypeError("current must be a Manifest")
     if backup.all_chunks_verified is not True:
         raise RestoreRefusalError(RestoreRefusalCode.UNVERIFIED_BACKUP)
-    present_items = {entry.item for entry in backup.manifest.entries}
+    items = [entry.item for entry in backup.manifest.entries]
+    present_items = set(items)
     if any(item not in present_items for item in REQUIRED_ITEMS):
         raise RestoreRefusalError(RestoreRefusalCode.INCOMPLETE_BACKUP)
+    if items.count(RestoreItem.DAILY_SNAPSHOT) != DAILY_SNAPSHOTS_PER_BACKUP:
+        raise RestoreRefusalError(RestoreRefusalCode.DAILY_SNAPSHOT_COUNT)
     restored = {entry.path: entry for entry in backup.manifest.entries}
     present = {entry.path: entry for entry in current.entries}
     added = tuple(sorted(path for path in restored if path not in present))
@@ -374,7 +416,12 @@ def plan_restore(backup: VerifiedBackup, current: Manifest) -> RestorePlan:
 
 @dataclass(frozen=True, slots=True)
 class RestoreSequence:
-    """The confirmed, ordered restore steps: entries resume only after RECONCILE."""
+    """The confirmed, ordered restore steps: entries resume only after RECONCILE.
+
+    Its last step, RESUME_ENTRIES_ALLOWED, holds only once RECONCILE ends in a MATCH; a mismatch
+    is a HUMAN-only stop and entries stay stopped. The sequence is DATA: it opens no entry and
+    grants no authority.
+    """
 
     backup_id: str
     digest: str

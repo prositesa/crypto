@@ -4,8 +4,11 @@ Every value is SYNTHETIC: the cycles, answers and labels of ``test_scores`` (thr
 hours apart, Claude with a model change in the third, Codex in all three), the SCORE,
 WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records the real ``score_books`` kernel produces at two
 exchange times, the sample CANDIDATE and DECISION of cycle 0 (``record_builders``) and two
-provider-book transitions. Each named control runs the view on a concrete journal and is shown
-RED on one in-memory mutant of ``readviews.py`` (lesson 81); an identity mutant stays GREEN.
+provider-book transitions; the cycle-end journal adds a COMPLETE CYCLE_FINISHED of cycle 0 built
+as the cycle engine journals it (its start's entry hash, each brain's recorded call, every
+PREDICTION of the cycle) and a CYCLE_ABORTED of cycle 1. Each named control runs the view on a
+concrete journal and is shown RED on one in-memory mutant of ``readviews.py`` (lesson 81); an
+identity mutant stays GREEN.
 """
 
 from __future__ import annotations
@@ -35,13 +38,20 @@ from tests.unit.brain.test_scores import (
 )
 from trader.agent.brain import readviews, scores
 from trader_domain.brain_adminwire import READ_VERBS
-from trader_domain.brain_ids import cycle_id_of, prediction_id_of
+from trader_domain.brain_ids import MAX_INT64, cycle_id_of, prediction_id_of
 from trader_domain.brain_records import (
+    AbortReason,
+    AiCallRecord,
     CalibrationSnapshotRecord,
     CandidateRecord,
     CycleAbortedRecord,
+    CycleFinishedRecord,
+    CycleFinishState,
+    CycleRequestFinish,
+    CycleRequestState,
     CycleSkippedRecord,
     CycleStartedRecord,
+    CycleStartedRecordV2,
     DecisionRecord,
     PredictionRecord,
     ProviderBookState,
@@ -213,35 +223,34 @@ def check_the_log_is_ordered_by_content(module: ModuleType) -> None:
     assert [row.kind for row in forward.rows[:2]] == [RecordKind.PREDICTION] * 2
 
 
-def symbol_of(record: Any) -> str:
-    return str(record.outcome.symbol if type(record) is DecisionRecord else record.symbol)
-
-
 def assert_inputs_shown_first(module: ModuleType, given: World, as_of_ms: int) -> None:
     """No row of the log is visible before the answers it stands on: a PREDICTION from its
-    receipt, a CANDIDATE or DECISION from the receipt of every PREDICTION of its (cycle, symbol)
-    in the whole journal, and a status count is the count of the visible log rows."""
+    receipt, a CANDIDATE from the receipt of every PREDICTION of its (cycle, symbol) in the whole
+    journal, a DECISION never (its discussion answers carry no exchange time), and a status count
+    is the count of the visible log rows."""
     view = module.log_view(given.entries, as_of_ms=as_of_ms)
     answers = [row for row in given.records if type(row) is PredictionRecord]
     for row in view.rows:
         record = row.record
+        assert type(record) is not DecisionRecord, as_of_ms
+        assert row.kind is not RecordKind.DECISION, as_of_ms
         if type(record) is PredictionRecord:
             assert record.receipt_exch_ms <= as_of_ms
             continue
         inputs = [
             answer.receipt_exch_ms
             for answer in answers
-            if (answer.cycle_id, answer.symbol) == (record.cycle_id, symbol_of(record))
+            if (answer.cycle_id, answer.symbol) == (record.cycle_id, record.symbol)
         ]
         assert inputs
         assert max(inputs) <= as_of_ms
     status = module.status_view(given.entries, as_of_ms=as_of_ms)
     kinds = [row.kind for row in view.rows]
-    assert (status.predictions, status.candidates, status.decisions) == (
+    assert (status.predictions, status.candidates) == (
         kinds.count(RecordKind.PREDICTION),
         kinds.count(RecordKind.CANDIDATE),
-        kinds.count(RecordKind.DECISION),
     )
+    assert len(kinds) == status.predictions + status.candidates
 
 
 def cycle_zero_received(given: World) -> int:
@@ -261,12 +270,10 @@ def check_nothing_derived_is_visible_before_its_inputs(module: ModuleType) -> No
     assert received > boundary(0)
     for as_of in (boundary(0), received - 1):
         assert module.log_view(given.entries, as_of_ms=as_of).rows == ()
+    assert any(type(row) is DecisionRecord for row in given.records)
     view = module.log_view(given.entries, as_of_ms=received)
-    assert [row.kind for row in view.rows] == [RecordKind.PREDICTION] * 4 + [
-        RecordKind.CANDIDATE,
-        RecordKind.DECISION,
-    ]
-    for as_of in (boundary(0), received - 1, received, AS_OF_A, AS_OF_B):
+    assert [row.kind for row in view.rows] == [RecordKind.PREDICTION] * 4 + [RecordKind.CANDIDATE]
+    for as_of in (boundary(0), received - 1, received, AS_OF_A, AS_OF_B, MAX_INT64):
         assert_inputs_shown_first(module, given, as_of)
 
 
@@ -300,7 +307,7 @@ def check_the_last_answer_bounds_what_is_derived(module: ModuleType) -> None:
     kinds = [row.kind for row in module.log_view(given.entries, as_of_ms=received).rows]
     assert kinds == [RecordKind.PREDICTION] * 4
     later = [row.kind for row in module.log_view(given.entries, as_of_ms=received + 1_000).rows]
-    assert later == [RecordKind.PREDICTION] * 5 + [RecordKind.CANDIDATE, RecordKind.DECISION]
+    assert later == [RecordKind.PREDICTION] * 5 + [RecordKind.CANDIDATE]
     for as_of in (received, received + 999, received + 1_000):
         assert_inputs_shown_first(module, given, as_of)
 
@@ -309,7 +316,7 @@ def check_a_derived_record_without_answers_is_hidden(module: ModuleType) -> None
     given = golden().journal.without(PredictionRecord)
     assert module.log_view(given.entries, as_of_ms=AS_OF_B).rows == ()
     status = module.status_view(given.entries, as_of_ms=AS_OF_B)
-    assert (status.candidates, status.decisions) == (0, 0)
+    assert (status.predictions, status.candidates) == (0, 0)
 
 
 def skip(index: int, symbol: str | None, reasons: tuple[str, ...]) -> CycleSkippedRecord:
@@ -358,6 +365,165 @@ def check_an_end_without_its_cycle_is_refused(module: ModuleType) -> None:
     entries = World((sample_records()[RecordKind.CYCLE_ABORTED],), {}).entries
     run = lambda: module.status_view(entries, as_of_ms=AS_OF_B)  # noqa: E731
     assert refusal(module, run) == "READ_CYCLE_END_UNKNOWN"
+
+
+def cycle_received(given: World, index: int) -> int:
+    """The largest receipt of every answer of cycle ``index`` (all symbols)."""
+    cycle = cycle_id_of(boundary(index))
+    return max(
+        row.receipt_exch_ms
+        for row in given.records
+        if isinstance(row, PredictionRecord) and row.cycle_id == cycle
+    )
+
+
+def finished(given: World, index: int, *, extra: tuple[str, ...] = ()) -> CycleFinishedRecord:
+    """The COMPLETE finish of cycle ``index`` as the cycle engine journals it (``cycle.py``): its
+    start's entry hash, each brain's recorded call, every PREDICTION of the cycle and ``extra``."""
+    cycle = cycle_id_of(boundary(index))
+    start_hash, pack_sha = "", ""
+    requests: list[CycleRequestFinish] = []
+    for entry in given.entries:
+        record = entry.record
+        if isinstance(record, CycleStartedRecord) and record.cycle_id == cycle:
+            start_hash, pack_sha = entry.record_hash, record.pack_sha256
+        elif isinstance(record, AiCallRecord) and record.cycle_id == cycle:
+            requests.append(
+                CycleRequestFinish(
+                    provider_id=record.result.provider_id,
+                    request_id=record.request_id,
+                    attempt=record.attempt,
+                    state=CycleRequestState.RESULT_RECORDED,
+                    result_record_hash=entry.record_hash,
+                    reason_code=None,
+                )
+            )
+    named = {
+        row.prediction_id
+        for row in given.records
+        if isinstance(row, PredictionRecord) and row.cycle_id == cycle
+    }
+    return CycleFinishedRecord(
+        at_utc_ns=(cycle_received(given, index) + 1) * NS_PER_MS,
+        cycle_id=cycle,
+        started_record_hash=start_hash,
+        pack_sha256=pack_sha,
+        state=CycleFinishState.COMPLETE,
+        requests=tuple(sorted(requests, key=lambda row: row.request_id)),
+        prediction_ids=tuple(sorted({*named, *extra})),
+    )
+
+
+@cache
+def ending() -> World:
+    """Cycle 0 finishes after its answers, cycle 1 is aborted (CRASH) after its answers, cycle 2
+    stays open."""
+    base = golden().journal
+    aborted = CycleAbortedRecord(
+        at_utc_ns=(cycle_received(base, 1) + 1) * NS_PER_MS,
+        cycle_id=cycle_id_of(boundary(1)),
+        reason=AbortReason.CRASH,
+    )
+    return base.plus(finished(base, 0), aborted)
+
+
+def moments(given: World) -> list[int]:
+    """Every boundary and receipt of ``given`` and the ms before it, and the ends of time."""
+    times = {0, AS_OF_A, AS_OF_B, MAX_INT64}
+    for row in given.records:
+        if isinstance(row, (CycleStartedRecord, CycleSkippedRecord)):
+            times.add(row.boundary_exch_ms)
+        elif isinstance(row, PredictionRecord):
+            times.add(row.receipt_exch_ms)
+    return sorted({at - step for at in times for step in (0, 1) if at - step >= 0})
+
+
+def check_cycle_ends_never_outnumber_started_cycles(module: ModuleType) -> None:
+    """At every as_of of the fixture journals with cycle ends (the golden one with the sample
+    abort of cycle 0 twice, the skipping one, the ending one) no cycle ends before it started."""
+    aborted = sample_records()[RecordKind.CYCLE_ABORTED]
+    for given in (golden().journal.plus(aborted, aborted), skipping(), ending()):
+        entries = given.entries
+        for as_of in moments(given):
+            status = module.status_view(entries, as_of_ms=as_of)
+            ended = status.cycles_finished + status.cycles_aborted
+            assert ended <= status.cycles_started, as_of
+
+
+def check_a_cycle_end_counts_once_its_answers_are_in(module: ModuleType) -> None:
+    given = ending()
+    entries = given.entries
+
+    def ends(as_of: int) -> tuple[int, int, int]:
+        status = module.status_view(entries, as_of_ms=as_of)
+        return (status.cycles_started, status.cycles_finished, status.cycles_aborted)
+
+    zero, one = cycle_received(given, 0), cycle_received(given, 1)
+    assert boundary(0) < zero < boundary(1) < one < boundary(2)
+    assert [ends(at) for at in (boundary(0), zero - 1, zero)] == [(1, 0, 0), (1, 0, 0), (1, 1, 0)]
+    assert [ends(at) for at in (boundary(1), one - 1, one)] == [(2, 1, 0), (2, 1, 0), (2, 1, 1)]
+    assert ends(MAX_INT64) == (3, 1, 1)
+
+
+def check_a_finish_naming_an_unknown_answer_is_refused(module: ModuleType) -> None:
+    base = golden().journal
+    named = base.plus(finished(base, 0)).entries
+    assert module.status_view(named, as_of_ms=AS_OF_B).cycles_finished == 1
+    zero = cycle_id_of(boundary(0))
+    foreign = next(
+        row.prediction_id
+        for row in base.records
+        if isinstance(row, PredictionRecord) and row.cycle_id == zero
+    )
+    of_another_cycle = base.plus(finished(base, 1, extra=(foreign,))).entries
+    absent = base.without(PredictionRecord).plus(finished(base, 0)).entries
+    for entries in (of_another_cycle, absent):
+        run = lambda entries=entries: module.status_view(entries, as_of_ms=AS_OF_B)  # noqa: E731
+        assert refusal(module, run) == "READ_PREDICTION_UNKNOWN"
+
+
+def again(record: JournalRecord, delay_ns: int) -> JournalRecord:
+    """``record`` written again ``delay_ns`` later in host time: the same content."""
+    return record.model_copy(update={"at_utc_ns": record.at_utc_ns + delay_ns})
+
+
+def check_a_repeat_written_later_is_the_same_record(module: ModuleType) -> None:
+    """A PREDICTION, a CANDIDATE and a CYCLE_SKIPPED written again later (host time) are the same
+    records, whether the repeat is after or before the original in the journal, and the log shows
+    the earliest written copy."""
+    given = skipping()
+    kinds = (PredictionRecord, CandidateRecord, CycleSkippedRecord)
+    originals = [next(row for row in given.records if type(row) is kind) for kind in kinds]
+    repeats = [again(row, 1_000) for row in originals]
+    after, before = given.plus(*repeats), given.plus(*repeats, front=True)
+    for as_of in (boundary(1), AS_OF_B, MAX_INT64):
+        log = module.log_view(given.entries, as_of_ms=as_of)
+        status = module.status_view(given.entries, as_of_ms=as_of)
+        assert log.rows
+        assert status.symbols_skipped == 2
+        for repeated in (after, before):
+            assert module.log_view(repeated.entries, as_of_ms=as_of) == log
+            assert module.status_view(repeated.entries, as_of_ms=as_of) == status
+
+
+def check_two_starts_of_one_cycle_are_refused(module: ModuleType) -> None:
+    """A CYCLE_STARTED written again later is the same start; another start of the same cycle (a
+    different brain list, or a version 2 policy) refuses every view that joins cycles."""
+    base = golden().journal
+    start = next(row for row in base.records if isinstance(row, CycleStartedRecord))
+    rewritten = base.plus(again(start, 1_000)).entries
+    for view in (module.status_view, module.log_view):
+        assert view(rewritten, as_of_ms=AS_OF_B) == view(base.entries, as_of_ms=AS_OF_B)
+    fields = start.model_dump(mode="python")
+    fewer = CycleStartedRecord.model_validate({**fields, "providers": (A,)})
+    policy = CycleStartedRecordV2.model_validate(
+        {**fields, "v": 2, "horizons_s": (3_600,), "pool_min_ok": 1}
+    )
+    for other in (fewer, policy):
+        entries = base.plus(other).entries
+        for view in (module.status_view, module.log_view):
+            run = lambda view=view, entries=entries: view(entries, as_of_ms=AS_OF_B)  # noqa: E731
+            assert refusal(module, run) == "READ_CYCLE_AMBIGUOUS"
 
 
 def check_an_aggregate_weights_each_cell_by_its_scored_rows(module: ModuleType) -> None:
@@ -449,6 +615,12 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
         "inputs = journal.cycles.get(record.cycle_id)",
     ),
     (
+        "decision_hidden_without_exchange_time",
+        check_nothing_derived_is_visible_before_its_inputs,
+        "_TIMED_LOG_KINDS: Final = frozenset({RecordKind.PREDICTION, RecordKind.CANDIDATE})",
+        "_TIMED_LOG_KINDS: Final = frozenset(_LOG_RANK)",
+    ),
+    (
         "derived_after_last_answer",
         check_the_last_answer_bounds_what_is_derived,
         "answered[key] = max(answered.get(key, row.receipt_exch_ms), row.receipt_exch_ms)",
@@ -483,6 +655,60 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
         check_an_end_without_its_cycle_is_refused,
         'raise ReadViewRefusedError("READ_CYCLE_END_UNKNOWN")',
         "continue",
+    ),
+    (
+        "cycle_end_by_as_of",
+        check_cycle_ends_never_outnumber_started_cycles,
+        "if _end_inputs_ms(row, journal, cycle_ms) <= as_of_ms:",
+        "if _end_inputs_ms(row, journal, cycle_ms) <= MAX_INT64:",
+    ),
+    (
+        "finish_after_its_answers",
+        check_a_cycle_end_counts_once_its_answers_are_in,
+        "inputs.append(named[1])",
+        "inputs.append(cycle_ms)",
+    ),
+    (
+        "abort_after_the_cycle_answers",
+        check_a_cycle_end_counts_once_its_answers_are_in,
+        "return max(cycle_ms, journal.cycle_answered.get(row.cycle_id, cycle_ms))",
+        "return cycle_ms",
+    ),
+    (
+        "finish_answers_join",
+        check_a_finish_naming_an_unknown_answer_is_refused,
+        'raise ReadViewRefusedError("READ_PREDICTION_UNKNOWN")',
+        "continue",
+    ),
+    (
+        "log_repeat_by_content",
+        check_a_repeat_written_later_is_the_same_record,
+        "content = _content_sha256(record)",
+        "content = canonical_sha256(record.body())",
+    ),
+    (
+        "skip_repeat_by_content",
+        check_a_repeat_written_later_is_the_same_record,
+        "digest = _content_sha256(row)",
+        "digest = canonical_sha256(row.body())",
+    ),
+    (
+        "repeat_shows_earliest_write",
+        check_a_repeat_written_later_is_the_same_record,
+        "if shown is None or record.at_utc_ns < shown.record.at_utc_ns:",
+        "if True:",
+    ),
+    (
+        "conflicting_starts_refused",
+        check_two_starts_of_one_cycle_are_refused,
+        "started.setdefault(row.cycle_id, content) != content",
+        "False",
+    ),
+    (
+        "start_repeat_by_content",
+        check_two_starts_of_one_cycle_are_refused,
+        "content = _content_sha256(row)",
+        "content = canonical_sha256(row.body())",
     ),
     (
         "aggregate_weighted",
@@ -552,7 +778,9 @@ def test_the_status_counts_on_the_golden_journal() -> None:
     assert view.latest_cycle_ms == boundary(2)
     predictions = sum(1 for e in entries if type(e.record) is PredictionRecord)
     assert view.predictions == predictions
-    assert (view.candidates, view.decisions) == (1, 1)
+    assert view.candidates == 1
+    assert sum(1 for e in entries if type(e.record) is DecisionRecord) == 1
+    assert not hasattr(view, "decisions")
     assert (view.score_as_of_ms, view.weights_as_of_ms, view.calibration_as_of_ms) == (
         AS_OF_B,
         AS_OF_B,
@@ -563,17 +791,23 @@ def test_the_status_counts_on_the_golden_journal() -> None:
     assert (early.score_as_of_ms, early.calibration_as_of_ms) == (AS_OF_A, AS_OF_A)
 
 
-def test_a_symbol_skip_is_not_a_skipped_cycle_and_an_abort_is_not_by_as_of() -> None:
+def test_a_symbol_skip_is_not_a_skipped_cycle_and_an_abort_counts_after_its_answers() -> None:
     """A per-symbol skip inside a started cycle counts as a skipped symbol at its boundary; an
-    abort carries no exchange time and counts from the whole journal (module docstring)."""
+    abort carries no exchange time and counts once its cycle's answers are in (module docstring).
+    The bound itself is the control ``cycle_end_by_as_of`` and ``abort_after_the_cycle_answers``."""
     aborted = sample_records()[RecordKind.CYCLE_ABORTED]
     given = golden().journal.plus(skip(1, "XAUUSDT", STALE), aborted, aborted)
+    received = cycle_received(given, 0)
     late = readviews.status_view(given.entries, as_of_ms=AS_OF_B)
     assert (late.cycles_skipped, late.symbols_skipped, late.cycles_aborted) == (0, 1, 1)
-    first = readviews.status_view(given.entries, as_of_ms=boundary(0))
-    assert (first.cycles_started, first.symbols_skipped, first.cycles_aborted) == (1, 0, 1)
     before = readviews.status_view(given.entries, as_of_ms=boundary(0) - 1)
-    assert (before.cycles_started, before.cycles_aborted) == (0, 1)
+    assert (before.cycles_started, before.cycles_aborted) == (0, 0)
+    first = readviews.status_view(given.entries, as_of_ms=boundary(0))
+    assert (first.cycles_started, first.symbols_skipped, first.cycles_aborted) == (1, 0, 0)
+    waiting = readviews.status_view(given.entries, as_of_ms=received - 1)
+    assert (waiting.cycles_started, waiting.cycles_aborted) == (1, 0)
+    answered = readviews.status_view(given.entries, as_of_ms=received)
+    assert (answered.cycles_started, answered.cycles_aborted) == (1, 1)
 
 
 def test_the_log_rows_are_the_structured_records() -> None:
@@ -582,10 +816,11 @@ def test_the_log_rows_are_the_structured_records() -> None:
     expected = {
         canonical_sha256(e.record.body())
         for e in entries
-        if type(e.record) in {PredictionRecord, CandidateRecord, DecisionRecord}
+        if type(e.record) in {PredictionRecord, CandidateRecord}
     }
     assert {row.record_sha256 for row in view.rows} == expected
     assert view.visible == len(expected)
+    assert RecordKind.DECISION not in {row.kind for row in view.rows}
     for row in view.rows:
         assert row.record_sha256 == canonical_sha256(row.record.body())
         assert row.kind is row.record.kind

@@ -30,6 +30,11 @@ closed ``StrEnum`` sets; a member is appended, never renamed or removed.
   the evaluated bar s from the closed bars up to s - 1): ``MarketContext`` (CTX_UP, CTX_DN, RANGE,
   NEITHER), ``ExtensionArm`` (the EXT components measured here: RSI, EMA_GAP) and ``MajorTrend``
   (MAJ_UP, MAJ_DN, MAJ_FLAT from the last completed higher-timeframe bar).
+* The open-interest conventions of OP7-C knowledge part 7 (B4-R04; zero-weight DATA):
+  ``OiScope`` (AGG, PERP_ONLY, fixed per underlying), ``OiBucketStamp`` (START, END: what an
+  openInterestHist stamp marks, declared by the caller), ``OiReadingState`` (OK, NO_TRADE,
+  INSUFFICIENT), ``OiChangeClass`` (RISING, FALLING, FLAT by the rank q) and ``OiExclusion``
+  (DELIVERY_DRAIN, NEW_LISTING, LIQ).
 * ``MissReason`` and ``MissGroup``: the FULL closed list of task OP14, pinned and append-only from
   this task on (law PLN-8), so every later task records with it. The OP14 table first, in its
   order; then NO_ROUTE (P10 AMENDMENT 2, multi-venue routing at FIRE) and GATE_REFUSED and
@@ -54,6 +59,9 @@ Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Decision taken here:
     OP7-C knowledge part 6: the NIS-C01 context enums appended (BATCH-3.md 7.0 B); BarState
     UNKNOWN now says that a bar beside a series bar at the same open time is refused, not voided
     (review r3b).
+    OP7-C knowledge part 7: the B4-R04 open-interest enums appended (BATCH-4.md B4-R04); BarState
+    UNKNOWN now says that a bar opening strictly between s - 1 and s voids a context reading
+    (review r4d, option (a)).
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -262,7 +270,9 @@ class BarState(StrEnum):
     """Void: the evaluated bar is absent, or it or a bar of its reference window is missing (a
     gap), forming, of another symbol or timeframe, or not a trade bar, where that bar takes the
     series' slot. A bar of another symbol or kind beside a series bar at the same open time is not
-    voided but refused (ValueError: open times must be strictly ascending; review r3b)."""
+    voided but refused (ValueError: open times must be strictly ascending; review r3b). A context
+    reading (``bar_context`` at s) is void too when any bar opens strictly between s - 1 and s, as
+    that bar voids ``bar_primitives`` at s (review r4d, option (a))."""
 
 
 class CandleColour(StrEnum):
@@ -358,6 +368,72 @@ class MajorTrend(StrEnum):
     """C[h] < EMA50[h] and EMA50 falling over 3 HTF bars (EMA50[h] < EMA50[h-3])."""
     MAJ_FLAT = "MAJ_FLAT"
     """Neither."""
+
+
+# ---------------------------------------------------------------------------------------------
+# Open-interest conventions (OP7-C knowledge part 7, B4-R04; zero-weight DATA)
+# ---------------------------------------------------------------------------------------------
+
+
+class OiScope(StrEnum):
+    """B4-R04: which contracts of one underlying an open-interest reading sums, fixed by the caller
+    per underlying before any test (there is no default)."""
+
+    AGG = "AGG"
+    """The perpetual plus its delivery contracts (the quarterlies), summed in base units (Murphy's
+    "total OI")."""
+    PERP_ONLY = "PERP_ONLY"
+    """The perpetual alone."""
+
+
+class OiBucketStamp(StrEnum):
+    """B4-R04: what the time stamp of an openInterestHist bucket marks, declared by the caller (no
+    default). Verifying Binance's stamp against live polls is OPEN: it needs the network or the
+    router."""
+
+    START = "START"
+    """The stamp is the bucket's start: the bucket ends one tape step (5 min) later."""
+    END = "END"
+    """The stamp is the bucket's end."""
+
+
+class OiReadingState(StrEnum):
+    """Whether an open-interest reading could be formed (B4-R04)."""
+
+    OK = "OK"
+    NO_TRADE = "NO_TRADE"
+    """A gap or a stale poll in the OI tape (B4-R04: NO_TRADE for every OI rule): no usable
+    perpetual bucket, a stale one, a missing component at t (never imputed), a gap at t - W or
+    inside the trend span, a zero OI at t - W, or no forceOrder bar at t (the LIQ exclusion cannot
+    be checked)."""
+    INSUFFICIENT = "INSUFFICIENT"
+    """Warm-up: the tape starts after t - W or after the first point of the trend span, or fewer
+    complete changes (or trailing forceOrder bars) than the stated minimum lie in the window."""
+
+
+class OiChangeClass(StrEnum):
+    """B4-R04: the class of the change dOI_W by its rank q in its trailing 90-day distribution."""
+
+    RISING = "RISING"
+    """q >= 0.7 (the card's search range 0.6 .. 0.8)."""
+    FALLING = "FALLING"
+    """q <= 0.3 (the card's search range 0.4 .. 0.2)."""
+    FLAT = "FLAT"
+    """Neither."""
+
+
+class OiExclusion(StrEnum):
+    """B4-R04 exclusions: a tagged reading is excluded from every OI rule by its consumer; a tag
+    never changes a measured value."""
+
+    DELIVERY_DRAIN = "DELIVERY_DRAIN"
+    """A contract of the reading is in its final 14 days before its delivery (drain, not
+    direction)."""
+    NEW_LISTING = "NEW_LISTING"
+    """A contract of the reading is in its first 14 days after its listing."""
+    LIQ = "LIQ"
+    """The bar's forceOrder notional exceeds q99 of its trailing distribution: the fall in OI was
+    forced."""
 
 
 # ---------------------------------------------------------------------------------------------

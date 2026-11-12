@@ -159,6 +159,7 @@ from types import MappingProxyType
 from typing import Final
 
 from trader_domain.candles import Candle, CandleKind, Timeframe
+from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
 from trader_domain.exchange_models import Side, to_decimal
 from trader_domain.regime_v1 import DONCHIAN_BARS
 from trader_domain.scan_vocab import (
@@ -173,10 +174,16 @@ from trader_domain.scan_vocab import (
     FeatureState,
     MajorTrend,
     MarketContext,
+    OiBucketStamp,
+    OiChangeClass,
+    OiExclusion,
+    OiReadingState,
+    OiScope,
     RangeClass,
     SurgeKind,
     ValueLabel,
 )
+from trader_domain.venues import require_binance_segment
 
 # ---------------------------------------------------------------------------------------------
 # Constants

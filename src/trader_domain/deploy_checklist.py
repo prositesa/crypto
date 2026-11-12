@@ -6,15 +6,28 @@ missing. Its best verdict is READY_FOR_HARDENING: V20 comes next, then the secti
 round and the user's own approval. LIVE is never opened, authorized or implied by this module,
 and a READY_FOR_HARDENING result is DATA, not permission.
 
-The seven items are the plan's GO LIVE deployment checklist (P17 PLAN, FN35), in plan order:
+The seven items are the plan's GO LIVE deployment checklist (P17 PLAN, FN35), in plan order,
+as the later P17 amendments change them:
 
-1. 0.3.x in both containers: the image version of the core (trader-vps) container and of the
-   brain container, each a strict ``major.minor.patch`` string (the grammar of
+1. 0.3.x in every container. The FN35 text says "both containers"; that two-container prose is
+   historical where superseded (P17 PLAN, ROOT/Kimi note). M§79 keeps the separate vps, brain,
+   sbox and workshop containers, so there is one image version fact per container: trader-vps,
+   trader-brain, trader-sbox (the same image with ROLE=sbox, si-design) and trader-workshop
+   (installed in the same router visit as the 0.3.0 image import, si-design visit 2 and Q1).
+   Each is a strict ``major.minor.patch`` string (the grammar of
    ``deploy/router/release_manifest.py`` ``image_version``, re-stated here because L0 never
-   imports deploy code); each must be on the 0.3 line. The plan asks for 0.3.x in both, so two
-   different 0.3 patch levels satisfy it and any other line in either container blocks.
+   imports deploy code) and every one must be on the 0.3 line. Different 0.3 patch levels
+   satisfy it; any other line in any container blocks, and one container on 0.3 is not enough.
 2. The router scripts installed AND the test e-mails received from the router AND from core.
-3. One off-router export downloaded AND one restore drill passed.
+   Since P17 AMENDMENT 3 (FN12) core holds no sender: its test e-mail travels through the
+   sbox.sock verb ``mail.send`` to the recipient of sbox's mail identity, and core never sets an
+   address (si-design mail identity and the core peer verbs). The core fact therefore means that
+   the test message core asked sbox to send was received.
+3. The off-router exports downloaded AND one restore drill passed. P17 AMENDMENT 3 (FN32; si-design
+   backup and C18) adds sbox's own sealed export beside the .tbk1 export, and the vault, with
+   every exchange key in it, now travels only in the sbox export, so both must be downloaded.
+   The plan keeps one restore drill fact. Whether that drill must also exercise
+   ``trader-safebox restore`` is not stated by the amended text and is not decided here.
 4. RS8 done or explicitly declined (Q2): ``wizard_model.PeerRecreationState``; PENDING never
    satisfies.
 5. RS7 taken.
@@ -27,7 +40,9 @@ and the D1-D6 deployment drills; the results are recorded"). The codes are close
 names D4-D6 only inside "D1-D6 deployment drills", so no meaning is attached to any drill code
 here. Every drill appears exactly once; NOT_RUN and FAILED both block.
 
-DR-9 (his explicit yes, his act) is not a member and is never recorded or requested here.
+DR-9 is replaced by DR-9-V (P17 AMENDMENT 2, FN29; MV29). DR-9-V is not a member and is never
+recorded or requested here. FN35 runs together with SI28 (P17 AMENDMENT 3); SI28's drills are
+SI28's own record, not members of this one.
 """
 
 from dataclasses import dataclass
@@ -38,7 +53,7 @@ from typing import Final
 from trader_domain.wizard_model import PeerRecreationState
 
 RELEASE_LINE: Final = (0, 3)
-"""The ``(major, minor)`` both containers must run: the plan's "0.3.x"."""
+"""The ``(major, minor)`` every container must run: the plan's "0.3.x"."""
 
 HASH_HEX_LENGTH: Final = 64
 _HEX: Final = frozenset("0123456789abcdef")
@@ -50,7 +65,7 @@ _VERSION_PART_MAX_DIGITS: Final = 5
 class ChecklistItem(StrEnum):
     """The seven GO LIVE deployment checklist items; fixed codes, no free text."""
 
-    RELEASE_0_3_IN_BOTH_CONTAINERS = "RELEASE_0_3_IN_BOTH_CONTAINERS"
+    RELEASE_0_3_IN_EVERY_CONTAINER = "RELEASE_0_3_IN_EVERY_CONTAINER"
     ROUTER_SCRIPTS_AND_TEST_EMAILS = "ROUTER_SCRIPTS_AND_TEST_EMAILS"
     OFF_ROUTER_EXPORT_AND_RESTORE_DRILL = "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"
     RS8_DONE_OR_DECLINED = "RS8_DONE_OR_DECLINED"
@@ -60,7 +75,7 @@ class ChecklistItem(StrEnum):
 
 
 CHECKLIST_ORDER: Final[tuple[ChecklistItem, ...]] = (
-    ChecklistItem.RELEASE_0_3_IN_BOTH_CONTAINERS,
+    ChecklistItem.RELEASE_0_3_IN_EVERY_CONTAINER,
     ChecklistItem.ROUTER_SCRIPTS_AND_TEST_EMAILS,
     ChecklistItem.OFF_ROUTER_EXPORT_AND_RESTORE_DRILL,
     ChecklistItem.RS8_DONE_OR_DECLINED,
@@ -167,12 +182,15 @@ def _release_hash(value: object, what: str) -> str:
 class DeployChecklistFacts:
     """The checklist facts; every one is a required keyword, so none is ever assumed."""
 
-    core_container_version: str
+    vps_container_version: str
     brain_container_version: str
+    sbox_container_version: str
+    workshop_container_version: str
     router_scripts_installed: bool
     router_test_email_received: bool
     core_test_email_received: bool
-    off_router_export_downloaded: bool
+    tbk1_export_downloaded: bool
+    sbox_export_downloaded: bool
     restore_drill_passed: bool
     peer_recreation: PeerRecreationState
     rs7_taken: bool
@@ -192,12 +210,18 @@ class DeployChecklistFacts:
             _release_hash(getattr(self, name), name)
 
 
-_VERSION_FIELDS: Final = ("core_container_version", "brain_container_version")
+_VERSION_FIELDS: Final = (
+    "vps_container_version",
+    "brain_container_version",
+    "sbox_container_version",
+    "workshop_container_version",
+)
 _BOOL_FIELDS: Final = (
     "router_scripts_installed",
     "router_test_email_received",
     "core_test_email_received",
-    "off_router_export_downloaded",
+    "tbk1_export_downloaded",
+    "sbox_export_downloaded",
     "restore_drill_passed",
     "rs7_taken",
     "ntp_synchronized",
@@ -278,10 +302,18 @@ def _on_release_line(text: str) -> bool:
     return _version(text, "version")[:2] == RELEASE_LINE
 
 
-def _release_in_both(facts: DeployChecklistFacts) -> bool:
-    return _on_release_line(facts.core_container_version) and _on_release_line(
-        facts.brain_container_version
+def _container_versions(facts: DeployChecklistFacts) -> tuple[str, ...]:
+    """One image version per container: trader-vps, trader-brain, trader-sbox, trader-workshop."""
+    return (
+        facts.vps_container_version,
+        facts.brain_container_version,
+        facts.sbox_container_version,
+        facts.workshop_container_version,
     )
+
+
+def _release_in_every_container(facts: DeployChecklistFacts) -> bool:
+    return all(_on_release_line(version) for version in _container_versions(facts))
 
 
 def _scripts_and_emails(facts: DeployChecklistFacts) -> bool:
@@ -292,8 +324,10 @@ def _scripts_and_emails(facts: DeployChecklistFacts) -> bool:
     )
 
 
-def _export_and_restore(facts: DeployChecklistFacts) -> bool:
-    return facts.off_router_export_downloaded and facts.restore_drill_passed
+def _exports_and_restore(facts: DeployChecklistFacts) -> bool:
+    return (
+        facts.tbk1_export_downloaded and facts.sbox_export_downloaded and facts.restore_drill_passed
+    )
 
 
 def _rs8(facts: DeployChecklistFacts) -> bool:
@@ -314,9 +348,9 @@ def _hash_approved(facts: DeployChecklistFacts) -> bool:
 
 _CHECKS: Final = MappingProxyType(
     {
-        ChecklistItem.RELEASE_0_3_IN_BOTH_CONTAINERS: _release_in_both,
+        ChecklistItem.RELEASE_0_3_IN_EVERY_CONTAINER: _release_in_every_container,
         ChecklistItem.ROUTER_SCRIPTS_AND_TEST_EMAILS: _scripts_and_emails,
-        ChecklistItem.OFF_ROUTER_EXPORT_AND_RESTORE_DRILL: _export_and_restore,
+        ChecklistItem.OFF_ROUTER_EXPORT_AND_RESTORE_DRILL: _exports_and_restore,
         ChecklistItem.RS8_DONE_OR_DECLINED: _rs8,
         ChecklistItem.RS7_TAKEN: _rs7,
         ChecklistItem.NTP_SYNCHRONIZED: _ntp,

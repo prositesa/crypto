@@ -24,6 +24,15 @@ from trader_domain.wizard_model import PeerRecreationState
 _SOURCE = PROJECT_ROOT / "src" / "trader_domain" / "deploy_checklist.py"
 _HASH_A = "a1" * 32
 _HASH_B = "b2" * 32
+_RELEASE_ITEM = "RELEASE_0_3_IN_EVERY_CONTAINER"
+_EXPORT_ITEM = "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"
+# trader-vps, trader-brain, trader-sbox and trader-workshop (M§79; P17 AMENDMENT 3)
+_CONTAINER_FIELDS = (
+    "vps_container_version",
+    "brain_container_version",
+    "sbox_container_version",
+    "workshop_container_version",
+)
 
 Control = Callable[[ModuleType], None]
 
@@ -36,12 +45,15 @@ class _Text(str):
 
 def _facts(m: ModuleType, **changes: Any) -> Any:
     values: dict[str, Any] = {
-        "core_container_version": "0.3.0",
+        "vps_container_version": "0.3.0",
         "brain_container_version": "0.3.0",
+        "sbox_container_version": "0.3.0",
+        "workshop_container_version": "0.3.0",
         "router_scripts_installed": True,
         "router_test_email_received": True,
         "core_test_email_received": True,
-        "off_router_export_downloaded": True,
+        "tbk1_export_downloaded": True,
+        "sbox_export_downloaded": True,
         "restore_drill_passed": True,
         "peer_recreation": PeerRecreationState.DONE,
         "rs7_taken": True,
@@ -97,18 +109,37 @@ def all_satisfied_is_ready_for_hardening(m: ModuleType) -> None:
     assert result.blocking_drills == ()
 
 
-def core_container_off_the_0_3_line_blocks(m: ModuleType) -> None:
+def _off_the_line_blocks(m: ModuleType, field: str) -> None:
     for version in ("0.2.9", "0.4.0", "1.3.0"):
-        assert _missing(m, core_container_version=version) == ("RELEASE_0_3_IN_BOTH_CONTAINERS",)
+        assert _missing(m, **{field: version}) == (_RELEASE_ITEM,)
+
+
+def vps_container_off_the_0_3_line_blocks(m: ModuleType) -> None:
+    _off_the_line_blocks(m, "vps_container_version")
 
 
 def brain_container_off_the_0_3_line_blocks(m: ModuleType) -> None:
-    for version in ("0.2.9", "0.4.0", "1.3.0"):
-        assert _missing(m, brain_container_version=version) == ("RELEASE_0_3_IN_BOTH_CONTAINERS",)
+    _off_the_line_blocks(m, "brain_container_version")
+
+
+def sbox_container_off_the_0_3_line_blocks(m: ModuleType) -> None:
+    _off_the_line_blocks(m, "sbox_container_version")
+
+
+def workshop_container_off_the_0_3_line_blocks(m: ModuleType) -> None:
+    _off_the_line_blocks(m, "workshop_container_version")
+
+
+def one_container_on_the_0_3_line_is_not_enough(m: ModuleType) -> None:
+    for kept in _CONTAINER_FIELDS:
+        others = {field: "0.2.9" for field in _CONTAINER_FIELDS if field != kept}
+        assert _missing(m, **others) == (_RELEASE_ITEM,)
+    assert _missing(m, **dict.fromkeys(_CONTAINER_FIELDS, "0.4.0")) == (_RELEASE_ITEM,)
 
 
 def any_0_3_patch_in_each_container_satisfies(m: ModuleType) -> None:
-    assert _missing(m, core_container_version="0.3.1", brain_container_version="0.3.12") == ()
+    patches = dict(zip(_CONTAINER_FIELDS, ("0.3.1", "0.3.12", "0.3.0", "0.3.7"), strict=True))
+    assert _missing(m, **patches) == ()
 
 
 def router_scripts_missing_blocks(m: ModuleType) -> None:
@@ -123,14 +154,19 @@ def core_test_email_missing_blocks(m: ModuleType) -> None:
     assert _missing(m, core_test_email_received=False) == ("ROUTER_SCRIPTS_AND_TEST_EMAILS",)
 
 
-def export_not_downloaded_blocks(m: ModuleType) -> None:
-    assert _missing(m, off_router_export_downloaded=False) == (
-        "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL",
+def tbk1_export_not_downloaded_blocks(m: ModuleType) -> None:
+    assert _missing(m, tbk1_export_downloaded=False) == (_EXPORT_ITEM,)
+
+
+def sbox_export_not_downloaded_blocks(m: ModuleType) -> None:
+    assert _missing(m, sbox_export_downloaded=False) == (_EXPORT_ITEM,)
+    assert _missing(m, tbk1_export_downloaded=False, sbox_export_downloaded=False) == (
+        _EXPORT_ITEM,
     )
 
 
 def restore_drill_not_passed_blocks(m: ModuleType) -> None:
-    assert _missing(m, restore_drill_passed=False) == ("OFF_ROUTER_EXPORT_AND_RESTORE_DRILL",)
+    assert _missing(m, restore_drill_passed=False) == (_EXPORT_ITEM,)
 
 
 def rs8_pending_blocks(m: ModuleType) -> None:
@@ -159,7 +195,7 @@ def hash_mismatch_blocks(m: ModuleType) -> None:
 def every_missing_item_is_reported_in_plan_order(m: ModuleType) -> None:
     missing = _missing(
         m,
-        core_container_version="0.2.0",
+        vps_container_version="0.2.0",
         router_scripts_installed=False,
         restore_drill_passed=False,
         peer_recreation=PeerRecreationState.PENDING,
@@ -168,7 +204,7 @@ def every_missing_item_is_reported_in_plan_order(m: ModuleType) -> None:
         approved_release_hash=_HASH_B,
     )
     assert missing == (
-        "RELEASE_0_3_IN_BOTH_CONTAINERS",
+        "RELEASE_0_3_IN_EVERY_CONTAINER",
         "ROUTER_SCRIPTS_AND_TEST_EMAILS",
         "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL",
         "RS8_DONE_OR_DECLINED",
@@ -205,44 +241,45 @@ def hash_must_be_a_native_str(m: ModuleType) -> None:
 
 def version_needs_exactly_three_parts(m: ModuleType) -> None:
     for bad in ("0.3", "0.3.0.1", "03", ""):
-        _refused(m, "VERSION_GRAMMAR", _facts, m, core_container_version=bad)
+        _refused(m, "VERSION_GRAMMAR", _facts, m, vps_container_version=bad)
 
 
 def version_part_is_never_empty(m: ModuleType) -> None:
     for bad in ("0.3.", ".3.0", "0..0"):
-        _refused(m, "VERSION_GRAMMAR", _facts, m, core_container_version=bad)
+        _refused(m, "VERSION_GRAMMAR", _facts, m, vps_container_version=bad)
 
 
 def version_part_is_at_most_five_digits(m: ModuleType) -> None:
-    _refused(m, "VERSION_GRAMMAR", _facts, m, core_container_version="0.3.123456")
-    assert _missing(m, core_container_version="0.3.12345") == ()
+    _refused(m, "VERSION_GRAMMAR", _facts, m, vps_container_version="0.3.123456")
+    assert _missing(m, vps_container_version="0.3.12345") == ()
 
 
 def version_part_is_ascii_digits_only(m: ModuleType) -> None:
     for bad in ("0.٣.0", "0.3.x", "0.3.0 ", "0.3.-1", "0.3.1rc1", "v0.3.0"):
-        _refused(m, "VERSION_GRAMMAR", _facts, m, core_container_version=bad)
+        _refused(m, "VERSION_GRAMMAR", _facts, m, vps_container_version=bad)
 
 
 def version_part_has_no_leading_zero(m: ModuleType) -> None:
     for bad in ("0.03.0", "00.3.0", "0.3.01"):
-        _refused(m, "VERSION_GRAMMAR", _facts, m, core_container_version=bad)
+        _refused(m, "VERSION_GRAMMAR", _facts, m, vps_container_version=bad)
 
 
-def brain_version_grammar_is_checked_too(m: ModuleType) -> None:
-    _refused(m, "VERSION_GRAMMAR", _facts, m, brain_container_version="0.3")
+def every_container_version_grammar_is_checked(m: ModuleType) -> None:
+    for field in _CONTAINER_FIELDS:
+        _refused(m, "VERSION_GRAMMAR", _facts, m, **{field: "0.3"})
 
 
 def version_must_be_a_native_str(m: ModuleType) -> None:
     for bad in (None, 3, 0.3, (0, 3, 0), b"0.3.0", _Text("0.3.0"), True):
-        _type_refused(_facts, m, core_container_version=bad)
-        _type_refused(_facts, m, brain_container_version=bad)
+        for field in _CONTAINER_FIELDS:
+            _type_refused(_facts, m, **{field: bad})
 
 
 def every_bool_fact_must_be_a_native_bool(m: ModuleType) -> None:
     names = [
         field.name for field in dataclasses.fields(m.DeployChecklistFacts) if field.type is bool
     ]
-    assert len(names) == 7
+    assert len(names) == 8
     for name in names:
         for bad in (1, 0, None, "True", 1.0):
             _type_refused(_facts, m, **{name: bad})
@@ -255,7 +292,8 @@ def peer_recreation_must_be_the_wizard_enum(m: ModuleType) -> None:
 
 def every_fact_is_a_required_keyword(m: ModuleType) -> None:
     fields = dataclasses.fields(m.DeployChecklistFacts)
-    assert len(fields) == 12
+    assert len(fields) == 15
+    assert [field.name for field in fields if field.type is str][:4] == list(_CONTAINER_FIELDS)
     for field in fields:
         assert field.default is dataclasses.MISSING
         assert field.default_factory is dataclasses.MISSING
@@ -422,13 +460,17 @@ def verdict_never_exceeds_ready_for_hardening(m: ModuleType) -> None:
 
 _CONTROLS: tuple[Control, ...] = (
     all_satisfied_is_ready_for_hardening,
-    core_container_off_the_0_3_line_blocks,
+    vps_container_off_the_0_3_line_blocks,
     brain_container_off_the_0_3_line_blocks,
+    sbox_container_off_the_0_3_line_blocks,
+    workshop_container_off_the_0_3_line_blocks,
+    one_container_on_the_0_3_line_is_not_enough,
     any_0_3_patch_in_each_container_satisfies,
     router_scripts_missing_blocks,
     router_test_email_missing_blocks,
     core_test_email_missing_blocks,
-    export_not_downloaded_blocks,
+    tbk1_export_not_downloaded_blocks,
+    sbox_export_not_downloaded_blocks,
     restore_drill_not_passed_blocks,
     rs8_pending_blocks,
     rs8_declined_is_accepted,
@@ -445,7 +487,7 @@ _CONTROLS: tuple[Control, ...] = (
     version_part_is_at_most_five_digits,
     version_part_is_ascii_digits_only,
     version_part_has_no_leading_zero,
-    brain_version_grammar_is_checked_too,
+    every_container_version_grammar_is_checked,
     version_must_be_a_native_str,
     every_bool_fact_must_be_a_native_bool,
     peer_recreation_must_be_the_wizard_enum,
@@ -483,16 +525,20 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
         "RELEASE_LINE: Final = (0, 2)",
         all_satisfied_is_ready_for_hardening,
     ),
-    (")[:2] == RELEASE_LINE", ")[:1] == RELEASE_LINE[:1]", core_container_off_the_0_3_line_blocks),
+    (")[:2] == RELEASE_LINE", ")[:1] == RELEASE_LINE[:1]", vps_container_off_the_0_3_line_blocks),
+    # each container's version is left out of the 0.3 line check (its grammar check stays)
+    ("        facts.vps_container_version,\n", "", vps_container_off_the_0_3_line_blocks),
+    ("        facts.brain_container_version,\n", "", brain_container_off_the_0_3_line_blocks),
+    ("        facts.sbox_container_version,\n", "", sbox_container_off_the_0_3_line_blocks),
     (
-        "return _on_release_line(facts.core_container_version) and",
-        "return True and",
-        core_container_off_the_0_3_line_blocks,
+        "        facts.workshop_container_version,\n",
+        "",
+        workshop_container_off_the_0_3_line_blocks,
     ),
     (
-        "(\n        facts.brain_container_version\n",
-        "(\n        facts.core_container_version\n",
-        brain_container_off_the_0_3_line_blocks,
+        "return all(_on_release_line(version)",
+        "return any(_on_release_line(version)",
+        one_container_on_the_0_3_line_is_not_enough,
     ),
     (")[:2] == RELEASE_LINE", ") == (*RELEASE_LINE, 0)", any_0_3_patch_in_each_container_satisfies),
     (
@@ -502,11 +548,8 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
     ),
     ("and facts.router_test_email_received\n", "and True\n", router_test_email_missing_blocks),
     ("and facts.core_test_email_received\n", "and True\n", core_test_email_missing_blocks),
-    (
-        "return facts.off_router_export_downloaded and",
-        "return True and",
-        export_not_downloaded_blocks,
-    ),
+    ("facts.tbk1_export_downloaded and", "True and", tbk1_export_not_downloaded_blocks),
+    ("and facts.sbox_export_downloaded and", "and True and", sbox_export_not_downloaded_blocks),
     ("and facts.restore_drill_passed\n", "and True\n", restore_drill_not_passed_blocks),
     ("is not PeerRecreationState.PENDING", "is not None", rs8_pending_blocks),
     ("is not PeerRecreationState.PENDING", "is PeerRecreationState.DONE", rs8_declined_is_accepted),
@@ -563,8 +606,10 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
     (
         "for name in _VERSION_FIELDS:",
         "for name in _VERSION_FIELDS[:1]:",
-        brain_version_grammar_is_checked_too,
+        every_container_version_grammar_is_checked,
     ),
+    ('    "sbox_container_version",\n', "", every_container_version_grammar_is_checked),
+    ('    "workshop_container_version",\n', "", every_container_version_grammar_is_checked),
     (_NATIVE_STR + "    parts =", _LOOSE_STR + "    parts =", version_must_be_a_native_str),
     (
         "if type(getattr(self, name)) is not bool:",
@@ -722,7 +767,8 @@ def test_an_unchanged_copy_passes_every_control(tmp_path: Path) -> None:
         ("router_scripts_installed", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
         ("router_test_email_received", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
         ("core_test_email_received", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
-        ("off_router_export_downloaded", "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"),
+        ("tbk1_export_downloaded", "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"),
+        ("sbox_export_downloaded", "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"),
         ("restore_drill_passed", "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"),
         ("rs7_taken", "RS7_TAKEN"),
         ("ntp_synchronized", "NTP_SYNCHRONIZED"),

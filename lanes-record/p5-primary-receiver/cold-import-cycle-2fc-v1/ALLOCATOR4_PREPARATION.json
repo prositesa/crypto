@@ -1,0 +1,77 @@
+{
+  "format": "original-source-allocator-causal-diagnostic-preparation.v1",
+  "utc": "2026-11-12T22:54:21.904466+00:00",
+  "status": "PREPARED_ONLY_RETURN_TO_ROOT_NO_RUNTIME_RELEASE",
+  "head": "2fc0bfe05a221327ea49d705657b144997c86464",
+  "tree": "133439c2820ae23068440040bba94636b7aa4d0f",
+  "metadata_count": 2583,
+  "public_count": 2582,
+  "original_source_receipts": [
+    "bdf192561f231fbc096ef8a0081b5f1bd9dbeffb0f885c02183c546231dfee53",
+    "85051298c0bfe257c08de303d7301cbb39ba0351dbe98898ba820162f81213cc"
+  ],
+  "failure_index_sha256": "28e84d28cd7f94bf072bfe2fda58195af4648226c8826f3c8c483182f1413936",
+  "selectors_sha256": "0fc62a766a968e82000c12390db57d85db3b8255d8a2279b844ceba6935414dd",
+  "selector_AST": [
+    {
+      "selector": "tests/unit/service/test_native_paper_financial_source.py::test_actual_unstarted_public_facts_cannot_become_financial_genesis",
+      "file_sha256": "b6fbfef980cc5f19e1e91a539e519f573b29b8b05bae3cfcf9baac6769f65a00",
+      "AST_SHA256": "5b618fa86e6f45d75a2731c0b521db104d8d13bc6a6d15a7a80577eb3349f649",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback",
+      "file_sha256": "b6fbfef980cc5f19e1e91a539e519f573b29b8b05bae3cfcf9baac6769f65a00",
+      "AST_SHA256": "ca63558675681f34bd0967394d667ad00cfaad12c38a46d0cae301e276ae75ca",
+      "literal_cases": 2,
+      "parameters": [
+        "method"
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+      "file_sha256": "f78e981cd025e8dd2d0e3a8b053437825df79150b331d4cc5d2743ef0067d6dd",
+      "AST_SHA256": "0d70ab2e47354664a28a0f25f20906b97d8b3945beaa4aabc4ec2d3bef087bc1",
+      "literal_cases": 1,
+      "parameters": []
+    }
+  ],
+  "cases": 4,
+  "execution": "ONE fresh original Linux Docker A interpreter; exact ordered three selectors yield baseline1, constructor2 in declared __init__/__new__ order, failed-node1. Root owns source freeze/receipt/defaultPG/release. No product edits or model success receipt.",
+  "command": [
+    "scripts/linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-PRIMARY-ALLOCATOR4-2FC-A",
+    "--",
+    "tests/unit/service/test_native_paper_financial_source.py::test_actual_unstarted_public_facts_cannot_become_financial_genesis",
+    "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback",
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+  ],
+  "predicates": [
+    "Reuse s9_completion current2fc defaultPG once GREEN and source held; do not run a duplicate PG.",
+    "Retain original845 source receipt and exact frozen2fc source before/after; Root Docker slot only, no native/RouterOS action.",
+    "Keep all source/test assertions, factory grants and Source allocation unchanged.",
+    "Baseline original unstarted Source must reach its expected genuine unavailable-facts refusal; original donor tests must refuse before donated callback.",
+    "Attribute contamination only if later original failed node reaches actual load/kind frame with the exact TypeError after earlier ordered controls. Earlier quality/clock failure means that attempt did not isolate allocation; preserve UNKNOWN and do not auto-retry."
+  ],
+  "primitive_observations": [
+    "Existing original bounded failure report: node ID, exception type/message, load frame and fingerprint. Do not dump Surface/class/owner values or inject fresh metadata callbacks. Preserve raw original log privately, render only bounded primitive lines."
+  ],
+  "mechanism": {
+    "primary_url": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Objects/typeobject.c",
+    "source_sha256": "fbfe5ac18847548ffd203a1b5e2d14f5464010c3cc6ecdc5adb790d4fd36ae8c",
+    "lines": [
+      "update_one_slot10663-10679 preserves current tp_new when inherited __new__ wrapper is restored",
+      "slot_tp_new9917-9929 forwards constructor args to inherited __new__",
+      "object_new6404-6410 rejects extra args if tp_new is no longer object_new"
+    ],
+    "evidence_level": "Source-supported explanation; actual local causal diagnostic UNRUN. Not an import-cycle fix."
+  },
+  "if_confirmed": "Isolate original hostile __new__ mutation in a genuine fresh child interpreter; keep factory guards/Source allocation unchanged. Candidate test repair requires Root release after actual attribution.",
+  "native_or_docker_runs": 0,
+  "source_changes": 0
+}

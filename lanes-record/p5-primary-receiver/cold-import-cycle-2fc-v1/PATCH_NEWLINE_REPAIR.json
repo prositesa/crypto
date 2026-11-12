@@ -1,0 +1,40 @@
+{
+  "format": "cold-cycle-patch-newline-repair.v1",
+  "utc": "2026-11-12T22:56:03.399567+00:00",
+  "status": "ACTUAL_APPLY_CHECK_PASS_NO_SOURCE_EFFECT",
+  "original_patch_sha256": "f754d8d29d6e4bddc2c1735dcbdc710def6999a8156605245edb0ef1bf308978",
+  "original_patch_crlf": 41,
+  "new_patch_sha256": "e6856574be58323763beaa047ea08ac5bb1b65f0a1ff761b264d60ee3b2cbb43",
+  "new_patch_crlf": 0,
+  "new_path": ".cache\\claude-85437152\\p5-primary-receiver\\cold-import-cycle-2fc-v1\\candidate-lf.patch",
+  "exact_inverse": "Old patch differs solely by CRLF text-write translation. New exact UTF8 bytes equal regenerated diff of original/candidate bytes; semantics unchanged.",
+  "source_files": {
+    "src/trader/sys/service/paper_plans.py": {
+      "original_sha256": "6d0fa6a48cfb632cb89fdd409f6324058dc631ac50990bf6b2ec6bcd259514f2",
+      "actual_target_sha256": "6d0fa6a48cfb632cb89fdd409f6324058dc631ac50990bf6b2ec6bcd259514f2",
+      "candidate_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+      "target_crlf": 0,
+      "target_lf": 1220
+    },
+    "tests/unit/service/test_native_paper_protection.py": {
+      "original_sha256": "f03a8b2164c260eea2cfa68d38e5c98f1880d111feaa5f03eb31ca7b6200c676",
+      "actual_target_sha256": "f03a8b2164c260eea2cfa68d38e5c98f1880d111feaa5f03eb31ca7b6200c676",
+      "candidate_sha256": "a4c9f9229fe874ece0f1a987ddce7c7de168801c1f40a1a3e672576879553188",
+      "target_crlf": 0,
+      "target_lf": 556
+    }
+  },
+  "argv": [
+    "git",
+    "-c",
+    "core.fsmonitor=false",
+    "apply",
+    "--check",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\cold-import-cycle-2fc-v1\\candidate-lf.patch"
+  ],
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "all_target_bytes_before_after_equal": true,
+  "lesson": "Write executable Git patches as explicit UTF8 bytes with LF, then git apply --check against exact target bytes before application. A style/AST pass does not validate patch transport."
+}

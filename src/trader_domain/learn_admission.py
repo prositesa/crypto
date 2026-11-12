@@ -6,37 +6,50 @@ doubled evidence of an ESTIMATE-carried LOOSEN), 5.7 (quarantine by vector hash)
 a deterministic function of caller-supplied typed facts and a caller-owned policy. No clock,
 entropy, I/O, storage, configuration default or trader import. A verdict is DATA; it applies,
 journals and authenticates nothing. Core binds the real history, journal order and sources.
+Until the verdict-identity binding lands, Core (ChangeGate) also binds the StudyVerdict and the
+``lab_pair_ref`` to the candidate they are offered for: nothing here proves that the study
+measured this candidate's change or that the Lab validated this pair.
 
 Rules (each one its own refusal, reported in the canonical order of ``AdmissionRefusal``):
 * step caps: one parameter per change, or one Lab-validated pair; each new value is a
   ``learn_gate.next_variants`` neighbour of its old value (one grid step, the learn_adapt 20%
-  relative cap, inside the declared bounds); a predicted frequency increase above the cap
-  (at most 50%) is refused;
+  relative cap, inside the declared bounds);
+* frequency: a predicted frequency increase above the cap (at most 50%) is refused, for each
+  member and for a pair as a whole: the pair carries one shared joint prediction, or the
+  product of its member ratios stays within the cap (two +50% members compose to +125%);
 * a per-symbol LOOSEN is refused; so is a LOOSEN inside a loss event (daily latch, P4 trip or
   book drawdown at or above the hold level) and a LOOSEN of a quarantined vector hash;
 * rollbacks: 14 days of scope cooldown after a rollback, and only evidence rows recorded after
   it count; 3 rollbacks or demotions of the lineage in 90 days retire the lineage;
-* scope cooldown max(7 days, 100 scope trades) after a LOOSEN; global caps of 3 LOOSEN
-  effects per UTC day, 1 per lineage per 7 days, 20% of active lineages per week and probation
-  scopes at most 30% of trailing-7-day trades; one LOOSEN in flight per scope, overlapping
-  scopes serialised;
+* scope cooldown max(7 days, 100 scope trades) after a LOOSEN in an overlapping scope, both
+  counted from the same latest overlapping LOOSEN effect; global caps of 3 LOOSEN effects per
+  UTC day, 1 per lineage per 7 days, 20% of active lineages per week (the literal PLAN rule:
+  the candidate's own lineage counts, so at 20% it blocks every LOOSEN below 5 active
+  lineages) and probation scopes at most 30% of trailing-7-day trades; one LOOSEN in flight
+  per scope, overlapping scopes serialised;
 * the LOOSEN evidence: a passed S1 study whose e-value reached 1/alpha_j, with enough paired
   EPISODES (the verdict's n_eff, never trades, LM07), twice the floor when ESTIMATE features
   carry it. The verdict is bound to the gate it claims: its min_obs must be the floor its own
   estimate share implies under ``gate``, its N_EFF_BELOW_FLOOR and NO_DISCOVERY refusals must
-  agree with its measured n_eff and e-value; an inconsistent verdict is refused as DATA error.
+  agree with its measured n_eff and e-value, and its n_eff never exceeds its own count n. It is
+  bound to the lineage e-LOND budget (LM08, the split alpha): alpha_j must be the budget's next
+  level, j its next test number, threshold its next threshold and log_threshold ln(1/alpha_j)
+  as ``learn_gate.evaluate_study`` writes it, so E >= 1/alpha_j is read against the split
+  level, never a level the verdict names itself. An inconsistent verdict is a DATA error.
 * the quarantine verdict is re-derived from its measured rollback count; a flag that disagrees
   with the count is refused as an inconsistent verdict, never trusted.
-TIGHTEN has no cooldown, cap, hold or evidence rule; only the step caps apply to it.
+TIGHTEN has no cooldown, cap, hold or evidence rule; the step caps and the frequency rule apply
+to it as to a LOOSEN.
 
 Fail closed: a fact the rule needs that is absent (None) refuses that rule and is listed in
 ``unknown``; it is never read as a pass. A direction that is not a clean TIGHTEN is a LOOSEN.
 """
 
 from collections.abc import Sequence
+from decimal import Decimal, localcontext
 from enum import StrEnum
 from fractions import Fraction
-from typing import TYPE_CHECKING, Annotated, Final, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import Field, StrictBool, StrictInt, model_validator
 
@@ -51,10 +64,14 @@ from trader_domain.learn_adapt import (
     classify_change,
 )
 from trader_domain.learn_gate import (
+    DAY_NS,
     ESTIMATE_FLOOR_MULTIPLE,
     ESTIMATE_MAJORITY,
+    Count,
     GatePolicy,
     GateRefusal,
+    OpenShare,
+    PositiveShare,
     StudyVerdict,
     next_variants,
 )
@@ -65,21 +82,17 @@ from trader_domain.learn_rollback import (
     QuarantineVerdict,
 )
 from trader_domain.learn_seq import ELondBudget
-from trader_domain.learn_stats import quantize
+from trader_domain.learn_stats import LEARN_CTX, quantize
 from trader_domain.learn_vocab import Direction
 from trader_domain.risk_records import Sha256Hex
 
-if TYPE_CHECKING:
-    from decimal import Decimal
-
-DAY_NS: Final = 86_400_000_000_000
 FREQUENCY_INCREASE_CAP: Final = Fraction(1, 2)
-"""learn_adapt refuses a predicted frequency above 3/2 of the old one; a policy only tightens."""
+"""Mirrors the learn_adapt.py:591 literal Fraction(3, 2): learn_adapt refuses a predicted
+frequency above 3/2 of the old one (learn_adapt is not editable here); a policy only tightens."""
 MAX_PAIR: Final = 2
 
-Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
-PositiveShare = Annotated[LearningRawDecimal, Field(gt=0, le=1)]
-OpenShare = Annotated[LearningRawDecimal, Field(gt=0, lt=1)]
+Tally = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
+"""A non-negative count of trades, lineages or setbacks (never a time)."""
 
 
 class AdmissionRefusal(StrEnum):
@@ -157,7 +170,8 @@ class AdmissionCandidate(LabModel):
     """One proposed change: one parameter, or a Lab-validated pair (``lab_pair_ref``).
 
     ``vector_hash`` is the content hash of the parameter vector after the change (the
-    quarantine key of PLAN 5.7)."""
+    quarantine key of PLAN 5.7). ``lab_pair_ref`` is an unauthenticated reference here: Core
+    (ChangeGate) binds it to the Lab record of this exact pair."""
 
     candidate_ref: Ref
     scope: AdmissionScope
@@ -193,21 +207,25 @@ class InFlightLoosen(LabModel):
 class AdmissionFacts(LabModel):
     """The caller-measured facts at ``now_ns``; None is an absent fact, never a pass.
 
-    ``scope_trades_since_loosen`` counts the candidate scope's trades since its last LOOSEN
-    effect; ``probation_trades_7d`` the trailing-7-day trades of the scopes in probation (a
-    scope in probation still has its LOOSEN in flight, so it is never the candidate's own);
-    ``scope_trades_7d`` the candidate scope's and ``total_trades_7d`` all trailing-7-day trades.
-    ``book_drawdown`` is the book drawdown from HWM_closed as a share."""
+    ``scope_trades_since_loosen`` counts the candidate scope's trades since the latest LOOSEN
+    effect in an OVERLAPPING scope, the same effect the cooldown's day check starts from;
+    ``scope_trades_since_ns`` is that effect's ``effect_ns`` (the anchor the count is bound to;
+    None when no overlapping LOOSEN exists). ``probation_trades_7d`` counts the trailing-7-day
+    trades of the scopes in probation (a scope in probation still has its LOOSEN in flight, so
+    it is never the candidate's own); ``scope_trades_7d`` the candidate scope's and
+    ``total_trades_7d`` all trailing-7-day trades. ``book_drawdown`` is the book drawdown from
+    HWM_closed as a share."""
 
     now_ns: Nanoseconds
     loosen_effects: tuple[LoosenEffect, ...]
     setbacks: tuple[Setback, ...]
     in_flight: tuple[InFlightLoosen, ...]
-    scope_trades_since_loosen: Nanoseconds | None
-    active_lineages: Nanoseconds | None
-    probation_trades_7d: Nanoseconds | None
-    scope_trades_7d: Nanoseconds | None
-    total_trades_7d: Nanoseconds | None
+    scope_trades_since_loosen: Tally | None
+    scope_trades_since_ns: Nanoseconds | None
+    active_lineages: Tally | None
+    probation_trades_7d: Tally | None
+    scope_trades_7d: Tally | None
+    total_trades_7d: Tally | None
     daily_latch: StrictBool | None
     p4_trip: StrictBool | None
     book_drawdown: Share | None
@@ -241,7 +259,7 @@ class AdmissionVerdict(LabModel):
     unknown: tuple[AdmissionRefusal, ...]
     """The refusals caused by an absent fact (a subset of ``refusals``)."""
     retire_lineage: StrictBool
-    setbacks_in_window: Nanoseconds
+    setbacks_in_window: Tally
     episodes: Annotated[LearningRecordDecimal, Field(ge=0)] | None
     """The paired episodes of the S1 study (its n_eff); None for a TIGHTEN or unknown."""
     episode_floor: Count | None
@@ -305,17 +323,31 @@ def _step_cap(
     return None if unknown else False
 
 
+def _joint_frequency(predictions: Sequence[tuple[Fraction, Fraction]], cap: Fraction) -> bool:
+    """A pair moves one trade frequency. Members that carry one shared joint (before, after)
+    prediction were judged by it member by member; otherwise the product of the member ratios
+    must stay within the cap (two +50% members compose to +125%)."""
+    if len(predictions) < MAX_PAIR or len(set(predictions)) == 1:
+        return False
+    product = Fraction(1)
+    for before, after in predictions:
+        product *= after / before
+    return product > cap
+
+
 def _frequency(
     candidate: AdmissionCandidate,
     specs: tuple[ParamSpec, ...],
     policy: AdmissionPolicy,
     direction: Direction,
 ) -> Outcome:
-    """A predicted frequency increase above min(1/2, policy) refuses. A LOOSEN or a frequency
-    proxy needs both predictions; a half prediction is never complete."""
+    """A predicted frequency increase above min(1/2, policy) refuses, for each member and for
+    a pair as a whole; it applies to a TIGHTEN too. A LOOSEN or a frequency proxy needs both
+    predictions; a half prediction is never complete."""
     cap = 1 + min(FREQUENCY_INCREASE_CAP, Fraction(policy.freq_increase_max))
     lookup = {spec.name: spec for spec in specs}
     unknown = False
+    predictions: list[tuple[Fraction, Fraction]] = []
     for change in candidate.changes:
         if not isinstance(change, ParamChange):
             continue
@@ -327,6 +359,9 @@ def _frequency(
             continue
         if Fraction(after) > Fraction(before) * cap:
             return True
+        predictions.append((Fraction(before), Fraction(after)))
+    if _joint_frequency(predictions, cap):
+        return True
     return None if unknown else False
 
 
@@ -378,6 +413,10 @@ def _setbacks_in_window(
     )
 
 
+def _retired(setbacks: int, policy: AdmissionPolicy) -> bool:
+    return setbacks >= policy.retire_setbacks
+
+
 def _last_rollback(facts: AdmissionFacts, scope: AdmissionScope) -> int | None:
     times = [x.at_ns for x in facts.setbacks if x.kind == "ROLLBACK" and x.scope.overlaps(scope)]
     return max(times) if times else None
@@ -390,14 +429,35 @@ def _rollback_cooldown(
     return rollback is not None and facts.now_ns < rollback + policy.after_rollback_days * DAY_NS
 
 
+def _evidence_before_rollback(evidence: StudyVerdict | None, rollback: int | None) -> Outcome:
+    """Re-promotion uses only rows recorded after the rollback: an evidence window that starts
+    at or before the rollback instant refuses."""
+    if evidence is None:
+        return None
+    return rollback is not None and evidence.window_start_ns <= rollback
+
+
+def _latest_overlapping_loosen(facts: AdmissionFacts, scope: AdmissionScope) -> int | None:
+    times = [x.effect_ns for x in facts.loosen_effects if x.scope.overlaps(scope)]
+    return max(times) if times else None
+
+
+def _unbound_trade_count(facts: AdmissionFacts, latest: int | None) -> bool:
+    """A supplied scope trade count is anchored at ``latest``, the effect the day check uses."""
+    return facts.scope_trades_since_loosen is not None and facts.scope_trades_since_ns != latest
+
+
 def _scope_cooldown(
     facts: AdmissionFacts, scope: AdmissionScope, policy: AdmissionPolicy
 ) -> Outcome:
-    """After a LOOSEN in an overlapping scope: wait max(N days, M scope trades), both."""
-    times = [x.effect_ns for x in facts.loosen_effects if x.scope.overlaps(scope)]
-    if not times:
+    """After a LOOSEN in an overlapping scope: wait max(N days, M scope trades), both counted
+    from the latest overlapping LOOSEN effect; a count from another effect is refused."""
+    latest = _latest_overlapping_loosen(facts, scope)
+    if _unbound_trade_count(facts, latest):
+        raise ValueError("the scope trade count is not anchored at the latest overlapping LOOSEN")
+    if latest is None:
         return False
-    if facts.now_ns < max(times) + policy.scope_cooldown_days * DAY_NS:
+    if facts.now_ns < latest + policy.scope_cooldown_days * DAY_NS:
         return True
     trades = facts.scope_trades_since_loosen
     return None if trades is None else trades < policy.scope_cooldown_trades
@@ -420,7 +480,11 @@ def _lineage_cap(facts: AdmissionFacts, scope: AdmissionScope, policy: Admission
 def _lineage_share(
     facts: AdmissionFacts, scope: AdmissionScope, policy: AdmissionPolicy
 ) -> Outcome:
-    """Distinct lineages changed in the trailing week, this one included, over the active."""
+    """Distinct lineages changed in the trailing week, this one included, over the active.
+
+    The literal PLAN rule: the candidate's own lineage always counts, so with the PLAN's 20%
+    it blocks every LOOSEN below 5 active lineages (1/4 > 20%). A reading such as at most
+    max(1, floor(20% x active)) lineages is an owner decision, not this kernel's."""
     active = facts.active_lineages
     if active is None or active == 0:
         return None
@@ -461,7 +525,7 @@ def _episode_floor(study: StudyVerdict, gate: GatePolicy) -> int:
 
 
 def _reached(study: StudyVerdict) -> bool:
-    """E >= 1/alpha_j, read from the measured log e-value and its own threshold."""
+    """E >= 1/alpha_j, read from the measured log e-value and its budget-bound threshold."""
     return quantize(study.log_e) >= quantize(study.log_threshold)
 
 
@@ -469,7 +533,50 @@ def _discovered(study: StudyVerdict) -> bool:
     return study.discovered and _reached(study)
 
 
-def _study(study: StudyVerdict | None, gate: GatePolicy, now_ns: int) -> StudyVerdict | None:
+def _own_budget(budget: ELondBudget, gate: GatePolicy) -> bool:
+    """The lineage budget spends the gate's own FDR alpha (as learn_gate.evaluate_study)."""
+    return budget.alpha == gate.fdr_alpha
+
+
+def _lineage_budget(budget: ELondBudget, gate: GatePolicy) -> ELondBudget:
+    if type(budget) is not ELondBudget:
+        raise TypeError("the e-LOND budget is a native learn_seq.ELondBudget")
+    if not _own_budget(budget, gate):
+        raise ValueError("the e-LOND budget must be the gate policy's own FDR budget")
+    return budget
+
+
+def _log_threshold(alpha_j: Decimal) -> Decimal:
+    """ln(1/alpha_j) in LEARN_CTX, quantized exactly as learn_gate.evaluate_study writes it."""
+    with localcontext(LEARN_CTX):
+        return quantize((1 / alpha_j).ln())
+
+
+def _tested_at_next_level(study: StudyVerdict, budget: ELondBudget) -> None:
+    """The verdict was tested at the lineage's next e-LOND level (PLAN 5.5, LM08): the budget
+    splits alpha (alpha_j = alpha x gamma_j x (D_(j-1) + 1)); the verdict never names its own
+    level, number, threshold or log threshold."""
+    level = budget.next_level
+    if level <= 0:
+        raise ValueError("the lineage e-LOND budget has no testable level left")
+    if study.alpha_j != level:
+        raise ValueError("the S1 verdict alpha_j is not the lineage's next e-LOND level")
+    if study.j != budget.tests + 1:
+        raise ValueError("the S1 verdict j is not the lineage's next e-LOND test number")
+    if study.threshold != budget.next_threshold:
+        raise ValueError("the S1 verdict threshold is not the lineage's next e-LOND threshold")
+    if study.log_threshold != _log_threshold(study.alpha_j):
+        raise ValueError("the S1 verdict log threshold is not ln(1/alpha_j)")
+
+
+def _n_eff_above_n(study: StudyVerdict) -> bool:
+    """The effective sample never exceeds its own count (Kish n over deff >= 1 and hac >= 1)."""
+    return study.n_eff is not None and study.n_eff > study.n
+
+
+def _study(
+    study: StudyVerdict | None, gate: GatePolicy, budget: ELondBudget, now_ns: int
+) -> StudyVerdict | None:
     if study is None:
         return None
     checked = StudyVerdict.model_validate(study)
@@ -477,6 +584,9 @@ def _study(study: StudyVerdict | None, gate: GatePolicy, now_ns: int) -> StudyVe
         raise ValueError("the S1 verdict was made under another gate policy")
     if checked.window_end_ns > now_ns:
         raise ValueError("the S1 verdict holds evidence after now")
+    _tested_at_next_level(checked, budget)
+    if _n_eff_above_n(checked):
+        raise ValueError("the S1 verdict n_eff exceeds its own paired count n")
     if checked.min_obs != _episode_floor(checked, gate):
         raise ValueError("the S1 verdict floor is inconsistent with its estimate share and gate")
     if _below_floor(checked.n_eff, checked.min_obs) is not (
@@ -509,11 +619,7 @@ def _loosen_rules(
         ),
         AdmissionRefusal.LINEAGE_RETIRED: retire,
         AdmissionRefusal.ROLLBACK_COOLDOWN: _rollback_cooldown(rollback, facts, policy),
-        AdmissionRefusal.EVIDENCE_BEFORE_ROLLBACK: (
-            None
-            if evidence is None
-            else rollback is not None and evidence.window_start_ns <= rollback
-        ),
+        AdmissionRefusal.EVIDENCE_BEFORE_ROLLBACK: _evidence_before_rollback(evidence, rollback),
         AdmissionRefusal.SCOPE_COOLDOWN: _scope_cooldown(facts, scope, policy),
         AdmissionRefusal.DAILY_CAP: _daily_cap(facts, policy),
         AdmissionRefusal.LINEAGE_CAP: _lineage_cap(facts, scope, policy),
@@ -530,7 +636,7 @@ def _loosen_rules(
     }
 
 
-def evaluate_admission(
+def evaluate_admission(  # noqa: PLR0913 - every fact, policy and verdict input is explicit
     candidate: AdmissionCandidate,
     facts: AdmissionFacts,
     *,
@@ -538,30 +644,34 @@ def evaluate_admission(
     gate: GatePolicy,
     specs: tuple[ParamSpec, ...],
     study: StudyVerdict | None,
+    budget: ELondBudget,
     quarantine: QuarantineVerdict | None,
 ) -> AdmissionVerdict:
     """Admission verdict of one candidate at ``facts.now_ns`` (PLAN 5.5).
 
     ``specs`` are the declared ParamSpecs (unique names) of the changed parameters, ``gate``
     the gate policy the step cap and the episode floor come from, ``study`` the candidate's S1
-    verdict (required for a LOOSEN) and ``quarantine`` the learn_rollback verdict of the
+    verdict (required for a LOOSEN), ``budget`` the lineage's e-LOND budget the study was
+    registered against (the same native learn_seq.ELondBudget ``number_variants`` numbers
+    from; it is only read, never advanced) and ``quarantine`` the learn_rollback verdict of the
     candidate's vector hash at now (required for a LOOSEN)."""
     checked = AdmissionCandidate.model_validate(candidate)
     known = AdmissionFacts.model_validate(facts)
     rules = AdmissionPolicy.model_validate(policy)
     gate_policy = GatePolicy.model_validate(gate)
+    lineage_budget = _lineage_budget(budget, gate_policy)
     spec_list = tuple(ParamSpec.model_validate(x) for x in specs)
     if len({x.name for x in spec_list}) != len(spec_list):
         raise ValueError("ParamSpec names are unique")
     direction = _direction(checked, spec_list)
     setbacks = _setbacks_in_window(known, checked.scope, rules)
-    retire = setbacks >= rules.retire_setbacks
+    retire = _retired(setbacks, rules)
     outcomes: dict[AdmissionRefusal, Outcome] = {
         AdmissionRefusal.STEP_NOT_ONE_PARAMETER: _not_one_parameter(checked),
         AdmissionRefusal.STEP_CAP: _step_cap(checked, spec_list, gate_policy),
         AdmissionRefusal.FREQUENCY_INCREASE: _frequency(checked, spec_list, rules, direction),
     }
-    evidence = _study(study, gate_policy, known.now_ns)
+    evidence = _study(study, gate_policy, lineage_budget, known.now_ns)
     if direction is Direction.LOOSEN:
         outcomes |= _loosen_rules(
             checked,

@@ -1020,5 +1020,35 @@
    "The test hunk can only be integrated on a base that already has the lane builder scripts/deploy/build_claude_bundle.py and verify_claude_bundle.py; on bare origin/main 715900d76, mypy is RED with 4 errors.",
    "Root still has to integrate the hunks and the HELD census hunks (Dockerfile, build_image_context ROUTER_FILES, container_checks maps, README count); these stay HELD under release (c)."
   ]
+ },
+ "rereview:p07:r4:p07-cli-install-image-r4b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+    "issue": "Finding 1 is fixed correctly, but the same class of gap remains one level up. I verified the fix by reading the source. helper._ancestor_refusal admits {0711, 0755} for every ancestor. Under `_PARENT_MODES = _ANCESTOR_MODES`, the 0711 bin-root case and the 0711 provider case in _native_exact_parent_mode both install (CLI_TREE_INSTALLED), so they are RED as claimed. 'Drop the final check at line 457' also bites the bin-root case. The remaining gap: the ancestor guard of brain_cli_install._directory (line 451 for '/', line 456 inside the loop for every later component) has no control that bites. The RECORD design claims 'every component root, 0711/0755 (INSTALL_PARENT)'. Mutant: delete both _check_directory(current, _ANCESTOR_MODES, ...) calls and keep only the final exact-0755 check. Every control stays GREEN under it:\n- native 0711 and 0775 bin root are refused by the final check;\n- symlinked and missing bin root are refused by the O_NOFOLLOW open;\n- the provider cases are refused by _provider;\n- the uid-1000 listing test (bin_root owned by uid 1000) is refused by the final uid clause, and the relative case by is_absolute.\nWith that mutant, a root-owned 0755 /data/bin under a group-writable or foreign-owned /data passes _directory. The install then creates the provider directory and staging, writes the whole artifact, and only afterwards refuses INSTALL_TREE_DIGEST at the policy's _root_parents and cleans up. list_installed returns REFUSED rows instead of LIST_PARENT. So the documented 'refuse before any effect' behaviour for an unprotected ancestor is untested. This is the same lesson 46/81 class as the round-3 finding on _PARENT_MODES.",
+    "fix": "Add one native case to _native_parent_refusals, measured with lstat before the call (lesson 75):\n- Make the fixture root, an ancestor of bin_root, 0775 root-owned (and/or chown it to 1101). Keep bin_root root 0755.\n- Require INSTALL_PARENT from install_tree with residue (), and LIST_PARENT from list_installed.\n- Require zero effects: bin_root still empty, bin_root st_mtime_ns unchanged.\n- Restore the fixture root to 0755.\nAdd its control name to the native report (23 to 24) and record the biting mutant in the RECORD INSTALL_PARENT/LIST_PARENT rows: 'delete the loop's _check_directory(current, _ANCESTOR_MODES)': the install reaches INSTALL_TREE_DIGEST after creating the provider directory and staging, and the listing returns rows.\nRecord the '/' check at line 451 as not safely exercisable natively. Optionally run the positive install once with the fixture root at 0711, which pins the admitted ancestor set to the policy's {0711, 0755} (mutant `_ANCESTOR_MODES = {0o755}` currently survives)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+    "issue": "test_listing_refuses_an_unprotected_bin_root[relative=True] does not isolate the absolute/normalized-path clause of _directory. For Path('data/bin'), parts[1:] is ('bin',), so _directory opens '/bin'. On the Debian 13 images (merged /usr), '/bin' is a symlink to usr/bin, so the O_NOFOLLOW open refuses LIST_PARENT even when the is_absolute()/normpath check is deleted. The row cannot fail under that clause's mutant.",
+    "fix": "Use a relative path whose parts[1:] name a real root-owned 0755 directory, for example Path('data/usr'). Then dropping the is_absolute check returns rows (the relative target lstat gives ABSENT) and the row turns RED. Name that mutant in the RECORD LIST_PARENT row."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+    "issue": "Lesson 75, native preconditions. _native_cli_install_main does not measure the ownership and mode of '/' and '/run' (the observed ancestors of the fixture) before its first effect. If an ancestor were not root-owned 0711/0755, every INSTALL_PARENT/LIST_PARENT refusal control (including the new 0711 ones, which run first) would pass for the wrong reason. Only the later positive install would turn the run RED, so this is not a false GREEN overall, but the refusal oracles rest on an unmeasured input. It follows the existing _native_policy_main convention.",
+    "fix": "At the start of the native main, before mkdtemp, lstat '/' and '/run' and the new fixture root. Require S_ISDIR, uid 0 and a mode in {0711, 0755}. Otherwise raise ROOT_NATIVE_INFRA."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch",
+    "issue": "No test in this hunk exercises the IMAGE by-path loader branch (_load_image, used when __package__ != 'deploy.router'). Every test imports the module as deploy.router.brain_cli_install. The RECORD's census follow-ups (Dockerfile COPY, ROUTER_FILES, container_checks maps, C8-C14) do not name a control for this loader or its 'unprotected IMAGE installer ancestor/sibling' refusals.",
+    "fix": "Either add a uid-1000 refusal control that runs `python -I deploy/router/brain_cli_install.py list` in a bounded session (run_bounded) and expects the unprotected-ancestor RuntimeError, or name the loader positive and negative explicitly in the RECORD census follow-ups for the container-check round."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82). Pre-gate on 5bbb6a940 against base 095e090c4: PREGATE GREEN (static), 3 changed files, 0 .py, affected set []. In my own scratch worktree of the current origin/main 2179661a5, which has moved past the RECORD's 715900d76, git apply --check and apply of both patches exit 0. The applied blobs are ee593f104a and 2208425e72, matching the RECORD. Every RECORD hash and line count is verified: patch sha256 a856a284 and 8cd3a22c, file sha256 5edf72ba and bc17dd62, 745 and 1171 lines. The consumed blobs on 2179661a5 are unchanged: policy 8b87bd69, helper 566f881c, account homes b1d23431, deciders.toml 9438e478. The lane builder and verifier are still absent on origin/main, so the dependency holds. A static count confirms 25 test functions and 71 cases. The scratch worktree has been removed."
  }
 }

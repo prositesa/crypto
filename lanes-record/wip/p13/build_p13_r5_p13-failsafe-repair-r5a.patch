@@ -1758,3 +1758,591 @@ index d4d02a746..2c24916dd 100644
 -- 
 2.56.0.windows.3
 
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/fill_calibration.py b/src/trader_domain/fill_calibration.py
+index bedbd043b..e6ae5fc29 100644
+--- a/src/trader_domain/fill_calibration.py
++++ b/src/trader_domain/fill_calibration.py
+@@ -15,7 +15,10 @@ Filled in: Phase 13 (AR-P-13), task BT19a: the kernel only. The shell (``FillCal
+     is never below the evidence bound (``decide_cost_change``). The same day (r4d round 4): the
+     step UNCALIBRATED -> CALIBRATED_LIVE is granted on the live rule alone, so a bucket with no
+     pre-live fills of its version (GO LIVE on day one, a version bumped after GO LIVE) still
+-    calibrates from its first real fills (P12 AMENDMENT 1).
++    calibrates from its first real fills (P12 AMENDMENT 1). Corrected again 2026-11-12 (r5a, the
++    r4d reviews): lowering evidence carries the ``cost_model_version`` it was formed under and
++    ``decide_cost_change`` refuses evidence of any other version (``VERSION_MISMATCH``) before it
++    compares the model values, because an equal value does not identify the model in force.
+ 
+ What is deliberately NOT here (recorded debt, never invented):
+ 
+@@ -29,6 +32,13 @@ What is deliberately NOT here (recorded debt, never invented):
+   an explicit validated ``CalibThresholds``. Registering the four keys is debt of the shell slice.
+ * A passed lowering decision here is necessary, never sufficient: the plan lowers a cost only
+   through L8. This kernel returns the refusal reasons L8 must respect.
++* After GO LIVE, which reference the ``lower_min_fills`` (200) lowering fills must come from.
++  ``decide_cost_change`` reads ONE count, ``LoweringEvidence.n_fills``, of the version in force.
++  A version created after GO LIVE has only live real-fill references (plan BT19: after GO LIVE
++  the reference is the real fill against its PAPER twin), but a version created before GO LIVE
++  can hold pre-live book-walk fills AND live real fills. Whether such a lowering may rest on the
++  pre-live fills (``next_label`` already forbids that mixing for CALIBRATED_LIVE) is debt of the
++  BT19 shell that forms the evidence; this kernel does not decide it.
+ 
+ Sign convention (kills mutation M13-07): the residual is ``e_bps = reference_cost_bps -
+ model_cost_bps``, SIGNED. A positive ``e`` means the reference (the recorded-book walk before GO
+@@ -399,13 +409,15 @@ def haircut_bps(
+ @dataclass(frozen=True, slots=True)
+ class LoweringEvidence:
+     """What a lowering must show: the fills of the bucket, the confidence-sequence upper bound
+-    of the cost and the model cost it was compared with (both in bps), and the exchange clock in
+-    ms. ``model_bps`` is the model cost the evidence was formed against: a lowering reads it only
+-    when it is the cost value IN FORCE (``decide_cost_change``)."""
++    of the cost and the model cost it was compared with (both in bps), the ``cost_model_version``
++    of that model, and the exchange clock in ms. ``model_bps`` and ``cost_model_version`` name
++    the model the evidence was formed against: a lowering reads the evidence only when that
++    model is the one IN FORCE, the same version and the same value (``decide_cost_change``)."""
+ 
+     n_fills: int
+     cs_upper_bound_bps: Decimal
+     model_bps: Decimal
++    cost_model_version: int
+     now_ms: int
+     last_lowering_ms: int | None
+ 
+@@ -414,6 +426,7 @@ class LoweringEvidence:
+         _whole(self.n_fills, "n_fills", 0)
+         _decimal(self.cs_upper_bound_bps, "cs_upper_bound_bps")
+         _decimal(self.model_bps, "model_bps")
++        _whole(self.cost_model_version, "cost_model_version", 1)
+         _whole(self.now_ms, "now_ms", 0)
+         if self.last_lowering_ms is not None:
+             _whole(self.last_lowering_ms, "last_lowering_ms", 0)
+@@ -430,12 +443,20 @@ class CostChange:
+ 
+ 
+ def _evidence_refusal(
+-    current: Decimal, proposed: Decimal, evidence: LoweringEvidence, limits: CalibThresholds
++    current: Decimal,
++    proposed: Decimal,
++    evidence: LoweringEvidence,
++    limits: CalibThresholds,
++    *,
++    version: int,
+ ) -> CalibRefusal | None:
+     """The first evidence rule a lowering breaks, or ``None``: enough fills, evidence formed
+-    against the model IN FORCE, its bound below that model, and no value below the bound."""
++    against the model IN FORCE (its version, then its value), its bound below that model, and
++    no value below the bound."""
+     if evidence.n_fills < limits.lower_min_fills:
+         return CalibRefusal.TOO_FEW_FILLS
++    if evidence.cost_model_version != version:
++        return CalibRefusal.VERSION_MISMATCH
+     if evidence.model_bps != current:
+         return CalibRefusal.MODEL_NOT_IN_FORCE
+     if not evidence.cs_upper_bound_bps < evidence.model_bps:
+@@ -446,10 +467,15 @@ def _evidence_refusal(
+ 
+ 
+ def _lowering_refusal(
+-    current: Decimal, proposed: Decimal, evidence: LoweringEvidence, limits: CalibThresholds
++    current: Decimal,
++    proposed: Decimal,
++    evidence: LoweringEvidence,
++    limits: CalibThresholds,
++    *,
++    version: int,
+ ) -> CalibRefusal | None:
+     """The first rule a lowering breaks, in the order of ``decide_cost_change``, or ``None``."""
+-    refusal = _evidence_refusal(current, proposed, evidence, limits)
++    refusal = _evidence_refusal(current, proposed, evidence, limits, version=version)
+     if refusal is not None:
+         return refusal
+     if _EXACT.subtract(current, proposed) > _EXACT.multiply(limits.lower_max_step, current):
+@@ -468,30 +494,41 @@ def decide_cost_change(
+     proposed_bps: Decimal,
+     evidence: LoweringEvidence | None,
+     thresholds: CalibThresholds,
++    *,
++    current_version: int,
+ ) -> CostChange:
+     """Whether ``proposed_bps`` replaces ``current_bps`` (both non-negative cost values in bps).
+ 
+-    ``current_bps`` is the model cost IN FORCE for the bucket; ``proposed_bps`` is the value that
+-    would replace it. A raise applies at once (TIGHTEN) and needs no evidence. A lowering is
+-    allowed only when ALL hold, checked in this order:
++    ``current_bps`` is the model cost IN FORCE for the bucket and ``current_version`` its
++    ``cost_model_version`` (explicit, no default); ``proposed_bps`` is the value that would
++    replace it. A raise applies at once (TIGHTEN) and needs no evidence. A lowering is allowed
++    only when ALL hold, checked in this order:
+ 
+     1. at least ``lower_min_fills`` fills (``TOO_FEW_FILLS``);
+-    2. the evidence was formed against the model in force: ``evidence.model_bps`` equals
++    2. the evidence was formed under the version in force: ``evidence.cost_model_version``
++       equals ``current_version`` (``VERSION_MISMATCH``, older or newer). Versions are never
++       pooled (plan BT19), and an equal value does not identify the model: v1 at 5 bps, raised
++       to 5.5 bps (v2) and lowered to 5 bps (v3) has the value of v1 again, but the evidence of
++       v1 is not evidence of v3;
++    3. the evidence was formed against the value in force: ``evidence.model_bps`` equals
+        ``current_bps`` by value (``MODEL_NOT_IN_FORCE``), so the plan's "CS upper bound below the
+-       model" (BT19 line 1269) is read against the model IN FORCE, never another one;
+-    3. the confidence-sequence upper bound strictly below that model (``BOUND_NOT_BELOW_MODEL``);
+-    4. ``proposed_bps`` at or above the confidence-sequence upper bound
++       model" (BT19 line 1269) is read against the model IN FORCE (rules 2 and 3 together), never
++       another one;
++    4. the confidence-sequence upper bound strictly below that model (``BOUND_NOT_BELOW_MODEL``);
++    5. ``proposed_bps`` at or above the confidence-sequence upper bound
+        (``PROPOSED_BELOW_BOUND``): a cost is never lowered below what the evidence supports. The
+        plan does not define this rule; it is THIS kernel's choice, the fail-safe default;
+-    5. a step of at most ``lower_max_step`` of the current value (``STEP_TOO_LARGE``);
+-    6. the last lowering at least ``lower_period_days`` ago on the exchange clock
++    6. a step of at most ``lower_max_step`` of the current value (``STEP_TOO_LARGE``);
++    7. the last lowering at least ``lower_period_days`` ago on the exchange clock
+        (``CLOCK_REGRESSED`` when the clock went back, else ``INSIDE_PERIOD``).
+ 
+     Otherwise the change is ``REFUSED`` with the first broken rule and the current value stays
+-    (kills M13-03). A lowering without evidence is ``BAD_INPUT``. An allowed lowering still needs
+-    L8 (module docstring).
++    (kills M13-03). A lowering without evidence is ``BAD_INPUT``, and so is a ``current_version``
++    that is not a whole number of at least 1, whatever the change. An allowed lowering still
++    needs L8 (module docstring).
+     """
+     limits = _thresholds(thresholds)
++    version = _whole(current_version, "current_version", 1)
+     current = _non_negative(current_bps, "current_bps")
+     proposed = _non_negative(proposed_bps, "proposed_bps")
+     if proposed > current:
+@@ -501,7 +538,7 @@ def decide_cost_change(
+     if type(evidence) is not LoweringEvidence:
+         raise _bad("a lowering needs a LoweringEvidence record")
+     evidence.__post_init__()
+-    refusal = _lowering_refusal(current, proposed, evidence, limits)
++    refusal = _lowering_refusal(current, proposed, evidence, limits, version=version)
+     if refusal is not None:
+         return CostChange(CostAction.REFUSED, current, refusal)
+     return CostChange(CostAction.LOWERED, proposed, None)
+@@ -545,7 +582,9 @@ def _label_refusal(
+ 
+     The only two-rank step is UNCALIBRATED -> CALIBRATED_LIVE. It reads the same live rule as
+     the step from CALIBRATED_PRELIVE (``min_fills`` LIVE real-fill reference fills and GO LIVE)
+-    and is a skip of CALIBRATED_PRELIVE (``LABEL_SKIPPED``) only when that rule is not met.
++    and is a skip of CALIBRATED_PRELIVE (``LABEL_SKIPPED``) only when that rule is not met. On
++    this step ``TOO_FEW_LIVE_FILLS`` and ``LABEL_NOT_LIVE`` are folded into ``LABEL_SKIPPED`` on
++    purpose (see ``next_label``).
+     """
+     step = _LABEL_RANK[requested] - _LABEL_RANK[current]
+     if step < 0:
+@@ -599,6 +638,16 @@ def next_label(
+     bumped after GO LIVE) therefore calibrates on its first ``min_fills`` real fills; until then
+     it stays UNCALIBRATED and its gates use the STRESS costs.
+ 
++    The refusal of the two-rank step is DELIBERATELY ``LABEL_SKIPPED`` only: it never reports
++    ``TOO_FEW_LIVE_FILLS`` or ``LABEL_NOT_LIVE``, as the one-rank step from CALIBRATED_PRELIVE
++    does. The reason: the two-rank step exists only as the live-rule exception to the no-skip
++    rule, so when the exception does not hold, the rule that is broken is the no-skip rule
++    itself, and the refusal names that one closed rule. Nothing the caller needs is lost: which
++    part of the live rule failed is a function of inputs the caller already holds
++    (``reference_fills.live`` against ``min_fills`` and its own ``live`` flag), and the outcome
++    is the same fail-safe one either way (the label stays UNCALIBRATED and the gates keep the
++    STRESS costs).
++
+     Raises:
+         FillCalibrationError: the broken rule, or ``BAD_INPUT``.
+     """
+diff --git a/src/trader_domain/live_ladder.py b/src/trader_domain/live_ladder.py
+index 085bc8b3f..736d97cf9 100644
+--- a/src/trader_domain/live_ladder.py
++++ b/src/trader_domain/live_ladder.py
+@@ -35,8 +35,10 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
+   never force one; .cache/p12-design/PLAN.md AMENDMENT 1, Q15). ``BrainsReview`` is closed:
+   NO_OBJECTION (the discussion took place and does not object), OBJECTS, and UNAVAILABLE. The
+   caller passes UNAVAILABLE for a discussion that is absent, failed or timed out, never
+-  NO_OBJECTION. Only NO_OBJECTION lets a step up through: OBJECTS withholds it as BRAINS_OBJECT
+-  and every other outcome as BRAINS_UNAVAILABLE. No review changes a DEMOTE.
++  NO_OBJECTION. A NO_OBJECTION counts only for THIS proposal: the same current step, the same
++  target step and the same ``StepFacts`` window; a stale review or a review of another proposal
++  is passed as UNAVAILABLE. Only NO_OBJECTION lets a step up through: OBJECTS withholds it as
++  BRAINS_OBJECT and every other outcome as BRAINS_UNAVAILABLE. No review changes a DEMOTE.
+ 
+ * The decision is the SYSTEM's, under the pre-authorisation the user gives once at the single
+   GO LIVE press: there is no tap per step and no step-up verb (the portal's ladder verbs are
+@@ -67,6 +69,12 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
+   - Learning gates: Q15's "the learning gates passed" (readme-answers line 196) is a caller
+     input. This kernel has no field for it, so the shell must not apply a STEP_UP while it does
+     not hold.
++  - Review binding: ``BrainsReview`` carries no reference to the proposal it reviewed, so the
++    shell binds it. A review counts as NO_OBJECTION only for THIS proposal: the same current
++    step, the same target step and the same ``StepFacts`` window (``step_started_exchange_ms``).
++    Any other review is passed as UNAVAILABLE: one given for another step (0.10 -> 0.25 reused
++    for 0.25 -> 0.50), one from before a DEMOTE opened a new window, or one older than the
++    window it would approve (readme-answers line 196: the brains' discussion of THE step).
+ 
+ * Not this kernel's: the small-account rule (the bot trades the whole available balance with no
+   ladder fraction below 1,000 USD) is P4 risk sizing; the return to the full balance below 950 is
+@@ -87,7 +95,11 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
+   ``n_eff >= min_n_eff`` and ``z >= z_min``; UNKNOWN (never a pass) when a sample has fewer than
+   two observations, the variance term is zero, an intermediate is not finite, or ``n_eff`` is
+   below ``min_n_eff``. The 0.5 is the formula's own haircut of the backtest (``BACKTEST_HAIRCUT``),
+-  not a setting.
++  not a setting. ``n_eff`` never exceeds ``n_f``: it is Kish(weights) / DEFF / HAC with DEFF
++  floored at 1 (.cache/learning-design/PLAN.md section 5.2, lines 411-412), so an ``n_eff``
++  above the forward count is malformed input and is refused (``LadderError``), never read as
++  more evidence than the sample holds. That bound is checked after the sample-size rule, so a
++  sample under two observations stays UNKNOWN (SAMPLE_TOO_SMALL) whatever ``n_eff`` says.
+ 
+ Thresholds are explicit validated arguments in frozen records (``LadderThresholds``,
+ ``LineageStart``, ``ConsistencyThresholds``); this module has no default for them. Debt: the keys
+@@ -107,7 +119,10 @@ Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12; corrected the same
+     automatic ladder (the first version modelled the superseded tap per step and had no input
+     for the brains' objection or the Freeze switch and no DRAWDOWN restart); corrected again
+     the same day (r4d, the r3d review): the brains' input is the closed ``BrainsReview`` instead
+-    of a bool that could not say "no discussion", and the shell's open debts above are recorded.
++    of a bool that could not say "no discussion", and the shell's open debts above are recorded;
++    corrected again the same day (r5a, the r1d and r4d reviews): an int too large for a float
++    is refused as ``LadderError`` instead of leaking ``OverflowError``, an ``n_eff`` above the
++    forward count is refused, and the review binding of NO_OBJECTION is recorded as shell debt.
+     Decisions taken here (the plan gives the conditions and the formula): days are WHOLE days
+     (floor) between two exchange-clock millisecond readings; the ONE_STEP target is the step
+     directly below and None at the first step; a DRAWDOWN_RESTART at the first step stays there
+@@ -172,7 +187,9 @@ class BrainsReview(StrEnum):
+     """The outcome of the brains' discussion of a step up, as the caller read it.
+ 
+     UNAVAILABLE is the outcome of a discussion that is absent, failed or timed out: it is never
+-    passed as NO_OBJECTION. Only NO_OBJECTION lets a step up through.
++    passed as NO_OBJECTION. NO_OBJECTION counts only for THIS proposal (the same current step,
++    target step and ``StepFacts`` window); a stale review or a review of another proposal is
++    passed as UNAVAILABLE. Only NO_OBJECTION lets a step up through.
+     """
+ 
+     NO_OBJECTION = "NO_OBJECTION"
+@@ -253,10 +270,14 @@ def _non_negative(value: object, name: str) -> Decimal:
+ 
+ 
+ def _number(value: object, name: str) -> float:
+-    """``value`` as a finite float (an int is accepted, a bool never)."""
++    """``value`` as a finite float (an int is accepted, a bool never). An int too large for a
++    float (``10**400``) is refused like any other value that is not finite."""
+     if isinstance(value, bool) or not isinstance(value, float | int):
+         raise LadderError(f"{name} must be a number")
+-    number = float(value)
++    try:
++        number = float(value)
++    except OverflowError:
++        raise LadderError(f"{name} must be finite") from None
+     if not math.isfinite(number):
+         raise LadderError(f"{name} must be finite")
+     return number
+@@ -480,8 +501,9 @@ def decide_step(
+     """Step up to the step directly above the current one, hold and say why, or demote at once.
+ 
+     ``demotion`` is the demotion condition the caller observed (None when there is none);
+-    ``brains_review`` is the outcome of the brains' discussion of a step up (UNAVAILABLE when the
+-    discussion is absent, failed or timed out); ``frozen`` is True while the Freeze switch is on.
++    ``brains_review`` is the outcome of the brains' discussion of THIS step up (UNAVAILABLE when
++    the discussion is absent, failed or timed out, or was about another step or window);
++    ``frozen`` is True while the Freeze switch is on.
+     All three are explicit (no default); see the module text.
+ 
+     Raises:
+@@ -573,7 +595,8 @@ def lineage_multiplier(start: LineageStart, lineage_trades: int, lineage_days: i
+ 
+ @dataclass(frozen=True, slots=True)
+ class SampleSummary:
+-    """A sample of net R: its mean, its standard deviation (>= 0) and its size (>= 0)."""
++    """A sample of net R: its mean, its standard deviation (>= 0) and its size (>= 0). The size
++    is a whole number the z formula divides by, so it must also be finite as a float."""
+ 
+     mean: float
+     deviation: float
+@@ -584,7 +607,7 @@ class SampleSummary:
+         _number(self.mean, "mean")
+         if _number(self.deviation, "deviation") < 0:
+             raise LadderError("deviation must not be negative")
+-        _whole(self.count, 0, "count")
++        _number(_whole(self.count, 0, "count"), "count")
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -650,10 +673,14 @@ def backtest_consistency(
+ ) -> ConsistencyResult:
+     """The BACKTEST consistency of a PAPER forward sample (see the module text).
+ 
+-    ``n_eff`` is the effective number of independent forward observations (>= 0).
++    ``n_eff`` is the effective number of independent forward observations, from 0 to
++    ``forward.count``: n_eff <= n_f (module text). The bound is read after the sample-size rule,
++    so a sample under two observations is UNKNOWN (SAMPLE_TOO_SMALL) before it is compared.
+ 
+     Raises:
+-        LadderError: an argument of the wrong type, or an ``n_eff`` that is not a number >= 0.
++        LadderError: an argument of the wrong type, an ``n_eff`` that is not a finite number
++            >= 0, or (with two or more observations in each sample) an ``n_eff`` above
++            ``forward.count``.
+     """
+     if not isinstance(thresholds, ConsistencyThresholds):
+         raise LadderError("backtest_consistency reads a ConsistencyThresholds")
+@@ -663,6 +690,10 @@ def backtest_consistency(
+     if effective < 0:
+         raise LadderError("n_eff must not be negative")
+     z, no_z = _z_or_reason(forward, backtest)
++    if no_z is ConsistencyReason.SAMPLE_TOO_SMALL:
++        return _unknown(no_z)
++    if effective > forward.count:
++        raise LadderError("n_eff must not exceed the forward count")
+     if z is None or no_z is not None:
+         return _unknown(no_z if no_z is not None else ConsistencyReason.NOT_FINITE)
+     if effective < thresholds.min_n_eff:
+diff --git a/tests/unit/domain/test_fill_calibration.py b/tests/unit/domain/test_fill_calibration.py
+index 2c24916dd..e317379a7 100644
+--- a/tests/unit/domain/test_fill_calibration.py
++++ b/tests/unit/domain/test_fill_calibration.py
+@@ -8,7 +8,13 @@ book-walk fills; a lowering is read against the model IN FORCE and never goes be
+ bound. Round 4 (P12 AMENDMENT 1): UNCALIBRATED -> CALIBRATED_LIVE is granted on the live rule
+ alone (GO LIVE and ``min_fills`` live real-fill reference fills) and is a skip otherwise. Each
+ control runs against the real kernel AND against a mutant recompiled from the real source with one
+-expression replaced, which must turn it RED while its sibling controls hold."""
++expression replaced, which must turn it RED while its sibling controls hold.
++
++r5a (the r4d reviews): lowering evidence is bound to the ``cost_model_version`` in force
++(``VERSION_MISMATCH``, the v1 -> v2 -> v3 case), with its own mutant. Every mutant target is
++compared in the exact form ``ast.unparse`` writes and must name exactly one node: the r4d GO LIVE
++target was spelt ``to_live and not live``, which unparses as ``to_live and (not live)``, so it
++matched nothing and its mutant test could never pass. A census test now pins every target."""
+ 
+ import ast
+ import inspect
+@@ -61,16 +67,30 @@ def refused(reason: CalibRefusal) -> pytest.RaisesExc[FillCalibrationError]:
+     return pytest.raises(FillCalibrationError, match=rf"^{reason.value}: ")
+ 
+ 
++VERSION = 3
++"""The cost-model version in force in the lowering tests: v3 of the review case (v1 at 5 bps,
++raised to 5.5 bps as v2, lowered to 5 bps as v3), with a neighbour on each side."""
++
++
+ def evidence(
+     n_fills: int = 200,
+     cs_upper: str = "4.5",
+     model: str = "5",
+     now_ms: int = T0 + WEEK_MS,
+     last_ms: int | None = T0,
++    version: int = VERSION,
+ ) -> LoweringEvidence:
+-    """Evidence that allows the lowering of 5 bps (in force) to 4.5 bps: 200 fills, a bound of
+-    4.5 bps below the model of 5 bps in force, 7 days after the last lowering."""
+-    return LoweringEvidence(n_fills, D(cs_upper), D(model), now_ms, last_ms)
++    """Evidence that allows the lowering of 5 bps (in force at ``VERSION``) to 4.5 bps: 200
++    fills, a bound of 4.5 bps below the model of 5 bps in force, formed under the version in
++    force, 7 days after the last lowering."""
++    return LoweringEvidence(
++        n_fills=n_fills,
++        cs_upper_bound_bps=D(cs_upper),
++        model_bps=D(model),
++        cost_model_version=version,
++        now_ms=now_ms,
++        last_lowering_ms=last_ms,
++    )
+ 
+ 
+ # --- closed vocabularies ---------------------------------------------------------------------
+@@ -326,25 +346,28 @@ def test_haircut_refuses_a_missing_bound_and_bad_inputs() -> None:
+ 
+ 
+ def test_a_raise_applies_at_once_without_evidence() -> None:
+-    assert fc.decide_cost_change(D("5"), D("50"), None, LIMITS) == CostChange(
+-        CostAction.RAISED, D("50"), None
+-    )
+-    # even with evidence that would refuse every lowering
+-    bad = evidence(n_fills=0, cs_upper="9", now_ms=T0, last_ms=T0)
+-    assert fc.decide_cost_change(D("5"), D("5.0001"), bad, LIMITS).action is CostAction.RAISED
+-    assert fc.decide_cost_change(D("5"), D("5.0"), None, LIMITS) == CostChange(
+-        CostAction.UNCHANGED, D("5"), None
+-    )
+-    assert fc.decide_cost_change(D(0), D(0), None, LIMITS).action is CostAction.UNCHANGED
++    assert fc.decide_cost_change(
++        D("5"), D("50"), None, LIMITS, current_version=VERSION
++    ) == CostChange(CostAction.RAISED, D("50"), None)
++    # even with evidence that would refuse every lowering (another version included)
++    bad = evidence(n_fills=0, cs_upper="9", now_ms=T0, last_ms=T0, version=1)
++    raised = fc.decide_cost_change(D("5"), D("5.0001"), bad, LIMITS, current_version=VERSION)
++    assert raised.action is CostAction.RAISED
++    assert fc.decide_cost_change(
++        D("5"), D("5.0"), None, LIMITS, current_version=VERSION
++    ) == CostChange(CostAction.UNCHANGED, D("5"), None)
++    unchanged = fc.decide_cost_change(D(0), D(0), None, LIMITS, current_version=VERSION)
++    assert unchanged.action is CostAction.UNCHANGED
+ 
+ 
+ def test_a_lowering_is_allowed_only_when_every_rule_holds() -> None:
+-    assert fc.decide_cost_change(D("5"), D("4.5"), evidence(), LIMITS) == CostChange(
+-        CostAction.LOWERED, D("4.5"), None
+-    )
++    assert fc.decide_cost_change(
++        D("5"), D("4.5"), evidence(), LIMITS, current_version=VERSION
++    ) == CostChange(CostAction.LOWERED, D("4.5"), None)
+     # the first lowering of a bucket has no earlier one to wait for
+     first = evidence(last_ms=None, now_ms=0)
+-    assert fc.decide_cost_change(D("5"), D("4.5"), first, LIMITS).action is CostAction.LOWERED
++    lowered = fc.decide_cost_change(D("5"), D("4.5"), first, LIMITS, current_version=VERSION)
++    assert lowered.action is CostAction.LOWERED
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -352,6 +375,12 @@ def test_a_lowering_is_allowed_only_when_every_rule_holds() -> None:
+     [
+         ("4.5", {"n_fills": 199}, CalibRefusal.TOO_FEW_FILLS),
+         ("4.5", {"n_fills": 0}, CalibRefusal.TOO_FEW_FILLS),
++        ("4.5", {"version": VERSION - 1}, CalibRefusal.VERSION_MISMATCH),
++        ("4.5", {"version": VERSION + 1}, CalibRefusal.VERSION_MISMATCH),
++        ("4.5", {"version": 1}, CalibRefusal.VERSION_MISMATCH),
++        # the rule order: the fill count before the version, the version before the value
++        ("4.5", {"n_fills": 199, "version": 1}, CalibRefusal.TOO_FEW_FILLS),
++        ("4.5", {"version": 1, "model": "100"}, CalibRefusal.VERSION_MISMATCH),
+         ("4.5", {"model": "100"}, CalibRefusal.MODEL_NOT_IN_FORCE),
+         ("4.5", {"model": "4.9"}, CalibRefusal.MODEL_NOT_IN_FORCE),
+         ("4.5", {"model": "5.0000001"}, CalibRefusal.MODEL_NOT_IN_FORCE),
+@@ -369,67 +398,119 @@ def test_a_lowering_is_allowed_only_when_every_rule_holds() -> None:
+ def test_a_lowering_that_breaks_one_rule_is_refused_and_keeps_the_value(
+     proposed: str, change: dict[str, object], reason: CalibRefusal
+ ) -> None:
+-    result = fc.decide_cost_change(D("5"), D(proposed), evidence(**change), LIMITS)  # type: ignore[arg-type]
++    given = evidence(**change)  # type: ignore[arg-type]
++    result = fc.decide_cost_change(D("5"), D(proposed), given, LIMITS, current_version=VERSION)
+     assert result == CostChange(CostAction.REFUSED, D("5"), reason)
+ 
+ 
+ def test_lowering_edges_are_inclusive_where_the_plan_says_so() -> None:
++    def change(current: str, proposed: str, given: LoweringEvidence, limits: CalibThresholds) -> (
++        CostChange
++    ):
++        return fc.decide_cost_change(
++            D(current), D(proposed), given, limits, current_version=VERSION
++        )
++
+     # exactly 200 fills, exactly a 10% step, exactly 7 days, exactly at the bound: allowed
+     edge = evidence(n_fills=200, now_ms=T0 + WEEK_MS)
+-    assert fc.decide_cost_change(D("5"), D("4.5"), edge, LIMITS).action is CostAction.LOWERED
++    assert change("5", "4.5", edge, LIMITS).action is CostAction.LOWERED
+     # the step is a fraction of the CURRENT value, not of the proposed one or an absolute number
+     hundred = evidence(model="100", cs_upper="80")
+-    assert fc.decide_cost_change(D("100"), D("90"), hundred, LIMITS).action is CostAction.LOWERED
+-    assert fc.decide_cost_change(D("100"), D("89.99"), hundred, LIMITS).refusal is (
+-        CalibRefusal.STEP_TOO_LARGE
+-    )
++    assert change("100", "90", hundred, LIMITS).action is CostAction.LOWERED
++    assert change("100", "89.99", hundred, LIMITS).refusal is CalibRefusal.STEP_TOO_LARGE
+     tenth = evidence(model="0.2", cs_upper="0.1")
+-    assert fc.decide_cost_change(D("0.2"), D("0.1"), tenth, LIMITS).refusal is (
+-        CalibRefusal.STEP_TOO_LARGE
+-    )
++    assert change("0.2", "0.1", tenth, LIMITS).refusal is CalibRefusal.STEP_TOO_LARGE
+     # other thresholds move the edges with them
+     loose = CalibThresholds(30, 50, D("0.5"), 1)
+     day = evidence(n_fills=50, cs_upper="2.5", now_ms=T0 + 86_400_000)
+-    assert fc.decide_cost_change(D("5"), D("2.5"), day, loose).action is CostAction.LOWERED
+-    assert fc.decide_cost_change(D("5"), D("2.5"), evidence(n_fills=49), loose).refusal is (
+-        CalibRefusal.TOO_FEW_FILLS
+-    )
++    assert change("5", "2.5", day, loose).action is CostAction.LOWERED
++    assert change("5", "2.5", evidence(n_fills=49), loose).refusal is CalibRefusal.TOO_FEW_FILLS
+ 
+ 
+ def test_the_model_in_force_is_compared_by_value() -> None:
+     # 5.00 is the model of 5 bps in force, spelled with another exponent.
+     same = evidence(model="5.00")
+-    assert fc.decide_cost_change(D("5"), D("4.5"), same, LIMITS).action is CostAction.LOWERED
++    lowered = fc.decide_cost_change(D("5"), D("4.5"), same, LIMITS, current_version=VERSION)
++    assert lowered.action is CostAction.LOWERED
+ 
+ 
+ def test_the_r1b_case_is_refused() -> None:
+     """The r1b review case: 5 bps in force, evidence formed against a model of 100 bps with a
+     bound of 50 bps. Before r4d it lowered to 4.5 bps; now the model is not the one in force."""
+     case = evidence(model="100", cs_upper="50")
+-    assert fc.decide_cost_change(D("5"), D("4.5"), case, LIMITS) == CostChange(
+-        CostAction.REFUSED, D("5"), CalibRefusal.MODEL_NOT_IN_FORCE
+-    )
++    assert fc.decide_cost_change(
++        D("5"), D("4.5"), case, LIMITS, current_version=VERSION
++    ) == CostChange(CostAction.REFUSED, D("5"), CalibRefusal.MODEL_NOT_IN_FORCE)
++
++
++def test_evidence_of_another_version_with_the_value_in_force_is_refused() -> None:
++    """The r4d review case (MINOR 2): v1 at 5 bps, raised to 5.5 bps (v2), lowered to 5 bps
++    (v3). The evidence of v1 has the value now in force but not its version: versions are never
++    pooled, and an equal value does not identify the model in force."""
++    # v1 -> v2: the raise applies at once and needs no evidence.
++    assert fc.decide_cost_change(
++        D("5"), D("5.5"), None, LIMITS, current_version=1
++    ) == CostChange(CostAction.RAISED, D("5.5"), None)
++    # v2 -> v3: 5.5 bps lowered to 5 bps on evidence formed under v2.
++    of_v2 = evidence(model="5.5", cs_upper="4.9", version=2)
++    assert fc.decide_cost_change(
++        D("5.5"), D("5"), of_v2, LIMITS, current_version=2
++    ) == CostChange(CostAction.LOWERED, D("5"), None)
++    # v3 in force at 5 bps: the evidence of v1, formed against 5 bps, is refused ...
++    of_v1 = evidence(model="5", cs_upper="4.5", version=1)
++    assert fc.decide_cost_change(
++        D("5"), D("4.5"), of_v1, LIMITS, current_version=3
++    ) == CostChange(CostAction.REFUSED, D("5"), CalibRefusal.VERSION_MISMATCH)
++    # ... and the same numbers formed under v3 lower it: the version is the only difference.
++    of_v3 = replace(of_v1, cost_model_version=3)
++    assert fc.decide_cost_change(
++        D("5"), D("4.5"), of_v3, LIMITS, current_version=3
++    ) == CostChange(CostAction.LOWERED, D("4.5"), None)
++    # Evidence of a version newer than the one in force is refused as well.
++    of_v4 = replace(of_v1, cost_model_version=4)
++    newer = fc.decide_cost_change(D("5"), D("4.5"), of_v4, LIMITS, current_version=3)
++    assert newer == CostChange(CostAction.REFUSED, D("5"), CalibRefusal.VERSION_MISMATCH)
++
++
++def test_the_version_in_force_is_explicit_keyword_only_and_exact() -> None:
++    parameters = inspect.signature(fc.decide_cost_change).parameters
++    assert parameters["current_version"].kind is inspect.Parameter.KEYWORD_ONLY
++    assert parameters["current_version"].default is inspect.Parameter.empty
++    with pytest.raises(TypeError):
++        fc.decide_cost_change(D("5"), D("4.5"), evidence(), LIMITS)  # type: ignore[call-arg]
++    with pytest.raises(TypeError):
++        LoweringEvidence(200, D("4.5"), D("5"), T0, None)  # type: ignore[call-arg]
++    # A version that is not a whole number of at least 1 is refused, a raise included.
++    for bad in (0, -1, True, "3", None, 3.0, 2**63):
++        with refused(CalibRefusal.BAD_INPUT):
++            fc.decide_cost_change(D("5"), D("50"), None, LIMITS, current_version=bad)  # type: ignore[arg-type]
++        with refused(CalibRefusal.BAD_INPUT):
++            fc.decide_cost_change(D("5"), D("4.5"), evidence(), LIMITS, current_version=bad)  # type: ignore[arg-type]
+ 
+ 
+ def test_a_lowering_without_evidence_or_with_bad_numbers_is_bad_input() -> None:
+     with refused(CalibRefusal.BAD_INPUT):
+-        fc.decide_cost_change(D("5"), D("4.5"), None, LIMITS)
++        fc.decide_cost_change(D("5"), D("4.5"), None, LIMITS, current_version=VERSION)
+     with refused(CalibRefusal.BAD_INPUT):
+-        fc.decide_cost_change(D("5"), D("-1"), evidence(), LIMITS)
++        fc.decide_cost_change(D("5"), D("-1"), evidence(), LIMITS, current_version=VERSION)
+     with refused(CalibRefusal.BAD_INPUT):
+-        fc.decide_cost_change(D("-5"), D("1"), None, LIMITS)
++        fc.decide_cost_change(D("-5"), D("1"), None, LIMITS, current_version=VERSION)
+     with refused(CalibRefusal.BAD_INPUT):
+-        fc.decide_cost_change(5, D("1"), None, LIMITS)  # type: ignore[arg-type]
++        fc.decide_cost_change(5, D("1"), None, LIMITS, current_version=VERSION)  # type: ignore[arg-type]
+     for fields in (
+-        (True, D(1), D(2), 0, None),
+-        (200, 1, D(2), 0, None),
+-        (200, D(1), D("NaN"), 0, None),
+-        (200, D(1), D(2), -1, None),
+-        (200, D(1), D(2), 0, -1),
+-        (200, D(1), D(2), 2**63, None),
++        (True, D(1), D(2), VERSION, 0, None),
++        (200, 1, D(2), VERSION, 0, None),
++        (200, D(1), D("NaN"), VERSION, 0, None),
++        (200, D(1), D(2), 0, 0, None),
++        (200, D(1), D(2), True, 0, None),
++        (200, D(1), D(2), "3", 0, None),
++        (200, D(1), D(2), 2**63, 0, None),
++        (200, D(1), D(2), VERSION, -1, None),
++        (200, D(1), D(2), VERSION, 0, -1),
++        (200, D(1), D(2), VERSION, 2**63, None),
+     ):
+         with refused(CalibRefusal.BAD_INPUT):
+-            LoweringEvidence(*fields)
++            LoweringEvidence(*fields)  # type: ignore[arg-type]
+ 
+ 
+ # --- labels ----------------------------------------------------------------------------------

@@ -1,0 +1,1635 @@
+From aa2b40e3a990b4e1014f621ac68c678b85c5e264 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:28:35 +0300
+Subject: [PATCH 1/3] docs(p07): move the B12 runbook into
+ deploy/router/README.md (additive) and record round 4
+
+What changed:
+- deploy/router/README.md: new top-level section "B12 dress rehearsal and rollout
+  runbook (Phase 7, not executable)" appended after "Installed provider projection"
+  (Root ANSWER 2026-11-12 18:51 UTC TO CLAUDE, release (b): additive B12 sections only).
+  It covers native-only/no emulation, the measured router-pytest/router-gate parser of
+  scripts/linux_gate.py (no target selector; host name must be trader-test),
+  PARALLEL-PHASES-7-20-20261112, NO-WINDOWS-TESTS-20261112, Root's hunk route for the
+  HELD files, the ordered user acts, the acceptance checklist with exact blockers and
+  the dependency order, and states that it authorizes no run, deploy, download,
+  sign-in, RouterOS change or LIVE act. Stable references only (decision ids, section
+  names, paths, commit ids); 115 lines.
+- docs/evidence/phase-7/b12-runbook-draft.md: reduced to a pointer; README authoritative.
+- docs/evidence/phase-7/report.md: appended "Claude lane p07 round 4".
+
+Measured (host, read-only, no product code run):
+- Byte prefix: origin/main README blob 21b7c7bbdc535a1311cd631d2931b7973ef497e1
+  (23897 bytes, sha256 7de2b6ce...1810) is an exact byte prefix of the new file
+  (32371 bytes, sha256 54b7181d...9adf); 8474 bytes / 115 lines added at the end.
+  Check: Python -I, read_bytes compare, explicit utf-8 decode; BYTE_PREFIX YES.
+  Mutant control (one prefix byte changed) gives BYTE_PREFIX NO, exit 1.
+- git diff origin/main --numstat -- deploy/router/README.md: 115 added, 0 removed,
+  one hunk @@ -348,0 +349,115 @@.
+- grep -F: all 12 phrases of tests/unit/deploy/test_wrappers_static.py and the
+  0.1.2 image-id line of tests/unit/scaffold/test_router_test_image.py present once.
+  Both tests UNRUN-PENDING-LINUX (NO-WINDOWS-TESTS-20261112).
+- README blob on the 11 open codex/p5-* branches that list the file: all 21b7c7bb.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ deploy/router/README.md                    | 115 +++++++++++++
+ docs/evidence/phase-7/b12-runbook-draft.md | 183 +--------------------
+ docs/evidence/phase-7/report.md            |  36 ++++
+ 3 files changed, 160 insertions(+), 174 deletions(-)
+
+diff --git a/deploy/router/README.md b/deploy/router/README.md
+index 21b7c7bbd..006d1bca3 100644
+--- a/deploy/router/README.md
++++ b/deploy/router/README.md
+@@ -346,3 +346,118 @@ selection/helper readiness and RuntimeInputs composition remain required.
+ IMAGE `brain_startup_coordinator.coordinate(release, selections)` requires explicit trusted model selections, actual VERSION/tree observations, the current verified release and the fixed writable shared mount `/run/trader-brain-installed`. It atomically publishes canonical `providers.json` as root:root 0444. Core `brain_installation.installed_specs(clock, max_age_ms=...)` requires the exact read-only mount, root file custody, freshness, actual matching kernel boot and time namespace. It changes only observed tree pins of supported specifications. The socket-only `/run/trader-brain` stays separate.
+ 
+ The RouterOS mount, P0 mapping/time namespace, actual model-selection producer and startup ordering/callers remain unqualified integration requirements. Packaged modules alone do not activate providers. The current closed build context has 17 router files plus four pinned ARM wheels, the SafeBox lock and inventory (23 files total).
++
++# B12 dress rehearsal and rollout runbook (Phase 7, not executable)
++
++Preparation only. Added 2026-11-12 under Root's ANSWER 2026-11-12 18:51 UTC TO CLAUDE
++(docs/HANDOFF.md), which released this file for additive B12 runbook sections; every section
++above stays byte-identical. This runbook authorizes no run, no native job, no deploy, no
++download, no sign-in, no RouterOS change and no LIVE act, and it claims no gate, rehearsal or
++acceptance. It is authoritative; docs/evidence/phase-7/b12-runbook-draft.md only points here.
++Plan: `.cache/brain-design/PLAN.md`, section "B12: Dress rehearsal and router rollout" (shared
++cache, mirrored through sync-state). Decisions are named by their id or title in
++docs/spec/readme-answers.md.
++
++## Binding rules that replace plan text
++
++- Native only, never emulated (readme-answers "Tests on the router itself, never emulated";
++  ROUTER-ONLY-IMAGE-QUALIFICATION-20261112). The plan's "dress rehearsal under arm64
++  emulation" is replaced: no part of B12 runs under QEMU or any other arm64 emulation.
++- NO-WINDOWS-TESTS-20261112: no test, probe or check of product code runs on the Windows
++  laptop, and no Windows run is evidence. Development checks run in the laptop's Linux Docker
++  legs, target acceptance in the router's test containers; Windows only orchestrates.
++- PARALLEL-PHASES-7-20-20261112: Phase 7 is developed on its own claude/p07-* lane, but the
++  acceptance order is unchanged. No B12 piece is accepted, closed, merged as complete or
++  deployed before Phases 5 and 6 and B12's own dependencies are accepted. The router's test
++  capacity stays with Root's 5/6 closure: the lane runs no native job until Root releases
++  capacity, and uses at most Claude's 2 laptop Docker slots, none while a full gate runs.
++- Root's hunk route (same 18:51 answer): Root HOLDS deploy/router/trader_release.py,
++  release_manifest.py, brain_root_policy.py, Dockerfile, entrypoint.sh, supervisor.py,
++  scripts/container_checks.py, scripts/deploy/build_image_context.py,
++  src/trader_safebox/attestd/data/deciders.toml and src/trader/config/keys.py. The lane never
++  edits them. Its B10/B12 work on them (cli-install, cli-activate, cli-list, release manifest
++  rows, the brain role in the image, the supervisor brain table, checks C8-C14 and their
++  mutations, bundle intake, the brain.cli.tree.v1 tree pin, keys rows) is delivered as exact
++  additive hunks under docs/evidence/phase-7/hunks/ (index: its README.md). Root integrates them
++  after the current 5/6 input and role qualification. That answer releases no auto-merge,
++  native window, provider execution or phase acceptance.
++
++## Native route, as measured in scripts/linux_gate.py
++
++Read from the source at origin/main 81162dc26 (the lane copy is identical): `router-pytest`
++takes `--leg A|B` (required), `--label`, `--root-control` (si9-fd3, sbox-installed-role or
++sbox-installed-metadata) and the remainder after `--` (node ids under tests/ plus -k, -m, -x,
++-q, -v only); `router-gate` takes `--label` only. There is NO target selector: the host is
++`ROUTER_TEST_HOST` (root@172.31.0.3) or test_host/test_port of the deploy manifest, and
++`target_problems` refuses every target whose host name is not `trader-test`. trader-test2 and
++trader-test3 stay unusable until the closed test/test2/test3 selector and its measured
++parallel probe are accepted; until then at most 2 native jobs run at a time. trader-vps is
++never a target. The test containers run the TEST-ONLY image 0.1.3, not the B10 brain image.
++
++| Plan rehearsal item | Native route today | State |
++|---|---|---|
++| brain-role pytest and container-check tests | router-pytest / router-gate on trader-test | tool exists; no lane job until Root releases capacity |
++| two-container layout: shared link folder, vps without then with the vault key, brain from a fake CLI bundle, stop/start within budget, rollback of the brain only | none: a container from the B10 image is the user's RouterOS act | OPEN, no route; needs a user-created throwaway pair or a later recorded decision |
++| VmHWM of both containers; BR5 numbers (plan: memory-high=3221225472, memory-max=4294967296) | needs that running pair | OPEN |
++| portal sign-in with the fake login; one cycle with fake runners | native tests once the B6-B11 producers are on main | blocked by the producers below |
++
++## Ordered user acts (his own; assistants prepare and check, never perform them)
++
++0. P0 probe result known (BR-O1, before B10/B12) and sign-out of the trial CLIs in trader-vps
++   (Q12, before the vault key exists). Whether the sign-out happened is not recorded: check it.
++1. BR0, the read-only inventory.
++2. BR1 network, BR2 filters (N from BR0), BR3 mounts, BR4 envs (no vault key, no
++   AUTHORIZED_KEY), BR5 the container from the B10 tar. Names and value formats are checked with
++   /console/inspect first. BR7 is the rollback; BR6 only after the local model is approved and
++   measured.
++3. Per-download approval of each CLI bundle (Q6). Claude's approved vendor manifest and pinned
++   binary (2.1.292, 250,798,072 B) are already data in the shared cache, never executed; agy
++   (59,259,554 B) and the other CLIs still need their own approval.
++4. Commit when the lead asks, before the B12 bundles are built.
++5. Push the release and CLI bundles. Under "Router deployment and phase-closure approval
++   delegated to the assistants" (2026-11-05) an assistant may deploy only source whose gates are
++   GREEN on that exact source, through the official tools; creating or starting the brain
++   container stays his RouterOS act.
++6. Sign in to Claude from the portal (Brains, then Claude, then add account, then sign in), then
++   test.
++7. Enable Claude: the chip shows its plan's status; he confirms.
++8. Set the models.
++9. Enable the early brain at the ramp (C33).
++10. Gemini the same way (Phase 8 work).
++
++GO LIVE and any LIVE money stay his own act; B12 is read-only and does not include them.
++
++## Acceptance on the router (every item OPEN)
++
++| Acceptance item | Exact blockers |
++|---|---|
++| both containers RUNNING | B10 image build and its gates; the user's BR1-BR5; no brain container exists |
++| the C8-C14 read-only subset runs on the router | a native route for a brain-role container; the catalogue in scripts/container_checks.py has no native observations, so they stay UNQUALIFIED; Phase 6 runner/attestd chain |
++| one cycle gives PREDICTION records from Claude, then Gemini | Phase 6 runner/attestd/helper/sign-in/image chain with real UID controls; PR31 B7/B8/B9 core-cycle integration; cli-install; the tree pin; the Gemini producer (Phase 8) |
++| portal shows tiles, the pool and the discussion room on the first candidate | B11 portal: provider status, enable and sign-in views and their audited human actions |
++| the RouterOS log shows transitions only | the running pair |
++| market data is unaffected | the running pair; trader-vps holds the production archive and tape and is never a test target |
++
++Exact blockers, measured at origin/main 81162dc26:
++
++- `trader_release.py` `command()` accepts status, list, install, rollback, logs, backup, pair,
++  have <digests>, activate <version> and prune --keep N: there is no cli-install, cli-activate
++  or cli-list (HELD file; hunk route).
++- Every profile in deciders.toml has `tree_sha256 = ""`; the Claude profile is 2.1.292 at
++  /data/bin/claude_cli/2.1.292/bin/claude. A host candidate digest is not a published pin; a
++  measured installed tree and its Root-accepted publication are OPEN (HELD file; hunk route).
++- Brain services stay HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE until the signed SAFE_BOX release
++  producers and qualified CLI pins exist (section "Brain role (B10, AMENDMENT6)").
++- A Linux build of the Claude bundle compared by tar_sha256 is OPEN; the earlier Windows
++  two-build runs are historical, not evidence (NO-WINDOWS-TESTS-20261112).
++- HB1-HB5 hardening (B12 depends on HB5); account custody, official sign-in and canary through
++  the actual call path; authoritative phase gates, integrated review, verified merges and a
++  qualified release and deploy.
++
++## Dependency order
++
++1. Phases 5 and 6 accepted first; a phase is complete only with its full gates, review, merges
++   and release (PARALLEL-PHASES-7-20-20261112 keeps this acceptance order).
++2. Root integrates the Phase 7 hunks after the 5/6 input and role qualification.
++3. B6-B11 and HB1-HB5; B10 with its bundle, tree pin and cli-install; then B12.
++4. Then the user acts above, in their order, and the acceptance items on the router.
+diff --git a/docs/evidence/phase-7/b12-runbook-draft.md b/docs/evidence/phase-7/b12-runbook-draft.md
+index 531ba5230..5cf1b4290 100644
+--- a/docs/evidence/phase-7/b12-runbook-draft.md
++++ b/docs/evidence/phase-7/b12-runbook-draft.md
+@@ -1,176 +1,11 @@
+-# Phase 7 B12: dress rehearsal and rollout runbook (DRAFT)
++# Phase 7 B12: dress rehearsal and rollout runbook (moved)
+ 
+-Status: **DRAFT, not executable, authorizes nothing.** Written 2026-11-12 by Claude lane p07
+-round 2 on base `a4f6a98b7a7c513fc056a50cda0bfb471fdc2f8c`. Its final home is a runbook section in
+-`deploy/router/README.md` (PLAN.md:1214); that file is changed on several open Codex Phase 5 branches,
+-so it is not edited here (one writer per file, AGENTS.md PARALLEL WORK LAW rule 1). This draft moves
+-there only after those branches merge.
++The runbook now lives in `deploy/router/README.md`, top-level section "B12 dress rehearsal and
++rollout runbook (Phase 7, not executable)", appended after "Installed provider projection" under
++Root's ANSWER 2026-11-12 18:51 UTC TO CLAUDE (docs/HANDOFF.md), which released that file for
++additive B12 runbook sections. That README section is authoritative; this file is only a
++pointer. The earlier draft text (round 2, commits c1888dcea and 872226db0) stays in git
++history, last at commit `872226db0514d07e455386b07cf29056501398cf`.
+ 
+-Nothing in this document authorizes a run, a deploy, a download, a sign-in, LIVE, or any RouterOS
+-act. It only orders and reconciles what the plans already say. No secret is quoted.
+-
+-## Sources and citation form
+-
+-- Tracked files are cited as `path:line` at the base commit above.
+-- `.cache/brain-design/PLAN.md` and `.cache/ROADMAP.md` are git-ignored shared-cache files
+-  (AGENTS.md:112, mirrored through `sync-state`); their line numbers were read in the canonical
+-  checkout on 2026-11-12 and may drift when those files change.
+-- `report.md` means `docs/evidence/phase-7/report.md`.
+-
+-## (a) The B12 steps as planned, reconciled with current binding rules
+-
+-### As planned
+-
+-B12 is "Dress rehearsal and router rollout; the EARLY BRAIN goes live, read-only" (PLAN.md:1202;
+-ROADMAP.md:313, depends on HB5 and a user commit). The engineers' part (PLAN.md:1204-1214):
+-
+-1. A dress rehearsal "under arm64 emulation" with the RouterOS layout of both containers: the shared
+-   link folder; the vps without the vault key, then with it; the brain started with a fake CLI bundle;
+-   a portal sign-in with the fake login; one cycle with fake runners; stop and start within budget;
+-   rollback of the brain only (PLAN.md:1205-1212).
+-2. Measure VmHWM and the memory of both containers and fix the BR5 numbers (PLAN.md:1213; the BR5
+-   numbers are `memory-high=3221225472 memory-max=4294967296`, PLAN.md:272).
+-3. A runbook section in `deploy/router/README.md` (PLAN.md:1214).
+-
+-The lead's part: ask the user to commit before bundles are built, and give him BR0-BR5 plus the CLI
+-bundle download list with per-download approval (PLAN.md:1216-1218).
+-
+-### Superseded: emulation is forbidden
+-
+-- The user decided on 2026-10-29: "Tests on the router itself, never emulated"
+-  (docs/spec/readme-answers.md:1455-1468). The laptop never runs emulated arm64 checks again
+-  (readme-answers.md:1460-1461).
+-- AGENTS.md:292-306 makes this binding for every assistant: "NEVER run emulated arm64 tests on the
+-  laptop"; target-hardware tests run natively in the throwaway container `trader-test` (172.31.0.3)
+-  only through `scripts/linux_gate.py router-pytest --leg A|B -- <paths>` and `router-gate`;
+-  `trader-vps` is never a test target and the runner refuses it (AGENTS.md:302-304).
+-- readme-answers.md:1462-1463 still names `trader-vps` as the place of the native runs; the later
+-  AGENTS.md rule (trader-test since 2026-10-30, AGENTS.md:322-326) wins, and the runner's fixed host
+-  is `ROUTER_TEST_HOST = "root@172.31.0.3"` with hostname `trader-test` (scripts/linux_gate.py:358-359).
+-
+-So PLAN.md:1205 "under arm64 emulation" is replaced; nothing of the rehearsal runs under QEMU or any
+-arm64 emulation on the laptop.
+-
+-### The native replacement, as far as tools exist today
+-
+-| Rehearsal item (PLAN.md) | Native route today | State |
+-|---|---|---|
+-| pytest legs / container-check tests of the brain role | `scripts/linux_gate.py router-pytest --leg A\|B -- <paths>` and `router-gate --label L` (parser at scripts/linux_gate.py:5551-5561) on `trader-test` | tool exists; one run at a time (AGENTS.md:296-297) |
+-| use of `trader-test2` / `trader-test3` | needs "the closed target selector (test/test2/test3)" (AGENTS.md:331-333, 446-450) | **does not exist yet**: `router-pytest` has only `--leg`, `--label`, `--root-control` and the remainder (scripts/linux_gate.py:5551-5559), and the host is fixed (scripts/linux_gate.py:358). Until the selector and its measured parallel probe are accepted, only `trader-test` is a target. |
+-| parallel native jobs | at most 2 simultaneous native jobs until the measured parallel probe is accepted (AGENTS.md:332-333, 449-450) | binding |
+-| router capacity for Phase 7-20 lanes | lanes run **no native job until Root releases router capacity**; Root's Phase 5/6 work keeps priority on every shared resource (PARALLEL-PHASES-7-20-20261112: AGENTS.md:93; docs/spec/readme-answers.md:1954) | binding; today no B12 native route may be used by this lane, whatever the tool or selector state |
+-| two-container RouterOS layout (shared link folder, brain + vps, rollback of the brain only, stop/start budget, VmHWM for BR5) | none. `trader-test*` run the TEST-ONLY image 0.1.3 (AGENTS.md:322-326), not the B10 brain image; creating any container from a brain image is a RouterOS act of the user (AGENTS.md:284-285; readme-answers.md:1666-1667) | **OPEN, no route.** A native layout rehearsal needs either a user-created throwaway pair from the B10 image or a later recorded decision. This draft does not invent one. |
+-| fake CLI bundle, fake login, fake runners, one cycle | as native tests inside `router-pytest` scope, once B6-B11 producers exist on main (report.md:101-105) | blocked by the producers below |
+-
+-Other rules that bind every step: the official deploy tool is the only way router files change
+-(AGENTS.md:280-285); the one final train and the strict delta rule govern whole gates (AGENTS.md:439);
+-every receipt/native run uses its own detached frozen worktree (AGENTS.md lesson 73); the end-to-end
+-PAPER path stays the axis of acceptance until phases 5 and 6 close (AGENTS.md:440-445), but its rule
+-that off-path work waits is lifted for development work by PARALLEL-PHASES-7-20-20261112
+-(AGENTS.md:93; readme-answers.md:1954). That same decision keeps the router's test capacity with
+-Root's 5/6 closure: a Phase 7 lane runs no native job until Root releases capacity, and Root's 5/6
+-work keeps priority on every shared resource; lanes use at most Claude's 2 laptop Docker slots and
+-none while a full gate runs.
+-
+-### Plan text superseded by later source
+-
+-- The ai uid set of PLAN.md:1106 (1101-1109) is superseded by AMENDMENT6 as recorded in
+-  deploy/router/README.md:72-74 (ai1101-1107/1109, attestd 1120, brn1131-1137/1139; 1108/1138 unused).
+-- Brain services stay `HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE` until the signed SAFE_BOX release
+-  producers and qualified CLI pins exist (deploy/router/README.md:83-95).
+-
+-## (b) Ordered user acts
+-
+-These are the user's own acts. Assistants prepare and check; they never perform them. RouterOS
+-changes (containers, network, start/stop) are always his (AGENTS.md:284-285;
+-readme-answers.md:1666-1667), and so are provider sign-ins, paid requests and credential entry
+-(readme-answers.md:1668; AGENTS.md:249-250).
+-
+-Order, from PLAN.md:1220-1228 and ROADMAP.md:679-693:
+-
+-0. **P0 probe** (BR-O1, "needed before B10/B12", ROADMAP.md:224; steps PLAN.md:286-300), and
+-   **sign-out of the trial CLIs in trader-vps** (Q12, PLAN.md:1221, 1465; ROADMAP.md:681).
+-   Q12 says this is done before the vault key exists (PLAN.md:1465); whether it already happened is
+-   not recorded in the sources read here, so it is an open item to check, not assumed.
+-1. **BR0**, read-only inventory (PLAN.md:214-226).
+-2. **BR1** network (PLAN.md:228-234), **BR2** filters with `N` taken from BR0 (PLAN.md:236-254),
+-   **BR3** mounts (PLAN.md:256-262), **BR4** envs with no vault key and no AUTHORIZED_KEY
+-   (PLAN.md:264-267), **BR5** the container from the B10 tar (PLAN.md:269-278). PLAN.md:210-212 and
+-   1646 mark parameter names and value formats as to be checked with `/console/inspect` first.
+-   BR7 is the rollback (PLAN.md:284). BR6 only after the local model is approved and measured
+-   (PLAN.md:280-282).
+-3. **Per-download approval** of the CLI bundles (Q6, PLAN.md:1459; PLAN.md:1113, 1218;
+-   ROADMAP.md:590, 691). For Claude this is already done as data: Codex downloaded the approved vendor
+-   manifest (2093 B, SHA256 `64f5abe0...`) and the pinned native binary, 250,798,072 B, SHA256
+-   `24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0`, into the shared cache; nothing
+-   was executed (report.md:125-127, 141-144). The same bytes are also present on the router, checked
+-   read-only (report.md:92-97). agy (59,259,554 B) and the others still need their own approval
+-   (PLAN.md:1218; ROADMAP.md:590).
+-4. **Commit when the lead asks**, before the B12 bundles are built (PLAN.md:1217; ROADMAP.md:679).
+-5. **Push the release and CLI bundles** (PLAN.md:1223). Under the 2026-11-05 delegation the assistants
+-   may deploy source whose required gates are GREEN on that exact source, only through the official
+-   tools (readme-answers.md:1652, 1659-1661; AGENTS.md:246-249). Creating or starting `trader-brain` stays
+-   the user's RouterOS act.
+-6. **Sign in to Claude from the portal**: Brains, then Claude, then add account, then sign in, then
+-   test (PLAN.md:1224; the portal never asks for a password, PLAN.md:1157-1161).
+-7. **Enable Claude**; the chip shows its plan's status; he confirms (PLAN.md:1225).
+-8. **Set the models** (PLAN.md:1226).
+-9. **Enable the early brain at the ramp (C33)** (PLAN.md:1227): 3600 s for 24 h, then 1800 s for 24 h,
+-   then the configured `ai.early.cadence_s = 900`, stepping back one stage for 24 h on a QUOTA; never
+-   faster than configured; `budget.<id>.ramp` (default true) can switch it off (PLAN.md:140, 501, 1456).
+-10. **Gemini the same way** (PLAN.md:1228) is Phase 8 work (AGENTS.md:83-84); Kimi's chip is NOT ALLOWED
+-    until his explicit enable (ROADMAP.md:693).
+-
+-Not part of B12: GO LIVE and any LIVE money stay the user's own act (readme-answers.md:1666;
+-ROADMAP.md:676); B12 is read-only (PLAN.md:1202).
+-
+-## (c) Acceptance checklist mapped to evidence and blockers
+-
+-Acceptance is on the router (PLAN.md:1230-1236). Every row is OPEN.
+-
+-| Acceptance item | Existing evidence | Open blockers |
+-|---|---|---|
+-| both containers RUNNING (PLAN.md:1231) | none; `trader-brain` does not exist (AGENTS.md:307-333 lists no brain container) | B10 image 0.2.1 build and its gates (ROADMAP.md:306); user's BR1-BR5 |
+-| C8-C14 subset runs on the router, read-only checks (PLAN.md:1232) | the witness catalogue names C8-C14 (scripts/container_checks.py:242-248; deploy/router/README.md:96-101); missing native observations stay UNQUALIFIED (README.md:96-98) | native run route for a brain-role container (see section a); Phase 6 runner/attestd chain |
+-| one cycle produces PREDICTION records from Claude, then Gemini (PLAN.md:1233) | none. Bundle producer, verifier and a host-only two-build proof exist (report.md:117-161, 219-241); host only, no native or cross-platform claim (report.md:239-241) | Phase 6 runner/attestd/helper/sign-in/image chain with real UID controls (report.md:101-102); PR31 B7/B8/B9 core-cycle integration (report.md:103); `trader-release cli-install` (below); tree pin publication (below); Gemini producer, Phase 8 (report.md:104-105) |
+-| portal shows tiles, pool, discussion room on the first candidate (PLAN.md:1234) | none | B11 portal: provider status/enable/sign-in views and audited human actions (report.md:103-104; PLAN.md:1140-1198) |
+-| RouterOS log shows transitions only (PLAN.md:1235) | none | needs the running pair |
+-| market data unaffected (PLAN.md:1236) | none for B12; `trader-vps` holds the production archive and tape (AGENTS.md:312-318) | needs the running pair; trader-vps is never a test target (AGENTS.md:302-304) |
+-
+-Blockers in detail:
+-
+-- **Phase 6 runner/attestd chain**: required before Phase 7 acceptance (report.md:101-102). Kimi is
+-  unavailable since 2026-11-09 and its claimed tasks pass to Codex (AGENTS.md:92).
+-- **B11 portal**: report.md:103-104.
+-- **`trader_release cli-install`**: B10 plans `cli-install`, `cli-activate`, `cli-list`
+-  (PLAN.md:1099, 1115-1117). The current command grammar of `deploy/router/trader_release.py:74-106`
+-  accepts `status`, `list`, `install`, `rollback`, `logs`, `backup`, `pair`, `have ...`,
+-  `activate <ver>` and `prune --keep N`; there is no `cli-install` or `cli-activate` yet. The lane
+-  verifier names it as a later consumer only (scripts/deploy/verify_claude_bundle.py:3-4).
+-- **Tree pin publication**: every profile in `src/trader_safebox/attestd/data/deciders.toml` has
+-  `tree_sha256 = ""` (lines 27, 51, 72, 93); the Claude profile is version 2.1.292 at
+-  `/data/bin/claude_cli/2.1.292/bin/claude` (deciders.toml:20-27). The host candidate digest is not
+-  the published pin (report.md:232-235, 240-241); a measured installed tree and Root-accepted
+-  publication are OPEN (report.md:243-248).
+-- **HB1-HB5**: the hardening round after B11 (PLAN.md:1200, 1336, 1378); B12 depends on HB5
+-  (ROADMAP.md:313).
+-- Also open: account custody, official sign-in and canary through the actual call path
+-  (report.md:106-107); authoritative phase gates, integrated review, verified merges, qualified
+-  release/deploy (report.md:110-112).
+-
+-## (d) Dependency order
+-
+-1. Phases 5 and 6 close first **for acceptance**: no Phase 7 or B12 piece is accepted, closed,
+-   merged as complete or deployed before 5 and 6 (and the tasks it depends on) are accepted
+-   (PARALLEL-PHASES-7-20-20261112: AGENTS.md:93; readme-answers.md:1954). Closure no longer gates
+-   development work: since 2026-11-12 Phase 7 runs as a parallel lane on its own claude/p07-* branch,
+-   and AGENTS.md:73-74 and 83-86 ("complete 5 and 6 fully before continuing ... 7") now describe
+-   acceptance order only (AGENTS.md:93). The lane still runs no native job until Root releases router
+-   capacity. A phase is complete only with its full gates, review, merges and release
+-   (AGENTS.md:100-104).
+-2. Then B6-B11 and HB1-HB5 (PLAN.md:566; ROADMAP.md:590), B10 with its bundle, tree pin and
+-   `cli-install` (ROADMAP.md:306), then B12 (ROADMAP.md:313).
+-3. Then the user acts of section (b), in that order.
+-
+-This draft is preparation only. It authorizes no run, no native job, no deploy, no download, no
+-sign-in, no RouterOS change and no LIVE action, and it claims no gate, rehearsal or acceptance.
++Neither this pointer nor the README section authorizes a run, a native job, a deploy, a
++download, a sign-in, a RouterOS change or any LIVE act.
+diff --git a/docs/evidence/phase-7/report.md b/docs/evidence/phase-7/report.md
+index 790559632..123f24ca7 100644
+--- a/docs/evidence/phase-7/report.md
++++ b/docs/evidence/phase-7/report.md
+@@ -338,3 +338,39 @@ the router's Python), a Linux build compared by tar_sha256, cli-install and a me
+ installed tree with the Root-accepted tree pin, cli-activate, account custody, sign-in,
+ canary, B12, phase gates, integrated review, merge and release. No phase or gate GREEN is
+ claimed.
++
++
++## Claude lane p07 round 4, 2026-11-12
++
++Slice branch `claude/p07-b12-readme-r4a` on lane head
++`095e090c4bfbe6c7108cc639aecced2edeec5715`.
++
++README move. Root's ANSWER 2026-11-12 18:51 UTC TO CLAUDE (docs/HANDOFF.md) released
++`deploy/router/README.md` for additive B12 runbook sections. The runbook of
++`docs/evidence/phase-7/b12-runbook-draft.md` is now the top-level README section "B12 dress
++rehearsal and rollout runbook (Phase 7, not executable)", appended after "Installed provider
++projection"; the README section is authoritative and the draft is reduced to a pointer. The
++section uses decision ids, section names and file paths instead of line numbers, records the
++measured `router-pytest`/`router-gate` parser of scripts/linux_gate.py (no target selector; the
++host name must be `trader-test`), PARALLEL-PHASES-7-20-20261112, NO-WINDOWS-TESTS-20261112 and
++Root's hunk route for the HELD files. Byte-additive: origin/main's README (blob
++21b7c7bbdc535a1311cd631d2931b7973ef497e1, 23897 bytes) is an exact byte prefix of the new file
++(read-only Python bytes check; 115 lines and 8474 bytes added at the end; a mutant changing one
++prefix byte turns the check NO). The draft waited because open Codex Phase 5 branches change
++that file; measured now, the README blob on each of the 11 open codex/p5-* branches that list it
++is 21b7c7bb, identical to origin/main. The README phrases asserted by
++tests/unit/deploy/test_wrappers_static.py and tests/unit/scaffold/test_router_test_image.py were
++checked by grep only, all present; both tests are UNRUN-PENDING-LINUX.
++
++Windows evidence. Under NO-WINDOWS-TESTS-20261112 the Windows host pytest counts of rounds 1 and
++2 (`2 failed, 31 passed` and `2 failed, 111 passed`) and the Windows two-build runs of rounds 1
++and 2 are historical and are not evidence. Their text above is kept unchanged as history. The
++two-build reproducibility check is OPEN until a Linux build is compared by tar_sha256, together
++with the Linux x86 focused legs and the native router legs.
++
++Hunk set. The exact additive hunks for the files Root holds are delivered by slice r4c; their
++index is `docs/evidence/phase-7/hunks/README.md`.
++
++No test ran in this slice; its only check is the static pre-gate. No phase or gate GREEN is
++claimed, and nothing here authorizes a run, deploy, download, sign-in, RouterOS change or LIVE
++act.
+-- 
+2.56.0.windows.3
+
+
+From 89eb847e98fceb23be9a6491e0e11fecf4b02fd9 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 22:46:12 +0300
+Subject: [PATCH 2/3] docs(p07): B10 trader-release cli-install/cli-list intake
+ hunk, its tests and the hunk index
+
+Root holds deploy/router/trader_release.py (release (c) of 2026-11-12 18:51 UTC), so the B10
+deploy-side CLI bundle intake is delivered as an exact additive hunk under
+docs/evidence/phase-7/hunks/, not as live code on the lane:
+
+- deploy__router__trader_release.py.patch, against origin/main d8243a266 (blob 4286f1cc,
+  unchanged at 81162dc26 and 6485e752e): 193 added lines, 0 removed, 8 hunks.
+  - command(): ('cli-list',) and ('cli-install', <provider>, <version>). The provider comes from
+    the closed CLI_PROVIDERS {claude_cli} table; the version goes through _version.
+  - Receiver.cli_install(): the read_bundle bound, the fixed 10-byte gzip header (the same bytes
+    as verify_claude_bundle GZIP_HEADER), sha256 and size. Under the release flock it writes
+    once to /data/releases/cli-intake/<provider>/<version>/{bundle.tar.gz,record.json}: stage,
+    O_EXCL write, fsync, then a no-replace rename.
+  - The record is closed {v, provider, version, bundle_sha256, bundle_bytes, state}, with state
+    ROOT_INSTALL_PENDING. The same sha is idempotent; other bytes give CLI_VERSION_COLLISION.
+  - Receiver.cli_listing() lists the intake records with installed UNKNOWN.
+  - main() gets two elif branches and exits 78 on a pending state.
+- tests__unit__deploy__test_release_tool_cli.py.patch: a new test file with 20 functions and
+  52 items. Each control names its source mutant. All UNRUN-PENDING-LINUX.
+- README.md: the round-4 hunk index (base, blob, open branches, tests) and the intake contract
+  for the r4b root installer. Root's dependency order: r4b installer, then this intake, then the
+  census hunks next round.
+
+Measured, host static only (no pytest under NO-WINDOWS-TESTS):
+- git apply --check on a detached origin/main d8243a266 scratch worktree: OK.
+- git apply --cached --check: rc=0 on 6485e752e (main), on 095e090c4 (lane) and on all 11
+  codex/p5-* branches of open_branch_files.txt, whose trader_release.py blob is 4286f1cc too.
+- ruff check and format --check: clean. mypy --strict: no issues (2 files; 3 existing
+  importers also clean).
+- pregate --check-controls on the test file: GREEN 0.
+- Source-measured facts:
+  - _records skips "cli-intake": it is not stage-<hex>, and _VERSION needs a leading digit.
+  - The image's /usr/local/sbin/trader-release is still the refusing supervisor_image stub
+    (Dockerfile:127, sshd_config:61, supervisor_image.py:3635-3637), and trader_release.py is
+    not in ROUTER_FILES. So the intake stays unreachable until Root's release-channel
+    integration.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ docs/evidence/phase-7/hunks/README.md         | 226 +++++++++
+ .../deploy__router__trader_release.py.patch   | 259 ++++++++++
+ ...it__deploy__test_release_tool_cli.py.patch | 456 ++++++++++++++++++
+ 3 files changed, 941 insertions(+)
+ create mode 100644 docs/evidence/phase-7/hunks/README.md
+ create mode 100644 docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch
+ create mode 100644 docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch
+
+diff --git a/docs/evidence/phase-7/hunks/README.md b/docs/evidence/phase-7/hunks/README.md
+new file mode 100644
+index 000000000..d4e53af9b
+--- /dev/null
++++ b/docs/evidence/phase-7/hunks/README.md
+@@ -0,0 +1,226 @@
++# Phase 7 hunk index (HELD files, Root release (c) of 2026-11-12 18:51 UTC)
++
++Root holds `deploy/router/trader_release.py` and the other image, role and config inputs listed in
++its 18:51 UTC answer. The Phase 7 lane does not edit them. It delivers exact additive unified diffs
++here instead, one patch per file, each made against `origin/main`'s version of that file. Root
++integrates them after its Phase 5/6 input and role qualification. The tests that exercise hunked
++code are new-file diffs in this folder, never live test files on the lane branch.
++
++Every test in this folder is **UNRUN-PENDING-LINUX**. Under NO-WINDOWS-TESTS-20261112 no test,
++probe or product code was run on the Windows host. The only checks behind this index are static:
++`git apply --check`, ruff, ruff format and mypy. Nothing here releases a PR, a merge to main, a
++native window, a provider run, a sign-in or phase acceptance.
++
++## Round 4 patches
++
++| Patch | Target path | Base commit | Blob on base | Open branches changing the file | Covering tests | Slice |
++|---|---|---|---|---|---|---|
++| `deploy__router__trader_release.py.patch` | `deploy/router/trader_release.py` | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | `4286f1cceb78c84c61b0652dfebc62ab147f29c7` | 11 branches, listed below | new: `tests/unit/deploy/test_release_tool_cli.py` (next row). Existing, unchanged importers: `tests/unit/deploy/test_release_tool.py`, `test_brain_runner_release_access.py`, `test_image_release_coupling.py` | r4c (this branch) |
++| `tests__unit__deploy__test_release_tool_cli.py.patch` | `tests/unit/deploy/test_release_tool_cli.py` (new file) | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | absent | none | itself: 20 test functions, 52 items | r4c (this branch) |
++| `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` (new file, planned) | `origin/main` at r4b's build | absent (measured on `d8243a266`) | none in `open_branch_files.txt` | `tests/unit/deploy/test_brain_cli_install.py` (next row) | r4b, planned |
++| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` (new file, planned) | `origin/main` at r4b's build | absent (measured on `d8243a266`) | none in `open_branch_files.txt` | itself | r4b, planned |
++
++Slice r4b (branch `claude/p07-cli-install-image-r4b`) records its root installer and its own
++measurements in [RECORD-r4b-brain-cli-install.md](RECORD-r4b-brain-cli-install.md). That record
++and r4b's two patches are not on this branch. The link resolves once the integrator merges r4b
++into `claude/p07-lane`. The r4b rows above give only what this slice measured: both paths are
++absent on `origin/main`, and no open branch changes them.
++
++The base is the `origin/main` commit at build time. It moved twice during the build, both times
++through HANDOFF or docs-only commits, and the target blob stayed `4286f1cc` throughout. The
++measured commits are `81162dc26` (the task's measurement), `d8243a266` (the scratch worktree) and
++`6485e752e` (the last re-measure). Both patches also pass `git apply --check` on `6485e752e` and on
++the lane head `095e090c4`.
++
++Applied results on `d8243a266` (`git hash-object`):
++- `deploy/router/trader_release.py`: blob `09466b83c0476590e0a2f283e903f191acfe19be`, 1083 lines.
++- `tests/unit/deploy/test_release_tool_cli.py`: blob `b7eed2211174d8636a4e5d545626f976175625f7`,
++  450 lines.
++
++### Open branches that change `deploy/router/trader_release.py`
++
++On each of the 11 branches, `git rev-parse origin/<branch>:deploy/router/trader_release.py` gives
++`4286f1cc`, the same blob as `origin/main`. The file is listed for these branches because their merge
++base predates it: for example, the merge base `3283c6056` of `codex/p5-store-health` has no such
++file. As an informational check, both patches were applied with `git apply --cached --check` to a
++temporary index holding each branch tree, and the result was rc=0 on all 11.
++
++| Branch | Head | Blob |
++|---|---|---|
++| `codex/p5-live-runtime-inputs` | `b6d936ca1a0e` | `4286f1cc` |
++| `codex/p5-native-async-publication` | `fb29ff70b1ff` | `4286f1cc` |
++| `codex/p5-native-contract-price` | `fcb8ab0b12a0` | `4286f1cc` |
++| `codex/p5-native-order-machine` | `2d885e7b26f0` | `4286f1cc` |
++| `codex/p5-native-paper-clock` | `1f21d4c807f6` | `4286f1cc` |
++| `codex/p5-native-paper-funding` | `fa9fd22875b1` | `4286f1cc` |
++| `codex/p5-native-paper-issuer` | `ec7b56bb20bd` | `4286f1cc` |
++| `codex/p5-native-paper-plans` | `521f60f05002` | `4286f1cc` |
++| `codex/p5-native-reconciliation-runtime` | `1d6f858586ee` | `4286f1cc` |
++| `codex/p5-store-health` | `13884aa109eb` | `4286f1cc` |
++| `codex/p5-system-startup-recovery` | `0d2ba8fdb1a7` | `4286f1cc` |
++
++The same 11 branches also list `tests/unit/deploy/test_release_tool.py` (blob `87c81fac` there and on
++main) and `tests/unit/deploy/test_brain_runner_release_access.py` (`612efdbe` there and on main).
++`tests/unit/deploy/test_image_release_coupling.py` differs: `51b48c6a` on the branches against
++`5888b189` on main. The patches touch none of these test files.
++
++## Dependency order for Root
++
++1. **r4b root installer** (`brain_cli_install.py` and its tests). It does the authoritative
++   verification (gzip, USTAR, manifest, tree digest) and the root-owned unpack into
++   `/data/bin/<provider>/<version>/`. It reads the intake contract below.
++2. **This intake** (`trader_release.py` `cli-install` and `cli-list`, with its tests). This is the
++   deploy side only: it receives and records bytes, and the root side owns installed truth.
++3. **Census hunks, next round.** None of them is in this round:
++   - copy `trader_release.py` (and `brain_cli_install.py`) into the image (`ROUTER_FILES` in
++     `scripts/deploy/build_image_context.py` lines 44-66, `deploy/router/.dockerignore`, the
++     `Dockerfile` COPY rows);
++   - point the deploy `ForceCommand` at it;
++   - add the `scripts/container_checks.py` rows.
++
++`cli-activate` (L0 probe, lockdown probe, canary, `brain.cli.activate` through core) is not part of
++round 4.
++
++## Intake contract (what the root installer reads)
++
++- **Commands.** The SSH original-command grammar gains two forms:
++  - `cli-install <provider> <version>`, with the bundle on stdin. The provider comes from the closed
++    table `CLI_PROVIDERS = frozenset({"claude_cli"})`; Phase 8 extends that set in this same hunk.
++    The version goes through the existing `_version`, which is `release_version` plus `flat_name`.
++  - `cli-list`.
++- **Location.** `/data/releases/cli-intake/<provider>/<version>/` holds exactly two files:
++  `bundle.tar.gz` (the pushed bytes, unchanged) and `record.json`.
++- **Ownership and modes.** The three directories are mode 0750, the files 0640, all owned by deploy
++  1003 with group 1004 (`Directory.create` and `Directory.write` defaults). The existing receiver
++  records use these same modes, and `supervisor_image.active_release` already reads them as root
++  (`supervisor_image.py` lines 55-58 and 692-711). That is the sense in which the intake is
++  root-readable. It is not world-readable.
++- **Record.** The record is closed: `{"v": 1, "provider", "version", "bundle_sha256",
++  "bundle_bytes", "state": "ROOT_INSTALL_PENDING"}`, written with sorted keys, compact separators,
++  ASCII and a trailing LF. The state is always pending, because deploy never learns the installed
++  state.
++- **Deploy-side checks only.**
++  - the `read_bundle` bound (`MAX_BUNDLE`, 512 MiB), re-checked in `cli_install`;
++  - `type(data) is bytes`;
++  - the fixed 10-byte gzip header `1f 8b 08 00 00 00 00 00 02 ff`, the same bytes as
++    `scripts/deploy/verify_claude_bundle.py` `GZIP_HEADER` on the lane, and what CPython
++    `gzip.compress(..., compresslevel=9, mtime=0)` writes;
++  - more bytes than the header;
++  - sha256 and size.
++
++  There is no gunzip, tar, manifest or tree check here. Those stay with the r4b installer.
++- **Write once.** The whole write runs under the existing `/data/releases/.transaction` flock:
++  1. create the intake and provider directories if they are missing, with an fsync of the parent;
++  2. create `stage-<32 hex>` in the provider directory;
++  3. write the bundle and then the record (`O_EXCL`, fsync each), and fsync the stage;
++  4. run `_rename_new` (renameat2 `RENAME_NOREPLACE`) to `<version>`, then fsync.
++
++  A failure before the rename removes only that stage, through `_remove`. A crash leaves at most a
++  `stage-*` directory, which `cli-list` reports as `HOLD UNPUBLISHED_INTAKE` and never adopts.
++- **Idempotence.** Pushing the same sha again re-checks the record, the bundle's owned size and the
++  stored bytes, then returns `"intake": "ALREADY_RECEIVED"` without writing. Other bytes for the
++  same provider and version are refused with `CLI_VERSION_COLLISION`. Changed stored bytes, extra
++  members or links are refused with `CLI_INTAKE_CHANGED`. An open or unbound record is refused with
++  `CLI_RECORD_REFUSED` or `DIGEST_REFUSED`.
++- **Outputs.**
++  - `cli-install` returns the record plus `"installed": "UNKNOWN"` and an `"intake"` field, and
++    exits 78 because its state is pending. The new line in `main()` sits before the unchanged
++    STAGED/HOLD rule.
++  - `cli-list` returns `{"cli_bundles": [record + "installed": "UNKNOWN"], "installed": "UNKNOWN",
++    "incomplete_intake": [...]}` and exits 0. It never creates the intake.
++  - A refusal takes the existing `{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}` path and
++    exits 78.
++- If r4b's installer assumes another location or record schema, the integrator reconciles the two
++  slices before handing them to Root.
++
++## Measured facts
++
++Source references are to `origin/main` `d8243a266` unless they say "applied".
++
++1. **Additive only.** The patch adds 193 lines and removes 0, in 8 hunks. Two existing lines stay
++   byte-identical:
++   - the module docstring's "accepts no key, provider, shell, source-path or arbitrary command
++     argument". A new following sentence names the one closed exception, rather than editing the
++     line;
++   - `return 78 if result.get("state") in {"STAGED", "HOLD"} else 0`. A new preceding `if` returns
++     78 for `ROOT_INSTALL_PENDING`.
++2. **`_records` skips the intake.** See `trader_release.py` lines 485-511. `cli-intake` is not a
++   stage name: `_STAGE` is `stage-[0-9a-f]{32}` (line 50). It is not a version either: `_version`
++   calls `rm.release_version`, whose `_VERSION` is `[0-9][A-Za-z0-9.!+_]*` (`release_manifest.py`
++   lines 54 and 100-104). The leading `c` raises `BundleError`, and the loop continues (lines
++   490-494). So `listing()` (status and list), `have()` and `install()`'s `_find` never open it.
++   This fact comes from reading the source. The Linux tests that assert it are UNRUN-PENDING-LINUX:
++   `test_intake_is_invisible_to_release_records_listing_and_have`,
++   `test_release_install_and_listing_are_unchanged_beside_an_intake` and
++   `test_main_status_and_list_outputs_are_unchanged_by_an_intake`. Each names the mutant
++   `CLI_INTAKE = "0cli-intake"`.
++3. **One entry of the bound.** `Directory.names()` refuses more than `MAX_RECORDS` (256) entries
++   per directory (lines 370-378). The intake takes one entry of `/data/releases`, as
++   `.transaction` already does.
++4. **Existing behaviour unchanged.** The patch touches no existing test. The grammar rows of
++   `test_release_tool.py` (lines 104-141) and its `activate` HOLD test (lines 423-432) do not meet
++   the new verbs. `mypy --strict` on `test_release_tool.py`, `test_brain_runner_release_access.py`
++   and `test_image_release_coupling.py` against the applied module found no issues.
++5. **`supervisor_image` never sees the intake.** `supervisor_image.active_release` reads only
++   `current` and the version it names (lines 681-711). It never enumerates `/data/releases`.
++6. **Not reachable today.** The image's `/usr/local/sbin/trader-release` is the refusing stub:
++   - `Dockerfile` line 127 copies `supervisor_image.py` to that path;
++   - `sshd_config` lines 60-61 hold `Match User deploy` and
++     `ForceCommand /usr/local/sbin/trader-release`;
++   - `supervisor_image.py` lines 3635-3637 print "release channel integration required" and
++     return 78;
++   - `trader_release.py` is in neither `ROUTER_FILES` (`build_image_context.py` lines 44-66) nor
++     `.dockerignore`.
++
++   So `cli-install` and `cli-list` are unreachable on the router until Root's release-channel
++   integration (step 3 above).
++7. **The brain role has the same directories.** It creates `/data/releases` as 1003:1004 0755 and
++   `/data/inbox` as 1003:1003 0700 (`entrypoint.sh` lines 373-374), so the intake path exists in
++   both roles.
++
++## Host verification of this slice (static only)
++
++- `git apply --check -v` of both patches on a detached `d8243a266` scratch worktree: OK. After
++  `git apply`, the files hash to the blobs above.
++- `git apply --cached --check` on `6485e752e` (main), on `095e090c4` (lane head) and on the 11
++  branches above: rc=0 everywhere.
++- ruff 0.16.10 `check` and `format --check` on both applied files: clean. mypy 2.4.0 `--strict`
++  (run with `--cache-dir=nul`) on both applied files: no issues in 2 source files. The same check on
++  the 3 existing importers: no issues.
++- `pregate.py --check-controls` on the new test file: `CONTROLS-CHECK GREEN 0`.
++- The Linux focused legs to run after applying, every test UNRUN-PENDING-LINUX:
++  - `tests/unit/deploy/test_release_tool_cli.py`
++  - `tests/unit/deploy/test_release_tool.py`
++  - `tests/unit/deploy/test_brain_runner_release_access.py`
++  - `tests/unit/deploy/test_image_release_coupling.py`
++
++  The pre-gate's import-graph affected set for the applied `trader_release.py` decides the final
++  list.
++
++## Controls in `test_release_tool_cli.py` and their named mutants
++
++Each control runs `trader_release` on a concrete input, and its comment names the source mutant
++that turns it RED.
++
++| Control | Mutant that turns it RED |
++|---|---|
++| grammar accept (3 rows) | the `("cli-list",)` row or the `cli-install` TRIPLE branch removed |
++| grammar refuse (14 rows) | any word count accepted; `_version(words[2])` dropped; `cli-list` matched by its first word only |
++| provider table (3 foreign names, checked as a precondition) | `value not in CLI_PROVIDERS` dropped |
++| bound | the `len(data) > rm.MAX_BUNDLE` check or the `type(data) is bytes` check in `cli_install` dropped |
++| header pin | any changed byte |
++| other envelopes (7 rows) | the header comparison dropped; only the magic bytes compared; the length term dropped |
++| write-once location, record and modes | the record's state or size omitted; installed not reported as UNKNOWN; the stage not renamed |
++| idempotence (inode, mtime and ctime unchanged) | the `version in versions.names()` branch dropped |
++| collision | the sha comparison dropped |
++| changed stored bytes | the stored-bytes digest dropped |
++| record fields (8 rows) | each record clause dropped |
++| member and link guards (3 rows) | the member-name check dropped; `follow_symlinks=True`; the `st_nlink` check dropped |
++| `_records`, listing and `have` isolation | `CLI_INTAKE = "0cli-intake"` |
++| release install beside an intake | (no mutant named) |
++| `cli-list` listing | the listing creates the intake; installed not UNKNOWN; a stage adopted |
++| foreign provider directory | the provider directory read without `_cli_provider` |
++| `main()` `cli-install` | the CLI_PENDING exit line or the `elif` dropped |
++| `main()` foreign envelope | the header comparison dropped |
++| `main()` `cli-list` | the `elif` dropped |
++| `main()` status and list unchanged | `CLI_INTAKE = "0cli-intake"` |
+diff --git a/docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch b/docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch
+new file mode 100644
+index 000000000..1ee2c1481
+--- /dev/null
++++ b/docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch
+@@ -0,0 +1,259 @@
++diff --git a/deploy/router/trader_release.py b/deploy/router/trader_release.py
++index 4286f1cce..09466b83c 100644
++--- a/deploy/router/trader_release.py
+++++ b/deploy/router/trader_release.py
++@@ -5,6 +5,9 @@ The deployed caller must be installed/bound by ROOT. Python ports below are
++ composition seams, not authentication proofs: synthetic unit observations never
++ establish a native UID, selfcheck, LIVE posture or runtime readiness. This module
++ accepts no key, provider, shell, source-path or arbitrary command argument.
+++The one named exception is the B10 CLI intake: a provider word from the closed
+++CLI_PROVIDERS table, whose bundle is stored as DATA for the root installer and is
+++never unpacked, installed or executed here.
++ """
++ 
++ from __future__ import annotations
++@@ -55,6 +58,20 @@ _PREFIX_PROBE: Final = (
++     "raise SystemExit(0 if pathlib.Path(sys.prefix).resolve()=="
++     "pathlib.Path(sys.argv[1]).resolve() else 78)"
++ )
+++# B10 deploy-side CLI bundle intake (brain PLAN B10 "CLI bundles"). Deploy only receives and
+++# records bytes; the root installer verifies, unpacks and owns the installed truth.
+++# The intake child of RELEASES is neither a stage nor a release version, so _records skips it.
+++CLI_INTAKE: Final = "cli-intake"
+++# Closed provider table; Phase 8 extends exactly this set in the same hunk.
+++CLI_PROVIDERS: Final = frozenset({"claude_cli"})
+++# The builder's fixed gzip envelope, scripts/deploy/verify_claude_bundle.py GZIP_HEADER.
+++CLI_GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
+++CLI_PENDING: Final = "ROOT_INSTALL_PENDING"
+++CLI_BUNDLE: Final = "bundle.tar.gz"
+++CLI_RECORD: Final = "record.json"
+++_CLI_FIELDS: Final = frozenset(
+++    {"v", "provider", "version", "bundle_sha256", "bundle_bytes", "state"}
+++)
++ 
++ 
++ class ReleaseError(ValueError):
++@@ -71,6 +88,12 @@ def _version(value: object) -> str:
++     return rm.flat_name(rm.release_version(value))
++ 
++ 
+++def _cli_provider(value: object) -> str:
+++    if type(value) is not str or value not in CLI_PROVIDERS:
+++        raise ReleaseError("CLI_PROVIDER_REFUSED")
+++    return value
+++
+++
++ def command(text: object) -> tuple[str, ...]:
++     """Exact SSH original-command grammar, without shlex or a shell."""
++     if type(text) is not str or len(text) > MAX_COMMAND:
++@@ -86,6 +109,7 @@ def command(text: object) -> tuple[str, ...]:
++         ("logs",),
++         ("backup",),
++         ("pair",),
+++        ("cli-list",),
++     ):
++         return words
++     if words[0] == "have" and 1 < len(words) <= rm.MAX_MEMBERS + 1:
++@@ -102,6 +126,10 @@ def command(text: object) -> tuple[str, ...]:
++         and int(words[2]) <= MAX_RECORDS
++     ):
++         return words
+++    if len(words) == TRIPLE and words[0] == "cli-install":
+++        _cli_provider(words[1])
+++        _version(words[2])
+++        return words
++     raise ReleaseError("COMMAND_REFUSED")
++ 
++ 
++@@ -531,6 +559,128 @@ def _binary_hash(candidate: Directory) -> str:
++             child.close()
++ 
++ 
+++def _cli_child(parent: Directory, name: str) -> Directory | None:
+++    """Open an existing fixed intake child; a link, file or foreign owner is refused."""
+++    return parent.child(name) if name in parent.names() else None
+++
+++
+++def _cli_make(parent: Directory, name: str) -> Directory:
+++    found = _cli_child(parent, name)
+++    if found is not None:
+++        return found
+++    created = parent.create(name)
+++    try:
+++        os.fsync(parent.fd)
+++    except BaseException:
+++        created.close()
+++        raise
+++    return created
+++
+++
+++def _cli_record(candidate: Directory, provider: str, version: str) -> dict[str, object]:
+++    """One published intake directory: the closed record and its bundle's owned size."""
+++    if candidate.names() != sorted((CLI_BUNDLE, CLI_RECORD)):
+++        raise ReleaseError("CLI_INTAKE_CHANGED")
+++    row = rm.json_object(candidate.read(CLI_RECORD, rm.MAX_MANIFEST), rm.MAX_MANIFEST)
+++    if (
+++        set(row) != _CLI_FIELDS
+++        or type(row["v"]) is not int
+++        or row["v"] != 1
+++        or row["provider"] != provider
+++        or row["version"] != version
+++        or row["state"] != CLI_PENDING
+++    ):
+++        raise ReleaseError("CLI_RECORD_REFUSED")
+++    _hash(row["bundle_sha256"])
+++    size = rm.integer(row["bundle_bytes"], len(CLI_GZIP_HEADER) + 1, rm.MAX_BUNDLE)
+++    info = os.stat(CLI_BUNDLE, dir_fd=candidate.fd, follow_symlinks=False)
+++    if (
+++        not stat.S_ISREG(info.st_mode)
+++        or info.st_uid != candidate.owner
+++        or info.st_nlink != 1
+++        or info.st_mode & 0o022
+++        or info.st_size != size
+++    ):
+++        raise ReleaseError("CLI_INTAKE_CHANGED")
+++    return row
+++
+++
+++def _cli_existing(
+++    versions: Directory, provider: str, version: str, bundle_hash: str
+++) -> dict[str, object]:
+++    """The same bytes are idempotent; other bytes for this provider and version are refused."""
+++    candidate = versions.child(version)
+++    try:
+++        row = _cli_record(candidate, provider, version)
+++        if row["bundle_sha256"] != bundle_hash:
+++            raise ReleaseError("CLI_VERSION_COLLISION")
+++        if rm.digest(candidate.read(CLI_BUNDLE, rm.MAX_BUNDLE)) != bundle_hash:
+++            raise ReleaseError("CLI_INTAKE_CHANGED")
+++        return row
+++    finally:
+++        candidate.close()
+++
+++
+++def _cli_write(versions: Directory, provider: str, version: str, data: bytes) -> dict[str, object]:
+++    """Write bundle and record once into a fresh stage, then publish it by no-replace rename."""
+++    row: dict[str, object] = {
+++        "v": 1,
+++        "provider": provider,
+++        "version": version,
+++        "bundle_sha256": rm.digest(data),
+++        "bundle_bytes": len(data),
+++        "state": CLI_PENDING,
+++    }
+++    name = "stage-" + secrets.token_hex(16)
+++    stage = versions.create(name)
+++    identity = stage.identity
+++    try:
+++        stage.write(CLI_BUNDLE, data)
+++        content = (json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+++        stage.write(CLI_RECORD, content)
+++        os.fsync(stage.fd)
+++    except BaseException:
+++        stage.close()
+++        _remove(versions, name, identity)
+++        raise
+++    finally:
+++        stage.close()
+++    try:
+++        _rename_new(versions, name, version)
+++    except ReleaseError:
+++        _remove(versions, name, identity)
+++        raise
+++    return row
+++
+++
+++def _cli_rows(
+++    intake: Directory,
+++    provider: str,
+++    bundles: list[dict[str, object]],
+++    incomplete: list[dict[str, object]],
+++) -> None:
+++    versions = intake.child(provider)
+++    try:
+++        for name in versions.names():
+++            if _STAGE.fullmatch(name) is not None:
+++                incomplete.append(
+++                    {
+++                        "provider": provider,
+++                        "name": name,
+++                        "state": "HOLD",
+++                        "reason": "UNPUBLISHED_INTAKE",
+++                    }
+++                )
+++                continue
+++            candidate = versions.child(_version(name))
+++            try:
+++                bundles.append({**_cli_record(candidate, provider, name), "installed": "UNKNOWN"})
+++            finally:
+++                candidate.close()
+++    finally:
+++        versions.close()
+++
+++
++ @dataclass(slots=True)
++ class Receiver:
++     root: Directory
++@@ -843,6 +993,43 @@ class Receiver:
++                     candidate.close()
++         return {"have": wanted, "scope": "ARTIFACT_BYTES_ONLY"}
++ 
+++    def cli_install(self, provider: str, version: str, data: bytes) -> dict[str, object]:
+++        """Record one CLI bundle for the root installer; never unpack, install or run it."""
+++        provider, version = _cli_provider(provider), _version(version)
+++        if type(data) is not bytes or len(data) > rm.MAX_BUNDLE:
+++            raise ReleaseError("INPUT_LIMIT")
+++        if len(data) <= len(CLI_GZIP_HEADER) or not data.startswith(CLI_GZIP_HEADER):
+++            raise ReleaseError("CLI_BUNDLE_REFUSED")
+++        bundle_hash = rm.digest(data)
+++        with self.root.lock():
+++            intake = _cli_make(self.root, CLI_INTAKE)
+++            try:
+++                versions = _cli_make(intake, provider)
+++                try:
+++                    if version in versions.names():
+++                        row = _cli_existing(versions, provider, version, bundle_hash)
+++                        return {**row, "installed": "UNKNOWN", "intake": "ALREADY_RECEIVED"}
+++                    row = _cli_write(versions, provider, version, data)
+++                    return {**row, "installed": "UNKNOWN", "intake": "RECEIVED"}
+++                finally:
+++                    versions.close()
+++            finally:
+++                intake.close()
+++
+++    def cli_listing(self) -> dict[str, object]:
+++        """Intake records only; the root side owns installed truth, so it stays UNKNOWN."""
+++        bundles: list[dict[str, object]] = []
+++        incomplete: list[dict[str, object]] = []
+++        with self.root.lock():
+++            intake = _cli_child(self.root, CLI_INTAKE)
+++            if intake is not None:
+++                try:
+++                    for provider in intake.names():
+++                        _cli_rows(intake, _cli_provider(provider), bundles, incomplete)
+++                finally:
+++                    intake.close()
+++        return {"cli_bundles": bundles, "installed": "UNKNOWN", "incomplete_intake": incomplete}
+++
++ 
++ def native_root() -> Directory:
++     if sys.platform != "linux" or os.geteuid() != DEPLOY_UID or RELEASE_GROUP not in os.getgroups():
++@@ -871,12 +1058,18 @@ def main() -> int:
++             result = receiver.listing()
++         elif words[0] == "have":
++             result = receiver.have(words[1:])
+++        elif words[0] == "cli-install":
+++            result = receiver.cli_install(words[1], words[2], read_bundle(sys.stdin.buffer))
+++        elif words == ("cli-list",):
+++            result = receiver.cli_listing()
++         else:
++             result = {"state": "HOLD", "reason": "NATIVE_RUNTIME_VERB_UNAVAILABLE"}
++         output = json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n"
++         if len(output.encode("utf-8")) > rm.MAX_MANIFEST:
++             raise ReleaseError("RESULT_LIMIT")
++         sys.stdout.write(output)
+++        if result.get("state") == CLI_PENDING:
+++            return 78
++         return 78 if result.get("state") in {"STAGED", "HOLD"} else 0
++     except (OSError, ValueError, subprocess.SubprocessError):
++         sys.stdout.write('{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}\n')
+diff --git a/docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch b/docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch
+new file mode 100644
+index 000000000..daeeafea2
+--- /dev/null
++++ b/docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch
+@@ -0,0 +1,456 @@
++diff --git a/tests/unit/deploy/test_release_tool_cli.py b/tests/unit/deploy/test_release_tool_cli.py
++new file mode 100644
++index 000000000..b7eed2211
++--- /dev/null
+++++ b/tests/unit/deploy/test_release_tool_cli.py
++@@ -0,0 +1,450 @@
+++# Standalone deploy tests retain the accepted namespace convention.
+++# ruff: noqa: INP001
+++"""B10 deploy-side CLI bundle intake: actual temporary IO, no unpack, install or execution.
+++
+++UNRUN-PENDING-LINUX. Each payload is the builder's fixed gzip envelope followed by synthetic
+++bytes: DATA for the intake's bound, header and identity rules only, never a verified bundle,
+++an installed tree, a provider run or a native UID proof. Authoritative verification and the
+++root-owned installation belong to the root installer (slice r4b, brain_cli_install). Every
+++control names the trader_release.py source mutant that turns it RED (lesson 81).
+++"""
+++
+++from __future__ import annotations
+++
+++import gzip
+++import io
+++import json
+++import os
+++import stat
+++import sys
+++from typing import TYPE_CHECKING, cast
+++
+++import pytest
+++from deploy.router import release_manifest as rm
+++from deploy.router import trader_release as release
+++from tests.unit.deploy.test_bundle import bundle
+++
+++if TYPE_CHECKING:
+++    from collections.abc import Iterable, Iterator
+++    from pathlib import Path
+++
+++PROVIDER = "claude_cli"
+++VERSION = "2.1.292"
+++NEXT = "2.1.293"
+++PAYLOAD = release.CLI_GZIP_HEADER + b"synthetic deflate body, never unpacked here"
+++OTHER = release.CLI_GZIP_HEADER + b"another synthetic body of a different build"
+++# Names no closed provider table may ever contain (checked as a precondition below).
+++FOREIGN = ("shell", "claude-cli", "CLAUDE_CLI")
+++EMPTY_RELEASES = {
+++    "releases": [],
+++    "active": "UNKNOWN",
+++    "runtime": "UNKNOWN",
+++    "incomplete_staging": [],
+++}
+++
+++
+++class NoCommands:
+++    """The intake never reaches the command port; any call is recorded and refused."""
+++
+++    def __init__(self) -> None:
+++        self.calls: list[tuple[str, ...]] = []
+++
+++    def run(self, argv: tuple[str, ...], directory: Path) -> object:
+++        self.calls.append(argv)
+++        raise AssertionError(directory.name)
+++
+++
+++def record(data: bytes = PAYLOAD, version: str = VERSION) -> dict[str, object]:
+++    """The closed intake record, spelled out independently of the code under test."""
+++    return {
+++        "v": 1,
+++        "provider": PROVIDER,
+++        "version": version,
+++        "bundle_sha256": rm.digest(data),
+++        "bundle_bytes": len(data),
+++        "state": "ROOT_INSTALL_PENDING",
+++    }
+++
+++
+++def target(root: release.Directory, version: str = VERSION) -> Path:
+++    """The fixed intake location the root installer reads, as a literal path."""
+++    return root.path / "cli-intake" / PROVIDER / version
+++
+++
+++def stamps(paths: Iterable[Path]) -> list[tuple[int, int, int]]:
+++    return [
+++        (info.st_ino, info.st_mtime_ns, info.st_ctime_ns) for info in (p.lstat() for p in paths)
+++    ]
+++
+++
+++def native(root: release.Directory) -> release.Directory:
+++    """A fresh descriptor for main(), which closes the root it opened."""
+++    return release.Directory(root.path, root.owner, root.group)
+++
+++
+++@pytest.fixture
+++def root(tmp_path: Path) -> Iterator[release.Directory]:
+++    path = tmp_path / "releases"
+++    path.mkdir(mode=0o750)
+++    directory = release.Directory(path, os.getuid(), os.getgid())
+++    try:
+++        yield directory
+++    finally:
+++        directory.close()
+++
+++
+++@pytest.mark.parametrize(
+++    "text",
+++    ["cli-list", f"cli-install {PROVIDER} {VERSION}", f"cli-install {PROVIDER} 0.0.1+local_1"],
+++)
+++def test_cli_grammar_accepts_the_closed_provider_and_a_release_version(text: str) -> None:
+++    # Mutants: drop the ("cli-list",) row or the cli-install TRIPLE branch of command().
+++    assert release.command(text) == tuple(text.split(" "))
+++
+++
+++@pytest.mark.parametrize(
+++    "text",
+++    [
+++        "cli-install",
+++        f"cli-install {PROVIDER}",
+++        f"cli-install {PROVIDER} {VERSION} extra",
+++        f"cli-install {VERSION} {PROVIDER}",
+++        f"cli-install {PROVIDER} ../{VERSION}",
+++        f"cli-install {PROVIDER} v{VERSION}",
+++        f"cli-install {PROVIDER} " + "1" * (rm.MAX_NAME + 1),
+++        f"cli-install  {PROVIDER} {VERSION}",
+++        f"cli-install {PROVIDER} {VERSION};id",
+++        "cli-list x",
+++        f"cli-list {PROVIDER}",
+++        " cli-list",
+++        "cli-list ",
+++        f"cli-activate {PROVIDER} {VERSION}",
+++    ],
+++)
+++def test_cli_grammar_refuses_open_shapes(text: str) -> None:
+++    # Mutants: accept any word count for cli-install; drop _version(words[2]); match cli-list
+++    # by its first word only. Each makes at least one row return instead of raising.
+++    with pytest.raises((release.ReleaseError, rm.BundleError)):
+++        release.command(text)
+++
+++
+++@pytest.mark.parametrize("provider", FOREIGN)
+++def test_provider_outside_the_closed_table_is_refused_by_its_own_guard(
+++    root: release.Directory, provider: str
+++) -> None:
+++    assert PROVIDER in release.CLI_PROVIDERS
+++    assert provider not in release.CLI_PROVIDERS
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    # Mutant: _cli_provider accepts every str (drop `value not in CLI_PROVIDERS`).
+++    with pytest.raises(release.ReleaseError, match="CLI_PROVIDER_REFUSED"):
+++        release.command(f"cli-install {provider} {VERSION}")
+++    with pytest.raises(release.ReleaseError, match="CLI_PROVIDER_REFUSED"):
+++        receiver.cli_install(provider, VERSION, PAYLOAD)
+++    assert root.names() == []
+++
+++
+++def test_bundle_bound_bites_before_any_intake_effect(
+++    root: release.Directory, monkeypatch: pytest.MonkeyPatch
+++) -> None:
+++    monkeypatch.setattr(rm, "MAX_BUNDLE", len(PAYLOAD))
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    # The existing reader main() uses: the exact bound passes, one more byte is refused.
+++    assert release.read_bundle(io.BytesIO(PAYLOAD)) == PAYLOAD
+++    with pytest.raises(release.ReleaseError, match="INPUT_LIMIT"):
+++        release.read_bundle(io.BytesIO(PAYLOAD + b"x"))
+++    # Mutant: drop `len(data) > rm.MAX_BUNDLE` in cli_install; the oversize call then writes.
+++    with pytest.raises(release.ReleaseError, match="INPUT_LIMIT"):
+++        receiver.cli_install(PROVIDER, VERSION, PAYLOAD + b"x")
+++    # Mutant: drop `type(data) is not bytes`; a bytearray then reaches the writer.
+++    with pytest.raises(release.ReleaseError, match="INPUT_LIMIT"):
+++        receiver.cli_install(PROVIDER, VERSION, cast("bytes", bytearray(PAYLOAD)))
+++    assert root.names() == []
+++    assert receiver.cli_install(PROVIDER, VERSION, PAYLOAD)["bundle_bytes"] == len(PAYLOAD)
+++
+++
+++def test_header_is_the_fixed_envelope_cpython_gzip_writes() -> None:
+++    # Mutant: any changed byte of CLI_GZIP_HEADER (for example XFL 0 or OS 3).
+++    assert release.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
+++    assert gzip.compress(b"synthetic", compresslevel=9, mtime=0)[:10] == release.CLI_GZIP_HEADER
+++
+++
+++@pytest.mark.parametrize(
+++    "payload",
+++    [
+++        b"",
+++        release.CLI_GZIP_HEADER,
+++        b"\x1f\x8b\x08\x08\x00\x00\x00\x00\x02\xff" + b"name\x00body",
+++        b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03" + b"body",
+++        b"\x1f\x8b\x08\x00\x01\x00\x00\x00\x02\xff" + b"body",
+++        b"PK\x03\x04" + b"\x00" * 26,
+++        b"synthetic plain text, not gzip",
+++    ],
+++)
+++def test_other_envelopes_are_refused_before_any_intake_effect(
+++    root: release.Directory, payload: bytes
+++) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    # Mutants: drop the header comparison; compare only the two magic bytes (rows 3-5 then
+++    # pass); drop the `len(data) <= len(CLI_GZIP_HEADER)` term (row 2 then passes).
+++    with pytest.raises(release.ReleaseError, match="CLI_BUNDLE_REFUSED"):
+++        receiver.cli_install(PROVIDER, VERSION, payload)
+++    assert root.names() == []
+++
+++
+++def test_intake_writes_bundle_and_closed_record_once_at_the_fixed_location(
+++    root: release.Directory,
+++) -> None:
+++    commands = NoCommands()
+++    result = release.Receiver(root, commands, None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+++    # Mutants: omit "state" or "bundle_bytes" from the row; report installed as anything but
+++    # UNKNOWN; leave the stage unpublished (no _rename_new). Each turns an assertion RED.
+++    assert result == {**record(), "installed": "UNKNOWN", "intake": "RECEIVED"}
+++    place = target(root)
+++    assert sorted(path.name for path in place.iterdir()) == ["bundle.tar.gz", "record.json"]
+++    assert (place / "bundle.tar.gz").read_bytes() == PAYLOAD
+++    assert json.loads((place / "record.json").read_bytes()) == record()
+++    assert sorted(path.name for path in place.parent.iterdir()) == [VERSION]
+++    for directory in (root.path / "cli-intake", place.parent, place):
+++        info = directory.lstat()
+++        assert stat.S_ISDIR(info.st_mode)
+++        assert stat.S_IMODE(info.st_mode) == 0o750
+++        assert (info.st_uid, info.st_gid) == (root.owner, root.group)
+++    for name in ("bundle.tar.gz", "record.json"):
+++        info = (place / name).lstat()
+++        assert stat.S_ISREG(info.st_mode)
+++        assert stat.S_IMODE(info.st_mode) == 0o640
+++        assert (info.st_uid, info.st_gid, info.st_nlink) == (root.owner, root.group, 1)
+++    assert commands.calls == []
+++
+++
+++def test_same_bundle_is_idempotent_and_never_rewritten(root: release.Directory) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    first = receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    place = target(root)
+++    paths = (place, place / "bundle.tar.gz", place / "record.json")
+++    before = stamps(paths)
+++    # Mutant: drop the `version in versions.names()` branch; the no-replace rename then raises
+++    # VERSION_COLLISION instead of returning ALREADY_RECEIVED.
+++    assert receiver.cli_install(PROVIDER, VERSION, PAYLOAD) == {
+++        **first,
+++        "intake": "ALREADY_RECEIVED",
+++    }
+++    assert stamps(paths) == before
+++    assert sorted(path.name for path in place.parent.iterdir()) == [VERSION]
+++
+++
+++def test_other_bytes_for_the_same_provider_and_version_are_refused(
+++    root: release.Directory,
+++) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    place = target(root)
+++    paths = (place, place / "bundle.tar.gz", place / "record.json")
+++    before = stamps(paths)
+++    # Mutant: drop the bundle_sha256 comparison in _cli_existing; the call then returns the
+++    # earlier record as ALREADY_RECEIVED.
+++    with pytest.raises(release.ReleaseError, match="CLI_VERSION_COLLISION"):
+++        receiver.cli_install(PROVIDER, VERSION, OTHER)
+++    assert stamps(paths) == before
+++    assert (place / "bundle.tar.gz").read_bytes() == PAYLOAD
+++    assert json.loads((place / "record.json").read_bytes()) == record()
+++    assert sorted(path.name for path in place.parent.iterdir()) == [VERSION]
+++    # Positive control: the same bytes under another version are their own record.
+++    assert receiver.cli_install(PROVIDER, NEXT, OTHER) == {
+++        **record(OTHER, NEXT),
+++        "installed": "UNKNOWN",
+++        "intake": "RECEIVED",
+++    }
+++
+++
+++def test_changed_stored_bundle_is_refused_never_adopted(root: release.Directory) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    changed = bytearray(PAYLOAD)
+++    changed[-1] ^= 0xFF
+++    # Same inode, size, owner and mode: only the bytes differ from the record.
+++    (target(root) / "bundle.tar.gz").write_bytes(bytes(changed))
+++    # Mutant: drop the stored-bytes digest check in _cli_existing.
+++    with pytest.raises(release.ReleaseError, match="CLI_INTAKE_CHANGED"):
+++        receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++
+++
+++@pytest.mark.parametrize(
+++    ("change", "code"),
+++    [
+++        ({"extra": 1}, "CLI_RECORD_REFUSED"),  # Mutant: a subset key test, not equality.
+++        ({"v": True}, "CLI_RECORD_REFUSED"),  # Mutant: drop `type(row["v"]) is not int`.
+++        ({"v": 2}, "CLI_RECORD_REFUSED"),  # Mutant: drop `row["v"] != 1`.
+++        ({"provider": "shell"}, "CLI_RECORD_REFUSED"),  # Mutant: drop the provider binding.
+++        ({"version": NEXT}, "CLI_RECORD_REFUSED"),  # Mutant: drop the version binding.
+++        ({"state": "INSTALLED"}, "CLI_RECORD_REFUSED"),  # Mutant: drop the pending state.
+++        ({"bundle_sha256": "F" * 64}, "DIGEST_REFUSED"),  # Mutant: drop _hash(bundle_sha256).
+++        ({"bundle_bytes": len(PAYLOAD) + 1}, "CLI_INTAKE_CHANGED"),  # Mutant: drop size test.
+++    ],
+++)
+++def test_listing_refuses_open_or_unbound_intake_records(
+++    root: release.Directory, change: dict[str, object], code: str
+++) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    assert receiver.cli_listing()["cli_bundles"] == [{**record(), "installed": "UNKNOWN"}]
+++    (target(root) / "record.json").write_bytes(json.dumps({**record(), **change}).encode("ascii"))
+++    with pytest.raises(release.ReleaseError, match=code):
+++        receiver.cli_listing()
+++
+++
+++@pytest.mark.parametrize("kind", ["extra", "symlink", "hardlink"])
+++def test_listing_refuses_foreign_members_and_links_in_a_published_intake(
+++    root: release.Directory, kind: str
+++) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    stored = target(root) / "bundle.tar.gz"
+++    outside = root.path.parent / "outside"
+++    if kind == "extra":
+++        (target(root) / "extra").write_bytes(b"x")  # Mutant: drop the member-name check.
+++    elif kind == "symlink":
+++        outside.write_bytes(PAYLOAD)  # Same size and bytes behind a link.
+++        outside.chmod(0o640)
+++        stored.unlink()
+++        stored.symlink_to(outside)  # Mutant: follow_symlinks=True in the bundle stat.
+++    else:
+++        outside.hardlink_to(stored)  # Mutant: drop `info.st_nlink != 1`.
+++    with pytest.raises(release.ReleaseError, match="CLI_INTAKE_CHANGED"):
+++        receiver.cli_listing()
+++
+++
+++def test_intake_is_invisible_to_release_records_listing_and_have(root: release.Directory) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    absent = {"have": {rm.digest(PAYLOAD): False}, "scope": "ARTIFACT_BYTES_ONLY"}
+++    assert receiver.listing() == EMPTY_RELEASES
+++    assert receiver.have((rm.digest(PAYLOAD),)) == absent
+++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    assert "cli-intake" in root.names()
+++    # Mutant: CLI_INTAKE = "0cli-intake" (a release-version name). _records then opens it as
+++    # a release, and its missing receipt refuses listing and have.
+++    assert list(release._records(root)) == []
+++    assert receiver.listing() == EMPTY_RELEASES
+++    assert receiver.have((rm.digest(PAYLOAD),)) == absent
+++    assert release._STAGE.fullmatch(release.CLI_INTAKE) is None
+++    with pytest.raises(rm.BundleError):
+++        release._version(release.CLI_INTAKE)
+++
+++
+++def test_release_install_and_listing_are_unchanged_beside_an_intake(
+++    root: release.Directory,
+++) -> None:
+++    commands = NoCommands()
+++    receiver = release.Receiver(root, commands, None, None)
+++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    data = bundle()
+++    result = receiver.install(data)
+++    assert (result["state"], result["reason"]) == ("STAGED", "FACTS_UNKNOWN")
+++    rows = cast("list[dict[str, object]]", receiver.listing()["releases"])
+++    assert [row["version"] for row in rows] == [rm.validate_bundle(data).spec.version]
+++    assert receiver.cli_listing()["cli_bundles"] == [{**record(), "installed": "UNKNOWN"}]
+++    assert commands.calls == []
+++
+++
+++def test_cli_listing_reports_intake_records_with_installed_unknown(
+++    root: release.Directory,
+++) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    # Mutant: cli_listing creates the intake (_cli_make for _cli_child); names then gain it.
+++    assert receiver.cli_listing() == {
+++        "cli_bundles": [],
+++        "installed": "UNKNOWN",
+++        "incomplete_intake": [],
+++    }
+++    assert root.names() == [".transaction"]
+++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    receiver.cli_install(PROVIDER, NEXT, OTHER)
+++    crashed = "stage-" + "0" * 32
+++    (target(root).parent / crashed).mkdir(mode=0o750)
+++    # Mutants: report installed as anything but UNKNOWN; adopt a stage as a version.
+++    assert receiver.cli_listing() == {
+++        "cli_bundles": [
+++            {**record(), "installed": "UNKNOWN"},
+++            {**record(OTHER, NEXT), "installed": "UNKNOWN"},
+++        ],
+++        "installed": "UNKNOWN",
+++        "incomplete_intake": [
+++            {"provider": PROVIDER, "name": crashed, "state": "HOLD", "reason": "UNPUBLISHED_INTAKE"}
+++        ],
+++    }
+++
+++
+++def test_cli_listing_refuses_a_provider_directory_outside_the_table(
+++    root: release.Directory,
+++) -> None:
+++    receiver = release.Receiver(root, NoCommands(), None, None)
+++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+++    (root.path / "cli-intake" / "shell").mkdir(mode=0o750)
+++    # Mutant: list provider directories without _cli_provider.
+++    with pytest.raises(release.ReleaseError, match="CLI_PROVIDER_REFUSED"):
+++        receiver.cli_listing()
+++
+++
+++def test_main_cli_install_reads_bounded_stdin_and_exits_78_pending(
+++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+++) -> None:
+++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", f"cli-install {PROVIDER} {VERSION}")
+++    monkeypatch.setattr(release, "native_root", lambda: native(root))
+++    with io.TextIOWrapper(io.BytesIO(PAYLOAD), encoding="utf-8") as stdin:
+++        monkeypatch.setattr(sys, "stdin", stdin)
+++        # Mutants: drop the CLI_PENDING exit line (main returns 0); drop the cli-install elif
+++        # (the verb then falls to NATIVE_RUNTIME_VERB_UNAVAILABLE).
+++        assert release.main() == 78
+++    assert json.loads(capsys.readouterr().out) == {
+++        **record(),
+++        "installed": "UNKNOWN",
+++        "intake": "RECEIVED",
+++    }
+++    assert (target(root) / "bundle.tar.gz").read_bytes() == PAYLOAD
+++
+++
+++def test_main_refuses_a_foreign_envelope_without_any_intake(
+++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+++) -> None:
+++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", f"cli-install {PROVIDER} {VERSION}")
+++    monkeypatch.setattr(release, "native_root", lambda: native(root))
+++    foreign = b"synthetic plain text, not gzip"
+++    with io.TextIOWrapper(io.BytesIO(foreign), encoding="utf-8") as stdin:
+++        monkeypatch.setattr(sys, "stdin", stdin)
+++        # Mutant: drop the header comparison; main then records the bytes as pending.
+++        assert release.main() == 78
+++    assert json.loads(capsys.readouterr().out) == {
+++        "state": "REFUSED",
+++        "reason": "RELEASE_COMMAND_REFUSED",
+++    }
+++    assert root.names() == []
+++
+++
+++def test_main_cli_list_exits_0_with_installed_unknown(
+++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+++) -> None:
+++    release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", "cli-list")
+++    monkeypatch.setattr(release, "native_root", lambda: native(root))
+++    # Mutant: drop the cli-list elif (the verb then falls to HOLD with exit 78).
+++    assert release.main() == 0
+++    assert json.loads(capsys.readouterr().out) == {
+++        "cli_bundles": [{**record(), "installed": "UNKNOWN"}],
+++        "installed": "UNKNOWN",
+++        "incomplete_intake": [],
+++    }
+++
+++
+++@pytest.mark.parametrize("verb", ["status", "list"])
+++def test_main_status_and_list_outputs_are_unchanged_by_an_intake(
+++    root: release.Directory,
+++    monkeypatch: pytest.MonkeyPatch,
+++    capsys: pytest.CaptureFixture[str],
+++    verb: str,
+++) -> None:
+++    release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", verb)
+++    monkeypatch.setattr(release, "native_root", lambda: native(root))
+++    # Mutant: CLI_INTAKE = "0cli-intake"; the release listing then refuses (exit 78).
+++    assert release.main() == 0
+++    assert json.loads(capsys.readouterr().out) == EMPTY_RELEASES
+-- 
+2.56.0.windows.3
+
+
+From 14eeb83f6a459b272dd7dff1daa38c7e7e4d4152 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:09:40 +0300
+Subject: [PATCH 3/3] docs(p07): name a biting intake-isolation mutant in the
+ B10 intake tests
+
+Round-4 review finding (MAJOR): the isolation controls named the mutant
+CLI_INTAKE = "0cli-intake", which does not change the isolation behaviour.
+Measured cause: release_manifest._VERSION is [0-9][A-Za-z0-9.!+_]* with no
+hyphen, so _version("0cli-intake") still raises BundleError and _records
+(trader_release.py 488-494) still skips the name; the main status/list
+control stays GREEN and the isolation test went RED only through its literal
+"cli-intake" precondition.
+
+Fix (test patch and README only; trader_release.py patch byte-identical):
+- new test constant MUTANT_INTAKE = "0cli_intake" (_VERSION and _NAME allow
+  "_"), and a precondition that _version(MUTANT_INTAKE) returns the name;
+- the isolation test's precondition reads release.CLI_INTAKE, so the mutant
+  reaches the _records line, where _record's read of the absent receipt.json
+  raises FileNotFoundError (traced through source, lines 445/495-509);
+- the install-beside-intake control now names the same mutant (_find raises
+  before any stage); the main status/list comment states the OSError handler
+  path (REFUSED, exit 78);
+- README measured fact 2, the controls table and the host verification
+  corrected and re-measured on origin/main cd6b0db55.
+
+Host result (static only, no test run): git apply --cached --check of both
+patches on cd6b0db55 and lane head 095e090c4 OK; applied blobs 09466b83
+(unchanged) and c7cd149ee (463 lines); trader_release.py blob 4286f1cc on all
+11 open codex/p5-* branches and the new test path missing there; ruff check,
+ruff format --check: clean; mypy --strict: no issues in 2 source files;
+pregate --check-controls: CONTROLS-CHECK GREEN 0. Every test in the patch is
+UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ docs/evidence/phase-7/hunks/README.md         | 63 +++++++++++++++----
+ ...it__deploy__test_release_tool_cli.py.patch | 25 ++++++--
+ 2 files changed, 71 insertions(+), 17 deletions(-)
+
+diff --git a/docs/evidence/phase-7/hunks/README.md b/docs/evidence/phase-7/hunks/README.md
+index d4e53af9b..6c7ea6b2d 100644
+--- a/docs/evidence/phase-7/hunks/README.md
++++ b/docs/evidence/phase-7/hunks/README.md
+@@ -30,12 +30,16 @@ The base is the `origin/main` commit at build time. It moved twice during the bu
+ through HANDOFF or docs-only commits, and the target blob stayed `4286f1cc` throughout. The
+ measured commits are `81162dc26` (the task's measurement), `d8243a266` (the scratch worktree) and
+ `6485e752e` (the last re-measure). Both patches also pass `git apply --check` on `6485e752e` and on
+-the lane head `095e090c4`.
++the lane head `095e090c4`. The round-4 fix (named isolation mutant, below) re-measured `origin/main`
++at `cd6b0db55`: it differs from `6485e752e` only in `docs/HANDOFF.md` and
++`docs/spec/readme-answers.md`, and the target blob is still `4286f1cc`.
+ 
+-Applied results on `d8243a266` (`git hash-object`):
+-- `deploy/router/trader_release.py`: blob `09466b83c0476590e0a2f283e903f191acfe19be`, 1083 lines.
+-- `tests/unit/deploy/test_release_tool_cli.py`: blob `b7eed2211174d8636a4e5d545626f976175625f7`,
+-  450 lines.
++Applied results (`git apply --cached` into a temporary index, then `git ls-files -s`), the same on
++`d8243a266` and `cd6b0db55`:
++- `deploy/router/trader_release.py`: blob `09466b83c0476590e0a2f283e903f191acfe19be`, 1083 lines
++  (patch unchanged by the fix).
++- `tests/unit/deploy/test_release_tool_cli.py`: blob `c7cd149eefad3e81005ced0f225295ea9fd68691`,
++  463 lines. The first version, blob `b7eed2211`, 450 lines, named a mutant that did not bite.
+ 
+ ### Open branches that change `deploy/router/trader_release.py`
+ 
+@@ -152,8 +156,32 @@ Source references are to `origin/main` `d8243a266` unless they say "applied".
+    This fact comes from reading the source. The Linux tests that assert it are UNRUN-PENDING-LINUX:
+    `test_intake_is_invisible_to_release_records_listing_and_have`,
+    `test_release_install_and_listing_are_unchanged_beside_an_intake` and
+-   `test_main_status_and_list_outputs_are_unchanged_by_an_intake`. Each names the mutant
+-   `CLI_INTAKE = "0cli-intake"`.
++   `test_main_status_and_list_outputs_are_unchanged_by_an_intake`.
++
++   Each names the mutant `CLI_INTAKE = "0cli_intake"` (test constant `MUTANT_INTAKE`). Traced
++   through the source, not run:
++   - `_VERSION` allows `_`, and `_NAME` (`release_manifest.py` line 52) allows `_`, so
++     `_version("0cli_intake")` returns the name and `Directory.create` accepts it. `cli_install`
++     still writes the intake under it.
++   - `_records` then reaches `root.child(name, group=root.group)` and `_record(candidate)`
++     (lines 495-509). `_record`'s first step reads `_RECEIPT`, `receipt.json` (lines 49 and 445).
++     The intake has no receipt, so `os.open` raises `FileNotFoundError`.
++   - `_records`, `listing()`, `have()` and `install()` (through `_find`, before any stage is
++     created) therefore raise instead of returning. `main()` status and list take the `OSError`
++     handler (lines 881-883), print `RELEASE_COMMAND_REFUSED` and return 78.
++
++   This is the same path the existing `empty-version` row of
++   `test_empty_stage_recovery_never_masks_other_unqualified_release_directories`
++   (`test_release_tool.py` lines 576-598) shows for a receipt-less version directory `1.2.3`.
++   The isolation test also asserts, as a precondition, that `_version(MUTANT_INTAKE)` returns the
++   name, so the control fails loudly if the grammar ever stops accepting the mutant.
++
++   Correction (round-4 review): the first version named `CLI_INTAKE = "0cli-intake"`. That is no
++   mutant of this property. `_VERSION` has no hyphen, so `_version` still raises `BundleError` and
++   `_records` still skips the name. Under it, both rows of the main status and list control stay
++   GREEN, and the isolation test turned RED only through its literal `"cli-intake" in
++   root.names()` precondition. That precondition now reads `release.CLI_INTAKE`, so the named
++   mutant reaches the `_records` line.
+ 3. **One entry of the bound.** `Directory.names()` refuses more than `MAX_RECORDS` (256) entries
+    per directory (lines 370-378). The intake takes one entry of `/data/releases`, as
+    `.transaction` already does.
+@@ -181,13 +209,23 @@ Source references are to `origin/main` `d8243a266` unless they say "applied".
+ ## Host verification of this slice (static only)
+ 
+ - `git apply --check -v` of both patches on a detached `d8243a266` scratch worktree: OK. After
+-  `git apply`, the files hash to the blobs above.
++  `git apply`, the files hashed to `09466b83` and the first test version `b7eed2211`.
+ - `git apply --cached --check` on `6485e752e` (main), on `095e090c4` (lane head) and on the 11
+   branches above: rc=0 everywhere.
+ - ruff 0.16.10 `check` and `format --check` on both applied files: clean. mypy 2.4.0 `--strict`
+   (run with `--cache-dir=nul`) on both applied files: no issues in 2 source files. The same check on
+   the 3 existing importers: no issues.
+ - `pregate.py --check-controls` on the new test file: `CONTROLS-CHECK GREEN 0`.
++- Round-4 fix, test patch only (the `trader_release.py` patch is byte-identical): the harness
++  allows git only in the lane worktree, so each check used a temporary index there.
++  - `git apply --cached --check -v` of both patches on `cd6b0db55` (main) and on `095e090c4`
++    (lane head): OK. Applied, the files are the blobs above.
++  - The 11 branches: each still holds `trader_release.py` blob `4286f1cc`, the same as main, and
++    `git cat-file --batch-check` shows `tests/unit/deploy/test_release_tool_cli.py` missing on
++    each. So the result on each branch equals main's.
++  - ruff 0.16.10 `check --no-cache` and `format --no-cache --check` on both applied files: clean.
++    mypy 2.4.0 `--strict --cache-dir=nul`: no issues in 2 source files.
++    `pregate.py --check-controls`: `CONTROLS-CHECK GREEN 0`.
+ - The Linux focused legs to run after applying, every test UNRUN-PENDING-LINUX:
+   - `tests/unit/deploy/test_release_tool_cli.py`
+   - `tests/unit/deploy/test_release_tool.py`
+@@ -216,11 +254,14 @@ that turns it RED.
+ | changed stored bytes | the stored-bytes digest dropped |
+ | record fields (8 rows) | each record clause dropped |
+ | member and link guards (3 rows) | the member-name check dropped; `follow_symlinks=True`; the `st_nlink` check dropped |
+-| `_records`, listing and `have` isolation | `CLI_INTAKE = "0cli-intake"` |
+-| release install beside an intake | (no mutant named) |
++| `_records`, listing and `have` isolation | `CLI_INTAKE = "0cli_intake"`: `_records` opens it as a release and `_record`'s read of the absent `receipt.json` raises `FileNotFoundError` |
++| release install beside an intake | `CLI_INTAKE = "0cli_intake"`: `install()`'s `_find` raises the same `FileNotFoundError` before any stage is created |
+ | `cli-list` listing | the listing creates the intake; installed not UNKNOWN; a stage adopted |
+ | foreign provider directory | the provider directory read without `_cli_provider` |
+ | `main()` `cli-install` | the CLI_PENDING exit line or the `elif` dropped |
+ | `main()` foreign envelope | the header comparison dropped |
+ | `main()` `cli-list` | the `elif` dropped |
+-| `main()` status and list unchanged | `CLI_INTAKE = "0cli-intake"` |
++| `main()` status and list unchanged | `CLI_INTAKE = "0cli_intake"`: `listing()` raises `FileNotFoundError`, and `main()` prints `RELEASE_COMMAND_REFUSED` and returns 78 |
++
++The three isolation rows share one mutant on purpose: each consumer of `_records` is checked
++separately. The earlier spelling `"0cli-intake"` did not bite (see measured fact 2).
+diff --git a/docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch b/docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch
+index daeeafea2..6a8d8d1fb 100644
+--- a/docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch
++++ b/docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch
+@@ -1,9 +1,9 @@
+ diff --git a/tests/unit/deploy/test_release_tool_cli.py b/tests/unit/deploy/test_release_tool_cli.py
+ new file mode 100644
+-index 000000000..b7eed2211
++index 000000000..c7cd149ee
+ --- /dev/null
+ +++ b/tests/unit/deploy/test_release_tool_cli.py
+-@@ -0,0 +1,450 @@
++@@ -0,0 +1,463 @@
+ +# Standalone deploy tests retain the accepted namespace convention.
+ +# ruff: noqa: INP001
+ +"""B10 deploy-side CLI bundle intake: actual temporary IO, no unpack, install or execution.
+@@ -41,6 +41,10 @@ index 000000000..b7eed2211
+ +OTHER = release.CLI_GZIP_HEADER + b"another synthetic body of a different build"
+ +# Names no closed provider table may ever contain (checked as a precondition below).
+ +FOREIGN = ("shell", "claude-cli", "CLAUDE_CLI")
+++# The source mutant named by the isolation controls: CLI_INTAKE = MUTANT_INTAKE. It is a flat
+++# name that _version accepts (rm._VERSION allows "_" but no "-"), so _records opens it as a
+++# release and _record's read of its absent receipt.json raises FileNotFoundError.
+++MUTANT_INTAKE = "0cli_intake"
+ +EMPTY_RELEASES = {
+ +    "releases": [],
+ +    "active": "UNKNOWN",
+@@ -321,17 +325,21 @@ index 000000000..b7eed2211
+ +
+ +
+ +def test_intake_is_invisible_to_release_records_listing_and_have(root: release.Directory) -> None:
+++    # Precondition: the named mutant really is a release-version name, so it can bite here.
+++    assert release._version(MUTANT_INTAKE) == MUTANT_INTAKE
+ +    receiver = release.Receiver(root, NoCommands(), None, None)
+ +    absent = {"have": {rm.digest(PAYLOAD): False}, "scope": "ARTIFACT_BYTES_ONLY"}
+ +    assert receiver.listing() == EMPTY_RELEASES
+ +    assert receiver.have((rm.digest(PAYLOAD),)) == absent
+ +    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+-+    assert "cli-intake" in root.names()
+-+    # Mutant: CLI_INTAKE = "0cli-intake" (a release-version name). _records then opens it as
+-+    # a release, and its missing receipt refuses listing and have.
+++    assert release.CLI_INTAKE in root.names()
+++    # Mutant: CLI_INTAKE = MUTANT_INTAKE. _records then passes its _version check, opens the
+++    # intake as a release, and _record's read of the absent receipt.json raises
+++    # FileNotFoundError: the next line turns RED. listing() and have() iterate that same loop.
+ +    assert list(release._records(root)) == []
+ +    assert receiver.listing() == EMPTY_RELEASES
+ +    assert receiver.have((rm.digest(PAYLOAD),)) == absent
+++    # Why the real name is skipped: it is neither a stage nor a release version.
+ +    assert release._STAGE.fullmatch(release.CLI_INTAKE) is None
+ +    with pytest.raises(rm.BundleError):
+ +        release._version(release.CLI_INTAKE)
+@@ -344,6 +352,9 @@ index 000000000..b7eed2211
+ +    receiver = release.Receiver(root, commands, None, None)
+ +    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
+ +    data = bundle()
+++    # Mutant: CLI_INTAKE = MUTANT_INTAKE. install's _find iterates _records, which opens the
+++    # intake as a release; _record's read of its absent receipt.json raises FileNotFoundError
+++    # before any stage is created.
+ +    result = receiver.install(data)
+ +    assert (result["state"], result["reason"]) == ("STAGED", "FACTS_UNKNOWN")
+ +    rows = cast("list[dict[str, object]]", receiver.listing()["releases"])
+@@ -451,6 +462,8 @@ index 000000000..b7eed2211
+ +    release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
+ +    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", verb)
+ +    monkeypatch.setattr(release, "native_root", lambda: native(root))
+-+    # Mutant: CLI_INTAKE = "0cli-intake"; the release listing then refuses (exit 78).
+++    # Mutant: CLI_INTAKE = MUTANT_INTAKE. listing() then raises FileNotFoundError from
+++    # _record's read of the intake's absent receipt.json, and main()'s OSError handler prints
+++    # RELEASE_COMMAND_REFUSED and returns 78.
+ +    assert release.main() == 0
+ +    assert json.loads(capsys.readouterr().out) == EMPTY_RELEASES
+-- 
+2.56.0.windows.3
+

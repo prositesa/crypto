@@ -1,0 +1,197 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/obs/__init__.py b/src/trader/obs/__init__.py
+index fb6bb1be5..5eed2adc9 100644
+--- a/src/trader/obs/__init__.py
++++ b/src/trader/obs/__init__.py
+@@ -1,7 +1,16 @@
+-"""Observability helpers for the core process.
++"""Observability and secret-sink helpers for the core process (Phase 18 FN15, FN17, FN20).
+ 
+-Owner document: .cache/p17-design/PLAN.md FN15. The bounded secret-sink scanner is
+-implemented in ``sink_scanner``. ``log_sink`` applies it to the core service's own stderr
+-diagnostics (logging, uncaught, thread and unraisable exceptions) once the guarded entry
+-installs it; no other sink is wired and nothing else is activated by importing this package.
++Owner document: .cache/p17-design/PLAN.md FN15, FN17 and FN20. The modules:
++
++- ``sink_scanner``: the bounded scanner and redactor of secret-SHAPED text.
++- ``log_sink``: applies the scanner to the core service's own stderr diagnostics (logging,
++  uncaught, thread and unraisable exceptions) once the guarded entry installs it.
++- ``byte_sweep``: finds REGISTERED canary values, raw and transformed, in bytes, files and trees.
++- ``proc_sweep``: sweeps /proc/<pid>/cmdline and environ for canaries and secret-shaped text.
++- ``prompt_guard``: the fail-closed prompt predicate built on the scanner (not wired).
++- ``untrusted_text``: strips hidden characters from untrusted text and lints card text.
++
++Importing this package, or any of these modules, activates nothing: no sink is installed, no
++hook replaced and no store, process or prompt swept. ``log_sink`` acts only when the guarded
++entry calls its installer; every other module is a detector or a pure function its caller runs.
+ """
+diff --git a/src/trader/obs/byte_sweep.py b/src/trader/obs/byte_sweep.py
+index ba75d41a3..fabd25c2d 100644
+--- a/src/trader/obs/byte_sweep.py
++++ b/src/trader/obs/byte_sweep.py
+@@ -13,6 +13,10 @@ For each canary the needle set is, for the value itself and for each decoded for
+   with ``\uXXXX`` escapes as ASCII (``ensure_ascii=True``, ``JSON_ASCII``) and with the
+   characters kept as UTF-8 (``ensure_ascii=False``, ``JSON_UTF8``); each is registered only where
+   it differs from the plain text, so a text JSON leaves as it is keeps its one ``UTF8`` label;
++  for ASCII text that JSON escapes (a control character such as a line break, a quote or a
++  backslash) the two bodies are the same bytes, so that one needle is registered under both
++  labels and each occurrence of it is reported twice, once as ``JSON_ASCII`` and once as
++  ``JSON_UTF8``;
+ * lower and upper hex;
+ * base64 and base64url: the value's own encoding with and without padding, and the fragment
+   that is the same whatever precedes and follows it when the value sits at byte offset 0, 1 or
+@@ -197,6 +201,8 @@ def _json_body(raw: bytes, *, ensure_ascii: bool) -> bytes:
+ 
+ 
+ # Read at call time by CanaryNeedles: every label here yields one needle per applicable form.
++# Two labels can yield the same bytes (JSON_ASCII and JSON_UTF8 of ASCII text that JSON escapes):
++# that needle then holds both owners and each occurrence is reported under both labels.
+ _ENCODERS: Final[dict[SweepEncoding, Callable[[bytes], bytes]]] = {
+     SweepEncoding.RAW: bytes,
+     SweepEncoding.UTF8: bytes,
+@@ -230,7 +236,8 @@ _TEXT_ONLY: Final = frozenset(
+ )
+ _BINARY_ONLY: Final = frozenset({SweepEncoding.RAW})
+ # Read at call time by CanaryNeedles: a label here is registered only where its needle differs
+-# from the plain UTF-8 bytes, so a text JSON leaves as it is is not reported twice.
++# from the plain UTF-8 bytes, so a text JSON leaves as it is is not reported twice. ASCII text
++# that JSON escapes has one body under both labels: one needle, each occurrence reported twice.
+ _ONLY_WHEN_ESCAPED: Final = frozenset({SweepEncoding.JSON_ASCII, SweepEncoding.JSON_UTF8})
+ 
+ 
+diff --git a/src/trader/obs/proc_sweep.py b/src/trader/obs/proc_sweep.py
+index 34233ada5..54d683b95 100644
+--- a/src/trader/obs/proc_sweep.py
++++ b/src/trader/obs/proc_sweep.py
+@@ -21,13 +21,20 @@ Errors are a closed set:
+ * ``VANISHED``: ENOENT or ESRCH, a process that exited between the listing (or the caller's
+   choice of pid) and the read. An exited process has no command line or environment left to
+   leak, so VANISHED alone does not make a result unclean. Its pid is not in ``swept``; a caller
+-  that needs a given process swept checks ``swept``.
++  that needs a given process swept checks ``swept``. VANISHED never proves that the process
++  exited: where /proc is mounted with ``hidepid`` set to hide processes (``invisible``, 2), the
++  kernel answers ENOENT for a hidden process as for an exited one, so an explicitly given hidden
++  pid is VANISHED too and only ``swept`` tells the caller it was not swept.
+ * ``TOO_LARGE``: a file longer than ``max_file_bytes`` (its first ``max_file_bytes`` bytes are
+   still swept), or a proc root that lists more than ``max_pids`` processes.
+ * ``MALFORMED``: a pid entry or a file of the wrong type or a link (links are not followed), an
+   environ whose last entry has no NUL (it is still swept), any other read failure, and a proc
+-  root that is missing, not a directory, lists an all-digit name that is no pid, or lists no
+-  process at all.
++  root that is missing, not a directory, lists an all-digit name that is no pid, lists no
++  process at all, or lists processes of which none was swept (every one VANISHED, say): a
++  listing that swept nothing is no sweep of the root (AGENTS lesson 75).
++
++An explicit ``pids`` that holds no pid is refused with ValueError: a sweep of no process would
++read clean with nothing swept.
+ 
+ ``ProcSweepResult.clean`` is true only with no canary finding, no shape finding, no truncation
+ and no error other than VANISHED.
+@@ -35,7 +42,8 @@ and no error other than VANISHED.
+ Limits, stated plainly: a value spread over several entries, or held with NUL bytes (UTF-16), is
+ not found, since each entry is swept alone; /proc/<pid>/environ shows the environment the process
+ started with (a variable set later lives elsewhere in its memory); a process hidden by the
+-``hidepid`` mount option is not listed; threads are swept through their process; a file is read
++``hidepid`` mount option is not listed, and given explicitly it is VANISHED (above); threads
++are swept through their process; a file is read
+ as the kernel serves it at that moment; a program that rewrote its command line (setproctitle) is
+ swept as served, and its cmdline may end without NUL.
+ """
+@@ -262,12 +270,15 @@ def _read_file(directory: int, file: ProcFile, limit: int) -> tuple[bytes, bool]
+ 
+ 
+ def _sweep_entry(state: _Sweep, pid: int, file: ProcFile, index: int, entry: bytes) -> None:
++    """Record the entry's canary and shape rows first, then the cut its own byte sweep made.
++
++    An entry whose byte sweep stopped at ``byte_sweep.MAX_FINDINGS`` still holds the canaries it
++    found: marking the cut first would make ``room()`` refuse the very rows that name them.
++    """
+     swept = sweep_bytes(state.needles, entry, label=file.value)
+     labels: dict[int, set[tuple[CanaryForm, SweepEncoding]]] = {}
+     for finding in swept.findings:
+         labels.setdefault(finding.canary, set()).add((finding.form, finding.encoding))
+-    if swept.truncated:
+-        state.truncated = True
+     for canary in sorted(labels):
+         if not state.room():
+             return
+@@ -278,6 +289,8 @@ def _sweep_entry(state: _Sweep, pid: int, file: ProcFile, index: int, entry: byt
+         if not state.room():
+             return
+         state.shapes.append(ProcShapeFinding(pid, file, index, kind))
++    if swept.truncated:
++        state.truncated = True
+ 
+ 
+ def _sweep_file(state: _Sweep, directory: int, pid: int, file: ProcFile, limit: int) -> bool:
+@@ -353,12 +366,24 @@ def _listed(state: _Sweep, root: str, most: int) -> list[int]:
+     return sorted(found)
+ 
+ 
++def _listing_swept(state: _Sweep, listed: list[int], swept: list[int]) -> None:
++    """A listing that named processes but swept none of them is MALFORMED (lesson 75).
++
++    Every listed process VANISHED (or was refused) means the root was not swept at all; without
++    this error a result of VANISHED rows alone would read clean with ``swept == ()``.
++    """
++    if listed and not swept:
++        state.errors.append(ProcError(None, None, ProcErrorReason.MALFORMED))
++
++
+ def _chosen(pids: object, most: int) -> list[int]:
+     if type(pids) in (str, bytes) or not isinstance(pids, Iterable):
+         raise TypeError("pids must be an iterable of native integers")
+     values = list(islice(pids, most + 1))
+     if len(values) > most:
+         raise ValueError("pids must hold at most max_pids values")
++    if not values:
++        raise ValueError("pids must hold at least one value")
+     for pid in values:
+         _check_pid(pid)
+     return sorted(set(values))
+@@ -387,13 +412,19 @@ def sweep_processes(
+     max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
+     max_pids: int = DEFAULT_MAX_PIDS,
+ ) -> ProcSweepResult:
+-    """Sweep the given pids, or every pid the proc root lists, read-only and bounded."""
++    """Sweep the given pids, or every pid the proc root lists, read-only and bounded.
++
++    An explicit ``pids`` must hold at least one pid. A given pid that VANISHED (exited, or hidden
++    by ``hidepid``) leaves the result clean but is not in ``swept``: a caller that needs that
++    process swept checks ``swept``. A listing that swept no process at all is MALFORMED.
++    """
+     if type(needles) is not CanaryNeedles:
+         raise TypeError("needles must be a CanaryNeedles")
+     root = _root_text(proc_root)
+     limit = _bounded(max_file_bytes, MAX_FILE_BYTES, "max_file_bytes")
+     most = _bounded(max_pids, PID_MAX_LIMIT, "max_pids")
+     state = _Sweep(needles)
++    listing = pids is None
+     chosen = _listed(state, root, most) if pids is None else _chosen(pids, most)
+     swept: list[int] = []
+     for pid in chosen:
+@@ -401,6 +432,8 @@ def sweep_processes(
+             break
+         if _sweep_pid(state, root, pid, limit):
+             swept.append(pid)
++    if listing:
++        _listing_swept(state, chosen, swept)
+     return ProcSweepResult(
+         tuple(state.findings),
+         tuple(state.shapes),
+diff --git a/tests/security/test_byte_sweep.py b/tests/security/test_byte_sweep.py
+index baa898d58..d9d440589 100644
+--- a/tests/security/test_byte_sweep.py
++++ b/tests/security/test_byte_sweep.py
+@@ -253,6 +253,11 @@ def _journal_lines(plants: list[Plant], *, ensure_ascii: bool) -> Iterator[Journ
+         assert json.loads(line)["note"] == text
+         expected = plant
+         if json.dumps(text, ensure_ascii=ensure_ascii) != '"' + text + '"':
++            # Only the canary's own text can need escaping: every other plant with a note is hex,
++            # base64 or percent text, which JSON leaves as it is; a JSON plant or a plant that is
++            # not printable ASCII has no note.
++            assert plant.form is CanaryForm.VALUE, (plant.form, plant.encoding)
++            assert plant.encoding is E.UTF8, (plant.form, plant.encoding)
+             escaped = [p for p in plants if p.form is plant.form and p.encoding is spelling]
+             assert len(escaped) == 1, (plant.form, plant.encoding, spelling)
+             expected = escaped[0]

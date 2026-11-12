@@ -42,6 +42,7 @@ from trader_domain.promo_demote import (
     demotion_decision,
     demotion_policies_from_values,
     evidence_rows_after,
+    refused_landing,
     repromotion_allowed,
     retire_due,
     stage_demotion,
@@ -1526,6 +1527,111 @@ def test_the_landing_is_never_above_the_landing_of_any_single_fired_action(
         assert landing.outcome is (UNCHANGED if landing.stage is current else MOVED)
         if decided:
             assert landing.stage is min(decided, key=rung_index)
+
+
+# ---- The fail-closed landing of a refusal (review p16 r4, MAJOR) ------------------------------
+
+# Reading 6, written out by hand from LR 8.5 and promo_stage.demotion_target: the landing of a
+# refused LR 8.5 answer, the lowest landing of a ONE_RUNG and a PAPER action at each stage:
+# (id, current, outcome, stage).
+REFUSED_LANDINGS: Final[tuple[tuple[str, str, DemotionOutcome, Stage | None], ...]] = (
+    ("lab", "LAB", UNCHANGED, Stage.LAB),
+    ("observe", "OBSERVE", MOVED, Stage.LAB),
+    ("paper", "PAPER", MOVED, Stage.OBSERVE),
+    ("shadow", "SHADOW", MOVED, Stage.PAPER),
+    ("controlled-live", "CONTROLLED_LIVE", MOVED, Stage.PAPER),
+    ("full-live", "FULL_LIVE", MOVED, Stage.PAPER),
+    ("retired", "RETIRED", TERMINAL, None),
+)
+# Every set of distinct actions a healthy LR 8.5 answer can carry, fired by real facts.
+FIRED_SETS: Final[tuple[tuple[str, dict[str, Any]], ...]] = (
+    ("nothing", {}),
+    ("one-rung", DQ_FIRED),
+    ("paper", PROTECTION_FIRED),
+    ("both", BOTH_FIRED),
+)
+
+
+@pytest.mark.parametrize(
+    ("current", "outcome", "stage"),
+    [row[1:] for row in REFUSED_LANDINGS],
+    ids=[row[0] for row in REFUSED_LANDINGS],
+)
+def test_a_refused_answer_lands_on_the_lowest_landing_of_both_actions(
+    current: str, outcome: DemotionOutcome, stage: Stage | None
+) -> None:
+    """Reading 6. Mutant 'fail-closed landing = demotion_target(current, PAPER)' (the r4b
+    reading 6): ``observe`` and ``paper`` go RED (UNCHANGED at OBSERVE and PAPER). Also RED: the
+    landing taken from ONE_RUNG alone (``controlled-live`` lands on SHADOW, ``full-live`` is
+    undecided), or RETIRED not answered first (UNCHANGED at RETIRED).
+    """
+    assert refused_landing(current) == DemotionTarget(outcome, stage)
+    assert refused_landing(Stage(current)) == DemotionTarget(outcome, stage)
+
+
+@pytest.mark.parametrize("current", ["OBSERVE", "PAPER"])
+def test_the_paper_mutant_lands_a_refusal_above_a_healthy_one_rung_trigger(current: str) -> None:
+    """The mutant control of review p16 r4, run on its concrete input: at OBSERVE and PAPER the
+    fail-closed landing of r4b, ``demotion_target(current, PAPER)``, is UNCHANGED, one rung above
+    the landing of one healthy ONE_RUNG trigger (dq); ``refused_landing`` lies at that healthy
+    landing or below. Mutant: ``refused_landing`` replaced by the r4b landing (the last assertion
+    goes RED).
+    """
+    healthy = stage_landing(current, stage_demotion(replace(STAGE_QUIET, **DQ_FIRED), STAGE_POLICY))
+    assert healthy.outcome is MOVED
+    assert healthy.stage is not None
+    r4b = demotion_target(current, PAPER)
+    assert r4b == DemotionTarget(UNCHANGED, Stage(current))
+    assert r4b.stage is not None
+    assert rung_index(r4b.stage) > rung_index(healthy.stage)
+    landing = refused_landing(current)
+    assert landing.stage is not None
+    assert rung_index(landing.stage) <= rung_index(healthy.stage)
+
+
+@pytest.mark.parametrize(
+    "current", [*RUNGS, Stage.RETIRED], ids=[stage.value for stage in (*RUNGS, Stage.RETIRED)]
+)
+@pytest.mark.parametrize(("name", "change"), FIRED_SETS, ids=[row[0] for row in FIRED_SETS])
+def test_a_refusal_never_lands_above_a_healthy_answer_or_moves_up(
+    current: Stage, name: str, change: dict[str, Any]
+) -> None:
+    """INV-05, over every stage and every set of fired actions: whatever the healthy answer would
+    have been, the fail-closed landing lies at or below its landing (an undecided first-live
+    landing lies at or above PAPER, reading 4) and at or below ``current``; with both actions
+    fired it is that landing. Mutant 'fail-closed landing = demotion_target(current, PAPER)':
+    RED at OBSERVE and PAPER with ``one-rung`` and ``both``. Also RED: the landing taken from
+    ONE_RUNG alone (CONTROLLED_LIVE with ``paper``), or the highest landing of both actions taken
+    (PAPER with ``one-rung``).
+    """
+    healthy = stage_landing(current, stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY))
+    refused = refused_landing(current)
+    if name == "both":
+        assert refused == healthy
+    if current is Stage.RETIRED:
+        assert refused == healthy == DemotionTarget(TERMINAL, None)
+        return
+    assert refused.stage is not None
+    assert rung_index(refused.stage) <= rung_index(current)
+    if healthy.stage is None:
+        assert healthy.outcome is UNDECIDED
+        assert rung_index(refused.stage) <= rung_index(Stage.PAPER)
+    else:
+        assert rung_index(refused.stage) <= rung_index(healthy.stage)
+
+
+@pytest.mark.parametrize(
+    "current", [row[1] for row in _CURRENT_BAD], ids=[row[0] for row in _CURRENT_BAD]
+)
+def test_a_refused_landing_outside_the_closed_stage_set_is_refused(current: Any) -> None:
+    """No rung to land on: the desk holds every upward move, stops new entries (OFF) and alerts
+    (reading 6). Mutant: ``current`` parsed by case-folding, stripping or ``isinstance(str)`` (the
+    ``RungAction.PAPER`` member then lands as the stage PAPER), or not parsed at all (the
+    ``promo_stage`` refusal escapes as a ``StageError``).
+    """
+    with pytest.raises(DemoteError) as caught:
+        refused_landing(current)
+    assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, "current")
 
 
 # ---- One promo.* mapping for both tables (review p16 r3, MINOR) -------------------------------

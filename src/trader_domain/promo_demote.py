@@ -65,6 +65,9 @@ persistence window, no clock (LR-27).
   takes the decided stage with the lowest rung: MOVED when it lies below ``current``, UNCHANGED
   at ``current`` when it does not (reading 4). RETIRED is RETIRED_TERMINAL; with no fired trigger
   the version is UNCHANGED at ``current``.
+* ``refused_landing(current)`` is the rung the version lands on when the LR 8.5 answer itself is
+  refused: the lowest landing of both actions, never above the landing of a healthy single
+  trigger and never upward (reading 6).
 
 Readings recorded here (not stated word for word by the owner documents):
 
@@ -111,14 +114,31 @@ Readings recorded here (not stated word for word by the owner documents):
    that ever had one emergency close and demote it in a loop until it is retired; a narrower
    count would miss failures. Only an owner decision changes this period.
 6. A refusal is never an answer: the desk catches ``DemoteError`` and fails closed with the action
-   each function's docstring names. A refused ``demotion_decision`` is OFF and a refused
-   ``stage_demotion`` is PAPER, the strictest action of each table, because a demotion never
-   waits (LR-27, LR-47). A refused ``stage_landing`` is landed as a refused ``stage_demotion``
-   (PAPER). A refused ``demotion_policies_from_values`` leaves both tables without a policy, so
-   both refuse (OFF, PAPER). A refused ``retire_due`` means no upward move and no re-promotion
-   while demotions still apply; the version is never retired and its demotion count never
-   cleared on a refusal, and the desk alerts. A refused ``repromotion_allowed`` is no
-   re-promotion; a refused ``evidence_rows_after`` gives no evidence row.
+   each function's docstring names, and a fail-closed landing never lies above the landing of a
+   healthy single trigger (reading 4, INV-05). A demotion never waits (LR-27, LR-47).
+
+   - A refused ``demotion_decision`` is OFF, the strictest action of plan 5.9.
+   - A refused ``stage_demotion`` records PAPER, the strictest action of LR 8.5, as the register
+     action, but PAPER is not the landing: ``demotion_target(current, PAPER)`` leaves LAB,
+     OBSERVE and PAPER UNCHANGED while one ONE_RUNG trigger moves OBSERVE to LAB and PAPER to
+     OBSERVE, so a refusal landed with PAPER would stay higher than a healthy trigger (review
+     p16 r4). The version lands with ``refused_landing(current)``, the lowest landing of both
+     actions: ``stage_landing(current, r)`` for a result ``r`` with one ONE_RUNG row and one
+     PAPER row fired. LAB stays at LAB, OBSERVE lands on LAB, PAPER on OBSERVE, and SHADOW,
+     CONTROLLED_LIVE and FULL_LIVE on PAPER; RETIRED stays terminal; nothing moves up.
+   - A ``stage_landing`` refused for its ``result`` lands the same way, with
+     ``refused_landing(current)``. A ``stage_landing`` or ``refused_landing`` refused for
+     ``current`` (outside the closed ``Stage`` set) has no rung to land on: the desk holds every
+     upward move, stops new entries of the version (OFF, the strictest action of plan 5.9) and
+     alerts.
+   - A refused ``demotion_policies_from_values`` leaves both tables without a policy, so both
+     refuse: OFF for the size, PAPER in the register and ``refused_landing(current)`` for the
+     rung.
+   - A refused ``retire_due`` means no upward move and no re-promotion while demotions still
+     apply; the version is never retired and its demotion count never cleared on a refusal, and
+     the desk alerts.
+   - A refused ``repromotion_allowed`` is no re-promotion; a refused ``evidence_rows_after``
+     gives no evidence row.
 
 Clock asymmetry. A time after ``now_ns`` (two clocks disagree) is counted as fired by
 ``demotion_decision`` and ``stage_demotion``: the uncertain reading takes the stricter side. The
@@ -158,8 +178,8 @@ Owner document: the learning plan of ``.cache/learning-design/PLAN.md`` section 
     ``promo.retire.*`` and ``promo.cooldown_s.after_demotion`` keys).
 Filled in: Phase 16 (LE13d kernel, 2026-11-12; the LR 8.5 stage table, 2026-11-12; its AAL row
     on every version, 2026-11-12; the landing, the one mapping reader and the real-fills fact,
-    2026-11-12). The keys are plain parameters here; the desk that reads ``promo.*`` through the
-    injected settings binds them (LE13).
+    2026-11-12; the fail-closed landing of a refusal, 2026-11-12). The keys are plain parameters
+    here; the desk that reads ``promo.*`` through the injected settings binds them (LE13).
 
 Pure L0: no I/O, no clock, no randomness; the one project import is the sibling
 ``trader_domain.promo_stage`` (the rung actions, the stages and ``demotion_target``).
@@ -196,6 +216,8 @@ _INT64_MAX: Final = 2**63 - 1
 _PAIR: Final = 2
 _UNDECIDED_FLOOR: Final = Stage.PAPER
 """Reading 4: an UNDECIDED_FIRST_LIVE landing lies at or above this rung."""
+_EVERY_RUNG_ACTION: Final = tuple(RungAction)
+"""Reading 6: a refused LR 8.5 answer lands as if every action of the table had fired."""
 
 
 class DemotionTrigger(StrEnum):
@@ -719,8 +741,9 @@ def demotion_policies_from_values(
     record's domain; actions are ``RungAction`` text. A missing key, a value of another type or a
     value outside its domain refuses with ``SYS.POLICY_INCOMPLETE`` naming the key (each key in
     turn, then a hard drawdown fraction below the soft one, reading 2); nothing has a default. On
-    a refusal both tables have no policy and the desk takes the fail-closed action of both, OFF
-    and PAPER (reading 6).
+    a refusal both tables have no policy and both refuse: the desk applies OFF for the size,
+    records PAPER in the register and lands the version with ``refused_landing(current)``, never
+    with ``demotion_target(current, PAPER)`` (reading 6).
     """
     read: dict[str, object] = {}
     for field, key in STAGE_POLICY_KEYS.items():
@@ -765,9 +788,12 @@ def stage_demotion(facts: StageDemotionFacts, policy: StageDemotionPolicy) -> St
     """LR 8.5: every fired trigger with its rung action and the strictest of them, at once.
 
     The whole policy is read before any fact and every fact is checked before any trigger is
-    decided, so a missing or bad value refuses even where its trigger would not have fired. On a
-    refusal the desk applies PAPER, the strictest action of this table: a demotion never waits
-    (LR-27, LR-47; reading 6). The version lands with ``stage_landing``.
+    decided, so a missing or bad value refuses even where its trigger would not have fired. A
+    result lands with ``stage_landing``. On a refusal the desk records PAPER, the strictest action
+    of this table, in the register and lands the version with ``refused_landing(current)``, the
+    lowest landing of both actions, never with ``demotion_target(current, PAPER)``, which would
+    leave OBSERVE and PAPER above a healthy ONE_RUNG landing: a demotion never waits (LR-27,
+    LR-47; reading 6).
     """
     limits = _read_stage_policy(policy)
     now_ns = _time_ns(facts.now_ns, "now_ns")
@@ -865,10 +891,37 @@ def stage_landing(current: Stage | str, result: StageDemotion) -> DemotionTarget
     when it does not. An UNDECIDED_FIRST_LIVE never hides a decided PAPER, and a decided stage
     above PAPER never hides an UNDECIDED_FIRST_LIVE. ``result.action`` (the register strictness)
     is not the landing: PAPER is UNCHANGED at OBSERVE and PAPER while ONE_RUNG moves them down.
-    On a refusal the desk lands the version as for a refused ``stage_demotion`` (PAPER; reading 6).
+    On a refusal for ``result`` the desk lands the version with ``refused_landing(current)``, the
+    lowest landing of both actions; on a refusal for ``current`` there is no rung to land on, and
+    the desk holds every upward move, stops new entries of the version (OFF, the strictest action
+    of plan 5.9) and alerts (reading 6).
     """
     here = _stage_of(current, "current")
     actions = _fired_actions(result)
+    return _landing(here, actions)
+
+
+def refused_landing(current: Stage | str) -> DemotionTarget:
+    """The stage a version at ``current`` lands on when its LR 8.5 answer is refused (reading 6).
+
+    A refused ``stage_demotion``, a ``stage_landing`` refused for its ``result`` or a refused
+    ``demotion_policies_from_values`` gives no fired row to land with. The register records
+    PAPER, the strictest action, but the version lands at the lowest landing of every action of
+    the table: ``stage_landing(current, r)`` for a result ``r`` with one ONE_RUNG row and one
+    PAPER row fired. LAB is UNCHANGED at LAB, OBSERVE MOVED to LAB, PAPER MOVED to OBSERVE, and
+    SHADOW, CONTROLLED_LIVE and FULL_LIVE MOVED to PAPER; RETIRED is RETIRED_TERMINAL. So the
+    landing never lies above the landing of a healthy single trigger and never moves up, which
+    ``demotion_target(current, PAPER)`` alone breaks at OBSERVE and PAPER. ``current`` is parsed
+    through the closed ``Stage`` set: a stage outside it is refused with ``VALUE_INVALID``, and
+    with no rung to land on the desk holds every upward move, stops new entries of the version
+    (OFF, the strictest action of plan 5.9) and alerts.
+    """
+    here = _stage_of(current, "current")
+    return _landing(here, _EVERY_RUNG_ACTION)
+
+
+def _landing(here: Stage, actions: Sequence[RungAction]) -> DemotionTarget:
+    """The landing at ``here`` of the distinct fired ``actions`` (reading 4)."""
     if here is Stage.RETIRED:
         return DemotionTarget(DemotionOutcome.RETIRED_TERMINAL, None)
     if not actions:

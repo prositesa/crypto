@@ -540,16 +540,18 @@ def check_thin_boundary_does_not_revalidate_observations() -> None:
 
     The record's own guard refuses the forged outcome, yet thin and ThinResult accept the record
     unchanged; the BT20 shell decides on revalidation after the arm64 measurement. A change that
-    revalidates here changes the module statement and this check together.
+    revalidates here changes the module statement and this check together. ``thin`` is called
+    through the module attribute, which the mutant harness replaces; the name imported at the top
+    of this file stays bound to the original function.
     """
     forged = obs(T0)
     object.__setattr__(forged, "outcome", _FORGED_OUTCOME)
     assert forged.outcome == _FORGED_OUTCOME
     revalidate = partial(ShadowObservation.__post_init__, forged)
     assert _refused(revalidate, "outcome must be HYPOTHETICAL")
-    assert _accepted(partial(thin, (forged,)))
+    assert _accepted(partial(shadow_thinning.thin, (forged,)))
     assert _accepted(partial(ThinResult, kept=(forged,), raw=(forged,), thinned_out=0))
-    kept = thin((forged,)).kept
+    kept = shadow_thinning.thin((forged,)).kept
     assert kept == (forged,)
     assert kept[0].outcome == _FORGED_OUTCOME
 

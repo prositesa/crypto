@@ -29,8 +29,11 @@ Fail closed (each only withholds facts, none adds an action):
   NO ``ManageFacts``: ``liquidation=None`` never stands in for a liquidation that is not known.
   The reading travels with the result, so the caller of an IMMEDIATE reading sees it
   (``FactsUnknown.immediate``) and acts on it itself (``manage_liquidation`` docstring).
-* A position without a venue liquidation is said explicitly (``NoMargin.CASH``); ``None`` is no
-  margin argument.
+* Every position is a derivatives position with a venue liquidation: each ``ContractVenue``
+  segment an ``InstrumentKey`` can name (USD-M, COIN-M, Bybit linear, OKX swap, Kraken PF) is a
+  futures or perpetual segment. Its margin is ``MarginInputs``, always; nothing else (``None``, a
+  "cash" marker) is accepted, so no caller lacking the margin inputs gets facts without
+  liquidation. The ``FactsUnknown`` above is the only result that has no liquidation facts.
 * The margin inputs, the side and the instrument must name one position: a side that is not the
   margin's, or a bracket table of another symbol or segment, raises.
 
@@ -74,13 +77,6 @@ from trader_domain.risk_book import BookMetrics
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venues import InstrumentKey
-
-
-class NoMargin(StrEnum):
-    """A position that has no venue liquidation price, said explicitly (never ``None``)."""
-
-    CASH = "CASH"
-    """A spot/cash holding without borrowed funds: nothing liquidates it."""
 
 
 class FactsUnknownReason(StrEnum):
@@ -172,15 +168,15 @@ class FactsUnknown:
     """The explicit no-fact result: no ``ManageFacts`` exists for the position.
 
     ``reasons`` names every missing input, in ``FactsUnknownReason`` order, at least one;
-    ``liquidation`` is the reading made (``None`` for a ``NoMargin`` position) and ``cluster`` the
-    cluster result (a ``ClusterUnknown`` or the binding that was read)."""
+    ``liquidation`` is the Phase 4 reading made (always one: every position has margin inputs)
+    and ``cluster`` the cluster result (a ``ClusterUnknown`` or the binding that was read)."""
 
     reasons: tuple[FactsUnknownReason, ...]
-    liquidation: LiquidationReading | None
+    liquidation: LiquidationReading
     cluster: ClusterBinding | ClusterUnknown
 
     def __post_init__(self) -> None:
-        """At least one known reason, each once, in order."""
+        """At least one known reason, each once, in order; the reading that was made."""
         reasons: object = self.reasons
         if not isinstance(reasons, tuple) or not reasons:
             raise ValueError("an unknown result names at least one reason")
@@ -189,12 +185,15 @@ class FactsUnknown:
                 raise TypeError("a reason is a FactsUnknownReason")
         if list(self.reasons) != sorted(set(self.reasons), key=_ORDER.index):
             raise ValueError("the reasons are unique and in FactsUnknownReason order")
+        liquidation: object = self.liquidation
+        if not isinstance(liquidation, LiquidationReading):
+            raise TypeError("an unknown result carries the LiquidationReading that was made")
 
     @property
     def immediate(self) -> bool:
         """True when Phase 4 found the position under maintenance at every price: the caller acts
         on this itself (no PM-1 facts exist for it)."""
-        return self.liquidation is not None and self.liquidation.immediate
+        return self.liquidation.immediate
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -207,16 +206,18 @@ class FundingAssembly:
 
 
 def _check_position(
-    instrument: InstrumentKey, side: PositionDirection, margin: MarginInputs | NoMargin
+    instrument: InstrumentKey, side: PositionDirection, margin: MarginInputs
 ) -> None:
     if not isinstance(instrument, InstrumentKey):
         raise TypeError("a position is named by an InstrumentKey")
     if side not in (PositionDirection.LONG, PositionDirection.SHORT):
         raise ValueError("a position is LONG or SHORT")
-    if isinstance(margin, NoMargin):
-        return
-    if not isinstance(margin, MarginInputs):
-        raise TypeError("the margin is MarginInputs or an explicit NoMargin")
+    margin_object: object = margin
+    if not isinstance(margin_object, MarginInputs):
+        raise TypeError(
+            "every position is a derivatives position with a venue liquidation: its margin is"
+            " MarginInputs"
+        )
     if margin.side is not side:
         raise ValueError("the margin inputs belong to the other side")
     if margin.table.symbol != instrument.symbol or margin.table.venue is not instrument.segment:
@@ -252,11 +253,11 @@ def _assemble(
     *,
     instrument: InstrumentKey,
     side: PositionDirection,
-    reading: LiquidationReading | None,
+    reading: LiquidationReading,
     book: BookInputs,
 ) -> ManageFacts | FactsUnknown:
-    """The facts of ``reading`` (``None``: a ``NoMargin`` position) and the cluster binding of
-    ``book``, or the unknown naming what is missing."""
+    """The facts of ``reading`` and the cluster binding of ``book``, or the unknown naming what
+    is missing."""
     if not isinstance(book, BookInputs):
         raise TypeError("the book inputs are BookInputs")
     base = _base(observation)
@@ -268,16 +269,14 @@ def _assemble(
         remaining_r=book.remaining_r,
         auto_reduce=book.auto_reduce,
     )
-    no_price = reading is not None and reading.facts is None
-    if no_price or isinstance(cluster, ClusterUnknown):
+    if reading.facts is None or isinstance(cluster, ClusterUnknown):
         reasons: list[FactsUnknownReason] = []
-        if reading is not None and reading.facts is None:
+        if reading.facts is None:
             reasons.append(LIQUIDATION_REASON[reading.estimate.status])
         if isinstance(cluster, ClusterUnknown):
             reasons.append(CLUSTER_REASON[cluster.reason])
         return FactsUnknown(reasons=tuple(reasons), liquidation=reading, cluster=cluster)
-    facts = cluster.manage_facts(base)
-    return facts if reading is None else with_liquidation(facts, reading)
+    return with_liquidation(cluster.manage_facts(base), reading)
 
 
 def assemble_facts(
@@ -285,7 +284,7 @@ def assemble_facts(
     *,
     instrument: InstrumentKey,
     side: PositionDirection,
-    margin: MarginInputs | NoMargin,
+    margin: MarginInputs,
     book: BookInputs,
 ) -> ManageFacts | FactsUnknown:
     """One evaluation's facts of the open position ``instrument`` / ``side``: the observation,
@@ -293,13 +292,19 @@ def assemble_facts(
     a ``FactsUnknown`` when either binding has no facts.
 
     Raises:
-        TypeError: an argument of the wrong type (``None`` as the margin included).
+        TypeError: an argument of the wrong type (a margin that is not ``MarginInputs``, ``None``
+            included: no position is without a venue liquidation).
         ValueError: the margin inputs name another side or instrument; a field ``ManageFacts`` or
             Phase 4 refuses.
     """
     _check_position(instrument, side, margin)
-    reading = None if isinstance(margin, NoMargin) else liquidation_reading(margin)
-    return _assemble(observation, instrument=instrument, side=side, reading=reading, book=book)
+    return _assemble(
+        observation,
+        instrument=instrument,
+        side=side,
+        reading=liquidation_reading(margin),
+        book=book,
+    )
 
 
 def funding_recomputed(
@@ -316,7 +321,7 @@ def funding_recomputed(
     wallet, with the settled margin inputs the caller keeps from now on.
 
     Raises:
-        TypeError: as ``assemble_facts``; a ``NoMargin`` position has no isolated wallet to settle.
+        TypeError: as ``assemble_facts``.
         ValueError: as ``assemble_facts``; ``wallet_delta`` not a finite Decimal.
     """
     if not isinstance(margin, MarginInputs):

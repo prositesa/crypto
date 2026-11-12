@@ -16,7 +16,9 @@ written out by hand in ``test_liquidation_binding``:
 Controls, each with the mutant that turns it RED (lesson 81): the funding golden without the
 recompute (M10-43), the long golden with the cluster binding dropped and with the liquidation
 facts dropped, the unknown goldens on a fail-open assembler that lets ``liquidation=None`` (or the
-placeholder cluster fields) stand in for missing data, and the end-to-end FUNDING event through
+placeholder cluster fields) stand in for missing data, the margin refusal on an assembler that
+gives facts without liquidation to a margin that is not ``MarginInputs`` (the removed "cash" path:
+every ``ContractVenue`` segment is a derivatives segment), and the end-to-end FUNDING event through
 the real ``PositionManager.handle`` without the recompute.
 """
 
@@ -50,6 +52,7 @@ from tests.unit.risk.book_support import LIMITS
 from tests.unit.risk.support import TRADE_ID
 from trader.positions.manager import EventKind, ExecutionAvailability, ManagementEvent
 from trader_domain import manage_facts
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.manage_cluster import (
     ClusterBinding,
@@ -67,7 +70,6 @@ from trader_domain.manage_facts import (
     FactsUnknownReason,
     FundingAssembly,
     MarketObservation,
-    NoMargin,
     assemble_facts,
     funding_recomputed,
 )
@@ -142,7 +144,7 @@ def book_with(*legs: Leg, auto_reduce: bool = False) -> BookInputs:
 def assemble(
     *,
     side: PositionDirection = LONG,
-    margin: MarginInputs | NoMargin | None = None,
+    margin: MarginInputs | None = None,
     inputs: BookInputs | None = None,
     seen: MarketObservation | None = None,
     subject: Assemble = assemble_facts,
@@ -264,9 +266,86 @@ def test_a_cap_drift_with_auto_reduce_gives_this_positions_share() -> None:
     assert (without.cluster_cap_drift, without.cluster_reduce) == (True, None)
 
 
-def test_a_position_without_margin_is_said_explicitly_and_has_no_liquidation() -> None:
-    facts = _facts(assemble(margin=NoMargin.CASH, inputs=book_with(BTC_LONG, ETH_AT_1R)))
-    assert facts == make_facts(cluster_longs=2, liquidation=None)
+# --- every position has a venue liquidation: no margin other than MarginInputs ----------------
+
+DERIVATIVES_SEGMENTS: Final = frozenset(
+    {"USD_M", "COIN_M", "BYBIT_LINEAR", "OKX_SWAP", "KRAKEN_PF"}
+)
+"""The futures/perpetual listing segments (contract_family.ContractVenue): each has a venue
+liquidation, so no position named by an ``InstrumentKey`` is without one."""
+
+NOT_MARGIN: Final = [None, "CASH", D(100)]
+"""Margins that are not ``MarginInputs``: nothing, the removed cash marker's value, a bare wallet."""
+
+
+def _only_derivatives(segments: frozenset[str]) -> None:
+    assert segments == DERIVATIVES_SEGMENTS
+
+
+def test_every_segment_an_instrument_can_name_is_a_derivatives_segment() -> None:
+    _only_derivatives(frozenset(segment.value for segment in ContractVenue))
+    assert INSTRUMENT.segment is ContractVenue.USD_M
+    assert not hasattr(manage_facts, "NoMargin")
+
+
+def test_mutant_a_spot_segment_turns_the_derivatives_pin_red() -> None:
+    with pytest.raises(AssertionError):
+        _only_derivatives(frozenset(segment.value for segment in ContractVenue) | {"SPOT"})
+
+
+def _cash_open(
+    seen: MarketObservation,
+    *,
+    instrument: InstrumentKey,
+    side: PositionDirection,
+    margin: object,
+    book: BookInputs,
+) -> ManageFacts | FactsUnknown:
+    """The mutant: the removed ``NoMargin`` path, where a margin that is not ``MarginInputs``
+    gives the cluster facts with ``liquidation=None`` for a futures position."""
+    if isinstance(margin, MarginInputs):
+        return assemble_facts(seen, instrument=instrument, side=side, margin=margin, book=book)
+    cluster = bind_cluster(
+        book.metrics,
+        book.limits,
+        instrument=instrument,
+        side=side,
+        remaining_r=book.remaining_r,
+        auto_reduce=book.auto_reduce,
+    )
+    assert isinstance(cluster, ClusterBinding)
+    return cluster.manage_facts(manage_facts._base(seen))  # noqa: SLF001
+
+
+def _golden_margin_refusal(subject: Assemble, margin: object) -> None:
+    valid = subject(
+        observation(),
+        instrument=INSTRUMENT,
+        side=LONG,
+        margin=margin_of(),
+        book=book_with(BTC_LONG, ETH_AT_1R),
+    )
+    assert isinstance(valid, ManageFacts)  # the valid request, before the single change
+    assert valid.liquidation is not None
+    with pytest.raises(TypeError, match="its margin is MarginInputs"):
+        subject(
+            observation(),
+            instrument=INSTRUMENT,
+            side=LONG,
+            margin=margin,
+            book=book_with(BTC_LONG, ETH_AT_1R),
+        )
+
+
+@pytest.mark.parametrize("margin", NOT_MARGIN)
+def test_a_futures_position_without_margin_inputs_is_refused(margin: object) -> None:
+    _golden_margin_refusal(assemble_facts, margin)
+
+
+@pytest.mark.parametrize("margin", NOT_MARGIN)
+def test_mutant_facts_without_liquidation_turn_the_margin_refusal_red(margin: object) -> None:
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        _golden_margin_refusal(_cash_open, margin)
 
 
 # --- unknowns: no facts stand in for missing data ----------------------------------------------
@@ -335,7 +414,7 @@ def _fail_open(
     *,
     instrument: InstrumentKey,
     side: PositionDirection,
-    margin: MarginInputs | NoMargin,
+    margin: MarginInputs,
     book: BookInputs,
 ) -> ManageFacts | FactsUnknown:
     """The mutant: a missing reading or cluster leaves the placeholder fields (``liquidation``
@@ -352,9 +431,7 @@ def _fail_open(
     )
     if isinstance(cluster, ClusterBinding):
         facts = cluster.manage_facts(facts)
-    if isinstance(margin, MarginInputs):
-        facts = with_liquidation(facts, liquidation_reading(margin))
-    return facts
+    return with_liquidation(facts, liquidation_reading(margin))
 
 
 @pytest.mark.parametrize(("side", "margin", "case", "reasons"), UNKNOWN_ROWS)
@@ -389,10 +466,11 @@ def test_an_unknown_without_a_cluster_problem_still_carries_the_binding() -> Non
     result = _unknown(assemble(margin=margin_of(wallet="1000")))
     assert isinstance(result.cluster, ClusterBinding)
     assert result.cluster.cluster_longs == 1
-    no_margin = _unknown(assemble(margin=NoMargin.CASH, inputs=book(None, (BTC_LONG,))))
-    assert no_margin.reasons == (FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,)
-    assert no_margin.liquidation is None
-    assert not no_margin.immediate
+    no_book = _unknown(assemble(inputs=book(None, (BTC_LONG,))))
+    assert no_book.reasons == (FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,)
+    assert no_book.liquidation == liquidation_reading(margin_of())
+    assert no_book.liquidation.facts is not None  # the reading was made; only the book is missing
+    assert not no_book.immediate
 
 
 # --- the recompute after funding (M10-43) ------------------------------------------------------
@@ -573,7 +651,7 @@ def test_the_margin_the_side_and_the_instrument_name_one_position() -> None:
     other = TABLE.model_copy(update={"symbol": "ETHUSDT"})
     with pytest.raises(ValueError, match="the bracket table belongs to another instrument"):
         assemble(margin=margin_of(table=other))
-    with pytest.raises(TypeError, match="MarginInputs or an explicit NoMargin"):
+    with pytest.raises(TypeError, match="its margin is MarginInputs"):
         assemble_facts(
             observation(),
             instrument=INSTRUMENT,
@@ -586,7 +664,7 @@ def test_the_margin_the_side_and_the_instrument_name_one_position() -> None:
             observation(),
             instrument=INSTRUMENT,
             side=PositionDirection.FLAT,
-            margin=NoMargin.CASH,
+            margin=margin_of(),
             book=book_with(BTC_LONG),
         )
     with pytest.raises(TypeError, match="InstrumentKey"):
@@ -611,7 +689,7 @@ def test_a_funding_settlement_needs_an_isolated_wallet_and_a_finite_change() -> 
     }
     assert isinstance(funding_recomputed(observation(), **valid), FundingAssembly)
     with pytest.raises(TypeError, match="moves the isolated wallet of MarginInputs"):
-        funding_recomputed(observation(), **(valid | {"margin": NoMargin.CASH}))
+        funding_recomputed(observation(), **(valid | {"margin": None}))
     with pytest.raises(ValueError, match="the wallet change must be a finite Decimal"):
         funding_recomputed(observation(), **(valid | {"wallet_delta": D("NaN")}))
 
@@ -630,21 +708,28 @@ def test_book_inputs_and_unknowns_are_checked() -> None:
     with pytest.raises(TypeError, match="a mapping by member key"):
         replace(inputs, remaining_r=())  # type: ignore[arg-type]
     binding = ClusterUnknown(ClusterUnknownReason.BOOK_UNAVAILABLE)
+    made = liquidation_reading(margin_of())
+    valid = FactsUnknown(
+        reasons=(FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,), liquidation=made, cluster=binding
+    )
+    assert valid.liquidation is made  # the valid unknown, before each single change
+    with pytest.raises(TypeError, match="carries the LiquidationReading that was made"):
+        replace(valid, liquidation=None)
     with pytest.raises(ValueError, match="at least one reason"):
-        FactsUnknown(reasons=(), liquidation=None, cluster=binding)
+        FactsUnknown(reasons=(), liquidation=made, cluster=binding)
     with pytest.raises(ValueError, match="unique and in FactsUnknownReason order"):
         FactsUnknown(
             reasons=(
                 FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,
                 FactsUnknownReason.LIQUIDATION_NONE,
             ),
-            liquidation=None,
+            liquidation=made,
             cluster=binding,
         )
     with pytest.raises(TypeError, match="a FactsUnknownReason"):
         FactsUnknown(
             reasons=("LIQUIDATION_NONE",),  # type: ignore[arg-type]
-            liquidation=None,
+            liquidation=made,
             cluster=binding,
         )
     with pytest.raises(ValueError, match="the mark must be above zero"):

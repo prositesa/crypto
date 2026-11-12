@@ -1960,3 +1960,7 @@ Decision PARALLEL-CLOSURE-20261112: the user explicitly asks Root to continue wi
 ## 2026-11-12 - Copyable router commands in ordinary chat
 
 Decision ROUTER-COPYABLE-CHAT-20261112: the user reiterated that RouterOS commands must be delivered in a normal copyable fenced code block in the chat, one command at a time, not inside the async-question UI. Wait for the actual result before any dependent router step and continue independent project work. The same reviewed U1 copy command was re-sent without changing its content; no execution is inferred.
+
+## 2026-11-12 - Keep the agents at full speed; alert the user at 99% of the quota
+
+Claude reported that the phase lanes had used 46% of the weekly Fable quota and 26% of the weekly total in about half an hour, and asked whether to slow down. The user answered: «كمل نبهني على ٩٩٪». Decision ALERT99-20261112: Claude keeps every agent lane running at the same speed and alerts the user when a weekly usage window (Fable or all models) reaches 99%. This replaces the 98% threshold of STOP98-20261110 for now: at 99% Claude alerts the user, writes the same full wrap-up for Codex in HANDOFF (every open item, branch, head, passed check and next step) and waits for the user's word. Everything else of STOP98 is unchanged: nothing half-written stays uncommitted, branches are pushed, and Codex continues without repeating a passed check.

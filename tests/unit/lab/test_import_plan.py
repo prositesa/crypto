@@ -35,7 +35,7 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.venues import InstrumentKey
 
 BASE = "archive-base-token"
-NON_ASCII_SYMBOL = "币安人生USDT"
+NON_ASCII_SYMBOL = "\u5e01\u5b89\u4eba\u751fUSDT"
 T0 = 1_700_000_000_000
 
 

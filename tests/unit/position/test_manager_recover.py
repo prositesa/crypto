@@ -1,5 +1,6 @@
-"""OP16/OP18 recovery goldens: a decided exit proven NOT_SENT is never dropped (PP-8), and the
-OP15 intent translation moved into ``trader_domain.manage_eval`` (PLN-5).
+"""OP16/OP18 recovery goldens: a decided exit proven NOT_SENT is never dropped (PP-8), nor the
+cancel of a working entry decided with a CLOSE (PM-8), and the OP15 intent translation moved into
+``trader_domain.manage_eval`` (PLN-5).
 
 The recovery goldens drive the real ``PositionManager`` (``open``/``handle``/``recover``/
 ``filled``/``shorten``) with the in-memory journal and risk doubles of ``test_manager_runtime``
@@ -13,7 +14,7 @@ numbers are SYNTHETIC.
 
 import asyncio
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from copy import deepcopy
 from dataclasses import replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
@@ -41,6 +42,7 @@ from trader.positions.manager import (
     ManagementEvent,
     ManagementRecord,
     ManagementRequest,
+    PendingAction,
     PositionManager,
 )
 from trader_domain import manage_eval
@@ -237,6 +239,10 @@ def _ids(commands: list[ManagementRequest]) -> list[str]:
     return [command.intent.intent_id for command in commands]
 
 
+def _first_completing(journal: _Journal, intent_id: str) -> ManagementRecord:
+    return next(row for row in journal.writes if intent_id in row.completed_ids)
+
+
 # ---------------------------------------------------------------------------------------------
 # Mutants of recover (each restores one defect)
 # ---------------------------------------------------------------------------------------------
@@ -274,9 +280,9 @@ class _ExitBeforeProtection(PositionManager):
                 if progress.state is not DispatchState.NOT_SENT:
                     record = self._apply(record, progress, expected_intent_id=intent_id)
                 elif stale and old.command.step.action in EXITS and not record.closed:
-                    record, again = self._requeued(record, old, progress)
-                    if again is not None:
-                        record = await self._submit(record, again)
+                    record, again = self._requeued(record, [(old, progress)])
+                    for again_id in again:
+                        record = await self._submit(record, again_id)
                 elif stale or record.closed:
                     record = self._apply(record, progress)
                 else:
@@ -293,6 +299,30 @@ class _ResentWithoutStatus(PositionManager):
             for old in tuple(record.pending):
                 record = await self._submit(record, old.command.intent.intent_id)
             return deepcopy(record)
+
+
+class _StaleCancelDropped(PositionManager):
+    """Mutant: the NOT_SENT rule before the cancel fix, which ends a cancel of a working entry
+    whose version moved or whose record closed (only a stale exit of an open record survives)."""
+
+    @staticmethod
+    def _unsent_fate(record: ManagementRecord, old: PendingAction) -> Any:
+        fate = manager_module._UnsentFate
+        if old.command.state_ver == record.state.state_ver and not record.closed:
+            return fate.SEND
+        if old.command.step.action in EXITS and not record.closed:
+            return fate.REPREPARE
+        return fate.END
+
+
+class _CloseBeforeCancel(PositionManager):
+    """Mutant: the re-prepared CLOSE is sent before the cancel journalled with it."""
+
+    def _requeued(
+        self, record: ManagementRecord, group: Sequence[tuple[PendingAction, ExecutionProgress]]
+    ) -> tuple[ManagementRecord, tuple[str, ...]]:
+        record, again = super()._requeued(record, group)
+        return record, tuple(reversed(again))
 
 
 def _blind_load(monkeypatch: pytest.MonkeyPatch, **changes: Any) -> None:
@@ -682,6 +712,188 @@ def test_mutant_blind_to_guard_ownership_turns_the_guard_golden_red(
     _blind_load(monkeypatch, availability=ExecutionAvailability.ACTIVE)
     with pytest.raises(AssertionError):
         _golden_guard_holds_the_reprepared_exit()
+
+
+# ---------------------------------------------------------------------------------------------
+# (7b) PM-8: a CLOSE goes out with the cancel of a working entry. Recovery never ends that
+#      cancel because its version moved or its record closed: the closed trade is never evaluated
+#      again, so an ended cancel would leave the entry order working with nothing managing it.
+# ---------------------------------------------------------------------------------------------
+
+
+def _working(event: ManagementEvent) -> ManagementEvent:
+    """``event`` while the entry order is still working: PM-8 adds its cancel to a CLOSE."""
+    return replace(event, facts=replace(event.facts, entry_working=True))
+
+
+async def _stranded_close_and_cancel(
+    manager: PositionManager, clock: _Clock, venue: _Venue
+) -> tuple[str, str, ManagementRecord]:
+    """The hard deadline decides CLOSE plus the cancel of the working entry; the venue refuses
+    the CLOSE's first submit before dispatch, so both stay journalled PREPARED at version 0."""
+    clock.now = FILL_NS + HOLD_NS
+    held = await _stranded(manager, venue, _working(_event(kind=EventKind.DEADLINE, mark="100")))
+    close, cancel = held.pending
+    assert close.command.step.action is CLOSE
+    assert close.command.step.quantity == D(10)
+    assert cancel.command.step.action is CANCEL_ENTRY
+    assert cancel.command.intent.target_ref == CLIENT_ORDER_ID
+    assert close.command.state_ver == cancel.command.state_ver == 0
+    assert close.command.event_ref == cancel.command.event_ref
+    assert [p.state for p in held.pending] == [DispatchState.PREPARED, DispatchState.PREPARED]
+    return close.command.intent.intent_id, cancel.command.intent.intent_id, held
+
+
+def _golden_stale_close_and_its_cancel(manager_type: type[PositionManager]) -> None:
+    """The version moved (a shortened deadline) under a stranded CLOSE and its cancel: ONE commit
+    ends both and journals both successors; the cancel reaches the venue before the CLOSE fills
+    and closes the record (a CLOSE fill bumps the version, so a cancel after it is stale)."""
+
+    async def scenario() -> None:
+        manager, clock, venue, journal = await _opened(_trade(), manager_type)
+        close_id, cancel_id, held = await _stranded_close_and_cancel(manager, clock, venue)
+        close, cancel = held.pending
+        assert (await manager.shorten(TRADE_ID, deadline_ns=SHORTER_NS)).state.state_ver == 1
+        clock.now += STEP_NS
+        result = await manager.recover(TRADE_ID)
+        commands = _commands(journal)
+        assert list(commands)[:2] == [close_id, cancel_id]
+        successors = list(commands)[2:]
+        assert [commands[i].step.action for i in successors] == [CANCEL_ENTRY, CLOSE]
+        cancel_again_id, close_again_id = successors
+        cancel_again, close_again = commands[cancel_again_id], commands[close_again_id]
+        # Both read; the cancel successor written first, then the CLOSE successor.
+        assert venue.statuses == [close_id, cancel_id]
+        assert _ids(venue.submits) == [close_id, cancel_again_id, close_again_id]
+        assert venue.writes == [cancel_again_id, close_again_id]
+        assert venue.journalled[-2:] == [DispatchState.PREPARED, DispatchState.PREPARED]
+        assert not venue.refired
+        assert not venue.oversize
+        # The same decided steps at version 1, under new leg ids, for the same decision.
+        for again, old in ((cancel_again, cancel), (close_again, close)):
+            assert again.step == old.command.step
+            assert again.event_ref == old.command.event_ref
+            assert again.parent_decision_id == old.command.parent_decision_id
+            assert again.state_ver == 1
+            assert again.created_ns == clock.now
+            assert again.intent.intent_id != old.command.intent.intent_id
+        assert cancel_again.intent.action is IntentAction.CANCEL_ENTRY
+        assert cancel_again.intent.target_ref == CLIENT_ORDER_ID
+        assert cancel_again.intent.leg == 9
+        assert close_again.intent.action is IntentAction.CLOSE
+        assert close_again.intent.leg == 8
+        # ONE commit ended both stranded ids and journalled both successors, before any submit.
+        swap = _first_holding(journal, cancel_again_id)
+        assert [p.command.intent.intent_id for p in swap.pending] == [
+            cancel_again_id,
+            close_again_id,
+        ]
+        assert [p.state for p in swap.pending] == [DispatchState.PREPARED, DispatchState.PREPARED]
+        assert swap.completed_ids == (close_id, cancel_id)
+        # The cancel completed while the record was still open; the CLOSE then closed it.
+        assert not _first_completing(journal, cancel_again_id).closed
+        assert _first_completing(journal, close_again_id).closed
+        assert result.closed
+        assert result.pending == ()
+        assert result.completed_ids == (close_id, cancel_id, cancel_again_id, close_again_id)
+        assert venue.position == 0
+
+    asyncio.run(scenario())
+
+
+def test_recovery_reprepares_a_stale_close_with_its_cancel_and_sends_the_cancel_first() -> None:
+    _golden_stale_close_and_its_cancel(PositionManager)
+
+
+def test_mutant_dropping_the_stale_cancel_turns_the_close_and_cancel_golden_red() -> None:
+    """The drop this fix removes: the CLOSE is re-prepared and fills; the cancel is never sent."""
+    with pytest.raises(AssertionError):
+        _golden_stale_close_and_its_cancel(_StaleCancelDropped)
+
+
+def test_mutant_sending_the_close_first_turns_the_close_and_cancel_golden_red() -> None:
+    """The CLOSE fills and closes the record first; its cancel then goes out stale."""
+    with pytest.raises(AssertionError):
+        _golden_stale_close_and_its_cancel(_CloseBeforeCancel)
+
+
+def _golden_cancel_after_a_close_filled_in_recovery(manager_type: type[PositionManager]) -> None:
+    """Both still at the current version: recovery resends the CLOSE, which fills, closes the
+    record and bumps the version; the cancel, now stale, is re-prepared at that version and sent
+    (it never ends because the record closed)."""
+
+    async def scenario() -> None:
+        manager, clock, venue, journal = await _opened(_trade(), manager_type)
+        close_id, cancel_id, held = await _stranded_close_and_cancel(manager, clock, venue)
+        cancel = held.pending[1]
+        result = await manager.recover(TRADE_ID)
+        commands = _commands(journal)
+        assert list(commands)[:2] == [close_id, cancel_id]
+        successors = list(commands)[2:]
+        assert [commands[i].step.action for i in successors] == [CANCEL_ENTRY]
+        (cancel_again_id,) = successors
+        cancel_again = commands[cancel_again_id]
+        assert venue.statuses == [close_id, cancel_id]
+        assert _ids(venue.submits) == [close_id, close_id, cancel_again_id]
+        assert venue.writes == [close_id, cancel_again_id]
+        assert not venue.refired
+        assert cancel_again.step == cancel.command.step
+        assert cancel_again.event_ref == cancel.command.event_ref
+        assert cancel_again.state_ver == 1
+        assert cancel_again.intent.target_ref == CLIENT_ORDER_ID
+        assert cancel_again.intent.leg == 9
+        swap = _first_holding(journal, cancel_again_id)
+        assert swap.closed
+        assert swap.completed_ids == (close_id, cancel_id)
+        assert [p.state for p in swap.pending] == [DispatchState.PREPARED]
+        assert result.closed
+        assert result.state.state_ver == 1
+        assert result.pending == ()
+        assert result.completed_ids == (close_id, cancel_id, cancel_again_id)
+
+    asyncio.run(scenario())
+
+
+def test_recovery_sends_the_cancel_after_its_close_filled_and_closed_the_record() -> None:
+    _golden_cancel_after_a_close_filled_in_recovery(PositionManager)
+
+
+def test_mutant_dropping_the_stale_cancel_turns_the_filled_close_golden_red() -> None:
+    with pytest.raises(AssertionError):
+        _golden_cancel_after_a_close_filled_in_recovery(_StaleCancelDropped)
+
+
+def _golden_cancel_of_a_record_the_stop_closed(manager_type: type[PositionManager]) -> None:
+    """The exchange stop flattened the position (``filled`` keeps the version): the stranded
+    CLOSE ends without a send, and the cancel of the current version is retried under its own
+    id (proven NOT_SENT), never re-prepared and never dropped."""
+
+    async def scenario() -> None:
+        manager, clock, venue, journal = await _opened(_trade(), manager_type)
+        close_id, cancel_id, _ = await _stranded_close_and_cancel(manager, clock, venue)
+        venue.position = D(0)
+        flat = await manager.filled(TRADE_ID, sequence=1, event_ref="fill:stop", quantity=D(10))
+        assert flat.closed
+        assert flat.state.state_ver == 0
+        result = await manager.recover(TRADE_ID)
+        assert venue.statuses == [close_id, cancel_id]
+        assert _ids(venue.submits) == [close_id, cancel_id]
+        assert venue.writes == [cancel_id]
+        assert list(_commands(journal)) == [close_id, cancel_id]
+        assert result.closed
+        assert result.pending == ()
+        assert result.completed_ids == (close_id, cancel_id)
+
+    asyncio.run(scenario())
+
+
+def test_recovery_of_a_record_the_stop_closed_still_sends_the_cancel() -> None:
+    _golden_cancel_of_a_record_the_stop_closed(PositionManager)
+
+
+def test_mutant_dropping_the_cancel_of_a_closed_record_turns_its_golden_red() -> None:
+    with pytest.raises(AssertionError):
+        _golden_cancel_of_a_record_the_stop_closed(_StaleCancelDropped)
 
 
 # ---------------------------------------------------------------------------------------------

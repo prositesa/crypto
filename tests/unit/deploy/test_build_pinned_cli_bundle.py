@@ -1,0 +1,884 @@
+# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
+"""Offline pinned CLI bundle controls; synthetic archives never qualify a native release.
+
+Every archive here is synthetic: the pin table is monkeypatched to the synthetic bytes and no
+vendor artifact is opened. Each refusal control names, in a comment, one mutant of the builder
+that turns it RED.
+"""
+
+import ast
+import dataclasses
+import gzip
+import hashlib
+import io
+import json
+import os
+import struct
+import tarfile
+from collections.abc import Callable
+from pathlib import Path, PurePosixPath
+from types import MappingProxyType
+
+import pytest
+from scripts.deploy import build_pinned_cli_bundle as builder
+
+import trader_safebox
+from trader_domain import brain_specs
+from trader_domain.brain_catalog import ProviderId
+from trader_safebox.attestd import spawn_profile
+
+ELF_SIZE = 128
+BLOCK = 512
+# GNU tar fills its 10240-byte record with zero blocks; the overhead must admit a full record.
+TAR_RECORD_BLOCKS = 20
+MEMBERS = {
+    "kimi_cli": "kimi",
+    "codex_cli": "codex-aarch64-unknown-linux-musl",
+    "copilot_cli": "copilot",
+}
+BINARIES = {"kimi_cli": "kimi", "codex_cli": "codex", "copilot_cli": "copilot"}
+ARTIFACT_PATHS = {
+    "kimi_cli": "artifact/kimi-code-linux-arm64.tar.gz",
+    "codex_cli": "artifact/codex-aarch64-unknown-linux-musl.tar.gz",
+    "copilot_cli": "artifact/copilot-linux-arm64.tar.gz",
+}
+ENVELOPE_KEYS = {
+    "format",
+    "provider",
+    "version",
+    "platform",
+    "source_url",
+    "artifact_path",
+    "artifact_format",
+    "artifact_bytes",
+    "artifact_sha256",
+    "member_name",
+    "binary_bytes",
+    "binary_sha256",
+    "tree_format",
+    "tree_inventory",
+    "tree_sha256",
+    "installed_tree_format",
+    "candidate_installed_tree_inventory",
+    "candidate_installed_tree_sha256",
+    "installed_tree_measured",
+    "qualification",
+    "signature_verified",
+    "executed",
+    "installed",
+}
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _elf() -> bytes:
+    """A synthetic ELF64 LE AArch64 ET_EXEC header followed by a nonzero body."""
+    content = bytearray(ELF_SIZE)
+    content[:7] = b"\x7fELF\x02\x01\x01"
+    struct.pack_into("<HHI", content, 16, 2, 183, 1)
+    struct.pack_into("<H", content, 52, 64)
+    content[64:] = bytes(range(1, ELF_SIZE - 63))
+    return bytes(content)
+
+
+ELF = _elf()
+
+
+def _header(
+    name: str,
+    *,
+    size: int = ELF_SIZE,
+    mode: int = 0o755,
+    kind: bytes = tarfile.REGTYPE,
+    linkname: str = "",
+) -> bytes:
+    """One USTAR header block shaped like the vendor members (uid/gid 1001, mtime 0)."""
+    info = tarfile.TarInfo(name)
+    info.size = size
+    info.mode = mode
+    info.type = kind
+    info.linkname = linkname
+    info.uid = info.gid = 1001
+    info.mtime = 0
+    return info.tobuf(tarfile.USTAR_FORMAT, "utf-8", "strict")
+
+
+def _tar(
+    header: bytes,
+    *,
+    body: bytes = ELF,
+    padding: bytes | None = None,
+    end_blocks: int = 2,
+    after: bytes = b"",
+) -> bytes:
+    """Raw tar bytes: header, body, padding, zero end blocks and anything appended."""
+    pad = bytes(-len(body) % BLOCK) if padding is None else padding
+    return header + body + pad + bytes(BLOCK * end_blocks) + after
+
+
+def _gz(data: bytes) -> bytes:
+    return gzip.compress(data, mtime=0)
+
+
+def _pax_tar(name: str) -> bytes:
+    """A PAX archive: an extended 'x' header precedes the member header."""
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w", format=tarfile.PAX_FORMAT) as archive:
+        info = tarfile.TarInfo(name)
+        info.size = ELF_SIZE
+        info.mode = 0o755
+        info.pax_headers = {"comment": "pax"}
+        archive.addfile(info, io.BytesIO(ELF))
+    return buffer.getvalue()
+
+
+def _flip(data: bytes, index: int) -> bytes:
+    changed = bytearray(data)
+    changed[index] ^= 1
+    return bytes(changed)
+
+
+KIMI = _header("kimi")
+KIMI_ARCHIVE = _gz(_tar(KIMI))
+
+
+def _install(
+    monkeypatch: pytest.MonkeyPatch, provider: str, archive: bytes, binary: bytes
+) -> builder.PinRow:
+    """Pin one row to synthetic bytes; its names and version stay the approved ones."""
+    approved = builder.PINS[provider]
+    pinned = approved.binary_bytes is not None
+    row = dataclasses.replace(
+        approved,
+        archive_bytes=len(archive),
+        archive_sha256=_sha(archive),
+        binary_bytes=len(binary) if pinned else None,
+        binary_sha256=_sha(binary) if pinned else None,
+    )
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, provider: row}))
+    return row
+
+
+def _prepare(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    provider: str = "kimi_cli",
+    *,
+    archive: bytes | None = None,
+    binary: bytes = ELF,
+) -> Path:
+    data = _gz(_tar(_header(MEMBERS[provider]))) if archive is None else archive
+    _install(monkeypatch, provider, data, binary)
+    path = tmp_path / "vendor.tar.gz"
+    path.write_bytes(data)
+    return path
+
+
+def _read_bundle(path: Path, artifact_path: str) -> tuple[dict[str, object], bytes]:
+    with tarfile.open(path, mode="r:gz") as archive:
+        members = archive.getmembers()
+        assert [member.name for member in members] == [artifact_path, "manifest.json"]
+        for member in members:
+            assert member.isreg()
+            assert (member.uid, member.gid, member.mtime, member.mode) == (0, 0, 0, 0o644)
+            assert member.uname == member.gname == ""
+        manifest = archive.extractfile("manifest.json")
+        assert manifest is not None
+        data = json.loads(manifest.read())
+        bundled = archive.extractfile(artifact_path)
+        assert bundled is not None
+        content = bundled.read()
+    assert type(data) is dict
+    return data, content
+
+
+def _build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
+) -> tuple[dict[str, object], dict[str, object], bytes, Path]:
+    artifact = _prepare(tmp_path, monkeypatch, provider)
+    output = tmp_path / f"{provider}.tar.gz"
+    report = builder.build_bundle(provider, artifact, output)
+    data, bundled = _read_bundle(output, ARTIFACT_PATHS[provider])
+    return report, data, bundled, artifact
+
+
+def _reason(provider: str, artifact: Path, output: Path) -> str:
+    with pytest.raises(builder.QualificationError) as caught:
+        builder.build_bundle(provider, artifact, output)
+    return str(caught.value)
+
+
+def test_approved_pins_are_fixed_literals() -> None:
+    # RED if any approved pin, member or binary name moves, or Codex/Copilot gain a binary pin.
+    assert builder.PINS["kimi_cli"] == builder.PinRow(
+        provider="kimi_cli",
+        version="2.1.1",
+        source_url="https://code.kimi.ai/kimi-code/binaries/2.1.1/kimi-code-linux-arm64.tar.gz",
+        archive_bytes=65_342_666,
+        archive_sha256="5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd",
+        member_name="kimi",
+        binary_name="kimi",
+        binary_bytes=188_484_736,
+        binary_sha256="8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8",
+    )
+    assert builder.PINS["codex_cli"] == builder.PinRow(
+        provider="codex_cli",
+        version="0.162.1",
+        source_url=(
+            "https://github.com/openai/codex/releases/download/rust-v0.162.1/"
+            "codex-aarch64-unknown-linux-musl.tar.gz"
+        ),
+        archive_bytes=103_595_962,
+        archive_sha256="bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1",
+        member_name="codex-aarch64-unknown-linux-musl",
+        binary_name="codex",
+        binary_bytes=None,
+        binary_sha256=None,
+    )
+    assert builder.PINS["copilot_cli"] == builder.PinRow(
+        provider="copilot_cli",
+        version="1.0.95",
+        source_url=(
+            "https://github.com/github/copilot-cli/releases/download/v1.0.95/"
+            "copilot-linux-arm64.tar.gz"
+        ),
+        archive_bytes=115_973_697,
+        archive_sha256="4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44",
+        member_name="copilot",
+        binary_name="copilot",
+        binary_bytes=None,
+        binary_sha256=None,
+    )
+    assert builder.MAX_BINARY_BYTES == 256 * 1024 * 1024
+    assert builder.TAR_OVERHEAD_BYTES == 24 * BLOCK
+    for provider in builder.PROVIDERS:
+        assert builder._artifact_path(builder.PINS[provider]) == ARTIFACT_PATHS[provider]
+
+
+def test_providers_are_the_catalog_provider_ids() -> None:
+    # RED if a provider key leaves the closed ProviderId catalogue (e.g. "kimi" for "kimi_cli").
+    assert builder.PROVIDERS == ("kimi_cli", "codex_cli", "copilot_cli")
+    assert tuple(builder.PINS) == builder.PROVIDERS
+    assert [ProviderId(provider) for provider in builder.PROVIDERS] == [
+        ProviderId.KIMI_CLI,
+        ProviderId.CODEX_CLI,
+        ProviderId.COPILOT_CLI,
+    ]
+
+
+@pytest.mark.parametrize("provider", builder.PROVIDERS)
+def test_bundle_envelope_carries_the_vendor_archive_verbatim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
+) -> None:
+    # RED if a key is added or lost, the archive is re-encoded, or a no-claim flag turns true.
+    report, data, bundled, artifact = _build(tmp_path, monkeypatch, provider)
+    row = builder.PINS[provider]
+    path = "bin/" + BINARIES[provider]
+    inventory = [{"path": path, "bytes": ELF_SIZE, "mode": "0555", "sha256": _sha(ELF)}]
+    tree = (
+        json.dumps(
+            {"format": "trader.cli-tree.v1", "files": inventory},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("ascii")
+    assert set(data) == ENVELOPE_KEYS
+    assert bundled == artifact.read_bytes()
+    assert data["format"] == "trader.cli-bundle.v1"
+    assert data["provider"] == report["provider"] == provider
+    assert data["version"] == report["version"] == row.version
+    assert data["platform"] == "linux-arm64"
+    assert data["source_url"] == row.source_url
+    assert data["artifact_path"] == ARTIFACT_PATHS[provider]
+    assert data["artifact_format"] == "tar.gz-single-member"
+    assert data["artifact_bytes"] == len(bundled) == row.archive_bytes
+    assert data["artifact_sha256"] == report["artifact_sha256"] == _sha(bundled)
+    assert data["member_name"] == MEMBERS[provider]
+    assert data["binary_bytes"] == ELF_SIZE
+    assert data["binary_sha256"] == report["binary_sha256"] == _sha(ELF)
+    assert data["tree_format"] == "trader.cli-tree.v1"
+    assert data["tree_inventory"] == inventory
+    assert data["tree_sha256"] == report["tree_sha256"] == _sha(tree)
+    assert data["qualification"] == "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN"
+    assert data["installed_tree_measured"] is data["signature_verified"] is False
+    assert data["executed"] is data["installed"] is False
+    assert report["status"] == "BUNDLE_BUILT_RUNTIME_OPEN"
+    assert report["executed"] is report["installed"] is report["signature_verified"] is False
+
+
+@pytest.mark.parametrize("provider", builder.PROVIDERS)
+def test_candidate_installed_tree_matches_image_algorithm(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
+) -> None:
+    # RED if the candidate rows or digest leave the IMAGE shape (e.g. a trailing LF or 0755 file).
+    report, data, _, _ = _build(tmp_path, monkeypatch, provider)
+    rows = [
+        ["bin", "dir", 493, 0, None],
+        ["bin/" + BINARIES[provider], "file", 365, ELF_SIZE, _sha(ELF)],
+    ]
+    # Exact IMAGE brain_root_policy.tree_sha256 shape: no trailing LF, integer modes,
+    # directory row included, root omitted. This is candidate DATA, never Root custody.
+    canonical = json.dumps(
+        ["brain.cli.tree.v1", rows], ensure_ascii=True, separators=(",", ":")
+    ).encode("ascii")
+    assert data["installed_tree_format"] == report["installed_tree_format"] == "brain.cli.tree.v1"
+    assert data["candidate_installed_tree_inventory"] == rows
+    assert (
+        data["candidate_installed_tree_sha256"]
+        == report["candidate_installed_tree_sha256"]
+        == _sha(canonical)
+    )
+    assert data["installed_tree_measured"] is report["installed_tree_measured"] is False
+    assert data["tree_sha256"] != _sha(canonical)
+
+
+@pytest.mark.parametrize("provider", builder.PROVIDERS)
+def test_two_builds_are_byte_identical(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
+) -> None:
+    # RED if the gzip MTIME or a tar member time, owner or order follows the build host.
+    artifact = _prepare(tmp_path, monkeypatch, provider)
+    first, second = tmp_path / "first.tar.gz", tmp_path / "second.tar.gz"
+    one = builder.build_bundle(provider, artifact, first)
+    two = builder.build_bundle(provider, artifact, second)
+    assert one == two
+    assert first.read_bytes() == second.read_bytes()
+    assert first.read_bytes()[4:8] == b"\0\0\0\0"
+    serialised = gzip.decompress(first.read_bytes())
+    assert one["tar_bytes"] == len(serialised)
+    assert one["tar_sha256"] == two["tar_sha256"] == _sha(serialised) != one["bundle_sha256"]
+    assert one["bundle_bytes"] == len(first.read_bytes())
+    assert one["bundle_sha256"] == _sha(first.read_bytes())
+
+
+def _admitted_tree_file_modes() -> frozenset[int]:
+    """File modes IMAGE brain_root_policy.tree_sha256 admits, read from its source (no import:
+    the module needs fcntl). The one ``mode in {...}`` set literal of that function."""
+    source = Path(__file__).resolve().parents[3] / "deploy/router/brain_root_policy.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    functions = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "tree_sha256"
+    ]
+    assert len(functions) == 1
+    sets = [
+        node.comparators[0]
+        for node in ast.walk(functions[0])
+        if isinstance(node, ast.Compare)
+        and isinstance(node.left, ast.Name)
+        and node.left.id == "mode"
+        and isinstance(node.ops[0], ast.In)
+        and isinstance(node.comparators[0], ast.Set)
+    ]
+    assert len(sets) == 1
+    modes = frozenset(ast.literal_eval(sets[0]))
+    assert all(type(mode) is int for mode in modes)
+    return modes
+
+
+@pytest.mark.parametrize("provider", builder.PROVIDERS)
+def test_logical_inventory_mode_is_the_installed_admitted_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
+) -> None:
+    # RED if the logical inventory records the archive mode 0755, which IMAGE refuses.
+    admitted = _admitted_tree_file_modes()
+    assert admitted == {0o444, 0o555}
+    _, data, _, _ = _build(tmp_path, monkeypatch, provider)
+    inventory = data["tree_inventory"]
+    candidate = data["candidate_installed_tree_inventory"]
+    assert type(inventory) is list
+    assert type(candidate) is list
+    files = [row for row in candidate if type(row) is list and row[1] == "file"]
+    paths = [row["path"] for row in inventory if type(row) is dict]
+    assert paths == [row[0] for row in files] == ["bin/" + BINARIES[provider]]
+    modes = [int(row["mode"], 8) for row in inventory if type(row) is dict]
+    assert modes == [row[2] for row in files] == [builder.INSTALLED_FILE_MODE] == [0o555]
+    assert set(modes) <= admitted
+
+
+def _candidate_files(data: dict[str, object]) -> list[list[object]]:
+    rows = data["candidate_installed_tree_inventory"]
+    assert type(rows) is list
+    files = [row for row in rows if type(row) is list and row[1] == "file"]
+    assert len(files) == 1
+    return files
+
+
+def test_codex_row_matches_the_b5_codex_spec(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # B5 consumer: the L0 provider spec that renders the started path. RED if the codex pin
+    # moves on one side only: the bundle would hold a binary the brain never starts.
+    spec = brain_specs.CODEX_SPEC
+    row = builder.PINS["codex_cli"]
+    assert row.version == brain_specs.CODEX_VERSION_PIN == spec.version_pin == "0.162.1"
+    assert row.provider == spec.provider.value == ProviderId.CODEX_CLI.value
+    assert row.binary_name == spec.binary_name == "codex"
+    assert (
+        brain_specs.bin_dir(spec)
+        == f"/data/bin/{row.provider}/{row.version}/bin"
+        == "/data/bin/codex_cli/0.162.1/bin"
+    )
+    _, data, _, _ = _build(tmp_path, monkeypatch, "codex_cli")
+    assert data["provider"] == spec.provider.value
+    files = _candidate_files(data)
+    assert [file[0] for file in files] == ["bin/" + spec.binary_name]
+    install_root = PurePosixPath(brain_specs.bin_dir(spec)).parent
+    assert brain_specs.binary_path(spec) == str(install_root / str(files[0][0]))
+
+
+def test_codex_candidate_matches_the_packaged_decider_profile(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # SAFE_BOX consumer (brain AMENDMENT 6): the packaged table attestd/runtime.py reads as
+    # <package>/attestd/data/deciders.toml through load_profiles. The unpublished tree pin is
+    # deliberately not asserted. RED if the profile binary or version leaves the codex row.
+    packaged = Path(trader_safebox.__file__).parent / "attestd/data/deciders.toml"
+    table = spawn_profile.load_profiles(packaged.read_bytes())
+    profiles = [profile for profile in table.profiles if profile.provider == "codex_cli"]
+    assert len(profiles) == 1
+    profile = profiles[0]
+    # Compared before the build: a moved pin must fail here, not as a builder refusal.
+    assert profile.version == builder.PINS["codex_cli"].version
+    _, data, _, _ = _build(tmp_path, monkeypatch, "codex_cli")
+    assert data["provider"] == profile.provider
+    install_root = PurePosixPath("/data/bin") / profile.provider / profile.version
+    member = PurePosixPath(profile.binary).relative_to(install_root).as_posix()
+    assert data["candidate_installed_tree_inventory"] == [
+        ["bin", "dir", 0o755, 0, None],
+        [member, "file", 0o555, ELF_SIZE, _sha(ELF)],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("provider", "change", "reason"),
+    [
+        # RED if the archive length is not compared (the SHA256 still matches).
+        pytest.param(
+            "kimi_cli",
+            lambda row: dataclasses.replace(row, archive_bytes=row.archive_bytes + 1),
+            "ARTIFACT_PIN",
+            id="archive-shorter-than-pin",
+        ),
+        # RED if the archive SHA256 is not compared.
+        pytest.param(
+            "kimi_cli",
+            lambda row: dataclasses.replace(row, archive_sha256="0" * 64),
+            "ARTIFACT_PIN",
+            id="kimi-archive-sha256",
+        ),
+        pytest.param(
+            "codex_cli",
+            lambda row: dataclasses.replace(row, archive_sha256="0" * 64),
+            "ARTIFACT_PIN",
+            id="codex-archive-sha256",
+        ),
+        pytest.param(
+            "copilot_cli",
+            lambda row: dataclasses.replace(row, archive_sha256="0" * 64),
+            "ARTIFACT_PIN",
+            id="copilot-archive-sha256",
+        ),
+        # RED if the snapshot reads past the pinned archive size.
+        pytest.param(
+            "kimi_cli",
+            lambda row: dataclasses.replace(row, archive_bytes=row.archive_bytes - 1),
+            "INPUT_SIZE",
+            id="archive-longer-than-pin",
+        ),
+        # RED if the member size is not compared with the Kimi binary pin.
+        pytest.param(
+            "kimi_cli",
+            lambda row: dataclasses.replace(row, binary_bytes=ELF_SIZE + 1),
+            "BINARY_PIN",
+            id="kimi-binary-bytes",
+        ),
+        # RED if the member SHA256 is not compared with the Kimi binary pin.
+        pytest.param(
+            "kimi_cli",
+            lambda row: dataclasses.replace(row, binary_sha256="0" * 64),
+            "BINARY_PIN",
+            id="kimi-binary-sha256",
+        ),
+    ],
+)
+def test_pin_mismatch_is_refused(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    provider: str,
+    change: Callable[[builder.PinRow], builder.PinRow],
+    reason: str,
+) -> None:
+    artifact = _prepare(tmp_path, monkeypatch, provider)
+    changed = change(builder.PINS[provider])
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, provider: changed}))
+    output = tmp_path / "out.tar.gz"
+    assert _reason(provider, artifact, output) == reason
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("tar", "reason"),
+    [
+        # RED if the member name is not compared.
+        pytest.param(_tar(_header("kimi-code")), "TAR_MEMBER_NAME", id="other-name"),
+        # RED if the name is normalised before the comparison.
+        pytest.param(_tar(_header("./kimi")), "TAR_MEMBER_NAME", id="dot-prefixed-name"),
+        # RED if only the base name is compared.
+        pytest.param(_tar(_header("bin/kimi")), "TAR_MEMBER_NAME", id="nested-name"),
+        # RED if the member type is not checked (the link would be hashed as a file).
+        pytest.param(
+            _tar(_header("kimi", kind=tarfile.SYMTYPE, linkname="target")),
+            "TAR_MEMBER_TYPE",
+            id="symlink",
+        ),
+        pytest.param(
+            _tar(_header("kimi", kind=tarfile.LNKTYPE, linkname="target")),
+            "TAR_MEMBER_TYPE",
+            id="hardlink",
+        ),
+        pytest.param(
+            _tar(_header("kimi", kind=tarfile.DIRTYPE)), "TAR_MEMBER_TYPE", id="directory"
+        ),
+        pytest.param(_tar(_header("kimi", kind=tarfile.FIFOTYPE)), "TAR_MEMBER_TYPE", id="fifo"),
+        # RED if the old-style regular type is admitted beside the measured REGTYPE.
+        pytest.param(
+            _tar(_header("kimi", kind=tarfile.AREGTYPE)), "TAR_MEMBER_TYPE", id="old-regular"
+        ),
+        # RED if a regular member may carry a link name.
+        pytest.param(
+            _tar(_header("kimi", linkname="target")), "TAR_MEMBER_TYPE", id="regular-with-link"
+        ),
+        # RED if the type check is dropped: the pax header would then fail on its name.
+        pytest.param(_pax_tar("kimi"), "TAR_MEMBER_TYPE", id="pax-header"),
+        # RED if the mode is compared without its setuid bits, or only for execute bits.
+        pytest.param(_tar(_header("kimi", mode=0o4755)), "TAR_MEMBER_MODE", id="setuid"),
+        pytest.param(_tar(_header("kimi", mode=0o775)), "TAR_MEMBER_MODE", id="group-write"),
+        pytest.param(_tar(_header("kimi", mode=0o555)), "TAR_MEMBER_MODE", id="read-only"),
+        pytest.param(_tar(_header("kimi", mode=0o644)), "TAR_MEMBER_MODE", id="not-executable"),
+    ],
+)
+def test_member_header_refusals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tar: bytes, reason: str
+) -> None:
+    artifact = _prepare(tmp_path, monkeypatch, archive=_gz(tar))
+    output = tmp_path / "out.tar.gz"
+    assert _reason("kimi_cli", artifact, output) == reason
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("tar", "reason"),
+    [
+        # RED if a short member read is taken as the end of the member.
+        pytest.param(
+            _tar(KIMI, body=ELF[:100], padding=b"", end_blocks=0),
+            "TAR_MEMBER_TRUNCATED",
+            id="truncated-member",
+        ),
+        # RED if a short ELF header read is not refused before parsing it.
+        pytest.param(
+            _tar(KIMI, body=ELF[:32], padding=b"", end_blocks=0),
+            "TAR_MEMBER_TRUNCATED",
+            id="truncated-elf-header",
+        ),
+        # RED if the padding bytes are read without checking them.
+        pytest.param(
+            _tar(KIMI, padding=bytes(BLOCK - ELF_SIZE - 1) + b"\x01"),
+            "TAR_PADDING",
+            id="nonzero-padding",
+        ),
+        # RED if the padding length is not checked.
+        pytest.param(
+            _tar(KIMI, padding=bytes(100), end_blocks=0), "TAR_PADDING", id="short-padding"
+        ),
+        # RED if a missing end-of-archive marker is accepted.
+        pytest.param(_tar(KIMI, end_blocks=0), "TAR_END_MISSING", id="no-end-blocks"),
+        # RED if one zero block is taken as the end.
+        pytest.param(_tar(KIMI, end_blocks=1), "TAR_END_MISSING", id="one-end-block"),
+        # RED if reading stops at the end marker, as tar readers do.
+        pytest.param(_tar(KIMI, after=b"x" * BLOCK), "TAR_DATA_AFTER_END", id="data-after-end"),
+        pytest.param(_tar(KIMI, after=_tar(KIMI)), "TAR_DATA_AFTER_END", id="member-after-end"),
+        # RED if a partial trailing block is counted as a zero block.
+        pytest.param(_tar(KIMI, after=bytes(100)), "TAR_FORMAT", id="partial-block-after-end"),
+        # RED if blocks before the end marker are not checked for a second header.
+        pytest.param(
+            _tar(KIMI, end_blocks=0, after=_tar(KIMI)), "TAR_EXTRA_MEMBER", id="duplicate-member"
+        ),
+        pytest.param(
+            _tar(KIMI, end_blocks=0, after=_tar(_header("extra"))),
+            "TAR_EXTRA_MEMBER",
+            id="extra-member",
+        ),
+        # RED if a lone zero block ends the archive before a following header.
+        pytest.param(
+            _tar(KIMI, end_blocks=1, after=_tar(_header("extra"))),
+            "TAR_EXTRA_MEMBER",
+            id="member-after-lone-zero-block",
+        ),
+        # RED if an unparsable block is reported as a second member.
+        pytest.param(
+            _tar(KIMI, end_blocks=0, after=b"\x01" * BLOCK + bytes(2 * BLOCK)),
+            "TAR_FORMAT",
+            id="garbage-block",
+        ),
+        # RED if an all-zero first block is handed to the header parser.
+        pytest.param(bytes(2 * BLOCK), "TAR_EMPTY", id="empty-archive"),
+        # RED if a short first header block is parsed.
+        pytest.param(KIMI[:100], "TAR_FORMAT", id="short-header"),
+        # RED if the header checksum is not verified.
+        pytest.param(_tar(b"j" + KIMI[1:]), "TAR_FORMAT", id="header-checksum"),
+    ],
+)
+def test_tar_structure_refusals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tar: bytes, reason: str
+) -> None:
+    artifact = _prepare(tmp_path, monkeypatch, archive=_gz(tar))
+    output = tmp_path / "out.tar.gz"
+    assert _reason("kimi_cli", artifact, output) == reason
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("archive", "reason"),
+    [
+        # RED if the reader inflates every gzip member (gzip.GzipFile does).
+        pytest.param(
+            KIMI_ARCHIVE + gzip.compress(b"x", mtime=0), "GZIP_SECOND_MEMBER", id="second-member"
+        ),
+        pytest.param(
+            KIMI_ARCHIVE + gzip.compress(b"", mtime=0),
+            "GZIP_SECOND_MEMBER",
+            id="empty-second-member",
+        ),
+        # RED if trailing NUL bytes are tolerated (gzip.GzipFile ignores them).
+        pytest.param(KIMI_ARCHIVE + bytes(8), "GZIP_TRAILING_BYTES", id="trailing-zeros"),
+        pytest.param(KIMI_ARCHIVE + b"junk", "GZIP_TRAILING_BYTES", id="trailing-junk"),
+        # RED if the end of the input is taken as the end of the member.
+        pytest.param(KIMI_ARCHIVE[:-8], "GZIP_TRUNCATED", id="missing-trailer"),
+        pytest.param(KIMI_ARCHIVE[:-1], "GZIP_TRUNCATED", id="partial-trailer"),
+        # RED if deflate errors escape as an unclosed zlib.error.
+        pytest.param(_flip(KIMI_ARCHIVE, -8), "GZIP_FORMAT", id="crc32"),
+        pytest.param(_flip(KIMI_ARCHIVE, -4), "GZIP_FORMAT", id="isize"),
+        pytest.param(_flip(KIMI_ARCHIVE, 1), "GZIP_FORMAT", id="magic"),
+        pytest.param(_tar(KIMI), "GZIP_FORMAT", id="uncompressed-tar"),
+    ],
+)
+def test_gzip_refusals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, archive: bytes, reason: str
+) -> None:
+    artifact = _prepare(tmp_path, monkeypatch, archive=archive)
+    output = tmp_path / "out.tar.gz"
+    assert _reason("kimi_cli", artifact, output) == reason
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("offset", "replacement", "reason"),
+    [
+        # RED if the ELF identification bytes are not compared.
+        pytest.param(0, b"\x7fELG", "BINARY_ELF", id="magic"),
+        pytest.param(4, b"\x01", "BINARY_ELF", id="elfclass32"),
+        pytest.param(5, b"\x02", "BINARY_ELF", id="big-endian"),
+        pytest.param(6, b"\x02", "BINARY_ELF", id="ident-version"),
+        # RED if e_type, e_machine, e_version or e_ehsize is not compared.
+        pytest.param(16, b"\x01\0", "BINARY_TARGET", id="relocatable"),
+        pytest.param(18, b"\x3e\0", "BINARY_TARGET", id="x86-64"),
+        pytest.param(20, b"\x02\0\0\0", "BINARY_TARGET", id="e-version"),
+        pytest.param(52, b"\x34\0", "BINARY_TARGET", id="ehsize"),
+    ],
+)
+def test_elf_header_refusals_even_for_matching_pins(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    offset: int,
+    replacement: bytes,
+    reason: str,
+) -> None:
+    binary = bytearray(ELF)
+    binary[offset : offset + len(replacement)] = replacement
+    archive = _gz(_tar(KIMI, body=bytes(binary)))
+    artifact = _prepare(tmp_path, monkeypatch, archive=archive, binary=bytes(binary))
+    output = tmp_path / "out.tar.gz"
+    assert _reason("kimi_cli", artifact, output) == reason
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("provider", builder.PROVIDERS)
+def test_decompressed_size_is_bounded_by_the_binary_plus_tar_overhead(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
+) -> None:
+    # Kimi is bounded by its binary pin, Codex and Copilot by MAX_BINARY_BYTES (lowered to the
+    # synthetic size). RED if the overhead is not added (the accepted tail is refused) or if
+    # the decompressed bytes are not counted (the longer tail builds).
+    if builder.PINS[provider].binary_bytes is None:
+        monkeypatch.setattr(builder, "MAX_BINARY_BYTES", ELF_SIZE)
+    header = _header(MEMBERS[provider])
+    accepted = (ELF_SIZE + builder.TAR_OVERHEAD_BYTES - 2 * BLOCK) // BLOCK
+    assert accepted >= TAR_RECORD_BLOCKS
+    inside, outside = tmp_path / "inside", tmp_path / "outside"
+    inside.mkdir()
+    outside.mkdir()
+    artifact = _prepare(
+        inside, monkeypatch, provider, archive=_gz(_tar(header, end_blocks=accepted))
+    )
+    builder.build_bundle(provider, artifact, inside / "out.tar.gz")
+    artifact = _prepare(
+        outside, monkeypatch, provider, archive=_gz(_tar(header, end_blocks=accepted + 1))
+    )
+    assert _reason(provider, artifact, outside / "out.tar.gz") == "TAR_SIZE"
+    assert not (outside / "out.tar.gz").exists()
+
+
+@pytest.mark.parametrize(
+    ("maximum", "size", "reason"),
+    [
+        # RED if the upper binary bound is not checked before reading the member.
+        pytest.param(ELF_SIZE - 1, ELF_SIZE, "BINARY_SIZE", id="above-bound"),
+        # RED if a member shorter than an ELF header is read (it runs into the padding).
+        pytest.param(ELF_SIZE, 32, "BINARY_SIZE", id="below-elf-header"),
+    ],
+)
+def test_unpinned_binary_size_is_bounded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, maximum: int, size: int, reason: str
+) -> None:
+    monkeypatch.setattr(builder, "MAX_BINARY_BYTES", maximum)
+    header = _header(MEMBERS["codex_cli"], size=size)
+    archive = _gz(_tar(header, body=ELF[:size]))
+    artifact = _prepare(tmp_path, monkeypatch, "codex_cli", archive=archive)
+    output = tmp_path / "out.tar.gz"
+    assert _reason("codex_cli", artifact, output) == reason
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("which", ["directory", "symlink"])
+def test_nonregular_input_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    # RED if the input is examined with stat (following the link) instead of lstat.
+    artifact = _prepare(tmp_path, monkeypatch)
+    if which == "directory":
+        artifact.unlink()
+        artifact.mkdir()
+    else:
+        original = artifact.with_suffix(".original")
+        artifact.rename(original)
+        artifact.symlink_to(original)
+    output = tmp_path / "out.tar.gz"
+    assert _reason("kimi_cli", artifact, output) == "INPUT_NOT_REGULAR"
+    assert not output.exists()
+
+
+def test_input_replacement_between_path_check_and_open_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # RED if the opened descriptor is not compared with the checked path identity: the
+    # replacement holds the same approved bytes, so only the identity can refuse it.
+    artifact = _prepare(tmp_path, monkeypatch)
+    replacement = tmp_path / "replacement"
+    replacement.write_bytes(artifact.read_bytes())
+    original_open = os.open
+
+    def replace_before_open(path: Path, flags: int) -> int:
+        if path == artifact:
+            Path(replacement).replace(artifact)
+        return original_open(path, flags)
+
+    monkeypatch.setattr(os, "open", replace_before_open)
+    output = tmp_path / "out.tar.gz"
+    assert _reason("kimi_cli", artifact, output) == "INPUT_CHANGED"
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("which", ["file", "dangling-symlink"])
+def test_existing_output_is_never_overwritten(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    # RED if the output is opened with truncation ("wb") or through a symlink.
+    artifact = _prepare(tmp_path, monkeypatch)
+    output = tmp_path / "out.tar.gz"
+    target = tmp_path / "target"
+    if which == "file":
+        output.write_bytes(b"keep")
+    else:
+        output.symlink_to(target)
+    assert _reason("kimi_cli", artifact, output) == "OUTPUT_EXISTS"
+    if which == "file":
+        assert output.read_bytes() == b"keep"
+    else:
+        assert output.is_symlink()
+        assert not target.exists()
+
+
+@pytest.mark.parametrize("provider", ["claude_cli", "agy_cli", "KIMI_CLI", "kimi", ""])
+def test_unknown_provider_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
+) -> None:
+    # RED if the provider is normalised or matched by prefix before the closed lookup: the
+    # prepared Kimi archive would then build.
+    artifact = _prepare(tmp_path, monkeypatch)
+    output = tmp_path / "out.tar.gz"
+    assert _reason(provider, artifact, output) == "PROVIDER_UNKNOWN"
+    assert not output.exists()
+
+
+def test_pin_table_is_closed_and_bound_to_each_provider(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    artifact = _prepare(tmp_path, monkeypatch)
+    kimi = builder.PINS["kimi_cli"]
+    full = dict(builder.PINS)
+    output = tmp_path / "out.tar.gz"
+    # RED if a row is not compared with the provider it is filed under.
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**full, "codex_cli": kimi}))
+    assert _reason("codex_cli", artifact, output) == "PIN_TABLE"
+    # RED if a table without every provider is accepted.
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({"kimi_cli": kimi}))
+    assert _reason("kimi_cli", artifact, output) == "PIN_TABLE"
+    # RED if a pin is not checked as lowercase hex (it would only fail later as ARTIFACT_PIN).
+    upper = dataclasses.replace(kimi, archive_sha256=kimi.archive_sha256.upper())
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**full, "kimi_cli": upper}))
+    assert _reason("kimi_cli", artifact, output) == "PIN_TABLE"
+    # RED if half a binary pin is accepted (the size alone would let any content build).
+    half = dataclasses.replace(kimi, binary_sha256=None)
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**full, "kimi_cli": half}))
+    assert _reason("kimi_cli", artifact, output) == "PIN_TABLE"
+    assert not output.exists()
+
+
+def test_main_reports_and_refuses_without_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    artifact = _prepare(tmp_path, monkeypatch)
+    output = tmp_path / "out.tar.gz"
+    args = ["--provider", "kimi_cli", "--artifact", str(artifact), "--output", str(output)]
+    assert builder.main(args) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "BUNDLE_BUILT_RUNTIME_OPEN"
+    before = output.read_bytes()
+    assert builder.main(args) == 1
+    assert output.read_bytes() == before
+    assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "OUTPUT_EXISTS"}
+    # RED if a refusal echoes archive content (the member name) into the report.
+    secret = _prepare(tmp_path, monkeypatch, archive=_gz(_tar(_header("secret-marker-7f3a"))))
+    refused = tmp_path / "refused.tar.gz"
+    args = ["--provider", "kimi_cli", "--artifact", str(secret), "--output", str(refused)]
+    assert builder.main(args) == 1
+    captured = capsys.readouterr()
+    assert json.loads(captured.out) == {"status": "REFUSED", "reason": "TAR_MEMBER_NAME"}
+    assert "secret-marker" not in captured.out + captured.err
+    assert not refused.exists()
+    args = ["--provider", "claude_cli", "--artifact", str(secret), "--output", str(refused)]
+    assert builder.main(args) == 1
+    assert json.loads(capsys.readouterr().out) == {
+        "status": "REFUSED",
+        "reason": "PROVIDER_UNKNOWN",
+    }
+    absent = tmp_path / "absent.tar.gz"
+    args = ["--provider", "kimi_cli", "--artifact", str(absent), "--output", str(refused)]
+    assert builder.main(args) == 1
+    assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
+    assert not refused.exists()

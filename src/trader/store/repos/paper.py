@@ -3961,7 +3961,27 @@ def _make_protection_store_operations() -> object:
             ),
         )
         for name, kind in namespace.items()
-        if type(kind) is type and kind.__module__ == module.__name__
+        if isinstance(kind, type)
+        and (
+            kind.__module__ == module.__name__
+            or name in {
+                "Fraction",
+                "AlgoRecord",
+                "AlgoState",
+                "PendingOp",
+                "TradeState",
+                "AlgoStatus",
+                "AlgoType",
+                "OrderStatus",
+                "Side",
+                "WorkingType",
+                "GateOrigin",
+                "PaperSaved",
+                "AlgoEvent",
+                "OrderEvent",
+                "OrderEffect",
+            }
+        )
     )
 
     def operation(name: str) -> FunctionType:

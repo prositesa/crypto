@@ -7,6 +7,13 @@ turns a named test RED:
   ``test_uncovered_mandatory_day_is_kept_and_labelled``;
 * the signed BTC return instead of |return|: ``test_btc_top_ten_golden_ranks_absolute_returns``;
 * the mean instead of the median: ``test_alt_top_ten_golden_ranks_the_cross_sectional_median``;
+* for an even cross-section, the lower middle value (-0.1 on 2023-01-02), the upper middle value
+  (0.1) or another rounding of the half (half-up 3e-12 on 2023-01-04, half-down, down or floor
+  1e-12 on 2023-01-03) instead of the half-even mean of the middle pair:
+  ``test_even_cross_section_median_is_the_half_even_mean_of_the_middle_pair``;
+* another segment in the alt cross-section or the record: ``test_alt_segment_table_is_total``,
+  ``test_cross_section_keeps_later_delisted_alts_only`` (a Bybit epoch) and
+  ``test_frozen_record_refuses_another_alt_segment``;
 * a day at or after ``as_of`` admitted: ``test_as_of_admits_only_bars_available_before_it``;
 * ties broken by input order: ``test_btc_top_ten_golden_ranks_absolute_returns`` (reversed input,
   ties at rank 7/8 and at the cut 9/10) and the SplitMix64 permutation test;
@@ -151,6 +158,21 @@ EXPECTED_SIGNED_ALT_RANKS = {
     "2023-01-08": 8,
     "2023-01-04": 9,
     "2023-01-10": 10,
+}
+# Four alts listed all day: the median of an even cross-section is the mean of its middle pair,
+# quantized to 1e-12 half-even. 2023-01-02: (-0.1 + 0.1) / 2 = 0. 2023-01-03: (1e-12 + 2e-12) / 2
+# = 1.5e-12 -> 2e-12. 2023-01-04: (2e-12 + 3e-12) / 2 = 2.5e-12 -> 2e-12, which ties 2023-01-03
+# (ranked by day ascending).
+EVEN_ALT_SERIES: tuple[tuple[InstrumentKey, str, tuple[str, ...]], ...] = (
+    (ALT_A, "alt-a", ("-0.3", "-0.2", "-0.25")),
+    (ALT_B, "alt-b", ("-0.1", "0.000000000001", "0.000000000002")),
+    (ALT_C, "alt-c", ("0.1", "0.000000000002", "0.000000000003")),
+    (ALT_D, "alt-d", ("0.4", "0.3", "0.35")),
+)
+EXPECTED_EVEN_ALT_TOP = {
+    "2023-01-03": (1, "0.000000000002"),
+    "2023-01-04": (2, "0.000000000002"),
+    "2023-01-02": (3, "0"),
 }
 
 
@@ -341,6 +363,12 @@ def test_fixed_days_are_the_plan_and_q17_days() -> None:
     assert ALT_MEDIAN_RANKING is AltMedianRanking.ABS_MEDIAN
 
 
+def test_alt_segment_table_is_total() -> None:
+    table = lab_crash._ALT_SEGMENT_RULE
+    assert set(table) == set(ContractVenue)
+    assert [segment for segment, member in table.items() if member] == [ALT_SEGMENT]
+
+
 def test_btc_top_ten_golden_ranks_absolute_returns() -> None:
     bars = tuple(reversed(btc_golden_bars()))
     result = select_crash_days(bars, make_manifest(make_epoch(BTC_KEY, "btc")), as_of_ns=AS_OF_NS)
@@ -391,6 +419,23 @@ def test_signed_median_reading_is_the_recorded_alternative(
     )
     assert "2023-01-06" not in {item.day for item in signed.days}
     assert signed.crash_days_hash != absolute.crash_days_hash
+
+
+def test_even_cross_section_median_is_the_half_even_mean_of_the_middle_pair() -> None:
+    manifest = make_manifest(*(make_epoch(key, epoch_id) for key, epoch_id, _ in EVEN_ALT_SERIES))
+    bars = tuple(
+        bar
+        for key, epoch_id, returns in EVEN_ALT_SERIES
+        for bar in make_series(key, epoch_id, D0, returns)
+    )
+    result = select_crash_days(bars, manifest, as_of_ns=AS_OF_NS)
+    assert alt_ranks(result) == expected(EXPECTED_EVEN_ALT_TOP)
+    days = tuple(item.day for item in result.days)
+    assert days == tuple(sorted((*FIXED_DAYS, *EXPECTED_EVEN_ALT_TOP)))
+    for item in result.days:
+        if item.day in EXPECTED_EVEN_ALT_TOP:
+            assert item.reasons == (CrashReason.TOP_ALT_MEDIAN_RETURN,)
+            assert (item.alt_listed_count, item.alt_return_count) == (4, 4)
 
 
 def test_cross_section_keeps_later_delisted_alts_only() -> None:
@@ -533,6 +578,17 @@ def test_frozen_record_refuses_a_dropped_fixed_day_and_a_misordered_rank() -> No
     top = next(item for item in result.days if item.btc_rank == 1)
     with pytest.raises(ValidationError, match="COVERED exactly"):
         CrashDay.model_validate(top.model_copy(update={"coverage": Coverage.UNCOVERED}))
+
+
+@pytest.mark.parametrize("segment", sorted(set(ContractVenue) - {ALT_SEGMENT}))
+def test_frozen_record_refuses_another_alt_segment(segment: ContractVenue) -> None:
+    bars = tuple(btc_golden_bars())
+    result = select_crash_days(bars, make_manifest(make_epoch(BTC_KEY, "btc")), as_of_ns=AS_OF_NS)
+    assert result.alt_segment is ALT_SEGMENT
+    assert CrashDayList.model_validate(result) == result
+    foreign = result.model_copy(update={"alt_segment": segment})
+    with pytest.raises(ValidationError, match="alt scope"):
+        CrashDayList.model_validate(foreign)
 
 
 def base_bars() -> list[BarClosed]:

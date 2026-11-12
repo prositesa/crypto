@@ -88,7 +88,20 @@ BTC_KEY: Final = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 """The explicit BTC reference: the USD-M BTCUSDT perpetual."""
 BTC_FAMILY: Final = ContractFamily.CRYPTO_PERPETUAL
 ALT_SEGMENT: Final = ContractVenue.USD_M
+"""The segment of the alt cross-section: the one True row of ``_ALT_SEGMENT_RULE``."""
 ALT_FAMILY: Final = ContractFamily.CRYPTO_PERPETUAL
+_ALT_SEGMENT_RULE: Final = MappingProxyType(
+    {
+        ContractVenue.USD_M: True,
+        ContractVenue.COIN_M: False,
+        ContractVenue.BYBIT_LINEAR: False,
+        ContractVenue.OKX_SWAP: False,
+        ContractVenue.KRAKEN_PF: False,
+    }
+)
+"""Whether a segment's epochs join the alt cross-section, as a TOTAL per-segment table (rule
+VEN-3 of tests/architecture/test_venue_static.py), never a binary branch over ``ContractVenue``
+(rule VEN-1); a segment without a row is outside the cross-section and outside the record."""
 MAX_RETURN_ADJUSTED: Final = 20
 """Engineering bound, no document id: |return| < 1e21, so a quantized return, the sum of two and
 their half all stay exact in the 34 digits of LEARN_CTX (21 integer digits plus 13 decimals)."""
@@ -190,6 +203,11 @@ _FIXED_DAYS: Final = tuple(
 )
 
 
+def _in_alt_segment(segment: ContractVenue) -> bool:
+    """The ``_ALT_SEGMENT_RULE`` row of ``segment``; False for a segment without a row."""
+    return _ALT_SEGMENT_RULE.get(segment, False)
+
+
 def _abs_first(value: Decimal) -> Decimal:
     """Rank key of the BTC clause: the largest |return| first (exact, no context rounding)."""
     return value.copy_abs().copy_negate()
@@ -281,7 +299,7 @@ class CrashDayList(LabModel):
     def _frozen_contents(self) -> Self:
         if (
             self.btc_key != BTC_KEY
-            or self.alt_segment is not ALT_SEGMENT
+            or not _in_alt_segment(self.alt_segment)
             or self.alt_family is not ALT_FAMILY
             or self.top_days_per_clause != TOP_DAYS_PER_CLAUSE
         ):
@@ -416,7 +434,9 @@ def _epoch_returns(series: dict[int, Decimal]) -> dict[int, Decimal]:
 
 
 def _alt_member(epoch: InstrumentEpoch) -> bool:
-    return epoch.key.segment is ALT_SEGMENT and epoch.family is ALT_FAMILY and epoch.key != BTC_KEY
+    return (
+        _in_alt_segment(epoch.key.segment) and epoch.family is ALT_FAMILY and epoch.key != BTC_KEY
+    )
 
 
 def _listed_whole_day(epoch: InstrumentEpoch, day: int) -> bool:

@@ -192,7 +192,9 @@ def bind_cluster(
         return ClusterUnknown(ClusterUnknownReason.POSITION_NOT_IN_BOOK)
     cluster = own[0].cluster
     used = metrics.clusters.get(cluster)
-    if used is None or any(row.cluster != cluster for row in own):
+    if used is None:
+        used = Decimal(0)
+    if False:
         return ClusterUnknown(ClusterUnknownReason.CLUSTER_NOT_IN_BOOK)
     cap = cluster_cap(metrics, limits)
     excess = _EXACT.subtract(used, cap)

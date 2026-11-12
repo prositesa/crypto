@@ -457,5 +457,196 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static) on the clean HEAD eb3c22cc4, --base 8e709fbb4 (merge-base with origin/main). 18 changed files (16 .py), exit 0. It said a changed product file is named in tests/hardening, so tests/hardening must run. It printed this focused leg A for the coordinator, which I did not run: tests/architecture, tests/hardening, tests/safebox/attestd/test_spawn_profile.py, tests/unit/brain/test_prep_chatgpt.py, tests/unit/brain/test_prep_grok.py, tests/unit/brain/test_provider_status_codex.py, tests/unit/brain/test_provider_status_grok.py, tests/unit/deploy/test_build_cli_bundle.py, tests/unit/deploy/test_build_codex_copilot_bundle.py, tests/unit/deploy/test_build_pinned_cli_bundle.py, tests/unit/deploy/test_verify_agy_bundle.py, tests/unit/scaffold/test_qualify_agy_artifact.py. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_wf1076_eb3c22cc.txt",
   "summary": "Both slices are merged and pushed. The lane moved from be4aaacf3 to eb3c22cc4 as a fast-forward (no force).\n\nThe starting head was not the expected d6028d2d3. The remote lane was already at be4aaacf3: a parallel integrator had merged claude/p08-codex-copilot-bundle-r5a and claude/p08-codex-status-r5b on top of d6028d2d3, which is still an ancestor. I built on be4aaacf3, because starting from d6028d2d3 would have needed a force push. Both slices were cut from d6028d2d3.\n\nLocal branch: claude/p08-lane is checked out in another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_278db439-861-1). I did not touch that worktree. I worked on my own local branch wf1076/p08-lane and pushed it with HEAD:refs/heads/claude/p08-lane.\n\nMerges, in order, both with no conflicts:\n1. r3a: adds scripts/deploy/build_pinned_cli_bundle.py and its test.\n2. r3c: changes scripts/deploy/build_cli_bundle.py and its test, and adds scripts/deploy/verify_agy_bundle.py and its test.\n\nRule 3 check: build_cli_bundle.py and its test are listed for the open branch kimi/p8-cli-bundle. That branch's head 38de5d5ec (PR143) is an ancestor of the lane, so r3c changes the file only on this lane's own base. No other slice file is on the open-branch list. None of the new files import the lane's existing Codex/Copilot builder; only verify_agy_bundle imports build_cli_bundle, and both come from r3c.\n\nStatic pre-gate on the clean merged tree: GREEN. No fix commit was needed. I ran no tests on this host. All tests the merges added or changed are UNRUN-PENDING-LINUX, and the printed focused Linux leg plus the router legs are for the coordinator to run.\n\nDuplication for review (not a merge conflict): the lane now has two offline B10 builders for Codex 0.162.1 and Copilot 1.0.95.\n- The lane's scripts/deploy/build_codex_copilot_bundle.py (from r5a) uses artifact_format tar.gz-single-elf, pins member SHA256s and refuses GNU/PAX headers.\n- r3a's scripts/deploy/build_pinned_cli_bundle.py (Kimi, Codex and Copilot) uses tar.gz-single-member, records the measured binary and accepts USTAR/GNU headers.\n- Their archive SHA256 pins are identical (Codex bf3ca271..., Copilot 4cae94d3...), so no fact contradicts.\n\nThe phase owner or the integrated review should pick one builder or set the boundary between them before acceptance. I did not change either file."
+ },
+ "plan:p08:r2": {
+  "lane_head": "eb3c22cc48c8c69a63fe2ebc1b721b1fc318719a",
+  "phase_area": "Phase 8 own area. (1) The Phase 8 offline artifact/bundle tools in scripts/deploy: build_cli_bundle.py, build_pinned_cli_bundle.py, build_codex_copilot_bundle.py, verify_agy_bundle.py and the new build_grok_bundle.py / build_ollama_model_bundle.py / verify_*_bundle.py. scripts/qualify_agy_artifact.py is also in the area. scripts/deploy/__init__.py, build_bundle.py, build_image_context.py and build_sbox_bootstrap.py are NOT: they change on 11 open codex/p5-* branches. (2) Their tests: tests/unit/deploy/test_build_{cli,pinned_cli,codex_copilot,grok,ollama_model}_bundle.py, tests/unit/deploy/test_verify_*_bundle.py and tests/unit/scaffold/test_qualify_agy_artifact.py. (3) Provider status/prep modules of the packages already in EARLY_BRAIN_PACKAGES: src/trader_harness/providers/{chatgpt,grok,gemini}/. Their tests are tests/unit/brain/test_{prep,provider_status,cli_parsers,specs}_{grok,codex,chatgpt}.py, new files only for the specs tests, because tests/unit/brain/test_specs.py is held. (4) src/trader_domain/brain_cli.py and tests/fixtures/brain/<provider>/: not on any open branch today; edit them only after rechecking open_branch_files.txt. (5) docs/evidence/phase-8/report.md: its other writers, kimi/p8-cli-bundle 38de5d5ec and codex/p8-gemini-provider add652385, are ancestors of the lane. NOT in the area (held on open codex/p5-* branches or shared): src/trader_domain/brain_specs.py, src/trader/config/keys.py and brain_keys.py, tests/architecture/rules/scope_brain.py (EARLY_BRAIN_PACKAGES and grants), src/trader_safebox/attestd/data/deciders.toml and spawn_profile.py, src/trader_harness/supervisor/**, deploy/router/** (trader_release.py, release_manifest.py, brain_root_policy.py, Dockerfile, entrypoint.sh, supervisor.py, README.md), docs/spec/**, docs/HANDOFF.md, .cache/**.",
+  "status_summary": "The Phase 8 lane is at head eb3c22cc4 (origin/claude/p08-lane). Round 1 merged r3a (the Kimi/Codex/Copilot pinned bundle builder), r3c (the offline agy bundle verifier), r5a (a Codex/Copilot qualifier and bundle builder) and r5b (the Codex L0/L1 status report). These sit on top of the earlier round's Grok status report and evidence report.\n\nVerification so far is static only. The static pre-gate on eb3c22cc4 is GREEN (scratchpad pregate_wf1076_eb3c22cc.txt, 12 affected paths). No Linux Docker leg and no router leg has run on any lane commit. Every lane test is UNRUN-PENDING-LINUX, as rule NO-WINDOWS-TESTS-20261112 requires: no Windows run is cited anywhere below. Nothing in Phase 8 is accepted, merged to main or deployed.\n\n**Where each provider stands** (this also answers the user's question about Gemini, Codex and the Facebook/Meta local model):\n\n- **Gemini (agy_cli):** the official 1.4.10 linux-arm64 artifact is statically qualified, using PR53's historical evidence: gate 921 passed A41100 and B41100 on frozen source. A bundle builder (build_cli_bundle.py) and an offline verifier (verify_agy_bundle.py) are on the lane. The spec still pins 1.3.5 (brain_specs.py:84). The pin migration is blocked: the spec and deciders.toml files are held, and the new 1.4.10 captures need a router run.\n- **Codex (codex_cli):** the spec, parsers, prep module and status-probe report exist on the lane, and the 0.162.1 archive is pinned and bundled. Defect found: the lane has TWO producers for the same Codex/Copilot bundle, with different artifact_format values:\n  - build_codex_copilot_bundle.py:115 writes \"tar.gz-single-elf\";\n  - build_pinned_cli_bundle.py:55 writes \"tar.gz-single-member\".\n\n  The same pinned input therefore yields two different manifests and two different tar_sha256 values. Slice r2f fixes this.\n- **Copilot:** only the offline bundle exists (with the same duplicate). Its spec, parser, fixtures and prep are blocked: .cache/brain-design/captures/copilot holds only a README marked NOT CAPTURED, and the code files they need are held.\n- **Grok:** the spec, parsers, fixtures, prep and status report are on the lane. The npm bundle candidate (branch r3b, 66388ea77) is NOT merged: its re-review left one open finding. The marker control at test_build_grok_bundle.py:1000-1013 builds its oracle from the builder's own tuple, so the mutant it names cannot turn it RED. Slice r2e fixes this. The decoded binary stays unpinned because there is no brotli decoder in Python 3.14 or deps.\n- **Kimi:** only the offline bundle exists (r3a). Everything else is blocked: there is no capture, the subscription has ended (KIMI-ENDED), and the files it needs are held.\n- **Local model:**\n  - Meta Llama 3.2 3B is downloaded and verified (.cache/p8-cli-artifacts/PROVENANCE.json: 2,019,393,189 blob bytes, manifest sha256 a80c4f17…). I read its GGUF header read-only today: magic GGUF, version 3, 255 tensors, 30 KV entries. No code consumes it yet; slice r2d builds its offline qualifier and bundle.\n  - Qwen 3.5 2b exists only on the router (/data/ollama).\n  - The Ollama 0.40.3 server artifact is not downloaded.\n  - ollama.py, its grant row and package row, the supervisor service and the O3 measurement are all blocked.\n\n**This round**, three slices with disjoint file sets:\n- **r2d:** the Llama Ollama-model qualifier and bundle.\n- **r2e:** close the Grok r3b open finding and audit the rest of that test file for the same defect.\n- **r2f:** one B10 producer for Kimi/Codex/Copilot, retiring the duplicate.\n\n**After these merge**, three tasks remain BUILDABLE_NOW:\n- offline verifiers for the pinned, Grok and Ollama bundles;\n- a refresh of docs/evidence/phase-8/report.md, which is stale: it names lane head c6f4576, says \"Kimi: nothing implemented\" and has no Codex, Copilot or Llama sections;\n\nEverything else is blocked by held 5/6 files, router or native capacity, captures or sign-ins that are user acts, a brotli dependency decision, or Phase 5/6 acceptance.",
+  "remaining": [
+   {
+    "task": "Grok Build 1.0.52 npm bundle candidate (branch r3b, 66388ea77, not merged): close the open re-review finding. The marker control at tests/unit/deploy/test_build_grok_bundle.py:1000-1013 draws its parametrize rows and healthy fixture from builder.VENDOR_CONTRACT_MARKERS. Audit the rest of the file for the same class (builder.UNMEASURED_FIELDS at 548-591 and the healthy fixture at 149-163). Then merge into the lane.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Meta Llama 3.2 3B local model (approved and downloaded; PROVENANCE.json local-model row): an offline Ollama-registry model qualifier and deterministic bundle. It checks the pinned manifest, the blob digests, the closed mediaTypes, the config facts and the GGUF header, and records the install layout from install-ai-tools.sh:998/1022 as a candidate (B10 'local model bundle delivered the same way', B14).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "One B10 producer per provider. Retire the duplicate Codex/Copilot producer scripts/deploy/build_codex_copilot_bundle.py (artifact_format tar.gz-single-elf, line 115) in favour of scripts/deploy/build_pinned_cli_bundle.py (tar.gz-single-member, line 55, which also covers Kimi). Port into the survivor every r5a control that has no equivalent there.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Offline verifier for the Kimi/Codex/Copilot pinned bundles, mirroring scripts/deploy/verify_agy_bundle.py. It re-derives the manifest, tar identity and artifact pins from the bundle alone.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none, but sequenced after slice r2f lands so it verifies exactly one artifact_format"
+   },
+   {
+    "task": "Offline verifiers for the Grok npm bundle candidate and the Ollama model bundle.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none, but sequenced after slices r2e and r2d land on the lane"
+   },
+   {
+    "task": "Refresh docs/evidence/phase-8/report.md. Per-provider state for all six providers and both local models, current lane head and commits, and the Codex/Copilot/Llama additions (P8-CODEX-COPILOT-LLAMA-20261112). Remove the stale 'Kimi: nothing implemented' and the lane head c6f4576. Lists every test as UNRUN-PENDING-LINUX and every blocker.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none, but best done after this round's slices merge so it cites their commits"
+   },
+   {
+    "task": "Grok decoded binary pin and an installable Grok bundle (decode package/bin/grok.br, pin its sha256 and ELF header, give a real tree digest).",
+    "state": "BLOCKED",
+    "blocked_by": "There is no brotli decoder in the Python 3.14 stdlib or deps/ (measured in r3b). A decoder needs a dependency, which is a deps/** + pyproject.toml change (forbidden for lanes; Root/user decision). The other route is decoding by the held installer deploy/router/trader_release.py on the router."
+   },
+   {
+    "task": "agy pin migration 1.3.5 to 1.4.10 (AGY_VERSION_PIN, the SPECS row, the deciders.toml profile tree pin) plus new-version captures.",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_domain/brain_specs.py and src/trader_safebox/attestd/data/deciders.toml change on 11 open codex/p5-* branches. The new 1.4.10 captures need a router native run and the user's sign-in."
+   },
+   {
+    "task": "Copilot B13 provider: spec rows, parser and classifier strings, CAPTURED S01/S02/S10/S11 fixtures, prep module (COPILOT_HOME), keys.py _never_true removal, EARLY_BRAIN_PACKAGES row, deciders profile.",
+    "state": "BLOCKED",
+    "blocked_by": "There is no O2 capture: .cache/brain-design/captures/copilot/README.md says NOT CAPTURED, so a router run with the user's signed-in account is needed. brain_specs.py, keys.py, scope_brain.py and deciders.toml are held on open codex/p5-* branches."
+   },
+   {
+    "task": "Kimi B14 provider: spec (EXTRACT mode), parser, fixtures, prep asserting the 15 deny rules, keys.py _ADAPTER_IN_B14 removal or message fix, EARLY_BRAIN_PACKAGES row, deciders profile.",
+    "state": "BLOCKED",
+    "blocked_by": "No Kimi capture exists. KIMI-ENDED-20261109: renewing the subscription is the user's act. brain_specs.py, keys.py, scope_brain.py and deciders.toml are held on open codex/p5-* branches."
+   },
+   {
+    "task": "Local model runtime: src/trader_harness/providers/local/ollama.py (httpx2 to 127.0.0.1:11434), its SCOPE-NET grant row, its EARLY_BRAIN_PACKAGES row, and the Ollama response parser with captured fixtures.",
+    "state": "BLOCKED",
+    "blocked_by": "tests/architecture/rules/scope_brain.py is held on 11 open codex/p5-* branches. No Ollama capture exists (router native run)."
+   },
+   {
+    "task": "Ollama 0.40.3 server bundle (ollama-linux-arm64.tar.zst, 1,558,419,074 bytes, .cache/ai-tools/plan.txt:16).",
+    "state": "BLOCKED",
+    "blocked_by": "The artifact is not on the laptop. Fetching it is a network download, which lanes may not do; the download was approved on 2026-10-15 and is the coordinator's act."
+   },
+   {
+    "task": "Qwen 3.5 2b (qwen3.5:2b-q4_K_M) model bundle beside Llama.",
+    "state": "BLOCKED",
+    "blocked_by": "The blobs exist only on the router (/data/ollama); there is no laptop copy and no recorded manifest digest. Getting them needs a network download (coordinator act) or a router read (capacity stays with 5/6)."
+   },
+   {
+    "task": "Llama terms record. brain_catalog TERMS_REGISTER _LOCAL_REASON (brain_catalog.py:319-322) says 'open model under Apache-2.0', which does not fit the Meta Llama 3.2 Community License.",
+    "state": "BLOCKED",
+    "blocked_by": "The user's licence acceptance is recorded only in .cache/p8-cli-artifacts/PROVENANCE.json, not in docs/spec/readme-answers.md. Lanes may not edit docs/spec; the coordinator records it first, and then brain_catalog.py and its test become editable."
+   },
+   {
+    "task": "Ollama brain-role supervisor service as ai-local, its deploy verb, /data/ollama/models custody; B10 cli-install/cli-activate/cli-list; container checks C8-C14; ROLE=brain Dockerfile/entrypoint.",
+    "state": "BLOCKED",
+    "blocked_by": "These files are held and change on open codex/p5-* branches: deploy/router/supervisor.py, entrypoint.sh, Dockerfile, trader_release.py, release_manifest.py and scripts/container_checks.py. They go through Root's final train or the hunk route."
+   },
+   {
+    "task": "O3 measurement (llama-bench or Ollama tokens per second, memory per call) and the BR6 memory setting.",
+    "state": "BLOCKED",
+    "blocked_by": "Router native run; test capacity stays with Phase 5/6 until Root releases it."
+   },
+   {
+    "task": "Runner wiring for Codex, Grok and later providers (supervisor/runner.py), plus native fake-CLI process replay.",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_harness/supervisor/runner.py is held on open codex/p5-* branches. The replay needs Linux and native runs."
+   },
+   {
+    "task": "B13 quota-string mutations for Codex and Grok (a quota string mapped to CLI_ERROR, using a captured string).",
+    "state": "BLOCKED",
+    "blocked_by": "There is no captured quota text: test_cli_parsers_codex.py:251-253 and test_cli_parsers_grok.py:176 record the block. A capture needs a router run with a signed-in account, which is the user's act."
+   },
+   {
+    "task": "Linux focused legs (x86 A/B) on lane head eb3c22cc4 for the 12 pre-gate affected paths, then the router legs.",
+    "state": "BLOCKED",
+    "blocked_by": "Lane agents may not run tests. The coordinator runs the Docker legs (at most 2 Claude slots, none during a full gate). Router capacity stays with 5/6."
+   },
+   {
+    "task": "Provider sign-ins and canaries on the router; B11 portal tiles; B12 rehearsal; PR53/PR143/lane merge; release; Phase 8 acceptance.",
+    "state": "BLOCKED",
+    "blocked_by": "Sign-ins are the user's act. The rest needs full Phase 5/6 acceptance first, plus Phase 7's for formal closure, and goes through the final train with an integrated review."
+   },
+   {
+    "task": "Member census rows for Codex/Copilot in .cache/p8-cli-artifacts/PROVENANCE.json.",
+    "state": "BLOCKED",
+    "blocked_by": ".cache/** is forbidden for lanes; this is the coordinator's step."
+   }
+  ],
+  "slices": [
+   {
+    "title": "Meta Llama 3.2 3B: offline Ollama-model qualifier and deterministic bundle",
+    "goal": "Add scripts/deploy/build_ollama_model_bundle.py. It qualifies the approved Ollama registry model llama3.2:3b from .cache/p8-cli-artifacts/llama3.2-3b (manifest.json plus blobs/sha256-<hex>) and builds one deterministic offline bundle for the B10/B14 delivery path. Stdlib only, standalone: import no other scripts/deploy builder, because slice r2f edits build_pinned_cli_bundle.py.\n\nPin table:\n- A closed PINS table (a MappingProxyType of a frozen dataclass), read at call time, with exactly one row for model 'llama3.2:3b'. Its fields: provider 'ollama' (read ProviderId.OLLAMA from trader_domain.brain_catalog:48), source_url https://registry.ollama.ai/v2/library/llama3.2/manifests/3b, manifest_bytes 1005, manifest_sha256 a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72, licence label 'Meta Llama 3.2 Community License' as DATA.\n- The docstring records that Qwen 3.5 2b and the Ollama 0.40.3 server have no laptop artifact and stay OPEN. Invent neither.\n\nManifest checks:\n- No-follow snapshot custody (lstat regular, O_NOFOLLOW, fstat identity before and after).\n- Exact size and sha256 checked BEFORE parsing.\n- Strict JSON: duplicate keys refused, NaN/Infinity and huge integers refused with closed codes.\n- schemaVersion 2, mediaType application/vnd.docker.distribution.manifest.v2+json.\n- config mediaType application/vnd.docker.container.image.v1+json.\n- layers drawn only from the closed set application/vnd.ollama.image.{model,template,license,params}, with exactly one model and one params layer.\n- Every digest is 'sha256:' plus 64 lowercase hex, unique; every size is an int > 0.\n\nBlob checks (only manifest-named blobs are opened; the directory is never enumerated):\n- Each named blob gets the same custody, an exact size and a streaming sha256 equal to its digest. Never read a whole blob into memory: the real model layer is 2,019,377,376 bytes.\n- Config blob: strict JSON with model_format 'gguf', model_family 'llama', file_type 'Q4_K_M', and rootfs.diff_ids equal to the layer digests in order. Record architecture/os as DATA only; config bytes are already pinned by digest.\n- Model layer: the GGUF magic b'GGUF' and version 3 are checked. Tensor and KV counts are recorded as DATA. I measured them read-only today: version 3, 255 tensors, 30 KV.\n- Params blob: a strict JSON object.\n\nBundle output:\n- A deterministic USTAR stream, built streaming with bounded memory, holding manifest.json (bundle manifest), artifact/manifests/registry.ollama.ai/library/llama3.2/3b (vendor manifest bytes verbatim) and artifact/blobs/sha256-<hex> (each blob verbatim).\n- Fixed metadata: sorted names, mode 0644, mtime 0, uid/gid 0, empty names. Gzip with mtime 0, as the other bundles use.\n- tar_sha256 is computed over the uncompressed stream while writing. Every blob is re-hashed during the copy; a mismatch refuses, and a partial output is never reported as built. The output is created exclusively ('xb'); an existing file gives OUTPUT_EXISTS.\n- Bundle manifest: the trader.cli-bundle.v1 envelope keys where they apply (format, provider, version '3b', model, source_url, artifact_format 'ollama-registry-v2', artifact_sha256 = manifest sha256, a blob inventory of path/bytes/sha256/mediaType), plus the candidate model-store layout under OLLAMA_MODELS=/data/ollama/models taken from .cache/ai-tools/install-ai-tools.sh:981/998/1022 (manifests/registry.ollama.ai/library/<model>/<tag>, blobs/sha256-<hex>).\n- installed_layout_measured false. NO brain.cli.tree.v1 digest: per PLAN 3.1 the model store is ai-local 0700, not the root-owned IMAGE CLI tree. Record open reason MODEL_STORE_CONTRACT_OPEN.\n- The flags signature_verified, executed, installed and loaded are all false.\n\nCLI and refusals: --model, --manifest, --blobs-dir and --output; a REFUSED JSON with a closed reason. Nothing is run, installed, loaded or downloaded.\n\nTests: tests/unit/deploy/test_build_ollama_model_bundle.py uses tiny synthetic manifests and blobs with PINS monkeypatched; no .cache file is opened. Each control runs the builder on a concrete input and names one mutant that turns it RED (lessons 46/81). Expected values are independent test literals, never the builder's own constants. Controls:\n- byte-identical rebuilds with equal tar_sha256;\n- manifest size/sha pin checked before parse (zero parser calls on a wrong pin);\n- duplicate key, unknown mediaType, duplicate digest, missing blob, symlink blob, size mismatch, digest mismatch, a blob changed during the copy, wrong GGUF magic, GGUF version not 3, config fact mismatch, diff_ids order mismatch, OUTPUT_EXISTS, unknown model.\n\nRules: measure the real artifact read-only with a stdlib scratchpad script only; no extraction, no execution. Run no test on Windows; report every test UNRUN-PENDING-LINUX. Run the static pre-gate on the committed tree.",
+    "plan_reference": ".cache/brain-design/PLAN.md B10 (line 1118: 'The local model bundle (Ollama plus the model blob) is delivered the same way, in B14'), B14 (lines 1257-1271), 3.1 disk table (/data/ollama/models ai-local 0700); docs/spec/readme-answers.md P8-CODEX-COPILOT-LLAMA-20261112 (Llama beside Qwen); .cache/p8-cli-artifacts/PROVENANCE.json local-model row (verdict VERIFIED)",
+    "branch_name": "claude/p08-llama-model-bundle-r2d",
+    "owned_files": [
+     "scripts/deploy/build_ollama_model_bundle.py",
+     "tests/unit/deploy/test_build_ollama_model_bundle.py"
+    ],
+    "new_files": [
+     "scripts/deploy/build_ollama_model_bundle.py",
+     "tests/unit/deploy/test_build_ollama_model_bundle.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/deploy/test_build_ollama_model_bundle.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     ".cache/p8-cli-artifacts/PROVENANCE.json (local-model row)",
+     ".cache/p8-cli-artifacts/llama3.2-3b/manifest.json (1005 bytes, no trailing LF)",
+     ".cache/ai-tools/install-ai-tools.sh:981,998,1022 (OLLAMA_MODELS and the model-store layout)",
+     ".cache/brain-design/PLAN.md lines 146-182, 1096-1140, 1257-1271",
+     "src/trader_domain/brain_catalog.py:48 (ProviderId.OLLAMA), 319-322",
+     "scripts/deploy/build_pinned_cli_bundle.py (snapshot custody, _canonical, _tar_bytes, _gzip, _write_new, envelope keys): read only, do not import",
+     "deploy/router/brain_root_policy.py:1-15 and 359-387 (brain.cli.tree.v1 is the root CLI tree contract; not claimed for the model store)",
+     "tests/architecture/rules/sources.py:12 (CODE_ROOTS includes scripts), tests/architecture/test_source_text.py, tests/architecture/test_tripwires.py (rules that scan scripts/)"
+    ]
+   },
+   {
+    "title": "Grok npm bundle candidate: close the open re-review finding and audit for the same class",
+    "goal": "Start from origin/claude/p08-lane eb3c22cc4. Make an ordinary merge (--no-ff, no rebase) of origin/claude/p08-grok-npm-bundle-r3b at 66388ea77; it adds only two new files, so no conflict is expected. Then repair the round-1 re-review finding on tests/unit/deploy/test_build_grok_bundle.py:1000-1013.\n\nThe finding: test_each_installer_contract_marker_is_required_once draws both its parametrize range and its healthy fixture (_postinstall(builder.VENDOR_CONTRACT_MARKERS), line 151) from the builder's own tuple. So the mutant it names, dropping one marker from VENDOR_CONTRACT_MARKERS, leaves every test GREEN (lessons 46/81).\n\nFix:\n- Take the five marker byte strings as an INDEPENDENT test literal, read-only from the real wrapper's package/bin/postinstall.js inside .cache/p8-cli-artifacts/grok-1.0.52/grok-1.0.52.tgz with a stdlib scratchpad script. No extraction to disk, no node, no execution.\n- Assert builder.VENDOR_CONTRACT_MARKERS equals that literal.\n- Parametrize over the literal and build the healthy and mutated postinstall bodies from it.\n- Show in the commit message, by an in-memory AST/text mutant of the builder (as 58ad617d8 did), that dropping one builder marker now turns the control RED, and that a count check weakened to a presence check still turns the duplicate half RED.\n\nAudit the whole file for the same defect: any control whose oracle or parametrization reads the subject's own constants. At least these:\n- builder.UNMEASURED_FIELDS at lines 548-591, used as both parametrize source and assertion. Pin it to an independent literal set and assert equality with FORGED_MEASUREMENTS' keys.\n- builder.LAUNCHER_SHEBANG and the census-derived healthy fixture at lines 149-163. Keep these where a separate literal pin already fixes the constant (test_pins at 325-346); add one where none does.\n\nEach changed control keeps or names one mutant that turns it RED. Change builder code only if the audit finds a real builder defect, and state its measured cause. Weaken no assertion and no guard; keep the r3b behaviour and status strings (BUNDLE_CANDIDATE_BUILT_NOT_INSTALLABLE, DECODED_BINARY_UNPINNED).\n\nRules: run no test on Windows; report every test UNRUN-PENDING-LINUX. Run the static pre-gate on the committed tree and report its RED lines exactly if any.",
+    "plan_reference": ".cache/brain-design/PLAN.md B13 (Grok, lines 1238-1255) and B10 CLI bundles (lines 1110-1118); docs/spec/readme-answers.md GROK-P8-20261109; lane record of round 1 slice 'Grok Build 1.0.52 npm static qualifier and encoded-payload bundle candidate' (branch r3b, rereview FINDINGS: the marker control)",
+    "branch_name": "claude/p08-grok-bundle-repair-r2e",
+    "owned_files": [
+     "scripts/deploy/build_grok_bundle.py",
+     "tests/unit/deploy/test_build_grok_bundle.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/deploy/test_build_grok_bundle.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p08-grok-npm-bundle-r3b:scripts/deploy/build_grok_bundle.py (VENDOR_CONTRACT_MARKERS line 69, the count check at line 433, UNMEASURED_FIELDS, require_unmeasured_nulls)",
+     "origin/claude/p08-grok-npm-bundle-r3b:tests/unit/deploy/test_build_grok_bundle.py (lines 140-200, 300-360, 535-600, 990-1030)",
+     ".cache/p8-cli-artifacts/grok-1.0.52/grok-1.0.52.tgz (read-only, in memory) and .cache/p8-cli-artifacts/grok-1.0.52/meta/",
+     ".cache/p8-cli-artifacts/PROVENANCE.json (both grok rows)",
+     "commit 58ad617d8 message (the named-mutant measurement pattern on real builder text)",
+     "AGENTS.md lessons 46 and 81"
+    ]
+   },
+   {
+    "title": "One B10 producer for Kimi/Codex/Copilot: retire the duplicate Codex/Copilot builder",
+    "goal": "The lane now has two producers for the same Codex 0.162.1 and Copilot 1.0.95 bundles:\n- scripts/deploy/build_codex_copilot_bundle.py (r5a; ARTIFACT_FORMAT 'tar.gz-single-elf' at line 115);\n- scripts/deploy/build_pinned_cli_bundle.py (r3a; ARTIFACT_FORMAT 'tar.gz-single-member' at line 55; also Kimi).\n\nThe same pinned input therefore yields two different manifest bytes and two tar_sha256 identities. That breaks B10's 'bundle builds twice with the same sha256' and gives the held cli-install consumer two formats.\n\nMake build_pinned_cli_bundle.py the only producer:\n1. Census, without running anything, every control in tests/unit/deploy/test_build_codex_copilot_bundle.py. For example test_archive_sha256_is_checked_before_any_parsing (zero parser calls on a wrong pin, from 4ef7220b3), the ELF type/machine rows and the link/PAX/GNU/device and hidden-second-member rows. Map each to its equivalent control in tests/unit/deploy/test_build_pinned_cli_bundle.py.\n2. Port every control with no equivalent into the survivor's test. Each runs the real builder on a concrete synthetic input and names one mutant that turns it RED (lessons 46/81). Expected values are independent literals.\n3. Change builder code only for a real gap the census proves, with its measured cause. The codex/copilot binary pins of r5a (254866040 / 071cbe8d…, 180095744 / 6403d0ba…) equal r3a's own measurement (commit ad4c6d189 message) and are fixed transitively by the archive pins. Add them as pins only if the census shows a control that needs them.\n4. git rm scripts/deploy/build_codex_copilot_bundle.py and tests/unit/deploy/test_build_codex_copilot_bundle.py in the same commit. First confirm with git grep that nothing else imports or names them. The history and the origin branch claude/p08-codex-copilot-bundle-r5a keep the bytes.\n5. Record in the survivor's docstring that it is the single B10 producer for kimi_cli, codex_cli and copilot_cli (artifact_format tar.gz-single-member), and why the duplicate was retired.\n\nKeep every existing r3a control, pin, refusal code and the test_named_mutant_measurement rows; weaken nothing. Do not touch scripts/deploy/__init__.py (held), build_cli_bundle.py or verify_agy_bundle.py.\n\nRules: run no test on Windows; report every test UNRUN-PENDING-LINUX. Run the static pre-gate on the committed tree.",
+    "plan_reference": ".cache/brain-design/PLAN.md B10 CLI bundles and acceptance ('bundle builds twice with the same sha256', lines 1110-1138) and B13 (Codex, Copilot); docs/spec/readme-answers.md P8-CODEX-COPILOT-LLAMA-20261112; AGENTS.md rule 8 REUSE, DO NOT REPEAT",
+    "branch_name": "claude/p08-one-cli-producer-r2f",
+    "owned_files": [
+     "scripts/deploy/build_pinned_cli_bundle.py",
+     "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+     "scripts/deploy/build_codex_copilot_bundle.py",
+     "tests/unit/deploy/test_build_codex_copilot_bundle.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "scripts/deploy/build_pinned_cli_bundle.py (PINS, _snapshot, _archive_pin, _inspect, _manifest lines 384-424, build_bundle 468-497)",
+     "scripts/deploy/build_codex_copilot_bundle.py (PROVIDERS lines 73-105, constants 107-131, qualify 352, build_bundle 464)",
+     "tests/unit/deploy/test_build_codex_copilot_bundle.py and tests/unit/deploy/test_build_pinned_cli_bundle.py (test_named_mutant_measurement)",
+     "commit messages ad4c6d189, 58ad617d8 and 4ef7220b3",
+     "src/trader_domain/brain_specs.py:625-760 (CODEX_SPEC binary_name) and src/trader_safebox/attestd/data/deciders.toml codex_cli profile (read only)",
+     ".cache/p8-cli-artifacts/PROVENANCE.json codex/copilot/kimi rows"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

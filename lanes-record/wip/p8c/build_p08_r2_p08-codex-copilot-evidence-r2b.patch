@@ -1,0 +1,96 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/docs/evidence/phase-8/report.md b/docs/evidence/phase-8/report.md
+index 99bcea52b..65df84e7f 100644
+--- a/docs/evidence/phase-8/report.md
++++ b/docs/evidence/phase-8/report.md
+@@ -13,17 +13,22 @@ This report distinguishes the retained provider foundation from complete runtime
+ 
+ ## Scope
+ 
+-Phase 8 covers four providers, as decided by the user and recorded in
+-`docs/spec/readme-answers.md` (decisions GROK-P8-20261109 and KIMI-P8-20261109; read them
+-there, they are not copied here):
++Phase 8 covers six providers, as decided by the user and recorded in
++`docs/spec/readme-answers.md` (decisions GROK-P8-20261109, KIMI-P8-20261109 and
++P8-CODEX-COPILOT-LLAMA-20261112; read them there, they are not copied here). The last decision is
++on `origin/main` (section "2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model
++is wanted", commit `324e565f0`) and is not yet on this lane's base:
+ 
+ 1. Gemini (`agy_cli`);
+-2. the local model (Ollama, provider id `ollama`);
++2. the local model (Ollama, provider id `ollama`): Qwen, with Meta Llama beside it;
+ 3. Grok (the official Grok Build CLI, `grok_cli`);
+-4. Kimi (the official Kimi Code CLI, `kimi_cli`).
++4. Kimi (the official Kimi Code CLI, `kimi_cli`);
++5. Codex (ChatGPT through the official Codex CLI 0.162.1, `codex_cli`);
++6. Copilot (the official GitHub Copilot CLI 1.0.95, `copilot_cli`).
+ 
+-The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2, which includes Grok) and
+-B14 (providers wave 3: Kimi and the local model). Every scope item stays under the AGENTS.md
++The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2: Codex, Grok and Copilot),
++B14 (providers wave 3: Kimi and the local model) and B10 (the offline CLI bundles). Every scope
++item stays under the AGENTS.md
+ section 2 phase-completeness rule and the COMPONENT-PHASE-EXIT-20261108 checklist: a component
+ pass or a merged branch is not phase acceptance.
+ 
+@@ -36,6 +41,8 @@ Per-provider state on lane head `c6f4576836c5b7f57c99ae113056ae2ecf386801`
+ | Grok (`grok_cli`) | Spec, parsers, fixtures, prep and L0/L1 status report exist (host evidence only); no native, router or runtime acceptance. |
+ | Kimi (`kimi_cli`) | Nothing implemented; blocked (see below). |
+ | Local model (Ollama) | Nothing implemented; blocked (see below). |
++| Codex (`codex_cli`) | At lane head `be4aaacf3`: spec, parsers, 28 fixtures, prep, L0/L1 status report and the offline B10 bundle builder exist; static pre-gate only, every test UNRUN-PENDING-LINUX; a correction hunk for two stale `CODEX_SPEC.unverified` entries waits in `hunks/codex-copilot/`. No Linux, router or runtime acceptance. See [codex-copilot.md](codex-copilot.md). |
++| Copilot (`copilot_cli`) | At lane head `be4aaacf3`: only the pinned artifact (canonical `.cache/p8-cli-artifacts/`, outside the repository) and its row in the offline B10 bundle builder; O2 NOT CAPTURED, so no spec, parser, fixture, prep or status exists. See [codex-copilot.md](codex-copilot.md). |
+ 
+ ## Grok (`grok_cli`)
+ 
+diff --git a/docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch b/docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch
+new file mode 100644
+index 000000000..cd86ee832
+--- /dev/null
++++ b/docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch
+@@ -0,0 +1,46 @@
++diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
++index 372aea042688..72c1f35dc21a 100644
++--- a/src/trader_domain/brain_specs.py
+++++ b/src/trader_domain/brain_specs.py
++@@ -715,9 +715,11 @@
++     error_texts=CODEX_ERROR_TEXTS,
++     unverified=(
++         (
++-            "the JSONL event and item shapes of a SUCCESSFUL call: not captured (O2 case 2 of"
++-            " 2026-10-24 reached only the dead-token failure shape, which IS captured; the"
++-            " success and schema shapes wait for the user's re-login, then cases 2/3 rerun)."
+++            "a success stream under the exact CODEX_ARGV, which has no -o pair: O2 case 2, rerun"
+++            " 2026-10-24T14:30Z (case2-exec-success.txt, fixture s01), CAPTURED the success shape"
+++            " with the -o answer-file pair that AMENDMENT 6/PC2-19 removed (exit 0: thread.started,"
+++            " an error item for the missing code-mode host, turn.started, one agent_message item"
+++            " holding the answer, turn.completed with usage; no reasoning item seen)."
++             " The parser fails closed on anything outside the kit's documented item model (B13)"
++         ),
++         (
++@@ -735,8 +737,11 @@
++             " them (the account's token was revoked before any quota could show, O2 2026-10-24)"
++         ),
++         (
++-            "the schema enforcement of --output-schema: not captured (O2 case 3 settles it);"
++-            " core validates the answer against the schema in any case (B2)"
+++            "the meaning of a schema-valid answer: O2 case 3 of 2026-10-24T14:30Z"
+++            " (case3-exec-schema-unsatisfiable.txt, fixture s02) CAPTURED that --output-schema"
+++            " constrains the answer, exit 0: n limited to 0..9, the prompt asked for a 4-digit n,"
+++            " and the answer was the schema-valid n=0. The CLI cannot show that an answer fits the"
+++            " prompt, so core validates and grounds every answer (B2)"
++         ),
++         (
++             "the read-only sandbox start and the musl segfault of issue #14474 in the container:"
++@@ -749,8 +754,10 @@
++ )
++ """ChatGPT via the Codex CLI 0.162.1 (brain plan wave 2.1, task B13; O2 CAPTURED 2026-10-15:
++ version, ``login status`` signed in, invalid-flag rejection; O2 CAPTURED 2026-10-24: signed-out
++-status ``Not logged in``/exit 1, and a call dying on the revoked token). The prompt is piped on
++-stdin."""
+++status ``Not logged in``/exit 1, a call dying on the revoked token at 13:32Z, then at 14:30Z a
+++successful call (case2-exec-success.txt, fixture s01) and a schema-constrained call
+++(case3-exec-schema-unsatisfiable.txt, fixture s02), each exit 0 with one agent_message answer).
+++The prompt is piped on stdin."""
++ 
++ 
++ # --- Grok (grok_cli) ------------------------------------------------------------------------------

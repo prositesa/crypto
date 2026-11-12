@@ -1077,5 +1077,47 @@
    }
   ],
   "tests_rerun": "No test, probe or product import was run on this Windows host (lesson 82); I reviewed the tests by reading them against the source. The only command run was the static pre-gate, in worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-10 at detached HEAD 35cb47874cf44915c952a86c5bba958d2d499b57 against base 08155e44b. The result is PREGATE GREEN (static): 9 changed files (7 .py). The affected set is the 10 paths of r2a: tests/architecture, tests/integration/brain/test_replay_scores.py, tests/unit/brain, tests/unit/risk/test_op2_fast_budget.py, tests/unit/trigger/support, tests/unit/trigger/test_arming.py, tests/unit/trigger/test_plan_eval_goldens.py, tests/unit/trigger/test_plan_eval_inputs.py, tests/unit/trigger/test_plan_vocab.py and tests/unit/trigger/test_trigger_properties.py. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_r3a_review.txt.\n\nOther checks:\n- The merge 0a6384123 is an ordinary merge of 08155e44b and 12c9af8de. git merge-tree reproduces tree d79cc055b. brain_outputs.py and brain_pack.py change only through the merge.\n- The slice commit touches only 5 owned files. The kind table and KIND_TABLE_SHA256 are untouched. The new plan_eval import of scan_vocab.DonchianToken creates no cycle (scan_vocab imports canonical_json, contract_family and exchange_models only). PLN-1 and the import-linter contracts allow it.\n- Expected values checked by reading against the real contracts:\n  - _with_in in each block: S5 is in DATA_PRICE_KINDS, so _only_labelled is false.\n  - An empty TRIGGER.all gives exactly NO_DATA_PRICE_PREDICATE. V3 is ESTIMATE and V6 is SAMPLE, so they add ONLY_SAMPLE_OR_ESTIMATE. The oracle's error order is the price error, then 'trigger: ...'.\n  - The oracle messages 'needs a ref', 'needs a timeframe' and 'ref X is not in its pinned enum' match.\n  - run_plans with an INSIDE or UP token gives FIRE (the same path as the _cross helper). DOWN gives INVALIDATE. UNKNOWN gives SUSPEND at both trade evaluations.\n  - The age boundary _fresh is inclusive: TRUE at 310,000 ms, UNKNOWN at +1 ms. An H1 token does not match the M5 key.\n- Every listed mutant M1-M8 reaches an assertion in its listed ids that can fail.\n- Still owed on Linux: both x86 focused legs with receipts, and the mutation runs."
+ },
+ "review:p10:r3:p10-weis-waves-r3d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "file": "tests/unit/scanner/test_weis_waves.py",
+    "issue": "In test_a_gap_reinitialises_and_readiness_starts_again (line 505), `assert builder.reading(BASE).confirmed == 2` will fail on Linux. I traced it by hand against _Machine. wide(6, first=7) after the reset gives closes 100,108,100,108,100,108. Index 1 sets the direction, index 2 ends the discarded first wave, and indices 3, 4 and 5 each confirm a BASE wave, so the count is 3, not 2. test_ready_waits_for_two_new_waves_on_each_scale asserts the same thing ([0,0,0,2,2,2] confirmed and ready [F,F,F,F,T,T] for the same six bars), so the two tests contradict each other and this one is wrong. The cause is the docstring of wide(): it says 'from its fifth bar both scales confirm a wave at every bar', but confirmations start at the fourth bar (index 3), as test_ready_waits and test_waves_run_through_utc_day_boundaries (5 waves from 8 bars) both assume. As written, the gap re-initialisation and readiness test cannot go GREEN.",
+    "fix": "Change line 505 to `== 3`, or move the confirmed check to just after the fifth bar of the new run, where it is 2. Correct the wide() docstring to 'from its fourth bar'. Optionally add a mutant 'a gap does not re-initialise (reset ignored)' whose killing node ids include this test and test_product_equals_the_reference_on_generated_series."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/weis_waves.py",
+    "issue": "BATCH-5 6.1 defines pace as the share of bars in (e0, e] that set or held the extreme. The code counts only the start bar s and the rule-(1) bars in [s, e], so the held bars in (e0, s) sit in the denominator but can never count in the numerator. Measured from E0, some of those bars did set new extremes, so pace reads low. This is an interpretation the card does not settle. It is described in the record bullet but missing from the 'Decisions taken here' list. The Fraction reference uses the same reading (_set_or_held over [s, e]), so the product==reference test cannot check it.",
+    "fix": "Add the pace reading to the Decisions list in the docstring and mention it in the test module docstring, or switch to the reading that measures the running extreme from E0 over all of (e0, e], in both the product and the reference, and update the golden pace values."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/weis_waves.py",
+    "issue": "The WaveRecord field len_pct (100 x len_px / E0) has the same name as the W5-P02 len_pct (a percentile rank among the last N_w waves, BATCH-5 6.2). Both cards are routed to OP7 together (PLAN 1252-1254). When W5-P02 lands, one of the two meanings will have to be renamed. The choice is explained in the record bullet but not listed under 'Decisions taken here'.",
+    "fix": "Add this choice to the Decisions list and record it for the W5-P02 slice. Alternatively, rename the field now (for example len_pct_px) before any consumer binds to it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/weis_waves.py",
+    "issue": "WYK-F03 divergence (a) compares 'high_i > high_{i-1}'. The code compares the wave's extreme close (to_px), not hl_ext, which W5-P01 keeps precisely as the wick extreme. The module docstring states the reading, but the Decisions list does not, and the reference shares it.",
+    "fix": "Add 'divergence (a) compares extreme closes, not hl_ext' to the Decisions list, or compute the flag on hl_ext in both the product and the reference."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scanner/test_weis_waves.py",
+    "issue": "In the leakage canary, the 'extended' variant appends perturbed wide(40, first=START+400) bars. generated(seed, 300) ends near minute START+303, so the appended bars follow a gap of about 95 minutes and only exercise the reset path. Bars appended contiguously are covered only by `full` (the real continuation). This is not wrong, but the variant adds nothing.",
+    "fix": "Start the appended bars at bars[-1].open_time_ms + MINUTE, for example by shifting wide(...) to that minute, so the append is contiguous with the run."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scanner/test_weis_waves.py",
+    "issue": "Acceptance property 3, 'len >= R_w at confirmation', is checked as |to_px - confirm_px| >= r and after.len_px >= before.r. That is the true invariant: a wave's own len_r can be below 1 when R grows between waves (ATR_d or the cost floor at the new start). Neither the module nor the tests say so. Also, the mutation list names bare test functions rather than full node ids (tests/unit/scanner/test_weis_waves.py::...), apart from the absorption parameter ids.",
+    "fix": "State in the module or test docstring that len_r < 1 is possible and which invariant the test pins. Write the mutation kill lists as full pytest node ids."
+   }
+  ],
+  "tests_rerun": "None. Under lesson 82 no test was run on this Windows host. The static pre-gate (_wf/claude-85437152/pregate.py --base 08155e44b9daa5b0e523e45d1a4b8381dc7ee8ae) is GREEN on HEAD f5f9e15fd228f4f7b1b98e24b8a4870b4ed66772 (3 changed .py files). Its affected set is [\"tests/architecture\", \"tests/unit/scanner/test_weis_waves.py\"]. The RED finding comes from tracing the code by hand against _Machine and needs confirming on the Linux focused leg. I also checked the r3c branch (b67732830): it registers weis_waves in L0_PLAN_FILES, and weis_waves.py has no PLN-1/2/3 violations by inspection (no forbidden import, clock or float)."
  }
 }

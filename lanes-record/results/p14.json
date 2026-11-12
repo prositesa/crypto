@@ -1809,5 +1809,47 @@
    "The coordinator needs to record that the PLAN reading (EXPIRE is the L7 release, so a PROMOTION) overrides the slice text that asked for 'EXPIRE in DEGRADATIONS, citing PLAN 5.4'. The finding names this as the coordinator's decision. The fix follows PLAN lines 287, 471 and 1207.",
    "The Linux focused legs are not run yet; every added or touched test is UNRUN-PENDING-LINUX."
   ]
+ },
+ "rereview:p14:r4:p14-learn-admission-r4a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "Still open from the r4 review. `_lineage_budget` (lines 611-616) checks only `type(budget) is ELondBudget` and `budget.alpha == gate.fdr_alpha`. It trusts the instance's state. ELondBudget is a frozen slots dataclass, and its invariant (discoveries <= tests) is checked only in __post_init__. `object.__setattr__(b, 'discoveries', 5)` on a tests=0 budget gives next_level = 0.1 x 6/2 = 0.30. A verdict with alpha_j 0.30, j 1, a matching threshold and log_threshold ln(1/0.3) then passes all four `_tested_at_next_level` bindings. That breaks the LM08 split (alpha_j <= fdr_alpha/(j+1)).",
+    "fix": "In `_lineage_budget`, rebuild the budget so __post_init__ runs again: `ELondBudget(budget.alpha, budget.tests, budget.discoveries)`. Alternatively, also refuse alpha_j > gate.fdr_alpha/(j+1). Add a forged row that uses an object.__setattr__-mutated budget, plus a mutant without the check that admits it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "Still open from the r4 review. The module docstring (lines 9-12) and the evaluate_admission docstring say what Core binds: the StudyVerdict, lab_pair_ref and the joint prediction. They do not say that Core must bind `budget` to the candidate lineage's journaled e-LOND state for the 90-day epoch, taken as the pre-advance snapshot the study was registered against. A caller that passes a fresh ELondBudget(alpha=fdr_alpha) on every call keeps every verdict at j=1 / alpha_j 0.05, so alpha is never split. The kernel cannot detect this.",
+    "fix": "State in both docstrings that Core (ChangeGate) binds `budget` to the lineage's journaled pre-advance e-LOND state for the epoch, and that nothing in this kernel proves that identity."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_admission.py",
+    "issue": "Still open from the r4 review. FREQUENCY_INCREASE_CAP = Fraction(1, 2) is documented as mirroring the learn_adapt.py:591 literal Fraction(3, 2), which is still at line 591. No test ties the two together, so a change to the learn_adapt literal would let the admission cap and the apply-time refusal drift apart without any failing test.",
+    "fix": "Add one test that ties 1 + FREQUENCY_INCREASE_CAP to learn_adapt's refusal boundary. Either go through its public apply path (exactly 3/2 accepted, 3/2 plus one quantum refused), or use an AST read of the literal with a positive control that turns RED when the literal changes."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_admission.py",
+    "issue": "The comparison in `_reached` (`quantize(log_e) >= quantize(log_threshold)`, line 599) has no equality boundary row. That comparison is the PLAN's 'E_t >= 1/alpha_j' and matches learn_seq.EbEProcess.crossed. Every verdict in the file has log_e either far above ln 20 or below it: `discovered_below_one_over_alpha_j` uses 2.995732273553, one quantum below the quantized threshold 2.995732273554. So a `>` mutant survives. It would refuse a genuine producer verdict that sits exactly at the threshold as an inconsistent-discovery DATA error. The r3 re-review asked for boundary rows of this class for the other comparisons.",
+    "fix": "Add a row built from healthy_study() with log_e = log_threshold(D('0.05')) (discovered/passed unchanged) that is admitted. Show that the `>` mutant of `_reached` raises 'discovery is inconsistent' on that row."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/learn/test_learn_admission.py",
+    "issue": "The policy side of the frequency cap is never exercised. `_frequency` uses cap = 1 + min(FREQUENCY_INCREASE_CAP, policy.freq_increase_max), where the policy can only tighten. Every row uses POLICY.freq_increase_max = 0.5, which equals the 1/2 constant. A mutant that drops the policy term, uses max instead of min, or drops the 1/2 ceiling stays GREEN. Lesson 81 asks each control to show a mutant that turns it RED, and this rule has no control.",
+    "fix": "Add rows under a policy with freq_increase_max = 0.2: a member at +20% (10->12) is admitted and one at +30% (10->13) is refused. Add a mutant that ignores the policy and admits the +30% row. Optionally add a policy at 1 whose +60% member is still refused by the 1/2 ceiling."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/learn_admission.py",
+    "issue": "When an explicit joint prediction is present, it replaces the composed member bound completely (`_pair_frequency`, lines 398-400). The boundary row `pair_joint_prediction_governs_its_composed_members` pins that a pair whose members compose to 1.3 x 1.3 = +69% is admitted when it carries a joint prediction of 10->15. Member predictions are also consumed by learn_adapt's own 3/2 check at apply time. The joint field is consumed only here, and Core does not bind it to the Lab record until the verdict-identity binding lands. Until then, any caller-supplied joint field switches off the composition rule that the r3 and r4 reviews required.",
+    "fix": "Until the Core binding lands, fail closed: refuse when either the joint prediction or the composed member product exceeds the cap. Alternatively, record 'the Lab joint prediction governs the pair' as an owner decision for the coordinator and keep the row."
+   }
+  ],
+  "tests_rerun": "I ran no test or probe on this Windows host (lesson 82, NO-WINDOWS-TESTS-20261112). I reviewed every new and changed row by hand against these sources: learn_admission.py at aa87605a1, learn_gate.evaluate_study (lines 595-685, StudyVerdict._consistent), learn_seq.EbEProcess.crossed and ELondBudget, learn_stats.quantize/LEARN_CTX, learn_rollback.quarantine_after_rollbacks, learn_adapt.py:591, and the test_learn_gate fixtures (window 0..4d+119, fdr_alpha 0.10, s1_min_obs 100).\n\nThe r4 MAJOR is closed. PAIR_125, which is (10->15, 10->15) on one base 10 with no joint prediction, is refused (product 2.25 > 3/2). PAIR_69 and (10->13, 10->12) are refused, and a joint prediction of 10->15.01 is refused. A joint prediction of exactly 10->15 is admitted, and so is the pair product exactly at the cap (10->12, 10->12.5). Each of the three new mutants drops exactly FREQUENCY_INCREASE: the equality shortcut restored, the joint prediction ignored, and the composition removed. Each of the 5 BASE_ERRORS rows raises a ValidationError whose message matches its own check. With that check removed, the candidate builds and evaluates to () or to (STEP_NOT_ONE_PARAMETER,), because revalidate_instances='always' re-runs the patched validator.\n\nThe r3 items (1)-(8) hold:\n- Each forged LM08 row fails the specific match string of its own binding, so a mutant that removes any single check turns the row RED.\n- n_eff > n is covered.\n- The rollback-instant, UTC-day, 4/5-lineage and anchor rows are present, each with its mutant.\n- The aliases are imported from learn_gate, and Tally is used for the counts.\n\nStatic pre-gate only, run from C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_87c750d3-cef-19 at detached HEAD aa87605a1e18db8eeb734d86bdc6c3dca17aabe6 against base 8216571b6 (merge-base 698d20508): PREGATE GREEN (static). Its affected set is tests/architecture and tests/unit/learn/test_learn_admission.py.\n\nScope: only src/trader_domain/learn_admission.py and tests/unit/learn/test_learn_admission.py change relative to the merge-base. The learn_stage.py/test_learn_stage.py deletions shown by 8216571b6..HEAD come from the sibling branch base and are not real changes: `git merge-tree --write-tree 8216571b6 aa87605a1` is clean (tree 9ca7ab2f4), so integration must be an ordinary merge.\n\nEvery test is UNRUN-PENDING-LINUX. The coordinator's focused Linux leg, A and B, from a detached frozen worktree with a source receipt, must cover:\n- tests/architecture\n- tests/unit/learn/test_learn_admission.py\n- tests/unit/learn/test_learn_static.py (it reads learn_*.py by glob, so the import graph misses it)\n- tests/unit/learn/test_learn_rollback.py\n\nNothing was committed or pushed, and the worktree is clean."
  }
 }

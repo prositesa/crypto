@@ -940,5 +940,17 @@
    }
   ],
   "tests_rerun": "Pre-gate only: C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <worktree> --base c09ac22428fa9e96c0c4ce6fea50dd3fea249742 on HEAD 2ba1ad8c5 printed PREGATE GREEN (static); the affected set is tests/architecture and tests/unit/domain/test_lab_retune_plan.py. No pytest was run on this Windows host (lesson 82); the tests stay UNRUN-PENDING-LINUX. I also checked statically, without running any test, that each of the 68 distinct anchor strings behind the 80 mutants (72 module, 8 text) occurs exactly once in the module text, and that the file ends with a newline. Reviewed by reading against the real contracts (lab_retune_schedule, lab_retune_grid, lab_retune_design, canonical_json, plan_vocab.is_lineage_id): every control runs the real subject on literal ns inputs with the adjacent failing value, and each traced mutant fails with an AssertionError, not a setup error. The one substitution (retune_grid in the cap control) replaces a supplier, not the subject. The scope is the two owned new files only, branched from claude/p15-lane c09ac2242. No forbidden imports."
+ },
+ "integrate:p15:r3": {
+  "lane_head": "e84331907791f3ea5dab1da7fddb3df309332e23",
+  "pushed": true,
+  "merged": [
+   "claude/p15-retune-gate-r3a",
+   "claude/p15-retune-plan-r3b"
+  ],
+  "skipped": [],
+  "host_tests": "UNRUN-PENDING-LINUX",
+  "pregate": "GREEN (static), exit 0. Base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base of the lane head with origin/main), HEAD e84331907, 10 changed .py files. Affected set (6 paths): tests/architecture, tests/unit/domain/test_lab_retune_design.py, test_lab_retune_gate.py, test_lab_retune_grid.py, test_lab_retune_plan.py, test_lab_retune_schedule.py. The focused leg it printed was not run. That leg is run_with_receipt.py PRE-<label> pytest --leg A on those 6 paths, from a detached worktree. Saved output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p15_r3_pregate.txt",
+  "summary": "Round 3 of the Phase 15 lane is integrated and pushed. Both reviewed branches merged cleanly and the static pre-gate is GREEN. No tests were run on this Windows host.\n\nSetup: the lane started at c09ac22428fa9e96c0c4ce6fea50dd3fea249742 (the expected head). The local branch name claude/p15-lane is already checked out in another worktree (wf_e6b42096-5d4-8, at the old head 7913386ff). I did not touch that worktree. Instead I built a local branch named p15-lane-int-r3 from origin/claude/p15-lane in my own worktree.\n\nMerges, both ordinary --no-ff with no conflicts:\n1. claude/p15-retune-gate-r3a at 971d15ef7 adds src/trader_domain/lab_retune_gate.py and tests/unit/domain/test_lab_retune_gate.py.\n2. claude/p15-retune-plan-r3b at 2ba1ad8c5 adds src/trader_domain/lab_retune_plan.py and tests/unit/domain/test_lab_retune_plan.py.\n\nBoth branches were cut from the lane head c09ac2242 and change separate files. None of the four files is in open_branch_files.txt, and none is forbidden.\n\nPre-gate: GREEN against base 8e709fbb4 (the merge-base of the lane with origin/main). No fix commit was needed.\n\nPush: I re-fetched origin/claude/p15-lane just before pushing. It was still at c09ac2242, an ancestor of the new head. The push was a fast-forward, c09ac2242..e84331907, with no force.\n\nStill to do (coordinator):\n- Run the Linux Docker focused leg A/B on the 6 affected paths, from a detached worktree with a receipt.\n- Run the router legs.\n- Every test in the 6 affected paths is UNRUN-PENDING-LINUX."
  }
 }

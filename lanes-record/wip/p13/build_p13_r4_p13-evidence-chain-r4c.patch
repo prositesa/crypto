@@ -236,3 +236,904 @@ index 97452a4b3..83cd3934d 100644
          )
          first, last, count = spans[lineage]
          lineages.append(
+diff --git a/src/trader_domain/paper_gate.py b/src/trader_domain/paper_gate.py
+index 793b6334b..98e0d95de 100644
+--- a/src/trader_domain/paper_gate.py
++++ b/src/trader_domain/paper_gate.py
+@@ -1,8 +1,8 @@
+ """BT21e: the pure L0 PaperGate kernel: the PAPER-forward evidence status of ONE lineage.
+ 
+ One ``PaperEvidence`` of the PAPER book (``paper_evidence.build_episodes``), the ref of one of its
+-lineages, one frozen record of the other MEASURED inputs and one frozen record of thresholds go
+-in; an ordered tuple of per-item results (PASS, FAIL or UNKNOWN, each with a reason), one overall
++lineages, one frozen record of the other MEASURED inputs of that same lineage and one frozen record
++of thresholds go in; an ordered tuple of per-item results (PASS, FAIL or UNKNOWN, each with a reason), one overall
+ verdict and the THROTTLE flag come out. The pattern is the one of ``paper_readiness`` and
+ ``phase13_exit``, reusing ``paper_readiness.ReadinessStatus``. The overall verdict is PASS only
+ when EVERY item is PASS: an input that was not measured (``None``) makes its item UNKNOWN and
+@@ -33,10 +33,19 @@ The items, in their fixed order (plan section 4.5 PAPER forward, lines 559-566;
+ * PROTECTION_INCIDENTS: zero.
+ * BACKTEST_CONSISTENCY: a ``live_ladder.ConsistencyResult``. CONSISTENT is PASS;
+   BACKTEST_INCONSISTENT is FAIL and sets ``throttle`` (the producer's THROTTLE action); UNKNOWN
+-  is UNKNOWN.
++  is UNKNOWN. A result is accepted only in a shape ``live_ladder.backtest_consistency`` gives:
++  its action and reason belong to its verdict; ``z`` is None exactly for SAMPLE_TOO_SMALL,
++  ZERO_VARIANCE and NOT_FINITE (``_unknown`` without z) and a finite float otherwise
++  (N_EFF_BELOW_MIN keeps its z); and a BACKTEST_INCONSISTENT ``z`` is below 0, because it is
++  below ``z_min`` and ``ConsistencyThresholds`` refuses a ``z_min`` above 0.
+ 
+ Books are never pooled: evidence of another book is REFUSED with ``PaperGateError``, never
+-filtered, and so is a lineage ref the evidence does not hold.
++filtered, and so is a lineage ref the evidence does not hold. One lineage at a time: the facts
++name their lineage (``PaperGateFacts.lineage_ref``) and facts of another lineage are REFUSED, so
++another lineage's LE1 or LE13 outputs are never judged here. The ``LineageEvidence`` invariants
++(``paper_evidence``: non-empty episodes of at least one trade each, a span that starts and ends
++in the episode hours, paper days of that span, counts of those episodes) are checked again at the
++call boundary, so a record forged after its constructor is refused too.
+ 
+ R, basis points and counts only: no USD and no equity field. No clock is read: there is no "now"
+ parameter; the days come from the exchange-clock span of the evidence (M13-08). Every comparison
+@@ -45,8 +54,29 @@ depends on the caller's ambient decimal context.
+ 
+ Thresholds arrive in ``PaperGateThresholds`` as explicit, validated arguments with no default:
+ ``promo.paper.min_trades`` (100), ``.min_n_eff`` (80), ``.min_days`` (14), ``.min_regimes`` (2),
+-``.eprocess_alpha`` (0.05), ``.elond`` (true) and ``.slip_ratio_max`` (1.5). Debt: these keys are
+-not registered in the settings registry yet; the caller that reads them is a later task.
++``.eprocess_alpha`` (0.05), ``.elond`` (true) and ``.slip_ratio_max`` (1.5). The eighth key of the
++BT21 list, ``promo.paper.backtest_consistency_z`` (-2.33), is not read here: it lands in
++``live_ladder.ConsistencyThresholds.z_min``, and it reaches this gate only through the
++``ConsistencyResult`` that ``live_ladder.backtest_consistency`` produces with it. Debt: these keys
++are not registered in the settings registry yet; the caller that reads them is a later task.
++
++Input Decimals: the leading digit of each is at most ``10**DECIMAL_EXPONENT_LIMIT`` (its adjusted
++exponent) and its quantum at least ``10**-DECIMAL_EXPONENT_LIMIT`` (its exponent). The two bound
++its exact rational, so its digit count is bounded too (at most ``2 * DECIMAL_EXPONENT_LIMIT + 1``)
++without a separate digit limit: a large well-formed value, such as an e-value of 1e88 or more in
++the LE1 output form (quantized to 1E-12, learning plan LE1), is judged, not refused.
++
++Caller obligations (stated, not hidden; for the composition owner):
++
++* A lineage with no counted paper trade yet (no rows, or HYPOTHETICAL shadow rows only) is absent
++  from ``build_episodes``' result, so this gate refuses it as an unknown ``lineage_ref``. The
++  caller must tell such a lineage (nothing to judge yet; TRADES would not be met) from a lineage
++  ref it does not know BEFORE it calls ``evaluate_paper_gate``.
++* With ``promo.paper.elond`` false an ``elond_threshold`` is refused, never silently ignored. A
++  caller that always forwards LE1's ``ELondBudget`` threshold must drop it (pass None) while the
++  key is false.
++* The facts must be the measurements of the judged lineage: the gate refuses facts that name
++  another lineage, but it cannot see whether the values themselves were computed for it.
+ 
+ Debts stated, not hidden:
+ 
+@@ -81,22 +111,15 @@ from trader_domain.live_ladder import (
+     ConsistencyResult,
+     ConsistencyVerdict,
+ )
+-from trader_domain.paper_evidence import (
+-    LineageEvidence,
+-    PaperEpisode,
+-    PaperEvidence,
+-    paper_days_between,
+-)
++from trader_domain.paper_evidence import LineageEvidence, PaperEvidence
+ from trader_domain.paper_readiness import ReadinessStatus
+ from trader_domain.risk_intent import RiskBook
+ 
+ MAX_COUNT: Final = 10**12
+ MAX_REF_LENGTH: Final = 200
+-DECIMAL_DIGIT_LIMIT: Final = 100
+-"""At most this many significant digits in an input Decimal."""
+ DECIMAL_EXPONENT_LIMIT: Final = 1000
+-"""An input Decimal's exponent lies in ``[-DECIMAL_EXPONENT_LIMIT, DECIMAL_EXPONENT_LIMIT]``, so
+-its exact rational stays small."""
++"""An input Decimal's adjusted exponent is at most ``DECIMAL_EXPONENT_LIMIT`` and its exponent at
++least ``-DECIMAL_EXPONENT_LIMIT``, so its exact rational stays small (module docstring)."""
+ ELOND_MIN_THRESHOLD_TIMES_ALPHA: Final = 2
+ """Every e-LOND threshold ``1/alpha_j`` is at least ``2/alpha`` (``alpha_j <= alpha/2``)."""
+ 
+@@ -156,6 +179,15 @@ _ALLOWED: Final = MappingProxyType(
+ )
+ """The (status, reason) pairs each item may carry."""
+ 
++_NO_Z_REASONS: Final = frozenset(
++    {
++        ConsistencyReason.SAMPLE_TOO_SMALL,
++        ConsistencyReason.ZERO_VARIANCE,
++        ConsistencyReason.NOT_FINITE,
++    }
++)
++"""The reasons ``live_ladder.backtest_consistency`` gives without a z (``_z_or_reason``)."""
++
+ _CONSISTENCY_OUTCOMES: Final = MappingProxyType(
+     {
+         ConsistencyVerdict.CONSISTENT: _MET,
+@@ -225,13 +257,12 @@ def _decimal(
+         raise PaperGateError(f"{name} is required")
+     if type(value) is not Decimal or not value.is_finite():
+         raise PaperGateError(f"{name} must be a finite Decimal")
+-    shape = value.as_tuple()
+-    if (
+-        not isinstance(shape.exponent, int)
+-        or len(shape.digits) > DECIMAL_DIGIT_LIMIT
+-        or not -DECIMAL_EXPONENT_LIMIT <= shape.exponent <= DECIMAL_EXPONENT_LIMIT
+-    ):
+-        raise PaperGateError(f"{name} is outside the Decimal bounds of the gate")
++    # The adjusted exponent (O(1)) before the digits are read; there is no separate digit limit.
++    if value.adjusted() > DECIMAL_EXPONENT_LIMIT:
++        raise PaperGateError(f"{name} is above the Decimal magnitude bound of the gate")
++    exponent = value.as_tuple().exponent
++    if not isinstance(exponent, int) or exponent < -DECIMAL_EXPONENT_LIMIT:
++        raise PaperGateError(f"{name} is below the Decimal quantum bound of the gate")
+     if minimum is not None and value < minimum:
+         raise PaperGateError(f"{name} must be at least {minimum}")
+     if positive and value <= 0:
+@@ -259,11 +290,14 @@ def _check_consistency(result: object) -> None:
+     if result.action is not action or result.reason not in reasons:
+         raise PaperGateError("the consistency action or reason does not belong to its verdict")
+     z = result.z
+-    if z is None:
+-        if result.verdict is not ConsistencyVerdict.UNKNOWN:
+-            raise PaperGateError("a decided consistency verdict carries its z")
+-    elif type(z) is not float or not math.isfinite(z):
++    if result.reason in _NO_Z_REASONS:
++        if z is not None:
++            raise PaperGateError("this consistency reason carries no z")
++        return
++    if type(z) is not float or not math.isfinite(z):
+         raise PaperGateError("the consistency z must be a finite float")
++    if result.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT and not z < 0:
++        raise PaperGateError("a BACKTEST_INCONSISTENT z is below z_min, so below 0")
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -304,8 +338,11 @@ class PaperGateThresholds:
+ 
+ @dataclass(frozen=True, slots=True)
+ class PaperGateFacts:
+-    """The measured inputs that do not come from the evidence. ``None`` means "not measured"."""
++    """The measured inputs of ONE lineage that do not come from the evidence. ``None`` means
++    "not measured"."""
+ 
++    lineage_ref: str
++    """The lineage these measurements belong to; facts of another lineage are refused."""
+     n_eff: Decimal | None
+     """LE1's effective number of independent episodes (>= 0)."""
+     distinct_regimes: int | None
+@@ -329,6 +366,7 @@ class PaperGateFacts:
+     """``live_ladder.backtest_consistency`` of the lineage's forward sample."""
+ 
+     def __post_init__(self) -> None:
++        _text(self.lineage_ref, "lineage_ref")
+         _decimal(self.n_eff, "n_eff", minimum=_ZERO)
+         _count(self.distinct_regimes, "distinct_regimes")
+         _decimal(self.e_value, "e_value", minimum=_ZERO)
+@@ -486,28 +524,13 @@ def _throttle(facts: PaperGateFacts) -> bool:
+ 
+ 
+ def _check_lineage(lineage: LineageEvidence) -> None:
+-    """The consumed counts agree with the lineage's own episodes and exchange span."""
+-    episodes = lineage.episodes
+-    if type(episodes) is not tuple or any(
+-        type(episode) is not PaperEpisode
+-        or episode.lineage_ref != lineage.lineage_ref
+-        or type(episode.trade_count) is not int
+-        for episode in episodes
+-    ):
+-        raise PaperGateError("a lineage holds a tuple of its own PaperEpisode records")
+-    _count(lineage.trade_count, "trade_count", optional=False)
+-    if (
+-        type(lineage.episode_count) is not int
+-        or lineage.episode_count != len(episodes)
+-        or lineage.trade_count != sum(episode.trade_count for episode in episodes)
+-    ):
+-        raise PaperGateError("the lineage counts do not match its episodes")
++    """The ``LineageEvidence`` invariants, checked again at the call boundary: the consumed
++    counts and days agree with the lineage's own episodes and exchange span, even for a record
++    changed after its constructor."""
+     try:
+-        days = paper_days_between(lineage.first_exchange_ms, lineage.last_exchange_ms)
++        LineageEvidence.__post_init__(lineage)
+     except ValueError as error:
+-        raise PaperGateError("the lineage exchange span is invalid") from error
+-    if type(lineage.paper_days) is not int or lineage.paper_days != days:
+-        raise PaperGateError("paper_days must be the whole exchange days of the lineage span")
++        raise PaperGateError(f"the lineage evidence is malformed: {error}") from error
+ 
+ 
+ def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
+@@ -529,7 +552,10 @@ def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
+         raise PaperGateError("a lineage appears twice in the evidence")
+     found = [lineage for lineage in lineages if lineage.lineage_ref == lineage_ref]
+     if not found:
+-        raise PaperGateError(f"unknown lineage_ref {lineage_ref!r}: the evidence does not hold it")
++        raise PaperGateError(
++            f"unknown lineage_ref {lineage_ref!r}: the evidence does not hold it (a lineage with"
++            " no counted paper trade is absent too; the caller tells the two apart)"
++        )
+     _check_lineage(found[0])
+     return found[0]
+ 
+@@ -553,15 +579,21 @@ def evaluate_paper_gate(
+     """Judge every PaperGate item of one PAPER lineage; pure, no clock, no I/O.
+ 
+     Raises:
+-        PaperGateError: evidence of another book, a lineage ref the evidence does not hold, a
+-            record that is not its exact type or is malformed (checked again here, including a
+-            record forged outside its constructor), or an e-LOND threshold the key refuses.
++        PaperGateError: evidence of another book, a lineage ref the evidence does not hold,
++            facts of another lineage, a record that is not its exact type or is malformed
++            (checked again here, including a record forged outside its constructor), or an
++            e-LOND threshold the key refuses.
+     """
+     if type(facts) is not PaperGateFacts or type(thresholds) is not PaperGateThresholds:
+         raise PaperGateError("evaluate_paper_gate takes PaperGateFacts and PaperGateThresholds")
+     PaperGateFacts.__post_init__(facts)
+     PaperGateThresholds.__post_init__(thresholds)
+     lineage = _paper_lineage(evidence, lineage_ref)
++    if facts.lineage_ref != lineage_ref:
++        raise PaperGateError(
++            f"the facts are of lineage {facts.lineage_ref!r}, not of the judged {lineage_ref!r}:"
++            " another lineage's inputs are never judged here"
++        )
+     _check_elond_threshold(facts, thresholds)
+     outcomes: dict[PaperGateItem, _Outcome] = {
+         PaperGateItem.TRADES: _at_least(lineage.trade_count, thresholds.min_trades),
+diff --git a/tests/unit/domain/test_paper_evidence.py b/tests/unit/domain/test_paper_evidence.py
+index d4f3ea559..15d05d347 100644
+--- a/tests/unit/domain/test_paper_evidence.py
++++ b/tests/unit/domain/test_paper_evidence.py
+@@ -1,21 +1,37 @@
+-"""BT21c: PAPER evidence episodes per lineage; books never pooled, HYPOTHETICAL never counted."""
++"""BT21c: PAPER evidence episodes per lineage; books never pooled, HYPOTHETICAL never counted.
++
++Lesson 81: every guard is killed by a named mutant. The mutant tests at the end rewrite the REAL
++source of one function of ``trader_domain.paper_evidence`` in memory with exact anchors (a
++missing or ambiguous anchor is ``MutantNotAppliedError``, never an AssertionError), bind it to the
++module's own live globals and put it in place with monkeypatch; nothing on disk changes. Each one
++first runs its scenario on the real kernel (it passes), then on the mutant, where one of the
++scenario's own assertions must fail. A refusal scenario names the message of ITS guard, so a
++refusal by another guard does not count as this guard biting.
++"""
+ 
+ import ast
+ import inspect
+ import itertools
++import re
++import textwrap
++from collections.abc import Callable, Iterator
+ from dataclasses import FrozenInstanceError, fields, replace
+ from decimal import ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_EVEN, ROUND_UP, Decimal, localcontext
++from pathlib import Path
++from types import FunctionType, SimpleNamespace
+ from typing import Any
+ 
+ import pytest
+ 
+-from trader_domain import paper_evidence, paper_readiness
++from trader_domain import exchange_models, paper_evidence, paper_readiness
+ from trader_domain.paper_evidence import (
+     EPISODE_BUCKET_MS,
+     EPISODE_EXPONENT,
+     EPISODE_QUANTUM,
+     EPISODE_ROUNDING,
+     MAX_ABS_NET_R,
++    MAX_HOUR_BUCKET,
++    MAX_TRADES,
+     LineageEvidence,
+     PaperEpisode,
+     PaperEvidence,
+@@ -208,7 +224,7 @@ def test_only_hypothetical_rows_give_no_lineage() -> None:
+         (["-3E-12", "0"], "-2E-12"),
+         (["0.1", "0.2"], "0.150000000000"),
+         (["-1.25", "0.5", "-0.75"], "-0.500000000000"),
+-        (["1E-40", "-1E-40"], "0E-12"),
++        (["1E-30", "-1E-30"], "0E-12"),  # the smallest adjusted exponent net_r accepts
+     ],
+ )
+ def test_the_episode_mean_is_exact_then_rounded_once(values: list[str], mean: str) -> None:
+@@ -415,3 +431,605 @@ def test_helpers_refuse_bool_and_out_of_bound_ms(value: object) -> None:
+ def test_days_refuse_a_reversed_span() -> None:
+     with pytest.raises(ValueError, match="before the first"):
+         paper_days_between(DAY, 0)
++
++
++# --- net R inside the exchange_models number bounds -------------------------------------------
++
++
++def test_the_net_r_number_bounds_are_imported_from_exchange_models() -> None:
++    tree = ast.parse(inspect.getsource(paper_evidence))
++    imported = {
++        alias.name
++        for node in ast.walk(tree)
++        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.exchange_models"
++        for alias in node.names
++    }
++    assert {"DECIMAL_MAX_DIGITS", "DECIMAL_MAX_EXPONENT"} <= imported
++    assert vars(paper_evidence)["DECIMAL_MAX_DIGITS"] == exchange_models.DECIMAL_MAX_DIGITS == 40
++    assert vars(paper_evidence)["DECIMAL_MAX_EXPONENT"] == exchange_models.DECIMAL_MAX_EXPONENT
++    assert exchange_models.DECIMAL_MAX_EXPONENT == 30
++
++
++NET_R_REFUSALS: dict[str, tuple[str, str]] = {
++    "an adjusted exponent of -31": ("1E-31", r"adjusted exponent"),
++    "the value the reviewer measured at 1.76 s": ("1E-3000000", r"adjusted exponent"),
++    "the CPU and memory DoS value": ("1E-999999999", r"adjusted exponent"),
++    "a zero far below the bound": ("0E-31", r"adjusted exponent"),
++    "an adjusted exponent of +31": ("1E+31", r"adjusted exponent"),
++    "41 digits": ("0." + "1" * 41, r"at most 40 digits"),
++    "41 digits below the magnitude bound": ("999999." + "9" * 35, r"at most 40 digits"),
++}
++
++
++@pytest.mark.parametrize("name", sorted(NET_R_REFUSALS))
++def test_net_r_outside_the_number_bounds_is_refused(name: str) -> None:
++    text, message = NET_R_REFUSALS[name]
++    value = Decimal(text)
++    with pytest.raises(ValueError, match=message):
++        trade(net_r=value)
++
++
++@pytest.mark.parametrize(
++    "text", ["1E-30", "-1E-30", "0E-30", "0." + "1" * 40, "-999999." + "9" * 34, "1E+6"]
++)
++def test_net_r_at_the_number_bounds_is_accepted(text: str) -> None:
++    value = Decimal(text)
++    assert trade(net_r=value).net_r == value
++
++
++def test_a_mean_of_bounded_values_is_exact() -> None:
++    rows = [trade(net_r=Decimal("0." + "1" * 40)), trade(net_r=Decimal("1E-30"))]
++    mean = only(build_episodes(rows, PAPER)).episodes[0].mean_net_r
++    assert mean == Decimal("0.055555555556")  # 0.0555...5556 rounds up past half
++    assert mean.as_tuple().exponent == EPISODE_EXPONENT
++
++
++# --- the trade limit is enforced while the iterable is consumed --------------------------------
++
++
++def _counted_stream(total: int, pulled: list[int]) -> Iterator[PaperTrade]:
++    """``total`` valid trades; every row the consumer pulls is recorded in ``pulled``."""
++    for index in range(total):
++        pulled.append(index)
++        yield trade(trigger_exchange_ms=T0 + index)
++
++
++def test_the_trade_limit_is_enforced_while_consuming(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setattr(paper_evidence, "MAX_TRADES", 3)
++    pulled: list[int] = []
++    stream = _counted_stream(50, pulled)
++    with pytest.raises(ValueError, match=r"at most 3 trades"):
++        paper_evidence.build_episodes(stream, PAPER)
++    assert len(pulled) == 4  # MAX_TRADES + 1 rows, never the other 46
++    exact: list[int] = []
++    assert only(paper_evidence.build_episodes(_counted_stream(3, exact), PAPER)).trade_count == 3
++    assert len(exact) == 3
++
++
++def test_the_trade_limit_is_the_pinned_constant() -> None:
++    assert MAX_TRADES == 10_000_000
++    assert MAX_HOUR_BUCKET == MAX_EXCHANGE_MS // EPISODE_BUCKET_MS
++
++
++# --- one pass per lineage gives the same episodes ----------------------------------------------
++
++
++def test_each_lineage_gets_exactly_its_own_episodes_in_key_order() -> None:
++    rows = [
++        trade(lineage_ref=lineage, source=source, trigger_exchange_ms=T0 + hour * HOUR)
++        for lineage in ("lin-c", "lin-a", "lin-b")
++        for hour in (2, 0, 1)
++        for source in ("rule-2", "rule-1")
++    ]
++    evidence = build_episodes(rows, PAPER)
++    assert [lineage.lineage_ref for lineage in evidence.lineages] == ["lin-a", "lin-b", "lin-c"]
++    for lineage in evidence.lineages:
++        assert {episode.lineage_ref for episode in lineage.episodes} == {lineage.lineage_ref}
++        keys = [(episode.hour_bucket, episode.source) for episode in lineage.episodes]
++        assert keys == sorted((T0 // HOUR + hour, source) for hour in range(3) for source in (
++            "rule-1",
++            "rule-2",
++        ))
++        assert lineage.trade_count == lineage.episode_count == 6
++
++
++# --- PaperEpisode carries its own invariants ---------------------------------------------------
++
++
++def _episode() -> PaperEpisode:
++    return only(build_episodes([trade()], PAPER)).episodes[0]
++
++
++EPISODE_REFUSALS: dict[str, tuple[dict[str, Any], str]] = {
++    "an empty lineage ref": ({"lineage_ref": ""}, r"lineage_ref must be"),
++    "a source with a space": ({"source": "rule 1"}, r"source must be"),
++    "a cluster as an int": ({"cluster_ref": 7}, r"cluster_ref must be"),
++    "a negative hour": ({"hour_bucket": -1}, r"hour_bucket must be"),
++    "an hour past the last": ({"hour_bucket": MAX_HOUR_BUCKET + 1}, r"hour_bucket must be"),
++    "an hour as a bool": ({"hour_bucket": True}, r"hour_bucket must be"),
++    "no trade": ({"trade_count": 0}, r"from 1 to"),
++    "a negative count": ({"trade_count": -50}, r"from 1 to"),
++    "a count past the limit": ({"trade_count": MAX_TRADES + 1}, r"from 1 to"),
++    "a count as a bool": ({"trade_count": True}, r"from 1 to"),
++    "a mean of another exponent": ({"mean_net_r": Decimal(2)}, r"mean_net_r must be"),
++    "a mean as a float": ({"mean_net_r": 2.0}, r"mean_net_r must be"),
++    "a NaN mean": ({"mean_net_r": Decimal("NaN")}, r"mean_net_r must be"),
++    "a mean past the bound": ({"mean_net_r": Decimal("1000000.000000000001")}, r"mean_net_r"),
++}
++
++
++@pytest.mark.parametrize("name", sorted(EPISODE_REFUSALS))
++def test_an_invalid_episode_cannot_be_constructed(name: str) -> None:
++    good = _episode()
++    assert replace(good) == good
++    changes, message = EPISODE_REFUSALS[name]
++    with pytest.raises(ValueError, match=message):
++        replace(good, **changes)
++
++
++def test_the_episode_bounds_themselves_are_accepted() -> None:
++    good = _episode()
++    edge = Decimal("1000000.000000000000")
++    assert replace(good, hour_bucket=MAX_HOUR_BUCKET).hour_bucket == MAX_HOUR_BUCKET
++    assert replace(good, hour_bucket=0).hour_bucket == 0
++    assert replace(good, trade_count=MAX_TRADES).trade_count == MAX_TRADES
++    assert replace(good, mean_net_r=-edge).mean_net_r == -edge
++
++
++# --- LineageEvidence carries its own invariants ------------------------------------------------
++
++
++def lineage_of(*rows: PaperTrade) -> LineageEvidence:
++    return only(build_episodes(rows, PAPER))
++
++
++def genuine() -> LineageEvidence:
++    """Two episodes: hour T0 (cl-btc, 2 trades, mean 2) and hour T0 + 14 d (cl-eth, 1 trade)."""
++    return lineage_of(
++        trade(trigger_exchange_ms=T0 + 10, net_r=Decimal(1)),
++        trade(trigger_exchange_ms=T0 + 20, net_r=Decimal(3)),
++        trade(trigger_exchange_ms=T0 + 14 * DAY, cluster_ref="cl-eth"),
++    )
++
++
++def one_day() -> LineageEvidence:
++    return lineage_of(trade(trigger_exchange_ms=T0), trade(trigger_exchange_ms=T0 + DAY))
++
++
++def _counts(*counts: int) -> tuple[PaperEpisode, ...]:
++    """The genuine episodes with their trade counts written AFTER their constructor."""
++    episodes = tuple(replace(episode) for episode in genuine().episodes)
++    for episode, count in zip(episodes, counts, strict=True):
++        object.__setattr__(episode, "trade_count", count)
++    return episodes
++
++
++def _look_alike(episode: PaperEpisode) -> object:
++    """An object with every field of the episode, but not a PaperEpisode."""
++    return SimpleNamespace(**{item.name: getattr(episode, item.name) for item in fields(episode)})
++
++
++def _twice(good: LineageEvidence) -> dict[str, Any]:
++    """The first episode twice, with counts, span and lists that agree with that."""
++    first = good.episodes[0]
++    return {
++        "episodes": (first, first),
++        "trade_count": 2 * first.trade_count,
++        "episode_count": 2,
++        "last_exchange_ms": T0 + 20,
++        "paper_days": 0,
++        "episode_values": (first.mean_net_r,) * 2,
++        "episode_clusters": (first.cluster_ref,) * 2,
++    }
++
++
++_Forgery = tuple[Callable[[], LineageEvidence], Callable[[LineageEvidence], dict[str, Any]], str]
++
++LINEAGE_FORGERIES: dict[str, _Forgery] = {
++    "a lineage ref with a space": (genuine, lambda _g: {"lineage_ref": "lin a"}, r"lineage_ref"),
++    "no episodes": (
++        genuine,
++        lambda _g: {
++            "episodes": (),
++            "trade_count": 0,
++            "episode_count": 0,
++            "episode_values": (),
++            "episode_clusters": (),
++        },
++        r"non-empty tuple",
++    ),
++    "a list of episodes": (genuine, lambda g: {"episodes": list(g.episodes)}, r"non-empty tuple"),
++    "a row that is not an episode": (
++        genuine,
++        lambda g: {"episodes": (g.episodes[0], object())},
++        r"must be a PaperEpisode",
++    ),
++    "an episode look-alike": (
++        genuine,
++        lambda g: {"episodes": (_look_alike(g.episodes[0]), g.episodes[1])},
++        r"must be a PaperEpisode",
++    ),
++    "a negative episode count": (genuine, lambda _g: {"episodes": _counts(4, -1)}, r"from 1 to"),
++    "a zero episode count": (genuine, lambda _g: {"episodes": _counts(3, 0)}, r"from 1 to"),
++    "an episode of another lineage": (
++        genuine,
++        lambda g: {"episodes": (replace(g.episodes[0], lineage_ref="lin-b"), g.episodes[1])},
++        r"another lineage",
++    ),
++    "an episode twice": (genuine, _twice, r"each key once"),
++    "episodes out of order": (
++        genuine,
++        lambda g: {
++            "episodes": g.episodes[::-1],
++            "episode_values": g.episode_values[::-1],
++            "episode_clusters": g.episode_clusters[::-1],
++        },
++        r"each key once",
++    ),
++    "trades off the episodes": (genuine, lambda _g: {"trade_count": 4}, r"sum of the episode"),
++    "episode count off the episodes": (
++        genuine,
++        lambda _g: {"episode_count": 1},
++        r"number of episodes",
++    ),
++    "a reversed span": (genuine, lambda _g: {"first_exchange_ms": T0 + 20 * DAY}, r"before the"),
++    "an exchange ms below 0": (genuine, lambda _g: {"last_exchange_ms": -1}, r"exchange milli"),
++    "a span started early with matching days": (
++        genuine,
++        lambda _g: {
++            "first_exchange_ms": T0 - HOUR,
++            "paper_days": paper_days_between(T0 - HOUR, T0 + 14 * DAY),
++        },
++        r"start in the first episode hour",
++    ),
++    "a span stretched with matching days": (
++        genuine,
++        lambda _g: {
++            "last_exchange_ms": T0 + 30 * DAY,
++            "paper_days": paper_days_between(T0 + 10, T0 + 30 * DAY),
++        },
++        r"end in the last episode hour",
++    ),
++    "paper days off the span": (genuine, lambda _g: {"paper_days": 30}, r"paper_days must be"),
++    "paper days as a bool": (one_day, lambda _g: {"paper_days": True}, r"paper_days must be"),
++    "values off the episodes": (
++        genuine,
++        lambda g: {"episode_values": g.episode_values[::-1]},
++        r"episode_values must be",
++    ),
++    "clusters off the episodes": (
++        genuine,
++        lambda g: {"episode_clusters": g.episode_clusters[::-1]},
++        r"episode_clusters must be",
++    ),
++}
++
++
++def test_the_genuine_lineages_are_what_the_forgeries_assume() -> None:
++    good = genuine()
++    assert [episode.trade_count for episode in good.episodes] == [2, 1]
++    assert [episode.hour_bucket for episode in good.episodes] == [T0 // HOUR, T0 // HOUR + 336]
++    assert (good.first_exchange_ms, good.last_exchange_ms, good.paper_days) == (
++        T0 + 10,
++        T0 + 14 * DAY,
++        13,
++    )
++    assert good.first_exchange_ms // HOUR == min(e.hour_bucket for e in good.episodes)
++    assert good.last_exchange_ms // HOUR == max(e.hour_bucket for e in good.episodes)
++    assert one_day().paper_days == 1
++    # Each count forgery keeps the sum, so only the per-episode bound can see it.
++    assert sum(episode.trade_count for episode in _counts(4, -1)) == good.trade_count
++    assert sum(episode.trade_count for episode in _counts(3, 0)) == good.trade_count
++
++
++@pytest.mark.parametrize("name", sorted(LINEAGE_FORGERIES))
++def test_a_lineage_that_breaks_an_invariant_cannot_be_constructed(name: str) -> None:
++    base, changes, message = LINEAGE_FORGERIES[name]
++    good = base()
++    assert replace(good) == good  # the genuine record is accepted as it is
++    forged = changes(good)
++    with pytest.raises(ValueError, match=message):
++        replace(good, **forged)
++
++
++@pytest.mark.parametrize("name", sorted(LINEAGE_FORGERIES))
++def test_a_lineage_changed_after_its_constructor_fails_its_own_check(name: str) -> None:
++    base, changes, message = LINEAGE_FORGERIES[name]
++    copy = replace(base())
++    for field_name, value in changes(copy).items():
++        object.__setattr__(copy, field_name, value)
++    with pytest.raises(ValueError, match=message):
++        LineageEvidence.__post_init__(copy)
++
++
++# --- lesson 81: each guard has a mutant that turns it RED --------------------------------------
++
++
++class MutantNotAppliedError(LookupError):
++    """A mutation anchor is missing or ambiguous: never an AssertionError, so a broken mutant
++    cannot pass for a guard that bites."""
++
++
++def install_mutant(
++    monkeypatch: pytest.MonkeyPatch, qualname: str, edits: list[tuple[str, str]]
++) -> None:
++    """The REAL source of ``paper_evidence.<qualname>`` with ``edits`` (each anchor exactly once),
++    compiled, bound to the module's own live globals (so a module constant a scenario patches is
++    the one the mutant reads) and put in place with monkeypatch; nothing on disk changes.
++    """
++    path = Path(inspect.getfile(paper_evidence))
++    text = path.read_bytes().decode("utf-8")
++    owner_name, _, name = qualname.rpartition(".")
++    body: list[ast.stmt] = ast.parse(text).body
++    found: ast.stmt | None = None
++    for part in qualname.split("."):
++        found = next(
++            (
++                node
++                for node in body
++                if isinstance(node, ast.ClassDef | ast.FunctionDef) and node.name == part
++            ),
++            None,
++        )
++        if found is None:
++            raise MutantNotAppliedError(qualname)
++        body = found.body if isinstance(found, ast.ClassDef) else []
++    if not isinstance(found, ast.FunctionDef) or found.decorator_list:
++        raise MutantNotAppliedError(qualname)
++    segment = ast.get_source_segment(text, found, padded=True)
++    if segment is None:
++        raise MutantNotAppliedError(qualname)
++    source = original = textwrap.dedent(segment)
++    for old, new in edits:
++        if source.count(old) != 1:
++            raise MutantNotAppliedError(old)
++        source = source.replace(old, new)
++    if source == original:
++        raise MutantNotAppliedError(qualname)
++    namespace: dict[str, object] = dict(vars(paper_evidence))
++    exec(compile(source, str(path), "exec"), namespace)  # noqa: S102 - the in-memory mutant
++    compiled = namespace[name]
++    if type(compiled) is not FunctionType:
++        raise MutantNotAppliedError(qualname)
++    mutant = FunctionType(
++        compiled.__code__, vars(paper_evidence), name, compiled.__defaults__, compiled.__closure__
++    )
++    mutant.__kwdefaults__ = compiled.__kwdefaults__
++    owner: object = getattr(paper_evidence, owner_name) if owner_name else paper_evidence
++    monkeypatch.setattr(owner, name, mutant)
++
++
++def assert_bites(scenario: Callable[[], object]) -> None:
++    """Run a killing scenario on the mutant: one of its own assertions must fail."""
++    try:
++        scenario()
++    except AssertionError:
++        return
++    pytest.fail("the scenario passed on the mutant: this guard does not bite")
++
++
++def assert_refused(call: Callable[[], object], message: str) -> None:
++    """The call is refused with a ValueError whose text matches ``message``, the text of the
++    intended guard. A returned value, or a refusal by another guard, fails the scenario."""
++    try:
++        call()
++    except ValueError as error:
++        if re.search(message, str(error)) is None:
++            raise AssertionError(f"refused by another guard: {error}") from error
++        return
++    raise AssertionError("the call was not refused")
++
++
++def refused_forgery(name: str) -> None:
++    base, changes, message = LINEAGE_FORGERIES[name]
++    good = base()
++    forged = changes(good)
++    assert_refused(lambda: replace(good, **forged), message)
++
++
++def scenario_a_tiny_exponent_is_refused() -> None:
++    assert_refused(lambda: trade(net_r=Decimal("1E-31")), r"adjusted exponent")
++    assert_refused(lambda: trade(net_r=Decimal("1E-999999999")), r"adjusted exponent")
++
++
++def scenario_too_many_digits_are_refused() -> None:
++    assert_refused(lambda: trade(net_r=Decimal("0." + "1" * 41)), r"at most 40 digits")
++
++
++def scenario_the_trade_limit_stops_the_iteration() -> None:
++    pulled: list[int] = []
++    with pytest.MonkeyPatch.context() as patch:
++        patch.setattr(paper_evidence, "MAX_TRADES", 3)
++        stream = _counted_stream(50, pulled)
++        assert_refused(lambda: paper_evidence.build_episodes(stream, PAPER), r"at most 3 trades")
++    assert len(pulled) == 4
++
++
++def scenario_an_episode_source_is_checked() -> None:
++    good = _episode()
++    assert_refused(lambda: replace(good, source="rule 1"), r"source must be")
++
++
++def scenario_an_episode_hour_is_bounded() -> None:
++    good = _episode()
++    assert_refused(lambda: replace(good, hour_bucket=-1), r"hour_bucket must be")
++    assert_refused(lambda: replace(good, hour_bucket=MAX_HOUR_BUCKET + 1), r"hour_bucket must be")
++
++
++def scenario_an_episode_holds_at_least_one_trade() -> None:
++    good = _episode()
++    assert_refused(lambda: replace(good, trade_count=0), r"from 1 to")
++    refused_forgery("a negative episode count")
++
++
++def scenario_an_episode_mean_has_its_form() -> None:
++    good = _episode()
++    assert_refused(lambda: replace(good, mean_net_r=Decimal(2)), r"mean_net_r must be")
++
++
++def scenario_episodes_are_ordered_each_once() -> None:
++    refused_forgery("an episode twice")
++    refused_forgery("episodes out of order")
++
++
++_SPAN_DAYS = "days = paper_days_between(first_exchange_ms, last_exchange_ms)"
++
++MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
++    "net_r adjusted exponent unbounded": (
++        "_check_net_r",
++        [("if abs(value.adjusted()) > DECIMAL_MAX_EXPONENT:", "if False:")],
++        scenario_a_tiny_exponent_is_refused,
++    ),
++    "net_r digits unbounded": (
++        "_check_net_r",
++        [("if len(value.as_tuple().digits) > DECIMAL_MAX_DIGITS:", "if False:")],
++        scenario_too_many_digits_are_refused,
++    ),
++    "trade limit dropped": (
++        "build_episodes",
++        [("if index >= MAX_TRADES:", "if False:")],
++        scenario_the_trade_limit_stops_the_iteration,
++    ),
++    "trades materialised before the limit": (
++        "build_episodes",
++        [("enumerate(trades)", "enumerate(tuple(trades))")],
++        scenario_the_trade_limit_stops_the_iteration,
++    ),
++    "episode refs not checked": (
++        "PaperEpisode.__post_init__",
++        [('_ref(self.source, "source")', "None")],
++        scenario_an_episode_source_is_checked,
++    ),
++    "episode hour unbounded": (
++        "PaperEpisode.__post_init__",
++        [
++            (
++                "if type(self.hour_bucket) is not int or not 0 <= self.hour_bucket <= MAX_HOUR_BUCKET:",
++                "if False:",
++            )
++        ],
++        scenario_an_episode_hour_is_bounded,
++    ),
++    "an episode of no trade accepted": (
++        "PaperEpisode.__post_init__",
++        [("not 1 <= self.trade_count", "not -MAX_TRADES <= self.trade_count")],
++        scenario_an_episode_holds_at_least_one_trade,
++    ),
++    "episode mean form not checked": (
++        "PaperEpisode.__post_init__",
++        [
++            (
++                'raise ValueError("mean_net_r must be a Decimal of exponent -12 within MAX_ABS_NET_R")',
++                "pass",
++            )
++        ],
++        scenario_an_episode_mean_has_its_form,
++    ),
++    "an empty lineage accepted": (
++        "_check_episodes",
++        [("if type(episodes) is not tuple or not episodes:", "if type(episodes) is not tuple:")],
++        lambda: refused_forgery("no episodes"),
++    ),
++    "episode type not checked": (
++        "_check_episodes",
++        [("if type(episode) is not PaperEpisode:", "if False:")],
++        lambda: refused_forgery("an episode look-alike"),
++    ),
++    "episodes not checked again in the lineage": (
++        "_check_episodes",
++        [("PaperEpisode.__post_init__(episode)", "None")],
++        lambda: refused_forgery("a negative episode count"),
++    ),
++    "another lineage's episode accepted": (
++        "_check_episodes",
++        [("if episode.lineage_ref != lineage_ref:", "if False:")],
++        lambda: refused_forgery("an episode of another lineage"),
++    ),
++    "episode order not checked": (
++        "_check_episodes",
++        [("if any(earlier >= later for earlier, later in pairwise(keys)):", "if False:")],
++        scenario_episodes_are_ordered_each_once,
++    ),
++    "lineage ref not checked": (
++        "LineageEvidence.__post_init__",
++        [('_ref(self.lineage_ref, "lineage_ref")', "None")],
++        lambda: refused_forgery("a lineage ref with a space"),
++    ),
++    "trade count not checked": (
++        "LineageEvidence.__post_init__",
++        [("if type(self.trade_count) is not int or self.trade_count != trades:", "if False:")],
++        lambda: refused_forgery("trades off the episodes"),
++    ),
++    "episode count not checked": (
++        "LineageEvidence.__post_init__",
++        [
++            (
++                "if type(self.episode_count) is not int or self.episode_count != len(episodes):",
++                "if False:",
++            )
++        ],
++        lambda: refused_forgery("episode count off the episodes"),
++    ),
++    "values not checked": (
++        "LineageEvidence.__post_init__",
++        [
++            (
++                "if self.episode_values != tuple(episode.mean_net_r for episode in episodes):",
++                "if False:",
++            )
++        ],
++        lambda: refused_forgery("values off the episodes"),
++    ),
++    "clusters not checked": (
++        "LineageEvidence.__post_init__",
++        [
++            (
++                "if self.episode_clusters != tuple(episode.cluster_ref for episode in episodes):",
++                "if False:",
++            )
++        ],
++        lambda: refused_forgery("clusters off the episodes"),
++    ),
++    "span bounds not validated": (
++        "_check_span",
++        [(_SPAN_DAYS, "days = (last_exchange_ms - first_exchange_ms) // EXCHANGE_DAY_MS")],
++        lambda: refused_forgery("a reversed span"),
++    ),
++    "span start not checked": (
++        "_check_span",
++        [("if first_exchange_ms // EPISODE_BUCKET_MS != min(hours):", "if False:")],
++        lambda: refused_forgery("a span started early with matching days"),
++    ),
++    "span end not checked": (
++        "_check_span",
++        [("if last_exchange_ms // EPISODE_BUCKET_MS != max(hours):", "if False:")],
++        lambda: refused_forgery("a span stretched with matching days"),
++    ),
++    "paper days not checked against the span": (
++        "_check_span",
++        [(" or paper_days != days", "")],
++        lambda: refused_forgery("paper days off the span"),
++    ),
++    "paper days type not checked": (
++        "_check_span",
++        [("type(paper_days) is not int or ", "")],
++        lambda: refused_forgery("paper days as a bool"),
++    ),
++}
++
++
++@pytest.mark.parametrize("name", list(MUTANTS))
++def test_each_guard_has_a_mutant_that_turns_it_red(
++    name: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    qualname, edits, scenario = MUTANTS[name]
++    scenario()  # GREEN on the real kernel
++    install_mutant(monkeypatch, qualname, edits)
++    assert_bites(scenario)  # RED on the mutant
++
++
++def test_a_missing_mutant_anchor_is_not_an_assertion(monkeypatch: pytest.MonkeyPatch) -> None:
++    with pytest.raises(MutantNotAppliedError):
++        install_mutant(monkeypatch, "_check_net_r", [("no such anchor", "x")])
++    with pytest.raises(MutantNotAppliedError):
++        install_mutant(monkeypatch, "no_such_function", [("a", "b")])

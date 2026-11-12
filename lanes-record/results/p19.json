@@ -1383,5 +1383,269 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static). Base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base with origin/main), HEAD 1157dd66a, 17 changed .py files. PREGATE-AFFECTED (10 paths, focused Linux legs not run here): tests/architecture, tests/unit/domain/test_resume_gap.py, tests/unit/domain/test_resume_model.py, tests/unit/sys/power/test_alive.py, tests/unit/sys/power/test_alive_kill.py, tests/unit/sys/power/test_alive_loop.py, tests/unit/sys/power/test_battery.py, tests/unit/sys/power/test_outage.py, tests/unit/sys/power/test_restart.py, tests/unit/sys/preflight/test_data_volume.py. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p19r3_pregate.txt",
   "summary": "Phase 19 lane, round 3: all three branches merged and pushed. claude/p19-lane moved forward from 349c39a54 to 1157dd66a with no force. I re-fetched the lane branch first and confirmed it was still 349c39a5 and an ancestor of the new head, and after the push origin matches the local head.\n\nThe three branches were merged with --no-ff in the order given, and each merge was clean with no conflicts:\n- claude/p19-gap-evidence-r3b at 1edb9c324 (src/trader_domain/resume_gap.py and its test)\n- claude/p19-power-guards-r3c at 16a0cd58d (4 files in src/trader/sys/power and their 4 tests)\n- claude/p19-anchor-fix-r3d at bb8b44df1 (new src/trader/sys/preflight/data_volume.py, tests/unit/sys/preflight/__init__.py and test_data_volume.py)\n\nNo two of these branches change the same file. None of their files is in open_branch_files.txt or on the forbidden list.\n\nOne difference from the given steps: `git checkout -B claude/p19-lane` failed because that branch is already checked out in the worktree wf_62d2dfa6-c5b-4. I did not touch that worktree. Instead I built the merges on a local branch, p19-lane-r3-integ, started from origin/claude/p19-lane, and pushed it with `git push origin HEAD:refs/heads/claude/p19-lane`.\n\nThe static pre-gate is GREEN on the clean merged tree against base 8e709fbb4, the merge-base with origin/main. No fix commit was needed. No tests were run on this Windows host, so every test is UNRUN-PENDING-LINUX. The focused Linux legs on the 10 affected paths and the router legs are still to be run by the coordinator."
+ },
+ "plan:p19:r4": {
+  "lane_head": "1157dd66ae9f25a3baceca3be1c82eecc76151a1",
+  "phase_area": "The lane may edit only these:\n- src/trader/sys/power/** and tests/unit/sys/power/** (PHASE_19_PACKAGES = {\"trader.sys.power\"}, tests/architecture/rules/scope.py:746). This includes crash_log.py and private_record.py, which exist only on the unmerged branch claude/p19-crash-log-fix-r3a.\n- In src/trader_domain/: outage_model.py, resume_model.py, resume_gap.py, backup_model.py, and new pure FN25/FN27 modules (this round: resume_outcome.py). Their tests go in tests/unit/domain/.\n- src/trader/sys/preflight/data_volume.py and tests/unit/sys/preflight/test_data_volume.py.\n\nConsumed but never edited:\n- notify_model.py and guard_view.py (Phase 17 FN0 L0), release_model.py (Phase 20 L0), guard_wire.py;\n- trader.store, trader.sys.control, app.py, config/keys.py, risk_codes.py, recon/recovery.py, deploy/router;\n- tests/architecture and the safe-box MANIFEST.\n\nNone of the lane files is on another owner's open branch (open_branch_files.txt) or in the claude/p07..p20-lane diffs; checked with grep and git diff --name-only.",
+  "status_summary": "The lane head is 1157dd66a. It is main's merge-base 8e709fbb4 plus 8 merged CLEAN slices:\n- r1a alive.json (merged 7f0f0fe01);\n- r1b restart classification (ed9db45f8);\n- r2a alive loop (a86112522);\n- r2c S13 gap evidence and S14 reminder (472a75836);\n- r2d on-battery (349c39a54);\n- r3b gap evidence hardening (208ebc9aa);\n- r3c power guards (4a4c0356f);\n- r3d anchor fix (1157dd66a). r3d also brought in r1c's FN23 data_volume.py: 29d80a258 is an ancestor of the lane head (checked).\n\nStatic pre-gate on the lane head: the coordinator's run (scratchpad p19r3_pregate.txt, base 8e709fbb4) is GREEN, with 17 changed .py files and 10 affected paths.\n\nOne slice line is still unmerged: crash log r2b 0ef6875d8, then r3a ef5596fc5 and 7327c9f7f (merge-base ed9db45f8; not an ancestor of the lane head). Its re-review found 1 BLOCKING and 2 MINOR (results/p19.json, rereview:p19:r3:p19-crash-log-fix-r3a):\n- BLOCKING: the least-age rule gives an older boot no time credit. 12 single-start power-cut boots 30 days apart count 11 at the 12th start, so CRASH_LOOP and ENGINE_FAULT would hit every power cut after that.\n\nNo test of this lane has ever run on Linux. Every POSIX writer, reader and kill -9 test is UNRUN-PENDING-LINUX, waiting for the coordinator's Docker legs and router legs. Lesson 82 bars Windows host runs as evidence. This planner ran nothing; it only read git objects, the plan and results/p19.json.\n\nPhase 19 acceptance (FN23-FN29, V19) is NOT reached. It is blocked on:\n- Phase 5/6: the E13 start sequence, the store, app.py wiring, the lva_ and sys/control;\n- V18 and the user's approval;\n- native and router runs.\n\nThis round takes 4 slices, all pure or own-file work with disjoint files:\n- r4a: the crash-log BLOCKING fix;\n- r4b: the S13 review MINORs;\n- r4c: the FN27 pure policy;\n- r4d: the FN25 S12/S14/C9 outcome composition.\n\nTwo more BUILDABLE_NOW follow-ups are left for the next round: the r3c power MINORs and the r3d anchor MINORs.",
+  "done": [
+   "FN24 alive.json durable record: PowerAlive codec, AliveRecorder, read_power_alive, kill -9 loop (r1a 47f64ee2c, merged 7f0f0fe01).",
+   "FN24 restart classification: checked_bounds, classify_restart, RestartEvidence with clock-jump refusals (r1b c9c89432f, merged ed9db45f8).",
+   "FN24 AliveLoop heartbeat writer and restart_from_alive glue (r2a b01256717, merged a86112522).",
+   "FN25 S13 pure gap evidence (resume_gap.py) and the S14 6 h WAITING_FOR_YOU reminder (resume_model.next_urgent_reminder) (r2c 58db3c1fe, merged 472a75836).",
+   "FN24 NTC.ON_BATTERY pure PowerSource record and entries_blocked decision (r2d 022c9180f, merged 349c39a54).",
+   "FN25 S13 gap evidence hardening: gap_s from the window, request budget with GapRead status, forming-bar NOT_READY, pages bound to their requests, per-bar results bound to the span (r3b 396f41f2b + 1edb9c324, merged 208ebc9aa; re-review CLEAN with 5 MINOR).",
+   "FN24 power hardening: one stamp rule (valid_stamp), a control for each checked_bounds guard, AliveLoop failure latch, battery tolerance constant (r3c 16a0cd58d, merged 4a4c0356f; review CLEAN with 5 MINOR).",
+   "FN23 data-volume anchor install.json, decide() truth table and mount-option assessment, with the r1c re-review MINORs closed and the hand-written HKDF dropped (r1c f71896955 + 29d80a258, r3d bb8b44df1, merged 1157dd66a; review CLEAN with 5 MINOR).",
+   "Already on main before the lane: outage_model.py (BootClass, OutageWindow, OutageRecord), resume_model.py (ResumeFacts, evaluate_resume, the arming and plan gap rules, CRASH_LOOP as ENGINE_FAULT) and backup_model.py (FN27 retention plan only).",
+   "Every lane test is UNRUN-PENDING-LINUX; the only evidence is the GREEN static pre-gate on the lane head."
+  ],
+  "remaining": [
+   {
+    "task": "FN25 crash-loop evidence: fix the r3a re-review BLOCKING finding (credit an older boot's proven run time from FN24 heartbeats) and its 2 MINOR findings (newest start aged by the monotonic clock with a boot-id binding; a slew margin and the named clock), so the crash log (private_record.py + crash_log.py) can merge.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN25 S13 gap evidence: close the r3b re-review MINOR findings. Bind evidence to the plan's venue and symbol; enforce the read budget in the decision; refuse NOT_READY evidence at the decision; add a producer-shaped NOT_READY control; label the synthetic fixtures; record the all-or-nothing 40-symbol choice in the docstring.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN27 pure store-recovery and snapshot policy in backup_model.py: snapshot due times (6 h, daily 00:30 UTC, before activation or migration), the attempt state machine with COMPLETE written last, the quick_check outcome per database, the checkpoint policy, the restore precondition (SW-5), and the monthly drill verdict.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN25 S12/S14/C9 resume outcome composition (new pure trader_domain module): combine OutageRecord, ResumeDecision and the UPDATE_HOLD ReleaseProgress into LIVE_RESUMED, WAITING_FOR_YOU or UPDATE_HOLD, plus the FN12 notify intents (RECOVERY_DONE, AUTOMATIC_RESUME, RECOVERY_FAILED, HUMAN_STOP), built through notify_model and resume_model.next_urgent_reminder.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN24 power follow-ups from the r3c review MINOR findings: a RestartEvidence.clock_verified property (True only for PROCESS_RESTART); reconcile battery._now with outage.valid_stamp, deciding the int64 bound; add precision float and negative mutants in test_outage.py; reword the CLOCK_TOLERANCE_S rationale (10 s is the outage precision, not the heartbeat interval, which is registered at 5 s); remove the duplicate battery test; name the one monotonic clock the alive record and the outage bounds require.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN23 anchor follow-ups from the r3d review MINOR findings: a control and mutant for the _remove_own_temp identity guard (link EEXIST/EIO after the temp is swapped); refuse backslash escapes inside mount-option names; state in the docstrings that the start-up lock guarantees durability before publication, and that read_install_anchor's settle is a write.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Move alive.json and the on-battery record onto the shared private_record writer, and add a durable on-battery record file.",
+    "state": "BLOCKED",
+    "blocked_by": "private_record.py exists only on the unmerged claude/p19-crash-log-fix-r3a. Three steps come first: this round's r4a fix, a CLEAN re-review and the Linux focused leg, then the merge into claude/p19-lane. The alive.py mutant tests are built from its exact source text, so they must move with the refactor."
+   },
+   {
+    "task": "FN23 install-id derivation: HKDF-SHA256(vault key, trader-install-id-v1) from VaultKey.view() into a wipeable buffer.",
+    "state": "BLOCKED",
+    "blocked_by": "The vault owner must add it in trader.admin.vault (AST-pinned files). cryptography and keyed constructions are barred in trader.sys (SCOPE-CRED, AR-B-01-VAULT-PRIMITIVES, EXC-8). It needs a HANDOFF request, and HANDOFF is forbidden to this lane."
+   },
+   {
+    "task": "FN23 wiring: exit 78 WRONG_VOLUME_OR_KEY/DATA_VOLUME_MISSING at start, the first-run token from trader-ctl init, read-only /data giving HALTED STORE_READONLY with safety exits through the VolatileJournal, and the start-up lock held across read, decide and write.",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/sys/service/app.py is Root-owned and on 12 open codex/p5-* branches (open_branch_files.txt); trader-ctl init and the store are Phase 5."
+   },
+   {
+    "task": "FN23 store rules: open with create=False outside init; an fsync EIO/ENOSPC or SQLite IOERR on core.db means log, write nothing more, exit 75.",
+    "state": "BLOCKED",
+    "blocked_by": "trader.store is Phase 5 (Root/Codex). store/connection.py is on 6 open codex branches (codex/p5-native-*, codex/p5-store-health)."
+   },
+   {
+    "task": "FN23 static tests: no fsync retry in the store and journals; no *-wal/*-shm names outside database_file; no plain open(...,'w') under /data/state, /data/vault or /data/portal.",
+    "state": "BLOCKED",
+    "blocked_by": "'-wal'/'-shm' are already named in store/constants.py:46-47, store.py, volume.py, writer_lock.py and trader_safebox/gate/journal.py, so the rule needs a scope or allow-list decision and fixes from those files' owners. Its natural home, tests/architecture, is shared."
+   },
+   {
+    "task": "FN23 container checks D1 and D2, the router mountinfo read for nvme1 (P17-31), and the SQLite version record (P17-36).",
+    "state": "BLOCKED",
+    "blocked_by": "Native/router runs (FN35); not allowed in this lane."
+   },
+   {
+    "task": "FN24/FN25 runtime wiring: the AliveLoop task in the service, crash-log record_start/record_clean_stop at start and stop, the settings keys (power.on_battery.block_after_min, arming.restart.max_gap_s, plans.restart.max_gap_s, runtime.backup.interval_h), and NTC.ON_BATTERY in the risk codes.",
+    "state": "BLOCKED",
+    "blocked_by": "app.py is Root-owned; src/trader/config/keys.py is on 11 open codex/p5-* branches; src/trader_domain/risk_codes.py is on open branch claude/p10-op2."
+   },
+   {
+    "task": "FN24 NTC.CLOCK_SKEW as a Power-owned no-trade state that blocks entries only.",
+    "state": "BLOCKED",
+    "blocked_by": "The S2 rule lives in src/trader/recon/recovery.py, on 4 open codex branches, and one shared rule is needed rather than a second copy. risk_codes.py is on claude/p10-op2."
+   },
+   {
+    "task": "The trader-ctl power on-battery|on-mains root wrapper called by RS9.",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/wrappers.sh and supervisor.py are on 12 open branches (codex/p5-*, claude/p6-si9-init), and the RouterOS RS9 hook is the user's act."
+   },
+   {
+    "task": "FN25 src/trader/sys/control/resume.py runtime: the S12 OutageRecord written to core.db and the outbox, the S14 resume runtime, UPDATE_HOLD handling, and a CRASH_LOOP latching a HUMAN-only ENGINE_FAULT trip.",
+    "state": "BLOCKED",
+    "blocked_by": "It needs:\n- P5 AMENDMENT 3 / the E13 start sequence (Root, codex/p5-system-startup-recovery);\n- a core.db schema for OutageRecord (store migrations on open codex branches);\n- the FN12 notify queue (Phase 17).\nAlso, sys/control/authority.py is on 11 open codex branches."
+   },
+   {
+    "task": "FN25 durable lva_ and the test 'a forged lva_ fails its hash'.",
+    "state": "BLOCKED",
+    "blocked_by": "The lva_ is Phase 5's (src/trader/sys/control/authority.py and actions.py, on open codex branches)."
+   },
+   {
+    "task": "FN25 kill -9 at every step SP-S0a..SP-S14 in 4 states (60 cases); S7 precedes any other write.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs the E13 start-sequence runtime (Phase 5) and Linux/native runs."
+   },
+   {
+    "task": "FN26 supervisor auto-trigger (core --emergency STOP), the PID 1 rule, start ordering, and the tape and archive services.",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/supervisor.py is stdlib-only and on 12 open branches. Image 0.2.3 is a router act."
+   },
+   {
+    "task": "FN27 runtime: VACUUM INTO snapshots, quick_check at S1, checkpoint execution, trader-ctl store restore, the monthly drill job.",
+    "state": "BLOCKED",
+    "blocked_by": "SQL is allowed only in trader.store (AR-R-01-SQL), and the store is on open codex branches. Opening trader.sys.recovery needs a change to the shared tests/architecture/rules/scope.py (PHASE_19_PACKAGES is trader.sys.power only). The root wrapper lives in deploy/router."
+   },
+   {
+    "task": "FN27 WEEKLY snapshot schedule.",
+    "state": "BLOCKED",
+    "blocked_by": "A decision is needed. PLAN :527 and :1452 keep 8 weekly snapshots, but FN27 :1451 names no weekly due time, and docs/spec/readme-answers.md has no rule. The policy must not invent one."
+   },
+   {
+    "task": "FN27 drill-failure e-mail event.",
+    "state": "BLOCKED",
+    "blocked_by": "notify_model.EventKind has no drill event (src/trader_domain/notify_model.py:12-35), and notify_model is Phase 17 FN0, read-only for this lane. The mapping is Phase 17's decision."
+   },
+   {
+    "task": "FN28 guard page, the guard.status/outage.list/drills.status API, the recovery and daily e-mail table (C19), and the external heartbeat.",
+    "state": "BLOCKED",
+    "blocked_by": "The portal waits on the PORTAL-REACT-TS-20261108 path. src/trader/admin/api is on codex/p5-e17-admin-reads. The FN12 templates are Phase 17. notify.heartbeat_url is a vault entry the user sets."
+   },
+   {
+    "task": "FN29 kill harness (K1-K10, D1-D3, C1-C2, G1, REC1/MIR1), the drill kit DR-1..DR-8 (scripts/router_drills/), DR-9-V, and V19.",
+    "state": "BLOCKED",
+    "blocked_by": "It needs:\n- the FN25-FN27 runtime and native/router runs;\n- the user to run DR-* (FN35); DR-9 is his act.\nAlso, scripts/ is scanned by the architecture rules (tests/architecture/rules/sources.py:12 CODE_ROOTS). DR-2's ack path is not designed: the router forward filter drops container-to-LAN traffic (AGENTS.md router network). V18 and his approval come first."
+   },
+   {
+    "task": "Linux focused legs A/B for every lane slice: merged r1a, r1b, r1c/r3d, r2a, r2c, r2d, r3b, r3c; unmerged r2b/r3a; this round's r4a-r4d; plus the authors' mutation lists.",
+    "state": "BLOCKED",
+    "blocked_by": "These are the coordinator's Docker x86 legs and router legs (lesson 82: no test runs on the Windows host). This lane may not run Docker or the router."
+   },
+   {
+    "task": "Phase 19 acceptance (V19: gate twice, arm64, container, mutation list twice, drill_pass_fraction 1.0), then the user's approval.",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 5/6 closure, V18 and his approval, FN25-FN29 runtime, and native/router runs."
+   }
+  ],
+  "slices": [
+   {
+    "title": "FN25 crash-loop evidence: credit proven run time across boots (r3a re-review BLOCKING + 2 MINOR)",
+    "goal": "Branch from origin/claude/p19-crash-log-fix-r3a at 7327c9f7f933c6c2a589c4e2ae14d915e84fcaee, NOT from the lane head. It carries r2b 0ef6875d8 and r3a ef5596fc5 + 7327c9f7f; the integrator merges this branch into the lane. Pre-gate: --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1 (the merge-base will be ed9db45f8).\n\nFix the findings of results/p19.json rereview:p19:r3:p19-crash-log-fix-r3a in src/trader/sys/power/crash_log.py.\n\n(1) BLOCKING. _least_ages (crash_log.py:203, used by crashes_in_hour :222) gives an older boot no time credit. 12 single-start boots, 30 days apart and all unclean, count 11 at the 12th start where the truth is 1. Implement the reviewer's preferred rule.\n- append_start and CrashLogRecorder.record_start take the previous boot's last FN24 heartbeat as primitives: its boot_id and ts_mono_ns, or None when no alive record of that boot exists. crash_log must not import alive.py.\n- Credit only a heartbeat whose boot_id equals the boot of the newest entry before this start. A heartbeat of another boot gets no credit. A same-boot heartbeat mono below that entry's start_mono_ns is a CrashLogError.\n- Store the credit as one strict field under the unreleased version 3 of the canonical codec. Choose whether it sits on the predecessor or on the new entry, and document the choice.\n- _least_ages adds that boot's proven run time (heartbeat mono minus its last start mono) across the boot change. Everything stays monotonic within one boot; there is no UTC trust.\n- Down time between boots is still never credited. Correct the docstring's statement of the price.\n\n(2) MINOR. crashes_in_hour takes now_mono_ns and the current boot_id.\n- It refuses (CrashLogError) when the newest entry is not of that boot.\n- It ages the newest start by now_mono_ns - newest.start_mono_ns.\n- It keeps the UTC future-tolerance refusal on the current-boot stamp.\n\n(3) MINOR. CLOCK_MONOTONIC and CLOCK_BOOTTIME are NTP frequency-slewed (up to 500 ppm, kernel MAXFREQ).\n- Scale every monotonic distance down by a named SLEW_PPM bound of at least 500 ppm, rounding down, before comparing with HOUR_NS, so a boundary crash is never dropped.\n- The docstring names the ONE clock the caller must supply for start_mono_ns, now_mono_ns and the heartbeat mono (for example CLOCK_BOOTTIME). Nothing here reads a clock (pyproject TID251).\n\nControls. Each runs crashes_in_hour on a concrete log, and each has a mutant built by exact source replacement, asserted to apply once and built OUTSIDE pytest.raises (lessons 46, 81):\n- 12 single-start boots, each proven by its heartbeat to have run 30 days, all unclean, give 1 at the 12th start. The mutant that drops the credit gives 11.\n- The same log without heartbeats gives 11, the documented conservative price: no invented credit.\n- A heartbeat of another boot is not credited. The mutant that skips the boot-id check gives the lower count.\n- A newest entry of another boot is refused. The mutant skips that check.\n- A start stamped 1 day behind, then a forward NTP step before now, is still counted. The mutant that ages the newest start by UTC gives 0.\n- A start whose monotonic distance is HOUR_NS plus less than the slew still counts. The mutant without the margin drops it.\n\nKeep every existing control: slow clock, clock ahead, backward step, truncation, the 64 entries, and the kill -9 loops. Change an expected value only where the new rule changes it, and justify each change by a hand trace in the commit message. Leave private_record.py unchanged unless a measured defect needs it. No wiring, settings or risk code; alive.py and outage.py stay untouched. Every test is UNRUN-PENDING-LINUX; run no pytest on Windows.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1418 (CRASH_LOOP more than 10 in 1 h is ENGINE_FAULT), :289-303 (C1, no outage-length bound), :1399-1401 (alive.json, boot class); C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p19.json rereview:p19:r3:p19-crash-log-fix-r3a; resume_model.CRASH_LOOP_LIMIT",
+    "branch_name": "claude/p19-crash-log-credit-r4a",
+    "owned_files": [
+     "src/trader/sys/power/crash_log.py",
+     "tests/unit/sys/power/test_crash_log.py",
+     "src/trader/sys/power/private_record.py",
+     "tests/unit/sys/power/test_private_record.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/sys/power/test_crash_log.py",
+     "tests/unit/sys/power/test_private_record.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p19-crash-log-fix-r3a:src/trader/sys/power/crash_log.py (whole module docstring; _least_ages :203; crashes_in_hour :222; append_start :166; CrashLogRecorder :254)",
+     "origin/claude/p19-crash-log-fix-r3a:tests/unit/sys/power/test_crash_log.py (existing controls, KILLS table and mutant builder)",
+     "origin/claude/p19-crash-log-fix-r3a:src/trader/sys/power/private_record.py",
+     "origin/claude/p19-lane:src/trader/sys/power/alive.py (PowerAlive fields boot_id, ts_utc_ns, ts_mono_ns)",
+     "origin/claude/p19-lane:src/trader/sys/power/alive_loop.py (restart_from_alive; injected clocks)",
+     "src/trader/sys/power/boot.py (valid_boot_id)",
+     "src/trader_domain/resume_model.py (ResumeFacts.crashes_in_hour, CRASH_LOOP_LIMIT)",
+     "src/trader_domain/canonical_json.py",
+     "pyproject.toml TID251 banned clock APIs (:188-205)",
+     "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p19.json (rereview:p19:r3:p19-crash-log-fix-r3a, review:p19:r3:p19-crash-log-fix-r3a, fix:p19:r3:p19-crash-log-fix-r3a)"
+    ]
+   },
+   {
+    "title": "FN25 S13 gap evidence: venue and symbol binding, budget in the decision, early decisions refused",
+    "goal": "Branch from the lane head 1157dd66ae9f25a3baceca3be1c82eecc76151a1 and pre-gate with --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1. Close the MINOR findings of results/p19.json rereview:p19:r3:p19-gap-evidence-r3b in src/trader_domain/resume_gap.py. It stays pure L0: no I/O, clock or settings (AR-D-01).\n\n(1) Venue and symbol binding.\n- GapKlineRequest carries venue: ContractVenue.\n- S13 gap reads are Binance-only in this codebase: MarkPriceKlinePage calls require_binance_segment. Read tests/architecture/test_venue_static.py and call trader_domain.venues.require_binance_segment wherever a Binance-only path starts.\n- _bound_page (:277) refuses page.venue != request.venue.\n- gap_kline_requests (:239) takes closed (venue, symbol) rows. A non-Binance plan symbol gets no request, and its plans stay UNKNOWN. Document this; never read another venue.\n- restart_actions (:468) takes, per plan id, a closed per-plan input (venue, symbol, GapEvidence | None). It refuses (ValueError) evidence whose requests name another venue or symbol.\n\n(2) Budget in the decision. Today the budget is enforced only in gap_kline_requests (_read_status :229).\n- _plan_invalidation (:440) gives UNKNOWN when _read_status(gap_s, span, number of distinct evidence venue/symbol rows) is not READ for this window. More than GAP_MAX_SYMBOLS distinct evidence rows means UNKNOWN for all.\n- A GapKlineRequest whose two series would exceed GAP_MAX_WEIGHT_PER_SYMBOL (candles.kline_weight) is refused.\n- State the all-or-nothing 40-symbol choice and its reason in the GapRead docstring.\n\n(3) NOT_READY at the decision. Evidence whose coverage is NOT_READY is refused with a ValueError in _plan_invalidation, never turned silently into INVALIDATED_IN_GAP. The runtime must wait for GapSpan.all_closed_exch_ms. Say so in the restart_actions and GapEvidence docstrings; None (not read) stays UNKNOWN.\n\n(4) Fixtures.\n- Label the FORMING shape (test_resume_gap.py:684) and the cut-only mark page (:481-484) as synthetic gate-isolation fixtures.\n- Add producer-shaped NOT_READY controls for both KlinePage and MarkPriceKlinePage: last gap bar absent, forming_dropped=True, None on that bar.\n\nEach fix gets a control that runs the real subject on concrete input, plus a mutant built by exact source replacement, asserted to apply once and built outside pytest.raises. Keep every existing refusal and control. Every test is UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1412-1416 (S13), :1737 (S13 gap klines: at most 10 weight per plan symbol, at most 40 symbols), :1727 (one Binance IP pool); C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p19.json rereview:p19:r3:p19-gap-evidence-r3b",
+    "branch_name": "claude/p19-gap-binding-r4b",
+    "owned_files": [
+     "src/trader_domain/resume_gap.py",
+     "tests/unit/domain/test_resume_gap.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_resume_gap.py",
+     "tests/unit/domain/test_resume_model.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p19-lane:src/trader_domain/resume_gap.py (module docstring; GapKlineRequest :157; _read_status :229; gap_kline_requests :239; _bound_page :277; _plan_invalidation :440; restart_actions :468)",
+     "origin/claude/p19-lane:tests/unit/domain/test_resume_gap.py",
+     "src/trader_domain/market_models.py:553-600 (KlinePage.venue, symbol, forming_dropped, requested_limit, end_ms)",
+     "src/trader_domain/mark_price_klines.py:57-110 (MarkPriceKlinePage, require_binance_segment)",
+     "src/trader_domain/contract_family.py:97-115 (ContractVenue)",
+     "src/trader_domain/venues.py (require_binance_segment, venue_of)",
+     "tests/architecture/test_venue_static.py",
+     "src/trader_domain/candles.py (kline_weight, KLINE_MAX_LIMIT, is_bar_closed)",
+     "src/trader_domain/resume_model.py (evaluate_plan_gap, evaluate_arming, PLAN_MAX_GAP_S)",
+     "src/trader_domain/outage_model.py (OutageWindow)"
+    ]
+   },
+   {
+    "title": "FN27 pure store-recovery and snapshot policy (backup_model)",
+    "goal": "Branch from the lane head 1157dd66ae9f25a3baceca3be1c82eecc76151a1 and pre-gate with --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1. Extend src/trader_domain/backup_model.py; today it holds only retention_plan. It stays pure L0: no I/O, no clock, no settings, imports only stdlib and trader_domain (AR-D-01).\n\nParameters are PROPOSED_* constants pinned by tests. runtime.backup.interval_h is NOT registered (measured: absent from config/settings/defaults.export.toml and src/trader/config/keys.py), so nothing here reads a key. Database names are literals pinned equal to trader.store.constants CORE_DB_FILENAME/MARKET_DB_FILENAME (constants.py:41-42) by a test (lesson 10).\n\nAdd:\n\n(1) snapshot_due. Inputs: the last COMPLETE snapshot times of RECENT_6H and DAILY, now_utc_ms, interval_h (PROPOSED 6).\n- RECENT_6H is due when at least interval_h has passed since the last COMPLETE one, or none exists.\n- DAILY is due once 00:30 UTC of the current UTC day has passed with no COMPLETE daily at or after it.\n- PRE_ACTIVATION is due for an explicit closed reason (ACTIVATION or MIGRATION). A pure helper says whether a COMPLETE pre-activation snapshot newer than that request exists; it is the input of release_model's snapshot_complete/SNAPSHOT_REQUIRED, which is consumed, never edited.\n- WEEKLY: PLAN keeps 8 weekly snapshots but gives no due rule. Do NOT invent one: snapshot_due never reports WEEKLY, and the docstring records the open decision.\n- A now before the last snapshot is refused, never read as 'not due'.\n\n(2) The snapshot attempt state machine: VACUUM_INTO, then QUICK_CHECK (ok or failed), then COMPLETE_MARKER, written last.\n- An attempt is COMPLETE, and retention- or restore-eligible, only after a passed quick_check.\n- Every other order is refused, so a kill -9 mid-snapshot is never COMPLETE.\n- It bridges to the existing Snapshot without loosening any Snapshot validator.\n\n(3) quick_check outcome at S1.\n- core.db failed or unknown means a HALTED start; core.db is never touched automatically.\n- market.db failed or over its 60 s budget means RENAME_AND_REBUILD, with the exact name market.db.corrupt-<utc> in one pinned UTC format.\n- An absent result is never OK.\n\n(4) Checkpoint policy: TRUNCATE on a graceful stop; at idle once at least 1 h has passed since the last checkpoint; only the writer role may checkpoint (closed role enum), and any other role is refused.\n\n(5) Restore precondition (SW-5): allowed only when the closed core state is STOPPED and the snapshot is COMPLETE with quick_check ok. Refusal codes are closed.\n\n(6) Monthly drill.\n- Due once per UTC calendar month; document this rule.\n- PASS only when integrity_check is ok AND the schema equals the expected version AND every row count is a non-negative integer.\n- FAIL is urgent=True. notify_model has no drill event, so the e-mail mapping is left as a recorded Phase 17 obligation; do not edit notify_model.\n\nThe PLAN mutations each get a control plus a mutant built by exact replacement once, outside pytest.raises: 'COMPLETE written first', 'restore while core runs' and 'a snapshot without quick_check'. Add one more for each due boundary (6 h, 00:30 UTC). Keep the existing retention tests unchanged, and add a purity test (stdlib + trader_domain imports only). Every test is UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1446-1457 (FN27: quick_check, checkpoint, snapshots, retention, restore SW-5, monthly drill, tests, mutations), :527 (backup_model.py), :1526 (a fresh pre-activation snapshot COMPLETE), :1688 (snapshot cost); src/trader_domain/release_model.py:98-110 (SNAPSHOT_REQUIRED), :165-185 (ReleaseFacts.snapshot_complete)",
+    "branch_name": "claude/p19-snapshot-policy-r4c",
+    "owned_files": [
+     "src/trader_domain/backup_model.py",
+     "tests/unit/domain/test_backup_model.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_backup_model.py",
+     "tests/unit/domain/test_release_model.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/backup_model.py (Snapshot, SnapshotKind, KIND_LIMITS, retention_plan)",
+     "tests/unit/domain/test_backup_model.py",
+     "src/trader_domain/release_model.py (ReleaseFacts, ReleaseRefusalCode.SNAPSHOT_REQUIRED, begin_activation)",
+     "src/trader/store/constants.py:41-42 (CORE_DB_FILENAME, MARKET_DB_FILENAME; read-only, the test pins equality)",
+     "src/trader_domain/notify_model.py (EventKind has no drill event; read-only)",
+     "config/settings/defaults.export.toml (no runtime.backup.* key registered)",
+     ".cache/p17-design/PLAN.md:1446-1457"
+    ]
+   },
+   {
+    "title": "FN25 S12/S14/C9 resume outcome composition (pure L0)",
+    "goal": "Branch from the lane head 1157dd66ae9f25a3baceca3be1c82eecc76151a1 and pre-gate with --base 1157dd66ae9f25a3baceca3be1c82eecc76151a1. Add the new pure module src/trader_domain/resume_outcome.py (stdlib + trader_domain only, AR-D-01). It combines what S12/S14 and C9 decide after a restart into one closed outcome. It consumes these modules and edits none of them: outage_model, resume_model, notify_model, release_model, guard_wire.\n\nInputs. All are required keywords; no default may waive a fact:\n- the S12 OutageRecord, or an explicit RESTART_UNKNOWN marker when no previous alive record exists (never an invented outage);\n- the ResumeDecision from evaluate_resume;\n- the UPDATE_HOLD context: None outside UPDATE_HOLD, otherwise the FN31 ReleaseProgress;\n- now_utc_ms;\n- the last urgent e-mail time of this WAITING_FOR_YOU episode, or None;\n- include_amounts.\n\nOutcome state: LIVE_RESUMED, WAITING_FOR_YOU or UPDATE_HOLD. Take the path from release_model.resume_path(progress), never restated:\n- WAIT gives UPDATE_HOLD, and nothing resumes even when the predicate holds.\n- HUMAN (STUCK_SAFE or human_stop) gives WAITING_FOR_YOU with a HUMAN reason and never LIVE_RESUMED, even when evaluate_resume allows. PLAN :1640 lists 'UPDATE_HOLD abused to resume after a HUMAN-only stop'.\n- PREDICATE, or no hold, follows evaluate_resume: allowed gives LIVE_RESUMED, otherwise WAITING_FOR_YOU.\n\nNotify intents. Each is a closed type holding the EventKind, a key from notify_model.delivery_key and fields from notify_model.sanitize_fields(include_amounts=...). Urgency is read through rule_for, never restated.\n- RECOVERY_DONE: once per outage, when an OutageRecord exists with recovered_ms set. It carries only SAFE_FIELDS scalars, with a deterministic bounded outage identity derived from the window, for example outage-<start_ms>-<end_ms>.\n- AUTOMATIC_RESUME on LIVE_RESUMED (C1: he gets a notice).\n- On WAITING_FOR_YOU: one RECOVERY_FAILED for the non-HUMAN reasons (reason codes from ResumeBlock values), and one HUMAN_STOP per pending HumanResumeKind (reason_code = its value). Both are due through resume_model.next_urgent_reminder: first at once, then every 6 h; a clock going back is refused.\n- UPDATE_HOLD on the WAIT path gets no urgent intent.\n\nThe C19 'if the router dies now' table is the FN12/FN28 renderer's input, not a field here; say so in the docstring.\n\nTests:\n- a truth table over hold path (none/WAIT/PREDICATE/HUMAN), decision (allowed/blocked) and outage (present/RESTART_UNKNOWN);\n- mutants: HUMAN treated as PREDICATE (gives LIVE_RESUMED), WAIT treated as PREDICATE, a blocked decision resumed, a reminder ignoring next_urgent_reminder;\n- the reminder due, not due, and clock going back;\n- every field passes sanitize_fields, and amounts-off drops the money fields;\n- delivery keys are bounded and deterministic;\n- a purity test.\nEach mutant is an exact source replacement, asserted to apply once and built outside pytest.raises. Every test is UNRUN-PENDING-LINUX. This is a bounded L0 component, not FN25 acceptance: the resume.py runtime stays BLOCKED.",
+    "plan_reference": ".cache/p17-design/PLAN.md:1411 (S12 OutageRecord, recovery-done e-mail), :1417 (S14 resume, WAITING_FOR_YOU, urgent every 6 h), :1419 (UPDATE_HOLD leaves through the same predicate), :289-303 (C1 predicate and notice), :360-367 (C9), :1173-1188 (FN12 events and classes), :1640 (hardening: UPDATE_HOLD abused after a HUMAN-only stop)",
+    "branch_name": "claude/p19-resume-outcome-r4d",
+    "owned_files": [
+     "src/trader_domain/resume_outcome.py",
+     "tests/unit/domain/test_resume_outcome.py"
+    ],
+    "new_files": [
+     "src/trader_domain/resume_outcome.py",
+     "tests/unit/domain/test_resume_outcome.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_resume_outcome.py",
+     "tests/unit/domain/test_resume_model.py",
+     "tests/unit/domain/test_notify_model.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p19-lane:src/trader_domain/resume_model.py (ResumeDecision invariants, ResumeBlock, evaluate_resume, next_urgent_reminder, URGENT_REMINDER_PERIOD_MS)",
+     "src/trader_domain/notify_model.py (EventKind, rule_for, delivery_key, sanitize_fields, SAFE_FIELDS/_IDENTITY_FIELDS/_INTEGER_FIELDS, _IDENTITY regex)",
+     "src/trader_domain/release_model.py:119-125 (ResumePath), :187 (ReleaseProgress), :409-430 (record_human_stop, resume_path)",
+     "src/trader_domain/outage_model.py:88-120 (OutageWindow), :256-300 (OutageRecord)",
+     "src/trader_domain/guard_wire.py:284-294 (HumanResumeKind)",
+     "tests/unit/domain/test_resume_model.py:331 (purity test pattern)",
+     "pyproject.toml:357-361 (AR-D-01 contract)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

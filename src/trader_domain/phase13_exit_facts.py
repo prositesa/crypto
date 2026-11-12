@@ -18,6 +18,14 @@ record from observed DATA:
 A source given as ``None`` (not measured) gives a ``None`` fact, which ``evaluate_exit`` judges
 UNKNOWN; it never becomes 0, and a soak scan that did not run never becomes "absent".
 
+Unobserved origins. An origin whose ``OriginCounts.requests`` is 0 recorded nothing, so it was
+not observed: its zero is no measurement (the same rule as ``phase13_exit`` NO_PAPER_ROWS).
+``paper_non_get_requests`` is therefore ``None`` while it would be 0 and any origin recorded no
+request, and ``shadow_order_creating_requests`` is ``None`` when SHADOW recorded no request. A
+non-GET that WAS observed stays a measured count even then: an unobserved origin can only add
+requests, never remove one (as ``phase13_exit`` fails a measured unlabelled row whose total was
+not measured), so a recorded write is never hidden as UNKNOWN.
+
 Order-creating. A request is order-creating when its method is not GET and its path equals, or
 lies under (``path + "/"``), the path of a ``WriteRow`` whose operation creates an order
 (ORDER_NEW, ALGO_NEW). The sub-path rule catches a venue's test endpoint below its order path by
@@ -25,6 +33,13 @@ its place in the venue table, without this module naming it. Any non-GET method 
 counts, not only the row's own, and paths are compared without ASCII case: a zero key is judged
 conservatively and the venue's routing is not assumed. The rows are an explicit input: this
 module holds no endpoint table.
+
+Completeness. ``shadow_order_creating_requests`` is only as complete as the ``WriteRow`` set it
+is given: a request on an order-creating path that no given row names (a subset table, or a
+venue batch endpoint, which the current venue write table has no row for) is not counted as
+order-creating. ``paper_non_get_requests`` does not depend on the rows: it counts every non-GET
+of every origin, so such a request still FAILS the exit (pinned by the tests). The BT22 shell
+must feed the complete order-creating row set for the SHADOW key's own fact to be exact.
 
 Grammar. A method is the exact token ``[A-Z]{1,16}``: HTTP methods are case-sensitive (RFC 9110
 section 9.1), so a lower case ``get`` is not GET and is refused, never folded. A path is ``/`` or
@@ -35,9 +50,10 @@ sub-path or a parent step) and ``\\`` are refused, never normalised.
 
 What is deliberately NOT here (recorded debt, never invented): proof that the spy was attached for
 the whole session is the shell's (BT22 ``tests/security/test_paper_zero_writes.py``); this kernel
-counts what it is given, and an empty session is a count of zero. ``paper_to_account_paths``,
-``gap_replay_goldens_green`` and ``readiness_computed`` are pass-through inputs until their
-producers (the BT18 and BT22 shells) exist.
+counts what it is given. ``audit_requests`` counts an empty session as zeros, and
+``assemble_exit_facts`` turns those unobserved zeros into ``None`` (above).
+``paper_to_account_paths``, ``gap_replay_goldens_green`` and ``readiness_computed`` are
+pass-through inputs until their producers (the BT18 and BT22 shells) exist.
 
 This module reads no clock, does no I/O and unlocks nothing: its facts are DATA for the phase
 acceptance record, not a permission.
@@ -290,11 +306,29 @@ def _non_get_total(audit: RequestAudit) -> int:
     return sum(counts.non_get for counts in audit.counts)
 
 
+def _non_get_fact(audit: RequestAudit) -> int | None:
+    total = _non_get_total(audit)
+    if total > 0:
+        # Observed writes are a measured count: an unobserved origin cannot remove them.
+        return total
+    if all(counts.requests > 0 for counts in audit.counts):
+        return 0
+    # An origin recorded no request: its zero was not observed.
+    return None
+
+
+def _shadow_creating_fact(audit: RequestAudit) -> int | None:
+    shadow = audit.for_origin(RequestOrigin.SHADOW)
+    if shadow.requests == 0:
+        return None
+    return shadow.order_creating
+
+
 def _request_facts(audit: RequestAudit | None) -> tuple[int | None, int | None]:
     if audit is None:
         return None, None
     checked = _checked(audit)
-    return _non_get_total(checked), checked.for_origin(RequestOrigin.SHADOW).order_creating
+    return _non_get_fact(checked), _shadow_creating_fact(checked)
 
 
 def assemble_exit_facts(
@@ -310,8 +344,10 @@ def assemble_exit_facts(
     """The Phase 13 exit facts from their sources; a source given as ``None`` gives ``None``.
 
     * ``paper_non_get_requests``: the non-GET requests of every origin (PAPER, SHADOW and
-      CALIBRATION) of ``audit``;
-    * ``shadow_order_creating_requests``: the order-creating requests of SHADOW;
+      CALIBRATION) of ``audit``; ``None`` when that total is 0 and an origin recorded no request
+      (unobserved, never a vacuous 0);
+    * ``shadow_order_creating_requests``: the order-creating requests of SHADOW, as complete as
+      the rows ``audit`` was judged against; ``None`` when SHADOW recorded no request;
     * ``twin_collisions``: ``paper_twin.count_twin_collisions`` over ``twin_pairs``;
     * ``paper_rows_total`` and ``paper_rows_unlabelled``: ``label_census`` over ``labels``;
     * ``void_soak_absent``: ``void_soak_absent`` over ``setting_keys``;

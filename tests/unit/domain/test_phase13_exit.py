@@ -3,13 +3,21 @@
 Every expectation is a literal (the key names and their order are spelled out here, not read from
 the module), so a dropped, renamed or reordered key, an UNKNOWN treated as PASS, or a ``> 0`` turned
 into ``>= 0`` is caught.
+
+The mutation tests at the end recompile ONE real method of the module from its source text with
+one textual change (tests/hardening/h2/mutants.py: a missing or ambiguous anchor is
+``MutantNotAppliedError``, never a pass) and install it for that test only. Each named check first
+passes on the real product, then must fail with an AssertionError on the mutant.
 """
 
+from collections.abc import Callable
 from dataclasses import replace
+from functools import partial
 from typing import Any, Final
 
 import pytest
 
+from tests.hardening.h2.mutants import assert_bites, install
 from trader_domain.paper_readiness import ReadinessStatus
 from trader_domain.phase13_exit import (
     ExitItemResult,
@@ -173,17 +181,161 @@ def test_verdict_refuses_dropped_reordered_or_inconsistent_items() -> None:
         Phase13ExitVerdict(items=(items[1], items[0], *items[2:]), overall=PASS)
     with pytest.raises(ValueError, match="overall verdict"):
         Phase13ExitVerdict(items=items, overall=FAIL)
-    wrong_reason = (
-        ExitItemResult(key=ExitKey.PAPER_NON_GET_REQUESTS, status=PASS, reason=ExitReason.NOT_MET),
-        *items[1:],
-    )
     with pytest.raises(ValueError, match="reason does not belong"):
-        Phase13ExitVerdict(items=wrong_reason, overall=PASS)
-    unknown_as_pass = (
+        ExitItemResult(key=ExitKey.PAPER_NON_GET_REQUESTS, status=PASS, reason=ExitReason.NOT_MET)
+    with pytest.raises(ValueError, match="reason does not belong"):
         ExitItemResult(
             key=ExitKey.PAPER_NON_GET_REQUESTS, status=PASS, reason=ExitReason.NOT_MEASURED
-        ),
-        *items[1:],
-    )
-    with pytest.raises(ValueError, match="reason does not belong"):
-        Phase13ExitVerdict(items=unknown_as_pass, overall=PASS)
+        )
+
+
+# --- typed items (each check runs the product on a concrete input; reused by the mutants) ------
+
+_ITEM: Final[dict[str, Any]] = {
+    "key": ExitKey.PAPER_NON_GET_REQUESTS,
+    "status": PASS,
+    "reason": ExitReason.MET,
+}
+# Each raw string compares equal to its enum member, so only an exact type check refuses it. The
+# reason "MET" with the status "PASS" is a pair the reason rule accepts: the type check alone bites.
+_RAW: Final = (
+    ("key", "paper_non_get_requests", "key must be an ExitKey"),
+    ("status", "PASS", "status must be a ReadinessStatus"),
+    ("reason", "MET", "reason must be an ExitReason"),
+)
+_ALLOWED_PAIRS: Final = (
+    (PASS, ExitReason.MET),
+    (FAIL, ExitReason.NOT_MET),
+    (UNKNOWN, ExitReason.NOT_MEASURED),
+    (UNKNOWN, ExitReason.NO_PAPER_ROWS),
+)
+
+
+def _refused(call: Callable[[], object], text: str) -> bool:
+    try:
+        call()
+    except ValueError as caught:
+        return text in str(caught)
+    return False
+
+
+def _item(**changes: object) -> ExitItemResult:
+    fields: dict[str, Any] = {**_ITEM, **changes}
+    return ExitItemResult(**fields)
+
+
+def _forged(field: str, value: object) -> ExitItemResult:
+    """A healthy first item with one field changed outside its constructor."""
+    forged = replace(evaluate_exit(_ALL_PASS).items[0])
+    object.__setattr__(forged, field, value)
+    return forged
+
+
+def check_items_refuse_raw_strings() -> None:
+    """A raw string equal to an enum value is refused for the key, the status and the reason."""
+    assert _item() == ExitItemResult(**_ITEM)
+    for field, raw, text in _RAW:
+        assert raw == _ITEM[field]  # equal by value: only the exact type tells them apart
+        changes: dict[str, Any] = {field: raw}
+        assert _refused(partial(_item, **changes), text), field
+
+
+def check_item_reason_belongs_to_its_status() -> None:
+    for status in ReadinessStatus:
+        for reason in ExitReason:
+            build = partial(_item, status=status, reason=reason)
+            if (status, reason) in _ALLOWED_PAIRS:
+                assert build().reason is reason
+            else:
+                assert _refused(build, "reason does not belong"), (status, reason)
+
+
+def check_verdict_revalidates_forged_items() -> None:
+    """An item forged outside its constructor is refused by the verdict that would carry it."""
+    items = evaluate_exit(_ALL_PASS).items
+    assert Phase13ExitVerdict(items=items, overall=PASS).overall is PASS
+    # An UNKNOWN reason under a PASS status: every status is still PASS, so only the item rule
+    # can refuse it.
+    unknown_as_pass = _forged("reason", ExitReason.NOT_MEASURED)
+    verdict = partial(Phase13ExitVerdict, items=(unknown_as_pass, *items[1:]), overall=PASS)
+    assert _refused(verdict, "reason does not belong")
+    raw_status = _forged("status", "PASS")
+    verdict = partial(Phase13ExitVerdict, items=(raw_status, *items[1:]), overall=PASS)
+    assert _refused(verdict, "status must be a ReadinessStatus")
+    raw_key = _forged("key", "paper_non_get_requests")
+    verdict = partial(Phase13ExitVerdict, items=(raw_key, *items[1:]), overall=PASS)
+    assert _refused(verdict, "key must be an ExitKey")
+
+
+_CHECKS: Final = (
+    check_items_refuse_raw_strings,
+    check_item_reason_belongs_to_its_status,
+    check_verdict_revalidates_forged_items,
+)
+
+
+@pytest.mark.parametrize("check", _CHECKS, ids=[check.__name__ for check in _CHECKS])
+def test_check_holds_on_the_product(check: Callable[[], None]) -> None:
+    check()
+
+
+def test_evaluate_builds_only_typed_items() -> None:
+    for facts in (_ALL_PASS, _NONE, replace(_ALL_PASS, twin_collisions=1)):
+        for item in evaluate_exit(facts).items:
+            assert type(item.key) is ExitKey
+            assert type(item.status) is ReadinessStatus
+            assert type(item.reason) is ExitReason
+
+
+# --- mutations ---------------------------------------------------------------------------------
+
+_MUTANTS: Final = [
+    pytest.param(
+        ExitItemResult,
+        "if type(self.key) is not ExitKey:",
+        "if False:",
+        check_items_refuse_raw_strings,
+        id="raw-string-key-accepted",
+    ),
+    pytest.param(
+        ExitItemResult,
+        "if type(self.status) is not ReadinessStatus:",
+        "if False:",
+        check_items_refuse_raw_strings,
+        id="raw-string-status-accepted",
+    ),
+    pytest.param(
+        ExitItemResult,
+        "if type(self.reason) is not ExitReason:",
+        "if False:",
+        check_items_refuse_raw_strings,
+        id="raw-string-reason-accepted",
+    ),
+    pytest.param(
+        ExitItemResult,
+        "if allowed is None or self.reason not in allowed:",
+        "if False:",
+        check_item_reason_belongs_to_its_status,
+        id="foreign-reason-accepted",
+    ),
+    pytest.param(
+        Phase13ExitVerdict,
+        "ExitItemResult.__post_init__(result)",
+        "continue",
+        check_verdict_revalidates_forged_items,
+        id="verdict-trusts-forged-items",
+    ),
+]
+
+
+@pytest.mark.parametrize(("owner", "old", "new", "check"), _MUTANTS)
+def test_mutant_is_caught(
+    monkeypatch: pytest.MonkeyPatch,
+    owner: type,
+    old: str,
+    new: str,
+    check: Callable[[], None],
+) -> None:
+    check()
+    install(monkeypatch, owner, "__post_init__", old, new)
+    assert_bites(check)

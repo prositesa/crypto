@@ -172,7 +172,8 @@ def check_method_case_is_exact() -> None:
 
 
 def check_calibration_counts_toward_paper_non_get() -> None:
-    audit = _audit(_req(CALIBRATION, "POST", "/fapi/v1/leverage"))
+    # Every origin observed (the read session), so only the CALIBRATION write is not passing.
+    audit = _audit(*_read_session(), _req(CALIBRATION, "POST", "/fapi/v1/leverage"))
     facts = _healthy(lambda: _assemble(audit=audit))
     assert facts.paper_non_get_requests == 1
     assert facts.shadow_order_creating_requests == 0
@@ -189,6 +190,72 @@ def check_every_origin_counts_toward_paper_non_get() -> None:
     facts = _healthy(lambda: _assemble(audit=audit))
     assert facts.paper_non_get_requests == 3
     assert facts.shadow_order_creating_requests == 0
+
+
+_NON_GET: Final = "paper_non_get_requests"
+_SHADOW_CREATING: Final = "shadow_order_creating_requests"
+
+
+def _request_pair(facts: Phase13ExitFacts) -> tuple[int | None, int | None]:
+    return facts.paper_non_get_requests, facts.shadow_order_creating_requests
+
+
+def check_an_empty_session_is_unknown() -> None:
+    """A session that recorded nothing is no evidence of zero writes: UNKNOWN, never a PASS."""
+    facts = _healthy(partial(_assemble, audit=_audit()))
+    assert _request_pair(facts) == (None, None)
+    assert _not_passing(facts) == {_NON_GET: "UNKNOWN", _SHADOW_CREATING: "UNKNOWN"}
+    verdict = evaluate_exit(facts)
+    assert verdict.overall.value == "UNKNOWN"
+    reasons = [
+        item.reason for item in verdict.items if item.key.value in {_NON_GET, _SHADOW_CREATING}
+    ]
+    assert reasons == [ExitReason.NOT_MEASURED, ExitReason.NOT_MEASURED]
+
+
+def check_an_unobserved_origin_makes_its_request_keys_unknown() -> None:
+    """An origin that recorded no request was not observed (plan BT22: the session is paper,
+    shadow AND calibration), so its zero never passes; SHADOW unobserved also leaves its own
+    order-creating fact unknown."""
+    expected = {
+        PAPER: ((None, 0), {_NON_GET: "UNKNOWN"}),
+        SHADOW: ((None, None), {_NON_GET: "UNKNOWN", _SHADOW_CREATING: "UNKNOWN"}),
+        CALIBRATION: ((None, 0), {_NON_GET: "UNKNOWN"}),
+    }
+    for missing, (request_facts, not_passing) in expected.items():
+        session = [request for request in _read_session() if request.origin is not missing]
+        audit = _audit(*session)
+        assert _counts(audit, missing) == (0, 0, 0)
+        facts = _healthy(partial(_assemble, audit=audit))
+        assert _request_pair(facts) == request_facts
+        assert _not_passing(facts) == not_passing
+        assert evaluate_exit(facts).overall.value == "UNKNOWN"
+
+
+def check_an_observed_non_get_fails_beside_an_unobserved_origin() -> None:
+    """A recorded write stays a measured FAIL: an origin that recorded nothing cannot undo it."""
+    audit = _audit(
+        _req(PAPER, "POST", "/fapi/v1/leverage"),
+        _req(CALIBRATION, "GET", "/fapi/v1/time"),
+    )
+    assert _counts(audit, SHADOW) == (0, 0, 0)
+    facts = _healthy(partial(_assemble, audit=audit))
+    assert _request_pair(facts) == (1, None)
+    assert _not_passing(facts) == {_NON_GET: "FAIL", _SHADOW_CREATING: "UNKNOWN"}
+    assert evaluate_exit(facts).overall.value == "FAIL"
+
+
+def check_a_batch_order_write_fails_the_non_get_key() -> None:
+    """The real WRITE_TABLE has no batch order row, so the SHADOW order-creating fact cannot see
+    one (it is only as complete as its rows); the non-GET key counts every non-GET whatever the
+    rows, so the exit still FAILS on it."""
+    assert not any("batchorders" in row.path.lower() for row in WRITE_TABLE)
+    audit = _audit(*_read_session(), _req(SHADOW, "POST", "/fapi/v1/batchOrders"))
+    assert _counts(audit, SHADOW) == (len(READ_ENDPOINTS) + 1, 1, 0)
+    facts = _healthy(partial(_assemble, audit=audit))
+    assert _request_pair(facts) == (1, 0)
+    assert _not_passing(facts) == {_NON_GET: "FAIL"}
+    assert evaluate_exit(facts).overall.value == "FAIL"
 
 
 def check_none_sources_stay_unknown() -> None:
@@ -227,6 +294,10 @@ _CHECKS: Final = (
     check_method_case_is_exact,
     check_calibration_counts_toward_paper_non_get,
     check_every_origin_counts_toward_paper_non_get,
+    check_an_empty_session_is_unknown,
+    check_an_unobserved_origin_makes_its_request_keys_unknown,
+    check_an_observed_non_get_fails_beside_an_unobserved_origin,
+    check_a_batch_order_write_fails_the_non_get_key,
     check_none_sources_stay_unknown,
     check_label_census,
     check_void_soak,
@@ -310,7 +381,9 @@ def test_audit_does_not_depend_on_any_order() -> None:
     assert _counts(first, SHADOW) == (3, 2, 1)
 
 
-def test_an_empty_session_is_a_count_of_zero() -> None:
+def test_an_empty_session_audits_as_zero_counts() -> None:
+    """The audit counts what it was given; the assembly judges these zeros unobserved
+    (check_an_empty_session_is_unknown)."""
     audit = facts_module.audit_requests([], WRITE_TABLE)
     for origin in RequestOrigin:
         assert _counts(audit, origin) == (0, 0, 0)
@@ -675,6 +748,62 @@ _MUTANTS: Final = [
         id="unmeasured-requests-as-zero",
     ),
     pytest.param(
+        "_non_get_fact",
+        "return None",
+        "return 0",
+        check_an_empty_session_is_unknown,
+        id="empty-session-non-get-as-zero",
+    ),
+    pytest.param(
+        "_non_get_fact",
+        "return None",
+        "return 0",
+        check_an_unobserved_origin_makes_its_request_keys_unknown,
+        id="unobserved-origin-non-get-as-zero",
+    ),
+    pytest.param(
+        "_non_get_fact",
+        "all(counts.requests > 0",
+        "any(counts.requests > 0",
+        check_an_unobserved_origin_makes_its_request_keys_unknown,
+        id="one-observed-origin-is-enough",
+    ),
+    pytest.param(
+        "_non_get_fact",
+        "counts.requests > 0 for",
+        "counts.requests >= 0 for",
+        check_an_unobserved_origin_makes_its_request_keys_unknown,
+        id="empty-origin-counted-as-observed",
+    ),
+    pytest.param(
+        "_non_get_fact",
+        "if total > 0:",
+        "if False:",
+        check_an_observed_non_get_fails_beside_an_unobserved_origin,
+        id="observed-non-get-hidden-as-unknown",
+    ),
+    pytest.param(
+        "_shadow_creating_fact",
+        "if shadow.requests == 0:",
+        "if False:",
+        check_an_empty_session_is_unknown,
+        id="empty-session-shadow-as-zero",
+    ),
+    pytest.param(
+        "_shadow_creating_fact",
+        "if shadow.requests == 0:",
+        "if False:",
+        check_an_unobserved_origin_makes_its_request_keys_unknown,
+        id="unobserved-shadow-as-zero",
+    ),
+    pytest.param(
+        "audit_requests",
+        "if _is_non_get(request.method):",
+        "if _creating(request, bases):",
+        check_a_batch_order_write_fails_the_non_get_key,
+        id="non-get-judged-by-the-row-set",
+    ),
+    pytest.param(
         "assemble_exit_facts",
         "None if twin_pairs is None",
         "0 if twin_pairs is None",
@@ -733,7 +862,15 @@ def test_mutant_is_caught(
 
 
 def test_a_fully_case_insensitive_get_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Both halves of a folded GET at once: the token accepted in any case AND compared folded."""
+    """A folded GET: the token accepted in any case, plus a folded ``_is_non_get`` comparison.
+
+    Only the first install is observable. The second (``_is_non_get`` folding the method) is
+    equivalent under the method grammar: ``audit_requests`` revalidates every record, so a lower
+    case method never reaches ``_is_non_get``. This test bites through the ``_method`` mutant
+    (also covered by ``method-case-insensitive``); the guard that makes the fold equivalent is
+    pinned by ``test_foreign_and_forged_requests_are_refused`` (a forged lower case method is
+    refused before it is counted).
+    """
     check_method_case_is_exact()
     install(
         monkeypatch,

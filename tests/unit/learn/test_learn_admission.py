@@ -1253,7 +1253,7 @@ def test_admission_reads_the_threshold_the_e_lond_advance_reads(
 
 VARIANT_ROWS: Final = [
     pytest.param(
-        lambda: candidate(),
+        candidate,
         verdict(study(), variant_ref=OTHER_VARIANT),
         (),
         id="study_of_another_variant",

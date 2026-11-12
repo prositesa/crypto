@@ -281,6 +281,14 @@ class PaperRiskEvent(BaseModel):
             ):
                 _native_primary_observed_origin(self, origin)
                 return self
+            if (
+                isinstance(origin, dict)
+                and origin.get("format") == "trader.native-paper-protection-origin.v1"
+            ):
+                from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
+
+                validate_protection_event(self)
+                return self
             expected = {
                 "format",
                 "approval_json",
@@ -716,6 +724,18 @@ def _setting_dispatch_outcome(
         return False
     origin = loads_strict(_canonical_text(value.plan_origin_json))
     if (
+        isinstance(origin, dict)
+        and origin.get("format") == "trader.native-paper-protection-origin.v1"
+        and origin.get("phase") == "PROTECTION_OUTCOME"
+    ):
+        from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
+
+        validate_protection_event(value)
+        if old_dispatch is None or states.get(record.key) != "SENT":
+            raise AuditIntegrityError("PAPER_PROTECTION_OUTCOME_FROM_STATE_REFUSED")
+        states[record.key] = "OUTCOME"
+        return True
+    if (
         not isinstance(origin, dict)
         or origin.get("format") != "trader.native-setting-origin.v1"
         or origin.get("phase") != "SETTING_OUTCOME"
@@ -786,6 +806,19 @@ def _native_system_journal_value(
     origin_json: str | None,
 ) -> PaperRiskEvent:
     """Original no-order SYSTEM journal DATA; never an actor or FULL witness."""
+    if type(origin_json) is str:
+        protection_origin = loads_strict(origin_json.encode("ascii"))
+        if (
+            type(protection_origin) is dict
+            and protection_origin.get("format") == "trader.native-paper-protection-origin.v1"
+        ):
+            from trader.store.repos.paper_protection import protection_journal_value  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
+
+            value = protection_journal_value(
+                current, cut, record, evidence, origin_json=origin_json
+            )
+            _next_machine(value, current.machine)
+            return value
     if (
         type(current) is not PaperRiskPublication
         or type(origin_json) is not str

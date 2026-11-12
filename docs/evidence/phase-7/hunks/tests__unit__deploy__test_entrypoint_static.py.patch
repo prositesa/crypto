@@ -1,0 +1,47 @@
+diff --git a/tests/unit/deploy/test_entrypoint_static.py b/tests/unit/deploy/test_entrypoint_static.py
+index 33b6841eece9ba544f766c8030d8ce5c4f0a71f9..dbb13acbf80b13f5f4049984572a9fe82779afca 100644
+--- a/tests/unit/deploy/test_entrypoint_static.py
++++ b/tests/unit/deploy/test_entrypoint_static.py
+@@ -110,6 +110,7 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
+         "bootstrap.example.toml",
+         "brain_spawn_helper.py",
+         "brain_root_policy.py",
++        "brain_cli_install.py",
+         "brain_account_homes.py",
+         "brain_clock_probe.py",
+         "brain_release.py",
+@@ -176,6 +177,34 @@ def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_gl
+     assert wildcard_sources == ["safe-box-wheels/*.whl"]
+ 
+ 
++def test_cli_installer_copy_sits_beside_its_by_path_siblings_without_group_or_other_write() -> None:
++    """B10 census: one exact 0644 COPY row for the root CLI bundle installer.
++
++    brain_cli_install.py loads brain_spawn_helper.py and brain_root_policy.py through
++    Path(__file__).with_name and refuses a sibling or ancestor that is not root-owned or is
++    group/other writable. Source contract only: COPY's default owner is 0:0; no image build,
++    installed mode or native load is measured here. Mutants: another --chmod, an added
++    --chown, another target directory or a merged multi-source row turns the exact installer
++    row RED; a sibling copied elsewhere or with a group/other write bit turns its row RED.
++    """
++    copies = [
++        shlex.split(line) for line in source("Dockerfile").splitlines() if line.startswith("COPY ")
++    ]
++    library = "/usr/local/lib/trader-vps/"
++    installer = [parts for parts in copies if "brain_cli_install.py" in parts]
++    assert installer == [["COPY", "--chmod=0644", "brain_cli_install.py", library]]
++    for sibling in ("brain_spawn_helper.py", "brain_root_policy.py"):
++        rows = [parts for parts in copies if sibling in parts]
++        assert len(rows) == 1
++        assert rows[0][-1] == library
++        modes = [
++            int(word.removeprefix("--chmod="), 8) for word in rows[0] if word.startswith("--chmod=")
++        ]
++        assert len(modes) == 1
++        assert modes[0] & 0o022 == 0
++        assert all(word == "--chown=0:0" for word in rows[0] if word.startswith("--chown="))
++
++
+ def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> None:
+     text = source("sshd_config")
+     assert "AllowUsers trader deploy\n" in text

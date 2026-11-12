@@ -13,7 +13,11 @@ The scenarios: every level and what it allows; each downgrade cause (QUOTA, SIGN
 DISABLED, NOT_INSTALLED) applied at once; the user's ``brain.provider.disable`` (a BRAIN_ADMIN
 record and no book row) applied at once, a provider never enabled left out and a re-enable that
 waits for its own canary and hold; the required routable set; a rise refused before the hold and
-without the canary of its span; the local model alone with a Qwen and with a Llama model id; two
+without the canary of its span; a canary bound to the activation in effect (the C13 switch to an
+account canaried at generation 0 in its own context, a switch C13 defers, an account switched
+away and back: each needs a canary of the new activation); a provider-wide reopen that needs its
+own canary; a canary whose verdict is journaled on the next UTC day, after the journal's
+CHECKPOINT and DAY_ANCHOR; the local model alone with a Qwen and with a Llama model id; two
 accounts of one provider as one family; the API-key adapters ignored; the order of the rows; every
 ProviderId and ProviderFamily (Claude, Codex, Gemini/agy, Grok, Copilot, Kimi, Mistral/vibe and
 the local model); and the discussion engine (``debate.step``) ending NO_DECISION AI_UNAVAILABLE
@@ -73,11 +77,13 @@ from trader_domain.brain_pack import PackSession
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
+    AiDispatchRecord,
     BrainAdminRecord,
     CheckStatus,
     DisabledReason,
     ProviderBookState,
     ProviderStateRecord,
+    RecordKind,
     SwitchReason,
 )
 from trader_domain.brain_status import BOOK_DISPLAY, ProviderDisplay

@@ -4,8 +4,8 @@
 ``BrainJournal`` and turns it into one ``ProviderReadiness`` row per ``ProviderId`` for the pure
 kernel ``trader_domain.brain_availability``, which gives the ``AalView``. It consumes the existing
 projections and copies none of them: ``ProviderBook`` (providers_state) for each key's native state
-history, ``AccountBook`` (accounts) for the account in effect, and the PROBE ``AiCallRecord`` whose
-verdict opened a READY span.
+history, ``AccountBook`` (accounts) for the account in effect, and the PROBE ``AiCallRecord`` with
+its ``AiDispatchRecord`` for the canary that opened a READY span.
 
 A provider's row at ``now``:
 
@@ -22,9 +22,21 @@ A provider's row at ``now``:
 * its canary is the receive time of the PROBE call journaled IMMEDIATELY before the first record
   of that READY run, for the same provider and account, with an OK outcome. When a canary passes
   the runtime journals exactly that pair (the PROBE call, then the transition to OK) and nothing
-  between them (``BrainRuntime.receive`` and ``_probe``). A PROBE answer anywhere else proves
-  nothing by itself (the echo verdict is the transition), so no other record counts. A READY run
-  that began before the ENABLE in effect has no canary: its answer predates the enable.
+  between them (``BrainRuntime.receive`` and ``_probe``); only the journal's own CHECKPOINT and
+  DAY_ANCHOR can fall between, when the transition is the first record of a new UTC day
+  (``BrainJournal.append`` and ``_day_for``), and they are skipped. A PROBE answer anywhere else
+  proves nothing by itself (the echo verdict is the transition), so no other record counts.
+* that canary counts only in the context of the activation in effect: its ``AiDispatchRecord``
+  (joined by ``request_id``) carries ``context_generation`` above 0 and a ``context_ref`` of
+  ``"core:"`` and the first 59 characters of the ``record_hash`` of the ``Activation`` in effect
+  (``BrainRuntime._prepare`` builds it so). The runtime holds the same rule: ``_probe`` admits
+  DECISION calls only for a canary dispatched at a generation above 0, and ``_probe_context``
+  canaries an added account in its own context (its brain.account.add, generation 0) before a C13
+  switch to it. Such a canary turns the account OK but admits no DECISION call, so it raises
+  nothing here: after the switch the account needs a canary of the new activation.
+* a READY run whose first record comes before an event that opens the span has no canary: the
+  ACCOUNT_ACTIVATE record of the activation in effect, the first record of the provider-wide READY
+  run and the user's ENABLE in effect. Its answer predates them.
 
 THE USER'S SWITCH. ``brain.provider.disable`` writes no provider-book row: BrainAdmin journals a
 BRAIN_ADMIN record and then sets ``provider.<id>.enabled`` (brain_admin ``_changes`` and
@@ -36,13 +48,14 @@ BrainAdmin journals the record BEFORE the setting takes effect, and the budget's
 the same ENABLE record). A DISABLE takes the provider away at once; a re-enable starts a new
 READY span that needs a canary after it and the full hold. A DISABLE that names no provider (no
 writer makes one) takes every provider away. A provider enabled only by an installer's base
-setting, with no journaled ENABLE, reads not READY: fail closed.
+setting, with no journaled ENABLE, reads not READY: fail closed (hand-over item 6).
 
-One journal prefix: the journal is replayed before and after the two projections are built and
-must not have moved (it is append-only, so an equal length and tip mean every replay in between
-saw that prefix), and each key's state records in that prefix must be exactly the native history
-``ProviderBook`` returned. Read only: no append, no timer, no setting (the policy is injected); the
-injected clock is read once per call.
+One journal prefix: the journal is replayed before and after the provider book is built and must
+not have moved (it is append-only, so an equal length and tip mean every replay in between saw
+that prefix); the account book is built from that same held prefix, with no second replay; and
+each key's state records in that prefix must be exactly the native history ``ProviderBook``
+returned, read once per key and call. Read only: no append, no timer, no setting (the policy is
+injected); the injected clock is read once per call.
 
 HAND-OVER TO ROOT'S OPERATING READER (not wired here). ``OperatingFacts`` (risk_inputs) holds
 ``ai_available: StrictBool | None`` and ``as_of_utc_ns``. The risk engine refuses an entry unless
@@ -55,14 +68,29 @@ field. The reader is expected to:
 2. set ``ai_available = None`` (not known, read as failing) on any ``AvailabilityRefusedError``;
 3. keep the returned view as the ``previous`` of its next call (one reader, calls in order) and
    call again often enough that ``as_of_utc_ns`` stays within ``operating_max_age_ns``;
-4. pass ``routable``, REQUIRED (no default; None is ``AAL_ROUTABLE_REFUSED``): the providers
-   the runtime can route now, e.g. the providers of ``BrainRuntime.forecast_routes``. The journal
-   alone over-states: a closed or broken runtime routes nothing (``forecast_routes`` is then
-   empty), and after a restart the book still says OK while the runtime holds no canary yet.
-   ``forecast_routes`` also leaves out a provider whose forecast cadence has not elapsed; a set
-   taken from it shows a paced brain as not READY (a downgrade at once, fail closed) that counts
-   again at the next view without a new hold, since its journal span is unchanged. The user's
-   DISABLE needs no ``routable``: the owner reads it from the journal itself (above).
+4. pass ``routable``, REQUIRED (no default; None is ``AAL_ROUTABLE_REFUSED``): the providers the
+   runtime could route a call to now. The journal alone over-states: a closed or broken runtime
+   routes nothing, and after a restart the book still says OK while the runtime holds no canary
+   yet. ``routable`` must never depend on cadence or budget pacing. A provider is in it exactly
+   when it is enabled, its runner has a live session, its status exchange completed with
+   ``installed``, ``version_ok`` and ``signed_in`` for the account in effect, its configured model
+   is accepted (``model_accepted``), the runtime holds a canary of it in the current activation's
+   context, and installation does not hold it. ``BrainRuntime.forecast_routes`` is NOT that set:
+   it also drops every provider whose forecast cadence has not elapsed since its last DECISION
+   dispatch, so right after each cycle it is empty, the view is AI_NONE and every AI entry is
+   refused (``RiskCode.AI_UNAVAILABLE`` in risk_evaluate ``system``, ``no_brain`` in settlement).
+   OPEN DEPENDENCY: the per-provider ``BrainRuntime`` predicate that gives this set does not exist
+   yet; it belongs in runtime.py, outside the frozen ``CoreInvocationProducer``, and is not
+   written here. The user's DISABLE needs no ``routable``: the owner reads it from the journal
+   itself (above);
+5. expect a drop after every settings write: any BrainAdmin settings write calls
+   ``BrainRuntime.configure``, which clears every canary, and each new canary journals CHECKING
+   first. That ends the READY run and restarts the span, so the AAL can drop, even to AI_NONE,
+   until the new canary has passed and ``ai.aal.recover_hold_s`` has elapsed after it;
+6. know that a provider without a journaled ENABLE stays not READY, and that
+   ``brain.provider.enable`` cannot repair it while ``provider.<id>.enabled`` is already true:
+   BrainAdmin ``_write_request`` writes no record when the settings digest is unchanged. That is a
+   BrainAdmin follow-up for the Phase 7 lane, not this module.
 
 Owner document: .cache/brain-design/PLAN.md task B7 (provider book, account book, journal);
     GLOSSARY.md D-13, O-01..O-05 and 2.4; AI_PROVIDERS.md 5 and 12; AI_AGENT.md 13
@@ -73,7 +101,7 @@ Filled in: Phase 9 (brain lane, HO9-05), the owner; the OperatingFacts wiring is
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, NamedTuple
 
 from trader_domain.brain_availability import (
     DEFAULT_AAL_POLICY,
@@ -89,16 +117,18 @@ from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
+    AiDispatchRecord,
     BrainAdminRecord,
     ChainError,
     JournalEntry,
     ProviderStateRecord,
+    RecordKind,
     read_entry,
 )
 from trader_domain.brain_wire import CallOutcome, CallPurpose
 
 if TYPE_CHECKING:
-    from trader.agent.brain.accounts import AccountBook
+    from trader.agent.brain.accounts import AccountBook, Activation
     from trader.agent.brain.journal import BrainJournal
     from trader.agent.brain.providers_state import ProviderBook
     from trader_domain.clock import Clock
@@ -108,6 +138,16 @@ type _History = tuple[ProviderStateRecord, ...]
 
 _SWITCHES: Final = frozenset({AdminVerb.PROVIDER_ENABLE, AdminVerb.PROVIDER_DISABLE})
 """The verbs that set ``provider.<id>.enabled``; a version2 BRAIN_ADMIN only adds an account."""
+
+_JOURNAL_OWNED: Final = frozenset({RecordKind.CHECKPOINT, RecordKind.DAY_ANCHOR})
+"""The journal's own records: ``BrainJournal.append`` writes them first when a UTC day begins."""
+
+
+class _Canary(NamedTuple):
+    """A passed canary journaled just before a READY run, and the dispatch it answered."""
+
+    received_utc_ns: int
+    dispatch: AiDispatchRecord
 
 
 def _routable(value: object) -> frozenset[ProviderId]:
@@ -130,10 +170,25 @@ def _span_start(history: _History) -> int | None:
     return None if start == len(history) else start
 
 
+def _context_ref(activation: Activation) -> str:
+    """The dispatch context of a call in ``activation``, as ``BrainRuntime._prepare`` writes it:
+    ``"core:"`` and the first 59 characters of the activation's record hash."""
+    return "core:" + activation.record_hash[:59]
+
+
 class _Reading:
     """One consistent journal prefix and the two projections built from it, at ``now``."""
 
-    __slots__ = ("_accounts", "_book", "_enabled", "_entries", "_now", "_positions")
+    __slots__ = (
+        "_accounts",
+        "_admin",
+        "_book",
+        "_dispatches",
+        "_enabled",
+        "_entries",
+        "_now",
+        "_positions",
+    )
 
     def __init__(
         self,
@@ -144,18 +199,25 @@ class _Reading:
     ) -> None:
         self._entries, self._book, self._accounts, self._now = entries, book, accounts, now
         positions: dict[_Key, list[int]] = {}
+        admin: dict[str, int] = {}
+        dispatches: dict[str, AiDispatchRecord] = {}
         switches: dict[ProviderId, tuple[int, int] | None] = {}
         for index, entry in enumerate(entries):
             record = entry.record
             if type(record) is ProviderStateRecord:
                 positions.setdefault((record.provider_id, record.account_id), []).append(index)
-            elif type(record) is BrainAdminRecord and record.verb in _SWITCHES:
+            elif type(record) is AiDispatchRecord:
+                # A request is dispatched once (the budget refuses a repeated request id).
+                dispatches.setdefault(record.request_id, record)
+            elif record.kind is RecordKind.BRAIN_ADMIN:
+                admin[entry.record_hash] = index
+            if type(record) is BrainAdminRecord and record.verb in _SWITCHES:
                 # The latest switch per provider: an ENABLE's position and time, a DISABLE None.
                 on = (index, record.at_utc_ns) if record.verb is AdminVerb.PROVIDER_ENABLE else None
                 named = tuple(ProviderId) if record.provider_id is None else (record.provider_id,)
                 for provider in named:
                     switches[provider] = on
-        self._positions = positions
+        self._positions, self._admin, self._dispatches = positions, admin, dispatches
         self._enabled = {key: value for key, value in switches.items() if value is not None}
 
     def row(self, provider: ProviderId, routable: frozenset[ProviderId]) -> ProviderReadiness:
@@ -185,23 +247,37 @@ class _Reading:
             return None
         history = self._book.history(provider, account)
         start = _span_start(history)
-        provider_since = self._provider_wide_since(provider)
-        if start is None or provider_since is None:
+        if start is None:
             return None
+        wide = self._provider_wide(provider)
+        if wide is None:
+            return None
+        provider_since, wide_position = wide
         opening = history[start]
         ready_since = max(opening.at_utc_ns, effective, provider_since, enabled_utc_ns)
         position = self._position((provider, account), history, start)
-        # A READY run that began before the ENABLE in effect has no canary of it.
-        canary = None if position < enable_position else self._canary(position, provider, account)
-        return ready_since, canary
+        canary = self._canary(position, provider, account)
+        # The canary of this span (the module docstring): the READY run began after every event
+        # that opens the span, and the canary was dispatched in the activation in effect.
+        if canary is None or (
+            position < max(wide_position, enable_position)
+            or position < self._switched(activation)
+            or canary.dispatch.context_ref != _context_ref(activation)
+            or canary.dispatch.context_generation <= 0
+        ):
+            return ready_since, None
+        return ready_since, canary.received_utc_ns
 
-    def _provider_wide_since(self, provider: ProviderId) -> int | None:
-        """0 without a provider-wide row; the start of its READY run; None when it is not READY."""
+    def _provider_wide(self, provider: ProviderId) -> tuple[int, int] | None:
+        """The start of the provider-wide READY run and its journal position; (0, -1) without a
+        provider-wide row; None when its last state is not READY."""
         wide = self._book.history(provider, None)
         if not wide:
-            return 0
+            return 0, -1
         start = _span_start(wide)
-        return None if start is None else wide[start].at_utc_ns
+        if start is None:
+            return None
+        return wide[start].at_utc_ns, self._position((provider, None), wide, start)
 
     def _position(self, key: _Key, history: _History, index: int) -> int:
         """The journal position of ``history[index]``; the prefix must hold exactly ``history``."""
@@ -210,11 +286,25 @@ class _Reading:
             raise AvailabilityRefusedError("AAL_JOURNAL_MOVED")
         return positions[index]
 
-    def _canary(self, position: int, provider: ProviderId, account: str) -> int | None:
-        """The receive time of the passed canary journaled just before ``position``, else None."""
-        if position == 0:
+    def _switched(self, activation: Activation) -> int:
+        """The journal position of the ACCOUNT_ACTIVATE record of ``activation``."""
+        position = self._admin.get(activation.record_hash)
+        if position is None:
+            raise AvailabilityRefusedError("AAL_JOURNAL_MOVED")
+        return position
+
+    def _canary(self, position: int, provider: ProviderId, account: str) -> _Canary | None:
+        """The passed canary journaled just before ``position`` and its dispatch, else None.
+
+        The journal's own CHECKPOINT and DAY_ANCHOR records are skipped: ``BrainJournal.append``
+        writes them before the transition when the verdict falls on a new UTC day.
+        """
+        before = position - 1
+        while before >= 0 and self._entries[before].record.kind in _JOURNAL_OWNED:
+            before -= 1
+        if before < 0:
             return None
-        record = read_entry(self._entries[position - 1].line()).record
+        record = read_entry(self._entries[before].line()).record
         if (
             type(record) is AiCallRecord
             and record.purpose is CallPurpose.PROBE
@@ -222,7 +312,8 @@ class _Reading:
             and record.result.provider_id is provider
             and record.result.account_id == account
         ):
-            return record.result.received_utc_ns
+            dispatch = self._dispatches.get(record.request_id)
+            return None if dispatch is None else _Canary(record.result.received_utc_ns, dispatch)
         return None
 
 
@@ -283,7 +374,7 @@ class AvailabilityBook:
         try:
             before = _Journal.replay(self._journal)
             book = _Book(self._journal)
-            accounts = _Accounts.of(self._journal)
+            accounts = _Accounts(before)
             after = _Journal.replay(self._journal)
         except (JournalBrokenError, ChainError):
             raise AvailabilityRefusedError("AAL_JOURNAL_BROKEN") from None

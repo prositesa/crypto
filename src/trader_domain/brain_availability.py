@@ -39,13 +39,21 @@ level only through (a). With no previous view nothing is carried: the first view
 providers only (fail closed). The previous VIEW, not only its level, is taken: its families and
 its time are what (b) needs to see an outage that began and ended between two views.
 
-THE CANARY OF A SPAN. Core's runtime enters OK only through a passed canary: it journals CHECKING
-before it sends every canary, then on the answer the PROBE call record and, at once, the CHECKING
-to OK transition (``BrainRuntime._one``, ``receive``, ``_probe``). A canary answer is therefore
-never received inside a READY span of the book: the canary of a span is the one whose verdict
-opened it, received just BEFORE the span's first record. ``canary_ok_utc_ns`` is that canary's
-receive time; the owner binds it to the span by journal order. A READY span without such a
-canary (written by anything else) can keep a family that (b) carries, but never raises the level.
+THE CANARY OF A SPAN. Core's runtime enters OK only through a passed canary: it journals the
+PROBE dispatch and CHECKING before it sends every canary, then on the answer the PROBE call record
+and, at once, the CHECKING to OK transition (``BrainRuntime._one``, ``receive``, ``_probe``). A
+canary answer is therefore never received inside a READY span of the book: the canary of a span is
+the one whose verdict opened it, journaled just BEFORE the span's first record (only the journal's
+own CHECKPOINT and DAY_ANCHOR can lie between, at a UTC day change). It counts only when it was
+dispatched in the context of the account activation in effect, at a generation above 0: the
+runtime admits DECISION calls only for such a canary (``_probe``), while an added account's
+canary before a switch to it runs at generation 0 in the account's own context
+(``_probe_context``) and admits none. A span that began before an event that opens it (the
+activation in effect, the provider-wide READY run, the user's ENABLE in effect) has no canary.
+``canary_ok_utc_ns`` is that canary's receive time; the owner binds it to the span by journal
+order and by the dispatch context. A READY span without such a canary (written by anything else,
+or opened before the switch to the account in effect) can keep a family that (b) carries, but
+never raises the level.
 
 REFUSALS. Every malformed or inconsistent input is a typed refusal (``AvailabilityRefusedError``
 with its ``code``), never a level: a row set that is not one row for every ``ProviderId`` (so no
@@ -180,8 +188,9 @@ class ProviderReadiness:
     """One provider now: READY or not, since when, and the canary that opened its READY span.
 
     ``ready_since_utc_ns`` is the start of the current continuous READY span (None when not
-    READY); ``canary_ok_utc_ns`` is when the successful canary whose verdict opened that span was
-    received (None: the span has no such canary; always None when not READY).
+    READY); ``canary_ok_utc_ns`` is when the successful canary whose verdict opened that span, in
+    the context of the account activation in effect, was received (None: the span has no such
+    canary; always None when not READY).
 
     Raises:
         AvailabilityRefusedError: a field is not of its type, or a provider that is not READY

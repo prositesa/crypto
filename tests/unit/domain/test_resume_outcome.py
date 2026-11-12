@@ -273,13 +273,18 @@ def _names(rows: tuple[ResumeBlock, ...] | tuple[HumanResumeKind, ...]) -> str:
 
 
 def _check_case(ns: Namespace, hold: str, allowed: bool, outage: str) -> str | None:
-    state, events, (blocks, stops) = _TABLE[hold, allowed]
-    outage_id, done = _OUTAGES[outage]
-    expected = done + events
     try:
         actual = _compose(ns, _outage(ns, outage), _ALLOWED if allowed else _BLOCKED, _HOLDS[hold])
     except (ValueError, TypeError) as error:
         return f"refused: {error}"
+    return _outcome_fault(actual, hold, allowed, outage)
+
+
+def _outcome_fault(actual: Any, hold: str, allowed: bool, outage: str) -> str | None:
+    """The first field of one composed outcome that differs from its truth-table row."""
+    state, events, (blocks, stops) = _TABLE[hold, allowed]
+    outage_id, done = _OUTAGES[outage]
+    expected = done + events
     if actual.state.value != state:
         return str(actual.state.value)
     if _signature(actual) != expected:
@@ -350,8 +355,10 @@ _NO_BLOCKS: Final = ("blocks=_blocks(checked),", "blocks=(),")
 _NO_HUMAN_STOPS: Final = ("human_stops=checked.human_trips,", "human_stops=(),")
 _UNRECOVERED_LOSES_ID: Final = (
     "outage_id=None if record is None else outage_identity(record),",
-    "outage_id=None if record is None or record.recovered_ms is None"
-    " else outage_identity(record),",
+    (
+        "outage_id=None if record is None or record.recovered_ms is None"
+        " else outage_identity(record),"
+    ),
 )
 
 

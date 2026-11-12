@@ -579,8 +579,37 @@ class PositionManager:
                 ),
             )
             for pending in commands:
-                record = await self._submit(record, pending.command.intent.intent_id)
+                record = await self._send_decided(record, pending.command.intent.intent_id)
             return deepcopy(record)
+
+    async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+        """Submit one request ``handle`` just journalled, in its decision's order (PM-8: the CLOSE
+        first, then the cancel of a working entry, then the fallback stop).
+
+        A CANCEL_ENTRY whose state version an earlier step of the same decision moved (a CLOSE's
+        fill bumps it, ``_observed_state``) is never sent stale: P5 refuses a stale ``state_ver``
+        (OP16), and the closed trade is never evaluated again, so the entry order would stay
+        working with nothing managing it. This call journalled it and never submitted it, so it
+        is NOT_SENT: it ends, and its equivalent at the current version is journalled PREPARED in
+        the same commit and submitted (the REPREPARE rule of ``recover``: ``_requeued``). Only
+        this cancel is re-prepared here; every other request is submitted as decided.
+        """
+        pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
+        command = pending.command
+        if (
+            command.step.action is not ManageAction.CANCEL_ENTRY
+            or command.state_ver == record.state.state_ver
+        ):
+            return await self._submit(record, intent_id)
+        never_sent = ExecutionProgress(
+            intent_id=intent_id,
+            sequence=pending.progress_sequence + 1,
+            state=DispatchState.NOT_SENT,
+        )
+        record, again = self._requeued(record, [(pending, never_sent)])
+        for again_id in again:
+            record = await self._submit(record, again_id)
+        return record
 
     def _prepare(
         self,
@@ -778,11 +807,14 @@ class PositionManager:
         decided exit is never silently dropped) and the cancel of a working entry (PM-8: it goes
         out with its CLOSE; a version moved by the CLOSE's own fill or a closed record never ends
         it). Such a request waits until every pending request was read and resent (protection
-        first on recovery); then, one deciding evaluation at a time, it ends NOT_SENT and its
-        equivalent at the current state version (``rebased_exit`` for an exit, the same cancel
-        for a cancel) is journalled PREPARED in the same commit, under the new intent id of its
-        leg, and only then submitted, the cancel before the exit (``_requeued``). The old id was
-        proven never sent and is never sent again, so no venue write repeats.
+        first on recovery); then, one deciding evaluation at a time and the exit first
+        (``_exit_first``), it ends NOT_SENT and its equivalent at the current state version
+        (``rebased_exit`` for an exit, the same cancel for a cancel) is journalled PREPARED in the
+        same commit, under the new intent id of its leg, and only then submitted (``_requeued``).
+        The cancel of the same decision stays pending as it was until the exit was submitted, and
+        is then re-prepared at the version the exit's fill left, so a cancel submit that keeps
+        failing never holds the exit back (PP-8) and the cancel never goes out stale (OP16). The
+        old id was proven never sent and is never sent again, so no venue write repeats.
         """
         async with self._lock(trade_ref):
             record = self._load(trade_ref)
@@ -811,11 +843,29 @@ class PositionManager:
                 else:
                     record = self._apply(record, progress, expected_intent_id=intent_id)
             for group in _by_decision(stale):
-                record, again = self._requeued(record, group)
-                for intent_id in again:
-                    if record.availability is ExecutionAvailability.ACTIVE:
-                        record = await self._submit(record, intent_id)
+                for part in self._exit_first(group):
+                    record, again = self._requeued(record, part)
+                    for intent_id in again:
+                        if record.availability is ExecutionAvailability.ACTIVE:
+                            record = await self._submit(record, intent_id)
             return deepcopy(record)
+
+    @staticmethod
+    def _exit_first(group: Sequence[_Unsent]) -> list[list[_Unsent]]:
+        """The journal steps of one deciding evaluation's stale requests, in PM-8 send order: its
+        decided exit first, then the cancel of a working entry decided with it.
+
+        Each step is one ``_requeued`` commit followed by its submit, so the cancel is ended and
+        re-prepared only after the exit was submitted, at the state version the exit's fill left
+        (a CLOSE that flattens the position bumps it, ``_observed_state``). A cancel whose submit
+        keeps raising (a 429, a lost 503) therefore never holds the exit back (PP-8: reduce and
+        close are never blocked), and a cancel journalled before the exit's fill is never sent
+        with the version that fill made stale (OP16).
+        """
+        cancel = ManageAction.CANCEL_ENTRY
+        exits = [item for item in group if item[0].command.step.action is not cancel]
+        cancels = [item for item in group if item[0].command.step.action is cancel]
+        return [part for part in (exits, cancels) if part]
 
     @staticmethod
     def _unsent_fate(record: ManagementRecord, old: PendingAction) -> _UnsentFate:
@@ -843,14 +893,15 @@ class PositionManager:
     def _requeued(
         self, record: ManagementRecord, group: Sequence[_Unsent]
     ) -> tuple[ManagementRecord, tuple[str, ...]]:
-        """End the stale NOT_SENT requests one evaluation decided and journal their re-prepared
+        """End the stale NOT_SENT requests of one journal step and journal their re-prepared
         equivalents in ONE commit.
 
-        Returns the journalled record and the new intent ids in their send order: the cancel of
-        a working entry before the exit, because a CLOSE that flattens the position bumps the
-        state version (``_observed_state``), so a cancel sent after it would be stale. Nothing
-        is re-prepared for a request whose observation is old (it stays pending as it was), for
-        an exit of a closed position (it ends as before) or for a request a pending one already
+        ``group`` is one part of ``_exit_first`` in ``recover`` (the exit, or the cancel of a
+        working entry after the exit was submitted) or the one stale cancel of ``_send_decided``.
+        Returns the journalled record and the new intent ids, the exit before the cancel
+        (``_successors``), each at the state version in force at this commit. Nothing is
+        re-prepared for a request whose observation is old (it stays pending as it was), for an
+        exit of a closed position (it ends as before) or for a request a pending one already
         covers (the rule of ``_prepare``: one request of each action, and a CLOSE covers every
         reduction).
         """
@@ -904,7 +955,9 @@ class PositionManager:
     def _successors(
         retired: ManagementRecord, ended: Sequence[PendingAction]
     ) -> list[tuple[PendingAction, ManageStep]]:
-        """The step each ended request is re-prepared as, cancels first (``_requeued``)."""
+        """The step each ended request is re-prepared as, the exit before the cancel (PM-8,
+        ``_exit_first``). A REDUCE is re-based with the trade's filters (``rebased_exit``: no
+        dust below the minimum quantity, PP-4)."""
         actions = {p.command.step.action for p in retired.pending}
         cancels: list[tuple[PendingAction, ManageStep]] = []
         exits: list[tuple[PendingAction, ManageStep]] = []
@@ -916,11 +969,11 @@ class PositionManager:
                 continue
             if retired.closed:
                 continue
-            step = rebased_exit(old.command.step, retired.state)
+            step = rebased_exit(old.command.step, retired.state, retired.trade.filters)
             if step.action not in actions and ManageAction.CLOSE not in actions:
                 exits.append((old, step))
                 actions.add(step.action)
-        return [*cancels, *exits]
+        return [*exits, *cancels]
 
     async def filled(
         self,

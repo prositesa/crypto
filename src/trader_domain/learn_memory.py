@@ -7,18 +7,26 @@ storage, table, brain call or configuration default. The caller supplies the exc
 (``at_ns``), the latest observation time (``last_observed_ns``), the independent events and the
 1,000 matched-baseline draws; nothing here draws a random number.
 
-Lesson text is DATA: at most 300 characters (brain_pack.MAX_LESSON_CHARS, read, never edited),
-printable ASCII, and no decision here ever reads it. A lesson never sets a gate statistic or a
-prior. A verdict or record is DATA; it publishes, persists and authenticates nothing.
+Lesson text is DATA typed ``brain_pack.LessonText`` (1 to 300 printable ASCII characters, the
+brain pack's own rule, reused rather than restated); this module never edits it and no decision
+here ever reads it. A lesson never sets a gate statistic or a prior. A verdict or record is DATA;
+it publishes, persists and authenticates nothing.
 
 Pattern pipeline stages (each stage refuses with its own closed verdict):
     V0  independent events: per symbol, consecutive events at least ``min_spacing_ns`` apart, and
-        at least ``min_events`` discovery events;
+        at least ``min_events`` discovery events; the confirmation check (V3) applies the same
+        spacing inside the confirmation data and across the registration boundary (each symbol's
+        first confirmation event at least ``min_spacing_ns`` after its last discovery event).
+        Cross-symbol clustering is the caller's duty: events arrive already thinned across
+        symbols (learning PLAN section 6: correlated trades in one cluster-hour count as about
+        one; M§43: LONG BTC + ETH + SOL is not three independent risks). No cross-symbol spacing
+        rule is set here; such a policy is an owner decision, not invented by this kernel;
     V1  empirical one-sided p-value against the 1,000 matched-baseline draws:
-        (1 + #{draw >= mean}) / 1001;
+        (1 + #{draw >= mean}) / 1001, with the EXACT rational mean (``_exact_mean``); only the
+        means stored in a PatternResult are quantized to 1e-12;
     V2  Benjamini-Hochberg step-up over the family at the caller-owned q (0.10 by the plan);
     V3  pre-registered confirmation on later data (every event after ``registered_ns``) with its
-        own 1,000 draws, at the caller-owned ``confirm_alpha``;
+        own 1,000 draws and its own exact mean, at the caller-owned ``confirm_alpha``;
     V4  at least 3 symbols, and both chronological halves of the discovery data above the
         discovery baseline mean;
     V5  regime split: per regime bucket with at least ``min_regime_events`` events; all positive is
@@ -33,9 +41,9 @@ from fractions import Fraction
 from types import MappingProxyType
 from typing import Annotated, Final, Literal, Self
 
-from pydantic import Field, StrictBool, StrictInt, StrictStr, model_validator
+from pydantic import Field, StrictBool, StrictInt, model_validator
 
-from trader_domain.brain_pack import MAX_LESSON_CHARS, RegimeBucket
+from trader_domain.brain_pack import LessonText, RegimeBucket
 from trader_domain.exchange_models import Symbol
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
 from trader_domain.learn_records import (
@@ -44,7 +52,15 @@ from trader_domain.learn_records import (
     LearningRecordDecimal,
     Share,
 )
-from trader_domain.learn_stats import LEARN_CTX, Z90, bounds, n_eff, native_decimal, quantize
+from trader_domain.learn_stats import (
+    LEARN_CTX,
+    OUTPUT_QUANTUM,
+    Z90,
+    bounds,
+    n_eff,
+    native_decimal,
+    quantize,
+)
 from trader_domain.learn_stats import wilson as wilson_bounds
 from trader_domain.risk_records import Sha256Hex
 
@@ -66,8 +82,19 @@ MAX_PATTERN_FAMILY: Final = 10_000
 """Engineering allocation bound for one Benjamini-Hochberg family, not a statistical rule."""
 MAX_CONDITIONS: Final = 16
 """Engineering bound for the references naming one pattern's conditions."""
-_PRINTABLE_LOW: Final = " "
-_PRINTABLE_HIGH: Final = "~"
+MAX_CENTRE_SKEW_QUANTA: Final = 2
+"""The largest skew ``(upper - mean) - (mean - lower)`` of a genuine ``window_estimate`` interval,
+in 1e-12 output quanta (learn_stats.OUTPUT_QUANTUM), derived from the producer's code:
+
+learn_stats.bounds rounds ``mean - w`` and ``mean + w`` from the UNQUANTIZED mean (each a sum at
+34 digits, then quantize) and window_estimate rounds the mean itself (one quantize). The three
+rounding errors are at most 0.55, 0.55 and 0.5 quanta (the 34-digit sum adds at most 0.05 quanta
+below 1e21; from 1e21 it already lands on the grid, and from 1e22 quantize refuses). Upper, lower
+and mean are all on the grid, so the skew is a whole number of quanta of size at most
+0.55 + 0.55 + 2 x 0.5 = 2.1, hence at most 2. Mean 0.2000000000005 with standard error 6.25E-10
+(w = 8.01E-10 exactly) reaches it: lower 0.199999999200, mean 0.200000000000, upper
+0.200000000802."""
+_QUANTUM: Final = Fraction(OUTPUT_QUANTUM)
 
 Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
 OpenShare = Annotated[LearningRawDecimal, Field(gt=0, lt=1)]
@@ -109,24 +136,17 @@ class IllegalLessonTransitionError(ValueError):
     """A move outside LEGAL_TRANSITIONS, from a terminal state, or against the 180-day rule."""
 
 
-def _lesson_text(value: str) -> str:
-    if any(not _PRINTABLE_LOW <= char <= _PRINTABLE_HIGH for char in value):
-        raise ValueError("lesson text is printable ASCII")
-    return value
-
-
 class Lesson(LabModel):
-    """One claim. ``text`` is DATA: no decision in this module reads it."""
+    """One claim. ``text`` is DATA (``brain_pack.LessonText``): no decision here reads it."""
 
     lesson_ref: Ref
-    text: Annotated[StrictStr, Field(min_length=1, max_length=MAX_LESSON_CHARS)]
+    text: LessonText
     state: LessonState
     created_ns: Nanoseconds
     last_observed_ns: Nanoseconds
 
     @model_validator(mode="after")
     def _coherent(self) -> Self:
-        _lesson_text(self.text)
         if self.last_observed_ns < self.created_ns:
             raise ValueError("a lesson is not observed before it exists")
         return self
@@ -310,16 +330,27 @@ class PatternResult(LabModel):
 
 
 def _mean(values: Sequence[Decimal]) -> Decimal:
+    """The mean quantized to 1e-12: the value a PatternResult stores (and V4/V5 compare)."""
     with localcontext(LEARN_CTX):
         return quantize(sum(map(native_decimal, values), D(0)) / D(len(values)))
 
 
-def empirical_p(observed: Decimal, draws: Sequence[Decimal]) -> Fraction:
-    """One-sided empirical p: (1 + #{draw >= observed}) / (1 + draws); exact rational."""
-    observed = native_decimal(observed)
+def _exact_mean(values: Sequence[Decimal]) -> Fraction:
+    """The exact rational mean V1 compares the draws with; never a rounded value."""
+    return sum((Fraction(native_decimal(value)) for value in values), Fraction(0)) / len(values)
+
+
+def empirical_p(observed: Decimal | Fraction, draws: Sequence[Decimal]) -> Fraction:
+    """One-sided empirical p: (1 + #{draw >= observed}) / (1 + draws); exact rational.
+
+    ``observed`` is compared exactly: V1 passes the exact Fraction mean (``_exact_mean``), so a
+    draw equal to the true mean is counted even where the 1e-12 rounding of the mean lies above it
+    (a rounded mean would make p too small, anti-conservative). A native Decimal is also exact.
+    """
+    exact = observed if isinstance(observed, Fraction) else Fraction(native_decimal(observed))
     if len(draws) != BASELINE_DRAWS:
         raise ValueError("the matched baseline has exactly 1,000 draws")
-    at_least = sum(1 for draw in draws if native_decimal(draw) >= observed)
+    at_least = sum(1 for draw in draws if Fraction(native_decimal(draw)) >= exact)
     return Fraction(1 + at_least, 1 + BASELINE_DRAWS)
 
 
@@ -345,6 +376,22 @@ def _independent(events: Sequence[PatternEvent], spacing_ns: int) -> bool:
             return False
         last[event.symbol] = event.at_ns
     return True
+
+
+def _spaced_across(
+    before: Sequence[PatternEvent], after: Sequence[PatternEvent], spacing_ns: int
+) -> bool:
+    """V0 across the registration boundary: per symbol, the first ``after`` event is at least
+    ``spacing_ns`` after the last ``before`` event (both are in canonical time order).
+
+    Per symbol only: cross-symbol clustering is the caller's (see the module docstring)."""
+    last = {event.symbol: event.at_ns for event in before}
+    first: dict[str, int] = {}
+    for event in after:
+        first.setdefault(event.symbol, event.at_ns)
+    return all(
+        at_ns - last[symbol] >= spacing_ns for symbol, at_ns in first.items() if symbol in last
+    )
 
 
 def _result(
@@ -373,10 +420,14 @@ def _after_bh(
     confirmation = candidate.confirmation
     if len(confirmation) < policy.min_events:
         return _result(candidate, PatternVerdict.INSUFFICIENT_DATA, "V3", **known)
-    if not _independent(confirmation, policy.min_spacing_ns):
+    spacing = policy.min_spacing_ns
+    if not _independent(confirmation, spacing) or not _spaced_across(
+        candidate.discovery, confirmation, spacing
+    ):
         return _result(candidate, PatternVerdict.NOT_INDEPENDENT, "V3", **known)
-    confirm_mean = _mean([event.outcome_r for event in confirmation])
-    confirm_p = empirical_p(confirm_mean, candidate.confirmation_baseline)
+    outcomes = [event.outcome_r for event in confirmation]
+    confirm_mean = _mean(outcomes)
+    confirm_p = empirical_p(_exact_mean(outcomes), candidate.confirmation_baseline)
     known |= {"confirmation_mean_r": confirm_mean, "confirmation_p": ExactRatio.of(confirm_p)}
     if confirm_p > Fraction(policy.confirm_alpha):
         return _result(candidate, PatternVerdict.NOT_CONFIRMED, "V3", **known)
@@ -445,8 +496,9 @@ def discover_patterns(
         elif not _independent(candidate.discovery, checked_policy.min_spacing_ns):
             results[index] = _result(candidate, PatternVerdict.NOT_INDEPENDENT, "V0")
         else:
-            means[index] = _mean([event.outcome_r for event in candidate.discovery])
-            p_values[index] = empirical_p(means[index], candidate.discovery_baseline)
+            outcomes = [event.outcome_r for event in candidate.discovery]
+            means[index] = _mean(outcomes)
+            p_values[index] = empirical_p(_exact_mean(outcomes), candidate.discovery_baseline)
             tested.append(index)
     rejected = benjamini_hochberg(
         [p_values[index] for index in tested], Fraction(checked_policy.fdr_q)
@@ -487,8 +539,25 @@ def _sufficient(effective_n: Decimal | None, lower: Decimal, upper: Decimal) -> 
         return (upper - lower) / 2 <= MAX_HALF_WIDTH_R
 
 
+def _on_grid(value: Decimal) -> bool:
+    """A whole number of 1e-12 output quanta: the shape learn_stats.quantize writes."""
+    return (Fraction(value) / _QUANTUM).denominator == 1
+
+
+def _centred(mean: Decimal, lower: Decimal, upper: Decimal) -> bool:
+    """Centred on the mean as window_estimate builds it, within MAX_CENTRE_SKEW_QUANTA."""
+    skew = (Fraction(upper) - Fraction(mean)) - (Fraction(mean) - Fraction(lower))
+    return abs(skew) <= MAX_CENTRE_SKEW_QUANTA * _QUANTUM
+
+
 class WindowEstimate(LabModel):
-    """One window's n_eff and 90% interval, or INSUFFICIENT_DATA with no number to pretend on."""
+    """One window's n_eff and 90% interval, or INSUFFICIENT_DATA with no number to pretend on.
+
+    The shape window_estimate writes: ``n_eff`` is None (unknown dependence, no weight) or a
+    quantized learn_stats.n_eff, whatever the status; an ESTIMATED interval contains its mean and
+    is centred on it within MAX_CENTRE_SKEW_QUANTA (learn_stats.bounds builds it from the
+    unquantized mean, so exact symmetry is not a property of a genuine window).
+    """
 
     window: MemoryWindow
     n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
@@ -499,6 +568,8 @@ class WindowEstimate(LabModel):
 
     @model_validator(mode="after")
     def _honest(self) -> Self:
+        if self.n_eff is not None and not _on_grid(self.n_eff):
+            raise ValueError("n_eff is None or on the 1e-12 grid, as learn_stats.n_eff writes it")
         numbers = (self.mean_r, self.lower_r, self.upper_r)
         if self.status is MemoryStatus.INSUFFICIENT_DATA:
             if any(value is not None for value in numbers):
@@ -508,6 +579,8 @@ class WindowEstimate(LabModel):
             raise ValueError("an estimate carries its mean and interval")
         if not self.lower_r <= self.mean_r <= self.upper_r:
             raise ValueError("the interval contains its mean")
+        if not _centred(self.mean_r, self.lower_r, self.upper_r):
+            raise ValueError("the interval is centred on its mean, as learn_stats.bounds builds it")
         if not _sufficient(self.n_eff, self.lower_r, self.upper_r):
             raise ValueError("below n_eff 30 or above a 0.5R half-width is INSUFFICIENT_DATA")
         return self
@@ -560,7 +633,19 @@ def _sample_ties(
 class MemoryRecord(LabModel):
     """M§41: pattern, conditions, sample size, win rate, average return, average loss, maximum
     drawdown, regime, confidence, last observed, validation status, strategy version; plus
-    n_eff and the interval of each window. INSUFFICIENT_DATA blanks every summary number."""
+    n_eff and the interval of each window. INSUFFICIENT_DATA blanks every summary number.
+
+    Two ties are TRUSTED CALLER FACTS, not checked here, because a genuine producer output can
+    break them and a check must never refuse one:
+        - the MEDIUM and RECENT n_eff against the LONG n_eff: window_estimate takes each
+          window's weights, design effect and HAC factor from the caller, and learn_stats.n_eff
+          divides each window's Kish count by its OWN factors (each only >= 1), so a short window
+          with a smaller design effect can have the larger n_eff (200 weights of 1 with deff 4
+          give LONG 50; 90 weights of 1 with deff 1 give MEDIUM 90); even DecayedMoments, whose
+          LONG window is undecayed, bounds only the Kish counts, not the factors;
+        - ``average_return_r`` against the LONG interval: memory_record takes it apart from the
+          window's mean and standard error (for example a raw average beside a shrunk mean).
+    The sample tie (``_sample_ties``: a Kish n_eff never exceeds its observations) IS checked."""
 
     pattern_ref: Ref
     conditions: Annotated[tuple[Ref, ...], Field(min_length=1, max_length=MAX_CONDITIONS)]

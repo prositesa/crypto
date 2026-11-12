@@ -885,8 +885,15 @@ class LaxRecord(MemoryRecord):
         return self
 
 
+def tiny_sample_forgery() -> dict[str, object]:
+    """Sample 2, wins 2, LONG n_eff 40: built with the sample tie removed, so its win rate and
+    Wilson interval are the genuine ones for 2 of 2 and only the tie can refuse it."""
+    with patched("_sample_ties", lambda *_args: None):
+        return build_record(40, sample_size=2, wins=2).model_dump()
+
+
 def forged_record_control(model: type[MemoryRecord]) -> int:
-    """How many of four forged records the model refuses."""
+    """How many of five forged records the model refuses."""
     honest = build_record(40).model_dump()
     short = build_record(29).model_dump()
     forgeries = (
@@ -894,6 +901,7 @@ def forged_record_control(model: type[MemoryRecord]) -> int:
         {**honest, "confidence_lower": D("0.6")},
         {**short, "status": MemoryStatus.ESTIMATED},
         {**short, "win_rate": D("0.625")},
+        tiny_sample_forgery(),
     )
     refused = 0
     for forged in forgeries:
@@ -905,5 +913,18 @@ def forged_record_control(model: type[MemoryRecord]) -> int:
 
 
 def test_forged_memory_record_is_refused() -> None:
-    assert forged_record_control(MemoryRecord) == 4
+    assert forged_record_control(MemoryRecord) == 5
     assert forged_record_control(LaxRecord) == 0
+    with patched("_sample_ties", lambda *_args: None):
+        assert forged_record_control(MemoryRecord) == 4
+
+
+def test_tiny_sample_never_shows_certainty() -> None:
+    forged = tiny_sample_forgery()
+    assert (forged["status"], forged["win_rate"]) == (MemoryStatus.ESTIMATED, D(1))
+    assert forged["windows"][0]["n_eff"] == D(40)  # type: ignore[index]
+    with pytest.raises(ValidationError, match=r"n_eff never exceeds the record's sample size"):
+        build_record(40, sample_size=2, wins=2)
+    with pytest.raises(ValidationError, match=r"n_eff never exceeds the record's sample size"):
+        build_record(40, sample_size=39, wins=20)
+    assert build_record(40, sample_size=40, wins=20).status is MemoryStatus.ESTIMATED

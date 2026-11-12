@@ -547,6 +547,16 @@ def window_estimate(
 _WINDOW_ORDER: Final = (MemoryWindow.LONG, MemoryWindow.MEDIUM, MemoryWindow.RECENT)
 
 
+def _sample_ties(
+    sample_size: int, windows: tuple[WindowEstimate, WindowEstimate, WindowEstimate]
+) -> None:
+    """A Kish n_eff never exceeds the observations it is built from (M§41: do not pretend
+    certainty). An ESTIMATED LONG window has n_eff >= MIN_MEMORY_N_EFF, so this tie also makes
+    every ESTIMATED record rest on at least that many observations."""
+    if any(item.n_eff is not None and item.n_eff > sample_size for item in windows):
+        raise ValueError("a window's n_eff never exceeds the record's sample size")
+
+
 class MemoryRecord(LabModel):
     """M§41: pattern, conditions, sample size, win rate, average return, average loss, maximum
     drawdown, regime, confidence, last observed, validation status, strategy version; plus
@@ -579,6 +589,7 @@ class MemoryRecord(LabModel):
             raise ValueError("windows are LONG, MEDIUM, RECENT")
         if self.status is not self.windows[0].status:
             raise ValueError("the record status is the LONG window's status")
+        _sample_ties(self.sample_size, self.windows)
         summary = (
             self.win_rate,
             self.confidence_lower,

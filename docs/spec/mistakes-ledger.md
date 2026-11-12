@@ -768,3 +768,8 @@ admission's independent health fence otherwise preempts this test subject.
 Complete helper inverse to8ba, all old17 protection functions and original
 Writer/venue/Store-runtime inverses remain exact. Four new cases/29 total are
 still UNRUN; source review/current union/runtime remain distinct obligations.
+## 2026-11-12: nonflat S9 cannot be inferred from a flat-only recovery predicate
+
+At immutable04e, `_joined_flat_census` refused all positions and all retained filled reservations. Original same-Writer history already retained exact financial and native engine rows. The repair adds complete PRIMARY/fill/reservation/position/current-stop joins and consumes the original protection census; no ledger/tombstone/limit is cleared. The Source must carry that census through original issued observation metadata and the Store must recheck it before FULL. Source-only integration proposal is in nonempty-recovery-v1/nonflat-recovery-v1/claude-integration-v1; producer/receiver completion and actual nonflat/reopen remain unqualified until their genuine integration. Original flat38 and cancellation source are held.
+
+Preparation failures are retained in the same evidence directory: an initially ambiguous patch put the new branch before its inputs (repaired before any runtime, guarded by exact qualified-function AST inverse), and MYPY1 found a test variable inferred as empty-tuple-only (explicit row-tuple annotation repaired). MYPY supplier-import debt remains real; no fake stub or ignored import was added. Compile/Ruff/format and 16 new DATA/refusal cases are separate from executed native acceptance.

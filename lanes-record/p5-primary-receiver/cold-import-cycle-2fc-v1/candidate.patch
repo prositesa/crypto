@@ -1,0 +1,41 @@
+--- a/src/trader/sys/service/paper_plans.py
++++ b/src/trader/sys/service/paper_plans.py
+@@ -59,12 +59,6 @@
+     _surface,
+ )
+ from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL
+-from trader.sys.service.paper_financial_source import (
+-    _NATIVE_FLAT_SOURCE_PORTS,
+-    NativePaperFinancialSource,
+-    _RuntimeBinding,
+-    _SourceOrigin,
+-)
+ from trader.sys.service.paper_runtime import (
+     _NATIVE_PAPER_PREPARATION_METADATA,
+     NativePaperRuntime,
+@@ -149,6 +143,15 @@
+         for name, original in surface.slots
+     ):
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_INSTANCE_METHOD_CHANGED")
++
++
++# Source eagerly completes protection, which consumes the defining Plan fences above.
++from trader.sys.service.paper_financial_source import (  # noqa: E402 -- Original Plan fences precede Source completion.
++    _NATIVE_FLAT_SOURCE_PORTS,
++    NativePaperFinancialSource,
++    _RuntimeBinding,
++    _SourceOrigin,
++)
+ 
+ 
+ def _json[T](model: type[T], value: T) -> str:
+--- a/tests/unit/service/test_native_paper_protection.py
++++ b/tests/unit/service/test_native_paper_protection.py
+@@ -77,6 +77,7 @@
+ @pytest.mark.parametrize(
+     "first_module",
+     [
++        "trader.sys.service.paper_plans",
+         "trader.sys.service.paper_financial_source",
+         "trader.sys.service.paper_protection_source",
+         "trader.sys.service.paper_protection_records",

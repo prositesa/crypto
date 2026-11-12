@@ -264,8 +264,10 @@ def test_each_raise(before: ShareView, after: ShareView) -> None:
         # nothing changes
         (_view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.FULL_LIVE)),
         (_view(STAGED, Stage.CONTROLLED_LIVE), _view(STAGED, Stage.CONTROLLED_LIVE)),
-        # demotions never raise, even into a tier whose cap is larger
+        # demotions are never held as raises (their stage applies at once), even into a tier
+        # whose cap is larger; the c they get inside a loss event is clamped by share_in_force
         (_view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.CONTROLLED_LIVE)),
+        (_view(TPL, Stage.FULL_LIVE, handover=True), _view(TPL, Stage.CONTROLLED_LIVE)),
         (
             _view(_staged("1", "0.5"), Stage.FULL_LIVE),
             _view(_staged("1", "0.5"), Stage.CONTROLLED_LIVE),
@@ -402,6 +404,33 @@ def test_a_lower_c_applies_at_once_inside_a_loss_event(flag: str) -> None:
         _view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.FULL_LIVE, handover=True), flags
     )
     assert Fraction(handover) == Fraction(1, 2)
+
+
+@pytest.mark.parametrize("flag", FLAG_NAMES)
+def test_a_demotion_never_raises_c_inside_a_loss_event(flag: str) -> None:
+    # Template 1.00 / 1.00 / 0.5: the Champion in handover has c = 1/2; its demotion to
+    # CONTROLLED_LIVE (cap 1) applies at once as a stage but keeps c = 1/2 until the release.
+    before = _view(TPL, Stage.FULL_LIVE, handover=True)
+    after = _view(TPL, Stage.CONTROLLED_LIVE)
+    assert raises_share(before, after) is False
+    assert Fraction(share_in_force(before, after, _event(flag))) == Fraction(1, 2)
+    assert Fraction(share_in_force(before, after, NO_EVENT)) == Fraction(1)
+    staged_before = _view(_staged("1", "0.5"), Stage.FULL_LIVE)
+    staged_after = _view(_staged("1", "0.5"), Stage.CONTROLLED_LIVE)
+    assert Fraction(share_in_force(staged_before, staged_after, _event(flag))) == Fraction(1, 2)
+    # the summed live share does not rise through the demotion inside the event
+    challenger = D(1)
+    before_sum = live_share_sum([before.share, challenger])
+    after_sum = live_share_sum([share_in_force(before, after, _event(flag)), challenger])
+    assert after_sum <= before_sum
+    assert Fraction(after_sum) == Fraction(3, 2)
+
+
+@pytest.mark.parametrize("flag", FLAG_NAMES)
+def test_a_demotion_off_the_live_tiers_takes_the_non_live_share(flag: str) -> None:
+    before = _view(TPL, Stage.FULL_LIVE, handover=True)
+    after = _view(TPL, Stage.SHADOW)
+    assert Fraction(share_in_force(before, after, _event(flag))) == Fraction(1)
 
 
 # --- challengers --------------------------------------------------------------------------------

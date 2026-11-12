@@ -27,7 +27,9 @@ order.
   criterion ``loss_event_inactive`` failed when the move raises and any RK-28 loss-event flag is
   set; the persistence count is returned unchanged in every case and the flags object is a
   read-only input, never computed here. ``share_in_force`` gives the c that applies: the one
-  before the move while the raise is held, the new one otherwise (a lower c applies at once).
+  before the move while the raise is held, the new one otherwise (a lower c applies at once). A
+  demotion is not held, but inside a loss event it never gives a live version a larger c: its c
+  stays at the earlier value until the release (LR-47, INV-05).
 * Challengers. ``challenger_admission`` refuses a new challenger (``CAP``) when the active count
   is already ``promo.max_concurrent_challengers``.
 * Summed live share (LR-24, LR-A6). ``within_live_share_bound(shares, bound)`` checks the exact
@@ -308,8 +310,15 @@ def loss_event_hold(
 
 
 def share_in_force(before: ShareView, after: ShareView, flags: LossEventFlags) -> Decimal:
-    """The c that applies after the move: the earlier one while a raise is held, else the new."""
+    """The c that applies after the move: the earlier one while a raise is held, else the new.
+
+    A demotion is never held (its stage applies at once), but inside a loss event it never gives a
+    live version a larger c either (LR-47, INV-05): a Champion at FULL_LIVE in handover (template
+    c = 0.5) demoted to CONTROLLED_LIVE (cap 1.00) keeps c = 0.5 until the release.
+    """
     if loss_event_hold(raises=raises_share(before, after), flags=flags, persistence_count=0).held:
+        return before.share
+    if flags.active and after.placement.stage in LIVE_TIERS and after.share > before.share:
         return before.share
     return after.share
 

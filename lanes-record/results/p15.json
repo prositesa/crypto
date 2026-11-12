@@ -910,5 +910,35 @@
    }
   ],
   "tests_rerun": "Pre-gate only, as instructed: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base c09ac22428fa9e96c0c4ce6fea50dd3fea249742 on HEAD 971d15ef7 gave PREGATE GREEN (static), exit 0, 2 changed .py files, affected paths tests/architecture and tests/unit/domain/test_lab_retune_gate.py. I also counted the mutant anchors statically by AST-parsing _MUTANTS, without running any test: all 32 occur exactly once in lab_retune_gate.py and every mutated source compiles. The ancestry is verified: ebc84dbda has parents 1129a614b and c09ac2242, and the diff c09ac2242..HEAD touches only the two owned files. No pytest was run on Windows (lesson 82). Every test in tests/unit/domain/test_lab_retune_gate.py stays UNRUN-PENDING-LINUX. The focused Linux leg on the two affected paths is still owed."
+ },
+ "review:p15:r3:p15-retune-plan-r3b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_plan.py",
+    "issue": "_check_roster (line 200) accepts any text after the rtc_ prefix, for example 'rtc_X' or 'rtc_\\ud800'. A hand-built RetuneStudyPlan holding a lone-surrogate id passes construction, but reading .study_id then raises CanonicalJsonError from canonical_json._text. Because require_full_roster reads plan.study_id while it builds RetuneRosterError, it would raise CanonicalJsonError instead of the roster error. This weakens the docstring claim that the record checks itself on construction. plan_retune_study cannot produce such an id, since its ids come from retune_grid's content_id.",
+    "fix": "In _check_roster, require the full candidate-id shape: CANDIDATE_ID_PREFIX followed by exactly 26 Crockford base32 characters (the alphabet is canonical_json.CROCKFORD_ALPHABET; importing it would widen the allowed-import set, so a local fullmatch also works). Add a control with the adjacent malformed id and a source mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_plan.py",
+    "issue": "Only check_design_consistency runs before retune_due, and it never looks at grid_policy.radius. A RetuneGridPolicy with radius 2, which retune_grid refuses as not implemented, is therefore accepted silently whenever nothing is due (plan_retune_study returns RetuneNotDue) and refused only on the due path. So the same configuration is refused or accepted depending on the calendar.",
+    "fix": "State this asymmetry in the plan_retune_study docstring ('grid-policy validity beyond the design cross-check is judged by retune_grid, only when due'). Do not add a second radius guard here: it would duplicate retune_grid's guard and make one of the two mutants equivalent (lesson 46)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_plan.py",
+    "issue": "RetuneRosterError.__init__ takes only keyword arguments, while BaseException pickling rebuilds an error as type(self)(*self.args), with args == (message,). Unpickling therefore raises TypeError. If the roster guard ever runs in a lab worker process (LE12 plans process-heavy validation in trader_lab) and the error crosses a process boundary, the caller gets a pickling failure instead of the missing, foreign and duplicate ids.",
+    "fix": "Add __reduce__ that returns (_rebuild, (study_id, missing, foreign, duplicates)) or the equivalent, or accept positional args as well. Add a round-trip control with a mutant, or record in the docstring that the error is in-process only."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/lab_retune_plan.py",
+    "issue": "Open decision 1 calls at_ns 'the instant of the THROTTLE', but plan_retune_study's own docstring says at_ns comes from the caller's injected Clock, which makes it the planning instant. Re-planning a THROTTLE after a crash with a fresh Clock reading gives a new study id, so a second study enters the multiple-testing budget for the same THROTTLE event. The behaviour is the slice's stated decision, but the docstring does not tell the caller how to keep THROTTLE re-planning idempotent.",
+    "fix": "One docstring sentence: for crash-idempotent THROTTLE planning, the caller persists the plan, or passes the original THROTTLE instant as at_ns (still at or after last_run_ns), instead of a new Clock reading."
+   }
+  ],
+  "tests_rerun": "Pre-gate only: C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <worktree> --base c09ac22428fa9e96c0c4ce6fea50dd3fea249742 on HEAD 2ba1ad8c5 printed PREGATE GREEN (static); the affected set is tests/architecture and tests/unit/domain/test_lab_retune_plan.py. No pytest was run on this Windows host (lesson 82); the tests stay UNRUN-PENDING-LINUX. I also checked statically, without running any test, that each of the 68 distinct anchor strings behind the 80 mutants (72 module, 8 text) occurs exactly once in the module text, and that the file ends with a newline. Reviewed by reading against the real contracts (lab_retune_schedule, lab_retune_grid, lab_retune_design, canonical_json, plan_vocab.is_lineage_id): every control runs the real subject on literal ns inputs with the adjacent failing value, and each traced mutant fails with an AssertionError, not a setup error. The one substitution (retune_grid in the cap control) replaces a supplier, not the subject. The scope is the two owned new files only, branched from claude/p15-lane c09ac2242. No forbidden imports."
  }
 }

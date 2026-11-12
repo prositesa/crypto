@@ -1,0 +1,389 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/promo_criteria.py b/src/trader_domain/promo_criteria.py
+index 0813782d6..55fb4eaea 100644
+--- a/src/trader_domain/promo_criteria.py
++++ b/src/trader_domain/promo_criteria.py
+@@ -35,22 +35,30 @@ numbers are ``Decimal``.
+   Counts and seconds are integral ``Decimal`` values, as the policy mapping of ``promo_pin``
+   holds them. The exact quantities derived from a policy value (``min_days`` in nanoseconds,
+   ``alpha = 1 - promo.ci_level``) are computed when the policy is read, so a value the exact
+-  context cannot hold is refused the same way, naming its key, before dwell and grading.
++  context cannot hold is refused the same way, naming its key, before dwell and grading. The
++  dwell and the cooldown in nanoseconds and ``promo.persistence_windows`` are bounded by the
++  int64 time domain, ``2**63 - 1`` (the analogy is ``market_models.MAX_INT64``; not imported),
++  with exact ``Decimal`` comparisons made before ``int()``: a value beyond it is refused the
++  same way, naming its key, and is never expanded into an unbounded integer.
+ * Domains. COUNT is an integral value of at least 0, NONNEGATIVE a value of at least 0,
+   FRACTION a value in [0, 1] and ANY any finite value. FRACTION holds a probability or a share:
+   ``baseline_p`` (the p-value of the random-entry permutation test, LR 6.2, plan 5.9),
+   ``pbo_max`` (the Probability of Backtest Overfitting, LR 6.3), ``wf_positive_window_fraction``
+   (the share of walk-forward windows with positive expectancy, LR 6.2, plan 5.9 "walk-forward
+-  positive-window share"),
+-  ``mc_drawdown_pctl_fraction`` and ``max_drawdown_fraction`` (a drawdown as a share of the peak
+-  equity, ``(HWM - E) / HWM`` of RISK_PORTFOLIO RK-L13, the domain (0, 1] of the registered
+-  ``risk.limits.max_drawdown_fraction``). Three ratios whose range the documents do not fix stay
+-  ANY, by reading and not by guess: ``wf_degradation_ratio`` (LR-A9 reads it as the minimum
+-  retained out-of-sample fraction, and out-of-sample can retain more than in-sample or turn
+-  negative), ``param_stability_ratio`` (LR 6.2 names a grid neighbourhood test with no formula;
+-  the Lab of LE12 owns it) and ``dsr_min`` (a ratio by name; LR-M03 marks its formula
+-  REQUIRES_VERIFICATION). ``max_slippage_model_error`` is a relative error and stays
+-  NONNEGATIVE.
++  positive-window share"), ``mc_drawdown_pctl_fraction``, ``dsr_min`` (the Deflated Sharpe
++  Ratio is a probability, Phi of a z-statistic; PLAN LE12 records its formula and the paper's
++  worked example, DSR 0.9004, as verified and reproduced, which supersedes the
++  REQUIRES_VERIFICATION mark of LR-M03) and ``max_drawdown_fraction``. The gate's drawdown is a
++  stage-book drawdown as a share of its peak: LR 8.1 vetoes the maximum drawdown on stage-book
++  equity, and LR-45 takes the stage-book drawdown of a live tier on ``E_base`` plus the
++  version's cumulative net PnL, so one fraction means the same relative loss at any c; a share
++  of a peak lies in [0, 1]. The account-wide ``(HWM - E) / HWM`` of RISK_PORTFOLIO RK-L13 and the
++  domain (0, 1] of the registered ``risk.limits.max_drawdown_fraction`` are the analogy only,
++  not the source. Two ratios whose range the documents do not fix stay ANY, by reading and not
++  by guess: ``wf_degradation_ratio`` (LR-A9 reads it as the minimum retained out-of-sample
++  fraction, and out-of-sample can retain more than in-sample or turn negative) and
++  ``param_stability_ratio`` (LR 6.2 names a grid neighbourhood test with no formula; the Lab of
++  LE12 owns it). ``max_slippage_model_error`` is a relative error and stays NONNEGATIVE.
+ * Dwell and cooldown (8.2). Before any criterion is graded: the version must have held its stage
+   for ``promo.min_dwell_s.<stage>`` (0 for a stage without a dwell key) and, after a demotion,
+   ``promo.cooldown_s.after_demotion`` must have elapsed. Otherwise the evaluation is HOLD with
+@@ -139,6 +147,8 @@ _EXACT: Final = Context(
+ )
+ _ZERO: Final = Decimal(0)
+ _ONE: Final = Decimal(1)
++_MAX_INT64: Final = 2**63 - 1
++"""The int64 time domain of nanoseconds (the analogy is ``market_models.MAX_INT64``)."""
+ 
+ 
+ class WaiverRefusedError(PromoGateError):
+@@ -266,7 +276,7 @@ _REQUIRE_SPECS: Final = (
+         domain=_Domain.FRACTION,
+     ),
+     _Spec(GateCriterion.BASELINE_P, at_least=False, waivable=True, domain=_Domain.FRACTION),
+-    _Spec(GateCriterion.DSR_MIN, at_least=True, waivable=True, domain=_Domain.ANY),
++    _Spec(GateCriterion.DSR_MIN, at_least=True, waivable=True, domain=_Domain.FRACTION),
+     _Spec(GateCriterion.PBO_MAX, at_least=False, waivable=True, domain=_Domain.FRACTION),
+     _Spec(GateCriterion.LEAKAGE_FLAGS, at_least=False, waivable=True, domain=_Domain.COUNT),
+ )
+@@ -275,7 +285,7 @@ _REQUIRE_SPECS: Final = (
+ Lower bounds (``at_least``) as the LR-32 register reads them (FALLS loosens): the expectancy
+ bounds, the walk-forward share and retained fraction (LR-A9), parameter stability and the DSR;
+ upper bounds: the Monte Carlo drawdown percentile, the baseline p, the PBO and the leakage count.
+-The domains and the three ratios kept ANY are read in the module docstring ("Domains").
++The domains and the two ratios kept ANY are read in the module docstring ("Domains").
+ """
+ 
+ REQUIRE_ITEMS: Final = tuple(spec.criterion.value for spec in _REQUIRE_SPECS)
+@@ -378,6 +388,21 @@ def _alpha(ci_level: Decimal) -> Decimal:
+         _refuse(GateRefusal.POLICY_INCOMPLETE, CI_LEVEL_KEY)
+ 
+ 
++def _int64(value: Decimal, scale: int, key: str) -> int:
++    """``value x scale`` as an ``int`` of at most ``2**63 - 1``, bounded before ``int()``.
++
++    ``value`` is integral and at least 0 (checked when read) and ``scale`` is a positive ``int``
++    (``NS_PER_SECOND`` for the dwell and the cooldown, 1 for ``promo.persistence_windows``). For
++    an integral ``value``, ``value x scale <= 2**63 - 1`` holds exactly when
++    ``value <= (2**63 - 1) // scale``; that exact ``Decimal`` comparison is made first, so
++    ``int()`` only ever converts a value of at most 19 digits. A larger value (``1E+999999999``
++    among them) leaves the policy incomplete at ``key`` at once.
++    """
++    if value > Decimal(_MAX_INT64 // scale):
++        _refuse(GateRefusal.POLICY_INCOMPLETE, key)
++    return int(value) * scale
++
++
+ @dataclass(frozen=True, slots=True)
+ class _GatePolicy:
+     """The policy one gate consumes, read and checked; the ``min_days`` bound is in ns."""
+@@ -402,17 +427,19 @@ def _gate_policy(gate: Gate, values: Mapping[str, object]) -> _GatePolicy:
+     if gate is Gate.PAPER_TO_SHADOW:
+         alpha = _alpha(_read_number(values, CI_LEVEL_KEY, lambda v: _ZERO < v < _ONE))
+     windows = _read_number(values, PERSISTENCE_KEY, lambda v: v >= _ONE and _is_integral(v))
++    persistence_windows = _int64(windows, 1, PERSISTENCE_KEY)
+     dwell = _dwell_key(gate)
+-    dwell_s = _ZERO
++    dwell_ns = 0
+     if dwell is not None:
+         dwell_s = _read_number(values, dwell, lambda v: v >= _ZERO and _is_integral(v))
++        dwell_ns = _int64(dwell_s, NS_PER_SECOND, dwell)
+     cooldown_s = _read_number(values, COOLDOWN_KEY, lambda v: v >= _ZERO and _is_integral(v))
+     return _GatePolicy(
+         bounds=tuple(bounds),
+         alpha=alpha,
+-        persistence_windows=int(windows),
+-        dwell_ns=int(dwell_s) * NS_PER_SECOND,
+-        cooldown_ns=int(cooldown_s) * NS_PER_SECOND,
++        persistence_windows=persistence_windows,
++        dwell_ns=dwell_ns,
++        cooldown_ns=_int64(cooldown_s, NS_PER_SECOND, COOLDOWN_KEY),
+     )
+ 
+ 
+diff --git a/tests/unit/promo/test_promo_criteria.py b/tests/unit/promo/test_promo_criteria.py
+index 23bfdab2e..618b4f9f6 100644
+--- a/tests/unit/promo/test_promo_criteria.py
++++ b/tests/unit/promo/test_promo_criteria.py
+@@ -9,6 +9,7 @@ failure, and each guard has a control that runs the real kernel and a mutant tha
+ 
+ import ast
+ from collections.abc import Callable, Mapping
++from dataclasses import replace
+ from decimal import Decimal, DecimalException
+ from pathlib import Path
+ from types import MappingProxyType
+@@ -103,6 +104,7 @@ HELD: Final = {
+ }
+ STEP: Final = D("1E-20")  # every bound plus or minus STEP is exact at precision 28
+ LATE: Final = 10_000_000 * NS_PER_SECOND  # beyond every dwell and cooldown of the template
++AFTER_DWELL: Final = GateTiming(now_ns=LATE, stage_entered_ns=0)
+ 
+ 
+ def _key(gate: Gate | str, item: str) -> str:
+@@ -489,11 +491,19 @@ def test_a_value_of_another_type_or_outside_its_domain_is_policy_incomplete(
+         ("promo.gate.lab_to_paper.require.mc_drawdown_pctl_fraction", D("-0.01")),
+         ("promo.gate.lab_to_paper.require.wf_positive_window_fraction", D("-0.1")),
+         ("promo.gate.lab_to_paper.require.wf_positive_window_fraction", D("1.1")),
++        # dsr_min is a probability: PLAN LE12 verified the DSR formula (review p16 r3d MINOR 1)
++        ("promo.gate.lab_to_paper.require.dsr_min", D("-0.5")),
++        ("promo.gate.lab_to_paper.require.dsr_min", D("1.5")),
+     ],
+ )
+ def test_a_bad_lab_require_value_is_policy_incomplete(key: str, value: object) -> None:
++    """Mutant of the dsr_min rows: its spec left ANY (``dsr_any``, GUARDS_R4)."""
++    values = _policy(**{key: value})
++    evidence = _at_bounds(LAB, TEMPLATE_LR83)
+     with pytest.raises(PromoGateError) as caught:
+-        _evaluate(LAB, _policy(**{key: value}), _at_bounds(LAB, TEMPLATE_LR83))
++        evaluate_gate(
++            LAB, values, evidence, AFTER_DWELL, min_n_floor=1, persistence_count=0, counted=True
++        )
+     assert (caught.value.code, caught.value.key) == (GateRefusal.POLICY_INCOMPLETE, key)
+ 
+ 
+@@ -743,14 +753,15 @@ def test_required_keys_refuses_a_gate_name_string() -> None:
+ 
+ # --- review p16 r2 (gate-criteria-r2b): frozen lab copy, exact policy quantities, FRACTION ------
+ 
+-FRACTION_ITEMS: Final = (  # a probability or a share: LR 6.2 and 6.3, plan 5.9, RISK RK-L13
++FRACTION_ITEMS: Final = (  # a probability or a share: LR 6.2, 6.3, 8.1, LR-45, plan 5.9, LE12
+     "max_drawdown_fraction",
+     "wf_positive_window_fraction",
+     "mc_drawdown_pctl_fraction",
+     "baseline_p",
++    "dsr_min",
+     "pbo_max",
+ )
+-ANY_READINGS: Final = ("wf_degradation_ratio", "param_stability_ratio", "dsr_min")
++ANY_READINGS: Final = ("wf_degradation_ratio", "param_stability_ratio")
+ HUGE_DAYS: Final = D("1E+999990")  # days x DAY_NS overflows the exact context
+ LONG_DAYS: Final = D("9" * 4090)  # days x DAY_NS has more digits than the precision 4096
+ HUGE_CI: Final = D("0.5" + "0" * 5000 + "1")  # 1 - level has more digits than the precision
+@@ -819,17 +830,23 @@ def test_the_lab_mapping_is_a_frozen_copy_taken_at_construction() -> None:
+     ],
+     ids=["days-overflow", "days-too-long", "ci-level-too-long"],
+ )
+-@pytest.mark.parametrize("timing", [EARLY, None], ids=["inside-dwell", "after-dwell"])
++@pytest.mark.parametrize("timing", [EARLY, AFTER_DWELL], ids=["inside-dwell", "after-dwell"])
+ def test_a_policy_value_the_exact_context_cannot_hold_is_refused_naming_its_key(
+-    key: str, value: Decimal, timing: GateTiming | None
++    key: str, value: Decimal, timing: GateTiming
+ ) -> None:
+     """Review probe: min_days 1E+999990 gave INEXACT with key None, and only after the dwell.
+ 
+     Mutant: ``_days_ns`` or ``_alpha`` without its refusal (the raw decimal error escapes), or
+     the conversion moved back into grading (no refusal inside the dwell, INEXACT after it).
++    The values, the evidence and the timing are built before ``pytest.raises``; only the target
++    call is inside it (review p16 r3d MINOR 4).
+     """
++    values = _policy(**{key: value})
++    evidence = _at_bounds(PAPER, TEMPLATE_LR83)
+     with pytest.raises(PromoGateError) as caught:
+-        _evaluate(PAPER, _policy(**{key: value}), _at_bounds(PAPER, TEMPLATE_LR83), timing=timing)
++        evaluate_gate(
++            PAPER, values, evidence, timing, min_n_floor=1, persistence_count=0, counted=True
++        )
+     assert (caught.value.code, caught.value.key) == (GateRefusal.POLICY_INCOMPLETE, key)
+     assert type(caught.value) is PromoGateError
+ 
+@@ -863,10 +880,11 @@ def test_a_fraction_item_accepts_both_ends_of_zero_to_one(item: str, edge: Decim
+ def test_reading_the_ratios_without_a_documented_range_take_any_finite_value(
+     item: str, value: Decimal
+ ) -> None:
+-    """Reading: LR-A9 (wf_degradation_ratio), no formula in LR 6.2 (param_stability_ratio) and
+-    LR-M03 REQUIRES_VERIFICATION (dsr_min) fix no range, so none is guessed.
++    """Reading: LR-A9 (wf_degradation_ratio) and no formula in LR 6.2 (param_stability_ratio) fix
++    no range, so none is guessed. dsr_min is no longer here: it is a probability (PLAN LE12
++    verified the DSR), FRACTION in ``FRACTION_ITEMS`` and refused outside [0, 1].
+ 
+-    Mutant: FRACTION applied to these three ratios (a bound outside [0, 1] refused).
++    Mutant: FRACTION applied to these two ratios (a bound outside [0, 1] refused).
+     """
+     values = _policy(**{_key(LAB, item): value})
+     result = _evaluate(LAB, values, _at_bounds(LAB, TEMPLATE_LR83))
+@@ -1090,6 +1108,167 @@ def test_each_r3_guard_control_goes_red_under_its_mutant(
+     assert not control(), name
+ 
+ 
++# --- review p16 r3 (criteria-stage-r3d): the int64 cap before int(), dsr_min a FRACTION ---------
++
++INT64_MAX: Final = 2**63 - 1  # the int64 nanosecond time domain (as market_models.MAX_INT64)
++CAP_S: Final = INT64_MAX // NS_PER_SECOND  # the largest whole second count whose ns fit int64
++HUGE_INT: Final = D("1E+999999999")  # int() of it builds a billion-digit integer (review probe)
++DWELL_PAPER: Final = "promo.min_dwell_s.PAPER"
++COOLDOWN: Final = "promo.cooldown_s.after_demotion"
++WINDOWS: Final = "promo.persistence_windows"
++INT64_CASES: Final = [
++    (PAPER, DWELL_PAPER),
++    (Gate.SHADOW_TO_CONTROLLED_LIVE, "promo.min_dwell_s.SHADOW"),
++    (Gate.CONTROLLED_LIVE_TO_FULL_LIVE, "promo.min_dwell_s.CONTROLLED_LIVE"),
++    (PAPER, COOLDOWN),
++    (LAB, COOLDOWN),
++    (PAPER, WINDOWS),
++    (LAB, WINDOWS),
++]
++
++
++def _just_above(key: str) -> Decimal:
++    """The smallest whole value of ``key`` beyond the int64 cap: one window or one second more."""
++    return D(INT64_MAX + 1) if key == WINDOWS else D(CAP_S + 1)
++
++
++def test_the_int64_cap_oracle_is_spelled_from_the_time_domain() -> None:
++    assert CAP_S == 9_223_372_036 == 2**63 // 10**9
++    assert CAP_S * NS_PER_SECOND <= INT64_MAX < (CAP_S + 1) * NS_PER_SECOND
++    assert _just_above(DWELL_PAPER) == D(2**63 // 10**9 + 1)
++    assert _just_above(WINDOWS) == D(2**63)
++
++
++@pytest.mark.parametrize(("gate", "key"), INT64_CASES)
++@pytest.mark.parametrize("size", ["1E+999999999", "just-above"])
++@pytest.mark.parametrize("timing", [EARLY, AFTER_DWELL], ids=["inside-dwell", "after-dwell"])
++def test_a_time_or_count_beyond_int64_is_refused_naming_its_key(
++    gate: Gate, key: str, size: str, timing: GateTiming
++) -> None:
++    """Review probe (p16 r3d MINOR 3): ``int(Decimal('1E+1000000'))`` took 33.5 s on the host and
++    1E+999999999 effectively hangs, so the unbounded ``int()`` of ``_gate_policy`` stalled
++    instead of refusing. Each key is refused naming itself, inside and after the dwell.
++
++    Mutant: the cap removed (``_int64_unbounded``, GUARDS_R4 ``int64_cap``). Its control runs
++    the just-above values only, which that mutant accepts at once, so it never hangs.
++    """
++    values = _policy(**{key: HUGE_INT if size == "1E+999999999" else _just_above(key)})
++    evidence = _at_bounds(gate, TEMPLATE_LR83)
++    with pytest.raises(PromoGateError) as caught:
++        evaluate_gate(
++            gate, values, evidence, timing, min_n_floor=1, persistence_count=0, counted=True
++        )
++    assert (caught.value.code, caught.value.key) == (GateRefusal.POLICY_INCOMPLETE, key)
++    assert type(caught.value) is PromoGateError
++
++
++@pytest.mark.parametrize("key", [DWELL_PAPER, COOLDOWN])
++def test_the_largest_whole_second_count_in_int64_ns_is_accepted_exactly(key: str) -> None:
++    """``CAP_S`` seconds is ``CAP_S x NS_PER_SECOND <= 2**63 - 1`` ns: accepted, and the hold
++    ends exactly at that many nanoseconds.
++
++    Mutant: the cap one step short (``_int64_one_short``, GUARDS_R4 ``int64_cap_boundary``).
++    """
++    values = _policy(**{key: D(CAP_S)})
++    end = CAP_S * NS_PER_SECOND
++    demoted = 0 if key == COOLDOWN else None
++    exact = GateTiming(now_ns=end, stage_entered_ns=0, last_demotion_ns=demoted)
++    early = GateTiming(now_ns=end - 1, stage_entered_ns=0, last_demotion_ns=demoted)
++    assert _evaluate(PAPER, values, timing=exact).code is GateCode.PERSISTENCE_PENDING
++    assert _evaluate(PAPER, values, timing=early).code is GateCode.DWELL_NOT_MET
++
++
++def test_the_largest_int64_persistence_window_count_is_accepted() -> None:
++    """Mutant: the cap one step short (``_int64_one_short``, 2**63 - 1 windows refused)."""
++    values = _policy(**{WINDOWS: D(INT64_MAX)})
++    pending = _evaluate(PAPER, values, count=INT64_MAX - 2)
++    assert (pending.status, pending.persistence_count) == (GateStatus.HOLD, INT64_MAX - 1)
++    reached = _evaluate(PAPER, values, count=INT64_MAX - 1)
++    assert (reached.status, reached.persistence_count) == (GateStatus.PASSED, INT64_MAX)
++
++
++_REAL_REQUIRE_SPECS: Final = promo_criteria._REQUIRE_SPECS
++_DSR_ANY_SPECS: Final = tuple(
++    replace(spec, domain=promo_criteria._Domain.ANY)
++    if spec.criterion is GateCriterion.DSR_MIN
++    else spec
++    for spec in _REAL_REQUIRE_SPECS
++)
++
++
++def _dsr_fraction_guard_holds() -> bool:
++    key = _key(LAB, "dsr_min")
++    return all(
++        _refused_naming(_policy(**{key: value}), LAB, key) for value in (D("-0.5"), D("1.5"))
++    )
++
++
++def _int64_guard_holds() -> bool:
++    return all(
++        _refused_naming(_policy(**{key: _just_above(key)}), PAPER, key, EARLY)
++        for key in (DWELL_PAPER, COOLDOWN, WINDOWS)
++    )
++
++
++def _int64_boundary_holds() -> bool:
++    exact = GateTiming(now_ns=CAP_S * NS_PER_SECOND, stage_entered_ns=0)
++    try:
++        dwell = _evaluate(PAPER, _policy(**{DWELL_PAPER: D(CAP_S)}), timing=exact)
++        windows = _evaluate(PAPER, _policy(**{WINDOWS: D(INT64_MAX)}), count=INT64_MAX - 1)
++    except PromoGateError:
++        return False
++    return dwell.code is GateCode.PERSISTENCE_PENDING and windows.status is GateStatus.PASSED
++
++
++def _int64_unbounded(value: Decimal, scale: int, key: str) -> int:
++    del key
++    return int(value) * scale
++
++
++def _int64_one_short(value: Decimal, scale: int, key: str) -> int:
++    if value >= D(INT64_MAX // scale):
++        promo_criteria._refuse(GateRefusal.POLICY_INCOMPLETE, key)
++    return int(value) * scale
++
++
++GUARDS_R4: Final[list[tuple[str, Callable[[], bool], object, str, object]]] = [
++    ("dsr_any", _dsr_fraction_guard_holds, promo_criteria, "_REQUIRE_SPECS", _DSR_ANY_SPECS),
++    ("int64_cap", _int64_guard_holds, promo_criteria, "_int64", _int64_unbounded),
++    ("int64_cap_boundary", _int64_boundary_holds, promo_criteria, "_int64", _int64_one_short),
++]
++
++
++def test_the_dsr_any_mutant_differs_from_the_real_specs_in_dsr_min_only() -> None:
++    changed = [
++        (real.criterion, real.domain, mutant.domain)
++        for real, mutant in zip(_REAL_REQUIRE_SPECS, _DSR_ANY_SPECS, strict=True)
++        if real != mutant
++    ]
++    assert changed == [
++        (GateCriterion.DSR_MIN, promo_criteria._Domain.FRACTION, promo_criteria._Domain.ANY)
++    ]
++
++
++@pytest.mark.parametrize(("name", "control"), [(g[0], g[1]) for g in GUARDS_R4])
++def test_each_r4_guard_control_holds_on_the_real_kernel(
++    name: str, control: Callable[[], bool]
++) -> None:
++    assert control(), name
++
++
++@pytest.mark.parametrize(("name", "control", "target", "attribute", "mutant"), GUARDS_R4)
++def test_each_r4_guard_control_goes_red_under_its_mutant(
++    name: str,
++    control: Callable[[], bool],
++    target: object,
++    attribute: str,
++    mutant: object,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setattr(target, attribute, mutant)
++    assert not control(), name
++
++
+ # --- static scan --------------------------------------------------------------------------------
+ 
+ MODULE: Final = Path(promo_criteria.__file__)

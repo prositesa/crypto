@@ -892,8 +892,8 @@ def the_active_account_decides_and_two_accounts_are_one_family(
     """Two READY accounts of Claude are one family, and only the account in effect counts. B is
     added and canaried while A is in effect, so in its own context at generation 0
     (``_probe_context``). After the C13 switch to B its READY run and canary predate the switch:
-    the switch is not carried, B waits for a canary of the new activation and the full hold, and
-    a removed account never counts."""
+    the switch, one second after the last view, is not carried, B waits for a canary of the new
+    activation and the full hold, and a removed account never counts."""
     levels: list[AalLevel] = []
     with brains(directory / "journal") as b:
         b.connect(P.CLAUDE_CLI, ACCOUNT_A)
@@ -912,6 +912,9 @@ def the_active_account_decides_and_two_accounts_are_one_family(
         b.tick(HOLD_NS)
         aal = owner.view(aal, routable=ALL)  # A is back with a canary and the hold
         levels.append(aal.level)
+        # The switch comes one second after that view: carry rule (b) compares B's span start (the
+        # switch time) with the previous view's time, and an equal time would carry the family.
+        b.tick()
         # BLOCKED takes effect at once and is exempt from the 24 h minimum (BrainAdmin._activate).
         b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CLAUDE_CLI, ACCOUNT_B, SwitchReason.BLOCKED)
         switched = b.in_effect(P.CLAUDE_CLI)

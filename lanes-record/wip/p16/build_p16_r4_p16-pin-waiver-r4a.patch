@@ -3912,7 +3912,7 @@ index 31b3c8660..36a89f7bf 100644
 
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader_domain/promo_gate.py b/src/trader_domain/promo_gate.py
-index c49b6157c..8755ea7d0 100644
+index c49b6157c..84fb1ceb3 100644
 --- a/src/trader_domain/promo_gate.py
 +++ b/src/trader_domain/promo_gate.py
 @@ -15,28 +15,35 @@ registers no setting key; it imports the standard library only.
@@ -3961,8 +3961,8 @@ index c49b6157c..8755ea7d0 100644
  * Vetoes (M§37, LR-24 a). Drawdown, tail CVaR, cost drag, stability and regime robustness of the
 -  challenger (each whose member is ``REQUIRED``; a waived member's row is not graded) are each no
 -  worse than the champion's by more than the relative margin, sign-safe:
-+  challenger are each, always, no worse than the champion's by more than the relative margin,
-+  sign-safe:
++  challenger are each no worse than the champion's by more than the relative margin (every
++  veto is graded), sign-safe:
    a lower-is-better metric passes iff ``x <= champion + margin * |champion|``, a higher-is-better
    one iff ``x >= champion - margin * |champion|``. Sharpe and return are carried for the report
    and are never read by a criterion. Drawdown is an input: this module does not compute it.
@@ -4181,7 +4181,7 @@ index c49b6157c..8755ea7d0 100644
              case.paired_lcb, policy.min_improvement, has_champion=case.champion is not None
          ),
 diff --git a/src/trader_domain/promo_pin.py b/src/trader_domain/promo_pin.py
-index 854f3ac7d..d71b37c44 100644
+index 854f3ac7d..278bd77f3 100644
 --- a/src/trader_domain/promo_pin.py
 +++ b/src/trader_domain/promo_pin.py
 @@ -12,22 +12,36 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
@@ -4274,17 +4274,23 @@ index 854f3ac7d..d71b37c44 100644
  * ``classify_policy_change(old, new)``: BOOTSTRAP when there is no old policy, else NEUTRAL,
    TIGHTEN, LOOSEN or MIXED from the per-key directions.
  * ``demotion_pin`` stores the policy values in force at a DEMOTE verdict with the horizon
-@@ -79,7 +100,9 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
+@@ -79,10 +100,12 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
    demotion inside the horizon joins the first pin: both apply until the latest of their horizons.
    An unregistered key held by several binding pins takes the value of the EARLIEST of them in
    demotion order (``demoted_at_ns``, then ``horizon_ns``, then ``policy_ref``); a later pin never
 -  replaces it. Reason: a key without a row has no "tighter"; a refusal would stop every
+-  evaluation of the version until the horizon, demotion triggers included, while a demotion
+-  never waits (LR-27, LR-47); and the earliest pin is the policy in force at the incident that
+-  opened the group. After the horizon the current values are returned unchanged.
 +  replaces it, and the value can be looser than the current one (no registered key, the
 +  approval tap included, resolves that way). Reason: a key without a row has no "tighter"; a
-+  refusal would stop every
-   evaluation of the version until the horizon, demotion triggers included, while a demotion
-   never waits (LR-27, LR-47); and the earliest pin is the policy in force at the incident that
-   opened the group. After the horizon the current values are returned unchanged.
++  refusal would stop every evaluation of the version until the horizon, demotion triggers
++  included, while a demotion never waits (LR-27, LR-47); and the earliest pin is the policy in
++  force at the incident that opened the group. After the horizon the current values are
++  returned unchanged.
+ * ``counts_toward_persistence``: an evaluation adds a persistence count only when at least
+   ``promo.eval_interval_s`` separates it from the previous counted one.
+ """
 @@ -196,13 +219,14 @@ class WaiverNotPermittedError(ValueError):
  class RegisterRow:
      """One key of the LR-32 register.
@@ -4344,23 +4350,8 @@ index 854f3ac7d..d71b37c44 100644
  
  
  def _type_refused(key: str, wanted: str, value: object) -> TypeError:
-@@ -406,9 +436,11 @@ def _checked(key: str, value: object) -> PolicyValue | None:
- def _rank(key: str, row: RegisterRow, value: PolicyValue) -> Decimal:
-     """A number that grows as ``value`` gets looser under ``row``."""
-     if row.loosen_when is LoosenWhen.ORDERED:
--        if value not in row.order:
--            raise ValueError(f"{key}: {value!r} is not one of {row.order}")
--        return Decimal(row.order.index(value))
-+        # matched by exact type as well, so 1 or Decimal(1) is never read as the member True
-+        for index, member in enumerate(row.order):
-+            if type(member) is type(value) and member == value:
-+                return Decimal(index)
-+        raise ValueError(f"{key}: {value!r} is not one of {row.order}")
-     number = Decimal(value) if type(value) is int else value
-     if type(number) is not Decimal:
-         raise _type_refused(key, "a number", value)
 diff --git a/tests/unit/promo/test_promo_gate.py b/tests/unit/promo/test_promo_gate.py
-index dac31c819..5ef56465c 100644
+index dac31c819..7c705e157 100644
 --- a/tests/unit/promo/test_promo_gate.py
 +++ b/tests/unit/promo/test_promo_gate.py
 @@ -4,14 +4,16 @@ Synthetic cases with known answers; every oracle is spelled here with fractions.
@@ -4472,7 +4463,7 @@ index dac31c819..5ef56465c 100644
      with pytest.raises(PromoGateError) as improvement:
          replace(_policy(), min_improvement=bad)
      assert _refusal(improvement) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
-@@ -410,153 +395,292 @@ def test_the_approval_switch_turns_promote_into_await_approval_and_nothing_else(
+@@ -410,153 +395,299 @@ def test_the_approval_switch_turns_promote_into_await_approval_and_nothing_else(
      assert promotion_verdict(_policy(**{KEY_REQUIRE_APPROVAL: True}), held).verdict is Verdict.HOLD
  
  
@@ -4592,7 +4583,7 @@ index dac31c819..5ef56465c 100644
 +MEMBER_WAIVER_READMITTED: Final = (
 +    '    if type(value) is not str or value not in {MEMBER_REQUIRED, "NOT_REQUIRED"}:\n'
 +)
-+"""The LM24 mutant of that line: the member waiver re-admitted, as the reader of 23cd45a75 had it."""
++"""The LM24 mutant of that line: the member waiver re-admitted (the reader of 23cd45a75)."""
 +
 +
 +def test_lm24_goes_red_when_the_member_waiver_is_re_admitted(
@@ -4605,7 +4596,9 @@ index dac31c819..5ef56465c 100644
 +    assert source.count(MEMBER_CHECK) == 1
 +    original = _module_from(source, "promo_gate_lm24_original", monkeypatch)
 +    mutant = _module_from(
-+        source.replace(MEMBER_CHECK, MEMBER_WAIVER_READMITTED), "promo_gate_lm24_mutant", monkeypatch
++        source.replace(MEMBER_CHECK, MEMBER_WAIVER_READMITTED),
++        "promo_gate_lm24_mutant",
++        monkeypatch,
      )
  
 -    assert (verdict.verdict, verdict.failed) == (Verdict.PROMOTE, ())
@@ -4816,11 +4809,8 @@ index dac31c819..5ef56465c 100644
 +    """Mutant of ``_policy_member``: ``REQUIRED`` refused as well (no policy can be built)."""
 +    del values
 +    raise PromoGateError(GateRefusal.POLICY_INCOMPLETE, key)
- 
- 
--MEMBER_GUARDS: Final[list[tuple[str, Callable[[], bool], Callable[..., bool]]]] = [
--    ("waiver", _member_waiver_holds, _every_member_required),
--    ("requirement", _member_requirement_holds, _every_member_waived),
++
++
 +SWAPPED_MEMBER_KEYS: Final = (
 +    KEY_NOWORSE_DRAWDOWN,
 +    KEY_NOWORSE_DRAWDOWN,
@@ -4847,8 +4837,11 @@ index dac31c819..5ef56465c 100644
 +        else row
 +        for row in rows
 +    )
-+
-+
+ 
+ 
+-MEMBER_GUARDS: Final[list[tuple[str, Callable[[], bool], Callable[..., bool]]]] = [
+-    ("waiver", _member_waiver_holds, _every_member_required),
+-    ("requirement", _member_requirement_holds, _every_member_waived),
 +MEMBER_GUARDS: Final[list[tuple[str, Callable[[], bool], str, object]]] = [
 +    ("waiver_refused", _member_waiver_refused, "_policy_member", _member_reader_accepts_anything),
 +    ("own_key", _member_waiver_refused, "NOWORSE_MEMBER_KEYS", SWAPPED_MEMBER_KEYS),
@@ -4858,14 +4851,19 @@ index dac31c819..5ef56465c 100644
 +        "_policy_member",
 +        _member_reader_refuses_everything,
 +    ),
-+    ("no_waiver_keyword", _vetoes_refuse_a_waiver_keyword, "champion_vetoes", _waiver_taking_vetoes),
++    (
++        "no_waiver_keyword",
++        _vetoes_refuse_a_waiver_keyword,
++        "champion_vetoes",
++        _waiver_taking_vetoes,
++    ),
  ]
 -"""Each member control, and a mutant of the member reader ``_policy_member`` that turns it RED."""
 +"""Each member control, the module attribute its mutant replaces, and that mutant."""
  
  
  @pytest.mark.parametrize(("name", "control"), [(guard[0], guard[1]) for guard in MEMBER_GUARDS])
-@@ -566,14 +690,16 @@ def test_each_member_control_holds_on_the_real_kernel(
+@@ -566,14 +697,16 @@ def test_each_member_control_holds_on_the_real_kernel(
      assert control(), name
  
  
@@ -4886,7 +4884,7 @@ index dac31c819..5ef56465c 100644
  
  
 diff --git a/tests/unit/promo/test_promo_pin.py b/tests/unit/promo/test_promo_pin.py
-index 36a89f7bf..bc11ec6dc 100644
+index 36a89f7bf..e458fb5c1 100644
 --- a/tests/unit/promo/test_promo_pin.py
 +++ b/tests/unit/promo/test_promo_pin.py
 @@ -7,20 +7,28 @@ the subject that turns it RED. The last section holds the register and its value
@@ -5049,3 +5047,505 @@ index 36a89f7bf..bc11ec6dc 100644
      for value in accepted:
          assert direction(key, value, value) is Direction.NEUTRAL, value
      for value in refused:
+@@ -407,22 +432,30 @@ def test_the_challenger_count_is_an_int_ordered_by_its_number() -> None:
+             direction(INT_KEY, 3, bad)
+ 
+ 
+-def test_the_approval_switch_is_an_unregistered_bool_and_any_change_is_a_loosen() -> None:
+-    """The reading recorded in the module docstring: no LR-32 row, fail-safe LOOSEN on any change
+-    (switching the tap on included); exactly ``bool``. Mutants: a register row added for the key
+-    (switching the tap on classed TIGHTEN); the key left out of ``VALUE_KINDS`` (``TypeError``)."""
+-    assert BOOL_KEY not in REGISTER
++def test_the_approval_switch_is_an_ordered_bool_with_the_tap_on_as_the_tightest() -> None:
++    """The LE13 promotion tap (plan LE13), read fail-safe and NOT in the LR-32 table (owner to
++    confirm): switching the tap on is a TIGHTEN, off a LOOSEN, removing it a LOOSEN; exactly
++    ``bool``; never waived. Fails on 23cd45a75 (unregistered: OFF to ON classed LOOSEN). Mutants:
++    the row left out (OFF to ON a LOOSEN, shown RED on the mutated source by
++    ``test_the_approval_control_goes_red_when_the_key_is_left_unregistered``); the order reversed
++    (OFF to ON a LOOSEN); the key typed CHOICE (every bool refused)."""
++    assert REGISTER[BOOL_KEY].loosen_when is LoosenWhen.ORDERED
+     assert VALUE_KINDS[BOOL_KEY] is ValueKind.BOOL
+-    assert direction(BOOL_KEY, OFF, ON) is Direction.LOOSEN
++    assert direction(BOOL_KEY, OFF, ON) is Direction.TIGHTEN
+     assert direction(BOOL_KEY, ON, OFF) is Direction.LOOSEN
+     assert direction(BOOL_KEY, ON, ON) is Direction.NEUTRAL
++    assert direction(BOOL_KEY, OFF, OFF) is Direction.NEUTRAL
+     assert direction(BOOL_KEY, ON, None) is Direction.LOOSEN
+-    not_a_bool: tuple[Any, ...] = ("ON", NOT_REQUIRED, 1, Decimal(1))
++    assert direction(BOOL_KEY, None, ON) is Direction.TIGHTEN
++    not_a_bool: tuple[Any, ...] = ("ON", 1, 0, Decimal(1))
+     for bad in not_a_bool:
+         with pytest.raises(TypeError, match="is a bool"):
+             direction(BOOL_KEY, ON, bad)
++    with pytest.raises(WaiverNotPermittedError):
++        direction(BOOL_KEY, ON, NOT_REQUIRED)
+     base: dict[str, PolicyValue] = {**policy_p1(), BOOL_KEY: OFF}
+-    assert classify_policy_change(base, {**base, BOOL_KEY: ON}) is PolicyChange.LOOSEN
++    assert classify_policy_change(base, {**base, BOOL_KEY: ON}) is PolicyChange.TIGHTEN
++    assert classify_policy_change({**base, BOOL_KEY: ON}, base) is PolicyChange.LOOSEN
+ 
+ 
+ def test_a_shorter_evaluation_interval_is_a_loosen() -> None:
+@@ -445,11 +478,19 @@ def test_an_ordered_choice_loosens_towards_its_last_member(key: str) -> None:
+ 
+ 
+ @pytest.mark.parametrize("key", MEMBERS)
+-def test_a_noworse_member_loosens_when_waived_or_removed_and_holds_only_required(key: str) -> None:
+-    """Register row 9. Mutant: a member row built as RISES with a numeric margin (the earlier
+-    per-member margin shape), which types the key DECIMAL and refuses ``REQUIRED``.
+-    """
+-    assert direction(key, MEMBER_REQUIRED, NOT_REQUIRED) is Direction.LOOSEN
++def test_a_noworse_member_cannot_be_waived_and_loosens_only_when_removed(key: str) -> None:
++    """M§37 (the vetoes cannot be waived; the LR-25 / row 9 waiver waits for an owner decision):
++    ``NOT_REQUIRED`` on a member raises ``WaiverNotPermittedError`` either way, as ``promo_gate``
++    refuses it; removing the member stays an ordinary LOOSEN (row 9, "or is removed"). Fails on
++    23cd45a75 (REQUIRED to NOT_REQUIRED classed LOOSEN). Mutants: ``_MEMBER`` built waivable
++    again (the refusal half); a member row built as RISES with a numeric margin (the earlier
++    per-member margin shape, which types the key DECIMAL and refuses ``REQUIRED``)."""
++    with pytest.raises(WaiverNotPermittedError, match="not permitted"):
++        direction(key, MEMBER_REQUIRED, NOT_REQUIRED)
++    with pytest.raises(WaiverNotPermittedError, match="not permitted"):
++        direction(key, NOT_REQUIRED, MEMBER_REQUIRED)
++    with pytest.raises(WaiverNotPermittedError, match="not permitted"):
++        direction(key, None, NOT_REQUIRED)
+     assert direction(key, MEMBER_REQUIRED, None) is Direction.LOOSEN
+     assert direction(key, None, MEMBER_REQUIRED) is Direction.TIGHTEN
+     assert direction(key, MEMBER_REQUIRED, MEMBER_REQUIRED) is Direction.NEUTRAL
+@@ -457,6 +498,8 @@ def test_a_noworse_member_loosens_when_waived_or_removed_and_holds_only_required
+         direction(key, MEMBER_REQUIRED, "OPTIONAL")
+     with pytest.raises(TypeError, match="a str, not Decimal"):
+         direction(key, Decimal("0.10"), MEMBER_REQUIRED)
++    removed = {name: value for name, value in policy_p1().items() if name != key}
++    assert classify_policy_change(policy_p1(), removed) is PolicyChange.LOOSEN
+ 
+ 
+ def test_the_noworse_margin_is_one_key_that_loosens_when_it_rises_and_is_never_waived() -> None:
+@@ -488,8 +531,11 @@ def test_waiving_or_removing_a_criterion_is_a_loosen(key: str) -> None:
+ 
+ @pytest.mark.parametrize("key", NOT_WAIVABLE)
+ def test_a_floor_protected_or_non_criterion_key_cannot_be_waived(key: str) -> None:
+-    """Mutant: mark the row ``waivable`` (``min_trades`` built from ``_FALLS_CRITERION``)."""
+-    value: PolicyValue = CHOICES[key][0] if key in CHOICES else number(key, 30)
++    """Mutant: mark the row ``waivable`` (``min_trades`` built from ``_FALLS_CRITERION``; a
++    member's ``_MEMBER`` built waivable)."""
++    value: PolicyValue = (
++        example(key) if key in CHOICES or key in MEMBERS or key in SWITCHES else number(key, 30)
++    )
+     with pytest.raises(WaiverNotPermittedError):
+         direction(key, value, NOT_REQUIRED)
+     with pytest.raises(WaiverNotPermittedError):
+@@ -537,7 +583,14 @@ def moved(base: dict[str, PolicyValue], moves: dict[str, str]) -> dict[str, Poli
+             assert isinstance(old, Decimal | int)
+             new[key] = looser(key, old) if move == "LOOSEN" else tighter(key, old)
+         elif key in MEMBERS:
+-            new[key] = NOT_REQUIRED if move == "LOOSEN" else MEMBER_REQUIRED
++            # a member cannot be waived: it loosens only by removal
++            if move == "LOOSEN":
++                del new[key]
++            else:
++                new[key] = MEMBER_REQUIRED
++        elif key in SWITCHES:
++            on, off = SWITCHES[key]
++            new[key] = off if move == "LOOSEN" else on
+         else:
+             tight, loose = CHOICES[key]
+             new[key] = loose if move == "LOOSEN" else tight
+@@ -563,7 +616,9 @@ def test_a_policy_is_classed_from_the_directions_of_its_keys(moves: dict[str, st
+             # a choice has two members: from the tight one it can only loosen, and the reverse
+             real[key] = "LOOSEN" if old[key] == tight else "TIGHTEN"
+         elif key in MEMBERS:
+-            real[key] = "LOOSEN"  # every member starts REQUIRED: it can only be waived
++            real[key] = "LOOSEN"  # every member starts REQUIRED: it can only be removed
++        elif key in SWITCHES:
++            real[key] = "LOOSEN"  # the tap starts ON, its tightest member: it can only loosen
+         else:
+             real[key] = move
+     new = moved(old, real)
+@@ -732,6 +787,9 @@ def test_a_pin_needs_the_cooldown_and_dwell_of_its_own_policy() -> None:
+         ("promo.tail_q", NOT_REQUIRED, "not permitted"),
+         ("promo.gate.vs_champion.noworse_metrics", NOT_REQUIRED, "not permitted"),
+         ("promo.gate.vs_champion.min_improvement", NOT_REQUIRED, "not permitted"),
++        # the M§37 vetoes and the approval tap cannot be waived either
++        ("promo.gate.vs_champion.noworse_metrics.drawdown", NOT_REQUIRED, "not permitted"),
++        ("promo.require_user_approval", NOT_REQUIRED, "not permitted"),
+     ],
+ )
+ def test_an_invalid_pinned_value_is_refused_at_demote_and_never_stored(
+@@ -784,24 +842,30 @@ def test_unregistered_and_absent_keys_follow_lr_44() -> None:
+ 
+ 
+ def test_an_unregistered_key_held_by_several_pins_takes_the_earliest_demotions_value() -> None:
+-    """r1b MINOR: the documented rule. Mutant: the loop of 3822e2a94, where a later pin replaces
+-    an unregistered key whenever its value differs (the latest pin's value wins)."""
+-    first_values: dict[str, PolicyValue] = {**policy_p1(), "promo.extra": Decimal(1), BOOL_KEY: OFF}
++    """r1b MINOR: the documented rule, on keys that are genuinely unregistered (a number and a
++    text; the approval tap now has a row and resolves tighter-of, see the next test). Mutant: the
++    loop of 3822e2a94, where a later pin replaces an unregistered key whenever its value differs
++    (the latest pin's value wins)."""
++    note = "promo.extra_note"
++    for unregistered in ("promo.extra", note):
++        assert unregistered not in REGISTER, unregistered
++        assert unregistered not in VALUE_KINDS, unregistered
++    first_values: dict[str, PolicyValue] = {**policy_p1(), "promo.extra": Decimal(1), note: "A"}
+     first_values[COOLDOWN] = Decimal(100)
+     first_values[DWELL_PAPER] = Decimal(0)
+     second_values: dict[str, PolicyValue] = {**first_values, "promo.extra": Decimal(2)}
+-    second_values[BOOL_KEY] = ON
++    second_values[note] = "B"
+     first = demotion_pin("P1", first_values, 0, "PAPER")
+     second = demotion_pin("P1b", second_values, 60 * NS_PER_SECOND, "PAPER")
+-    current: dict[str, PolicyValue] = {**policy_p1(), "promo.extra": Decimal(3), BOOL_KEY: ON}
++    current: dict[str, PolicyValue] = {**policy_p1(), "promo.extra": Decimal(3), note: "B"}
+     # inside both horizons, then after the first pin's own horizon while the group still binds
+     for now_s in (90, 150):
+         for pins in ((first, second), (second, first)):
+             result = effective_values(current, pins, now_s * NS_PER_SECOND)
+             assert result.pins_used == ("P1", "P1b")
+             assert result.values["promo.extra"] == Decimal(1)
+-            assert result.values[BOOL_KEY] is False
+-            assert {"promo.extra", BOOL_KEY} <= set(result.overridden_keys)
++            assert result.values[note] == "A"
++            assert {"promo.extra", note} <= set(result.overridden_keys)
+     # a key that only the later pin holds takes that pin's value
+     later_values: dict[str, PolicyValue] = {**second_values, "promo.later": Decimal(7)}
+     later = demotion_pin("P1c", later_values, 60 * NS_PER_SECOND, "PAPER")
+@@ -814,6 +878,66 @@ def test_an_unregistered_key_held_by_several_pins_takes_the_earliest_demotions_v
+     assert shared.values["promo.extra"] == Decimal(1)
+ 
+ 
++PIN_MODULE: Final = Path(promo_pin.__file__)
++APPROVAL_ROW: Final = "    rows[APPROVAL_KEY] = _APPROVAL\n"
++"""The exact line of ``_build_register`` that gives the approval tap its ORDERED row."""
++
++
++def _module_from(source: str, name: str, monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
++    """A fresh build of ``promo_pin`` from ``source``, original or mutated (as test_promo_gate)."""
++    module = types.ModuleType(name)
++    module.__file__ = str(PIN_MODULE)
++    monkeypatch.setitem(sys.modules, name, module)
++    exec(compile(source, str(PIN_MODULE), "exec"), module.__dict__)  # noqa: S102
++    return module
++
++
++def _approval_at_the_horizon(module: types.ModuleType) -> tuple[tuple[str, ...], object]:
++    """On a build of ``promo_pin``: the pins used and the approval tap that govern an evaluation
++    at exactly the pin horizon, with the tap ON in the current policy and OFF in the pinned one."""
++    pinned: dict[str, PolicyValue] = {**policy_p1(), BOOL_KEY: OFF}
++    current: dict[str, PolicyValue] = {**policy_p1(), BOOL_KEY: ON}
++    pin = module.demotion_pin("P1", pinned, T_DEMOTE_NS, "PAPER")
++    result = module.effective_values(current, pin, pin.horizon_ns)
++    return tuple(result.pins_used), result.values[BOOL_KEY]
++
++
++def test_a_pinned_off_never_overrides_a_tap_switched_on_at_the_inclusive_horizon() -> None:
++    """r3a MINOR (a fail-open at the horizon): with the tap ON now and OFF in the pin, the
++    evaluation at exactly ``now_ns == horizon`` (the pin still binds) runs with the tap ON: the
++    tighter-of rule keeps ON. A pinned ON also keeps the tap ON over a current OFF until the
++    horizon, and the current OFF applies after it. Fails on 23cd45a75 (unregistered: the pinned
++    OFF applied at the horizon). Mutant: the key left unregistered (its register line removed),
++    shown RED on the mutated source by the next test."""
++    assert _approval_at_the_horizon(promo_pin) == (("P1",), True)
++
++    pin = demotion_pin("P1", {**policy_p1(), BOOL_KEY: ON}, T_DEMOTE_NS, "PAPER")
++    current: dict[str, PolicyValue] = {**policy_p1(), BOOL_KEY: OFF}
++    at = effective_values(current, pin, pin.horizon_ns)
++    assert (at.pins_used, at.values[BOOL_KEY]) == (("P1",), True)
++    assert BOOL_KEY in at.overridden_keys
++    after = effective_values(current, pin, pin.horizon_ns + 1)
++    assert (after.pins_used, after.values[BOOL_KEY]) == ((), False)
++
++
++def test_the_approval_control_goes_red_when_the_key_is_left_unregistered(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The control above on two builds of the module from the same source: the original keeps
++    the tap ON at the horizon; the mutant without the approval row applies the pinned OFF."""
++    source = PIN_MODULE.read_text(encoding="utf-8")
++    assert source.count(APPROVAL_ROW) == 1
++    original = _module_from(source, "promo_pin_approval_original", monkeypatch)
++    mutant = _module_from(
++        source.replace(APPROVAL_ROW, ""), "promo_pin_approval_mutant", monkeypatch
++    )
++    assert BOOL_KEY in original.REGISTER
++    assert BOOL_KEY not in mutant.REGISTER
++
++    assert _approval_at_the_horizon(original) == (("P1",), True)
++    assert _approval_at_the_horizon(mutant) == (("P1",), False)
++
++
+ def test_a_second_demotion_inside_the_horizon_adds_a_pin() -> None:
+     """LR-T01 (c). Mutant: only the latest pin is applied (the first pin's key is lost)."""
+     first_values = policy_p1()
+@@ -971,8 +1095,9 @@ def _gate_accepts(key: str, value: object) -> bool:
+ 
+ def test_the_register_and_the_gate_read_the_same_vs_champion_keys_with_one_spelling() -> None:
+     """Mutants: a member renamed in one module only (``fee_slippage_drag`` spelt ``cost_drag``);
+-    the gate no longer reading a member key; the ``min_improvement`` row dropped (fails on
+-    3822e2a94, whose gate read no member key)."""
++    the gate no longer reading a member key (its waiver or absence then builds a policy); the
++    ``min_improvement`` row dropped (fails on 3822e2a94, whose gate read no member key); the
++    approval row dropped (every gate key has a register row)."""
+     prefix = "promo.gate.vs_champion."
+     register = {key for key in REGISTER if key.startswith(prefix)}
+     gate = {key for key in POLICY_KEYS if key.startswith(prefix)}
+@@ -983,21 +1108,27 @@ def test_the_register_and_the_gate_read_the_same_vs_champion_keys_with_one_spell
+     assert tuple(GATE_VALUES) == POLICY_KEYS
+     for key in POLICY_KEYS:
+         assert key in VALUE_KINDS, key
+-        assert (key in REGISTER) is (key != BOOL_KEY), key
+-    # every member has its own switch in the gate's policy, under the same spelling
+-    field_types = {field.name: field.type for field in fields(PromoPolicy)}
+-    for member in NOWORSE_MEMBERS:
+-        assert field_types[f"{member}_required"] is bool, member
++        assert key in REGISTER, key
++    # the gate reads every member under the same spelling: a waived or absent one is refused
++    # naming it, and the pin refuses the same waiver
++    for member in MEMBERS:
++        absent = {key: value for key, value in GATE_VALUES.items() if key != member}
++        for values in ({**GATE_VALUES, member: NOT_REQUIRED}, absent):
++            with pytest.raises(PromoGateError) as error:
++                policy_from_values(values)
++            assert (error.value.code.value, error.value.key) == ("SYS.POLICY_INCOMPLETE", member)
++        assert _pin_accepts(member, NOT_REQUIRED) is False
+ 
+ 
+ @pytest.mark.parametrize("key", POLICY_KEYS)
+ def test_the_pin_accepts_exactly_the_values_the_gate_reads(key: str) -> None:
+     """The value domain of the pin equals the gate's typed reader, waivers included: the
+-    ``NOT_REQUIRED`` probe is accepted by both only on a member and refused by both on the margin
+-    and on ``min_improvement``. Fails on 3822e2a94 (the int count and the bool switch refused by
+-    the pin, the margin's waiver accepted by it). Mutants: ``VALUE_KINDS`` typing the count WHOLE;
+-    the margin row waivable again; the ``min_improvement`` row waivable in the pin only, or its
+-    waiver read by the gate only."""
++    ``NOT_REQUIRED`` probe is refused by both on every gate key (the margin, each member, the
++    paired primary and the scalars). Fails on 3822e2a94 (the int count and the bool switch
++    refused by the pin, the margin's waiver accepted by it) and on 23cd45a75 (the member waiver
++    accepted by both). Mutants: ``VALUE_KINDS`` typing the count WHOLE; the margin row waivable
++    again; a member row or the ``min_improvement`` row waivable in the pin only, or its waiver
++    read by the gate only."""
+     probes = (GATE_VALUES[key], *PROBES)
+     verdicts = {
+         repr(value): (_pin_accepts(key, value), _gate_accepts(key, value)) for value in probes
+@@ -1043,22 +1174,58 @@ def test_the_paired_primary_refuses_the_waiver_in_the_pin_and_in_the_gate() -> N
+     assert policy_from_values(lowered).min_improvement == Decimal("-0.01")
+ 
+ 
+-def _criteria_refuses_waiver(gate: Gate, key: str) -> bool:
++def _evaluate_criteria(gate: Gate, values: Mapping[str, object]) -> None:
++    """Run ``evaluate_gate`` on ``values`` with empty evidence long after the stage was entered;
++    any status is a reading of the policy, a ``PromoGateError`` its refusal."""
+     evidence = GateEvidence(trades=0, span_ns=0, distinct_regimes=0, unresolved_incidents=0)
+     timing = GateTiming(now_ns=LATE_NS, stage_entered_ns=0)
++    evaluate_gate(gate, values, evidence, timing, min_n_floor=1, persistence_count=0, counted=True)
++
++
++def _criteria_waiver_refusal(
++    gate: Gate, key: str, base: Mapping[str, object] = TEMPLATE_LR83
++) -> str | None:
++    """The key ``evaluate_gate`` names when it refuses ``NOT_REQUIRED`` at ``key`` (``base``
++    elsewhere) with ``WaiverRefusedError``, or None when it reads the waiver."""
++    values = {**base, key: NOT_REQUIRED}
+     try:
+-        evaluate_gate(
+-            gate,
+-            {**TEMPLATE_LR83, key: NOT_REQUIRED},
+-            evidence,
+-            timing,
+-            min_n_floor=1,
+-            persistence_count=0,
+-            counted=True,
+-        )
+-    except WaiverRefusedError:
+-        return True
+-    return False
++        _evaluate_criteria(gate, values)
++    except WaiverRefusedError as error:
++        return error.key
++    return None
++
++
++def _criteria_refuses_waiver(
++    gate: Gate, key: str, base: Mapping[str, object] = TEMPLATE_LR83
++) -> bool:
++    """Whether ``evaluate_gate`` refuses the waiver at ``key`` itself. A ``WaiverRefusedError``
++    naming another key fails the test: a refusal counts only for the key it names."""
++    named = _criteria_waiver_refusal(gate, key, base)
++    if named is not None and named != key:
++        pytest.fail(f"{gate.value}: the waiver refusal names {named}, not the probed {key}")
++    return named == key
++
++
++def test_a_waiver_refusal_counts_only_for_the_key_it_names() -> None:
++    """r3a MINOR: ``_criteria_refuses_waiver`` checks ``error.key``. With a foreign protected
++    waiver in the policy (``min_trades`` NOT_REQUIRED, read first), probing the waivable
++    ``max_drawdown_fraction`` raises a refusal that names ``min_trades``: the checked helper fails
++    the test, where the helper of 23cd45a75 (any ``WaiverRefusedError`` counted) classed the
++    waivable key as refused. Mutant: the ``error.key`` check removed (the helper then returns
++    True and the ``pytest.fail`` expectation below turns RED)."""
++    gate = Gate.PAPER_TO_SHADOW
++    protected = "promo.gate.paper_to_shadow.min_trades"
++    probed = "promo.gate.paper_to_shadow.max_drawdown_fraction"
++    foreign: dict[str, object] = {**TEMPLATE_LR83, protected: NOT_REQUIRED}
++    assert REGISTER[probed].waivable
++    assert not REGISTER[protected].waivable
++
++    assert _criteria_waiver_refusal(gate, probed, foreign) == protected
++    assert _criteria_waiver_refusal(gate, probed) is None
++    assert _criteria_refuses_waiver(gate, probed) is False
++    assert _criteria_refuses_waiver(gate, protected) is True
++    with pytest.raises(pytest.fail.Exception, match="names"):
++        _criteria_refuses_waiver(gate, probed, foreign)
+ 
+ 
+ @pytest.mark.parametrize("gate", list(Gate))
+@@ -1081,6 +1248,89 @@ def test_the_register_waives_exactly_what_promo_criteria_waives(gate: Gate) -> N
+                 direction(key, example(key), NOT_REQUIRED)
+ 
+ 
++HALF: Final = Decimal("0.5")
++UNIT: Final = Decimal(1)
++LEAKAGE_KEY: Final = "promo.gate.lab_to_paper.require.leakage_flags"
++LEAKAGE_WHOLE: Final = '    "promo.gate.lab_to_paper.require.leakage_flags",\n'
++"""The exact ``_WHOLE_KEYS`` entry of ``promo_pin`` that the mutant below drops."""
++
++
++def _criteria_reads(gate: Gate, key: str, value: Decimal) -> bool:
++    """Whether ``evaluate_gate`` reads ``value`` at ``key`` (``TEMPLATE_LR83`` elsewhere). A
++    refusal naming another key fails the test: it would not belong to the probe."""
++    values = {**TEMPLATE_LR83, key: value}
++    try:
++        _evaluate_criteria(gate, values)
++    except PromoGateError as error:
++        if error.key != key:
++            pytest.fail(f"{gate.value}: the refusal names {error.key}, not the probed {key}")
++        return False
++    return True
++
++
++def _pin_reads(module: types.ModuleType, key: str, value: Decimal) -> bool:
++    """Whether a build of ``promo_pin`` accepts ``value`` at ``key`` (``direction(key, v, v)``)."""
++    try:
++        module.direction(key, value, value)
++    except (TypeError, ValueError):
++        return False
++    return True
++
++
++def _integral_domain_disagreements(module: types.ModuleType, gate: Gate) -> list[str]:
++    """The keys of ``required_keys(gate)`` where a build of ``promo_pin`` and the criteria reader
++    disagree, by behaviour: on accepting the fractional probe 0.5, on being integral-only (the
++    integral probe 1 accepted, 0.5 refused), or where the pin refuses the integral probe the
++    reader accepts. Ranges stay with the reader (1 is outside ``promo.ci_level``'s open
++    interval), so only the acceptance of integral and fractional values is compared."""
++    found: list[str] = []
++    for key in required_keys(gate):
++        pin_unit, pin_half = _pin_reads(module, key, UNIT), _pin_reads(module, key, HALF)
++        reader_unit = _criteria_reads(gate, key, UNIT)
++        reader_half = _criteria_reads(gate, key, HALF)
++        pin_whole = pin_unit and not pin_half
++        reader_whole = reader_unit and not reader_half
++        disagrees = pin_half is not reader_half or pin_whole is not reader_whole
++        if disagrees or (reader_unit and not pin_unit):
++            found.append(key)
++    return found
++
++
++@pytest.mark.parametrize("gate", list(Gate))
++def test_the_pin_types_whole_exactly_the_keys_the_criteria_reader_reads_as_integral(
++    gate: Gate,
++) -> None:
++    """r3a MINOR: no control held ``VALUE_KINDS`` WHOLE against the integral domains of
++    ``promo_criteria`` (COUNT, the persistence, dwell and cooldown readers). For every key of
++    ``required_keys(gate)``: the in-domain fractional probe 0.5 and the integral probe 1, each
++    through ``direction(key, v, v)`` and through ``evaluate_gate`` on ``TEMPLATE_LR83`` with that
++    key changed, agree, and the pin types WHOLE exactly the keys the reader reads as integral.
++    Mutants: one ``_WHOLE_KEYS`` entry dropped (leakage_flags typed DECIMAL), shown RED on the
++    mutated source by the next test; ``promo_criteria`` moving ``max_unresolved_incidents`` to
++    NONNEGATIVE (the reader then accepts 0.5 where the pin refuses it)."""
++    assert _integral_domain_disagreements(promo_pin, gate) == []
++    for key in required_keys(gate):
++        reader_whole = _criteria_reads(gate, key, UNIT) and not _criteria_reads(gate, key, HALF)
++        assert (VALUE_KINDS[key] is ValueKind.WHOLE) is reader_whole, key
++
++
++def test_the_integral_domain_control_goes_red_when_a_whole_key_is_dropped(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The control above on two builds of ``promo_pin`` from the same source: the original agrees
++    with the criteria reader on every LAB to PAPER key; the mutant without the leakage_flags
++    WHOLE entry accepts 0.5 there while the reader's COUNT refuses it (RED on that key)."""
++    source = PIN_MODULE.read_text(encoding="utf-8")
++    assert source.count(LEAKAGE_WHOLE) == 1
++    original = _module_from(source, "promo_pin_whole_original", monkeypatch)
++    mutant = _module_from(source.replace(LEAKAGE_WHOLE, ""), "promo_pin_whole_mutant", monkeypatch)
++    assert original.VALUE_KINDS[LEAKAGE_KEY] is original.ValueKind.WHOLE
++    assert mutant.VALUE_KINDS[LEAKAGE_KEY] is mutant.ValueKind.DECIMAL
++
++    assert _integral_domain_disagreements(original, Gate.LAB_TO_PAPER) == []
++    assert _integral_domain_disagreements(mutant, Gate.LAB_TO_PAPER) == [LEAKAGE_KEY]
++
++
+ def _typed_policy() -> dict[str, PolicyValue]:
+     values: dict[str, PolicyValue] = dict(TEMPLATE_LR83)
+     values.update(GATE_VALUES)
+@@ -1092,7 +1342,10 @@ def test_the_real_typed_policy_flows_through_the_pin_into_both_gate_kernels() ->
+     own field types, through ``classify_policy_change`` and ``effective_values`` with a pin, back
+     into ``policy_from_values``, ``promotion_verdict`` and ``evaluate_gate``. Fails on 3822e2a94,
+     whose ``_checked`` refused the int count with ``TypeError`` at the first classification.
+-    Mutants: the count typed WHOLE; the approval switch left out of ``VALUE_KINDS``."""
++    The current policy switches the approval tap ON (a TIGHTEN that applies at once) and removes
++    the drawdown member (a LOOSEN the pin overrides; the gate refuses the current policy alone).
++    Mutants: the count typed WHOLE; the approval switch left out of ``VALUE_KINDS``; the approval
++    row dropped (the pinned OFF would then govern at the horizon)."""
+     field_types = {field.name: field.type for field in fields(PromoPolicy)}
+     for key, name in GATE_FIELDS.items():
+         allowed = get_args(field_types[name]) or (field_types[name],)
+@@ -1109,21 +1362,23 @@ def test_the_real_typed_policy_flows_through_the_pin_into_both_gate_kernels() ->
+     paper_min_trades = "promo.gate.paper_to_shadow.min_trades"
+     current = dict(values)
+     current[INT_KEY] = 5  # LOOSEN
+-    current[BOOL_KEY] = True  # unregistered: LOOSEN on any change
+-    current[drawdown_member] = NOT_REQUIRED  # LOOSEN
++    current[BOOL_KEY] = True  # the tap switched ON: TIGHTEN
++    del current[drawdown_member]  # removed: LOOSEN (a member cannot be waived)
+     current[paper_min_trades] = Decimal(60)  # TIGHTEN (template 50)
+     assert classify_policy_change(values, current) is PolicyChange.MIXED
+ 
+     result = effective_values(current, pin, pin.horizon_ns)
+     assert result.pins_used == ("P1",)
+-    assert result.overridden_keys == tuple(sorted((INT_KEY, BOOL_KEY, drawdown_member)))
++    assert result.overridden_keys == tuple(sorted((INT_KEY, drawdown_member)))
+     assert type(result.values[INT_KEY]) is int
+     assert result.values[INT_KEY] == 3
+-    assert result.values[BOOL_KEY] is False
++    assert result.values[BOOL_KEY] is True
++    assert result.values[drawdown_member] == MEMBER_REQUIRED
+     assert result.values[paper_min_trades] == Decimal(60)
+ 
+-    # the verdict kernel reads the effective values: the pinned policy, the drawdown member REQUIRED
+-    assert policy_from_values(result.values) == baseline
++    # the verdict kernel reads the effective values: the pinned policy with the tap ON, the
++    # drawdown member REQUIRED
++    assert policy_from_values(result.values) == replace(baseline, require_user_approval=True)
+     champion = NicheMetrics(
+         drawdown=Decimal("0.10"),
+         cvar=Decimal(1),
+@@ -1144,9 +1399,15 @@ def test_the_real_typed_policy_flows_through_the_pin_into_both_gate_kernels() ->
+     )
+     pinned = promotion_verdict(policy_from_values(result.values), case)
+     assert (pinned.verdict, pinned.failed) == (Verdict.HOLD, (Criterion.DRAWDOWN,))
+-    # the loosened current policy alone would have waived the veto (and asked for the tap)
+-    loosened = promotion_verdict(policy_from_values(current), case)
+-    assert (loosened.verdict, loosened.waived) == (Verdict.AWAIT_APPROVAL, (Criterion.DRAWDOWN,))
++    # a challenger that passes every row now waits for the tap the current policy switched on
++    passing = promotion_verdict(
++        policy_from_values(result.values), replace(case, challenger=champion)
++    )
++    assert (passing.verdict, passing.code) == (Verdict.AWAIT_APPROVAL, VerdictCode.APPROVAL_PENDING)
++    # the current policy alone lacks the drawdown member: the gate refuses it, nothing promoted
++    with pytest.raises(PromoGateError) as error:
++        policy_from_values(current)
++    assert (error.value.code.value, error.value.key) == ("SYS.POLICY_INCOMPLETE", drawdown_member)
+ 
+     # the criteria kernel reads the same values: the current TIGHTEN of min_trades applies at once
+     timing = GateTiming(now_ns=pin.horizon_ns, stage_entered_ns=0, last_demotion_ns=0)

@@ -1872,3 +1872,201 @@ index c5724f49b..dc5436d67 100644
 -- 
 2.56.0.windows.3
 
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/tests/unit/deploy/test_build_grok_bundle.py b/tests/unit/deploy/test_build_grok_bundle.py
+index dc5436d67..e6682e233 100644
+--- a/tests/unit/deploy/test_build_grok_bundle.py
++++ b/tests/unit/deploy/test_build_grok_bundle.py
+@@ -3,21 +3,28 @@
+ """Grok npm bundle candidate controls; synthetic npm-shaped tarballs never qualify a release.
+ 
+ No .cache file is read: every size, SHA256, SRI, census and payload pin is monkeypatched to
+-synthetic bytes, except where the approved literals themselves are asserted. Each control
+-names one mutant of the builder that turns it RED (lesson 81).
++synthetic bytes, except where the approved literals themselves are asserted. The installer
++statements, the launcher shebang, the npm end marker and the unmeasured field names are test
++literals measured independently of the builder, so no control draws its rows, its healthy
++fixture or its oracle from the constant it guards. Each control names one mutant of the
++builder that turns it RED (lesson 81); test_named_mutant_measurement executes the mutants of
++the controls whose fixtures used to follow the builder's own constants, in memory on the real
++builder text (lesson 46).
+ """
+ 
+ import ast
+ import base64
+ import dataclasses
++import functools
+ import gzip
+ import hashlib
+ import io
+ import json
++import sys
+ import tarfile
+-from collections.abc import Callable
++from collections.abc import Callable, Mapping
+ from pathlib import Path, PurePosixPath
+-from types import CodeType
++from types import CodeType, ModuleType
+ from typing import Literal
+ 
+ import pytest
+@@ -35,6 +42,36 @@ PIN_ATTRIBUTES = {"wrapper": "WRAPPER_PIN", "platform": "PLATFORM_PIN"}
+ INPUT_NAMES = {"wrapper": "grok-1.0.52.tgz", "platform": "grok-linux-arm64-1.0.52.tgz"}
+ # Synthetic stand-in for package/bin/grok.br: neither brotli nor an ELF.
+ PAYLOAD = bytes(range(256)) * 7
++# Measured 2026-11-12 in memory (stdlib zlib and tarfile.TarInfo.frombuf; nothing extracted, no
++# node) from package/bin/postinstall.js (10799 bytes) of the pinned wrapper tarball
++# .cache/p8-cli-artifacts/grok-1.0.52/grok-1.0.52.tgz (SHA256 6f257a46...0af98): the installer
++# statements of its lines 27, 72, 78, 92 and 196, each occurring there exactly once. The marker
++# controls compare builder.VENDOR_CONTRACT_MARKERS with this literal and never iterate it.
++POSTINSTALL_MARKERS: tuple[bytes, ...] = (
++    b"const CANONICAL_DIR = path.join(GROK_HOME, 'bin');",
++    b"zlib.brotliDecompressSync(fs.readFileSync(brotliPath))",
++    b"fs.chmodSync(tmp, 0o755)",
++    b"const versionedName = `${binName}-${version}${EXE}`;",
++    b"`grok${EXE}.br`",
++)
++# The first line of package/bin/grok (208 bytes, mode 0755) in the same tarball.
++NODE_SHEBANG = b"#!/usr/bin/env node\n"
++# npm pack ends both pinned tarballs with exactly two zero blocks and no record padding: their
++# uncompressed tars (23552 and 48850944 bytes) each end in 1024 zero bytes, measured as above.
++NPM_END_MARKER = bytes(2 * tarfile.BLOCKSIZE)
++# The record fields only a measured decoded binary could fill, null while it is unmeasured.
++# Independent of builder.UNMEASURED_FIELDS: a name dropped there keeps its rows here.
++UNMEASURED_NAMES = frozenset(
++    {
++        "tree_inventory",
++        "tree_sha256",
++        "candidate_installed_tree_inventory",
++        "candidate_installed_tree_sha256",
++        "decoded_binary_bytes",
++        "decoded_binary_sha256",
++        "decoded_elf_header",
++    }
++)
+ BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+ CLAUDE_ENVELOPE_KEYS = frozenset(
+     {
+@@ -144,11 +181,15 @@ def _postinstall(markers: tuple[bytes, ...]) -> bytes:
+ 
+ 
+ def _healthy() -> dict[str, list[Member]]:
+-    """Synthetic bodies under the approved names and modes, in the approved order."""
++    """Synthetic bodies under the approved names and modes, in the approved order.
++
++    The launcher and installer bodies use the measured literals; the census names and modes are
++    fixed by test_approved_pins_are_the_measured_literals.
++    """
+     wrapper = {
+-        "package/bin/grok": builder.LAUNCHER_SHEBANG + b"require('./grok-bootstrap.js');\n",
++        "package/bin/grok": NODE_SHEBANG + b"require('./grok-bootstrap.js');\n",
+         "package/bin/grok-bootstrap.js": b"// synthetic bootstrap\n",
+-        "package/bin/postinstall.js": _postinstall(builder.VENDOR_CONTRACT_MARKERS),
++        "package/bin/postinstall.js": _postinstall(POSTINSTALL_MARKERS),
+         "package/package.json": _json(_wrapper_package()),
+         "package/README.md": b"# synthetic wrapper\n",
+     }
+@@ -185,7 +226,7 @@ def _entry(
+     for key, value in (fields or {}).items():
+         setattr(info, key, value)
+     header = info.tobuf(tar_format, "utf-8", "strict")
+-    return header + data + bytes(-len(data) % builder.TAR_BLOCK_BYTES)
++    return header + data + bytes(-len(data) % tarfile.BLOCKSIZE)
+ 
+ 
+ def _entries(members: list[Member]) -> list[bytes]:
+@@ -194,7 +235,7 @@ def _entries(members: list[Member]) -> list[bytes]:
+ 
+ def _tar(entries: list[bytes]) -> bytes:
+     """npm pack shape: the members, then exactly two zero blocks and no record padding."""
+-    return b"".join(entries) + bytes(builder.TAR_END_BYTES)
++    return b"".join(entries) + NPM_END_MARKER
+ 
+ 
+ def _gz(archive: bytes) -> bytes:
+@@ -274,6 +315,17 @@ def _refused(reason: str, wrapper: Path, platform: Path, output: Path) -> None:
+     assert not output.exists()
+ 
+ 
++def _outcome(wrapper: Path, platform: Path, output: Path) -> str:
++    """One build's refusal reason (no output left behind), or BUILT when it wrote the bundle."""
++    try:
++        builder.build_bundle(wrapper, platform, output)
++    except builder.QualificationError as exc:
++        assert not output.exists()
++        return str(exc)
++    assert output.is_file()
++    return "BUILT"
++
++
+ def _refusal_path(reason: str, wrapper: Path, platform: Path, output: Path) -> list[CodeType]:
+     """Refuse one build like ``_refused``; return the code objects from build_bundle down."""
+     with pytest.raises(builder.QualificationError) as caught:
+@@ -299,8 +351,11 @@ def _replace_pin(monkeypatch: pytest.MonkeyPatch, role: str, **changes: object)
+ 
+ 
+ def test_approved_pins_are_the_measured_literals() -> None:
+-    # Mutant: any edited byte count, digest, SRI, URL, mode or census row turns this RED.
++    # Mutant: any edited byte count, digest, SRI, URL, mode or census row turns this RED, and so
++    # does launcher-other-interpreter (LAUNCHER_SHEBANG had no literal pin before; the healthy
++    # fixture now uses NODE_SHEBANG, so every positive control turns RED under it too).
+     assert builder.APPROVED_VERSION == "1.0.52"
++    assert builder.LAUNCHER_SHEBANG == NODE_SHEBANG
+     wrapper = builder.NpmPin(
+         role="wrapper",
+         package="@xai-official/grok",
+@@ -545,8 +600,9 @@ def test_no_tree_digest_is_reported_while_the_binary_is_unmeasured(
+         assert record["tree_sha256"] is None
+         assert record["candidate_installed_tree_sha256"] is None
+         builder.require_unmeasured_nulls(record)
+-    assert all(data[name] is None for name in builder.UNMEASURED_FIELDS)
+-    for name in builder.UNMEASURED_FIELDS:
++    # The literal names, not the builder's tuple: drop-unmeasured-field fails the lookup here.
++    assert all(data[name] is None for name in sorted(UNMEASURED_NAMES))
++    for name in sorted(UNMEASURED_NAMES):
+         forged = {**data, name: "a" * 64}
+         with pytest.raises(builder.QualificationError) as caught:
+             builder.require_unmeasured_nulls(forged)
+@@ -563,7 +619,28 @@ def test_no_tree_digest_is_reported_while_the_binary_is_unmeasured(
+         assert str(caught.value) == "DECODED_BINARY_STATE"
+ 
+ 
+-@pytest.mark.parametrize("name", builder.UNMEASURED_FIELDS)
++def test_unmeasured_fields_are_the_decoded_binary_fields() -> None:
++    # Mutant drop-unmeasured-field (decoded_elf_header removed from UNMEASURED_FIELDS) turns
++    # this RED, and so does an added or a repeated name. The forged rows cover the same names.
++    assert set(FORGED_MEASUREMENTS) == UNMEASURED_NAMES
++    assert len(builder.UNMEASURED_FIELDS) == len(UNMEASURED_NAMES)
++    assert set(builder.UNMEASURED_FIELDS) == UNMEASURED_NAMES
++
++
++def _forge_unmeasured(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
++    """Hand _manifest one forged measurement among the literal null fields."""
++    forged = {**dict.fromkeys(sorted(UNMEASURED_NAMES)), name: FORGED_MEASUREMENTS[name]}
++    monkeypatch.setattr(builder, "_unmeasured_fields", lambda: dict(forged))
++
++
++def _manifest_digest_outcome(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str) -> str:
++    """The outcome of a build whose _manifest receives one forged measurement."""
++    wrapper, platform = _inputs(tmp_path, monkeypatch)
++    _forge_unmeasured(monkeypatch, name)
++    return _outcome(wrapper, platform, tmp_path / "out.tar.gz")
++
++
++@pytest.mark.parametrize("name", sorted(UNMEASURED_NAMES))
+ def test_build_refuses_a_digest_that_reaches_the_manifest(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+ ) -> None:
+@@ -572,9 +649,10 @@ def test_build_refuses_a_digest_that_reaches_the_manifest(
+     # refusal. tree_sha256 and candidate_installed_tree_sha256 are copied into the report and
+     # its own guard still refuses them (lesson 46), so on those two rows only the asserted
+     # path through _manifest turns RED: the refusal then comes from build_bundle directly.
++    # The rows are the literal names: under drop-unmeasured-field the decoded_elf_header row
++    # stays and its forged value reaches a written bundle (test_named_mutant_measurement).
+     wrapper, platform = _inputs(tmp_path, monkeypatch)
+-    forged = {**dict.fromkeys(builder.UNMEASURED_FIELDS), name: FORGED_MEASUREMENTS[name]}
+-    monkeypatch.setattr(builder, "_unmeasured_fields", lambda: dict(forged))
++    _forge_unmeasured(monkeypatch, name)
+     path = _refusal_path("DIGEST_WITHOUT_MEASUREMENT", wrapper, platform, tmp_path / "out.tar.gz")
+     assert path == [BUILD_CODE, MANIFEST_CODE, GUARD_CODE]
+ 

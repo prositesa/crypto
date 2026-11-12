@@ -842,5 +842,53 @@
    }
   ],
   "tests_rerun": "No tests run (NO-WINDOWS-TESTS-20261112 and lesson 82). Pre-gate run against base 095e090c4bfbe6c7108cc639aecced2edeec5715 on HEAD aa2b40e3a: PREGATE GREEN (static), 3 changed files (0 .py), PREGATE-AFFECTED []. Read-only checks: (1) origin/main README blob 21b7c7bb (23897 B, sha256 7de2b6ce...1810) is an exact byte prefix of the HEAD README (32371 B, sha256 54b7181d...9adf). The tail is 8474 bytes, 115 lines, all ASCII, with no CR, and has no line-number citations. (2) origin/main (88b55a2b9) still has README blob 21b7c7bb. (3) No other tracked file pins or packages the README: it is not among the build_image_context ROUTER_FILES, not in MANIFEST or the sync-router manifest, and has no sha pins. Its only readers are test_wrappers_static.py:56-73 and test_router_test_image.py:244-245, both substring `in` checks that the byte-prefix property preserves. The test_catalog removed-provider scanner over deploy/ finds no hit in the tail. (4) Checked these README claims against the source and found them correct: the linux_gate _parser, validate_router_pytest_args, target_problems, ROUTER_TEST_HOST and the manifest test_host handling (identical at 81162dc26 and on the lane); trader_release.command() grammar; the four tree_sha256 = \"\" in deciders.toml; the 10 HELD files exactly as in Root's 18:51 answer; the PARALLEL-PHASES/NO-WINDOWS decision wording. The codex/p5-* README blobs are either 21b7c7bb or the older main blob e9395aa3, so no codex/p5-* branch changes the file. (5) The draft pointer's commit 872226db0 is an ancestor of HEAD and equals the base draft."
+ },
+ "review:p07:r4:p07-cli-intake-release-r4c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch",
+    "issue": "The named mutant for the intake-isolation controls, CLI_INTAKE = \"0cli-intake\", does not change the isolation behaviour, so it is no mutant of that property (lessons 46 and 81). release_manifest._VERSION is [0-9][A-Za-z0-9.!+_]* and has no hyphen. So _version(\"0cli-intake\") still raises BundleError and _records (trader_release.py 488-494) still skips the name. Traced under that mutant: test_main_status_and_list_outputs_are_unchanged_by_an_intake (both rows) stays GREEN, because listing returns EMPTY_RELEASES with exit 0. test_intake_is_invisible_to_release_records_listing_and_have goes RED only through its literal assertion `\"cli-intake\" in root.names()`, not through the claimed cause ('_records then opens it as a release, and its missing receipt refuses listing and have', which is false). Its trailing checks `_STAGE.fullmatch(CLI_INTAKE) is None` and `_version(CLI_INTAKE)` raising also still pass. README 'Measured facts' item 2 and the controls table repeat the false claim. test_release_install_and_listing_are_unchanged_beside_an_intake names no mutant at all, which lesson 81 requires.",
+    "fix": "Use a mutant that makes the intake name a valid release version and is still a flat name, for example CLI_INTAKE = \"0cli_intake\" or \"0.0.1\". Then _records opens it, _record's read of receipt.json raises FileNotFoundError, and listing, have, install and main status/list all turn RED (the same path test_release_tool.py's 'empty-version' row shows). Correct the mutant comment in all three isolation tests, name this mutant for the install-beside-intake control, and correct README item 2 and the controls table."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch",
+    "issue": "In test_other_bytes_for_the_same_provider_and_version_are_refused, the mutant comment says that dropping the bundle_sha256 comparison makes the call 'return the earlier record as ALREADY_RECEIVED'. Traced: _cli_existing then re-hashes the stored PAYLOAD against OTHER's digest and raises CLI_INTAKE_CHANGED. The control still goes RED (match='CLI_VERSION_COLLISION' fails), but the stated consequence is wrong.",
+    "fix": "Change the comment to say the mutant raises CLI_INTAKE_CHANGED instead of CLI_VERSION_COLLISION."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch",
+    "issue": "No control covers the stage cleanup in _cli_write. That covers both the `except BaseException: ... _remove(versions, name, identity)` path after a failed write or fsync, and the `except ReleaseError: _remove(...)` path after a failed _rename_new. Yet the README contract and the author summary both state 'A failure before the rename removes only that stage'. Deleting either cleanup branch turns no test RED. By reading, the cleanup is correct.",
+    "fix": "Add a fault-injection control in the existing pattern (test_release_tool.py test_failed_stage_open_does_not_poison_subsequent_install): make Directory.write or _rename_new raise once, assert the provider directory holds no stage-* afterwards, and assert the next cli_install returns RECEIVED. Name the 'drop _remove' mutant for each path."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/README.md",
+    "issue": "The count in the hunk index is wrong. It says the test file has '20 test functions, 52 items'. A static AST count of the applied file gives 20 functions and 53 items: 3+14+3+1+1+7+1+1+1+1+8+3+1+1+1+1+1+1+1+2. Lesson 55 asks for counts copied exactly.",
+    "fix": "Correct the count to 53 items."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/README.md",
+    "issue": "'Dependency order for Root' step 1 says the r4b root installer 'reads the intake contract below'. The r4b installer patch now in the wf_c4c5a6fd-5f1-3 worktree (deploy__router__brain_cli_install.py.patch, docstring lines 27-30) says the opposite: the deploy-to-root bundle handoff is HELD, and install_from_handoff() and the install command refuse with CLI_INSTALL_HANDOFF_HELD. Nothing in it refers to /data/releases/cli-intake, record.json or ROOT_INSTALL_PENDING. Its key (\"claude_cli\", \"2.1.292\") and its GZIP_HEADER do match this slice.",
+    "fix": "State that r4b keeps the intake handoff HELD, and that wiring r4b to /data/releases/cli-intake/<provider>/<version>/{bundle.tar.gz,record.json} is a later integration step for Root. Keep the existing reconciliation sentence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_release_tool_cli.py.patch",
+    "issue": "test_intake_writes_bundle_and_closed_record_once_at_the_fixed_location asserts S_IMODE == 0o750 for the directories and 0o640 for the files. The product sets neither mode explicitly: Directory.create uses mkdir 0o750 and Directory.write opens with 0o640, with no fchmod, so the result depends on the process umask. Under a stricter umask (for example 077) the test goes RED with no product change. The README likewise states these modes as fixed facts, but they hold only because entrypoint.sh sets umask 022. No existing test_release_tool assertion depends on umask this way.",
+    "fix": "In the test, either set a known umask (os.umask(0o022) in a fixture, restored afterwards) or assert only the forbidden bits (mode & 0o027 == 0). In the README, say the modes come from Directory's defaults under the image's umask 022."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch",
+    "issue": "CLI_GZIP_HEADER is a third literal copy of the builder envelope, after verify_claude_bundle.GZIP_HEADER (on the lane only) and r4b's GZIP_HEADER. The new test pins it against a literal and against CPython gzip.compress output, but no control ties the three copies together. Also, cli_listing never re-hashes the stored bundle, so a listed bundle_sha256 can disagree with the stored bytes; the README says 'owned size' only. Crash-left stage-* directories are never cleaned and are reported as HOLD without a type or owner check, and the intake has no prune.",
+    "fix": "Once the lane and main meet, add one equality control between the three header constants. In the README, say that cli-list reports the recorded digest, not a verified one. Note intake retention and stale-stage cleanup as open items for the census or Root round."
+   }
+  ],
+  "tests_rerun": "No tests run on the Windows host (lesson 82). Pre-gate: C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <worktree> --base 095e090c4 gave GREEN (static), 3 changed files, 0 of them .py, affected set []. Read-only `git apply --check` of both patches on the reviewed head 89eb847e9 (trader_release.py blob there is 4286f1cc, the same as origin/main 1b56798aa): OK. Applied in a scratch copy, the results hash to 09466b83c0476590e0a2f283e903f191acfe19be and b7eed2211174d8636a4e5d545626f976175625f7, which match the README. The patch adds 193 lines and removes 0, in 8 hunks. Spot-checked 4 of the 11 codex/p5-* branches: all carry blob 4286f1cc. Confirmed Dockerfile:127, sshd_config:60-61 and supervisor_image.py:3634-3637 (refusing stub), and entrypoint.sh 350/374 (/data/releases 1003:1004 0755 in both roles). Scratch copies were removed and the worktree is clean."
  }
 }

@@ -1,47 +1,442 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
-diff --git a/docs/evidence/phase-8/report.md b/docs/evidence/phase-8/report.md
-index 99bcea52b..65df84e7f 100644
---- a/docs/evidence/phase-8/report.md
-+++ b/docs/evidence/phase-8/report.md
-@@ -13,17 +13,22 @@ This report distinguishes the retained provider foundation from complete runtime
- 
- ## Scope
- 
--Phase 8 covers four providers, as decided by the user and recorded in
--`docs/spec/readme-answers.md` (decisions GROK-P8-20261109 and KIMI-P8-20261109; read them
--there, they are not copied here):
-+Phase 8 covers six providers, as decided by the user and recorded in
-+`docs/spec/readme-answers.md` (decisions GROK-P8-20261109, KIMI-P8-20261109 and
-+P8-CODEX-COPILOT-LLAMA-20261112; read them there, they are not copied here). The last decision is
-+on `origin/main` (section "2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model
-+is wanted", commit `324e565f0`) and is not yet on this lane's base:
- 
- 1. Gemini (`agy_cli`);
--2. the local model (Ollama, provider id `ollama`);
-+2. the local model (Ollama, provider id `ollama`): Qwen, with Meta Llama beside it;
- 3. Grok (the official Grok Build CLI, `grok_cli`);
--4. Kimi (the official Kimi Code CLI, `kimi_cli`).
-+4. Kimi (the official Kimi Code CLI, `kimi_cli`);
-+5. Codex (ChatGPT through the official Codex CLI 0.162.1, `codex_cli`);
-+6. Copilot (the official GitHub Copilot CLI 1.0.95, `copilot_cli`).
- 
--The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2, which includes Grok) and
--B14 (providers wave 3: Kimi and the local model). Every scope item stays under the AGENTS.md
-+The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2: Codex, Grok and Copilot),
-+B14 (providers wave 3: Kimi and the local model) and B10 (the offline CLI bundles). Every scope
-+item stays under the AGENTS.md
- section 2 phase-completeness rule and the COMPONENT-PHASE-EXIT-20261108 checklist: a component
- pass or a merged branch is not phase acceptance.
- 
-@@ -36,6 +41,8 @@ Per-provider state on lane head `c6f4576836c5b7f57c99ae113056ae2ecf386801`
- | Grok (`grok_cli`) | Spec, parsers, fixtures, prep and L0/L1 status report exist (host evidence only); no native, router or runtime acceptance. |
- | Kimi (`kimi_cli`) | Nothing implemented; blocked (see below). |
- | Local model (Ollama) | Nothing implemented; blocked (see below). |
-+| Codex (`codex_cli`) | At lane head `be4aaacf3`: spec, parsers, 28 fixtures, prep, L0/L1 status report and the offline B10 bundle builder exist; static pre-gate only, every test UNRUN-PENDING-LINUX; a correction hunk for two stale `CODEX_SPEC.unverified` entries waits in `hunks/codex-copilot/`. No Linux, router or runtime acceptance. See [codex-copilot.md](codex-copilot.md). |
-+| Copilot (`copilot_cli`) | At lane head `be4aaacf3`: only the pinned artifact (canonical `.cache/p8-cli-artifacts/`, outside the repository) and its row in the offline B10 bundle builder; O2 NOT CAPTURED, so no spec, parser, fixture, prep or status exists. See [codex-copilot.md](codex-copilot.md). |
- 
- ## Grok (`grok_cli`)
- 
+From e29d4a897295013c5cb809ddf88e354cce628b2a Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:04:16 +0300
+Subject: [PATCH] docs(phase-8): Codex/Copilot evidence record and CODEX_SPEC
+ correction hunk
+
+report.md: only the Scope section and the per-provider table change. Scope
+is now six providers (Gemini, the local model with Meta Llama beside Qwen,
+Grok, Kimi, Codex, Copilot) under P8-CODEX-COPILOT-LLAMA-20261112, cited from
+readme-answers on origin/main (324e565f0, not yet on this lane base); B10
+named beside B13/B14. New Codex and Copilot rows point to codex-copilot.md.
+Every other byte of report.md is unchanged (lane 8b also edits it).
+
+New docs/evidence/phase-8/codex-copilot.md: what exists for Codex with
+file:line and commits (CODEX_SPEC brain_specs.py:684-753, parsers
+brain_cli.py:674-808 and 984-1026, 28 fixtures 7 CAPTURED/21 SYNTHETIC,
+prep ee60b0f18, status 8f213dc55, builder 5a43f36c9/4ef7220b3 merged in
+4f9471a44, status merged in be4aaacf3, keys.py:483, scope_brain.py:29, B13
+mutations at test_specs_codex.py:217 and test_cli_parsers_codex.py:282, the
+quota mutation BLOCKED); static-only evidence with the 10 affected paths;
+Copilot O2 NOT CAPTURED; a 23-item blocker census; the duplicate builders
+(lane tar.gz-single-elf with member pins versus r3a 58ad617d8
+tar.gz-single-member without, so two bundle identities; measured: the lane
+head eb3c22cc4 now carries both); the Llama item (PROVENANCE.json row
+llama3.2:3b, not yet in readme-answers); stale captures/codex/README.md and
+HANDOFF row for the coordinator.
+
+Hunk route (HANDOFF 2026-11-12 18:51 and 18:56): new
+hunks/codex-copilot/brain_specs.py.patch against origin/main d8243a266, blob
+372aea0426885f11ffddc8130b262805e4a6aab2 (same on the lane), result blob
+72c1f35dc21a232d5dd2cc96f184ad824eaab863, patch sha256 8f6c6d66...; it
+replaces the two stale CODEX_SPEC.unverified entries (success shapes, schema
+enforcement) and the CODEX_SPEC docstring with the captured s01/s02 facts and
+keeps the other six entries. Stale cause measured: the text came from
+2d9dc1dc9 (13:47Z), before the 14:30Z captures. hunks/codex-copilot/README.md
+gives base, blobs, the 11 codex/p5-* branches (each changes only line 66,
+DECIDERS_PROFILE_SHA256), the reason, the tests and the commands.
+
+Measured host result (static only, no test run on Windows, lesson 82):
+the tracked brain_specs.py was never modified (git status clean, blob
+372aea042); git apply --cached --check passes on a scratch index of
+d8243a266 and of codex/p5-native-async-publication (blob 9b2170e80), the
+reverse check fails as a control; the patched scratch copy passes ast.parse
+(not executed), ruff check and ruff format --diff (0.16.10, project config);
+a static literal_eval check mirroring test_specs_codex.py:263-268 passes with
+8 entries and its three mutants go RED. Every affected test is
+UNRUN-PENDING-LINUX; tests/unit/brain/test_specs_codex.py is the Linux test
+for the coordinator after applying the patch.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ docs/evidence/phase-8/codex-copilot.md        | 243 ++++++++++++++++++
+ .../phase-8/hunks/codex-copilot/README.md     | 124 +++++++++
+ .../hunks/codex-copilot/brain_specs.py.patch  |  46 ++++
+ docs/evidence/phase-8/report.md               |  21 +-
+ 4 files changed, 427 insertions(+), 7 deletions(-)
+ create mode 100644 docs/evidence/phase-8/codex-copilot.md
+ create mode 100644 docs/evidence/phase-8/hunks/codex-copilot/README.md
+ create mode 100644 docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch
+
+diff --git a/docs/evidence/phase-8/codex-copilot.md b/docs/evidence/phase-8/codex-copilot.md
+new file mode 100644
+index 000000000..513198851
+--- /dev/null
++++ b/docs/evidence/phase-8/codex-copilot.md
+@@ -0,0 +1,243 @@
++# Phase 8: Codex and Copilot providers (extension record)
++
++Status: **OPEN**. Nothing here is GREEN, accepted, merge-ready or complete. This file records
++what exists for Codex (`codex_cli`) and Copilot (`copilot_cli`) in the Phase 8 lane, what was
++measured, and what still blocks them. It is an evidence record, not a product change: no file
++under `src/`, `tests/`, `scripts/` or `deploy/` is edited by it.
++
++Scope decision: P8-CODEX-COPILOT-LLAMA-20261112 in `docs/spec/readme-answers.md` on `origin/main`
++(section "2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model is wanted",
++commit `324e565f0`; not yet on this lane's base). Read it there; it is not copied here. Plan:
++`.cache/brain-design/PLAN.md` B13 (providers wave 2: Codex, Grok, Copilot) and B10 (CLI bundles).
++
++Measured on lane base `be4aaacf3fb1cb4a646ef2dceb93f97de162aaaf` (`origin/claude/p08-lane` when
++this round started) unless a line says otherwise. Line numbers of `src/trader_domain/brain_specs.py`,
++`src/trader_domain/brain_cli.py`, `src/trader/config/keys.py`,
++`tests/architecture/rules/scope_brain.py`, `tests/unit/brain/test_specs_codex.py` and
++`tests/unit/brain/test_cli_parsers_codex.py` are the same on `origin/main` (equal blobs).
++
++## 1. What exists for Codex (`codex_cli`)
++
++| Piece | Where | Origin |
++|---|---|---|
++| Spec `CODEX_SPEC` | `src/trader_domain/brain_specs.py:684-753` (pin `CODEX_VERSION_PIN = "0.162.1"` at :625, argv at :628-648, error texts at :658-676); `SPECS` row at :883 | `ee60b0f18` (Phase 6), dead-token texts `2d9dc1dc9` |
++| Stream parser | `src/trader_domain/brain_cli.py:674-808` (constants :674-682, `_codex_usage` :686 to `parse_codex_stream` :770-808) | `ee60b0f18` |
++| Status parser | `src/trader_domain/brain_cli.py:984-1026` (`_CODEX_SIGNED_IN` :984, `parse_codex_login_status` :992-1026) | `ee60b0f18` |
++| Fixtures | `tests/fixtures/brain/codex_cli/`: 28 files (s01-s26, k01, k02); 7 CAPTURED (k01, k02, s01, s02, s10, s11, s24) and 21 SYNTHETIC | `9fb874d37` |
++| Prep (pre-call file assertions) | `src/trader_harness/providers/chatgpt/prep.py` (`MAX_PARALLEL = 1` at :27, `call_refusal` at :110) | `ee60b0f18` |
++| L0/L1 status report | `src/trader_harness/providers/chatgpt/status.py` (`probe_report` at :60), tests `tests/unit/brain/test_provider_status_codex.py` (9 test functions) | `8f213dc55`, merged into the lane by `be4aaacf3` |
++| Offline B10 bundle builder and static artifact qualifier (Codex and Copilot) | `scripts/deploy/build_codex_copilot_bundle.py` (`ARTIFACT_FORMAT` :115, provider table `PROVIDERS` :79), tests `tests/unit/deploy/test_build_codex_copilot_bundle.py` (22 test functions) | `5a43f36c9`, review round 1 `4ef7220b3`, merged into the lane by `4f9471a44` |
++| HUMAN enable row | `src/trader/config/keys.py:483` `ProviderId.CODEX_CLI: None` (Codex never had a `_never_true` row; its default stays false) | `f1abe98bf` (Step 1b) |
++| Architecture scope row | `tests/architecture/rules/scope_brain.py:29` `"trader_harness.providers.chatgpt"` in `EARLY_BRAIN_PACKAGES` | `ee60b0f18` |
++| Packaged deciders profile | `src/trader_safebox/attestd/data/deciders.toml:66-85` (`provider = "codex_cli"`, `tree_sha256 = ""` at :72) | `4833b6fe5` |
++
++B13 mutations for Codex:
++
++- env-forbidden leak: `tests/unit/brain/test_specs_codex.py:217`
++  (`test_a_forbidden_environment_name_in_the_codex_spec_is_refused`);
++- lockdown event ignored: `tests/unit/brain/test_cli_parsers_codex.py:282`
++  (`test_the_item_watch_is_what_kills_a_tool_call`);
++- quota string mapped to CLI_ERROR with a captured string: **BLOCKED**, no codex quota text is
++  captured; `tests/unit/brain/test_cli_parsers_codex.py:251-253` pins that an uncaptured quota
++  text is CLI_ERROR, never a guessed quota.
++
++B13 requires CAPTURED S01, S02 and S10/S11. The fixtures have them: s01 and s02 come from
++`.cache/brain-design/captures/codex/case2-exec-success.txt` (sha256 `98cc700d...`, started
++2026-10-24T14:30:01Z, exit 0) and `case3-exec-schema-unsatisfiable.txt` (sha256 `45903c2a...`,
++started 2026-10-24T14:30:20Z, exit 0); s10 from `case2-exec-dead-token.txt` (started
++2026-10-24T13:32:26Z, exit 1); s11 from `case1b-login-status-signed-out.txt`.
++
++The B13 SCOPE-URL row for `auth.openai.com` is needed only if the host appears as a literal in
++`src/`; it does not (`login_url_hosts` is the empty set, `brain_specs.py:704`).
++
++## 2. Evidence: static only
++
++The static pre-gate (`_wf/claude-85437152/pregate.py`) on the lane base `be4aaacf3`, with
++`--base 8e709fbb4537e9b49193ec1258cde959422e87a1`, printed: "14 changed files (12 .py)", the note
++"a changed product file is named in tests/hardening: run it (lesson 2)", and
++"PREGATE GREEN (static)". This is a static result only (ruff, format, mypy on changed files, pins,
++affected-set selection). It is not a test result.
++
++Every test of the Codex and Copilot lane work is **UNRUN-PENDING-LINUX** (no test runs on the
++Windows host, NO-WINDOWS-TESTS-20261112). The 10 affected paths the pre-gate printed:
++
++1. `tests/architecture`
++2. `tests/hardening`
++3. `tests/safebox/attestd/test_spawn_profile.py`
++4. `tests/unit/brain/test_prep_chatgpt.py`
++5. `tests/unit/brain/test_prep_grok.py`
++6. `tests/unit/brain/test_provider_status_codex.py`
++7. `tests/unit/brain/test_provider_status_grok.py`
++8. `tests/unit/deploy/test_build_cli_bundle.py`
++9. `tests/unit/deploy/test_build_codex_copilot_bundle.py`
++10. `tests/unit/scaffold/test_qualify_agy_artifact.py`
++
++No Linux x86 receipt, no ARM receipt and no router receipt exists for any of them. This record
++cites no earlier Linux run of the older Codex tests (`test_specs_codex.py`,
++`test_cli_parsers_codex.py`) either.
++
++## 3. Copilot (`copilot_cli`)
++
++**O2 NOT CAPTURED.** `.cache/brain-design/captures/copilot/README.md` (sha256 `d1a5fcd6...`)
++says: status 2026-10-15 NOT CAPTURED; every SSH call of the capture agent was refused by the local
++permission classifier, no command reached copilot and no model call was made. The capture kit
++`.cache/brain-design/capture-kit/copilot/copilot_capture.sh` (cases 01-help, 02-success,
++03-unsatisfiable, 04-invalid-flag, 05-version) has never run.
++
++So nothing provider-specific exists for Copilot on the lane: no `ProviderSpec` or `SPECS` row in
++`brain_specs.py`, no parser in `brain_cli.py`, no `tests/fixtures/brain/copilot_cli/` folder, no
++`trader_harness/providers/copilot` package (prep with `COPILOT_HOME`), no status report and no
++`deciders.toml` profile. Its enable row is still `ProviderId.COPILOT_CLI: _never_true(_ADAPTER_IN_B13)`
++at `src/trader/config/keys.py:490`. What exists is the pinned artifact (Section 6) and its row in
++the bundle builder (`scripts/deploy/build_codex_copilot_bundle.py:94-107`).
++
++## 4. Blocker census (Codex, Copilot, bundles, Llama, records)
++
++Codex:
++
++1. Linux evidence: the x86 focused legs A and B on the 10 affected paths, then the router legs;
++   none has run.
++2. `CODEX_SPEC.unverified` holds two stale entries and a stale docstring (success shapes and
++   schema enforcement "not captured"; `brain_specs.py:718-722`, `:738-739`, `:750-753`). The text
++   came from `2d9dc1dc9` (2026-10-24 13:47Z), before the 14:30Z success and schema captures; the
++   fixture commit `9fb874d37` did not update it. The correction is the hunk in
++   `hunks/codex-copilot/` (Section 7); the file is not edited on the lane.
++3. The success stream under the exact production argv is not captured: both success captures ran
++   with the `-o <run>/out/last.json` pair that AMENDMENT 6/PC2-19 later removed from `CODEX_ARGV`.
++4. Device-auth sign-in screen: `login_url_hosts` and `code_regex` stay fail-closed until the
++   transcript is captured (B13, B6).
++5. The sign-out command (`logout_argv`) is not captured.
++6. No codex quota or throttle text is captured, so the third B13 mutation stays BLOCKED.
++7. Sandbox: no tool execution under the read-only sandbox is captured, and the musl segfault of
++   issue #14474 is not settled in the container (brain plan C14).
++8. Tree pin: `CODEX_SPEC.tree_sha256` is `None` and `deciders.toml:72` is `tree_sha256 = ""`;
++   both wait for the release channel (B10). `deciders.toml` and `keys.py` are HELD by Root
++   (`docs/HANDOFF.md` on `origin/main`, ANSWER 2026-11-12 18:51 UTC TO CLAUDE) and change on the
++   11 open `codex/p5-*` branches.
++9. L0 status parser gap (measured in `8f213dc55`'s message, not changed): `parse_codex_login_status`
++   (`brain_cli.py:1004-1011`) reports signed in when both state lines appear (first match wins),
++   while the Grok parser reports two conflicting lines as CLI_ERROR.
++10. `codex login status` cannot see a revoked token (captures README finding 8); the L2 canary is
++    the backstop and does not exist yet.
++11. Runner wiring: no module under `src/` imports `trader_harness.providers.chatgpt` (only tests
++    do), so prep and the status report are not on any runner path (B6).
++12. Native fake-CLI process replay on Linux, B10 `cli-install`/`cli-activate`
++    (`deploy/router/trader_release.py`, HELD), the IMAGE tree pin, the user's sign-in from the
++    portal, the canary, the complete gates, integrated review, verified merge and release.
++
++Copilot:
++
++13. O2 capture of cases 01-05 (needs a run on the router under the user's authorization; the
++    refused 2026-10-15 attempt is the only record).
++14. After O2: spec row, parsers and classifier strings (EXTRACT mode, no schema flag), CAPTURED
++    S01, S02 and S10/S11 fixtures, the prep module (`COPILOT_HOME`), removal of its `_never_true`
++    in `keys.py` (HELD), an `EARLY_BRAIN_PACKAGES` row (`scope_brain.py`, changed on the 11 open
++    `codex/p5-*` branches), a `deciders.toml` profile (HELD), the three B13 mutations, the plan's
++    rules that Free is never FINAL and the default cadence is 7200 s.
++15. Everything in item 12, for Copilot.
++
++Bundles (both providers):
++
++16. Two builders need a one-writer decision (Section 5).
++17. The lane builder's member pins are not recorded on disk: its own comment
++    (`build_codex_copilot_bundle.py:73-78`) says they are "the planner's stated stdlib tarfile
++    reading of 2026-11-12" and that PROVENANCE.json has no members row for codex or copilot; the
++    current PROVENANCE.json confirms that (Section 6).
++18. No bundle has been built from the real archives on Linux, twice, with equal sha256 (B10
++    acceptance).
++
++Local model:
++
++19. The Llama item (Section 8).
++
++Records (for the coordinator; this lane does not edit them):
++
++20. `.cache/brain-design/captures/codex/README.md` is stale (Section 9).
++21. The `docs/HANDOFF.md` work-board row "Phase 8 Gemini provider continuation" is stale (Section 9).
++22. `docs/evidence/phase-8/report.md` line 1 still names four providers; this slice may change only
++    that file's Scope section and per-provider table, because lane 8b also edits it.
++23. Test docstrings that still say the success stream is not captured:
++    `tests/unit/brain/test_specs_codex.py:6-9` and `tests/unit/brain/test_cli_parsers_codex.py:3-5`.
++    They are not HELD and not on an open branch; a later lane slice can correct them together with
++    the applied hunk.
++
++## 5. Duplicate bundle builders: a one-writer decision is needed
++
++Two builders produce offline B10 bundles of the same two archives:
++
++| | Lane builder | `claude/p08-pinned-cli-bundle-r3a` |
++|---|---|---|
++| File | `scripts/deploy/build_codex_copilot_bundle.py` | `scripts/deploy/build_pinned_cli_bundle.py` |
++| Commits | `5a43f36c9`, `4ef7220b3`; merged by `4f9471a44` | `ad4c6d189`, head `58ad617d8` |
++| Providers | `codex_cli`, `copilot_cli` | `kimi_cli`, `codex_cli`, `copilot_cli` |
++| `ARTIFACT_FORMAT` | `"tar.gz-single-elf"` (:115) | `"tar.gz-single-member"` (:55) |
++| Codex/Copilot member pins | fixed `member_bytes`/`member_sha256` (Codex 254,866,040 bytes, `071cbe8d...`; Copilot 180,095,744 bytes, `6403d0ba...`), from the planner's reading, not on disk | none: `binary_bytes=None`, `binary_sha256=None` (`PINS` :124-152); the member is fixed through the archive pin and the bundle records the measured size and SHA256 |
++| Manifest fields | `member_bytes`, `member_sha256` | `binary_bytes`, `binary_sha256` |
++
++Both use the `trader.cli-bundle.v1` envelope, the `trader.cli-tree.v1` logical tree and the
++`brain.cli.tree.v1` candidate installed tree, and both build the tree inventories from the same
++row shapes (read from source; no bundle was built for this record).
++
++Consequence: the manifests differ in `artifact_format` and in the member/binary key names, so for
++the same vendor archive the two builders produce bundles whose `tar_sha256` and `bundle_sha256`
++differ. The release channel would then hold two identities for one CLI version, and a bundle pin
++recorded from one builder would not verify a bundle from the other. One writer has to be chosen
++before any bundle is pinned.
++
++Measured state of the lane: after this round's base, `origin/claude/p08-lane` moved to
++`eb3c22cc4`, whose merge `779aa7163` brought `58ad617d8` into the lane. The lane head now carries
++both builders.
++
++## 6. Pinned artifacts (canonical cache, outside the repository)
++
++`.cache/p8-cli-artifacts/PROVENANCE.json`, sha256
++`9c98fcf12d84a845423434106004dfd9e81b6ed79132fec6d62ca43a72334293` when read for this record
++(the HANDOFF entry of 2026-11-12 17:55 UTC cites `9b1fa62d...`, an earlier version before the
++Codex, Copilot and Llama rows). It records `executed: false`, `installed: false`,
++`verdict: VERIFIED`:
++
++- Codex 0.162.1: `codex-aarch64-unknown-linux-musl.tar.gz`, 103,595,962 bytes, sha256
++  `bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1`, `pin_match: true`, no
++  members row.
++- Copilot CLI 1.0.95: `copilot-linux-arm64.tar.gz`, 115,973,697 bytes, sha256
++  `4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44`, `pin_match: true`, no
++  members row.
++
++## 7. Correction hunk for `CODEX_SPEC` (hunk route)
++
++`hunks/codex-copilot/brain_specs.py.patch` replaces the two stale `unverified` entries and the
++`CODEX_SPEC` docstring with the captured facts (s01, s02, `case2-exec-success.txt`,
++`case3-exec-schema-unsatisfiable.txt`) and keeps the six other entries. Its base, the open
++branches, the read-only validation and the commands for the coordinator are in
++`hunks/codex-copilot/README.md`.
++
++## 8. The Llama item
++
++The decision on `origin/main` says Qwen stays and Meta Llama is added beside it, and that the
++exact Llama file, source and size are proposed to the user before any download.
++
++Measured in the canonical cache: PROVENANCE.json now holds a local-model row, "ollama library
++llama3.2:3b", license "Meta Llama 3.2 Community License", manifest sha256
++`a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72`, six blobs with
++`match: true`, 2,019,393,189 bytes in all, fetched 2026-11-12T18:15:52Z. Its approval text records
++the user's approval of Meta Llama 3.2 3B on 2026-11-12 with the figure 2,019,392,628 bytes; the
++difference is exactly the 561-byte image config blob. The model choice and this approval are not
++in `docs/spec/readme-answers.md` on `origin/main` (no `llama3.2` there); recording them is the
++coordinator's step.
++
++Nothing for the local model is implemented on the lane (see `report.md`, "Local model (Ollama)").
++How Llama sits beside Qwen under the one provider id `ollama` (model names, the BR6 memory
++setting, the O3 router measurement per model) is not designed yet, and the B14 local-model bundle
++does not exist.
++
++## 9. Stale records for the coordinator
++
++- `.cache/brain-design/captures/codex/README.md` (sha256 `dd1f161c...`, written 2026-10-24 16:41
++  local time, before the 14:30Z captures were saved): its table still says case 2 "DIED on the
++  revoked token" and case 3 has no file and is BLOCKED, the header says 0 of 5 model calls used,
++  and the "Cases 1b, 2 and 3" section says case 3 was not run. The folder now holds
++  `case2-exec-success.txt` (exit 0), `case3-exec-schema-unsatisfiable.txt` (exit 0) and
++  `case2-exec-dead-token.txt` (the earlier failure).
++- `docs/HANDOFF.md` on `origin/main` `6485e752e`, work-board row "Phase 8 Gemini provider
++  continuation" (line 2063): it still reads "scope now Gemini, local model, Grok and Kimi:
++  GROK-P8-20261109, KIMI-P8-20261109", without Codex, Copilot and P8-CODEX-COPILOT-LLAMA-20261112.
+diff --git a/docs/evidence/phase-8/hunks/codex-copilot/README.md b/docs/evidence/phase-8/hunks/codex-copilot/README.md
+new file mode 100644
+index 000000000..cc83c00f9
+--- /dev/null
++++ b/docs/evidence/phase-8/hunks/codex-copilot/README.md
+@@ -0,0 +1,124 @@
++# Hunk: `CODEX_SPEC` correction in `src/trader_domain/brain_specs.py`
++
++One patch for the coordinator (Root) to apply after the Phase 5/6 qualification, by the hunk route
++of `docs/HANDOFF.md` on `origin/main`: ANSWER 2026-11-12 18:51 UTC TO CLAUDE (Root: HELD files
++come as additive hunks in lane evidence) and the answer of 2026-11-12 18:56 UTC (Phase 8 lanes
++8b/8c take the same hunk route). Nothing here is applied, tested or accepted.
++
++## Identity
++
++| Item | Value |
++|---|---|
++| Patch | `brain_specs.py.patch` (this folder), 2,810 bytes, sha256 `8f6c6d66d3cd08d13781deb04bccba07fa510d066f8e4ee2155586b5d97524fe` |
++| Target | `src/trader_domain/brain_specs.py` |
++| Base commit | `origin/main` `d8243a266400b89af3eb83dbeb48189ebd9e82ab` |
++| Base blob | `372aea0426885f11ffddc8130b262805e4a6aab2` (sha256 of the bytes `49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a`) |
++| Same blob also on | `origin/main` `6485e752e`, lane base `be4aaacf3`, lane head `eb3c22cc4` |
++| Result blob | `72c1f35dc21a232d5dd2cc96f184ad824eaab863` |
++| Hunks | 3: `@@ -715,9 +715,11 @@`, `@@ -735,8 +737,11 @@`, `@@ -749,8 +754,10 @@` |
++
++## What it changes
++
++Only the `CODEX_SPEC` region (base lines 716-753):
++
++1. `unverified` entry 1 (base :718-721, "the JSONL event and item shapes of a SUCCESSFUL call: not
++   captured ..."): now states that O2 case 2, rerun 2026-10-24T14:30Z
++   (`case2-exec-success.txt`, fixture s01), CAPTURED the success shape, and keeps open what is
++   still open: that capture ran with the `-o` answer-file pair AMENDMENT 6/PC2-19 removed from
++   `CODEX_ARGV`, and no reasoning item was seen. The fail-closed sentence and `(B13)` stay.
++2. `unverified` entry 6 (base :738-739, "the schema enforcement of --output-schema: not
++   captured ..."): now states that O2 case 3 (`case3-exec-schema-unsatisfiable.txt`, fixture s02)
++   CAPTURED that `--output-schema` constrains the answer (n limited to 0..9, a 4-digit n asked,
++   n=0 answered, exit 0), so a schema-valid answer can still miss the prompt and core validates
++   and grounds every answer (B2).
++3. The `CODEX_SPEC` docstring (base :750-753): adds the 13:32Z dead-token call and the 14:30Z
++   success and schema-constrained calls, each exit 0 with one agent_message answer.
++
++The other six `unverified` entries (`login_url_hosts`, `code_regex`, the sign-out command,
++quota and throttle texts, the sandbox and musl segfault, `tree_sha256`) and every other byte of
++the file are unchanged. The capture facts were read from the capture headers in
++`.cache/brain-design/captures/codex/` and from the fixtures'
++`provenance`/`source`/`derivation` fields; no capture text containing an account value is copied.
++
++## Why the file is not edited directly
++
++`src/trader_domain/brain_specs.py` is changed on 11 open `codex/p5-*` branches, so under the
++parallel work law (one writer per file) this lane does not edit it:
++
++`codex/p5-live-runtime-inputs`, `codex/p5-native-async-publication`,
++`codex/p5-native-contract-price`, `codex/p5-native-order-machine`,
++`codex/p5-native-paper-clock`, `codex/p5-native-paper-funding`,
++`codex/p5-native-paper-issuer`, `codex/p5-native-paper-plans`,
++`codex/p5-native-reconciliation-runtime`, `codex/p5-store-health`,
++`codex/p5-system-startup-recovery`.
++
++Measured with `git diff -U0 origin/main...<branch> -- src/trader_domain/brain_specs.py`: each of
++the 11 changes only line 66 (`DECIDERS_PROFILE_SHA256`). Ten of the branch heads carry exactly the
++base blob `372aea042`; `codex/p5-native-async-publication` carries `9b2170e80`, which differs from
++the base only at line 66 (another `DECIDERS_PROFILE_SHA256` value). The patch region (716-753) is
++disjoint from line 66.
++
++## Read-only validation done for this record (static, no test)
++
++- The patch was made from a scratch copy of the base blob; the tracked `brain_specs.py` was never
++  modified (`git status --short` empty, the file's blob still `372aea042` afterwards).
++- `git apply --cached --check` against a scratch index (`GIT_INDEX_FILE` in the session scratchpad,
++  `git read-tree d8243a266`): passes. Against a scratch index of
++  `origin/codex/p5-native-async-publication` (blob `9b2170e80`): passes. Control: the reverse check
++  (`-R`) against the base index fails ("patch does not apply"), as it must.
++- The patched scratch copy parses with `ast.parse`; it was not imported or executed.
++- `ruff check` and `ruff format --diff` (ruff 0.16.10, project configuration, through
++  `--stdin-filename src/trader_domain/brain_specs.py`) on the patched copy: no finding, no
++  formatting change; every new line is ASCII and at most 100 characters.
++- A static AST and `ast.literal_eval` check of the patched `CODEX_SPEC.unverified` mirrors
++  `tests/unit/brain/test_specs_codex.py:263-268` and `tests/unit/brain/test_specs.py:424-427`:
++  8 entries, each names `(B<n>` or `O2`, and `login_url_hosts`, `code_regex`, `tree_sha256`,
++  `quota` and `sandbox` all remain; every other `CODEX_SPEC` keyword and every other top-level
++  statement compares equal to the base. Its mutant controls turn it RED: the step marker removed
++  from the new entry 1, the word `sandbox` renamed, and the `tree_sha256` entry dropped from
++  `CODEX_SPEC`.
++- The base file has no literal sha256 or blob pin anywhere on `origin/main` (`git grep` of both
++  values: no match), and `tests/hardening` does not name it.
++
++These checks are static. They are not test evidence.
++
++## Tests the coordinator runs on Linux after applying
++
++`tests/unit/brain/test_specs_codex.py` is the direct test of this change: its
++`test_what_is_still_unverified_is_named_with_the_step_that_settles_it` (lines 263-268) stays
++satisfied, since `login_url_hosts`, `code_regex`, `tree_sha256`, `quota` and `sandbox` remain and
++every entry names its step. `tests/unit/brain/test_specs.py:424-427` applies the same step rule to
++every spec. Under AGENTS lessons 17 and 74 the focused legs are the pre-gate's full import-graph
++affected set of the applied change (it imports `trader_domain.brain_specs`), plus
++`tests/architecture`, `tests/hardening` and `tests/safebox/frozen`, on both x86 legs and both
++router legs, each with a source receipt. All of them are UNRUN-PENDING-LINUX.
++
++## Commands (from a clean, detached worktree of the target base)
++
++```sh
++# 1. confirm the base blob, then check and apply
++git rev-parse HEAD:src/trader_domain/brain_specs.py   # expect 372aea0426885f11ffddc8130b262805e4a6aab2
++sha256sum docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch
++# expect 8f6c6d66d3cd08d13781deb04bccba07fa510d066f8e4ee2155586b5d97524fe
++git apply --check docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch
++git apply docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch
++git hash-object src/trader_domain/brain_specs.py      # expect 72c1f35dc21a232d5dd2cc96f184ad824eaab863
++git diff --stat                                       # expect 1 file, 14 insertions, 7 deletions
++
++# 2. commit with an explicit path, then the static pre-gate on that clean tree
++git commit -m "<message>" -- src/trader_domain/brain_specs.py
++C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <worktree> --base <base sha>
++
++# 3. Linux only, from a dedicated detached worktree of that commit (lesson 73): the x86 legs on
++#    the affected paths the pre-gate prints (they must include tests/unit/brain/test_specs_codex.py)
++C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- <printed affected paths>
++C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg B --label PRE-<label> -- <printed affected paths>
++
++# 4. then the router legs on the same paths (target named in HANDOFF, never trader-vps)
++C:/Python314/python.exe -I scripts/linux_gate.py router-pytest --leg A --label <label> -- <printed affected paths>
++C:/Python314/python.exe -I scripts/linux_gate.py router-pytest --leg B --label <label> -- <printed affected paths>
++```
++
++When the patch lands, the lane can also correct the matching test docstrings
++(`tests/unit/brain/test_specs_codex.py:6-9`, `tests/unit/brain/test_cli_parsers_codex.py:3-5`),
++which still say the success stream is not captured; they are not part of this hunk.
 diff --git a/docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch b/docs/evidence/phase-8/hunks/codex-copilot/brain_specs.py.patch
 new file mode 100644
 index 000000000..cd86ee832
@@ -94,3 +489,49 @@ index 000000000..cd86ee832
 + 
 + 
 + # --- Grok (grok_cli) ------------------------------------------------------------------------------
+diff --git a/docs/evidence/phase-8/report.md b/docs/evidence/phase-8/report.md
+index 99bcea52b..65df84e7f 100644
+--- a/docs/evidence/phase-8/report.md
++++ b/docs/evidence/phase-8/report.md
+@@ -13,17 +13,22 @@ This report distinguishes the retained provider foundation from complete runtime
+ 
+ ## Scope
+ 
+-Phase 8 covers four providers, as decided by the user and recorded in
+-`docs/spec/readme-answers.md` (decisions GROK-P8-20261109 and KIMI-P8-20261109; read them
+-there, they are not copied here):
++Phase 8 covers six providers, as decided by the user and recorded in
++`docs/spec/readme-answers.md` (decisions GROK-P8-20261109, KIMI-P8-20261109 and
++P8-CODEX-COPILOT-LLAMA-20261112; read them there, they are not copied here). The last decision is
++on `origin/main` (section "2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model
++is wanted", commit `324e565f0`) and is not yet on this lane's base:
+ 
+ 1. Gemini (`agy_cli`);
+-2. the local model (Ollama, provider id `ollama`);
++2. the local model (Ollama, provider id `ollama`): Qwen, with Meta Llama beside it;
+ 3. Grok (the official Grok Build CLI, `grok_cli`);
+-4. Kimi (the official Kimi Code CLI, `kimi_cli`).
++4. Kimi (the official Kimi Code CLI, `kimi_cli`);
++5. Codex (ChatGPT through the official Codex CLI 0.162.1, `codex_cli`);
++6. Copilot (the official GitHub Copilot CLI 1.0.95, `copilot_cli`).
+ 
+-The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2, which includes Grok) and
+-B14 (providers wave 3: Kimi and the local model). Every scope item stays under the AGENTS.md
++The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2: Codex, Grok and Copilot),
++B14 (providers wave 3: Kimi and the local model) and B10 (the offline CLI bundles). Every scope
++item stays under the AGENTS.md
+ section 2 phase-completeness rule and the COMPONENT-PHASE-EXIT-20261108 checklist: a component
+ pass or a merged branch is not phase acceptance.
+ 
+@@ -36,6 +41,8 @@ Per-provider state on lane head `c6f4576836c5b7f57c99ae113056ae2ecf386801`
+ | Grok (`grok_cli`) | Spec, parsers, fixtures, prep and L0/L1 status report exist (host evidence only); no native, router or runtime acceptance. |
+ | Kimi (`kimi_cli`) | Nothing implemented; blocked (see below). |
+ | Local model (Ollama) | Nothing implemented; blocked (see below). |
++| Codex (`codex_cli`) | At lane head `be4aaacf3`: spec, parsers, 28 fixtures, prep, L0/L1 status report and the offline B10 bundle builder exist; static pre-gate only, every test UNRUN-PENDING-LINUX; a correction hunk for two stale `CODEX_SPEC.unverified` entries waits in `hunks/codex-copilot/`. No Linux, router or runtime acceptance. See [codex-copilot.md](codex-copilot.md). |
++| Copilot (`copilot_cli`) | At lane head `be4aaacf3`: only the pinned artifact (canonical `.cache/p8-cli-artifacts/`, outside the repository) and its row in the offline B10 bundle builder; O2 NOT CAPTURED, so no spec, parser, fixture, prep or status exists. See [codex-copilot.md](codex-copilot.md). |
+ 
+ ## Grok (`grok_cli`)
+ 
+-- 
+2.56.0.windows.3
+

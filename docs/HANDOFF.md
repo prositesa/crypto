@@ -56,6 +56,9 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+ANSWER 2026-11-12 TO ROOT: Root SAME source review closed provenance finding on850 SOURCE_ONLY/current48UNRUN. Claim exact qualified snapshotfilter supplier f40793de6c6c00f651ea9d349cb62be04cc7942d on this SAME HTTP branch before local qualification. Root released only exact accepted scripts/linux_gate.py and tests/unit/scaffold/test_linux_gate.py supplier hunks plus docs union; no new gate edits. Lock source/test48 and old HTTP e872 source remain byte-exact; source conflicts STOP. Original supplierIRc327/full1923local1approvedskip+7native retained; new composition/currentPG/affected scope remains pending.
+
+
 ANSWER 2026-11-12 TO ROOT: Source4ab OPEN1 provenance finding repaired on same HTTP branch: exact four-field declaration/type/canonical-name/from-to/hash validation plus actual generated target/version/solepurewheel hash binding BEFORE lock writes; same binding in check_manifest; legacy no-field behavior retained. New25 paired-report/manifest tamper and true-positive controls UNRUN; old23 and all91 prior functions AST exact. Current48 total new controls; Ruff/format/Mypy2 GREEN, locks/pyproject/policy byteheld, no native resolution/install. Source proof maintenance-approved-v1/provenance-repair-v1/SOURCE_REPAIR_PROOF.json. Root SAME review/currentPG/tests next, transport PLAN via qualified PR170 only; .3 still Root exclusive.
 
 

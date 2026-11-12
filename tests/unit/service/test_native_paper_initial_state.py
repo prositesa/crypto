@@ -26,6 +26,11 @@ from tests.unit.binance_read.rig import LoopbackRig, loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.marketdata.support import run_async
 from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
+from tests.unit.service.paper_startup_observation import (
+    FrozenFailure,
+    freeze_original_raise,
+    original_failure_site,
+)
 from tests.unit.service.test_native_paper_financial_source import actual_core
 from tests.unit.service.test_native_paper_fresh_bootstrap import (
     BTC,
@@ -64,6 +69,7 @@ from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
+    ClockOffsetSnapshot,
     OffsetBracketObservation,
     OffsetEstimate,
     SystemClock,
@@ -140,12 +146,56 @@ def _stored_point_flags(frame: FrameType) -> dict[str, object]:
         "selection_stable": projected.selection_stable,
         "usable_membership_stable": projected.usable_membership_stable,
         "state_reasons_stable": projected.state_reasons_stable,
-        "before_usable": before.usable_for_signing,
-        "after_usable": after.usable_for_signing,
+        "before_state": str(before.state),
+        "after_state": str(after.state),
+        "before_reasons": tuple(str(reason) for reason in before.reasons),
+        "after_reasons": tuple(str(reason) for reason in after.reasons),
+        "before_uncertainty_ns": before.uncertainty_ns,
+        "after_uncertainty_ns": after.uncertainty_ns,
+        "before_samples_usable": before.samples_usable,
+        "after_samples_usable": after.samples_usable,
+        "samples_held": before.samples_held,
+        "bracket_host_utc_ns": projected.before.host_utc_ns,
+        "bracket_before_mono_ns": projected.before.monotonic_ns,
+        "bracket_after_mono_ns": projected.after.monotonic_ns,
+        "snapshot_invalidated": projected.snapshot.invalidated,
+        "sample_max_age_s": projected.snapshot.policy.max_sample_age_s,
+        "drift_bound_ppm": projected.snapshot.policy.drift_bound_ppm,
+        "sample_anchors": tuple(
+            (sample.anchor_utc_ns, sample.anchor_mono_ns, sample.rtt_ns, sample.uncertainty_ns)
+            for sample in projected.snapshot.samples[:16]
+        ),
+        "sample_anchors_complete": len(projected.snapshot.samples) <= 16,
         "before_offset_present": before.offset_ns is not None,
         "offsets_equal": before.offset_ns == after.offset_ns,
         "before_sample_age_ns": before.sample_age_ns,
         "after_sample_age_ns": after.sample_age_ns,
+    }
+
+
+def _stored_cut_flags(frame: FrameType) -> dict[str, object]:
+    """Snapshot original failed validate locals; never obtain another point or pair."""
+    current, cut = frame.f_locals.get("current"), frame.f_locals.get("cut")
+    issued, age = frame.f_locals.get("issued"), frame.f_locals.get("age")
+    if (
+        type(current) is not original_funding._Point
+        or type(cut) is not original_funding.NativePaperFundingCut
+        or type(issued) is not original_funding._Issued
+        or type(age) is not int
+        or type(current.clock_snapshot) is not ClockOffsetSnapshot
+        or type(issued.point.clock_snapshot) is not ClockOffsetSnapshot
+    ):
+        return {"grade": "UNKNOWN", "reason": "missing exact original cut locals"}
+    return {
+        "current_mono_ns": current.mono_ns,
+        "cut_mono_ns": cut.mono_ns,
+        "cut_age_ns": current.mono_ns - cut.mono_ns,
+        "max_age_ns": age,
+        "same_clock_snapshot_object": current.clock_snapshot is issued.point.clock_snapshot,
+        "current_clock_invalidated": current.clock_snapshot.invalidated,
+        "issued_clock_invalidated": issued.point.clock_snapshot.invalidated,
+        "current_clock_samples": len(current.clock_snapshot.samples),
+        "issued_clock_samples": len(issued.point.clock_snapshot.samples),
     }
 
 
@@ -171,15 +221,31 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     assert len(codes) == 9
     point_code = original_funding._point.__code__
     validate_code = NativePaperFunding.validate.__code__
-    # Qualified against the frozen original final OR; observe its actual short circuit.
-    validate_clauses = tuple(validate_code.co_firstlineno + n for n in (22, 23, 24))
-    validate_refusal = validate_code.co_firstlineno + 30
+    validate_site = original_failure_site(
+        NativePaperFunding.validate,
+        "not 0 <= current.mono_ns - cut.mono_ns <= age "
+        "or current.clock_snapshot != issued.point.clock_snapshot "
+        "or any(_pair_material(origin, pair.key, current) != pair.material "
+        "for pair in issued.pairs)",
+        "PAPER_FUNDING_CUT_NO_LONGER_CURRENT",
+    )
+    point_site = original_failure_site(
+        original_funding._point,
+        "held.source is not VenueId.BINANCE or not projected.selection_stable "
+        "or not projected.usable_membership_stable or not projected.state_reasons_stable "
+        "or not before.usable_for_signing or not after.usable_for_signing "
+        "or before.offset_ns is None or before.offset_ns != after.offset_ns "
+        "or _CAPTURE(origin.reader._owner) != held "
+        "or _NQ_CONTROLLER_CAPTURE(origin.source._controller) is not root",
+        "PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",
+        assignment=("root", "_NQ_CONTROLLER_CAPTURE(origin.source._controller)"),
+    )
+    validate_clauses = validate_site.clauses
     root_code = OwnedMarketController._capture.__code__
     assert vars(original_funding)["_NQ_CONTROLLER_CAPTURE"] is OwnedMarketController._capture
-    # The reviewed import-only dependency shifts this exact original body by4lines.
-    point_line = point_code.co_firstlineno
-    clause_lines = tuple(range(point_line + 14, point_line + 24))
-    refusal_line = point_line + 25
+    clause_lines = point_site.clauses
+    root_line = point_site.assignment_line
+    assert root_line is not None
     monitor = sys.monitoring
     before_tools = tuple(monitor.get_tool(i) for i in range(6))
     tool = next(i for i in range(6) if before_tools[i] is None)
@@ -189,6 +255,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     root_pairs: dict[int, list[object]] = {}
     root_pending: dict[int, tuple[int, int]] = {}
     validate_calls: dict[int, tuple[int, list[int]]] = {}
+    failed_frames: dict[int, FrozenFailure] = {}
     calls, overflow = 0, False
 
     def record(code: CodeType, phase: str) -> None:
@@ -238,36 +305,70 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
                 root_pairs.pop(id(frame), None)
                 root_pending.pop(row[0], None)
 
-    def line_seen(code: CodeType, line: int) -> None:
+    def validate_line(frame: FrameType, line: int) -> None:
         nonlocal overflow
-        if code is validate_code:
-            if line not in validate_clauses:
-                return
-            frame = sys._getframe(1)
-            assert frame.f_code is code
-            cut_row = validate_calls.get(id(frame))
-            if cut_row is None or cut_row[0] != threading.get_ident():
-                overflow = True
-                return
-            # The generator may revisit its clause line; only the three first reaches matter.
-            if line not in cut_row[1]:
-                cut_row[1].append(line)
-            return
-        assert code is point_code
-        if line not in clause_lines and line != point_line + 2:
-            return
-        frame = sys._getframe(1)
-        assert frame.f_code is code
-        row = point_calls.get(id(frame))
-        if row is None or row[0] != threading.get_ident() or len(row[2]) >= 10:
+        cut_row = validate_calls.get(id(frame))
+        if cut_row is None or cut_row[0] != threading.get_ident():
             overflow = True
             return
-        if line == point_line + 2:
+        if line == validate_site.refusal_line:
+            captured = freeze_original_raise(
+                validate_site, frame, tuple(cut_row[1]), _stored_cut_flags(frame)
+            )
+            if captured is None:
+                overflow = True
+            else:
+                failed_frames[id(frame)] = captured
+        elif line not in cut_row[1]:
+            # A generator may revisit its line; only each original first reach matters.
+            cut_row[1].append(line)
+
+    def point_line(frame: FrameType, line: int) -> None:
+        nonlocal overflow
+        row = point_calls.get(id(frame))
+        if row is None or row[0] != threading.get_ident():
+            overflow = True
+            return
+        if line == point_site.refusal_line:
+            captured = freeze_original_raise(
+                point_site,
+                frame,
+                tuple(row[2]),
+                {
+                    "call": row[1],
+                    "point": _stored_point_flags(frame),
+                    "actual_returned_root_delta": _returned_root_flags(
+                        root_pairs.get(id(frame), [None, None])
+                    ),
+                },
+            )
+            if captured is None:
+                overflow = True
+            else:
+                failed_frames[id(frame)] = captured
+            return
+        if line == root_line:
             root_pending[row[0]] = (id(frame), 0)
             return
         if line == clause_lines[-1]:
             root_pending[row[0]] = (id(frame), 1)
-        row[2].append(line)
+        if line not in row[2]:
+            row[2].append(line)
+
+    def line_seen(code: CodeType, line: int) -> None:
+        if code is validate_code:
+            if line not in validate_clauses and line != validate_site.refusal_line:
+                return
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            validate_line(frame, line)
+        else:
+            assert code is point_code
+            if line not in clause_lines and line not in (root_line, point_site.refusal_line):
+                return
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            point_line(frame, line)
 
     monitor.use_tool_id(tool, "initial-s9-bounded-setup-failure")
     try:
@@ -290,51 +391,27 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
             tb = error.__traceback__
             while tb is not None:
                 frame = tb.tb_frame
+                observed = failed_frames.get(id(frame))
                 if (
-                    frame.f_code is validate_code
-                    and tb.tb_lineno == validate_refusal
+                    not overflow
+                    and observed is not None
                     and type(error) is PaperFundingUnavailableError
-                    and error.args == ("PAPER_FUNDING_CUT_NO_LONGER_CURRENT",)
+                    and observed.matches(tb, error)
                 ):
-                    reached = validate_calls.get(id(frame))
-                    if (
-                        not overflow
-                        and reached is not None
-                        and reached[0] == threading.get_ident()
-                        and reached[1]
-                        and tuple(reached[1]) == validate_clauses[: len(reached[1])]
-                    ):
-                        cut = {
-                            "grade": "MATCHED_ORIGINAL_FAILED_FRAME",
-                            "clause_index": len(reached[1]) - 1,
-                            "clause": ("AGE", "CLOCK_SNAPSHOT", "FORECAST")[len(reached[1]) - 1],
-                            "clause_line": reached[1][-1],
-                        }
-                if (
-                    frame.f_code is point_code
-                    and tb.tb_lineno == refusal_line
-                    and type(error) is PaperFundingUnavailableError
-                    and error.args == ("PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",)
-                ):
-                    row = point_calls.get(id(frame))
-                    if (
-                        not overflow
-                        and row is not None
-                        and not row[3]
-                        and row[2]
-                        and tuple(row[2]) == clause_lines[: len(row[2])]
-                    ):
-                        point = {
-                            "grade": "MATCHED_ORIGINAL_FAILED_FRAME",
-                            "thread": row[0],
-                            "call": row[1],
-                            "clause_line": row[2][-1],
-                            "clause_index": len(row[2]) - 1,
-                            "stored": _stored_point_flags(frame),
-                            "actual_returned_root_delta": _returned_root_flags(
-                                root_pairs.get(id(frame), [None, None])
-                            ),
-                        }
+                    if frame.f_code is validate_code:
+                        cut = observed.report()
+                        cut["clause"] = ("AGE", "CLOCK_SNAPSHOT", "FORECAST")[
+                            len(observed.reached) - 1
+                        ]
+                    elif frame.f_code is point_code:
+                        point = observed.report()
+                        frozen = point["stored"]
+                        if type(frozen) is dict:
+                            point["stored"] = frozen["point"]
+                            point["call"] = frozen["call"]
+                            point["actual_returned_root_delta"] = frozen[
+                                "actual_returned_root_delta"
+                            ]
                 tb = tb.tb_next
             BaseException.add_note(
                 error,
@@ -367,6 +444,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         root_pairs.clear()
         root_pending.clear()
         validate_calls.clear()
+        failed_frames.clear()
         assert tuple(monitor.get_tool(i) for i in range(6)) == before_tools
 
 

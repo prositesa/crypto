@@ -1,0 +1,300 @@
+--- a/tests/unit/deploy/test_brain_helper_barrier.py
++++ b/tests/unit/deploy/test_brain_helper_barrier.py
+@@ -9,6 +9,7 @@
+ 
+ from __future__ import annotations
+ 
++import array
+ import fcntl
+ import io
+ import json
+@@ -19,6 +20,8 @@
+ import socket
+ import stat
+ import sys
++import termios
++import time
+ from contextlib import suppress
+ from dataclasses import replace
+ from pathlib import Path
+@@ -36,7 +39,7 @@
+ from trader_domain.clock import SystemClock
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Iterator
++    from collections.abc import Callable, Iterator
+ 
+ _RESULT_CAP = 8192
+ 
+@@ -284,6 +287,7 @@
+ 
+ def _retire_fixture_children(owner: sup.Supervisor) -> None:
+     """Native own-child signals; the real Kernel remains the only consuming waiter."""
++    _marker_emit({"kind": "FIXTURE_CLEANUP_ENTER", "group_present": owner._helper_group is not None, "owned_child_pids": [row.child.pid for row in owner.services.values() if row.child is not None]})
+     group = owner._helper_group
+     if group is not None:
+         if group.pidfd is None:
+@@ -317,6 +321,7 @@
+             raise RuntimeError("fixture native central cleanup not confirmed")
+         select.select([], [], [], min(0.001, remaining / 1_000_000_000))
+     owner._helper_tick(owner.clock.mono_ns())
++    _marker_emit({"kind": "FIXTURE_CLEANUP_RETURNED", "group_absent": owner._helper_group is None, "all_rows_without_children": all(row.child is None for row in owner.services.values()), "wall_ns": time.monotonic_ns()})
+ 
+ 
+ @pytest.fixture
+@@ -425,15 +430,123 @@
+     return owner._helper_barrier
+ 
+ 
++
++_MARKER_DIAG_SINK: Callable[[dict[str, object]], None] | None = None
++
++
++def _marker_fd_data(descriptor: int | None) -> dict[str, object]:
++    if descriptor is None or descriptor < 0:
++        return {"fd": descriptor, "available": False}
++    try:
++        info = os.fstat(descriptor)
++        row: dict[str, object] = {
++            "fd": descriptor, "available": True, "dev": info.st_dev, "ino": info.st_ino,
++            "mode": info.st_mode, "flags": fcntl.fcntl(descriptor, fcntl.F_GETFL),
++        }
++        if stat.S_ISFIFO(info.st_mode):
++            # FIONREAD counts bytes without stealing a byte or the EOF from the owner.
++            count = array.array("i", [0])
++            fcntl.ioctl(descriptor, termios.FIONREAD, count, True)
++            row["unread_bytes"] = count[0]
++        return row
++    except OSError as exc:
++        return {"fd": descriptor, "errno": exc.errno}
++
++
++def _marker_proc_bytes(pid: int, leaf: str) -> bytes:
++    assert leaf in {"status", "schedstat"}
++    descriptor = os.open(
++        f"/proc/{pid}/{leaf}", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
++    )
++    try:
++        raw = os.read(descriptor, 8193)
++        if len(raw) > 8192:
++            raise ValueError("owned proc observation over cap")
++        return raw
++    finally:
++        os.close(descriptor)
++
++
++def _marker_observation(owner: sup.Supervisor, child: sup.Child, phase: str) -> dict[str, object]:
++    begin = time.monotonic_ns()
++    row: dict[str, object] = {
++        "phase": phase, "wall_ns": begin, "thread_cpu_ns": time.thread_time_ns(),
++        "pid": child.pid, "ready": _marker_fd_data(child.ready_fd),
++        "log": _marker_fd_data(child.log_fd), "pidfd": _marker_fd_data(child.pid_fd),
++    }
++    barrier = owner._helper_barrier
++    if barrier is not None and barrier.child is child:
++        pending = bytes(barrier.pending)
++        row["barrier"] = {
++            "deadline": barrier.deadline, "pending_size": len(pending),
++            "pending_is_marker_prefix": _BARRIER_MARKER.startswith(pending),
++            "pending_hex": pending.hex() if _BARRIER_MARKER.startswith(pending) else None,
++            "endpoint_held": barrier.endpoint_fd is not None, "ready_mono_ns": barrier.ready_mono_ns,
++        }
++    group = owner._helper_group
++    row["owned_birth"] = group is not None and group.pid == child.pid and group.start is not None
++    if group is not None and group.pid == child.pid and group.start is not None and child.pid_fd is not None:
++        try:
++            waited = os.waitid(os.P_PIDFD, child.pid_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++            row["wait_nonconsuming"] = None if waited is None else {
++                "pid": waited.si_pid, "code": waited.si_code, "status": waited.si_status,
++            }
++            before = sup._proc_group_record(child.pid)
++            if before[0] != os.getpid() or before[3] != group.start:
++                raise ValueError("owned child birth changed before observation")
++            selected: dict[str, str] = {}
++            allowed = {b"State", b"SigPnd", b"ShdPnd", b"SigBlk", b"SigIgn", b"SigCgt",
++                       b"voluntary_ctxt_switches", b"nonvoluntary_ctxt_switches"}
++            for line in _marker_proc_bytes(child.pid, "status").splitlines():
++                key, sep, value = line.partition(b":")
++                if sep and key in allowed:
++                    selected[key.decode("ascii")] = value.strip().decode("ascii")
++            proc: dict[str, object] = {
++                "birth": list(before), "selected_status": selected,
++                "schedstat": [int(x) for x in _marker_proc_bytes(child.pid, "schedstat").split()],
++            }
++            try:
++                writer = os.stat(f"/proc/{child.pid}/fd/4")
++                proc["writer_fd4"] = {"dev": writer.st_dev, "ino": writer.st_ino, "mode": writer.st_mode}
++            except OSError as exc:
++                proc["writer_fd4"] = {"errno": exc.errno}
++            if sup._proc_group_record(child.pid) != before:
++                raise ValueError("owned child birth changed during observation")
++            row["proc"] = proc
++        except (OSError, ValueError) as exc:
++            row["proc_observation_error"] = {"type": type(exc).__name__, "errno": getattr(exc, "errno", None)}
++    row["observation_wall_ns"] = time.monotonic_ns() - begin
++    return row
++
++
++def _marker_emit(row: dict[str, object]) -> None:
++    if _MARKER_DIAG_SINK is not None:
++        _MARKER_DIAG_SINK(row)
++
++
+ def _acknowledge(owner: sup.Supervisor, child: sup.Child) -> None:
+     assert _ready_descriptor(child) is not None
+-    os.kill(child.pid, signal.SIGUSR1)
+-    for _ in range(3):
+-        descriptor = _ready_descriptor(child)
+-        if descriptor is None:
+-            break
+-        assert select.select([descriptor], [], [], 5)[0], "owned marker/EOF deadline"
+-        owner._helper_tick(owner.clock.mono_ns())
++    observations = [_marker_observation(owner, child, "before_signal")]
++    try:
++        signal_at = time.monotonic_ns()
++        os.kill(child.pid, signal.SIGUSR1)
++        for attempt in range(3):
++            descriptor = _ready_descriptor(child)
++            if descriptor is None:
++                break
++            begin = time.monotonic_ns()
++            readable = select.select([descriptor], [], [], 5)[0]
++            end = time.monotonic_ns()
++            sample = _marker_observation(owner, child, "after_select")
++            sample.update({"attempt": attempt, "signal_at_ns": signal_at,
++                           "select_begin_ns": begin, "select_end_ns": end,
++                           "selected_fd": descriptor, "readable": readable})
++            observations.append(sample)
++            assert readable, "owned marker/EOF deadline"
++            owner._helper_tick(owner.clock.mono_ns())
++            observations.append(_marker_observation(owner, child, "after_owner_tick"))
++    finally:
++        _marker_emit({"kind": "MARKER_EOF_OBSERVATION_ONLY", "samples": observations})
+ 
+ 
+ def test_supervisor_holds_consumers_until_owned_helper_generation_ready(
+--- a/tests/unit/deploy/test_brain_image.py
++++ b/tests/unit/deploy/test_brain_image.py
+@@ -230,7 +230,15 @@
+ 
+ def test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe(
+     monkeypatch: pytest.MonkeyPatch,
+-) -> None:
++    capsys: pytest.CaptureFixture[str],
++) -> None:
++    from tests.unit.deploy import test_brain_helper_barrier as marker_observer
++
++    def report_marker(row: dict[str, object]) -> None:
++        with capsys.disabled():
++            print("IMAGE67_MARKER_DIAG " + json.dumps(row, sort_keys=True), flush=True)
++
++    monkeypatch.setattr(marker_observer, "_MARKER_DIAG_SINK", report_marker)
+     from contextlib import contextmanager  # noqa: PLC0415 -- Reuse the sealed native-files fixture locally.
+     from inspect import unwrap  # noqa: PLC0415 -- Standard wrapper unwrapping, no fixture mock.
+ 
+--- a/tests/safebox/gate/test_web_pins_leaf.py
++++ b/tests/safebox/gate/test_web_pins_leaf.py
+@@ -3,12 +3,15 @@
+ 
+ import datetime
+ import gc
++import hashlib
+ import ipaddress
++import json
+ import os
+ import socket
+ import stat
+ import sys
+ import threading
++import time
+ from collections.abc import Iterator
+ from pathlib import Path
+ 
+@@ -466,7 +469,9 @@
+ 
+ 
+ @pytest.mark.usefixtures("earlier_garbage_collected")
+-def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:
++def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load(
++    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
+     """A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D
+     leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones matched the run-queue-wait
+     signature of the diagnosis; host steal, which WSL2 does not report, cannot be ruled out for
+@@ -476,6 +481,32 @@
+     waits = RunQueueWait()
+     held: list[int] = []
+     queued: list[int] = []
++    # Observation-only forwarder. The original raw_decode object returns unchanged.
++    original_raw = decoder._DECODER.raw_decode
++    raw_spans: list[tuple[int, int | None, int, int, int, int]] = []
++    spans_at_pause: list[int] = []
++    cpu_at_pause: list[int] = []
++    overhead = [0]
++    data_sha256 = hashlib.sha256(data).hexdigest()
++    schedstat_available = waits._fd >= 0
++
++    def observed_raw(document: str, at: int = 0) -> tuple[object, int]:
++        wall_before = time.monotonic_ns()
++        cpu_before = time.thread_time_ns()
++        end: int | None = None
++        try:
++            result = original_raw(document, at)
++            end = result[1]
++            return result
++        finally:
++            cpu_after = time.thread_time_ns()
++            wall_after = time.monotonic_ns()
++            if len(raw_spans) >= decoder.MAX_ELEMENTS + 64:
++                raise RuntimeError("decoder diagnostic DATA cap reached")
++            raw_spans.append((at, end, wall_before, wall_after, cpu_before, cpu_after))
++            overhead[0] += time.monotonic_ns() - wall_after
++
++    initial_cpu = time.thread_time_ns()
+     last = [waits.stamp()]
+ 
+     def pause() -> None:
+@@ -483,11 +514,42 @@
+         queued.append(waited - last[0][1])
+         held.append(now - last[0][0] - queued[-1])
+         last[0] = (now, waited)
++        observation_begin = time.monotonic_ns()
++        spans_at_pause.append(len(raw_spans))
++        cpu_at_pause.append(time.thread_time_ns())
++        overhead[0] += time.monotonic_ns() - observation_begin
+ 
+     try:
+-        decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
++        with monkeypatch.context() as observation:
++            observation.setattr(decoder._DECODER, "raw_decode", observed_raw)
++            decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
+     finally:
+         waits.close()
++        longest_observed = max(range(1, len(held)), key=held.__getitem__) if len(held) > 1 else None
++        detail: dict[str, object] = {
++            "kind": "DECODER_OBSERVATION_ONLY_NOT_ACCEPTANCE", "source": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
++            "fixture_bytes": len(data), "fixture_sha256": data_sha256,
++            "schedstat_fd_available": schedstat_available, "pauses": len(held),
++            "raw_calls": len(raw_spans), "worst_interval": longest_observed,
++            "measured_append_overhead_ns": overhead[0],
++            "overhead_note": "Clock calls, wrapper dispatch and instrumentation scheduling effects are additional, not subtracted.",
++        }
++        if longest_observed is not None:
++            left = spans_at_pause[longest_observed - 1]
++            right = spans_at_pause[longest_observed]
++            interval = raw_spans[left:right]
++            raw_worst = max(interval, key=lambda item: item[3] - item[2]) if interval else None
++            detail.update({
++                "held_ns": held[longest_observed], "queued_ns": queued[longest_observed],
++                "interval_cpu_ns": cpu_at_pause[longest_observed] - (cpu_at_pause[longest_observed - 1] if longest_observed else initial_cpu),
++                "raw_call_range": [left, right], "raw_count": len(interval),
++                "raw_sum_wall_ns": sum(item[3] - item[2] for item in interval),
++                "raw_sum_cpu_ns": sum(item[5] - item[4] for item in interval),
++                "cursor_span": [interval[0][0], interval[-1][1]] if interval else None,
++                "worst_raw_span": raw_worst,
++            })
++        with capsys.disabled():
++            print("IMAGE67_DECODER_DIAG " + json.dumps(detail, sort_keys=True), flush=True)
+     assert len(held) > 10, "the decoder never yielded"
+     # The first interval holds the plan's gc.collect before a reload; every later one is
+     # pure decoding between two yields: each GIL hold stays bounded (PC2-12).

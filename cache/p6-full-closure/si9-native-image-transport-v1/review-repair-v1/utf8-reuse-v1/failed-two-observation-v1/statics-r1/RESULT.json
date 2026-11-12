@@ -1,0 +1,149 @@
+{
+  "status": "STATIC_ONLY",
+  "before": {
+    "tests/unit/deploy/test_brain_helper_barrier.py": "b74d8b2d7e2038d4becaab84f3926bd2beaa48bf0f6810c18abce112148b64fd",
+    "tests/unit/deploy/test_brain_image.py": "b1faf88c9a51ae48cb184dfe0834edf6a48f9cae9956eec6172ab506addbedf3",
+    "tests/safebox/gate/test_web_pins_leaf.py": "ab86b22b9575b27baece14ea1bbce24d58e2d8259dca92815da2d2a1e77ae409"
+  },
+  "after": {
+    "tests/unit/deploy/test_brain_helper_barrier.py": "b74d8b2d7e2038d4becaab84f3926bd2beaa48bf0f6810c18abce112148b64fd",
+    "tests/unit/deploy/test_brain_image.py": "b1faf88c9a51ae48cb184dfe0834edf6a48f9cae9956eec6172ab506addbedf3",
+    "tests/safebox/gate/test_web_pins_leaf.py": "ab86b22b9575b27baece14ea1bbce24d58e2d8259dca92815da2d2a1e77ae409"
+  },
+  "original_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-si9-transport67-87f-a",
+  "rows": [
+    {
+      "name": "1-ruff-check",
+      "source": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_helper_barrier.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "cc5c4f0e6524444e52867979bddd26e6a2070d6a7d143e6efbd5775cb923f384",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "1-ruff-format",
+      "source": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_helper_barrier.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "2-ruff-check",
+      "source": "tests/unit/deploy/test_brain_image.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_image.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "ed5054568dce53acd93998ab0e1666caa2fc94736776eaed8499b879bdd46b21",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "2-ruff-format",
+      "source": "tests/unit/deploy/test_brain_image.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_brain_image.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "3-ruff-check",
+      "source": "tests/safebox/gate/test_web_pins_leaf.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--stdin-filename",
+        "tests/safebox/gate/test_web_pins_leaf.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "2864d4f4b68684ea1cafb1fd4a81cf2f481883f230f090303276f0e5a21b44f2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "3-ruff-format",
+      "source": "tests/safebox/gate/test_web_pins_leaf.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/safebox/gate/test_web_pins_leaf.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy-strict-3",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si9-native-image-transport-v1\\review-repair-v1\\utf8-reuse-v1\\failed-two-observation-v1\\statics-r1\\mypy-cache",
+        "--shadow-file",
+        "tests/unit/deploy/test_brain_helper_barrier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si9-native-image-transport-v1\\review-repair-v1\\utf8-reuse-v1\\failed-two-observation-v1\\tests__unit__deploy__test_brain_helper_barrier.py.txt",
+        "--shadow-file",
+        "tests/unit/deploy/test_brain_image.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si9-native-image-transport-v1\\review-repair-v1\\utf8-reuse-v1\\failed-two-observation-v1\\tests__unit__deploy__test_brain_image.py.txt",
+        "--shadow-file",
+        "tests/safebox/gate/test_web_pins_leaf.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si9-native-image-transport-v1\\review-repair-v1\\utf8-reuse-v1\\failed-two-observation-v1\\tests__safebox__gate__test_web_pins_leaf.py.txt",
+        "tests/unit/deploy/test_brain_helper_barrier.py",
+        "tests/unit/deploy/test_brain_image.py",
+        "tests/safebox/gate/test_web_pins_leaf.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtime": "UNRUN"
+}

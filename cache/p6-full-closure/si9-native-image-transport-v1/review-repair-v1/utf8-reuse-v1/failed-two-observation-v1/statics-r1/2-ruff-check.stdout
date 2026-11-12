@@ -1,0 +1,34 @@
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\deploy\test_brain_image.py:231:5
+    |
+231 | def test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+232 |     monkeypatch: pytest.MonkeyPatch,
+233 |     capsys: pytest.CaptureFixture[str],
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\deploy\test_brain_image.py:235:5
+    |
+233 |     capsys: pytest.CaptureFixture[str],
+234 | ) -> None:
+235 |     from tests.unit.deploy import test_brain_helper_barrier as marker_observer
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+236 |
+237 |     def report_marker(row: dict[str, object]) -> None:
+    |
+
+print: `print` found
+   --> tests\unit\deploy\test_brain_image.py:239:13
+    |
+237 |     def report_marker(row: dict[str, object]) -> None:
+238 |         with capsys.disabled():
+239 |             print("IMAGE67_MARKER_DIAG " + json.dumps(row, sort_keys=True), flush=True)
+    |             ^^^^^
+240 |
+241 |     monkeypatch.setattr(marker_observer, "_MARKER_DIAG_SINK", report_marker)
+    |
+help: Remove `print`
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

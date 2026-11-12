@@ -1,0 +1,71 @@
+{
+  "status": "FROZEN_CACHE_CANDIDATE_STATIC_GREEN_RUNTIME_UNRUN",
+  "base": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "patch": ".cache\\p6-full-closure\\si9-native-image-transport-v1\\review-repair-v1\\utf8-reuse-v1\\failed-two-observation-v1\\static-repair-v1\\OBSERVATION_CANDIDATE.patch",
+  "patch_sha256": "3af3e6ddb813ef5570c29116e9f63b1c8c0e50415f4711fe84fc54b2ad6c2ae1",
+  "source_proof_sha256": "3fdf36dd484ee1dddfa46a7b53e5b5bf26fab3ff8efee3110af618e2b961a18f",
+  "static_result_sha256": "e49c9ee1895e7c006365f1a695d2376fa6bf7d7250c6e54049899d070b706a9b",
+  "source_rows": [
+    {
+      "path": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "original_sha256": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+      "proposed_sha256": "7e5ad6de5c3f05323e6028fc29556234a4e699bd00d55b53f6050e397978b598",
+      "changed_original_definitions": [
+        "_retire_fixture_children",
+        "_acknowledge"
+      ],
+      "unchanged_original_definitions": 48,
+      "added_definitions": [
+        "_marker_emit",
+        "_marker_fd_data",
+        "_marker_observation",
+        "_marker_owned_proc",
+        "_marker_proc_bytes"
+      ],
+      "physical_original_held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "original_sha256": "0096457b410931f6c4d91bbef3e5fe3474783dadbb90c59fddcbbc90bead638e",
+      "proposed_sha256": "7f091589f3872fbc2c19bfd0282b6fdd8f15161f243f0ef01d81cac09695bb30",
+      "changed_original_definitions": [
+        "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+      ],
+      "unchanged_original_definitions": 22,
+      "added_definitions": [
+        "marker_diagnostic_output"
+      ],
+      "physical_original_held": true
+    },
+    {
+      "path": "tests/safebox/gate/test_web_pins_leaf.py",
+      "original_sha256": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf",
+      "proposed_sha256": "49d7b095dacfc6d6ccaae7f1a080880fe7e3af9fedc3bbc57c03abba19ea7c3c",
+      "changed_original_definitions": [
+        "test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load"
+      ],
+      "unchanged_original_definitions": 25,
+      "added_definitions": [
+        "_DecoderObservation"
+      ],
+      "physical_original_held": true
+    }
+  ],
+  "original_actual_result_sha256": "750d56705bd4113f057123fa78ff929caf68d3682cfc3128e8b248191c77afad",
+  "diagnosis_sha256": "432f5380586b5652ca73dae50c82ada1e548695f94a9acf89cc08c1c5191ae30",
+  "caller_proposal_sha256": "2265b112700a489c1972ee65cdaea6d8da9cb6682053cb48ffddba1dac63f7e7",
+  "caller_inverse_proof_sha256": "dc94b8613a9394bba217dad31dbf26af7dc9e161b466f6343791a0e42b9cf33d",
+  "invocation_template_sha256": "bfa01820d2aa42f525f0cdebb0fbfbd909be5c912cbe5df67c018c2b19ceeebb",
+  "current_observation_replaces_initial_only": true,
+  "pending": [
+    "Root review of proposal and original H5 parameter caller",
+    "Root source lease/isolated integration/current pre-gate",
+    "Actual Linux-only bounded release; no native/image/RouterOS effects approved"
+  ],
+  "limits": [
+    "Original full67 remains RED; no original pass promoted",
+    "Instrumented timings and scheduling are perturbed; diagnostic-only DATA",
+    "Current87f terminal CID absence not independently observed; original --rm/source/receipt not substituted for it",
+    "Root reported another baseline10.2ms on1b8; artifact not read here and no load/CPU cause inferred"
+  ]
+}

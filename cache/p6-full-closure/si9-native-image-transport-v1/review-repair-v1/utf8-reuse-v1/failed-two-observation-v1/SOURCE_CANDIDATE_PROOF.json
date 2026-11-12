@@ -1,0 +1,102 @@
+{
+  "status": "CACHE_CANDIDATE_UNAPPLIED_UNRUN",
+  "base": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "paths": [
+    {
+      "path": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "old_sha256": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+      "proposed_sha256": "b74d8b2d7e2038d4becaab84f3926bd2beaa48bf0f6810c18abce112148b64fd",
+      "changed_existing_definitions": [
+        "_acknowledge",
+        "_retire_fixture_children"
+      ],
+      "unchanged_existing_definitions": 48,
+      "added_definitions": [
+        "_marker_emit",
+        "_marker_fd_data",
+        "_marker_observation",
+        "_marker_proc_bytes"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "old_sha256": "0096457b410931f6c4d91bbef3e5fe3474783dadbb90c59fddcbbc90bead638e",
+      "proposed_sha256": "b1faf88c9a51ae48cb184dfe0834edf6a48f9cae9956eec6172ab506addbedf3",
+      "changed_existing_definitions": [
+        "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+      ],
+      "unchanged_existing_definitions": 22,
+      "added_definitions": []
+    },
+    {
+      "path": "tests/safebox/gate/test_web_pins_leaf.py",
+      "old_sha256": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf",
+      "proposed_sha256": "ab86b22b9575b27baece14ea1bbce24d58e2d8259dca92815da2d2a1e77ae409",
+      "changed_existing_definitions": [
+        "test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load"
+      ],
+      "unchanged_existing_definitions": 25,
+      "added_definitions": []
+    }
+  ],
+  "artifacts": {
+    "tests__unit__deploy__test_brain_helper_barrier.py.txt": {
+      "sha256": "b74d8b2d7e2038d4becaab84f3926bd2beaa48bf0f6810c18abce112148b64fd",
+      "bytes": 55112
+    },
+    "tests__unit__deploy__test_brain_image.py.txt": {
+      "sha256": "b1faf88c9a51ae48cb184dfe0834edf6a48f9cae9956eec6172ab506addbedf3",
+      "bytes": 17662
+    },
+    "tests__safebox__gate__test_web_pins_leaf.py.txt": {
+      "sha256": "ab86b22b9575b27baece14ea1bbce24d58e2d8259dca92815da2d2a1e77ae409",
+      "bytes": 28121
+    },
+    "OBSERVATION_CANDIDATE.patch": {
+      "sha256": "bdaa45384f4944fade108807a937e82adde96c00136ac47bb8dddde3a92b3ba0",
+      "bytes": 13543
+    },
+    "ORIGINAL_FAILED_SELECTORS.json": {
+      "sha256": "8d055a5457da0c5cb15296b84b0c281461444de1ccb336a52399557d70a235b5",
+      "bytes": 219
+    },
+    "OBSERVATION_SELECTORS.json": {
+      "sha256": "0ac3cacbdc388874a6761fe959813b4b69f806e37cd68f7cbe133b98321d5c3e",
+      "bytes": 236
+    }
+  },
+  "original_failed_control": [
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]",
+    "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+  ],
+  "observation_diagnostic_only": [
+    "tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load",
+    "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+  ],
+  "catalogue": {
+    "path": "tests/hardening/h5/rows/gate.json",
+    "sha256": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740",
+    "exact_row": {
+      "id": "GATE-SI5-21",
+      "group": "GATE-SI5",
+      "fault": "a json.loads of a whole table on the gate's process without the incremental decoder (PC2-12)",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.decoder",
+      "anchor": "        for key in path:\n            _enter(cursor, key)\n        cursor.expect(\"[\")\n",
+      "replacement": "        document = json.loads(text)\n        for key in path:\n            document = document[key]\n        return [{name: row[name] for name in keep if name in row} for row in document]\n",
+      "killing": [
+        "tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load"
+      ],
+      "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test (the decoder must yield). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+    }
+  },
+  "product_source_changed": false,
+  "all_original_assertion_limits_preserved": true,
+  "no_product_import_test_or_runtime_during_preparation": true,
+  "requires_before_execution": [
+    "Root source lease and isolated frozen proposal integration",
+    "current source static/pregate and review",
+    "Root actual Linux release"
+  ],
+  "not_acceptance": "Instrumented timing and scheduling are perturbed. No pass from this candidate qualifies original timing or child-lifetime acceptance."
+}

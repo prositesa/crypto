@@ -1,0 +1,16 @@
+{
+ "label": "DIAG-S0B5-2FC-ARM-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b8d3ff89fb8b1f3557483a1995a48abf7b8568679bad1d92ae2acf86f102a255",
+   "lines": [
+    "E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=True; coverage_gaps=0; required_days=30; http_pages=4; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794494820000, 1794524700000), ('3m', 1794434940000, 1794524580000), ('5m', 1794375000000, 1794524400000), ('4h', 1787328000000, 1794499200000)); HANDLER_GENERATED_overflow=False; watch_a"
+   ]
+  }
+ ]
+}

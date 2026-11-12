@@ -1,0 +1,12 @@
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\service\test_native_paper_financial_source.py:163:101
+    |
+161 |     root = Path(__file__).resolve().parents[3]
+162 |     result = run_bounded(
+163 |         [sys.executable, "-I", "-W", "error", "-c", _CONSTRUCTOR_CONTROL, str(root), str(tmp_path), method],
+    |                                                                                                     ^^^^^^^^
+164 |         cwd=root,
+165 |         env=None,
+    |
+
+Found 1 error.

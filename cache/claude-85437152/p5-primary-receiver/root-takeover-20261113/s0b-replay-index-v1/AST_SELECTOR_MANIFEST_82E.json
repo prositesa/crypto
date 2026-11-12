@@ -1,0 +1,216 @@
+{
+  "status": "AST_ONLY_RUNTIME_UNRUN",
+  "head_before": "82e4e452c0fcd334b435843b284f22134931ba31",
+  "files": [
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_index.py",
+      "sha256": "ea7f1b3a09dd32aeb8c769ba90c8babad3982e39ce73002c98c75013d6c13bb2",
+      "selectors": [
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_original_empty_replay_guard_is_not_an_outside_cache",
+          "line": 98,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_original_budget_failure_clears_guard_and_requires_reset",
+          "line": 132,
+          "parametrize": [
+            {
+              "names": [
+                "point"
+              ],
+              "literal_case_count": 3
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+          "line": 351,
+          "parametrize": []
+        }
+      ],
+      "role": "new5"
+    },
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion.py",
+      "sha256": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+      "selectors": [
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_measured_original_stream_debts_are_never_reservation_only",
+          "line": 305,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_closed_table_covers_every_effect_kind_exactly_once",
+          "line": 348,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_every_unavailable_kind_is_refused_before_any_fact_is_read",
+          "line": 361,
+          "parametrize": [
+            {
+              "names": [
+                "kind"
+              ],
+              "literal_case_count": null
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_real_verify_order_and_protect_fill_debts_are_refused_and_stay_debt",
+          "line": 380,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_product_configuration_reaches_the_first_refusal_of_every_real_debt_shape",
+          "line": 416,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_release_unfilled_is_discharged_only_by_the_terminal_fact_of_its_own_step",
+          "line": 447,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_keep_reservation_follows_the_committed_lifecycle_not_the_effect_name",
+          "line": 493,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_discharge_refuses_a_foreign_cause_state_or_client",
+          "line": 575,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_discharge_refuses_working_units_and_filled_reservation_release",
+          "line": 607,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_discharge_refuses_a_conflicted_step_item",
+          "line": 658,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_keep_discharge_refuses_a_non_unknown_committed_order",
+          "line": 701,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_reservation_effect_needs_its_own_applied_step",
+          "line": 720,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_product_configuration_completes_a_reservation_only_debt_shape",
+          "line": 784,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_synthetic_stand_in_rows_are_not_product_completions",
+          "line": 833,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_pure_replay_check_is_as_strong_as_the_write",
+          "line": 867,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_pure_replay_set_check_refuses_a_second_row_for_one_publication",
+          "line": 976,
+          "parametrize": []
+        }
+      ],
+      "role": "affected original stage1 or genuine fixture dependency; retain complete file scope"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "58c956c2b5ea6fe3b702fae14a094bb411c1950567f50dc4f231315f0e224076",
+      "selectors": [
+        {
+          "selector": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+          "line": 648,
+          "parametrize": []
+        }
+      ],
+      "role": "affected original stage1 or genuine fixture dependency; retain complete file scope"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb",
+      "selectors": [
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+          "line": 141,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+          "line": 255,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+          "line": 277,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores",
+          "line": 359,
+          "parametrize": [
+            {
+              "names": [
+                "boundary"
+              ],
+              "literal_case_count": 8
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+          "line": 481,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_cold_defining_clock_donation_refuses_before_constructor_or_getter",
+          "line": 511,
+          "parametrize": [
+            {
+              "names": [
+                "boundary"
+              ],
+              "literal_case_count": 4
+            }
+          ]
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+          "line": 611,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+          "line": 655,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+          "line": 669,
+          "parametrize": []
+        },
+        {
+          "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+          "line": 685,
+          "parametrize": []
+        }
+      ],
+      "role": "affected original stage1 or genuine fixture dependency; retain complete file scope"
+    }
+  ],
+  "new_cases": 5,
+  "dispatch": "Root canonical pre-gate import graph defines required scope; this AST manifest is a minimum source identity/selector proof, never a replacement affected set. Include the original stage1 completion and receiver regressions; architecture/hardening when canonical tool names them.",
+  "reserved_request_names": "none in literal parametrize names",
+  "runtime_launched": false
+}

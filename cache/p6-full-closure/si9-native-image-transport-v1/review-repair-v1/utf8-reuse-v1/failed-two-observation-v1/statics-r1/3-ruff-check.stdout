@@ -1,0 +1,122 @@
+too-many-statements: Too many statements (58 > 50)
+   --> tests\safebox\gate\test_web_pins_leaf.py:472:5
+    |
+471 | @pytest.mark.usefixtures("earlier_garbage_collected")
+472 | def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+473 |     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+474 | ) -> None:
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\safebox\gate\test_web_pins_leaf.py:494:23
+    |
+493 |     def observed_raw(document: str, at: int = 0) -> tuple[object, int]:
+494 |         wall_before = time.monotonic_ns()
+    |                       ^^^^^^^^^^^^^^^^^
+495 |         cpu_before = time.thread_time_ns()
+496 |         end: int | None = None
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\safebox\gate\test_web_pins_leaf.py:503:26
+    |
+501 |         finally:
+502 |             cpu_after = time.thread_time_ns()
+503 |             wall_after = time.monotonic_ns()
+    |                          ^^^^^^^^^^^^^^^^^
+504 |             if len(raw_spans) >= decoder.MAX_ELEMENTS + 64:
+505 |                 raise RuntimeError("decoder diagnostic DATA cap reached")
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\safebox\gate\test_web_pins_leaf.py:507:28
+    |
+505 |                 raise RuntimeError("decoder diagnostic DATA cap reached")
+506 |             raw_spans.append((at, end, wall_before, wall_after, cpu_before, cpu_after))
+507 |             overhead[0] += time.monotonic_ns() - wall_after
+    |                            ^^^^^^^^^^^^^^^^^
+508 |
+509 |     initial_cpu = time.thread_time_ns()
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\safebox\gate\test_web_pins_leaf.py:517:29
+    |
+515 |         held.append(now - last[0][0] - queued[-1])
+516 |         last[0] = (now, waited)
+517 |         observation_begin = time.monotonic_ns()
+    |                             ^^^^^^^^^^^^^^^^^
+518 |         spans_at_pause.append(len(raw_spans))
+519 |         cpu_at_pause.append(time.thread_time_ns())
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\safebox\gate\test_web_pins_leaf.py:520:24
+    |
+518 |         spans_at_pause.append(len(raw_spans))
+519 |         cpu_at_pause.append(time.thread_time_ns())
+520 |         overhead[0] += time.monotonic_ns() - observation_begin
+    |                        ^^^^^^^^^^^^^^^^^
+521 |
+522 |     try:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\safebox\gate\test_web_pins_leaf.py:525:101
+    |
+523 |         with monkeypatch.context() as observation:
+524 |             observation.setattr(decoder._DECODER, "raw_decode", observed_raw)
+525 |             decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
+    |                                                                                                     ^
+526 |     finally:
+527 |         waits.close()
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\safebox\gate\test_web_pins_leaf.py:530:101
+    |
+528 |         longest_observed = max(range(1, len(held)), key=held.__getitem__) if len(held) > 1 else None
+529 |         detail: dict[str, object] = {
+530 |             "kind": "DECODER_OBSERVATION_ONLY_NOT_ACCEPTANCE", "source": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+531 |             "fixture_bytes": len(data), "fixture_sha256": data_sha256,
+532 |             "schedstat_fd_available": schedstat_available, "pauses": len(held),
+    |
+
+line-too-long: Line too long (132 > 100)
+   --> tests\safebox\gate\test_web_pins_leaf.py:535:101
+    |
+533 |             "raw_calls": len(raw_spans), "worst_interval": longest_observed,
+534 |             "measured_append_overhead_ns": overhead[0],
+535 |             "overhead_note": "Clock calls, wrapper dispatch and instrumentation scheduling effects are additional, not subtracted.",
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+536 |         }
+537 |         if longest_observed is not None:
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> tests\safebox\gate\test_web_pins_leaf.py:544:101
+    |
+542 | …
+543 | …ued_ns": queued[longest_observed],
+544 | …_observed] - (cpu_at_pause[longest_observed - 1] if longest_observed else initial_cpu),
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+545 | …ount": len(interval),
+546 | …] for item in interval),
+    |
+
+print: `print` found
+   --> tests\safebox\gate\test_web_pins_leaf.py:552:13
+    |
+550 |             })
+551 |         with capsys.disabled():
+552 |             print("IMAGE67_DECODER_DIAG " + json.dumps(detail, sort_keys=True), flush=True)
+    |             ^^^^^
+553 |     assert len(held) > 10, "the decoder never yielded"
+554 |     # The first interval holds the plan's gc.collect before a reload; every later one is
+    |
+help: Remove `print`
+
+Found 11 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

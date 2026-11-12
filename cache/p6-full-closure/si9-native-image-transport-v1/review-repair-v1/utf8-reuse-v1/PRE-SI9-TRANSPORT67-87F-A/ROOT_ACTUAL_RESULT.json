@@ -1,0 +1,199 @@
+{
+  "head": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "tree": "a2570afe5ad1b3885fe173db443bc52f49906302",
+  "label": "PRE-SI9-TRANSPORT67-87F-A",
+  "scope": {
+    "base": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/hardening",
+      "tests/safebox/approve",
+      "tests/safebox/attestd/test_production_inputs.py",
+      "tests/safebox/consent",
+      "tests/safebox/frozen",
+      "tests/safebox/gate",
+      "tests/safebox/guard",
+      "tests/safebox/test_bound_start.py",
+      "tests/safebox/test_charter.py",
+      "tests/safebox/test_existing_state_startup.py",
+      "tests/safebox/test_ledger_genesis.py",
+      "tests/safebox/test_root_initialization_transport.py",
+      "tests/safebox/test_unrestored_root_runtime.py",
+      "tests/safebox/vault/test_init_owner.py",
+      "tests/safebox/vault/test_state_binding.py",
+      "tests/safebox/vault/test_state_binding_custody.py",
+      "tests/unit/adapters/binance/test_recon_reads.py",
+      "tests/unit/adapters/binance/test_user_stream.py",
+      "tests/unit/deploy/test_account_operation_policy_projection.py",
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py",
+      "tests/unit/deploy/test_brain_child_census.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_brain_clock_observer.py",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "tests/unit/deploy/test_brain_helper_barrier.py",
+      "tests/unit/deploy/test_brain_image.py",
+      "tests/unit/deploy/test_brain_installation_owner.py",
+      "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+      "tests/unit/deploy/test_brain_runner_release_access.py",
+      "tests/unit/deploy/test_brain_runtime_policy.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/deploy/test_brain_version_cold_start.py",
+      "tests/unit/deploy/test_brain_version_startup.py",
+      "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "tests/unit/deploy/test_container_checks.py",
+      "tests/unit/deploy/test_entrypoint_static.py",
+      "tests/unit/deploy/test_image_channel_profile.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_registry_metadata.py",
+      "tests/unit/deploy/test_image_release_coupling.py",
+      "tests/unit/deploy/test_image_role_kernel_view.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/deploy/test_safebox_init_root.py",
+      "tests/unit/deploy/test_safebox_initialization.py",
+      "tests/unit/deploy/test_safebox_pair_client.py",
+      "tests/unit/deploy/test_safebox_proc_metadata.py",
+      "tests/unit/deploy/test_safebox_role.py",
+      "tests/unit/deploy/test_sbox_health.py",
+      "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+      "tests/unit/deploy/test_si9_native_controls.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "tests/unit/deploy/test_supervisor.py",
+      "tests/unit/deploy/test_wrappers_static.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_retire_program.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py",
+      "tests/unit/scaffold/test_sync_state.py",
+      "tests/unit/test_laptop_consolidation.py"
+    ]
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 2,
+    "passed": 7785,
+    "skipped": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]",
+      "kind": "failed",
+      "fingerprint": "9a43c6f17e9021efc2ae9d3bd7e0b6f7823c6a494e2970aa7939d5f7ddd44ffd",
+      "lines": [
+        "E       AssertionError: GATE-SI5-21: BASELINE_RED (the baseline exited 1; tests.safebox.gate.test_web_pins_leaf::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load did not pass: (('failure', 'AssertionError: (5421772, 0)\\nassert 5421772 < 5000000'),))",
+        "E         F                                                                        [100%]",
+        "E         =================================== FAILURES ===================================",
+        "E         ___ test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load ____",
+        "E",
+        "E             @pytest.mark.usefixtures(\"earlier_garbage_collected\")",
+        "E             def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:",
+        "E                 \"\"\"A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D",
+        "E                 leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones matched the run-queue-wait",
+        "E                 signature of the diagnosis; host steal, which WSL2 does not report, cannot be ruled out for",
+        "E                 that one interval, so full gates run on a quiet laptop). Everything else counts: the CPU",
+        "E                 work, and a wait made with the GIL held, sleeping, blocked or faulting.\"\"\"",
+        "E                 data = bench.exchange_info_document()",
+        "E                 waits = RunQueueWait()",
+        "E                 held: list[int] = []",
+        "E                 queued: list[int] = []",
+        "E                 last = [waits.stamp()]",
+        "E",
+        "E                 def pause() -> None:",
+        "E                     now, waited = waits.stamp()",
+        "E                     queued.append(waited - last[0][1])",
+        "E                     held.append(now - last[0][0] - queued[-1])",
+        "E                     last[0] = (now, waited)",
+        "E",
+        "E                 try:",
+        "E                     decoder.decode_array(data, (\"symbols\",), frozenset({\"symbol\"}), pause=pause, reload=True)",
+        "E                 finally:",
+        "E                     waits.close()",
+        "E                 assert len(held) > 10, \"the decoder never yielded\"",
+        "E                 # The first interval holds the plan's gc.collect before a reload; every later one is",
+        "E                 # pure decoding between two yields: each GIL hold stays bounded (PC2-12).",
+        "E                 longest = max(range(1, len(held)), key=held.__getitem__)",
+        "E         >       assert held[longest] < 5_000_000, (held[longest], queued[longest])",
+        "E         E       AssertionError: (5421772, 0)",
+        "E         E       assert 5421772 < 5000000",
+        "E",
+        "E         tests/safebox/gate/test_web_pins_leaf.py:N: AssertionError",
+        "E         =========================== short test summary info ============================",
+        "E         FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load",
+        "E         1 failed in 0.75s",
+        "E",
+        "E       assert 'BASELINE_RED' == 'KILLED'",
+        "E",
+        "E         - KILLED",
+        "E         + BASELINE_RED"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "kind": "failed",
+      "fingerprint": "2d9236fd8300b7b22f473134b5b732ed6e2572314233fa91f765b2335ad350ce",
+      "lines": [
+        "E           AssertionError: owned marker/EOF deadline",
+        "E           assert []"
+      ]
+    }
+  ],
+  "skips": {
+    "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+  },
+  "seconds": 7054.4,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 38884,
+      "sha256": "66bf2c01aec4f79993f6eefb4fe428fc63deaaa7aa8ff657d835aa08850bed3c"
+    },
+    "summary.json": {
+      "bytes": 5479,
+      "sha256": "834464e59209af0384537fb65451149dda7146977bafd729e098caa6c14f211a"
+    },
+    "receipt.json": {
+      "bytes": 8108,
+      "sha256": "d0326b3e9a3e5403638b2d5fe719a31a9e6023e528a15396035702db7fc4975b"
+    },
+    "ROOT_START.json": {
+      "bytes": 11603,
+      "sha256": "fe11cb98da7b073ad6169db7bc3e5537142adebecd814d47c59d85f633815cc8"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 762956,
+      "sha256": "dd5e49dc460e9f746f1cac22564466fbf4a379f14d9e9334d02213798c2d2299"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 762956,
+      "sha256": "dd5e49dc460e9f746f1cac22564466fbf4a379f14d9e9334d02213798c2d2299"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 466,
+      "sha256": "27fbf5f23ea708184f5bba8d90024b23e6cdd65ec38563de301f83cf8c53df8e"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3078,
+      "sha256": "d369654b0fbfc4ca22a6778b2039773cad4bd4706f40a6b3c0052451b604bd37"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

@@ -1,0 +1,187 @@
+--- a/src/trader/execution/dispatch.py
++++ b/src/trader/execution/dispatch.py
+@@ -341,7 +341,7 @@
+ 
+ 
+ class _DispatchBindingOriginals:
+-    """Opaque pure-function provenance, never a caller's write capability."""
++    """Opaque defining-function provenance, never a caller's write capability."""
+ 
+     __slots__ = ()
+     check: object
+@@ -350,13 +350,13 @@
+         raise DispatchBindingError("DISPATCH_ORIGINALS_CLOSED_COMPLETION_REQUIRED")
+ 
+ 
+-type _DispatchPureRoles = tuple[tuple[str, object, object, object], ...]
++type _DispatchFunctionRoles = tuple[tuple[str, object, object, object], ...]
+ type _DispatchCheckerRole = tuple[object, object, object, object, tuple[object, ...]]
+ 
+ 
+ def _complete_dispatch_binding_originals() -> tuple[
+     _DispatchBindingOriginals,
+-    _DispatchPureRoles,
++    _DispatchFunctionRoles,
+     object,
+     object,
+     type[_DispatchBindingOriginals],
+@@ -367,15 +367,15 @@
+     namespace: dict[str, object] = globals()
+     holder = object.__new__(kind)
+     function_type = type(_bind)
+-    roles: _DispatchPureRoles = tuple(
++    roles: _DispatchFunctionRoles = tuple(
+         (name, operation, operation.__code__, operation.__globals__)
+-        for name, operation in (("_bind", _bind), ("send_window", send_window))
++        for name, operation in (("_bind", _bind), ("send_window", send_window), ("_write", _write))
+     )
+ 
+-    def getter() -> _DispatchPureRoles:
++    def getter() -> _DispatchFunctionRoles:
+         return check(holder)
+ 
+-    def check(candidate: object) -> _DispatchPureRoles:
++    def check(candidate: object) -> _DispatchFunctionRoles:
+         if (
+             candidate is not holder
+             or type(candidate) is not kind
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -57,6 +57,9 @@
+ )
+ from trader.execution.dispatch import (
+     _bind as _dispatch_bind,
++)
++from trader.execution.dispatch import (
++    _write as _dispatch_write,
+ )
+ from trader.recon.recovery import _NATIVE_PAPER_RESTORE_ORIGINALS
+ from trader.risk.inputs import RepositoryClock
+@@ -2476,16 +2479,20 @@
+                 if operation.phase.physical is not None:
+                     _protection_operation("retain_outcome")(operation, outcome.value)
+             elif operation.setting is None:
+-                outcome.value = await operation.binding.venue.submit_order(
++                outcome.value = await _economic_dispatch_originals()["_write"](
++                    operation.binding.venue,
++                    WriteOperation.ORDER_NEW,
+                     cast("DispatchToken", operation.token),
+                     cast("OrderRequest", operation.request),
+-                    deadline_ns=operation.deadline_ns,
++                    operation.deadline_ns,
+                 )
+             else:
+-                outcome.value = await operation.binding.venue.set_leverage(
++                outcome.value = await _economic_dispatch_originals()["_write"](
++                    operation.binding.venue,
++                    WriteOperation.LEVERAGE,
+                     cast("DispatchToken", operation.token),
+                     cast("SettingRequest", operation.request),
+-                    deadline_ns=operation.deadline_ns,
++                    operation.deadline_ns,
+                 )
+                 if operation.phase.physical is not None:
+                     self._retain_setting_result(operation, outcome.value)
+@@ -5130,10 +5137,14 @@
+     ):
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_DISPATCH_CHECKER_REQUIRED")
+     # This actual defining closure rejects a substituted holder/getter/tuple
+-    # before returning the two originals. The tuple itself is not authority.
++    # before returning the defining originals. The tuple itself is not authority.
+     roles = cast("FunctionType", operation)(_DISPATCH_BINDING_ORIGINALS)
+     originals = {name: function for name, function, _code, _globals in roles}
+-    if originals != {"_bind": _dispatch_bind, "send_window": send_window}:
++    if originals != {
++        "_bind": _dispatch_bind,
++        "send_window": send_window,
++        "_write": _dispatch_write,
++    }:
+         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_DISPATCH_ALIAS_CHANGED")
+     return cast("dict[str, FunctionType]", originals)
+ 
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -650,16 +650,16 @@
+     ):
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_TYPED_OPERATION_REQUIRED")
+     require_protection_envelope(source, venue, token, request, operation.deadline_ns)
+-    name = {
+-        "SUBMIT_ALGO": "submit_algo",
+-        "SUBMIT_ORDER": "submit_order",
+-        "CANCEL_ALGO": "cancel_algo",
+-        "CANCEL_ORDER": "cancel_order",
++    selected = {
++        "SUBMIT_ALGO": WriteOperation.ALGO_NEW,
++        "SUBMIT_ORDER": WriteOperation.ORDER_NEW,
++        "CANCEL_ALGO": WriteOperation.ALGO_CANCEL,
++        "CANCEL_ORDER": WriteOperation.ORDER_CANCEL,
+     }[transition_operation(operation)]
+     source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
+-    original = dict(_NATIVE_FLAT_VENUE_DECLARATION[1])[name]
++    original = source_module._economic_dispatch_originals()["_write"]
+     return await original(
+-        venue, operation.token, operation.request, deadline_ns=operation.deadline_ns
++        venue, selected, operation.token, operation.request, operation.deadline_ns
+     )
+ 
+ 
+--- a/tests/unit/service/test_native_paper_economic_operation.py
++++ b/tests/unit/service/test_native_paper_economic_operation.py
+@@ -295,11 +295,11 @@
+     run_async(scenario())
+ 
+ 
+-@pytest.mark.parametrize("component", ["getter", "roles", "holder"])
++@pytest.mark.parametrize("component", ["getter", "roles", "holder", "write_function", "write_code"])
+ def test_defining_dispatch_metadata_refuses_replacement_before_consumer_import(
+     component: str,
+ ) -> None:
+-    """Pure provenance in an isolated process, no Runtime/approval/FULL grant."""
++    """Defining provenance in an isolated process, no Runtime/approval/FULL grant."""
+     root = Path(__file__).resolve().parents[3]
+     script = r"""
+ import sys
+@@ -309,6 +309,8 @@
+ original_getter = defining._dispatch_binding_originals
+ original_roles = defining._DISPATCH_BINDING_ROLES
+ original_holder = defining._DISPATCH_BINDING_ORIGINALS
++original_write = defining._write
++original_write_code = original_write.__code__
+ def donated(*args, **kwargs):
+     called.append(True)
+     return original_roles
+@@ -316,24 +318,32 @@
+     defining._dispatch_binding_originals = donated
+ elif COMPONENT == "roles":
+     defining._DISPATCH_BINDING_ROLES = (("_bind", donated, donated.__code__, donated.__globals__),)
++elif COMPONENT == "holder":
++    defining._DISPATCH_BINDING_ORIGINALS = object.__new__(type(original_holder))
++elif COMPONENT == "write_function":
++    defining._write = donated
+ else:
+-    defining._DISPATCH_BINDING_ORIGINALS = object.__new__(type(original_holder))
++    original_write.__code__ = donated.__code__
+ from trader.sys.service import paper_financial_source as consumer
+ try:
+     consumer._economic_dispatch_originals()
+ except ValueError as error:
+     assert str(error) == "DISPATCH_ORIGINAL_DEFINING_ROLES_REQUIRED", type(error).__name__
+ else:
+-    raise AssertionError("replaced pure provenance was accepted")
++    raise AssertionError("replaced defining provenance was accepted")
+ assert called == []
+ defining._dispatch_binding_originals = original_getter
+ defining._DISPATCH_BINDING_ROLES = original_roles
+ defining._DISPATCH_BINDING_ORIGINALS = original_holder
++defining._write = original_write
++original_write.__code__ = original_write_code
+ # Restore the consumer's imported hostile holder alias, never an issued actor.
+ consumer._DISPATCH_BINDING_ORIGINALS = original_holder
++consumer._dispatch_write = original_write
+ restored = consumer._economic_dispatch_originals()
+ assert restored["_bind"] is defining._bind
+ assert restored["send_window"] is defining.send_window
++assert restored["_write"] is defining._write
+ assert called == []
+ """
+     prefix = "ROOT_PATHS = " + repr([str(root / "src"), str(root)]) + "\n"

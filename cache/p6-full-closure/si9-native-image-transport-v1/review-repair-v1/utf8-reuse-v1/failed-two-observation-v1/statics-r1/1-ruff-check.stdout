@@ -1,0 +1,182 @@
+line-too-long: Line too long (198 > 100)
+   --> tests\unit\deploy\test_brain_helper_barrier.py:290:101
+    |
+288 | …
+289 | …"""
+290 | …roup is not None, "owned_child_pids": [row.child.pid for row in owner.services.values() if row.child is not None]})
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+291 | …
+292 | …
+    |
+
+line-too-long: Line too long (219 > 100)
+   --> tests\unit\deploy\test_brain_helper_barrier.py:324:101
+    |
+322 | …
+323 | …
+324 | …one, "all_rows_without_children": all(row.child is None for row in owner.services.values()), "wall_ns": time.monotonic_ns()})
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\deploy\test_brain_helper_barrier.py:324:199
+    |
+322 | …
+323 | …
+324 | … is None for row in owner.services.values()), "wall_ns": time.monotonic_ns()})
+    |                                                           ^^^^^^^^^^^^^^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\deploy\test_brain_helper_barrier.py:449:62
+    |
+447 |             # FIONREAD counts bytes without stealing a byte or the EOF from the owner.
+448 |             count = array.array("i", [0])
+449 |             fcntl.ioctl(descriptor, termios.FIONREAD, count, True)
+    |                                                              ^^^^
+450 |             row["unread_bytes"] = count[0]
+451 |         return row
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> tests\unit\deploy\test_brain_helper_barrier.py:451:9
+    |
+449 |             fcntl.ioctl(descriptor, termios.FIONREAD, count, True)
+450 |             row["unread_bytes"] = count[0]
+451 |         return row
+    |         ^^^^^^^^^^
+452 |     except OSError as exc:
+453 |         return {"fd": descriptor, "errno": exc.errno}
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\deploy\test_brain_helper_barrier.py:471:13
+    |
+470 | def _marker_observation(owner: sup.Supervisor, child: sup.Child, phase: str) -> dict[str, object]:
+471 |     begin = time.monotonic_ns()
+    |             ^^^^^^^^^^^^^^^^^
+472 |     row: dict[str, object] = {
+473 |         "phase": phase, "wall_ns": begin, "thread_cpu_ns": time.thread_time_ns(),
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_brain_helper_barrier.py:484:101
+    |
+482 |             "pending_is_marker_prefix": _BARRIER_MARKER.startswith(pending),
+483 |             "pending_hex": pending.hex() if _BARRIER_MARKER.startswith(pending) else None,
+484 |             "endpoint_held": barrier.endpoint_fd is not None, "ready_mono_ns": barrier.ready_mono_ns,
+    |                                                                                                     ^
+485 |         }
+486 |     group = owner._helper_group
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\deploy\test_brain_helper_barrier.py:488:101
+    |
+486 |     group = owner._helper_group
+487 |     row["owned_birth"] = group is not None and group.pid == child.pid and group.start is not None
+488 |     if group is not None and group.pid == child.pid and group.start is not None and child.pid_fd is not None:
+    |                                                                                                     ^^^^^^^^^
+489 |         try:
+490 |             waited = os.waitid(os.P_PIDFD, child.pid_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\deploy\test_brain_helper_barrier.py:496:17
+    |
+494 |             before = sup._proc_group_record(child.pid)
+495 |             if before[0] != os.getpid() or before[3] != group.start:
+496 |                 raise ValueError("owned child birth changed before observation")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+497 |             selected: dict[str, str] = {}
+498 |             allowed = {b"State", b"SigPnd", b"ShdPnd", b"SigBlk", b"SigIgn", b"SigCgt",
+    |
+
+os-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`
+   --> tests\unit\deploy\test_brain_helper_barrier.py:509:26
+    |
+507 |             }
+508 |             try:
+509 |                 writer = os.stat(f"/proc/{child.pid}/fd/4")
+    |                          ^^^^^^^
+510 |                 proc["writer_fd4"] = {"dev": writer.st_dev, "ino": writer.st_ino, "mode": writer.st_mode}
+511 |             except OSError as exc:
+    |
+help: Replace with `Path(...).stat()`
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\deploy\test_brain_helper_barrier.py:510:101
+    |
+508 |             try:
+509 |                 writer = os.stat(f"/proc/{child.pid}/fd/4")
+510 |                 proc["writer_fd4"] = {"dev": writer.st_dev, "ino": writer.st_ino, "mode": writer.st_mode}
+    |                                                                                                     ^^^^^
+511 |             except OSError as exc:
+512 |                 proc["writer_fd4"] = {"errno": exc.errno}
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\deploy\test_brain_helper_barrier.py:514:17
+    |
+512 |                 proc["writer_fd4"] = {"errno": exc.errno}
+513 |             if sup._proc_group_record(child.pid) != before:
+514 |                 raise ValueError("owned child birth changed during observation")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+515 |             row["proc"] = proc
+516 |         except (OSError, ValueError) as exc:
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\deploy\test_brain_helper_barrier.py:517:101
+    |
+515 |             row["proc"] = proc
+516 |         except (OSError, ValueError) as exc:
+517 |             row["proc_observation_error"] = {"type": type(exc).__name__, "errno": getattr(exc, "errno", None)}
+    |                                                                                                     ^^^^^^^^^^
+518 |     row["observation_wall_ns"] = time.monotonic_ns() - begin
+519 |     return row
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\deploy\test_brain_helper_barrier.py:518:34
+    |
+516 |         except (OSError, ValueError) as exc:
+517 |             row["proc_observation_error"] = {"type": type(exc).__name__, "errno": getattr(exc, "errno", None)}
+518 |     row["observation_wall_ns"] = time.monotonic_ns() - begin
+    |                                  ^^^^^^^^^^^^^^^^^
+519 |     return row
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\deploy\test_brain_helper_barrier.py:531:21
+    |
+529 |     observations = [_marker_observation(owner, child, "before_signal")]
+530 |     try:
+531 |         signal_at = time.monotonic_ns()
+    |                     ^^^^^^^^^^^^^^^^^
+532 |         os.kill(child.pid, signal.SIGUSR1)
+533 |         for attempt in range(3):
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\deploy\test_brain_helper_barrier.py:537:21
+    |
+535 |             if descriptor is None:
+536 |                 break
+537 |             begin = time.monotonic_ns()
+    |                     ^^^^^^^^^^^^^^^^^
+538 |             readable = select.select([descriptor], [], [], 5)[0]
+539 |             end = time.monotonic_ns()
+    |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> tests\unit\deploy\test_brain_helper_barrier.py:539:19
+    |
+537 |             begin = time.monotonic_ns()
+538 |             readable = select.select([descriptor], [], [], 5)[0]
+539 |             end = time.monotonic_ns()
+    |                   ^^^^^^^^^^^^^^^^^
+540 |             sample = _marker_observation(owner, child, "after_select")
+541 |             sample.update({"attempt": attempt, "signal_at_ns": signal_at,
+    |
+
+Found 17 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

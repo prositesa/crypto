@@ -1,0 +1,66 @@
+{
+  "format": "native-market-retirement-terminal-delivery.v1",
+  "utc": "2026-11-12T22:37:55.648841+00:00",
+  "status": "FIRST_BOUNDED_NATIVE5_PASS_SOURCE_AND_RETIREMENT_HELD",
+  "head": "49adb1e5ba89aaffc9e6b2fc0dc9151a8952e3a9",
+  "tree": "8463ddcd05309b4cb6eb4d772a0ad21fae0f9f2c",
+  "current_default_pg": {
+    "sha256": "2d7e5f96514c8be6a2721304a7a39d64f45f1d3ea33355f546ac8e3fa9adecbc",
+    "exit": 0,
+    "affected_paths": 207,
+    "public_count": 2581,
+    "metadata_count": 2582
+  },
+  "native": {
+    "result_sha256": "ea1c05f3dfcebced57fdfa823937cae1a73de60758e353b20b01ac5c050bc7d9",
+    "label": "DIAG-MARKET-RETIRE5-49A-ARM-A",
+    "exit": 0,
+    "outcomes": {
+      "passed": 5
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "seconds": 11.1,
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "pack": {
+      "files": 2581,
+      "directories": 203,
+      "skipped": 0,
+      "refused": {
+        "secret name": 1
+      }
+    },
+    "router": {
+      "run": "/data/test-runs/DIAG-MARKET-RETIRE5-49A-ARM-A-20261112T223630Z",
+      "stale_lock": "",
+      "swept": [],
+      "host": "root@172.31.0.3",
+      "removed": true
+    }
+  },
+  "helper_source_pins_after_actual": {
+    "_wf/codex-01a187fc/run_market_bounded_native5_2582_20261113.py": "b9adc2a91753e93b3381d7d7216940d0b1511743563201329a76a9ff281115f2",
+    "_wf/codex-01a187fc/run_market_current_source_pregate_2582_20261113.py": "f3448ae300ff865053c6609346fba5a70bc1798f6e226a2d505e7894ec1bd67a",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "before_dispatch_sha256": "845b323f216fae0180d89cbd8fe734d98de82ccbb7af7e012db98817e8d06109",
+  "literal_selector_sha256": "df44fd074dcf653c4ba0e0cdbce4d28db8722e3a0ef365cb25920ee0a4585571",
+  "scope": "Real asyncio retained-child lifetime controls only; no financial owner/delivery/ACK/phase acceptance fabricated",
+  "retained_history": [
+    "7d544 actual defaultPG RED8ea26ad9",
+    "Rejected pre-execution outer05dd/preparation17db and bounded repair64d28357",
+    "Exact two0->0.001 source repairb1363294",
+    "No previous39/20/H runtime repeated"
+  ],
+  "remaining": [
+    "Required current whole affected/runtime/finaltrain acceptance",
+    "PRIMARY/Q3/Q7 producer and coherent integration requirements owned by Root",
+    "Actual deployment and final Phase5/6 acceptance"
+  ],
+  "native_lane": "Temporary .3 reservation ended after original removed=true; RouteB HOLD restored; no further remote effects",
+  "canonical_record_owner": "Root must record this concrete result in current HANDOFF and same shared memory; this agent made no canonical source/docs edit"
+}

@@ -1,0 +1,285 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_financial_source.py::test_actual_unstarted_public_facts_cannot_become_financial_genesis tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+__ test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool __
+
+tmp_path = PosixPath('/scratch/basetemp/test_genuine_wire_fresh_flat_g0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7eb10b8f5370>
+capsys = <_pytest.capture.CaptureFixture object at 0x7eb111af1400>
+
+    def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
+            exchange_peer.serve_rest(rig)
+            assert type(rig.clock) is SystemClock
+            anchor = rig.clock.now_utc_ns() // NS_PER_MS - 60_000
+            interval = exchange_peer.HOUR_MS  # Explicit peer period, never a product default.
+            next_ms = anchor + interval
+            rig.futures.respond(
+                "/fapi/v1/fundingRate",
+                [
+                    {
+                        "symbol": "BTCUSDT",
+                        "fundingTime": anchor - interval,
+                        "fundingRate": "0.0003000",
+                        "rateType": "Regular",
+                    },
+                    {
+                        "symbol": "BTCUSDT",
+                        "fundingTime": anchor,
+                        "fundingRate": "-0.0002500",
+                        "rateType": "Regular",
+                    },
+                ],
+            )
+            bootstrap_entered = threading.Event()
+            response_gate = threading.Event()
+            response_gate.set()
+            original_history_reply = rig.futures.routes["/fapi/v1/fundingRate"]
+    
+            rig.futures.route(
+                "/fapi/v1/fundingRate",
+                _gate_original_history(original_history_reply, bootstrap_entered, response_gate),
+            )
+            original_frame = exchange_peer.synthetic_frame
+            emitting = [True]
+    
+            def period_frame(name: str, now_ms: int, counter: int) -> str | None:
+                raw = original_frame(name, now_ms, counter)
+                if raw is None or name != "!markPrice@arr@1s":
+                    return raw
+                if not emitting[0]:
+                    return None
+                document = json.loads(raw)
+                for mark in document["data"]:
+                    mark["T"], mark["r"] = next_ms, "0.00010000"
+                return json.dumps(document)
+    
+            with actual_core(tmp_path, rig.clock) as (settings, store, _core):
+                store.open_paper(
+                    paper_database_settings(
+                        Path(settings.bootstrap.paths.data_dir),
+                        busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                    )
+                )
+                paper_writer = store._paper
+                assert paper_writer is not None
+                # Actual empty SQL is established before constructing any financial Repo.
+                assert paper_writer.call(
+                    lambda writer: writer.query("SELECT COUNT(*) FROM event_outbox"),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                ) == [(0,)]
+    
+                async def scenario() -> None:  # noqa: PLR0915 -- Retain the genuine same-owner lifecycle and unconditional cleanup together.
+                    with monkeypatch.context() as patch:
+                        # Only the controlled exchange emits synthetic frames.
+                        patch.setattr(exchange_peer, "synthetic_frame", period_frame)
+                        wiring = BinanceMarketWiring(
+                            production_market_config(),
+                            rig.settings(),
+                            stream_origins=streams.origins,
+                            allow_plaintext_loopback=True,
+                        )
+                        async with wiring.runtime(rig.clock) as public:
+                            source = public.hub._store._source_operations._sink
+                            assert type(source) is BinanceMarketSource
+                            warm = NativePaperFunding(source, (BTC,))
+                            runtime: NativePaperRuntime | None = None
+                            financial = None
+                            try:
+                                calibrated = await source._bundle.service.calibrate_adapter()
+                                assert calibrated.usable_for_signing
+                                # Complete the genuine initial filter read before
+                                # competing Hub producers; original CAS stays strict.
+                                returned_listing = await source._bundle.market.fetch_instrument_risk(
+                                    ContractVenue.USD_M
+                                )
+                                await public.hub.start()
+                                public.hub.watch((BTC.symbol,))
+                                # The genuine measured RTT remains separate from both
+                                # initial filter reading and clock calibration.
+                                await source._bundle.metered_rest.fetch_server_time()
+                                deadline = rig.clock.monotonic_ns() + FUNCTIONAL_NS
+                                last: PaperFundingUnavailableError | None = None
+                                while rig.clock.monotonic_ns() < deadline:
+                                    try:
+                                        await warm.refresh(
+                                            BTC, deadline_ns=deadline, max_age_ns=3 * NS_PER_S
+                                        )
+                                    except PaperFundingUnavailableError as failure:
+                                        last = failure
+                                        await asyncio.sleep(0.02)
+                                    else:
+                                        break
+                                else:
+                                    raise AssertionError(f"actual original funding unavailable: {last}")
+                                with _note_risk_listing_refusal(source, returned_listing):
+                                    financial = await asyncio.to_thread(
+                                        load_native_flat_financial_source,
+                                        settings,
+                                        store,
+                                        source,
+                                        (BTC,),
+                                        deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS,
+                                    )
+                                # Keep real peer observations fresh through original
+                                # Core/config startup, then drain before its original cut.
+                                parts = BinanceNativeClockParts(
+                                    settings=source._bundle._settings,
+                                    transport=source._bundle._transport,
+                                    clock=rig.clock,
+                                    budgets=source._bundle._budgets,
+                                )
+                                runtime = NativePaperRuntime(
+                                    settings,
+                                    store,
+                                    parts.clock_config,
+                                    financial_policy=financial.policy,
+                                    financial_source=financial,
+                                )
+                                with (
+                                    original_gr1_order() as events,
+                                    _note_original_bootstrap_stages(rig.clock, capsys),
+                                    _note_original_bootstrap_leaves(rig.clock, capsys),
+                                    _note_original_funding_pair_failure(),
+                                    _quiesce_peer_at_original_bootstrap(
+                                        emitting, bootstrap_entered, response_gate
+                                    ) as (cuts, entered),
+                                ):
+                                    owner = await _start_with_original_peer_drain(
+                                        runtime, entered, response_gate, source
+                                    )
+                                assert type(owner) is NativePaperRiskRepository
+                                assert [name for name, _value in events] == ["COMMIT", "RISK_INIT"]
+                                saved = events[0][1]
+                                assert type(saved) is PaperSaved
+                                assert saved.transition.operation == "GENESIS"
+                                assert saved.transition.operation_id == "GENESIS"
+                                assert saved.transition.expected_revision == 0
+                                assert saved.revision == 1
+                                assert len(cuts) == 1
+                                assert cuts[0].utc_ns == saved.transition.utc_ns
+                                assert runtime.require_started_repository() is owner
+                                assert runtime.require_opened_configuration_store() is store
+                                paper = runtime._paper
+                                assert type(paper) is PaperRepository
+                                assert paper.owner is paper_writer
+                                history = await paper.native_flat_history()
+                                assert history.latest == (saved,)
+                                cut = history.financial
+                                assert cut is not None
+                                assert history.risk is not None
+                                assert cut.inputs.utc_ns == saved.transition.utc_ns
+                                assert cut.states == (saved.transition.state,)
+                                assert len(cut.pools) == 1
+                                pool = cut.pools[0]
+                                assert pool.seed == pool.wallet == pool.available_cash == Decimal(10000)
+                                assert pool.posted_margin == pool.pending_margin == 0
+                                assert pool.undispatched_reservation_margin == 0
+                                assert pool.commissions == pool.external_flows == pool.funding == 0
+                                assert (
+                                    cut.inputs.prices[0].source
+                                    == "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+                                )
+                                assert not cut.inputs.intents
+                                assert not cut.inputs.reservation_ledger.items
+                                for row in saved.transition.state.engines:
+                                    assert row.collateral == row.quantity == 0
+                                    assert row.native_allocation is not None
+                                    assert row.native_allocation.principal == 0
+                                    assert row.native_allocation.selected_leverage is None
+                                snapshot = owner.read(RiskBook.PAPER)
+                                assert snapshot is not None
+                                assert all(
+                                    row.status is StateStatus.UNRESTORED for row in snapshot.states
+                                )
+                                assert owner.virtual_account(RiskBook.PAPER) is None
+                                configured = owner.paper_configuration(RiskBook.PAPER)
+                                assert type(configured) is NativePaperConfigurationOwner
+                                assert configured._repository is owner
+                                assert configured._source is runtime._configuration_load
+                                assert configured._record is None
+                                view = configured.capture()
+                                assert view.availability is PaperConfigAvailability.UNAVAILABLE
+                                assert view.activation is None
+                                assert view.publication_id is None
+                                assert owner.paper_guard(RiskBook.PAPER) is None
+                                assert len(events) == 2
+                            finally:
+                                emitting[0] = True
+                                try:
+                                    if runtime is not None:
+                                        try:
+                                            await runtime.close()
+                                        finally:
+                                            assert runtime._job.physical_reaped
+                                    elif financial is not None:
+                                        financial.close()
+                                finally:
+                                    # Original close can rethrow the actual startup
+                                    # error; the separately owned warm source still closes.
+                                    warm.close()
+                                    assert not paper_writer.closed  # Store remains the actual owner.
+    
+>               run_async(scenario())
+
+tests/unit/service/test_native_paper_fresh_bootstrap.py:923: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_fresh_bootstrap.py:816: in scenario
+    financial = await asyncio.to_thread(
+/usr/local/lib/python3.14/asyncio/threads.py:26: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_genuine_wire_fresh_flat_g0/data...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7eb10b910d60>
+market = <trader.admin.ctl.market_source.BinanceMarketSource object at 0x7eb10b93e2c0>
+keys = (InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),)
+deadline_ns = 104053881729
+
+    def load(
+        settings: Settings,
+        store: ExecutionStoreRuntime,
+        market: BinanceMarketSource,
+        keys: tuple[InstrumentKey, ...],
+        *,
+        deadline_ns: int,
+    ) -> NativePaperFinancialSource:
+        if vars(kind).get("__init__") is not constructor or any(
+            vars(kind).get(name, absent) is not original for name, original in methods + special
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_CONSTRUCTOR_CHANGED")
+>       source = kind(settings, store, market, keys, deadline_ns=deadline_ns, seal=_SOURCE_SEAL)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader/sys/service/paper_financial_source.py:4619: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool
+1 failed, 3 passed in 15.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T23:06:07.202561+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 250456, "steps": {"snapshot": {"exit": 0, "seconds": 25.9, "tail": "{\"files\": 2583, \"directories\": 203, \"skipped\": 1}", "files": 2583, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 19.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool", "kind": "failed", "fingerprint": "68a1a509c2b3639061d466174b26cb27f6634fa4f3038b5417f2f02f068393ba", "lines": ["E       TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}], "skips": {}, "skip_ids": {}}}}}

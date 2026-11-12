@@ -1,0 +1,71 @@
+{
+  "status": "STATIC_ONLY",
+  "rows": [
+    {
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "function": "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "all_original_assertions_exact_AST": true,
+      "count": 13
+    },
+    {
+      "path": "tests/safebox/gate/test_web_pins_leaf.py",
+      "function": "test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load",
+      "all_original_assertions_exact_AST": true,
+      "count": 2
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "function": "_acknowledge",
+      "select_call_count_per_iteration": 1,
+      "original_select_seconds": 5,
+      "original_iteration_bound": 3,
+      "only_original_owner_consumes_readiness_or_child_wait": true
+    }
+  ],
+  "product_source_inputs": {
+    "deploy/router/supervisor.py": {
+      "sha256": "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53",
+      "bytes": 180013
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "29da042f98a82a05146f555933508e65a6dc104fc98255dbda31ed069e4847b6",
+      "bytes": 378825
+    },
+    "tests/unit/deploy/test_brain_helper_barrier.py": {
+      "sha256": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+      "bytes": 49416
+    },
+    "tests/unit/deploy/test_brain_image.py": {
+      "sha256": "0096457b410931f6c4d91bbef3e5fe3474783dadbb90c59fddcbbc90bead638e",
+      "bytes": 17289
+    },
+    "tests/unit/deploy/test_brain_version_cold_start.py": {
+      "sha256": "993c03e34a2df64be45ddbfdb685f6dbb5666e94d13dbff24844a75d39fcd1b9",
+      "bytes": 63578
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "sha256": "7000773b2de1b4b591efabfb23dc3545a3de97a78d3be03b92c0c49e28bbfa18",
+      "bytes": 100539
+    },
+    "src/trader_safebox/gate/decoder.py": {
+      "sha256": "a118057e79491e434803c31f71162982aae751ae91b763ba3f91fc808e537bda",
+      "bytes": 8017
+    },
+    "tests/safebox/gate/test_web_pins_leaf.py": {
+      "sha256": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf",
+      "bytes": 24811
+    },
+    "tests/hardening/h5/test_mutation_round.py": {
+      "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+      "bytes": 4901
+    },
+    "tests/hardening/h5/runner.py": {
+      "sha256": "c594a1c01cae40c89fb930ed81462f327b2df7bfc7a9bc908044f736c71cfae3",
+      "bytes": 18029
+    },
+    "tests/hardening/h5/rows/gate.json": {
+      "sha256": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740",
+      "bytes": 101881
+    }
+  }
+}

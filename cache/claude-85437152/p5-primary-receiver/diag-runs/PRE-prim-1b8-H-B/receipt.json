@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-1b8h",
+ "label": "PRE-prim-1b8-H-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-prim-1b8-H-B",
+  "--",
+  "tests/hardening"
+ ],
+ "before": {
+  "utc": "2026-11-12T21:28:38Z",
+  "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+ },
+ "after": {
+  "utc": "2026-11-12T22:47:58Z",
+  "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+  "  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]",
+  "RED PRE-prim-1b8-H-B: pytest-B: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

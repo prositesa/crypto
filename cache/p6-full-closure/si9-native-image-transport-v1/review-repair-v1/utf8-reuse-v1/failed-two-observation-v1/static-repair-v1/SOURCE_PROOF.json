@@ -1,0 +1,74 @@
+{
+  "status": "SOURCE_STATIC_ONLY_UNAPPLIED_UNRUN",
+  "base": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "rows": [
+    {
+      "path": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "original_sha256": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+      "proposed_sha256": "7e5ad6de5c3f05323e6028fc29556234a4e699bd00d55b53f6050e397978b598",
+      "changed_original_definitions": [
+        "_retire_fixture_children",
+        "_acknowledge"
+      ],
+      "unchanged_original_definitions": 48,
+      "added_definitions": [
+        "_marker_emit",
+        "_marker_fd_data",
+        "_marker_observation",
+        "_marker_owned_proc",
+        "_marker_proc_bytes"
+      ],
+      "physical_original_held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "original_sha256": "0096457b410931f6c4d91bbef3e5fe3474783dadbb90c59fddcbbc90bead638e",
+      "proposed_sha256": "7f091589f3872fbc2c19bfd0282b6fdd8f15161f243f0ef01d81cac09695bb30",
+      "changed_original_definitions": [
+        "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+      ],
+      "unchanged_original_definitions": 22,
+      "added_definitions": [
+        "marker_diagnostic_output"
+      ],
+      "physical_original_held": true
+    },
+    {
+      "path": "tests/safebox/gate/test_web_pins_leaf.py",
+      "original_sha256": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf",
+      "proposed_sha256": "49d7b095dacfc6d6ccaae7f1a080880fe7e3af9fedc3bbc57c03abba19ea7c3c",
+      "changed_original_definitions": [
+        "test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load"
+      ],
+      "unchanged_original_definitions": 25,
+      "added_definitions": [
+        "_DecoderObservation"
+      ],
+      "physical_original_held": true
+    }
+  ],
+  "original_listener_whole_function_AST_exact_after_removing_only_diagnostic_fixture_decorator": true,
+  "original_cleanup_whole_function_AST_exact_after_removing_only_entry_and_return_observation": true,
+  "original_ack_whole_function_AST_exact_after_removing_observation_and_inlining_same_select_result": true,
+  "original_decoder_leaf_whole_function_AST_exact_after_removing_observer_and_same_operation_context": true,
+  "original_protocol_wait_seconds": 5,
+  "original_protocol_iterations": 3,
+  "original_marker_child_program_unchanged_AST": true,
+  "raw_decode_forwarder": "Same captured original bound method called exactly once per decode; identical returned tuple object or original exception, with bounded observation in finally. No replacement decoder/clock/pause semantics.",
+  "source_ownership": "No product/shared/worktree source file changed; cache proposals only.",
+  "selectors": {
+    "original_failed": [
+      "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]",
+      "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+    ],
+    "observation_only": [
+      "tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load",
+      "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+    ],
+    "literal_AST_and_original_catalogue_validated": true,
+    "no_reserved_request": true
+  },
+  "statics_sha256": "e49c9ee1895e7c006365f1a695d2376fa6bf7d7250c6e54049899d070b706a9b",
+  "patch_sha256": "3af3e6ddb813ef5570c29116e9f63b1c8c0e50415f4711fe84fc54b2ad6c2ae1",
+  "initial_RED_statics_sha256": "afedf4697620c832e1a596eba05d3068f230b1fa8e136b923afba4e2c958ec35"
+}

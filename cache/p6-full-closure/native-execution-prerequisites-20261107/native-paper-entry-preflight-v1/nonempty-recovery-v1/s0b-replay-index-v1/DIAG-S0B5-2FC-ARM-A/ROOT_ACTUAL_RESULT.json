@@ -1,0 +1,115 @@
+{
+  "head": "2fc0bfe05a221327ea49d705657b144997c86464",
+  "tree": "133439c2820ae23068440040bba94636b7aa4d0f",
+  "label": "DIAG-S0B5-2FC-ARM-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 4
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+      "kind": "failed",
+      "fingerprint": "b8d3ff89fb8b1f3557483a1995a48abf7b8568679bad1d92ae2acf86f102a255",
+      "lines": [
+        "E                           Failed: actual native history/quality unavailable; coverage_count=0; coverage_incomplete=True; coverage_gaps=0; required_days=30; http_pages=4; state=UNKNOWN; HANDLER_GENERATED=(('1m', 1794494820000, 1794524700000), ('3m', 1794434940000, 1794524580000), ('5m', 1794375000000, 1794524400000), ('4h', 1787328000000, 1794499200000)); HANDLER_GENERATED_overflow=False; watch_a"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds_step": 91.9,
+  "seconds_pytest": 88.15,
+  "machine": "aarch64",
+  "python": "3.14.8",
+  "complete": true,
+  "router": {
+    "run": "/data/test-runs/DIAG-S0B5-2FC-ARM-A-20261112T230539Z",
+    "stale_lock": "",
+    "swept": [],
+    "host": "root@172.31.0.3",
+    "removed": true
+  },
+  "pack": {
+    "files": 2582,
+    "directories": 203,
+    "skipped": 0,
+    "refused": {
+      "secret name": 1
+    }
+  },
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "public_count": 2582,
+  "metadata_count": 2583,
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "actual_artifacts": {
+    "failures.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s0b5-2fc-arm-a\\.cache\\linux-gate\\DIAG-S0B5-2FC-ARM-A\\run-0001\\failures.json",
+      "bytes": 825,
+      "sha256": "c7dfc15caa26694dbb8cb76b7aa518334cf264f638a781feea5ad7fb3ada1415"
+    },
+    "observed-results.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s0b5-2fc-arm-a\\.cache\\linux-gate\\DIAG-S0B5-2FC-ARM-A\\run-0001\\observed-results.json",
+      "bytes": 1050,
+      "sha256": "d8f4d6b228372054ad2a1fa27c8a5299408fc68e92deecacf81df699df8f4150"
+    },
+    "router-pytest-A.log": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s0b5-2fc-arm-a\\.cache\\linux-gate\\DIAG-S0B5-2FC-ARM-A\\run-0001\\router-pytest-A.log",
+      "bytes": 59504,
+      "sha256": "db916a85590ec28ac4da1ea8361200faebce628e9eac7d4b56fe94d8cef0f7f0"
+    },
+    "router-result.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s0b5-2fc-arm-a\\.cache\\linux-gate\\DIAG-S0B5-2FC-ARM-A\\run-0001\\router-result.json",
+      "bytes": 1826,
+      "sha256": "809713e1ba43dd25fccfd20660defe5a0327511eb86e8ac8aca35d765814372f"
+    },
+    "summary.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s0b5-2fc-arm-a\\.cache\\linux-gate\\DIAG-S0B5-2FC-ARM-A\\run-0001\\summary.json",
+      "bytes": 2895,
+      "sha256": "44f4bf392e20257e8abf04bfe591b57ee135f4edce516916d991956ae80ea1b4"
+    },
+    "receipt.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-s0b5-2fc-arm-a\\.cache\\linux-gate\\DIAG-S0B5-2FC-ARM-A\\receipt.json",
+      "bytes": 1720,
+      "sha256": "af7a9b4e61dd598aab85fe9cf3a09aeed70e6cd2fb34c351f9d2adbc722cc9c2"
+    },
+    "ROOT_START.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\DIAG-S0B5-2FC-ARM-A\\START.json",
+      "bytes": 1190,
+      "sha256": "b66af2fa8c79f29c738cff6f978101fcb6c49999fc8286ee7a7ff5b4b808a7d2"
+    },
+    "ROOT_BEFORE.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\DIAG-S0B5-2FC-ARM-A\\BEFORE.json",
+      "bytes": 784221,
+      "sha256": "4adfa3e9aa527ee230dbe7eeaeb95206aa7dd24cb27e6f8e41f2a87970e5c70e"
+    },
+    "ROOT_AFTER.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\DIAG-S0B5-2FC-ARM-A\\AFTER.json",
+      "bytes": 784221,
+      "sha256": "4adfa3e9aa527ee230dbe7eeaeb95206aa7dd24cb27e6f8e41f2a87970e5c70e"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\DIAG-S0B5-2FC-ARM-A\\OUTER_RESULT.json",
+      "bytes": 451,
+      "sha256": "89aa77d58666d1bf96f9c8a788da809cd559284d6783379803253475a043a261"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\DIAG-S0B5-2FC-ARM-A\\OUTER.stdout.log",
+      "bytes": 3110,
+      "sha256": "483fca363808183ffd3c346552174fc570c46b3d7e124c7fa48b67165691898d"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\DIAG-S0B5-2FC-ARM-A\\OUTER.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "raw_teardown_findings": "pytest_unconfigure emitted ExceptionGroup8 unraisable warnings: unclosed transports/sockets. Official report has4PASS/1FAIL; this extra raw cleanup debt is retained, not hidden or counted as passed cleanup.",
+  "failure_frontier": "test_paper_primary_effect_index._actual_prefix_scenario enters original market_refresh._actual_primary -> order_records readiness and fails before genuine history fixture yields. S0b nonempty prefix assertions not reached.",
+  "no_retry": true,
+  "native_lane": "Original router removed=true; first5 .3 reservation ended; RouteB HOLD restored, no further remote action."
+}

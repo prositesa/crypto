@@ -1,0 +1,110 @@
+{
+  "status": "TERMINAL_RED_ARCHIVED_CAUSE_NOT_ISOLATED_CACHE_CANDIDATES_ONLY",
+  "source": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "tree": "a2570afe5ad1b3885fe173db443bc52f49906302",
+  "archive": {
+    "PRE-SI9-TRANSPORT67-87F-A\\ROOT_ACTUAL_RESULT.json": {
+      "sha256": "750d56705bd4113f057123fa78ff929caf68d3682cfc3128e8b248191c77afad",
+      "bytes": 9855
+    },
+    "PRE-SI9-TRANSPORT67-87F-A\\actual-results\\receipt.json": {
+      "sha256": "d0326b3e9a3e5403638b2d5fe719a31a9e6023e528a15396035702db7fc4975b",
+      "bytes": 8108
+    },
+    "PRE-SI9-TRANSPORT67-87F-A\\actual-results\\summary.json": {
+      "sha256": "834464e59209af0384537fb65451149dda7146977bafd729e098caa6c14f211a",
+      "bytes": 5479
+    },
+    "PRE-SI9-TRANSPORT67-87F-A\\actual-results\\pytest-A.log": {
+      "sha256": "66bf2c01aec4f79993f6eefb4fe428fc63deaaa7aa8ff657d835aa08850bed3c",
+      "bytes": 38884
+    },
+    "PRE-SI9-TRANSPORT67-87F-A\\BEFORE.json": {
+      "sha256": "dd5e49dc460e9f746f1cac22564466fbf4a379f14d9e9334d02213798c2d2299",
+      "bytes": 762956
+    },
+    "PRE-SI9-TRANSPORT67-87F-A\\AFTER.json": {
+      "sha256": "dd5e49dc460e9f746f1cac22564466fbf4a379f14d9e9334d02213798c2d2299",
+      "bytes": 762956
+    },
+    "si5-21-diagnosis-v1\\DOCKER_STATE_BEFORE.txt": {
+      "sha256": "38f65f1b7a2c2705913bbc9e78c0a240d6e6ffec2ae3ecac096cb058eaee8fbd",
+      "bytes": 752
+    },
+    "si5-21-diagnosis-v1\\LIVE_FAILURE_CAPTURE.json": {
+      "sha256": "71a784cb4fa66eff5d5d8d207726ce41eae1c96adb4edeb69f598db1f2a717c8",
+      "bytes": 4328
+    },
+    "si5-21-diagnosis-v1\\SOURCE_DIAGNOSIS.json": {
+      "sha256": "1885fe36dc3d170f461ef6901868b13e6c71c8498cfed9c328be973c70f7e7d8",
+      "bytes": 6459
+    }
+  },
+  "outcomes": {
+    "failed": 2,
+    "passed": 7785,
+    "skipped": 1
+  },
+  "deselected": 0,
+  "seconds": 7054.4,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "all_public_RAW_and_metadata_before_after_exact": true,
+  "observed_failures": [
+    {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]",
+      "fingerprint": "9a43c6f17e9021efc2ae9d3bd7e0b6f7823c6a494e2970aa7939d5f7ddd44ffd",
+      "measurement": "First original H5 baseline RED: held5421772ns, queued0, limit5000000ns. Mutant not executed. Prior source comparison/diagnosis reused without repeating runtime.",
+      "unknown": "No worst interval cursor/raw span, thread CPU or schedstat availability in original log. No CPU/load/GC attribution established."
+    },
+    {
+      "id": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "fingerprint": "2d9236fd8300b7b22f473134b5b732ed6e2572314233fa91f765b2335ad350ce",
+      "measurement": "_accept_listener_installation_data -> _ready -> _acknowledge failed select([readyfd],[],[],5) before attestd/listener/vault scenario. Original helper marker writer and EOF are consumed by separate owner polls.",
+      "unknown": "Original log has no attempt index, pre-cleanup readyFD/pipe content count, pending marker prefix, child WNOWAIT, signal state or scheduling samples. Child repr may reflect teardown mutation; not a failure-time snapshot. No known product/security cause."
+    }
+  ],
+  "cleanup": {
+    "original_live_child_container_id": "36c64039b912eda186c6a5ec15e8e5d18c79e4b4b57c5ef4aeb06cef17042e9d",
+    "live_observation_sha256": "38f65f1b7a2c2705913bbc9e78c0a240d6e6ffec2ae3ecac096cb058eaee8fbd",
+    "original_fixture_contract": "test_brain_helper_barrier.py285-319: signal exact owned birth pidfd, original sole waiter reaps; <=5s cleanup failure raises. No teardown error reported.",
+    "original_container_contract": "linux_gate.py639 creates --rm; run_container1664-1670 drains attached Docker CLI and waits terminal exit. Source contract is not an independently observed post-run absence.",
+    "actual_terminal_observation": "Pytest completed and original receipt/source AFTER completed. No separate current87f CID-absence receipt or helper PID/FD post-cleanup snapshot in archived artifacts.",
+    "not_adopted": "utf8-reuse-v1/ROOT_TERMINAL_RETIREMENT.json belongs to historical ea422, not this87f run.",
+    "no_cleanup_actions_by_agent": true
+  },
+  "candidate": {
+    "source_proof_sha256": "ca1b97a6e3b3be4c371bf94a36a8c3a8a2eee0a22568c121694ca1806c309f08",
+    "assertion_custody": {
+      "sha256": "0db40d638bea3b3c1f7c8874d9aa78e1edd65d99381de5d8a767aae4fec5cec1",
+      "bytes": 2567
+    },
+    "caller_custody": {
+      "sha256": "dc94b8613a9394bba217dad31dbf26af7dc9e161b466f6343791a0e42b9cf33d",
+      "bytes": 885
+    },
+    "invocation_template": {
+      "sha256": "bfa01820d2aa42f525f0cdebb0fbfbd909be5c912cbe5df67c018c2b19ceeebb",
+      "bytes": 2595
+    },
+    "status": "UNAPPLIED_UNRUN_AST_ONLY; formal Ruff/Mypy/source review/current pre-gate not run on proposals"
+  },
+  "observer_limits": [
+    "No read/drain of ready/log pipe; FIONREAD and original consumed marker prefix only. No arbitrary payload bytes, env, keys, network, unrelated processes.",
+    "Read only the actual child proc status/schedstat and FD4 after original pidfd/parent/starttime match; recheck the same birth after the sample. No adopting a PID by age/name.",
+    "Original original five-second waits, three iterations, marker/EOF requirement, owner tick, consumer/vault assertions, decoder max bounds, first-interval exclusion and5ms assertion retained.",
+    "Observer costs perturb scheduling and timing. Report measured append cost without subtracting it or treating it as total overhead. Observation output is emitted with pytest capture temporarily disabled only for public DATA.",
+    "Original control and instrumented diagnosis are separate sources/scopes. An observed pass does not repair either original failure or qualify full67."
+  ],
+  "next": "Root review the cache-only proposals, choose/release the bounded failed-only control or instrumented observation. Integrate/freeze any source overlay with current PG before actual Linux execution. Keep full67 RED until source-coherent acceptance; no broader replay.",
+  "preparation_only_failures": [
+    {
+      "kind": "Windows rg glob syntax refused",
+      "effect": "No source or runtime effect; corrected using -g filters."
+    },
+    {
+      "kind": "PowerShell quoting produced Python -c SyntaxError in read-only source display",
+      "effect": "No statement executed; corrected quoting, original output retained in tool history."
+    }
+  ],
+  "operations": "One original archive helper; public Git source reads and cache-only standard-library AST/hash/source generation. No product imports/tests, Docker/SSH/native/build/RouterOS, source/index/docs edits, sync or protected bootstrap access."
+}

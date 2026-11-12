@@ -1,0 +1,42 @@
+{
+  "format": "native-market-five-qualified-dispatch-preparation.v1",
+  "utc": "2026-11-12T22:35:03.579857+00:00",
+  "status": "ALL_CONDITIONAL_PREDICATES_PASSED_FIRST_NATIVE_DISPATCH_AUTHORIZED_NOT_YET_EXECUTED",
+  "head": "49adb1e5ba89aaffc9e6b2fc0dc9151a8952e3a9",
+  "tree": "8463ddcd05309b4cb6eb4d772a0ad21fae0f9f2c",
+  "pg_sha256": "2d7e5f96514c8be6a2721304a7a39d64f45f1d3ea33355f546ac8e3fa9adecbc",
+  "pg_exit": 0,
+  "affected_paths": 207,
+  "public_count": 2581,
+  "metadata_count": 2582,
+  "before_after_sha256": "c4e234151b31ead5cba27d60dad48b35c65785cf314427374164e673e4e9cf8b",
+  "root_release_commit": "14d6bf2658a477ece28319da3059ffa581ad95ec",
+  "root_release_evidence_sha256": "37653d1c3b6f48f053d838ee296fc6676d6d59f7a9a60fc9e434ccaad96fe1da",
+  "source_freeze_sha256": "d2048e056418b419993336c4c31a0647875124b9e3e40349de7827a0b0636797",
+  "pins": {
+    "_wf/codex-01a187fc/run_market_bounded_native5_2582_20261113.py": "b9adc2a91753e93b3381d7d7216940d0b1511743563201329a76a9ff281115f2",
+    "_wf/codex-01a187fc/run_market_current_source_pregate_2582_20261113.py": "f3448ae300ff865053c6609346fba5a70bc1798f6e226a2d505e7894ec1bd67a",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "selectors_sha256": "df44fd074dcf653c4ba0e0cdbce4d28db8722e3a0ef365cb25920ee0a4585571",
+  "literal_functions": 4,
+  "literal_cases": 5,
+  "argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "_wf/codex-01a187fc/run_market_bounded_native5_2582_20261113.py",
+    ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/native-protection-v1/r6-receive-market-lifetime-4744/root-repair-v1/coherent-4744-v1/test-yield-repair-v1/current-pregate-49adb",
+    "run-market-retire5-49a-arm-a",
+    "DIAG-MARKET-RETIRE5-49A-ARM-A",
+    "router-pytest",
+    "A",
+    ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/native-protection-v1/r6-receive-market-lifetime-4744/root-repair-v1/coherent-4744-v1/test-yield-repair-v1/NATIVE5_SELECTORS.json"
+  ],
+  "target": "original router-pytest A diagnostic only trader-test .3",
+  "retirement": "Original source-before-after, native lock/summary/CLEAN/physical run removal required; restore RouteB hold at terminal",
+  "not_done": "207 affected runtime, whole integration/phase acceptance, deployment; no other container or source action"
+}

@@ -1,0 +1,48 @@
+{
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "reviewer": "Codex / root/anyio_maintenance",
+  "base": "faec6a0acd6ee5d44d6886da6493c353b6243a1e",
+  "formatted_preparation_sha256": "3a7b88477dd87e01d7e18cbd99665510a132f74c1f3920d1ae79b0a5ae441a28",
+  "patch_sha256": "72e027f145d1c8142883d9d9b7eef9727bced8a7d103703c33efcd018e608018",
+  "proof_sha256": "53afc3cbf80dc652f3aa3d07c759edd0c8c813af6e75588bd50a84988615e17e",
+  "findings": [],
+  "accepted_source_findings": [
+    {
+      "area": "Ownership",
+      "source": "P5 PLAN518/559; dispatch.py231-252; Source2482-2495; protection_source653-662",
+      "result": "Both economic writes and all four protection verbs reach unchanged defining execution.dispatch._write; no scanner grant, new token, extra TX2, new task or deadline/budget is introduced."
+    },
+    {
+      "area": "Before-consumer provenance",
+      "source": "dispatch.py357-424; paper_financial_source.py5114-5149",
+      "result": "Defining module captures original function object/Code/globals including _write at its own completion before consumers import. Closed holder/checker and defining namespace are validated before returning functions, then consumer aliases must match all three exact originals. Function/Code poison is rejected before invocation."
+    },
+    {
+      "area": "Async lifetime",
+      "source": "paper_financial_source.py2465-2541; dispatch.py231-252",
+      "result": "Direct await of original async _write stays in the retained economic task. Worker ownership, revoked/caller/root/venue/lock checks and original FIFO barrier/retirement remain AST-exact; one original VenueWrites call receives the same token, request and deadline."
+    },
+    {
+      "area": "Protection authority",
+      "source": "paper_protection_source.py507-530,607-663; paper_financial_source.py246-265",
+      "result": "Issued stage, exact token/request/deadline and reducing envelope checks remain. Original venue declaration verifies bound method identity before dynamic dispatch. Mapping ALGO_NEW/ORDER_NEW/ALGO_CANCEL/ORDER_CANCEL matches original four verbs without an intervening scheduling await before the direct call."
+    },
+    {
+      "area": "Role arity",
+      "source": "dispatch factory/closed checker; economic lookup; scoped faec Git references",
+      "result": "Only the defining function roles tuple grows2to3. Each role remains4fields, closure/checker return shape unchanged, consumer constructs dictionary and validates exact3. Old private type alias has no external reference in the inspected src/tests namespace."
+    },
+    {
+      "area": "Controls",
+      "source": "test_native_paper_economic_operation.py298-359",
+      "result": "Two real cold process substitutions change defining function or its Code before consumer import; they require the exact defining rejection and no donated invocation, restore original objects/code, and verify all three lookups. Original3 cases retained. Same subprocess lifetime bound unchanged."
+    }
+  ],
+  "runtime_status": "UNRUN_BY_REVIEWER; author strict static4 PASS receipt read only, not repeated. Source review does not qualify H3, genuine economic/protection effects, source integration or phase closure.",
+  "remaining": [
+    "Apply only after Root current source/ownership check",
+    "Current affected H3 and genuine async economic/protection scope under original Linux gates",
+    "Preserve original H3 failures and source-coherent integration/acceptance debt"
+  ],
+  "operations": "Read candidate/original cache and exact faec public Git source; physical4 originals verified held. No source/index/docs mutation, test imports/runs, Docker/SSH/RouterOS/network changes, sync or protected bootstrap access."
+}

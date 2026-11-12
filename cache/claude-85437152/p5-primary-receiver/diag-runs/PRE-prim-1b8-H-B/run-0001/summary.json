@@ -1,0 +1,80 @@
+{
+ "label": "PRE-prim-1b8-H-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+  "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]"
+ ],
+ "started_utc": "2026-11-12T21:28:45.886025+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 343340,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 64.9,
+   "tail": "{\"files\": 2579, \"directories\": 203, \"skipped\": 1}",
+   "files": 2579,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4680.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 1323
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+      "kind": "failed",
+      "fingerprint": "e93b4d2a90d9d607df53bfad2085be34663c964a4400e7e44775fdcfee72fd89",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls submit_order', 'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls set_leverage'] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: 'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls submit_order'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls '",
+       "E         +     'submit_order',",
+       "E         +     'src/trader/sys/service/paper_financial_source.py:N [SCOPE-TRADE] calls '",
+       "E         +     'set_leverage',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]",
+      "kind": "failed",
+      "fingerprint": "486f0c06a26c6f136e44c59c8a9679c2068a4a229035ea3b79a5bbdf439d9707",
+      "lines": [
+       "E       AssertionError: NEW-E15-CF-02: ZERO_CREDIT:other (marker {'file_sha256': '5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26', 'import': 'ok', 'module': 'trader.adapters.paper.venue', 'mutated_sha256': 'f9040d46b8486e395ae57e597ab2e10df2f7a3f6cfa67fef097f307a46056bb4', 'origin': '/work/src/trader/adapters/paper/venue.py', 'row': 'NEW-E15-CF-02', 'source_sha256': '5dde857fa0e2",
+       "E         .                                                                        [100%]",
+       "E         1 passed in 5.75s",
+       "E",
+       "E       assert 'ZERO_CREDIT:other' == 'KILLED'",
+       "E",
+       "E         - KILLED",
+       "E         + ZERO_CREDIT:other"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

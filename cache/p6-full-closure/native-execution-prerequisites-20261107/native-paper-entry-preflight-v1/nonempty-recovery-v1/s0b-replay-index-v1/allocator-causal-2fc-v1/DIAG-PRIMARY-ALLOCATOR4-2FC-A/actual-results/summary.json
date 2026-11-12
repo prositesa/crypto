@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-PRIMARY-ALLOCATOR4-2FC-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+ ],
+ "started_utc": "2026-11-12T23:06:07.202561+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 250456,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.9,
+   "tail": "{\"files\": 2583, \"directories\": 203, \"skipped\": 1}",
+   "files": 2583,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 19.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+      "kind": "failed",
+      "fingerprint": "68a1a509c2b3639061d466174b26cb27f6634fa4f3038b5417f2f02f068393ba",
+      "lines": [
+       "E       TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

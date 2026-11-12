@@ -1,0 +1,39 @@
+f.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_genuine_wire_fresh_flat_g0/data...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7eb10b910d60>
+market = <trader.admin.ctl.market_source.BinanceMarketSource object at 0x7eb10b93e2c0>
+keys = (InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),)
+deadline_ns = 104053881729
+
+    def load(
+        settings: Settings,
+        store: ExecutionStoreRuntime,
+        market: BinanceMarketSource,
+        keys: tuple[InstrumentKey, ...],
+        *,
+        deadline_ns: int,
+    ) -> NativePaperFinancialSource:
+        if vars(kind).get("__init__") is not constructor or any(
+            vars(kind).get(name, absent) is not original for name, original in methods + special
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_CONSTRUCTOR_CHANGED")
+>       source = kind(settings, store, market, keys, deadline_ns=deadline_ns, seal=_SOURCE_SEAL)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader/sys/service/paper_financial_source.py:4619: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool
+1 failed, 3 passed in 15.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-12T23:06:07.202561+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 250456, "steps": {"snapshot": {"exit": 0, "seconds": 25.9, "tail": "{\"files\": 2583, \"directories\": 203, \"skipped\": 1}", "files": 2583, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 19.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool", "kind": "failed", "fingerprint": "68a1a509c2b3639061d466174b26cb27f6634fa4f3038b5417f2f02f068393ba", "lines": ["E       TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool
+RED DIAG-PRIMARY-ALLOCATOR4-2FC-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 2fc0bfe05 DIAG-PRIMARY-ALLOCATOR4-2FC-A (DIAGNOSTIC, not qualifying)

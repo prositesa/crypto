@@ -1,4 +1,4 @@
-"""Sweep byte stores for registered canary values, raw and transformed (Phase 18 FN15).
+r"""Sweep byte stores for registered canary values, raw and transformed (Phase 18 FN15).
 
 Owner document: .cache/p17-design/PLAN.md FN15 (canaries are searched for in the journals, in
 core.db and market.db bytes, in bundles). ``sink_scanner`` finds secret-SHAPED text; this module
@@ -9,6 +9,10 @@ running product is wired to it here.
 For each canary the needle set is, for the value itself and for each decoded form of it:
 
 * the bytes as given (``RAW``), or for text its UTF-8, UTF-16-LE and UTF-16-BE bytes;
+* for text, the body of the JSON string ``json.dumps`` writes for it, without its two quotes:
+  with ``\uXXXX`` escapes as ASCII (``ensure_ascii=True``, ``JSON_ASCII``) and with the
+  characters kept as UTF-8 (``ensure_ascii=False``, ``JSON_UTF8``); each is registered only where
+  it differs from the plain text, so a text JSON leaves as it is keeps its one ``UTF8`` label;
 * lower and upper hex;
 * base64 and base64url: the value's own encoding with and without padding, and the fragment
   that is the same whatever precedes and follows it when the value sits at byte offset 0, 1 or
@@ -26,13 +30,17 @@ true only with no finding, no error and no truncation. An empty tree is clean wi
 
 Limits, stated plainly: only the listed encodings are known (a compressed, encrypted or split
 value passes); a value that SQLite spreads over overflow pages is cut by page pointers and is
-not found as one run; hex, base64 and percent renderings are searched as ASCII only, not as
-UTF-16; a file that changes during the sweep is read as it was served; the needle set holds
-copies of the canaries in memory, so it is meant for synthetic canaries.
+not found as one run; hex, base64, percent and JSON renderings are searched as ASCII or UTF-8
+only, not as UTF-16; a JSON string body is searched only as ``json.dumps`` spells it, so another
+encoder's choices (``\/`` for a slash, upper-case ``\uXXXX`` digits) are not found, nor is a
+JSON string encoded twice; a PEM re-wrapped at another line width matches neither its text nor
+its decoded body; a file that changes during the sweep is read as it was served; the needle set
+holds copies of the canaries in memory, so it is meant for synthetic canaries.
 """
 
 import base64
 import binascii
+import json
 import os
 import re
 import stat
@@ -79,6 +87,8 @@ class SweepEncoding(StrEnum):
     BASE64URL_ALIGN2 = "BASE64URL_ALIGN2"
     PERCENT_UPPER = "PERCENT_UPPER"
     PERCENT_LOWER = "PERCENT_LOWER"
+    JSON_ASCII = "JSON_ASCII"
+    JSON_UTF8 = "JSON_UTF8"
 
 
 class SweepErrorReason(StrEnum):
@@ -180,6 +190,12 @@ def _percent(raw: bytes, digits: bytes) -> bytes:
     return bytes(out)
 
 
+def _json_body(raw: bytes, *, ensure_ascii: bool) -> bytes:
+    """The JSON string ``json.dumps`` writes for the text, without its two quotes."""
+    body = json.dumps(raw.decode("utf-8"), ensure_ascii=ensure_ascii)[1:-1]
+    return body.encode("ascii" if ensure_ascii else "utf-8")
+
+
 # Read at call time by CanaryNeedles: every label here yields one needle per applicable form.
 _ENCODERS: Final[dict[SweepEncoding, Callable[[bytes], bytes]]] = {
     SweepEncoding.RAW: bytes,
@@ -200,9 +216,22 @@ _ENCODERS: Final[dict[SweepEncoding, Callable[[bytes], bytes]]] = {
     SweepEncoding.BASE64URL_ALIGN2: lambda raw: _aligned(raw, 2).translate(_URLSAFE),
     SweepEncoding.PERCENT_UPPER: lambda raw: _percent(raw, b"0123456789ABCDEF"),
     SweepEncoding.PERCENT_LOWER: lambda raw: _percent(raw, b"0123456789abcdef"),
+    SweepEncoding.JSON_ASCII: lambda raw: _json_body(raw, ensure_ascii=True),
+    SweepEncoding.JSON_UTF8: lambda raw: _json_body(raw, ensure_ascii=False),
 }
-_TEXT_ONLY: Final = frozenset({SweepEncoding.UTF8, SweepEncoding.UTF16_LE, SweepEncoding.UTF16_BE})
+_TEXT_ONLY: Final = frozenset(
+    {
+        SweepEncoding.UTF8,
+        SweepEncoding.UTF16_LE,
+        SweepEncoding.UTF16_BE,
+        SweepEncoding.JSON_ASCII,
+        SweepEncoding.JSON_UTF8,
+    }
+)
 _BINARY_ONLY: Final = frozenset({SweepEncoding.RAW})
+# Read at call time by CanaryNeedles: a label here is registered only where its needle differs
+# from the plain UTF-8 bytes, so a text JSON leaves as it is is not reported twice.
+_ONLY_WHEN_ESCAPED: Final = frozenset({SweepEncoding.JSON_ASCII, SweepEncoding.JSON_UTF8})
 
 
 def _from_hex(text: str) -> bytes | None:
@@ -290,6 +319,8 @@ class CanaryNeedles:
                         continue
                     needle = encoder(raw)
                     if len(needle) < MIN_CANARY_BYTES:
+                        continue
+                    if encoding in _ONLY_WHEN_ESCAPED and needle == raw:
                         continue
                     by_bytes.setdefault(needle, []).append((index, form, encoding))
                     own.add((form, encoding))

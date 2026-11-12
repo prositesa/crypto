@@ -1,6 +1,6 @@
 # Claude 85437152 agent lanes: state record
 
-Refreshed 2026-11-12 22:30 UTC. 889 agents finished, 37 running or cut off, 255 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `4744c446b4d7c35f43c442f27c2552589dc62662`.
+Refreshed 2026-11-12 22:36 UTC. 889 agents finished, 38 running or cut off, 255 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `4744c446b4d7c35f43c442f27c2552589dc62662`.
 
 This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How to read it and how to continue a lane from its exact stopping point: README.md in this folder. Evidence level of every lane: the pre-gate static part only. Any Windows host test run an agent made before the 18:10 UTC restart is UNQUALIFIED and never cited (AGENTS lesson 82, readme-answers NO-WINDOWS-TESTS-20261112); since the restart lane tests are UNRUN-PENDING-LINUX. Nothing merged to main, no Docker leg, no native run.
 
@@ -3522,6 +3522,7 @@ An I/O error at COMMIT under WAL leaves durability undetermined, so it must be U
 - The size-bound parametrize at lines 211-226 only monkeypatches them to small values.
 - test_build_pinned_cli_bundle.py lin
 - `integrate:p08:r3`: DONE; pushed=True; merged=['claude/p08-pinned-bundle-verify-r3e (c3457a0a7, merge commit 767b031a1)', 'claude/p08-llama-bundle-verify-r3f (cfd92fef9, merge commit e3d88f4e0)']
+- `plan:p08:r4`: RUNNING_OR_CUT; UNFINISHED WORK MAY BE IN C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_1076e8dc-d55-36 (exists=False)
 - Latest planner status: The Phase 8 lane 8b is at 4ddafd9be on origin/claude/p08-lane. It holds: - rounds 1 and 2 of this lane: r3a, the pinned Kimi/Codex/Copilot bundle builder; r3c, the agy bundle verifier; r2d, the Llama 3.2 3B qualifier and bundle; r2f, a single B10 producer with the duplicate retired; - lane 8c's Codex work: r5a, r5b, r2a and r2b.  **Checks.** - The integrator's static pre-gate on 4ddafd9be is GREEN (`results/p8b.json` integrate:p08:r2). Its 13 affected paths have never run on Linux. - No Linux Docker leg and no router leg has run on any lane commit. Every lane test is UNRUN-PENDING-LINUX. - Nothing is merged to main, accepted or deployed. Phase 8 acceptance still waits for full acceptance of Phases 5 and 6, then Phase 7's closure.  **The user's message ("do not repeat this mistake, not you and not the agents, all brains").** The recurring defect in this lane is a control that takes its ro
   - remaining [BUILDABLE_NOW] Close the Grok Build 1.0.52 npm bundle candidate. It is r3b 777368dff/66388ea77 plus the r2e repair 7ec958f3b, and neither is merged into the lane.
 

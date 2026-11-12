@@ -67,6 +67,15 @@ footprint absorption flags (T036: aggressive volume of one side at least k times
 the price holds for the window; read at a time, the flag is the one of the window that ended last
 by then, an empty window being NONE).
 
+S5 DONCHIAN_BREAK (exact, Decimal only; LR-2 and LR-10 item 2): ``donchian_break`` gives the
+token of one closed bar of one timeframe: UP when its close is strictly above the highest high of
+the ``regime_v1.DONCHIAN_BARS`` (20) closed bars immediately before it, DOWN when strictly below
+their lowest low, INSIDE otherwise. Close-based, never wick-based (the evaluated bar's own high
+and low are not read), and the channel excludes the evaluated bar (6.6). No ParamSpec: 20 is
+fixed by LR-2. UNKNOWN when the evaluated bar or one of its 20 predecessors is absent (warm-up or
+a gap), forming, of another timeframe, symbol or price kind. Bars after the evaluated bar are
+never read.
+
 Cross-section: ``market_breadth`` (the share of rising ``r_15m`` among the pairs given, CIQ-REG-04,
 the S10 BREADTH input). Scan rows: ``merge_features`` carries every symbol that did not change with
 its old snapshot, ``scan_rows`` gives each symbol its age and freshness (an unchanged pair is
@@ -89,7 +98,7 @@ Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Not here (stated in 
     change rings keep 64 minutes with a 2 min reference slack (they missed the 1 h reference on
     the 1 s mark array); readers clamp a skewed ``now``; the window reference searches instead of
     walking; the footprint flag is read at a time; the surge tests and the scan shares moved here
-    (PLN-3).
+    (PLN-3). OP7-C (S5 producer): ``donchian_break``, PLAN LR-2 S5 and LR-10 item 2.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -105,8 +114,10 @@ from fractions import Fraction
 from types import MappingProxyType
 from typing import Final
 
+from trader_domain.candles import Candle, Timeframe
 from trader_domain.exchange_models import Side, to_decimal
-from trader_domain.scan_vocab import FeatureState, SurgeKind, ValueLabel
+from trader_domain.regime_v1 import DONCHIAN_BARS
+from trader_domain.scan_vocab import DonchianToken, FeatureState, SurgeKind, ValueLabel
 
 # ---------------------------------------------------------------------------------------------
 # Constants
@@ -1568,6 +1579,73 @@ class FootprintAbsorption:
         if ended == self._flag_index:
             return self._flag
         return AbsorptionFlag.NONE
+
+
+# ---------------------------------------------------------------------------------------------
+# S5 DONCHIAN_BREAK (exact)
+# ---------------------------------------------------------------------------------------------
+
+
+def _donchian_window(
+    bars: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int
+) -> tuple[Candle, ...] | None:
+    """The channel bars and the evaluated bar, oldest first, or None when one is not usable.
+
+    Only bars that open at or before ``evaluated_open_ms`` are looked at; the last
+    ``DONCHIAN_BARS + 1`` of them must be closed bars of ``timeframe``, of one symbol and one
+    price kind, opening exactly one bar length apart and ending at the evaluated bar.
+    """
+    head = [bar for bar in bars if bar.open_time_ms <= evaluated_open_ms]
+    if len(head) < DONCHIAN_BARS + 1:
+        return None
+    window = tuple(head[-(DONCHIAN_BARS + 1) :])
+    evaluated = window[-1]
+    length = timeframe.milliseconds
+    for offset, bar in enumerate(reversed(window)):
+        if (
+            bar.timeframe is not timeframe
+            or not bar.closed
+            or bar.symbol != evaluated.symbol
+            or bar.kind is not evaluated.kind
+            or bar.open_time_ms != evaluated_open_ms - offset * length
+        ):
+            return None
+    return window
+
+
+def donchian_break(
+    bars: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int
+) -> DonchianToken:
+    """The S5 DONCHIAN_BREAK token of the closed ``timeframe`` bar opening at ``evaluated_open_ms``.
+
+    UP when its close is strictly above the highest high of the ``DONCHIAN_BARS`` closed bars
+    immediately before it, DOWN when strictly below their lowest low, INSIDE otherwise; UNKNOWN
+    when that bar or one of those predecessors is missing, forming or of another timeframe, symbol
+    or kind. ``bars`` are in ascending open time; bars opening after the evaluated one are ignored.
+
+    Raises:
+        TypeError: ``timeframe`` is not a ``Timeframe`` or an element of ``bars`` is not a
+            ``Candle``.
+        ValueError: ``evaluated_open_ms`` is not a plain int.
+    """
+    timeframe_value: object = timeframe
+    if not isinstance(timeframe_value, Timeframe):
+        raise TypeError("timeframe must be a Timeframe")
+    moment: object = evaluated_open_ms
+    if type(moment) is not int:
+        raise ValueError("evaluated_open_ms must be an int")
+    rows: Sequence[object] = bars
+    if not all(isinstance(bar, Candle) for bar in rows):
+        raise TypeError("bars must hold Candle values only")
+    window = _donchian_window(bars, timeframe_value, evaluated_open_ms)
+    if window is None:
+        return DonchianToken.UNKNOWN
+    channel, close = window[:-1], window[-1].close
+    if close > max(bar.high for bar in channel):
+        return DonchianToken.UP
+    if close < min(bar.low for bar in channel):
+        return DonchianToken.DOWN
+    return DonchianToken.INSIDE
 
 
 # ---------------------------------------------------------------------------------------------

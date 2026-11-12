@@ -25,6 +25,7 @@ import math
 import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Final
 
 MINUTE_MS: Final = 60_000
@@ -244,3 +245,69 @@ def surge_decisions(
                 records.append((moment, kind))
             move = (kind, moment)
     return alarms, records
+
+
+# --- S5 DONCHIAN_BREAK (PLAN LR-2 S5 bullet and LR-10 item 2) -----------------------------------
+#
+# Restated from the plan text, not from the product: "UP when the bar's close is above the highest
+# high of the 20 closed bars before it, DOWN when below their lowest low, INSIDE otherwise
+# (close-based, never wick-based; the baseline excludes the evaluated bar)". Every predecessor is
+# looked up by its own open time (evaluated - k x length, k = 1..20) in a table of the bars that
+# open at or before the evaluated one; a missing, forming or foreign-series bar gives UNKNOWN.
+# Prices are exact fractions of their decimal text; no product code is imported.
+
+DONCHIAN_LOOKBACK: Final = 20
+
+
+@dataclass(frozen=True)
+class RefBar:
+    """One bar: series key (symbol, kind, timeframe text), open time, length, prices, closed."""
+
+    series: tuple[str, str, str]
+    open_ms: int
+    length_ms: int
+    high: Fraction
+    low: Fraction
+    close: Fraction
+    closed: bool
+
+
+def _donchian_channel(
+    table: dict[int, list[RefBar]], evaluated: RefBar
+) -> tuple[Fraction, Fraction] | None:
+    """(highest high, lowest low) of the 20 predecessors looked up by open time, or None."""
+    start = evaluated.open_ms - DONCHIAN_LOOKBACK * evaluated.length_ms
+    for open_ms, rows in table.items():
+        on_grid = (open_ms - start) % evaluated.length_ms == 0
+        if open_ms >= start and (not on_grid or len(rows) != 1):
+            return None
+    priors = [
+        table.get(evaluated.open_ms - k * evaluated.length_ms, [])
+        for k in range(1, DONCHIAN_LOOKBACK + 1)
+    ]
+    if any(len(rows) != 1 for rows in priors):
+        return None
+    channel = [rows[0] for rows in priors]
+    if any(bar.series != evaluated.series or not bar.closed for bar in channel):
+        return None
+    return max(bar.high for bar in channel), min(bar.low for bar in channel)
+
+
+def reference_donchian(bars: Sequence[RefBar], timeframe: str, evaluated_open_ms: int) -> str:
+    """The S5 token (UP, DOWN, INSIDE or UNKNOWN) of the bar opening at ``evaluated_open_ms``."""
+    table: dict[int, list[RefBar]] = {}
+    for bar in bars:
+        if bar.open_ms <= evaluated_open_ms:
+            table.setdefault(bar.open_ms, []).append(bar)
+    found = table.get(evaluated_open_ms, [])
+    evaluated = found[0] if len(found) == 1 else None
+    if evaluated is None or evaluated.series[2] != timeframe or not evaluated.closed:
+        return "UNKNOWN"
+    extremes = _donchian_channel(table, evaluated)
+    if extremes is None:
+        return "UNKNOWN"
+    if evaluated.close > extremes[0]:
+        return "UP"
+    if evaluated.close < extremes[1]:
+        return "DOWN"
+    return "INSIDE"

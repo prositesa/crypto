@@ -16,6 +16,7 @@ from trader_domain.scan_vocab import (
     MISS_REASON_GROUP,
     SHORTLIST_ID_PATTERN,
     SURGE_ID_PATTERN,
+    DonchianToken,
     FeatureState,
     MissGroup,
     MissReason,
@@ -192,3 +193,9 @@ def test_ids_refuse_a_value_outside_their_enum() -> None:
         shortlist_change_id_of(1, "ALTUSDT", ShortlistAction.ADDED, "PIN")  # type: ignore[arg-type]
     with pytest.raises(CanonicalJsonError):
         content_id("SRG_", {"v": 1})
+
+
+def test_the_donchian_tokens_are_pinned() -> None:
+    """LR-2 / LR-10 2(d): S5's closed token set {UP, DOWN, INSIDE} plus UNKNOWN."""
+    assert [token.value for token in DonchianToken] == ["UP", "DOWN", "INSIDE", "UNKNOWN"]
+    assert [token.name for token in DonchianToken] == ["UP", "DOWN", "INSIDE", "UNKNOWN"]

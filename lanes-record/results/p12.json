@@ -1668,5 +1668,41 @@
    }
   ],
   "tests_rerun": "No tests were run on this Windows host (lesson 82). Only the pre-gate was run: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 0fc27d3935436b986af49ad1a2b70aa5050cccd5 on HEAD 499eaf1e0930294622e2448eee5ec90b3e72cd34. Result: exit 0, PREGATE GREEN (static), 2 changed files, affected set [\"tests/architecture\", \"tests/unit/lab/test_chunk_stream.py\"]. Also a static AST check (no test import): each of the 37 _swap mutation anchors occurs exactly once in chunk_stream.py. Reviewed by reading against the real contracts: bar_chunk.from_bytes/_decode_bar/_amount, CandleData/Candle.__post_init__, to_decimal (40 digits, |adjusted| <= 30), InstrumentKey/Symbol, BarClosed/AvailabilityPolicy.candle, ManifestFile and the importer's ImportRecord. Two conclusions from that reading: check_bars plus derived_header accept exactly the byte strings from_bytes accepts, and every registered mutant turns its control RED."
+ },
+ "rereview:p12:r3:p12-rest-backfill-r3b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/rest_backfill.py",
+    "issue": "A held bar that a complete venue answer shows as absent is accepted without any check. finish() builds present = accepted | held (line 1275), and _spill_agrees compares spills only with `answered` (own-range bars of pages that were sent). Two cases follow. (a) Internal hole: gap [0,15) with the venue lacking 7 and 8 and held = (minute 7,). The full page 5..9 answers 3,4,5,6,9, which proves minute 7 is not at the venue, yet minute 7 counts as present: NO_DATA is only [8,9), with no refusal and bars_already_held 0. (b) BACKWARD short page: held bars inside the skipped older pages are never compared with the short answer that says nothing exists there. Nothing wrong is written, but the conflict between the store and the venue is invisible, which falls short of the 'overlap with held bars byte-equal or refused' intent.",
+    "fix": "Treat each range an answer covers completely (the own range of every accepted page, and every _Spill [low, high)) as authoritative against held bars. A held bar in such a range that the answer lacks should raise OVERLAP_CONFLICT, or be listed in a new report field. Add a control (held minute 7 inside HOLE_PRESENT) and a mutant that turns it RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/rest_backfill.py",
+    "issue": "bars_outside_gap is incremented once per answer (line 1223: state.outside += len(older) - len(inside)), so a pre-gap bar that two pages reach is counted twice. Example: gap [5,15), LIMIT 5, venue holds 0..4, 13 and 14. Page 0 reaches 2, 3 and 4; page 1 reaches 0..4. The report says 8 while only 5 distinct bars exist, which contradicts the field's docstring 'Bars older than their gap that answers reached ... counted'. The only test has one page reaching outside the gap, so the double count is never exercised.",
+    "fix": "Keep a set of the distinct outside open times per gap and report its size, or rename and document the field as answer rows. Add a two-page fixture."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_rest_backfill.py",
+    "issue": "The mutants do not cover every sub-guard. control_two_answers_about_one_range_must_agree has three sub-cases: a value mismatch, a missing bar, and an extra bar caught by the count check. Its only mutant (_spill_agrees -> True) turns the first sub-case RED, so it does not show separately that the count check (inside == len(spill.values)) bites (lesson 46). Also, the mutant named 'gap interpolated' replaces _residual_intervals with () and so hides the residual report; it does not interpolate. No mutant that synthesises missing bars is run.",
+    "fix": "Add one mutant per sub-check of _spill_agrees, for example the count comparison forced to True, each asserting the extra-bar sub-case goes RED. Add a real interpolation mutant (accepted gets a synthetic bar for a missing open time, which the _written assertion catches), or rename the current one to 'residual hidden'."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/rest_backfill.py",
+    "issue": "Funding NO_DATA works at window granularity, so the same venue data gives different output depending on planning parameters. With the default 999 h windows (funding_min_interval_ms 1 h), a 10-day hole inside one window is emitted as an 'observed' 240 h interval. With 24 h windows the same hole becomes NO_DATA, and the next settlement goes to funding_interval_unknown without being emitted. Dropping that settlement also drops a real rate payment; the report lists it, but replay loses it.",
+    "fix": "Document in the module and in BackfillReport that funding NO_DATA is window-granular and that an unknown interval drops the settlement. Alternatively, accept a declared maximum spacing and mark any interval above it as unknown, so the result does not depend on window size."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/rest_backfill.py",
+    "issue": "run_slot_async checks now_ms only when the slot is claimed. A slow async slot (about 150 sequential pages at cap 300) can keep sending after its minute, or after the night window ends. The caller may then start the next slot in the following minute, so the per-minute cap and the night window hold for the schedule but not for actual send time. The adapter's DATA-lane budget (adapters/binance/budget.py Lane.DATA) still bounds the real weight.",
+    "fix": "State this limit in the BackfillExecutor docstring, naming the adapter DATA lane as the real-time guard. Alternatively, make finish or the next slot refuse when the previous slot's completion time, supplied by the caller, fell outside its minute or window."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82). Pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py on detached HEAD 0491ed3b870cbbafefdc14490c483e0bb4ef9a87 --base 0fc27d393 gave PREGATE GREEN (static), 2 changed .py files, affected set [\"tests/architecture\", \"tests/unit/lab/test_rest_backfill.py\"]; the focused leg is still due from a detached worktree with a receipt. What I checked by reading: all 13 controls against the source, including the endTime-paging hole, the cross-answer agreement, the slot claim under concurrent run_slot_async, and no funding interval across an empty window. All 14 mutants reach an AssertionError by a real path. Only the two owned files changed. The AR-P-12-LABDATA imports add no new forbidden indirect edge: the new funding_history and manage_vocab imports reach only L0 modules."
  }
 }

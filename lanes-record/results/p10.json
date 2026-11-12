@@ -635,5 +635,338 @@
   "host_tests": "UNRUN-PENDING-LINUX",
   "pregate": "GREEN (static). Base b11b122526e968e7ca031a055d6797942349349b, which is the merge-base of HEAD and origin/main. HEAD 08155e44b, 37 changed files (35 .py). The pre-gate printed 26 affected paths for the focused leg. That leg was not run here because it is the coordinator's job on Linux. Affected paths: tests/architecture, tests/integration/risk/test_guard_independence.py, tests/integration/risk/test_replay_gates.py, tests/unit/adapters/binance/test_parse_instrument_risk.py, tests/unit/adapters/bybit/test_parse_market.py, tests/unit/adapters/okx/test_public_reads.py, tests/unit/adapters/okx/test_tier_capacity.py, tests/unit/config/test_kraken_keys.py, tests/unit/config/test_risk_keys.py, tests/unit/ctl, tests/unit/domain/test_venues.py, tests/unit/execution/test_user_events.py, tests/unit/execution/test_venue_models.py, tests/unit/execution/test_venue_ports.py, tests/unit/execution/test_write_outcome.py, tests/unit/position/test_manage_vocab.py, tests/unit/position/test_position_properties.py, tests/unit/risk, tests/unit/scanner, tests/unit/trigger/support, tests/unit/trigger/test_arming.py, tests/unit/trigger/test_plan_eval_goldens.py, tests/unit/trigger/test_plan_eval_inputs.py, tests/unit/trigger/test_plan_vocab.py, tests/unit/trigger/test_trigger_properties.py, tests/unit/venues. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_p10_r2_ad086c08.txt",
   "summary": "Round 2 of the Phase 10 lane merged one slice, claude/p10-op7c-donchian-r2b (a01fd3b75, \"P10 OP7-C: S5 DONCHIAN_BREAK L0 producer with an independent reference\"). It merged with an ordinary --no-ff merge on top of the expected lane head 8ec06a86aa1cc74a0a028583cd3bfab4cb9ae8e4. The slice's parent was the lane head itself, so the merge had no conflicts and no fix commit was needed. The merge changes 5 files, none of which is on the open-branch file list: src/trader_domain/scan_features.py, src/trader_domain/scan_vocab.py, tests/unit/scanner/oracles/scan_reference.py, tests/unit/scanner/test_donchian_break.py (new) and tests/unit/scanner/test_scan_vocab.py. The merge commit is 08155e44b9daa5b0e523e45d1a4b8381dc7ee8ae. One procedural difference: git refused 'git checkout -B claude/p10-lane' here because that branch is checked out in another worktree, C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d7a6e282-1aa-3. I did not touch that worktree (lesson 78). Instead I made a local branch p10-lane-int-r2-ad086c08 at origin/claude/p10-lane in my own worktree, C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-4. Before pushing I re-fetched and found the remote lane still at 8ec06a86a, which is an ancestor of HEAD. The push was a fast-forward to refs/heads/claude/p10-lane (8ec06a86a..08155e44b, no force), and ls-remote now reports 08155e44b. The static pre-gate is GREEN on the clean committed tree against base b11b12252. No test or product probe ran on this Windows host (lesson 82). Every test is UNRUN-PENDING-LINUX, and the focused Linux leg on the 26 affected paths plus the router legs are still to run."
+ },
+ "plan:p10:r3": {
+  "lane_head": "08155e44b9daa5b0e523e45d1a4b8381dc7ee8ae",
+  "phase_area": "Phase 10 L0 and its tests. Editable: src/trader_domain/plan_vocab.py, plan_eval.py, arming.py, scan_vocab.py, scan_features.py, btc_state.py, surge.py, regime_v1.py and scan_rank.py (the L0_PLAN_FILES of tests/architecture/rules/plans_static.py:31-48, minus manage_vocab/manage_eval, which belong to Phase 11). Also editable: the new OP7-C knowledge leaves src/trader_domain/swing_pivots.py and src/trader_domain/weis_waves.py. Their exact-leaf registration is allowed only as additions: one line each in plans_static.L0_PLAN_FILES and the retained set in tests/architecture/test_plans_static.py:485-499. That is the Phase 10 OP0 PLN guard file, and no other owner's open branch or other lane touches it (checked: open_branch_files.txt and the claude/p09, p11 and p12 lane diffs). No allow-list or rule change is allowed there. Further editable areas: tests/unit/trigger/** (including its own support/ and oracles/), tests/unit/scanner/**, and the LR-1 docstring-only edits of src/trader_domain/brain_outputs.py:143,382 and brain_pack.py:17, carried by r2a. The OP2 risk files that change only on this lane's base are risk_intent.py, risk_codes.py, risk_evaluate.py, risk_limits.py, risk_sizing.py, tests/unit/risk/test_op2_*.py and op2_support.py; main has since changed risk_evaluate and risk_intent too, so any OP2 edit is integration work and blocked. src/trader/plans and src/trader/intel (OP9/OP11) are Phase 10 too, but blocked. Forbidden: risk_inputs.py, risk_replay.py and risk_verify.py (open codex/p5-* branches); docs/GLOSSARY.md (claude/le1-le2); src/trader/config/keys.py and the registry; scripts/linux_gate.py (ARM64_SPOT_TESTS); tests/conftest.py and tests/support/**; every other file under tests/architecture/rules/*; the safebox MANIFEST, AGENTS/CLAUDE/HANDOFF, docs/spec, pyproject/deps, .claude, _wf and .cache; tests/unit/scanner/support.py and runs.py (shared scanner helpers, read-only this round so the slices stay disjoint).",
+  "status_summary": "The lane claude/p10-lane is at 08155e44b. It holds: the main merge-base b11b12252, plus OP2 (a9370f8d9..33799a53b, not on main), plus round 1 (OP6-R part 1 91d948566 merged as 52e1eeb33; OP7-R ac3272c0f merged as 8ec06a86a), plus round 2's r2b (OP7-C S5 DONCHIAN_BREAK producer a01fd3b75, merged as 08155e44b). codex/p10-opportunity (5fea14068) is fully contained in the lane: its head is the merge-base.\n\nRound 2's r2a (origin/claude/p10-op6r-vocab-r2a 12c9af8de: LR-1 B2 VOLUME_RATIO->V1 and B2_SEMANTICS removed, C6 refs pinned, S5 ref/tf REQUIRED but still refused through REFS_WITHOUT_PRODUCER, LR-6 S11, KIND_TABLE re-pin 8d684a92) is NOT merged. Its re-review verdict is FINDINGS. The MAJOR finding is \"no qualified Linux evidence\", and only the coordinator can clear it. The MINOR findings are stale S5 boolean wording, mutant specificity, the HB-01 re-send and the oracle wording. `git merge-tree` of the lane head with r2a is clean (tree d79cc055b), so slice r3a carries r2a in by an ordinary merge and closes its MINOR findings.\n\nEvidence level, stated honestly:\n- Nothing in this lane has Linux or native evidence.\n- The r1a, r1b and r2b reviews and commit messages cite Windows host pytest runs and Windows mutation runs. Under NO-WINDOWS-TESTS-20261112 (readme-answers; the user's complaint relayed in this run) those are UNQUALIFIED.\n- The whole lane needs the coordinator's x86 Linux Docker legs, and later the router legs.\n- I ran no test, probe or product code here. I only read sources and ran read-only git commands (detached reads of the lane; the worktree was returned to its branch, clean).\n\nMain has moved since b11b12252:\n- It changed risk_evaluate, risk_intent, risk_inputs and risk_verify, so OP2's integration conflicts grow.\n- It changed exchange_models.py and canonical_json.py, which plan_vocab, scan_vocab and scan_features import. A later lane->main integration must requalify them.\n- The L0 trigger and scanner files are unchanged on main.\n\nPhase 10 is far from exit. OP1, OP3-OP5, OP8-OP14 and V10 are blocked by the Phase 5/6 closure, held PRs (LE2 PR44, PR43), Codex hot files and router acts. OP6-C and OP7-C ParamSpec bindings wait on LE2.\n\nWhat is buildable now is the rest of OP6-R/OP6-C at L0 and the OP7-C knowledge ADOPT cards of REQ-10-25 (PLAN.md:1252-1254). This round has 4 slices with disjoint files:\n- r3a: r2a merged, S5 admitted, r2a's MINOR findings closed.\n- r3b: bar primitives in scan_features.\n- r3c: swing-pivot engine and trend state as a new registered L0 leaf.\n- r3d: Weis wave builder as a second leaf, registered by r3c.\n\nIntegrate r3c before or with r3d. The OP6-R evaluator remainder (LR-5, V7 units, the tf-aware oracle states) shares plan_eval.py and fraction_eval.py with r3a, so it goes to round 4.",
+  "remaining": [
+   {
+    "task": "OP6-R part 2a vocabulary (origin/claude/p10-op6r-vocab-r2a 12c9af8de, built and reviewed, not merged): carried into the lane by slice r3a with an ordinary merge (merge-tree clean, d79cc055b)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "S5 DONCHIAN_BREAK admission (LR-2 with OP7-C; LR-10 2(d) test (4)): S5 IS UP/DOWN admitted, plan_eval/oracle token set {UP, DOWN, INSIDE}, plus r2a's re-review MINOR findings (slice r3a)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP7-C knowledge part 1: closed-bar candle and bar primitives NIS-C00 7.0 A and W5-P04 = VSA-P0 + HS1-P01 (relative volume excluded), plus the r2b MINOR on unsorted donchian input (slice r3b)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP7-C knowledge part 2: causal swing-pivot engine B4-R01 = WYK-F01 = B8-R01 (modes A and B, degree ladder, pivot records) and the B4-R05 trend state and alignment, as the registered L0 leaf swing_pivots (slice r3c)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP7-C knowledge part 3: Weis wave builder W5-P01 (VWV-P02, CANON E12 R3) with the WYK-F03 confirmed-wave volume comparisons, as the L0 leaf weis_waves (slice r3d)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "OP6-R part 2b, evaluator: LR-5 stale-symbol cross cadence (no age on a known cross side in plan_eval._Pass.advance and first_memory, and the same in the oracle, changed independently); the illiquid-symbol named golden with 0/1/5 ClockTicks and an S1/S2 republish; test_r1_a_stale_side_at_activation_is_no_known_false reversed; property file 1 draws optional ClockTicks; LR-7 item 4(a): FRACTION<->BPS through x10,000 for V7 in product and oracle",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not this round only because it shares plan_eval.py and tests/unit/trigger/oracles/fraction_eval.py with r3a; round 4 on top of r3a"
+   },
+   {
+    "task": "Oracle tf-aware state store: states keyed by (scope, kind, tf); a tf state aged one bar plus bar_grace like TriggerParams.state_age_ms; a frame on the oracle state Event and in support/bridge.py (today it always publishes BarFrame.NONE, bridge.py:185); paired product-vs-oracle cases for S5, S7 and C6 (r2a re-review suggestion)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not this round only because it shares fraction_eval.py and the trigger tests with r3a; round 4 with OP6-R part 2b"
+   },
+   {
+    "task": "NIS-C01 context gates as zero-weight DATA (BATCH-3.md:654-660: CTX_UP/CTX_DN T1, EXT_UP/EXT_DN, RANGE edge, MAJ_UP/DN/FLAT from completed HTF bars)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not this round only for want of a free registered L0 home: scan_features.py belongs to r3b and plans_static.py to r3c; next round"
+   },
+   {
+    "task": "B4-R04 open-interest conventions in OpenInterestScan (base units, AGG/PERP_ONLY, dOI ranked against its trailing 90-day distribution as RISING/FALLING/FLAT, as-of join, listing/delivery/LIQ exclusions, NO_TRADE on a stale poll) (BATCH-4.md:972-980)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not this round only because scan_features.py belongs to r3b; next round"
+   },
+   {
+    "task": "M2-36 detector output contract (BATCH-4.md:1045), M7-32 indicator constant pins and M4-064 numeric-only rule as L0 data model and pins",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not this round only for want of a free registered L0 home; next round"
+   },
+   {
+    "task": "WYK-G03 / VSA-D01 volume-data validity gate as a pure function of supplied facts (BATCH-7.md:1237-1248)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Not this round: it reuses r3b's bar hygiene; next round after r3b merges"
+   },
+   {
+    "task": "Regime golden with a LOCK transition (r1b review MINOR; SP-7 already pins the published primary during a lock)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Low value; deferred"
+   },
+   {
+    "task": "WYK-F01 per-swing measures on the swing engine (Len/Dur/Spd, strength score S_i, SOT; BATCH-7.md:672-682)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs r3c's src/trader_domain/swing_pivots.py merged into claude/p10-lane"
+   },
+   {
+    "task": "W5-P03 point-in-time trading range and W5P1-11 nesting (BATCH-5.md:655-671)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs the pivots/coarse waves of r3c and r3d merged into claude/p10-lane"
+   },
+   {
+    "task": "B8-R05 context features (yearly position, size, volume shape, nearest opposing level, Apex%, peer rate)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs r3c pivots merged and the NIS-C08 level reading below"
+   },
+   {
+    "task": "Relative volume RV/VREF (VSA-P0, NIS-C00 VREF), W5-P02 normalised wave effort vol_norm and the W5-P01 ER field",
+    "state": "BLOCKED",
+    "blocked_by": "A lead record is needed, not a user decision (lesson 66). The cards give three different baselines: CANON.md:430 E12 R1 (30-bar mean x 12-week hour-of-week factor, DEFAULT TAKEN, needs sign-off), BATCH-3.md:648 (20-bar median / 8-week HoW median) and BATCH-5.md:639 (4-week HoW median, reusing the T008/PLAN R5 seasonal profile, which is not found in src). The lead must record the adopted baseline in .cache/p10-design/PLAN.md, a .cache write that only the coordinator can make"
+   },
+   {
+    "task": "NIS-C08 level memory with cluster strength CS and convergence CONV",
+    "state": "BLOCKED",
+    "blocked_by": "The status conflicts: BATCH-3.md:219 says ADOPT (MI-F16), but CANON.md:66 SS-09 grades it LAB. The lead must record the reading in PLAN.md (.cache, coordinator)"
+   },
+   {
+    "task": "NIS-NA01 count-only registry of gap-dependent patterns",
+    "state": "BLOCKED",
+    "blocked_by": "Needs r3b's bar hygiene merged and the pattern families it counts (the patterns themselves are REJECT); low value"
+   },
+   {
+    "task": "B4-R46 breadth excluding TradFi perpetuals",
+    "state": "BLOCKED",
+    "blocked_by": "scan_features.market_breadth (scan_features.py:1666) counts the rows its caller gives; the exclusion belongs to the OP9 caller, which is blocked"
+   },
+   {
+    "task": "TA-Lib reference/comparison arm (AMENDMENT EXTERNAL-COMPONENTS P10 delivery; NIS-C00 TA-Lib-equivalent definition set)",
+    "state": "BLOCKED",
+    "blocked_by": "New dependency: pyproject/deps/locks are forbidden, network downloads are forbidden, and the license plus Python 3.14/ARM64 wheel qualification are open"
+   },
+   {
+    "task": "Hummingbot TWAP/maker-taker reference for Phases 10-11 (AMENDMENT HUMMINGBOT-20261108)",
+    "state": "BLOCKED",
+    "blocked_by": "The OP13 execution path is not built, and pinning the upstream source needs network"
+   },
+   {
+    "task": "COMPONENT-PHASE-EXIT checklist for Phase 10 (17-project allocation)",
+    "state": "BLOCKED",
+    "blocked_by": "Its evidence lives in .cache and the HANDOFF row (coordinator only); the TA-Lib and Hummingbot items are open"
+   },
+   {
+    "task": "Linux evidence for every lane slice: r1a, r1b and r2b were merged on reviews run on the Windows host (UNQUALIFIED), and r2a has no qualified run; r2a's harness run_mutants_linux.py (sha256 ba50fed4...) is outside the tree",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator's x86 Linux Docker legs A/B with receipts from frozen worktrees (lane agents run no tests, lesson 82); then the router legs when Root releases capacity"
+   },
+   {
+    "task": "HB-01 re-send to the Phase 9 owner (C6 refs = SessionType without UNKNOWN; S5 needs ref UP/DOWN and tf) and the cross-lane note on brain_outputs.py (claude/p09-lane also edits it; the hunks are disjoint)",
+    "state": "BLOCKED",
+    "blocked_by": "docs/HANDOFF.md is forbidden to lane agents (coordinator)"
+   },
+   {
+    "task": "L12 mutation tables for OP6-R, OP7-R and OP7-C (including P14 = EQUIVALENT) recorded under .cache",
+    "state": "BLOCKED",
+    "blocked_by": ".cache is forbidden to lane agents; the coordinator records them from the slice reports and Linux runs"
+   },
+   {
+    "task": "OP7 NIS-C02/NIS-C07/B8-R06 plan-validator vetoes (rr_min 1.5, sd_max 2 ATR, k_loc 0.5 ATR, structural stop vs risk budget)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs plans that carry stop/targets/ATR: OP10 must decide the DecisionV1 plan-block form (PLAN LR-9) and OP12 needs the RuleBook"
+   },
+   {
+    "task": "OP7 NIS-C09 last-seconds flag, and the OP6-C hot V1/V2 forms (LR-7 item 5, LR-10 8(d))",
+    "state": "BLOCKED",
+    "blocked_by": "OP4 AggTradeEvent and the hot tier are not built; OP4 waits on PR #43 (claude/preserve-lanes-20261023 stream_seam/transport)"
+   },
+   {
+    "task": "OP6-C/OP7-C ParamSpec bindings (kappa, max ages, btc_state_max_age_ms hi=70,000, k_f for CONFIRM_NOT_BOUND, BtcState/Surge/regime thresholds, knowledge-feature defaults) and intent_of_plan",
+    "state": "BLOCKED",
+    "blocked_by": "LE2 ParamSpec (PR44 claude/le1-le2) is held until Phase 5/6 close; the learn_* modules are only on held/other-lane branches"
+   },
+   {
+    "task": "OP6/OP7 arm64 goldens in ARM64_SPOT_TESTS, and property files 1/2 measured on Linux leg B (LR-7 item 9)",
+    "state": "BLOCKED",
+    "blocked_by": "scripts/linux_gate.py is forbidden shared infrastructure; Docker and router runs are outside the lane"
+   },
+   {
+    "task": "OP7-C GLOSSARY rgm_ entry (LR-9)",
+    "state": "BLOCKED",
+    "blocked_by": "docs/GLOSSARY.md is changed on the open branch claude/le1-le2"
+   },
+   {
+    "task": "OP1 universe/authority corrections and key namespaces; OP2b keys",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py and the registry are a Codex hot file changed on open codex/p5-* branches"
+   },
+   {
+    "task": "OP2 integration onto current main and merge",
+    "state": "BLOCKED",
+    "blocked_by": "Since b11b12252 main has changed risk_evaluate, risk_intent, risk_inputs and risk_verify; risk_inputs, risk_replay and risk_verify are on open codex/p5-* branches; merges to main are FINAL TRAIN/Root"
+   },
+   {
+    "task": "OP3 Phase 5 amendments (IntentIntake origin PLAN, PLAN_EXPIRED, exit reasons)",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E19 and Phase 5 closure (Root)"
+   },
+   {
+    "task": "OP4 data extension, stream side (ALL_TICKERS, AGG_TRADE, PARTIAL_DEPTH, DepthFact.exact, continuity rule LR-5 / LR-10 4(c))",
+    "state": "BLOCKED",
+    "blocked_by": "PR #43 stream_seam/transport reconciliation; marketdata files on open codex/p5-* branches; scope.py rows are Codex hot"
+   },
+   {
+    "task": "OP5 REST polls and the tape",
+    "state": "BLOCKED",
+    "blocked_by": "OP4, P4 R3, P5 E11; market_client/market_endpoints on open Codex branches"
+   },
+   {
+    "task": "OP8 scout service (keyless process, scout.sock, barstore)",
+    "state": "BLOCKED",
+    "blocked_by": "OP4; the L9 supervisor (PR #25) and SCOPE-NET rows (Codex hot); the container leg and the router are outside the lane"
+   },
+   {
+    "task": "OP9 core intel (hot lane, RegimeKeeper S3=primary, BtcWatch S1/S2 contract LR-4 / LR-10 3(c), C6 publication LR-10 9(c), OppEngine, BrainCandidates per_day binding)",
+    "state": "BLOCKED",
+    "blocked_by": "OP8, P4 R11, B16 (needs P5 E17); Phase 5 closure"
+   },
+   {
+    "task": "OP10 brain hookup (DecisionV1 plan block, ArmingV1, arming cycle)",
+    "state": "BLOCKED",
+    "blocked_by": "B17 (needs P5-V), OP9, LE3"
+   },
+   {
+    "task": "OP11 ArmingBook/PlanBook/TriggerEngine, plan_records/plan_ports, NO_PRODUCER admission, the engine==run_plans composition test, LR-4 six-token wiring test",
+    "state": "BLOCKED",
+    "blocked_by": "OP3, OP9, OP10, P5 E11-E13, LE5; plus the OP4 continuity tests (LR-10 4(b))"
+   },
+   {
+    "task": "OP12 RuleBook and code lineages v1 (crp3 margin, crp2 proxy conditions)",
+    "state": "BLOCKED",
+    "blocked_by": "OP11, LE5, LE6"
+   },
+   {
+    "task": "OP13 FastLane, prepared entries, perf, router probe",
+    "state": "BLOCKED",
+    "blocked_by": "OP12, router M0 measurements (a user act), E14, E17; the perf/arm64 legs"
+   },
+   {
+    "task": "OP14 missed opportunities, path labeller, views; V10 Phase 10 exit",
+    "state": "BLOCKED",
+    "blocked_by": "OP11-OP13, LE4; the V10 router commands and the user's approval; Phase 5/6 closure"
+   }
+  ],
+  "slices": [
+   {
+    "title": "P10 OP6-R part 2a completion and S5 DONCHIAN_BREAK admission (LR-2 with OP7-C, LR-10 2(d))",
+    "goal": "FIRST: merge origin/claude/p10-op6r-vocab-r2a (12c9af8de) into your branch with an ordinary merge commit; merge-tree against the lane head is clean (tree d79cc055b). Do not edit brain_outputs.py or brain_pack.py beyond what the merge brings. Then admit S5, whose producer scan_features.donchian_break and scan_vocab.DonchianToken came in with r2b a01fd3b75.\n(1) plan_vocab.py (r2a lines ~722-729): drop DONCHIAN_BREAK from REFS_WITHOUT_PRODUCER. Nothing else uses that set once S5 leaves it (check with git grep), so remove it, with UNPINNED_REF_KINDS back to the REQUIRED-ref kinds without refs, {S4, S6, S8}, or give a measured reason to keep it. S5 IS UP and IS DOWN with a tf are then admitted in ARM, ALL, ANY and INVALIDATION. S5 without a ref stays REF_REQUIRED, and S5 without a tf stays FRAME_REQUIRED. An S5-only TRIGGER satisfies the strict DATA price predicate. Update the module docstring (lines ~16-34). Fix the broken wrap in the migrate_b2_triggers docstring ('becomes S2,', ~1586-1589).\n(2) plan_eval.py: S5's closed token set is {UP, DOWN, INSIDE}; its refs stay {UP, DOWN}. In _token_holds (~1117-1133), INSIDE reads FALSE for both refs, and UNKNOWN or any other token reads UNKNOWN. Today a token outside rule.refs reads None, so INSIDE would suspend an INVALIDATION on almost every bar. Take the set from the producer's enum, scan_vocab.DonchianToken minus UNKNOWN. That import is allowed (scan_vocab imports no plan module; check tests/architecture/rules/plans_static.py PLN-1 and test_import_contracts). Do NOT add a KindRule column, so KIND_TABLE_SHA256 8d684a92 and both changed-rows tests stay as they are. If you find you must change the table, re-pin it with a changed-rows guard against kind_table_op6r1.json AND an r2a table saved as new test data. Drop 'a ref-less DONCHIAN_BREAK' from the HOLDS/NOT_HOLDS docstring (~139-142).\n(3) Oracle tests/unit/trigger/oracles/fraction_eval.py, changed independently without importing product code: REF_LISTS gains DONCHIAN_BREAK ('DOWN','UP'); a spelled S5 token set ('DOWN','INSIDE','UP') read by _state_hit (~1047); docstring ~54 updated.\n(4) Tests in test_plan_vocab.py and test_plan_eval_inputs.py:\n- S5 gets a VALID example; UNPINNED becomes exactly {S4, S6, S8}.\n- test_s5_needs_a_ref_and_a_timeframe_and_is_refused_until_its_producer and test_s5_stays_a_data_price_predicate_but_every_s5_trigger_is_refused_until_its_producer (~359, ~938) become admission tests with assertions that can fail. Today 'NO_DATA_PRICE_PREDICATE not in refused.codes' cannot fail; prove instead that an S5-only TRIGGER is admitted and that the same plan without S5 is refused NO_DATA_PRICE_PREDICATE.\n- Rename the stale tests test_the_pinned_ref_enums_are_op7s_shock_directions_and_k13s_groups and test_every_kind_has_a_valid_example_but_those_whose_ref_enum_is_not_pinned.\n- The 'boolean FALSE' row (test_plan_eval_inputs.py ~622) uses S7 COMPRESSION with tf M5; keep the expected Tri.FALSE.\n- Product Tape tests: S5 UP/DOWN/INSIDE/UNKNOWN/invented token against refs UP and DOWN; an S5 token older than one bar plus bar_grace_ms reads UNKNOWN (TriggerParams.state_age_ms); LR-10 2(d) test (4), an INVALIDATION S5 IS DOWN with token INSIDE gives FALSE and the plan lives (no SUSPEND), with a run_plans case.\n- Oracle _state_hit unit cases for the same tokens.\n- Add to the V6 test a note that V6 LE in an INVALIDATION reports OP_NOT_FOR_KIND because that fault takes precedence (r1a review MINOR).\n- Check whether tests/unit/trigger/support/plans.py can now draw S5. It does not reference DONCHIAN today; keep the property generators unchanged.\nThe oracle state store is keyed without tf (fraction_eval.py ~687-689, bridge.py:185 BarFrame.NONE). Paired product-vs-oracle S5 cases are therefore round 4's work; do not add them half-way.\n(5) Mutations: list each with the exact test node ids that must FAIL (r2a re-review MINOR: KILLED only when the intended ids fail). They are: S5 left in REFS_WITHOUT_PRODUCER; S5 ref optional again; INSIDE read as TRUE; INSIDE read as UNKNOWN (product), and the same two in the oracle; UNKNOWN among C6's refs; a stale S5 read past tf+grace. Do NOT run them: the coordinator runs them on Linux.\nRULES: no pytest, test, probe or product import on this Windows host (NO-WINDOWS-TESTS-20261112, lesson 82). Every test added or changed is UNRUN-PENDING-LINUX. Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 08155e44b. Report its printed affected set as the Linux focused legs; it should cover r2a's ten paths. Commit with explicit paths and the trailer 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'. State in the commit that HB-01 must be re-sent to the Phase 9 owner by the coordinator.",
+    "plan_reference": ".cache/p10-design/PLAN.md AMENDMENT 2026-10-29: LR-2 (lines 2611-2641, the S5 and C6 bullets and the Tests/Mutations bullets), LR-10 item 2 (d) (2864-2871), item 8 (a) (2945-2949), IMPLEMENTATION MAP rows OP6-R/OP7-C (2816-2818, 2978-2981); r2a re-review findings in .cache/claude-85437152/lanes-20261112/results/p10.json label rereview:p10:r2:p10-op6r-vocab-r2a",
+    "branch_name": "claude/p10-s5-admission-r3a",
+    "owned_files": [
+     "src/trader_domain/plan_vocab.py",
+     "src/trader_domain/plan_eval.py",
+     "tests/unit/trigger/oracles/fraction_eval.py",
+     "tests/unit/trigger/test_plan_vocab.py",
+     "tests/unit/trigger/test_plan_eval_inputs.py",
+     "tests/unit/trigger/data/README.md",
+     "tests/unit/trigger/data/kind_table_op6r1.json",
+     "src/trader_domain/brain_outputs.py",
+     "src/trader_domain/brain_pack.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/trigger",
+     "tests/unit/brain",
+     "tests/integration/brain/test_replay_scores.py",
+     "tests/unit/risk/test_op2_fast_budget.py"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p10-op6r-vocab-r2a:src/trader_domain/plan_vocab.py (KindRule, KIND_RULES ~600-700, DONCHIAN_REFS 155, REFS_WITHOUT_PRODUCER/UNPINNED_REF_KINDS 722-736, _text_faults ~880, _only_labelled 1007, validate_plan, migrate_b2_triggers 1582)",
+     "src/trader_domain/plan_eval.py (HOLDS/NOT_HOLDS 139-142, TriggerParams.state_age_ms 369-377, StateUpdate 609-622, _token_holds 1117-1133, _Pass.state 1330-1336)",
+     "src/trader_domain/scan_vocab.py DonchianToken (line 218) and its imports (46-54)",
+     "src/trader_domain/scan_features.py donchian_break (1590-1660)",
+     "origin/claude/p10-op6r-vocab-r2a:tests/unit/trigger/oracles/fraction_eval.py (REF_KINDS/REF_LISTS/FRAME_KINDS 131-149, state read 772-781, _state_hit 1047-1057)",
+     "origin/claude/p10-op6r-vocab-r2a:tests/unit/trigger/test_plan_vocab.py (_kind_table 120-142, changed-rows tests 185-222, VALID 247-284, S5 tests 359-383 and 938)",
+     "tests/unit/trigger/support/bridge.py (state mapping ~183-185) and support/plans.py",
+     "tests/architecture/rules/plans_static.py PLN-1 import rules (136-150, 404-420)"
+    ]
+   },
+   {
+    "title": "P10 OP7-C knowledge part 1: closed-bar candle and bar primitives (NIS-C00 7.0 A, W5-P04 = VSA-P0 + HS1-P01) as zero-weight DATA",
+    "goal": "Add exact, closed-bar, zero-weight DATA bar primitives to scan_features.py, with their enums appended to scan_vocab.py. They are measurements only: they never open a trade or set size, and they are never called TradeGuider classes (VSA-P0 condition).\nWHAT, read from the cards:\n(a) NIS-C00 7.0 A (BATCH-3.md:645-652). Per bar: R = H-L, B = |C-O|, U = H-max(O,C), D = min(O,C)-L, TOP, BOT, M; colour WHITE (C>O), BLACK (C<O), or neither.\n(b) Reference scales from bars up to s-1 only: ATRr = Wilder ATR(14) through the bar before; BREF = median body of the 20 prior bars.\n(c) Size classes DOJI/SMALL/LONG/XLONG, flags NEARHI/NEARLO, the EQ tolerance max(2 ticks, 0.05 ATRr), eps_o and buf, and the shapes UMBRELLA/INV_UMBRELLA, all with the card's numbers. tick is an input (PRICE_FILTER tickSize).\n(d) Data hygiene. A missing interval, a forming bar, or a mixed symbol/timeframe/kind in the evaluated bar or its 20-bar reference window gives UNKNOWN/INSUFFICIENT. Expose a clean-bars count; new entries need at least 50 clean bars. A zero-volume bar voids only the volume-touching outputs.\n(e) W5-P04 (BATCH-5.md:673-686, the merge of VSA-P0 and HS1-P01): Wilder TR with C(t-1); one-sided TRu/TRd; CLV and CLV_TR, where CLV_TR applies only when |O - C(t-1)| > 0.1 A; rng_pct = percentile of TR among the previous 20 bars, giving NARROW (<=0.2) / WIDE (>=0.8) / NORMAL; close class LOW (<=0.33) / HIGH (>=0.67) / MID; OUTSIDE and INSIDE bars; up/down against C(t-1); taker net = 2 x taker_buy_volume / volume - 1, None when volume is 0. Outputs are in ATR or percent units.\nCANON E11 (CANON.md:429) WINS over W5-P04's literal 0.5: a zero-range bar gives CLV None, never 0.5.\nEXCLUDED, with the reason in the docstring:\n- relative volume RV/VREF: three conflicting baselines (E12 R1, NIS-C00 VREF, W5-P02) need the lead's PLAN record;\n- open_loc: REJECT W5P2-84;\n- the TA-Lib reference arm: a new dependency;\n- candle patterns: Lab.\nCONSTRAINTS:\n- Exact Decimal/Fraction only. PLN-3 permits float in scan_features only for the names in plans_static DIMENSIONLESS_FEATURES/_FLOAT_HELPERS, and that file is NOT yours this round. No clock, no I/O, no ParamSpec (LE2 is blocked).\n- Frozen default thresholds are Final constants carrying their card ids, plus a version tag constant: NIS-C00 asks for 'versioned thresholds frozen before any backtest'.\n- ATR: reuse trader_domain.risk_stats.wilder_atr (risk_stats.py:673-708) if its contract fits (it takes a BarClock DATA value and wants contiguous closed TRADE bars). Otherwise write a local exact Wilder ATR AND a test that proves it equals risk_stats.wilder_atr on the same contiguous series.\n- Bars after the evaluated bar are never read.\n- Also fix the r2b review MINOR: donchian_break (scan_features.py ~1590-1660) on bars that are not in ascending open time either refuses explicitly (ValueError) or returns a pinned UNKNOWN, with a test, and the reference equality is kept.\n- Do not edit tests/unit/scanner/support.py or runs.py; put helpers in your new test file.\nTESTS:\n- an independent reference in tests/unit/scanner/oracles/scan_reference.py, restated from the card text with Fraction and per-open-time lookup and no product import;\n- hand-computed goldens at every boundary: CLV exactly 0.33/0.67, rng_pct exactly 0.2/0.8, DOJI at B = 0.10 R and at R = 0.3 ATRr, LONG at B = 1.3 BREF and B = 0.5 R, XLONG at 2.0 BREF, UMBRELLA edges;\n- zero range gives CLV None, and zero volume gives net None;\n- gap, forming and mixed series give UNKNOWN;\n- a leakage canary (perturbing later bars changes nothing);\n- product == reference over generated series;\n- the new scan_vocab enums pinned in test_scan_vocab.py.\nMUTATIONS: list each with the exact node ids that must fail; do NOT run them. CLV 0.5 on zero range; the evaluated bar inside its own percentile/BREF window; BREF over 19 or 21 bars; '>' vs '>=' at the DOJI and LONG edges; ATR including the evaluated bar; base/quote mixing in net; the hygiene count ignoring a gap.\nRULES: no test runs on Windows (lesson 82); every test is UNRUN-PENDING-LINUX. Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 08155e44b. Report the printed affected set as the Linux focused legs. Explicit-path commits with the trailer 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'.",
+    "plan_reference": ".cache/p10-design/PLAN.md task OP7 Behaviour 'Knowledge ADOPT cards routed to Phase 10 (REQ-10-25) are DATA features with zero weight until calibrated' (lines 1252-1254), Tests 'leakage canary on every feature' (1304), Must NOT (1329); .cache/knowledge/BATCH-3.md 7.0 A (643-652) and NIS-C00 row (211); BATCH-5.md 6.4 W5-P04 (673-686); BATCH-2.md VSA-P0 (59, 149) and HS1-P01 (348); CANON.md E11 (429), E12 (430); r2b review MINOR in results/p10.json label review:p10:r2:p10-op7c-donchian-r2b",
+    "branch_name": "claude/p10-bar-primitives-r3b",
+    "owned_files": [
+     "src/trader_domain/scan_features.py",
+     "src/trader_domain/scan_vocab.py",
+     "tests/unit/scanner/oracles/scan_reference.py",
+     "tests/unit/scanner/test_scan_vocab.py",
+     "tests/unit/scanner/test_donchian_break.py"
+    ],
+    "new_files": [
+     "tests/unit/scanner/test_bar_primitives.py"
+    ],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/scanner"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/candles.py Candle (314-345) and Timeframe/CandleKind (100-170)",
+     "src/trader_domain/risk_stats.py wilder_atr and AtrEstimate (664-708) and its BarClock contract",
+     "src/trader_domain/scan_features.py module docstring, constants (1-140) and donchian_break (1590-1660)",
+     "src/trader_domain/scan_vocab.py enums (FeatureState 184, ValueLabel 196, DonchianToken 218) and the PLN-8 pinned enums",
+     "tests/architecture/rules/plans_static.py FLOAT_FILES, DIMENSIONLESS_FEATURES and _FLOAT_HELPERS (61-135) and PLN-3 (590-640)",
+     "tests/unit/scanner/oracles/scan_reference.py reference_donchian; tests/unit/scanner/test_donchian_break.py",
+     "C:/Users/NSDAA/CRYPTO/.cache/knowledge/BATCH-3.md 643-652; BATCH-5.md 511-519 and 673-686; CANON.md 429-430"
+    ]
+   },
+   {
+    "title": "P10 OP7-C knowledge part 2: the causal swing-pivot engine (B4-R01 = WYK-F01 = B8-R01) and the B4-R05 trend state, as a registered L0 leaf",
+    "goal": "Create src/trader_domain/swing_pivots.py: ONE causal swing primitive. BATCH-4.md:1396 says 'B4-R01 merges into BATCH-7 WYK-F01: one primitive, with confirm_price and the degree ladder as declared options'; BATCH-8.md:284 merges B8-R01 into it.\nMODE A, ZigZag-ATR (BATCH-4.md:946-955; BATCH-7.md:666-670):\n- In an up leg, track the running maximum H_j. The swing high is confirmed at the first later bar t with L_t <= H_j - k x ATR14_t. Lows mirror this.\n- ATR14_t is Wilder ATR(14) at bar t, which is causal at t's close; pin that reading in the docstring and in a test.\n- confirm_price is declared: bar high/low (default) or close (the Dow variant).\n- k: base 2.0; degree ladder minor 1.5, intermediate 3, major 6.\n- No confirmation before ATR warm-up.\n- Pin the initial-direction reading.\nMODE B, fractal N (default 3; WYK-F01 minor pivots; F04 uses p=2 as a parameter): bar i is a swing high if H_i > max(H over i-N..i-1) and H_i >= max(H over i+1..i+N), confirmed at i+N. Lows mirror this.\nPIVOT RECORD: type, price, pivot bar open time, confirm bar open time, mode/degree, ATR at confirmation, and prominence = distance to the adjacent opposite pivot / ATR. Use the previous confirmed opposite pivot so it is known at confirmation, and pin that reading. A pivot is readable only at or after its confirm bar and is never revised.\nCONTINUITY: a gap, a forming bar or a mixed symbol/timeframe/kind in the series invalidates the engine, which re-initialises after it. Pin this, consistent with donchian_break and W5-P01.\nB4-R05 TREND STATE (BATCH-4.md:982-987), from the last two confirmed swing highs H1, H2 and lows L1, L2 at one degree:\n- UP if H2 > H1 + tol and L2 > L1 + tol;\n- DOWN if H2 < H1 - tol and L2 < L1 - tol;\n- RANGE if both differences are within tol;\n- MIXED otherwise;\n- UNKNOWN with fewer than two highs and two lows;\n- tol = 0.25 x ATR at the latest confirmation.\nAlignment A = the sum of state signs over minor, intermediate and major, in -3..+3; pin what UNKNOWN does to A.\nEXCLUDED, with the reasons in the docstring:\n- Mode C percent reversal: 'p fixed or c x sigma' is unpinned;\n- the two-series confirmation: it needs the B4-R02 filter grid, which is E13 grammar;\n- the WYK-F01 per-swing measures S_i/SOT: next round;\n- any use as a gate: LAB.\nThe module defines its own enums. scan_vocab.py belongs to r3b this round.\nCONSTRAINTS: exact Decimal only (PLN-3 bans float outside scan_features); no clock, no I/O, no ParamSpec. Frozen defaults are Final constants with card ids, plus a version tag. The module docstring follows the L0 style, with 'Owner document:' and 'Pure L0' lines.\nREGISTRATION: add the exact leaves 'swing_pivots' and 'weis_waves' to L0_PLAN_FILES in tests/architecture/rules/plans_static.py (31-48). 'weis_waves' is a future leaf for slice r3d and is vacuous while absent, which is the file's documented design. Add 'src/trader_domain/swing_pivots.py' to the retained set of test_actual_present_l0_sources_are_part_of_the_declared_scan (tests/architecture/test_plans_static.py:485-499). Only additions: no allow-list, FLOAT_FILES or rule change.\nTESTS:\n- an independent reference in tests/unit/scanner/oracles/swing_reference.py: Fraction, simple look-back loops, no product import;\n- product == reference on generated series;\n- truncation invariance: the pivots with confirm <= t are identical when computed on bars[:t+1] and on the full series (WYK-F01 test);\n- a leakage canary;\n- hand goldens: a constructed up-down-up series with its exact confirm bars, equal highs, and the threshold exactly at k x ATR;\n- warm-up, a gap re-initialising the engine, the fractal edges;\n- the trend state at its tol edges, and alignment.\nDo not edit tests/unit/scanner/support.py.\nMUTATIONS: list each with the exact node ids that must fail; do NOT run them. Confirmation at the pivot bar; '<' vs '<=' at the k x ATR threshold; ATR excluding bar t; fractal '>' vs '>=' on the right side; tol dropped; MIXED read as RANGE; a pivot revised after confirmation.\nRULES: no test runs on Windows (lesson 82); every test is UNRUN-PENDING-LINUX. Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 08155e44b. Report its affected set (it will include tests/architecture). Explicit-path commits with the trailer 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'.",
+    "plan_reference": ".cache/p10-design/PLAN.md task OP7 REQ-10-25 ADOPT cards (1252-1254: B4-R01 = WYK-F01, B4-R05) and Tests (leakage canary, 1304); .cache/knowledge/BATCH-4.md B4-R01 (946-955), B4-R05 (982-987), merge notes (18, 1396-1409); BATCH-7.md WYK-F01 (666-686); BATCH-8.md B8-R01 (284); CANON.md SS-01 (59)",
+    "branch_name": "claude/p10-swing-pivots-r3c",
+    "owned_files": [
+     "tests/architecture/rules/plans_static.py",
+     "tests/architecture/test_plans_static.py"
+    ],
+    "new_files": [
+     "src/trader_domain/swing_pivots.py",
+     "tests/unit/scanner/test_swing_pivots.py",
+     "tests/unit/scanner/oracles/swing_reference.py"
+    ],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/scanner/test_swing_pivots.py"
+    ],
+    "contracts_to_read_first": [
+     "tests/architecture/rules/plans_static.py (L0_PLAN_FILES 31-48, FORBIDDEN_IMPORTS 136-150, PLN-1/2/3 checks 404-640)",
+     "tests/architecture/test_plans_static.py (267-276 future-leaf tests, 480-499 actual-tree and retained set)",
+     "src/trader_domain/candles.py Candle (314-345)",
+     "src/trader_domain/risk_stats.py wilder_atr (673-708): the same Wilder recurrence; pin equality if you write an incremental one",
+     "src/trader_domain/scan_features.py donchian_break contiguity checks (1590-1660)",
+     "C:/Users/NSDAA/CRYPTO/.cache/knowledge/BATCH-4.md 946-990 and 1396-1409; BATCH-7.md 666-686; BATCH-8.md 284"
+    ]
+   },
+   {
+    "title": "P10 OP7-C knowledge part 3: the Weis wave builder (W5-P01 / VWV-P02) with WYK-F03 wave volume, as the L0 leaf weis_waves",
+    "goal": "Create src/trader_domain/weis_waves.py: the canonical wave-volume builder (CANON E12 R3: 'W5-P01 (VWV-P02) is the wave-volume builder, ATR zigzag a variant'), exactly as BATCH-5.md 6.1 (596-634) specifies.\nINPUTS: closed contiguous 1m bars of one symbol (Candle: close, volume, quote_volume, taker_buy_volume, open time). The caller supplies as DATA:\n- ATR_d: Wilder ATR(14) on 1d klines through the last completed UTC day, per day;\n- tick;\n- cost_rt: 2 x taker fee + 2 x slippage bucket, from configuration, so a caller input.\nREVERSAL SIZE: R_w = max(k_R x ATR_d, m_tick x tick, m_cost x c_t x cost_rt), computed when wave w starts and frozen for that wave. Defaults: k_R 0.08, m_tick 3, m_cost 2. Coarse scale R_c = 2.5 x R_w.\nSTATE per scale: d, E, e, E0, e0, Vc, Vp, and the taker-buy analogues.\nUPDATE rules 1-3 exactly (608-612):\n- an equal close holds the extreme;\n- held volume joins whichever wave moves next.\nINITIALISATION: the direction is unknown until the first move of at least R from the first close, and that first wave is discarded.\nWAVE RECORD (614-622): dir, R_id (pin a reading: the scale and its R parameters), scale, len_px, len_pct, len_atr, len_R, dur_bars, dur_min, active_min, vol in base and quote, tb_share, net, vol_per_min, pace, speed, hl_ext. ER is omitted: it needs W5-P02 vol_norm, which is blocked by the relative-volume baseline reading.\nNO LOOK-AHEAD: a completed wave exists only from the close of its confirm bar. The provisional running wave is a separate record and is never compared.\nCONTINUITY (626-629): a missing bar, gap or forming bar makes the state INVALID and re-initialises it. A 'ready' flag stays false until two new waves confirm on each scale.\nWYK-F03 on CONFIRMED waves only (BATCH-7.md:705-716):\n- WV, WVbar = WV / Dur, WVr = WV / median WV of the last 10 waves (None with fewer);\n- advance harmony and divergence (a)/(b), and their decline mirrors;\n- absorption flag: WVr >= 1.5 and Len <= 0.5 x median Len of the last 10;\n- dominance flip: a sign change of sum WV(up) - sum WV(down) over the last 4 confirmed waves.\nThe unconfirmed-leg version is out.\nThe module defines its own enums. scan_vocab.py belongs to r3b this round.\nCONSTRAINTS: exact Decimal only (no float; PLN-3), no clock, no I/O, no ParamSpec. Frozen defaults are Final constants with card ids, plus a version tag. 'Pure L0' docstring style.\nINTEGRATION: slice r3c registers 'weis_waves' as an exact L0 leaf in tests/architecture/rules/plans_static.py. Do NOT edit tests/architecture. This branch must be integrated after or together with r3c; say so in the commit message.\nTESTS:\n- W5-P01 acceptance tests 2 and 3: the leakage canary; and the properties: directions alternate; len >= R_w at confirmation; total volume = the sum of completed wave volumes + held + provisional + the discarded first wave (pin the exact identity); equal closes hold the extreme.\n- Synthetic golden replays with hand-computed running totals. Acceptance test 1, the book's own three-tick listing (pp.141-143), stays open: the book's data is third-party and is not copied into the repo. Say so in the docstring.\n- R frozen per wave even when ATR_d changes mid-wave; the cost floor binding; the coarse scale; gap re-init and two-wave readiness; the WYK-F03 flags at their edges.\n- An independent reference in tests/unit/scanner/oracles/wave_reference.py (Fraction, no product import); product == reference on generated series.\n- Do not edit tests/unit/scanner/support.py.\nMUTATIONS: list each with the exact node ids that must fail; do NOT run them. An equal close treated as a new extreme or not holding; held volume dropped or given to the old wave; R recomputed mid-wave; the first wave kept; a completed wave visible before its confirm bar; WVr including the current wave; absorption '>' vs '>='.\nRULES: no test runs on Windows (lesson 82); every test is UNRUN-PENDING-LINUX. Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 08155e44b. Report its affected set. Explicit-path commits with the trailer 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'.",
+    "plan_reference": ".cache/p10-design/PLAN.md task OP7 REQ-10-25 ADOPT cards (1252-1254: W5-P01..P03, WYK-F03) and Tests (1304); .cache/knowledge/BATCH-5.md 6.0 notation and event time (511-533), 6.1 W5-P01 (596-634), 6.2 W5-P02 (636-653, for what is excluded); BATCH-7.md WYK-F03 (705-716); CANON.md VWV-P02 (116) and E12 R3 (430)",
+    "branch_name": "claude/p10-weis-waves-r3d",
+    "owned_files": [],
+    "new_files": [
+     "src/trader_domain/weis_waves.py",
+     "tests/unit/scanner/test_weis_waves.py",
+     "tests/unit/scanner/oracles/wave_reference.py"
+    ],
+    "host_test_paths": [
+     "tests/architecture",
+     "tests/unit/scanner/test_weis_waves.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/candles.py Candle (314-345), Timeframe and CandleKind",
+     "tests/architecture/rules/plans_static.py (L0_PLAN_FILES 31-48, PLN-1/2/3 404-640): the rules weis_waves.py must satisfy once r3c registers it",
+     "src/trader_domain/scan_features.py donchian_break contiguity checks (1590-1660) as the house style for gap/forming/mixed refusal",
+     "C:/Users/NSDAA/CRYPTO/.cache/knowledge/BATCH-5.md 511-533, 596-653; BATCH-7.md 705-716; CANON.md 116 and 430"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

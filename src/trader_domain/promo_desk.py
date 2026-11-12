@@ -33,15 +33,17 @@ The steps, in the order of the LEARNING_RESEARCH 8.2 flowchart:
    allocation policy read from the effective values; ``raises_share(before, after)`` says whether
    the move raises c (LR-47).
 6. Verdict. ``promotion_verdict`` grades evidence, vetoes, paired primary and e-BH. REJECT gives
-   REJECT with count 0. A failed absolute row or a failed vs-champion row (a veto, the paired
-   primary or e-BH) gives HOLD ``CRITERIA_FAILED`` with count 0, whatever count the gate
-   returned: 8.2 asks that ALL criteria pass in consecutive evaluations. Otherwise the count is
-   the gate's, and a pending persistence gives HOLD ``PERSISTENCE_PENDING``.
+   REJECT with count 0. A failed absolute row, or a kernel HOLD other than ``LOSS_EVENT_ACTIVE``
+   (the kernel's ``CRITERIA_FAILED``: a veto, the paired primary or e-BH failed), gives HOLD
+   ``CRITERIA_FAILED`` with count 0, whatever count the gate returned: 8.2 asks that ALL
+   criteria pass in consecutive evaluations. Otherwise the count is the gate's, and a pending
+   persistence gives HOLD ``PERSISTENCE_PENDING``.
 7. Loss hold (LR-47). ``share_in_force(before, after, ...)`` must hold the move exactly when the
    verdict says ``LOSS_EVENT_ACTIVE`` (else ``INPUT``). A held move is HOLD
    ``LOSS_EVENT_ACTIVE``: stage, count and c kept.
-8. Move. ``upward_move(stage, target, move_facts)``; any refusal gives HOLD ``MOVE_REFUSED``
-   listing them, count kept.
+8. Move. Only a kernel PROMOTE or AWAIT_APPROVAL is moved; any other verdict here is refused
+   ``INPUT`` naming ``verdict`` (R13). ``upward_move(stage, target, move_facts)``; any refusal
+   gives HOLD ``MOVE_REFUSED`` listing them, count kept.
 9. Approval. AWAIT_APPROVAL without ``user_approved`` gives HOLD ``APPROVAL_PENDING``; otherwise
    PROMOTE (reason ``USER_APPROVED`` after the tap, ``CRITERIA_PASSED`` without the switch).
 10. When no move is made, the placement and c come from ``share_in_force(before, the version at
@@ -73,7 +75,8 @@ Readings, for the integrated review:
   millisecond after a demotion that is not on a millisecond boundary; a true division would hand
   ``promo_gate`` a float, which it refuses.
 * R5 A vs-champion failure resets the count to 0 even though ``evaluate_gate`` advanced it on
-  the absolute rows alone (8.2: all criteria pass in consecutive evaluations).
+  the absolute rows alone (8.2: all criteria pass in consecutive evaluations). The failure is
+  the verdict kernel's own HOLD (R13).
 * R6 On a loss hold the count kept is the gate's count of this evaluation (LR-47: "the
   persistence count of the other criteria is not reset"), and ``alloc_policy_in_force`` is
   ``before.policy``: after a held raise the version keeps the allocation policy in force before
@@ -98,6 +101,16 @@ Readings, for the integrated review:
   (``STAGE_MISMATCH``) before any read, and the move it asks ``upward_move`` for starts at the
   request's own stage, so the ladder kernel refuses a skip on its own as well (``STAGE_SKIP``):
   the target of a covered gate is always the next rung of its held stage.
+* R13 Fail closed on the verdict kernel's own verdict (review of r5d). The decision reads
+  ``promotion_verdict``'s verdict and code, never a copy of its criterion set: every kernel HOLD
+  other than ``LOSS_EVENT_ACTIVE`` is HOLD ``CRITERIA_FAILED`` with count 0, so a criterion
+  ``promo_gate`` adds later holds the version too, and the move of steps 8 and 9 is made only on
+  a kernel PROMOTE or AWAIT_APPROVAL; any other verdict there is refused ``INPUT`` (field
+  ``verdict``). The two refusals overlap: the second is reached only when the first is gone, so
+  the tests measure each single mutant and the combined one (lesson 46). The record's row groups
+  partition ``promo_gate.Criterion``: the vs-champion group is every criterion that is neither an
+  evidence row nor ``loss_event_inactive``, so no row the kernel graded is dropped from the
+  record, and the tests pin each group to its reviewed members.
 
 Owner documents: the learning plan ``.cache/learning-design/PLAN.md`` 5.9 and task LE13;
     ``docs/LEARNING_RESEARCH.md`` 8.2 (flowchart, LR-25, LR-26), 8.3 (LR-47), 8.5
@@ -208,17 +221,10 @@ _EVIDENCE: Final = frozenset(
         Criterion.EVIDENCE_AFTER_DEMOTION,
     }
 )
-_VS_CHAMPION: Final = frozenset(
-    {
-        Criterion.DRAWDOWN,
-        Criterion.CVAR,
-        Criterion.COST_DRAG,
-        Criterion.STABILITY,
-        Criterion.REGIME_ROBUSTNESS,
-        Criterion.PAIRED_PRIMARY,
-        Criterion.E_BH,
-    }
-)
+_VS_CHAMPION: Final = frozenset(Criterion) - _EVIDENCE - {Criterion.LOSS_EVENT_INACTIVE}
+"""The vs-champion rows (vetoes, paired primary, e-BH): every criterion of the verdict kernel that
+is neither an evidence row nor ``loss_event_inactive``, so a graded row is never dropped from the
+record (R13). It orders the record only; no decision reads it."""
 
 
 class EvaluationTrigger(StrEnum):
@@ -239,7 +245,8 @@ class DeskRefusal(StrEnum):
 
 
 class DeskError(ValueError):
-    """A fixed refusal of the desk: its code and the request field. No input value is included."""
+    """A fixed refusal of the desk: its code and the request field (``verdict`` for a kernel
+    verdict the desk cannot move on, R13). No input value is included."""
 
     __slots__ = ("code", "field")
 
@@ -516,7 +523,8 @@ def _stay(
 
 
 def _move(evaluation: _Evaluation, verdict: PromotionVerdict, count: int) -> _Decision:
-    """Steps 7 to 9: the loss hold, the ladder and the approval tap."""
+    """Steps 7 to 9: the loss hold, the ladder and the approval tap. Only a kernel PROMOTE or
+    AWAIT_APPROVAL is moved (R13)."""
     request = evaluation.request
     share = share_in_force(
         evaluation.before, evaluation.after, applied=request.applied_share, flags=request.loss_flags
@@ -526,10 +534,12 @@ def _move(evaluation: _Evaluation, verdict: PromotionVerdict, count: int) -> _De
     if verdict.code is VerdictCode.LOSS_EVENT_ACTIVE:
         policy = _in_force_policy(evaluation, share)
         return _Decision(DeskVerdict.HOLD, DeskReason.LOSS_EVENT_ACTIVE, count, share, policy)
+    awaiting = verdict.verdict is Verdict.AWAIT_APPROVAL
+    if not awaiting and verdict.verdict is not Verdict.PROMOTE:
+        _refuse(DeskRefusal.INPUT, "verdict")
     move = upward_move(evaluation.source, evaluation.target, request.move_facts)
     if move.refusals:
         return _stay(evaluation, DeskVerdict.HOLD, DeskReason.MOVE_REFUSED, count, move.refusals)
-    awaiting = verdict.verdict is Verdict.AWAIT_APPROVAL
     if awaiting and not request.user_approved:
         return _stay(evaluation, DeskVerdict.HOLD, DeskReason.APPROVAL_PENDING, count)
     reason = DeskReason.USER_APPROVED if awaiting else DeskReason.CRITERIA_PASSED
@@ -540,14 +550,14 @@ def _move(evaluation: _Evaluation, verdict: PromotionVerdict, count: int) -> _De
 def _decide(
     evaluation: _Evaluation, graded: GateEvaluation, verdict: PromotionVerdict
 ) -> _Decision:
-    """Step 6: REJECT, the all-criteria reset and the persistence count."""
+    """Step 6: REJECT, the all-criteria reset and the persistence count (R5, R13)."""
     if verdict.verdict is Verdict.REJECT:
         reason = DeskReason(verdict.code.value)
         return _stay(evaluation, DeskVerdict.REJECT, reason, 0)
-    vs_failed = any(
-        row.outcome is RowOutcome.FAILED for row in verdict.rows if row.criterion in _VS_CHAMPION
+    criteria_held = (
+        verdict.verdict is Verdict.HOLD and verdict.code is not VerdictCode.LOSS_EVENT_ACTIVE
     )
-    if graded.code is GateCode.CRITERIA_FAILED or vs_failed:
+    if graded.code is GateCode.CRITERIA_FAILED or criteria_held:
         return _stay(evaluation, DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED, 0)
     count = graded.persistence_count
     if graded.code is GateCode.PERSISTENCE_PENDING:

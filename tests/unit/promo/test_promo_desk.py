@@ -5,8 +5,11 @@ drawdown_noworse, CC3 held on cvar_noworse with its Fraction-checked tail, a mis
 kernel and of the evaluation interval refused with SYS.POLICY_INCOMPLETE on every evaluation, the
 approval switch, a stage skip that is impossible), the LE13 mutation catalogue as executed source
 mutants of the desk (LM24, promotion on hypothetical rows, the loss hold removed) plus one mutant
-per desk guard, LR-T01 at L0 (the demotion pin holds a version under P1 until the horizon and the
-same snapshot passes under P2 one second after it, with the floor and the post-demotion rows),
+per desk guard, each overlapping single mutant measured beside the combined one (lesson 46), the
+record's row groups pinned as a partition of promo_gate's Criterion with every row the verdict
+kernel graded found in the record (R13), LR-T01 at L0 (the demotion pin holds a version under P1
+until the horizon and the same snapshot passes under P2 one second after it, with the floor and
+the post-demotion rows),
 LR-T04 at L0 (each RK-28 flag alone holds a raise with stage, c and count kept; the move is made
 at the first evaluation after release), the millisecond time bridge at its boundary, the
 persistence count rule and the e-value consistency check, the request refusals and a static scan
@@ -28,7 +31,7 @@ from typing import Any, Final
 import pytest
 
 from tests.architecture.rules.scope import LATER_PHASE_CLASSES
-from trader_domain import promo_criteria, promo_desk
+from trader_domain import promo_criteria, promo_desk, promo_gate
 from trader_domain.promo_alloc import LossEventFlags, alloc_policy_from_values
 from trader_domain.promo_criteria import Gate, GateCode, GateEvidence, GateTiming
 from trader_domain.promo_desk import (
@@ -45,11 +48,15 @@ from trader_domain.promo_desk import (
     evaluate_promotion,
 )
 from trader_domain.promo_gate import (
+    Criterion,
     EvidenceFlag,
     EvidenceRow,
     GateRefusal,
     NicheMetrics,
     PromoGateError,
+    PromoPolicy,
+    PromotionCase,
+    PromotionVerdict,
     RowOutcome,
     cvar_r,
 )
@@ -1015,14 +1022,29 @@ def test_the_millisecond_bridge_admits_exactly_the_rows_recorded_after_the_demot
 # --- executed source mutants (LE13 mutation catalogue and the desk's own guards) ----------------
 
 MODULE: Final = Path(promo_desk.__file__)
+DECISION_HOLD_DROPPED: Final = (
+    "graded.code is GateCode.CRITERIA_FAILED or criteria_held",
+    "graded.code is GateCode.CRITERIA_FAILED",
+)
+"""Step 6 no longer holds on the verdict kernel's HOLD (a veto, paired primary or e-BH failed)."""
+MOVE_GUARD_DROPPED: Final = (
+    "if not awaiting and verdict.verdict is not Verdict.PROMOTE:",
+    "if False:",
+)
+"""Step 8 no longer refuses a kernel verdict that is neither PROMOTE nor AWAIT_APPROVAL."""
+REJECT_BRANCH_DROPPED: Final = ("if verdict.verdict is Verdict.REJECT:", "if False:")
 MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
-    "lm24_vs_champion_dropped": (
+    "lm24_vs_champion_dropped": (DECISION_HOLD_DROPPED, MOVE_GUARD_DROPPED),
+    "lm24_decision_only": (DECISION_HOLD_DROPPED,),
+    "move_guard_only": (MOVE_GUARD_DROPPED,),
+    "reject_ignored": (REJECT_BRANCH_DROPPED, MOVE_GUARD_DROPPED),
+    "reject_branch_only": (REJECT_BRANCH_DROPPED,),
+    "vs_champion_short": (
         (
-            "graded.code is GateCode.CRITERIA_FAILED or vs_failed",
-            "graded.code is GateCode.CRITERIA_FAILED",
+            "frozenset(Criterion) - _EVIDENCE - {Criterion.LOSS_EVENT_INACTIVE}",
+            "frozenset(Criterion) - _EVIDENCE - {Criterion.LOSS_EVENT_INACTIVE, Criterion.E_BH}",
         ),
     ),
-    "reject_ignored": (("if verdict.verdict is Verdict.REJECT:", "if False:"),),
     "loss_hold_removed": (
         ("raises_allocation=raises", "raises_allocation=False"),
         ("if share.held is not (verdict.code is VerdictCode.LOSS_EVENT_ACTIVE):", "if False:"),
@@ -1092,6 +1114,77 @@ def _outcome(module: types.ModuleType, base: Mapping[str, Any], **changed: Any) 
     return record.verdict.value, record.reason.value
 
 
+def _refused(module: types.ModuleType, base: Mapping[str, Any], **changed: Any) -> tuple[str, str]:
+    """The code and field of ``module``'s own DeskError for this request."""
+    request = _request_in(module, base, **changed)
+    with pytest.raises(module.DeskError) as error:
+        module.evaluate_promotion(request)
+    return error.value.code.value, error.value.field
+
+
+def _spy_verdicts(
+    module: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> list[PromotionVerdict]:
+    """Record every verdict the real kernel returns to ``module``'s evaluation, unchanged."""
+    seen: list[PromotionVerdict] = []
+    kernel = promo_gate.promotion_verdict
+
+    def spy(policy: PromoPolicy, case: PromotionCase) -> PromotionVerdict:
+        verdict = kernel(policy, case)
+        seen.append(verdict)
+        return verdict
+
+    monkeypatch.setattr(module, "promotion_verdict", spy)
+    return seen
+
+
+CRITERION_NAMES: Final = frozenset(criterion.value for criterion in Criterion)
+
+
+def _recorded_kernel_rows(record: Any) -> tuple[tuple[object, ...], ...]:
+    """The record rows that come from the verdict kernel (no gate criterion shares a name)."""
+    return tuple(
+        (row.name, row.required, row.floor_applied, row.observed, row.bound, row.outcome)
+        for row in record.rows
+        if row.name in CRITERION_NAMES
+    )
+
+
+def _graded_kernel_rows(verdict: PromotionVerdict) -> tuple[tuple[object, ...], ...]:
+    return tuple(
+        (row.criterion.value, True, False, row.observed, row.bound, row.outcome)
+        for row in verdict.rows
+    )
+
+
+def _unrecorded(record: Any, verdict: PromotionVerdict) -> tuple[str, ...]:
+    """The rows the verdict kernel graded that are missing from the record."""
+    recorded = set(_recorded_kernel_rows(record))
+    return tuple(
+        row.criterion.value
+        for row in verdict.rows
+        if (row.criterion.value, True, False, row.observed, row.bound, row.outcome) not in recorded
+    )
+
+
+def _groups(module: types.ModuleType) -> tuple[frozenset[Criterion], ...]:
+    return (
+        module._EVIDENCE,
+        module._VS_CHAMPION,
+        frozenset({Criterion.LOSS_EVENT_INACTIVE}),
+    )
+
+
+def _partition_gaps(module: types.ModuleType) -> tuple[str, ...]:
+    """The criteria that are not in exactly one of ``module``'s three row groups."""
+    groups = _groups(module)
+    return tuple(
+        criterion.value
+        for criterion in Criterion
+        if sum(criterion in group for group in groups) != 1
+    )
+
+
 @pytest.mark.parametrize("name", sorted(MUTANTS))
 def test_each_mutant_snippet_occurs_once_and_the_mutant_compiles(name: str) -> None:
     source = MODULE.read_text(encoding="utf-8")
@@ -1104,29 +1197,135 @@ def test_each_mutant_snippet_occurs_once_and_the_mutant_compiles(name: str) -> N
     compile(mutated, str(MODULE), "exec")
 
 
-def test_lm24_the_vs_champion_rows_dropped_from_the_pass_decision_promote_the_golden(
+E_BH_ONLY: Final[Mapping[str, Any]] = {"e_values": {ME: D(15)}}
+"""On shadow_to_controlled_live only e-BH fails: 15 * 0.05 * 1 < 1, every other row passes."""
+
+
+def test_lm24_the_vs_champion_failure_dropped_from_the_pass_decision_promotes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Lesson 46: the kernel's HOLD is refused twice, by the decision of step 6 and by the move
+    guard of step 8, so each single mutant and the combined one are measured. The decision
+    dropped alone leaves the guard's INPUT refusal; the guard dropped alone is equivalent (the
+    decision already holds, the guard sees only a verdict that is not HOLD); LM24 at full
+    strength, both dropped, promotes the M§37 golden and an e-BH-only failure."""
     golden = _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))
     original = _original(monkeypatch)
+    decision_only = _mutant("lm24_decision_only", monkeypatch)
+    guard_only = _mutant("move_guard_only", monkeypatch)
     mutant = _mutant("lm24_vs_champion_dropped", monkeypatch)
 
     assert _outcome(original, PAPER_FIELDS, challenger=golden) == ("HOLD", "CRITERIA_FAILED")
+    assert _outcome(original, SHADOW_FIELDS, **E_BH_ONLY) == ("HOLD", "CRITERIA_FAILED")
+    assert _refused(decision_only, PAPER_FIELDS, challenger=golden) == ("INPUT", "verdict")
+    assert _refused(decision_only, SHADOW_FIELDS, **E_BH_ONLY) == ("INPUT", "verdict")
+    assert _outcome(guard_only, PAPER_FIELDS, challenger=golden) == ("HOLD", "CRITERIA_FAILED")
+    assert _outcome(guard_only, SHADOW_FIELDS, **E_BH_ONLY) == ("HOLD", "CRITERIA_FAILED")
     assert _outcome(mutant, PAPER_FIELDS, challenger=golden) == ("PROMOTE", "CRITERIA_PASSED")
+    assert _outcome(mutant, SHADOW_FIELDS, **E_BH_ONLY) == ("PROMOTE", "CRITERIA_PASSED")
 
 
 def test_the_reject_branch_ignored_promotes_on_hypothetical_rows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Lesson 46, as LM24: the REJECT branch dropped alone leaves the move guard's INPUT refusal,
+    the guard dropped alone is equivalent, and both dropped promote on hypothetical rows."""
     rows = (EvidenceRow(1_000, frozenset({EvidenceFlag.HYPOTHETICAL})),)
     original = _original(monkeypatch)
+    branch_only = _mutant("reject_branch_only", monkeypatch)
+    guard_only = _mutant("move_guard_only", monkeypatch)
     mutant = _mutant("reject_ignored", monkeypatch)
+    rejected = ("REJECT", "EVIDENCE_INADMISSIBLE")
 
-    assert _outcome(original, PAPER_FIELDS, evidence_rows=rows) == (
-        "REJECT",
-        "EVIDENCE_INADMISSIBLE",
-    )
+    assert _outcome(original, PAPER_FIELDS, evidence_rows=rows) == rejected
+    assert _refused(branch_only, PAPER_FIELDS, evidence_rows=rows) == ("INPUT", "verdict")
+    assert _outcome(guard_only, PAPER_FIELDS, evidence_rows=rows) == rejected
     assert _outcome(mutant, PAPER_FIELDS, evidence_rows=rows) == ("PROMOTE", "CRITERIA_PASSED")
+
+
+def test_the_row_groups_partition_the_verdict_kernel_s_criteria(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """R13: evidence, vs-champion and loss_event_inactive partition promo_gate.Criterion, each
+    pinned to its reviewed members (PAPER_ROWS, spelled independently); a criterion promo_gate
+    adds turns this RED for review. Mutant control: a vs-champion group short of e-BH."""
+    short = _mutant("vs_champion_short", monkeypatch)
+    groups = _groups(promo_desk)
+
+    assert _partition_gaps(promo_desk) == ()
+    assert sum(len(group) for group in groups) == len(Criterion)
+    assert [{criterion.value for criterion in group} for group in groups] == [
+        set(PAPER_ROWS[:3]),
+        set(PAPER_ROWS[11:18]),
+        {PAPER_ROWS[18]},
+    ]
+    assert {*PAPER_ROWS[:3], *PAPER_ROWS[11:]} == CRITERION_NAMES
+    assert _partition_gaps(short) == ("e_bh_selected",)
+
+
+RECORD_CASES: Final = (
+    pytest.param(PAPER_FIELDS, {}, id="promote"),
+    pytest.param(
+        PAPER_FIELDS,
+        {"challenger": _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))},
+        id="golden",
+    ),
+    pytest.param(SHADOW_FIELDS, E_BH_ONLY, id="e_bh_only"),
+    pytest.param(SHADOW_FIELDS, {"loss_flags": _event("daily_latch")}, id="loss_hold"),
+    pytest.param(
+        PAPER_FIELDS,
+        {"current_values": _with({"promo.require_user_approval": True})},
+        id="approval_pending",
+    ),
+    pytest.param(
+        PAPER_FIELDS,
+        {"evidence_rows": (EvidenceRow(1_000, frozenset({EvidenceFlag.HYPOTHETICAL})),)},
+        id="reject",
+    ),
+)
+
+
+@pytest.mark.parametrize(("base", "changed"), RECORD_CASES)
+def test_every_row_the_verdict_kernel_graded_is_in_the_record(
+    base: Mapping[str, Any], changed: Mapping[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """R13: the record holds each row of the verdict the desk actually consumed, in its order."""
+    seen = _spy_verdicts(promo_desk, monkeypatch)
+    request = PromotionRequest(**{**base, **changed})
+
+    record = evaluate_promotion(request)
+
+    (verdict,) = seen
+    assert verdict.rows
+    assert _unrecorded(record, verdict) == ()
+    assert _recorded_kernel_rows(record) == _graded_kernel_rows(verdict)
+
+
+def test_a_row_group_short_of_a_kernel_criterion_drops_its_row_but_never_its_hold(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """R13, the review's failure path: a criterion the desk's row groups do not list fails (a
+    vs-champion group without e_bh_selected stands for a criterion promo_gate adds later). The
+    kernel's own HOLD still decides, so the version is held with count 0; the record check of
+    the test above finds the dropped row."""
+    original = _original(monkeypatch)
+    short = _mutant("vs_champion_short", monkeypatch)
+    seen_original = _spy_verdicts(original, monkeypatch)
+    seen_short = _spy_verdicts(short, monkeypatch)
+
+    kept = original.evaluate_promotion(_request_in(original, SHADOW_FIELDS, **E_BH_ONLY))
+    dropped = short.evaluate_promotion(_request_in(short, SHADOW_FIELDS, **E_BH_ONLY))
+
+    (verdict,) = seen_original
+    (short_verdict,) = seen_short
+    assert verdict.failed == short_verdict.failed == (Criterion.E_BH,)
+    for record in (kept, dropped):
+        assert (record.verdict.value, record.reason.value) == ("HOLD", "CRITERIA_FAILED")
+        assert (record.persistence_count, record.stage_after) == (0, Stage.SHADOW)
+    assert _failed(kept) == ("e_bh_selected",)
+    assert _unrecorded(kept, verdict) == ()
+    assert _failed(dropped) == ()
+    assert _unrecorded(dropped, short_verdict) == ("e_bh_selected",)
 
 
 def test_the_loss_hold_removed_promotes_into_a_live_tier_during_a_loss_event(

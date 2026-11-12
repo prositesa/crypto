@@ -1,17 +1,43 @@
-"""BT11 (part): ReplayClock and the streaming k-way merge, checked against ordered_events."""
+"""BT11 (part), L0: ReplayClock and the streaming k-way merge, checked against ordered_events.
 
-from collections.abc import Iterable, Iterator
+Every control runs the merge on concrete events and compares the actual outcome (handed-out
+events, clock readings, refusal type and text, pull counts) with ordered_events or with
+literals. Each control runs on the real module and on an unmutated in-memory copy (GREEN), then
+on mutants of replay_merge's own source text (compiled in memory, never written to disk), and
+must turn RED for every mutant registered against it. The connected-path control feeds the
+merge with BarClosed events that the real ChunkStream.bar_closed builds lazily, one row at a
+time, over BT2 chunk bytes written by bar_chunk, next to FuturesStat and FundingSettled streams.
+"""
+
+import ast
+import sys
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
+from functools import cache
+from itertools import pairwise
+from pathlib import Path
+from types import CodeType, ModuleType
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from tests.unit.lab import FAMILY, KEY
+from tests.unit.lab import FAMILY, KEY, make_candle
+from trader_domain import replay_merge
+from trader_domain.bar_chunk import DAY_MS, BarChunk, ChunkSpec
+from trader_domain.candles import CandleKind, CandleSource, Timeframe
+from trader_domain.chunk_stream import ChunkStream
+from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock, utc_datetime_from_ns
 from trader_domain.contract_family import ContractVenue
 from trader_domain.lab_rng import SplitMix64Stream
+from trader_domain.manage_vocab import FundingModel
 from trader_domain.replay_events import (
     AggTradePrint,
+    AvailabilityPolicy,
+    BarClosed,
+    CandleData,
+    FundingSettled,
     FuturesStat,
     FuturesStatKind,
     ReplayEvent,
@@ -39,6 +65,52 @@ KEYS = (KEY, FOREIGN_KEY)
 TRADE_LAG_NS = 3
 STAT_LAG_NS = 50
 SEEDS = tuple(range(40))
+MAX_STEPS = 1_000
+SOURCE = Path(replay_merge.__file__).read_text(encoding="utf-8")
+CAUGHT = (ValueError, TypeError, AttributeError)
+
+type Label = tuple[str, str]
+type Reading = tuple[ReplayEvent, int, int]
+type RefusalCase = tuple[str, tuple[tuple[Any, ...], ...], int, tuple[ReplayEvent, ...], Label]
+
+END: Label = ("END", "")
+ACCEPTED: Label = ("ACCEPTED", "")
+ORDER: Label = (
+    "ReplayStreamOrderError",
+    "a replay stream must already be ordered by event_order_key",
+)
+NOT_EVENT: Label = ("ReplayStreamOrderError", "a replay stream yields ReplayEvent values only")
+DUPLICATE: Label = (
+    "ReplayDuplicateError",
+    "duplicate replay ordering identity; merge needs a unique source sequence",
+)
+DUPLICATE_INSIDE: Label = (
+    "ReplayDuplicateError",
+    "duplicate replay ordering identity inside one stream",
+)
+BACKWARDS: Label = ("ReplayClockError", "the replay clock never moves backwards")
+BAD_TIME: Label = ("ReplayClockError", "replay time is a nonnegative integer of nanoseconds")
+NOT_REPLAY_CLOCK: Label = ("ReplayClockError", "a replay merge is driven by a ReplayClock only")
+
+# Connected path: 19 one-minute bars over midnight with minute 1438 missing, so the chunk has
+# two day blocks and one gap. Statistics become available at the very instant of some bars (a
+# kind-rank tie) and half a minute after others; one funding settles at midnight, one ties a bar.
+SEE_NS = 250_000_000
+MINUTE_MS = 60_000
+HALF_MINUTE_NS = 30 * NS_PER_S
+FUNDING_INTERVAL_NS = 8 * 3_600 * NS_PER_S
+BAR_MINUTES = (*range(1430, 1438), *range(1439, 1450))
+TIED_ROWS = (1, 8, 12)
+LATER_ROWS = (4, 15)
+FUNDING_TIED_ROW = 14
+CUT_ROW = 9
+START_NS = BAR_MINUTES[0] * MINUTE_MS * NS_PER_MS
+BAR_REF = "chunk:fixture"
+STREAM_OF_KIND = {"FUTURES_STAT": 0, "FUNDING_SETTLED": 1, "BAR_CLOSED": 2}
+TRIPWIRE = 64
+
+
+# --------------------------------------------------------------------------- fixtures
 
 
 def _event(
@@ -124,6 +196,589 @@ class _Spy:
         return event
 
 
+def _order_fixture() -> tuple[tuple[ReplayEvent, ...], ...]:
+    """Ties at one instant across kinds, sequences and venues, in three ordered streams."""
+    trade = _event(100, 0)
+    stat = _event(100, 0, variant=1)
+    later_trade = _event(100, 1)
+    listing = _event(101, 0, variant=2)
+    foreign = _event(100, 0, key=FOREIGN_KEY)
+    return ((stat, listing), (trade, later_trade), (foreign,))
+
+
+@cache
+def _refusal_cases() -> tuple[RefusalCase, ...]:
+    """Name, streams, clock start, events handed out before the refusal, and the refusal."""
+    low, middle, high = _event(10, 0), _event(10, 1), _event(11, 0)
+    late = _event(10, 5)
+    twin = low.model_copy(update={"source_ref": "another source"})
+    early, early_other = _event(9, 0), _event(9, 1)
+    stat, trade = _event(110, 0, variant=1), _event(110, 0)
+    before, after = _event(10, 0), _event(12, 0)
+    return (
+        ("lower seq first", ((middle, low, high), (late,)), 0, (middle,), ORDER),
+        ("lower seq last", ((low, high, middle), (late,)), 0, (low, late, high), ORDER),
+        ("earlier instant after a later one", ((high, low), (late,)), 0, (late, high), ORDER),
+        ("lower kind rank at one instant", ((stat, trade),), 0, (stat,), ORDER),
+        ("not a replay event", (("not an event",),), 0, (), NOT_EVENT),
+        ("twin in another stream", ((low, middle), (twin,)), 0, (), DUPLICATE),
+        (
+            "twin found later",
+            ((early, low), (early_other,), (twin,)),
+            0,
+            (early, early_other),
+            DUPLICATE,
+        ),
+        ("twin in the same stream", ((low, twin),), 0, (low,), DUPLICATE_INSIDE),
+        ("event before the clock", ((before, after),), 11, (), BACKWARDS),
+    )
+
+
+def _strictly_ordered(stream: Iterable[ReplayEvent]) -> bool:
+    keys = [event_order_key(event) for event in stream]
+    return all(first < second for first, second in pairwise(keys))
+
+
+def _look_ahead_fixture() -> tuple[tuple[ReplayEvent, ...], ...]:
+    """Four ordered streams of six events each; their available_ns values interleave."""
+    return tuple(
+        tuple(
+            _event(100 + 4 * step + way, 4 * step + way, variant=way % 3, key=KEYS[way % 2])
+            for step in range(6)
+        )
+        for way in range(4)
+    )
+
+
+def _endless_trades() -> Iterator[ReplayEvent]:
+    """No end for a reader that pulls only one look-ahead element; reading ahead trips it."""
+    for seq in range(TRIPWIRE):
+        yield _event(100 + seq, seq)
+    raise AssertionError("a never-ending stream was read far beyond one look-ahead element")
+
+
+def _candle(minute: int, shift: int) -> CandleData:
+    base = Decimal(100 + shift) + Decimal("0.25")
+    return CandleData.from_candle(
+        replace(
+            make_candle(),
+            open_time_ms=minute * MINUTE_MS,
+            close_time_ms=(minute + 1) * MINUTE_MS - 1,
+            open=base,
+            high=base + 2,
+            low=base - 1,
+            close=base + 1,
+            trades=3 + shift,
+        )
+    )
+
+
+@cache
+def _chunk() -> tuple[bytes, str]:
+    """BT2 canonical bytes and their digest, written through bar_chunk."""
+    spec = ChunkSpec(
+        key=KEY,
+        family=FAMILY,
+        epoch_id="epoch-1",
+        timeframe=Timeframe.M1,
+        kind=CandleKind.TRADE,
+        source=CandleSource.REST,
+        price_scale=Decimal("0.01"),
+        quantity_scale=Decimal("0.001"),
+        quote_scale=Decimal("0.0001"),
+    )
+    bars = tuple(_candle(minute, row) for row, minute in enumerate(BAR_MINUTES))
+    chunk = BarChunk(spec=spec, bars=bars)
+    return chunk.canonical_bytes(), chunk.digest()
+
+
+def _reader() -> ChunkStream:
+    raw, digest = _chunk()
+    return ChunkStream(raw, expected_sha256=digest)
+
+
+def _policy() -> AvailabilityPolicy:
+    return AvailabilityPolicy(see_ns=SEE_NS)
+
+
+def _lazy_bars(reader: ChunkStream, rows: range) -> Iterator[ReplayEvent]:
+    """BarClosed events of the real reader, each built only when the merge pulls it."""
+    policy = _policy()
+    for row in rows:
+        yield reader.bar_closed(row, policy=policy, source_ref=BAR_REF, seq=row)
+
+
+def _stat(timestamp_ns: int, seq: int) -> FuturesStat:
+    return FuturesStat(
+        exchange_ns=timestamp_ns,
+        available_ns=_policy().statistics(timestamp_ns),
+        key=KEY,
+        family=FAMILY,
+        epoch_id="epoch-1",
+        source_ref="stat:fixture",
+        seq=seq,
+        statistic=FuturesStatKind.OI,
+        open_interest_qty=Decimal(seq + 1),
+    )
+
+
+def _funding(settled_ns: int, seq: int) -> FundingSettled:
+    return FundingSettled(
+        exchange_ns=settled_ns,
+        available_ns=_policy().funding(settled_ns),
+        key=KEY,
+        family=FAMILY,
+        epoch_id="epoch-1",
+        source_ref="funding:fixture",
+        seq=seq,
+        rate=Decimal("0.0001"),
+        interval_ns=FUNDING_INTERVAL_NS,
+        funding_model=FundingModel.DISCRETE,
+    )
+
+
+@cache
+def _connected_fixture() -> tuple[
+    tuple[BarClosed, ...], tuple[FuturesStat, ...], tuple[FundingSettled, ...]
+]:
+    """The oracle side: every bar built eagerly, plus the statistic and funding streams."""
+    reader = _reader()
+    policy = _policy()
+    bars = tuple(
+        reader.bar_closed(row, policy=policy, source_ref=BAR_REF, seq=row)
+        for row in range(reader.row_count)
+    )
+    lag = policy.statistics_lag_ns
+    tied = [bars[row].available_ns - lag for row in TIED_ROWS]
+    later = [bars[row].available_ns - lag + HALF_MINUTE_NS for row in LATER_ROWS]
+    times = sorted((*tied, *later))
+    stats = tuple(_stat(time_ns, seq) for seq, time_ns in enumerate(times))
+    fundings = (
+        _funding(DAY_MS * NS_PER_MS, 0),
+        _funding(bars[FUNDING_TIED_ROW].available_ns, 1),
+    )
+    return bars, stats, fundings
+
+
+# --------------------------------------------------------------------------- mutants
+
+
+def _swap(old: str, new: str) -> Callable[[str], str]:
+    def apply(source: str) -> str:
+        if source.count(old) != 1:
+            raise LookupError(f"mutation anchor {old!r} occurs {source.count(old)}x")
+        return source.replace(old, new)
+
+    return apply
+
+
+def _both(first: Callable[[str], str], second: Callable[[str], str]) -> Callable[[str], str]:
+    return lambda source: second(first(source))
+
+
+NEVER = "if False:"
+MUTANTS: dict[str, Callable[[str], str]] = {
+    "identity": lambda source: source,
+    # the heap key is reduced to available_ns, so stream position breaks every tie
+    "key-reduced-to-available-ns": _both(
+        _swap(
+            "heapq.heappush(self._heap, (pulled[0], index, pulled[1]))",
+            "heapq.heappush(self._heap, (pulled[0][:1], index, pulled[1]))",
+        ),
+        _swap(
+            "if self._heap and self._heap[0][0] == key:",
+            "if self._heap and event_order_key(self._heap[0][2]) == event_order_key(event):",
+        ),
+    ),
+    "pops-largest": _swap(
+        "key, index, event = heapq.heappop(self._heap)",
+        "key, index, event = self._heap.pop(self._heap.index(max(self._heap)))",
+    ),
+    "stream-order-check-inverted": _swap(
+        "if previous is not None and key <= previous:",
+        "if previous is not None and key >= previous:",
+    ),
+    "clock-at-exchange-ns": _swap(
+        "self._clock.advance_to(event.available_ns)", "self._clock.advance_to(event.exchange_ns)"
+    ),
+    "clock-not-advanced": _swap("        self._clock.advance_to(event.available_ns)\n", ""),
+    "non-event-admitted": _swap("if not isinstance(event, _EVENT_TYPES):", NEVER),
+    "stream-order-unchecked": _swap(
+        '        raise ReplayStreamOrderError("a replay stream must already be ordered by'
+        ' event_order_key")\n',
+        "        pass\n",
+    ),
+    "duplicate-inside-unchecked": _swap("        if key == previous:\n", "        if False:\n"),
+    "duplicate-across-unchecked": _swap("if self._heap and self._heap[0][0] == key:", NEVER),
+    "clock-backwards-admitted": _swap(
+        "if _instant(available_ns) < self._utc_ns:", "if _instant(available_ns) < 0:"
+    ),
+    "clock-time-unchecked": _swap("if type(value) is not int or value < 0:", NEVER),
+    "clock-type-unchecked": _swap("if type(clock) is not ReplayClock:", NEVER),
+    "clock-subclass-admitted": _swap(
+        "if type(clock) is not ReplayClock:", "if not isinstance(clock, ReplayClock):"
+    ),
+    "refusal-not-final": _swap("        if self._failure is not None:\n", "        if False:\n"),
+    "refusal-then-end": _swap(
+        "raise self._failure.with_traceback(self._failure_traceback)", "raise StopIteration"
+    ),
+    "refusal-traceback-grows": _swap(
+        "raise self._failure.with_traceback(self._failure_traceback)", "raise self._failure"
+    ),
+    "streams-materialised": _swap(
+        "self._sources = tuple(iter(stream) for stream in streams)",
+        "self._sources = tuple(iter(tuple(stream)) for stream in streams)",
+    ),
+    "refill-every-stream": _swap(
+        "self._refill = (index,)", "self._refill = tuple(range(len(self._sources)))"
+    ),
+}
+KILLS: dict[str, tuple[str, ...]] = {
+    "order": ("key-reduced-to-available-ns", "pops-largest", "stream-order-check-inverted"),
+    "ties": ("key-reduced-to-available-ns",),
+    "clock": ("clock-at-exchange-ns", "clock-not-advanced"),
+    "refusals": (
+        "non-event-admitted",
+        "stream-order-unchecked",
+        "duplicate-inside-unchecked",
+        "duplicate-across-unchecked",
+        "clock-backwards-admitted",
+        "clock-time-unchecked",
+        "clock-type-unchecked",
+        "clock-subclass-admitted",
+    ),
+    "final": ("refusal-not-final", "refusal-then-end", "refusal-traceback-grows"),
+    "look-ahead": ("streams-materialised", "refill-every-stream"),
+    "endless": ("streams-materialised",),
+    "connected": (
+        "key-reduced-to-available-ns",
+        "pops-largest",
+        "clock-at-exchange-ns",
+        "clock-not-advanced",
+        "streams-materialised",
+        "refill-every-stream",
+    ),
+}
+
+
+@cache
+def _mutant_code(name: str) -> CodeType:
+    return compile(MUTANTS[name](SOURCE), replay_merge.__file__, "exec")
+
+
+def mutant(name: str) -> ModuleType:
+    """A fresh module from the merge's source with one mutation, compiled in memory."""
+    module_name = "replay_merge_mutant_" + "".join(c if c.isalnum() else "_" for c in name)
+    module = ModuleType(module_name)
+    sys.modules[module_name] = module
+    try:
+        exec(_mutant_code(name), module.__dict__)  # noqa: S102
+    finally:
+        del sys.modules[module_name]
+    return module
+
+
+def killed(control: Callable[..., None], names: tuple[str, ...], *args: object) -> None:
+    """The real module and its unmutated copy keep the control GREEN; each mutant turns it RED."""
+    control(replay_merge, *args)
+    control(mutant("identity"), *args)
+    for name in names:
+        with pytest.raises(AssertionError):
+            control(mutant(name), *args)
+
+
+def _label(error: object) -> Label:
+    return (type(error).__name__, str(error))
+
+
+def _step(iterator: Iterator[ReplayEvent]) -> ReplayEvent | Label:
+    """The next event, END, or the label of the error the step actually raised."""
+    try:
+        return next(iterator)
+    except StopIteration:
+        return END
+    except CAUGHT as error:
+        return _label(error)
+
+
+def _drain(iterator: Iterator[ReplayEvent], clock: Any) -> tuple[tuple[Reading, ...], Label]:
+    """Every handed-out event with the clock readings at its handout, then how the merge ended."""
+    readings: list[Reading] = []
+    for _ in range(MAX_STEPS):
+        outcome = _step(iterator)
+        if isinstance(outcome, tuple):
+            return tuple(readings), outcome
+        readings.append((outcome, clock.now_utc_ns(), clock.monotonic_ns()))
+    raise AssertionError("the merge did not end within its step bound")
+
+
+def _constructed(function: Callable[..., object], *args: object) -> Label:
+    """ACCEPTED, or the label of the error the call actually raised."""
+    try:
+        function(*args)
+    except CAUGHT as error:
+        return _label(error)
+    return ACCEPTED
+
+
+def _attempt(iterator: Iterator[ReplayEvent]) -> ReplayEvent | BaseException | None:
+    """One next(): the event, the very error instance it raised, or None at the end."""
+    try:
+        return next(iterator)
+    except StopIteration:
+        return None
+    except CAUGHT as error:
+        return error
+
+
+def _depth(error: BaseException) -> int:
+    depth, entry = 0, error.__traceback__
+    while entry is not None:
+        depth, entry = depth + 1, entry.tb_next
+    return depth
+
+
+def _subclass_clock(module: ModuleType) -> object:
+    """An instance of a subclass of the module's ReplayClock: a stand-in, not the exact type."""
+    subclass = type("SteppingClock", (module.ReplayClock,), {})
+    instance: object = subclass(0)
+    return instance
+
+
+# --------------------------------------------------------------------------- controls
+
+
+def control_order(module: ModuleType) -> None:
+    streams = _order_fixture()
+    expected = ordered_events(event for stream in streams for event in stream)
+    for arrangement in (streams, streams[::-1]):
+        clock = module.ReplayClock(0)
+        readings, outcome = _drain(module.merged_events(arrangement, clock), clock)
+        assert (tuple(event for event, _, _ in readings), outcome) == (expected, END)
+
+
+def control_ties(module: ModuleType, seed: int) -> None:
+    """M12-18: one instant, many streams; only the full key decides, never arrival order."""
+    tied = [_event(500, seq, variant=seq % 3, key=KEYS[(seq // 3) % 2]) for seq in range(12)]
+    expected = ordered_events(tied)
+    singles = _shuffled(([event] for event in tied), _rng(seed, "ties"))
+    for arrangement in (singles, singles[::-1], _split(tied, seed, ways=4)):
+        clock = module.ReplayClock(0)
+        readings, outcome = _drain(module.merged_events(arrangement, clock), clock)
+        assert (tuple(event for event, _, _ in readings), outcome) == (expected, END)
+
+
+def control_clock(module: ModuleType) -> None:
+    streams = _order_fixture()
+    expected = ordered_events(event for stream in streams for event in stream)
+    assert any(event.exchange_ns < event.available_ns for event in expected)
+    clock = module.ReplayClock(90)
+    assert (clock.now_utc_ns(), clock.monotonic_ns()) == (90, 0)
+    loop = module.ReplayLoop(streams, clock)
+    assert loop.clock is clock
+    readings, outcome = _drain(loop, clock)
+    assert outcome == END
+    assert readings == tuple(
+        (event, event.available_ns, event.available_ns - 90) for event in expected
+    )
+    assert clock.now_utc() == utc_datetime_from_ns(expected[-1].available_ns)
+
+
+def control_refusals(module: ModuleType) -> None:
+    low, middle, high = _event(10, 0), _event(10, 1), _event(11, 0)
+    positive: RefusalCase = ("ordered", ((low, middle, high),), 0, (low, middle, high), END)
+    for name, streams, start, handed, label in (positive, *_refusal_cases()):
+        clock = module.ReplayClock(start)
+        readings, outcome = _drain(module.merged_events(streams, clock), clock)
+        assert tuple(event for event, _, _ in readings) == handed, name
+        assert outcome == label, name
+        assert clock.now_utc_ns() == (handed[-1].available_ns if handed else start), name
+    for stand_in in (ManualClock(0), object(), _subclass_clock(module)):
+        assert _constructed(module.merged_events, ((),), stand_in) == NOT_REPLAY_CLOCK
+        assert _constructed(module.ReplayLoop, ((),), stand_in) == NOT_REPLAY_CLOCK
+    assert _constructed(module.merged_events, ((),), module.ReplayClock(0)) == ACCEPTED
+    assert _constructed(module.ReplayLoop, ((),), module.ReplayClock(0)) == ACCEPTED
+    clock = module.ReplayClock(1_000)
+    clock.advance_to(1_000)
+    clock.advance_to(1_500)
+    assert _constructed(clock.advance_to, 1_499) == BACKWARDS
+    assert (clock.now_utc_ns(), clock.monotonic_ns()) == (1_500, 500)
+    bad_bool = True
+    for bad in (-1, bad_bool, 1.0, "1", None):
+        assert _constructed(module.ReplayClock, bad) == BAD_TIME, bad
+        assert _constructed(clock.advance_to, bad) == BAD_TIME, bad
+    assert clock.now_utc_ns() == 1_500
+
+
+def control_final(module: ModuleType) -> None:
+    """After a refusal every later next() raises the same error instance, never StopIteration."""
+    for name, streams, start, handed, label in _refusal_cases():
+        for entry in (module.merged_events, module.ReplayLoop):
+            clock = module.ReplayClock(start)
+            iterator: Iterator[ReplayEvent] = entry(streams, clock)
+            for event in handed:
+                assert _attempt(iterator) is event, name
+            outcome = _attempt(iterator)
+            assert isinstance(outcome, ValueError), name
+            first: ValueError = outcome
+            assert isinstance(first, module.ReplayError), name
+            assert _label(first) == label, name
+            reading = clock.now_utc_ns()
+            depths: list[int] = []
+            for _ in range(3):
+                again = _attempt(iterator)
+                assert again is first, name
+                depths.append(_depth(first))
+            assert depths == [depths[0]] * 3, (name, depths)
+            assert clock.now_utc_ns() == reading, name
+
+
+def control_look_ahead(module: ModuleType) -> None:
+    streams = _look_ahead_fixture()
+    spies = [_Spy(stream) for stream in streams]
+    loop = module.ReplayLoop(spies, module.ReplayClock(0))
+    assert [spy.pulled for spy in spies] == [0, 0, 0, 0]
+    owner = {event_order_key(event): way for way, stream in enumerate(streams) for event in stream}
+    handed = [0, 0, 0, 0]
+    outcome: ReplayEvent | Label = ("NOT STARTED", "")
+    for count in range(1, MAX_STEPS):
+        outcome = _step(loop)
+        if isinstance(outcome, tuple):
+            break
+        handed[owner[event_order_key(outcome)]] += 1
+        assert all(spy.pulled <= done + 1 for spy, done in zip(spies, handed, strict=True))
+        assert sum(spy.pulled for spy in spies) <= count + len(spies)
+    assert outcome == END
+    assert handed == [6, 6, 6, 6]
+    assert [spy.pulled for spy in spies] == [6, 6, 6, 6]
+
+
+def control_endless(module: ModuleType) -> None:
+    clock = module.ReplayClock(0)
+    loop = module.ReplayLoop((_endless_trades(), (_event(101, 0, variant=1),)), clock)
+    first_four = [next(loop) for _ in range(4)]
+    assert [(event.available_ns, event.kind) for event in first_four] == [
+        (100, "AGG_TRADE"),
+        (101, "AGG_TRADE"),
+        (101, "FUTURES_STAT"),
+        (102, "AGG_TRADE"),
+    ]
+    assert clock.now_utc_ns() == 102
+
+
+def _replayed(
+    module: ModuleType,
+    rows: range,
+    stats: tuple[FuturesStat, ...],
+    fundings: tuple[FundingSettled, ...],
+) -> list[Reading]:
+    """Lazily built bars merged with the other two streams; each step keeps one look-ahead."""
+    spies = [_Spy(stats), _Spy(fundings), _Spy(_lazy_bars(_reader(), rows))]
+    clock = module.ReplayClock(START_NS)
+    loop = module.ReplayLoop(spies, clock)
+    assert [spy.pulled for spy in spies] == [0, 0, 0]
+    readings: list[Reading] = []
+    handed = [0, 0, 0]
+    for _ in range(MAX_STEPS):
+        outcome = _step(loop)
+        if isinstance(outcome, tuple):
+            assert outcome == END, outcome
+            return readings
+        readings.append((outcome, clock.now_utc_ns(), clock.monotonic_ns()))
+        handed[STREAM_OF_KIND[outcome.kind]] += 1
+        assert all(spy.pulled <= done + 1 for spy, done in zip(spies, handed, strict=True))
+    raise AssertionError("the merge did not end within its step bound")
+
+
+def control_connected(module: ModuleType) -> None:
+    bars, stats, fundings = _connected_fixture()
+    expected = ordered_events((*bars, *stats, *fundings))
+    full = _replayed(module, range(len(bars)), stats, fundings)
+    assert tuple(event for event, _, _ in full) == expected
+    assert [(now, elapsed) for _, now, elapsed in full] == [
+        (event.available_ns, event.available_ns - START_NS) for event in expected
+    ]
+    # LA-1: the first outputs and clock readings do not depend on data available after the cut.
+    cut = bars[CUT_ROW].available_ns
+    early = _replayed(
+        module,
+        range(CUT_ROW + 1),
+        tuple(stat for stat in stats if stat.available_ns <= cut),
+        tuple(funding for funding in fundings if funding.available_ns <= cut),
+    )
+    assert len(early) == sum(1 for event in expected if event.available_ns <= cut)
+    assert full[: len(early)] == early
+    assert tuple(event for event, _, _ in full[len(early) :]) == tuple(
+        event for event in expected if event.available_ns > cut
+    )
+
+
+FORBIDDEN_CALLS = frozenset(
+    {
+        "open", "hash", "id", "print", "input", "float", "round", "eval", "exec", "__import__",
+        "set", "frozenset",
+    }
+)  # fmt: skip
+EXPECTED_IMPORTS = frozenset(
+    {
+        "heapq",
+        "collections.abc",
+        "datetime",
+        "types",
+        "typing",
+        "trader_domain.clock",
+        "trader_domain.replay_events",
+    }
+)
+
+
+def control_purity(source: str) -> None:
+    tree = ast.parse(source)
+    imported: set[str] = set()
+    clock_names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            assert node.module is not None
+            assert node.level == 0
+            imported.add(node.module)
+            if node.module == "trader_domain.clock":
+                clock_names.update(alias.name for alias in node.names)
+    assert imported == EXPECTED_IMPORTS
+    assert clock_names == {"utc_datetime_from_ns"}
+    calls = {
+        node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert not calls & FORBIDDEN_CALLS, sorted(calls & FORBIDDEN_CALLS)
+    assert not any(isinstance(node, ast.Set | ast.SetComp) for node in ast.walk(tree))
+
+
+PURITY_MUTANTS = (
+    _swap("import heapq\n", "import heapq\nimport random\n"),
+    _swap("import heapq\n", "import heapq\nimport time\n"),
+    _swap(
+        "if self._heap and self._heap[0][0] == key:",
+        "if self._heap and hash(self._heap[0][0]) == hash(key):",
+    ),
+    _swap(
+        "self._sources = tuple(iter(stream) for stream in streams)",
+        "self._sources = tuple(iter(stream) for stream in streams if id(stream))",
+    ),
+    _swap(
+        "from trader_domain.clock import utc_datetime_from_ns\n",
+        "from trader_domain.clock import SystemClock, utc_datetime_from_ns\n",
+    ),
+    _swap("for index in self._refill:", "for index in set(self._refill):"),
+    _swap("self._refill = (index,)", "self._refill = {index}"),
+)
+
+
+# --------------------------------------------------------------------------- tests
+
+
 @pytest.mark.parametrize("seed", SEEDS)
 def test_merge_equals_ordered_events_on_the_concatenation(seed: int) -> None:
     pool = _pool(seed)
@@ -164,18 +819,13 @@ def test_prefix_invariance_when_later_events_are_appended(seed: int) -> None:
     assert [event for event, _ in grown[len(base) :]] == list(ordered_events(late))
 
 
+def test_the_total_order_decides_ties_across_kinds_sequences_and_venues() -> None:
+    killed(control_order, KILLS["order"])
+
+
 @pytest.mark.parametrize("seed", SEEDS)
 def test_ties_in_available_ns_do_not_depend_on_stream_order(seed: int) -> None:
-    """M12-18: one instant, many streams; only the full key decides, never arrival order."""
-    tied = [_event(500, seq, variant=seq % 3, key=KEYS[(seq // 3) % 2]) for seq in range(12)]
-    singles = [[event] for event in tied]
-    expected = ordered_events(tied)
-    rng = _rng(seed, "ties")
-    forward = _merge(_shuffled(singles, rng))
-    backward = _merge(_shuffled(singles, rng)[::-1])
-    assert tuple(forward) == expected
-    assert tuple(backward) == expected
-    assert tuple(_merge(_split(tied, seed, ways=4))) == expected
+    killed(control_ties, KILLS["ties"], seed)
 
 
 def test_cross_venue_same_symbol_tie_is_ordered_by_segment_not_by_stream() -> None:
@@ -187,46 +837,38 @@ def test_cross_venue_same_symbol_tie_is_ordered_by_segment_not_by_stream() -> No
     assert _merge(((foreign,), (first,))) == expected
 
 
-def test_a_stream_that_goes_backwards_in_its_own_key_is_refused() -> None:
-    low, middle, high = _event(10, 0), _event(10, 1), _event(11, 0)
-    assert _merge(((low, middle, high),)) == [low, middle, high]
-    for unsorted in ((middle, low, high), (low, high, middle), (high, low)):
-        with pytest.raises(ReplayStreamOrderError, match="already be ordered"):
-            _merge((unsorted, (_event(10, 5),)))
-    # the same available_ns but a lower kind rank after a higher one is also backwards
-    with pytest.raises(ReplayStreamOrderError, match="already be ordered"):
-        _merge(((_event(110, 0, variant=1), _event(110, 0, variant=0)),))
-
-
-def test_the_refusal_comes_before_the_out_of_order_event_is_handed_out() -> None:
-    low, high = _event(10, 0), _event(11, 0)
-    loop = merged_events(((high, low),), ReplayClock(0))
-    assert next(loop) is high
-    with pytest.raises(ReplayStreamOrderError):
-        next(loop)
-
-
-def test_a_stream_element_that_is_not_a_replay_event_is_refused() -> None:
-    with pytest.raises(ReplayStreamOrderError, match="ReplayEvent values only"):
-        _merge((("not an event",),))  # type: ignore[arg-type]
-
-
-def test_duplicate_ordering_identity_is_refused_across_and_inside_streams() -> None:
-    first, other = _event(10, 0), _event(10, 1)
-    twin = first.model_copy(update={"source_ref": "another source"})
-    assert twin != first
-    assert event_order_key(twin) == event_order_key(first)
-    assert _merge(((first,), (other,))) == [first, other]
-
-    across = merged_events(((first, other), (twin,)), ReplayClock(0))
-    with pytest.raises(ReplayDuplicateError, match="duplicate replay ordering identity"):
-        next(across)
-    with pytest.raises(ReplayDuplicateError, match="duplicate replay ordering identity"):
-        _merge(((_event(9, 0), first), (_event(9, 1),), (twin,)))
-    with pytest.raises(ReplayDuplicateError, match="inside one stream"):
-        _merge(((first, twin),))
+def test_refusal_fixtures_qualify_against_ordered_events() -> None:
+    """Each refused input really breaks the order or the uniqueness that ordered_events needs."""
+    low = _event(10, 0)
+    twin = low.model_copy(update={"source_ref": "another source"})
+    assert twin != low
+    assert event_order_key(twin) == event_order_key(low)
     with pytest.raises(ValueError, match="duplicate"):
-        ordered_events((first, twin))
+        ordered_events((low, twin))
+    stat, trade = _event(110, 0, variant=1), _event(110, 0)
+    assert event_order_key(trade) < event_order_key(stat)
+    for name, streams, start, handed, label in _refusal_cases():
+        assert all(start <= event.available_ns for event in handed), name
+        assert list(handed) == sorted(handed, key=event_order_key), name
+        elements = [element for stream in streams for element in stream]
+        if label == NOT_EVENT:
+            assert not all(isinstance(element, AggTradePrint) for element in elements), name
+        elif label == ORDER:
+            assert not all(_strictly_ordered(stream) for stream in streams), name
+        elif label == BACKWARDS:
+            assert min(event.available_ns for event in elements) < start, name
+        else:
+            assert label in {DUPLICATE, DUPLICATE_INSIDE}, name
+            with pytest.raises(ValueError, match="duplicate"):
+                ordered_events(elements)
+
+
+def test_every_refusal_is_typed_and_comes_before_the_refused_event_is_handed_out() -> None:
+    killed(control_refusals, KILLS["refusals"])
+
+
+def test_a_refusal_is_final_and_every_later_next_raises_the_same_error() -> None:
+    killed(control_final, KILLS["final"])
 
 
 def test_every_refusal_is_one_typed_replay_error() -> None:
@@ -254,31 +896,8 @@ def test_clock_equals_available_ns_at_every_handout_and_never_goes_back(seed: in
     assert any(event.exchange_ns < event.available_ns for event in pool)
 
 
-def test_clock_refuses_to_move_backwards_and_bad_times() -> None:
-    clock = ReplayClock(1_000)
-    clock.advance_to(1_000)
-    clock.advance_to(1_500)
-    assert clock.now_utc_ns() == 1_500
-    with pytest.raises(ReplayClockError, match="never moves backwards"):
-        clock.advance_to(1_499)
-    assert clock.now_utc_ns() == 1_500
-    assert clock.monotonic_ns() == 500
-    bad_bool = True
-    for bad in (-1, bad_bool, 1.0, "1", None):
-        with pytest.raises(ReplayClockError, match="nonnegative integer"):
-            clock.advance_to(bad)  # type: ignore[arg-type]
-        with pytest.raises(ReplayClockError, match="nonnegative integer"):
-            ReplayClock(bad)  # type: ignore[arg-type]
-    assert clock.now_utc_ns() == 1_500
-
-
-def test_an_event_before_the_clock_is_refused_and_not_handed_out() -> None:
-    clock = ReplayClock(11)
-    loop = ReplayLoop(((_event(10, 0), _event(12, 0)),), clock)
-    assert loop.clock is clock
-    with pytest.raises(ReplayClockError, match="never moves backwards"):
-        next(loop)
-    assert clock.now_utc_ns() == 11
+def test_clock_follows_available_ns_and_not_exchange_ns() -> None:
+    killed(control_clock, KILLS["clock"])
 
 
 def test_replay_clock_has_the_l0_clock_shape_and_reads_no_host_time() -> None:
@@ -287,9 +906,14 @@ def test_replay_clock_has_the_l0_clock_shape_and_reads_no_host_time() -> None:
     assert clock.now_utc_ns() == 1_700_000_000_000_000_000
     assert clock.now_utc_ns() == 1_700_000_000_000_000_000
     assert clock.monotonic_ns() == 0
+    # ManualClock (clock.py:125) can step its wall clock backwards; ReplayClock has no such step.
+    assert hasattr(ManualClock(0), "step_utc_ns")
     assert not hasattr(clock, "step_utc_ns")
+    assert not hasattr(clock, "advance_ns")
     with pytest.raises(ReplayClockError, match="ReplayClock only"):
         ReplayLoop((), object())  # type: ignore[arg-type]
+    with pytest.raises(ReplayClockError, match="ReplayClock only"):
+        merged_events((), ManualClock(0))  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("seed", SEEDS[:10])
@@ -315,19 +939,58 @@ def test_the_loop_pulls_at_most_one_look_ahead_element_per_stream(seed: int) -> 
     assert sum(spy.pulled for spy in spies) == len(pool)
 
 
-def test_a_never_ending_stream_is_merged_without_being_materialised() -> None:
-    def endless() -> Iterator[ReplayEvent]:
-        seq = 0
-        while True:
-            yield _event(100 + seq, seq)
-            seq += 1
+def test_look_ahead_is_one_element_per_stream_and_nothing_is_read_at_construction() -> None:
+    killed(control_look_ahead, KILLS["look-ahead"])
 
-    loop = ReplayLoop((endless(), (_event(101, 0, variant=1),)), ReplayClock(0))
-    first_four = [next(loop) for _ in range(4)]
-    assert [(event.available_ns, event.kind) for event in first_four] == [
-        (100, "AGG_TRADE"),
-        (101, "AGG_TRADE"),
-        (101, "FUTURES_STAT"),
-        (102, "AGG_TRADE"),
+
+def test_a_never_ending_stream_is_merged_without_being_materialised() -> None:
+    killed(control_endless, KILLS["endless"])
+
+
+def test_connected_fixture_has_two_day_blocks_a_gap_and_cross_stream_ties() -> None:
+    reader = _reader()
+    assert [(b.day_start_ms, b.first_row, b.row_count) for b in reader.day_blocks] == [
+        (0, 0, 9),
+        (DAY_MS, 9, 10),
     ]
-    assert loop.clock.now_utc_ns() == 102
+    assert [(gap.start_ms, gap.end_ms) for gap in reader.gaps] == [
+        (1438 * MINUTE_MS, 1439 * MINUTE_MS)
+    ]
+    bars, stats, fundings = _connected_fixture()
+    assert len(bars) == len(BAR_MINUTES) == 19
+    assert bars[0].available_ns == (1430 + 1) * MINUTE_MS * NS_PER_MS + SEE_NS
+    assert all(bar.exchange_ns < bar.available_ns for bar in bars)
+    assert min(event.available_ns for event in (*bars, *stats, *fundings)) >= START_NS
+    order = ordered_events((*bars, *stats, *fundings))
+    for row in TIED_ROWS:
+        position = order.index(bars[row])
+        assert order[position + 1].kind == "FUTURES_STAT", row
+        assert order[position + 1].available_ns == bars[row].available_ns, row
+    position = order.index(bars[FUNDING_TIED_ROW])
+    assert order[position + 1].kind == "FUNDING_SETTLED"
+    assert order[position + 1].available_ns == bars[FUNDING_TIED_ROW].available_ns
+    cut = bars[CUT_ROW].available_ns
+    assert sum(1 for stat in stats if stat.available_ns <= cut) == 3
+    assert sum(1 for funding in fundings if funding.available_ns <= cut) == 1
+
+
+def test_chunk_stream_bars_merge_into_ordered_events_and_stay_prefix_invariant() -> None:
+    killed(control_connected, KILLS["connected"])
+
+
+def test_merge_module_stays_pure_l0() -> None:
+    control_purity(SOURCE)
+    for transform in PURITY_MUTANTS:
+        with pytest.raises(AssertionError):
+            control_purity(transform(SOURCE))
+
+
+def test_every_registered_mutant_changes_and_compiles_the_source() -> None:
+    for name, transform in MUTANTS.items():
+        assert (transform(SOURCE) == SOURCE) == (name == "identity"), name
+        assert _mutant_code(name).co_filename == replay_merge.__file__, name
+
+
+def test_every_mutant_is_registered_against_a_control() -> None:
+    registered = [name for names in KILLS.values() for name in names]
+    assert set(registered) == set(MUTANTS) - {"identity"}

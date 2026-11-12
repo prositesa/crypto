@@ -194,7 +194,10 @@ if TYPE_CHECKING:
     from trader.risk.paper_prepared import _RuntimeMetadata
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_financial import PaperFinancialRepository
-    from trader.store.repos.paper_protection import NativePaperProtectionCensus
+    from trader.store.repos.paper_protection import (
+        NativePaperProtectionCensus,
+        ProtectionCheckpointDeliveryData,
+    )
     from trader.store.writer_thread import WriterThread
     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
     from trader.sys.service.paper_plans import _Owners
@@ -1302,6 +1305,14 @@ class NativePaperFinancialSource:
         return cast(
             "dict[str, Any]",
             _protection_operation("require_protection_checkpoint")(self, captured, writer),
+        )
+
+    def protection_checkpoint_delivery(
+        self, captured: object, writer: WriterConnection
+    ) -> ProtectionCheckpointDeliveryData | None:
+        return cast(
+            "ProtectionCheckpointDeliveryData | None",
+            _protection_operation("checkpoint_delivery")(self, captured, writer),
         )
 
     def protection_checkpoint_read_deadline(

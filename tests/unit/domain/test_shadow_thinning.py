@@ -1,14 +1,28 @@
-"""BT20a: shadow thinning, the shadow governor and the shadow caps (LE9) as a pure L0 kernel."""
+"""BT20a: shadow thinning, the shadow governor and the shadow caps (LE9) as a pure L0 kernel.
 
+BT20b hardening: ``GovernorVerdict`` and ``ThinResult`` revalidate themselves, the unreachable
+outcome guard of ``ShadowObservation`` has a forged-record control, and ``admit_studies`` names its
+count ``active_including_new``. The mutation tests at the end recompile ONE real function or
+method of the module from its source text with one textual change
+(tests/hardening/h2/mutants.py: a missing or ambiguous anchor is ``MutantNotAppliedError``, never a
+pass) and install it for that test only. Each named check first passes on the real product, then
+must fail with an AssertionError on the mutant.
+"""
+
+import inspect
 import time
+from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields, replace
 from decimal import Decimal
-from typing import Any
+from functools import partial
+from types import ModuleType
+from typing import Any, Final
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from tests.hardening.h2.mutants import assert_bites, install
 from trader_domain import shadow_thinning
 from trader_domain.shadow_thinning import (
     HARD_MAX_VARIANTS,
@@ -323,8 +337,8 @@ def test_study_cap_at_the_limit_and_limit_plus_one() -> None:
     for bad in (0, True, shadow_thinning.MAX_STUDIES_BOUND + 1):
         with pytest.raises(ValueError, match="max_studies"):
             admit_studies(1, bad)
-    with pytest.raises(ValueError, match="active"):
-        admit_studies(active=False, max_studies=PLAN_MAX_STUDIES)
+    with pytest.raises(ValueError, match="active_including_new"):
+        admit_studies(active_including_new=False, max_studies=PLAN_MAX_STUDIES)
 
 
 # --- SH-4 plan twins ---------------------------------------------------------------------------
@@ -344,3 +358,254 @@ def test_plan_twin_multipliers_are_the_four_sh4_pairs() -> None:
     for bad in (5, -1, True):
         with pytest.raises(ValueError, match="count"):
             plan_twin_multipliers(bad)
+
+
+# --- BT20b: checks that run the product on concrete inputs (reused by the mutants) -------------
+
+_GOVERNOR_PAIRS: Final = (
+    (GovernorDecision.RUN, GovernorReason.WITHIN_LIMIT),
+    (GovernorDecision.PAUSE, GovernorReason.LAG_ABOVE_LIMIT),
+    (GovernorDecision.PAUSE, GovernorReason.NOT_MEASURED),
+)
+
+
+def _refused(call: Callable[[], object], text: str) -> bool:
+    try:
+        call()
+    except ValueError as caught:
+        return text in str(caught)
+    return False
+
+
+def _verdict(decision: Any, reason: Any) -> GovernorVerdict:
+    return GovernorVerdict(decision, reason)
+
+
+def check_governor_verdict_refuses_raw_strings() -> None:
+    """A raw string equal to a member is refused for the decision and for the reason."""
+    run = _verdict(GovernorDecision.RUN, GovernorReason.WITHIN_LIMIT)
+    assert run.decision is GovernorDecision.RUN
+    assert run.reason is GovernorReason.WITHIN_LIMIT
+    # Equal by value: only the exact type tells them apart, and the pair itself is allowed.
+    raw_run: Any = "RUN"
+    raw_within: Any = "WITHIN_LIMIT"
+    assert raw_run == GovernorDecision.RUN
+    assert raw_within == GovernorReason.WITHIN_LIMIT
+    raw_decision = partial(_verdict, raw_run, GovernorReason.WITHIN_LIMIT)
+    assert _refused(raw_decision, "decision must be a GovernorDecision")
+    raw_reason = partial(_verdict, GovernorDecision.RUN, raw_within)
+    assert _refused(raw_reason, "reason must be a GovernorReason")
+
+
+def check_governor_verdict_reason_belongs_to_its_decision() -> None:
+    """Only RUN/WITHIN_LIMIT, PAUSE/LAG_ABOVE_LIMIT and PAUSE/NOT_MEASURED are records."""
+    for decision in GovernorDecision:
+        for reason in GovernorReason:
+            build = partial(_verdict, decision, reason)
+            if (decision, reason) in _GOVERNOR_PAIRS:
+                assert build().reason is reason
+            else:
+                assert _refused(build, "does not belong to its decision"), (decision, reason)
+
+
+def check_thin_result_refuses_a_raw_group_without_a_kept_member() -> None:
+    lin_a, lin_b = obs(T0), obs(T0, lineage="lin_B")
+    both = ThinResult(kept=(lin_a, lin_b), raw=(lin_a, lin_b), thinned_out=0)
+    assert both.kept == (lin_a, lin_b)
+    # raw holds two groups and kept covers one: the count rule and the one-per-group rule hold,
+    # kept is in raw and is its group's minimum, so only the group rule refuses it.
+    missing = partial(ThinResult, kept=(lin_a,), raw=(lin_a, lin_b), thinned_out=1)
+    assert _refused(missing, "the kept groups must equal the raw groups")
+
+
+def check_thin_result_refuses_a_kept_observation_not_in_raw() -> None:
+    seen = obs(T0 + 5, net_r="1.5")
+    assert ThinResult(kept=(seen,), raw=(seen,), thinned_out=0).kept == (seen,)
+    # Same group, never observed.
+    foreign = obs(T0, net_r="1.5")
+    assert foreign.thinning_key() == seen.thinning_key()
+    unseen = partial(ThinResult, kept=(foreign,), raw=(seen,), thinned_out=0)
+    assert _refused(unseen, "every kept observation must be in raw")
+    # 1.50 equals 1.5 as a Decimal, so the two records compare equal; the exact text differs.
+    longer = obs(T0 + 5, net_r="1.50")
+    assert longer == seen
+    respelled = partial(ThinResult, kept=(longer,), raw=(seen,), thinned_out=0)
+    assert _refused(respelled, "every kept observation must be in raw")
+
+
+def check_thin_result_refuses_a_kept_observation_that_is_not_its_group_minimum() -> None:
+    early, late = obs(T0 + 1), obs(T0 + 2)
+    assert ThinResult(kept=(early,), raw=(early, late), thinned_out=1).kept == (early,)
+    later = partial(ThinResult, kept=(late,), raw=(early, late), thinned_out=1)
+    assert _refused(later, "the minimum of its group")
+    # Equal trigger: the canonical bytes decide (BTCUSDT before ETHUSDT).
+    btc, eth = obs(T0, symbol="BTCUSDT"), obs(T0, symbol="ETHUSDT")
+    by_bytes = partial(ThinResult, kept=(eth,), raw=(btc, eth), thinned_out=1)
+    assert _refused(by_bytes, "the minimum of its group")
+    # Equal canonical bytes: the exact text decides ("1.5" before "1.50").
+    short, long_ = obs(T0, net_r="1.5"), obs(T0, net_r="1.50")
+    by_text = partial(ThinResult, kept=(long_,), raw=(short, long_), thinned_out=1)
+    assert _refused(by_text, "the minimum of its group")
+
+
+def check_observation_refuses_a_forged_outcome() -> None:
+    """``outcome`` forged on a built record with object.__setattr__ is refused on revalidation."""
+    healthy = obs(T0)
+    ShadowObservation.__post_init__(healthy)  # the unforged record revalidates cleanly
+    for forged_value in ("HYPOTHETICAL", "REALISED"):
+        forged = obs(T0)
+        object.__setattr__(forged, "outcome", forged_value)
+        assert forged.outcome == forged_value
+        revalidate = partial(ShadowObservation.__post_init__, forged)
+        assert _refused(revalidate, "outcome must be HYPOTHETICAL"), forged_value
+
+
+def check_study_cap_counts_the_new_study() -> None:
+    """6 studies running with a cap of 6: the 7th is refused; 5 running: the 6th is admitted."""
+    six_running, five_running = 6, 5
+    seventh = shadow_thinning.admit_studies(
+        active_including_new=six_running + 1, max_studies=PLAN_MAX_STUDIES
+    )
+    assert seventh is CapDecision.REFUSE
+    sixth = shadow_thinning.admit_studies(
+        active_including_new=five_running + 1, max_studies=PLAN_MAX_STUDIES
+    )
+    assert sixth is CapDecision.ADMIT
+
+
+_CHECKS: Final = (
+    check_governor_verdict_refuses_raw_strings,
+    check_governor_verdict_reason_belongs_to_its_decision,
+    check_thin_result_refuses_a_raw_group_without_a_kept_member,
+    check_thin_result_refuses_a_kept_observation_not_in_raw,
+    check_thin_result_refuses_a_kept_observation_that_is_not_its_group_minimum,
+    check_observation_refuses_a_forged_outcome,
+    check_study_cap_counts_the_new_study,
+)
+
+
+@pytest.mark.parametrize("check", _CHECKS, ids=[check.__name__ for check in _CHECKS])
+def test_check_holds_on_the_product(check: Callable[[], None]) -> None:
+    check()
+
+
+def test_governor_decision_builds_only_allowed_pairs() -> None:
+    lags: tuple[int | Decimal | None, ...] = (None, 0, 50, Decimal("50.001"), 51)
+    for lag in lags:
+        verdict = governor_decision(lag, PLAN_PAUSE_MS)
+        assert type(verdict.decision) is GovernorDecision
+        assert type(verdict.reason) is GovernorReason
+        assert (verdict.decision, verdict.reason) in _GOVERNOR_PAIRS
+
+
+def test_governor_verdict_refuses_a_forged_pair_on_revalidation() -> None:
+    forged = governor_decision(10, PLAN_PAUSE_MS)
+    GovernorVerdict.__post_init__(forged)  # the unforged verdict revalidates cleanly
+    object.__setattr__(forged, "reason", GovernorReason.LAG_ABOVE_LIMIT)
+    with pytest.raises(ValueError, match="does not belong to its decision"):
+        GovernorVerdict.__post_init__(forged)
+    with pytest.raises(ValueError, match="does not belong to its decision"):
+        GovernorVerdict(GovernorDecision.PAUSE, GovernorReason.WITHIN_LIMIT)
+
+
+def test_thin_result_refuses_a_kept_group_absent_from_raw() -> None:
+    lin_a, lin_a_later, lin_b = obs(T0), obs(T0 + 1), obs(T0, lineage="lin_B")
+    with pytest.raises(ValueError, match="the kept groups must equal the raw groups"):
+        ThinResult(kept=(lin_b,), raw=(lin_a, lin_a_later), thinned_out=1)
+
+
+def test_study_cap_parameter_names_the_convention() -> None:
+    names = list(inspect.signature(shadow_thinning.admit_studies).parameters)
+    assert names == ["active_including_new", "max_studies"]
+
+
+# --- BT20b mutations ---------------------------------------------------------------------------
+
+_MUTANTS: Final = [
+    pytest.param(
+        GovernorVerdict,
+        "__post_init__",
+        "if type(self.decision) is not GovernorDecision:",
+        "if False:",
+        check_governor_verdict_refuses_raw_strings,
+        id="governor-raw-decision-accepted",
+    ),
+    pytest.param(
+        GovernorVerdict,
+        "__post_init__",
+        "if type(self.reason) is not GovernorReason:",
+        "if False:",
+        check_governor_verdict_refuses_raw_strings,
+        id="governor-raw-reason-accepted",
+    ),
+    pytest.param(
+        GovernorVerdict,
+        "__post_init__",
+        "if allowed is None or self.reason not in allowed:",
+        "if False:",
+        check_governor_verdict_reason_belongs_to_its_decision,
+        id="governor-foreign-reason-accepted",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        "if set(keys) != set(minimum):",
+        "if False:",
+        check_thin_result_refuses_a_raw_group_without_a_kept_member,
+        id="thin-result-raw-group-without-kept",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        "if any(full not in raw_keys for full in kept_keys):",
+        "if False:",
+        check_thin_result_refuses_a_kept_observation_not_in_raw,
+        id="thin-result-kept-not-in-raw",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        "if any(full[3:] != minimum[full[:3]] for full in kept_keys):",
+        "if False:",
+        check_thin_result_refuses_a_kept_observation_that_is_not_its_group_minimum,
+        id="thin-result-kept-not-group-minimum",
+    ),
+    pytest.param(
+        ShadowObservation,
+        "__post_init__",
+        "if self.outcome is not ShadowOutcome.HYPOTHETICAL:",
+        "if False:",
+        check_observation_refuses_a_forged_outcome,
+        id="outcome-guard-removed",
+    ),
+    pytest.param(
+        shadow_thinning,
+        "admit_studies",
+        "active_including_new <= max_studies",
+        "active_including_new <= max_studies + 1",
+        check_study_cap_counts_the_new_study,
+        id="study-cap-admits-one-too-many",
+    ),
+    pytest.param(
+        shadow_thinning,
+        "admit_studies",
+        "active_including_new <= max_studies",
+        "active_including_new < max_studies",
+        check_study_cap_counts_the_new_study,
+        id="study-cap-refuses-the-last-slot",
+    ),
+]
+
+
+@pytest.mark.parametrize(("owner", "name", "old", "new", "check"), _MUTANTS)
+def test_mutant_is_caught(
+    monkeypatch: pytest.MonkeyPatch,
+    owner: type | ModuleType,
+    name: str,
+    old: str,
+    new: str,
+    check: Callable[[], None],
+) -> None:
+    check()
+    install(monkeypatch, owner, name, old, new)
+    assert_bites(check)

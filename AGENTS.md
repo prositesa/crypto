@@ -775,6 +775,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Keep historical obligation provenance separate from outstanding-debt admission. Re-verifying a past checkpoint or continued reducing action must reconstruct its original publication/Saved/plan/fill lineage without requiring that its obligation still be pending. New acquisition and receipt nomination separately join current durable debt. A historical VERIFIED checkpoint never substitutes for current coverage or a position-bound completion proof at a later head.
 
+- When an eager defining-module completion consumes another module's original fences, establish those fences before the back-edge import. Verify every supported first-import route in a fresh interpreter; an already-imported pytest process cannot qualify cold startup. Keep function/class identities and fail-closed original checks intact.
+
+- Write generated unified patches as explicit bytes with LF line endings and verify git apply --check against the actual target before release. Static source/style success does not qualify patch transport; preserve a rejected patch and its exact newline-only correction.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

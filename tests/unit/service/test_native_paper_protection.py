@@ -77,6 +77,7 @@ def test_actual_same_writer_protection_census_preserves_initial_history(
 @pytest.mark.parametrize(
     "first_module",
     [
+        "trader.sys.service.paper_plans",
         "trader.sys.service.paper_financial_source",
         "trader.sys.service.paper_protection_source",
         "trader.sys.service.paper_protection_records",

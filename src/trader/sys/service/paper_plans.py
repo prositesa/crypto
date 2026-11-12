@@ -59,12 +59,6 @@ from trader.risk.paper_prepared import (
     _surface,
 )
 from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL
-from trader.sys.service.paper_financial_source import (
-    _NATIVE_FLAT_SOURCE_PORTS,
-    NativePaperFinancialSource,
-    _RuntimeBinding,
-    _SourceOrigin,
-)
 from trader.sys.service.paper_runtime import (
     _NATIVE_PAPER_PREPARATION_METADATA,
     NativePaperRuntime,
@@ -149,6 +143,15 @@ def _original(value: object, surface: _Surface) -> None:
         for name, original in surface.slots
     ):
         raise NativePaperPlanUnavailableError("PAPER_PLAN_INSTANCE_METHOD_CHANGED")
+
+
+# Source eagerly completes protection, which consumes the defining Plan fences above.
+from trader.sys.service.paper_financial_source import (  # noqa: E402 -- Original Plan fences precede Source completion.
+    _NATIVE_FLAT_SOURCE_PORTS,
+    NativePaperFinancialSource,
+    _RuntimeBinding,
+    _SourceOrigin,
+)
 
 
 def _json[T](model: type[T], value: T) -> str:

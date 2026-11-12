@@ -74,22 +74,32 @@ def count_twin_collisions(pairs: Iterable[TwinPair]) -> int:
     A collision is counted for:
 
     * every pair whose PAPER id equals the LIVE id of ANY pair (the twin would share a live id);
-    * every additional distinct LIVE id that shares one PAPER id with another LIVE id.
+    * every additional distinct LIVE id that shares one PAPER id with another LIVE id;
+    * every additional distinct PAPER id paired with one LIVE id (the same rule the other way
+      round): a LIVE intent has exactly one twin, and ``twin_pair`` derives it deterministically,
+      so a second PAPER id for one LIVE id is corrupted or forged input, never a clean twin set.
 
-    The same pair repeated is the same twin and is not a collision.
+    The same pair repeated is the same twin and is not a collision. Every pair is revalidated,
+    including one forged outside its constructor.
 
     Raises:
         TypeError: an element is not a ``TwinPair``.
+        ValueError: a pair fails its own validation.
     """
     unique: dict[tuple[str, str], TwinPair] = {}
     for pair in pairs:
         if type(pair) is not TwinPair:
             raise TypeError("pairs must hold TwinPair records")
+        # Revalidate at the call boundary, including a record forged outside its constructor.
+        TwinPair.__post_init__(pair)
         unique[(pair.live_intent_id, pair.paper_intent_id)] = pair
     live_ids = {live for live, _ in unique}
     cross = sum(1 for _, paper in unique if paper in live_ids)
     lives_by_paper: dict[str, set[str]] = {}
+    papers_by_live: dict[str, set[str]] = {}
     for live, paper in unique:
         lives_by_paper.setdefault(paper, set()).add(live)
-    shared = sum(len(lives) - 1 for lives in lives_by_paper.values())
-    return cross + shared
+        papers_by_live.setdefault(live, set()).add(paper)
+    shared_paper = sum(len(lives) - 1 for lives in lives_by_paper.values())
+    shared_live = sum(len(papers) - 1 for papers in papers_by_live.values())
+    return cross + shared_paper + shared_live

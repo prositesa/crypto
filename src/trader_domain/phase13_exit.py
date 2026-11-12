@@ -113,11 +113,27 @@ class Phase13ExitFacts:
 
 @dataclass(frozen=True, slots=True)
 class ExitItemResult:
-    """The verdict of one exit key."""
+    """The verdict of one exit key.
+
+    ``key``, ``status`` and ``reason`` are the exact enum members: a raw string such as
+    ``"PASS"`` compares equal to its member but is refused, never coerced. The reason must belong
+    to the status (a PASS is only MET; an UNKNOWN is never MET).
+    """
 
     key: ExitKey
     status: ReadinessStatus
     reason: ExitReason
+
+    def __post_init__(self) -> None:
+        if type(self.key) is not ExitKey:
+            raise ValueError("key must be an ExitKey")
+        if type(self.status) is not ReadinessStatus:
+            raise ValueError("status must be a ReadinessStatus")
+        if type(self.reason) is not ExitReason:
+            raise ValueError("reason must be an ExitReason")
+        allowed = _ALLOWED_REASONS.get(self.status)
+        if allowed is None or self.reason not in allowed:
+            raise ValueError("an item reason does not belong to its status")
 
 
 def overall_exit_status(items: tuple[ExitItemResult, ...]) -> ReadinessStatus:
@@ -134,8 +150,9 @@ def overall_exit_status(items: tuple[ExitItemResult, ...]) -> ReadinessStatus:
 class Phase13ExitVerdict:
     """Every exit key once, in order, and the overall verdict derived from them.
 
-    A record that omits or reorders a key, pairs a status with a foreign reason, or carries an
-    overall verdict other than the one its items give cannot be constructed.
+    A record that omits or reorders a key, holds an item with a raw string or a foreign reason
+    (one forged outside its constructor included), or carries an overall verdict other than the
+    one its items give cannot be constructed.
     """
 
     items: tuple[ExitItemResult, ...]
@@ -146,12 +163,11 @@ class Phase13ExitVerdict:
             type(result) is not ExitItemResult for result in self.items
         ):
             raise ValueError("items must be a tuple of ExitItemResult")
+        for result in self.items:
+            # Revalidate each item, including one forged outside its constructor.
+            ExitItemResult.__post_init__(result)
         if tuple(result.key for result in self.items) != EXIT_KEYS:
             raise ValueError("a verdict holds every exit key once, in order")
-        for result in self.items:
-            allowed = _ALLOWED_REASONS.get(result.status)
-            if allowed is None or result.reason not in allowed:
-                raise ValueError("an item reason does not belong to its status")
         if self.overall is not overall_exit_status(self.items):
             raise ValueError("the overall verdict must be the one the items give")
 

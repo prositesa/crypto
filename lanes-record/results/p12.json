@@ -2362,5 +2362,385 @@
   "pregate": "GREEN (static) on clean committed HEAD d472de2bf, --base 28df70481f7e5ae93201935286f57f6e481436a7, merge-base 28df70481, 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture/test_lab_static.py\"]. The focused Docker leg it prints was not run here (rule 6).",
   "summary": "Fixer round 4 on claude/p12-lab-static-r4b, fast-forward a950f2c6f -> d472de2bf. Worked on a local branch (p12-lab-static-r4b-fixer) because the named branch is checked out in worktree wf_937ae94a-4e2-20, which I did not touch. Pushed with HEAD:refs/heads/claude/p12-lab-static-r4b. That worktree's local branch is now behind the remote.\n\nBLOCKING (LAB-6 read L0 data fields as file writes): fixed. Cause, read from the code and measured: _write_method refused every WRITE_METHODS attribute and every non-call .open on any receiver. _getattr_write and _write_lookup also refused the literal names open and move on any receiver. A static AST census of src/trader_domain looked at class fields, class attributes, properties and slots named like a LAB-6 method. It finds exactly open (Candle, KlineBar, CandleData, the GateReport property) and move (StressPosition, _Stress).\n- New rule: a write-method name is judged at a call on any receiver. This also covers operator.methodcaller, and a getattr or attrgetter result called in place, which are judged as that call.\n- Taken as a value (not called), a write-method name stays refused on any receiver, except the new FIELD_NAMES = {open, move}. Those are refused only on a path-like receiver:\n  - a name chain rooted at an imported name, unless it resolves into trader_domain (L0 does no I/O, S4);\n  - a call of a pathlib (PATH_MODULES) name or of a mode opener;\n  - x / y with a path-like left side;\n  - a name the module binds to one of these, followed to a fixed point.\n- The docstring states the remaining limit (w = param.open, w = self.out.move).\n- Legal controls built from the real L0 shapes, each with a FIELD_NAMES drop mutant: event.open, min(bar.open, bar.close), LabelReference(p_ref=bar.open), gates.open, gates.codes if not gates.open, stress.move, row.move in a dict comprehension, sorted(bars, key=operator.attrgetter('open')), getattr(bar, 'open'), self.bar.open, Candle.open.\n- A real-tree test keeps FIELD_NAMES equal to the L0 census.\n\nOne deviation from 'keep every WRITES row RED', with evidence: the row 'writer = path.open' uses an unbound path. Its AST shape is the same as 'price = bar.open': Assign(Name, Attribute(unbound Name, 'open')). It cannot be refused without refusing the field read. It was replaced by path-like rows (OUT, p.OUT, Path(name), Path, ZipFile(...), (OUT / 'x'), OUT.move, getattr(OUT, 'open'), attrgetter('open')(OUT)). The unknown-receiver case is pinned as the stated limit by test_lab6_states_its_field_name_value_limit. Every other WRITES row still has exactly one LAB-6 finding (checked by hand, not run). Write-only names on an unbound receiver are still refused called or not (test_lab6_each_write_method_row_bites).\n\nMAJOR (missing path-taking writers): fixed.\n- (a) numpy: save, savez, savez_compressed and savetxt are in ALWAYS_WRITERS; tofile and dump are in WRITE_METHODS. json.dump and pickle.dump share the name dump and are refused with it; the docstring records this and a control pins it. The new MEMMAP_OPENERS table judges three openers by their mode place and default, read from numpy 2.5.3:\n  - numpy.memmap: position 2, mode, default 'r+';\n  - numpy.lib.format.open_memmap: position 1, mode, default 'r+';\n  - numpy.load: position 1, mmap_mode, default None.\n  Only MEMMAP_READ_MODES {r, c, readonly, copyonwrite} read.\n- (b) extract and extractall are in WRITE_METHODS.\n- (c) compression.gzip, bz2 and lzma open and file classes, compression.zstd.open and ZstdFile are in MODE_OPENERS (mode position 1, read from CPython 3.14 Lib).\n- (d) tarfile.TarFile.open, taropen, gzopen, bz2open, xzopen and zstopen are in MODE_OPENERS.\nEvery new row is pinned and has its own control and a drop mutant. New guards have MUTANTS entries, including the r4b form of _method_value. Known limits now state: private numpy and zstd modules, writers handed an open file object (handle.write, csv.writer, print(file=), numpy.lib.format.write_array), and a writer reached through its own attributes (open.__call__).\n\nThe forbidden files (scope.py, test_tripwires.py, contracts.py, pyproject.toml, shared infrastructure) were not touched.",
   "blockers": []
+ },
+ "rereview:p12:r4:p12-lab-static-r4b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/rules/lab_static.py",
+    "issue": "_path_like (lines 983-997) stops at the first call in a chain. _base returns the Call, and _path_call only accepts a PATH_MODULES name or a mode opener. So a method call on a path is not path-like: OUT.joinpath('x'), Path(n).with_suffix('.j'), OUT.resolve(), and zipfile.Path(zf), which is not a PATH_MODULES name. As a result `w = OUT.joinpath('x').open; w('w')` and `folder = OUT.resolve(); w = folder.open` pass, although the receiver is a known path. Known limits (docstring lines 115-118) names only receivers of unknown type. Separately, the deviation note says the `writer = path.open` row 'cannot be refused without refusing the field read'. The read itself cannot be refused, but the later call of a name bound to a FIELD_NAMES value can be followed, the same way _zip_names follows ZipFile bindings. That would not hurt the data reads: price = bar.open and gates.open are never called.",
+    "fix": "In _path_like, when the base is a Call whose func is an Attribute, recurse into func.value (a method of a path returns a path). Treat zipfile.Path as a path constructor. Optionally, track names bound to a `.open`/`.move` value and judge their calls with _ambiguous_open or as `.move()`. Give each new shape a WRITES control and a mutant, or name these shapes in Known limits."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_lab_static.py",
+    "issue": "test_lab6_judges_a_name_lookup_called_in_place_like_the_call (lines 1393-1416): for the legal rows `operator.attrgetter('open')(bar)` and `operator.attrgetter('open', 'close')(bar)`, the `_called_method` mutant turns the control RED only through an unrelated path. The `operator.attrgetter(...)` reference is itself a call judged by _called_method('attrgetter', ...), so the mutant fires there. It never reaches _attr_getter_write's choice between value and invoked call. The `len(call.args) == 1` guard (lab_static.py:1121) has no mutant at all, which breaks lessons 46 and 81: the mutant must reach the guard it claims to test. The `!=` oracle hides this.",
+    "fix": "Add a MUTANTS entry that changes the invoked decision (drop the len==1 check, or invoked = applied), with controls such as `operator.attrgetter('open', 'close')(bar)` (legal) and `operator.attrgetter('open')(bar)('w')` (refused). Compare exact expected hits instead of `!=`."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/rules/lab_static.py",
+    "issue": "Builtin-pow aliases still pass LAB-1. `from operator import __pow__` followed by `__pow__(2.0, 0.5)` (also __ipow__) gives no finding. _lab1_shape (line 620) judges BANNED_DUNDERS only on ast.Attribute nodes. The import target 'operator.__pow__' is in no table, and the bound Name resolves to it unrefused. The r4 MINOR on getattr(x, '__pow__') and methodcaller('__pow__', ...) is also still open. So MAJOR 2's ban on builtin pow has working alias forms.",
+    "fix": "Refuse an import target or resolved name whose last segment is in BANNED_DUNDERS, and a literal getattr, attrgetter or methodcaller name in BANNED_DUNDERS. Add one control and one mutant per form."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/rules/lab_static.py",
+    "issue": "The docstring (lines 129-131) says numpy's float functions 'are kept out of the exact modules by the AR-P-12-LAB-EXACT contract of BT0'. That is false today. rules/contracts.py has no LAB-EXACT row (only AR-P-12-LABDATA), and the BT0 contract part is BLOCKED on the lane board (LANES_STATE.md:1063). Today np.exp, np.log and np.power pass every rule in replay, runner and lab_venue, against S6 ('exp and ln only in Decimal').",
+    "fix": "Say the contract is NOT_YET_ENFORCED and name its owning task, or list numpy float functions under Known limits until LAB-EXACT lands."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/rules/lab_static.py",
+    "issue": "Three LAB-6 gaps, the first two refusing too much:\n- The WRITE_METHODS rows 'extract' and 'dump' are refused at a call on any receiver. That refuses numpy.extract(cond, arr), a pure array function, and ast.dump(node). VALUE_COPIES exempts numpy.copy for the same reason, but numpy.extract has no exemption and no note.\n- The FIELD census (test_lab_static.py:1876-1887) reads only class members. A future public L0 module-level kernel named like a write method (touch, move, copy and so on) would be refused when called as `module.touch(...)`, with no census warning. Yet S4 makes every trader_domain call I/O-free, which is the reason _path_like already uses. Measured today: no L0 top-level def has such a name.\n- numpy.core.memmap bypasses MEMMAP_OPENERS. numpy.core is a deprecated public alias that numpy 2.5.3 keeps (numpy/core/__init__.py forwards to _core), and Known limits names only private modules.",
+    "fix": "Exempt calls whose qualified name resolves into trader_domain, plus numpy.extract, or document them. Extend the census to public module-level L0 defs. Add numpy.core.memmap to MEMMAP_OPENERS or list it in Known limits."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/rules/lab_static.py",
+    "issue": "The r4 review MINORs remain open. This round fixed only the BLOCKING and the MAJOR, so they need a board row:\n(a) Set iteration is missed through same-module bound names, set algebra, .pop, str/print of a set, and sorted/min/max with key= ties.\n(b) Private modules pass: _random, posix.urandom, posix.getrandom, posix.remove, replace, symlink, link, truncate and mkfifo, _operator.pow, _sqlite3, _dbm and _gdbm.\n(c) _flag_names (lines 904-914) accepts any bare O_RDONLY, so `O_RDONLY = os.O_WRONLY | os.O_CREAT; os.open(p, O_RDONLY)` passes.\n(d) Docstring lines 98-100 still say an `.open()` call 'is judged at both mode places', but _ambiguous_open judges only one, so `zf.open('rb', 'w')` passes.\n(e) The docstring still promises more than the code: os.chmod, utime and posix_fallocate, xml.etree ElementTree.write(filename), cProfile dump_stats, zipapp, py_compile and fileinput inplace are not refused.\n(f) The LAB-3 import binding refuses `from itertools import chain`, `from statistics import mean, variance` and `from codecs import encode, decode`. Measured: chain, mean, variance, encode, decode, rank and evaluate are public L0 names. This contradicts STATISTICS_ALLOWED, which presents mean and variance as legal, and statistics on Decimal data still rounds in the ambient context.",
+    "fix": "Fix each as the r4 review proposed, or record each one in Known limits and on the HANDOFF board row, so none is dropped silently."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_lab_static.py",
+    "issue": "Process: the local branch claude/p12-lab-static-r4b, checked out in worktree wf_937ae94a-4e2-20, still points at a950f2c6f while origin is at d472de2bf (git worktree list). A commit or sync from that worktree would diverge from the published head. This is the same hazard as the r3 archive-sync finding.",
+    "fix": "Fast-forward that local branch to origin/claude/p12-lab-static-r4b. Alternatively, retire the stale worktree after its state is preserved, before anyone works in it."
+   }
+  ],
+  "tests_rerun": "I ran no tests or probes on this Windows host (lesson 82). Every test in tests/architecture/test_lab_static.py is UNRUN-PENDING-LINUX.\n\nThe only run was the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 28df70481f7e5ae93201935286f57f6e481436a7, at HEAD d472de2bfb0726414e6d96d4921b76518ee50c28.\n- Result: PREGATE GREEN (static: ruff, format, mypy, pins).\n- 2 changed .py files; affected = [tests/architecture/test_lab_static.py].\n\nReading the controls against the source, every one looks GREEN:\n- Each of the 151 WRITES rows gives exactly one LAB-6 finding at line 25, besides the head findings (12) and (15). The bundle label gives [].\n- Every L0_FIELD_READS row gives [] and becomes exactly one LAB-6 under its FIELD_NAMES drop.\n- Every table-row mutant and every MUTANTS entry changes its control.\n- The real-tree scan of src/trader_lab/__init__.py gives [].\n\nMeasured by grep and by reading the installed sources, with no subject execution:\n- The L0 data-member census is {open, move}.\n- L0 has 107 modules and 1952 unique public module-level names, matching the docstring.\n- The numpy 2.5.3 signatures of memmap, open_memmap and load match MEMMAP_OPENERS.\n- The CPython 3.14 signatures of TarFile.open and the *open classmethods, and of compression.zstd ZstdFile and open, match MODE_OPENERS.\n\nScope: only the two owned files differ from 28df70481. scope.py, test_tripwires.py, rules/contracts.py and pyproject.toml are untouched. The sibling p12 branches add no trader_lab module that would turn the real-tree scan RED."
+ },
+ "integrate:p12:r4": {
+  "lane_head": "4daa53a186848cb194231f5a9edc5aa2e4fcf77b",
+  "pushed": true,
+  "merged": [
+   "claude/p12-cost-table-l0-r4a (a0ce178a1) -> merge 78c202933",
+   "claude/p12-lab-static-r4b (d472de2bf) -> merge 25b84b23d",
+   "claude/p12-replay-merge-r4c (daa557d02) -> merge 9e136aa38",
+   "claude/p12-crash-days-r4d (b732dab6e) -> merge 4daa53a18"
+  ],
+  "skipped": [],
+  "host_tests": "UNRUN-PENDING-LINUX",
+  "pregate": "RED with --base 282b758e1 (the merge-base with origin/main), and the cause is inherited from the lane base. Running against that base it checked 90 changed files (88 .py). Ruff check, ruff format, mypy --strict, the MANIFEST check, the pins check and the async-loop check all passed. It printed exactly 4 RED lines: 'guard (lesson 6): tests/architecture/test_import_contracts.py:1073', '...test_import_contracts.py:1152', 'tests/unit/lab/test_lab_records.py:93' and 'tests/unit/learn/test_seq.py:169', each 'subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner'. I measured that this is not caused by the combination. (1) The same pre-gate on the unchanged lane base 28df70481, with the same --base, gives the same 4 RED lines. (2) git diff 28df70481..4daa53a18 is empty for these 3 files. (3) The lines came from lane-base commits (e2ed29d72, 5c3011bb8, 8efb7125b, a5b595d87, 6fda52cd8, b420c340d). All 3 files are also on other owners' open branches (codex/p11-position-management; test_seq.py also claude/le1-le2), so rule 3 forbids me from editing them. I left them unchanged and report them as an inherited blocker for the lane, not a round-4 failure. As extra information, a pre-gate scoped to the round-4 delta (--base 28df70481: 8 changed .py files) is GREEN. It names this focused leg, which I did not run: tests/architecture tests/unit/lab/test_cost_table.py tests/unit/lab/test_lab_crash.py tests/unit/lab/test_replay_merge.py, on Linux legs A and B and on the router.",
+  "summary": "Round 4 of the Phase 12 lane is integrated. My worktree started from origin/claude/p12-lane at 28df70481 as expected. The name claude/p12-lane is already checked out in worktree wf_fa724d37-ce8-3, so I used the local branch p12-lane-r4-integ and did not touch that worktree. I merged the four slices in the given order with ordinary --no-ff merges, with no conflicts. The four slices change disjoint new files: src/trader_domain/cost_table.py with tests/unit/lab/test_cost_table.py (BT9), tests/architecture/rules/lab_static.py with tests/architecture/test_lab_static.py (BT0), src/trader_domain/replay_merge.py with tests/unit/lab/test_replay_merge.py (BT11), and src/trader_domain/lab_crash.py with tests/unit/lab/test_lab_crash.py (BT13). None of these files is in open_branch_files.txt. I pushed a fast-forward (no force), 28df70481..4daa53a18, to origin claude/p12-lane. I ran no tests on Windows. Every test added by these slices is UNRUN-PENDING-LINUX. The full pre-gate (--base 282b758e1) is RED only on 4 lesson-6 guard lines (subprocess.run with a timeout and captured pipes) in tests/architecture/test_import_contracts.py:1073 and :1152, tests/unit/lab/test_lab_records.py:93 and tests/unit/learn/test_seq.py:169. The lane base gives the same RED and round 4 does not touch these files, so it is inherited. The files belong to other owners' open branches (codex/p11-position-management, claude/le1-le2), so the fix goes to their owner and was not made here. The pre-gate on the round-4 delta alone is GREEN, with focused leg: tests/architecture tests/unit/lab/test_cost_table.py tests/unit/lab/test_lab_crash.py tests/unit/lab/test_replay_merge.py. One combination point for the Linux run: the new LAB static rules (tests/architecture/test_lab_static.py) are in tests/architecture, the same focused path that checks the three new trader_domain modules, so that leg shows whether they agree. Pre-gate outputs: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p12r4_pregate.txt, C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p12r4_pregate_lanebase.txt and C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p12r4_pregate_delta.txt."
+ },
+ "plan:p12:r5": {
+  "lane_head": "4daa53a186848cb194231f5a9edc5aa2e4fcf77b",
+  "phase_area": "Editable Phase 12 area (lane-owned or only changed on the lane's own PR28 base a578b26f4): src/trader_domain/ P12 L0 modules (lab_crash, lab_gate, lab_records, lab_rng, lab_spec, lab_splits, lab_stats, replay_events, replay_merge, bar_chunk, chunk_stream, cost_model, cost_table, latency_model, fill_model, filter_history, data_manifest) plus NEW L0 modules; src/trader/labdata/ (plan, importer, epochs, rest_backfill, sync, tape_import, universe); src/trader/adapters/binance/archive_paths.py and parse_archive.py; tests/unit/lab/ (do not edit the shared helper tests/unit/lab/__init__.py inside a slice); tests/unit/binance/test_parse_archive.py; tests/architecture/rules/lab_static.py and tests/architecture/test_lab_static.py. NOT editable now: src/trader_domain/lab_vocab.py (also changed on claude/le1-le2, not in the lane base); tests/architecture/rules/scope.py, test_tripwires.py, rules/contracts.py, src/trader/config/keys.py, config/settings/defaults.export.toml (all changed on codex/p5-* open branches); pyproject.toml, docs/spec/**, docs/HANDOFF.md, tests/conftest.py, tests/support/**. Planned but closed: src/trader_lab/, src/trader/learn/lab/, src/trader/simulation/ (PHASE_12_PACKAGES = {\"trader.labdata\"} at tests/architecture/rules/scope.py:749, pinned by test_phase_12_opens_only_the_actual_readonly_tape_package).",
+  "status_summary": "Lane head is 4daa53a18 on origin/claude/p12-lane. It is PR28 (Codex BT1/BT2/BT3/BT7, part of BT6, the BT9 L0 models) plus the merges of rounds 1-4. Every round 1-4 branch (r1a-r4d) is merged, and the sources I could read record no open finding: the round-1 r1b SCOPE-EMPTY finding was resolved by moving the merge to L0 (replay_merge.py, merged at 9e136aa38).\n\nBuilt in L0 and labdata so far:\n- BT5: plan and importer.\n- BT6: epochs, rest_backfill, sync, filter_history, universe and coverage_estimate.\n- BT9: cost_table.\n- BT10 L0: fill_model, covering T0/T1 entries, Rule A and STOP_MARKET.\n- BT11: chunk_stream and replay_merge.\n- BT13: lab_gate and the lab_crash crash-day selector.\n- BT0: the LAB-1/3/5/6 static rules.\n\nNothing in Phase 12 is accepted:\n- I ran no test (rule 6). I found no Linux Docker or router evidence for this lane head in the sources I read, so all lane tests stay UNRUN-PENDING-LINUX.\n- Still open, per the HANDOFF board row docs/HANDOFF.md:2130: Store, config keys, ARM legs, thorough and mutation runs, full gates, integrated review and merges.\n- Every Phase 12 exit key (BT16) is open.\n- The E2E-PATH-FIRST rule puts Phase 5/6 closure ahead of this lane; this lane does no router run, merge, deploy or LIVE act.\n\nWhat is still buildable is pure L0 work on the exit path:\n- the trial ledger (exit key trials_without_ledger_row);\n- ReplayMarketFacts with look-ahead guards (exit key leakage_flags);\n- the report metrics that lab_gate consumes;\n- the walk-forward and parameter-stability metrics.\n\nThese are the four round-5 slices. Everything else is blocked:\n- by closed packages (trader_lab, trader.learn.lab, trader.simulation);\n- by shared files on other owners' open branches (scope.py, keys.py, contracts.py, market_client.py, httpx2_transport.py, store repos);\n- by VenueCore not yet on main (P5 E10/E15);\n- by P4/P5 dependencies, router runs or the user's Q2 approval.\n\nOn the relayed user message:\n- The latest mistakes-ledger entry (2026-11-12, 'a prepared handover stated as executed') is the likeliest meaning of \"this mistake\". Each slice must report prepared work as prepared and added tests as UNRUN-PENDING-LINUX, never as executed.\n- Commit trailer: round 1 used a 'Claude Fable 5.2' trailer instead of the requested one. Every builder uses exactly the trailer of its session attribution instruction (currently Opus 5.5).\n- The question about Gemini, Codex and Meta's model is outside this lane's sources and is left for the coordinator to answer the user.",
+  "remaining": [
+   {
+    "task": "BT8 L0 TrialLedger: hash chain, trial identity, N/N_eff counting, BundleIngest verdict (src/trader_domain/lab_ledger.py)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT11 L0 ReplayMarketFacts: availability-gated as-of view, LookAheadError, closed/complete-bucket candles only (src/trader_domain/replay_facts.py)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT13 L0 report metrics and ReportRecord builder emitting exactly the LabGateMetric names (src/trader_domain/lab_report.py)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT13 L0 walk-forward aggregation, REGIME_DRIFT diagnostic, parameter stability and plateau selection (src/trader_domain/lab_walkforward.py)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT13 L0 cost/latency/slippage Monte Carlo (lognormal sigma_ln input, P(mean<=0)), stop-failure injection, latency curve at {0,0.005,0.30,0.51,1,5,60} s with LATENCY_FRAGILE/LATENCY_SENSITIVE, COST_FRAGILE flag (new L0 lab_montecarlo.py)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT13 L0 crash-suite verdict (no LIQUIDATION_PATH, loss within daily latch and drawdown trip, crash_suite_complete) over the frozen CrashDayList, added to src/trader_domain/lab_crash.py",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT13 L0 benchmarks kernel: cash 0R, buy-and-hold and short-and-hold at matched volatility with fees and funding (new L0 module; the name 'benchmarks' passes LAB-5)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT5 pure fetch scheduler: import night window 21:00-03:00, max parallel GETs, Mbps cap, over injected time (labdata, reusing rest_backfill NightWindow)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT4 pure recorder kernels only: 15-minute bookTicker spread buckets, depth-rotation schedule, weight governor, retention planner that keeps chunks",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "BT11 L0 replay market-quality verdict: chunk gap intervals mapped to market_quality.evaluate_candles SeriesFacts, giving NO_TRADE on gaps (M§73)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs this round's r5b replay_facts.py merged into claude/p12-lane first"
+   },
+   {
+    "task": "BT8 SL-C1 research-trial import (240 RESEARCH_SCRIPT rows, 2026-06-17..2026-10-15 BURNED window) as ledger rows from trimmed .cache/p12-design/validation-stats fixtures",
+    "state": "BLOCKED",
+    "blocked_by": "Needs this round's r5a lab_ledger.py merged into the lane; fixture content not yet qualified against the ledger contract"
+   },
+   {
+    "task": "BT0 remainder: open PHASE_12_PACKAGES (trader_lab, trader.learn.lab, trader.simulation); AR-D-01-L0-NONUMPY, AR-P-12-LAB-NONET/LAB-EXACT/LABDATA/SIM and AR-P-13-SHADOW contracts; ARCHITECTURE AR-R-02(e), AR-P-12/13 and AR-S-21/22 rows",
+    "state": "BLOCKED",
+    "blocked_by": "Shared files tests/architecture/rules/scope.py, test_tripwires.py and rules/contracts.py are changed on codex/p5-* open branches; pyproject.toml is forbidden; docs/ARCHITECTURE.md is shared and needs a HANDOFF notice; test_phase_12_opens_only_the_actual_readonly_tape_package pins trader_lab closed, so opening it is a coordinator/Root decision"
+   },
+   {
+    "task": "BT4 product tape recorder (labdata/recorder.py RecorderSink, hub wiring, D19 !forceOrder@arr extension, first_seen, keys, kill -9 checkpoint test)",
+    "state": "BLOCKED",
+    "blocked_by": "Core on the router (LX L11); hub wiring is in Root-owned composition files (app.py and others); D19 hand-off H-8 is in trader.marketdata (on open branches); the typed Source hook/first_seen is deferred per HANDOFF:2130; keys.py is forbidden; the arm64 kill -9 test needs the router"
+   },
+   {
+    "task": "BT5 remainder: HttpTransport.fetch_to_file, ctl lab.py and lab_real_wiring.py with SCOPE-URL grants, lab.import.* and lab.disk.* keys, first real Stage 1 fetch",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/adapters/base/transport/httpx2_transport.py is on codex/p5-* open branches; SCOPE-URL grants need scope.py (forbidden); keys.py/defaults.export.toml are forbidden; the real fetch needs the user's Q2 yes plus router and network"
+   },
+   {
+    "task": "BT6 remainder: MarketClient fetch_funding_history/fetch_index_price_klines, store rows lab_universe_epoch, lab.backfill/lab.universe keys",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/adapters/binance/market_client.py is on open branches; Store repo and migration are P5 E4 / Root store files (on open branches); keys.py is forbidden"
+   },
+   {
+    "task": "BT7 acceptance: Linux x86 legs and arm64 golden seals of the existing lab_stats/lab_splits tests",
+    "state": "BLOCKED",
+    "blocked_by": "Linux Docker legs and router native runs belong to the coordinator (rule 6); full gate under the FINAL TRAIN"
+   },
+   {
+    "task": "BT8 remainder: trader.learn.lab experiments/jobs/ledger/ingest shells, store/repos/lab.py plus migration, trader_lab __main__/job/bundle/pool with SCOPE-PROC grant, supervisor uid lab entry, keys, registration of the 211 cards",
+    "state": "BLOCKED",
+    "blocked_by": "Packages closed by scope.py (forbidden); P5 E4 Store; H-10 deploy (Phases 18-19); keys need LE0 plus keys.py; card parse needs the Phases 10-11 rule grammar"
+   },
+   {
+    "task": "BT9 remainder: store rows lab_cost_table and keys lab.slip/lab.cost/lab.latency",
+    "state": "BLOCKED",
+    "blocked_by": "Store files on open branches (P5 E4); keys.py forbidden; coordination with the P5 E14 pre-trade estimate"
+   },
+   {
+    "task": "BT10: VenueCore H-6 amendments (whole-margin liquidation, funding with the +/-15 s STRESS rule, delist/delivery settlement, T2 walks, rejects), LabVenue, VenueContractSuite subclass",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader_domain/venue_core.py exists only on codex/p5-* open branches (P5 E10/E15, the P5 owner reviews); trader_lab is closed"
+   },
+   {
+    "task": "BT11 remainder: trader_lab archive_reader I/O shell, LA-2..LA-9 leakage-canary integration test, RLIMIT_AS 1 GiB memory test",
+    "state": "BLOCKED",
+    "blocked_by": "trader_lab closed (scope.py); canaries need the BT12 runner; the memory test is arm64/router"
+   },
+   {
+    "task": "BT12 BacktestRunner, modes R and B, shell equivalence",
+    "state": "BLOCKED",
+    "blocked_by": "P4 complete, P5 E11-E14, hand-offs H-1/H-2/H-5, trader_lab closed, SCOPE-TRADE grants in scope.py"
+   },
+   {
+    "task": "BT13 remainder: trader_lab validation/montecarlo/benchmarks/crash/report orchestration shells, T162 Donchian golden, promo.lab.* keys",
+    "state": "BLOCKED",
+    "blocked_by": "trader_lab closed; T162 golden needs the BT12 runner; keys need LE0 plus keys.py"
+   },
+   {
+    "task": "BT14 SIMULATION rung",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E19; trader.simulation closed by scope.py"
+   },
+   {
+    "task": "BT15 replay-screen API, M§57 tools, AdminApi lab verbs, version pointers",
+    "state": "BLOCKED",
+    "blocked_by": "BT8, BT13, P5 E17 and E18; AdminApi/tool.sock owners"
+   },
+   {
+    "task": "BT16 acceptance workload and Phase 12 exit keys (SL-C1..C6 reports, rerun_hash_equal, sim_parity)",
+    "state": "BLOCKED",
+    "blocked_by": "All of BT0-BT15; the user's Q2 yes for real-data runs; router native runs; M§84 phase order (Phases 4-11 gates first)"
+   }
+  ],
+  "slices": [
+   {
+    "title": "BT8 L0 TrialLedger and BundleIngest verdict",
+    "goal": "Add the pure L0 trial ledger of record (IP12-07), following PLAN 4.5 'Trial ledger' and BT8.\n\nRows:\n- Each row is hash-chained: sha256 over a domain-separated canonical encoding of prev_sha256 and the row.\n- Kinds: REGISTERED (the pre-registration of an ExperimentSpec with its grid points), RUN_COMPLETED, RUN_FAILED, RUN_ABORTED and RESEARCH_IMPORT.\n\nTrial identity: (rule_spec_sha256, parameters_sha256, window, universe_rule_sha256).\n- Cost and model-version variants of one point are the same trial.\n- A window change is a new trial.\n\nRules:\n- verify_chain detects a tampered, reordered or dropped row and a wrong genesis.\n- A run row for an unregistered experiment or grid point is refused.\n- Failed and aborted runs count; N never decreases.\n- N_eff comes from lab_stats.correlation_clusters over supplied CandidateBlocks with an explicit rho (no default).\n\ningest_verdict(ledger rows, job, manifest, records, seal, recomputation inputs) returns ACCEPT or typed refusals:\n- UNREGISTERED_JOB;\n- SEAL_MISMATCH (RunSeal.verify);\n- TRIAL_COUNT_MISMATCH (bundle trials != registered grid);\n- RECOMPUTE_MISMATCH: the report's stress.dsr_family, stress.dsr_global or stress.pbo is not equal to lab_stats.deflation_report / pbo_cscv on the supplied inputs.\n\nScope limits: no database, no I/O, no clock, no defaults. The Store repo and the SL-C1 import stay out.\n\nMutants, each killed by a named test:\n- M12-15: failed trials not ledgered;\n- M12-27: unregistered JobSpec ingested;\n- recompute skipped;\n- window change deduped;\n- prev-link check dropped;\n- N allowed to decrease;\n- cost variant counted as a new trial.\n\nOther rules:\n- Do not name fields open/move or other write-method names (FIELD_NAMES census, tests/architecture/test_lab_static.py:1911).\n- Report the added tests as UNRUN-PENDING-LINUX.\n- Run pregate with --base 4daa53a186848cb194231f5a9edc5aa2e4fcf77b.",
+    "plan_reference": ".cache/p12-design/PLAN.md section 4.5 'Trial ledger' (lines 518-524) and BT8 (lines 957-988), IP12-07 (line 632); ROADMAP row 72 BT-8",
+    "branch_name": "claude/p12-trial-ledger-r5a",
+    "owned_files": [
+     "src/trader_domain/lab_ledger.py",
+     "tests/unit/lab/test_lab_ledger.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_ledger.py",
+     "tests/unit/lab/test_lab_ledger.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_lab_ledger.py",
+     "tests/unit/lab/test_lab_records.py",
+     "tests/architecture/test_lab_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_spec.py",
+     "src/trader_domain/lab_records.py",
+     "src/trader_domain/lab_stats.py",
+     "src/trader_domain/lab_vocab.py",
+     "src/trader_domain/lab_gate.py",
+     "src/trader_domain/canonical_json.py",
+     "tests/unit/lab/__init__.py"
+    ]
+   },
+   {
+    "title": "BT11 L0 ReplayMarketFacts with look-ahead guards",
+    "goal": "Add an availability-gated as-of view, fed only by the events a ReplayLoop hands out under the SAME ReplayClock (BT11 'ReplayMarketFacts serves only data with available_ns <= now and closed bars, else LookAheadError').\n\nIngest and storage:\n- An event whose available_ns > clock.now_utc_ns() is refused.\n- Closed 1m bars are held per (InstrumentKey, CandleKind) in a ring with an explicit capacity, with no bulk Decimal materialisation.\n\nServing:\n- closed_candles(key, kind, timeframe, count, until_ns) raises LookAheadError when until_ns > now.\n- Higher timeframes are served only from COMPLETE buckets whose last 1m member is available (candles.aggregate_candles). A multi-bar pattern is stamped at its confirming close (LA-9).\n- Also served, at now only: latest FundingSettled, latest FilterSnapshot (reuse filter_history if it fits), UniverseChange listing state and latest FuturesStat per kind.\n\nControls:\n- LA-1: prefix invariance of the served answers.\n- LA-3: per-source availability. A candle is not served at its close ms. A 5m statistic is gated by available_ns, not exchange_ns.\n- LA-5: time reversal refused.\n- An incomplete 1h bucket is never served.\n- Consumer control: regime_v1.hour_indicators fed from the served 1h bars equals the direct computation on the same closed bars.\n\nMutants, each killed by a named test:\n- M12-01: a forming or incomplete aggregate served;\n- M12-02: gating by exchange_ns;\n- until > now allowed;\n- capacity ignored;\n- an event ahead of the clock accepted.\n\nOut of scope: the market_quality gap verdict, the archive_reader I/O and the trader_lab shell.\n\nOther rules:\n- No host clock, I/O or entropy.\n- Do not name fields with write-method names (FIELD_NAMES census).\n- Report the added tests as UNRUN-PENDING-LINUX.\n- Run pregate with --base 4daa53a186848cb194231f5a9edc5aa2e4fcf77b.",
+    "plan_reference": ".cache/p12-design/PLAN.md section 4.1 (ReplayMarketFacts row), 4.7 availability rules (lines 589-596), BT11 (lines 1055-1077); ROADMAP row 87 BT-11; IP12-01",
+    "branch_name": "claude/p12-replay-facts-r5b",
+    "owned_files": [
+     "src/trader_domain/replay_facts.py",
+     "tests/unit/lab/test_replay_facts.py"
+    ],
+    "new_files": [
+     "src/trader_domain/replay_facts.py",
+     "tests/unit/lab/test_replay_facts.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_replay_facts.py",
+     "tests/unit/lab/test_replay_merge.py",
+     "tests/architecture/test_lab_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/replay_merge.py",
+     "src/trader_domain/replay_events.py",
+     "src/trader_domain/candles.py",
+     "src/trader_domain/regime_v1.py",
+     "src/trader_domain/filter_history.py",
+     "src/trader_domain/clock.py",
+     "tests/unit/lab/__init__.py"
+    ]
+   },
+   {
+    "title": "BT13 L0 report metrics and ReportRecord builder for lab_gate",
+    "goal": "Add the pure metric kernels and the ReportRecord assembly of the BT13 report builder, so that the result goes straight into lab_gate.evaluate.\n\nInput: a typed EpisodeOutcome (episode ref, InstrumentKey, family, UTC day and year from entry_ns, a supplied point-in-time regime label, liquidity tercile, cluster id, gross R, STRESS cost R, STRESS net R, BASE net R, hypothetical-only flag, model-version digest).\n\nKernels:\n- concentration_symbol, day and regime: the largest group's share of the total POSITIVE contribution (PLAN 4.5); None when nothing is positive.\n- year_positive_fraction over calendar years with n_eff >= 30.\n- Regime cells: buckets with n_eff >= 30; flag a bucket with n_eff >= 50 and UCB90 < 0.\n- gross_over_cost: mean gross R over mean STRESS cost R.\n- trades needed: n = (1.645 sd / mean)^2.\n- with and without the top symbol; liquidity-tercile split; gross, costs and net side by side; cost per trade in R.\n- sample.n_eff via learn_stats design_effect / hac_factor / n_eff (explicit HAC lags), sample.days from the supplied evaluated TimeWindow, sample.regimes, sample.symbols, sample.small_family.\n- evidence.hypothetical_only_rows and evidence.model_version_sets.\n\nAssembly: build_report takes the externally computed WF, DSR, PBO, MC, baseline, OOS-LCB, leakage and locked-test values as Decimal | None and builds a ReportRecord.\n- Metric names are sorted and the gate metrics are named EXACTLY as LabGateMetric.\n- Missing values stay None; no default.\n\nEnd-to-end tests through lab_gate.evaluate:\n- PASS on a planted clean set;\n- FAIL CONCENTRATED_SYMBOL;\n- INSUFFICIENT_DATA on thin data;\n- FAIL HYPOTHETICAL_POOLED.\n\nMutants, each killed by a named test:\n- concentration over the net total;\n- reads BASE instead of STRESS;\n- hypothetical rows pooled;\n- a year with n_eff < 30 counted;\n- a renamed metric.\n\nOther rules:\n- Do not edit lab_gate.py or lab_records.py.\n- Record design readings: LEARNING_RESEARCH rows 150-151 and 239, and LR-A9.\n- Report the added tests as UNRUN-PENDING-LINUX.\n- Run pregate with --base 4daa53a186848cb194231f5a9edc5aa2e4fcf77b.",
+    "plan_reference": ".cache/p12-design/PLAN.md section 4.5 'Regime reports' and 'LAB_to_PAPER' (lines 539-555), BT13 Behaviour (lines 1115-1119) and Mutations (line 1140); docs/LEARNING_RESEARCH.md lines 150-151, 239; ROADMAP row 134 BT-13; IP12-10/IP12-11",
+    "branch_name": "claude/p12-report-metrics-r5c",
+    "owned_files": [
+     "src/trader_domain/lab_report.py",
+     "tests/unit/lab/test_lab_report.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_report.py",
+     "tests/unit/lab/test_lab_report.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_lab_report.py",
+     "tests/unit/lab/test_lab_gate.py",
+     "tests/architecture/test_lab_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_gate.py",
+     "src/trader_domain/lab_records.py",
+     "src/trader_domain/lab_vocab.py",
+     "src/trader_domain/learn_stats.py",
+     "src/trader_domain/lab_stats.py",
+     "src/trader_domain/contract_family.py",
+     "src/trader_domain/venues.py",
+     "docs/LEARNING_RESEARCH.md",
+     "tests/unit/lab/__init__.py"
+    ]
+   },
+   {
+    "title": "BT13 L0 walk-forward aggregation and parameter stability",
+    "goal": "Add the pure L0 kernels that produce the stress.wf_positive_fraction, stress.wf_degradation and stress.param_stability metric values.\n\nInput: a typed FoldOutcome per fold (FoldWindows sequence, train trades, test trades, in-sample STRESS mean net R of the train-selected point, out-of-sample STRESS mean net R), checked against a lab_splits WalkForwardSpec.\n\nSufficiency:\n- Fewer folds than min_folds, or any fold below min_train_trades / min_test_trades, gives INSUFFICIENT and the metric None, never a number.\n\nMetrics:\n- wf_positive_fraction = folds with OOS mean > 0 divided by all folds. Zero is not positive.\n- wf_degradation is read as the 'minimum retained out-of-sample fraction' (LEARNING_RESEARCH LR-A9). The exact ratio is stated in the docstring and in the report to the reviewer.\n- REGIME_DRIFT is raised when the signs of the rolling and anchored aggregates disagree (PLAN 4.5).\n- Parameter stability over a grid of integer coordinates with an explicit radius in steps (Chebyshev) is the fraction of the selected point's neighbours (the point itself excluded) whose OOS value is > 0. An isolated peak fails.\n- plateau_select picks the point with the best neighbourhood mean using TRAIN values only, ties broken by coordinate order.\n\nComparisons are exact Decimal under LEARN_CTX. The outputs fit the lab_gate domains: WF_POSITIVE_FRACTION UNIT, WF_DEGRADATION ANY, PARAM_STABILITY UNIT.\n\nMutants, each killed by a named test:\n- a fold below the minimum trades counted;\n- zero counted as positive;\n- degradation inverted;\n- the selected point counted as its own neighbour;\n- plateau selection reading test values (look-ahead);\n- REGIME_DRIFT never raised.\n\nOther rules:\n- Do not edit lab_splits.py.\n- Report the added tests as UNRUN-PENDING-LINUX.\n- Run pregate with --base 4daa53a186848cb194231f5a9edc5aa2e4fcf77b.",
+    "plan_reference": ".cache/p12-design/PLAN.md section 4.5 Walk-forward table and rules (lines 501-513) and Monte Carlo 'parameter perturbation +/-1 step, stability >= 0.6' (line 535); BT13 keys (.wf_positive_fraction 0.6, .wf_degradation 0.5, .param_stability 0.6, line 1123); docs/LEARNING_RESEARCH.md lines 139-151, 401, 443 (LR-A9); ROADMAP row 134 BT-13",
+    "branch_name": "claude/p12-walkforward-r5d",
+    "owned_files": [
+     "src/trader_domain/lab_walkforward.py",
+     "tests/unit/lab/test_lab_walkforward.py"
+    ],
+    "new_files": [
+     "src/trader_domain/lab_walkforward.py",
+     "tests/unit/lab/test_lab_walkforward.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/lab/test_lab_walkforward.py",
+     "tests/unit/lab/test_splits.py",
+     "tests/architecture/test_lab_static.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/lab_splits.py",
+     "src/trader_domain/lab_spec.py",
+     "src/trader_domain/lab_gate.py",
+     "src/trader_domain/learn_stats.py",
+     "src/trader_domain/lab_vocab.py",
+     "docs/LEARNING_RESEARCH.md"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false,
+  "done": [
+   "BT1 L0 lab vocabulary: replay_events, data_manifest, lab_rng, lab_records, lab_spec, lab_vocab (PR28 base a578b26f4)",
+   "BT2 chunk codec and archive formats: bar_chunk.py, adapters/binance/archive_paths.py and parse_archive.py (PR28)",
+   "BT3 read-only tape import: labdata/tape_import.py (PR28)",
+   "BT5 pure part: labdata/plan.py DownloadPlan and plan hash (r1c, 8d87c81bc); labdata/importer.py verify-and-normalise behind injected ports, with disk caps and pause signals (r2b, 1691158e2)",
+   "BT6: labdata/epochs.py (r2d); rest_backfill.py Stage 0 gap fills (r3b); sync.py nightly sync planner (r3c); L0 filter_history.py (r3d); universe.py lookup and coverage_estimate (PR28)",
+   "BT7 validation statistics: lab_splits.py and lab_stats.py (PR28)",
+   "BT9: cost_model.py and latency_model.py (PR28); L0 point-in-time CostTable builder cost_table.py (r2c moved to L0, r4a 78c202933)",
+   "BT10 L0 fill_model.py: T0/T1 entries, Rule A, STOP_MARKET, FillAudit (r2a 7ea760a57)",
+   "BT11 L0: chunk_stream.py streaming reader (r3a); replay_merge.py ReplayClock and k-way merge (r1b moved to L0, r4c 9e136aa38)",
+   "BT13 L0: lab_gate.py LAB_to_PAPER evaluator (r1a 32ac87147); lab_crash.py crash-day selector and frozen hashed list (r4d 4daa53a18)",
+   "BT0 part: LAB-1/3/5/6 static rules in tests/architecture/rules/lab_static.py and test_lab_static.py (r1d 8bfe55803, r4b 25b84b23d)"
+  ]
+ },
+ "build:p12:r5:p12-trial-ledger-r5a": {
+  "branch": "claude/p12-trial-ledger-r5a",
+  "head_sha": "2b200123c497231a172600aa1b1c16070ea01531",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/lab_ledger.py",
+   "tests/unit/lab/test_lab_ledger.py"
+  ],
+  "host_tests": "UNRUN-PENDING-LINUX: tests/unit/lab/test_lab_ledger.py (new; 27 tests: 13 mutant-killing tests plus 14 golden/rule tests). Not touched but in this slice's Linux scope: tests/architecture (includes test_lab_static.py, whose FIELD_NAMES census and L0 kernel-name collection now also read lab_ledger.py; no new field is named like a write method) and tests/unit/lab/test_lab_records.py (it does not import lab_ledger; listed in host_test_paths). No pytest or product probe ran on this Windows host. The only host checks were static: ruff check, ruff format --check and mypy --strict on both files found no issues. Every mutation anchor occurs exactly once in the module text, and each mutated source parses with ast.parse (nothing executed).",
+  "pregate": "GREEN (static) on HEAD 2b200123c, run with --base 4daa53a186848cb194231f5a9edc5aa2e4fcf77b: 2 changed .py files, PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/lab/test_lab_ledger.py\"]. The printed focused leg was not run, as instructed. The coordinator runs it from a dedicated detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/lab/test_lab_ledger.py (then leg B and the router legs).",
+  "summary": "Added the BT8 L0 trial ledger (IP12-07) and the BundleIngest verdict in src/trader_domain/lab_ledger.py. It is pure: no database, I/O, clock or default value. The Store repository and the SL-C1 import stay out.\n\nHow the chain works:\n- A row's sha256 covers the domain tag b\"lab-trial-ledger-v1\\n\", the previous row's sha256 and the canonical body (LedgerBody: sequence, prev_sha256, trial_count, entry).\n- The first row's predecessor is GENESIS_SHA256 = sha256(domain tag + b\"genesis\\n\") = 58614daf...1230. The test pins this as a literal computed with the stdlib.\n- Every row records N, the number of distinct trials up to and including it.\n\nRow kinds:\n- REGISTERED: an ExperimentSpec plus its grid of GridPoint(trial_ref, parameters_sha256). The grid is sorted, has distinct refs and parameters, and holds at most 256 points (the PBO candidate bound). A registration is not a trial.\n- RUN_COMPLETED, RUN_FAILED, RUN_ABORTED: each carries the full JobSpec. Only RUN_COMPLETED cites a seal_sha256.\n- RESEARCH_IMPORT: a TrialKey plus a reference and an evidence hash.\n\nCounting rules:\n- Trial identity is TrialKey(rule_spec_sha256, parameters_sha256, window, universe_rule_sha256). Cost, fill and latency model versions, seed and shard are not part of it.\n- All run outcomes and research imports count toward N.\n\nChecks:\n- verify_chain returns a LedgerHead or raises LedgerError with one of these codes: TAMPERED, SEQUENCE_GAP (reordered or dropped row), WRONG_GENESIS, BROKEN_LINK, DUPLICATE_REGISTRATION, UNREGISTERED (a run whose experiment spec or grid point is not registered exactly), COUNT_MISMATCH.\n- require_extension refuses with NOT_EXTENSION any chain whose prefix is not the head the caller accepted before. This is the anchor that keeps N from decreasing through a rewrite.\n- extend_ledger seals new rows and verifies the existing chain once (linear, not quadratic).\n- effective_trial_count is len(lab_stats.correlation_clusters(candidates, rho=...)). rho is keyword-only and has no default.\n\ningest_verdict(rows, job, manifest, records, seal, inputs) returns an IngestVerdict. A broken ledger raises LedgerError instead. The checks run in this order:\n1. UNREGISTERED_JOB: the exact spec or grid point is not in the ledger.\n2. SEAL_MISMATCH: RunSeal.verify returns false or raises ValueError.\n3. TRIAL_COUNT_MISMATCH: the bundle must hold exactly one TrialRecord, and the PBO candidate refs must equal the registered grid's trial refs.\n4. RECOMPUTE_MISMATCH: the single report's stress.dsr_family, stress.dsr_global and stress.pbo are compared numerically with deflation_report and pbo_cscv on the supplied RecomputeInputs. A kernel None must be reported as null. A missing metric, or a bundle without exactly one report, also mismatches. The verdict lists the differing metrics in table order.\n5. Otherwise ACCEPT. ACCEPT writes nothing; the caller appends the RUN_COMPLETED row.\n\nTests: tests/unit/lab/test_lab_ledger.py follows the test_lab_gate harness. It compiles mutants of the module source in memory, and the KILLED_BY table maps each mutant to the named test that turns RED:\n- M12-15 failed-not-counted (and aborted-not-counted): test_failed_and_aborted_runs_count_and_n_never_decreases\n- M12-27 unregistered-ingested: test_ingest_refuses_an_unregistered_job\n- recompute-skipped: test_ingest_recomputes_dsr_and_pbo\n- window-deduped: test_a_window_change_is_a_new_trial\n- prev-link-dropped: test_verify_chain_refuses_a_broken_prev_link_and_a_wrong_genesis\n- N allowed to decrease, two mutants: n-decrease:recorded (test_a_row_cannot_record_another_n) and n-decrease:rewrite (test_a_rewritten_ledger_is_not_an_extension)\n- cost-variant-new-trial: test_cost_and_model_variants_of_one_point_are_one_trial\n- Further mutants: tamper, sequence, duplicate registration, unregistered run row, exact pre-registration, seal skipped, and three trial-count mutants.\n\nA meta-test checks that every mutant changes the source and is named by a test.\n\nOther tests cover:\n- the row hash formula and the genesis literal\n- the canonical-bytes round trip\n- grid and seal rules\n- trial identity\n- a synthetic research-import golden (12 rows give N=4 with a shared window, N=12 with one window per run)\n- an N_eff golden: 2 at rho 0.8 and 0.45, 1 at rho 0.4\n- the BT7 PBO value 0.666666666667\n- typed-input refusals and IngestVerdict invariants\n- module purity: the import census, and that no function or field has a default\n\nDesign choices that need review:\n- TRIAL_COUNT_MISMATCH is defined as exactly one TrialRecord per bundle (a job is one grid point) and PBO candidates equal to the registered grid.\n- The DSR search sizes come from the supplied inputs. They are not bound to the ledger's N or N_eff; the docstring states this is the caller's (LE12) job.",
+  "blockers": []
+ },
+ "build:p12:r5:p12-replay-facts-r5b": {
+  "branch": "claude/p12-replay-facts-r5b",
+  "head_sha": "eda84ab34298dd0ad9ffe22c43d3970ea719bf9e",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/replay_facts.py",
+   "tests/unit/lab/test_replay_facts.py"
+  ],
+  "host_tests": "UNRUN-PENDING-LINUX. Nothing was run on this Windows host (lesson 82). Only static checks ran: ruff check, ruff format --check and mypy --strict, all clean on both files.\n\nAdded (all UNRUN-PENDING-LINUX), in tests/unit/lab/test_replay_facts.py:\n- test_an_event_is_taken_only_once_the_clock_reaches_its_available_ns (LA-3 at ingest; kills event-ahead-accepted and the M12-02 statistic-gated-by-exchange-ns mutant)\n- test_a_1m_bar_is_served_from_its_available_ns_never_at_its_close_ms (LA-3 at serving, with L_see of 250 ms and of 0; kills the M12-02 bar-held-at-exchange-ns mutant)\n- test_a_request_after_the_clock_is_look_ahead (kills until-after-now-allowed)\n- test_time_reversal_is_refused_and_changes_nothing (LA-5; kills time-reversal-admitted, order-key-not-advanced and ring-order-unchecked)\n- test_only_complete_available_buckets_are_served_at_their_confirming_close (M12-01 and LA-9: a 1h bucket with a gap and a forming 1h bucket are never served; kills forming-aggregate-served, incomplete-bucket-chosen and stamp-from-opening-member)\n- test_the_ring_capacity_is_explicit_and_a_dropped_window_is_refused (kills capacity-ignored, window-over-capacity-admitted and eviction-unchecked)\n- test_served_answers_are_prefix_invariant (LA-1 over a five-stream ReplayLoop at five cut instants; kills forming-aggregate-served and bar-held-at-exchange-ns)\n- test_funding_filters_listing_and_statistics_are_served_at_now (kills statistic-kinds-merged)\n- test_regime_hour_indicators_on_served_bars_equal_the_direct_computation (the consumer control: 10,230 1m bars, 170 closed hours; kills forming-aggregate-served)\n- test_malformed_inputs_stand_in_clocks_and_foreign_loops_are_refused (kills clock-type-unchecked, capacity-bound-unchecked, non-event-admitted and non-1m-bar-held)\n- test_every_refusal_is_one_typed_replay_error\n- test_session_fixture_has_the_gap_lags_and_cut_instants_the_controls_rely_on\n- test_module_stays_pure_l0 (5 purity mutants)\n- test_every_registered_mutant_changes_and_compiles_the_source\n- test_every_mutant_is_registered_against_a_control\n\nLinux legs to run, as printed by the pre-gate: tests/architecture and tests/unit/lab/test_replay_facts.py. Not run here.",
+  "pregate": "GREEN (static). Run on the clean committed tree eda84ab34 with --base 4daa53a18; 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/lab/test_replay_facts.py\"]. Not run (Docker focused leg, left to the coordinator): C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/lab/test_replay_facts.py",
+  "summary": "Added the BT11 L0 ReplayMarketFacts in src/trader_domain/replay_facts.py with its tests in tests/unit/lab/test_replay_facts.py. One commit, eda84ab34, pushed to claude/p12-replay-facts-r5b. No PR was opened and claude/p12-lane was not touched.\n\nHow the view works:\n- **Clock:** it takes only an exact ReplayClock, the same clock its ReplayLoop advances. A ManualClock, a subclass or any other stand-in is refused with ReplayClockError.\n- **Taking events (ingest):** an event whose available_ns is after now is refused with LookAheadError. The gate uses available_ns, never exchange_ns. Events must arrive in strictly increasing event_order_key, and a closed bar must be newer than the newest bar held for its (InstrumentKey, CandleKind). Otherwise FactsOrderError (time reversal, LA-5). A refused event changes nothing.\n- **Bar storage:** only closed 1m bars are kept, one ring per (InstrumentKey, CandleKind). The caller sets the ring size with bar_capacity (1 to MAX_BAR_CAPACITY = 43,200). Each ring holds the event's Candle with its available_ns; nothing is converted in bulk.\n- **Serving bars:** closed_candles and stamped_candles return at most count bars available at until_ns, oldest first. This matches the existing brain_pack.MarketFacts.closed_candles shape. until_ns after now raises LookAheadError.\n- **Coarser timeframes:** built with candles.aggregate_candles from complete buckets only. A bucket that is still forming or has a missing minute is never served. Each served bar is stamped with the available_ns of its last 1m bar (LA-9).\n- **Window limits:** a request needing more 1m bars than the ring holds, or one that reaches bars the ring already dropped, raises FactsWindowError instead of returning a short answer. That keeps past answers prefix-invariant (LA-1).\n- **Facts served at now only:** the latest FundingSettled, FilterSnapshot, UniverseChange (listing state) and FuturesStat per kind. Filters come back as filter_history's FilterLookup, so its point-in-time validator still checks them. FilterHistory itself does not fit, for two reasons: it is built from the whole snapshot tuple at once, and before its first snapshot it serves a later one labelled FILTERS_CURRENT, which would be look-ahead in a replay. The module docstring says this.\n- **Not held:** AggTradePrint and LiquidationPrint are checked and accepted, but nothing is kept, since nothing reads them yet.\n\nThe module is pure L0: no host clock, I/O, entropy, hash(), id() or set iteration. Its imports are only collections, dataclasses, typing and five trader_domain modules. No class member uses a write-method name, so the FIELD_NAMES census is unchanged.\n\nThe tests define 18 in-memory source mutants, each registered against a named control. These include every mutant the slice asked for: M12-01 (forming and incomplete aggregates), M12-02 (gating by exchange_ns at ingest and in the ring), until after now allowed, capacity ignored, and an event ahead of the clock accepted. Every mutation anchor occurs exactly once in the source (checked with grep).\n\nPossible follow-up outside this slice's files: the docstring of src/trader_domain/replay_merge.py still says \"There is no ReplayMarketFacts (and no LookAheadError)\". It needs updating in a commit that owns that file.",
+  "blockers": []
+ },
+ "build:p12:r5:p12-report-metrics-r5c": {
+  "branch": "claude/p12-report-metrics-r5c",
+  "head_sha": "4e9203a995d1e5aeb103ebe7d8274bc07f4d45be",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/lab_report.py",
+   "tests/unit/lab/test_lab_report.py"
+  ],
+  "host_tests": "UNRUN-PENDING-LINUX: every test in C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-39/tests/unit/lab/test_lab_report.py is new and was not run (lesson 82, no test runs on Windows). That covers 21 test functions, some parametrized: 10 refusal cases, 13 external fields and 5 families. End-to-end tests through lab_gate.evaluate: PASS on the planted clean set; FAIL CONCENTRATED_SYMBOL; INSUFFICIENT_DATA on thin data; INSUFFICIENT_DATA when HAC lags are missing; FAIL HYPOTHETICAL_POOLED; FAIL MODEL_VERSIONS_POOLED; an empty report gives INSUFFICIENT_DATA. Hand-derived goldens cover every kernel. 31 source mutants are compiled in memory, each killed by a named control. Nothing existing was touched: tests/unit/lab/test_lab_gate.py and tests/architecture/test_lab_static.py are unchanged but need their focused Linux legs. Host checks were static only: ruff format and ruff check clean; mypy strict reported \"no issues found in 2 source files\"; a text and AST check showed all 31 mutation anchors occur exactly once in the module and all 31 mutant sources parse. That check executed no product code.",
+  "pregate": "GREEN (static) at base 4daa53a186848cb194231f5a9edc5aa2e4fcf77b, merge-base 4daa53a18, HEAD 4e9203a99, 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/lab/test_lab_report.py\"]. The coordinator still has to run the printed focused leg (not run here, per rule 7), from a dedicated detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/lab/test_lab_report.py (plus leg B, the router legs, and tests/unit/lab/test_lab_gate.py named in the slice).",
+  "summary": "Added the BT13 L0 report builder in C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-39/src/trader_domain/lab_report.py. The ReportRecord it builds goes straight into lab_gate.evaluate. Its result has not been run yet: the tests await the Linux legs.\n\nInput: EpisodeOutcome, a strict LabModel with these fields: InstrumentKey; ContractFamily (UNKNOWN is refused); entry_ns, giving the UTC day and year; the supplied RegimeBucket (regime_v0); the cost_table Tercile; the cluster; gross R, STRESS cost R and STRESS net R (the net must equal gross minus cost exactly, using Fraction); BASE net R; the hypothetical-only flag; the model-version digest.\n\nKernels:\n- sample_n_eff: Kish of unit weights divided by learn_stats design_effect and by hac_factor with explicit lags. None stays None.\n- concentration_share: uses lab_stats grouped_returns. It gives the largest group's share of the positive group totals, None when no group is positive.\n- year_positive_share: counts only years with n_eff >= 30.\n- gross_over_cost_ratio, trades_needed (ceil((1.645 sd / mean)^2)) and regime_cell (UCB90 via learn_stats bounds with Z90; flag when n_eff >= 50 and UCB90 < 0).\n\nRounding: gate shares are exact multiples of 1e-12, rounded away from a pass. Concentration rounds up; year fraction and gross over cost round down.\n\nAssembly: build_report(job, *, sequence, trade_count, window, outcomes, external, hac_lags). It emits:\n- all 25 LabGateMetric names, by enum value: 12 computed here, 13 taken from ExternalMetrics as Decimal | None and never defaulted;\n- base.* twins of the four net metrics;\n- display.* rows: gross, costs and net side by side, totals and per trade, trades needed, without the top symbol, liquidity terciles, regime cells.\nNames are sorted.\n\nTyped refusals: TOO_MANY_EPISODES (lab_stats MAX_SERIES), DUPLICATE_EPISODE, MIXED_FAMILY, WINDOW_OUTSIDE_EXPERIMENT, ENTRY_OUTSIDE_WINDOW, TRADES_BELOW_EPISODES.\n\nDesign readings recorded in the module docstring: LEARNING_RESEARCH rows 150-151 and 239, and LR-A9 (wf_degradation passes through unchanged as a lower-bound item).\n\nDECISIONS FOR REVIEW, stated in the docstring:\n1. The positive contribution is taken over group totals.\n2. Small family means TradFi or either COIN-M family; USD-M quarterlies are not small.\n3. Trades needed is counted in episodes.\n4. The report context's own model-version set counts as one set, so rows from a different set are pooled evidence.\n5. The regime-cell flag is display only, and \"unless m_regime 0 is pre-registered\" is not modelled.\n\nlab_gate.py and lab_records.py are untouched. No pull request was opened, and claude/p12-lane was not touched.\n\nThe five slice mutants are each killed by a named test:\n- concentration over the net total: test_concentration_is_a_share_of_the_positive_contribution;\n- BASE read instead of STRESS: test_stress_metrics_read_stress_net_r_never_base;\n- hypothetical rows pooled: test_hypothetical_row_is_counted_and_the_gate_refuses_it;\n- a year with n_eff < 30 counted: test_year_share_counts_only_years_with_n_eff_at_least_30;\n- a renamed metric: test_planted_clean_set_passes_the_gate_with_every_gate_name.",
+  "blockers": [
+   "None blocking this slice.",
+   "Open item for the lab_gate owner (lab_gate.py was not editable in this slice): no LabGateMetric or clause exists for the PLAN 4.5 rule \"no regime bucket with n_eff >= 50 and UCB90 < 0 unless m_regime 0 is pre-registered\". The report carries it only as display.regime.<bucket>.negative_flag and display.regime_negative_cells.",
+   "Five DECISIONS FOR REVIEW recorded in the lab_report.py module docstring need the plan owner's confirmation.",
+   "Linux verification is pending: the focused Docker legs A and B on tests/architecture, tests/unit/lab/test_lab_report.py and tests/unit/lab/test_lab_gate.py, and the router legs. All added tests are UNRUN-PENDING-LINUX."
+  ]
+ },
+ "build:p12:r5:p12-walkforward-r5d": {
+  "branch": "claude/p12-walkforward-r5d",
+  "head_sha": "12f1cc198ba11f1be966767d744773b0c1cf9bc3",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/lab_walkforward.py",
+   "tests/unit/lab/test_lab_walkforward.py"
+  ],
+  "host_tests": "UNRUN-PENDING-LINUX. Nothing was run on this Windows host: only ruff check, ruff format --check and mypy --strict, and all three pass on both files. Added file tests/unit/lab/test_lab_walkforward.py, all 30 of its tests UNRUN-PENDING-LINUX: test_too_few_folds_is_insufficient, test_class_a_template_needs_eight_folds, test_fold_below_min_train_trades_is_insufficient, test_fold_below_min_test_trades_is_insufficient, test_fold_at_the_trade_minimum_counts, test_zero_trade_fold_is_thin_in_both_windows, test_positive_fraction_does_not_count_zero, test_degradation_is_the_retained_oos_fraction, test_folds_are_the_complete_plan, test_forged_walk_forward_result_is_refused, test_a_mean_exists_exactly_when_its_window_has_trades, test_mean_r_is_on_the_bounded_learn_grid, test_kernels_take_their_exact_types, test_sign_disagreement_raises_regime_drift, test_equal_signs_are_consistent, test_drift_pairs_one_rolling_walk_forward_with_its_anchored_twin, test_forged_drift_status_is_refused, test_stability_golden_excludes_the_point_and_zero, test_isolated_peak_fails, test_single_point_grid_has_no_neighbours, test_plateau_select_reads_in_sample_values_only, test_plateau_ties_break_by_coordinate_order, test_grid_is_a_complete_ordered_box, test_neighbourhood_sums_are_bounded, test_forged_stability_is_refused, test_radius_is_a_native_int_of_at_least_one_step, test_metrics_feed_the_gate_within_its_domains, test_every_mutant_is_killed, test_every_registered_mutant_changes_the_source_and_parses, test_module_imports_are_pure_l0. The other host paths named in the slice (tests/unit/lab/test_splits.py and tests/architecture/test_lab_static.py) were not edited; they are also unrun here, and tests/architecture is in the pre-gate affected set.",
+  "pregate": "GREEN (static), run on the clean committed tree with --base 4daa53a186848cb194231f5a9edc5aa2e4fcf77b (merge-base 4daa53a18, HEAD 12f1cc198, 2 changed .py files). PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/lab/test_lab_walkforward.py\"]. Focused Linux leg it printed, not run here (no Docker allowed), to be run by the coordinator from a dedicated detached worktree: C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/lab/test_lab_walkforward.py (and leg B and the router legs).",
+  "summary": "New pure L0 module src/trader_domain/lab_walkforward.py. It computes the values of stress.wf_positive_fraction, stress.wf_degradation and stress.param_stability. lab_splits.py was not touched.\n\nWalk-forward:\n- Inputs are a TimeWindow, a lab_splits WalkForwardSpec and one FoldOutcome per fold. A FoldOutcome holds the fold windows, the train and test trade counts, the in-sample STRESS mean net R of the train-selected point, and that same point's out-of-sample STRESS mean net R.\n- The folds must equal walk_forward_windows(window, spec) exactly: no fold dropped, none out of order. I added the window as an input because without it a dropped first or last fold could not be detected.\n- Fewer folds than min_folds, or any fold below min_train_trades or min_test_trades, gives INSUFFICIENT and every metric None. A window with zero trades has a None mean, never a zero-filled one.\n- wf_positive_fraction = (folds with OOS mean > 0) / (all folds). Zero is not positive.\n- wf_degradation = sum_k OOS_k / sum_k IS_k, which equals mean OOS / mean IS with folds weighted equally. This is LR-A9's \"retained out-of-sample fraction\": larger is better and the promo key (0.5) is its lower bound. It is None, with finding IN_SAMPLE_NOT_POSITIVE, when sum IS <= 0.\n- regime_drift(rolling, anchored) requires a ROLLING result and an ANCHORED result over the same window, with every spec field except mode equal, so the test windows are identical. It compares the sign (-1, 0 or +1) of each aggregate OOS mean R: different signs give REGIME_DRIFT, equal signs CONSISTENT, and an INSUFFICIENT side gives INSUFFICIENT.\n\nParameter stability:\n- ParamGrid must be the complete box of integer step coordinates, in ascending order.\n- plateau_select picks the point with the best mean in-sample value over its closed Chebyshev neighbourhood (the point itself included, clipped at the box edge). OOS values are never read. Ties go to the first point in coordinate order.\n- param_stability = (neighbours with OOS > 0, the selected point excluded) / neighbours. An isolated peak gives 0. A point with no neighbour gives None with status NO_NEIGHBOURS.\n\nArithmetic and records:\n- Means must be multiples of 1e-12 with |value| < 1e12, so every sum is exact. Each metric is one division under LEARN_CTX.\n- The outputs fit the lab_gate domains: positive fraction and stability lie in [0,1] (UNIT), degradation can be any sign (ANY).\n- WalkForwardResult, RegimeDriftCheck and ParamStability recompute all their fields in their validators, so a forged record is refused. report_metrics() and report_metric() return the lab_gate ReportMetric rows.\n\nTests: 26 in-memory source mutants, in the same pattern as test_lab_gate. Each is killed by a named test, and test_every_mutant_is_killed keeps the mutant list and the kill list equal. The six slice mutants and their killing tests:\n- thin fold counted (thin-train-counted, thin-test-counted, min-trades-exclusive): the fold-below-min and at-the-minimum tests.\n- zero counted as positive (zero-positive): test_positive_fraction_does_not_count_zero plus the stability, isolated-peak and gate tests.\n- degradation inverted (degradation-inverted): test_degradation_is_the_retained_oos_fraction and the gate test.\n- point counted as its own neighbour (self-neighbour): the stability golden, isolated-peak and single-point tests.\n- plateau reading test values (plateau-look-ahead): test_plateau_select_reads_in_sample_values_only and the stability golden.\n- REGIME_DRIFT never raised (drift-never): test_sign_disagreement_raises_regime_drift.\nThe other 20 mutants each remove one guard. One test feeds the metrics through the real lab_gate.evaluate and checks that each metric passes at its threshold, fails just above it, and gives METRIC_MISSING when it is None.\n\nDecisions for review, written in the module docstring:\n- Folds are weighted equally in degradation and in the drift aggregate; the alternative is weighting by test trades.\n- Degradation is None when sum IS <= 0; lab_gate turns a null metric into INSUFFICIENT_DATA, not FAIL.\n- Drift compares the three-valued sign, so 0 against a nonzero aggregate counts as drift.\n- The plateau mean includes the point itself.\n- A grid that is not a complete box is refused rather than measured.",
+  "blockers": []
  }
 }

@@ -1,0 +1,46 @@
+[
+  {
+    "rel": "src/trader/store/repos/paper_risk.py",
+    "args": [
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\src\\trader\\store\\repos\\paper_risk.py"
+    ],
+    "exit": 0,
+    "output": "1 file left unchanged\n"
+  },
+  {
+    "rel": "src/trader/store/repos/paper_risk.py",
+    "args": [
+      "check",
+      "--stdin-filename",
+      "src/trader/store/repos/paper_risk.py",
+      "-"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "rel": "src/trader/store/repos/paper.py",
+    "args": [
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\src\\trader\\store\\repos\\paper.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted\n"
+  },
+  {
+    "rel": "src/trader/store/repos/paper.py",
+    "args": [
+      "check",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n   --> src\\trader\\store\\repos\\paper.py:30:1\n    |\n 28 |   \"\"\"\n 29 |\n 30 | / from __future__ import annotations\n 31 | |\n 32 | | from contextlib import nullcontext\n 33 | |\n 34 | | import _contextvars\n 35 | | import sys\n 36 | | import weakref\n 37 | | from asyncio import get_running_loop\n 38 | | from bisect import bisect_right\n 39 | | from contextvars import Context, copy_context\n 40 | | from dataclasses import dataclass, field\n 41 | | from decimal import Decimal\n 42 | | from hashlib import sha256\n 43 | | from sys import _getframe\n 44 | | from types import (\n 45 | |     BuiltinFunctionType,\n 46 | |     FunctionType,\n 47 | |     MemberDescriptorType,\n 48 | |     MethodDescriptorType,\n 49 | |     ModuleType,\n 50 | | )\n 51 | | from typing import TYPE_CHECKING, Any, Final, cast\n 52 | |\n 53 | | from pydantic import TypeAdapter\n 54 | |\n 55 | | from trader.risk.durable_repository import native_method_matches\n 56 | | from trader.risk.memory_store import PreparedDecision\n 57 | | from trader.risk.native_paper import (\n 58 | |     NativePaperBackend,\n 59 | |     NativePaperCalculation,\n 60 | |     NativePaperJournalPhysicalCommit,\n 61 | |     NativePaperMachineSnapshot,\n 62 | |     NativePaperPhysicalCommit,\n 63 | |     NativePaperPublicationCalculation,\n 64 | |     NativePaperPublicationResult,\n 65 | |     NativePaperRestoreData,\n 66 | |     NativePaperRiskRepository,\n 67 | |     NativePaperSystemCommitReceipt,\n 68 | |     NativePaperSystemPhase,\n 69 | |     NativePaperWork,\n 70 | |     NativePaperWorkKind,\n 71 | |     PaperDecisionCalculation,\n 72 | |     PaperEntryCalculation,\n 73 | |     PaperExpiryCalculation,\n 74 | |     PaperJournalCalculation,\n 75 | |     PaperObservedCalculation,\n 76 | |     PaperPrimaryEffectDebt,\n 77 | |     PaperStateCalculation,\n 78 | |     PaperSystemCalculation,\n 79 | |     _account_native_paper_journal,\n 80 | |     _account_native_paper_system,\n 81 | |     _check_native_paper_journal,\n 82 | |     _check_native_paper_system,\n 83 | |     _issue_native_paper_backend,\n 84 | |     _issue_native_paper_commit,\n 85 | |     _issue_native_paper_journal_commit,\n 86 | |     _issue_native_paper_system_commit,\n 87 | |     _journal_receipt_originals,\n 88 | |     _journal_repository_definition,\n 89 | |     _make_native_paper_issuer,\n 90 | |     _NativePaperJournalInput,\n 91 | |     _NativePaperObservedInput,\n 92 | |     _primary_observed_data,\n 93 | |     _system_receipt_originals,\n 94 | |     decode_paper_root,\n 95 | |     encode_native_paper_genesis,\n 96 | |     encode_paper_root,\n 97 | |     native_paper_machine_snapshot_type,\n 98 | |     native_paper_system_calculation_type,\n 99 | |     native_paper_system_commit_type,\n100 | |     prepare_native_paper_decision,\n101 | |     prepare_native_paper_entry,\n102 | |     prepare_native_paper_expiry,\n103 | |     prepare_native_paper_journal,\n104 | |     prepare_native_paper_observed,\n105 | |     prepare_native_paper_states,\n106 | |     prepare_native_paper_system,\n107 | | )\n108 | | from trader.risk.paper_config import (\n109 | |     _CONFIGURATION_COMMIT_SEAL,\n110 | |     NativePaperConfigurationCommit,\n111 | |     NativePaperConfigurationOwner,\n112 | |     NativePaperConfigurationResult,\n113 | |     NativePaperConfigurationWork,\n114 | |     PaperConfigurationUnavailable,\n115 | |     _issue_native_configuration_commit,\n116 | |     _issue_native_configuration_result,\n117 | |     _NativeConfigurationObservation,\n118 | |     _NativeConfigurationRecord,\n119 | | )\n120 | | from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog\n121 | | from trader.store.migrate import require_full\n122 | | from trader.store.repos import paper_delta\n123 | | from trader.store.repos.base import (\n124 | |     RepositoryConflictError,\n125 | |     RepositoryError,\n126 | |     codec_payload,\n127 | |     effect_hash,\n128 | |     effect_key,\n129 | |     insert_pending,\n130 | |     load_row,\n131 | |     native,\n132 | |     outbox_pending,\n133 | |     sql_values,\n134 | | )\n135 | | from trader.store.repos.events import Outbox, OutboxEvent, read_events\n136 | | from trader.store.repos.models import PaperFillRow, PaperOrderRow\n137 | | from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository\n138 | | from trader.store.repos.paper_risk import (\n139 | |     PAPER_CONFIGURATION_EVENT_KIND,\n140 | |     PAPER_PRIMARY_EFFECT_COMPLETION_KIND,\n141 | |     PAPER_RISK_EVENT_KIND,\n142 | |     PaperConfigurationEvent,\n143 | |     PaperConfigurationPublication,\n144 | |     PaperRiskEvent,\n145 | |     PaperRiskPublication,\n146 | |     PaperRiskRepository,\n147 | |     _native_system_journal_value,\n148 | | )\n149 | | from trader.store.writer_thread import WriterThread\n150 | | from trader_domain.canonical_json import canonical_bytes, loads_strict\n151 | | from trader_domain.exec_ids import DispatchPurpose\n152 | | from trader_domain.exec_journal import DispatchRecord, note_payload\n153 | | from trader_domain.exec_machine import TERMINAL, EvidenceSource, LocalAction, OrderRecord, PendingOp\n154 | | from trader_domain.paper_config import native_paper_configuration_bytes\n155 | | from trader_domain.paper_financial import encode_financial\n156 | | from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec\n157 | | from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis\n158 | | from trader_domain.paper_ports import (\n159 | |     PaperFillFacts,\n160 | |     PaperOrderFacts,\n161 | |     PaperSaved,\n162 | |     PaperTransition,\n163 | |     decode_transition,\n164 | |     encode_transition,\n165 | | )\n166 | | from trader_domain.risk_book import RiskScope\n167 | | from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2\n168 | | from trader_domain.risk_intent import IntentEffect, RiskBook\n169 | | from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object\n170 | | from trader_domain.venue_models import VenueOrder, VenueScope\n    | |_____________________________________________________________^\n171 |\n172 |   if TYPE_CHECKING:\n    |\nhelp: Organize imports\n   |\n31 |\n   - from contextlib import nullcontext\n   -\n32 | import _contextvars\n--------------------------------------------------------------------------------\n36 | from bisect import bisect_right\n37 + from contextlib import nullcontext\n38 | from contextvars import Context, copy_context\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  }
+]

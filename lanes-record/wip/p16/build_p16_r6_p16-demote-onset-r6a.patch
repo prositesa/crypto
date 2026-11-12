@@ -1,0 +1,3879 @@
+From e8022960ae09bd9f75c38a8fc347c5852166247e Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:01:23 +0300
+Subject: [PATCH 1/4] LE13 r5b: close the round-4 CLEAN-review MINORs
+ (promo_gate/pin tests, promo_alloc reading)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Closes the MINORs of review:p16:r4:p16-pin-waiver-r4a and review:p16:r4:p16-criteria-alloc-r4c,
+except the cross-module domain MINOR (slice r5c; promo_pin.py and VALUE_KINDS untouched).
+
+- test_promo_pin.py: the RISES_PLAIN comment now reads the members as non-waivable (M§37;
+  register row 9 removal only); the mutant text of
+  test_a_waiver_refusal_counts_only_for_the_key_it_names is corrected (the pytest.fail guard
+  removed returns False and the pytest.raises(pytest.fail.Exception) expectation turns RED; or
+  the 23cd45a75 helper put back).
+- test_promo_gate.py: LM24 as plan LE13 defines it, executed. New source mutant
+  DRAWDOWN_VETO_INERT ("ok = observed <= bound or criterion is Criterion.DRAWDOWN" in
+  champion_vetoes) through _module_from; the snippet occurs once and the mutated source
+  compiles. The M§37 golden (asserted equal to the :201 case; by reading it fails only the
+  drawdown row: 0.35 vs bound 0.11, other vetoes equal, paired 0.02 > 0, e 25 selected) is
+  HOLD/CRITERIA_FAILED with drawdown_noworse FAILED on the original and PROMOTE on the mutant.
+- promo_alloc.py (docstrings only): ShareView, share_in_force and the module docstring adopt
+  option 1 of r4c MINOR 1: a held raise is not in force, the caller keeps the OLD policy in
+  before until it applies, so every evaluation inside the event is HOLD with
+  loss_event_inactive FAILED (LR-47); the raised policy in before is a caller error
+  share_in_force cannot detect (applied <= before.share), c clamped either way. The broken
+  'daily latch: the Champion at' line is reflowed.
+- test_promo_alloc.py: new test of the desk's flow (three consecutive HOLD/FAILED evaluations
+  inside the event with before=old, the new c at the first one after release), with guard
+  control M11-larger-c-not-a-raise ("return after.share > before.share" -> "return False" in
+  raises_share). test_an_installed_raise_waits_for_the_release kept; its docstring now names
+  it the undetectable caller-error flow (mutant M6-c-recomputed-from-the-installed-policy).
+- promo_criteria.py (docstring only): _MAX_INT64 is the int64 domain of the nanosecond times
+  and of the window count.
+
+Measured on the host (static only, no test run, lesson 82): ruff format --check and ruff check
+GREEN on the 5 files; a text/AST-only script found every GUARDS snippet of test_promo_alloc
+(15, M11 included) and DRAWDOWN_VETO/MEMBER_CHECK of test_promo_gate exactly once, each mutated
+source parsing; an AST comparison with docstrings stripped shows promo_alloc.py and
+promo_criteria.py unchanged in code against 26a9a42b5. Every added or touched test is
+UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_alloc.py     |  60 +++++++-----
+ src/trader_domain/promo_criteria.py  |   3 +-
+ tests/unit/promo/test_promo_alloc.py | 133 ++++++++++++++++++++++++++-
+ tests/unit/promo/test_promo_gate.py  |  56 ++++++++++-
+ tests/unit/promo/test_promo_pin.py   |  12 ++-
+ 5 files changed, 227 insertions(+), 37 deletions(-)
+
+diff --git a/src/trader_domain/promo_alloc.py b/src/trader_domain/promo_alloc.py
+index f0d32777d..d739a2593 100644
+--- a/src/trader_domain/promo_alloc.py
++++ b/src/trader_domain/promo_alloc.py
+@@ -32,25 +32,28 @@ order.
+ * In force (LR-47, INV-05). ``share_in_force(before, after, applied=..., flags=...)`` gives the
+   placement and the c that apply after one evaluation. ``before`` is the view of the previous
+   evaluation, under the policy in force then; a newly installed policy (a TIGHTEN or a raise)
+-  goes only in ``after``. ``applied`` is the c in force before this evaluation, exactly as the
+-  caller persisted it from the previous one (``ShareInForce.share``); it is never recomputed
+-  from a placement. An ``applied`` that cannot be the c in force at ``before`` (not a
+-  ``Decimal`` in ``(0, 1]``, above the c of ``before``, or other than 1 off the live tiers) is
+-  refused (``INPUT``), so a ``before`` built under a newly installed TIGHTEN, whose c is below
+-  the persisted ``applied``, is refused rather than read as a stale higher c. The placement in
+-  force is the requested one, except that a held raise keeps the earlier one (a held promotion
+-  keeps its stage, a held handover end keeps the handover). Its c under the requested policy
+-  applies, except that while a loss event is active a version on a live tier keeps
+-  ``min(applied, that c)``: c never rises inside the event, whether through a held raise, a
+-  demotion into a tier with a larger cap or a later evaluation under a newly installed policy,
+-  and the new c applies only at the first evaluation after the release. A lower c (a demotion,
+-  a TIGHTEN, the start of a handover) applies at once and a demotion never waits. The result
+-  says whether the move was held (``held``, verdict HOLD) and whether the loss-event clamp kept
+-  c down (``clamped``, with ``unclamped_share``). The ``loss_event_inactive`` row is FAILED only
+-  when the move is held, which is ``promo_gate``'s own meaning of that criterion
+-  (``_graded(Criterion.LOSS_EVENT_INACTIVE, ok=not held)``): a clamp without a hold, such as a
+-  demotion inside the event, leaves the row PASSED and stays auditable through ``clamped`` and
+-  ``unclamped_share``.
++  goes only in ``after``. A held raise is not in force: ``before`` keeps the old policy until
++  the raise applies, so every evaluation inside the event is HOLD with ``loss_event_inactive``
++  FAILED (LR-47); a ``before`` under the raised policy while the raise waits is a caller error
++  this kernel cannot detect, which keeps c clamped and leaves the row PASSED. ``applied`` is the
++  c in force before this evaluation, exactly as the caller persisted it from the previous one
++  (``ShareInForce.share``); it is never recomputed from a placement. An ``applied`` that cannot
++  be the c in force at ``before`` (not a ``Decimal`` in ``(0, 1]``, above the c of ``before``,
++  or other than 1 off the live tiers) is refused (``INPUT``), so a ``before`` built under a
++  newly installed TIGHTEN, whose c is below the persisted ``applied``, is refused rather than
++  read as a stale higher c. The placement in force is the requested one, except that a held
++  raise keeps the earlier one (a held promotion keeps its stage, a held handover end keeps the
++  handover). Its c under the requested policy applies, except that while a loss event is active
++  a version on a live tier keeps ``min(applied, that c)``: c never rises inside the event,
++  whether through a held raise, a demotion into a tier with a larger cap or a later evaluation
++  under a newly installed policy, and the new c applies only at the first evaluation after the
++  release. A lower c (a demotion, a TIGHTEN, the start of a handover) applies at once and a
++  demotion never waits. The result says whether the move was held (``held``, verdict HOLD) and
++  whether the loss-event clamp kept c down (``clamped``, with ``unclamped_share``). The
++  ``loss_event_inactive`` row is FAILED only when the move is held, which is ``promo_gate``'s
++  own meaning of that criterion (``_graded(Criterion.LOSS_EVENT_INACTIVE, ok=not held)``): a
++  clamp without a hold, such as a demotion inside the event, leaves the row PASSED and stays
++  auditable through ``clamped`` and ``unclamped_share``.
+ * Challengers. ``challenger_admission`` refuses a new challenger (``CAP``) when the active count
+   is already ``promo.max_concurrent_challengers``.
+ * Summed live share (LR-24, LR-A6). ``within_live_share_bound(shares, bound)`` checks the exact
+@@ -221,6 +224,12 @@ class ShareView:
+ 
+     As the ``before`` of ``share_in_force`` it is the view of the previous evaluation, under the
+     policy in force then; a newly installed policy (a TIGHTEN or a raise) goes only in ``after``.
++    A held raise is not in force: the caller keeps the OLD policy in ``before`` until the raise
++    applies, so every evaluation inside the loss event is HOLD with ``loss_event_inactive``
++    FAILED, as LR-47 reads it. A ``before`` built under the raised policy while the raise waits
++    is a caller error that ``share_in_force`` cannot detect (``applied`` is at most the c of such
++    a ``before``): c stays clamped either way and only the row differs (PASSED, the move then
++    being no raise).
+     """
+ 
+     policy: AllocPolicy
+@@ -372,10 +381,15 @@ def share_in_force(
+     ``before`` is the view of the previous evaluation, under the policy in force then; a newly
+     installed policy (a TIGHTEN or a raise) goes only in ``after``. A ``before`` built under a
+     newly installed TIGHTEN that lowers this version's c, with the old c as ``applied``, is
+-    refused (``INPUT``): that ``applied`` is above the c of such a ``before``. ``applied`` is the
+-    c in force before this evaluation as the caller persisted it, never recomputed from
+-    ``before``. The row is FAILED only when the move is held. Template 1.00 / 1.00 / 0.5 with a
+-    daily latch: the Champion at
++    refused (``INPUT``): that ``applied`` is above the c of such a ``before``. A held raise is
++    not in force: the caller keeps the OLD policy in ``before`` until the raise applies, so every
++    evaluation inside the loss event is HOLD with ``loss_event_inactive`` FAILED, as LR-47 reads
++    it, and the new c applies at the first evaluation after the release. A ``before`` built under
++    the raised policy while the raise waits is a caller error this function cannot detect
++    (``applied`` is at most the c of such a ``before``): c stays clamped either way and only the
++    row differs (PASSED, the move then being no raise). ``applied`` is the c in force before this
++    evaluation as the caller persisted it, never recomputed from ``before``. The row is FAILED
++    only when the move is held. Template 1.00 / 1.00 / 0.5 with a daily latch: the Champion at
+     FULL_LIVE in handover (c 0.5) demoted to CONTROLLED_LIVE (cap 1.00) is at CONTROLLED_LIVE at
+     once with c 0.5, and every later evaluation inside the same event keeps c 0.5 because the
+     caller passes 0.5 back as ``applied``; c 1.00 applies at the first evaluation after release.
+diff --git a/src/trader_domain/promo_criteria.py b/src/trader_domain/promo_criteria.py
+index b964aca0e..255db1a14 100644
+--- a/src/trader_domain/promo_criteria.py
++++ b/src/trader_domain/promo_criteria.py
+@@ -148,7 +148,8 @@ _EXACT: Final = Context(
+ _ZERO: Final = Decimal(0)
+ _ONE: Final = Decimal(1)
+ _MAX_INT64: Final = 2**63 - 1
+-"""The int64 time domain of nanoseconds (the analogy is ``market_models.MAX_INT64``)."""
++"""The int64 domain of the nanosecond times and of the window count
++(``promo.persistence_windows``); the analogy is ``market_models.MAX_INT64``."""
+ 
+ 
+ class WaiverRefusedError(PromoGateError):
+diff --git a/tests/unit/promo/test_promo_alloc.py b/tests/unit/promo/test_promo_alloc.py
+index 103a379d0..0bb30c74e 100644
+--- a/tests/unit/promo/test_promo_alloc.py
++++ b/tests/unit/promo/test_promo_alloc.py
+@@ -6,7 +6,9 @@ LR-45 share of each rung (c = 1 off the live tiers, RETIRED refused), the LR-A6
+ each raise and each non-raise of LR-47 (a demotion never raises), the loss-event hold with every
+ RK-28 flag alone and the persistence count kept, the placement and c in force during and after an
+ event with the applied c persisted by the caller (it never rises inside the event: not after a
+-demotion, not after a held raise whose policy the caller then installs), the clamp and hold
++demotion, not after a held raise; with the old policy kept in ``before``, the desk's flow, every
++evaluation inside the event is HOLD with the row FAILED, and with the raised policy put there by
++a caller error the row is PASSED while c stays clamped), the clamp and hold
+ record (the row FAILED only on a hold, as promo_gate grades it, and the clamp boundary), a
+ TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share bound at its
+ boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
+@@ -594,6 +596,16 @@ def test_an_installed_raise_waits_for_the_release(
+     new_c: Fraction,
+     flag: str,
+ ) -> None:
++    """The caller-error flow, not the desk's (review p16 r4c MINOR 1): after the held raise the
++    caller puts the raised policy into ``before`` while the raise still waits. ``share_in_force``
++    cannot detect that (``applied`` is at most the c of such a ``before``) and the move is then
++    no raise: the row is PASSED and the verdict None, while c stays clamped at the old value and
++    the new c applies only after the release. The desk keeps the old policy in ``before`` until
++    the raise applies (HOLD with the row FAILED at every evaluation of the event: the next test).
++
++    Mutant: M6-c-recomputed-from-the-installed-policy (GUARDS: c recomputed from such a
++    ``before`` rises to the new c inside the event).
++    """
+     flags = _event(flag)
+     held = _in_force(
+         _view(old, stage, handover=handover), _view(new, stage, handover=handover), flags
+@@ -601,7 +613,8 @@ def test_an_installed_raise_waits_for_the_release(
+     assert held.held is True
+     assert held.verdict is Verdict.HOLD
+     assert Fraction(held.share) == held_c
+-    # the caller installs the new policy as current; the next evaluation is no raise of the view
++    # the caller error: the raised policy put into ``before`` while the raise waits; the next
++    # evaluation is then no raise of the view
+     installed = _view(new, stage, handover=handover)
+     assert raises_share(installed, installed) is False
+     again = share_in_force(installed, installed, applied=held.share, flags=flags)
+@@ -616,6 +629,79 @@ def test_an_installed_raise_waits_for_the_release(
+     assert released.clamped is False
+ 
+ 
++@pytest.mark.parametrize(
++    ("old", "new", "stage", "handover", "held_c", "new_c"),
++    [
++        # a raised FULL_LIVE cap fraction
++        (
++            _staged(full="0.5"),
++            _staged(full="0.8"),
++            Stage.FULL_LIVE,
++            False,
++            Fraction(1, 2),
++            Fraction(4, 5),
++        ),
++        # a raised champion share during a handover (FULL_LIVE cap 1)
++        (
++            _staged(share="0.5"),
++            _staged(share="0.6"),
++            Stage.FULL_LIVE,
++            True,
++            Fraction(1, 2),
++            Fraction(3, 5),
++        ),
++        # a raised CONTROLLED_LIVE cap fraction reaching a CONTROLLED_LIVE version
++        (
++            _staged("0.10"),
++            _staged("0.2"),
++            Stage.CONTROLLED_LIVE,
++            False,
++            Fraction(1, 10),
++            Fraction(1, 5),
++        ),
++    ],
++)
++@pytest.mark.parametrize("flag", FLAG_NAMES)
++def test_a_held_raise_with_the_old_policy_in_before_is_hold_at_every_evaluation_of_the_event(
++    old: AllocPolicy,
++    new: AllocPolicy,
++    stage: Stage,
++    handover: bool,
++    held_c: Fraction,
++    new_c: Fraction,
++    flag: str,
++) -> None:
++    """The desk's flow (review p16 r4c MINOR 1; LR-47, docs/LEARNING_RESEARCH.md:256): a raise
++    held by a loss event is not in force, so the caller keeps the OLD policy in ``before`` until
++    the raise applies and passes the persisted c back as ``applied``. Each of three consecutive
++    evaluations inside the event is HOLD with ``loss_event_inactive`` FAILED, keeps the earlier
++    placement and the old c (clamped below the new c); the first evaluation after the release
++    applies the new c with the row PASSED and no verdict.
++
++    Mutant: M11-larger-c-not-a-raise (GUARDS: ``raises_share`` no longer counts a larger c, so
++    the evaluations inside the event are not held and their row is PASSED).
++    """
++    flags = _event(flag)
++    before = _view(old, stage, handover=handover)
++    after = _view(new, stage, handover=handover)
++    applied = before.share
++    assert Fraction(applied) == held_c
++    for _ in range(3):
++        inside = share_in_force(before, after, applied=applied, flags=flags)
++        assert (inside.held, inside.verdict) == (True, Verdict.HOLD)
++        assert inside.row.criterion is Criterion.LOSS_EVENT_INACTIVE
++        assert inside.row.outcome is RowOutcome.FAILED
++        assert inside.placement == Placement(stage, handover)
++        assert (Fraction(inside.share), Fraction(inside.unclamped_share)) == (held_c, new_c)
++        assert inside.clamped is True
++        applied = inside.share
++    released = share_in_force(before, after, applied=applied, flags=NO_EVENT)
++    assert (released.held, released.verdict, released.clamped) == (False, None, False)
++    assert released.row.outcome is RowOutcome.PASSED
++    assert released.placement == Placement(stage, handover)
++    assert Fraction(released.share) == new_c
++
++
+ @pytest.mark.parametrize(
+     ("policy", "before", "after", "c_before", "c_after"),
+     [
+@@ -855,7 +941,9 @@ def test_an_inexact_sum_is_refused() -> None:
+ # counted as a raise), the plan's LE13 mutation "the loss hold removed" (LM), the r3c mutants
+ # of the applied c, the stage in force and the RETIRED refusal, and the round 4 mutants of the
+ # r3c review: the row FAILED on a clamp alone (M7, "failed = held or clamped"), the applied-c
+-# check removed under a TIGHTEN put into ``before`` (M8b) and the clamp at equality (M10).
++# check removed under a TIGHTEN put into ``before`` (M8b) and the clamp at equality (M10), and
++# the round 5 mutant of the r4c review: a larger c not counted as a raise (M11), against the
++# held raise with the old policy kept in ``before``.
+ 
+ LATCH: Final = "daily_latch"
+ 
+@@ -897,8 +985,9 @@ def _demotion_keeps_the_applied_c(module: types.ModuleType) -> bool:
+ 
+ 
+ def _installed_policy_waits_for_the_release(module: types.ModuleType) -> bool:
+-    """A held FULL_LIVE cap raise 0.5 to 0.8, then the new policy installed as current: c stays
+-    1/2 inside the event and is 4/5 at the first evaluation after the release."""
++    """A held FULL_LIVE cap raise 0.5 to 0.8, then the new policy put into ``before`` while the
++    raise waits (the caller-error flow ``share_in_force`` cannot detect): c stays 1/2 inside the
++    event and is 4/5 at the first evaluation after the release."""
+     old = _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.5")})
+     new = _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.8")})
+     event = _m_flags(module, active=True)
+@@ -917,6 +1006,32 @@ def _installed_policy_waits_for_the_release(module: types.ModuleType) -> bool:
+     return observed == (Fraction(1, 2), Fraction(1, 2), Fraction(4, 5))
+ 
+ 
++def _held_raise_is_hold_at_every_evaluation(module: types.ModuleType) -> bool:
++    """The desk's flow: a held FULL_LIVE cap raise 0.5 to 0.8 with the old policy kept in
++    ``before`` is HOLD with the row FAILED and c 1/2 at three consecutive evaluations inside the
++    event, then c 4/5 with the row PASSED and no verdict at the first one after the release."""
++    old = _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.5")}), Stage.FULL_LIVE)
++    new = _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.8")}), Stage.FULL_LIVE)
++    event = _m_flags(module, active=True)
++    applied = D("0.5")
++    inside: list[tuple[Any, Any, Fraction]] = []
++    for _ in range(3):
++        result = module.share_in_force(old, new, applied=applied, flags=event)
++        inside.append((result.verdict, result.row.outcome, Fraction(result.share)))
++        applied = result.share
++    released = module.share_in_force(
++        old, new, applied=applied, flags=_m_flags(module, active=False)
++    )
++    observed = (inside, released.verdict, released.row.outcome, Fraction(released.share))
++    expected = (
++        [(Verdict.HOLD, RowOutcome.FAILED, Fraction(1, 2))] * 3,
++        None,
++        RowOutcome.PASSED,
++        Fraction(4, 5),
++    )
++    return observed == expected
++
++
+ def _clamp_alone_leaves_the_row_passed(module: types.ModuleType) -> bool:
+     """The demotion inside the event is not held: its clamp is recorded by ``clamped`` and
+     ``unclamped_share`` and its ``loss_event_inactive`` row is PASSED, promo_gate's meaning; a
+@@ -1096,6 +1211,7 @@ RETIRED_REFUSAL: Final = (
+     "        if self.stage is Stage.RETIRED:  # LR-45 gives c only for the rungs\n"
+     "            _refuse(GateRefusal.INPUT)\n"
+ )
++LARGER_C_RAISES: Final = "    return after.share > before.share\n"
+ 
+ GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] = [
+     ("M1-clamp-removed", _demotion_keeps_the_applied_c, SHARE_LINE, "    share = unclamped\n"),
+@@ -1170,6 +1286,13 @@ GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] =
+         CLAMP_LINE,
+         "    clamped = flags.active and placement.stage in LIVE_TIERS and unclamped >= applied\n",
+     ),
++    (
++        # review p16 r4c MINOR 1: the old policy stays in ``before`` while the raise is held
++        "M11-larger-c-not-a-raise",
++        _held_raise_is_hold_at_every_evaluation,
++        LARGER_C_RAISES,
++        "    return False\n",
++    ),
+ ]
+ 
+ 
+diff --git a/tests/unit/promo/test_promo_gate.py b/tests/unit/promo/test_promo_gate.py
+index 7c705e157..ae0b8bc9a 100644
+--- a/tests/unit/promo/test_promo_gate.py
++++ b/tests/unit/promo/test_promo_gate.py
+@@ -5,14 +5,15 @@ with the product helpers. The M§37 golden (Sharpe up, return up, drawdown far u
+ CC3 (a better mean with 3% gap losses of -6R: the CVaR veto), a policy with any key missing or of
+ another type (SYS.POLICY_INCOMPLETE, nothing promoted), the approval switch, the five no-worse
+ members (REQUIRED grades the veto; the members cannot be waived, M§37: NOT_REQUIRED on a member is
+-SYS.POLICY_INCOMPLETE naming it, the LM24 control), the paired primary that refuses the waiver
++SYS.POLICY_INCOMPLETE naming it, the LM24 control, and the golden PROMOTED once the drawdown veto
++stops biting, the executed LM24 source mutant), the paired primary that refuses the waiver
+ (the M§37 superiority proof: a challenger only no worse than the champion is held), the veto
+ boundary at exactly the margin for every metric and both signs of the champion's value, the
+ paired primary's strict bound, e-BH against its thresholds (60, 30, 20 for three e-values at
+ level 0.05), its cap and refusals, inadmissible and pre-demotion evidence rows, the loss-event
+ hold, and a static scan of the module's imports and names.
+ 
+-Tests added or changed in rounds r3a and r4a are UNRUN-PENDING-LINUX: no test runs on the
++Tests added or changed in rounds r3a, r4a and r5b are UNRUN-PENDING-LINUX: no test runs on the
+ Windows host.
+ """
+ 
+@@ -463,8 +464,10 @@ def test_lm24_a_waived_drawdown_member_is_policy_incomplete_and_the_golden_is_he
+     ``promo.gate.vs_champion.noworse_metrics.drawdown`` is SYS.POLICY_INCOMPLETE naming that key,
+     so no policy value promotes the M§37 golden, and under the complete policy the golden is HOLD
+     on the drawdown row alone. Fails on 23cd45a75, where the same policy was built and the golden
+-    PROMOTED. Mutant: the member waiver re-admitted (``_policy_member`` accepting
+-    ``NOT_REQUIRED``), shown RED on the mutated source by the next test."""
++    PROMOTED. Mutants: the member waiver re-admitted (``_policy_member`` accepting
++    ``NOT_REQUIRED``), shown RED on the mutated source by the next test (the refusal half); the
++    drawdown veto made inert in ``champion_vetoes`` (``DRAWDOWN_VETO_INERT``), shown RED by
++    ``test_lm24_goes_red_when_the_drawdown_veto_stops_biting`` (the HOLD half)."""
+     expected = ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+     assert _lm24_outcome(promo_gate, KEY_NOWORSE_DRAWDOWN) == expected
+     held = promotion_verdict(_policy(), _golden_case(promo_gate))
+@@ -501,6 +504,51 @@ def test_lm24_goes_red_when_the_member_waiver_is_re_admitted(
+     assert _lm24_outcome(mutant, KEY_NOWORSE_DRAWDOWN) != expected
+ 
+ 
++DRAWDOWN_VETO: Final = "            ok = observed <= bound\n"
++"""The exact line of ``champion_vetoes`` that grades a lower-is-better veto (drawdown, CVaR and
++cost drag) against its bound."""
++DRAWDOWN_VETO_INERT: Final = (
++    "            ok = observed <= bound or criterion is Criterion.DRAWDOWN\n"
++)
++"""The LM24 mutant as plan LE13 names it, "promotion despite the drawdown veto": the drawdown row
++passes whatever the challenger's drawdown, every other veto still graded."""
++
++
++def _golden_outcome(module: types.ModuleType) -> tuple[str, str, tuple[str, ...], str]:
++    """The M§37 golden graded by ``module`` under the complete policy: (verdict, code, failed
++    rows, outcome of the drawdown row)."""
++    verdict = module.promotion_verdict(module.policy_from_values(DEFAULTS), _golden_case(module))
++    (drawdown,) = (row for row in verdict.rows if row.criterion is module.Criterion.DRAWDOWN)
++    failed = tuple(str(criterion.value) for criterion in verdict.failed)
++    return str(verdict.verdict.value), str(verdict.code.value), failed, str(drawdown.outcome.value)
++
++
++def test_lm24_goes_red_when_the_drawdown_veto_stops_biting(monkeypatch: pytest.MonkeyPatch) -> None:
++    """LM24 as plan LE13 defines it ("promotion despite the drawdown veto"), executed (review p16
++    r4a MINOR 3). The golden is the case of the M§37 test
++    ``test_m37_golden_sharpe_up_return_up_drawdown_far_up_is_not_promoted`` (asserted equal
++    below), built from each module's own classes. It fails the drawdown row alone: drawdown 0.35
++    against the bound 0.11, every other veto equal to the champion's, the paired lower bound 0.02
++    above the minimum 0, the e-value 25 selected at level 0.05, no loss event. On the original
++    build it is HOLD with ``drawdown_noworse`` FAILED; on the mutant ``DRAWDOWN_VETO_INERT`` the
++    drawdown veto no longer bites and the same golden is PROMOTE, so the HOLD half of the golden
++    and of the LM24 control above turns RED."""
++    golden = _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))
++    assert _golden_case(promo_gate) == _case(challenger=golden, champion=_metrics())
++    source = MODULE.read_text(encoding="utf-8")
++    assert source.count(DRAWDOWN_VETO) == 1
++    mutated = source.replace(DRAWDOWN_VETO, DRAWDOWN_VETO_INERT)
++    assert isinstance(compile(mutated, str(MODULE), "exec"), types.CodeType)
++    original = _module_from(source, "promo_gate_lm24_veto_original", monkeypatch)
++    mutant = _module_from(mutated, "promo_gate_lm24_veto_mutant", monkeypatch)
++
++    held = ("HOLD", "CRITERIA_FAILED", ("drawdown_noworse",), "FAILED")
++    assert _golden_outcome(promo_gate) == held
++    assert _golden_outcome(original) == held
++    assert _golden_outcome(mutant) == ("PROMOTE", "CRITERIA_PASSED", (), "PASSED")
++    assert _golden_outcome(mutant) != held
++
++
+ def test_m37_golden_cannot_be_promoted_by_waiving_any_member() -> None:
+     """The M§37 golden is held by the drawdown veto, and no member's waiver is read: each
+     member's NOT_REQUIRED is refused naming that member before any verdict. Fails on 23cd45a75,
+diff --git a/tests/unit/promo/test_promo_pin.py b/tests/unit/promo/test_promo_pin.py
+index e458fb5c1..db66d3376 100644
+--- a/tests/unit/promo/test_promo_pin.py
++++ b/tests/unit/promo/test_promo_pin.py
+@@ -11,7 +11,7 @@ Two readings of this module are not in the LR-32 table and wait for an owner dec
+ module docstring): the ``noworse_metrics`` members cannot be waived (M§37), and the approval tap
+ ``promo.require_user_approval`` has an ORDERED row with ON as the tightest member.
+ 
+-Tests added or changed in rounds r3a and r4a are UNRUN-PENDING-LINUX: no test runs on the
++Tests added or changed in rounds r3a, r4a and r5b are UNRUN-PENDING-LINUX: no test runs on the
+ Windows host.
+ """
+ 
+@@ -128,7 +128,8 @@ FALLS_CRITERIA = (
+ # LOOSEN when the value rises (register rows 2, 4 and 5).
+ RISES_PLAIN = (
+     # 8.3 gives the no-worse veto ONE margin ("at margin 0.10 relative"), register row 2: a
+-    # number, not a criterion, so it is never waived (its members are, row 9)
++    # number, not a criterion, so it is never waived (its members cannot be waived either:
++    # M§37; register row 9 removal only)
+     "promo.gate.vs_champion.noworse_metrics",
+     "promo.tail_q",
+     INT_KEY,
+@@ -1211,8 +1212,11 @@ def test_a_waiver_refusal_counts_only_for_the_key_it_names() -> None:
+     waiver in the policy (``min_trades`` NOT_REQUIRED, read first), probing the waivable
+     ``max_drawdown_fraction`` raises a refusal that names ``min_trades``: the checked helper fails
+     the test, where the helper of 23cd45a75 (any ``WaiverRefusedError`` counted) classed the
+-    waivable key as refused. Mutant: the ``error.key`` check removed (the helper then returns
+-    True and the ``pytest.fail`` expectation below turns RED)."""
++    waivable key as refused. Mutants: the ``pytest.fail`` guard removed (the helper then
++    silently returns ``named == key``, False for the foreign key, so the
++    ``pytest.raises(pytest.fail.Exception)`` expectation below turns RED); the helper of
++    23cd45a75 put back (any ``WaiverRefusedError`` returns True without ``pytest.fail``: the same
++    expectation turns RED)."""
+     gate = Gate.PAPER_TO_SHADOW
+     protected = "promo.gate.paper_to_shadow.min_trades"
+     probed = "promo.gate.paper_to_shadow.max_drawdown_fraction"
+-- 
+2.56.0.windows.3
+
+
+From f3433f9a296557945bf1572e5f510e5d8483a05d Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:10:37 +0300
+Subject: [PATCH 2/4] p16 r5c: closed promo.* key table across the five lane
+ kernels and the value-domain superset control
+
+Adds tests/unit/promo/test_promo_keys.py (no product change):
+- LANE_CONSUMED (promo_gate.POLICY_KEYS, required_keys(g) for every Gate,
+  ALLOC_POLICY_KEYS, and the keys promo_pin reads itself: promo.eval_interval_s
+  and the cooldown and dwell rows of demotion_pin's horizon) lies inside REGISTER (LR-T05).
+- REGISTER minus LANE_CONSUMED equals NOT_CONSUMED_YET, transcribed from
+  LEARNING_RESEARCH 8.5 (the promo.demote.* thresholds, windows and actions,
+  open_positions_policy, flatten_after_s, promo.retire.*), each with its future
+  consumer (promo_demote after r5a, or the core desk). Counted by reading the
+  five modules at 26a9a42b5: 85 register rows, 65 consumed, 20 left, all of 8.5.
+  A monkeypatch control misspells the champion share in ALLOC_POLICY_KEYS and
+  both table controls turn RED.
+- Cross-module spellings not tested before: the challenger count (gate, pin,
+  alloc keys), the approval tap, promo.ci_level (gate, criteria), the member
+  value REQUIRED, cooldown/dwell prefix/NOT_REQUIRED/seconds unit/dwell per
+  gate/template keys (criteria against pin), promo_stage.STAGES against
+  promo_pin.STAGES, the live tiers of the allocation keys, RungAction against
+  the .action rows, Gate values against the gate names in REGISTER keys.
+- Value-domain superset (r4c MINOR 2): every boundary value a lane reader
+  accepts, measured from its own code and run through the real reader together
+  with the values just outside each bound, is NEUTRAL in direction(key, v, v)
+  with the exact type of its VALUE_KINDS kind. Mutant control: one VALUE_KINDS
+  entry narrowed through monkeypatch (challenger count WHOLE, ci_level WHOLE,
+  approval CHOICE, FULL_LIVE cap WHOLE) yields exactly the expected violations.
+- The known fail-closed superset (pin accepts, kernel refuses) is pinned by one
+  row per reading kernel: tail_q 1 (gate), dsr_min 1.5 and a PAPER dwell of
+  9223372037 s (criteria), champion share 1.5 (alloc).
+
+Host result: static only. ruff check, ruff format --check and mypy --strict
+clean on the file. Every test in it is UNRUN-PENDING-LINUX (lesson 82).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/promo/test_promo_keys.py | 724 ++++++++++++++++++++++++++++
+ 1 file changed, 724 insertions(+)
+ create mode 100644 tests/unit/promo/test_promo_keys.py
+
+diff --git a/tests/unit/promo/test_promo_keys.py b/tests/unit/promo/test_promo_keys.py
+new file mode 100644
+index 000000000..37e7bec4a
+--- /dev/null
++++ b/tests/unit/promo/test_promo_keys.py
+@@ -0,0 +1,724 @@
++"""The closed ``promo.*`` key table of the five P16 lane kernels (learning plan LE13; LR-T05).
++
++The lane kernels are ``promo_gate`` (LE13a, the verdict), ``promo_criteria`` (LE13e, the gate
++criteria and persistence), ``promo_alloc`` (LE13g, the allocation share), ``promo_pin`` (the LR-32
++register and the LR-44 demotion pin) and ``promo_stage`` (the ladder). ``promo_stage`` reads no
++``promo.*`` key: its policy values are plain parameters. The keys the lane consumes are
++``promo_gate.POLICY_KEYS``, ``required_keys(g)`` for every ``Gate``,
++``promo_alloc.ALLOC_POLICY_KEYS`` and the keys ``promo_pin`` reads itself: ``promo.eval_interval_s``
++in ``counts_toward_persistence`` and, in the horizon of ``demotion_pin``, the cooldown and the dwell
++of every stage that has a dwell row. Each set is measured from the real module when a test runs.
++
++* Every consumed key has its LR-32 register row (LR-T05: "every key of 8.3 and 8.5 has a row").
++  The register rows no lane kernel reads are exactly ``NOT_CONSUMED_YET``, transcribed here from
++  ``docs/LEARNING_RESEARCH.md`` 8.5: the trigger thresholds and windows, every
++  ``promo.demote.<trigger>.action``, ``promo.demote.open_positions_policy``,
++  ``promo.demote.flatten_after_s`` and ``promo.retire.*``. Each row names its future consumer:
++  ``promo_demote`` (LE13d; on ``origin/claude/p16-demote-landing-r4b`` its
++  ``STAGE_POLICY_KEYS`` hold the fifteen trigger keys and ``retire_due`` takes the two
++  ``promo.retire.*`` values; it reaches the lane after r5a) or the core desk (the expectancy CUSUM
++  that LE1 runs with ``arl0_trades``, whose alarm ``promo_demote`` takes as a fact, and the open
++  positions of a demoted version). The cross-module control of ``promo_demote``'s keys and value
++  types that the ``promo_pin`` docstring announces waits until ``promo_demote`` is on the lane.
++* Cross-module spellings asserted here, module against module: the challenger count in
++  ``promo_gate``, ``promo_pin`` and ``ALLOC_POLICY_KEYS``; the approval tap (``promo_gate`` and
++  ``promo_pin``) and ``promo.ci_level`` (``promo_gate`` and ``promo_criteria``); the member value
++  ``REQUIRED``; the cooldown, the dwell prefix, ``NOT_REQUIRED``, the seconds unit, the dwell each
++  gate reads and the template keys (``promo_criteria`` against ``promo_pin``);
++  ``promo_stage.STAGES`` against ``promo_pin.STAGES``, the live tiers of the allocation keys and
++  the rung actions of the register; the ``Gate`` values against the gate names inside the
++  register keys. Already covered, not repeated here (tests of ``test_promo_pin`` unless named):
++  the no-worse margin, the five member names, the member keys and the ``vs_champion`` key set
++  (``test_the_register_and_the_gate_read_the_same_vs_champion_keys_with_one_spelling``, which also
++  holds ``POLICY_KEYS`` equal to a literal tuple); the gate's type probes and waivers
++  (``test_the_pin_accepts_exactly_the_values_the_gate_reads``); ``required_keys`` within the
++  register and the waiver set (``test_the_register_waives_exactly_what_promo_criteria_waives``);
++  WHOLE against the integral criteria domains
++  (``test_the_pin_types_whole_exactly_the_keys_the_criteria_reader_reads_as_integral``);
++  ``VALUE_KINDS`` against the register (``test_the_value_kinds_are_the_closed_per_key_type_table``);
++  the register's dwell keys (``test_every_key_of_8_3_and_8_5_has_exactly_its_register_row``);
++  each ``STAGES`` against a literal (``test_the_stages_are_the_closed_set_of_the_rung_order`` and
++  ``test_promo_stage.test_the_stage_set_is_closed_with_the_register_spelling``);
++  ``ALLOC_POLICY_KEYS`` against its template
++  (``test_promo_alloc.test_the_template_builds_with_its_values``).
++* Value domain (r4c MINOR 2 of review p16 r4, criteria-alloc-r4c). For every consumed key, each
++  boundary value its reader accepts is accepted by ``promo_pin`` (``direction(key, v, v)`` is
++  NEUTRAL) and is exactly of the Python type of its ``VALUE_KINDS`` kind. The boundaries are read
++  from each reader's own code: ``_gate_policy`` and ``_int64`` of ``promo_criteria`` (COUNT 0,
++  FRACTION 0 and 1, ``promo.persistence_windows`` 1 to ``2**63 - 1``, the dwell and the cooldown 0
++  to ``9223372036`` s), ``PromoPolicy`` of ``promo_gate`` (``promo.tail_q`` and ``promo.ci_level``
++  just inside the open unit interval, a margin of 0, at least one challenger, both switch values),
++  ``AllocPolicy`` of ``promo_alloc`` (shares in ``(0, 1]``) and ``_seconds_ns`` of ``promo_pin``.
++  A value just outside each bound is refused by its reader naming the key, so each row sits on its
++  edge.
++* The known fail-closed superset. ``promo_pin`` checks types; ranges stay with the readers
++  (``promo_pin`` docstring, "Value domain"). So the pin accepts values a kernel refuses:
++  ``promo.tail_q`` 1 (``promo_gate``), ``dsr_min`` 1.5 and a PAPER dwell of ``9223372037`` s
++  (``promo_criteria``) and a champion share of 1.5 (``promo_alloc``), one row per reading kernel at
++  least. Such a value, classified or pinned, reaches its reader, which refuses it with
++  ``SYS.POLICY_INCOMPLETE`` naming the key: nothing is promoted (fail closed).
++
++Every control runs its subject on concrete inputs and its docstring names a mutant that turns it
++RED; the two monkeypatch controls show theirs on the real modules (lesson 81). Every test here is
++UNRUN-PENDING-LINUX: no test runs on the Windows host (lesson 82).
++"""
++
++import re
++from collections.abc import Callable, Mapping
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final, cast
++
++import pytest
++
++from trader_domain import promo_alloc, promo_criteria, promo_gate, promo_pin, promo_stage
++from trader_domain.promo_alloc import alloc_policy_from_values
++from trader_domain.promo_criteria import (
++    TEMPLATE_LR83,
++    TEMPLATE_PLAN59,
++    Gate,
++    GateEvidence,
++    GateTiming,
++    evaluate_gate,
++    required_keys,
++)
++from trader_domain.promo_gate import GateRefusal, PromoGateError, policy_from_values
++from trader_domain.promo_pin import (
++    REGISTER,
++    VALUE_KINDS,
++    Direction,
++    PolicyValue,
++    ValueKind,
++    counts_toward_persistence,
++    demotion_pin,
++    direction,
++)
++from trader_domain.promo_stage import LIVE_TIERS, RungAction, Stage
++
++# --- the keys, spelt from LEARNING_RESEARCH 8.3, 8.5 and the LR-32 register --------------------
++
++CHALLENGERS: Final = "promo.max_concurrent_challengers"
++APPROVAL: Final = "promo.require_user_approval"
++CI_LEVEL: Final = "promo.ci_level"
++TAIL_Q: Final = "promo.tail_q"
++PERSISTENCE: Final = "promo.persistence_windows"
++EVAL_INTERVAL: Final = "promo.eval_interval_s"
++COOLDOWN: Final = "promo.cooldown_s.after_demotion"
++DWELL_PREFIX: Final = "promo.min_dwell_s."
++DWELL_STAGES: Final = ("PAPER", "SHADOW", "CONTROLLED_LIVE")
++DWELL_KEYS: Final = tuple(f"{DWELL_PREFIX}{stage}" for stage in DWELL_STAGES)
++MARGIN: Final = "promo.gate.vs_champion.noworse_metrics"
++MEMBER_KEYS: Final = tuple(
++    f"{MARGIN}.{member}"
++    for member in ("drawdown", "tail_cvar", "fee_slippage_drag", "stability", "regime_robustness")
++)
++IMPROVEMENT: Final = "promo.gate.vs_champion.min_improvement"
++CAP_CONTROLLED_LIVE: Final = "promo.alloc.CONTROLLED_LIVE.cap_fraction"
++CAP_FULL_LIVE: Final = "promo.alloc.FULL_LIVE.cap_fraction"
++CHAMPION_SHARE: Final = "promo.handover.champion_share"
++REQUIRED: Final = "REQUIRED"
++WAIVER: Final = "NOT_REQUIRED"
++GATES: Final = (
++    "lab_to_paper",
++    "observe_to_paper",
++    "paper_to_shadow",
++    "shadow_to_controlled_live",
++    "controlled_live_to_full_live",
++)
++"""The gates of LR 8.3 in rung order."""
++
++PROMO_DEMOTE: Final = "promo_demote"
++CORE_DESK: Final = "core desk"
++NOT_CONSUMED_YET: Final[Mapping[str, str]] = {
++    # LR 8.5 trigger table, column Keys (promo.demote.)
++    "promo.demote.drawdown.soft_fraction": PROMO_DEMOTE,
++    "promo.demote.drawdown.hard_fraction": PROMO_DEMOTE,
++    "promo.demote.expectancy.arl0_trades": CORE_DESK,
++    "promo.demote.exec_incidents.max": PROMO_DEMOTE,
++    "promo.demote.exec_incidents.window_days": PROMO_DEMOTE,
++    "promo.demote.protection_failures.max": PROMO_DEMOTE,
++    "promo.demote.aal.max_hours": PROMO_DEMOTE,
++    "promo.demote.dq.max_hours": PROMO_DEMOTE,
++    "promo.demote.slip_error": PROMO_DEMOTE,
++    # LR 8.5: the Action column of each trigger row is its own key
++    "promo.demote.drawdown.action": PROMO_DEMOTE,
++    "promo.demote.expectancy.action": PROMO_DEMOTE,
++    "promo.demote.exec_incidents.action": PROMO_DEMOTE,
++    "promo.demote.protection_failures.action": PROMO_DEMOTE,
++    "promo.demote.aal.action": PROMO_DEMOTE,
++    "promo.demote.dq.action": PROMO_DEMOTE,
++    "promo.demote.slip_error.action": PROMO_DEMOTE,
++    # LR 8.5 and LR-27: the open positions of a demoted version
++    "promo.demote.open_positions_policy": CORE_DESK,
++    "promo.demote.flatten_after_s": CORE_DESK,
++    # LR 8.5: retirement after max_demotions within window_days
++    "promo.retire.max_demotions": PROMO_DEMOTE,
++    "promo.retire.window_days": PROMO_DEMOTE,
++}
++"""The register rows no lane kernel reads yet, each with its future consumer (module docstring)."""
++
++# --- the keys each lane kernel consumes, measured from the real modules at call time -----------
++
++
++def _gate_consumed() -> frozenset[str]:
++    return frozenset(promo_gate.POLICY_KEYS)
++
++
++def _criteria_consumed() -> frozenset[str]:
++    return frozenset(key for gate in Gate for key in promo_criteria.required_keys(gate))
++
++
++def _alloc_consumed() -> frozenset[str]:
++    return frozenset(promo_alloc.ALLOC_POLICY_KEYS)
++
++
++def _pin_consumed() -> frozenset[str]:
++    """``counts_toward_persistence`` reads the evaluation interval; ``demotion_pin`` reads the
++    cooldown and ``promo.min_dwell_s.<stage entered>`` when the register has that dwell row."""
++    dwell = (f"{promo_pin.DWELL_KEY_PREFIX}{stage}" for stage in promo_pin.STAGES)
++    return frozenset(
++        {
++            promo_pin.EVAL_INTERVAL_KEY,
++            promo_pin.COOLDOWN_KEY,
++            *(key for key in dwell if key in promo_pin.REGISTER),
++        }
++    )
++
++
++def _lane_consumed() -> frozenset[str]:
++    return _gate_consumed() | _criteria_consumed() | _alloc_consumed() | _pin_consumed()
++
++
++def _unregistered() -> set[str]:
++    """The consumed keys without a register row (LR-T05 wants none)."""
++    return set(_lane_consumed() - set(promo_pin.REGISTER))
++
++
++def _remainder() -> set[str]:
++    """The register rows that no lane kernel consumes."""
++    return set(promo_pin.REGISTER) - _lane_consumed()
++
++
++# --- the key table ------------------------------------------------------------------------------
++
++
++def test_every_key_the_lane_consumes_has_its_register_row() -> None:
++    """LR-T05 across the five kernels: the union of the consumed keys lies inside ``REGISTER``,
++    and the lane reads at least the gate, criteria, allocation and pin keys. Mutants: a kernel
++    reading a key spelt differently from the register (``promo_alloc`` reading
++    ``promo.handover.champion_fraction``, shown RED on the real module by
++    ``test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key``); a register row dropped
++    (``promo.handover.champion_share`` removed from ``_build_register``)."""
++    assert _unregistered() == set()
++    for consumed in (_gate_consumed(), _criteria_consumed(), _alloc_consumed(), _pin_consumed()):
++        assert consumed, consumed
++        assert consumed <= set(REGISTER)
++
++
++def test_the_rows_no_lane_kernel_reads_are_exactly_the_8_5_demotion_and_retirement_keys() -> None:
++    """The register minus the consumed keys equals the independent 8.5 transcription, and no key
++    is both consumed and pending. Measured by reading the five modules on the lane head 26a9a42b5:
++    85 register rows, 65 consumed, 20 left, all of 8.5. Mutants: ``required_keys`` without the
++    cooldown (the remainder gains ``promo.cooldown_s.after_demotion``); a register row nobody
++    reads (the remainder gains it); a demotion key read early by a lane kernel (the remainder
++    loses it and this table must move with it)."""
++    assert _remainder() == set(NOT_CONSUMED_YET)
++    assert _lane_consumed().isdisjoint(NOT_CONSUMED_YET)
++    assert set(NOT_CONSUMED_YET.values()) == {PROMO_DEMOTE, CORE_DESK}
++    for key in NOT_CONSUMED_YET:
++        assert key.startswith(("promo.demote.", "promo.retire.")), key
++
++
++def test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The two controls above on the real modules: unchanged they hold; with ``promo_alloc``'s
++    ``ALLOC_POLICY_KEYS`` spelling the champion share ``promo.handover.champion_fraction`` the
++    misspelt key has no register row and the register's own key falls into the remainder."""
++    assert (_unregistered(), _remainder()) == (set(), set(NOT_CONSUMED_YET))
++    misspelt = "promo.handover.champion_fraction"
++    mutant = tuple(
++        misspelt if key == CHAMPION_SHARE else key for key in promo_alloc.ALLOC_POLICY_KEYS
++    )
++    assert mutant != promo_alloc.ALLOC_POLICY_KEYS
++    monkeypatch.setattr(promo_alloc, "ALLOC_POLICY_KEYS", mutant)
++    assert _unregistered() == {misspelt}
++    assert _remainder() - set(NOT_CONSUMED_YET) == {CHAMPION_SHARE}
++
++
++# --- cross-module spellings ---------------------------------------------------------------------
++
++
++def test_the_challenger_count_the_approval_tap_and_the_level_have_one_spelling() -> None:
++    """``promo.max_concurrent_challengers`` in ``promo_gate``, ``promo_pin`` and the allocation
++    keys; the approval tap in ``promo_gate`` and ``promo_pin``; ``promo.ci_level`` in
++    ``promo_gate`` and ``promo_criteria`` (the e-BH alpha and the PAPER forward alpha are one
++    key). Mutants: ``promo_pin.MAX_CHALLENGERS_KEY`` spelt ``promo.max_challengers``;
++    ``ALLOC_POLICY_KEYS`` without the count; ``promo_criteria.CI_LEVEL_KEY`` spelt
++    ``promo.ci``."""
++    assert promo_gate.KEY_MAX_CHALLENGERS == promo_pin.MAX_CHALLENGERS_KEY == CHALLENGERS
++    assert CHALLENGERS in promo_gate.POLICY_KEYS
++    assert CHALLENGERS in promo_alloc.ALLOC_POLICY_KEYS
++    assert promo_gate.KEY_REQUIRE_APPROVAL == promo_pin.APPROVAL_KEY == APPROVAL
++    assert APPROVAL in promo_gate.POLICY_KEYS
++    assert promo_gate.KEY_CI_LEVEL == promo_criteria.CI_LEVEL_KEY == CI_LEVEL
++    assert CI_LEVEL in required_keys(Gate.PAPER_TO_SHADOW)
++
++
++def test_the_member_value_has_one_spelling_in_the_gate_and_the_pin() -> None:
++    """The member value ``REQUIRED`` that ``promo_gate`` demands of each member key is the one
++    member of each member row of the register. The margin key, the member names and the member
++    keys are held equal by ``test_promo_pin``. Mutants: ``promo_gate.MEMBER_REQUIRED`` spelt
++    ``Required`` (the gate would refuse every policy the pin classes as complete);
++    ``promo_pin._MEMBER`` ordered over another text."""
++    assert promo_gate.MEMBER_REQUIRED == promo_pin.MEMBER_REQUIRED == REQUIRED
++    for key in promo_gate.NOWORSE_MEMBER_KEYS:
++        assert REGISTER[key].order == (promo_gate.MEMBER_REQUIRED,), key
++
++
++def test_the_cooldown_dwell_and_waiver_spellings_of_promo_criteria_equal_promo_pin() -> None:
++    """``promo_criteria`` against ``promo_pin``: the cooldown key, the dwell prefix, the waiver
++    text and the seconds unit; every gate reads the dwell of the stage it starts from exactly when
++    the register has that dwell row (the pin's horizon reads the same row); the criteria
++    templates write the keys the criteria consume plus the evaluation interval the pin reads.
++    Mutants: ``promo_criteria.DWELL_KEY_PREFIX`` spelt ``promo.dwell_s.``; ``_HELD_STAGE`` sending
++    ``paper_to_shadow`` to SHADOW (it would read the SHADOW dwell); the template key
++    ``promo.eval_interval_s`` spelt ``promo.eval_interval``."""
++    assert promo_criteria.COOLDOWN_KEY == promo_pin.COOLDOWN_KEY == COOLDOWN
++    assert promo_criteria.DWELL_KEY_PREFIX == promo_pin.DWELL_KEY_PREFIX == DWELL_PREFIX
++    assert promo_criteria.NOT_REQUIRED == promo_pin.NOT_REQUIRED == WAIVER
++    assert promo_criteria.NS_PER_SECOND == promo_pin.NS_PER_SECOND
++    for gate in Gate:
++        held = gate.value.split("_to_")[0].upper()
++        dwell = f"{promo_pin.DWELL_KEY_PREFIX}{held}"
++        read = [key for key in required_keys(gate) if key.startswith(DWELL_PREFIX)]
++        assert read == ([dwell] if dwell in REGISTER else []), gate
++    assert set(TEMPLATE_LR83) == _criteria_consumed() | {promo_pin.EVAL_INTERVAL_KEY}
++    assert set(TEMPLATE_PLAN59) == set(TEMPLATE_LR83)
++
++
++def test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling() -> None:
++    """``promo_stage`` against ``promo_pin`` and ``promo_alloc``: the same rung tuple, the dwell
++    stages among the rungs, the allocation keys built from ``LIVE_TIERS`` equal to the register's
++    and to ``promo_alloc``'s, every ``.action`` row ordered over exactly the ``RungAction``
++    values, and each gate name joining a rung to a higher one. Mutants: ``promo_pin.STAGES`` with
++    ``CONTROLLED`` for ``CONTROLLED_LIVE``; ``promo_alloc.KEY_CAP_FULL_LIVE`` spelt
++    ``promo.alloc.FULL.cap_fraction``; ``RungAction.ONE_RUNG`` spelt ``ONE_STEP``; a gate named
++    ``paper_to_live``."""
++    assert promo_stage.STAGES == promo_pin.STAGES
++    assert tuple(stage.value for stage in Stage if stage is not Stage.RETIRED) == promo_pin.STAGES
++    dwell_stages = {
++        key.removeprefix(DWELL_PREFIX) for key in REGISTER if key.startswith(DWELL_PREFIX)
++    }
++    assert dwell_stages
++    assert dwell_stages <= set(promo_stage.STAGES)
++    allocation = {key for key in REGISTER if key.startswith("promo.alloc.")}
++    from_tiers = {f"promo.alloc.{tier.value}.cap_fraction" for tier in LIVE_TIERS}
++    from_alloc = {promo_alloc.KEY_CAP_CONTROLLED_LIVE, promo_alloc.KEY_CAP_FULL_LIVE}
++    assert allocation == from_tiers == from_alloc == {CAP_CONTROLLED_LIVE, CAP_FULL_LIVE}
++    actions = {action.value for action in RungAction}
++    action_rows = [key for key in REGISTER if key.endswith(".action")]
++    assert action_rows
++    for key in action_rows:
++        assert set(REGISTER[key].order) == actions, key
++    for gate in Gate:
++        held, entered = gate.value.upper().split("_TO_")
++        assert promo_stage.STAGES.index(held) < promo_stage.STAGES.index(entered), gate
++
++
++def test_the_gate_names_inside_the_register_keys_are_the_gate_values() -> None:
++    """The third segment of every ``promo.gate.*`` register key is a ``Gate`` value or
++    ``vs_champion``, and the gate names appear in the order of ``Gate`` (rung order). Mutants: a
++    gate renamed in ``promo_pin._GATES`` only (``controlled_to_full_live``); ``Gate`` reordered."""
++    segments = list(
++        dict.fromkeys(
++            parts[2]
++            for parts in (key.split(".") for key in REGISTER)
++            if parts[:2] == ["promo", "gate"]
++        )
++    )
++    assert [name for name in segments if name != "vs_champion"] == [gate.value for gate in Gate]
++    assert [gate.value for gate in Gate] == list(GATES)
++    assert set(segments) == {*GATES, "vs_champion"}
++
++
++# --- the value domain: every reader's boundaries against the register's types ------------------
++
++ZERO: Final = Decimal(0)
++ONE: Final = Decimal(1)
++HALF: Final = Decimal("0.5")
++MINUS_ONE: Final = Decimal(-1)
++JUST_ABOVE_ZERO: Final = Decimal("1E-20")
++JUST_BELOW_ZERO: Final = Decimal("-1E-20")
++JUST_BELOW_ONE: Final = Decimal("0.99999999999999999999")
++JUST_ABOVE_ONE: Final = Decimal("1.00000000000000000001")
++FAR_NEGATIVE: Final = Decimal(-1_000_000)
++FAR_POSITIVE: Final = Decimal(1_000_000)
++INT64_MAX: Final = 9_223_372_036_854_775_807
++"""``2**63 - 1``, the int64 time domain of ``promo_criteria._int64``."""
++MAX_DWELL_S: Final = 9_223_372_036
++"""``(2**63 - 1) // NS_PER_SECOND``: the largest dwell or cooldown ``promo_criteria`` reads."""
++NS: Final = 1_000_000_000
++
++
++class Domain(StrEnum):
++    """A reader's accepted range for one key, read from that reader's code."""
++
++    COUNT = "COUNT"  # promo_criteria COUNT: integral, at least 0
++    NONNEGATIVE = "NONNEGATIVE"  # at least 0
++    FRACTION = "FRACTION"  # promo_criteria FRACTION: [0, 1]
++    ANY = "ANY"  # any finite Decimal
++    OPEN_UNIT = "OPEN_UNIT"  # (0, 1): promo.ci_level, promo.tail_q
++    WINDOWS = "WINDOWS"  # promo.persistence_windows: integral, 1 to 2**63 - 1
++    SECONDS_INT64 = "SECONDS_INT64"  # dwell and cooldown of promo_criteria: 0 to MAX_DWELL_S
++    WHOLE_SECONDS = "WHOLE_SECONDS"  # promo_pin._seconds_ns: integral, at least 0, no upper bound
++    SHARE = "SHARE"  # promo_alloc: (0, 1]
++    INT_FROM_ONE = "INT_FROM_ONE"  # exactly int, at least 1
++    SWITCH = "SWITCH"  # exactly bool
++    MEMBER = "MEMBER"  # exactly the text REQUIRED
++
++
++DOMAINS: Final[Mapping[Domain, tuple[tuple[PolicyValue, ...], tuple[PolicyValue, ...]]]] = {
++    # domain: (boundary values the reader accepts, values just outside that it refuses)
++    Domain.COUNT: ((ZERO,), (MINUS_ONE, HALF)),
++    Domain.NONNEGATIVE: ((ZERO,), (JUST_BELOW_ZERO,)),
++    Domain.FRACTION: ((ZERO, ONE), (JUST_BELOW_ZERO, JUST_ABOVE_ONE)),
++    Domain.ANY: ((FAR_NEGATIVE, ZERO, FAR_POSITIVE), ()),
++    Domain.OPEN_UNIT: ((JUST_ABOVE_ZERO, JUST_BELOW_ONE), (ZERO, ONE)),
++    Domain.WINDOWS: ((ONE, Decimal(INT64_MAX)), (ZERO, Decimal(INT64_MAX + 1))),
++    Domain.SECONDS_INT64: ((ZERO, Decimal(MAX_DWELL_S)), (MINUS_ONE, Decimal(MAX_DWELL_S + 1))),
++    Domain.WHOLE_SECONDS: ((ZERO,), (MINUS_ONE, HALF)),
++    Domain.SHARE: ((JUST_ABOVE_ZERO, ONE), (ZERO, JUST_ABOVE_ONE)),
++    Domain.INT_FROM_ONE: ((1,), (0,)),
++    Domain.SWITCH: ((True, False), ()),
++    Domain.MEMBER: ((REQUIRED,), ()),
++}
++
++GATE_DOMAINS: Final[Mapping[str, Domain]] = {
++    # promo_gate.PromoPolicy.__post_init__ and the typed readers of policy_from_values
++    MARGIN: Domain.NONNEGATIVE,
++    **dict.fromkeys(MEMBER_KEYS, Domain.MEMBER),
++    IMPROVEMENT: Domain.ANY,
++    TAIL_Q: Domain.OPEN_UNIT,
++    CHALLENGERS: Domain.INT_FROM_ONE,
++    CI_LEVEL: Domain.OPEN_UNIT,
++    APPROVAL: Domain.SWITCH,
++}
++GATE_ITEMS: Final[Mapping[str, Domain]] = {
++    # promo_criteria._GATE_SPECS
++    "min_trades": Domain.COUNT,
++    "min_days": Domain.COUNT,
++    "min_distinct_regimes": Domain.COUNT,
++    "min_expectancy_lcb_R": Domain.ANY,
++    "max_drawdown_fraction": Domain.FRACTION,
++    "max_slippage_model_error": Domain.NONNEGATIVE,
++    "max_unresolved_incidents": Domain.COUNT,
++}
++REQUIRE_ITEMS: Final[Mapping[str, Domain]] = {
++    # promo_criteria._REQUIRE_SPECS
++    "oos_expectancy_lcb_R": Domain.ANY,
++    "wf_positive_window_fraction": Domain.FRACTION,
++    "wf_degradation_ratio": Domain.ANY,
++    "param_stability_ratio": Domain.ANY,
++    "stress_expectancy_lcb_R": Domain.ANY,
++    "mc_drawdown_pctl_fraction": Domain.FRACTION,
++    "baseline_p": Domain.FRACTION,
++    "dsr_min": Domain.FRACTION,
++    "pbo_max": Domain.FRACTION,
++    "leakage_flags": Domain.COUNT,
++}
++CRITERIA_DOMAINS: Final[Mapping[str, Domain]] = {
++    **{f"promo.gate.{gate}.{item}": kind for gate in GATES for item, kind in GATE_ITEMS.items()},
++    **{f"promo.gate.lab_to_paper.require.{item}": kind for item, kind in REQUIRE_ITEMS.items()},
++    CI_LEVEL: Domain.OPEN_UNIT,
++    PERSISTENCE: Domain.WINDOWS,
++    **dict.fromkeys(DWELL_KEYS, Domain.SECONDS_INT64),
++    COOLDOWN: Domain.SECONDS_INT64,
++}
++ALLOC_DOMAINS: Final[Mapping[str, Domain]] = {
++    # promo_alloc.AllocPolicy.__post_init__
++    CAP_CONTROLLED_LIVE: Domain.SHARE,
++    CAP_FULL_LIVE: Domain.SHARE,
++    CHAMPION_SHARE: Domain.SHARE,
++    CHALLENGERS: Domain.INT_FROM_ONE,
++}
++PIN_DOMAINS: Final[Mapping[str, Domain]] = {
++    # promo_pin._seconds_ns, read by counts_toward_persistence and by demotion_pin
++    EVAL_INTERVAL: Domain.WHOLE_SECONDS,
++    COOLDOWN: Domain.WHOLE_SECONDS,
++    **dict.fromkeys(DWELL_KEYS, Domain.WHOLE_SECONDS),
++}
++
++GATE_BASE: Final[Mapping[str, PolicyValue]] = {
++    MARGIN: Decimal("0.10"),
++    **dict.fromkeys(MEMBER_KEYS, REQUIRED),
++    IMPROVEMENT: ZERO,
++    TAIL_Q: Decimal("0.05"),
++    CHALLENGERS: 3,
++    CI_LEVEL: Decimal("0.95"),
++    APPROVAL: False,
++}
++"""A complete ``promo_gate`` policy (LR 8.3 as amended by plan 5.9), each value its exact type."""
++ALLOC_BASE: Final[Mapping[str, PolicyValue]] = {
++    CAP_CONTROLLED_LIVE: ONE,
++    CAP_FULL_LIVE: ONE,
++    CHAMPION_SHARE: HALF,
++    CHALLENGERS: 3,
++}
++"""A complete ``promo_alloc`` policy (the 8.3 template 1.00, 1.00, 0.5)."""
++EMPTY_EVIDENCE: Final = GateEvidence(
++    trades=0, span_ns=0, distinct_regimes=0, unresolved_incidents=0
++)
++LATE_TIMING: Final = GateTiming(now_ns=10_000_000 * NS, stage_entered_ns=0)
++PIN_KEY: Final = re.compile(r"(promo\.[\w.]+)")
++"""The key at the head of a ``promo_pin`` refusal message (``<key>: ...`` or ``<key> is ...``)."""
++
++
++def _named(error: PromoGateError) -> str:
++    """The key a ``SYS.POLICY_INCOMPLETE`` refusal names. Any other refusal (another code, or no
++    key) is spelt with its code, so it never equals a probed key."""
++    if error.code is GateRefusal.POLICY_INCOMPLETE and error.key is not None:
++        return error.key
++    return f"{error.code.value} at {error.key}"
++
++
++def _gate_reading(key: str, value: PolicyValue) -> tuple[str | None, ...]:
++    """``policy_from_values`` on ``GATE_BASE`` with ``value`` at ``key``: None when it reads the
++    value, else the key its ``SYS.POLICY_INCOMPLETE`` names."""
++    try:
++        policy_from_values({**GATE_BASE, key: value})
++    except PromoGateError as error:
++        return (_named(error),)
++    return (None,)
++
++
++def _criteria_reading(key: str, value: PolicyValue) -> tuple[str | None, ...]:
++    """``evaluate_gate`` on ``TEMPLATE_LR83`` with ``value`` at ``key``, for every gate that
++    consumes ``key`` (empty evidence, long after the stage was entered): None per gate whose
++    reading accepts it, else the key its refusal names. Any status is a reading."""
++    readings: list[str | None] = []
++    for gate in Gate:
++        if key not in required_keys(gate):
++            continue
++        try:
++            evaluate_gate(
++                gate,
++                {**TEMPLATE_LR83, key: value},
++                EMPTY_EVIDENCE,
++                LATE_TIMING,
++                min_n_floor=1,
++                persistence_count=0,
++                counted=True,
++            )
++        except PromoGateError as error:
++            readings.append(_named(error))
++        else:
++            readings.append(None)
++    return tuple(readings)
++
++
++def _alloc_reading(key: str, value: PolicyValue) -> tuple[str | None, ...]:
++    """``alloc_policy_from_values`` on ``ALLOC_BASE`` with ``value`` at ``key``."""
++    try:
++        alloc_policy_from_values({**ALLOC_BASE, key: value})
++    except PromoGateError as error:
++        return (_named(error),)
++    return (None,)
++
++
++def _pin_reading(key: str, value: PolicyValue) -> tuple[str | None, ...]:
++    """The pin's own readers: ``counts_toward_persistence`` for the evaluation interval, else
++    ``demotion_pin`` into the dwell's stage (PAPER for the cooldown) on ``TEMPLATE_LR83`` with
++    ``value`` at ``key``. A refusal is a ``TypeError`` or ``ValueError`` led by its key."""
++    try:
++        if key == EVAL_INTERVAL:
++            counts_toward_persistence(None, 0, cast("Decimal", value))
++        else:
++            stage = key.removeprefix(DWELL_PREFIX) if key.startswith(DWELL_PREFIX) else "PAPER"
++            demotion_pin("P1", {**TEMPLATE_LR83, key: value}, 0, stage)
++    except (TypeError, ValueError) as error:
++        found = PIN_KEY.match(str(error))
++        return (found.group(1) if found else str(error),)
++    return (None,)
++
++
++@dataclass(frozen=True)
++class Reader:
++    """One lane kernel's policy reader: the keys it consumes with their domains, and the reading."""
++
++    name: str
++    domains: Mapping[str, Domain]
++    read: Callable[[str, PolicyValue], tuple[str | None, ...]]
++    consumed: Callable[[], frozenset[str]]
++
++
++READERS: Final = (
++    Reader("promo_gate", GATE_DOMAINS, _gate_reading, _gate_consumed),
++    Reader("promo_criteria", CRITERIA_DOMAINS, _criteria_reading, _criteria_consumed),
++    Reader("promo_alloc", ALLOC_DOMAINS, _alloc_reading, _alloc_consumed),
++    Reader("promo_pin", PIN_DOMAINS, _pin_reading, _pin_consumed),
++)
++READER_BY_NAME: Final = {reader.name: reader for reader in READERS}
++KIND_TYPES: Final[Mapping[ValueKind, type[object]]] = {
++    ValueKind.DECIMAL: Decimal,
++    ValueKind.WHOLE: Decimal,
++    ValueKind.INT: int,
++    ValueKind.BOOL: bool,
++    ValueKind.CHOICE: str,
++}
++"""The exact Python type of each ``ValueKind`` (``promo_pin._typed``)."""
++
++
++def _boundary_disagreements(reader: Reader) -> list[str]:
++    """Each boundary row of ``reader`` where the real reader disagrees: an accepted value it
++    refuses (or a key no reading reaches), or an outside value it accepts or refuses naming
++    another key."""
++    found: list[str] = []
++    for key, domain in reader.domains.items():
++        accepted, refused = DOMAINS[domain]
++        for value in accepted:
++            readings = reader.read(key, value)
++            if not readings or any(reading is not None for reading in readings):
++                found.append(f"{reader.name} {key} accepts {value!r}? {readings}")
++        for value in refused:
++            readings = reader.read(key, value)
++            if not readings or any(reading != key for reading in readings):
++                found.append(f"{reader.name} {key} refuses {value!r}? {readings}")
++    return found
++
++
++def _accepted_pairs() -> list[tuple[str, PolicyValue]]:
++    """Every (key, value) a lane reader accepts at a boundary of its domain."""
++    pairs: list[tuple[str, PolicyValue]] = []
++    for reader in READERS:
++        for key, domain in reader.domains.items():
++            pairs.extend((key, value) for value in DOMAINS[domain][0])
++    return pairs
++
++
++def _superset_violations() -> set[tuple[str, str]]:
++    """The accepted boundary values the pin refuses, classes other than NEUTRAL against
++    themselves, or holds as another exact type than its kind. ``VALUE_KINDS`` is read from the
++    module at call time, as ``promo_pin._checked`` reads it (``kind = VALUE_KINDS.get(key)``)."""
++    found: set[tuple[str, str]] = set()
++    kinds = promo_pin.VALUE_KINDS
++    for key, value in _accepted_pairs():
++        try:
++            verdict = direction(key, value, value)
++        except (TypeError, ValueError):
++            found.add((key, repr(value)))
++            continue
++        kind = kinds.get(key)
++        if verdict is not Direction.NEUTRAL or kind is None or type(value) is not KIND_TYPES[kind]:
++            found.add((key, repr(value)))
++    return found
++
++
++def test_each_reader_table_covers_exactly_the_keys_its_kernel_consumes() -> None:
++    """The domain tables, transcribed from the readers' code, name exactly the keys each kernel
++    consumes, and together the whole consumed union. Mutants: a gate item added to
++    ``promo_criteria._GATE_SPECS`` (its keys are missing here); ``promo_alloc`` reading a third
++    cap; ``demotion_pin`` reading the dwell of OBSERVE."""
++    for reader in READERS:
++        assert set(reader.domains) == reader.consumed(), reader.name
++    assert {key for key, _ in _accepted_pairs()} == _lane_consumed()
++
++
++@pytest.mark.parametrize("reader", READERS, ids=[reader.name for reader in READERS])
++def test_each_reader_accepts_its_boundary_values_and_refuses_just_outside(reader: Reader) -> None:
++    """Every boundary row runs the real reader: the accepted values are read, each value just
++    outside a bound is refused with the probed key named, by every gate that reads the key. This
++    measures the edges the superset control below relies on. Mutants: ``promo_criteria._int64``
++    with ``>=`` for ``>`` (persistence ``2**63 - 1`` and the dwell ``9223372036`` refused);
++    ``promo_alloc._is_share`` with ``<`` for ``<=`` (cap 1 refused); ``promo_gate._is_open_unit``
++    with ``<=`` (``promo.tail_q`` 0 accepted); FRACTION read as ANY (``dsr_min`` 1.00...01
++    accepted)."""
++    assert ONE - JUST_BELOW_ONE == JUST_ABOVE_ZERO
++    assert JUST_ABOVE_ONE - ONE == JUST_ABOVE_ZERO
++    assert -JUST_ABOVE_ZERO == JUST_BELOW_ZERO
++    assert INT64_MAX == 2**63 - 1
++    assert MAX_DWELL_S == INT64_MAX // NS
++    assert NS == promo_criteria.NS_PER_SECOND
++    assert _boundary_disagreements(reader) == []
++
++
++def test_the_pin_accepts_every_boundary_value_a_lane_reader_accepts_with_its_exact_type() -> None:
++    """r4c MINOR 2: the register's value domain is a superset of every lane reader. Each boundary
++    value a reader accepts (``promo.ci_level`` and ``promo.tail_q`` just inside (0, 1), FRACTION 0
++    and 1, a count 0, persistence ``2**63 - 1``, the dwell cap ``9223372036`` s, cap fraction 1,
++    the challenger count ``int`` 1, the approval tap ``True`` and ``False``, the member text) is
++    NEUTRAL against itself in ``direction`` without a refusal, and its exact type is the type of
++    its ``VALUE_KINDS`` kind. Mutant: one ``VALUE_KINDS`` entry narrowed, shown RED on the real
++    module by the next test."""
++    assert _superset_violations() == set()
++
++
++@pytest.mark.parametrize(
++    ("key", "narrowed", "probe", "expected"),
++    [
++        (CHALLENGERS, ValueKind.WHOLE, 1, {(CHALLENGERS, "1")}),
++        (
++            CI_LEVEL,
++            ValueKind.WHOLE,
++            JUST_ABOVE_ZERO,
++            {(CI_LEVEL, repr(JUST_ABOVE_ZERO)), (CI_LEVEL, repr(JUST_BELOW_ONE))},
++        ),
++        (APPROVAL, ValueKind.CHOICE, True, {(APPROVAL, "True"), (APPROVAL, "False")}),
++        (CAP_FULL_LIVE, ValueKind.WHOLE, JUST_ABOVE_ZERO, {(CAP_FULL_LIVE, repr(JUST_ABOVE_ZERO))}),
++    ],
++)
++def test_the_superset_control_goes_red_when_one_value_kind_is_narrowed(
++    key: str,
++    narrowed: ValueKind,
++    probe: PolicyValue,
++    expected: set[tuple[str, str]],
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The control above on the real module with one ``VALUE_KINDS`` entry narrowed through
++    ``monkeypatch``: the challenger count typed WHOLE (the ``int`` 1 the gate and the allocation
++    read is refused), ``promo.ci_level`` typed WHOLE (both values just inside (0, 1) refused), the
++    approval tap typed CHOICE (both ``bool`` values refused) and the FULL_LIVE cap typed WHOLE
++    (only its lower edge refused; cap 1 is whole). The probe shows that the narrowed table reaches
++    ``promo_pin._checked``, which reads ``VALUE_KINDS`` from its module at call time: accepted
++    before the patch, refused naming the key after it. Exactly the boundary values the narrowed
++    kind refuses turn up."""
++    assert _superset_violations() == set()
++    assert direction(key, probe, probe) is Direction.NEUTRAL
++    assert VALUE_KINDS[key] is not narrowed
++    monkeypatch.setattr(
++        promo_pin, "VALUE_KINDS", MappingProxyType({**promo_pin.VALUE_KINDS, key: narrowed})
++    )
++    with pytest.raises((TypeError, ValueError), match=re.escape(key)):
++        direction(key, probe, probe)
++    assert _superset_violations() == expected
++
++
++KNOWN_FAIL_CLOSED_SUPERSET: Final = (
++    ("promo_gate", TAIL_Q, ONE),
++    ("promo_criteria", "promo.gate.lab_to_paper.require.dsr_min", Decimal("1.5")),
++    ("promo_criteria", f"{DWELL_PREFIX}PAPER", Decimal(MAX_DWELL_S + 1)),
++    ("promo_alloc", CHAMPION_SHARE, Decimal("1.5")),
++)
++"""Values the pin accepts and a kernel refuses (module docstring): ranges stay with the readers."""
++
++
++def test_the_pin_is_a_known_fail_closed_superset_with_one_row_per_reading_kernel() -> None:
++    """The reverse direction, pinned: each value is NEUTRAL against itself in the pin, of its
++    kind's exact type, and refused by the named kernel with ``SYS.POLICY_INCOMPLETE`` naming the
++    key (nothing promoted). Every kernel that reads a policy mapping has a row. Mutants: the
++    criteria FRACTION widened to ANY (``dsr_min`` 1.5 read); ``promo_criteria._int64`` without
++    its bound (the dwell ``9223372037`` s read); ``promo_pin`` gaining a range check for one of
++    these keys (then the pin refuses, and this table and the module docstring change with it)."""
++    assert {name for name, _, _ in KNOWN_FAIL_CLOSED_SUPERSET} == {
++        "promo_gate",
++        "promo_criteria",
++        "promo_alloc",
++    }
++    for name, key, value in KNOWN_FAIL_CLOSED_SUPERSET:
++        assert direction(key, value, value) is Direction.NEUTRAL, key
++        assert type(value) is KIND_TYPES[VALUE_KINDS[key]], key
++        readings = READER_BY_NAME[name].read(key, value)
++        assert readings, key
++        assert all(reading == key for reading in readings), (name, key, readings)
+-- 
+2.56.0.windows.3
+
+
+From 915207fc5e4a1270d1167782fdff1cbb7fa39ffc Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:17:57 +0300
+Subject: [PATCH 3/4] p16 r5d: L0 promotion desk composition (PromotionRecord,
+ LR-T01/LR-T04 at L0)
+
+New src/trader_domain/promo_desk.py: evaluate_promotion(PromotionRequest) -> PromotionRecord,
+a pure composition of promo_pin, promo_criteria, promo_gate, promo_alloc and promo_stage for the
+two vs-champion gates paper_to_shadow and shadow_to_controlled_live, in the LR 8.2 order: pin
+(effective_values), count (counts_toward_persistence, EVAL_INTERVAL only), evaluate_gate,
+e-value consistency, allocation views, promotion_verdict (REJECT; CRITERIA_FAILED resets the
+count to 0 on any absolute or vs-champion failure; PERSISTENCE_PENDING), the LR-47 loss hold
+with the share_in_force agreement check, upward_move, the approval tap. Own typed refusals
+DeskError (GATE_NOT_COVERED, STAGE_MISMATCH, E_VALUE_MISMATCH, INPUT); kernel refusals
+propagate unchanged. Readings R1-R12 are in the module docstring (policy read before the dwell
+branch, the desk's own eval-interval read, the exact ns->ms floor bridge with its proof,
+alloc_policy_in_force = before.policy on a held raise, AWAIT_APPROVAL -> HOLD APPROVAL_PENDING,
+the ladder still refusing a skip from the request's own stage).
+
+New tests/unit/promo/test_promo_desk.py: the LE13 list at desk level (M37 golden, CC3, a missing
+key of each consumer, the approval switch, no stage skip), LR-T01 and LR-T04 at L0, the time
+bridge boundary rows, persistence, E_VALUE_MISMATCH, request refusals, a static scan, and ten
+executed source mutants (LM24, REJECT ignored, loss hold removed, count kept, ceil and true
+division bridge, and one per desk guard), each snippet occurring once.
+
+Measured on the host: ruff check and ruff format --check clean, mypy --strict clean on both
+files; a text-only check found every mutant snippet exactly once and every mutated source
+parses. No test was run on Windows: every test is UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_desk.py     |  681 ++++++++++++++
+ tests/unit/promo/test_promo_desk.py | 1327 +++++++++++++++++++++++++++
+ 2 files changed, 2008 insertions(+)
+ create mode 100644 src/trader_domain/promo_desk.py
+ create mode 100644 tests/unit/promo/test_promo_desk.py
+
+diff --git a/src/trader_domain/promo_desk.py b/src/trader_domain/promo_desk.py
+new file mode 100644
+index 000000000..9f42bc83f
+--- /dev/null
++++ b/src/trader_domain/promo_desk.py
+@@ -0,0 +1,681 @@
++"""The L0 promotion composition of the PromotionDesk: one evaluation of one version (LE13).
++
++"Given the ACTIVE policy, the demotion pins, the gate, the evidence summary and snapshot of one
++version, the champion of its niche, the loss-event flags and the GO LIVE facts: is this version
++moved up one rung now, held or rejected, and what is the record of that evaluation?" A pure
++composition of the five lane kernels ``promo_pin``, ``promo_criteria``, ``promo_gate``,
++``promo_alloc`` and ``promo_stage``. It reads no clock and no file, calls no service, stores
++nothing, uses no float and no randomness; it imports the standard library and those five kernels
++only. The core PromotionDesk calls ``evaluate_promotion`` and adds the ``prm_`` id and the audit
++seq; it writes the audit row before it acts on the verdict (LR-28).
++
++This slice covers the two gates that grade a challenger against the champion of its niche:
++``paper_to_shadow`` (PAPER to SHADOW) and ``shadow_to_controlled_live`` (SHADOW to
++CONTROLLED_LIVE). ``lab_to_paper`` and ``observe_to_paper`` are a later slice, and
++``controlled_live_to_full_live`` waits on RD-Q-49 (UNDECIDED-FIRST-LIVE); each is refused with
++``GATE_NOT_COVERED``. The demotion side and the Champion-side moves are later slices too.
++
++The steps, in the order of the LEARNING_RESEARCH 8.2 flowchart:
++
++1. Pin. ``effective_values(current_values, pins, now_ns)``: per key the tighter of the ACTIVE
++   policy and every binding demotion pin (LR-44). Every policy read below reads these values.
++2. Count. ``counts_toward_persistence(previous_counted_ns, now_ns, promo.eval_interval_s)``; only
++   an ``EVAL_INTERVAL`` trigger can add a count, a ``TRADE_COMPLETED`` or ``STRATEGY_EVALUATION``
++   trigger refreshes the record and adds none (LR-32 count rule).
++3. Gate. ``evaluate_gate`` reads the gate's keys, checks dwell and cooldown (HOLD
++   ``PROMO.DWELL_NOT_MET``, count kept, no row graded), grades the absolute criteria at
++   ``max(policy value, inv.evidence.min_n_floor)`` and advances the persistence count.
++4. E-value. ``paper_to_shadow`` grades the version's e-value twice, as the absolute PAPER forward
++   test (``gate_evidence.e_value``) and in e-BH (``e_values[version_id]``); the two must be the
++   same number, else ``E_VALUE_MISMATCH``.
++5. Allocation views. ``before`` is the version at its stage under the allocation policy in force
++   at the previous evaluation; ``after`` is the version at the gate's target stage under the
++   allocation policy read from the effective values; ``raises_share(before, after)`` says whether
++   the move raises c (LR-47).
++6. Verdict. ``promotion_verdict`` grades evidence, vetoes, paired primary and e-BH. REJECT gives
++   REJECT with count 0. A failed absolute row or a failed vs-champion row (a veto, the paired
++   primary or e-BH) gives HOLD ``CRITERIA_FAILED`` with count 0, whatever count the gate
++   returned: 8.2 asks that ALL criteria pass in consecutive evaluations. Otherwise the count is
++   the gate's, and a pending persistence gives HOLD ``PERSISTENCE_PENDING``.
++7. Loss hold (LR-47). ``share_in_force(before, after, ...)`` must hold the move exactly when the
++   verdict says ``LOSS_EVENT_ACTIVE`` (else ``INPUT``). A held move is HOLD
++   ``LOSS_EVENT_ACTIVE``: stage, count and c kept.
++8. Move. ``upward_move(stage, target, move_facts)``; any refusal gives HOLD ``MOVE_REFUSED``
++   listing them, count kept.
++9. Approval. AWAIT_APPROVAL without ``user_approved`` gives HOLD ``APPROVAL_PENDING``; otherwise
++   PROMOTE (reason ``USER_APPROVED`` after the tap, ``CRITERIA_PASSED`` without the switch).
++10. When no move is made, the placement and c come from ``share_in_force(before, the version at
++    its stage under the new allocation policy, ...)``.
++
++Readings, for the integrated review:
++
++* R1 Fail closed on every evaluation (LR-25, 8.2 "Pin PromotionPolicy"). ``promo.eval_interval_s``,
++  the verdict policy (``policy_from_values``) and the allocation policy
++  (``alloc_policy_from_values``) are read right after the pin, before the dwell branch, and the
++  gate's keys are read by ``evaluate_gate`` before its own dwell check. A missing or invalid key
++  is therefore refused on every evaluation, the DWELL_NOT_MET one included, never held.
++* R2 The interval is read and the spacing is checked on every trigger; only the count needs
++  ``EVAL_INTERVAL``. A missing ``promo.eval_interval_s`` is this module's own read and refusal:
++  ``PromoGateError`` ``SYS.POLICY_INCOMPLETE`` naming the key, the code every lane kernel uses for
++  a policy gap. Without that read ``promo_pin.counts_toward_persistence`` would get ``None`` and
++  raise its untyped ``ValueError`` (measured in the tests through a source mutant).
++* R3 The e-value check of step 4 runs on every ``paper_to_shadow`` evaluation, the DWELL_NOT_MET
++  one included: an inconsistent request is refused, never held. A version absent from
++  ``e_values`` is a mismatch. The comparison is numeric ``Decimal`` equality (``25`` equals
++  ``25.0``): both kernels grade the number, never its spelling.
++* R4 Time bridge. ``GateTiming`` holds the last demotion ``d`` in nanoseconds, an
++  ``EvidenceRow`` its recording time ``r`` in milliseconds, and ``promo_gate`` admits a row iff
++  ``r > last_demotion_ms``. The desk passes ``q = floor(d / 10**6)``, by integer floor division of
++  a non-negative int. Claim: ``r * 10**6 > d`` iff ``r > q``. Proof: ``q * 10**6 <= d <
++  (q + 1) * 10**6``. If ``r > q`` then ``r >= q + 1``, so ``r * 10**6 >= (q + 1) * 10**6 > d``. If
++  ``r <= q`` then ``r * 10**6 <= q * 10**6 <= d``. So the millisecond comparison is exactly the
++  nanosecond one ("rows recorded after the demotion", LR 8.5). A ceiling would reject a row one
++  millisecond after a demotion that is not on a millisecond boundary; a true division would hand
++  ``promo_gate`` a float, which it refuses.
++* R5 A vs-champion failure resets the count to 0 even though ``evaluate_gate`` advanced it on
++  the absolute rows alone (8.2: all criteria pass in consecutive evaluations).
++* R6 On a loss hold the count kept is the gate's count of this evaluation (LR-47: "the
++  persistence count of the other criteria is not reset"), and ``alloc_policy_in_force`` is
++  ``before.policy``: after a held raise the version keeps the allocation policy in force before
++  it, so the caller passes it back as ``previous_alloc_policy`` (the reading of slice r5b in
++  ``promo_alloc``). Without a hold it is ``after.policy``.
++* R7 The LR 8.5 verdict set is PROMOTE, HOLD, REJECT and DEMOTE, so ``promo_gate``'s
++  AWAIT_APPROVAL becomes HOLD with the reason ``APPROVAL_PENDING`` until ``user_approved``.
++  DEMOTE is in ``DeskVerdict`` for the record's domain; this promotion side never returns it.
++* R8 ``floor_applied`` of a row is true when ``inv.evidence.min_n_floor`` raised that row's bound
++  above the policy value (a sample-size row whose floor is larger than the effective policy
++  value); a policy value at or above the floor leaves it false.
++* R9 Rows are in the order evidence, absolute, vs-champion, ``loss_event_inactive``. A
++  DWELL_NOT_MET record has no rows (nothing is graded); a REJECT record has the evidence and the
++  absolute rows. ``required`` is false only for a waived (``NOT_REQUIRED``) absolute row; a
++  NOT_APPLIED veto row without a champion is still required.
++* R10 ``counted`` is the step 2 decision (an ``EVAL_INTERVAL`` evaluation at least one interval
++  after the previous counted one). ``persistence_count`` is the count after this evaluation; on
++  PROMOTE it is the count that passed the gate, and the core starts the next gate at 0.
++* R11 ``stage_after`` is the stage of the placement that ``share_in_force`` keeps: the target
++  only on PROMOTE.
++* R12 No stage skip (INV-13, LR-26). The desk refuses a stage that is not the gate's held stage
++  (``STAGE_MISMATCH``) before any read, and the move it asks ``upward_move`` for starts at the
++  request's own stage, so the ladder kernel refuses a skip on its own as well (``STAGE_SKIP``):
++  the target of a covered gate is always the next rung of its held stage.
++
++Owner documents: the learning plan ``.cache/learning-design/PLAN.md`` 5.9 and task LE13;
++    ``docs/LEARNING_RESEARCH.md`` 8.2 (flowchart, LR-25, LR-26), 8.3 (LR-47), 8.5
++    (``PromotionRecord``, LR-44), the LR-32 count rule, LR-T01 and LR-T04; ``docs/GLOSSARY.md``
++    (``PROMO.DWELL_NOT_MET``, the ``evs_`` id).
++Filled in: Phase 16 (LE13, slice r5d, 2026-11-13).
++"""
++
++import re
++from collections.abc import Mapping
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final, NoReturn
++
++from trader_domain.promo_alloc import (
++    AllocPolicy,
++    LossEventFlags,
++    Placement,
++    ShareInForce,
++    ShareView,
++    alloc_policy_from_values,
++    raises_share,
++    share_in_force,
++)
++from trader_domain.promo_criteria import (
++    Gate,
++    GateCode,
++    GateCriterion,
++    GateCriterionRow,
++    GateEvaluation,
++    GateEvidence,
++    GateTiming,
++    evaluate_gate,
++)
++from trader_domain.promo_gate import (
++    Criterion,
++    CriterionRow,
++    EvidenceRow,
++    GateRefusal,
++    NicheMetrics,
++    PromoGateError,
++    PromotionCase,
++    PromotionVerdict,
++    RowOutcome,
++    Verdict,
++    VerdictCode,
++    policy_from_values,
++    promotion_verdict,
++)
++from trader_domain.promo_pin import (
++    EVAL_INTERVAL_KEY,
++    DemotionPin,
++    EffectiveValues,
++    PolicyValue,
++    counts_toward_persistence,
++    effective_values,
++)
++from trader_domain.promo_stage import (
++    LiveSubState,
++    MoveFacts,
++    MoveRefusal,
++    Stage,
++    upward_move,
++)
++
++__all__ = [
++    "ACTOR_SYSTEM",
++    "COVERED_GATES",
++    "DeskError",
++    "DeskReason",
++    "DeskRefusal",
++    "DeskRow",
++    "DeskVerdict",
++    "EvaluationTrigger",
++    "PromotionRecord",
++    "PromotionRequest",
++    "evaluate_promotion",
++]
++
++ACTOR_SYSTEM: Final = "SYSTEM"
++"""The actor of every promotion record (LR 8.5: "actor SYSTEM")."""
++
++_NS_PER_MS: Final = 1_000_000
++_SNAPSHOT_ID: Final = re.compile(r"evs_[0-9A-HJKMNP-TV-Z]{26}")
++"""``EvidenceSnapshot`` id: ``evs_`` and 26 Crockford base32 characters (GLOSSARY, ULID)."""
++
++_COVERED: Final = MappingProxyType(
++    {
++        Gate.PAPER_TO_SHADOW: (Stage.PAPER, Stage.SHADOW),
++        Gate.SHADOW_TO_CONTROLLED_LIVE: (Stage.SHADOW, Stage.CONTROLLED_LIVE),
++    }
++)
++"""Each covered gate: the stage a version holds at it and the next rung it requests."""
++COVERED_GATES: Final = tuple(_COVERED)
++
++_E_VALUE_GATES: Final = frozenset({Gate.PAPER_TO_SHADOW})
++"""The gates that grade the absolute e-value test (``promo_criteria``: PAPER forward)."""
++
++_FLOORS: Final = frozenset(
++    {GateCriterion.MIN_TRADES, GateCriterion.MIN_DAYS, GateCriterion.MIN_DISTINCT_REGIMES}
++)
++_EVIDENCE: Final = frozenset(
++    {
++        Criterion.EVIDENCE_PRESENT,
++        Criterion.EVIDENCE_ADMISSIBLE,
++        Criterion.EVIDENCE_AFTER_DEMOTION,
++    }
++)
++_VS_CHAMPION: Final = frozenset(
++    {
++        Criterion.DRAWDOWN,
++        Criterion.CVAR,
++        Criterion.COST_DRAG,
++        Criterion.STABILITY,
++        Criterion.REGIME_ROBUSTNESS,
++        Criterion.PAIRED_PRIMARY,
++        Criterion.E_BH,
++    }
++)
++
++
++class EvaluationTrigger(StrEnum):
++    """What woke the evaluation (8.2): only ``EVAL_INTERVAL`` can add a persistence count."""
++
++    EVAL_INTERVAL = "EVAL_INTERVAL"
++    TRADE_COMPLETED = "TRADE_COMPLETED"
++    STRATEGY_EVALUATION = "STRATEGY_EVALUATION"
++
++
++class DeskRefusal(StrEnum):
++    """Why the desk refused a request. Nothing is promoted on a refusal."""
++
++    GATE_NOT_COVERED = "GATE_NOT_COVERED"
++    STAGE_MISMATCH = "STAGE_MISMATCH"
++    E_VALUE_MISMATCH = "E_VALUE_MISMATCH"
++    INPUT = "INPUT"
++
++
++class DeskError(ValueError):
++    """A fixed refusal of the desk: its code and the request field. No input value is included."""
++
++    __slots__ = ("code", "field")
++
++    def __init__(self, code: DeskRefusal, field: str) -> None:
++        self.code = code
++        self.field = field
++        super().__init__(f"promotion desk refused: {code.value} ({field})")
++
++
++def _refuse(code: DeskRefusal, field: str) -> NoReturn:
++    raise DeskError(code, field)
++
++
++class DeskVerdict(StrEnum):
++    """The LR 8.5 verdict set of a ``PromotionRecord``."""
++
++    PROMOTE = "PROMOTE"
++    HOLD = "HOLD"
++    REJECT = "REJECT"
++    DEMOTE = "DEMOTE"
++
++
++class DeskReason(StrEnum):
++    """The reason of a verdict. ``DWELL_NOT_MET`` is the GLOSSARY code ``PROMO.DWELL_NOT_MET``;
++    the evidence reasons are ``promo_gate``'s REJECT codes, spelt the same."""
++
++    CRITERIA_PASSED = "CRITERIA_PASSED"
++    USER_APPROVED = "USER_APPROVED"
++    DWELL_NOT_MET = "PROMO.DWELL_NOT_MET"
++    CRITERIA_FAILED = "CRITERIA_FAILED"
++    PERSISTENCE_PENDING = "PERSISTENCE_PENDING"
++    LOSS_EVENT_ACTIVE = "LOSS_EVENT_ACTIVE"
++    MOVE_REFUSED = "MOVE_REFUSED"
++    APPROVAL_PENDING = "APPROVAL_PENDING"
++    EVIDENCE_EMPTY = "EVIDENCE_EMPTY"
++    EVIDENCE_INADMISSIBLE = "EVIDENCE_INADMISSIBLE"
++    EVIDENCE_PRE_DEMOTION = "EVIDENCE_PRE_DEMOTION"
++
++
++# --- the request --------------------------------------------------------------------------------
++
++
++def _is_text(value: object) -> bool:
++    return type(value) is str and value != ""
++
++
++def _is_optional_int(value: object) -> bool:
++    return value is None or type(value) is int
++
++
++@dataclass(frozen=True, slots=True)
++class PromotionRequest:
++    """Everything one promotion evaluation of one version reads.
++
++    ``current_values`` is the ACTIVE policy and ``pins`` the version's demotion pins.
++    ``previous_alloc_policy`` is the allocation policy in force for this version at the previous
++    evaluation and ``applied_share`` the c then in force, as the core persisted them from the
++    previous record. Both mappings are copied once at construction into read-only mappings, so a
++    later change to the caller's mapping cannot change the evaluation. Each field is checked for
++    its exact type (``INPUT`` naming the field); the kernels check the domains.
++    """
++
++    version_id: str
++    policy_ref: str
++    evidence_snapshot_id: str
++    trigger: EvaluationTrigger
++    current_values: Mapping[str, PolicyValue]
++    pins: tuple[DemotionPin, ...]
++    gate: Gate
++    stage: Stage
++    timing: GateTiming
++    min_n_floor: int
++    persistence_count: int
++    previous_counted_ns: int | None
++    gate_evidence: GateEvidence
++    challenger: NicheMetrics
++    champion: NicheMetrics | None
++    paired_lcb: Decimal | None
++    e_values: Mapping[str, Decimal]
++    evidence_rows: tuple[EvidenceRow, ...]
++    loss_flags: LossEventFlags
++    applied_share: Decimal
++    previous_alloc_policy: AllocPolicy
++    move_facts: MoveFacts
++    user_approved: bool
++
++    def __post_init__(self) -> None:
++        if not isinstance(self.current_values, Mapping):
++            _refuse(DeskRefusal.INPUT, "current_values")
++        if not isinstance(self.e_values, Mapping):
++            _refuse(DeskRefusal.INPUT, "e_values")
++        object.__setattr__(self, "current_values", MappingProxyType(dict(self.current_values)))
++        object.__setattr__(self, "e_values", MappingProxyType(dict(self.e_values)))
++        for name, ok in self._checks():
++            if not ok:
++                _refuse(DeskRefusal.INPUT, name)
++
++    def _checks(self) -> tuple[tuple[str, bool], ...]:
++        snapshot = self.evidence_snapshot_id
++        return (
++            ("version_id", _is_text(self.version_id)),
++            ("policy_ref", _is_text(self.policy_ref)),
++            (
++                "evidence_snapshot_id",
++                type(snapshot) is str and _SNAPSHOT_ID.fullmatch(snapshot) is not None,
++            ),
++            ("trigger", type(self.trigger) is EvaluationTrigger),
++            (
++                "pins",
++                type(self.pins) is tuple and all(type(pin) is DemotionPin for pin in self.pins),
++            ),
++            ("gate", type(self.gate) is Gate),
++            ("stage", type(self.stage) is Stage),
++            ("timing", type(self.timing) is GateTiming),
++            ("min_n_floor", type(self.min_n_floor) is int),
++            ("persistence_count", type(self.persistence_count) is int),
++            ("previous_counted_ns", _is_optional_int(self.previous_counted_ns)),
++            ("gate_evidence", type(self.gate_evidence) is GateEvidence),
++            ("challenger", type(self.challenger) is NicheMetrics),
++            ("champion", self.champion is None or type(self.champion) is NicheMetrics),
++            ("paired_lcb", self.paired_lcb is None or type(self.paired_lcb) is Decimal),
++            (
++                "evidence_rows",
++                type(self.evidence_rows) is tuple
++                and all(type(row) is EvidenceRow for row in self.evidence_rows),
++            ),
++            ("loss_flags", type(self.loss_flags) is LossEventFlags),
++            ("applied_share", type(self.applied_share) is Decimal),
++            ("previous_alloc_policy", type(self.previous_alloc_policy) is AllocPolicy),
++            ("move_facts", type(self.move_facts) is MoveFacts),
++            ("user_approved", type(self.user_approved) is bool),
++        )
++
++
++# --- the record ---------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class DeskRow:
++    """One criterion row of a ``PromotionRecord`` (LR 8.5: name, required, floor applied,
++    observed, bound, pass)."""
++
++    name: str
++    required: bool
++    floor_applied: bool
++    observed: Decimal | None
++    bound: Decimal | None
++    outcome: RowOutcome
++
++
++@dataclass(frozen=True, slots=True)
++class PromotionRecord:
++    """The record of one promotion evaluation (LR 8.5 ``PromotionRecord`` without the ``prm_`` id
++    and the audit seq, which the core adds)."""
++
++    version_id: str
++    from_stage: Stage
++    requested_stage: Stage
++    stage_after: Stage
++    trigger: EvaluationTrigger
++    policy_ref: str
++    pins_used: tuple[str, ...]
++    overridden_keys: tuple[str, ...]
++    evidence_snapshot_id: str
++    rows: tuple[DeskRow, ...]
++    waivers: tuple[str, ...]
++    verdict: DeskVerdict
++    reason: DeskReason
++    move_refusals: tuple[MoveRefusal, ...]
++    persistence_count: int
++    counted: bool
++    sub_state: LiveSubState | None
++    actor: str
++    allocation_applied: Decimal
++    unclamped_share: Decimal
++    clamped: bool
++    alloc_policy_in_force: AllocPolicy
++
++
++@dataclass(frozen=True, slots=True)
++class _Evaluation:
++    """What every step after the pin shares: the request, the move and the allocation views."""
++
++    request: PromotionRequest
++    source: Stage
++    target: Stage
++    effective: EffectiveValues
++    counted: bool
++    before: ShareView
++    after: ShareView
++
++
++@dataclass(frozen=True, slots=True)
++class _Decision:
++    """The outcome of the decision steps, before it is written as a record."""
++
++    verdict: DeskVerdict
++    reason: DeskReason
++    count: int
++    share: ShareInForce
++    policy: AllocPolicy
++    refusals: tuple[MoveRefusal, ...] = ()
++    sub_state: LiveSubState | None = None
++
++
++# --- the steps ----------------------------------------------------------------------------------
++
++
++def _target(gate: Gate, stage: Stage) -> Stage:
++    """The next rung a covered gate requests; ``stage`` must be the gate's held stage (R12)."""
++    move = _COVERED.get(gate)
++    if move is None:
++        _refuse(DeskRefusal.GATE_NOT_COVERED, "gate")
++    if stage is not move[0]:
++        _refuse(DeskRefusal.STAGE_MISMATCH, "stage")
++    return move[1]
++
++
++def _eval_interval(values: Mapping[str, PolicyValue]) -> Decimal:
++    """``promo.eval_interval_s`` of the effective values, or ``SYS.POLICY_INCOMPLETE`` (R2)."""
++    value = values.get(EVAL_INTERVAL_KEY)
++    if type(value) is not Decimal:
++        raise PromoGateError(GateRefusal.POLICY_INCOMPLETE, EVAL_INTERVAL_KEY)
++    return value
++
++
++def _check_e_value(request: PromotionRequest) -> None:
++    """Step 4 (R3): the e-value the gate grades is the version's e-value in e-BH."""
++    if request.gate not in _E_VALUE_GATES:
++        return
++    e_values = request.e_values
++    version = request.version_id
++    if version not in e_values or e_values[version] != request.gate_evidence.e_value:
++        _refuse(DeskRefusal.E_VALUE_MISMATCH, "gate_evidence.e_value")
++
++
++def _case(request: PromotionRequest, *, raises: bool) -> PromotionCase:
++    """The verdict kernel's case; the last demotion crosses into milliseconds exactly (R4)."""
++    demoted = request.timing.last_demotion_ns
++    last_demotion_ms = None if demoted is None else demoted // _NS_PER_MS
++    return PromotionCase(
++        candidate=request.version_id,
++        challenger=request.challenger,
++        champion=request.champion,
++        paired_lcb=request.paired_lcb,
++        e_values=request.e_values,
++        evidence=request.evidence_rows,
++        last_demotion_ms=last_demotion_ms,
++        loss_event_active=request.loss_flags.active,
++        raises_allocation=raises,
++    )
++
++
++def _in_force_policy(evaluation: _Evaluation, share: ShareInForce) -> AllocPolicy:
++    """R6: a held raise keeps the allocation policy of ``before``."""
++    return evaluation.before.policy if share.held else evaluation.after.policy
++
++
++def _stay(
++    evaluation: _Evaluation,
++    verdict: DeskVerdict,
++    reason: DeskReason,
++    count: int,
++    refusals: tuple[MoveRefusal, ...] = (),
++) -> _Decision:
++    """Step 10: no move; the version at its stage under the new allocation policy."""
++    request = evaluation.request
++    stay = ShareView(evaluation.after.policy, Placement(evaluation.source))
++    share = share_in_force(
++        evaluation.before, stay, applied=request.applied_share, flags=request.loss_flags
++    )
++    policy = _in_force_policy(evaluation, share)
++    return _Decision(verdict, reason, count, share, policy, refusals)
++
++
++def _move(evaluation: _Evaluation, verdict: PromotionVerdict, count: int) -> _Decision:
++    """Steps 7 to 9: the loss hold, the ladder and the approval tap."""
++    request = evaluation.request
++    share = share_in_force(
++        evaluation.before, evaluation.after, applied=request.applied_share, flags=request.loss_flags
++    )
++    if share.held is not (verdict.code is VerdictCode.LOSS_EVENT_ACTIVE):
++        _refuse(DeskRefusal.INPUT, "loss_flags")
++    if verdict.code is VerdictCode.LOSS_EVENT_ACTIVE:
++        policy = _in_force_policy(evaluation, share)
++        return _Decision(DeskVerdict.HOLD, DeskReason.LOSS_EVENT_ACTIVE, count, share, policy)
++    move = upward_move(evaluation.source, evaluation.target, request.move_facts)
++    if move.refusals:
++        return _stay(evaluation, DeskVerdict.HOLD, DeskReason.MOVE_REFUSED, count, move.refusals)
++    awaiting = verdict.verdict is Verdict.AWAIT_APPROVAL
++    if awaiting and not request.user_approved:
++        return _stay(evaluation, DeskVerdict.HOLD, DeskReason.APPROVAL_PENDING, count)
++    reason = DeskReason.USER_APPROVED if awaiting else DeskReason.CRITERIA_PASSED
++    policy = _in_force_policy(evaluation, share)
++    return _Decision(DeskVerdict.PROMOTE, reason, count, share, policy, sub_state=move.sub_state)
++
++
++def _decide(
++    evaluation: _Evaluation, graded: GateEvaluation, verdict: PromotionVerdict
++) -> _Decision:
++    """Step 6: REJECT, the all-criteria reset and the persistence count."""
++    if verdict.verdict is Verdict.REJECT:
++        reason = DeskReason(verdict.code.value)
++        return _stay(evaluation, DeskVerdict.REJECT, reason, 0)
++    vs_failed = any(
++        row.outcome is RowOutcome.FAILED for row in verdict.rows if row.criterion in _VS_CHAMPION
++    )
++    if graded.code is GateCode.CRITERIA_FAILED or vs_failed:
++        return _stay(evaluation, DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED, 0)
++    count = graded.persistence_count
++    if graded.code is GateCode.PERSISTENCE_PENDING:
++        return _stay(evaluation, DeskVerdict.HOLD, DeskReason.PERSISTENCE_PENDING, count)
++    return _move(evaluation, verdict, count)
++
++
++# --- the rows -----------------------------------------------------------------------------------
++
++
++def _verdict_row(row: CriterionRow) -> DeskRow:
++    return DeskRow(
++        name=row.criterion.value,
++        required=True,
++        floor_applied=False,
++        observed=row.observed,
++        bound=row.bound,
++        outcome=row.outcome,
++    )
++
++
++def _floor_applied(evaluation: _Evaluation, criterion: GateCriterion) -> bool:
++    """R8: the evidence floor raised the bound of a sample-size row above the policy value."""
++    if criterion not in _FLOORS:
++        return False
++    request = evaluation.request
++    key = f"promo.gate.{request.gate.value}.{criterion.value}"
++    value = evaluation.effective.values.get(key)
++    return type(value) is Decimal and Decimal(request.min_n_floor) > value
++
++
++def _gate_row(evaluation: _Evaluation, row: GateCriterionRow) -> DeskRow:
++    floor = _floor_applied(evaluation, row.criterion)
++    required = not row.waived
++    return DeskRow(row.criterion.value, required, floor, row.observed, row.bound, row.outcome)
++
++
++def _rows(
++    evaluation: _Evaluation, graded: GateEvaluation, verdict: PromotionVerdict
++) -> tuple[DeskRow, ...]:
++    """R9: evidence, absolute, vs-champion, then ``loss_event_inactive``."""
++    graded_rows = verdict.rows
++    return (
++        *(_verdict_row(row) for row in graded_rows if row.criterion in _EVIDENCE),
++        *(_gate_row(evaluation, row) for row in graded.rows),
++        *(_verdict_row(row) for row in graded_rows if row.criterion in _VS_CHAMPION),
++        *(
++            _verdict_row(row)
++            for row in graded_rows
++            if row.criterion is Criterion.LOSS_EVENT_INACTIVE
++        ),
++    )
++
++
++def _record(
++    evaluation: _Evaluation,
++    decision: _Decision,
++    rows: tuple[DeskRow, ...],
++    waived: tuple[GateCriterion, ...],
++) -> PromotionRecord:
++    request = evaluation.request
++    share = decision.share
++    return PromotionRecord(
++        version_id=request.version_id,
++        from_stage=evaluation.source,
++        requested_stage=evaluation.target,
++        stage_after=share.stage,
++        trigger=request.trigger,
++        policy_ref=request.policy_ref,
++        pins_used=evaluation.effective.pins_used,
++        overridden_keys=evaluation.effective.overridden_keys,
++        evidence_snapshot_id=request.evidence_snapshot_id,
++        rows=rows,
++        waivers=tuple(criterion.value for criterion in waived),
++        verdict=decision.verdict,
++        reason=decision.reason,
++        move_refusals=decision.refusals,
++        persistence_count=decision.count,
++        counted=evaluation.counted,
++        sub_state=decision.sub_state,
++        actor=ACTOR_SYSTEM,
++        allocation_applied=share.share,
++        unclamped_share=share.unclamped_share,
++        clamped=share.clamped,
++        alloc_policy_in_force=decision.policy,
++    )
++
++
++# --- the evaluation -----------------------------------------------------------------------------
++
++
++def evaluate_promotion(request: PromotionRequest) -> PromotionRecord:
++    """One promotion evaluation of one version (steps 1 to 10 of the module docstring).
++
++    Refusals promote nothing: ``DeskError`` (``GATE_NOT_COVERED``, ``STAGE_MISMATCH``,
++    ``E_VALUE_MISMATCH``, ``INPUT``) and every kernel refusal, which propagates unchanged
++    (``PromoGateError`` with ``SYS.POLICY_INCOMPLETE`` for a policy gap, ``promo_pin``'s
++    ``ValueError`` and ``TypeError``, ``StageError``).
++    """
++    if type(request) is not PromotionRequest:
++        _refuse(DeskRefusal.INPUT, "request")
++    target = _target(request.gate, request.stage)
++    source = request.stage
++    now_ns = request.timing.now_ns
++    effective = effective_values(request.current_values, request.pins, now_ns)
++    values = effective.values
++    spaced = counts_toward_persistence(request.previous_counted_ns, now_ns, _eval_interval(values))
++    counted = request.trigger is EvaluationTrigger.EVAL_INTERVAL and spaced
++    policy = policy_from_values(values)
++    alloc = alloc_policy_from_values(values)
++    graded = evaluate_gate(
++        request.gate,
++        values,
++        request.gate_evidence,
++        request.timing,
++        min_n_floor=request.min_n_floor,
++        persistence_count=request.persistence_count,
++        counted=counted,
++    )
++    _check_e_value(request)
++    before = ShareView(request.previous_alloc_policy, Placement(source))
++    after = ShareView(alloc, Placement(target))
++    evaluation = _Evaluation(request, source, target, effective, counted, before, after)
++    if graded.code is GateCode.DWELL_NOT_MET:
++        held = _stay(
++            evaluation, DeskVerdict.HOLD, DeskReason.DWELL_NOT_MET, graded.persistence_count
++        )
++        return _record(evaluation, held, (), ())
++    verdict = promotion_verdict(policy, _case(request, raises=raises_share(before, after)))
++    decision = _decide(evaluation, graded, verdict)
++    return _record(evaluation, decision, _rows(evaluation, graded, verdict), graded.waived)
+diff --git a/tests/unit/promo/test_promo_desk.py b/tests/unit/promo/test_promo_desk.py
+new file mode 100644
+index 000000000..8f5211bc4
+--- /dev/null
++++ b/tests/unit/promo/test_promo_desk.py
+@@ -0,0 +1,1327 @@
++"""The L0 promotion desk composition (learning plan LE13, slice r5d): trader_domain.promo_desk.
++
++Synthetic requests with known answers, at desk level: the LE13 test list (the M§37 golden held on
++drawdown_noworse, CC3 held on cvar_noworse with its Fraction-checked tail, a missing key of each
++kernel and of the evaluation interval refused with SYS.POLICY_INCOMPLETE on every evaluation, the
++approval switch, a stage skip that is impossible), the LE13 mutation catalogue as executed source
++mutants of the desk (LM24, promotion on hypothetical rows, the loss hold removed) plus one mutant
++per desk guard, LR-T01 at L0 (the demotion pin holds a version under P1 until the horizon and the
++same snapshot passes under P2 one second after it, with the floor and the post-demotion rows),
++LR-T04 at L0 (each RK-28 flag alone holds a raise with stage, c and count kept; the move is made
++at the first evaluation after release), the millisecond time bridge at its boundary, the
++persistence count rule and the e-value consistency check, the request refusals and a static scan
++of the module's imports and names.
++
++Every test here is UNRUN-PENDING-LINUX: no test runs on the Windows host (AGENTS lesson 82).
++"""
++
++import ast
++import sys
++import types
++from collections.abc import Mapping
++from dataclasses import fields, replace
++from decimal import Decimal
++from fractions import Fraction
++from pathlib import Path
++from typing import Any, Final
++
++import pytest
++
++from tests.architecture.rules.scope import LATER_PHASE_CLASSES
++from trader_domain import promo_criteria, promo_desk
++from trader_domain.promo_alloc import LossEventFlags, alloc_policy_from_values
++from trader_domain.promo_criteria import Gate, GateCode, GateEvidence, GateTiming
++from trader_domain.promo_desk import (
++    ACTOR_SYSTEM,
++    COVERED_GATES,
++    DeskError,
++    DeskReason,
++    DeskRefusal,
++    DeskRow,
++    DeskVerdict,
++    EvaluationTrigger,
++    PromotionRecord,
++    PromotionRequest,
++    evaluate_promotion,
++)
++from trader_domain.promo_gate import (
++    EvidenceFlag,
++    EvidenceRow,
++    GateRefusal,
++    NicheMetrics,
++    PromoGateError,
++    RowOutcome,
++    cvar_r,
++)
++from trader_domain.promo_pin import DemotionPin, PolicyValue, demotion_pin
++from trader_domain.promo_stage import (
++    STAGES,
++    LiveSubState,
++    MoveFacts,
++    MoveRefusal,
++    Stage,
++    StageError,
++    StageRefusal,
++)
++
++D = Decimal
++NS: Final = 1_000_000_000
++DAY_NS: Final = 86_400 * NS
++NS_PER_MS: Final = 1_000_000
++ME: Final = "ver_a"
++SNAPSHOT: Final = "evs_01JC3QZ8X0V5K9M2N4P6R8T0W2"
++NOW_NS: Final = 10_000_000 * NS
++INTERVAL_NS: Final = 86_400 * NS
++
++VS_CHAMPION_KEYS: Final[Mapping[str, PolicyValue]] = {
++    "promo.gate.vs_champion.noworse_metrics": D("0.10"),
++    "promo.gate.vs_champion.noworse_metrics.drawdown": "REQUIRED",
++    "promo.gate.vs_champion.noworse_metrics.tail_cvar": "REQUIRED",
++    "promo.gate.vs_champion.noworse_metrics.fee_slippage_drag": "REQUIRED",
++    "promo.gate.vs_champion.noworse_metrics.stability": "REQUIRED",
++    "promo.gate.vs_champion.noworse_metrics.regime_robustness": "REQUIRED",
++    "promo.gate.vs_champion.min_improvement": D(0),
++    "promo.tail_q": D("0.05"),
++    "promo.max_concurrent_challengers": 3,
++    "promo.ci_level": D("0.95"),
++    "promo.require_user_approval": False,
++}
++"""The verdict kernel's keys at the owner's proposed defaults (LR 8.3 as amended by plan 5.9)."""
++
++GATE_KEYS: Final[Mapping[str, PolicyValue]] = {
++    "promo.gate.paper_to_shadow.min_trades": D(100),
++    "promo.gate.paper_to_shadow.min_days": D(14),
++    "promo.gate.paper_to_shadow.min_distinct_regimes": D(2),
++    "promo.gate.paper_to_shadow.min_expectancy_lcb_R": D("-0.10"),
++    "promo.gate.paper_to_shadow.max_drawdown_fraction": D("0.15"),
++    "promo.gate.paper_to_shadow.max_slippage_model_error": D("0.50"),
++    "promo.gate.paper_to_shadow.max_unresolved_incidents": D(0),
++    "promo.gate.shadow_to_controlled_live.min_trades": D(100),
++    "promo.gate.shadow_to_controlled_live.min_days": D(30),
++    "promo.gate.shadow_to_controlled_live.min_distinct_regimes": D(2),
++    "promo.gate.shadow_to_controlled_live.min_expectancy_lcb_R": D("0.0"),
++    "promo.gate.shadow_to_controlled_live.max_drawdown_fraction": D("0.12"),
++    "promo.gate.shadow_to_controlled_live.max_slippage_model_error": D("0.35"),
++    "promo.gate.shadow_to_controlled_live.max_unresolved_incidents": D(0),
++    "promo.persistence_windows": D(3),
++    "promo.eval_interval_s": D(86400),
++    "promo.min_dwell_s.PAPER": D(604800),
++    "promo.min_dwell_s.SHADOW": D(1209600),
++    "promo.min_dwell_s.CONTROLLED_LIVE": D(1814400),
++    "promo.cooldown_s.after_demotion": D(1209600),
++}
++"""The two covered gates (plan 5.9 PAPER forward floors, LR 8.3 SHADOW row) and their timing."""
++
++ALLOC_KEYS: Final[Mapping[str, PolicyValue]] = {
++    "promo.alloc.CONTROLLED_LIVE.cap_fraction": D("0.10"),
++    "promo.alloc.FULL_LIVE.cap_fraction": D("1.00"),
++    "promo.handover.champion_share": D("0.5"),
++}
++"""A staged share below 1.00 (LR-T04 keeps shares below 1.00 to exercise the mechanism)."""
++
++POLICY: Final[Mapping[str, PolicyValue]] = {**VS_CHAMPION_KEYS, **GATE_KEYS, **ALLOC_KEYS}
++
++PAPER_ROWS: Final = (
++    "evidence_present",
++    "evidence_admissible",
++    "evidence_after_demotion",
++    "min_trades",
++    "min_days",
++    "min_distinct_regimes",
++    "min_expectancy_lcb_R",
++    "max_drawdown_fraction",
++    "max_slippage_model_error",
++    "max_unresolved_incidents",
++    "e_value_absolute",
++    "drawdown_noworse",
++    "cvar_noworse",
++    "cost_drag_noworse",
++    "stability_noworse",
++    "regime_robustness_noworse",
++    "paired_primary",
++    "e_bh_selected",
++    "loss_event_inactive",
++)
++"""The record rows of a fully graded paper_to_shadow evaluation, in the LR 8.5 record order:
++evidence, absolute, vs-champion, loss_event_inactive (spelled independently)."""
++SHADOW_ROWS: Final = tuple(name for name in PAPER_ROWS if name != "e_value_absolute")
++
++NO_EVENT: Final = LossEventFlags(
++    daily_latch=False,
++    weekly_latch=False,
++    breach_grace=False,
++    breach_action=False,
++    loss_state=False,
++    warn_zone=False,
++)
++FLAG_NAMES: Final = tuple(flag.name for flag in fields(LossEventFlags))
++
++
++def _metrics(**changed: Any) -> NicheMetrics:
++    base = NicheMetrics(
++        drawdown=D("0.10"),
++        cvar=D("1.0"),
++        cost_drag=D("0.20"),
++        stability=D("0.70"),
++        regime_robustness=D("0.05"),
++        sharpe=D("1.2"),
++        net_return=D("0.30"),
++    )
++    return replace(base, **changed)
++
++
++PAPER_EVIDENCE: Final = GateEvidence(
++    trades=120,
++    span_ns=30 * DAY_NS,
++    distinct_regimes=3,
++    unresolved_incidents=0,
++    expectancy_lcb_r=D("0.05"),
++    drawdown_fraction=D("0.08"),
++    slippage_model_error=D("0.20"),
++    e_value=D(25),
++)
++SHADOW_EVIDENCE: Final = replace(PAPER_EVIDENCE, span_ns=40 * DAY_NS, e_value=None)
++
++PAPER_FIELDS: Final[Mapping[str, Any]] = {
++    "version_id": ME,
++    "policy_ref": "pol_p0",
++    "evidence_snapshot_id": SNAPSHOT,
++    "trigger": EvaluationTrigger.EVAL_INTERVAL,
++    "current_values": POLICY,
++    "pins": (),
++    "gate": Gate.PAPER_TO_SHADOW,
++    "stage": Stage.PAPER,
++    "timing": GateTiming(now_ns=NOW_NS, stage_entered_ns=0),
++    "min_n_floor": 1,
++    "persistence_count": 2,
++    "previous_counted_ns": None,
++    "gate_evidence": PAPER_EVIDENCE,
++    "challenger": _metrics(),
++    "champion": _metrics(),
++    "paired_lcb": D("0.02"),
++    "e_values": {ME: D(25)},
++    "evidence_rows": (EvidenceRow(1_000), EvidenceRow(2_000)),
++    "loss_flags": NO_EVENT,
++    "applied_share": D(1),
++    "previous_alloc_policy": alloc_policy_from_values(POLICY),
++    "move_facts": MoveFacts(live_authorized=False, go_live_approved=False),
++    "user_approved": False,
++}
++"""A paper_to_shadow request that passes every criterion with persistence: count 2 + 1 = 3."""
++
++SHADOW_FIELDS: Final[Mapping[str, Any]] = {
++    **PAPER_FIELDS,
++    "gate": Gate.SHADOW_TO_CONTROLLED_LIVE,
++    "stage": Stage.SHADOW,
++    "gate_evidence": SHADOW_EVIDENCE,
++    "move_facts": MoveFacts(live_authorized=True, go_live_approved=True),
++}
++"""A shadow_to_controlled_live request with both GO LIVE facts given."""
++
++
++def _with(changes: Mapping[str, PolicyValue], *, drop: str | None = None) -> dict[str, PolicyValue]:
++    values = {**POLICY, **changes}
++    if drop is not None:
++        del values[drop]
++    return values
++
++
++def _request(**changed: Any) -> PromotionRequest:
++    return PromotionRequest(**{**PAPER_FIELDS, **changed})
++
++
++def _shadow(**changed: Any) -> PromotionRequest:
++    return PromotionRequest(**{**SHADOW_FIELDS, **changed})
++
++
++def _row(record: PromotionRecord, name: str) -> DeskRow:
++    (row,) = (row for row in record.rows if row.name == name)
++    return row
++
++
++def _names(record: PromotionRecord) -> tuple[str, ...]:
++    return tuple(row.name for row in record.rows)
++
++
++def _failed(record: PromotionRecord) -> tuple[str, ...]:
++    return tuple(row.name for row in record.rows if row.outcome is RowOutcome.FAILED)
++
++
++def _refusal(error: pytest.ExceptionInfo[DeskError]) -> tuple[str, str]:
++    return error.value.code.value, error.value.field
++
++
++def _event(name: str) -> LossEventFlags:
++    return replace(NO_EVENT, **{name: True})
++
++
++# --- the healthy controls -----------------------------------------------------------------------
++
++
++def test_a_healthy_paper_version_is_promoted_with_every_row_in_record_order() -> None:
++    record = evaluate_promotion(_request())
++
++    assert (record.verdict, record.reason) == (DeskVerdict.PROMOTE, DeskReason.CRITERIA_PASSED)
++    assert (record.from_stage, record.requested_stage, record.stage_after) == (
++        Stage.PAPER,
++        Stage.SHADOW,
++        Stage.SHADOW,
++    )
++    assert _names(record) == PAPER_ROWS
++    assert {row.outcome for row in record.rows} == {RowOutcome.PASSED}
++    assert all(row.required for row in record.rows)
++    assert not any(row.floor_applied for row in record.rows)
++    assert (record.persistence_count, record.counted) == (3, True)
++    assert (record.sub_state, record.move_refusals, record.waivers) == (None, (), ())
++    assert (record.pins_used, record.overridden_keys) == ((), ())
++    assert (record.version_id, record.policy_ref) == (ME, "pol_p0")
++    assert (record.evidence_snapshot_id, record.trigger) == (
++        SNAPSHOT,
++        EvaluationTrigger.EVAL_INTERVAL,
++    )
++    assert record.actor == ACTOR_SYSTEM == "SYSTEM"
++    assert Fraction(record.allocation_applied) == Fraction(record.unclamped_share) == 1
++    assert record.clamped is False
++    assert record.alloc_policy_in_force == alloc_policy_from_values(POLICY)
++    trades = _row(record, "min_trades")
++    assert (trades.observed, trades.bound) == (D(120), D(100))
++    e_value = _row(record, "e_value_absolute")
++    assert e_value.observed == D(25)
++    assert e_value.bound is not None
++    assert Fraction(e_value.bound) == 1 - Fraction(95, 100)
++
++
++def test_a_healthy_shadow_version_enters_controlled_live_in_probation_at_its_cap() -> None:
++    record = evaluate_promotion(_shadow())
++
++    assert (record.verdict, record.reason) == (DeskVerdict.PROMOTE, DeskReason.CRITERIA_PASSED)
++    assert (record.from_stage, record.stage_after) == (Stage.SHADOW, Stage.CONTROLLED_LIVE)
++    assert record.sub_state is LiveSubState.PROBATION
++    assert _names(record) == SHADOW_ROWS
++    assert Fraction(record.allocation_applied) == Fraction(1, 10)
++    assert record.alloc_policy_in_force == alloc_policy_from_values(POLICY)
++
++
++def test_the_same_request_twice_gives_equal_records() -> None:
++    first = evaluate_promotion(_request())
++    second = evaluate_promotion(_request())
++    held = evaluate_promotion(_shadow(loss_flags=_event("daily_latch")))
++
++    assert first == second
++    assert held == evaluate_promotion(_shadow(loss_flags=_event("daily_latch")))
++    assert held != first
++
++
++def test_the_request_copies_its_mappings_so_a_later_change_cannot_reach_the_evaluation() -> None:
++    values = dict(POLICY)
++    e_values = {ME: D(25)}
++    request = _request(current_values=values, e_values=e_values, persistence_count=0)
++    values["promo.persistence_windows"] = D(1)
++    e_values[ME] = D(24)
++
++    record = evaluate_promotion(request)
++
++    # three windows still apply (a leaked 1 would PROMOTE) and no E_VALUE_MISMATCH is raised
++    assert (record.verdict, record.reason) == (DeskVerdict.HOLD, DeskReason.PERSISTENCE_PENDING)
++    assert record.persistence_count == 1
++
++
++# --- LE13: the M§37 golden and CC3 --------------------------------------------------------------
++
++
++def test_m37_golden_sharpe_up_return_up_drawdown_far_up_is_held_on_drawdown_noworse() -> None:
++    golden = _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))
++
++    record = evaluate_promotion(_request(challenger=golden))
++
++    assert (record.verdict, record.reason) == (DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED)
++    assert _failed(record) == ("drawdown_noworse",)
++    row = _row(record, "drawdown_noworse")
++    assert row.bound is not None
++    assert (row.observed, Fraction(row.bound)) == (D("0.35"), Fraction(10, 100) * Fraction(11, 10))
++    assert record.persistence_count == 0
++    assert record.stage_after is Stage.PAPER
++    # the same challenger with the champion's drawdown is promoted: the drawdown alone held it
++    same = replace(golden, drawdown=D("0.10"))
++    assert evaluate_promotion(_request(challenger=same)).verdict is DeskVerdict.PROMOTE
++
++
++def _cvar_oracle(outcomes: list[Decimal], q: Fraction) -> Fraction:
++    worst = -(-q.numerator * len(outcomes) // q.denominator)
++    tail = sorted(Fraction(value) for value in outcomes)[:worst]
++    return -sum(tail, Fraction(0)) / worst
++
++
++def test_cc3_a_better_mean_with_three_percent_gap_losses_of_minus_6r_is_not_promoted() -> None:
++    champion_r = [D(-1)] * 40 + [D("1.5")] * 60
++    challenger_r = [D(-6)] * 3 + [D(-1)] * 37 + [D("1.85")] * 58 + [D("1.35")] * 2
++    champion_mean = sum((Fraction(value) for value in champion_r), Fraction(0)) / 100
++    challenger_mean = sum((Fraction(value) for value in challenger_r), Fraction(0)) / 100
++    assert challenger_mean - champion_mean == Fraction(5, 100)
++    assert sum(1 for value in challenger_r if value == D(-6)) == 3
++    champion_cvar = cvar_r(champion_r, D("0.05"))
++    challenger_cvar = cvar_r(challenger_r, D("0.05"))
++    assert Fraction(champion_cvar) == _cvar_oracle(champion_r, Fraction(5, 100)) == 1
++    assert Fraction(challenger_cvar) == _cvar_oracle(challenger_r, Fraction(5, 100)) == 4
++
++    record = evaluate_promotion(
++        _request(
++            challenger=_metrics(cvar=challenger_cvar, net_return=D("0.55")),
++            champion=_metrics(cvar=champion_cvar, net_return=D("0.50")),
++            paired_lcb=D("0.01"),
++        )
++    )
++
++    assert (record.verdict, record.reason) == (DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED)
++    assert _failed(record) == ("cvar_noworse",)
++    row = _row(record, "cvar_noworse")
++    assert row.bound is not None
++    assert Fraction(row.bound) == Fraction(11, 10)
++
++
++# --- LE13: a missing policy key -----------------------------------------------------------------
++
++MISSING_KEYS: Final = (
++    "promo.tail_q",
++    "promo.gate.paper_to_shadow.min_trades",
++    "promo.handover.champion_share",
++    "promo.eval_interval_s",
++)
++"""One key read by each consumer: the verdict kernel, the gate criteria, the allocation kernel
++and the desk's own read of the evaluation interval (R2)."""
++
++
++@pytest.mark.parametrize("key", MISSING_KEYS)
++@pytest.mark.parametrize("dwell_met", [True, False])
++def test_a_missing_key_is_policy_incomplete_naming_it_on_every_evaluation(
++    key: str, dwell_met: bool
++) -> None:
++    """R1: every key is read before the dwell branch, so the DWELL_NOT_MET evaluation refuses a
++    missing key too. Control: the complete policy at the same timing gives a record."""
++    timing = GateTiming(now_ns=NOW_NS, stage_entered_ns=0 if dwell_met else NOW_NS)
++    complete = _request(timing=timing)
++    incomplete = _request(timing=timing, current_values=_with({}, drop=key))
++    expected = DeskReason.CRITERIA_PASSED if dwell_met else DeskReason.DWELL_NOT_MET
++    assert evaluate_promotion(complete).reason is expected
++
++    with pytest.raises(PromoGateError) as error:
++        evaluate_promotion(incomplete)
++
++    assert (error.value.code, error.value.key) == (GateRefusal.POLICY_INCOMPLETE, key)
++
++
++# --- LE13: the approval switch ------------------------------------------------------------------
++
++
++def test_the_approval_switch_holds_until_the_user_taps_and_never_upgrades_a_held_version() -> None:
++    switched_on = _with({"promo.require_user_approval": True})
++
++    pending = evaluate_promotion(_request(current_values=switched_on))
++    approved = evaluate_promotion(_request(current_values=switched_on, user_approved=True))
++    off = evaluate_promotion(_request())
++    off_tapped = evaluate_promotion(_request(user_approved=True))
++    held = evaluate_promotion(
++        _request(
++            current_values=switched_on,
++            user_approved=True,
++            challenger=_metrics(drawdown=D("0.35")),
++        )
++    )
++
++    assert (pending.verdict, pending.reason) == (DeskVerdict.HOLD, DeskReason.APPROVAL_PENDING)
++    assert (pending.stage_after, pending.persistence_count) == (Stage.PAPER, 3)
++    assert {row.outcome for row in pending.rows} == {RowOutcome.PASSED}
++    assert (approved.verdict, approved.reason) == (DeskVerdict.PROMOTE, DeskReason.USER_APPROVED)
++    assert approved.stage_after is Stage.SHADOW
++    assert (off.verdict, off.reason) == (DeskVerdict.PROMOTE, DeskReason.CRITERIA_PASSED)
++    assert (off_tapped.verdict, off_tapped.reason) == (off.verdict, off.reason)
++    assert (held.verdict, held.reason) == (DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED)
++
++
++# --- LE13: a stage skip is impossible -----------------------------------------------------------
++
++COVERED: Final = (Gate.PAPER_TO_SHADOW, Gate.SHADOW_TO_CONTROLLED_LIVE)
++UNCOVERED: Final = (
++    Gate.LAB_TO_PAPER,
++    Gate.OBSERVE_TO_PAPER,
++    Gate.CONTROLLED_LIVE_TO_FULL_LIVE,
++)
++MISMATCHED: Final = tuple(
++    (gate, stage)
++    for gate in COVERED
++    for stage in Stage
++    if stage.value != promo_criteria._HELD_STAGE[gate]
++)
++
++
++def test_the_covered_gates_are_exactly_the_two_vs_champion_gates() -> None:
++    assert COVERED_GATES == COVERED
++    assert set(COVERED) | set(UNCOVERED) == set(Gate)
++    assert len(MISMATCHED) == 2 * (len(Stage) - 1)
++
++
++@pytest.mark.parametrize("stage", list(Stage))
++@pytest.mark.parametrize("gate", UNCOVERED)
++def test_an_uncovered_gate_is_refused_at_every_stage(gate: Gate, stage: Stage) -> None:
++    request = _request(gate=gate, stage=stage)
++
++    with pytest.raises(DeskError) as error:
++        evaluate_promotion(request)
++
++    assert _refusal(error) == ("GATE_NOT_COVERED", "gate")
++
++
++@pytest.mark.parametrize(("gate", "stage"), MISMATCHED)
++def test_a_stage_that_is_not_the_held_stage_of_its_gate_is_refused(
++    gate: Gate, stage: Stage
++) -> None:
++    request = _request(gate=gate, stage=stage)
++
++    with pytest.raises(DeskError) as error:
++        evaluate_promotion(request)
++
++    assert _refusal(error) == ("STAGE_MISMATCH", "stage")
++    assert error.value.code is DeskRefusal.STAGE_MISMATCH
++    assert str(error.value) == "promotion desk refused: STAGE_MISMATCH (stage)"
++
++
++@pytest.mark.parametrize("gate", COVERED)
++def test_every_covered_gate_requests_exactly_the_next_rung_of_its_held_stage(gate: Gate) -> None:
++    held = Stage(promo_criteria._HELD_STAGE[gate])
++    next_rung = Stage(STAGES[STAGES.index(held.value) + 1])
++    base = PAPER_FIELDS if gate is Gate.PAPER_TO_SHADOW else SHADOW_FIELDS
++
++    record = evaluate_promotion(PromotionRequest(**base))
++
++    assert (record.from_stage, record.requested_stage) == (held, next_rung)
++    assert (record.verdict, record.stage_after) == (DeskVerdict.PROMOTE, next_rung)
++
++
++# --- the request --------------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("version_id", ""),
++        ("version_id", 7),
++        ("policy_ref", ""),
++        ("evidence_snapshot_id", "evs_" + "0" * 25),
++        ("evidence_snapshot_id", "evs_" + "0" * 27),
++        ("evidence_snapshot_id", "evs_01JC3QZ8X0V5K9M2N4P6R8T0WI"),
++        ("evidence_snapshot_id", "evs_01jc3qz8x0v5k9m2n4p6r8t0w2"),
++        ("evidence_snapshot_id", "prm_01JC3QZ8X0V5K9M2N4P6R8T0W2"),
++        ("evidence_snapshot_id", SNAPSHOT + "\n"),
++        ("evidence_snapshot_id", None),
++        ("trigger", "EVAL_INTERVAL"),
++        ("current_values", [("promo.tail_q", D("0.05"))]),
++        ("pins", []),
++        ("pins", (None,)),
++        ("gate", "paper_to_shadow"),
++        ("stage", "PAPER"),
++        ("timing", None),
++        ("min_n_floor", True),
++        ("persistence_count", D(2)),
++        ("previous_counted_ns", True),
++        ("gate_evidence", None),
++        ("challenger", None),
++        ("champion", "champion"),
++        ("paired_lcb", 0.02),
++        ("e_values", None),
++        ("evidence_rows", [EvidenceRow(1_000)]),
++        ("evidence_rows", (1_000,)),
++        ("loss_flags", None),
++        ("applied_share", 1),
++        ("previous_alloc_policy", None),
++        ("move_facts", None),
++        ("user_approved", 1),
++    ],
++)
++def test_a_request_field_of_another_type_is_refused_naming_it(field: str, value: object) -> None:
++    changed: dict[str, Any] = {**PAPER_FIELDS, field: value}
++
++    with pytest.raises(DeskError) as error:
++        PromotionRequest(**changed)
++
++    assert _refusal(error) == ("INPUT", field)
++
++
++def test_only_a_request_is_evaluated() -> None:
++    not_a_request: Any = dict(PAPER_FIELDS)
++
++    with pytest.raises(DeskError) as error:
++        evaluate_promotion(not_a_request)
++
++    assert _refusal(error) == ("INPUT", "request")
++
++
++def test_a_kernel_refusal_propagates_unchanged() -> None:
++    missing_fact = _shadow(move_facts=MoveFacts(live_authorized=None, go_live_approved=True))
++    wrong_share = _request(applied_share=D("0.5"))
++    held_wrong_share = _request(
++        applied_share=D("0.5"), timing=GateTiming(now_ns=NOW_NS, stage_entered_ns=NOW_NS)
++    )
++
++    with pytest.raises(StageError) as stage_error:
++        evaluate_promotion(missing_fact)
++    with pytest.raises(PromoGateError) as share_error:
++        evaluate_promotion(wrong_share)
++    with pytest.raises(PromoGateError) as held_error:
++        evaluate_promotion(held_wrong_share)
++
++    assert (stage_error.value.code, stage_error.value.field) == (
++        StageRefusal.FACT_MISSING,
++        "live_authorized",
++    )
++    # c is 1 off the live tiers (LR-45): applied 0.5 at PAPER is refused on every path
++    assert (share_error.value.code, share_error.value.key) == (GateRefusal.INPUT, None)
++    assert (held_error.value.code, held_error.value.key) == (GateRefusal.INPUT, None)
++
++
++# --- dwell, REJECT and the ladder ---------------------------------------------------------------
++
++
++def test_dwell_not_met_is_hold_with_no_row_graded_and_the_count_kept() -> None:
++    request = _request(timing=GateTiming(now_ns=NOW_NS, stage_entered_ns=NOW_NS - 1))
++
++    record = evaluate_promotion(request)
++
++    assert (record.verdict, record.reason) == (DeskVerdict.HOLD, DeskReason.DWELL_NOT_MET)
++    assert record.reason.value == GateCode.DWELL_NOT_MET.value == "PROMO.DWELL_NOT_MET"
++    assert (record.rows, record.waivers, record.move_refusals) == ((), (), ())
++    assert (record.persistence_count, record.counted) == (2, True)
++    assert (record.stage_after, record.sub_state) == (Stage.PAPER, None)
++    assert Fraction(record.allocation_applied) == 1
++    assert record.alloc_policy_in_force == alloc_policy_from_values(POLICY)
++
++
++@pytest.mark.parametrize(
++    ("rows", "reason"),
++    [
++        ((), DeskReason.EVIDENCE_EMPTY),
++        (
++            (EvidenceRow(1_000), EvidenceRow(2_000, frozenset({EvidenceFlag.HYPOTHETICAL}))),
++            DeskReason.EVIDENCE_INADMISSIBLE,
++        ),
++        (
++            (EvidenceRow(1_000, frozenset({EvidenceFlag.LEAKY_REPLAY})),),
++            DeskReason.EVIDENCE_INADMISSIBLE,
++        ),
++        (
++            (EvidenceRow(1_000, frozenset({EvidenceFlag.QUALITY_FLAGGED})),),
++            DeskReason.EVIDENCE_INADMISSIBLE,
++        ),
++    ],
++)
++def test_inadmissible_or_missing_evidence_is_reject_with_the_count_reset(
++    rows: tuple[EvidenceRow, ...], reason: DeskReason
++) -> None:
++    record = evaluate_promotion(_request(evidence_rows=rows))
++
++    assert (record.verdict, record.reason) == (DeskVerdict.REJECT, reason)
++    assert record.persistence_count == 0
++    assert record.stage_after is Stage.PAPER
++    # the evidence rows and the absolute rows graded before the verdict; no vs-champion row
++    assert _names(record) == PAPER_ROWS[:11]
++
++
++def test_a_live_move_without_the_go_live_facts_is_held_with_every_refusal_listed() -> None:
++    neither = evaluate_promotion(
++        _shadow(move_facts=MoveFacts(live_authorized=False, go_live_approved=False))
++    )
++    authorized = evaluate_promotion(
++        _shadow(move_facts=MoveFacts(live_authorized=True, go_live_approved=False))
++    )
++
++    assert (neither.verdict, neither.reason) == (DeskVerdict.HOLD, DeskReason.MOVE_REFUSED)
++    assert neither.move_refusals == (
++        MoveRefusal.LIVE_NOT_AUTHORIZED,
++        MoveRefusal.GO_LIVE_NOT_APPROVED,
++    )
++    assert (neither.stage_after, neither.persistence_count, neither.sub_state) == (
++        Stage.SHADOW,
++        3,
++        None,
++    )
++    assert Fraction(neither.allocation_applied) == 1
++    assert authorized.move_refusals == (MoveRefusal.GO_LIVE_NOT_APPROVED,)
++
++
++# --- persistence (LR 8.2, LR-32 count rule) -----------------------------------------------------
++
++
++def test_an_absolute_pass_with_a_vs_champion_failure_resets_the_count_to_zero() -> None:
++    """8.2: all criteria pass in consecutive evaluations. The gate advanced the count on the
++    absolute rows alone (2 + 1 = 3, PASSED); the desk resets it. Mutant ``count_kept`` keeps 3."""
++    golden = _request(challenger=_metrics(drawdown=D("0.35")))
++    absolute = promo_criteria.evaluate_gate(
++        Gate.PAPER_TO_SHADOW,
++        POLICY,
++        PAPER_EVIDENCE,
++        PAPER_FIELDS["timing"],
++        min_n_floor=1,
++        persistence_count=2,
++        counted=True,
++    )
++    assert (absolute.code, absolute.persistence_count) == (GateCode.CRITERIA_PASSED, 3)
++
++    record = evaluate_promotion(golden)
++
++    assert record.persistence_count == 0
++    assert _failed(record) == ("drawdown_noworse",)
++    assert {row.outcome for row in record.rows if row.name in PAPER_ROWS[3:11]} == {
++        RowOutcome.PASSED
++    }
++
++
++@pytest.mark.parametrize(
++    "trigger", [EvaluationTrigger.TRADE_COMPLETED, EvaluationTrigger.STRATEGY_EVALUATION]
++)
++def test_a_refresh_trigger_adds_no_count(trigger: EvaluationTrigger) -> None:
++    refreshed = evaluate_promotion(_request(trigger=trigger, persistence_count=1))
++    interval = evaluate_promotion(_request(persistence_count=1))
++    at_the_window = evaluate_promotion(_request(trigger=trigger, persistence_count=2))
++
++    assert (refreshed.persistence_count, refreshed.counted) == (1, False)
++    assert refreshed.reason is DeskReason.PERSISTENCE_PENDING
++    assert (interval.persistence_count, interval.counted) == (2, True)
++    # one count short of the window, a refresh never completes it
++    assert (at_the_window.persistence_count, at_the_window.reason) == (
++        2,
++        DeskReason.PERSISTENCE_PENDING,
++    )
++
++
++def test_an_interval_evaluation_closer_than_the_interval_adds_no_count() -> None:
++    close = evaluate_promotion(
++        _request(persistence_count=1, previous_counted_ns=NOW_NS - INTERVAL_NS + 1)
++    )
++    spaced = evaluate_promotion(
++        _request(persistence_count=1, previous_counted_ns=NOW_NS - INTERVAL_NS)
++    )
++
++    assert (close.persistence_count, close.counted) == (1, False)
++    assert (spaced.persistence_count, spaced.counted) == (2, True)
++
++
++# --- the e-value consistency check (step 4, R3) -------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    ("e_values", "stage_entered_ns"),
++    [
++        ({ME: D(24)}, 0),
++        ({"ver_b": D(25)}, 0),
++        ({ME: D(24)}, NOW_NS),
++    ],
++)
++def test_a_paper_e_value_that_is_not_the_version_s_e_bh_value_is_refused(
++    e_values: Mapping[str, Decimal], stage_entered_ns: int
++) -> None:
++    request = _request(
++        e_values=e_values, timing=GateTiming(now_ns=NOW_NS, stage_entered_ns=stage_entered_ns)
++    )
++
++    with pytest.raises(DeskError) as error:
++        evaluate_promotion(request)
++
++    assert _refusal(error) == ("E_VALUE_MISMATCH", "gate_evidence.e_value")
++
++
++def test_the_e_value_check_compares_numbers_and_only_on_the_gate_that_grades_it() -> None:
++    same_number = evaluate_promotion(_request(e_values={ME: D("25.0")}))
++    shadow = evaluate_promotion(_shadow(e_values={ME: D(25)}))
++
++    assert same_number.verdict is DeskVerdict.PROMOTE
++    assert SHADOW_EVIDENCE.e_value is None
++    assert shadow.verdict is DeskVerdict.PROMOTE
++
++
++# --- LR-T01 at L0: the demotion pin (LR-44) -----------------------------------------------------
++
++T_DEMOTE_NS: Final = 5_000_000 * NS
++T_DEMOTE_MS: Final = 5_000_000_000
++HORIZON_NS: Final = T_DEMOTE_NS + 1_209_600 * NS
++"""max(cooldown 1209600 s, PAPER dwell 604800 s) of P1 after the demotion."""
++
++P1: Final[Mapping[str, PolicyValue]] = {
++    **POLICY,
++    "promo.require_user_approval": True,
++    "promo.alloc.FULL_LIVE.cap_fraction": D("0.80"),
++}
++LOOSER: Final[Mapping[str, PolicyValue]] = {
++    "promo.cooldown_s.after_demotion": D(0),
++    "promo.min_dwell_s.PAPER": D(0),
++    "promo.min_dwell_s.SHADOW": D(0),
++    "promo.min_dwell_s.CONTROLLED_LIVE": D(0),
++    "promo.persistence_windows": D(1),
++    "promo.eval_interval_s": D(3600),
++    "promo.ci_level": D("0.90"),
++    "promo.gate.paper_to_shadow.min_trades": D(40),
++    "promo.gate.paper_to_shadow.min_days": D(7),
++    "promo.gate.paper_to_shadow.min_distinct_regimes": D(1),
++    "promo.gate.paper_to_shadow.min_expectancy_lcb_R": D("-0.20"),
++    "promo.gate.paper_to_shadow.max_drawdown_fraction": D("0.25"),
++    "promo.gate.paper_to_shadow.max_slippage_model_error": "NOT_REQUIRED",
++    "promo.gate.paper_to_shadow.max_unresolved_incidents": D(1),
++    "promo.gate.shadow_to_controlled_live.min_trades": D(90),
++    "promo.gate.shadow_to_controlled_live.min_days": D(20),
++    "promo.gate.shadow_to_controlled_live.min_distinct_regimes": D(1),
++    "promo.gate.shadow_to_controlled_live.min_expectancy_lcb_R": "NOT_REQUIRED",
++    "promo.gate.shadow_to_controlled_live.max_drawdown_fraction": D("0.20"),
++    "promo.gate.shadow_to_controlled_live.max_slippage_model_error": D("0.50"),
++    "promo.gate.shadow_to_controlled_live.max_unresolved_incidents": D(1),
++    "promo.gate.vs_champion.noworse_metrics": D("0.20"),
++    "promo.gate.vs_champion.min_improvement": D("-0.01"),
++    "promo.tail_q": D("0.10"),
++    "promo.max_concurrent_challengers": 4,
++    "promo.require_user_approval": False,
++    "promo.alloc.CONTROLLED_LIVE.cap_fraction": D("0.20"),
++    "promo.alloc.FULL_LIVE.cap_fraction": D("1.00"),
++    "promo.handover.champion_share": D("0.75"),
++}
++"""Each key of P1 that can move, moved in its LOOSEN direction (LR-T01): durations 0, the
++persistence windows 1, ``min_*`` and ``ci_level`` lowered, thresholds and caps raised, two
++criteria NOT_REQUIRED, the approval tap OFF. The no-worse members stay REQUIRED (M§37)."""
++P2: Final[Mapping[str, PolicyValue]] = {**P1, **LOOSER}
++
++LR_T01_SNAPSHOT: Final = GateEvidence(
++    trades=45,
++    span_ns=10 * DAY_NS,
++    distinct_regimes=2,
++    unresolved_incidents=1,
++    expectancy_lcb_r=D("-0.15"),
++    drawdown_fraction=D("0.20"),
++    slippage_model_error=D("0.60"),
++    e_value=D(15),
++)
++"""Passes P2 (40, 7 days, 1 regime, -0.20, 0.25, slippage waived, 1 incident, e * 0.10 = 1.5)
++and fails P1 (100, 14 days, -0.10, 0.15, 0.50, 0 incidents, e * 0.05 = 0.75, e-BH at 20)."""
++
++
++def _pin_p1() -> DemotionPin:
++    return demotion_pin("pol_p1", P1, T_DEMOTE_NS, "PAPER")
++
++
++def _lr_t01(now_ns: int, **changed: Any) -> PromotionRequest:
++    fields_t01: dict[str, Any] = {
++        "policy_ref": "pol_p2",
++        "current_values": P2,
++        "pins": (_pin_p1(),),
++        "timing": GateTiming(
++            now_ns=now_ns, stage_entered_ns=T_DEMOTE_NS, last_demotion_ns=T_DEMOTE_NS
++        ),
++        "persistence_count": 0,
++        "gate_evidence": LR_T01_SNAPSHOT,
++        "e_values": {ME: D(15)},
++        "evidence_rows": (EvidenceRow(T_DEMOTE_MS + 1), EvidenceRow(T_DEMOTE_MS + 2)),
++        "previous_alloc_policy": alloc_policy_from_values(P1),
++    }
++    return _request(**{**fields_t01, **changed})
++
++
++def test_lr_t01_the_pin_holds_v_and_the_snapshot_passes_p2_after_the_horizon() -> None:
++    assert _pin_p1().horizon_ns == HORIZON_NS
++    assert T_DEMOTE_MS * NS_PER_MS == T_DEMOTE_NS
++
++    pinned = evaluate_promotion(_lr_t01(T_DEMOTE_NS + NS))
++    after = evaluate_promotion(_lr_t01(HORIZON_NS + NS))
++
++    assert (pinned.verdict, pinned.reason) == (DeskVerdict.HOLD, DeskReason.DWELL_NOT_MET)
++    assert pinned.pins_used == ("pol_p1",)
++    assert pinned.overridden_keys == tuple(sorted(LOOSER))
++    assert (pinned.rows, pinned.persistence_count) == ((), 0)
++    assert pinned.alloc_policy_in_force == alloc_policy_from_values(P1)
++    assert (after.verdict, after.reason) == (DeskVerdict.PROMOTE, DeskReason.CRITERIA_PASSED)
++    assert (after.pins_used, after.overridden_keys) == ((), ())
++    assert (after.stage_after, after.persistence_count) == (Stage.SHADOW, 1)
++    assert after.waivers == ("max_slippage_model_error",)
++    waived = _row(after, "max_slippage_model_error")
++    assert (waived.required, waived.outcome, waived.observed) == (
++        False,
++        RowOutcome.NOT_APPLIED,
++        D("0.60"),
++    )
++    assert after.alloc_policy_in_force == alloc_policy_from_values(P2)
++
++
++def test_lr_t01_the_snapshot_fails_p1_and_passes_p2_without_a_pin() -> None:
++    """Controls: the same snapshot under P1 alone is held on eight criteria, and a version W with
++    no pin is graded under P2 at once (LR-T01 d), so the pin alone held V."""
++    under_p1 = evaluate_promotion(_lr_t01(HORIZON_NS + NS, current_values=P1, pins=()))
++    unpinned = evaluate_promotion(_lr_t01(T_DEMOTE_NS + NS, pins=()))
++
++    assert (under_p1.verdict, under_p1.reason) == (DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED)
++    assert _failed(under_p1) == (
++        "min_trades",
++        "min_days",
++        "min_expectancy_lcb_R",
++        "max_drawdown_fraction",
++        "max_slippage_model_error",
++        "max_unresolved_incidents",
++        "e_value_absolute",
++        "e_bh_selected",
++    )
++    assert (unpinned.verdict, unpinned.pins_used) == (DeskVerdict.PROMOTE, ())
++
++
++def test_lr_t01_the_evidence_floor_still_applies_after_the_horizon() -> None:
++    """A min_n_floor of 46 is above P2's 40 trades and the snapshot's 45: the floor raises all
++    three sample-size bounds (R8), and the version is held."""
++    floored = evaluate_promotion(_lr_t01(HORIZON_NS + NS, min_n_floor=46))
++    plain = evaluate_promotion(_lr_t01(HORIZON_NS + NS))
++
++    assert (floored.verdict, floored.reason) == (DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED)
++    trades = _row(floored, "min_trades")
++    assert (trades.outcome, trades.bound, trades.floor_applied) == (
++        RowOutcome.FAILED,
++        D(46),
++        True,
++    )
++    assert _row(floored, "min_days").floor_applied is True
++    assert _row(floored, "min_distinct_regimes").floor_applied is True
++    assert _row(floored, "max_drawdown_fraction").floor_applied is False
++    assert floored.persistence_count == 0
++    assert not any(row.floor_applied for row in plain.rows)
++
++
++@pytest.mark.parametrize("recorded_ms", [T_DEMOTE_MS, T_DEMOTE_MS - 1])
++def test_lr_t01_a_row_recorded_at_or_before_the_demotion_is_reject(recorded_ms: int) -> None:
++    rows = (EvidenceRow(recorded_ms), EvidenceRow(T_DEMOTE_MS + 2))
++
++    record = evaluate_promotion(_lr_t01(HORIZON_NS + NS, evidence_rows=rows))
++
++    assert (record.verdict, record.reason) == (DeskVerdict.REJECT, DeskReason.EVIDENCE_PRE_DEMOTION)
++    assert record.persistence_count == 0
++    assert _row(record, "evidence_after_demotion").outcome is RowOutcome.FAILED
++
++
++def test_lr_t01_replay_of_the_same_request_reproduces_every_record() -> None:
++    for now_ns in (T_DEMOTE_NS + NS, HORIZON_NS, HORIZON_NS + NS):
++        assert evaluate_promotion(_lr_t01(now_ns)) == evaluate_promotion(_lr_t01(now_ns))
++
++
++# --- LR-T04 at L0: the loss-event hold (LR-47) --------------------------------------------------
++
++RAISED_CAP: Final[Mapping[str, PolicyValue]] = _with(
++    {"promo.alloc.CONTROLLED_LIVE.cap_fraction": D("0.20")}
++)
++
++
++def _lr_t04(**changed: Any) -> PromotionRequest:
++    kwargs: dict[str, Any] = {"current_values": RAISED_CAP, **changed}
++    return _shadow(**kwargs)
++
++
++@pytest.mark.parametrize("flag", FLAG_NAMES)
++def test_lr_t04_each_loss_event_flag_alone_holds_the_move_with_stage_c_and_count_kept(
++    flag: str,
++) -> None:
++    clear = evaluate_promotion(_lr_t04())
++
++    held = evaluate_promotion(_lr_t04(loss_flags=_event(flag)))
++
++    assert (held.verdict, held.reason) == (DeskVerdict.HOLD, DeskReason.LOSS_EVENT_ACTIVE)
++    assert _failed(held) == ("loss_event_inactive",)
++    assert _names(held) == SHADOW_ROWS
++    assert (held.stage_after, held.requested_stage) == (Stage.SHADOW, Stage.CONTROLLED_LIVE)
++    assert Fraction(held.allocation_applied) == Fraction(held.unclamped_share) == 1
++    assert held.clamped is False
++    # the count the evaluation reached is intact, the same as without the event
++    assert held.persistence_count == clear.persistence_count == 3
++    assert (held.sub_state, held.move_refusals) == (None, ())
++    # R6: a held raise keeps the allocation policy in force before it
++    assert held.alloc_policy_in_force == alloc_policy_from_values(POLICY)
++    assert clear.alloc_policy_in_force == alloc_policy_from_values(RAISED_CAP)
++
++
++@pytest.mark.parametrize("flag", FLAG_NAMES)
++def test_lr_t04_after_release_the_move_is_made_at_the_first_evaluation(flag: str) -> None:
++    held = evaluate_promotion(_lr_t04(loss_flags=_event(flag)))
++    released = _lr_t04(
++        persistence_count=held.persistence_count,
++        previous_counted_ns=NOW_NS,
++        timing=GateTiming(now_ns=NOW_NS + INTERVAL_NS, stage_entered_ns=0),
++        previous_alloc_policy=held.alloc_policy_in_force,
++        applied_share=held.allocation_applied,
++    )
++
++    record = evaluate_promotion(released)
++
++    assert (record.verdict, record.reason) == (DeskVerdict.PROMOTE, DeskReason.CRITERIA_PASSED)
++    assert (record.stage_after, record.sub_state) == (Stage.CONTROLLED_LIVE, LiveSubState.PROBATION)
++    assert (record.persistence_count, record.counted) == (4, True)
++    assert Fraction(record.allocation_applied) == Fraction(2, 10)
++    assert record.alloc_policy_in_force == alloc_policy_from_values(RAISED_CAP)
++    assert _row(record, "loss_event_inactive").outcome is RowOutcome.PASSED
++
++
++def test_a_move_that_does_not_raise_c_is_not_held_by_a_loss_event() -> None:
++    """PAPER to SHADOW keeps c = 1 (LR-45): LR-47 holds only a raise."""
++    record = evaluate_promotion(_request(loss_flags=_event("daily_latch")))
++
++    assert (record.verdict, record.stage_after) == (DeskVerdict.PROMOTE, Stage.SHADOW)
++    assert _row(record, "loss_event_inactive").outcome is RowOutcome.PASSED
++
++
++def test_persistence_is_decided_before_the_loss_hold() -> None:
++    """8.2: the persistence check comes before the loss-event question."""
++    record = evaluate_promotion(_lr_t04(loss_flags=_event("loss_state"), persistence_count=0))
++
++    assert (record.verdict, record.reason) == (DeskVerdict.HOLD, DeskReason.PERSISTENCE_PENDING)
++    assert record.persistence_count == 1
++    assert _row(record, "loss_event_inactive").outcome is RowOutcome.FAILED
++
++
++# --- the time bridge (R4) -----------------------------------------------------------------------
++
++Q_MS: Final = 7_000_000
++ON_BOUNDARY_NS: Final = Q_MS * NS_PER_MS
++OFF_BOUNDARY_NS: Final = Q_MS * NS_PER_MS + 1
++BRIDGE_CASES: Final = (
++    (ON_BOUNDARY_NS, Q_MS, False),
++    (ON_BOUNDARY_NS, Q_MS + 1, True),
++    (OFF_BOUNDARY_NS, Q_MS, False),
++    (OFF_BOUNDARY_NS, Q_MS + 1, True),
++)
++"""(demotion ns, row ms, admitted): a row is admitted iff ``row_ms * 10**6 > demotion_ns``."""
++
++
++def _bridge_fields(demoted_ns: int, row_ms: int) -> dict[str, Any]:
++    return {
++        **PAPER_FIELDS,
++        "current_values": _with({"promo.cooldown_s.after_demotion": D(0)}),
++        "timing": GateTiming(now_ns=NOW_NS, stage_entered_ns=0, last_demotion_ns=demoted_ns),
++        "evidence_rows": (EvidenceRow(row_ms),),
++    }
++
++
++@pytest.mark.parametrize(("demoted_ns", "row_ms", "admitted"), BRIDGE_CASES)
++def test_the_millisecond_bridge_admits_exactly_the_rows_recorded_after_the_demotion(
++    demoted_ns: int, row_ms: int, admitted: bool
++) -> None:
++    assert (row_ms * NS_PER_MS > demoted_ns) is admitted
++
++    record = evaluate_promotion(PromotionRequest(**_bridge_fields(demoted_ns, row_ms)))
++
++    expected = (
++        (DeskVerdict.PROMOTE, DeskReason.CRITERIA_PASSED)
++        if admitted
++        else (DeskVerdict.REJECT, DeskReason.EVIDENCE_PRE_DEMOTION)
++    )
++    assert (record.verdict, record.reason) == expected
++
++
++# --- executed source mutants (LE13 mutation catalogue and the desk's own guards) ----------------
++
++MODULE: Final = Path(promo_desk.__file__)
++MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
++    "lm24_vs_champion_dropped": (
++        (
++            "graded.code is GateCode.CRITERIA_FAILED or vs_failed",
++            "graded.code is GateCode.CRITERIA_FAILED",
++        ),
++    ),
++    "reject_ignored": (("if verdict.verdict is Verdict.REJECT:", "if False:"),),
++    "loss_hold_removed": (
++        ("raises_allocation=raises", "raises_allocation=False"),
++        ("if share.held is not (verdict.code is VerdictCode.LOSS_EVENT_ACTIVE):", "if False:"),
++    ),
++    "raise_forced_false": (("raises_allocation=raises", "raises_allocation=False"),),
++    "count_kept": (
++        (
++            "DeskReason.CRITERIA_FAILED, 0)",
++            "DeskReason.CRITERIA_FAILED, graded.persistence_count)",
++        ),
++    ),
++    "bridge_ceil": (("demoted // _NS_PER_MS", "-(-demoted // _NS_PER_MS)"),),
++    "bridge_true_division": (("demoted // _NS_PER_MS", "demoted / _NS_PER_MS"),),
++    "interval_read_removed": (
++        (
++            (
++                "    if type(value) is not Decimal:\n"
++                "        raise PromoGateError(GateRefusal.POLICY_INCOMPLETE, EVAL_INTERVAL_KEY)\n"
++            ),
++            "",
++        ),
++    ),
++    "e_value_check_removed": (("    _check_e_value(request)\n", ""),),
++    "stage_check_removed": (
++        (
++            '    if stage is not move[0]:\n        _refuse(DeskRefusal.STAGE_MISMATCH, "stage")\n',
++            "",
++        ),
++    ),
++}
++"""Each mutant: its exact source replacements. Every snippet occurs once in the module."""
++
++
++def _module_from(source: str, name: str, monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
++    module = types.ModuleType(name)
++    module.__file__ = str(MODULE)
++    monkeypatch.setitem(sys.modules, name, module)
++    exec(compile(source, str(MODULE), "exec"), module.__dict__)  # noqa: S102
++    return module
++
++
++def _mutated(name: str) -> str:
++    source = MODULE.read_text(encoding="utf-8")
++    for old, new in MUTANTS[name]:
++        source = source.replace(old, new)
++    return source
++
++
++def _original(monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
++    source = MODULE.read_text(encoding="utf-8")
++    return _module_from(source, "promo_desk_original_copy", monkeypatch)
++
++
++def _mutant(name: str, monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
++    return _module_from(_mutated(name), f"promo_desk_mutant_{name}", monkeypatch)
++
++
++def _request_in(module: types.ModuleType, base: Mapping[str, Any], **changed: Any) -> Any:
++    """A request of ``module``'s own classes; the kernels' classes are shared."""
++    kwargs = {**base, **changed}
++    kwargs["trigger"] = module.EvaluationTrigger(kwargs["trigger"].value)
++    return module.PromotionRequest(**kwargs)
++
++
++def _outcome(module: types.ModuleType, base: Mapping[str, Any], **changed: Any) -> tuple[str, str]:
++    record = module.evaluate_promotion(_request_in(module, base, **changed))
++    return record.verdict.value, record.reason.value
++
++
++@pytest.mark.parametrize("name", sorted(MUTANTS))
++def test_each_mutant_snippet_occurs_once_and_the_mutant_compiles(name: str) -> None:
++    source = MODULE.read_text(encoding="utf-8")
++    for old, new in MUTANTS[name]:
++        assert source.count(old) == 1, old
++        assert old != new
++    mutated = _mutated(name)
++
++    assert mutated != source
++    compile(mutated, str(MODULE), "exec")
++
++
++def test_lm24_the_vs_champion_rows_dropped_from_the_pass_decision_promote_the_golden(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    golden = _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))
++    original = _original(monkeypatch)
++    mutant = _mutant("lm24_vs_champion_dropped", monkeypatch)
++
++    assert _outcome(original, PAPER_FIELDS, challenger=golden) == ("HOLD", "CRITERIA_FAILED")
++    assert _outcome(mutant, PAPER_FIELDS, challenger=golden) == ("PROMOTE", "CRITERIA_PASSED")
++
++
++def test_the_reject_branch_ignored_promotes_on_hypothetical_rows(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rows = (EvidenceRow(1_000, frozenset({EvidenceFlag.HYPOTHETICAL})),)
++    original = _original(monkeypatch)
++    mutant = _mutant("reject_ignored", monkeypatch)
++
++    assert _outcome(original, PAPER_FIELDS, evidence_rows=rows) == (
++        "REJECT",
++        "EVIDENCE_INADMISSIBLE",
++    )
++    assert _outcome(mutant, PAPER_FIELDS, evidence_rows=rows) == ("PROMOTE", "CRITERIA_PASSED")
++
++
++def test_the_loss_hold_removed_promotes_into_a_live_tier_during_a_loss_event(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    flags = _event("daily_latch")
++    original = _original(monkeypatch)
++    mutant = _mutant("loss_hold_removed", monkeypatch)
++
++    assert _outcome(original, SHADOW_FIELDS, loss_flags=flags) == ("HOLD", "LOSS_EVENT_ACTIVE")
++    assert _outcome(mutant, SHADOW_FIELDS, loss_flags=flags) == ("PROMOTE", "CRITERIA_PASSED")
++
++
++def test_the_held_check_refuses_a_verdict_that_disagrees_with_the_allocation_kernel(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """With the raise hidden from the verdict kernel alone, the held check of step 7 refuses:
++    the loss hold needs both replacements of ``loss_hold_removed`` to disappear."""
++    flags = _event("weekly_latch")
++    mutant = _mutant("raise_forced_false", monkeypatch)
++    request = _request_in(mutant, SHADOW_FIELDS, loss_flags=flags)
++    clear = _request_in(mutant, SHADOW_FIELDS)
++
++    with pytest.raises(mutant.DeskError) as error:
++        mutant.evaluate_promotion(request)
++
++    assert (error.value.code.value, error.value.field) == ("INPUT", "loss_flags")
++    # without an event both kernels agree that nothing is held
++    assert mutant.evaluate_promotion(clear).verdict.value == "PROMOTE"
++
++
++def test_the_count_kept_on_a_vs_champion_failure_is_red(monkeypatch: pytest.MonkeyPatch) -> None:
++    golden = _metrics(drawdown=D("0.35"))
++    original = _original(monkeypatch)
++    mutant = _mutant("count_kept", monkeypatch)
++
++    kept = mutant.evaluate_promotion(_request_in(mutant, PAPER_FIELDS, challenger=golden))
++    reset = original.evaluate_promotion(_request_in(original, PAPER_FIELDS, challenger=golden))
++
++    assert (reset.verdict.value, reset.persistence_count) == ("HOLD", 0)
++    assert (kept.verdict.value, kept.persistence_count) == ("HOLD", 3)
++
++
++def test_a_ceiling_time_bridge_rejects_a_row_one_millisecond_after_an_off_boundary_demotion(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = _original(monkeypatch)
++    mutant = _mutant("bridge_ceil", monkeypatch)
++
++    for demoted_ns, row_ms, admitted in BRIDGE_CASES:
++        base = _bridge_fields(demoted_ns, row_ms)
++        expected = "PROMOTE" if admitted else "REJECT"
++        assert _outcome(original, base)[0] == expected
++    # on a millisecond boundary the ceiling equals the floor; one nanosecond later it does not
++    assert _outcome(mutant, _bridge_fields(ON_BOUNDARY_NS, Q_MS + 1))[0] == "PROMOTE"
++    assert _outcome(mutant, _bridge_fields(OFF_BOUNDARY_NS, Q_MS + 1)) == (
++        "REJECT",
++        "EVIDENCE_PRE_DEMOTION",
++    )
++
++
++def test_a_true_division_time_bridge_hands_the_verdict_kernel_a_float_and_is_refused(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = _original(monkeypatch)
++    mutant = _mutant("bridge_true_division", monkeypatch)
++    base = _bridge_fields(ON_BOUNDARY_NS, Q_MS + 1)
++    request = _request_in(mutant, base)
++
++    assert _outcome(original, base)[0] == "PROMOTE"
++    with pytest.raises(PromoGateError) as error:
++        mutant.evaluate_promotion(request)
++    assert (error.value.code, error.value.key) == (GateRefusal.INPUT, None)
++
++
++def test_the_interval_read_removed_leaves_promo_pin_s_untyped_value_error(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R2, measured: without the desk's own read a missing ``promo.eval_interval_s`` reaches
++    ``promo_pin.counts_toward_persistence`` as None, which raises a plain ValueError naming the
++    key, not the typed SYS.POLICY_INCOMPLETE refusal."""
++    mutant = _mutant("interval_read_removed", monkeypatch)
++    missing = _with({}, drop="promo.eval_interval_s")
++    request = _request_in(mutant, PAPER_FIELDS, current_values=missing)
++
++    with pytest.raises(
++        ValueError, match=r"^promo\.eval_interval_s: None is not a whole non-negative number"
++    ) as error:
++        mutant.evaluate_promotion(request)
++
++    assert not isinstance(error.value, PromoGateError)
++    # with the key present the mutant still evaluates
++    assert _outcome(mutant, PAPER_FIELDS)[0] == "PROMOTE"
++
++
++def test_the_e_value_check_removed_promotes_on_a_mismatched_e_value(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = _original(monkeypatch)
++    mutant = _mutant("e_value_check_removed", monkeypatch)
++    request = _request_in(original, PAPER_FIELDS, e_values={ME: D(24)})
++
++    with pytest.raises(original.DeskError) as error:
++        original.evaluate_promotion(request)
++
++    assert error.value.code.value == "E_VALUE_MISMATCH"
++    assert _outcome(mutant, PAPER_FIELDS, e_values={ME: D(24)}) == ("PROMOTE", "CRITERIA_PASSED")
++
++
++def test_the_stage_check_removed_leaves_only_the_ladder_s_refusal(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Without STAGE_MISMATCH an OBSERVE version graded at paper_to_shadow is still not moved:
++    the ladder refuses the skip (INV-13). The desk refuses the request before any grading."""
++    original = _original(monkeypatch)
++    mutant = _mutant("stage_check_removed", monkeypatch)
++    request = _request_in(original, PAPER_FIELDS, stage=Stage.OBSERVE)
++
++    with pytest.raises(original.DeskError) as error:
++        original.evaluate_promotion(request)
++
++    assert error.value.code.value == "STAGE_MISMATCH"
++    skipped = mutant.evaluate_promotion(_request_in(mutant, PAPER_FIELDS, stage=Stage.OBSERVE))
++    assert (skipped.verdict.value, skipped.reason.value) == ("HOLD", "MOVE_REFUSED")
++    assert skipped.move_refusals == (MoveRefusal.STAGE_SKIP,)
++
++
++# --- static: a pure L0 composition of the five lane kernels -------------------------------------
++
++ALLOWED_IMPORTS: Final = frozenset(
++    {
++        "collections.abc",
++        "dataclasses",
++        "decimal",
++        "enum",
++        "re",
++        "types",
++        "typing",
++        "trader_domain.promo_alloc",
++        "trader_domain.promo_criteria",
++        "trader_domain.promo_gate",
++        "trader_domain.promo_pin",
++        "trader_domain.promo_stage",
++    }
++)
++FORBIDDEN_NAMES: Final = frozenset(
++    {"float", "math", "random", "uuid", "time", "datetime", "secrets"}
++)
++
++
++def _static_findings(source: str) -> list[str]:
++    findings: list[str] = []
++    for node in ast.walk(ast.parse(source)):
++        if isinstance(node, ast.Import):
++            findings += [
++                f"import {alias.name}" for alias in node.names if alias.name not in ALLOWED_IMPORTS
++            ]
++        elif isinstance(node, ast.ImportFrom):
++            if node.level or node.module not in ALLOWED_IMPORTS:
++                findings.append(f"from {'.' * node.level}{node.module or ''}")
++        elif isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
++            findings.append(f"name {node.id}")
++        elif isinstance(node, ast.Constant) and type(node.value) is float:
++            findings.append("float literal")
++        elif isinstance(node, ast.ClassDef) and node.name in LATER_PHASE_CLASSES:
++            findings.append(f"class {node.name}")
++    if "noqa" in source or "type: ignore" in source:
++        findings.append("suppression")
++    return sorted(findings)
++
++
++@pytest.mark.parametrize(
++    ("source", "expected"),
++    [
++        ("import math\n", ["import math"]),
++        ("import re\nimport random\n", ["import random"]),
++        ("from time import monotonic\n", ["from time"]),
++        ("from trader_domain.clock import Clock\n", ["from trader_domain.clock"]),
++        ("from trader.learn.promote import desk\n", ["from trader.learn.promote"]),
++        ("from . import promo_gate\n", ["from ."]),
++        ("x = float('1')\n", ["name float"]),
++        ("x = 0.5\n", ["float literal"]),
++        ("class Promo:\n    pass\n", ["class Promo"]),
++        ("x = 1  # noqa: E501\n", ["suppression"]),
++        ("from trader_domain.promo_gate import Verdict\n\nclass PromoDesk:\n    pass\n", []),
++    ],
++)
++def test_the_static_scan_finds_each_planted_breach(source: str, expected: list[str]) -> None:
++    assert _static_findings(source) == expected
++
++
++def test_the_module_is_a_pure_composition_of_the_five_lane_kernels() -> None:
++    assert MODULE.name == "promo_desk.py"
++    assert MODULE.parent.name == "trader_domain"
++    source = MODULE.read_text(encoding="utf-8")
++    assert "def evaluate_promotion(" in source
++
++    assert _static_findings(source) == []
+-- 
+2.56.0.windows.3
+
+
+From 638e0dcc3ecd8bae75c8d821db9f71445185489c Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:41:43 +0300
+Subject: [PATCH 4/4] p16 r5d: fail closed on the verdict kernel's own verdict
+ in promo_desk
+
+Review finding (MAJOR, promo_desk.py _decide/_move/_rows), measured cause read
+from source: _decide rebuilt "a vs-champion row failed" from a hand-copied set
+_VS_CHAMPION instead of reading verdict.code; _move promoted every verdict that
+was not LOSS_EVENT_ACTIVE (a kernel HOLD CRITERIA_FAILED included); _rows kept
+only rows in _EVIDENCE/_VS_CHAMPION/LOSS_EVENT_INACTIVE, so a criterion
+promo_gate adds later (failing -> kernel HOLD CRITERIA_FAILED) would be
+PROMOTEd by the desk and dropped from the record. promo_gate.promotion_verdict
+(:611-642) returns HOLD CRITERIA_FAILED for any failed criterion and HOLD only
+with CRITERIA_FAILED or LOSS_EVENT_ACTIVE.
+
+Fix:
+- _decide: any kernel HOLD other than LOSS_EVENT_ACTIVE is HOLD
+  CRITERIA_FAILED with count 0 (no copy of the criterion set decides).
+- _move: only a kernel PROMOTE or AWAIT_APPROVAL reaches the ladder; any other
+  verdict is refused DeskError(INPUT, "verdict").
+- _VS_CHAMPION is the complement of the evidence rows and loss_event_inactive
+  in promo_gate.Criterion, so no graded row can be dropped from the record; it
+  orders the record only.
+- Docstring: steps 6 and 8, R5, new reading R13, DeskError field.
+
+Tests (tests/unit/promo/test_promo_desk.py, UNRUN-PENDING-LINUX):
+- partition pin: the three row groups partition Criterion, each pinned to its
+  reviewed members; mutant vs_champion_short (group without e_bh) turns it RED.
+- every row of the verdict the desk consumed is in the record, in order (spy on
+  the real kernel), over promote/golden/e_bh_only/loss_hold/approval/reject.
+- the review's failure path: a desk row group short of e_bh still HOLDs
+  CRITERIA_FAILED count 0 on an e-BH-only failure; the dropped row is found.
+- lesson 46 requalification: LM24 and "REJECT ignored" now overlap with the
+  move guard; each single mutant and the combined one are asserted (decision
+  dropped alone -> INPUT verdict; guard dropped alone -> equivalent; both
+  dropped -> PROMOTE CRITERIA_PASSED, LM24 kept at full strength).
+
+Host result: ruff check, ruff format --check and mypy --strict on the two
+files GREEN on Windows (static only; no test run on the host, lesson 82).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_desk.py     |  60 ++++----
+ tests/unit/promo/test_promo_desk.py | 223 ++++++++++++++++++++++++++--
+ 2 files changed, 246 insertions(+), 37 deletions(-)
+
+diff --git a/src/trader_domain/promo_desk.py b/src/trader_domain/promo_desk.py
+index 9f42bc83f..c20110dc4 100644
+--- a/src/trader_domain/promo_desk.py
++++ b/src/trader_domain/promo_desk.py
+@@ -33,15 +33,17 @@ The steps, in the order of the LEARNING_RESEARCH 8.2 flowchart:
+    allocation policy read from the effective values; ``raises_share(before, after)`` says whether
+    the move raises c (LR-47).
+ 6. Verdict. ``promotion_verdict`` grades evidence, vetoes, paired primary and e-BH. REJECT gives
+-   REJECT with count 0. A failed absolute row or a failed vs-champion row (a veto, the paired
+-   primary or e-BH) gives HOLD ``CRITERIA_FAILED`` with count 0, whatever count the gate
+-   returned: 8.2 asks that ALL criteria pass in consecutive evaluations. Otherwise the count is
+-   the gate's, and a pending persistence gives HOLD ``PERSISTENCE_PENDING``.
++   REJECT with count 0. A failed absolute row, or a kernel HOLD other than ``LOSS_EVENT_ACTIVE``
++   (the kernel's ``CRITERIA_FAILED``: a veto, the paired primary or e-BH failed), gives HOLD
++   ``CRITERIA_FAILED`` with count 0, whatever count the gate returned: 8.2 asks that ALL
++   criteria pass in consecutive evaluations. Otherwise the count is the gate's, and a pending
++   persistence gives HOLD ``PERSISTENCE_PENDING``.
+ 7. Loss hold (LR-47). ``share_in_force(before, after, ...)`` must hold the move exactly when the
+    verdict says ``LOSS_EVENT_ACTIVE`` (else ``INPUT``). A held move is HOLD
+    ``LOSS_EVENT_ACTIVE``: stage, count and c kept.
+-8. Move. ``upward_move(stage, target, move_facts)``; any refusal gives HOLD ``MOVE_REFUSED``
+-   listing them, count kept.
++8. Move. Only a kernel PROMOTE or AWAIT_APPROVAL is moved; any other verdict here is refused
++   ``INPUT`` naming ``verdict`` (R13). ``upward_move(stage, target, move_facts)``; any refusal
++   gives HOLD ``MOVE_REFUSED`` listing them, count kept.
+ 9. Approval. AWAIT_APPROVAL without ``user_approved`` gives HOLD ``APPROVAL_PENDING``; otherwise
+    PROMOTE (reason ``USER_APPROVED`` after the tap, ``CRITERIA_PASSED`` without the switch).
+ 10. When no move is made, the placement and c come from ``share_in_force(before, the version at
+@@ -73,7 +75,8 @@ Readings, for the integrated review:
+   millisecond after a demotion that is not on a millisecond boundary; a true division would hand
+   ``promo_gate`` a float, which it refuses.
+ * R5 A vs-champion failure resets the count to 0 even though ``evaluate_gate`` advanced it on
+-  the absolute rows alone (8.2: all criteria pass in consecutive evaluations).
++  the absolute rows alone (8.2: all criteria pass in consecutive evaluations). The failure is
++  the verdict kernel's own HOLD (R13).
+ * R6 On a loss hold the count kept is the gate's count of this evaluation (LR-47: "the
+   persistence count of the other criteria is not reset"), and ``alloc_policy_in_force`` is
+   ``before.policy``: after a held raise the version keeps the allocation policy in force before
+@@ -98,6 +101,16 @@ Readings, for the integrated review:
+   (``STAGE_MISMATCH``) before any read, and the move it asks ``upward_move`` for starts at the
+   request's own stage, so the ladder kernel refuses a skip on its own as well (``STAGE_SKIP``):
+   the target of a covered gate is always the next rung of its held stage.
++* R13 Fail closed on the verdict kernel's own verdict (review of r5d). The decision reads
++  ``promotion_verdict``'s verdict and code, never a copy of its criterion set: every kernel HOLD
++  other than ``LOSS_EVENT_ACTIVE`` is HOLD ``CRITERIA_FAILED`` with count 0, so a criterion
++  ``promo_gate`` adds later holds the version too, and the move of steps 8 and 9 is made only on
++  a kernel PROMOTE or AWAIT_APPROVAL; any other verdict there is refused ``INPUT`` (field
++  ``verdict``). The two refusals overlap: the second is reached only when the first is gone, so
++  the tests measure each single mutant and the combined one (lesson 46). The record's row groups
++  partition ``promo_gate.Criterion``: the vs-champion group is every criterion that is neither an
++  evidence row nor ``loss_event_inactive``, so no row the kernel graded is dropped from the
++  record, and the tests pin each group to its reviewed members.
+ 
+ Owner documents: the learning plan ``.cache/learning-design/PLAN.md`` 5.9 and task LE13;
+     ``docs/LEARNING_RESEARCH.md`` 8.2 (flowchart, LR-25, LR-26), 8.3 (LR-47), 8.5
+@@ -208,17 +221,10 @@ _EVIDENCE: Final = frozenset(
+         Criterion.EVIDENCE_AFTER_DEMOTION,
+     }
+ )
+-_VS_CHAMPION: Final = frozenset(
+-    {
+-        Criterion.DRAWDOWN,
+-        Criterion.CVAR,
+-        Criterion.COST_DRAG,
+-        Criterion.STABILITY,
+-        Criterion.REGIME_ROBUSTNESS,
+-        Criterion.PAIRED_PRIMARY,
+-        Criterion.E_BH,
+-    }
+-)
++_VS_CHAMPION: Final = frozenset(Criterion) - _EVIDENCE - {Criterion.LOSS_EVENT_INACTIVE}
++"""The vs-champion rows (vetoes, paired primary, e-BH): every criterion of the verdict kernel that
++is neither an evidence row nor ``loss_event_inactive``, so a graded row is never dropped from the
++record (R13). It orders the record only; no decision reads it."""
+ 
+ 
+ class EvaluationTrigger(StrEnum):
+@@ -239,7 +245,8 @@ class DeskRefusal(StrEnum):
+ 
+ 
+ class DeskError(ValueError):
+-    """A fixed refusal of the desk: its code and the request field. No input value is included."""
++    """A fixed refusal of the desk: its code and the request field (``verdict`` for a kernel
++    verdict the desk cannot move on, R13). No input value is included."""
+ 
+     __slots__ = ("code", "field")
+ 
+@@ -516,7 +523,8 @@ def _stay(
+ 
+ 
+ def _move(evaluation: _Evaluation, verdict: PromotionVerdict, count: int) -> _Decision:
+-    """Steps 7 to 9: the loss hold, the ladder and the approval tap."""
++    """Steps 7 to 9: the loss hold, the ladder and the approval tap. Only a kernel PROMOTE or
++    AWAIT_APPROVAL is moved (R13)."""
+     request = evaluation.request
+     share = share_in_force(
+         evaluation.before, evaluation.after, applied=request.applied_share, flags=request.loss_flags
+@@ -526,10 +534,12 @@ def _move(evaluation: _Evaluation, verdict: PromotionVerdict, count: int) -> _De
+     if verdict.code is VerdictCode.LOSS_EVENT_ACTIVE:
+         policy = _in_force_policy(evaluation, share)
+         return _Decision(DeskVerdict.HOLD, DeskReason.LOSS_EVENT_ACTIVE, count, share, policy)
++    awaiting = verdict.verdict is Verdict.AWAIT_APPROVAL
++    if not awaiting and verdict.verdict is not Verdict.PROMOTE:
++        _refuse(DeskRefusal.INPUT, "verdict")
+     move = upward_move(evaluation.source, evaluation.target, request.move_facts)
+     if move.refusals:
+         return _stay(evaluation, DeskVerdict.HOLD, DeskReason.MOVE_REFUSED, count, move.refusals)
+-    awaiting = verdict.verdict is Verdict.AWAIT_APPROVAL
+     if awaiting and not request.user_approved:
+         return _stay(evaluation, DeskVerdict.HOLD, DeskReason.APPROVAL_PENDING, count)
+     reason = DeskReason.USER_APPROVED if awaiting else DeskReason.CRITERIA_PASSED
+@@ -540,14 +550,14 @@ def _move(evaluation: _Evaluation, verdict: PromotionVerdict, count: int) -> _De
+ def _decide(
+     evaluation: _Evaluation, graded: GateEvaluation, verdict: PromotionVerdict
+ ) -> _Decision:
+-    """Step 6: REJECT, the all-criteria reset and the persistence count."""
++    """Step 6: REJECT, the all-criteria reset and the persistence count (R5, R13)."""
+     if verdict.verdict is Verdict.REJECT:
+         reason = DeskReason(verdict.code.value)
+         return _stay(evaluation, DeskVerdict.REJECT, reason, 0)
+-    vs_failed = any(
+-        row.outcome is RowOutcome.FAILED for row in verdict.rows if row.criterion in _VS_CHAMPION
++    criteria_held = (
++        verdict.verdict is Verdict.HOLD and verdict.code is not VerdictCode.LOSS_EVENT_ACTIVE
+     )
+-    if graded.code is GateCode.CRITERIA_FAILED or vs_failed:
++    if graded.code is GateCode.CRITERIA_FAILED or criteria_held:
+         return _stay(evaluation, DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED, 0)
+     count = graded.persistence_count
+     if graded.code is GateCode.PERSISTENCE_PENDING:
+diff --git a/tests/unit/promo/test_promo_desk.py b/tests/unit/promo/test_promo_desk.py
+index 8f5211bc4..6edb1677b 100644
+--- a/tests/unit/promo/test_promo_desk.py
++++ b/tests/unit/promo/test_promo_desk.py
+@@ -5,8 +5,11 @@ drawdown_noworse, CC3 held on cvar_noworse with its Fraction-checked tail, a mis
+ kernel and of the evaluation interval refused with SYS.POLICY_INCOMPLETE on every evaluation, the
+ approval switch, a stage skip that is impossible), the LE13 mutation catalogue as executed source
+ mutants of the desk (LM24, promotion on hypothetical rows, the loss hold removed) plus one mutant
+-per desk guard, LR-T01 at L0 (the demotion pin holds a version under P1 until the horizon and the
+-same snapshot passes under P2 one second after it, with the floor and the post-demotion rows),
++per desk guard, each overlapping single mutant measured beside the combined one (lesson 46), the
++record's row groups pinned as a partition of promo_gate's Criterion with every row the verdict
++kernel graded found in the record (R13), LR-T01 at L0 (the demotion pin holds a version under P1
++until the horizon and the same snapshot passes under P2 one second after it, with the floor and
++the post-demotion rows),
+ LR-T04 at L0 (each RK-28 flag alone holds a raise with stage, c and count kept; the move is made
+ at the first evaluation after release), the millisecond time bridge at its boundary, the
+ persistence count rule and the e-value consistency check, the request refusals and a static scan
+@@ -28,7 +31,7 @@ from typing import Any, Final
+ import pytest
+ 
+ from tests.architecture.rules.scope import LATER_PHASE_CLASSES
+-from trader_domain import promo_criteria, promo_desk
++from trader_domain import promo_criteria, promo_desk, promo_gate
+ from trader_domain.promo_alloc import LossEventFlags, alloc_policy_from_values
+ from trader_domain.promo_criteria import Gate, GateCode, GateEvidence, GateTiming
+ from trader_domain.promo_desk import (
+@@ -45,11 +48,15 @@ from trader_domain.promo_desk import (
+     evaluate_promotion,
+ )
+ from trader_domain.promo_gate import (
++    Criterion,
+     EvidenceFlag,
+     EvidenceRow,
+     GateRefusal,
+     NicheMetrics,
+     PromoGateError,
++    PromoPolicy,
++    PromotionCase,
++    PromotionVerdict,
+     RowOutcome,
+     cvar_r,
+ )
+@@ -1015,14 +1022,29 @@ def test_the_millisecond_bridge_admits_exactly_the_rows_recorded_after_the_demot
+ # --- executed source mutants (LE13 mutation catalogue and the desk's own guards) ----------------
+ 
+ MODULE: Final = Path(promo_desk.__file__)
++DECISION_HOLD_DROPPED: Final = (
++    "graded.code is GateCode.CRITERIA_FAILED or criteria_held",
++    "graded.code is GateCode.CRITERIA_FAILED",
++)
++"""Step 6 no longer holds on the verdict kernel's HOLD (a veto, paired primary or e-BH failed)."""
++MOVE_GUARD_DROPPED: Final = (
++    "if not awaiting and verdict.verdict is not Verdict.PROMOTE:",
++    "if False:",
++)
++"""Step 8 no longer refuses a kernel verdict that is neither PROMOTE nor AWAIT_APPROVAL."""
++REJECT_BRANCH_DROPPED: Final = ("if verdict.verdict is Verdict.REJECT:", "if False:")
+ MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
+-    "lm24_vs_champion_dropped": (
++    "lm24_vs_champion_dropped": (DECISION_HOLD_DROPPED, MOVE_GUARD_DROPPED),
++    "lm24_decision_only": (DECISION_HOLD_DROPPED,),
++    "move_guard_only": (MOVE_GUARD_DROPPED,),
++    "reject_ignored": (REJECT_BRANCH_DROPPED, MOVE_GUARD_DROPPED),
++    "reject_branch_only": (REJECT_BRANCH_DROPPED,),
++    "vs_champion_short": (
+         (
+-            "graded.code is GateCode.CRITERIA_FAILED or vs_failed",
+-            "graded.code is GateCode.CRITERIA_FAILED",
++            "frozenset(Criterion) - _EVIDENCE - {Criterion.LOSS_EVENT_INACTIVE}",
++            "frozenset(Criterion) - _EVIDENCE - {Criterion.LOSS_EVENT_INACTIVE, Criterion.E_BH}",
+         ),
+     ),
+-    "reject_ignored": (("if verdict.verdict is Verdict.REJECT:", "if False:"),),
+     "loss_hold_removed": (
+         ("raises_allocation=raises", "raises_allocation=False"),
+         ("if share.held is not (verdict.code is VerdictCode.LOSS_EVENT_ACTIVE):", "if False:"),
+@@ -1092,6 +1114,77 @@ def _outcome(module: types.ModuleType, base: Mapping[str, Any], **changed: Any)
+     return record.verdict.value, record.reason.value
+ 
+ 
++def _refused(module: types.ModuleType, base: Mapping[str, Any], **changed: Any) -> tuple[str, str]:
++    """The code and field of ``module``'s own DeskError for this request."""
++    request = _request_in(module, base, **changed)
++    with pytest.raises(module.DeskError) as error:
++        module.evaluate_promotion(request)
++    return error.value.code.value, error.value.field
++
++
++def _spy_verdicts(
++    module: types.ModuleType, monkeypatch: pytest.MonkeyPatch
++) -> list[PromotionVerdict]:
++    """Record every verdict the real kernel returns to ``module``'s evaluation, unchanged."""
++    seen: list[PromotionVerdict] = []
++    kernel = promo_gate.promotion_verdict
++
++    def spy(policy: PromoPolicy, case: PromotionCase) -> PromotionVerdict:
++        verdict = kernel(policy, case)
++        seen.append(verdict)
++        return verdict
++
++    monkeypatch.setattr(module, "promotion_verdict", spy)
++    return seen
++
++
++CRITERION_NAMES: Final = frozenset(criterion.value for criterion in Criterion)
++
++
++def _recorded_kernel_rows(record: Any) -> tuple[tuple[object, ...], ...]:
++    """The record rows that come from the verdict kernel (no gate criterion shares a name)."""
++    return tuple(
++        (row.name, row.required, row.floor_applied, row.observed, row.bound, row.outcome)
++        for row in record.rows
++        if row.name in CRITERION_NAMES
++    )
++
++
++def _graded_kernel_rows(verdict: PromotionVerdict) -> tuple[tuple[object, ...], ...]:
++    return tuple(
++        (row.criterion.value, True, False, row.observed, row.bound, row.outcome)
++        for row in verdict.rows
++    )
++
++
++def _unrecorded(record: Any, verdict: PromotionVerdict) -> tuple[str, ...]:
++    """The rows the verdict kernel graded that are missing from the record."""
++    recorded = set(_recorded_kernel_rows(record))
++    return tuple(
++        row.criterion.value
++        for row in verdict.rows
++        if (row.criterion.value, True, False, row.observed, row.bound, row.outcome) not in recorded
++    )
++
++
++def _groups(module: types.ModuleType) -> tuple[frozenset[Criterion], ...]:
++    return (
++        module._EVIDENCE,
++        module._VS_CHAMPION,
++        frozenset({Criterion.LOSS_EVENT_INACTIVE}),
++    )
++
++
++def _partition_gaps(module: types.ModuleType) -> tuple[str, ...]:
++    """The criteria that are not in exactly one of ``module``'s three row groups."""
++    groups = _groups(module)
++    return tuple(
++        criterion.value
++        for criterion in Criterion
++        if sum(criterion in group for group in groups) != 1
++    )
++
++
+ @pytest.mark.parametrize("name", sorted(MUTANTS))
+ def test_each_mutant_snippet_occurs_once_and_the_mutant_compiles(name: str) -> None:
+     source = MODULE.read_text(encoding="utf-8")
+@@ -1104,31 +1197,137 @@ def test_each_mutant_snippet_occurs_once_and_the_mutant_compiles(name: str) -> N
+     compile(mutated, str(MODULE), "exec")
+ 
+ 
+-def test_lm24_the_vs_champion_rows_dropped_from_the_pass_decision_promote_the_golden(
++E_BH_ONLY: Final[Mapping[str, Any]] = {"e_values": {ME: D(15)}}
++"""On shadow_to_controlled_live only e-BH fails: 15 * 0.05 * 1 < 1, every other row passes."""
++
++
++def test_lm24_the_vs_champion_failure_dropped_from_the_pass_decision_promotes(
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
++    """Lesson 46: the kernel's HOLD is refused twice, by the decision of step 6 and by the move
++    guard of step 8, so each single mutant and the combined one are measured. The decision
++    dropped alone leaves the guard's INPUT refusal; the guard dropped alone is equivalent (the
++    decision already holds, the guard sees only a verdict that is not HOLD); LM24 at full
++    strength, both dropped, promotes the M§37 golden and an e-BH-only failure."""
+     golden = _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))
+     original = _original(monkeypatch)
++    decision_only = _mutant("lm24_decision_only", monkeypatch)
++    guard_only = _mutant("move_guard_only", monkeypatch)
+     mutant = _mutant("lm24_vs_champion_dropped", monkeypatch)
+ 
+     assert _outcome(original, PAPER_FIELDS, challenger=golden) == ("HOLD", "CRITERIA_FAILED")
++    assert _outcome(original, SHADOW_FIELDS, **E_BH_ONLY) == ("HOLD", "CRITERIA_FAILED")
++    assert _refused(decision_only, PAPER_FIELDS, challenger=golden) == ("INPUT", "verdict")
++    assert _refused(decision_only, SHADOW_FIELDS, **E_BH_ONLY) == ("INPUT", "verdict")
++    assert _outcome(guard_only, PAPER_FIELDS, challenger=golden) == ("HOLD", "CRITERIA_FAILED")
++    assert _outcome(guard_only, SHADOW_FIELDS, **E_BH_ONLY) == ("HOLD", "CRITERIA_FAILED")
+     assert _outcome(mutant, PAPER_FIELDS, challenger=golden) == ("PROMOTE", "CRITERIA_PASSED")
++    assert _outcome(mutant, SHADOW_FIELDS, **E_BH_ONLY) == ("PROMOTE", "CRITERIA_PASSED")
+ 
+ 
+ def test_the_reject_branch_ignored_promotes_on_hypothetical_rows(
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
++    """Lesson 46, as LM24: the REJECT branch dropped alone leaves the move guard's INPUT refusal,
++    the guard dropped alone is equivalent, and both dropped promote on hypothetical rows."""
+     rows = (EvidenceRow(1_000, frozenset({EvidenceFlag.HYPOTHETICAL})),)
+     original = _original(monkeypatch)
++    branch_only = _mutant("reject_branch_only", monkeypatch)
++    guard_only = _mutant("move_guard_only", monkeypatch)
+     mutant = _mutant("reject_ignored", monkeypatch)
++    rejected = ("REJECT", "EVIDENCE_INADMISSIBLE")
+ 
+-    assert _outcome(original, PAPER_FIELDS, evidence_rows=rows) == (
+-        "REJECT",
+-        "EVIDENCE_INADMISSIBLE",
+-    )
++    assert _outcome(original, PAPER_FIELDS, evidence_rows=rows) == rejected
++    assert _refused(branch_only, PAPER_FIELDS, evidence_rows=rows) == ("INPUT", "verdict")
++    assert _outcome(guard_only, PAPER_FIELDS, evidence_rows=rows) == rejected
+     assert _outcome(mutant, PAPER_FIELDS, evidence_rows=rows) == ("PROMOTE", "CRITERIA_PASSED")
+ 
+ 
++def test_the_row_groups_partition_the_verdict_kernel_s_criteria(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R13: evidence, vs-champion and loss_event_inactive partition promo_gate.Criterion, each
++    pinned to its reviewed members (PAPER_ROWS, spelled independently); a criterion promo_gate
++    adds turns this RED for review. Mutant control: a vs-champion group short of e-BH."""
++    short = _mutant("vs_champion_short", monkeypatch)
++    groups = _groups(promo_desk)
++
++    assert _partition_gaps(promo_desk) == ()
++    assert sum(len(group) for group in groups) == len(Criterion)
++    assert [{criterion.value for criterion in group} for group in groups] == [
++        set(PAPER_ROWS[:3]),
++        set(PAPER_ROWS[11:18]),
++        {PAPER_ROWS[18]},
++    ]
++    assert {*PAPER_ROWS[:3], *PAPER_ROWS[11:]} == CRITERION_NAMES
++    assert _partition_gaps(short) == ("e_bh_selected",)
++
++
++RECORD_CASES: Final = (
++    pytest.param(PAPER_FIELDS, {}, id="promote"),
++    pytest.param(
++        PAPER_FIELDS,
++        {"challenger": _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))},
++        id="golden",
++    ),
++    pytest.param(SHADOW_FIELDS, E_BH_ONLY, id="e_bh_only"),
++    pytest.param(SHADOW_FIELDS, {"loss_flags": _event("daily_latch")}, id="loss_hold"),
++    pytest.param(
++        PAPER_FIELDS,
++        {"current_values": _with({"promo.require_user_approval": True})},
++        id="approval_pending",
++    ),
++    pytest.param(
++        PAPER_FIELDS,
++        {"evidence_rows": (EvidenceRow(1_000, frozenset({EvidenceFlag.HYPOTHETICAL})),)},
++        id="reject",
++    ),
++)
++
++
++@pytest.mark.parametrize(("base", "changed"), RECORD_CASES)
++def test_every_row_the_verdict_kernel_graded_is_in_the_record(
++    base: Mapping[str, Any], changed: Mapping[str, Any], monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """R13: the record holds each row of the verdict the desk actually consumed, in its order."""
++    seen = _spy_verdicts(promo_desk, monkeypatch)
++    request = PromotionRequest(**{**base, **changed})
++
++    record = evaluate_promotion(request)
++
++    (verdict,) = seen
++    assert verdict.rows
++    assert _unrecorded(record, verdict) == ()
++    assert _recorded_kernel_rows(record) == _graded_kernel_rows(verdict)
++
++
++def test_a_row_group_short_of_a_kernel_criterion_drops_its_row_but_never_its_hold(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R13, the review's failure path: a criterion the desk's row groups do not list fails (a
++    vs-champion group without e_bh_selected stands for a criterion promo_gate adds later). The
++    kernel's own HOLD still decides, so the version is held with count 0; the record check of
++    the test above finds the dropped row."""
++    original = _original(monkeypatch)
++    short = _mutant("vs_champion_short", monkeypatch)
++    seen_original = _spy_verdicts(original, monkeypatch)
++    seen_short = _spy_verdicts(short, monkeypatch)
++
++    kept = original.evaluate_promotion(_request_in(original, SHADOW_FIELDS, **E_BH_ONLY))
++    dropped = short.evaluate_promotion(_request_in(short, SHADOW_FIELDS, **E_BH_ONLY))
++
++    (verdict,) = seen_original
++    (short_verdict,) = seen_short
++    assert verdict.failed == short_verdict.failed == (Criterion.E_BH,)
++    for record in (kept, dropped):
++        assert (record.verdict.value, record.reason.value) == ("HOLD", "CRITERIA_FAILED")
++        assert (record.persistence_count, record.stage_after) == (0, Stage.SHADOW)
++    assert _failed(kept) == ("e_bh_selected",)
++    assert _unrecorded(kept, verdict) == ()
++    assert _failed(dropped) == ()
++    assert _unrecorded(dropped, short_verdict) == ("e_bh_selected",)
++
++
+ def test_the_loss_hold_removed_promotes_into_a_live_tier_during_a_loss_event(
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-- 
+2.56.0.windows.3
+
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/promo_demote.py b/src/trader_domain/promo_demote.py
+index 0a37cdcb0..0f92eabe6 100644
+--- a/src/trader_domain/promo_demote.py
++++ b/src/trader_domain/promo_demote.py
+@@ -67,15 +67,20 @@ persistence window, no clock (LR-27).
+   the version is UNCHANGED at ``current``.
+ * ``refused_landing(current)`` is the rung the version lands on when the LR 8.5 answer itself is
+   refused: the lowest landing of both actions, never above the landing of a healthy single
+-  trigger and never upward. ``refusal_episode_landing(current, first_in_episode=...)`` applies it
+-  once per refusal episode, at its first evaluation, and holds the stage at every later one
+-  (reading 6).
++  trigger and never upward. ``refusal_episode_landing(current, first_in_episode=...,
++  entries=..., stage_entered_ns=...)`` applies it at the first evaluation of a refusal episode,
++  and only when the version has no REFUSAL entry since its entry into its current stage; it
++  holds the stage at every other evaluation (reading 6).
+ * ``trigger_demotion_times(entries)`` reads the version's demotion history, one ``DemotionEntry``
+-  per demotion event with its ``DemotionCause`` (TRIGGER or REFUSAL), and gives the times of the
+-  TRIGGER entries: the history ``retire_due`` counts. A demotion event is one evaluation at which
+-  a fired trigger lowered the version's rung or size, or the first landing of a refusal episode
+-  moved it; a condition that persists over many evaluations is one event, at the evaluation where
+-  it first lowered the version (reading 6).
++  per demotion event with its ``DemotionCause`` (TRIGGER, CONTINUATION or REFUSAL), and gives the
++  times of the TRIGGER entries: the history ``retire_due`` counts. A demotion event is one
++  evaluation at which a fired trigger lowered the version's rung or size, or a refusal episode's
++  landing moved it. A held plan 5.9 action writes no entry, so a plan 5.9 condition that
++  persists is one event. A DQ or AAL condition of LR 8.5 that persists lowers the rung again
++  after each full ``dq_max_hours`` or ``aal_max_hours`` on each new stage (reading 5): every such
++  landing is an event, and the landings caused only by one onset of the condition count at most
++  one TRIGGER entry, every later one being a CONTINUATION entry (reading 6).
++  ``demotion_entry`` gives the entry of an evaluation with a healthy LR 8.5 answer.
+ 
+ Readings recorded here (not stated word for word by the owner documents):
+ 
+@@ -119,21 +124,36 @@ Readings recorded here (not stated word for word by the owner documents):
+    one more fired trigger still never lands a version higher. Today's ``demotion_target`` cannot
+    reach this case: from FULL_LIVE its only decided stage is PAPER.
+ 5. The counting period of the LR 8.5 facts, a reading for the owner. The period of a version
+-   starts at its entry into its current stage (LR-27, "rows recorded after the demotion"). Every
+-   landing that moved the version down, of either cause (reading 6), is such an entry, and so is
+-   a promotion. A fact that still holds after a landing would otherwise fire its row again on the
+-   new stage at the next evaluation and walk the version down until it is retired: one execution
+-   incident at CONTROLLED_LIVE (template max 1, window 30 days) would land it on SHADOW, PAPER
+-   and OBSERVE at three evaluations, three demotions inside 90 days (rereview p16 r4).
++   starts at its entry into its current stage by a promotion or by the landing of a fired
++   trigger (LR-27, "rows recorded after the demotion"): a TRIGGER or CONTINUATION landing that
++   moved the version down (reading 6). A fact that still holds after a landing would otherwise
++   fire its row again on the new stage at the next evaluation and walk the version down until it
++   is retired: one execution incident at CONTROLLED_LIVE (template max 1, window 30 days) would
++   land it on SHADOW, PAPER and OBSERVE at three evaluations, three demotions inside 90 days
++   (rereview p16 r4).
+ 
+    Nothing else restarts the period (review p16 r5). A held action of either table writes no
+-   demotion entry (reading 6) and leaves the period where it is, so a DQ or AAL condition that
+-   persists reaches its full ``dq_max_hours`` or ``aal_max_hours`` on the new stage and fires
+-   again then. A plan 5.9 action that rises while the stage stays is a demotion event (reading
+-   6) but moves no rung, and it leaves the period where it is too: restarting it there would drop
+-   the LR 8.5 facts recorded before a size-only demotion and delay a rung demotion. RB4 rising
+-   while the AAL has been below AI_FULL for 60 h would put the AAL row (72 h) 72 h away instead
+-   of 12 h, the loose side (INV-05).
++   demotion entry (reading 6) and leaves the period where it is. A plan 5.9 action that rises
++   while the stage stays is a demotion event (reading 6) but moves no rung, and it leaves the
++   period where it is too: restarting it there would drop the LR 8.5 facts recorded before a
++   size-only demotion and delay a rung demotion. RB4 rising while the AAL has been below AI_FULL
++   for 60 h would put the AAL row (72 h) 72 h away instead of 12 h, the loose side (INV-05). A
++   REFUSAL landing leaves the period where it is as well (rereview p16 r5): a refusal never
++   removes a trigger from the retirement count. The first healthy evaluation after a refusal
++   episode judges both tables' facts over the period that was current at the start of the
++   episode, never from the REFUSAL landing, so a fact that would have fired a row at the first
++   evaluation of the episode fires it then, and its landing is a TRIGGER entry (reading 6).
++
++   A DQ or AAL condition that persists after a landing reaches its full ``dq_max_hours`` or
++   ``aal_max_hours`` on the new stage and lowers the rung again then (rereview p16 r5): one DQ
++   failure of 36 h lands a CONTROLLED_LIVE version on SHADOW, PAPER and OBSERVE at 12, 24 and
++   36 h, and one AAL level below AI_FULL for 9 days at 72, 144 and 216 h. Each landing is a
++   demotion for the cooldown, the evidence rows after it and this period, but the landings
++   caused only by one onset of the condition (the same unclamped since-time) count at most one
++   entry toward retirement: the first is a TRIGGER entry, every later one a CONTINUATION entry
++   (reading 6). Counted as three TRIGGER entries, one data-quality failure of 36 h, or one
++   system-wide AI_SINGLE level of 9 days, would retire the version (template 3 in 90 days): a
++   retirement on one condition, where ``promo.retire.*`` counts demotions.
+ 
+    - PROTECTION_FAILURES: LR 8.5 gives the row no window. The desk counts the protection
+      failures on rows recorded after the start of the period, never over the version's lifetime:

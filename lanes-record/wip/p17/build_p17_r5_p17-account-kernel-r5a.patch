@@ -1,0 +1,2569 @@
+From 21f97919ab4ddb694a2ad14f8bfb61a5853db2ae Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:21:22 +0300
+Subject: [PATCH 1/2] P17 FN3: pure account display kernel (limit rings,
+ live-only provenance, pre-key card, benchmark parts, unprotected badge)
+
+New L0 module src/trader_domain/portal_account.py, the server-side display arithmetic of the
+FN3 Home and Trading Center cards (PLAN FN3 :921-952, law 6 :662-667, master-prompt 46/62,
+readme-answers 2026-10-15). No I/O, clock or config; exact Fraction arithmetic, quotients through
+the portal_view rule (CALCULATION_PRECISION, ROUND_HALF_EVEN), display through fmt_signed/AgeState.
+
+- LimitRing (WITHIN / AT_OR_OVER at >= / UNKNOWN with MISSING_INPUT, ABSENT_LIMIT, ZERO_LIMIT);
+  a missing input is None, never 0; current only when not UNKNOWN and its AgeState is FRESH.
+  daily_loss_ring documents the engine figure read from source: risk_state DayLedger.loss(nav)
+  = max(0, 1 - nav/start_nav) against min(limits.daily_loss_fraction, working.daily_loss) with >=
+  (risk_evaluate _state_codes), so used_usd = that loss x day-start equity. open_risk_ring uses
+  max_open_risk_fraction x metrics.equity (risk_book cap_headroom LIMIT_OPEN_RISK).
+  fast_budget_ring: day_loss_usd of loss_cap_usd and trades of max_trades (risk_aggregate >=).
+- account_source/AccountFigure admit LIVE only; PAPER, SIMULATION, BACKTEST, LAB, SHADOW,
+  HYPOTHETICAL, BENCHMARK and every non-LIVE RiskBook are refused with ValueError.
+- HomeCard.no_key(): NO_KEY state holding no number at all; SHOWN holds AccountFigure values,
+  listed gaps and HomeRings.
+- BenchmarkPolicy/DEFAULT_BENCHMARK (10,000 USD daily, 1,000,000 USD target; bench.* keys are
+  reserved but unregistered, the portal_stream DEFAULT_POLICY precedent); BenchmarkLine holds
+  plain parts with no progress/ratio/ring field; MillionCard (equity, target, distance, growth,
+  drawdown, risk, exposure, time in market).
+- protection_badge/unprotected_count: the red badge counts MISSING; PENDING and UNKNOWN apart,
+  never counted as protected; a non-LIVE row is refused.
+
+Tests tests/unit/domain/test_portal_account.py: 17 controls on the real module and on an
+executed copy with one fault each (lesson 81; 19 faults incl. the five named ones), the anchor
+of each asserted exactly once outside pytest.raises; lesson 46 overlap test for the UNKNOWN and
+age clauses of LimitRing.is_current; RiskLimitSet/LiveSummary field-name pin; taint test that
+no admin_wire PortalRequest model carries a bench* field (with a positive control).
+
+Measured host result: ruff format/check and mypy --strict GREEN on both files; every mutant
+anchor counted exactly once in the module text (static count). Tests UNRUN-PENDING-LINUX (no
+pytest on Windows, AGENTS lesson 82).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/portal_account.py      | 728 ++++++++++++++++++++
+ tests/unit/domain/test_portal_account.py | 807 +++++++++++++++++++++++
+ 2 files changed, 1535 insertions(+)
+ create mode 100644 src/trader_domain/portal_account.py
+ create mode 100644 tests/unit/domain/test_portal_account.py
+
+diff --git a/src/trader_domain/portal_account.py b/src/trader_domain/portal_account.py
+new file mode 100644
+index 000000000..aed5e1469
+--- /dev/null
++++ b/src/trader_domain/portal_account.py
+@@ -0,0 +1,728 @@
++"""The account display kernel of the portal's Home and Trading Center cards (P17 PLAN FN3); pure L0.
++
++Owner document: .cache/p17-design/PLAN.md FN3 (the Home rings :929-930, the pre-key state :934,
++the red badge :940, the benchmark card :942, the field pins and the taint rule :948-949, the
++mutations :950) and law 6 (:662-667); docs/spec/master-prompt.md sections 46 and 62;
++docs/spec/readme-answers.md (2026-10-15: 10,000 USD is a display benchmark only). This is the
++server-side display arithmetic of the account cards: no money figure is computed in JS beyond
++display.
++
++No I/O, no clock read, no configuration read and no authority. Every time is a millisecond input
++and every amount a finite ``Decimal``. Arithmetic is exact (``Fraction``); a quotient leaves
++through the portal_view rule (at least ``CALCULATION_PRECISION`` significant digits,
++ROUND_HALF_EVEN), so a terminating result is exact. The inputs are existing L0 models, read only:
++``portal_view``, ``risk_book.BookMetrics``, ``risk_aggregate.FastBudget``,
++``risk_intent.RiskBook`` and ``guard_view.ProtectionView``.
++
++Rings. A ``LimitRing`` is ``used`` of ``limit`` with the exact fraction ``used / limit``: WITHIN
++below the limit, AT_OR_OVER from the limit on (``>=``, the comparison of each refusal it shows),
++UNKNOWN with its reason when an input is missing (never 0) or the limit is absent or zero. A ring
++is current only when it is not UNKNOWN and its input's ``AgeState`` is FRESH; a STALE or FUTURE
++ring keeps its numbers, greyed, and is never shown as current (law 6).
++
++* ``daily_loss_ring``: the risk engine judges the day loss as the NAV ratio
++  ``DayLedger.loss(nav) = max(0, 1 - nav / start_nav)`` (risk_state) against
++  ``min(limits.daily_loss_fraction, state.working.daily_loss)`` with ``>=`` (risk_evaluate
++  ``_state_codes``; the same pair feeds ``day_multiplier``). The ring's ``used_usd`` is that loss
++  in USD on the day-start base, ``DayLedger.loss(nav) x day_start_equity_usd``: the drop of
++  marked equity (realized and unrealized together, after costs and funding) since 00:00 UTC, with
++  deposits and withdrawals neutral (NAV is unitised), at least zero. The caller passes the
++  effective fraction, the smaller of the limit set's and the working limit. A latched day
++  (``DayLedger.latched``) refuses entries whatever the ring shows; the latch is its own fact.
++* ``open_risk_ring``: ``metrics.open_risk`` of ``max_open_risk_fraction x metrics.equity``, the
++  LIMIT_OPEN_RISK rule of ``risk_book.cap_headroom``; never the day-start equity.
++* ``fast_budget_ring``: ``FastBudget.day_loss_usd`` of ``loss_cap_usd`` and ``trades`` of
++  ``max_trades`` (risk_aggregate refuses both with ``>=``).
++
++The parameter names ``daily_loss_fraction`` and ``max_open_risk_fraction`` are the field names
++of ``risk_limits.RiskLimitSet``; a test pins them.
++
++Provenance. An account figure is his money: only the real venue account read (``LIVE``) is
++admitted. PAPER, SIMULATION, BACKTEST, LAB, SHADOW, HYPOTHETICAL and BENCHMARK are refused with
++``ValueError``, and so is every ``RiskBook`` member other than LIVE (law 6).
++
++Pre-key. Before the venue key exists every account card is ``CardState.NO_KEY`` and holds no
++number at all (``None``, never 0). The sentence shown in its place belongs to the i18n catalogue.
++
++Benchmark, display only. ``BenchmarkPolicy`` holds the plan values (the daily 10,000 USD of the
++2026-10-15 answer and the 1,000,000 USD target of master-prompt section 46) because the reserved
++``bench.*`` keys are not registered yet; a registered key replaces its default here (the
++``portal_stream.DEFAULT_POLICY`` precedent). The daily line holds today's net and the benchmark
++amount as plain parts, with no progress, ratio or ring. The million card shows equity, target,
++distance, compounded growth from a given start, drawdown from a given peak, risk, exposure and
++time in market. No benchmark type is ever accepted where an account figure is.
++
++Badge. ``unprotected_count`` counts MISSING protection; PENDING and UNKNOWN are reported apart and
++are never counted as protected.
++"""
++
++from collections import Counter
++from collections.abc import Iterable
++from dataclasses import dataclass
++from decimal import ROUND_HALF_EVEN, Context, Decimal
++from enum import StrEnum
++from fractions import Fraction
++from typing import Final, Self
++
++from trader_domain.guard_view import ProtectionState, ProtectionView
++from trader_domain.portal_view import (
++    CALCULATION_PRECISION,
++    AgeState,
++    FormattedNumber,
++    NetPnl,
++    fmt_signed,
++)
++from trader_domain.risk_aggregate import FastBudget
++from trader_domain.risk_book import BookMetrics
++from trader_domain.risk_intent import RiskBook
++
++BENCHMARK_DAILY_USD: Final = Decimal(10_000)
++"""The daily display benchmark (readme-answers 2026-10-15); never a target or a guarantee."""
++BENCHMARK_TARGET_USD: Final = Decimal(1_000_000)
++"""The million card's target equity (master-prompt section 46); never a promise."""
++
++
++# ---------------------------------------------------------------------------------------------
++# Exact values
++# ---------------------------------------------------------------------------------------------
++
++
++def _money(value: object, what: str) -> Decimal:
++    if type(value) is not Decimal or not value.is_finite():
++        raise ValueError(f"{what} must be a native finite Decimal")
++    return value
++
++
++def _not_negative(value: object, what: str) -> Decimal:
++    number = _money(value, what)
++    if number < 0:
++        raise ValueError(f"{what} must not be negative")
++    return number
++
++
++def _positive(value: object, what: str) -> Decimal:
++    number = _money(value, what)
++    if number <= 0:
++        raise ValueError(f"{what} must be above zero")
++    return number
++
++
++def _optional(value: object, what: str) -> Decimal | None:
++    return None if value is None else _not_negative(value, what)
++
++
++def _age(value: object) -> AgeState | None:
++    if value is None:
++        return None
++    if type(value) is not AgeState:
++        raise TypeError("an age is a native AgeState")
++    return value
++
++
++def _count(value: object, what: str, *, minimum: int) -> int:
++    if type(value) is not int or value < minimum:
++        raise ValueError(f"{what} must be a native integer of at least {minimum}")
++    return value
++
++
++def _exact(value: Fraction) -> Decimal:
++    """The portal_view display rule: exact when terminating, else ROUND_HALF_EVEN."""
++    precision = max(
++        CALCULATION_PRECISION,
++        len(str(abs(value.numerator))),
++        len(str(value.denominator)),
++    )
++    context = Context(prec=precision, rounding=ROUND_HALF_EVEN)
++    return context.divide(Decimal(value.numerator), Decimal(value.denominator))
++
++
++# ---------------------------------------------------------------------------------------------
++# Provenance
++# ---------------------------------------------------------------------------------------------
++
++
++class FigureSource(StrEnum):
++    """Where a displayed figure comes from. Only LIVE, the real venue account read, is his money.
++
++    The ``RiskBook`` members keep their own values here, so a book maps to its source by value.
++    """
++
++    LIVE = "LIVE"
++    PAPER = "PAPER"
++    SIMULATION = "SIMULATION"
++    BACKTEST = "BACKTEST"
++    LAB = "LAB"
++    SHADOW = "SHADOW"
++    HYPOTHETICAL = "HYPOTHETICAL"
++    BENCHMARK = "BENCHMARK"
++
++
++def account_source(source: FigureSource | RiskBook) -> FigureSource:
++    """Admit the source of an account-card figure: LIVE only (law 6).
++
++    Raises:
++        TypeError: ``source`` is neither a native ``FigureSource`` nor a native ``RiskBook``.
++        ValueError: any other source (a paper, simulated, backtest, lab, shadow, hypothetical or
++            benchmark figure), or a ``RiskBook`` with no source of its value.
++    """
++    value: object = source
++    if type(value) is RiskBook:
++        value = FigureSource(value.value)
++    if type(value) is not FigureSource:
++        raise TypeError("an account figure names a FigureSource or a RiskBook")
++    if value is not FigureSource.LIVE:
++        raise ValueError(f"a {value.value} figure is never shown as his money")
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class AccountFigure:
++    """One figure of his account as read from the venue, with its age.
++
++    Raises (on construction):
++        ValueError: ``value`` is not a native finite ``Decimal`` (a benchmark object is not a
++            figure), or ``source`` is not LIVE.
++        TypeError: ``source`` is not a native ``FigureSource`` or ``age`` not an ``AgeState``.
++    """
++
++    value: Decimal
++    source: FigureSource
++    age: AgeState
++
++    def __post_init__(self) -> None:
++        _money(self.value, "an account figure")
++        if account_source(self.source) is not self.source:
++            raise TypeError("an account figure names its FigureSource")
++        if type(self.age) is not AgeState:
++            raise TypeError("an account figure carries its AgeState")
++
++    @property
++    def is_current(self) -> bool:
++        """Only a FRESH figure is shown as current; STALE and FUTURE are greyed."""
++        return self.age.is_current
++
++    def text(self, places: int) -> FormattedNumber:
++        """The display text through ``portal_view.fmt_signed``."""
++        return fmt_signed(self.value, places)
++
++
++# ---------------------------------------------------------------------------------------------
++# Limit rings
++# ---------------------------------------------------------------------------------------------
++
++
++class RingState(StrEnum):
++    WITHIN = "WITHIN"
++    AT_OR_OVER = "AT_OR_OVER"
++    UNKNOWN = "UNKNOWN"
++
++
++class RingGap(StrEnum):
++    """Why a ring is UNKNOWN; it is shown as a dash with this reason."""
++
++    MISSING_INPUT = "MISSING_INPUT"
++    ABSENT_LIMIT = "ABSENT_LIMIT"
++    ZERO_LIMIT = "ZERO_LIMIT"
++
++
++_Shape = tuple[RingState, RingGap | None, Fraction | None]
++
++
++def _ring_state(fraction: Fraction) -> RingState:
++    """AT_OR_OVER from the limit on (``>=``), WITHIN below it."""
++    if fraction >= 1:
++        return RingState.AT_OR_OVER
++    return RingState.WITHIN
++
++
++def _shapes(used: Decimal | None, limit: Decimal | None) -> frozenset[_Shape]:
++    """The state, reason and fraction a ring of ``used`` and ``limit`` may have."""
++    if used is None:
++        return frozenset({(RingState.UNKNOWN, RingGap.MISSING_INPUT, None)})
++    if limit is None:
++        return frozenset(
++            {
++                (RingState.UNKNOWN, RingGap.MISSING_INPUT, None),
++                (RingState.UNKNOWN, RingGap.ABSENT_LIMIT, None),
++            }
++        )
++    if limit == 0:
++        return frozenset({(RingState.UNKNOWN, RingGap.ZERO_LIMIT, None)})
++    fraction = Fraction(used) / Fraction(limit)
++    return frozenset({(_ring_state(fraction), None, fraction)})
++
++
++@dataclass(frozen=True, slots=True)
++class LimitRing:
++    """``used`` of ``limit`` with the exact ``fraction`` ``used / limit`` and its input's age.
++
++    A missing ``used`` or ``limit`` is ``None``, never 0. The state follows from ``used`` and
++    ``limit`` and cannot disagree with them; ``reason`` is set exactly when the state is UNKNOWN.
++
++    Raises (on construction):
++        ValueError: a negative or non-Decimal amount, or a state, reason or fraction that does not
++            follow from ``used`` and ``limit``.
++        TypeError: a state, reason, fraction or age of another type.
++    """
++
++    used: Decimal | None
++    limit: Decimal | None
++    fraction: Fraction | None
++    state: RingState
++    reason: RingGap | None
++    age: AgeState | None
++
++    def __post_init__(self) -> None:
++        used = _optional(self.used, "used")
++        limit = _optional(self.limit, "limit")
++        if type(self.state) is not RingState:
++            raise TypeError("a native RingState is required")
++        if self.reason is not None and type(self.reason) is not RingGap:
++            raise TypeError("a native RingGap is required")
++        if self.fraction is not None and type(self.fraction) is not Fraction:
++            raise TypeError("the fraction is a native Fraction")
++        _age(self.age)
++        if (self.state, self.reason, self.fraction) not in _shapes(used, limit):
++            raise ValueError("the ring state does not follow from used and limit")
++
++    @property
++    def ratio(self) -> Decimal | None:
++        """The fraction for display, through the portal_view rule; ``None`` when UNKNOWN."""
++        return None if self.fraction is None else _exact(self.fraction)
++
++    @property
++    def is_current(self) -> bool:
++        """Never current when UNKNOWN or when its input is not FRESH (law 6)."""
++        return self.state is not RingState.UNKNOWN and self.age is not None and self.age.is_current
++
++
++def _measured(used: Decimal, limit: Decimal | None, age: AgeState | None) -> LimitRing:
++    if limit is None:
++        return LimitRing(used, None, None, RingState.UNKNOWN, RingGap.ABSENT_LIMIT, age)
++    if limit == 0:
++        return LimitRing(used, limit, None, RingState.UNKNOWN, RingGap.ZERO_LIMIT, age)
++    fraction = Fraction(used) / Fraction(limit)
++    return LimitRing(used, limit, fraction, _ring_state(fraction), None, age)
++
++
++def _fraction_ring(
++    used: Decimal | None, fraction: Decimal | None, base: Decimal | None, age: AgeState | None
++) -> LimitRing:
++    """``used`` of ``fraction x base``; a missing input is UNKNOWN, never 0."""
++    spent = _optional(used, "used")
++    share = _optional(fraction, "the limit fraction")
++    equity = _optional(base, "the limit base")
++    checked = _age(age)
++    limit = None if share is None or equity is None else _exact(Fraction(share) * Fraction(equity))
++    if spent is None or equity is None:
++        return LimitRing(spent, limit, None, RingState.UNKNOWN, RingGap.MISSING_INPUT, checked)
++    return _measured(spent, limit, checked)
++
++
++def daily_loss_ring(
++    used_usd: Decimal | None,
++    daily_loss_fraction: Decimal | None,
++    day_start_equity_usd: Decimal | None,
++    age: AgeState | None,
++) -> LimitRing:
++    """The daily-loss ring: ``used_usd`` of ``daily_loss_fraction x day_start_equity_usd``.
++
++    ``used_usd`` is the risk engine's day loss on the day-start base (module docstring); the
++    fraction is the effective one. A missing input is UNKNOWN, never 0.
++    """
++    return _fraction_ring(used_usd, daily_loss_fraction, day_start_equity_usd, age)
++
++
++def open_risk_ring(
++    metrics: BookMetrics | None, max_open_risk_fraction: Decimal | None, age: AgeState | None
++) -> LimitRing:
++    """The open-risk ring: ``metrics.open_risk`` of ``max_open_risk_fraction x metrics.equity``.
++
++    Raises:
++        TypeError: ``metrics`` is not a native ``BookMetrics``.
++    """
++    if metrics is None:
++        return _fraction_ring(None, max_open_risk_fraction, None, age)
++    if type(metrics) is not BookMetrics:
++        raise TypeError("the open-risk ring reads a native BookMetrics")
++    return _fraction_ring(metrics.open_risk, max_open_risk_fraction, metrics.equity, age)
++
++
++@dataclass(frozen=True, slots=True)
++class FastBudgetRing:
++    """The fast budget: its day loss of the loss cap, and its trades of ``max_trades``."""
++
++    loss: LimitRing
++    trades: LimitRing
++
++    def __post_init__(self) -> None:
++        if type(self.loss) is not LimitRing or type(self.trades) is not LimitRing:
++            raise TypeError("the fast budget holds two LimitRing")
++
++    @property
++    def is_current(self) -> bool:
++        return self.loss.is_current and self.trades.is_current
++
++
++def fast_budget_ring(budget: FastBudget | None, age: AgeState | None) -> FastBudgetRing:
++    """``budget.day_loss_usd`` of ``budget.loss_cap_usd`` and ``budget.trades`` of ``max_trades``.
++
++    Raises:
++        TypeError: ``budget`` is not a native ``FastBudget``.
++    """
++    checked = _age(age)
++    if budget is None:
++        missing = LimitRing(None, None, None, RingState.UNKNOWN, RingGap.MISSING_INPUT, checked)
++        return FastBudgetRing(loss=missing, trades=missing)
++    if type(budget) is not FastBudget:
++        raise TypeError("the fast-budget ring reads a native FastBudget")
++    loss = _measured(budget.day_loss_usd, _exact(budget.loss_cap_usd), checked)
++    trades = _measured(Decimal(budget.trades), Decimal(budget.max_trades), checked)
++    return FastBudgetRing(loss=loss, trades=trades)
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class RingInputs:
++    """The raw inputs of the three Home rings, each with the age of its own read."""
++
++    day_loss_usd: Decimal | None
++    daily_loss_fraction: Decimal | None
++    day_start_equity_usd: Decimal | None
++    daily_age: AgeState | None
++    metrics: BookMetrics | None
++    max_open_risk_fraction: Decimal | None
++    risk_age: AgeState | None
++    budget: FastBudget | None
++    budget_age: AgeState | None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class HomeRings:
++    """The Home rings: the daily loss, the open risk and the fast budget."""
++
++    daily_loss: LimitRing
++    open_risk: LimitRing
++    fast_budget: FastBudgetRing
++
++    def __post_init__(self) -> None:
++        if type(self.daily_loss) is not LimitRing or type(self.open_risk) is not LimitRing:
++            raise TypeError("the daily-loss and open-risk rings are LimitRing")
++        if type(self.fast_budget) is not FastBudgetRing:
++            raise TypeError("the fast budget is a FastBudgetRing")
++
++
++def home_rings(inputs: RingInputs) -> HomeRings:
++    """The three Home rings, each on its own base (the open risk on the book's equity).
++
++    Raises:
++        TypeError: ``inputs`` is not a native ``RingInputs``.
++    """
++    if type(inputs) is not RingInputs:
++        raise TypeError("the Home rings read a native RingInputs")
++    daily = daily_loss_ring(
++        inputs.day_loss_usd,
++        inputs.daily_loss_fraction,
++        inputs.day_start_equity_usd,
++        inputs.daily_age,
++    )
++    return HomeRings(
++        daily_loss=daily,
++        open_risk=open_risk_ring(inputs.metrics, inputs.max_open_risk_fraction, inputs.risk_age),
++        fast_budget=fast_budget_ring(inputs.budget, inputs.budget_age),
++    )
++
++
++# ---------------------------------------------------------------------------------------------
++# The Home card and its pre-key state
++# ---------------------------------------------------------------------------------------------
++
++
++class CardState(StrEnum):
++    """NO_KEY: the venue key does not exist yet, so the card holds no number at all."""
++
++    NO_KEY = "NO_KEY"
++    SHOWN = "SHOWN"
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class HomeCard:
++    """The account figures and rings of the Home page.
++
++    NO_KEY holds nothing but its state. SHOWN holds ``AccountFigure`` values (a missing one is
++    ``None``, listed by ``gaps``) and its ``HomeRings``.
++
++    Raises (on construction):
++        ValueError: a NO_KEY card with any figure or ring.
++        TypeError: a field of another type (a benchmark object is never a figure).
++    """
++
++    state: CardState
++    available: AccountFigure | None = None
++    wallet: AccountFigure | None = None
++    margin_balance: AccountFigure | None = None
++    unrealized: AccountFigure | None = None
++    today_net: AccountFigure | None = None
++    rings: HomeRings | None = None
++
++    def __post_init__(self) -> None:
++        if type(self.state) is not CardState:
++            raise TypeError("a native CardState is required")
++        if self.state is CardState.NO_KEY:
++            if self.rings is not None or any(value is not None for _, value in self.figures):
++                raise ValueError("a card before the venue key holds no number")
++            return
++        for name, value in self.figures:
++            if value is not None and type(value) is not AccountFigure:
++                raise TypeError(f"{name} must be an AccountFigure")
++        if type(self.rings) is not HomeRings:
++            raise TypeError("a shown card carries its HomeRings")
++
++    @classmethod
++    def no_key(cls) -> Self:
++        """The card before the venue key exists: no number at all."""
++        return cls(state=CardState.NO_KEY)
++
++    @property
++    def figures(self) -> tuple[tuple[str, AccountFigure | None], ...]:
++        """The account figures by name, in display order."""
++        return (
++            ("available", self.available),
++            ("wallet", self.wallet),
++            ("margin_balance", self.margin_balance),
++            ("unrealized", self.unrealized),
++            ("today_net", self.today_net),
++        )
++
++    @property
++    def gaps(self) -> tuple[str, ...]:
++        """The figures a SHOWN card lacks; each is a dash with reason MISSING_INPUT."""
++        if self.state is CardState.NO_KEY:
++            return ()
++        return tuple(name for name, value in self.figures if value is None)
++
++
++# ---------------------------------------------------------------------------------------------
++# The benchmark, display only
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class BenchmarkPolicy:
++    """The benchmark amounts in USD, validated; display only (law 6)."""
++
++    daily_usd: Decimal = BENCHMARK_DAILY_USD
++    target_usd: Decimal = BENCHMARK_TARGET_USD
++
++    def __post_init__(self) -> None:
++        _positive(self.daily_usd, "daily_usd")
++        _positive(self.target_usd, "target_usd")
++
++
++DEFAULT_BENCHMARK: Final = BenchmarkPolicy()
++"""The plan values; a registered ``bench.*`` key replaces its default here."""
++
++
++@dataclass(frozen=True, slots=True)
++class BenchmarkLine:
++    """Today's net (exact and as display text) and the daily benchmark amount, as plain parts.
++
++    It has no progress, ratio or ring: the benchmark is never a target (PLAN FN3 :942).
++    """
++
++    net: Decimal
++    net_text: FormattedNumber
++    age: AgeState
++    daily_usd: Decimal
++
++    def __post_init__(self) -> None:
++        _money(self.net, "net")
++        if type(self.net_text) is not FormattedNumber:
++            raise TypeError("net_text is a FormattedNumber")
++        if type(self.age) is not AgeState:
++            raise TypeError("the net carries its AgeState")
++        _positive(self.daily_usd, "daily_usd")
++
++    @property
++    def is_current(self) -> bool:
++        return self.age.is_current
++
++
++def benchmark_line(
++    today: NetPnl,
++    source: FigureSource | RiskBook,
++    age: AgeState,
++    *,
++    places: int,
++    policy: BenchmarkPolicy = DEFAULT_BENCHMARK,
++) -> BenchmarkLine:
++    """The daily line: today's ``NetPnl.net`` through ``fmt_signed`` and the benchmark amount.
++
++    Raises:
++        ValueError: ``source`` is not LIVE (only his real net is shown beside the benchmark).
++        TypeError: ``today`` is not a ``NetPnl`` or ``policy`` not a ``BenchmarkPolicy``.
++    """
++    account_source(source)
++    if type(today) is not NetPnl:
++        raise TypeError("today's net is a native NetPnl")
++    if type(policy) is not BenchmarkPolicy:
++        raise TypeError("policy must be a BenchmarkPolicy")
++    net = today.net
++    return BenchmarkLine(
++        net=net, net_text=fmt_signed(net, places), age=age, daily_usd=policy.daily_usd
++    )
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class MillionInputs:
++    """The caller-given bases of the million card: start and peak equity, and time in market."""
++
++    start_equity_usd: Decimal
++    peak_equity_usd: Decimal
++    in_market_ms: int
++    window_ms: int
++
++    def __post_init__(self) -> None:
++        _positive(self.start_equity_usd, "start_equity_usd")
++        _positive(self.peak_equity_usd, "peak_equity_usd")
++        window = _count(self.window_ms, "window_ms", minimum=1)
++        if _count(self.in_market_ms, "in_market_ms", minimum=0) > window:
++            raise ValueError("in_market_ms cannot exceed window_ms")
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class MillionCard:
++    """The 1,000,000 USD card (master-prompt section 46), display only.
++
++    ``distance_usd`` is ``target_usd - equity`` (zero or below once reached); ``growth`` is
++    ``equity / start - 1``; ``drawdown`` is ``max(0, 1 - equity / peak)`` (the rule of
++    ``risk_state.NavLedger.drawdown``); ``risk`` and ``exposure`` are ``open_risk`` and ``gross``
++    over the book's ``equity``; ``time_in_market`` is ``in_market_ms / window_ms``. Each ratio is
++    a plain ratio; multiply by 100 only when displaying percent.
++    """
++
++    equity: AccountFigure
++    target_usd: Decimal
++    distance_usd: Decimal
++    growth: Decimal
++    drawdown: Decimal
++    risk: Decimal
++    exposure: Decimal
++    time_in_market: Decimal
++    book_age: AgeState
++
++    def __post_init__(self) -> None:
++        if type(self.equity) is not AccountFigure:
++            raise TypeError("the million card shows his live equity figure")
++        target = _positive(self.target_usd, "target_usd")
++        _money(self.growth, "growth")
++        for value, what in (
++            (self.drawdown, "drawdown"),
++            (self.risk, "risk"),
++            (self.exposure, "exposure"),
++            (self.time_in_market, "time_in_market"),
++        ):
++            _not_negative(value, what)
++        distance = Fraction(_money(self.distance_usd, "distance_usd"))
++        if distance != Fraction(target) - Fraction(self.equity.value):
++            raise ValueError("distance_usd is target_usd minus equity")
++        if type(self.book_age) is not AgeState:
++            raise TypeError("the book metrics carry their AgeState")
++
++    @property
++    def is_current(self) -> bool:
++        return self.equity.is_current and self.book_age.is_current
++
++
++def million_card(
++    equity: AccountFigure,
++    metrics: BookMetrics,
++    book_age: AgeState,
++    inputs: MillionInputs,
++    policy: BenchmarkPolicy = DEFAULT_BENCHMARK,
++) -> MillionCard:
++    """The million card of his live ``equity``, the book ``metrics`` and the given bases.
++
++    Raises:
++        TypeError: an argument of another type (a benchmark object is never his equity).
++        ValueError: a book equity not above zero, or a negative open risk or gross.
++    """
++    if type(equity) is not AccountFigure:
++        raise TypeError("the million card reads his live equity figure")
++    if type(metrics) is not BookMetrics:
++        raise TypeError("the million card reads a native BookMetrics")
++    if type(inputs) is not MillionInputs or type(policy) is not BenchmarkPolicy:
++        raise TypeError("the million card reads MillionInputs and a BenchmarkPolicy")
++    book = Fraction(_positive(metrics.equity, "the book equity"))
++    current = Fraction(equity.value)
++    return MillionCard(
++        equity=equity,
++        target_usd=policy.target_usd,
++        distance_usd=_exact(Fraction(policy.target_usd) - current),
++        growth=_exact(current / Fraction(inputs.start_equity_usd) - 1),
++        drawdown=_exact(max(Fraction(0), 1 - current / Fraction(inputs.peak_equity_usd))),
++        risk=_exact(Fraction(_not_negative(metrics.open_risk, "open risk")) / book),
++        exposure=_exact(Fraction(_not_negative(metrics.gross, "gross")) / book),
++        time_in_market=_exact(Fraction(inputs.in_market_ms, inputs.window_ms)),
++        book_age=book_age,
++    )
++
++
++# ---------------------------------------------------------------------------------------------
++# The unprotected badge
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ProtectionBadge:
++    """The open LIVE positions by protection state; only VERIFIED is protected."""
++
++    verified: int
++    pending: int
++    missing: int
++    unknown: int
++
++    def __post_init__(self) -> None:
++        for value, what in (
++            (self.verified, "verified"),
++            (self.pending, "pending"),
++            (self.missing, "missing"),
++            (self.unknown, "unknown"),
++        ):
++            _count(value, what, minimum=0)
++
++    @property
++    def total(self) -> int:
++        return self.verified + self.pending + self.missing + self.unknown
++
++    @property
++    def protected(self) -> int:
++        """VERIFIED only: PENDING and UNKNOWN are never counted as protected."""
++        return self.verified
++
++
++def protection_badge(views: Iterable[ProtectionView]) -> ProtectionBadge:
++    """Count the open LIVE positions by protection state, each position once.
++
++    Raises:
++        TypeError: a row that is not a native ``ProtectionView``.
++        ValueError: a row whose book is not LIVE, or a position listed twice.
++    """
++    rows = tuple(views)
++    for row in rows:
++        if type(row) is not ProtectionView:
++            raise TypeError("every badge row is a ProtectionView")
++        account_source(row.mode)
++    if len({row.instrument for row in rows}) != len(rows):
++        raise ValueError("a position is counted once")
++    states = Counter(row.state for row in rows)
++    return ProtectionBadge(
++        verified=states[ProtectionState.VERIFIED],
++        pending=states[ProtectionState.PENDING],
++        missing=states[ProtectionState.MISSING],
++        unknown=states[ProtectionState.UNKNOWN],
++    )
++
++
++def unprotected_count(views: Iterable[ProtectionView]) -> int:
++    """The red badge: the positions with MISSING protection (PENDING and UNKNOWN apart)."""
++    return protection_badge(views).missing
+diff --git a/tests/unit/domain/test_portal_account.py b/tests/unit/domain/test_portal_account.py
+new file mode 100644
+index 000000000..550c9112c
+--- /dev/null
++++ b/tests/unit/domain/test_portal_account.py
+@@ -0,0 +1,807 @@
++"""P17 FN3: the pure account display kernel of the Home and Trading Center cards.
++
++Every control is a function of the module under test: it runs once on the real
++``trader_domain.portal_account`` and once on an executed copy of the real source with one fault,
++and the faulty copy must turn it RED (lesson 81). A copy is written under the test's own
++temporary directory and loaded through importlib; each fault's anchor is asserted to occur exactly
++once before the copy is loaded, outside any pytest.raises. A refusal with two guards holds with
++either guard alone, and only the combined fault admits the bad input (lesson 46).
++
++Every fixture is built with the real model constructors (``BookMetrics`` through ``book_metrics``
++and ``dataclasses.replace``, ``FastBudget``, ``FastUse``, ``NetPnl``, ``ProtectionView``,
++``AgeState``), read from their validators first (lesson 5). Every time is a fixed millisecond
++input; no clock is read.
++"""
++
++import importlib.util
++import inspect
++import sys
++from collections.abc import Callable, Iterable
++from dataclasses import fields, is_dataclass, replace
++from decimal import ROUND_HALF_EVEN, Context, Decimal
++from enum import Enum
++from fractions import Fraction
++from itertools import count
++from pathlib import Path
++from types import ModuleType
++from typing import Any, get_args
++
++import pytest
++from pydantic import BaseModel
++
++from trader_domain import admin_wire, portal_account
++from trader_domain.contract_family import ContractVenue
++from trader_domain.guard_view import (
++    ProtectionState,
++    ProtectionView,
++    ProtectiveKind,
++    ProtectiveLeg,
++)
++from trader_domain.portal_view import CALCULATION_PRECISION, AgeState, AgeStatus, NetPnl
++from trader_domain.risk_aggregate import FastBudget, FastUse
++from trader_domain.risk_book import BookMetrics, RiskScope, book_metrics
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_limits import LiveSummary, RiskLimitSet
++from trader_domain.venues import InstrumentKey, VenueId
++
++D = Decimal
++SOURCE_PATH = Path(portal_account.__file__)
++REAL = SOURCE_PATH.read_bytes().decode("utf-8")
++Check = Callable[[ModuleType], None]
++Change = tuple[str, str]
++Mutant = Callable[..., ModuleType]
++
++FRESH = AgeState.of(1_000, 1_500, 5_000)
++STALE = AgeState.of(1_000, 6_000, 5_000)
++FUTURE = AgeState.of(2_000, 1_000, 5_000)
++HOUR_MS = 3_600_000
++SIXTH = D("0.1" + "6" * 78 + "7")
++"""1/6 at 80 significant digits, ROUND_HALF_EVEN (the 81st digit is a 6)."""
++THIRD = D("0." + "3" * 80)
++FIGURE_FIELDS = ("available", "wallet", "margin_balance", "unrealized", "today_net")
++PROGRESS_WORDS = ("progress", "ratio", "ring", "fraction", "percent", "pct", "share", "target")
++TAINT_WORDS = (
++    "paper", "sim", "simulation", "simulated", "lab", "shadow", "hypothetical", "backtest",
++    "bench", "benchmark",
++)  # fmt: skip
++
++_serial = count()
++
++
++@pytest.fixture
++def mutant(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Mutant:
++    """Load a copy of the real portal_account text with each (old, new) applied exactly once."""
++
++    def build(*changes: Change) -> ModuleType:
++        source = REAL
++        for old, new in changes:
++            assert source.count(old) == 1, f"mutant anchor is not unique: {old!r}"
++            source = source.replace(old, new)
++        stem = f"p17_portal_account_mutant_{next(_serial)}"
++        path = tmp_path / f"{stem}.py"
++        path.write_text(source, encoding="utf-8")
++        name = f"trader_domain.{stem}"
++        spec = importlib.util.spec_from_file_location(name, path)
++        assert spec is not None
++        assert spec.loader is not None
++        module = importlib.util.module_from_spec(spec)
++        monkeypatch.setitem(sys.modules, name, module)
++        spec.loader.exec_module(module)
++        return module
++
++    return build
++
++
++def _bites(check: Check, module: ModuleType) -> None:
++    """The control fails on the faulty copy: an assertion, or pytest.raises seeing no refusal."""
++    try:
++        check(module)
++    except (AssertionError, pytest.fail.Exception):
++        return
++    raise AssertionError(f"the mutant survived {check.__name__}")
++
++
++# --- fixtures through the real constructors ------------------------------------------------------
++
++
++def _metrics(*, equity: str = "20000", open_risk: str = "600", gross: str = "25000") -> BookMetrics:
++    base = book_metrics(scope=RiskScope.aggregate(), equity=D(equity), exposures=())
++    return replace(base, open_risk=D(open_risk), gross=D(gross))
++
++
++USES = (
++    FastUse(venue=VenueId.BINANCE, trades=1, day_loss_usd=D("50")),
++    FastUse(venue=VenueId.BYBIT, trades=1, day_loss_usd=D("25")),
++)
++
++
++def _budget(*uses: FastUse, equity: str = "10000") -> FastBudget:
++    return FastBudget(
++        max_trades=3,
++        daily_loss_fraction=D("0.02"),
++        day_start_equity_usd=D(equity),
++        uses=uses,
++    )
++
++
++def _net() -> NetPnl:
++    return NetPnl(gross=D("1250.50"), commission=D("12.25"), funding=D("-3.10"), slippage=D("0.15"))
++
++
++def _stop(verified_at_utc_ns: int | None) -> ProtectiveLeg:
++    return ProtectiveLeg(ProtectiveKind.STOP, "stop-1", D("81518.60"), verified_at_utc_ns)
++
++
++def _row(
++    symbol: str,
++    state: ProtectionState,
++    legs: tuple[ProtectiveLeg, ...],
++    reason: str | None = None,
++) -> ProtectionView:
++    return ProtectionView(
++        instrument=InstrumentKey(ContractVenue.USD_M, symbol),
++        mode=RiskBook.LIVE,
++        state=state,
++        as_of_ms=40,
++        source_version="fixture-v1",
++        size=D("0.002"),
++        entry_price=D("82000.00"),
++        mark_price=D("82100.00"),
++        liquidation_price=D("41000.00"),
++        legs=legs,
++        reason=reason,
++    )
++
++
++def _rows() -> tuple[ProtectionView, ...]:
++    take_profit = ProtectiveLeg(ProtectiveKind.TAKE_PROFIT, "tp-1", D("82760.00"), 42)
++    return (
++        _row("BTCUSDT", ProtectionState.VERIFIED, (_stop(42),)),
++        _row("ETHUSDT", ProtectionState.PENDING, (_stop(None),)),
++        _row("SOLUSDT", ProtectionState.MISSING, (), "no stop order"),
++        _row("XRPUSDT", ProtectionState.MISSING, (take_profit,), "a take-profit only"),
++        _row("ADAUSDT", ProtectionState.UNKNOWN, (), "the protection read failed"),
++    )
++
++
++def _ring_inputs(m: ModuleType, *, metrics: BookMetrics, day_start: str) -> Any:
++    return m.RingInputs(
++        day_loss_usd=D("150"),
++        daily_loss_fraction=D("0.03"),
++        day_start_equity_usd=D(day_start),
++        daily_age=FRESH,
++        metrics=metrics,
++        max_open_risk_fraction=D("0.06"),
++        risk_age=FRESH,
++        budget=_budget(*USES),
++        budget_age=FRESH,
++    )
++
++
++def _rings(m: ModuleType) -> Any:
++    return m.home_rings(_ring_inputs(m, metrics=_metrics(), day_start="10000"))
++
++
++def _figure(m: ModuleType, value: str, age: AgeState = FRESH) -> Any:
++    return m.AccountFigure(D(value), m.FigureSource.LIVE, age)
++
++
++def _shown_card(m: ModuleType) -> Any:
++    return m.HomeCard(
++        state=m.CardState.SHOWN,
++        available=_figure(m, "1000.50"),
++        wallet=_figure(m, "1200.00"),
++        margin_balance=_figure(m, "1210.25"),
++        unrealized=_figure(m, "-12.40"),
++        rings=_rings(m),
++    )
++
++
++def _million_inputs(m: ModuleType, *, peak: str = "15000") -> Any:
++    return m.MillionInputs(
++        start_equity_usd=D("10000"),
++        peak_equity_usd=D(peak),
++        in_market_ms=6 * HOUR_MS,
++        window_ms=24 * HOUR_MS,
++    )
++
++
++def _numbers(value: object, path: str = "card") -> list[str]:
++    """Every number reachable from ``value`` through dataclass fields and tuples, by its path."""
++    if value is None or isinstance(value, Enum | str | bool):
++        return []
++    if isinstance(value, Decimal | Fraction | int | float):
++        return [path]
++    if isinstance(value, tuple):
++        return [hit for i, item in enumerate(value) for hit in _numbers(item, f"{path}[{i}]")]
++    if is_dataclass(value) and not isinstance(value, type):
++        return [
++            hit
++            for field in fields(value)
++            for hit in _numbers(getattr(value, field.name), f"{path}.{field.name}")
++        ]
++    raise AssertionError(f"{path}: an unexpected {type(value).__name__}")
++
++
++def _tainted(names: Iterable[str], words: tuple[str, ...]) -> list[str]:
++    """The names with one of ``words`` as a whole snake_case word ("available" holds no lab)."""
++    return [name for name in names if set(name.lower().split("_")) & set(words)]
++
++
++# --- the controls -------------------------------------------------------------------------------
++
++
++def check_daily_loss_ring_goldens(m: ModuleType) -> None:
++    """used of daily_loss_fraction x day-start equity; AT_OR_OVER exactly at the cap (``>=``)."""
++    ring = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH)
++    assert (ring.used, ring.limit, ring.fraction) == (D("150"), D("300"), Fraction(1, 2))
++    assert str(ring.limit) == "300"
++    assert str(ring.ratio) == "0.5"
++    assert ring.state is m.RingState.WITHIN
++    assert ring.reason is None
++    assert ring.is_current
++    at_cap = m.daily_loss_ring(D("300"), D("0.03"), D("10000"), FRESH)
++    assert (at_cap.fraction, at_cap.state) == (Fraction(1), m.RingState.AT_OR_OVER)
++    assert m.daily_loss_ring(D("299.99"), D("0.03"), D("10000"), FRESH).state is (
++        m.RingState.WITHIN
++    )
++    over = m.daily_loss_ring(D("450"), D("0.03"), D("10000"), FRESH)
++    assert (over.fraction, over.state) == (Fraction(3, 2), m.RingState.AT_OR_OVER)
++    third = m.daily_loss_ring(D("100"), D("0.03"), D("10000"), FRESH)
++    assert third.fraction == Fraction(1, 3)
++    assert third.ratio == THIRD
++    assert third.ratio == Context(prec=CALCULATION_PRECISION, rounding=ROUND_HALF_EVEN).divide(
++        D(1), D(3)
++    )
++
++
++def check_stale_ring_not_current(m: ModuleType) -> None:
++    """A STALE or FUTURE input keeps its numbers, greyed, and is never current (law 6)."""
++    stale = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), STALE)
++    assert stale.state is m.RingState.WITHIN
++    assert (stale.used, stale.limit) == (D("150"), D("300"))
++    assert stale.age.status is AgeStatus.STALE
++    assert not stale.is_current
++    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FUTURE).is_current
++    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), None).is_current
++    assert m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH).is_current
++    assert not m.fast_budget_ring(_budget(*USES), STALE).is_current
++    assert m.fast_budget_ring(_budget(*USES), FRESH).is_current
++    assert not _figure(m, "1000", STALE).is_current
++    assert _figure(m, "1000").is_current
++
++
++def check_unknown_ring_has_no_number(m: ModuleType) -> None:
++    """A missing input is UNKNOWN with its reason, never 0, and never current."""
++    unknown, gap = m.RingState.UNKNOWN, m.RingGap
++    missing = m.daily_loss_ring(None, D("0.03"), D("10000"), FRESH)
++    assert missing.state is unknown
++    assert missing.reason is gap.MISSING_INPUT
++    assert (missing.used, missing.fraction, missing.ratio) == (None, None, None)
++    assert missing.limit == D("300")
++    assert not missing.is_current
++    no_base = m.daily_loss_ring(D("150"), D("0.03"), None, FRESH)
++    assert (no_base.state, no_base.reason) == (unknown, gap.MISSING_INPUT)
++    assert (no_base.used, no_base.limit, no_base.fraction) == (D("150"), None, None)
++    absent = m.daily_loss_ring(D("150"), None, D("10000"), FRESH)
++    assert (absent.state, absent.reason, absent.limit) == (unknown, gap.ABSENT_LIMIT, None)
++    zero_equity = m.daily_loss_ring(D("150"), D("0.03"), D("0"), FRESH)
++    assert (zero_equity.state, zero_equity.reason) == (unknown, gap.ZERO_LIMIT)
++    assert (zero_equity.limit, zero_equity.fraction) == (D("0"), None)
++    assert m.daily_loss_ring(D("0"), D("0"), D("10000"), FRESH).reason is gap.ZERO_LIMIT
++    no_book = m.open_risk_ring(None, D("0.06"), FRESH)
++    assert (no_book.state, no_book.reason) == (unknown, gap.MISSING_INPUT)
++    assert (no_book.used, no_book.limit) == (None, None)
++    no_budget = m.fast_budget_ring(None, FRESH)
++    for ring in (no_budget.loss, no_budget.trades):
++        assert (ring.state, ring.reason, ring.used, ring.limit) == (
++            unknown,
++            gap.MISSING_INPUT,
++            None,
++            None,
++        )
++    assert not no_budget.is_current
++
++
++def check_unknown_stale_ring_not_current(m: ModuleType) -> None:
++    """UNKNOWN and STALE together: two guards refuse it as current (lesson 46 below)."""
++    ring = m.daily_loss_ring(None, D("0.03"), D("10000"), STALE)
++    assert ring.state is m.RingState.UNKNOWN
++    assert not ring.is_current
++
++
++def check_ring_shape_refused(m: ModuleType) -> None:
++    """A hand-built ring cannot disagree with its used and limit; inputs are refused when bad."""
++    within, over = m.RingState.WITHIN, m.RingState.AT_OR_OVER
++    with pytest.raises(ValueError, match="does not follow"):
++        m.LimitRing(D("300"), D("300"), Fraction(1), within, None, FRESH)
++    with pytest.raises(ValueError, match="does not follow"):
++        m.LimitRing(None, D("300"), None, within, None, FRESH)
++    with pytest.raises(ValueError, match="does not follow"):
++        m.LimitRing(D("0"), None, None, m.RingState.UNKNOWN, m.RingGap.ZERO_LIMIT, FRESH)
++    with pytest.raises(ValueError, match="must not be negative"):
++        m.daily_loss_ring(D("-1"), D("0.03"), D("10000"), FRESH)
++    with pytest.raises(TypeError, match="native AgeState"):
++        m.daily_loss_ring(D("1"), D("0.03"), D("10000"), 1_000)
++    with pytest.raises(TypeError, match="native BookMetrics"):
++        m.open_risk_ring(_budget(*USES), D("0.06"), FRESH)
++    with pytest.raises(TypeError, match="native FastBudget"):
++        m.fast_budget_ring(_metrics(), FRESH)
++    assert m.LimitRing(D("300"), D("300"), Fraction(1), over, None, FRESH).is_current
++
++
++def check_open_risk_ring_on_book_equity(m: ModuleType) -> None:
++    """The open-risk limit is max_open_risk_fraction x metrics.equity, never day-start equity."""
++    metrics = _metrics(equity="20000", open_risk="600")
++    ring = m.open_risk_ring(metrics, D("0.06"), FRESH)
++    assert (ring.used, ring.limit, ring.fraction) == (D("600"), D("1200"), Fraction(1, 2))
++    assert ring.state is m.RingState.WITHIN
++    assert Fraction(ring.limit) == Fraction(D("0.06")) * Fraction(metrics.equity)
++    rings = m.home_rings(_ring_inputs(m, metrics=metrics, day_start="10000"))
++    assert rings.open_risk == ring
++    assert rings.daily_loss == m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH)
++    assert rings.fast_budget == m.fast_budget_ring(_budget(*USES), FRESH)
++
++
++def check_fast_budget_rings(m: ModuleType) -> None:
++    """day_loss_usd of loss_cap_usd and trades of max_trades; both AT_OR_OVER at the cap."""
++    budget = _budget(*USES)
++    rings = m.fast_budget_ring(budget, FRESH)
++    loss, trades = rings.loss, rings.trades
++    assert (loss.used, loss.limit, loss.fraction) == (D("75"), D("200"), Fraction(3, 8))
++    assert str(loss.limit) == "200"
++    assert Fraction(loss.limit) == budget.loss_cap_usd
++    assert (trades.used, trades.limit, trades.fraction) == (D(2), D(3), Fraction(2, 3))
++    assert (loss.state, trades.state) == (m.RingState.WITHIN, m.RingState.WITHIN)
++    full_use = FastUse(venue=VenueId.BINANCE, trades=3, day_loss_usd=D("200"))
++    full = m.fast_budget_ring(_budget(full_use), FRESH)
++    assert (full.loss.fraction, full.trades.fraction) == (Fraction(1), Fraction(1))
++    assert (full.loss.state, full.trades.state) == (m.RingState.AT_OR_OVER, m.RingState.AT_OR_OVER)
++    empty = m.fast_budget_ring(_budget(equity="0"), FRESH)
++    assert (empty.loss.state, empty.loss.reason) == (m.RingState.UNKNOWN, m.RingGap.ZERO_LIMIT)
++    assert (empty.trades.used, empty.trades.state) == (D(0), m.RingState.WITHIN)
++
++
++def check_limit_names_follow_risk_limits(m: ModuleType) -> None:
++    """The ring parameters are named after the risk_limits fields they take."""
++    limit_fields = set(RiskLimitSet.model_fields)
++    assert "daily_loss_fraction" in limit_fields
++    assert "max_open_risk_fraction" in limit_fields
++    assert "daily_loss_fraction" in LiveSummary.model_fields
++    assert "daily_loss_fraction" in inspect.signature(m.daily_loss_ring).parameters
++    assert "max_open_risk_fraction" in inspect.signature(m.open_risk_ring).parameters
++    inputs = {field.name for field in fields(m.RingInputs)}
++    assert {"daily_loss_fraction", "max_open_risk_fraction"} <= inputs
++    budget_fields = {field.name for field in fields(FastBudget)}
++    assert {"daily_loss_fraction", "day_start_equity_usd", "max_trades"} <= budget_fields
++    assert {"equity", "open_risk", "gross"} <= {field.name for field in fields(BookMetrics)}
++
++
++def check_only_live_reaches_a_card(m: ModuleType) -> None:
++    """Every source but the real venue account read is refused, every RiskBook but LIVE too."""
++    assert {source.value for source in m.FigureSource} == {
++        "LIVE",
++        "PAPER",
++        "SIMULATION",
++        "BACKTEST",
++        "LAB",
++        "SHADOW",
++        "HYPOTHETICAL",
++        "BENCHMARK",
++    }
++    assert {book.value for book in RiskBook} <= {source.value for source in m.FigureSource}
++    refused = [source for source in m.FigureSource if source is not m.FigureSource.LIVE]
++    assert len(refused) == 7
++    for source in refused:
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.account_source(source)
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.AccountFigure(D("1000"), source, FRESH)
++    books = [book for book in RiskBook if book is not RiskBook.LIVE]
++    assert {book.value for book in books} == {"PAPER", "SIMULATION", "BACKTEST"}
++    for book in books:
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.account_source(book)
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.benchmark_line(_net(), book, FRESH, places=2)
++    assert m.account_source(RiskBook.LIVE) is m.FigureSource.LIVE
++    assert m.account_source(m.FigureSource.LIVE) is m.FigureSource.LIVE
++    assert _figure(m, "1000").source is m.FigureSource.LIVE
++    with pytest.raises(TypeError, match="FigureSource or a RiskBook"):
++        m.account_source("LIVE")
++
++
++def check_pre_key_card_holds_no_number(m: ModuleType) -> None:
++    """Before the venue key exists the card holds no number at all (None, never 0)."""
++    card = m.HomeCard.no_key()
++    assert card.state is m.CardState.NO_KEY
++    assert _numbers(card) == []
++    assert tuple(name for name, _ in card.figures) == FIGURE_FIELDS
++    assert all(value is None for _, value in card.figures)
++    assert card.rings is None
++    assert card.gaps == ()
++    zero = _figure(m, "0")
++    for name in FIGURE_FIELDS:
++        with pytest.raises(ValueError, match="holds no number"):
++            m.HomeCard(state=m.CardState.NO_KEY, **{name: zero})
++    rings = _rings(m)
++    with pytest.raises(ValueError, match="holds no number"):
++        m.HomeCard(state=m.CardState.NO_KEY, rings=rings)
++    assert "card.available.value" in _numbers(_shown_card(m))
++
++
++def check_home_card_shown(m: ModuleType) -> None:
++    """A shown card holds live figures and its rings; a missing figure is a listed gap."""
++    card = _shown_card(m)
++    assert card.state is m.CardState.SHOWN
++    assert card.gaps == ("today_net",)
++    assert card.available.text(2).text == "+1000.50"
++    assert card.unrealized.text(2).text == "-12.40"
++    assert card.rings == _rings(m)
++    names = [field.name for field in fields(m.HomeCard)]
++    assert _tainted(names, TAINT_WORDS) == []
++    assert _tainted(["paper_equity", "bench_daily"], TAINT_WORDS) == ["paper_equity", "bench_daily"]
++    with pytest.raises(TypeError, match="carries its HomeRings"):
++        m.HomeCard(state=m.CardState.SHOWN, available=card.available)
++
++
++def check_benchmark_line_plain_parts(m: ModuleType) -> None:
++    """Today's net through fmt_signed and the benchmark amount, with no progress of any kind."""
++    line = m.benchmark_line(_net(), m.FigureSource.LIVE, FRESH, places=2)
++    assert line.net == D("1235")
++    assert line.net_text.text == "+1235.00"
++    assert line.daily_usd == D("10000")
++    assert line.is_current
++    names = tuple(field.name for field in fields(m.BenchmarkLine))
++    assert names == ("net", "net_text", "age", "daily_usd")
++    assert _tainted(names, PROGRESS_WORDS) == []
++    assert _tainted(["progress_ratio"], PROGRESS_WORDS) == ["progress_ratio"]
++    loss_day = NetPnl(gross=D("-500"), commission=D("10"), funding=D("0"), slippage=D("0"))
++    loss = m.benchmark_line(loss_day, RiskBook.LIVE, STALE, places=2)
++    assert loss.net_text.text == "-510.00"
++    assert not loss.is_current
++
++
++def check_benchmark_policy_defaults(m: ModuleType) -> None:
++    """The plan values: 10,000 USD a day (display only) and the 1,000,000 USD target."""
++    policy = m.DEFAULT_BENCHMARK
++    assert (policy.daily_usd, policy.target_usd) == (D("10000"), D("1000000"))
++    assert m.BenchmarkPolicy() == policy
++    with pytest.raises(ValueError, match="above zero"):
++        m.BenchmarkPolicy(daily_usd=D("0"))
++    custom = m.BenchmarkPolicy(daily_usd=D("5000"))
++    line = m.benchmark_line(_net(), m.FigureSource.LIVE, FRESH, places=2, policy=custom)
++    assert line.daily_usd == D("5000")
++
++
++def check_million_card_goldens(m: ModuleType) -> None:
++    """Equity, target, distance, growth, drawdown, risk, exposure and time in market, exact."""
++    equity = _figure(m, "12500")
++    metrics = _metrics(equity="12500", open_risk="250", gross="25000")
++    card = m.million_card(equity, metrics, FRESH, _million_inputs(m))
++    assert card.equity is equity
++    assert card.target_usd == D("1000000")
++    assert str(card.distance_usd) == "987500"
++    assert str(card.growth) == "0.25"
++    assert card.drawdown == SIXTH
++    assert card.drawdown == Context(prec=CALCULATION_PRECISION, rounding=ROUND_HALF_EVEN).divide(
++        D(1), D(6)
++    )
++    assert str(card.risk) == "0.02"
++    assert str(card.exposure) == "2"
++    assert str(card.time_in_market) == "0.25"
++    assert card.is_current
++    on_book = m.million_card(
++        equity, _metrics(equity="10000", open_risk="250"), FRESH, _million_inputs(m)
++    )
++    assert str(on_book.risk) == "0.025"
++    above_peak = m.million_card(equity, metrics, FRESH, _million_inputs(m, peak="12000"))
++    assert above_peak.drawdown == 0
++    assert not m.million_card(
++        _figure(m, "12500", STALE), metrics, FRESH, _million_inputs(m)
++    ).is_current
++    with pytest.raises(ValueError, match="cannot exceed window_ms"):
++        m.MillionInputs(
++            start_equity_usd=D("1"), peak_equity_usd=D("1"), in_market_ms=2, window_ms=1
++        )
++
++
++def check_benchmark_never_an_account_figure(m: ModuleType) -> None:
++    """No benchmark value or object is accepted where an account figure is (law 6, :949)."""
++    line = m.benchmark_line(_net(), m.FigureSource.LIVE, FRESH, places=2)
++    with pytest.raises(ValueError, match="native finite Decimal"):
++        m.AccountFigure(line, m.FigureSource.LIVE, FRESH)
++    with pytest.raises(ValueError, match="never shown as his money"):
++        m.AccountFigure(m.DEFAULT_BENCHMARK.daily_usd, m.FigureSource.BENCHMARK, FRESH)
++    rings = _rings(m)
++    with pytest.raises(TypeError, match="must be an AccountFigure"):
++        m.HomeCard(state=m.CardState.SHOWN, available=line, rings=rings)
++    card = m.million_card(_figure(m, "12500"), _metrics(), FRESH, _million_inputs(m))
++    with pytest.raises(TypeError, match="must be an AccountFigure"):
++        m.HomeCard(state=m.CardState.SHOWN, today_net=card, rings=rings)
++    with pytest.raises(TypeError, match="live equity figure"):
++        m.million_card(line, _metrics(), FRESH, _million_inputs(m))
++
++
++def check_unprotected_badge(m: ModuleType) -> None:
++    """The red badge counts MISSING; PENDING and UNKNOWN apart, never counted as protected."""
++    rows = _rows()
++    badge = m.protection_badge(rows)
++    assert (badge.verified, badge.pending, badge.missing, badge.unknown) == (1, 1, 2, 1)
++    assert badge.total == len(rows) == 5
++    assert badge.protected == 1
++    assert m.unprotected_count(rows) == 2
++    unknown_only = m.protection_badge([rows[4]])
++    assert (unknown_only.protected, unknown_only.unknown, unknown_only.missing) == (0, 1, 0)
++    pending_only = m.protection_badge([rows[1]])
++    assert (pending_only.protected, pending_only.pending) == (0, 1)
++    assert m.unprotected_count(()) == 0
++    with pytest.raises(ValueError, match="counted once"):
++        m.protection_badge([rows[0], rows[0]])
++    with pytest.raises(TypeError, match="ProtectionView"):
++        m.protection_badge([object()])
++
++
++def check_badge_takes_live_rows_only(m: ModuleType) -> None:
++    """A row that left LIVE after its own validation is still refused by the badge."""
++    smuggled = _row("BTCUSDT", ProtectionState.VERIFIED, (_stop(42),))
++    object.__setattr__(smuggled, "mode", RiskBook.PAPER)
++    with pytest.raises(ValueError, match="never shown as his money"):
++        m.protection_badge([smuggled])
++
++
++CHECKS: tuple[Check, ...] = (
++    check_daily_loss_ring_goldens,
++    check_stale_ring_not_current,
++    check_unknown_ring_has_no_number,
++    check_unknown_stale_ring_not_current,
++    check_ring_shape_refused,
++    check_open_risk_ring_on_book_equity,
++    check_fast_budget_rings,
++    check_limit_names_follow_risk_limits,
++    check_only_live_reaches_a_card,
++    check_pre_key_card_holds_no_number,
++    check_home_card_shown,
++    check_benchmark_line_plain_parts,
++    check_benchmark_policy_defaults,
++    check_million_card_goldens,
++    check_benchmark_never_an_account_figure,
++    check_unprotected_badge,
++    check_badge_takes_live_rows_only,
++)
++
++# --- the faults -----------------------------------------------------------------------------------
++
++UNKNOWN_CLAUSE: Change = ("self.state is not RingState.UNKNOWN and ", "")
++AGE_CLAUSE: Change = (" and self.age.is_current", "")
++DAY_START_OPEN_RISK: Change = (
++    "open_risk=open_risk_ring(inputs.metrics, inputs.max_open_risk_fraction, inputs.risk_age),",
++    (
++        "open_risk=daily_loss_ring(None if inputs.metrics is None else inputs.metrics.open_risk, "
++        "inputs.max_open_risk_fraction, inputs.day_start_equity_usd, inputs.risk_age),"
++    ),
++)
++SHAPE_GUARD = "        if (self.state, self.reason, self.fraction) not in _shapes(used, limit):\n"
++
++FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
++    (
++        "the ring exactly at the cap reads WITHIN",
++        check_daily_loss_ring_goldens,
++        (("    if fraction >= 1:\n", "    if fraction > 1:\n"),),
++    ),
++    ("a stale ring is shown as current", check_stale_ring_not_current, (AGE_CLAUSE,)),
++    (
++        "a missing input is read as zero",
++        check_unknown_ring_has_no_number,
++        (
++            (
++                "    if spent is None or equity is None:\n",
++                "    spent = Decimal(0) if spent is None else spent\n    if equity is None:\n",
++            ),
++        ),
++    ),
++    (
++        "an UNKNOWN stale ring is shown as current",
++        check_unknown_stale_ring_not_current,
++        (UNKNOWN_CLAUSE, AGE_CLAUSE),
++    ),
++    (
++        "a ring may disagree with its used and limit",
++        check_ring_shape_refused,
++        ((SHAPE_GUARD, "        if False:\n"),),
++    ),
++    (
++        "the open-risk limit is taken from day-start equity",
++        check_open_risk_ring_on_book_equity,
++        (DAY_START_OPEN_RISK,),
++    ),
++    (
++        "the fast loss cap is the bare fraction",
++        check_fast_budget_rings,
++        (("_exact(budget.loss_cap_usd)", "budget.daily_loss_fraction"),),
++    ),
++    (
++        "the open-risk parameter drifts from the risk_limits field",
++        check_limit_names_follow_risk_limits,
++        (
++            (
++                "    metrics: BookMetrics | None, max_open_risk_fraction: Decimal | None,",
++                "    metrics: BookMetrics | None, open_risk_fraction: Decimal | None,",
++            ),
++        ),
++    ),
++    (
++        "a paper value is admitted to an account card",
++        check_only_live_reaches_a_card,
++        (
++            (
++                "    if value is not FigureSource.LIVE:\n",
++                "    if value not in {FigureSource.LIVE, FigureSource.PAPER}:\n",
++            ),
++        ),
++    ),
++    (
++        "a pre-key card holds a number",
++        check_pre_key_card_holds_no_number,
++        (('raise ValueError("a card before the venue key holds no number")', "return"),),
++    ),
++    (
++        "a shown card loses its rings",
++        check_home_card_shown,
++        (("        if type(self.rings) is not HomeRings:\n", "        if False:\n"),),
++    ),
++    (
++        "the benchmark gains a progress fraction",
++        check_benchmark_line_plain_parts,
++        (
++            (
++                "    age: AgeState\n    daily_usd: Decimal\n",
++                "    age: AgeState\n    daily_usd: Decimal\n    progress: Decimal | None = None\n",
++            ),
++        ),
++    ),
++    (
++        "the daily benchmark is the old 3,000 USD",
++        check_benchmark_policy_defaults,
++        (
++            (
++                "BENCHMARK_DAILY_USD: Final = Decimal(10_000)",
++                "BENCHMARK_DAILY_USD: Final = Decimal(3_000)",
++            ),
++        ),
++    ),
++    (
++        "the drawdown is taken from the start equity",
++        check_million_card_goldens,
++        (
++            (
++                "1 - current / Fraction(inputs.peak_equity_usd)",
++                "1 - current / Fraction(inputs.start_equity_usd)",
++            ),
++        ),
++    ),
++    (
++        "a benchmark object becomes an account figure",
++        check_benchmark_never_an_account_figure,
++        (('        _money(self.value, "an account figure")\n', ""),),
++    ),
++    (
++        "UNKNOWN protection is counted as protected",
++        check_unprotected_badge,
++        (
++            (
++                "        verified=states[ProtectionState.VERIFIED],\n",
++                (
++                    "        verified=states[ProtectionState.VERIFIED]"
++                    " + states[ProtectionState.UNKNOWN],\n"
++                ),
++            ),
++        ),
++    ),
++    (
++        "a paper row reaches the badge",
++        check_badge_takes_live_rows_only,
++        (("        account_source(row.mode)\n", ""),),
++    ),
++)
++
++EXTRA_FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
++    ("an UNKNOWN ring is shown as current", check_unknown_ring_has_no_number, (UNKNOWN_CLAUSE,)),
++    (
++        "a benchmark object fills a Home figure",
++        check_benchmark_never_an_account_figure,
++        (
++            (
++                "            if value is not None and type(value) is not AccountFigure:\n",
++                "            if False:\n",
++            ),
++        ),
++    ),
++)
++
++
++@pytest.mark.parametrize("check", CHECKS, ids=lambda check: check.__name__)
++def test_the_real_module_passes(check: Check) -> None:
++    check(portal_account)
++
++
++def test_an_unchanged_copy_of_the_source_passes_every_check(mutant: Mutant) -> None:
++    """The positive control of the mutant rig: a loaded copy with no fault is GREEN."""
++    copy = mutant()
++    assert copy is not portal_account
++    for check in CHECKS:
++        check(copy)
++
++
++@pytest.mark.parametrize(
++    ("label", "check", "changes"),
++    FAULTS + EXTRA_FAULTS,
++    ids=[label for label, _, _ in FAULTS + EXTRA_FAULTS],
++)
++def test_a_fault_turns_its_control_red(
++    mutant: Mutant, label: str, check: Check, changes: tuple[Change, ...]
++) -> None:
++    assert label
++    check(portal_account)
++    _bites(check, mutant(*changes))
++
++
++def test_every_check_has_a_fault() -> None:
++    assert [check for _, check, _ in FAULTS] == list(CHECKS)
++
++
++def test_overlapping_guards_each_hold_alone(mutant: Mutant) -> None:
++    """Lesson 46: an UNKNOWN ring on a STALE input has two guards (the UNKNOWN clause and the
++    age clause of ``is_current``). Removing either one alone still refuses it as current, so
++    neither single mutant can bite this control; only the combined fault above admits it."""
++    check_unknown_stale_ring_not_current(mutant(UNKNOWN_CLAUSE))
++    check_unknown_stale_ring_not_current(mutant(AGE_CLAUSE))
++    _bites(check_unknown_stale_ring_not_current, mutant(UNKNOWN_CLAUSE, AGE_CLAUSE))
++
++
++# --- the taint rule: no bench field in a core.sock request (PLAN FN3 :949) -----------------------
++
++
++def _models_in(annotation: object) -> list[type[BaseModel]]:
++    if (
++        isinstance(annotation, type)
++        and not get_args(annotation)
++        and issubclass(annotation, BaseModel)
++    ):
++        return [annotation]
++    return [model for arg in get_args(annotation) for model in _models_in(arg)]
++
++
++def _bench_fields(models: Iterable[type[BaseModel]]) -> list[str]:
++    """Every field (or alias) named bench* in the models and the models nested in them."""
++    found: list[str] = []
++    seen: set[type[BaseModel]] = set()
++    pending = list(models)
++    while pending:
++        model = pending.pop()
++        if model in seen:
++            continue
++        seen.add(model)
++        for name, info in model.model_fields.items():
++            labels = (name, info.alias or "")
++            if any(label.lower().startswith("bench") for label in labels):
++                found.append(f"{model.__name__}.{name}")
++            pending.extend(_models_in(info.annotation))
++    return sorted(found)
++
++
++class _BenchTainted(BaseModel):
++    verb: str
++    bench_daily_usd: Decimal
++
++
++class _Carrier(BaseModel):
++    inner: _BenchTainted | None = None
++
++
++def test_no_portal_request_model_carries_a_bench_field() -> None:
++    models = get_args(admin_wire.PortalRequest)
++    assert models
++    assert all(issubclass(model, BaseModel) for model in models)
++    assert _bench_fields(models) == []
++    assert _bench_fields((*models, _Carrier)) == ["_BenchTainted.bench_daily_usd"]
+-- 
+2.56.0.windows.3
+
+
+From 58375ecfc12f5e14aaa5c0d0ed02726ba8b5e101 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:44:18 +0300
+Subject: [PATCH 2/2] P17 FN3 r4: every ring and million-card read names its
+ LIVE source; the red badge is FN28's worst case
+
+Review round 4, two MAJOR findings, both measured in source:
+
+1. A PAPER book could reach the Home rings and the million card. Measured cause:
+   BookMetrics, RiskScope and FastBudget carry no book field (risk_book.py BookMetrics,
+   RiskScope; risk_aggregate.py FastBudget), and RingInputs / million_card took them with no
+   source, so only AccountFigure passed account_source. Fix: every ring builder takes a
+   keyword-only source (RingInputs one per read: daily_source, risk_source, budget_source,
+   beside its age) and million_card takes book_source. LimitRing and MillionCard keep the
+   source and admit it in their own constructors through account_source (LIVE only), the one
+   guard every path passes, including a missing read of a PAPER book and a hand-built ring or
+   card. _source_of maps a RiskBook to its FigureSource without admitting it.
+
+2. unprotected_count counted MISSING only, while guard_view.RouterDownView.unprotected_count
+   (the FN28 page, same ProtectionView rows) counts every row that is not VERIFIED. For the
+   test's five rows the badge said 2 and FN28 said 4; an all-UNKNOWN book showed 0. Fix: the
+   badge takes FN28's worst case (ProtectionBadge.unprotected = pending + missing + unknown,
+   unprotected_count returns it); the three stay apart as sub-counts, only VERIFIED is protected.
+
+Tests (UNRUN-PENDING-LINUX, no test run on Windows): new controls
+check_badge_matches_router_down_view (badge.total - badge.protected ==
+RouterDownView(rows).unprotected_count, all-UNKNOWN book, per row), check_rings_refuse_a_paper_book
+(every non-LIVE RiskBook and FigureSource through each builder, home_rings per read field, the
+missing-input path and LimitRing by hand), check_million_card_refuses_a_paper_book; lesson-81
+faults: the ring admission dropped, the million admission dropped, the badge back to MISSING
+only (property and function), and a PAPER source relabelled LIVE in each builder and in
+million_card. Every existing call states source=LIVE; fault anchors moved with the new text.
+
+Host static results: ruff format --check and ruff check clean, mypy --strict clean on both files;
+an AST-only anchor check (no product import) shows all 27 fault anchors occur exactly once in
+the module, every mutant parses, and CHECKS matches FAULTS (20 each).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/portal_account.py      | 173 ++++++++++---
+ tests/unit/domain/test_portal_account.py | 316 +++++++++++++++++++----
+ 2 files changed, 400 insertions(+), 89 deletions(-)
+
+diff --git a/src/trader_domain/portal_account.py b/src/trader_domain/portal_account.py
+index aed5e1469..0f54b0f0a 100644
+--- a/src/trader_domain/portal_account.py
++++ b/src/trader_domain/portal_account.py
+@@ -39,7 +39,12 @@ of ``risk_limits.RiskLimitSet``; a test pins them.
+ 
+ Provenance. An account figure is his money: only the real venue account read (``LIVE``) is
+ admitted. PAPER, SIMULATION, BACKTEST, LAB, SHADOW, HYPOTHETICAL and BENCHMARK are refused with
+-``ValueError``, and so is every ``RiskBook`` member other than LIVE (law 6).
++``ValueError``, and so is every ``RiskBook`` member other than LIVE (law 6). ``BookMetrics``,
++``FastBudget`` and the day ledger name no book of their own, so the caller names the source of
++each read: every ring builder takes ``source`` (``RingInputs`` one per read, beside its age) and
++``million_card`` takes ``book_source`` for its book metrics and bases. ``LimitRing`` and
++``MillionCard`` keep that source and admit it in their own constructors, the one guard every path
++passes through (a missing input of a PAPER book is refused too, never shown as a LIVE dash).
+ 
+ Pre-key. Before the venue key exists every account card is ``CardState.NO_KEY`` and holds no
+ number at all (``None``, never 0). The sentence shown in its place belongs to the i18n catalogue.
+@@ -52,8 +57,10 @@ amount as plain parts, with no progress, ratio or ring. The million card shows e
+ distance, compounded growth from a given start, drawdown from a given peak, risk, exposure and
+ time in market. No benchmark type is ever accepted where an account figure is.
+ 
+-Badge. ``unprotected_count`` counts MISSING protection; PENDING and UNKNOWN are reported apart and
+-are never counted as protected.
++Badge. The red badge is the worst case of ``guard_view.RouterDownView.unprotected_count`` (FN28):
++every open position that is not VERIFIED, so PENDING, MISSING and UNKNOWN all count and a book
++whose protection reads all failed shows every position. ``ProtectionBadge`` keeps the three apart
++as sub-counts; only VERIFIED is ever counted as protected.
+ """
+ 
+ from collections import Counter
+@@ -157,6 +164,20 @@ class FigureSource(StrEnum):
+     BENCHMARK = "BENCHMARK"
+ 
+ 
++def _source_of(source: object) -> FigureSource:
++    """The ``FigureSource`` a source names (a ``RiskBook`` by its value); nothing is admitted here.
++
++    Raises:
++        TypeError: ``source`` is neither a native ``FigureSource`` nor a native ``RiskBook``.
++        ValueError: a ``RiskBook`` with no source of its value.
++    """
++    if type(source) is RiskBook:
++        return FigureSource(source.value)
++    if type(source) is not FigureSource:
++        raise TypeError("an account figure names a FigureSource or a RiskBook")
++    return source
++
++
+ def account_source(source: FigureSource | RiskBook) -> FigureSource:
+     """Admit the source of an account-card figure: LIVE only (law 6).
+ 
+@@ -165,11 +186,7 @@ def account_source(source: FigureSource | RiskBook) -> FigureSource:
+         ValueError: any other source (a paper, simulated, backtest, lab, shadow, hypothetical or
+             benchmark figure), or a ``RiskBook`` with no source of its value.
+     """
+-    value: object = source
+-    if type(value) is RiskBook:
+-        value = FigureSource(value.value)
+-    if type(value) is not FigureSource:
+-        raise TypeError("an account figure names a FigureSource or a RiskBook")
++    value = _source_of(source)
+     if value is not FigureSource.LIVE:
+         raise ValueError(f"a {value.value} figure is never shown as his money")
+     return value
+@@ -254,15 +271,17 @@ def _shapes(used: Decimal | None, limit: Decimal | None) -> frozenset[_Shape]:
+ 
+ @dataclass(frozen=True, slots=True)
+ class LimitRing:
+-    """``used`` of ``limit`` with the exact ``fraction`` ``used / limit`` and its input's age.
++    """``used`` of ``limit``, the exact ``fraction`` ``used / limit``, its age and its source.
+ 
+     A missing ``used`` or ``limit`` is ``None``, never 0. The state follows from ``used`` and
+     ``limit`` and cannot disagree with them; ``reason`` is set exactly when the state is UNKNOWN.
++    ``source`` is the book the ring's read comes from: LIVE only, admitted here (law 6), so no
++    PAPER metric or budget reaches a Home ring through any builder or by hand.
+ 
+     Raises (on construction):
+-        ValueError: a negative or non-Decimal amount, or a state, reason or fraction that does not
+-            follow from ``used`` and ``limit``.
+-        TypeError: a state, reason, fraction or age of another type.
++        ValueError: a negative or non-Decimal amount, a state, reason or fraction that does not
++            follow from ``used`` and ``limit``, or a source that is not LIVE.
++        TypeError: a state, reason, fraction, age or source of another type.
+     """
+ 
+     used: Decimal | None
+@@ -271,8 +290,11 @@ class LimitRing:
+     state: RingState
+     reason: RingGap | None
+     age: AgeState | None
++    source: FigureSource
+ 
+     def __post_init__(self) -> None:
++        if account_source(self.source) is not self.source:
++            raise TypeError("a ring names its FigureSource")
+         used = _optional(self.used, "used")
+         limit = _optional(self.limit, "limit")
+         if type(self.state) is not RingState:
+@@ -296,17 +318,23 @@ class LimitRing:
+         return self.state is not RingState.UNKNOWN and self.age is not None and self.age.is_current
+ 
+ 
+-def _measured(used: Decimal, limit: Decimal | None, age: AgeState | None) -> LimitRing:
++def _measured(
++    used: Decimal, limit: Decimal | None, age: AgeState | None, source: FigureSource
++) -> LimitRing:
+     if limit is None:
+-        return LimitRing(used, None, None, RingState.UNKNOWN, RingGap.ABSENT_LIMIT, age)
++        return LimitRing(used, None, None, RingState.UNKNOWN, RingGap.ABSENT_LIMIT, age, source)
+     if limit == 0:
+-        return LimitRing(used, limit, None, RingState.UNKNOWN, RingGap.ZERO_LIMIT, age)
++        return LimitRing(used, limit, None, RingState.UNKNOWN, RingGap.ZERO_LIMIT, age, source)
+     fraction = Fraction(used) / Fraction(limit)
+-    return LimitRing(used, limit, fraction, _ring_state(fraction), None, age)
++    return LimitRing(used, limit, fraction, _ring_state(fraction), None, age, source)
+ 
+ 
+ def _fraction_ring(
+-    used: Decimal | None, fraction: Decimal | None, base: Decimal | None, age: AgeState | None
++    used: Decimal | None,
++    fraction: Decimal | None,
++    base: Decimal | None,
++    age: AgeState | None,
++    source: FigureSource,
+ ) -> LimitRing:
+     """``used`` of ``fraction x base``; a missing input is UNKNOWN, never 0."""
+     spent = _optional(used, "used")
+@@ -315,8 +343,9 @@ def _fraction_ring(
+     checked = _age(age)
+     limit = None if share is None or equity is None else _exact(Fraction(share) * Fraction(equity))
+     if spent is None or equity is None:
+-        return LimitRing(spent, limit, None, RingState.UNKNOWN, RingGap.MISSING_INPUT, checked)
+-    return _measured(spent, limit, checked)
++        gap = RingGap.MISSING_INPUT
++        return LimitRing(spent, limit, None, RingState.UNKNOWN, gap, checked, source)
++    return _measured(spent, limit, checked, source)
+ 
+ 
+ def daily_loss_ring(
+@@ -324,28 +353,43 @@ def daily_loss_ring(
+     daily_loss_fraction: Decimal | None,
+     day_start_equity_usd: Decimal | None,
+     age: AgeState | None,
++    *,
++    source: FigureSource | RiskBook,
+ ) -> LimitRing:
+     """The daily-loss ring: ``used_usd`` of ``daily_loss_fraction x day_start_equity_usd``.
+ 
+     ``used_usd`` is the risk engine's day loss on the day-start base (module docstring); the
+-    fraction is the effective one. A missing input is UNKNOWN, never 0.
++    fraction is the effective one. A missing input is UNKNOWN, never 0. ``source`` is the book
++    of the day ledger read.
++
++    Raises:
++        ValueError: ``source`` is not LIVE (the ring refuses it).
+     """
+-    return _fraction_ring(used_usd, daily_loss_fraction, day_start_equity_usd, age)
++    book = _source_of(source)
++    return _fraction_ring(used_usd, daily_loss_fraction, day_start_equity_usd, age, book)
+ 
+ 
+ def open_risk_ring(
+-    metrics: BookMetrics | None, max_open_risk_fraction: Decimal | None, age: AgeState | None
++    metrics: BookMetrics | None,
++    max_open_risk_fraction: Decimal | None,
++    age: AgeState | None,
++    *,
++    source: FigureSource | RiskBook,
+ ) -> LimitRing:
+     """The open-risk ring: ``metrics.open_risk`` of ``max_open_risk_fraction x metrics.equity``.
+ 
++    ``source`` is the book ``metrics`` were read from (``BookMetrics`` names none).
++
+     Raises:
+         TypeError: ``metrics`` is not a native ``BookMetrics``.
++        ValueError: ``source`` is not LIVE (the ring refuses it).
+     """
++    book = _source_of(source)
+     if metrics is None:
+-        return _fraction_ring(None, max_open_risk_fraction, None, age)
++        return _fraction_ring(None, max_open_risk_fraction, None, age, book)
+     if type(metrics) is not BookMetrics:
+         raise TypeError("the open-risk ring reads a native BookMetrics")
+-    return _fraction_ring(metrics.open_risk, max_open_risk_fraction, metrics.equity, age)
++    return _fraction_ring(metrics.open_risk, max_open_risk_fraction, metrics.equity, age, book)
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -364,41 +408,54 @@ class FastBudgetRing:
+         return self.loss.is_current and self.trades.is_current
+ 
+ 
+-def fast_budget_ring(budget: FastBudget | None, age: AgeState | None) -> FastBudgetRing:
++def fast_budget_ring(
++    budget: FastBudget | None, age: AgeState | None, *, source: FigureSource | RiskBook
++) -> FastBudgetRing:
+     """``budget.day_loss_usd`` of ``budget.loss_cap_usd`` and ``budget.trades`` of ``max_trades``.
+ 
++    ``source`` is the book ``budget`` was read from (``FastBudget`` names none).
++
+     Raises:
+         TypeError: ``budget`` is not a native ``FastBudget``.
++        ValueError: ``source`` is not LIVE (each ring refuses it).
+     """
++    book = _source_of(source)
+     checked = _age(age)
+     if budget is None:
+-        missing = LimitRing(None, None, None, RingState.UNKNOWN, RingGap.MISSING_INPUT, checked)
++        gap = RingGap.MISSING_INPUT
++        missing = LimitRing(None, None, None, RingState.UNKNOWN, gap, checked, book)
+         return FastBudgetRing(loss=missing, trades=missing)
+     if type(budget) is not FastBudget:
+         raise TypeError("the fast-budget ring reads a native FastBudget")
+-    loss = _measured(budget.day_loss_usd, _exact(budget.loss_cap_usd), checked)
+-    trades = _measured(Decimal(budget.trades), Decimal(budget.max_trades), checked)
++    loss = _measured(budget.day_loss_usd, _exact(budget.loss_cap_usd), checked, book)
++    trades = _measured(Decimal(budget.trades), Decimal(budget.max_trades), checked, book)
+     return FastBudgetRing(loss=loss, trades=trades)
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class RingInputs:
+-    """The raw inputs of the three Home rings, each with the age of its own read."""
++    """The raw inputs of the three Home rings, each with the age and the source of its own read.
++
++    The source is the book the read comes from; ``home_rings`` refuses any but LIVE.
++    """
+ 
+     day_loss_usd: Decimal | None
+     daily_loss_fraction: Decimal | None
+     day_start_equity_usd: Decimal | None
+     daily_age: AgeState | None
++    daily_source: FigureSource | RiskBook
+     metrics: BookMetrics | None
+     max_open_risk_fraction: Decimal | None
+     risk_age: AgeState | None
++    risk_source: FigureSource | RiskBook
+     budget: FastBudget | None
+     budget_age: AgeState | None
++    budget_source: FigureSource | RiskBook
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class HomeRings:
+-    """The Home rings: the daily loss, the open risk and the fast budget."""
++    """The Home rings: the daily loss, the open risk and the fast budget, each of a LIVE read."""
+ 
+     daily_loss: LimitRing
+     open_risk: LimitRing
+@@ -416,6 +473,7 @@ def home_rings(inputs: RingInputs) -> HomeRings:
+ 
+     Raises:
+         TypeError: ``inputs`` is not a native ``RingInputs``.
++        ValueError: a read whose source is not LIVE.
+     """
+     if type(inputs) is not RingInputs:
+         raise TypeError("the Home rings read a native RingInputs")
+@@ -424,12 +482,13 @@ def home_rings(inputs: RingInputs) -> HomeRings:
+         inputs.daily_loss_fraction,
+         inputs.day_start_equity_usd,
+         inputs.daily_age,
++        source=inputs.daily_source,
+     )
+-    return HomeRings(
+-        daily_loss=daily,
+-        open_risk=open_risk_ring(inputs.metrics, inputs.max_open_risk_fraction, inputs.risk_age),
+-        fast_budget=fast_budget_ring(inputs.budget, inputs.budget_age),
++    risk = open_risk_ring(
++        inputs.metrics, inputs.max_open_risk_fraction, inputs.risk_age, source=inputs.risk_source
+     )
++    fast = fast_budget_ring(inputs.budget, inputs.budget_age, source=inputs.budget_source)
++    return HomeRings(daily_loss=daily, open_risk=risk, fast_budget=fast)
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -449,7 +508,8 @@ class HomeCard:
+     """The account figures and rings of the Home page.
+ 
+     NO_KEY holds nothing but its state. SHOWN holds ``AccountFigure`` values (a missing one is
+-    ``None``, listed by ``gaps``) and its ``HomeRings``.
++    ``None``, listed by ``gaps``) and its ``HomeRings``; every figure and every ring admitted its
++    own source as LIVE when it was built.
+ 
+     Raises (on construction):
+         ValueError: a NO_KEY card with any figure or ring.
+@@ -574,7 +634,10 @@ def benchmark_line(
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class MillionInputs:
+-    """The caller-given bases of the million card: start and peak equity, and time in market."""
++    """The caller-given bases of the million card: start and peak equity, and time in market.
++
++    Their book is the ``book_source`` that ``million_card`` admits with them.
++    """
+ 
+     start_equity_usd: Decimal
+     peak_equity_usd: Decimal
+@@ -597,7 +660,12 @@ class MillionCard:
+     ``equity / start - 1``; ``drawdown`` is ``max(0, 1 - equity / peak)`` (the rule of
+     ``risk_state.NavLedger.drawdown``); ``risk`` and ``exposure`` are ``open_risk`` and ``gross``
+     over the book's ``equity``; ``time_in_market`` is ``in_market_ms / window_ms``. Each ratio is
+-    a plain ratio; multiply by 100 only when displaying percent.
++    a plain ratio; multiply by 100 only when displaying percent. ``book_source`` is the book of
++    the metrics and of the start and peak bases: LIVE only, admitted here (law 6).
++
++    Raises (on construction):
++        ValueError: a ``book_source`` that is not LIVE, or an amount that breaks these rules.
++        TypeError: a field of another type.
+     """
+ 
+     equity: AccountFigure
+@@ -609,10 +677,13 @@ class MillionCard:
+     exposure: Decimal
+     time_in_market: Decimal
+     book_age: AgeState
++    book_source: FigureSource
+ 
+     def __post_init__(self) -> None:
+         if type(self.equity) is not AccountFigure:
+             raise TypeError("the million card shows his live equity figure")
++        if account_source(self.book_source) is not self.book_source:
++            raise TypeError("the million card names the FigureSource of its book")
+         target = _positive(self.target_usd, "target_usd")
+         _money(self.growth, "growth")
+         for value, what in (
+@@ -639,12 +710,17 @@ def million_card(
+     book_age: AgeState,
+     inputs: MillionInputs,
+     policy: BenchmarkPolicy = DEFAULT_BENCHMARK,
++    *,
++    book_source: FigureSource | RiskBook,
+ ) -> MillionCard:
+     """The million card of his live ``equity``, the book ``metrics`` and the given bases.
+ 
++    ``book_source`` is the book ``metrics`` and ``inputs`` were read from (neither names one).
++
+     Raises:
+         TypeError: an argument of another type (a benchmark object is never his equity).
+-        ValueError: a book equity not above zero, or a negative open risk or gross.
++        ValueError: a book equity not above zero, a negative open risk or gross, or a
++            ``book_source`` that is not LIVE (the card refuses it).
+     """
+     if type(equity) is not AccountFigure:
+         raise TypeError("the million card reads his live equity figure")
+@@ -652,6 +728,7 @@ def million_card(
+         raise TypeError("the million card reads a native BookMetrics")
+     if type(inputs) is not MillionInputs or type(policy) is not BenchmarkPolicy:
+         raise TypeError("the million card reads MillionInputs and a BenchmarkPolicy")
++    source = _source_of(book_source)
+     book = Fraction(_positive(metrics.equity, "the book equity"))
+     current = Fraction(equity.value)
+     return MillionCard(
+@@ -664,6 +741,7 @@ def million_card(
+         exposure=_exact(Fraction(_not_negative(metrics.gross, "gross")) / book),
+         time_in_market=_exact(Fraction(inputs.in_market_ms, inputs.window_ms)),
+         book_age=book_age,
++        book_source=source,
+     )
+ 
+ 
+@@ -674,7 +752,11 @@ def million_card(
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class ProtectionBadge:
+-    """The open LIVE positions by protection state; only VERIFIED is protected."""
++    """The open LIVE positions by protection state; only VERIFIED is protected.
++
++    ``unprotected`` is every other position (PENDING, MISSING and UNKNOWN), the worst-case total
++    of ``guard_view.RouterDownView.unprotected_count``; the three stay apart as sub-counts.
++    """
+ 
+     verified: int
+     pending: int
+@@ -699,6 +781,11 @@ class ProtectionBadge:
+         """VERIFIED only: PENDING and UNKNOWN are never counted as protected."""
+         return self.verified
+ 
++    @property
++    def unprotected(self) -> int:
++        """Every position that is not VERIFIED: PENDING, MISSING and UNKNOWN (worst case)."""
++        return self.pending + self.missing + self.unknown
++
+ 
+ def protection_badge(views: Iterable[ProtectionView]) -> ProtectionBadge:
+     """Count the open LIVE positions by protection state, each position once.
+@@ -724,5 +811,9 @@ def protection_badge(views: Iterable[ProtectionView]) -> ProtectionBadge:
+ 
+ 
+ def unprotected_count(views: Iterable[ProtectionView]) -> int:
+-    """The red badge: the positions with MISSING protection (PENDING and UNKNOWN apart)."""
+-    return protection_badge(views).missing
++    """The red badge: every position that is not VERIFIED (PENDING, MISSING or UNKNOWN).
++
++    The same worst case as ``guard_view.RouterDownView.unprotected_count``, so the Trading Center
++    badge and the FN28 router-down page never disagree; the sub-counts are on ``ProtectionBadge``.
++    """
++    return protection_badge(views).unprotected
+diff --git a/tests/unit/domain/test_portal_account.py b/tests/unit/domain/test_portal_account.py
+index 550c9112c..4afb8f4a5 100644
+--- a/tests/unit/domain/test_portal_account.py
++++ b/tests/unit/domain/test_portal_account.py
+@@ -9,8 +9,9 @@ either guard alone, and only the combined fault admits the bad input (lesson 46)
+ 
+ Every fixture is built with the real model constructors (``BookMetrics`` through ``book_metrics``
+ and ``dataclasses.replace``, ``FastBudget``, ``FastUse``, ``NetPnl``, ``ProtectionView``,
+-``AgeState``), read from their validators first (lesson 5). Every time is a fixed millisecond
+-input; no clock is read.
++``RouterDownView``, ``AgeState``), read from their validators first (lesson 5). Every time is a
++fixed millisecond input; no clock is read. ``BookMetrics`` and ``FastBudget`` name no book, so
++every ring and million-card read here states its source; a non-LIVE source is refused.
+ """
+ 
+ import importlib.util
+@@ -36,6 +37,7 @@ from trader_domain.guard_view import (
+     ProtectionView,
+     ProtectiveKind,
+     ProtectiveLeg,
++    RouterDownView,
+ )
+ from trader_domain.portal_view import CALCULATION_PRECISION, AgeState, AgeStatus, NetPnl
+ from trader_domain.risk_aggregate import FastBudget, FastUse
+@@ -51,6 +53,8 @@ Check = Callable[[ModuleType], None]
+ Change = tuple[str, str]
+ Mutant = Callable[..., ModuleType]
+ 
++LIVE = RiskBook.LIVE
++NOT_LIVE_BOOKS = tuple(book for book in RiskBook if book is not RiskBook.LIVE)
+ FRESH = AgeState.of(1_000, 1_500, 5_000)
+ STALE = AgeState.of(1_000, 6_000, 5_000)
+ FUTURE = AgeState.of(2_000, 1_000, 5_000)
+@@ -170,11 +174,14 @@ def _ring_inputs(m: ModuleType, *, metrics: BookMetrics, day_start: str) -> Any:
+         daily_loss_fraction=D("0.03"),
+         day_start_equity_usd=D(day_start),
+         daily_age=FRESH,
++        daily_source=m.FigureSource.LIVE,
+         metrics=metrics,
+         max_open_risk_fraction=D("0.06"),
+         risk_age=FRESH,
++        risk_source=LIVE,
+         budget=_budget(*USES),
+         budget_age=FRESH,
++        budget_source=LIVE,
+     )
+ 
+ 
+@@ -233,21 +240,21 @@ def _tainted(names: Iterable[str], words: tuple[str, ...]) -> list[str]:
+ 
+ def check_daily_loss_ring_goldens(m: ModuleType) -> None:
+     """used of daily_loss_fraction x day-start equity; AT_OR_OVER exactly at the cap (``>=``)."""
+-    ring = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH)
++    ring = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH, source=LIVE)
+     assert (ring.used, ring.limit, ring.fraction) == (D("150"), D("300"), Fraction(1, 2))
+     assert str(ring.limit) == "300"
+     assert str(ring.ratio) == "0.5"
+     assert ring.state is m.RingState.WITHIN
+     assert ring.reason is None
+     assert ring.is_current
+-    at_cap = m.daily_loss_ring(D("300"), D("0.03"), D("10000"), FRESH)
++    at_cap = m.daily_loss_ring(D("300"), D("0.03"), D("10000"), FRESH, source=LIVE)
+     assert (at_cap.fraction, at_cap.state) == (Fraction(1), m.RingState.AT_OR_OVER)
+-    assert m.daily_loss_ring(D("299.99"), D("0.03"), D("10000"), FRESH).state is (
++    assert m.daily_loss_ring(D("299.99"), D("0.03"), D("10000"), FRESH, source=LIVE).state is (
+         m.RingState.WITHIN
+     )
+-    over = m.daily_loss_ring(D("450"), D("0.03"), D("10000"), FRESH)
++    over = m.daily_loss_ring(D("450"), D("0.03"), D("10000"), FRESH, source=LIVE)
+     assert (over.fraction, over.state) == (Fraction(3, 2), m.RingState.AT_OR_OVER)
+-    third = m.daily_loss_ring(D("100"), D("0.03"), D("10000"), FRESH)
++    third = m.daily_loss_ring(D("100"), D("0.03"), D("10000"), FRESH, source=LIVE)
+     assert third.fraction == Fraction(1, 3)
+     assert third.ratio == THIRD
+     assert third.ratio == Context(prec=CALCULATION_PRECISION, rounding=ROUND_HALF_EVEN).divide(
+@@ -257,16 +264,16 @@ def check_daily_loss_ring_goldens(m: ModuleType) -> None:
+ 
+ def check_stale_ring_not_current(m: ModuleType) -> None:
+     """A STALE or FUTURE input keeps its numbers, greyed, and is never current (law 6)."""
+-    stale = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), STALE)
++    stale = m.daily_loss_ring(D("150"), D("0.03"), D("10000"), STALE, source=LIVE)
+     assert stale.state is m.RingState.WITHIN
+     assert (stale.used, stale.limit) == (D("150"), D("300"))
+     assert stale.age.status is AgeStatus.STALE
+     assert not stale.is_current
+-    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FUTURE).is_current
+-    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), None).is_current
+-    assert m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH).is_current
+-    assert not m.fast_budget_ring(_budget(*USES), STALE).is_current
+-    assert m.fast_budget_ring(_budget(*USES), FRESH).is_current
++    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FUTURE, source=LIVE).is_current
++    assert not m.daily_loss_ring(D("150"), D("0.03"), D("10000"), None, source=LIVE).is_current
++    assert m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH, source=LIVE).is_current
++    assert not m.fast_budget_ring(_budget(*USES), STALE, source=LIVE).is_current
++    assert m.fast_budget_ring(_budget(*USES), FRESH, source=LIVE).is_current
+     assert not _figure(m, "1000", STALE).is_current
+     assert _figure(m, "1000").is_current
+ 
+@@ -274,25 +281,27 @@ def check_stale_ring_not_current(m: ModuleType) -> None:
+ def check_unknown_ring_has_no_number(m: ModuleType) -> None:
+     """A missing input is UNKNOWN with its reason, never 0, and never current."""
+     unknown, gap = m.RingState.UNKNOWN, m.RingGap
+-    missing = m.daily_loss_ring(None, D("0.03"), D("10000"), FRESH)
++    missing = m.daily_loss_ring(None, D("0.03"), D("10000"), FRESH, source=LIVE)
+     assert missing.state is unknown
+     assert missing.reason is gap.MISSING_INPUT
+     assert (missing.used, missing.fraction, missing.ratio) == (None, None, None)
+     assert missing.limit == D("300")
+     assert not missing.is_current
+-    no_base = m.daily_loss_ring(D("150"), D("0.03"), None, FRESH)
++    no_base = m.daily_loss_ring(D("150"), D("0.03"), None, FRESH, source=LIVE)
+     assert (no_base.state, no_base.reason) == (unknown, gap.MISSING_INPUT)
+     assert (no_base.used, no_base.limit, no_base.fraction) == (D("150"), None, None)
+-    absent = m.daily_loss_ring(D("150"), None, D("10000"), FRESH)
++    absent = m.daily_loss_ring(D("150"), None, D("10000"), FRESH, source=LIVE)
+     assert (absent.state, absent.reason, absent.limit) == (unknown, gap.ABSENT_LIMIT, None)
+-    zero_equity = m.daily_loss_ring(D("150"), D("0.03"), D("0"), FRESH)
++    zero_equity = m.daily_loss_ring(D("150"), D("0.03"), D("0"), FRESH, source=LIVE)
+     assert (zero_equity.state, zero_equity.reason) == (unknown, gap.ZERO_LIMIT)
+     assert (zero_equity.limit, zero_equity.fraction) == (D("0"), None)
+-    assert m.daily_loss_ring(D("0"), D("0"), D("10000"), FRESH).reason is gap.ZERO_LIMIT
+-    no_book = m.open_risk_ring(None, D("0.06"), FRESH)
++    assert (
++        m.daily_loss_ring(D("0"), D("0"), D("10000"), FRESH, source=LIVE).reason is gap.ZERO_LIMIT
++    )
++    no_book = m.open_risk_ring(None, D("0.06"), FRESH, source=LIVE)
+     assert (no_book.state, no_book.reason) == (unknown, gap.MISSING_INPUT)
+     assert (no_book.used, no_book.limit) == (None, None)
+-    no_budget = m.fast_budget_ring(None, FRESH)
++    no_budget = m.fast_budget_ring(None, FRESH, source=LIVE)
+     for ring in (no_budget.loss, no_budget.trades):
+         assert (ring.state, ring.reason, ring.used, ring.limit) == (
+             unknown,
+@@ -305,7 +314,7 @@ def check_unknown_ring_has_no_number(m: ModuleType) -> None:
+ 
+ def check_unknown_stale_ring_not_current(m: ModuleType) -> None:
+     """UNKNOWN and STALE together: two guards refuse it as current (lesson 46 below)."""
+-    ring = m.daily_loss_ring(None, D("0.03"), D("10000"), STALE)
++    ring = m.daily_loss_ring(None, D("0.03"), D("10000"), STALE, source=LIVE)
+     assert ring.state is m.RingState.UNKNOWN
+     assert not ring.is_current
+ 
+@@ -314,39 +323,51 @@ def check_ring_shape_refused(m: ModuleType) -> None:
+     """A hand-built ring cannot disagree with its used and limit; inputs are refused when bad."""
+     within, over = m.RingState.WITHIN, m.RingState.AT_OR_OVER
+     with pytest.raises(ValueError, match="does not follow"):
+-        m.LimitRing(D("300"), D("300"), Fraction(1), within, None, FRESH)
++        m.LimitRing(D("300"), D("300"), Fraction(1), within, None, FRESH, m.FigureSource.LIVE)
+     with pytest.raises(ValueError, match="does not follow"):
+-        m.LimitRing(None, D("300"), None, within, None, FRESH)
++        m.LimitRing(None, D("300"), None, within, None, FRESH, m.FigureSource.LIVE)
+     with pytest.raises(ValueError, match="does not follow"):
+-        m.LimitRing(D("0"), None, None, m.RingState.UNKNOWN, m.RingGap.ZERO_LIMIT, FRESH)
++        m.LimitRing(
++            D("0"),
++            None,
++            None,
++            m.RingState.UNKNOWN,
++            m.RingGap.ZERO_LIMIT,
++            FRESH,
++            m.FigureSource.LIVE,
++        )
+     with pytest.raises(ValueError, match="must not be negative"):
+-        m.daily_loss_ring(D("-1"), D("0.03"), D("10000"), FRESH)
++        m.daily_loss_ring(D("-1"), D("0.03"), D("10000"), FRESH, source=LIVE)
+     with pytest.raises(TypeError, match="native AgeState"):
+-        m.daily_loss_ring(D("1"), D("0.03"), D("10000"), 1_000)
++        m.daily_loss_ring(D("1"), D("0.03"), D("10000"), 1_000, source=LIVE)
+     with pytest.raises(TypeError, match="native BookMetrics"):
+-        m.open_risk_ring(_budget(*USES), D("0.06"), FRESH)
++        m.open_risk_ring(_budget(*USES), D("0.06"), FRESH, source=LIVE)
+     with pytest.raises(TypeError, match="native FastBudget"):
+-        m.fast_budget_ring(_metrics(), FRESH)
+-    assert m.LimitRing(D("300"), D("300"), Fraction(1), over, None, FRESH).is_current
++        m.fast_budget_ring(_metrics(), FRESH, source=LIVE)
++    assert m.LimitRing(
++        D("300"), D("300"), Fraction(1), over, None, FRESH, m.FigureSource.LIVE
++    ).is_current
+ 
+ 
+ def check_open_risk_ring_on_book_equity(m: ModuleType) -> None:
+     """The open-risk limit is max_open_risk_fraction x metrics.equity, never day-start equity."""
+     metrics = _metrics(equity="20000", open_risk="600")
+-    ring = m.open_risk_ring(metrics, D("0.06"), FRESH)
++    ring = m.open_risk_ring(metrics, D("0.06"), FRESH, source=LIVE)
+     assert (ring.used, ring.limit, ring.fraction) == (D("600"), D("1200"), Fraction(1, 2))
+     assert ring.state is m.RingState.WITHIN
+     assert Fraction(ring.limit) == Fraction(D("0.06")) * Fraction(metrics.equity)
+     rings = m.home_rings(_ring_inputs(m, metrics=metrics, day_start="10000"))
+     assert rings.open_risk == ring
+-    assert rings.daily_loss == m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH)
+-    assert rings.fast_budget == m.fast_budget_ring(_budget(*USES), FRESH)
++    assert rings.daily_loss == m.daily_loss_ring(
++        D("150"), D("0.03"), D("10000"), FRESH, source=LIVE
++    )
++    assert rings.fast_budget == m.fast_budget_ring(_budget(*USES), FRESH, source=LIVE)
+ 
+ 
+ def check_fast_budget_rings(m: ModuleType) -> None:
+     """day_loss_usd of loss_cap_usd and trades of max_trades; both AT_OR_OVER at the cap."""
+     budget = _budget(*USES)
+-    rings = m.fast_budget_ring(budget, FRESH)
++    rings = m.fast_budget_ring(budget, FRESH, source=LIVE)
+     loss, trades = rings.loss, rings.trades
+     assert (loss.used, loss.limit, loss.fraction) == (D("75"), D("200"), Fraction(3, 8))
+     assert str(loss.limit) == "200"
+@@ -354,10 +375,10 @@ def check_fast_budget_rings(m: ModuleType) -> None:
+     assert (trades.used, trades.limit, trades.fraction) == (D(2), D(3), Fraction(2, 3))
+     assert (loss.state, trades.state) == (m.RingState.WITHIN, m.RingState.WITHIN)
+     full_use = FastUse(venue=VenueId.BINANCE, trades=3, day_loss_usd=D("200"))
+-    full = m.fast_budget_ring(_budget(full_use), FRESH)
++    full = m.fast_budget_ring(_budget(full_use), FRESH, source=LIVE)
+     assert (full.loss.fraction, full.trades.fraction) == (Fraction(1), Fraction(1))
+     assert (full.loss.state, full.trades.state) == (m.RingState.AT_OR_OVER, m.RingState.AT_OR_OVER)
+-    empty = m.fast_budget_ring(_budget(equity="0"), FRESH)
++    empty = m.fast_budget_ring(_budget(equity="0"), FRESH, source=LIVE)
+     assert (empty.loss.state, empty.loss.reason) == (m.RingState.UNKNOWN, m.RingGap.ZERO_LIMIT)
+     assert (empty.trades.used, empty.trades.state) == (D(0), m.RingState.WITHIN)
+ 
+@@ -478,7 +499,7 @@ def check_million_card_goldens(m: ModuleType) -> None:
+     """Equity, target, distance, growth, drawdown, risk, exposure and time in market, exact."""
+     equity = _figure(m, "12500")
+     metrics = _metrics(equity="12500", open_risk="250", gross="25000")
+-    card = m.million_card(equity, metrics, FRESH, _million_inputs(m))
++    card = m.million_card(equity, metrics, FRESH, _million_inputs(m), book_source=LIVE)
+     assert card.equity is equity
+     assert card.target_usd == D("1000000")
+     assert str(card.distance_usd) == "987500"
+@@ -492,14 +513,21 @@ def check_million_card_goldens(m: ModuleType) -> None:
+     assert str(card.time_in_market) == "0.25"
+     assert card.is_current
+     on_book = m.million_card(
+-        equity, _metrics(equity="10000", open_risk="250"), FRESH, _million_inputs(m)
++        equity,
++        _metrics(equity="10000", open_risk="250"),
++        FRESH,
++        _million_inputs(m),
++        book_source=LIVE,
+     )
+     assert str(on_book.risk) == "0.025"
+-    above_peak = m.million_card(equity, metrics, FRESH, _million_inputs(m, peak="12000"))
++    above_peak = m.million_card(
++        equity, metrics, FRESH, _million_inputs(m, peak="12000"), book_source=LIVE
++    )
+     assert above_peak.drawdown == 0
+     assert not m.million_card(
+-        _figure(m, "12500", STALE), metrics, FRESH, _million_inputs(m)
++        _figure(m, "12500", STALE), metrics, FRESH, _million_inputs(m), book_source=LIVE
+     ).is_current
++    assert card.book_source is m.FigureSource.LIVE
+     with pytest.raises(ValueError, match="cannot exceed window_ms"):
+         m.MillionInputs(
+             start_equity_usd=D("1"), peak_equity_usd=D("1"), in_market_ms=2, window_ms=1
+@@ -516,21 +544,23 @@ def check_benchmark_never_an_account_figure(m: ModuleType) -> None:
+     rings = _rings(m)
+     with pytest.raises(TypeError, match="must be an AccountFigure"):
+         m.HomeCard(state=m.CardState.SHOWN, available=line, rings=rings)
+-    card = m.million_card(_figure(m, "12500"), _metrics(), FRESH, _million_inputs(m))
++    card = m.million_card(
++        _figure(m, "12500"), _metrics(), FRESH, _million_inputs(m), book_source=LIVE
++    )
+     with pytest.raises(TypeError, match="must be an AccountFigure"):
+         m.HomeCard(state=m.CardState.SHOWN, today_net=card, rings=rings)
+     with pytest.raises(TypeError, match="live equity figure"):
+-        m.million_card(line, _metrics(), FRESH, _million_inputs(m))
++        m.million_card(line, _metrics(), FRESH, _million_inputs(m), book_source=LIVE)
+ 
+ 
+ def check_unprotected_badge(m: ModuleType) -> None:
+-    """The red badge counts MISSING; PENDING and UNKNOWN apart, never counted as protected."""
++    """PENDING, MISSING and UNKNOWN are kept apart and never counted as protected."""
+     rows = _rows()
+     badge = m.protection_badge(rows)
+     assert (badge.verified, badge.pending, badge.missing, badge.unknown) == (1, 1, 2, 1)
+     assert badge.total == len(rows) == 5
+     assert badge.protected == 1
+-    assert m.unprotected_count(rows) == 2
++    assert badge.unprotected == 4
+     unknown_only = m.protection_badge([rows[4]])
+     assert (unknown_only.protected, unknown_only.unknown, unknown_only.missing) == (0, 1, 0)
+     pending_only = m.protection_badge([rows[1]])
+@@ -550,6 +580,99 @@ def check_badge_takes_live_rows_only(m: ModuleType) -> None:
+         m.protection_badge([smuggled])
+ 
+ 
++def check_badge_matches_router_down_view(m: ModuleType) -> None:
++    """The red badge is FN28's worst case: every position that is not VERIFIED.
++
++    ``guard_view.RouterDownView.unprotected_count`` counts PENDING, MISSING and UNKNOWN, so the
++    Trading Center badge and the router-down page show the same number for the same rows.
++    """
++    rows = _rows()
++    badge = m.protection_badge(rows)
++    view = RouterDownView(rows, 50, "fixture-v1")
++    assert view.unprotected_count == 4
++    assert badge.total - badge.protected == view.unprotected_count
++    assert badge.unprotected == view.unprotected_count
++    assert m.unprotected_count(rows) == view.unprotected_count
++    failed_reads = (
++        _row("BTCUSDT", ProtectionState.UNKNOWN, (), "the protection read failed"),
++        _row("ETHUSDT", ProtectionState.UNKNOWN, (_stop(None),), "the protection read failed"),
++    )
++    failed_view = RouterDownView(failed_reads, 50, "fixture-v1")
++    assert m.unprotected_count(failed_reads) == failed_view.unprotected_count == 2
++    for row in rows:
++        single = RouterDownView((row,), 50, "fixture-v1")
++        assert m.unprotected_count((row,)) == single.unprotected_count
++    assert m.unprotected_count(rows[1:2]) == 1
++    assert m.unprotected_count(rows[:1]) == 0
++    assert m.unprotected_count(()) == RouterDownView((), 50, "fixture-v1").unprotected_count == 0
++
++
++def check_rings_refuse_a_paper_book(m: ModuleType) -> None:
++    """A PAPER (or any non-LIVE) day loss, book metrics or fast budget never fills a Home ring.
++
++    ``BookMetrics`` and ``FastBudget`` name no book, so each read carries its source and the
++    ring refuses every source but LIVE, through every builder, ``home_rings`` and by hand; a
++    missing read of a PAPER book is refused too, never shown as a LIVE dash.
++    """
++    metrics, budget = _metrics(), _budget(*USES)
++    live_inputs = _ring_inputs(m, metrics=metrics, day_start="10000")
++    others = [source for source in m.FigureSource if source is not m.FigureSource.LIVE]
++    assert {book.value for book in NOT_LIVE_BOOKS} == {"PAPER", "SIMULATION", "BACKTEST"}
++    assert len(others) == 7
++    for source in (*NOT_LIVE_BOOKS, *others):
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.open_risk_ring(metrics, D("0.06"), FRESH, source=source)
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.fast_budget_ring(budget, FRESH, source=source)
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.daily_loss_ring(D("150"), D("0.03"), D("10000"), FRESH, source=source)
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.open_risk_ring(None, D("0.06"), FRESH, source=source)
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.fast_budget_ring(None, FRESH, source=source)
++        for name in ("daily_source", "risk_source", "budget_source"):
++            tainted = replace(live_inputs, **{name: source})
++            with pytest.raises(ValueError, match="never shown as his money"):
++                m.home_rings(tainted)
++    for source in others:
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.LimitRing(
++                D("600"), D("1200"), Fraction(1, 2), m.RingState.WITHIN, None, FRESH, source
++            )
++    with pytest.raises(TypeError, match="names its FigureSource"):
++        m.LimitRing(D("600"), D("1200"), Fraction(1, 2), m.RingState.WITHIN, None, FRESH, LIVE)
++    live = m.open_risk_ring(metrics, D("0.06"), FRESH, source=LIVE)
++    assert live.source is m.FigureSource.LIVE
++    assert (live.used, live.limit) == (D("600"), D("1200"))
++    fast = m.fast_budget_ring(budget, FRESH, source=m.FigureSource.LIVE)
++    assert (fast.loss.source, fast.trades.source) == (m.FigureSource.LIVE, m.FigureSource.LIVE)
++    rings = m.home_rings(live_inputs)
++    assert rings.open_risk.source is rings.daily_loss.source is m.FigureSource.LIVE
++
++
++def check_million_card_refuses_a_paper_book(m: ModuleType) -> None:
++    """A PAPER (or any non-LIVE) book's metrics and bases never fill the million card."""
++    equity = _figure(m, "12500")
++    metrics = _metrics(equity="12500", open_risk="250", gross="25000")
++    inputs = _million_inputs(m)
++    others = [source for source in m.FigureSource if source is not m.FigureSource.LIVE]
++    for source in (*NOT_LIVE_BOOKS, *others):
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.million_card(equity, metrics, FRESH, inputs, book_source=source)
++    card = m.million_card(equity, metrics, FRESH, inputs, book_source=LIVE)
++    assert card.book_source is m.FigureSource.LIVE
++    assert (str(card.risk), str(card.exposure)) == ("0.02", "2")
++    shown = {field.name: getattr(card, field.name) for field in fields(m.MillionCard)}
++    for source in others:
++        tainted = {**shown, "book_source": source}
++        with pytest.raises(ValueError, match="never shown as his money"):
++            m.MillionCard(**tainted)
++    a_book_not_a_source = {**shown, "book_source": LIVE}
++    with pytest.raises(TypeError, match="FigureSource of its book"):
++        m.MillionCard(**a_book_not_a_source)
++    assert m.MillionCard(**shown) == card
++
++
+ CHECKS: tuple[Check, ...] = (
+     check_daily_loss_ring_goldens,
+     check_stale_ring_not_current,
+@@ -568,6 +691,9 @@ CHECKS: tuple[Check, ...] = (
+     check_benchmark_never_an_account_figure,
+     check_unprotected_badge,
+     check_badge_takes_live_rows_only,
++    check_badge_matches_router_down_view,
++    check_rings_refuse_a_paper_book,
++    check_million_card_refuses_a_paper_book,
+ )
+ 
+ # --- the faults -----------------------------------------------------------------------------------
+@@ -575,13 +701,37 @@ CHECKS: tuple[Check, ...] = (
+ UNKNOWN_CLAUSE: Change = ("self.state is not RingState.UNKNOWN and ", "")
+ AGE_CLAUSE: Change = (" and self.age.is_current", "")
+ DAY_START_OPEN_RISK: Change = (
+-    "open_risk=open_risk_ring(inputs.metrics, inputs.max_open_risk_fraction, inputs.risk_age),",
+     (
+-        "open_risk=daily_loss_ring(None if inputs.metrics is None else inputs.metrics.open_risk, "
+-        "inputs.max_open_risk_fraction, inputs.day_start_equity_usd, inputs.risk_age),"
++        "    risk = open_risk_ring(\n"
++        "        inputs.metrics, inputs.max_open_risk_fraction, inputs.risk_age,"
++        " source=inputs.risk_source\n"
++        "    )\n"
++    ),
++    (
++        "    risk = daily_loss_ring(\n"
++        "        None if inputs.metrics is None else inputs.metrics.open_risk,\n"
++        "        inputs.max_open_risk_fraction,\n"
++        "        inputs.day_start_equity_usd,\n"
++        "        inputs.risk_age,\n"
++        "        source=inputs.risk_source,\n"
++        "    )\n"
+     ),
+ )
+ SHAPE_GUARD = "        if (self.state, self.reason, self.fraction) not in _shapes(used, limit):\n"
++RING_ADMISSION: Change = (
++    (
++        "        if account_source(self.source) is not self.source:\n"
++        '            raise TypeError("a ring names its FigureSource")\n'
++    ),
++    (
++        "        if type(self.source) is not FigureSource:\n"
++        '            raise TypeError("a ring names its FigureSource")\n'
++    ),
++)
++MILLION_ADMISSION: Change = (
++    "        if account_source(self.book_source) is not self.book_source:\n",
++    "        if type(self.book_source) is not FigureSource:\n",
++)
+ 
+ FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
+     (
+@@ -625,8 +775,8 @@ FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
+         check_limit_names_follow_risk_limits,
+         (
+             (
+-                "    metrics: BookMetrics | None, max_open_risk_fraction: Decimal | None,",
+-                "    metrics: BookMetrics | None, open_risk_fraction: Decimal | None,",
++                "    max_open_risk_fraction: Decimal | None,\n",
++                "    open_risk_fraction: Decimal | None,\n",
+             ),
+         ),
+     ),
+@@ -703,6 +853,26 @@ FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
+         check_badge_takes_live_rows_only,
+         (("        account_source(row.mode)\n", ""),),
+     ),
++    (
++        "the red badge counts MISSING only",
++        check_badge_matches_router_down_view,
++        (
++            (
++                "        return self.pending + self.missing + self.unknown\n",
++                "        return self.missing\n",
++            ),
++        ),
++    ),
++    (
++        "a PAPER book's metrics reach a Home ring",
++        check_rings_refuse_a_paper_book,
++        (RING_ADMISSION,),
++    ),
++    (
++        "a PAPER book's metrics reach the million card",
++        check_million_card_refuses_a_paper_book,
++        (MILLION_ADMISSION,),
++    ),
+ )
+ 
+ EXTRA_FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
+@@ -717,6 +887,56 @@ EXTRA_FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
+             ),
+         ),
+     ),
++    (
++        "the badge function counts MISSING only",
++        check_badge_matches_router_down_view,
++        (
++            (
++                "    return protection_badge(views).unprotected\n",
++                "    return protection_badge(views).missing\n",
++            ),
++        ),
++    ),
++    (
++        "a PAPER BookMetrics is relabelled LIVE in the open-risk ring",
++        check_rings_refuse_a_paper_book,
++        (
++            (
++                "    book = _source_of(source)\n    if metrics is None:\n",
++                "    book = FigureSource.LIVE\n    if metrics is None:\n",
++            ),
++        ),
++    ),
++    (
++        "a PAPER FastBudget is relabelled LIVE in the fast ring",
++        check_rings_refuse_a_paper_book,
++        (
++            (
++                "    book = _source_of(source)\n    checked = _age(age)\n",
++                "    book = FigureSource.LIVE\n    checked = _age(age)\n",
++            ),
++        ),
++    ),
++    (
++        "a PAPER day ledger is relabelled LIVE in the daily-loss ring",
++        check_rings_refuse_a_paper_book,
++        (
++            (
++                "    book = _source_of(source)\n    return _fraction_ring(used_usd,",
++                "    book = FigureSource.LIVE\n    return _fraction_ring(used_usd,",
++            ),
++        ),
++    ),
++    (
++        "a PAPER book is relabelled LIVE in the million card",
++        check_million_card_refuses_a_paper_book,
++        (
++            (
++                "    source = _source_of(book_source)\n",
++                "    source = FigureSource.LIVE\n",
++            ),
++        ),
++    ),
+ )
+ 
+ 
+-- 
+2.56.0.windows.3
+

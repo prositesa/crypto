@@ -1791,5 +1791,449 @@
    }
   ],
   "tests_rerun": "No test was run on this Windows host (lesson 82); every test stays UNRUN-PENDING-LINUX. The only run was the static pre-gate, which is GREEN: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 7e7276eff46fdf396539368a594279b1dcdea7af on detached HEAD e18024f06a3ddf2d268839ab41d8e5ad255d72e2 (4 changed .py files, all in the slice's owned list). PREGATE-AFFECTED is [\"tests/architecture\", \"tests/unit/scanner/test_swing_measures.py\", \"tests/unit/scanner/test_swing_pivots.py\"]. The single extra execution was a stdlib-only decimal/fractions probe that imports no product code. It measured the MINOR above: Decimal(round(Fraction(7)/Fraction(Decimal('3E-300'))*10**9)).scaleb(-9, prec-200 context with Inexact trapped) raises decimal.Inexact.\n\nChecked by hand against the source and the card (.cache/knowledge/BATCH-7.md:666-686):\n- Definitions: L = sig(X_s-X_{s-1}), D = sig(X_s-X_{s-2}) and G = sig(X_{s-1}-X_{s-3}). The causal depth term _order(previous.pullback, current.pullback) is P_{i-1} < P_{i-2}. S starts at s=4 and SOT at s=6. The label uses real prices with no tolerance. The mirror goes through _toward. Each run restarts in _runs. Origin-ATR Len, exact Fraction comparisons and half-even 1E-9 publication all match the card and the slice pins. FORMULA_TAG and every pivot rule are unchanged.\n- Engine-published pivots always pass the new __post_init__: ATR > 0 is enforced in both trackers; the first-bar candidate is dropped, so run < pivot; _passes needs leg.after, so pivot < confirm. Candle bounds and the boundary rule match candles._decimal_fault and the Candle open-time rule.\n- Every hand golden was recomputed line by line and matches: STRONG_WEAK S -3/+4/+1/-4 with SOT False/False; STAIRS all ties, S 0; THRUST thrusts and the SOT sequence; LABELS; NEAR (UP vs RANGE); ATR_START 3.75/1.25 and 1.5/0.75; the rounding case 0 and 2E-9; the GOLDEN engine golden with ATR 10 throughout, Len 4/4.2/5 and SIDEWAYS vs MIXED; the continuity reset.\n- Mutants: M1 to M8 each change an asserted value or raise IndexError at the named node ids. The ids match _spec_id (zigzag-BASE-EXTREME, zigzag-MINOR-CLOSE).\n- Generated-series premises hold: the _walk legs give TR 4..12 and in-leg pull-backs of at most 4 half-units, below every reach, so the any(strength/sot is not None) assertions are reachable.\n- The reference oracle imports no product code.\n- The alignment refusal comes after the rung check and before the UNKNOWN shortcut, and has healthy controls.\n- No forbidden or other-owner file was touched. The architecture PLN rules raise no new import, float or name hits."
+ },
+ "review:p10:r4:p10-trading-range-r4c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scanner/test_trading_range.py",
+    "issue": "test_product_equals_the_reference_on_generated_series ends by asserting that ranges, refused candidates, excursions, ends and resets each occur at least once across the 8 seeds. Nobody has measured these lower bounds; the author says so too. I estimated them by hand: an OU-like walk with std about 1 price, A about 1.1, about 1.4% resets per bar and 40 centre jumps. That estimate says every count is comfortably above zero (about 9 expected acceptances), so I expect the test to be GREEN. Until the Linux leg runs, it is still a prediction.",
+    "fix": "Record the measured per-name totals from the first Linux run in the slice evidence. If any total turns out to be 0, change the generator (jump size or reset rate) and never weaken the assertion."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scanner/test_trading_range.py",
+    "issue": "The docstring of test_a_is_formed_after_fourteen_bars_and_the_zigzag_confirms_the_hand_pivots says the mutant 'an equal close that does not hold' turns it RED. ESTABLISH has no equal close after the zig-zag origin (every swing moves by 1 per bar), so that mutant leaves this test GREEN. No hand golden catches it; only the generated-series comparison with the reference does (lesson 81/46: the named mutant must actually turn the named control RED).",
+    "fix": "Remove that mutant from the docstring, or add a hand golden with an equal extreme close before a confirm (for example ...,105,106,106,105,104,103) that pins pivot_open_ms on the second 106."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scanner/test_trading_range.py",
+    "issue": "The module docstring says 'Each control names a mutant of the product that turns it RED (lesson 81)'. Several tests name no mutant: test_a_gap_drops_the_range_and_starts_a_new_run_with_its_bar, test_a_repeated_bar_reinitialises_from_itself, test_assess_range_reports_the_exact_measures, test_a_pivot_record_refuses_what_the_zigzag_cannot_confirm and test_assess_range_refuses_malformed_candidates.",
+    "fix": "Name one biting mutant per test (for example 'a gap that does not reset', 'the efficiency over closes[1:]'), or narrow the module claim to the tests that do name one."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/GLOSSARY.md",
+    "issue": "The new rgm_ row (2.13) cites '(LR-9)'. Elsewhere in GLOSSARY.md, LR- ids (LR-23, LR-26) are LEARNING_RESEARCH.md document ids (GL 0.3 prefix convention; test_documented_names maps LR to LEARNING_RESEARCH.md). This citation instead means lead-review item LR-9 of .cache/p10-design/PLAN.md, so a reader can follow it to the wrong document.",
+    "fix": "Write the citation as 'P10 PLAN LR-9' (or 'PLAN.md LR-9')."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/trading_range.py",
+    "issue": "The ATR_WINDOW_BARS docstring (and the module text) says that a replay from the bar store gives the same value whatever older history it holds. That holds for A only. The zig-zag origin is the first bar with A in the run, so the pivots, and therefore range_id, depend on where a replay starts. A restart that replays a different window can establish different ranges with different ids. W5P1-09 non-redraw therefore relies on the consumer persisting emitted records (or replaying from the same run start), and the module does not say so.",
+    "fix": "Add one sentence to the module text saying that pivots and ranges depend on the run start, and that the consumer stores each emitted TradingRange and never re-derives it from a replay with another start."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82). Pre-gate on 7408fb6da (base 7e7276eff): PREGATE GREEN (static). Affected set: tests/architecture, tests/unit/scanner/test_trading_range.py, tests/unit/scanner/test_weis_waves.py. I reviewed every test by hand against the source: the ESTABLISH pivots, prices, A=2, span 27, ER 1/9, the band and expiry indices, and the assess_range edges all agree with the product. The product and range_reference implement the same rules: A window, zig-zag, (e0,t] pricing, candidate gating, excursion/RETURNED/ACCEPTED, expiry anchor, reset/dropped. The oracle_range_id bytes match canonical_json/decimal_text and Crockford base32. The GLOSSARY rgm_/wvr_/rng_ rows match regime_v1.classifier_version, weis_waves.reading_id and range_id. The weis_waves diff changes docstrings only. All changed files are within the owned set."
+ },
+ "review:p10:r4:p10-bar-context-r4d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "bar_context (around line 2601) handles a stray bar differently depending on where it sits. It builds head with _series_head(bars, s - L), so a bar opening between s-1 and s is never seen. A stray 1m bar inside the hour of s-1 therefore reads OK (the leakage canary row [stray, bar s] pins this). The same stray one hour earlier, between s-2 and s-1, ends the run and gives UNKNOWN (test_a_gap_or_a_bad_bar_in_the_run_is_unknown, the stray case, clean 5). bar_primitives at the same s also voids, because that stray sits inside its span. Such a bar is closed and available when s opens, so reading it would not be a leak. The slice says 'UNKNOWN on a ... mixed series', but this mixed series at the s-1 slot reads OK. There is no wrong signal today (zero weight, and the paired primitives at s are UNKNOWN), but the hygiene contract is asymmetric and that is not documented as a choice.",
+    "fix": "Choose one rule and pin it. Either (a) void the reading (UNKNOWN) when any bar opens strictly between s-1 and s, and turn the canary's stray row into a hygiene case; or (b) keep the current behaviour and state in the bar_context and BarState.UNKNOWN docstrings that a bar opening after s-1 is outside the reading by design ('ours'), so it differs from bar_primitives at s."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "The MajorReading docstring says 'clean_bars counts the clean higher-timeframe bars ending at h'. _major_reading sets clean to 0 whenever the bar s-1 is not clean (symbol None) and whenever h's bar is of another symbol, even when a long clean HTF run ends at h. test_major_hygiene asserts those zeros, for example the all-BTCUSDT case and the anchorless case. So the field does not mean what the record says.",
+    "fix": "Correct the docstring: clean_bars counts the clean HTF bars ending at h of the symbol of the clean bar s-1, and is 0 when s-1 is not clean or h is of another symbol. Code and oracle stay as they are."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/scanner/test_bar_context.py",
+    "issue": "No test can tell an SMA-seeded EMA50 from a first-close seed. Every major golden (test_major_trend_edges, test_rising_is_read_over_exactly_three_htf_bars, the forming-bar and mapping tests) starts from 67-68 flat closes at 100, so the SMA seed equals the first close. The generated HTF walk is flat at 1000 for bars -60..-1, and after the forming bar at 54 the run is never long enough to read. The replay test only compares two windows of the same series, which are equal under either seed. A change that seeds the major EMA50 with its first close (the major path's version of the listed 'RSI seeded with the first value' mutant) would stay GREEN. EMA20's seed is pinned only through the shared _ema_levels.",
+    "fix": "Add one major golden whose first 50 HTF closes are not constant. For example, pin ema50 and ema50_before of the replay series _htf(_path('100', ['1'] * 319))[-300:] against hand values: seed 144.5, then (49/51)^k decay toward the line. List the mutation 'EMA50 seeded with the first close' with that node id."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "The card's major trend has no (s) argument, and its action mapping is applied when the pattern completes (the open of t+1). bar_context reads the last completed HTF bar at s, the pattern's first bar, alongside CTX. This cannot leak, but for a multi-bar pattern it can be stale by up to the pattern's length. The docstring says how h is found at s but does not call this an interpretation choice.",
+    "fix": "In the bar_context and MajorReading docstrings, say that reading the major trend at s is ours. Say also that a consumer wanting the decision-time major trend calls again with the t+1 open, or have the Lab decide. No code change."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "The exact-Fraction cost of a reading has not been measured. EMA50 runs about 250 recursive steps with k = 2/51, so its denominators grow to about 51^250 (some 430 digits) plus the decimal places of the closes. EMA20 and RSI14 grow to about 170 and 155 digits. Per-call time at the declared 150/300 windows is unknown, on x86 and on the router's arm64. BT11-13 must reuse these exact feature versions over many symbols and years of bars (AMENDMENT EXTERNAL-COMPONENTS).",
+    "fix": "Nothing to change in this slice. Before any consumer wires bar_context into a scan or backtest loop, measure the per-call time on the Linux legs at the full windows (lesson 63: measure before claiming a budget)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/scan_features.py",
+    "issue": "The TA-Lib comparison is recorded as OPEN only in docstrings: the bar_context docstring and the module header, which says RSI None versus TA-Lib 0, and ER 0 on a zero path. The COMPONENT-PHASE-EXIT checklist (AGENTS.md) needs every (phase, project, scope) obligation in the phase evidence and HANDOFF with an explicit OPEN or BLOCKING disposition.",
+    "fix": "When the lane records this slice, carry the P10 TA-Lib obligation (formula, seed, warm-up, constant-series and prefix-invariance agreement still to prove) as an explicit OPEN row in the phase evidence and HANDOFF. Those files are outside this branch's owned files."
+   }
+  ],
+  "tests_rerun": "I ran no tests on this Windows host (lesson 82). I ran only the static pre-gate, on HEAD a699aefd164f78b10133fe197d466a6a61db9d92 against base 7e7276eff (merge-base 7e7276eff, 7 changed .py files), and it is GREEN. Affected set: tests/architecture, tests/unit/scanner, tests/unit/trigger/test_plan_eval_inputs.py. All of these are UNRUN-PENDING-LINUX, on legs A and B, from a detached frozen worktree.\n\nI checked the goldens by hand against the source. Context goldens: the move edge at plus or minus 1.0 (-10/10 and -9.99/10, ER 1), the EMA20 side (EMA 81, 83, 86, 87, the move -27.5/20 = -11/8, ER 7/62), RSI 70 and 30 (7/14 against 3/14 scaled by (13/14)^35), the EMA gap 2 exactly (ATR 513/14, EMA 7054/7), ER 3/10 against 5/19 and 5/21, and the 0.25 ATRr edge at 107.5 and 92.5. Major goldens: EMA50 99, 98, 100 and 255001/2550, the 3-bar slope (97 against 98.5), h = floor(s/L)*L - L at 64h, 65h, 67h and 68h, and every hygiene clean count (19, 49, 9, 4, 7, 2, 5, 30, 0).\n\nEach listed mutation turns its named node ids RED. The diff touches only the 7 owned files, the branch has no forbidden-file or other-owner edits, there is no mock of the subject, no production clock and no busy spin, and both commits carry the trailer."
+ },
+ "integrate:p10:r4": {
+  "lane_head": "861c5a36bf184494b58680f7cb8ba347182fdc59",
+  "pushed": true,
+  "merged": [
+   "claude/p10-op6r-cadence-r4a (bb8debbc2) -> merge 5e0980fc9",
+   "claude/p10-swing-measures-r4b (e18024f06) -> merge 2cb1b1816",
+   "claude/p10-trading-range-r4c (7408fb6da) -> merge 48b09b558",
+   "claude/p10-bar-context-r4d (a699aefd1) -> merge 861c5a36b"
+  ],
+  "skipped": [],
+  "host_tests": "UNRUN-PENDING-LINUX",
+  "pregate": "GREEN (static). Command: pregate.py <worktree> --base b11b122526e968e7ca031a055d6797942349349b, run on the clean tree at HEAD 861c5a36b. It found 57 changed files (53 .py) and exited 0. The focused leg it printed has 28 affected paths and was NOT run here: tests/architecture, tests/integration/brain/test_replay_scores.py, tests/integration/risk/test_guard_independence.py, tests/integration/risk/test_replay_gates.py, tests/unit/adapters/binance/test_parse_instrument_risk.py, tests/unit/adapters/bybit/test_parse_market.py, tests/unit/adapters/okx/test_public_reads.py, tests/unit/adapters/okx/test_tier_capacity.py, tests/unit/brain, tests/unit/config/test_kraken_keys.py, tests/unit/config/test_risk_keys.py, tests/unit/ctl, tests/unit/domain/test_venues.py, tests/unit/execution/test_user_events.py, tests/unit/execution/test_venue_models.py, tests/unit/execution/test_venue_ports.py, tests/unit/execution/test_write_outcome.py, tests/unit/position/test_manage_vocab.py, tests/unit/position/test_position_properties.py, tests/unit/risk, tests/unit/scanner, tests/unit/trigger/support, tests/unit/trigger/test_arming.py, tests/unit/trigger/test_plan_eval_goldens.py, tests/unit/trigger/test_plan_eval_inputs.py, tests/unit/trigger/test_plan_vocab.py, tests/unit/trigger/test_trigger_properties.py, tests/unit/venues. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_p10_r4_ad086c08.txt",
+  "summary": "All four round-4 slices merged into the Phase 10 lane in the given order with no conflicts, and the lane was pushed as a fast-forward: claude/p10-lane moved from 7e7276eff to 861c5a36b. The static pre-gate is GREEN. No tests or probes ran on this Windows host, so every slice test is UNRUN-PENDING-LINUX and the 28-path focused leg plus the router legs still need to run on Linux.\n\nHow it went:\n- **Branch name:** `git checkout -B claude/p10-lane` was refused because another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d7a6e282-1aa-3) has that branch checked out. I did not touch that worktree. Instead I worked on a local branch, p10-lane-int-r4-ad086c08, made from origin/claude/p10-lane at 7e7276eff (the expected sha), then pushed HEAD:refs/heads/claude/p10-lane.\n- **Base:** all four slices were based exactly on 7e7276eff.\n- **Overlap:** the slices change separate files. op6r-cadence: plan_eval/plan_vocab and the trigger tests. swing-measures: swing_pivots and the swing tests. trading-range: the new trading_range.py, weis_waves.py, GLOSSARY and the plans_static architecture rule. bar-context: scan_features/scan_vocab and the scanner tests.\n- **Cross-slice checks:**\n  - test_trading_range asserts scan_features.ATR_REFERENCE_PERIOD == 14 and ATR_WINDOW_BARS == 150. Both values are unchanged after the bar-context merge, which only adds CONTEXT_WINDOW_BARS = ATR_WINDOW_BARS.\n  - trading_range.py does not import swing_pivots, so the swing-measures API changes do not reach it.\n- **Shared-file check:** the only slice file on the open-branch list is docs/GLOSSARY.md, listed for claude/p10-op2. p10-op2 (33799a53b) is an ancestor of the lane, so that file changes only on this lane's own base. None of the merges touch any other forbidden or shared file.\n- **No combination fix was needed:** the pre-gate passed after the merges, so I made no repair commit and reverted nothing.\n\nThe workflow's relayed user message (Arabic: do not repeat the mistake, plus a question about where Gemini, Codex and the Meta model are) is outside this integration step and needs the coordinator's answer."
+ },
+ "plan:p10:r5": {
+  "lane_head": "861c5a36bf184494b58680f7cb8ba347182fdc59",
+  "phase_area": "Phase 10 L0 and its tests (lane claude/p10-lane, base for every round-5 slice: 861c5a36bf184494b58680f7cb8ba347182fdc59).\n\nEditable L0 source:\n- src/trader_domain/plan_vocab.py, plan_eval.py, arming.py, scan_vocab.py (append-only enums), scan_features.py, btc_state.py, surge.py, regime_v1.py, scan_rank.py.\n- The OP7-C knowledge leaves swing_pivots.py, weis_waves.py and trading_range.py, plus the new leaf src/trader_domain/pattern_context.py (slice r5d).\n- These are L0_PLAN_FILES of tests/architecture/rules/plans_static.py:31-51, except manage_vocab/manage_eval, which belong to Phase 11 (codex/p11-position-management, claude/p11-lane).\n\nEditable registration, additions only:\n- One line in plans_static.L0_PLAN_FILES.\n- The retained set of tests/architecture/test_plans_static.py:485-500.\n- No other open branch touches either file (checked across every origin claude/codex/kimi branch with git diff origin/main...<branch>).\n\nEditable tests:\n- tests/unit/trigger/** (including its oracles/ and support/; goldens.json is never hand-edited or regenerated on Windows).\n- tests/unit/scanner/**, except support.py, runs.py, test_scanner_canaries.py and the JSON goldens under tests/unit/scanner/data (read-only this round).\n\nNOT editable this round:\n- docs/GLOSSARY.md. It is now changed on open branches of other owners (claude/p5-primary-receiver, codex/p5-checked-market-copy, claude/stack-s1), so it is a shared file.\n- OP2 risk files (risk_*, tests/unit/risk/test_op2_*, op2_support). Main has changed risk_evaluate/risk_intent/risk_inputs/risk_verify since b11b12252, so any edit there is integration work and blocked.\n- src/trader/plans and src/trader/intel (OP9/OP11): Phase 10, but blocked.\n\nForbidden:\n- risk_inputs.py, risk_replay.py, risk_verify.py.\n- src/trader/config/keys.py and the registry.\n- scripts/linux_gate.py.\n- tests/conftest.py and tests/support/**.\n- Every other tests/architecture/rules/* file.\n- The safebox MANIFEST.\n- AGENTS, CLAUDE, docs/HANDOFF.md, docs/spec/**, pyproject/deps.\n- .claude, _wf, .cache.\n- Root's Phase 5/6 runtime files.\n- The Phase 3 shared models (candles.py, market_models.py, contract_family.py are read-only imports).",
+  "status_summary": "claude/p10-lane is at 861c5a36b.\n\nWhat the lane holds:\n- The main merge-base b11b12252.\n- OP2, a9370f8d9..33799a53b, held as PR45 and not on main.\n- Round 1: OP6-R part 1, 91d948566; OP7-R, ac3272c0f.\n- Round 2: the S5 producer a01fd3b75.\n- Round 3: S5 admission 35cb47874 with r2a 12c9af8de; bar primitives 8ee0eb38b; swing pivots 35571698a; Weis waves 3b628f955.\n- Round 4, all four reviewed CLEAN at their pushed heads and merged into the lane:\n  - r4a: LR-5 cross cadence and LR-7 4(a) V7 BPS/FRACTION, bb8debbc2, merge 5e0980fc9.\n  - r4b: WYK-F01 swing measures, e18024f06, merge 2cb1b1816.\n  - r4c: W5-P03 trading_range leaf with the rgm_/wvr_/rng_ GLOSSARY rows, 7408fb6da, merge 48b09b558.\n  - r4d: NIS-C01 bar_context and the r3b defects, a699aefd1, merge 861c5a36b.\n- The results file (.cache/claude-85437152/lanes-20261112/results/p10.json) has no integrate:p10:r4 entry, but the merges are on origin and their parents match the reviewed heads.\n\nOpen round-4 MINORs:\n- Built this round: r4a docstrings into r5a; r4d bar_context hygiene, docstrings and the EMA50 seed golden into r5b; r4b ATR exponent bound and r4c trading_range test and docstring findings into r5c.\n- Still blocked: the ones that need a Linux measurement or a coordinator file (see remaining).\n\nEvidence level, stated honestly:\n- Nothing in this lane has Linux or native evidence.\n- The Windows host runs cited by r1a, r1b, r2a and r2b are UNQUALIFIED (lesson 82).\n- Every round-3/4 test is UNRUN-PENDING-LINUX; only the static pre-gate ran on them.\n- I ran no test, probe or product code. I made read-only git calls (fetch, show, ls-tree, diff) and ran two scratchpad helpers, p10r5_extract.py and p10r5_overlap.py, which call git read-only with GIT_OPTIONAL_LOCKS=0. The worktree is unchanged.\n\nMain since b11b12252:\n- In this phase's area only docs/GLOSSARY.md changed.\n- canonical_json.py and exchange_models.py, which the lane leaves import, changed too; the lane must be requalified at the final train.\n\nPhase 10 exit (V10) remains far:\n- OP1, OP3-OP5, OP8-OP14 and OP15-18 are blocked on the Phase 5/6 closure, held PRs (PR44 LE2, PR43), Codex/Phase 9/Phase 11 files and router or user acts.\n\nRound 5 builds the highest-value work left, as 4 disjoint slices:\n- r5a: the oracle reads states and facts at the product's coordinates, so S3/S5/S7 with a timeframe and windowed facts become comparable; plus the r4a docstrings.\n- r5b: B4-R04 open-interest conventions as zero-weight DATA, plus the r4d MINORs.\n- r5c: the swing_pivots ATR bound and the trading_range test-claim corrections.\n- r5d: the M2-36/M2-37 detector contract and the non-Lab B8-R05 context features as the new leaf pattern_context.\n- Every slice commits only after one fail-fast check sequence, because r4b's fbb9984eb was committed with ruff RED.\n\nThe user's relayed message ('do not repeat this mistake, you or the agents; all brains: where are Gemini, Codex and Facebook's'):\n- Repeats are guarded in every slice by the fail-fast commit rule above.\n- The question about which brains take part (Gemini, Codex, Meta) is outside this lane: the brain roster is Phase 9 (src/trader/agent/brain/**) and OP10 is blocked here.\n- For the coordinator: AGENTS.md names Claude and Codex as the working assistants (Kimi unavailable since 2026-11-09; Gemini only with repository access) and names no Meta assistant.",
+  "remaining": [
+   {
+    "task": "Oracle tf-aware coordinates. States are keyed (scope, kind, tf) and facts (scope, name, tf, window_s), as in plan_eval.py:819-872 and 1391-1406. A timeframe state is read for one bar plus the 10 s grace. bridge.py:160-176 stops publishing everything as NONE/0. The bar-series age is restated in _eval_bars if the plan text states it. Paired product==oracle cases for S3, S5 and S7 with a timeframe and for V7 windows. Plus the r4a review docstring MINORs in plan_eval.py:85-96 and 331-333 (D1 note, LR-10 4(b) wiring precondition). Slice r5a.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "B4-R04 open-interest conventions as zero-weight DATA beside scan_features.OpenInterestScan (scan_features.py:1152-1208): base units and COIN-M conversion, AGG/PERP_ONLY, receive-time as-of join and bucket-end rule, dOI_W mid-rank against the trailing 90 days (RISING/FALLING/FLAT), EMA-slope OI trend, 14-day delivery and listing exclusions, LIQ q99 tag, NO_TRADE on a gap or stale poll. Plus the r4d MINORs: void the reading on a bar between s-1 and s, the MajorReading clean_bars docstring, the major-at-s reading docstring, and an EMA50 SMA-seed golden. Slice r5b.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "r4b and r4c follow-ups. Bound the SwingPivot ATR exponent in _pivot_fault (swing_pivots.py:390-396), with atr-exponent-tiny/huge refusal ids and a healthy edge whose swing_measures complete without decimal.Inexact. trading_range: the run-start dependence and persistence note, an equal-extreme-close hand golden or removal of the non-biting mutant claim (test_trading_range.py:228-243), and one biting mutant named per control or a narrowed lesson-81 claim (test_trading_range.py:15). Slice r5c.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "M2-36/M2-37 shared detector output contract (PatternRecord; M4-064 numeric Candle input; M2-55 completed-break flag) and the B8-R05 context features without Lab parts (YearPos, Height%/Height_ATR, VolTrend, VolShape, BO_Vol, ExtremeVol, taker share, BULL proxy, NearOpp, Apex%) as the new L0 leaf pattern_context, registered in plans_static. Slice r5d.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "NIS-NA01 count-only registry of gap-dependent patterns (BATCH-3.md:128, 279; every listed pattern REJECT)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Low value. It counts hits of gap-pattern detectors, none of which exists (all LAB), so it waits for a later round"
+   },
+   {
+    "task": "M7-32 method-id pins (BATCH-4.md:267-280: HIST = MACD - signal, Fibonacci 1.618/0.382, RSI values, CCI unbounded, %R not independent)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Low value. Of these indicators only RSI exists in L0, and test_bar_context.py already compares RSI values. The pins belong with each indicator when it is added"
+   },
+   {
+    "task": "Remaining non-defect round-3 MINORs: BarState.INSUFFICIENT vs FeatureState.INSUFFICIENT_DATA spelling (append-only pinned enums, no rename); bar_primitives sizes None when BREF == 0 while DOJI/UMBRELLA stay defined; the W5-P01 pace reading against BATCH-5 6.1",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "Low value. Each changes a pinned or reviewed reading and needs its own review; deferred to a later round"
+   },
+   {
+    "task": "Regime golden with a LOCK transition (r1b review MINOR; SP-7 already pins the published primary during a lock)",
+    "state": "BLOCKED",
+    "blocked_by": "A new JSON golden is produced by running the reference generator (oracles/goldens.expected_document), and lesson 82 forbids running test code on this Windows host. It must be generated on the coordinator's Linux leg. Low value"
+   },
+   {
+    "task": "r4a review MINOR: the streams() 6 s silence (test_trigger_properties.py:100-132) may shrink the live part of every TP property and the L8 3 s budget",
+    "state": "BLOCKED",
+    "blocked_by": "Property file 1 must first be measured on Linux leg B (NO GUESSING); only then can the silence rate change. Coordinator Linux run"
+   },
+   {
+    "task": "r4c review MINOR: measured per-name totals (ranges, refusals, excursions, ends, resets) of test_trading_range.py::test_product_equals_the_reference_on_generated_series",
+    "state": "BLOCKED",
+    "blocked_by": "Needs the first Linux run's counts; the generator changes only if a total is 0"
+   },
+   {
+    "task": "r4d review MINOR: per-call cost of the exact-Fraction bar_context (EMA50 denominators ~430 digits) at the 150/300 windows, x86 and arm64",
+    "state": "BLOCKED",
+    "blocked_by": "A Linux/router timing measurement (lesson 63), required before any consumer wires bar_context into a scan or backtest loop"
+   },
+   {
+    "task": "r4c review MINOR: the GLOSSARY rgm_ row cites '(LR-9)'; it should read 'P10 PLAN LR-9'",
+    "state": "BLOCKED",
+    "blocked_by": "docs/GLOSSARY.md is now changed on open branches of other owners (claude/p5-primary-receiver, codex/p5-checked-market-copy, claude/stack-s1), so it is a shared file for lane agents"
+   },
+   {
+    "task": "r4b review process MINOR: mistakes-ledger entry for the commit made after a RED ruff step (fbb9984eb) and an automated checked commit runner (META RULE)",
+    "state": "BLOCKED",
+    "blocked_by": "docs/spec/mistakes-ledger.md and _wf/ are forbidden to lane agents (coordinator). Round-5 slices apply the fail-fast sequence by instruction meanwhile"
+   },
+   {
+    "task": "L12 mutation tables for OP6-R, OP7-R and OP7-C (including P14 EQUIVALENT and both r4a M6 forms with their node ids) and the TA-Lib OPEN row for NIS-C00/NIS-C01 in phase evidence",
+    "state": "BLOCKED",
+    "blocked_by": ".cache and docs/HANDOFF.md are forbidden to lane agents; the coordinator records them from the slice reports and the Linux runs"
+   },
+   {
+    "task": "B4-R04 verdicts and the Binance openInterestHist stamp (start or end of bucket) verification",
+    "state": "BLOCKED",
+    "blocked_by": "The card requires 6-12 months of our own 5m OI/forceOrder tape (Q7, D19 recording on the router) before any OI rule gets a verdict. Verifying the stamp needs live polls (network/router). r5b builds only the DATA conventions, with the stamp as a mandatory caller declaration"
+   },
+   {
+    "task": "WYK-G03 / VSA-D01 volume-data validity gate (BATCH-7.md:1237-1248)",
+    "state": "BLOCKED",
+    "blocked_by": "Check 3 needs the relative-volume baseline. CANON.md:430 E12 R1 (DEFAULT TAKEN, needs sign-off) differs from BATCH-7.md:557-558 and BATCH-3.md:648. The lead must record the adopted baseline in .cache/p10-design/PLAN.md (coordinator)"
+   },
+   {
+    "task": "Relative volume RV/VREF (VSA-P0, HS1-P01 classes, NIS-C00 VREF), W5-P02 vol_norm and the W5-P01 ER field",
+    "state": "BLOCKED",
+    "blocked_by": "The same relative-volume baseline decision (CANON.md:430 vs BATCH-3.md:648 vs BATCH-5.md:639); a coordinator .cache write"
+   },
+   {
+    "task": "NIS-C08 level memory with cluster strength CS and convergence CONV",
+    "state": "BLOCKED",
+    "blocked_by": "Status conflict: BATCH-3.md:219 says ADOPT (MI-F16), CANON.md:66 SS-09 says LAB. The lead must record the reading in PLAN.md (coordinator)"
+   },
+   {
+    "task": "B4-R46 breadth excluding TradFi perpetuals",
+    "state": "BLOCKED",
+    "blocked_by": "scan_features.market_breadth counts the rows its caller gives; the exclusion belongs to the OP9 caller, which is blocked"
+   },
+   {
+    "task": "OP7 NIS-C02/NIS-C07/B8-R06 plan-validator vetoes (rr_min 1.5, sd_max 2 ATR, k_loc 0.5 ATR, structural stop vs risk budget)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs plans that carry stop, targets and ATR. OP10 decides the DecisionV1 plan-block form (PLAN LR-9) and OP12 the RuleBook"
+   },
+   {
+    "task": "OP7 NIS-C09 last-seconds flag and the OP6-C hot V1/V2 forms (LR-7 item 5, LR-10 8(d))",
+    "state": "BLOCKED",
+    "blocked_by": "OP4 AggTradeEvent and the hot tier are not built. OP4 waits on PR #43 (stream_seam/transport) and Codex marketdata branches"
+   },
+   {
+    "task": "OP6-C/OP7-C ParamSpec bindings (kappa, max ages, btc_state_max_age_ms hi 70,000, k_f, BtcState/Surge/regime thresholds, knowledge-feature defaults) and OP6 intent_of_plan",
+    "state": "BLOCKED",
+    "blocked_by": "LE2 ParamSpec and rv_ (PR44 claude/le1-le2) are held until Phase 5/6 close. intent_of_plan also needs the OP10 plan protection form (PLAN LR-9)"
+   },
+   {
+    "task": "G-T10 (Phase 3 weekend.json.gz through the real Replay)",
+    "state": "BLOCKED",
+    "blocked_by": "Needs OP11's TriggerEngine wiring (test_plan_eval_goldens.py:18)"
+   },
+   {
+    "task": "OP6/OP7 arm64 goldens in ARM64_SPOT_TESTS and property files 1/2 measured on Linux leg B (LR-7 item 9, LR-9)",
+    "state": "BLOCKED",
+    "blocked_by": "scripts/linux_gate.py is forbidden shared infrastructure; Docker and router runs are outside the lane"
+   },
+   {
+    "task": "Linux evidence for every lane slice r1a..r4d and r5a..r5d (focused legs A/B of each pre-gate affected set; the mutation tables listed in the commit messages)",
+    "state": "BLOCKED",
+    "blocked_by": "The coordinator's x86 Linux Docker legs with receipts from frozen worktrees (lessons 73, 74, 82); then the router legs when Root releases capacity"
+   },
+   {
+    "task": "TA-Lib reference/comparison arm for NIS-C00/NIS-C01 (AMENDMENT EXTERNAL-COMPONENTS, PLAN.md:2993-2995)",
+    "state": "BLOCKED",
+    "blocked_by": "New dependency: pyproject/deps/locks and network downloads are forbidden; the license and the Python 3.14/ARM64 wheel qualification are open"
+   },
+   {
+    "task": "Hummingbot TWAP/maker-taker reference for Phases 10-11 (AMENDMENT HUMMINGBOT-20261108)",
+    "state": "BLOCKED",
+    "blocked_by": "The OP13 execution path is not built, and pinning the upstream needs network"
+   },
+   {
+    "task": "COMPONENT-PHASE-EXIT checklist for Phase 10 (17-project allocation)",
+    "state": "BLOCKED",
+    "blocked_by": "Its evidence lives in .cache and the HANDOFF row (coordinator only); the TA-Lib and Hummingbot items are open"
+   },
+   {
+    "task": "HB-01 re-send to the Phase 9 owner (C6 refs, S5 admitted with ref UP/DOWN and tf) and the cross-lane note on brain_outputs.py",
+    "state": "BLOCKED",
+    "blocked_by": "docs/HANDOFF.md is forbidden to lane agents (coordinator)"
+   },
+   {
+    "task": "OP1 universe/authority corrections and key namespaces; OP2b keys",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py and the registry are Codex hot files changed on open codex/p5-* branches"
+   },
+   {
+    "task": "OP2 integration onto current main and merge (PR45 claude/p10-op2 33799a53b), and requalifying the lane leaves against main's changed canonical_json.py/exchange_models.py",
+    "state": "BLOCKED",
+    "blocked_by": "Main changed risk_evaluate/risk_intent/risk_inputs/risk_verify since b11b12252, and risk_inputs/risk_replay/risk_verify are on open codex/p5-* branches. Merges to main go through the FINAL TRAIN (Root)"
+   },
+   {
+    "task": "OP3 Phase 5 amendments (IntentIntake origin PLAN, PLAN_EXPIRED, exit reasons)",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E19 and the Phase 5 closure (Root)"
+   },
+   {
+    "task": "OP4 data extension, stream side (ALL_TICKERS, AGG_TRADE, PARTIAL_DEPTH, DepthFact.exact, the LR-5 continuity rule and the LR-10 4(c) tests)",
+    "state": "BLOCKED",
+    "blocked_by": "PR #43 stream_seam/transport reconciliation; marketdata files on open codex/p5-* branches; scope.py rows are Codex hot"
+   },
+   {
+    "task": "OP5 REST polls and the tape",
+    "state": "BLOCKED",
+    "blocked_by": "OP4, P4 R3, P5 E11; market_client/market_endpoints on open Codex branches"
+   },
+   {
+    "task": "OP8 scout service (keyless process, scout.sock, barstore)",
+    "state": "BLOCKED",
+    "blocked_by": "OP4; the L9 supervisor (PR #25) and SCOPE-NET rows (Codex hot); container leg and router outside the lane"
+   },
+   {
+    "task": "OP9 core intel (hot lane, RegimeKeeper S3 = primary, BtcWatch S1/S2 contract LR-4 / LR-10 3(c), C6 publication LR-10 9(c), OppEngine, BrainCandidates per_day binding)",
+    "state": "BLOCKED",
+    "blocked_by": "OP8, P4 R11, B16 (needs P5 E17); Phase 5 closure"
+   },
+   {
+    "task": "OP10 brain hookup (DecisionV1 plan block, ArmingV1, arming cycle), including which brains (the user's question about Gemini, Codex, Meta) take part",
+    "state": "BLOCKED",
+    "blocked_by": "B17 (needs P5-V), OP9, LE3. src/trader/agent/brain/** and the brain roster are owned by the Phase 9 lane; the coordinator answers the user's roster question"
+   },
+   {
+    "task": "OP11 ArmingBook/PlanBook/TriggerEngine, plan_records/plan_ports, NO_PRODUCER admission, engine == run_plans composition test, LR-4 six-token wiring test, LR-5 demotion-gap test",
+    "state": "BLOCKED",
+    "blocked_by": "OP3, OP9, OP10, P5 E11-E13, LE5; plus the OP4 continuity tests (LR-10 4(b))"
+   },
+   {
+    "task": "OP12 RuleBook and code lineages v1 (crp3 margin, crp2 proxy conditions)",
+    "state": "BLOCKED",
+    "blocked_by": "OP11, LE5, LE6"
+   },
+   {
+    "task": "OP13 FastLane, prepared entries, perf, router probe (and the P10-M0 router benchmark)",
+    "state": "BLOCKED",
+    "blocked_by": "OP12, the router M0 measurements (a user act), E14, E17; the perf/arm64 legs"
+   },
+   {
+    "task": "OP14 missed opportunities, path labeller, views; V10 Phase 10 exit",
+    "state": "BLOCKED",
+    "blocked_by": "OP11-OP13, LE4; the V10 router commands and the user's approval; Phase 5/6 closure"
+   },
+   {
+    "task": "OP15-OP18 position management, ExitEngine, brain reviews, Phase 11 campaigns; OP-H1..H5 hardening and OP-V",
+    "state": "BLOCKED",
+    "blocked_by": "manage_vocab.py/manage_eval.py and src/trader/plans/review.py are changed on open codex/p11-position-management and claude/p11-lane (Phase 11 owner). OP16-OP18 need OP11, E12 and E19; hardening and V follow OP18"
+   }
+  ],
+  "slices": [
+   {
+    "title": "P10 OP6-R oracle: states and facts at the product's coordinates (tf, window, timeframe-state age) with paired product==oracle cases; r4a docstring MINORs",
+    "goal": "Measured on lane head 861c5a36b:\n- The product keys a state by (scope, kind, frame): plan_eval.py:820 and 871-872.\n- It reads that state at TriggerParams.state_age_ms (401-407): S1/S2 70 s; a state of a timeframe one bar plus bar_grace_ms (10 000 ms, line 366); NONE 7 200 000 ms.\n- It keys a fact by (scope, fact, frame, window_s): 819, 866, 1405.\n- The oracle keys both by (scope, name) only (fraction_eval.py:729-734, 767-771) and reads every state at 'STATE' 7 200 000 (645, 812-828).\n- support/bridge.py:160-176 publishes every oracle fact as FactUpdate(BarFrame.NONE, 0) and every state as StateUpdate(BarFrame.NONE).\n- So S5 (tf required), S3/S7 with a tf and windowed facts cannot be compared product==oracle. This is the r2a re-review and r3a review MINOR, carried as an r4-plan remaining item.\n- The oracle's _eval_bars (848-864) also has no bar-series age. The product makes a series whose newest closed bar is older than one bar plus bar_grace_ms UNKNOWN (plan_eval.py:1341-1345).\n\nOracle (tests/unit/trigger/oracles/fraction_eval.py), restated from the plan text, with no product import:\n(1) Event: state and fact rows use tf (empty = NONE), and facts gain window_s (default 0).\n(2) Storage: Evaluator stores states by (scope, name, tf) and facts (with exact_facts and fact_units) by (scope, name, tf, window_s). A predicate reads only its own (p.tf, p.window_s); another tf or window is never read (UNKNOWN).\n(3) Age:\n- A state of a timeframe is read for one bar of it plus a 10 s grace: PLAN.md:1112 (6.6, STATE evaluated at bar close) with LR-4 PLAN.md:2663 ('one 1m bar plus bar_grace_ms 10 s').\n- S1/S2 keep 70 s; a state without a timeframe keeps 2 h; the numeric state kinds S10/S11 follow the same rule.\n- If you find the plan text does not support this generalisation, STOP and report rather than copying the product.\n(4) Bar-series age in _eval_bars: restate it only if PLAN.md or .cache/p10-design/oracles/README.md states it. Otherwise do not copy the product: report the divergence with line numbers as a finding.\nDefault rows (empty tf, window 0) must keep every existing oracle decision. goldens.json stays byte-for-byte: never edit or regenerate it.\n\nSupport:\n- bridge.py _held passes tf (BarFrame(tf) or NONE) and window_s into FactUpdate/StateUpdate.\n- events.py: Stream.state(..., tf=) and Stream.fact(..., tf=, window_s=), keyword-only with defaults.\n- streams.py and the property generators stay unchanged: the r4a review asks for a Linux leg-B measurement of property file 1 first.\n\nTests, in the new file tests/unit/trigger/test_state_frames.py, product and oracle side by side through the bridge, all UNRUN-PENDING-LINUX:\n- S5 DONCHIAN_BREAK 1h UP/DOWN/INSIDE read at its tf; the same token at 4h or NONE is not read.\n- S3 REGIME_IS with tf 1h and without tf, side by side.\n- S7 COMPRESSION with a tf.\n- Age edges: a 1h state exactly 3 610 000 ms old is read, 1 ms older is UNKNOWN; a NONE state at 7 200 000 ms vs +1.\n- An INVALIDATION S5 past its age SUSPENDs.\n- V7 OI_CHANGE published at window 300 and at window 3600 with different values; each plan reads its own window. V1 with a tf.\n- The bar-age pair, if (4) is restated.\nEvery control names a mutant that turns it RED (lesson 81), each traced by hand: tf dropped from the state key; window dropped from the fact key; frame state aged 2 h; frame state aged without the grace; '>' for '>=' at the age edge; bridge publishing NONE/0. List the exact node ids in the commit message (not run).\n\nplan_eval.py, docstrings only (r4a review MINORs, results p10.json review:p10:r4:p10-op6r-cadence-r4a):\n- _BPS_AND_FRACTION (331-333) and 'Lead readings, part 2' (85-96) say: 'among the kinds read from a fact, V7 alone (D1 FUNDING takes both but is read from the mark row)'.\n- Add one sentence naming the LR-10 item 4(b) precondition (PLAN.md:2984): plan_eval is not wired into the TriggerEngine until the OP4 continuity tests and OP11's demotion-gap test are green.\n- No code change in plan_eval.py.\n\nProcess:\n- No test or probe on Windows (lesson 82).\n- ruff check, ruff format --check, mypy --strict on the changed files, then commit, then C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 861c5a36bf184494b58680f7cb8ba347182fdc59.\n- Run them in ONE fail-fast sequence (bash set -euo pipefail, or a Python runner with check=True): never commit or push after a nonzero step. The r4b review found fbb9984eb committed with ruff RED.\n- Use explicit git add paths.\n- Report the pre-gate's printed affected set as the Linux focused legs.",
+    "plan_reference": "Sources:\n- .cache/p10-design/PLAN.md: 6.6 semantics 1112 and 1127-1160; LR-2 and LR-4 2655-2676; LR-10 items 4(b) and 9 (2886-2984, map row OP6-R 2978).\n- r4 plan remaining item 'Oracle tf-aware state store' in .cache/claude-85437152/lanes-20261112/results/p10.json key plan:p10:r4.\n- r4a review MINORs 2 and 3 in the same file, key review:p10:r4:p10-op6r-cadence-r4a.",
+    "branch_name": "claude/p10-oracle-frames-r5a",
+    "owned_files": [
+     "tests/unit/trigger/oracles/fraction_eval.py",
+     "tests/unit/trigger/support/bridge.py",
+     "tests/unit/trigger/support/events.py",
+     "src/trader_domain/plan_eval.py"
+    ],
+    "new_files": [
+     "tests/unit/trigger/test_state_frames.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/trigger",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/plan_eval.py:319-410 (_STATE_AGE_KINDS, _BTC_STATE_KINDS, _BPS_AND_FRACTION, TriggerParams.state_age_ms, bar_grace_ms)",
+     "src/trader_domain/plan_eval.py:600-700 (FactUpdate, StateUpdate, BarFrame fields and validation)",
+     "src/trader_domain/plan_eval.py:815-935 (Tape keys _FactKey/_StateKey, _held, closed_bars)",
+     "src/trader_domain/plan_eval.py:1335-1415 (bar series age, state(), fact())",
+     "src/trader_domain/plan_vocab.py:640-690 (KindRule frame column: S3/S7 optional, S5 required)",
+     "tests/unit/trigger/oracles/fraction_eval.py:110-200, 365-400, 630-860 (KINDS, FRAME_KINDS, Event, DEFAULT_MAX_AGE_MS, _ingest, _fact, state read, _eval_bars)",
+     "tests/unit/trigger/support/bridge.py (whole file, 327 lines)",
+     "tests/unit/trigger/support/events.py:100-138",
+     "tests/unit/trigger/test_plan_eval_goldens.py (the byte-for-byte goldens.json test) and tests/unit/trigger/data/README.md",
+     ".cache/p10-design/PLAN.md:1081-1160, 2655-2676, 2886-2984",
+     ".cache/p10-design/oracles/README.md",
+     "AGENTS.md lessons 46, 74, 81, 82 and 'Check orchestration must fail fast'"
+    ]
+   },
+   {
+    "title": "P10 OP7-C knowledge part 7: B4-R04 open-interest conventions as zero-weight DATA, plus the r4d bar_context MINORs",
+    "goal": "Product: src/trader_domain/scan_features.py, beside the unchanged OpenInterestScan/OpenInterestChange (1152-1208). B4-R04 is in .cache/knowledge/BATCH-4.md:973-980.\nRules for all of it: zero-weight DATA; exact Decimal/Fraction; no float (PLN-3), no clock, no I/O, no ParamSpec; frozen Final defaults under a version string such as 'oi-conventions/1'. New enums are appended to scan_vocab.py and pinned in test_scan_vocab.py. Read plans_static ENUM_PINS (198), PLN-3 (_DIMENSIONAL_FIELDS 107, DIMENSIONLESS_FEATURES 69, FLOAT_FILES 65) and FORBIDDEN_IMPORTS (139) before adding any field or import.\n\n(1) Base units:\n- USD-M sumOpenInterest is base units as published.\n- COIN-M: base = contracts x contract_size (USD) / mark. Mirror contract_family's segment rule (contract_family.py:449-540): contract_size is required on COIN-M and refused elsewhere.\n- Any other venue is refused, because the card names USD-M and COIN-M only.\n- Notional (OI_base x mark) comes from a separate function documented as 'liquidity gates and cross-symbol ranking only; flow rules use base units'.\n(2) AGG | PERP_ONLY per underlying, a new enum fixed by the caller:\n- AGG sums the perpetual and the quarterlies in base units; PERP_ONLY reads the perpetual alone.\n- A row of another underlying is refused.\n- A missing component under AGG is NO_TRADE, never imputed.\n(3) As-of join:\n- A sample joins a bar only if its receive time <= the bar close.\n- An openInterestHist bucket is usable only after it ends. The caller must declare the bucket stamp (START or END, a new enum, no default): verifying Binance's stamp against live polls stays OPEN, because it needs network or the router.\n(4) Change and rank:\n- dOI_W = OI_t / OI_(t-W) - 1 on the 5m tape, exact.\n- q = the rank of dOI_W among the same-length changes ending in the trailing 90 days before t. Ties take the mid-rank: an engineering default, stated and pinned.\n- q >= 0.7 RISING, q <= 0.3 FALLING, else FLAT. The card's search ranges go in the docstrings.\n- A missing or stale sample at t or t-W is NO_TRADE.\n- Fewer complete changes than a stated engineering minimum is INSUFFICIENT. Say why, with no document id, as ATR_WINDOW_BARS does.\n(5) OI trend: the sign of an EMA slope of OI_base over a stated span, never a single snapshot (card pp.214-215). The EMA is seeded like _ema_levels (scan_features.py:2377). A gap inside the span is NO_TRADE.\n(6) Exclusion tags:\n- DELIVERY_DRAIN: a delivery contract in its final 14 days (delivery time is caller DATA).\n- NEW_LISTING: the first 14 days after onboard_ms.\n- LIQ: the bar's forceOrder notional exceeds q99 of its trailing distribution, with the window stated.\n- Exact 14-day edges are pinned.\n(7) Output: one frozen record with state (OK, NO_TRADE or INSUFFICIENT), dOI, q, trend, EMA sign, tags, version and a label. Justify the label from the existing ValueLabel.\nExcluded, with reasons in the docstring: verdicts (6-12 months of our own tape first), the price/OI quadrants (B4-R23/T068), ParamSpec bindings (LE2).\n\nTests: new tests/unit/scanner/test_open_interest_conventions.py, all UNRUN-PENDING-LINUX.\n- Hand goldens at every edge: COIN-M conversion exact; q exactly 0.7 and 0.3; mid-rank ties; receive_ms == bar close joins and +1 ms does not; START vs END buckets; exactly 14 days; a gap at t, at t-W and inside the EMA span.\n- A leakage canary: samples received after the bar close change nothing.\n- product == reference against a new independent reference tests/unit/scanner/oracles/oi_reference.py, with no product import, on generated tapes.\n\nr4d review MINORs (results p10.json key review:p10:r4:p10-bar-context-r4d):\n(a) The stray-bar asymmetry in bar_context (scan_features.py:2540-2620): adopt option (a). Any bar opening strictly between s-1 and s voids the reading (BarState.UNKNOWN), matching bar_primitives at s and the 'UNKNOWN on a mixed series' contract.\n- Change product and scan_reference.py independently.\n- The stray row of the canary (test_bar_context.py:856-890) becomes a hygiene case in test_a_gap_or_a_bad_bar_in_the_run_is_unknown (713).\n- Mutation: 'a bar between s-1 and s ignored'.\n(b) MajorReading docstring (2339-2357): clean_bars counts the clean HTF bars ending at h of the symbol of the clean bar s-1, and is 0 when s-1 is not clean or h is of another symbol. No code change.\n(c) bar_context and MajorReading docstrings: reading the major trend at s is ours; a consumer wanting the decision-time trend calls again with the t+1 open.\n(d) A major golden whose first 50 HTF closes are not constant pins ema50 and ema50_before against hand values. The review's example: replay series _htf(_path('100', ['1'] * 319))[-300:], SMA seed 144.5, then (49/51)^k decay. Recompute every hand value from the source before writing it. Mutation: 'EMA50 seeded with its first close'.\n\nMutation table: exact node ids, not run.\n\nProcess:\n- No test or probe on Windows (lesson 82).\n- Run ruff check, ruff format --check, mypy --strict, the commit and the pre-gate (--base 861c5a36bf184494b58680f7cb8ba347182fdc59) in ONE fail-fast sequence, never committing after a nonzero step (r4b review, fbb9984eb).\n- Use explicit git add paths.\n- test_plan_eval_inputs.py imports scan_vocab, so it is part of the Linux focused set.",
+    "plan_reference": "Sources:\n- B4-R04: .cache/knowledge/BATCH-4.md:973-980.\n- REQ-10-25 list: .cache/p10-design/PLAN.md:1252-1258; OP7 Must NOT: PLAN.md:1328.\n- r4 plan remaining item 'B4-R04 open-interest conventions'.\n- r4d review MINORs 1-4 in .cache/claude-85437152/lanes-20261112/results/p10.json key review:p10:r4:p10-bar-context-r4d.",
+    "branch_name": "claude/p10-oi-conventions-r5b",
+    "owned_files": [
+     "src/trader_domain/scan_features.py",
+     "src/trader_domain/scan_vocab.py",
+     "tests/unit/scanner/test_scan_vocab.py",
+     "tests/unit/scanner/test_bar_context.py",
+     "tests/unit/scanner/oracles/scan_reference.py"
+    ],
+    "new_files": [
+     "tests/unit/scanner/test_open_interest_conventions.py",
+     "tests/unit/scanner/oracles/oi_reference.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/scanner",
+     "tests/unit/trigger/test_plan_eval_inputs.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     ".cache/knowledge/BATCH-4.md:965-985 (B4-R03, B4-R04)",
+     "src/trader_domain/scan_features.py:1100-1215 (ForcedFlow amounts, OpenInterestChange, OpenInterestScan, _keep_per_minute, _reference_value)",
+     "src/trader_domain/scan_features.py helpers _source_exact, _whole, _amount_decimal, _series_head (1648), _clean_run, _ema_levels (2377)",
+     "src/trader_domain/scan_features.py:2224-2660 (bar_context constants, ContextValues, MajorReading, BarContext, _major_reading, bar_context)",
+     "src/trader_domain/scan_vocab.py (append-only enums, ValueLabel, BarState)",
+     "tests/unit/scanner/test_scan_vocab.py (enum pins)",
+     "tests/architecture/rules/plans_static.py:60-200 (FLOAT_FILES, DIMENSIONLESS_FEATURES, _DIMENSIONAL_FIELDS, FORBIDDEN_IMPORTS, ENUM_PINS)",
+     "src/trader_domain/contract_family.py:110-130 and 440-540 (ContractVenue, CONTRACT_INVERSE, segment sizes, contract_size, onboard_ms)",
+     "src/trader_domain/candles.py (Candle, Timeframe, decimal bounds)",
+     "tests/unit/scanner/test_bar_context.py:560-740 and 850-991; tests/unit/scanner/oracles/scan_reference.py",
+     "tests/unit/scanner/test_scan_features.py:580-670 (existing OpenInterestScan tests, unchanged)",
+     ".cache/claude-85437152/lanes-20261112/results/p10.json key review:p10:r4:p10-bar-context-r4d",
+     "AGENTS.md lessons 46, 63, 74, 81, 82"
+    ]
+   },
+   {
+    "title": "P10 OP7-C follow-ups: SwingPivot ATR exponent bound and trading_range test-claim corrections (r4b and r4c review MINORs)",
+    "goal": "swing_pivots.py (r4b review MINOR 1, results p10.json key review:p10:r4:p10-swing-measures-r4b):\n- _pivot_fault (370-407) bounds the ATR's digits (<= 34) but not its exponent.\n- A hand-built pivot with atr=Decimal('3E-300') is accepted. As the origin of a swing it makes _nine_places raise decimal.Inexact under _EXACT (prec 200). The reviewer reproduced this with stdlib arithmetic only.\n- The SwingPivot docstring (316-329) and the module text (55-59) claim this cannot happen.\n- Fix: bound the ATR exponent to what a Candle-derived Wilder ATR can reach, from candles.DECIMAL_MAX_DIGITS/DECIMAL_MAX_EXPONENT and the _ATR/_ATR_RESULT contexts (177-178).\n- Derive the bound in the docstring. Prove that every engine-published ATR passes it, and that no Len/Spd computation of swing_measures over accepted prices and ATRs can exceed _EXACT's 200 digits.\n- If no bound satisfies both, STOP and narrow the docstring claims instead, saying why.\n- Tests in test_a_swing_pivot_no_engine_could_publish_is_refused (test_swing_pivots.py:666): new ids atr-exponent-tiny and atr-exponent-huge.\n- Add a healthy pivot exactly at each bound, and a test in test_swing_measures.py that a swing whose origin ATR sits at the bound completes with an exact Len.\n- Mutation: 'ATR exponent bound removed' turns the tiny id RED.\n\ntrading_range.py, docstring only (r4c review MINOR 5, key review:p10:r4:p10-trading-range-r4c):\n- The ATR_WINDOW_BARS docstring (119-121) and the module text claim replay invariance; that holds for A only.\n- Add: the zig-zag origin is the first bar with A in the run, so the pivots, the ranges and range_id depend on the run start.\n- W5P1-09 non-redraw therefore requires the consumer to store each emitted TradingRange and never re-derive it from a replay with another start.\n\ntest_trading_range.py (r4c MINORs 2 and 3):\n(a) test_a_is_formed_after_fourteen_bars_and_the_zigzag_confirms_the_hand_pivots (228-243) names the mutant 'an equal close that does not hold'. ESTABLISH has no equal close, so that mutant leaves it GREEN.\n- Add a hand golden with an equal extreme close before a confirm (for example ...,105,106,106,105,104,103).\n- Read the zig-zag tie rule in trading_range.py first and pin the pivot_open_ms the product's rule actually gives.\n- Then keep the mutant only if your hand trace shows it turns the new golden RED.\n(b) The module claim (line 15), 'Each control names a mutant of the product that turns it RED (lesson 81)', is false for test_a_gap_drops_the_range_and_starts_a_new_run_with_its_bar (547), test_a_repeated_bar_reinitialises_from_itself (562), test_assess_range_reports_the_exact_measures (645), test_a_pivot_record_refuses_what_the_zigzag_cannot_confirm (322) and test_assess_range_refuses_malformed_candidates (660).\n- Name one biting mutant per test, each verified by a hand trace against the source (lesson 46). For a test where no single mutant bites, narrow the module claim to the tests that do name one.\n- Do not weaken any assertion.\n\nThe pivot rules, FORMULA_TAG 'swing_pivots.1', MEASURE_TAG and every trading_range rule and constant stay unchanged.\n\nProcess:\n- Every test you add or touch is UNRUN-PENDING-LINUX. No test or probe on Windows (lesson 82); stdlib-only reasoning about decimal contexts is fine in the docstring, but run no code.\n- Run ruff check, ruff format --check, mypy --strict, the commit and the pre-gate (--base 861c5a36bf184494b58680f7cb8ba347182fdc59) in ONE fail-fast sequence, never committing after a nonzero step (r4b review: fbb9984eb was committed with ruff E501 RED).\n- Use explicit git add paths.\n- Mutation table with exact node ids, not run.",
+    "plan_reference": "Sources:\n- r4b review MINOR 1 and r4c review MINORs 2, 3 and 5 in .cache/claude-85437152/lanes-20261112/results/p10.json, keys review:p10:r4:p10-swing-measures-r4b and review:p10:r4:p10-trading-range-r4c.\n- Cards: WYK-F01 in .cache/knowledge/BATCH-7.md:666-686; W5-P03 and W5P1-09 in .cache/knowledge/BATCH-5.md:655-671.",
+    "branch_name": "claude/p10-swing-range-minors-r5c",
+    "owned_files": [
+     "src/trader_domain/swing_pivots.py",
+     "tests/unit/scanner/test_swing_pivots.py",
+     "tests/unit/scanner/test_swing_measures.py",
+     "src/trader_domain/trading_range.py",
+     "tests/unit/scanner/test_trading_range.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/scanner/test_swing_pivots.py",
+     "tests/unit/scanner/test_swing_measures.py",
+     "tests/unit/scanner/test_trading_range.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/swing_pivots.py:1-190 (module text, contexts _ATR/_ATR_RESULT/_EXACT, MEASURE_PLACES)",
+     "src/trader_domain/swing_pivots.py:316-410 (SwingPivot, _bounded_price, _bar_time, _pivot_fault)",
+     "src/trader_domain/swing_pivots.py:590-660 and 880-1066 (_WilderAtr, _prominence, swing measures, _nine_places)",
+     "src/trader_domain/candles.py (DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT, _decimal_fault)",
+     "tests/unit/scanner/test_swing_pivots.py:640-720 and tests/unit/scanner/test_swing_measures.py",
+     "src/trader_domain/trading_range.py:1-160 and 498-890 (module text, ATR_WINDOW_BARS, _Turn, RangeEngine zig-zag tie rule)",
+     "tests/unit/scanner/test_trading_range.py:1-60, 170-345, 540-670",
+     ".cache/claude-85437152/lanes-20261112/results/p10.json keys review:p10:r4:p10-swing-measures-r4b and review:p10:r4:p10-trading-range-r4c",
+     "AGENTS.md lessons 46, 81, 82 and 'Check orchestration must fail fast'"
+    ]
+   },
+   {
+    "title": "P10 OP7-C knowledge part 8: M2-36/M2-37 pattern-detector contract and B8-R05 non-Lab context features as the L0 leaf pattern_context",
+    "goal": "New pure L0 leaf src/trader_domain/pattern_context.py. Zero-weight DATA, exact Decimal/Fraction, no float, no clock, no I/O, no ParamSpec. Frozen Final defaults under FORMULA_TAG 'pattern_context.1'. New enums live in this leaf, not in scan_vocab, which slice r5b owns. No new id prefix and no GLOSSARY row (GLOSSARY is a shared file this round).\n\n(A) M2-36/M2-37 shared detector output contract (.cache/knowledge/BATCH-4.md:1045-1049; rows M2-36/M2-37/M2-38/M2-55 at 405-440; M4-064 at 618; CANON.md:61 SS-04):\n- A frozen PatternRecord validated where it is built, refusing what no detector could publish, like SwingPivot (swing_pivots.py:316-407).\n- Fields:\n  - pattern_type: a closed uppercase grammar. The type registry arrives with the first detector, which is Lab.\n  - symbol and timeframe.\n  - degree: swing_pivots.SwingDegree.\n  - PatternState: FORMING, COMPLETE, FAILED or STALE.\n  - side: TOP or BOTTOM (M2-38 keeps separate parameters).\n  - pivots: swing_pivots.SwingPivot of ONE run (same spec, symbol, timeframe and kind; restate the run check, no private import), strictly ordered, each confirmed at or before as_of.\n  - breakout_level, invalidation_level, min_target and max_target: Decimal within the Candle bounds; max_target is a 100% retracement of the prior trend.\n  - the breakout bar, and the detector's ATR at the breakout as positive DATA. Bound its digits and exponent from candles.DECIMAL_MAX_* and prove the leaf's exact arithmetic cannot raise decimal.Inexact.\n  - volume flags: a closed enum filled from (B).\n- M2-37 preconditions as pure functions:\n  - The prior-trend gate: the net move into the first pivot >= 3 ATR, or the next-higher-degree trend_state in that direction (swing_pivots.trend_state, LADDER). Pin and state the reading of 'net move into the first pivot', e.g. from the previous opposite pivot of the run.\n  - Size features: height/ATR and width in bars.\n- M2-55: the record exposes 'complete' only for COMPLETE. It is a flag of the record and authorises nothing.\n- M4-064: inputs are numeric Candle OHLC only.\n\n(B) B8-R05 context features at the breakout bar bo (.cache/knowledge/BATCH-8.md:736-743), from data up to bo, with every reference scale from bars before bo:\n- YearPos over the 365 daily bars before bo's day, in thirds with a pinned edge rule; SHORT_HISTORY under 365, never imputed.\n- Height% and Height_ATR.\n- VolTrend: the sign of the exact OLS slope of V on the bar index from pattern start to end.\n- VolShape: U, DOME or NEITHER, with the 1.1 factor and the thirds split pinned.\n- BO_Vol HEAVY: V_bo > mean V[t-30..t-1].\n- ExtremeVol: mean V over the pivot bar +/-2, readable only once +2 has closed.\n- Taker-buy share: None when taker-buy > volume, as r3b did.\n- The replication proxy BULL when BTCUSDT 1d close[t-1] > SMA200[t-1], else BEAR, with WITH_TREND; INSUFFICIENT under 200 clean BTC daily bars.\n- NearOpp: the nearest confirmed opposing pivot within 365 bars, from pivots the swing engine published, in % and ATR; NEAR if < 5% or < 2 ATR. Pin which pivots oppose a side, and say so where the card is silent.\n- Apex%: only when the caller supplies t_apex.\n- Hygiene: UNKNOWN on a gap, a forming bar or a mixed series.\nExcluded, with reasons in the docstring:\n- TALL/NARROW (training-fold medians, Phase 12 Lab).\n- The T016 RegimeState (regime_v1 via the OP9 RegimeKeeper; caller DATA, not recomputed).\n- The peer breakout rate (basket, OP9/Lab), the momentum control and filter promotion (Lab).\n\nRegistration, additions only:\n- 'pattern_context' in tests/architecture/rules/plans_static.py L0_PLAN_FILES (31-51).\n- 'src/trader_domain/pattern_context.py' in the retained set of tests/architecture/test_plans_static.py:485-500.\n- Change no rule or allow-list.\n\nTests: new tests/unit/scanner/test_pattern_context.py, all UNRUN-PENDING-LINUX.\n- Build every pivot through swing_pivots.swing_pivots(), never by hand, so slice r5c's tightened ATR validation cannot break the fixtures.\n- Record refusals: one id per rule.\n- Hand goldens at every edge: 3 ATR prior move; YearPos thirds; 1.1 VolShape; V_bo == mean is not HEAVY; ExtremeVol before and after +2 closes; SMA200 equality; 5% and 2 ATR NearOpp; Apex%.\n- A leakage canary: bars after bo change nothing.\n- product == reference against an independent reference tests/unit/scanner/oracles/pattern_reference.py, with no product import, on generated series.\n- Each control names a biting mutant (lesson 81). Mutation table with exact node ids, not run.\n\nProcess:\n- No test or probe on Windows (lesson 82).\n- Run ruff check, ruff format --check, mypy --strict, the commit and the pre-gate (--base 861c5a36bf184494b58680f7cb8ba347182fdc59) in ONE fail-fast sequence, never committing after a nonzero step (r4b review, fbb9984eb).\n- Use explicit git add paths.",
+    "plan_reference": "Sources:\n- REQ-10-25 ADOPT cards routed to Phase 10: .cache/p10-design/PLAN.md:1252-1258.\n- M2-36/M2-37: .cache/knowledge/BATCH-4.md:1045-1049, with rows 417 and 435.\n- M4-064: .cache/knowledge/BATCH-4.md:618.\n- B8-R05: .cache/knowledge/BATCH-8.md:736-743.\n- CANON.md:61 SS-04.\n- r4 plan remaining items 'B8-R05 context features without the Lab parts' and 'M2-36 shared detector output contract'.",
+    "branch_name": "claude/p10-pattern-context-r5d",
+    "owned_files": [
+     "tests/architecture/rules/plans_static.py",
+     "tests/architecture/test_plans_static.py"
+    ],
+    "new_files": [
+     "src/trader_domain/pattern_context.py",
+     "tests/unit/scanner/test_pattern_context.py",
+     "tests/unit/scanner/oracles/pattern_reference.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/scanner/test_pattern_context.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     ".cache/knowledge/BATCH-4.md:400-440, 610-620, 1040-1060 (M2-36, M2-37, M2-38, M2-55, M4-064, B4-R07 context)",
+     ".cache/knowledge/BATCH-8.md:700-760 (B8-R03..B8-R06)",
+     ".cache/knowledge/CANON.md:55-70",
+     "src/trader_domain/swing_pivots.py:150-410 and 775-880 (constants, enums, SwingSpec, SwingPivot, swing_pivots(), trend_state, LADDER)",
+     "src/trader_domain/candles.py (Candle, Timeframe, CandleKind, DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT)",
+     "src/trader_domain/trading_range.py:100-460 (a reviewed new-leaf model: FORMULA_TAG, Final defaults, exact contexts, record validation)",
+     "tests/unit/scanner/oracles/range_reference.py (an independent reference model)",
+     "tests/architecture/rules/plans_static.py:1-200 (L0_PLAN_FILES, FLOAT_FILES, DIMENSIONLESS_FEATURES, _DIMENSIONAL_FIELDS, FORBIDDEN_IMPORTS, ENUM_PINS)",
+     "tests/architecture/test_plans_static.py:480-502",
+     "AGENTS.md lessons 46, 74, 81, 82 and 'Check orchestration must fail fast'"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

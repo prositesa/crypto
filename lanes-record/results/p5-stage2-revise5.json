@@ -1304,5 +1304,88 @@
     "change": "Name this as a bounded HELD reason (or a Root Q1b item) with a Linux control: conflicting QUERY after a lower-boot restart.\n- Do not feed observed_boot_id-unaware monotonic comparisons into settlement without Root's cross-boot DATA state."
    }
   ]
+ },
+ "challenge6:3": {
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "issue": "The ABI breaks the import layering. PaperMarketCursorDebt (and PaperMarketRefresh) are placed in trader.sys.service.paper_primary_effects, but the Store method PaperRepository._native_submit_cursor_debt is typed to construct and return PaperMarketCursorDebt. That makes trader.store import trader.sys, which creates a store<->sys cycle.",
+    "evidence": "pyproject.toml:381-388 AR-D-01-ACYC forbids import cycles between sibling packages of trader. trader.sys already imports trader.store (PFS:80-91 imports trader.store.repos.paper and paper_risk). A grep of src/trader/store finds zero imports of trader.sys; its only cross-package import is trader.adapters under TYPE_CHECKING (paper.py:172). The ABI says '_native_submit_cursor_debt(self, writer, scope: VenueScope) -> PaperMarketCursorDebt | None' under trader.store.repos.paper, while PaperMarketCursorDebt is listed under trader.sys.service.paper_primary_effects.",
+    "change": "Define the cursor-debt DATA type in trader.store.repos.paper_risk, next to PaperDeliveryReceipt, and re-export it from paper_primary_effects. Alternatively, have the Store return a closed primitive tuple that PFS wraps. Add an architecture-contract run (tests/architecture/test_import_contracts.py) to S2."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "In COMPLETE mode, V2 PROTECTION completion rows cannot be re-verified against the current head. Section 3.8 says COMPLETE re-reads and re-verifies every completion row (V2 from S6a) against the current head and raises on any row that fails. The only check defined for PROTECTION rules is Root's check_checkpoint_closure, which works only at the checkpoint's replay position. So after the first VERIFIED/FLAT completion, any later Saved in that scope makes every COMPLETE enumerator call raise and wedges protection, S9 and later checkpoints.",
+    "evidence": "SPP@6a6d:750-772: check_checkpoint_closure calls _checkpoint_saved. SPP@6a6d:588-597: _checkpoint_saved raises PAPER_PROTECTION_CHECKPOINT_SAVED_POSITION_REQUIRED when chain.latest.sequence >= checkpoint.sequence. Every refresh commits a new MARKET Saved (V:693-730, design M6-4). COMPLETE callers include SPP:154 recheck_protection_census, SPP:265 _capture_protection_origin (reached inside the hook through checkpoint_completion_candidate, SPP@6a6d:809), STORE:1209 _check_native_operating_recovery and STORE:1441 _native_primary_effects. Section 5.2 defines the PROTECTION check only for the _consume V2 branch. The S-P2 test list never commits a Saved after a completion.",
+    "change": "Define how COMPLETE mode verifies V2 rows. For example, each V2 row is verified once, at its own replay position, by the _consume branch. COMPLETE then joins exact durable identity (row, debt, checkpoint and Saved event ids, audit owner, canonical bytes) to that verified index entry, and never calls the position-bound closure at head. Say explicitly that this weakens the stage-1 'as strong as the write' rule only for this position-bound proof, and add it to Q-A. Add the control: V2 PROTECTION completion -> refresh_market (new Saved) -> Root census, S9 readers, a second checkpoint FULL and a reopen all pass."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "Root's Q2 split of historical provenance from outstanding-debt admission is not named as a dependency of S-P2. Completing a PROTECT_FILL debt removes it from the pending tuple that Root's _capture_protection_origin requires exactly once. Every later protection SYSTEM row or checkpoint for that trade is then refused, both live and at replay positions after the completion. S0b's REPLAYING index leaves Root's historical replay on a pending-only lookup, which FOUR Q2 forbids.",
+    "evidence": "S0h SPP:263-268 (unchanged in PR174 6a6d SPP@6a6d:327-335) requires len(debts)==1 with PROTECT_FILL. check_system_origin runs on every protection SYSTEM FULL before the FULL (STORE:2070-2076) and on replay (STORE:2686-2697). check_checkpoint calls it (SPP:419) and publish_checkpoint calls it (SPP:521). The disposition (5c6dad64, Q2 measured) says: '_capture_protection_origin requires exactly one still-pending PROTECT_FILL. Reusing it unchanged for historical checkpoint verification or continued protection after completion creates a circular dependency.' Root's ABI plan bcf08403 A_history_and_pending supplies the cure (_protection_origin_at / _require_pending_protection_origin, 'does not consult the completed index'). FOUR Q2 says Root implements this split and allows 'no ... unchanged pending-only lookup for historical replay'. Design section 11 and the S-P2 depends_on name only R-SPP-1 (PR174 helpers, which lack the split), R-Q4 and S6b.",
+    "change": "Add R-SPP-A (Root's historical-provenance split per bcf08403 A) as a hard dependency of S-P2. State that once it lands, Root's replay no longer reads the pending index, so S0b REPLAYING serves only Claude-internal callers. Add S-P2 controls: after a VERIFIED completion, a later PROTECTION_OUTCOME SYSTEM row and a FLAT checkpoint for the same trade commit, and a reopen replays both."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The MARKET reception stays registered in economic.operations/issued, under the same host task, for the whole protection loan. This conflicts with existing union PPS gates and with Q7's rule 'release original operation resources before awaiting protection'. Section 4.3 registers _MarketReception before its first await. Section 4.5 step 3 only calls resources.aclose(), and step 7 retires the reception after receive_market returns, while receive_market runs 'inside the owned host task'.",
+    "evidence": "PPS:761-773 submit_protection refuses PAPER_PROTECTION_ORIGINAL_TX2_TASK_REQUIRED while economic.operations or economic.issued is set. PPS:1102-1119 retire_stage awaits asyncio.shield(task) for every task in economic.operations (this would include the awaiting host task itself) and then raises PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT. PPS:313-318 select_economic keys on 'task in binding.economic.operations'. Q7 support (5c6dad64 minimal_receiver_contract): 'Do not await protection while original PRIMARY/MARKET repository admission or venue resources are held ... Release original operation resources, run the registered protection owner, then revalidate'.",
+    "change": "Before awaiting receive_market, move the reception out of economic.operations/issued into a Claude-private lending registry, or run receive_market in its own owned task that is not registered as an economic operation. Re-admit and revalidate the host afterwards. Add an S-P7 control in which receive_market performs a protection TX2 and retire_stage during the loan without refusal or self-wait. Name this release step in R-PROD-1."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The NP issuer-row census is incomplete, although F6-27 claims it is now exact. It omits _publish_native_primary_query and any query value builder. Their observed counterparts are pinned issuer rows, and the journal dispatch arm resolves the observed publisher through backend._issuer.economic. The rationale 'rows equal the Store methods PFS resolves' is contradicted by existing rows.",
+    "evidence": "NP:4613 lists ('_publish_native_primary_observed', True) and NP:4620 ('_native_primary_observed_value', False); PFS never resolves the latter. STORE:1756-1766 finds the observed publisher with next(... for name, method, ... in backend._issuer.economic if name == '_publish_native_primary_observed' and bound). If the query arm mirrors it and the row is missing, next() raises StopIteration. Calling the method via self instead skips the defining-original pin (lessons 38/59). The ABI issuer list is: _read_native_primary_stage, _check_native_primary_stage, _primary_read_check, _native_submit_cursor_debt, _native_market_host.",
+    "change": "Add issuer rows ('_publish_native_primary_query', True) and the query value builder (False). Resolve the _NativePaperQueryInput arm through backend._issuer.economic exactly as STORE:1760-1766 does. Extend the issuer-construction control to assert that the query arm resolves the pinned function."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The S6a positives for the uncertain episode have no genuine producer on the native PAPER path. These are E2_QUERY_STABLE (ADOPT+TWO_STABLE_READS), FREEZE_ENTRY discharge, the second in-stage read, QUERY_UNSTABLE and RESERVATION_PHASE_UNKNOWN, all specified as 'STREAM conflict -> Qa -> Qb'. They are not labelled DATA, yet Q-A(iii) asks Root to ACK rows that no genuine control exercises.",
+    "evidence": "Debt D0 (FREEZE, KEEP, VERIFY) is produced by _uncertain (EM:323-341) via three routes. First, _candidate returning UNKNOWN (EM:488-506); this needs an overfill or an inconsistent status/quantity, which the deterministic paper venue never emits. Second, a settled conflict (EM:627-641); that route also adds INCIDENT, giving EXECUTOR_UNAVAILABLE. Third, LocalAction.RESTART_UNRESOLVED (EM:375-382); the native PAPER journal never issues it (RISK:1864-1869 admits only TX2_COMMITTED, NOT_SENT and RESTART_NO_TX2). The paper faults are EVENT_DUPLICATE (adjacent identical twins, V:603-604; the twin yields only VERIFY), EVENT_DROP, EVENT_EXPIRE and AFTER_LOST_REPLY. QUERY has the highest priority (EM:108), so a query is never 'older' (EM:518-525).",
+    "change": "Measure and name a genuine native producer (new item M-UNKNOWN), or label these S6a cases as DATA/synthetic controls built through the original codecs. Say in Q-A that rule (iii) is supported only by DATA until a producer exists. Keep the stage HELD in that case."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "Several slice tests cannot run on the frozen source of their own slice, so the slice/test list is not jointly satisfiable as written.",
+    "evidence": "(a) S8 'S9 -> bind_entry -> restore_operating_state passes ()': in the S7/S8 interim no read is made, so a working order makes the stage HELD QUERY_READ_PATH_PENDING and start() raises before S9. UNOPENED S9 has no READY witness, and working_queries exists only from S-Q3. (b) S7 loan-accessor positives (Writer check closure, primary_read_loan_current passing) have no issued loan, because section 3.2 says the interim 'issues no loan'. (c) S2 'genuine MARKET-hosted v1 row: RED on S0h': S0h has no MARKET reception owner (refresh_market returns PaperSaved, PFS:1014), so the RED exists only as a RISK-clause mutant on S2 source. (d) S6a 'genuine S0b RED->GREEN' cannot be RED on S0h: the S0h enumerator reads only V1 kinds (RISK:1984-1988), and B's QUERY completion is V2.",
+    "change": "Move (a) to the S-Q3/R-NF joint acceptance. Mark (b) as DATA controls until R-PPS-1 lands, with genuine positives moved to S6a. Relabel (c) and (d) as mutants run on their own slice source, not 'RED on S0h'."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The stage-1 receiver change adds 'deferred' to PaperPrimaryEffectReceipt, but the ABI does not specify the new field. The stage-1 oracle constructs the receipt positionally with two fields.",
+    "evidence": "paper_primary_effects.py:44-49 has PaperPrimaryEffectReceipt(completed, refusals). test_native_paper_primary_effect_receiver.py:291-293 asserts == PaperPrimaryEffectReceipt((), ()). Design section 3.7: 'query.v1 debts are skipped and counted in deferred'.",
+    "change": "Freeze the exact receipt change in the ABI, for example deferred: tuple[str, ...] = () as the last field, or a separate return value, so the stage-1 oracle stays unchanged."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "Write rule (1) says the QUERY FULL writes 'one completion (V1 or V2)' and never calls check_complete. The only V1 writer is the unchanged stage-1 complete_primary_effect_pending, which calls check_complete. After Q's STEP has been appended in the same FULL, that check refuses.",
+    "evidence": "RISK:2028 complete_primary_effect_pending calls self.check_complete(writer). RISK:2270-2275 compares the audit head _head(writer) with the risk graph audit_head, which has not advanced inside the FULL.",
+    "change": "State that V1-eligible debts (observed.v1, all rows H1) are not written in the QUERY FULL, or add a V1 path that takes pending_head and skips check_complete, with its own replay control."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The STEP replay gate signature is inconsistent with the lifecycle it re-runs. check_primary_query_step(dispatch, old, evidence, origin_json, risk_json) has no served Saved, but _primary_query_lifecycle(ledger, record, previous, evidence, served, origin) takes one. _check_journal_binding(value) has no Saved available either.",
+    "evidence": "RISK:1828-1857: _check_journal_binding(self, value) receives only the PaperRiskEvent. Design sections 3.5 and 3.6 derive the H1 fill 'from the served own fills'.",
+    "change": "Specify that the gate derives fills only from origin fills_json, with the served join checked separately in verify/publish_pending through query_served. Otherwise pass served into the arm."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The design's Store readers cannot reach the current boot it requires them to compare. The working-eligibility condition 8 and the in-Store 'boot recheck' compare Q.observed_boot_id with the current registered boot, which ORD native_query_boot (trader.sys) produces. The Store readers cannot import trader.sys, and the design does not name their access path.",
+    "evidence": "Design section 3.15 condition 8, section 3.10 step 1 'boot recheck' and the ABI entry 'native_query_boot(records) -> str' in trader.sys.service.paper_order_records. The AR-D-01-ACYC cycle rule applies (see the first finding).",
+    "change": "Expose the boot as a PFS method reached through ports[3] / _native_economic_source_for, pinned in _economic_originals, and name it in the ABI and the S-Q3 controls."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "In section 5.1, the hook's deadline source is mis-specified. dict(ports[3])['protection_checkpoint_read_deadline'] is a method, not a deadline value.",
+    "evidence": "PFS:1307-1312: protection_checkpoint_read_deadline(self, captured, writer) -> int. SPP:513-515 calls it as (source, captured, writer).",
+    "change": "Specify the call deadline = ports3['protection_checkpoint_read_deadline'](source, captured, writer), then read_check(paper, writer, deadline), exactly as Root's publish_checkpoint does."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "S0b's new V1-completion branch in _consume re-verifies completion rows on every full replay. S0h never did. After the stand-in is restored, the committed synthetic VERIFY rows make any later full replay in the stage-1 scenario raise inside _consume, for example in fixture teardown or after a JOURNAL FULL resets _trust. Whether this happens has not been measured.",
+    "evidence": "test_native_paper_primary_effect_receiver.py:633-645 commits synthetic rows under the stand-in, then calls _product_refuses_unverifiable_rows after restoring it. The stand-in patches defining._primary_effect_discharge (test_paper_primary_effect_completion.py:111-112). S0h _consume (STORE:2674-2714) has no branch for completion rows.",
+    "change": "Add an S0b control that measures the stage-1 scenario through fixture teardown with the new branch, and state the expected behaviour (an UNTRUSTED raise in _consume versus the stage-1 enumerator code)."
+   }
+  ]
  }
 }

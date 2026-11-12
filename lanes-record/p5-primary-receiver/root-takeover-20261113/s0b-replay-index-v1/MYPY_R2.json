@@ -1,0 +1,23 @@
+{
+  "args": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--follow-imports=silent",
+    "--shadow-file",
+    "src/trader/store/repos/paper_risk.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\src\\trader\\store\\repos\\paper_risk.py",
+    "--shadow-file",
+    "src/trader/store/repos/paper.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\src\\trader\\store\\repos\\paper.py",
+    "src/trader/store/repos/paper_risk.py",
+    "src/trader/store/repos/paper.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\tests\\unit\\store\\test_paper_primary_effect_index.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+  "exit": 1,
+  "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\tests\\unit\\store\\test_paper_primary_effect_index.py:86: error: Incompatible types in assignment (expression has type \"FrameType | None\", variable has type \"FrameType\")  [assignment]\nC:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\tests\\unit\\store\\test_paper_primary_effect_index.py:87: error: Statement is unreachable  [unreachable]\nC:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\tests\\unit\\store\\test_paper_primary_effect_index.py:115: error: Non-overlapping equality check (left operand type: \"Literal['COMPLETE']\", right operand type: \"Literal['EMPTY']\")  [comparison-overlap]\nC:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\s0b-replay-index-v1\\candidate\\tests\\unit\\store\\test_paper_primary_effect_index.py:116: error: Statement is unreachable  [unreachable]\nFound 4 errors in 1 file (checked 3 source files)\n"
+}

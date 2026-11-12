@@ -1,0 +1,239 @@
+From dfe3e3be55101195d24da781c8c3637eaafc7115 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 01:26:04 +0300
+Subject: [PATCH] fix(p20): FN31 G2/G8 sequence start is exact: after the
+ previous core's confirmed stop
+
+Closes review r5c MAJOR (src/trader_domain/release_gates.py, G2 anchor).
+
+Measured cause: the G2 anchor is sequence_started_mono_ns (release_gates.py G2Observation.assess,
+`if written <= at.sequence_start_ns`), and the docstrings defined that instant as "the activation"
+(NEW) or "the switch back" (PARENT). At both instants the previous core still runs: the real writer
+loops `while not stop.is_set(): heartbeat.write(...)` (src/trader/sys/service/app.py:364-365) every
+runtime.heartbeat.interval_s (src/trader/config/keys.py:666, default 5 s). A caller anchoring at the
+activation would let the previous core's fresh RUNNING, written after the activation and before its
+stop, pass G2 for a target whose core never wrote one.
+
+What changed (no logic change; the instant is now defined exactly and controlled):
+- Module docstring, G2Observation, G8Observation and judge define sequence_started_mono_ns as an
+  instant AFTER the previous core (the old release's for NEW, the failed new release's for PARENT)
+  is confirmed stopped (its process exited, so none of its core.alive writes or crashes follow it)
+  and BEFORE the target's services are started (so none of the target's writes or crashes precede
+  it; judge already refuses any gate, G1 included, started before it). The activation and the
+  switch back themselves are named as NOT that instant. One keyword serves G2 (an earlier instant
+  fails open) and G8 (a later instant loses target crashes); the two bounds close both. The caller
+  obligation is stated for deploy/router/trader_release.py in the module docstring.
+- New control control_g2_previous_core_word_stays_pending: activation at T, the previous core's
+  last RUNNING/DEGRADED/HALTED word at T+4 s, its confirmed stop (sequence start) at T+5 s, G2 from
+  T+10 s: that word stays PENDING for NEW and PARENT, also at T+64 s while still fresh (age exactly
+  ALIVE_MAX_AGE_S), and is FAIL DEADLINE at the G2 deadline; the target's own word at T+8 s passes
+  (RUNNING) or fails CORE_HALTED. Mutant "G2 previous core's last word before its stop accepted"
+  (anchor clause removed) turns it RED with the exact "judged PASS, wanted PENDING".
+- New mutant "G2 alive written at the sequence start accepted" (`<` instead of `<=`) turns
+  control_g2_written_after_the_sequence_start RED with the exact "judged PASS, wanted PENDING".
+
+Amendment rows checked: base FN31 P17 :1519-1548 (gates :1533-1540, G2 :1534, G8 :1540, Rollback
+:1542, planned activation :1544, Tests :1546, Mutations :1547); the FN31 rows give no instant for
+stopping the previous core, so the bound is stated here as the judge's contract. P17 AMENDMENT 1
+:1911-1919, AMENDMENT 2 :1923-1929, P17/LX AMENDMENT FV :1961 and kr-design AMENDMENT 4 :2424-2433
+have no FN31 row. P17 AMENDMENT 3 FN31 :1941 = si-design :3008, si-design :1234 and :1236 stay
+deferred to SI22 per release_model.py :24-28.
+
+Not done here (forbidden files for this fixer): recording the caller obligation in the FN31 plan
+(.cache/p17-design/PLAN.md) or the HANDOFF row is left to the coordinator.
+
+Measured host result: ruff check "All checks passed!", ruff format --check "2 files already
+formatted" and mypy --strict "Success: no issues found in 3 source files" on release_gates.py,
+test_release_gates.py and test_release_status.py. No test was run on this Windows host (lesson
+82): the new control and both new mutants are UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/release_gates.py      | 51 +++++++++++++++++--------
+ tests/unit/domain/test_release_gates.py | 47 ++++++++++++++++++++++-
+ 2 files changed, 82 insertions(+), 16 deletions(-)
+
+diff --git a/src/trader_domain/release_gates.py b/src/trader_domain/release_gates.py
+index b790bc042..4b8c538c5 100644
+--- a/src/trader_domain/release_gates.py
++++ b/src/trader_domain/release_gates.py
+@@ -7,9 +7,23 @@ no clock and holds no configuration value. It grants no activation and no resump
+ only becomes a state through ``release_model.apply_gate``, which ``step`` calls.
+ 
+ Every judgement is of one gate of one release target (``ReleaseTarget``): the new release, or its
+-parent after the switch back (ROLLING_BACK). The target's gate sequence started at the activation
+-(NEW) or at the switch back (PARENT); ``judge`` takes that instant as ``sequence_started_mono_ns``
+-besides the gate's own start.
++parent after the switch back (ROLLING_BACK). ``judge`` takes the instant the target's gate sequence
++started as ``sequence_started_mono_ns``, besides the gate's own start. That instant is exact, and
++the caller (deploy/router/trader_release.py, which picks it) owes both of its bounds:
++
++- AFTER the previous core is confirmed stopped: the old release's core for NEW, the failed new
++  release's core for PARENT. Confirmed stopped means its process has exited, so none of its
++  core.alive writes (it rewrites core.alive every ``runtime.heartbeat.interval_s`` until it stops)
++  and none of its crashes can follow the instant.
++- BEFORE the target's services are started, so none of the target's core.alive writes and none of
++  its crashes can precede the instant; ``judge`` also refuses any gate, G1 included, started before
++  it.
++
++The activation itself (``begin_activation``) and the switch back itself (the step that returns
++ROLLING_BACK) are NOT that instant: at both the previous core still runs, so with the sequence
++started there a fresh RUNNING it writes afterwards would pass G2 for a target whose core never
++wrote one. G2 and G8 read the same instant in opposite directions: an earlier one lets the previous
++core's word pass G2, a later one loses target crashes from G8; the two bounds close both.
+ 
+ Fail-closed rules:
+ 
+@@ -30,14 +44,16 @@ Fail-closed rules:
+ - G8 counts every crash since the sequence start, not only those since the G8 gate started: FN31
+   :1540 ("3 crashes in 10 minutes means rollback") gives the crash rule no G8-only scope, so crashes
+   during G1-G7 count too. This is the stricter fail-closed reading. A crash time before the sequence
+-  start or after now is refused.
++  start (a crash of the previous core, never of the target) or after now is refused.
+ - Everything else that is not a pass is PENDING until the gate's deadline. At an elapsed time at or
+   past the deadline a gate that has not passed is FAIL with ``GateFailure.DEADLINE``. The deadlines
+   are ``ReleaseGate.deadline_s`` of ``release_model``; they are never retyped here.
+ - G8 is the stability window: it passes only once its whole deadline has elapsed since the G8 gate
+   started without the crash limit, so it never fails with DEADLINE.
+ - A core.alive written at or before the sequence start (not the G2 gate start), or older than
+-  ``ALIVE_MAX_AGE_S``, is the previous process's word: it neither passes nor fails G2.
++  ``ALIVE_MAX_AGE_S``, is the previous process's word: it neither passes nor fails G2. The
++  previous core's last write, even a fresh one, is such a word only because the sequence start
++  follows its confirmed stop (above).
+ - G4 requires every venue row the caller gives to be healthy, the Binance row always. This is
+   stricter than the FN31 row, which names Binance only, and is kept as a documented choice.
+ 
+@@ -212,7 +228,10 @@ class G2Observation:
+     carries; both are None while no core.alive was read, and neither is given without the other.
+     A core.alive written at or before the sequence start is the previous process's word, also when
+     it is still fresh; one written by this target after the sequence start counts even if it was
+-    written before the G2 gate started, so a HALTED written during G1 fails G2 at once.
++    written before the G2 gate started, so a HALTED written during G1 fails G2 at once. This holds
++    only with the exact sequence start of the module docstring, after the previous core's confirmed
++    stop: at the activation or the switch back that core still rewrites core.alive, so an anchor
++    there would let its fresh RUNNING pass G2.
+     """
+ 
+     alive_written_mono_ns: int | None
+@@ -401,11 +420,11 @@ class G7Observation:
+ class G8Observation:
+     """G8: 10-minute stability; 3 crashes in 10 minutes means rollback.
+ 
+-    ``crash_mono_ns`` are the crash times seen since the target's gate sequence started (the
+-    activation for the new release, the switch back for the parent), oldest first, so crashes
+-    during G1-G7 count as well as those during G8: the stricter fail-closed reading of FN31 :1540,
+-    whose crash rule has no G8-only scope. The G8 refinement for SI releases (si-design :1234) is
+-    deferred to SI22.
++    ``crash_mono_ns`` are the crash times seen since the target's gate sequence started (after the
++    previous core was confirmed stopped and before the target's services were started; see the
++    module docstring), oldest first, so crashes during G1-G7 count as well as those during G8: the
++    stricter fail-closed reading of FN31 :1540, whose crash rule has no G8-only scope. The G8
++    refinement for SI releases (si-design :1234) is deferred to SI22.
+     """
+ 
+     crash_mono_ns: tuple[int, ...]
+@@ -543,10 +562,12 @@ def judge(
+     """Judge one gate of one release target from its observation.
+ 
+     ``target`` is the release that produced ``observation``. ``sequence_started_mono_ns`` is when
+-    that target's gate sequence started (the activation for NEW, the switch back for PARENT),
+-    ``started_mono_ns`` when this gate started and ``now_mono_ns`` now; sequence start <= gate start
+-    <= now. An immediate failure keeps its own cause, also past the deadline. Otherwise a gate that
+-    has not passed when ``now - started`` reaches its deadline is FAIL DEADLINE.
++    that target's gate sequence started: an instant after the previous core (the old release's for
++    NEW, the failed new release's for PARENT) is confirmed stopped and before the target's services
++    are started, never the activation or the switch back themselves (module docstring).
++    ``started_mono_ns`` is when this gate started and ``now_mono_ns`` now; sequence start <= gate
++    start <= now. An immediate failure keeps its own cause, also past the deadline. Otherwise a
++    gate that has not passed when ``now - started`` reaches its deadline is FAIL DEADLINE.
+     """
+     if type(gate) is not ReleaseGate:
+         raise TypeError("gate must be a ReleaseGate")
+diff --git a/tests/unit/domain/test_release_gates.py b/tests/unit/domain/test_release_gates.py
+index 3872e5abe..2416ec1eb 100644
+--- a/tests/unit/domain/test_release_gates.py
++++ b/tests/unit/domain/test_release_gates.py
+@@ -4,7 +4,9 @@ release_model.
+ Every control takes the module under test, so the same control runs on the real module and on an
+ in-memory mutant of its source (one guard removed or changed); the mutant must turn its control RED.
+ A judgement here is of the new release unless a control names the parent, and its gate sequence
+-starts with the gate unless a control gives an earlier sequence start.
++starts with the gate unless a control gives an earlier sequence start. A sequence start stands for
++the exact instant of release_gates' module docstring: after the previous core is confirmed stopped,
++before the target's services are started.
+ """
+ 
+ import ast
+@@ -239,6 +241,36 @@ def control_g2_anchor_is_the_sequence_start(m: Any) -> None:
+         _is(m, judged, verdict, failure)
+ 
+ 
++def control_g2_previous_core_word_stays_pending(m: Any) -> None:
++    """The sequence start follows the previous core's confirmed stop (review r5c MAJOR). That core
++    still rewrites core.alive after the activation or the switch back; its last word, written
++    before its stop and still fresh, neither passes nor fails G2 of either target, while the
++    target's own word after the stop does."""
++    previous_word = START + 4 * S  # the previous core's last heartbeat, after the activation
++    stopped = START + 5 * S  # its exit is confirmed: the target's gate sequence starts
++    g2_start = START + 10 * S  # G1 passed
++
++    def g2(observation: Any, now: int, target: str) -> Any:
++        return _judge(
++            m, ReleaseGate.G2, observation, now, g2_start, sequence=stopped, target=target
++        )
++
++    for target in ("NEW", "PARENT"):
++        for state in ("RUNNING", "DEGRADED", "HALTED"):
++            word = _g2(m, previous_word, state)
++            # previous_word + 60 s is still fresh (ALIVE_MAX_AGE_S) and 6 s before the deadline.
++            for now in (g2_start, g2_start + 2 * S, previous_word + 60 * S):
++                _is(m, g2(word, now, target), "PENDING")
++            _is(m, g2(word, g2_start + 60 * S, target), "FAIL", "DEADLINE")
++        for state, verdict, failure in (
++            ("RUNNING", "PASS", None),
++            ("HALTED", "FAIL", "CORE_HALTED"),
++        ):
++            own = g2(_g2(m, stopped + 3 * S, state), g2_start + 2 * S, target)
++            _is(m, own, verdict, failure)
++            assert own.target is m.ReleaseTarget(target)
++
++
+ def control_g2_age(m: Any) -> None:
+     written = START + 1
+     fresh = _g2(m, written, "RUNNING")
+@@ -600,6 +632,7 @@ _CONTROLS: Final[tuple[Callable[[Any], None], ...]] = (
+     control_g2_states,
+     control_g2_written_after_the_sequence_start,
+     control_g2_anchor_is_the_sequence_start,
++    control_g2_previous_core_word_stays_pending,
+     control_g2_age,
+     control_g3_ahead,
+     control_g4_offset,
+@@ -741,12 +774,24 @@ _MUTANTS: Final[dict[str, _Mutant]] = {
+         AssertionError,
+         r"^judged PASS, wanted PENDING(?:\n|$)",
+     ),
++    "G2 alive written at the sequence start accepted": _Mutant(
++        _one(_G2_ANCHOR, "        if written < at.sequence_start_ns:\n"),
++        control_g2_written_after_the_sequence_start,
++        AssertionError,
++        r"^judged PASS, wanted PENDING(?:\n|$)",
++    ),
+     "G2 anchored to the G2 gate start": _Mutant(
+         _one(_G2_ANCHOR, "        if written <= at.gate_start_ns:\n"),
+         control_g2_anchor_is_the_sequence_start,
+         AssertionError,
+         r"^judged PENDING, wanted PASS(?:\n|$)",
+     ),
++    "G2 previous core's last word before its stop accepted": _Mutant(
++        _one(_G2_ANCHOR, "        if False:\n"),
++        control_g2_previous_core_word_stays_pending,
++        AssertionError,
++        r"^judged PASS, wanted PENDING(?:\n|$)",
++    ),
+     "G2 age unchecked": _Mutant(
+         _one(
+             "        if at.now_ns - written > ALIVE_MAX_AGE_S * NS_PER_S:\n",
+-- 
+2.56.0.windows.3
+

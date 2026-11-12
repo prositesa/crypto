@@ -1,0 +1,118 @@
+{
+  "status": "CACHE_ONLY_SOURCE_STATIC_CANDIDATE_RUNTIME_UNRUN",
+  "base_commit": "4744c446b4d7c35f43c442f27c2552589dc62662",
+  "physical_edit_authorized": false,
+  "files": {
+    "src/trader/store/repos/paper_risk.py": {
+      "base_sha256": "44db01e256b6c830bd5979bb0245b6a96b5ab49af500569e01b36d60f92b4335",
+      "candidate_sha256": "bf38c358d1759e708ac153f1bddbf048e908371536c7f0e13bc436c41c0d61be",
+      "physical_sha256": "44db01e256b6c830bd5979bb0245b6a96b5ab49af500569e01b36d60f92b4335",
+      "physical_held": true,
+      "changed_original_functions": [
+        "PaperRiskRepository.__init__",
+        "PaperRiskRepository.primary_effects_pending",
+        "PaperRiskRepository.reset_replay"
+      ],
+      "added_functions": [
+        "PaperRiskRepository._begin_effect_replay",
+        "PaperRiskRepository._complete_effect_replay",
+        "PaperRiskRepository._effect_completion_entry",
+        "PaperRiskRepository._effect_publication_entry",
+        "PaperRiskRepository._enter_effect_event",
+        "PaperRiskRepository._finish_effect_event",
+        "PaperRiskRepository._replaying_effects_pending",
+        "PaperRiskRepository.invalidate_primary_effect_index",
+        "PaperRiskRepository.replay_primary_effect_event",
+        "PaperRiskRepository.replay_primary_effects",
+        "_make_primary_effect_replay_frame"
+      ],
+      "held_original_function_count": 69
+    },
+    "src/trader/store/repos/paper.py": {
+      "base_sha256": "8d7bec385b3759a43884f06518eb7e6fa40072e5e1a5e2f11e5363fa8edf9612",
+      "candidate_sha256": "ef6173201f6747fb730cda0444f82d753143e41b24a1486d27fe2fa228c0e1d3",
+      "physical_sha256": "8d7bec385b3759a43884f06518eb7e6fa40072e5e1a5e2f11e5363fa8edf9612",
+      "physical_held": true,
+      "changed_original_functions": [
+        "PaperRepository._consume",
+        "PaperRepository._sync"
+      ],
+      "added_functions": [],
+      "held_original_function_count": 93
+    },
+    "tests/unit/store/test_paper_primary_effect_index.py": {
+      "candidate_sha256": "bd77e0809e5d9530e57d40ee83305f7958b55945f7c09179ba9ba2040484b295",
+      "physical_absent": true,
+      "runtime": "UNRUN"
+    }
+  },
+  "inverse_checks": {
+    "COMPLETE_enumerator_entire_original_body_held": true,
+    "original_stage1_discharge_scanner_writer_and_pure_checkers_held": true,
+    "original_sync_body_held_inside_failure_guard": true,
+    "all_original_replay_branches_and_terminal_checks_held": true
+  },
+  "new_tests": [
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_original_empty_replay_guard_is_not_an_outside_cache",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_original_budget_failure_clears_guard_and_requires_reset",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+      "literal_cases": 1
+    }
+  ],
+  "literal_cases": 5,
+  "patch_sha256": "3f3da2342149c4600582f262b3f3a702dd1fcc7b933adb2b0c2766da2c56a4bc",
+  "apply_check": {
+    "exit": 0,
+    "output": ""
+  },
+  "original_test_and_budget_inputs": [
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion.py",
+      "sha256": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+      "base_held": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "58c956c2b5ea6fe3b702fae14a094bb411c1950567f50dc4f231315f0e224076",
+      "base_held": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb",
+      "base_held": true
+    },
+    {
+      "path": "tests/support/journal_wait.py",
+      "sha256": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+      "base_held": true
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "sha256": "047e386c538244c1cd04b8b732eea6e500c52ec4ce9f060f475b41987407db75",
+      "base_held": true
+    }
+  ],
+  "static_evidence": {
+    "STATIC_R9.json": "f68f7c0f97e7a30d591ef80f982bb91c239817654aedef4808d11f03d7aa12fc",
+    "STATIC_R10.json": "ab4e4158d1a526cd4a33249c238da043b56201657ce08bbde4f2544075dd2eb1",
+    "MYPY_R4.json": "e5efea486ed179dad220b7f5991bd6a49d49c7af3e90d57871b7b3d02b8c7dff"
+  },
+  "remaining": [
+    "Physical lease remains Claude; do not apply until Root releases it",
+    "Existing single Claude H1-H5 baseline disposition remains required before physical structural integration",
+    "All five new controls and unchanged affected stage1 scope UNRUN on this source",
+    "Synthetic VERIFY_ORDER rows are not genuine effect/protection completion acceptance",
+    "Historical-vs-pending protection origin split remains separate OPEN dependency",
+    "V2 checkpoint completion head/replay-position semantics are outside S0b and remain OPEN",
+    "QUERY/read loan/second-read locking not changed",
+    "Genuine fixture teardown after restored-rule UNTRUSTED replay remains runtime evidence debt"
+  ],
+  "same_fix_rule_proposal": "A replay index may bypass full-head rescanning only inside the defining original live replay frame and exact current event; normal COMPLETE reads retain original durable re-verification, and any replay/sync failure invalidates the index and clears its scope before rethrowing the same exception."
+}

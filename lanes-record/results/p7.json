@@ -1251,5 +1251,327 @@
    }
   ],
   "no_more_buildable_work": false
+ },
+ "build:p07:r5:p07-cli-install-intake-r5a": {
+  "branch": "claude/p07-cli-install-intake-r5a",
+  "head_sha": "16f0aceee39190e58410f54b0d8e76165a1f7d64",
+  "pushed": true,
+  "files_changed": [
+   "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch",
+   "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+   "docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md",
+   "docs/evidence/phase-7/hunks/README.md",
+   "docs/evidence/phase-7/report.md"
+  ],
+  "host_tests": "No test was run. NO-WINDOWS-TESTS-20261112 applies, so only static checks ran on this host. Every test below is UNRUN-PENDING-LINUX.\n\nAll of these tests live inside the hunk tests__unit__deploy__test_brain_cli_install.py.patch, which creates tests/unit/deploy/test_brain_cli_install.py. That is 33 test functions and 112 cases.\n\nNew uid-1000 tests (8):\n- test_bin_root_walk_refuses_open_path_shapes [relative, not-normalized, missing-component]\n- test_bin_root_walk_maps_an_unopenable_root\n- test_intake_constants_equal_the_deploy_intake_producer\n- test_deploy_producer_intake_is_accepted_by_the_root_reader\n- test_intake_record_is_closed_canonical_and_bound_to_the_request (21 rows)\n- test_intake_binding_refuses_other_bytes\n- test_intake_entries_are_exactly_deploy_owned (12 rows)\n- test_install_from_intake_refuses_nonroot_before_any_effect\n\nTouched: the _CONTROLS census now covers 41 codes.\n\nNative root mode (--root-native-cli-install) has 47 named controls, 24 of them new:\n- _native_intermediate_ancestors (4)\n- _native_regular_file_parents (2)\n- _native_intake_parent_refusals (5)\n- _native_intake_file_refusals (5)\n- _native_intake_read_refusals (5)\n- _native_intake_install (3)\n- _native_parent_refusals was changed to call the first two.\n\nThe existing round-4 tests are unchanged, also UNRUN-PENDING-LINUX.\n\nLinux focused legs still to run after applying the hunks: tests/unit/deploy/test_brain_cli_install.py, tests/unit/deploy/test_release_tool_cli.py, tests/unit/deploy/test_build_claude_bundle.py and tests/unit/deploy/test_verify_claude_bundle.py, plus the r4c importers test_release_tool.py, test_brain_runner_release_access.py and test_image_release_coupling.py.",
+  "pregate": "GREEN on the clean committed tree, HEAD 16f0aceee, `--base cbde3ecff`: \"5 changed files (0 .py)\", PREGATE-AFFECTED [], \"PREGATE GREEN (static)\". The pre-gate printed a focused leg over 0 affected paths; it was not run. The real coverage is the Linux legs listed under host_tests, which run on the hunks once they are applied.\n\nStatic checks on the applied hunk files:\n\nOn origin/main c809013a9:\n- git apply --check and git apply are clean.\n- Applied blobs: module 0a8c0589, tests 086bdd1f.\n- ruff and ruff format are clean.\n- mypy --strict is RED: \"Found 12 errors in 1 file\". All 12 are missing test dependencies: the lane builder/verifier imports and the r4c CLI_* constants and Receiver.cli_install.\n\nOn lane head cbde3ecff with the r4c patches applied first:\n- apply is clean, with the same blobs.\n- mypy --strict: \"Success: no issues found in 5 source files\".\n- pregate.py --check-controls: \"CONTROLS-CHECK GREEN 0\".\n- AST census: 41 codes = REFUSALS = _CONTROLS, 33 test functions, 112 cases, 47 native controls.",
+  "summary": "Slice r5a is done, as hunks only. No live deploy/router file was edited. Branch claude/p07-cli-install-intake-r5a starts at lane head cbde3ecff, takes an ordinary merge of origin/claude/p07-cli-install-image-r4b (5bbb6a940, commit eb99511f8), and adds one commit, 16f0aceee.\n\n(1) r4b ancestor-guard finding closed.\n- The two _ANCESTOR_MODES calls in _directory (for / and inside the component loop) are now one call inside a new _walk. It checks / and every component before the last, right before descending into it. _directory then keeps its final exact-0755 check. The set of accepted paths is unchanged.\n- New native controls in _native_intermediate_ancestors keep the bin root at root 0755 and make one intermediate ancestor unsafe: 0775, owned by uid 1000, or a symlink. Each case must refuse INSTALL_PARENT for install and LIST_PARENT for the listing, with zero effects. A 0711 intermediate stays admitted.\n- Biting mutant, by source trace (UNRUN): delete the _check_directory call in _walk. The install then reaches staging and refuses INSTALL_TREE_DIGEST at the policy's _ancestor_refusal instead of INSTALL_PARENT.\n- Every guard of _walk, _directory and _provider was re-swept (lesson 46). New uid-1000 controls cover the relative path, the non-normalized path, the missing component and the os.open('/') mapping. O_DIRECTORY and S_ISDIR overlap, so deleting only one of them changes nothing; deleting both is caught by the new regular-file controls for the bin root and the provider directory (_native_regular_file_parents).\n- The new controls are in the native census.\n\n(2) install_from_intake(provider, version) added.\n- It calls _root() first, then _approved.\n- Every directory is held through a no-follow descriptor:\n  - / and /data must be root-owned.\n  - /data/releases must be exactly 1003:1004 0755.\n  - cli-intake, the provider directory and the version directory must be exactly 1003:1004 0750.\n- record.json and bundle.tar.gz are read only through held descriptors: regular file, 1003:1004, exactly 0640, one link, size within 4096 bytes or the approved row's bundle bound (via the shared _bundle_bound helper), and an fstat stamp unchanged across the read.\n- The record is parsed by the pure _intake_record: closed fields, canonical bytes, ROOT_INSTALL_PENDING, provider and version equal to the request.\n- The pure _intake_binding binds the bundle's size, then its SHA256, to the record.\n- Then verify_bundle (the IMAGE pin stays the only authority) and install_tree. The intake is never written.\n- Eight new codes, each with an exact-code control and a named mutant: INTAKE_PARENT, INTAKE_FILE, INTAKE_SIZE, INTAKE_CHANGED, INTAKE_IO, INTAKE_RECORD, INTAKE_BYTES, INTAKE_DIGEST.\n- The native intake controls write the intake with the real r4c Receiver.cli_install and check that the reader leaves the intake untouched. A planted FIFO is refused under a 10 s SIGALRM watchdog.\n- The r4c constants are copied into the IMAGE module and bound to trader_release by a test (lesson 10). The record notes that the test hunk therefore needs the r4c patch and the lane builder/verifier applied first.\n- main(['install']) and install_from_handoff stay HELD, and their control is unchanged.\n\n(3) Records updated.\n- Both patches were regenerated as new-file diffs against origin/main c809013a9.\n- RECORD-r4b-brain-cli-install.md has the new blobs and SHA256s, the closure of the finding, the sweep table and the full code/control/mutant table.\n- hunks/README.md has the delivered rows. Its dependency order is now: r4c intake, then installer plus intake reader, then image census (r5b).\n- The measured note says that no CLI consumes a `current` link: deciders.toml:25 and spawn_profile.py:478 pin /data/bin/<p>/<v>/bin, so cli-activate maps to the HELD decider tree pin and is BLOCKED.\n- report.md has a new 'Claude lane p07 round 5' section.\n- The scratch worktrees p07r5a-src, p07r5a-main and p07r5a-lane were removed.",
+  "blockers": [
+   "Every test is UNRUN-PENDING-LINUX. The Linux x86 focused legs and the router legs of the applied hunks are still owed.",
+   "The native root mode --root-native-cli-install has no runner on main. scripts/linux_gate.py router-pytest --root-control accepts only si9-fd3, sbox-installed-role and sbox-installed-metadata (lines 1899-1900). linux_gate.py is shared infrastructure, so choosing or adding a runner is Root's call.",
+   "The test hunk can be integrated only after the r4c trader_release.py patch and the lane builder/verifier are on the integration base. On bare origin/main mypy is RED with 12 errors, all missing dependencies.",
+   "Who calls install_from_intake as root (a main action, a supervisor step or an operator command) is HELD for Root's decision. Nothing calls it yet.",
+   "cli-activate is BLOCKED: activation is selected by the HELD deciders.toml tree pin (tree_sha256 is empty today), not by a `current` link.",
+   "Unmeasured until Linux runs: whether the deploy ForceCommand's umask on the router gives exactly 0750/0640 (a stricter umask makes the reader refuse safely), and whether Python 3.14's json raises RecursionError for 200000 nested '[' (the deep-nesting row). Both are listed as UNMEASURED-PENDING-LINUX in the RECORD.",
+   "The full text of the round-4 re-review finding was not found in _wf or HANDOFF. The closure covers every item named in the slice goal."
+  ]
+ },
+ "build:p07:r5:p07-image-census-r5b": {
+  "branch": "claude/p07-image-census-r5b",
+  "head_sha": "9642137a726b789b5f8937f521999f72a6ecb018",
+  "pushed": true,
+  "files_changed": [
+   "docs/evidence/phase-7/hunks/deploy__router__Dockerfile.patch",
+   "docs/evidence/phase-7/hunks/deploy__router__.dockerignore.patch",
+   "docs/evidence/phase-7/hunks/scripts__deploy__build_image_context.py.patch",
+   "docs/evidence/phase-7/hunks/scripts__container_checks.py.patch",
+   "docs/evidence/phase-7/hunks/tests__unit__deploy__test_image_context.py.patch",
+   "docs/evidence/phase-7/hunks/tests__unit__deploy__test_entrypoint_static.py.patch",
+   "docs/evidence/phase-7/hunks/tests__unit__deploy__test_container_checks.py.patch",
+   "docs/evidence/phase-7/hunks/RECORD-r5b-image-census.md"
+  ],
+  "host_tests": "Every test here is UNRUN-PENDING-LINUX. No test ran on Windows; only static checks did.\n\nThe hunks change or add these tests:\n- tests/unit/deploy/test_image_context.py:\n  - changed: test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels. The router set gains brain_cli_install.py, and the counts go 21->22 and 30->31.\n  - new: test_cli_installer_module_is_a_required_router_context_input.\n- tests/unit/deploy/test_entrypoint_static.py:\n  - changed: test_image_identities_groups_directory_modes_and_closed_build_context (the allow set gains brain_cli_install.py).\n  - new: test_cli_installer_copy_sits_beside_its_by_path_siblings_without_group_or_other_write.\n- tests/unit/deploy/test_container_checks.py:\n  - changed: test_manifest_detects_changed_source_and_changed_build_artifact (count 21->22).\n\nUnchanged tests that cover the applied sources:\n- test_container_checks: test_source_identity_covers_every_actual_router_context_input, test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases and test_copy_census_includes_all_seven_binary_context_inputs.\n- test_image_context: test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels.\n- tests/unit/deploy/test_image_registry_metadata.py.\n- tests/unit/deploy/test_brain_image.py.\n- tests/unit/deploy/test_safebox_role.py, test_wrappers_static.py and tests/unit/brain/test_catalog.py.\n- tests/unit/scaffold/test_linux_gate_router.py.\n- tests/unit/scaffold/test_linux_si9_root_control.py (unchanged; it has no census of the installer).\n\nStatic evidence:\n- Scratch worktree on origin/main 9702e44ca: `git apply --check` of the r4b module patch plus the 7 census patches gave rc=0.\n- The 7 census patches alone also gave rc=0.\n- Every applied blob equals the blob in its patch's index line.\n- ruff 0.16.10 check and format --check: clean on 6 files.\n- mypy 2.4.0 strict: no issues in the 5 applied files, and none in the 2 other importers.\n- pregate --check-controls: GREEN 0.",
+  "pregate": "GREEN (static). Command: `pregate.py <worktree> --base cbde3ecff`. Output: \"8 changed files (0 .py)\", \"PREGATE-AFFECTED []\" and \"PREGATE GREEN (static)\". The leg it prints is empty because the branch changes only docs. I ran no Docker leg. The real Linux legs are for the applied files and are listed in host_tests.",
+  "summary": "Delivered the B10 image census for deploy/router/brain_cli_install.py as seven exact hunks against origin/main, plus RECORD-r5b-image-census.md. The patches were made on e5db4c059 and verified on 9702e44ca; both differ from 9a416db96 only in docs, so every target blob is the same on all three.\n\nWhat the hunks add:\n- **Dockerfile:** a new row `COPY --chmod=0644 brain_cli_install.py /usr/local/lib/trader-vps/`, with one comment line. The module loads brain_spawn_helper and brain_root_policy from its own directory, so it must sit beside them, root-owned. 0644 is chosen because:\n  - the module's own mode is never checked, and it runs as root via `python3 -I -B`;\n  - its peers (brain_startup.py and the line-95 siblings) are 0644;\n  - supervisor_image's module loader requires exactly 0644;\n  - 0555 is used only for the two modules whose mode brain_root_policy enforces.\n- **.dockerignore:** `!brain_cli_install.py`, placed mid-file because test_image_registry_metadata pins the last five patterns.\n- **build_image_context.ROUTER_FILES:** one entry, in sorted order.\n- **container_checks:** one row each in SOURCE_FILES and BAKED_FILES. LEGACY_V1_SOURCE_FILES is untouched.\n- **Tests:** the router set and the .dockerignore allow set gain the new name, and there are two new controls with named mutants.\n\nNon-additive lines: the three count assertions only (21->22, 30->31, 21->22). They are unavoidable because each count is the size of a census that grows by one (lesson 48).\n\nCensuses measured and left out:\n- scripts/linux_si9_root_control.py ROLE_LIBRARY_MODES: it is the list of modules the SBOX-role test copies, not a census of the image. safebox_state.py is missing from it too, and no test compares it with the Dockerfile. So no patch for that file was made.\n- supervisor_image.py installation anchors: they cover only files the installation owner loads. The installer's invocation is HELD.\n- test_image_registry_metadata: its pinned last five patterns are unchanged.\n- deploy/router/README.md: its stale count line stays byte-identical, as the task required.\n\nOpen branches:\n- 11 codex/p5-* branches hold older versions of every target; each of their blobs appears in origin/main's history, so they are behind main and do not change these files.\n- claude/p6-si9-init really changes every target. Four of my patches do not apply there (Dockerfile context and the three test count/set lines). Whichever branch lands second must rebase its census, and the counts then become 25/34/25.",
+  "blockers": [
+   "Dependency: Root must apply the r4b module patch (from 5bbb6a940, sha256 a856a284..., applied blob ee593f104a) before this census. claude/p07-cli-install-intake-r5a was not on origin at build time. Without the module file, three things fail: a real image-context build (ContextError 'missing'), the container_checks source pins, and the Docker COPY. The unit tests use synthetic bytes and will not catch this.",
+   "Measured conflict with claude/p6-si9-init: four of the patches do not apply on that branch (Dockerfile context, plus the count and set lines in test_image_context, test_container_checks and test_entrypoint_static). Whichever lands second must rebase its census.",
+   "Existing problem on main, not fixed here (found by reading; no build was run): .dockerignore never re-admits brain_account_operations.py, safebox_state.py or release_manifest.py, yet the Dockerfile copies the first two. A real build therefore stops at Dockerfile line 96 until the fix on claude/p6-si9-init (ef11f7bd7, review item R8) or an equivalent lands.",
+   "Still pending, outside this slice: the Linux Docker and router legs of the covering tests, Root's integration after the Phase 5/6 qualification, a real image build with its container checks, and the release-channel integration (ForceCommand, trader_release.py), which stays BLOCKED."
+  ]
+ },
+ "review:p07:r5:p07-image-census-r5b": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_entrypoint_static.py.patch",
+    "issue": "The new control test_cli_installer_copy_sits_beside_its_by_path_siblings_without_group_or_other_write, and RECORD row 1, cover only the installer's direct by-path siblings (brain_spawn_helper.py and brain_root_policy.py). They miss one module that the IMAGE load chain also loads. When brain_root_policy runs as an IMAGE script, it loads brain_account_homes.py by path at import time (brain_root_policy.py lines 66-78: _load_accounts -> helper._root_file). So the installer also needs brain_account_homes.py root-owned, with no group/other write, in the same directory. The loader also checks every ancestor directory (Dockerfile line 67: install -d -m 0755 -o root -g root /usr/local/lib/trader-vps), and the control does not read that line either. Protection is not missing: line 98 (0555, --chown=0:0, same target) is already pinned by test_account_factory_modules_have_exact_root_modes_without_expanding_copy_globs. Only the control's coverage and the RECORD's description of the load chain are incomplete.",
+    "fix": "Either add \"brain_account_homes.py\" to the sibling tuple of the new control, or add one sentence to RECORD row 1 and the docstring naming the transitive by-path load through brain_root_policy._load_accounts and saying which existing test covers it. Optionally assert the existing 'install -d -m 0755 -o root -g root /usr/local/lib/trader-vps' line as the ancestor contract."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/RECORD-r5b-image-census.md",
+    "issue": "Row 1's first mode reason states as fact that the installer runs as root 'through python3 -I -B <path>'. That invocation point is HELD (CLI_INSTALL_HANDOFF_HELD), and PLAN B10 names 'trader-release cli-install'. trader-release is the supervisor_image copy, which would load a LIB module through _image_module -> _regular(path, 0, 0o644), and that loader requires exactly 0644. The 0644 choice is correct on both paths (the RECORD's third reason already covers the supervisor path), but the first reason presents an undecided invocation as settled.",
+    "fix": "Reword the first reason as conditional: 'whichever HELD invocation Root picks (a direct python3 -I -B run or a supervisor_image/trader-release _image_module load), 0644 satisfies it; the _image_module path requires exactly 0644.'"
+   }
+  ],
+  "tests_rerun": "No tests were run (lesson 82, Windows host). Checks run:\n- Pre-gate on 9642137a7 with --base cbde3ecff: PREGATE GREEN (static), 8 changed files, 0 .py, affected set [].\n- Static re-verification on current origin/main b9486b421. It differs from the RECORD's 9702e44ca only in AGENTS.md, HANDOFF and the mistakes ledger; all 7 target blobs are unchanged.\n  - The r4b module patch (sha256 a856a284..., from 5bbb6a940) plus the 7 census patches: git apply --check passed and git apply was clean.\n  - git hash-object of every applied file equals the RECORD's applied blob and each patch's index line (ee593f10, b3fb33f1, 9ace9fa5, 04c31361, d036f9ce, 83a14876, dbb13acb, 26bca977). Every applied-file sha256 and patch sha256 matches the RECORD.\n  - ruff check --no-cache: All checks passed. ruff format --check: 6 files already formatted.\n  - mypy --strict --cache-dir=nul on the 5 applied Python files: Success.\n  - pregate.py --check-controls on the 3 applied test files: CONTROLS-CHECK GREEN 0.\n- Contracts read against the source:\n  - context_files: required set and 'missing' refusal.\n  - _context_baked: COPY flag grammar and closed census.\n  - manifest, _qualified_manifest and report SOURCE_FILES consumers; MAX_CONTEXT_OUTPUTS is 64.\n  - ROOT_PROBE baked_file requires uid/gid 0, nlink 1, no g/o write.\n  - supervisor_image _image_module/_regular requires exact 0644; installation anchors at lines 1200-1215.\n  - ROLE_LIBRARY_MODES and _role_copy_cohort.\n  - test_image_registry_metadata patterns[-5:].\n- Counts: 22/31/22 confirmed, and p6-si9-init has 24/33/24. No hardening, MANIFEST or sha256 pin of any target exists.\n- Open-branch claims spot-checked: codex blobs are in main's history. codex/p7-cli-bundle, codex/p7-claude-provider and codex/p6-image-input-identity do not touch any target.\n- The worktree was restored to 9642137a7, clean. Nothing was committed or pushed."
+ },
+ "review:p07:r5:p07-cli-install-intake-r5a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch",
+    "issue": "The record size cap has no control that bites it. `_intake_file(current, CLI_RECORD, _MAX_RECORD)` caps record.json at 4096 bytes, but no control (uid-1000 or native) ever makes record.json bigger than 4096 bytes. The only INTAKE_SIZE control (`_native_intake_read_refusals`) oversizes the bundle. A mutant that passes `_bundle_bound(row)` or any large constant as the record's maximum therefore survives every control: an oversized record is still refused, but later, as INTAKE_RECORD. This is a lesson 46/81 gap for one guard.",
+    "fix": "Add a native case to `_native_intake_read_refusals`: a deploy-owned 1003:1004 0640 record.json of 4097 bytes, asserting exactly INTAKE_SIZE with zero effects. Name the mutant 'record read with the bundle bound instead of _MAX_RECORD'. Alternatively, record in the RECORD that this cap has no biting control."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+    "issue": "`_CONTROLS` names `test_intake_entries_are_exactly_deploy_owned` as the control for INTAKE_PARENT and INTAKE_FILE. In that test the refusal code is passed in by the test itself (`_deploy_owned(details, kind, mode, code=code)`), so it proves only the type, owner, group, mode and link clauses. It does not prove the code-to-call-site mapping in `_read_intake`, `_intake_directory` and `_intake_file`. For example, a mutant giving `_intake_directory`'s `_intake_open` the code INTAKE_FILE survives every uid-1000 test. Only the native mode catches it, and no runner on main can start that mode.",
+    "fix": "In the RECORD code/control table, name the native functions (`_native_intake_parent_refusals`, `_native_intake_file_refusals`) as the controls for the code mapping. Optionally, add a uid-1000 control that builds a real intake tree under tmp_path, with `_INTAKE_OWNER`/`_INTAKE_GROUP` monkeypatched to the test uid/gid, and calls `_read_intake` directly. That control would assert the exact INTAKE_PARENT, INTAKE_FILE, INTAKE_SIZE and INTAKE_IO codes from the real call sites."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/README.md",
+    "issue": "The r4c `deploy__router__trader_release.py.patch` row still lists only test_release_tool_cli.py, test_release_tool.py, test_brain_runner_release_access.py and test_image_release_coupling.py as covering tests or importers. The r5a test hunk now imports `deploy.router.trader_release`, and it binds `Directory.write`/`Directory.create` by source and runs `Receiver.cli_install`. So any later change to the r4c hunk affects `tests/unit/deploy/test_brain_cli_install.py` under the import graph (lessons 17 and 74). The 'Linux focused legs' paragraph defers to the pre-gate, which softens this but does not fix the stale row.",
+    "fix": "Add `tests/unit/deploy/test_brain_cli_install.py` (once applied) to the importer list in the trader_release.py row."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md",
+    "issue": "The INTAKE_PARENT row says 'drop the type, owner, group or mode clause of `_deploy_owned` (the type-file, owner-directory, mode-directory rows)'. No INTAKE_PARENT row bites the group clause: the only group row is `group-file`, which asserts INTAKE_FILE. Separately, the native intermediate-ancestor controls (`_native_intermediate_ancestors`, `_native_intake_parent_refusals`) measure the fixture root and the bin root, but not `/` and `/run`. A refusal is pinned to the fixture root only because later positives in the same run succeed, not by a precondition measured before the first effect (lesson 75).",
+    "fix": "Correct the row text: the group clause is bitten by the `group-file` row, with code INTAKE_FILE. At the start of `_native_cli_install_main`, assert that `/` and `/run` are root-owned directories at 0711/0755, as `test_bin_root_walk_refuses_open_path_shapes` already does for `/` and `/usr`."
+   }
+  ],
+  "tests_rerun": "No test was run (lesson 82). The pre-gate was run as `pregate.py <worktree> --base cbde3ecff` on HEAD 16f0aceee: PREGATE GREEN (static), 5 changed files, 0 .py files, empty affected set. For reading only, all four hunks (r4c trader_release and test_release_tool_cli, then the r5a module and test) were applied to the review worktree and then reverted; the tree is clean at 16f0aceee. Measured on the applied files: git apply was clean for all four. The blobs 0a8c0589/086bdd1f/09466b83/c7cd149e and the file and patch SHA256s match the RECORD. `pregate.py --check-controls` on the applied test file printed CONTROLS-CHECK GREEN 0. A parse-only AST count gives 33 test functions, 112 parametrized items and 47 native control names, as claimed. The two line references in the README note (deciders.toml:25, spawn_profile.py:478) are correct on c809013a9. The consumed blobs of trader_release, entrypoint.sh, brain_root_policy and brain_spawn_helper are unchanged on the current origin/main 569c9f8. Mutant claims were traced by source only and none was executed: _walk's ancestor check, O_NOFOLLOW, O_DIRECTORY/S_ISDIR, uid/mode clauses, _PARENT_MODES/_ANCESTOR_MODES, the _provider checks, and every INTAKE_* code."
+ },
+ "integrate:p07:r5": {
+  "lane_head": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+  "pushed": true,
+  "merged": [
+   "claude/p07-cli-install-intake-r5a",
+   "claude/p07-image-census-r5b"
+  ],
+  "skipped": [],
+  "host_tests": "UNRUN-PENDING-LINUX",
+  "pregate": "GREEN (static). It ran on the clean committed tree at HEAD 0eb40fd6b with --base 8e709fbb4537e9b49193ec1258cde959422e87a1, which is git merge-base HEAD origin/main. 21 changed files, 4 of them .py. PREGATE-AFFECTED: tests/architecture, tests/unit/deploy/test_build_claude_bundle.py, tests/unit/deploy/test_verify_claude_bundle.py. The focused Linux Docker leg it printed did not run here. It is for the coordinator to run from a dedicated detached worktree: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/deploy/test_build_claude_bundle.py tests/unit/deploy/test_verify_claude_bundle.py, plus leg B and the router legs. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_p07_r5.txt",
+  "summary": "Phase 7 lane, round 5 integration.\n\nSetup. claude/p07-lane is checked out in another worktree (wf_1bf8a0ce-214-1), so git checkout -B claude/p07-lane was refused. Nothing in that worktree was touched. Instead the local branch p07-lane-integ-r5 was made in this worktree at origin/claude/p07-lane, which was cbde3ecffafe070d0c64176a8f7c9f62f0fe1af8 as expected.\n\nMerges (ordinary --no-ff, in order, no conflicts):\n1. origin/claude/p07-cli-install-intake-r5a (16f0aceee) gave merge commit 987e548a2. It changes 5 docs/evidence/phase-7 files: hunks/README.md, RECORD-r4b-brain-cli-install.md, the brain_cli_install.py and test_brain_cli_install.py new-file patches, and report.md. It also carries r4b 49f3e6bae and 5bbb6a940.\n2. origin/claude/p07-image-census-r5b (9642137a7) gave merge commit 0eb40fd6b. It adds 8 new files: RECORD-r5b-image-census.md and 7 census patches (Dockerfile, .dockerignore, build_image_context.py, container_checks.py, test_image_context.py, test_entrypoint_static.py, test_container_checks.py).\n\nThe two slices share no files. Both add docs and evidence only; no live source or test file changes on the lane.\n\nChecks:\n- Pre-gate: GREEN on the clean tree.\n- Combined hunk set: a static check, no write, on the integrated tree. git apply --check -v of all 11 hunk patches together (r4c trader_release plus test_release_tool_cli, r5a brain_cli_install plus its test, r5b's 7 census patches) gave rc=0. The patches were checked against the lane's base files. Those files are identical to origin/main 87f18cd13: git diff --stat 8e709fbb4 origin/main -- deploy/router scripts tests/unit/deploy is empty. The worktree stayed clean afterwards.\n- Push: fast-forward, HEAD:refs/heads/claude/p07-lane, cbde3ecff..0eb40fd6b. Verified with ls-remote. No tests or probes ran on this Windows host; every test is UNRUN-PENDING-LINUX.\n\nFollow-ups for the next round (not edited here; the RECORD defers them):\n- r5b's RECORD says the integrator indexes it \"next round\". hunks/README.md does not yet list the 7 r5b census patches, and report.md does not mention r5b.\n- RECORD-r5b names r4b's module patch (sha256 a856a284…, applied blob ee593f104a) as the apply-first dependency. The lane now carries r5a's revised module patch, sha256 d7bd7574…, whose applied blob is not re-measured here. r5b states the census depends only on the path deploy/router/brain_cli_install.py existing, not on its bytes, and the combined apply check above passes. The RECORD's dependency line still needs updating to the r5a patch.\n- RECORD-r5b also records a measured census conflict with claude/p6-si9-init. Whichever lands second rebases its census, and the counts become 25 and 34.\n\nRoot-held files were not edited, no forbidden paths were touched, and no blockers were found."
+ },
+ "plan:p07:r6": {
+  "lane_head": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+  "phase_area": "The lane may edit:\n- docs/evidence/phase-7/**. This includes the hunk set docs/evidence/phase-7/hunks/ (patches, RECORD-*.md, README.md) and is the only route for HELD or forbidden files.\n- Its own live sources and tests: scripts/deploy/build_claude_bundle.py, scripts/deploy/verify_claude_bundle.py, tests/unit/deploy/test_build_claude_bundle.py, tests/unit/deploy/test_verify_claude_bundle.py, and new tests/unit/deploy/test_*claude_bundle*.py files for those two scripts.\n- deploy/router/README.md, under Root release (b), for additive B12 runbook text only. origin/main's prefix (blob 21b7c7bb, 23897 bytes, identical on every open codex/p5-* branch and on claude/p6-si9-init) must stay byte-identical.\n- src/trader/sys/service/brain_*.py, under release (a): new modules or functions only. Nothing is planned there.\n\nThe lane may NOT edit:\n- src/trader/agent/brain/** (owned by the Phase 9 lane);\n- app.py and the other Phase 5/6 composition files;\n- the HELD files, which go through hunks only: trader_release.py, release_manifest.py, brain_root_policy.py, Dockerfile, entrypoint.sh, supervisor.py, scripts/container_checks.py, scripts/deploy/build_image_context.py, deciders.toml, keys.py;\n- supervisor_image.py and sshd_config (open-branch files, no hunk release);\n- scripts/linux_gate.py, tests/conftest.py, tests/support/**, MANIFEST.toml, docs/HANDOFF.md, docs/spec/**, AGENTS.md, pyproject.toml, deps/**, .cache/**, _wf/**.",
+  "status_summary": "Phase 7 is OPEN. No phase gate, native run, Linux leg, PR, merge to main or acceptance has happened. No Phase 7 step of the E2E path is proven natively. The next blocker for any native step is Root's capacity release plus a `--root-control` runner entry for the installer's native root mode.\n\nLane head and main:\n- The lane head is 0eb40fd6b, merged on 8e709fbb4. It contains round 5: r5a 16f0aceee and r5b 9642137a7, both confirmed ancestors with `git merge-base --is-ancestor`.\n- origin/main is now 2bee95c2c. `git diff --stat 9702e44ca origin/main -- deploy scripts src tests pyproject.toml deps` is empty: main moved only in docs since r5b was verified.\n- `git diff --stat 81162dc26 origin/main` over the HELD files and scripts/linux_gate.py is empty. `--root-control` still has only si9-fd3, sbox-installed-role and sbox-installed-metadata (scripts/linux_gate.py:5555-5556).\n\nLive on the lane:\n- the fixed-pin offline builder and the offline verifier, with tar identity and decider/spec bindings (rounds 1-2);\n- the byte-additive B12 runbook in deploy/router/README.md (r4a).\n\nThe hunk set:\n- r4c: trader_release cli-install/cli-list intake and test_release_tool_cli.\n- r4b/r5a: the root IMAGE installer brain_cli_install.py, with verify_bundle, install_tree, list_installed and install_from_intake behind the HELD seam, plus its test hunk.\n- r5b: the image census, 7 patches (Dockerfile, .dockerignore, ROUTER_FILES, SOURCE_FILES/BAKED_FILES, 3 test patches).\n\nRound 5 reviews:\n- Both are CLEAN, but they left 6 MINOR findings (results/p7.json review:p07:r5:*).\n- r5a: no biting control for the record size cap; the INTAKE_* code-to-call-site mapping has no uid-1000 control; the trader_release importer row in hunks/README is stale; RECORD-r4b's group-clause row text is wrong, and `/` and `/run` are not measured as preconditions.\n- r5b: the new control does not cover brain_account_homes.py, which is loaded transitively by path; RECORD-r5b states the HELD invocation as settled.\n\nDocs drift on the lane:\n- hunks/README.md does not index r5b. Its \"Dependency order for Root\" step 3 still says \"planned, not in this round\" and wrongly says trader_release.py goes into the image.\n- report.md has no r5b text.\n\nWhat is left to build:\n- the review follow-ups;\n- the indexing and runbook refresh;\n- robustness and differential properties for the two bundle parsers. Both parse untrusted bytes, and the root one runs as root.\n\nEverything else is BLOCKED: Root integration and invocation, release channel, native runner, Linux legs, native install and tree pin, cli-activate, sign-in, B6-B9, HB1-HB5, B12 and the gates.\n\nEvery lane test is UNRUN-PENDING-LINUX. The Windows counts of rounds 1-2 are historical only (NO-WINDOWS-TESTS-20261112).",
+  "remaining": [
+   {
+    "task": "Close the r5a review MINORs in the brain_cli_install test hunk and RECORD-r4b. (1) A biting INTAKE_SIZE control for the record size cap (record.json at _MAX_RECORD+1). (2) Controls for the INTAKE_* code-to-call-site mapping in _read_intake, _intake_directory and _intake_file. (3) Correct the INTAKE_PARENT group-clause row text. (4) Measure `/` and `/run` as preconditions at the start of _native_cli_install_main (lesson 75).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Close the r5b review MINORs. (1) The test_entrypoint_static control also covers the transitive by-path load of brain_account_homes.py (brain_root_policy._load_accounts) and the Dockerfile ancestor line `install -d -m 0755 -o root -g root /usr/local/lib/trader-vps`. (2) RECORD-r5b row 1 makes the invocation conditional on Root's HELD choice: a direct python3 -I -B run, or supervisor_image `_image_module`, which requires exactly 0644.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Hunk index, report and runbook refresh. (1) Index the 7 r5b patches in docs/evidence/phase-7/hunks/README.md. (2) Correct 'Dependency order for Root' step 3: trader_release.py stays out of the image, and the release channel is Root's. (3) Add test_brain_cli_install.py to the importers of the trader_release row (r5a MINOR 3). (4) Make the RECORD files the hash authority. (5) Add the r5b and round-6 text to report.md. (6) Re-measure the lane-authored B12 blocker list in deploy/router/README.md at current main.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Robustness properties for the two bundle parsers that read untrusted bytes. Live Hypothesis properties for scripts/deploy/verify_claude_bundle.py: either an identical success or a closed refusal, never another exception, and no input bytes in a refusal. As a new-file hunk, the same property for the root brain_cli_install.verify_bundle, plus a differential acceptance property between the root and offline verifiers. Fix any unmapped exception path found by source trace.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Root integration of every Phase 7 hunk: r4c trader_release intake and its test, r4b/r5a brain_cli_install and its test, r5b image census.",
+    "state": "BLOCKED",
+    "blocked_by": "Root release (c), ANSWER 2026-11-12 18:51 UTC in docs/HANDOFF.md: the files are HELD, and Root integrates after the current Phase 5/6 input and role qualification and dependency ordering."
+   },
+   {
+    "task": "Reconcile the r5b census with claude/p6-si9-init. That branch bakes adv12_keyowner, adv12_pins and sbox_health and adds the three missing .dockerignore admits. Counts are 24/33/24 there, and whichever lands second rebases to 25/34/25 (RECORD-r5b).",
+    "state": "BLOCKED",
+    "blocked_by": "Root's dependency ordering of the HELD census files across both branches; the lane may not edit the live files."
+   },
+   {
+    "task": "Root invocation point for install_from_intake/install_tree: who runs the root install. main(['install']) and install_from_handoff() refuse CLI_INSTALL_HANDOFF_HELD today.",
+    "state": "BLOCKED",
+    "blocked_by": "Root's decision and Root-owned files. The natural owner is the root supervisor path: deploy/router/supervisor.py is HELD, and supervisor_image.py BrainInstallationOwner is an open-branch file with no hunk release."
+   },
+   {
+    "task": "Release channel: put trader_release.py into the image and point the deploy ForceCommand at it, so cli-install and cli-list are reachable on the router.",
+    "state": "BLOCKED",
+    "blocked_by": "Root's Phase 5/6 release-channel integration. supervisor_image.py:3635-3636 prints 'release channel integration required', Dockerfile:127 copies that stub to /usr/local/sbin/trader-release, and sshd_config sets the ForceCommand. All are Phase 5/6 image inputs."
+   },
+   {
+    "task": "Native dispatch of the installer test's root mode, --root-native-cli-install with 47 named controls, on trader-test.",
+    "state": "BLOCKED",
+    "blocked_by": "scripts/linux_gate.py:5555-5556 accepts --root-control only for si9-fd3, sbox-installed-role and sbox-installed-metadata. That is shared infrastructure, forbidden to the lane. Root has also not released native capacity."
+   },
+   {
+    "task": "Linux x86 focused legs: lane builder and verifier tests including the 2 symlink tests, the applied-hunk tests, and the round-6 property tests.",
+    "state": "BLOCKED",
+    "blocked_by": "Linux Docker legs run only by the coordinator (NO-WINDOWS-TESTS-20261112, AGENTS lesson 82). There is no Docker in the lane."
+   },
+   {
+    "task": "Linux two-build of the real Claude bundle (2.1.292, 250798072 B artifact), compared by tar_sha256.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs a coordinator Linux run with the local vendor artifact in .cache/p7-claude-provider/continuation-20261108/artifact/. The Windows two-build runs are historical, not evidence."
+   },
+   {
+    "task": "Measured native install on trader-test, then publication of the brain.cli.tree.v1 pin in deciders.toml. All 4 profiles have tree_sha256 = \"\", and the SafeBox MANIFEST row moves with it.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs a native router run (Root capacity), the user's bundle push, the integrated hunks, the HELD deciders.toml, the forbidden MANIFEST.toml and a signed SafeBox release. Root accepts the pin only after a measured install."
+   },
+   {
+    "task": "cli-activate: L0 probe, lockdown probe and canary on the active account, the core verb brain.cli.activate, and rollback.",
+    "state": "BLOCKED",
+    "blocked_by": "No CLI consumes a `current` link: deciders.toml:25 pins /data/bin/claude_cli/2.1.292/bin/claude, and spawn_profile.py:478 requires /data/bin/<provider>/<version>/bin. Activation therefore maps to a Root change of the HELD decider row and tree pin. It also needs the Phase 6 runner/attestd/sign-in chain, the B11 portal (Phase 17) and a user sign-in."
+   },
+   {
+    "task": "Official Claude sign-in through the portal, plus account custody, canary and M80 provider status through the actual call path.",
+    "state": "BLOCKED",
+    "blocked_by": "The user's own act, the Phase 6 runner/attestd/helper chain and the B11/Phase 17 portal."
+   },
+   {
+    "task": "B6 end-to-end: S01-S26 through the runner with fake CLIs, T-S1..T-S7, property file 4, mutations M14-M29, M35-M37, M58-M68 and M73.",
+    "state": "BLOCKED",
+    "blocked_by": "The Phase 6 runner/attestd/helper chain (Root/Codex 01a187fc). The harness files are on open codex/p5-* branches."
+   },
+   {
+    "task": "PR31 B7/B8/B9 core-cycle integration.",
+    "state": "BLOCKED",
+    "blocked_by": "Owned by Root/Codex. PR31 head 14e01236752f is preserved and goes through the Phase 5/6 final train."
+   },
+   {
+    "task": "HB1-HB5 hardening, including the M82-M84 container mutations and C8-C14 native witnesses (catalogue at scripts/container_checks.py:238-251).",
+    "state": "BLOCKED",
+    "blocked_by": "PLAN section 8 places it after B11 (Phase 17 portal). It needs native container runs and Root capacity, and container_checks.py is HELD."
+   },
+   {
+    "task": "B12 dress rehearsal and router rollout: BR0-BR5, sign-ins, a PREDICTION cycle from Claude then Gemini.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs HB5, the Phase 8 Gemini producer, the Phase 9 pool/cycle, the Phase 17 portal, native router capacity, the user's RouterOS acts, and Phase 5/6 closure (acceptance order, PARALLEL-PHASES-7-20-20261112)."
+   },
+   {
+    "task": "Requalify the stale README count line '17 router files ... (23 files total)'. Main has 21/30, 22/31 after r5b.",
+    "state": "BLOCKED",
+    "blocked_by": "It is an existing Phase 5/6 line of deploy/router/README.md. Release (b) allows additive B12 text only, so Root requalifies the line."
+   },
+   {
+    "task": "Register the Phase 7 exit names in keys.PHASE_EXIT_NAMES.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs user approval (ARCHITECTURE AR-P-07), and src/trader/config/keys.py is HELD."
+   },
+   {
+    "task": "Phase gates (a) and (b) GREEN, integrated review, verified merge, release/deploy and formal Phase 7 exit.",
+    "state": "BLOCKED",
+    "blocked_by": "Waits for full Phase 5/6 closure (acceptance order) and Root's final train."
+   },
+   {
+    "task": "Use trader-test2/test3 for lane native jobs.",
+    "state": "BLOCKED",
+    "blocked_by": "scripts/linux_gate.py has no target selector, and target_problems refuses every host except trader-test. Shared infrastructure owned by Root."
+   }
+  ],
+  "slices": [
+   {
+    "title": "r6a: brain_cli_install test hunk, closing the r5a review MINORs (intake controls)",
+    "goal": "Close r5a review findings 1, 2 and 4 (review:p07:r5:p07-cli-install-intake-r5a, verdict CLEAN). Work only inside the hunk set. The module patch deploy__router__brain_cli_install.py.patch is NOT in this slice and stays byte-identical: if a control would need a module seam, use the record alternative of (2).\n\n(1) Record size cap. `_intake_file(current, CLI_RECORD, _MAX_RECORD)` has no biting control. Add a native case to `_native_intake_read_refusals`: a deploy-owned 1003:1004 0640 record.json of exactly _MAX_RECORD+1 bytes, asserting exactly INTAKE_SIZE with zero effects. Name the mutant 'record read with _bundle_bound(row) instead of _MAX_RECORD'. Traced: under that mutant the record is refused later, as INTAKE_RECORD.\n\n(2) Code-to-call-site mapping. `test_intake_entries_are_exactly_deploy_owned` passes the code in itself, so INTAKE_PARENT, INTAKE_FILE, INTAKE_SIZE and INTAKE_IO are not proven at their real call sites in `_read_intake`, `_intake_directory` and `_intake_file`. Measure the module first: `_walk` requires root-owned 0711/0755 ancestors, so a tmp_path tree under /tmp (1777) is refused before the intake. Then do one of these:\n- (a) add a uid-1000 control that reaches the REAL call sites. For example, monkeypatch `_RELEASES`, `_INTAKE_OWNER` and `_INTAKE_GROUP` to the test's own tree, uid and gid, and replace only the ancestor walk with a recorded stub whose invocation is asserted (lesson 47). Assert each exact code, and give each mapping a named mutant, for example `_intake_directory`'s `_intake_open` giving INTAKE_FILE;\n- (b) if no such control can reach the call sites without weakening a product guard, name `_native_intake_parent_refusals` and `_native_intake_file_refusals` as the mapping controls in `_CONTROLS` and in RECORD-r4b's code/control/mutant table.\n\n(3) Fix RECORD-r4b's INTAKE_PARENT row: the group clause is bitten by the `group-file` row, with code INTAKE_FILE.\n\n(4) At the start of `_native_cli_install_main`, measure read-only, before the first effect, that `/` and `/run` are root-owned directories at 0711 or 0755 (lesson 75), as `test_bin_root_walk_refuses_open_path_shapes` already does for `/` and `/usr`.\n\nKeep unchanged: every existing code, control, assertion and the HELD seam (CLI_INSTALL_HANDOFF_HELD). Each new control runs its subject on a concrete input and has a source-traced mutant (lessons 46 and 81).\n\nStatic re-verification only, in a scratch worktree of your own:\n- git apply --check of r4c (trader_release + test_release_tool_cli), then the module patch, then the new test patch, on origin/main 2bee95c2c and on the lane head 0eb40fd6b;\n- ruff check, ruff format --check and mypy --strict on the applied test file;\n- pregate.py --check-controls on it;\n- an AST census of codes = REFUSALS = controls, test functions, items and native control names.\n\nThen update RECORD-r4b's hash table for the new test patch: applied blob, file and patch SHA256, line counts, census counts. Do NOT edit hunks/README.md (slice r6b points there to RECORD-r4b). Every test is UNRUN-PENDING-LINUX. No pytest or probe on Windows.",
+    "plan_reference": ".cache/brain-design/PLAN.md B10 'CLI bundles', line 1115 (`trader-release cli-install` verifies, then unpacks as root into /data/bin/<id>/<ver>/ read-only); results/p7.json review:p07:r5:p07-cli-install-intake-r5a findings 1, 2 and 4; AGENTS lessons 46, 47, 75, 81.",
+    "branch_name": "claude/p07-intake-controls-r6a",
+    "owned_files": [
+     "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+     "docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/deploy/test_brain_cli_install.py (exists only after applying the r4c, module and test patches; UNRUN-PENDING-LINUX)",
+     "tests/unit/deploy/test_release_tool_cli.py (applied r4c)",
+     "tests/unit/deploy/test_release_tool.py",
+     "tests/unit/deploy/test_build_claude_bundle.py",
+     "tests/unit/deploy/test_verify_claude_bundle.py"
+    ],
+    "contracts_to_read_first": [
+     "docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md (lane)",
+     "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch (lane): _read_intake, _intake_directory, _intake_file, _deploy_owned, _walk, _MAX_RECORD, _bundle_bound, REFUSALS",
+     "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch (lane): _CONTROLS, _details, test_intake_entries_are_exactly_deploy_owned, _native_intake_read_refusals, _native_intake_parent_refusals, _native_intake_file_refusals, _native_cli_install_main, test_bin_root_walk_refuses_open_path_shapes",
+     "docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch and deploy/router/trader_release.py on origin/main (Directory.create/Directory.write modes, Receiver.cli_install)",
+     "deploy/router/entrypoint.sh on origin/main (/data/releases:1003:1004:755 row)",
+     "AGENTS.md lessons 46, 47, 75, 81"
+    ]
+   },
+   {
+    "title": "r6b: r5b census-control MINORs, hunk index, report and B12 runbook refresh",
+    "goal": "(1) r5b review MINORs (review:p07:r5:p07-image-census-r5b, verdict CLEAN).\n- In docs/evidence/phase-7/hunks/tests__unit__deploy__test_entrypoint_static.py.patch, extend the new control `test_cli_installer_copy_sits_beside_its_by_path_siblings_without_group_or_other_write` to cover:\n  - the transitive by-path load of brain_account_homes.py through brain_root_policy._load_accounts -> helper._root_file (brain_root_policy.py lines 66-78). Measure its Dockerfile row (line 98: 0555, --chown=0:0, same target);\n  - the existing ancestor line `install -d -m 0755 -o root -g root /usr/local/lib/trader-vps` (Dockerfile line 67).\n  Give each a source-traced named mutant.\n- Reword RECORD-r5b row 1's first mode reason as conditional on Root's HELD invocation: a direct `python3 -I -B` run, or a supervisor_image `_image_module` load, which requires exactly 0644 through `_regular(path, 0, 0o644)`.\n- Regenerate that patch with `git diff --no-color --full-index` against origin/main 2bee95c2c (the target blob is unchanged since 9702e44ca). Recompute every affected row of RECORD-r5b's hash table.\n\n(2) docs/evidence/phase-7/hunks/README.md:\n- add the seven r5b rows: target, base, blob on base, open branches, covering tests;\n- for open branches, list the 11 codex/p5-* branches, which hold past-main blobs, and claude/p6-si9-init as a real concurrent change: 24/33/24 there, 25/34/25 for whichever lands second;\n- make the RECORD files the authority for per-patch hashes: RECORD-r4b for the brain_cli_install pair, whose test patch changes in round-6 slice r6a, and RECORD-r6c if slice r6c changes the module patch; mark the inline r4b/r5a values as round-5 values;\n- correct step 3 of 'Dependency order for Root': r5b is delivered; trader_release.py stays OUT of the image; the ForceCommand and the supervisor_image trader-release stub are Root's release-channel integration, BLOCKED;\n- add tests/unit/deploy/test_brain_cli_install.py (once applied) to the importer list of the trader_release.py row (r5a review finding 3).\n\n(3) docs/evidence/phase-7/report.md: add the r5b part of round 5 and a round-6 section for this slice, static evidence only.\n\n(4) deploy/router/README.md: refresh ONLY the lane-authored section 'B12 dress rehearsal and rollout runbook (Phase 7, not executable)'.\n- Re-measure its blockers at origin/main 2bee95c2c:\n  - the delivered but not integrated hunk set (r4c, r4b/r5a, r5b);\n  - Root's integration;\n  - the root invocation point (HELD seam);\n  - the release channel;\n  - the missing `--root-control` runner entry (scripts/linux_gate.py:5555-5556);\n  - native install and tree pin;\n  - cli-activate mapped to the HELD decider row (deciders.toml:25, spawn_profile.py:478).\n- Keep the style: decision ids, section names and paths, no new authorization.\n- Prove origin/main's prefix (blob 21b7c7bbdc535a1311cd631d2931b7973ef497e1, 23897 bytes) is still a byte-identical prefix: a read-only Python bytes compare with explicit utf-8, plus a one-byte mutant that turns it NO.\n\nStatic checks only, in your own scratch worktree:\n- git apply --check of the r4b/r5a module patch plus all 7 r5b patches on 2bee95c2c;\n- git hash-object of the applied files;\n- ruff, ruff format and mypy --strict on the applied test_entrypoint_static.py;\n- pregate.py --check-controls on it;\n- grep that the README phrases asserted by tests/unit/deploy/test_wrappers_static.py and tests/unit/scaffold/test_router_test_image.py are still present.\n\nEvery test is UNRUN-PENDING-LINUX.",
+    "plan_reference": ".cache/brain-design/PLAN.md B10 Files and CLI bundles, lines 1098-1117; B12 'A runbook section in deploy/router/README.md', line 1214; results/p7.json review:p07:r5:p07-image-census-r5b findings 1-2 and review:p07:r5:p07-cli-install-intake-r5a finding 3; Root ANSWER 2026-11-12 18:51 UTC, releases (b) and (c).",
+    "branch_name": "claude/p07-census-index-r6b",
+    "owned_files": [
+     "docs/evidence/phase-7/hunks/tests__unit__deploy__test_entrypoint_static.py.patch",
+     "docs/evidence/phase-7/hunks/RECORD-r5b-image-census.md",
+     "docs/evidence/phase-7/hunks/README.md",
+     "docs/evidence/phase-7/report.md",
+     "deploy/router/README.md"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/deploy/test_entrypoint_static.py (applied r5b patch; UNRUN-PENDING-LINUX)",
+     "tests/unit/deploy/test_image_context.py (applied r5b patch)",
+     "tests/unit/deploy/test_container_checks.py (applied r5b patch)",
+     "tests/unit/deploy/test_image_registry_metadata.py",
+     "tests/unit/deploy/test_wrappers_static.py",
+     "tests/unit/scaffold/test_router_test_image.py"
+    ],
+    "contracts_to_read_first": [
+     "docs/evidence/phase-7/hunks/RECORD-r5b-image-census.md (lane)",
+     "docs/evidence/phase-7/hunks/README.md and docs/evidence/phase-7/report.md (lane)",
+     "deploy/router/Dockerfile on origin/main (lines 67, 95-99, 127)",
+     "deploy/router/brain_root_policy.py _load_accounts (lines 66-78) and deploy/router/brain_spawn_helper.py _root_file",
+     "deploy/router/supervisor_image.py _image_module/_regular and lines 3633-3637",
+     "tests/unit/deploy/test_entrypoint_static.py on origin/main (line 102 and the copy lists at lines 143-177), plus its r5b patch",
+     "deploy/router/README.md, lane B12 section and origin/main prefix",
+     "scripts/linux_gate.py lines 5550-5560 (read only)"
+    ]
+   },
+   {
+    "title": "r6c: robustness and differential properties for the two bundle parsers",
+    "goal": "Hardening toward B10 ('cli-install verifies' untrusted deploy-pushed bytes that the root parses) and HB5 ('every mutation killed').\n\n(1) New live file tests/unit/deploy/test_verify_claude_bundle_properties.py, with Hypothesis properties:\n- Follow the pattern of tests/unit/binance_read/test_parser_robustness.py and the profiles in tests/conftest.py (read only).\n- Build one small synthetic bundle with the real builder, under the same pin monkeypatching as tests/unit/deploy/test_verify_claude_bundle.py. Do not use a function-scoped fixture inside @given; use pytest.MonkeyPatch.context() and a temporary directory inside the test.\n- The property: for any truncation, single or multi-byte flip, insertion, extension, or gzip re-encoding (stored and level 1) of the valid bundle, `verify_claude_bundle.verify_bundle(path)` either returns a report whose tar_sha256 equals the original, or raises the module's closed error with a code from its closed refusal set.\n- No other exception type escapes, and no refusal text contains input bytes.\n\n(2) New-file hunk docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install_properties.py.patch:\n- the same property for the root `brain_cli_install.verify_bundle(data, provider, version)`: CliInstallError only, codes in REFUSALS, no bundle data;\n- a differential property: on the same mutated bytes, the root verifier accepts exactly when the offline verifier accepts. Set the approval row from the builder report as the existing test hunk's _build/_set_row do.\n\nBefore writing anything, trace every parse step's exception surface in both parsers from the source: octal/int, ASCII/UTF-8 decode, zlib, json including RecursionError, ELF header slices, tar header fields. If a source trace shows an exception path the code does not map:\n- add a causal property case;\n- fix it with the smallest mapping change, in scripts/deploy/verify_claude_bundle.py (live) or in deploy__router__brain_cli_install.py.patch (the module hunk);\n- keep the public ABI and the closed code sets; a new closed code only if unavoidable, stated;\n- state the source-traced cause.\n\nEach property names one source mutant that turns it RED, traced but not run. Example: the `except zlib.error` mapping in `_gunzip` removed.\n\nKeep examples small. The nested fixed-seed replay in tests/unit/scaffold/test_hypothesis.py picks the file up by rglob under seeds 1 and 2. There are no real clocks in these tests and no busy waits.\n\nRecord everything in docs/evidence/phase-7/hunks/RECORD-r6c-bundle-properties.md:\n- base, blobs and sha256s;\n- git apply --check on origin/main 2bee95c2c and on the lane head 0eb40fd6b, with the r4c patches, the module patch and the existing test patch applied first;\n- ruff, format and mypy --strict;\n- pregate.py --check-controls;\n- the property/mutant table;\n- if the module patch changed, its new hashes, superseding RECORD-r4b's module row.\n\nDo not edit hunks/README.md: the next round indexes this record. Every test is UNRUN-PENDING-LINUX. No pytest, Hypothesis run or probe on Windows.",
+    "plan_reference": ".cache/brain-design/PLAN.md B10 CLI bundles, lines 1112-1117 (cli-install verifies, then unpacks as root), and Must NOT, lines 1134-1139; section 8 HB5, lines 1378-1381 ('every mutation must be killed'); AGENTS lessons 46 and 81; tests/unit/binance_read/test_parser_robustness.py robustness-property precedent.",
+    "branch_name": "claude/p07-bundle-properties-r6c",
+    "owned_files": [
+     "tests/unit/deploy/test_verify_claude_bundle_properties.py",
+     "scripts/deploy/verify_claude_bundle.py",
+     "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch",
+     "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install_properties.py.patch",
+     "docs/evidence/phase-7/hunks/RECORD-r6c-bundle-properties.md"
+    ],
+    "new_files": [
+     "tests/unit/deploy/test_verify_claude_bundle_properties.py",
+     "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install_properties.py.patch",
+     "docs/evidence/phase-7/hunks/RECORD-r6c-bundle-properties.md"
+    ],
+    "host_test_paths": [
+     "tests/unit/deploy/test_verify_claude_bundle_properties.py (UNRUN-PENDING-LINUX)",
+     "tests/unit/deploy/test_verify_claude_bundle.py",
+     "tests/unit/deploy/test_build_claude_bundle.py",
+     "tests/unit/scaffold/test_hypothesis.py (seeded replay picks up the new property file)",
+     "tests/unit/deploy/test_brain_cli_install_properties.py (exists only after applying the r4c, module and properties patches)",
+     "tests/unit/deploy/test_brain_cli_install.py (applied; covers the module if it changes)"
+    ],
+    "contracts_to_read_first": [
+     "scripts/deploy/verify_claude_bundle.py (lane): verify_bundle, _gunzip, _text, _octal, _header, _members, _embedded, the closed error class and codes",
+     "scripts/deploy/build_claude_bundle.py (lane): build_bundle, pins, QualificationError",
+     "tests/unit/deploy/test_verify_claude_bundle.py (lane): synthetic bundle and pin monkeypatch helpers",
+     "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch (lane): verify_bundle, _gunzip, _header, _members, _artifact, _binding, REFUSALS, CliInstallError",
+     "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch (lane): _build, built, _set_row, _approved_bundle",
+     "tests/unit/binance_read/test_parser_robustness.py (property pattern)",
+     "tests/conftest.py (Hypothesis profiles; read only) and tests/unit/scaffold/test_hypothesis.py (seed replay selection)",
+     "AGENTS.md lessons 46 and 81"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

@@ -1721,5 +1721,524 @@
    }
   ],
   "tests_rerun": "None run on this Windows host (lesson 82); the tests are UNRUN-PENDING-LINUX. Only the static pre-gate ran: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-26 --base c89e65669dc828e6e8ccf43c95dd0c8da577924f on HEAD b1cb31361e571023418df00fd8b736f33f019437 gave PREGATE GREEN (static): 2 changed .py files, affected set [tests/architecture, tests/unit/domain/test_portal_markets.py]. Checked by reading against the source: all 25 faults (26 anchors) and the 18 controls. Each anchor occurs exactly once. Each mutant reaches its control's own assertion without tripping a GroupedBook, FundingCountdown or SpreadBps invariant (for example, the 8 h mutant survives the captured T and is caught by the 4 h case; the float spread gives 7205759403792793/14411518807585587, not 1/2). Hand computation shows the real module meets every control. The new walk was compared with risk_evaluate._GateRun.sessions (risk_evaluate.py:1540-1574) over sorted, one-group segments. Read that way, it agrees on HOLDS, CLEAR and every refusal, including the exact-horizon boundary. Scope: only the two owned files changed; no noqa; explicit UTF-8; risk_evaluate was read, not edited."
+ },
+ "review:p17:r4:p17-request-policy-r4d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_security.py",
+    "issue": "Sec-Fetch-Site is judged on WRITE only (the recorded CHOICE in the docstring, lines 46-49, and _write_refusal). PLAN.md:877 states the rule without limiting it to writes. The justification given, that a typed address or bookmark opens the shell with Sec-Fetch-Site 'none', only covers navigations (the STATIC kind). READ and STREAM calls come from the portal's own fetch/EventSource and are always same-origin, so the rule could apply to them without breaking anything. test_reads_do_not_judge_the_write_only_fields pins the narrower behaviour. The slice explicitly places this check under WRITE, so this is a plan-scope point, not a defect.",
+    "fix": "Keep the slice behaviour, but list the CHOICE in the integration review so the user or owner can confirm it. Alternatively, apply the check to READ and STREAM as well, exempt only STATIC and HEALTHZ, and update test_reads_do_not_judge_the_write_only_fields to match."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_security.py",
+    "issue": "Lines 52-55 cite '403 is the safe-box precedent of web.py, the CSRF refusal' for all three CSRF reasons. For a request without a paired device, the real precedent is 401 DEVICE (src/trader_safebox/approve/web.py:1091 and 1102), not 403. The 403 for CSRF_UNPAIRED comes from the slice text, not from the precedent.",
+    "fix": "Cite the slice decision, or record CSRF_UNPAIRED 403 as a CHOICE. Keep the web.py:1093 precedent only for CSRF_MISMATCH and CSRF_MISSING. No behaviour change."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_security.py",
+    "issue": "The module docstring (line 10) says 'The only libraries are the standard hmac and re'. The module also imports dataclasses, enum, types and typing, and test_the_module_imports_only_the_standard_library pins all six.",
+    "fix": "Reword it to 'standard library only (hmac, re, dataclasses, enum, types, typing)'."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_security.py",
+    "issue": "HEALTHZ is exempt from the allow-list so the router watchdog at 172.31.0.1 passes, but it still needs Host to be exactly '172.31.0.2:8443' (HOST runs on every kind). Nobody has measured whether the RouterOS watchdog's request sends that Host value with the port. If it does not, /healthz answers 400 to the watchdog forever. This is an environmental precondition that has not been measured (lesson 75).",
+    "fix": "Record it in the docstring or HANDOFF as an adapter/integration precondition to measure on the router before the watchdog depends on it. No kernel change unless the measurement shows a mismatch."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_security.py",
+    "issue": "METHOD refusals return 405, and RFC 9110 section 15.5.6 requires an Allow header on a 405 response. The decision does not tell the adapter which methods to list. For read kinds that is SAFE_METHODS; for WRITE it is the route table's pinned write method, which this module cannot name.",
+    "fix": "Add one docstring sentence saying the trader_dash adapter sends Allow on 405: SAFE_METHODS for read kinds, and the route table's pinned method for WRITE."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_security.py",
+    "issue": "test_an_expected_csrf_outside_its_domain_is_refused_without_its_value is parametrized with \"x\" * 8_193 and no ids. pytest then uses the full 8193-character string as the node id, so it appears in every report, receipt failure entry and -k selection.",
+    "fix": "Give that parametrize explicit short ids, for example ids=['empty','lf','cr','over-bound','bytes','int']."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82). The only check run was the static pre-gate (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base c89e65669dc828e6e8ccf43c95dd0c8da577924f) on HEAD b2e46480e. Result: PREGATE GREEN (static), with affected set [tests/architecture, tests/unit/domain/test_portal_security.py]. The focused x86 and router legs remain UNRUN-PENDING-LINUX.\n\nVerified by reading the source:\n- The CSP text is byte-identical to PLAN.md:865 (cmp on the extracted strings).\n- All 26 fault anchors occur exactly once in the module. Each mutant fails its paired control with an AssertionError: the anchors are checked before _bites runs, and no mutant raises any other exception.\n- The positive-control copy and the lesson-46 overlap test are consistent with the source.\n- Only the two owned files changed, the trailer is present, and there are no noqa comments, write-verb constants or URL literals in src.\n- The SCOPE-URL and SCOPE-STREAM scans read src only (test_tripwires.py:95), so the literals in the test file are fine.\n- Checked src-wide scanners outside the pre-gate set (tests/security, tests/hardening/h3, and tests/unit/store, ctl, config, brain, adapters, scaffold): none trips on the new module."
+ },
+ "review:p17:r4:p17-account-kernel-r4c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_account.py",
+    "issue": "The live-only provenance gate covers only AccountFigure (and benchmark_line/protection_badge). The other money figures on the same cards have no source at all. RingInputs (lines 384-397) takes day_loss_usd, BookMetrics and FastBudget, and million_card (636-667) takes BookMetrics and MillionInputs; none of them carries a FigureSource or RiskBook, and BookMetrics/RiskScope have no book field (risk_book.py:239-260, 1146-1173). So a PAPER book's metrics or fast budget pass straight into HomeCard.rings and into MillionCard risk/exposure/growth/drawdown. While the engine runs PAPER this is exactly the plan mutation 'a paper value reaches an account card' (PLAN :950, law 6 :663). No test or fault covers it: the 'paper value admitted' fault only exercises account_source/AccountFigure.",
+    "fix": "Give ring and million-card inputs a closed source and refuse non-LIVE through account_source. For example, RingInputs and million_card take a source: FigureSource | RiskBook, or LimitRing/HomeRings carry one that HomeCard SHOWN requires to be LIVE. Add a control plus a lesson-81 fault in which a PAPER-sourced BookMetrics or FastBudget reaches the open-risk/fast ring or the million card."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_account.py",
+    "issue": "unprotected_count (726-728) counts MISSING only. That contradicts the existing L0 contract of the same name on the same input type: guard_view.RouterDownView.unprotected_count (guard_view.py:250-253) is 'Positions that are not VERIFIED (PENDING, MISSING or UNKNOWN)', and exec_machine treats unverified protection as OPEN_UNPROTECTED. For the test's own five rows, the Trading Center red badge would show 2 while the FN28 router-down page shows 4. A book whose protection reads all failed (all UNKNOWN) shows a red badge of 0. No test pins how the two definitions relate. The slice text asked for MISSING, but the plan only says 'count of unprotected positions' (:940), and the consumed guard_view contract defines unprotected as not VERIFIED (worst case).",
+    "fix": "Reconcile with RouterDownView. Either count non-VERIFIED like guard_view, keeping missing/pending/unknown as sub-counts, or keep MISSING but rename it (for example missing_count) so it cannot be read as the same 'unprotected' figure. In both cases add a test pinning badge.total - badge.protected == RouterDownView(rows, ...).unprotected_count, and record the resolution in the lane plan or HANDOFF."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_account.py",
+    "issue": "ProtectionBadge (675-700) carries no age, and protection_badge takes a bare iterable of rows, which discards RouterDownView.as_of_ms/freshness (guard_view.py:256-269). A stale protection read gives a red count that cannot be greyed (law 6 :664: every number carries its age). An empty iterable (no read, or before the key exists) gives counts of 0, which looks the same as a fresh read with no positions. Every other output of the module carries an AgeState.",
+    "fix": "Build the badge from a RouterDownView plus now_ms/stale_ms (or an AgeState from view.freshness) and store the AgeState on ProtectionBadge with an is_current property. Add a stale-badge control."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_account.py",
+    "issue": "The closed NO_KEY state exists only on HomeCard. MillionCard, BenchmarkLine and ProtectionBadge have no pre-key state, and protection_badge(()) returns numeric zeros. The slice requirement (3) says every account card is a closed NO_KEY state with no number.",
+    "fix": "Add a NO_KEY form for the Trading Center badge and the benchmark/million cards (or one closed pre-key wrapper), and extend the Decimal/number walk test to them."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_account.py",
+    "issue": "daily_loss_ring (322-333) names its parameter daily_loss_fraction, and a test pins that name to RiskLimitSet.daily_loss_fraction. The docstring, however, requires the caller to pass the effective min(limits.daily_loss_fraction, working.daily_loss) (risk_evaluate.py:2070-2073). The name and the pin invite passing the wider limit-set value, so the ring can read WITHIN while the engine already refuses. A latched day (DayLedger.latched) also refuses entries while the ring can show WITHIN.",
+    "fix": "Take both the limit-set fraction and the working fraction and compute the min in the pure kernel (and optionally a latched flag that forces AT_OR_OVER or a distinct reason), so the ring cannot disagree with _state_codes."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_account.py",
+    "issue": "_metrics (107-109) builds BookMetrics through book_metrics with no exposures, then uses dataclasses.replace to set open_risk=600 and gross=25000. The result is a state the real producer can never emit: open risk and gross with an empty exposures tuple and empty counted set. Lesson 5/22 asks fixtures to come from the original producer.",
+    "fix": "Build the exposures with the real Exposure constructors and let book_metrics compute open_risk and gross, or document why replace is safe for the three fields the kernel reads."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_account.py",
+    "issue": "Fixture construction runs inside pytest.raises blocks: _budget(*USES) and _metrics() at 326-329, _net() at 405-406, and _metrics()/_million_inputs(m) at 522-523. This goes against the AGENTS rule 'choose the operation outside pytest.raises, then put only the actual target call inside the block'. The specific match strings keep it from being a false pass today.",
+    "fix": "Build the fixtures before each with-block and keep only the target call inside it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_account.py",
+    "issue": "The 'no progress' pin on BenchmarkLine (check_benchmark_line_plain_parts, 455-458) checks dataclass fields only. A @property progress or ratio, for example net/daily_usd, would pass both the check and the fault rig.",
+    "fix": "Also assert that no public attribute in dir(m.BenchmarkLine) holds a PROGRESS_WORDS token, and add a fault that adds such a property."
+   }
+  ],
+  "tests_rerun": "No tests run (Windows host, lesson 82); the tests stay UNRUN-PENDING-LINUX. Static pre-gate only: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base c89e65669dc828e6e8ccf43c95dd0c8da577924f on HEAD 21f97919a gave PREGATE GREEN (static), exit 0. Affected set: tests/architecture and tests/unit/domain/test_portal_account.py. Read by hand: all 17 controls and 19 faults. Each traced fault bites through AssertionError or pytest Failed, each anchor occurs once, and the lesson-46 overlap test holds."
+ },
+ "review:p17:r4:p17-read-rows-r4a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "Finding (2) is fixed only in the builder. guard_rows always emits exactly one `view` row first, but validate_rows does not require it. A guard.status reply of () (the exact r2b defect for a flat account) still validates, and so does a reply of position rows with no view row, or with two view rows. The module docstring's guard.status entry says \"First comes one view row, always\", which reads like a contract rule. Only the general sentence \"rules between rows\" are not checked covers this case. FN28's handler would have to use guard_rows for law 6 to hold for an empty view.",
+    "fix": "Either enforce it in validate_rows for GUARD_STATUS: exactly one `view` row, and it comes first. Give that check a control and a single-guard mutant. Or name it explicitly in the 'What a contract does NOT check' list, and state that the handler must build its rows with guard_rows. A mutant that emits the view row only when positions exist would also show the empty-view branch of check_guard_view_row_always biting on its own."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "The view row carries RouterDownView.as_of_ms, the view's own read time. guard_view, however, defines the page's ages as worst case. RouterDownView.freshness uses oldest_as_of_ms, so one old row makes the whole view stale. The view-level protection_verified_ns exists only while every position is VERIFIED. A consumer that shows the view row's as_of_ms as the page age understates staleness whenever a position row is older. The view row exposes neither of these worst-case facts, and the docstring does not say that a consumer must take the minimum over the position rows.",
+    "fix": "Add oldest_as_of_ms (and the view-level protection_verified_ns, which is optional) to the view shape, with coverage-pin and mutant updates. Or state in the docstring that the page age is the minimum of the position rows' as_of_ms and the view row's as_of_ms, which is the model's oldest_as_of_ms."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "The docstring says settings.view omits an OPTIONAL_UNSET class-H key, which the task allows. Real registered keys are affected: brain_keys MODEL_KEYS provider.<p>.models.<role> (default=unset(), described as 'explicitly selected before enable'), and budget.ollama.max_calls_week, which is unset through _integer(..., None, ...). With omission, the settings page can never show that a model selection is still missing or that a weekly cap is unset. Law 6 says a missing number is '-' with its reason.",
+    "fix": "Consider a third discriminated shape, for example source 'unset', with version DEFAULT_VERSION and value_json and ts_utc_ns ABSENT. Its control rows would be built from the real build_settings: the keys missing from Settings.values whose default kind is OPTIONAL_UNSET. Otherwise record why omission is acceptable for these specific keys."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "The docstring quotes PLAN FN1 'class-H key values with source, range, label and history', but the contract carries only the in-force version and ts_utc_ns. r2b mapped these as 'the stored value and history columns'; r4a dropped that wording and now says nothing about where history (earlier versions, actor, rationale, evidence) goes.",
+    "fix": "State that the row carries only the version in force, and that the history of earlier versions (ConfigRow actor/rationale/evidence_refs) is FN1's to add, as a further shape or a separate read. Or add it now."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_rows.py",
+    "issue": "Two guards new in this round have no control and no mutant (lesson 81, and the task's 'one per guard'):\n- Column.__post_init__ 'an ABSENT column is never required'.\n- _wire_pattern 'an admin_wire text grammar names exactly one pattern' (a TypeError at import).\nRemoving either one leaves every current check GREEN.",
+    "fix": "Add one check per guard and a single-guard mutant for each in SINGLE_FAULTS or EXTRA_FAULTS:\n- Column(name='x', kind=module.ColumnKind.ABSENT, required=True) raises ValueError.\n- module._wire_pattern(Annotated[str, StringConstraints(max_length=1)]) raises TypeError, while module._wire_pattern(admin_wire._KeyName) returns the wire pattern.\nAssert each anchor is unique as the rig already does."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_rows.py",
+    "issue": "Two field grammars are reused through private names of other owners' modules: admin_wire._KeyName and candles._symbol_fault. Reusing them is right (the r2 findings), and drift is pinned by probe comparisons against TypeAdapter(_KeyName) and real Candle construction. But a rename by the owner of either module breaks the portal_rows import with no notice, and this slice cannot change those modules.",
+    "fix": "Ask the owners in HANDOFF to expose public aliases (e.g. admin_wire.KeyName, candles.symbol_fault), then switch to them in a later slice. The probe-comparison controls stay."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_rows.py",
+    "issue": "Process: the author reports that a scratch script (anchors.py in the shared session scratchpad) overwrote a file of the same name that another parallel agent had written. That is a new mistake class: parallel agents colliding on shared scratch paths. AGENTS.md requires a ledger entry for it, and none exists. The slice owns only two files, so it could not add one.",
+    "fix": "The coordinator records it in docs/spec/mistakes-ledger.md, with a rule that each agent writes scratch files only under its own scratchpad subdirectory (as the author later did, scratchpad/p17r4a/). No change to this branch."
+   }
+  ],
+  "tests_rerun": "I ran no tests on this Windows host (lesson 82). Every test in tests/unit/domain/test_portal_rows.py, plus tests/architecture, remains UNRUN-PENDING-LINUX.\n\n- **Pre-gate:** run on HEAD 5ffc916d2658fa771fd71d91e6fefaf53d2032b7 with --base c89e65669dc828e6e8ccf43c95dd0c8da577924f. Result: PREGATE GREEN (static), 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_portal_rows.py\"]. The focused leg has not been run.\n- **Anchor check (text only, no product import):** script at C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p17r4a-review/anchors_count.py. All 52 literal mutant anchors in SINGLE_FAULTS and EXTRA_FAULTS occur exactly once in src/trader_domain/portal_rows.py. The notify f-string anchor needs a product import, so it was not counted; the rig asserts it at runtime.\n- **Tests reviewed by reading against the real contracts:**\n  - settings.py DEFAULT_VERSION, version_of, _apply_defaults and build_settings; ConfigRow; load_json_strict.\n  - guard_view RouterDownView, ProtectionView and ProtectiveLeg validators.\n  - VenueIncome, VenueScope and Text.\n  - The release_model ROLLING_BACK -> STUCK_SAFE transitions.\n  - candles._symbol_fault against exchange_models._valid_symbol.\n  - admin_wire _KeyName, Scalar, Row, MAX_FIELDS, MAX_TEXT and PORTAL_MAX_ROWS.\n- **Fixtures:** every fixture in the test file constructs validly against those models.\n- **Mutants:** every single-guard mutant bites its intended guard with an AssertionError, not through an unrelated refusal.\n- **Scope:** only the two owned files changed; 307ea972a is an ordinary --no-ff merge of fab4735e1."
+ },
+ "fix:p17:r4:p17-account-kernel-r4c": {
+  "branch": "claude/p17-account-kernel-r4c",
+  "head_sha": "58375ecfc12f5e14aaa5c0d0ed02726ba8b5e101",
+  "pushed": true,
+  "files_changed": [
+   "src/trader_domain/portal_account.py",
+   "tests/unit/domain/test_portal_account.py"
+  ],
+  "host_tests": "UNRUN-PENDING-LINUX. No pytest or probe was run on Windows. Static host checks on the committed tree: ruff format --check and ruff check are clean, and mypy --strict is clean on both files. An AST-only anchor check (C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/anchors_r4.py) does not import product code. It found all 27 fault anchors (20 FAULTS + 7 EXTRA_FAULTS) exactly once in the module and every mutant parses (bad: 0). CHECKS matches the FAULTS order (20 each), and the lesson-46 anchors UNKNOWN_CLAUSE and AGE_CLAUSE each occur once. Linux legs still to run: tests/unit/domain/test_portal_account.py, tests/architecture and tests/unit/scaffold/test_hypothesis.py (Hypothesis is not used).",
+  "pregate": "GREEN (static) at HEAD 58375ecfc, --base c89e65669dc828e6e8ccf43c95dd0c8da577924f (merge-base c89e65669), 2 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/domain/test_portal_account.py\"]. Focused leg printed, not run here: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_portal_account.py (plus leg B and the router legs, from a dedicated detached worktree).",
+  "summary": "Fixed both MAJOR findings. Both are real; each cause was measured in the source.\n\nFinding 1 (a PAPER value could reach the rings and the million card). Cause: BookMetrics (risk_book.py:1146-1173), RiskScope (risk_book.py:239-260) and FastBudget (risk_aggregate.py:697-760) have no book field. RingInputs and million_card took them without any source, so only AccountFigure, benchmark_line and protection_badge went through account_source.\n- New helper `_source_of` maps a RiskBook to its FigureSource but does not admit it. `account_source` is now `_source_of` plus the LIVE-only admission, with unchanged behaviour.\n- Each ring builder now takes a required keyword-only `source: FigureSource | RiskBook`: daily_loss_ring, open_risk_ring and fast_budget_ring.\n- RingInputs gains one source per read (daily_source, risk_source, budget_source), next to each read's age. home_rings passes them on.\n- million_card takes a required keyword-only `book_source`, which covers its BookMetrics and its MillionInputs bases.\n- LimitRing gains a `source: FigureSource` field and MillionCard a `book_source` field. Each admits its source in its own constructor through account_source, LIVE only. That is the single guard on every path, including a missing read of a PAPER book and a ring or card built by hand. There is no overlapping guard, so no new lesson-46 pair is needed.\n- New controls:\n  - check_rings_refuse_a_paper_book covers every non-LIVE RiskBook and FigureSource through each builder, through home_rings for each source field, on the missing-input path, and on LimitRing built by hand. It also has positive LIVE controls.\n  - check_million_card_refuses_a_paper_book does the same for million_card and MillionCard.\n- New lesson-81 faults:\n  - FAULTS: the ring admission dropped; the million admission dropped.\n  - EXTRA_FAULTS: a PAPER source relabelled LIVE inside open_risk_ring, fast_budget_ring, daily_loss_ring and million_card.\n\nFinding 2 (unprotected_count counted MISSING only). Cause: guard_view.RouterDownView.unprotected_count (guard_view.py:250-253, \"every total is the worst case\") counts every row that is not VERIFIED. For the test's 5 rows the badge said 2 and FN28 said 4; an all-UNKNOWN book showed 0.\n- Resolution: the red badge now uses FN28's worst case. `ProtectionBadge.unprotected` is pending + missing + unknown, and `unprotected_count` returns it.\n- The three states stay apart as sub-counts; only VERIFIED counts as protected.\n- New control check_badge_matches_router_down_view pins all of these against RouterDownView:\n  - badge.total - badge.protected\n  - badge.unprotected\n  - unprotected_count, for the 5 rows, an all-UNKNOWN book, each single row, and the empty set\n- Faults: the property reverted to `.missing` (in FAULTS) and the function reverted to `.missing` (in EXTRA_FAULTS).\n- check_unprotected_badge now expects badge.unprotected == 4.\n- The resolution is recorded in the module docstring.\n\nAll existing calls now pass source=LIVE or book_source=LIVE. The DAY_START_OPEN_RISK and open-risk-parameter fault anchors were moved to the new text.\n\nHousekeeping:\n- The branch name claude/p17-account-kernel-r4c is already checked out in worktree wf_852eb7f1-085-24. I therefore worked on the local branch p17-account-kernel-r4c-fix4, started at origin 21f97919a.\n- I pushed HEAD:claude/p17-account-kernel-r4c as a fast-forward (21f97919a..58375ecfc); the remote head equals 58375ecfc.\n- No forbidden or shared file was touched.",
+  "blockers": [
+   "Not a code blocker: the reviewer asked for the finding-2 resolution (red badge = RouterDownView worst case, not MISSING only) to be recorded in the lane plan or HANDOFF. Both .cache/p17-design/PLAN.md and docs/HANDOFF.md are outside this fixer's allowed files, so it is recorded only in the portal_account.py docstring. The coordinator should add it to the plan's FN3 notes (:940) or to HANDOFF.",
+   "The API changed for future FN3 consumers (routes_account). The ring builders, RingInputs and million_card now require the source of each read (source=, daily_source/risk_source/budget_source, book_source=). LimitRing and MillionCard gained source fields."
+  ]
+ },
+ "rereview:p17:r4:p17-account-kernel-r4c": {
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_account.py",
+    "issue": "BenchmarkLine (lines 585-632) stores today's net as a bare Decimal with no source. Only the builder benchmark_line checks for LIVE (line 624). A hand-built BenchmarkLine(net=<PAPER NetPnl>.net, net_text=fmt_signed(...), age=FRESH, daily_usd=D(10000)) is accepted, so a paper net can reach the benchmark card. This is the plan's mutation 'a paper value reaches an account card' (PLAN :950), and the slice requires 'An account-card figure carries a closed source'. AccountFigure, LimitRing and MillionCard now all check the source in their own constructors; this commit's docstring calls that 'the one guard every path passes through'. BenchmarkLine is the one money-bearing type left out. No control or fault covers this path. The same figure on HomeCard (today_net) is an AccountFigure with its source, and nothing ties the two together.",
+    "fix": "Give BenchmarkLine a source: FigureSource checked in __post_init__ through account_source (or hold net as the AccountFigure that HomeCard.today_net uses), and have benchmark_line pass it. Update the field pin in check_benchmark_line_plain_parts. Add a control that builds BenchmarkLine by hand with every non-LIVE FigureSource (ValueError) and with RiskBook.LIVE (TypeError). Add a lesson-81 fault that drops the constructor check."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_account.py",
+    "issue": "daily_loss_ring has no input for DayLedger.latched or for an active DAILY_LOSS trip. risk_state._latch_daily latches the day once the loss is reached, and risk_evaluate._state_codes (:2070) keeps returning LIMIT_DAILY_LOSS while latched. If NAV then recovers, the Home ring shows WITHIN, and is_current can be True, while every entry is refused for daily loss. The docstring admits the latch is 'its own fact', but on law 6 the ring is misleading on its own.",
+    "fix": "Take an optional latched flag (a latched day reads AT_OR_OVER, or gets its own closed state or reason), or record in the FN3 route contract that the latch is always drawn on the ring. Add a control for whichever is chosen."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_account.py",
+    "issue": "million_card computes growth (equity/start - 1) and drawdown (1 - equity/peak) on raw equity from start and peak values the caller supplies. A deposit counts as growth and a withdrawal as drawdown. The docstring cites risk_state.NavLedger.drawdown as 'the rule', but NavLedger is unitised and so neutral to deposits; the daily ring's docstring stresses exactly that point.",
+    "fix": "State in MillionInputs and MillionCard that start and peak must be adjusted for deposits and withdrawals (or take NAV and hwm_nav), so the portal never shows a cash movement as growth or drawdown."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_account.py",
+    "issue": "Two type guards that overlap other guards have no control of their own (lesson 46). (1) The equity type check in MillionCard.__post_init__ is reached only through million_card, which refuses first. If the builder guard is removed, million_card(line, ...) fails with an AttributeError on equity.value before the constructor runs, so nothing proves the constructor guard works. (2) AccountFigure and MillionCard refuse a RiskBook.LIVE source with TypeError; MillionCard's is tested, AccountFigure's is not.",
+    "fix": "Add hand-built refusals: MillionCard(equity=<BenchmarkLine>, ...) raising TypeError, and AccountFigure(D, RiskBook.LIVE, FRESH) raising TypeError. Add a fault for each guard."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_account.py",
+    "issue": "The taint test checks only field and alias names that start with 'bench'. admin_wire.SETTINGS_SET_NAMESPACES (line 600) includes 'bench.', so a settings.set request can still carry a bench.* key over core.sock. That conflicts with PLAN :949 ('never appears in a core.sock request'). This slice cannot fix it (admin_wire belongs to FN0) and the slice asked only for the field-name test.",
+    "fix": "Record the plan conflict (the FN0 settings.set bench. namespace against the FN3 taint rule) in HANDOFF for the FN0/FN3 owners. This file needs no change."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/spec/mistakes-ledger.md",
+    "issue": "This round found and fixed two defect classes: a source-less BookMetrics or FastBudget filling a LIVE card, and a badge count that diverged from FN28's worst case. The commit has no mistakes-ledger entry for either, although AGENTS.md requires one in the same commit as the fix. The slice's owned files do not include the ledger.",
+    "fix": "The coordinator adds the two ledger entries together with the merge."
+   }
+  ],
+  "verdict": "FINDINGS",
+  "tests_rerun": "No tests were run (Windows host, lesson 82); the tests are UNRUN-PENDING-LINUX. The static pre-gate (_wf/claude-85437152/pregate.py --base c89e65669) is GREEN on HEAD 58375ecfc. It affects tests/architecture and tests/unit/domain/test_portal_account.py; ruff, format and mypy are clean. Both files are LF in the index and on disk. A plain string count over the source text, with no product import, shows every FAULTS and EXTRA_FAULTS anchor occurs exactly once. Each control and its faults were checked by hand against the real constructors: AgeState.of, NetPnl.net, fmt_signed, book_metrics plus replace, FastBudget/FastUse, ProtectionView._check_state and RouterDownView. On that reading, the checks pass on the real module and each listed fault turns its check RED."
+ },
+ "integrate:p17:r4": {
+  "lane_head": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+  "pushed": true,
+  "merged": [
+   "claude/p17-read-rows-r4a",
+   "claude/p17-markets-r4b",
+   "claude/p17-request-policy-r4d"
+  ],
+  "skipped": [],
+  "host_tests": "UNRUN-PENDING-LINUX",
+  "pregate": "GREEN (static), exit 0, base 8e709fbb4537e9b49193ec1258cde959422e87a1 (merge-base of HEAD and origin/main), HEAD 9fbd6d51b, 20 changed .py files; one note: a changed product file is named in tests/hardening, so tests/hardening is in the affected set. It found 29 affected paths for the focused leg: tests/architecture, tests/hardening, tests/unit/ctl/test_core_client.py, tests/unit/domain/{test_admin_wire_portal,test_admin_wire_portal_schemas,test_notify_templates_ar,test_portal_candle_reads,test_portal_devices,test_portal_markets,test_portal_rows,test_portal_security,test_portal_stream,test_portal_watch_leases,test_portal_wire_schema}.py, tests/unit/service/{test_admin_api,test_admin_composition,test_admin_controls,test_admin_fills,test_admin_journal,test_admin_live_status,test_admin_native,test_admin_read_isolation,test_admin_reads,test_admin_risk_status,test_admin_unavailable_effects,test_admin_wire,test_native_risk_reads,test_safety_admin_binding,test_server_admin}.py. I did not run the focused Docker leg A/B or the router legs. They must run from a dedicated detached worktree at 9fbd6d51b (lesson 73). Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/pregate_r4_085_32.txt",
+  "summary": "Round 4 integration of the Phase 17 lane is done and pushed. Start: origin/claude/p17-lane = c89e65669dc828e6e8ccf43c95dd0c8da577924f, as expected. I could not use the local branch name claude/p17-lane. Another worktree already holds it (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-6, at an older 55aca9e59), and lesson 78 forbids touching that worktree. So I did the work on a local branch, p17-lane-r4-int-085-32, created from origin/claude/p17-lane, the same pattern rounds 2 and 3 used. I then pushed HEAD:refs/heads/claude/p17-lane as a plain fast-forward (c89e65669..9fbd6d51b, no force). I confirmed the remote now equals 9fbd6d51b.\n\nMerges, in order, all ordinary --no-ff with no conflicts:\n- claude/p17-read-rows-r4a at 5ffc916d2 → merge 098d90eab. Adds src/trader_domain/portal_rows.py and tests/unit/domain/test_portal_rows.py.\n- claude/p17-markets-r4b at b1cb31361 → merge 43d949cf1. Adds src/trader_domain/portal_markets.py and tests/unit/domain/test_portal_markets.py.\n- claude/p17-request-policy-r4d at b2e46480e → merge 9fbd6d51b. Adds src/trader_domain/portal_security.py and tests/unit/domain/test_portal_security.py.\n\nEach slice branched from c89e65669 and only adds its own two new files. The three file sets do not overlap. None of the six files is in open_branch_files.txt or on the forbidden list.\n\nPre-gate after the merges: GREEN (static), on a clean tree (0 dirty lines before and after). Because it was GREEN, no repair commit and no revert were needed. I ran no tests on this Windows host (lesson 82). Every test in the merged slices stays UNRUN-PENDING-LINUX until the coordinator runs the 29-path focused leg (Docker leg A/B) and the router legs from a detached worktree at 9fbd6d51b. claude/p17-account-kernel-r4c was not in the merge list and was not touched."
+ },
+ "plan:p17:r5": {
+  "lane_head": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+  "phase_area": "The lane may edit only these:\n- Pure L0 portal modules this lane created or creates: src/trader_domain/portal_stream.py, portal_wire_schema.py, portal_candle_reads.py, portal_watch_leases.py, portal_devices.py, portal_rows.py, portal_markets.py and portal_security.py; new ones such as portal_account.py (from r4c) and portal_pnl.py; and src/trader_domain/notify_templates_ar.py.\n- The Phase 17 FN0 section of src/trader_domain/admin_wire.py, from the \"# Phase 17 FN0\" comment (about line 435 on the lane) onward. The Phase 5 part stays untouched: _KeyName :161, AdminRequest, VERB_RULES, RefusalCode. The h3/h5 hardening anchors must each still occur exactly once.\n- Their tests: tests/unit/domain/test_portal_*.py (except main's test_portal_view.py and test_portal_codes.py), test_admin_wire_portal*.py and test_notify_templates_ar.py.\n\nNot now:\n- src/trader_dash/** and tests/unit/dash/**. The package is closed: CODE_PACKAGES in tests/architecture/test_tripwires.py:103-166 and the SCOPE-EMPTY test. LX-L12 must open it first.\n- The React+TypeScript source tree. Its location is undecided, and the toolchain needs a network download.\n\nNever:\n- Main's FN0 kernel files: portal_view.py, portal_codes.py, notify_model.py, guard_view.py.\n- src/trader/config/*, tests/architecture/**, pyproject.toml, src/trader/admin/api/*, src/trader/sys/**.\n- Root's Phase 5/6 runtime files and every lane-forbidden shared file: scripts/linux_gate.py, tests/conftest.py, tests/support/**, the safe-box MANIFEST, AGENTS.md, CLAUDE.md, docs/HANDOFF.md, docs/spec/**, deps/**, .claude/**, _wf/**, .cache/**.\n- Every file in open_branch_files.txt. That list includes risk_evaluate.py, risk_limits.py, risk_intent.py, risk_inputs.py, venue_profile.py, the config keys and the architecture rules. Read them; never edit them.",
+  "status_summary": "Phase 17 is OPEN. Nothing from this lane is merged to main, accepted, or run natively. The lane does development work only, off the Phase 5/6 E2E path.\n\n**On main:** the FN0 display kernel (portal_view, portal_codes, notify_model, guard_view), from PR118 3df4375db and PR132 5f0a8bdcd.\n\n**On the lane head 9fbd6d51b** (20 files, +13565/-7 against base 8e709fbb4):\n- r1a 7fdcb04a1: FN0 schemas for 24 portal verbs in admin_wire.\n- r1b d42eb4a46: FN12 Arabic templates.\n- r2a cf32891b3: the SSE stream envelope.\n- r2c 3cb79529a: the JSON Schema export.\n- r3a b3c765dcf: FN1 candle-read policy.\n- r3b d155ace2c: FN1 watch leases.\n- r3c 097dcf8f4: FN2 pairing and devices.\n- r4a 5ffc916d2: FN0 read-row contracts.\n- r4b b1cb31361: FN5 market kernel.\n- r4d b2e46480e: FN2 request-integrity and header policy.\n- Integrated in round 4 with pre-gate GREEN (static).\n\n**Built but not on the lane:**\n- r4c FN3 account kernel (claude/p17-account-kernel-r4c 58375ecfc). Its re-review still has FINDINGS:\n  - One MAJOR: BenchmarkLine holds today's net with no source, so a PAPER net can reach the benchmark card.\n  - Some first-review MINORs are measured as still open on 58375ecfc: the badge has no age, there is no NO_KEY form on the badge/benchmark/million cards, `_metrics` uses `dataclasses.replace`, some fixtures are built inside `pytest.raises`, and there is no property-level progress pin.\n- r1d asset rules (344315571) stays BLOCKED: trader_dash is still closed on main 87f18cd13.\n\n**Debt:** the merged CLEAN slices still carry MINOR review findings: r1a 3, r1b 2, r2a 3, r2c 5, r3a 3, r3b 6, r3c 5, r4a 7, r4b 5, r4d 6.\n\n**This round:**\n- r5a carries r4c onto the lane and closes all its open findings.\n- r5b builds a new FN3 PnL-and-costs kernel.\n- r5c closes the r4b market-kernel debt before a Markets-list composer is built on it.\n- r5d closes the r4a and r4d debt.\n\n**Evidence:**\n- Every lane test is UNRUN-PENDING-LINUX. No Windows run counts (lesson 82).\n- The coordinator still owes the Linux focused Docker legs A/B for the 29-path affected set the integrate:p17:r4 pre-gate printed (tests/architecture, tests/hardening, tests/unit/ctl/test_core_client.py, the domain portal tests and 15 tests/unit/service admin tests), run from a detached worktree at 9fbd6d51b (lesson 73).\n- Router legs wait on test capacity, which stays with Phase 5/6.\n\n**What blocks the rest of the phase:**\n- The closed trader_dash package. LX-L12 is in test_tripwires.py and scope.py, both on open Codex branches.\n- The config keys (keys.py and deferred.py are on open branches).\n- The React toolchain download.\n- Unfinished upstream work: P5 E16/E17/V (PR83 is still open), P10 OP4/OP10/OP14, P12 BT21, brain B11/B16/B17, LE12/LE13.\n- The safe-box amendment moves the FN4 authority pages and the FN12 sender into sbox (si-design PLAN.md:2008, :2999-3002).\n- Router measurements, and the user's approval.",
+  "remaining": [
+   {
+    "task": "FN3 account display kernel: carry r4c (claude/p17-account-kernel-r4c 58375ecfc: src/trader_domain/portal_account.py and its test) onto the lane and close every open finding of review:p17:r4 and rereview:p17:r4. The rereview MAJOR is a BenchmarkLine without a source. First-review MINORs 3-8 are measured as still open. This is slice r5a.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN3 pure PnL-and-costs kernel (PLAN.md:941): a daily net calendar per UTC trading day, a per-instrument and per-asset breakdown (gross, maker and taker fees, funding, measured slippage, net through portal_view.NetPnl), splits by origin and lineage, cost drag in bps, and CSV text with a formula-injection guard. LIVE book only. This is slice r5b.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN5 market kernel review debt (portal_markets.py): the r4b MINORs. These are the STEP_ABOVE_BID rule, the two pre-close mutants, the source contract against the risk gate's TradingSchedule, the group_book early stop at production size, and the GroupedBook/BookView state checks. The carried r3d MINORs also need their disposition confirmed. This is slice r5c.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN0 read-row and FN2 request-policy review debt: the r4a MINORs 1-5 in portal_rows.py and the r4d MINORs 1-6 in portal_security.py. This is slice r5d.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Linux focused Docker legs A/B for the lane. First the 29-path affected set of 9fbd6d51b, from a detached frozen worktree (lessons 69/73/79). Then the r5 slices after their merge, including tests/architecture, tests/hardening (h3/test_write_paths.py and h5 anchor admin_wire) and tests/unit/scaffold/test_hypothesis.py. The coordinator runs these, not an agent slice.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN5 Markets-list row composer over portal_markets. It covers every TRADING ContractRecord of the market_models.Listing of each segment, exactly once, grouped by ContractFamily.user_group. Each row carries the funding countdown, the eligibility chips, the spread on watched symbols, open interest with its age (hot and held symbols only), 24 h figures as optional inputs, and score/regime as caller-supplied None until P10 OP14. Completeness is checked against the exchange_info_fapi/dapi fixtures through the real parse. Planned for the round after r5c merges, because it consumes the session_closed/eligibility_chips API that r5c may narrow.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN7 pure trade-form kernel, server side so no money is computed in JS. It turns the slider percentage of the MAXIMUM APPROVABLE quantity (a caller input until the FN6 preview reply exists) into a quantity floored to the caller's lot step. It guards preview pacing (300 ms debounce, at most 2 per second per device). It holds the C14 unsupported catalogue with closed reasons (PLAN.md:392-397). Names must avoid SCOPE-TRADE: a trade verb within four words of order/position/trade/intent (scope.py:189-213).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN1 pure account.income read-cache policy: cached 60 s, weight 30 (PLAN.md:844). A TTL key on (from, to) that never serves past 60 s and charges the weight on a fetch only, under the rate_budget lane the account read uses (read trader_domain/rate_budget.py first). Same pattern as portal_candle_reads.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN2 pure Ctrl-K palette verb filter: the palette never offers an authority verb (PLAN.md:900). It is derived from admin_wire PORTAL_VERB_SPECS confirmation and kind (the FN0 section on the lane), with the mutation 'the palette offers an authority verb'.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Review debt r2c, portal_wire_schema (5 MINOR). The int64 nanosecond fields (as_of_utc_ns, maximum 9223372036854775807) exceed the JS Number.MAX_SAFE_INTEGER, so the TS adapter needs an x-portal marker or string transport. Also: validation versus serialization mode, the dialect name, the in-test validator's '$' and gaps, and the mirrored per-verb pins.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Review debt r3b, portal_watch_leases (6 MINOR): one decision both releasing and granting the same symbol, GRANTED versus an actual WatchControl pin, the held-symbols test that depends on its inputs, a broad ValueError oracle, and the MAX_POLICY_SYMBOLS claim.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Review debt r3c, portal_devices (5 MINOR): the stale literal at test line 445, the no-Max-Age interaction, single use per issuance versus per digest, the cookie-parser docstring, and a test that reads safebox web.py by path.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Review debt r2a, portal_stream (3 MINOR: seq wording, StreamTopic traceability to PLAN FN2, client_dead when the client clock steps back) and r3a, portal_candle_reads (3 MINOR rereview: the forming-page boolean, the clock that now_ms comes from, and a fault for the page_closed native-bool guard).",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Review debt r1a, admin_wire FN0 section (3 MINOR): the require_settings_set_key docstring, the hardening-anchor source in the test, and the affected-set wording. The h3/h5 anchors must each still occur exactly once. Also r1b, notify_templates_ar: _plain formats a value before the MAX_NUMBER_TEXT bound check.",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "FN12 template content gaps: DAILY_SUMMARY per-position stop/TP rows and the audit chain heads (C19/C29), and the BRAIN_SIGN_IN_REQUIRED portal link.",
+    "state": "BLOCKED",
+    "blocked_by": "notify_model.SAFE_FIELDS has no list-shaped or link field. notify_model.py is main's FN0 file, which this lane never edits. The sender and its templates move into sbox SI7 (si-design PLAN.md:2008, :3001)."
+   },
+   {
+    "task": "Coordinator records in shared files. Ledger entries in docs/spec/mistakes-ledger.md:\n- r4c: a source-less BookMetrics or FastBudget filling a LIVE card.\n- r4c: a badge count diverging from FN28's worst case.\n- r4a: parallel agents colliding on shared scratch paths.\nHANDOFF notes:\n- the r4d CHOICEs, for owner confirmation;\n- the /healthz exact-Host precondition, to measure on the router;\n- a request for public aliases of admin_wire._KeyName (Phase 5 part, :161) and candles._symbol_fault (Phase 3).",
+    "state": "BLOCKED",
+    "blocked_by": "docs/spec/** and docs/HANDOFF.md are forbidden to lane agents; the coordinator writes them. The two aliases live in other owners' files: admin_wire's Phase 5 part and candles.py."
+   },
+   {
+    "task": "Plan conflict on bench.*: PLAN 4.4 pins bench.* among the settings.set namespaces (admin_wire SETTINGS_SET_NAMESPACES :600-601), while FN3 :949 says bench.* 'never appears in a core.sock request'. The owner must record the reading, for example that bench values never feed a trading or risk request and settings.set is their only core.sock path.",
+    "state": "BLOCKED",
+    "blocked_by": "A decision record in HANDOFF (and the user if the reading is not settled by existing answers, lesson 66), a forbidden file for lane agents."
+   },
+   {
+    "task": "FN2 static asset-rules scanner (claude/p17-asset-rules-r1d 344315571, src/trader_dash/asset_rules.py).",
+    "state": "BLOCKED",
+    "blocked_by": "trader_dash is still closed on main 87f18cd13 (test_tripwires.py CODE_PACKAGES :103-166 and SCOPE-EMPTY). LX-L12 must open it in test_tripwires.py and rules/scope.py, both on open codex/p5-* branches. Its React-compatibility MAJOR needs the React toolchain and bundle (download). Its fix had no re-review."
+   },
+   {
+    "task": "FN0 config keys: runtime.dash.*, ui.*, exec.manual.*, the core notify.* keys, retirements, registered-from-deferred rows, phase.live_requires default 20, and tests/unit/config/test_p17_keys.py.",
+    "state": "BLOCKED",
+    "blocked_by": "src/trader/config/keys.py, deferred.py, bootstrap.py, tests/unit/config/test_deferred_keys.py and test_registry.py are changed on open branches codex/p5-native-contract-price and codex/p5-store-health (open_branch_files.txt :81-85, :355-360, :655-659). The safe-box amendment also moves notify.email.to/from and notify.smtp.* to sbox (si-design PLAN.md:3001)."
+   },
+   {
+    "task": "FN0 schemas of the 10 deferred verbs: orders.manual.* (6), live.ladder.unfreeze, system.release.activate/rollback, audit.tail.",
+    "state": "BLOCKED",
+    "blocked_by": "Each waits on its owner's payload contract:\n- FN6 ManualOrderForm needs Phase 5 V; venue_profile.py and risk_intent.py are on open branches.\n- unfreeze needs P12 BT21 and the safe-box move (si-design PLAN.md:3000).\n- FN31 is Phase 20.\n- The audit.tail row belongs to FN13/FN21."
+   },
+   {
+    "task": "FN0/PORTAL-REACT-TS: the React+TypeScript source/package boundary, typed API/SSE adapters, runtime validation, the static build and dependency hash locks.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs a network download of a pinned Node/TypeScript/React/bundler toolchain with hash locks and license disposition (law 7, PLAN.md:671; lane rule 4 forbids downloads). The Linux gate image has no Node. The tree location is undecided."
+   },
+   {
+    "task": "FN1 core read handlers: src/trader/admin/api/portal_reads.py, service wiring, src/trader/marketdata/candles_read.py.",
+    "state": "BLOCKED",
+    "blocked_by": "P5 E17 is open (PR83 codex/p5-e17-admin-reads; admin api and service composition are Root/Codex-owned). P10 OP4 WatchControl PIN_USER is not on main. Root owns the core runtime files."
+   },
+   {
+    "task": "FN1 row contracts still deferred: archive.status and tape.status (the legacy file set until FN26), and account.equity_series.",
+    "state": "BLOCKED",
+    "blocked_by": "The legacy status files the router actually runs are unmeasured: .cache/archive/mirror.py writes stage summaries (:239, :262, :736), but the mirror is not in .cache/sync-router/manifest.json, so the deployed bytes are unknown. The lane may not use SSH (lesson 75). The core minute table behind equity_series does not exist."
+   },
+   {
+    "task": "FN2 portal shell in trader_dash: app.py, the security/devices/SSE adapters, routes_shell.py, the static bundle, scripts/deploy/build_bundle.py, container checks.",
+    "state": "BLOCKED",
+    "blocked_by": "trader_dash is closed (LX-L12, shared architecture files on open branches). The Origin literal needs a SCOPE-URL grant and the write verb a SCOPE-STREAM grant (scope.py). L12 and B11 are unbuilt. The React toolchain needs a download."
+   },
+   {
+    "task": "FN3 account pages (routes_account.py; Home, Trading Center, PnL pages).",
+    "state": "BLOCKED",
+    "blocked_by": "Needs FN2, the open trader_dash package and the React toolchain. The P5 HO17-01 account reads are changing on PR83."
+   },
+   {
+    "task": "FN4 authority surface (GO LIVE and pre-live pages, stop/emergency dialogs, limits, resume, ladder verbs in src/trader/admin/api/ladder.py).",
+    "state": "BLOCKED",
+    "blocked_by": "Needs P5 E16 golive_package (Root) and P12 BT21. si-design PLAN.md:3000 moves GO LIVE, the ceilings and settings Save, and the resumes to the safe-box page. The admin api files are on open branches."
+   },
+   {
+    "task": "FN5 Markets and Trade read pages, with the qualified Lightweight Charts adapter.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs FN4 and P10 OP4/OP5 data (!ticker@arr, aggTrade, the OI poll). Needs the open trader_dash package and the React toolchain. Lightweight Charts needs its license/attribution/download qualified (EXTERNAL-COMPONENTS-20261107)."
+   },
+   {
+    "task": "FN6 manual order path: src/trader_domain/manual_order.py, src/trader/execution/manual.py, src/trader/admin/api/manual_orders.py.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs Phase 5 V (E10-E19), P4 R14 and the P10 OP10 TriggerEngine. venue_profile.py, risk_intent.py and the exec contracts are on open branches."
+   },
+   {
+    "task": "FN7 Trade page, order side (the page itself; result mapping to verified states).",
+    "state": "BLOCKED",
+    "blocked_by": "Needs the FN6 preview and result contracts, the Phase 5 exec states and the React toolchain."
+   },
+   {
+    "task": "FN8 Brains pages and the fastpath.on/off handlers.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs brain B11/B16/B17 and AMENDMENTS 3-4, and P10 OP10-OP11. brain_*.py and src/trader/admin/api are on open branches. trader_dash is closed."
+   },
+   {
+    "task": "FN9 Opportunities pages (scanner, pump hunter, missed).",
+    "state": "BLOCKED",
+    "blocked_by": "The P10 OP14 catch_rate and missed.recent producers are not on main. trader_dash is closed."
+   },
+   {
+    "task": "FN10 = LE-14b full Learning Center.",
+    "state": "BLOCKED",
+    "blocked_by": "LE13 (Phase 16) is unbuilt, and the learn L0 modules are on the open branch claude/le1-le2 (PR44)."
+   },
+   {
+    "task": "FN11 Strategy Lab, Champion/Challenger, Library, Reports.",
+    "state": "BLOCKED",
+    "blocked_by": "Needs P12 BT15/BT21, LE12/LE13 and brain AMENDMENT 2. QuantStats/Jesse/HKUDS must be qualified first; copying from HKUDS is BLOCKED by its license."
+   },
+   {
+    "task": "FN12 delivery (outbox consumer, queue, SMTP sender, key-age service) and the notify.list row contract of the portal notification centre.",
+    "state": "BLOCKED",
+    "blocked_by": "The sender and queue move into sbox SI7 (si-design PLAN.md:2008, :3001). A src/trader/notify package needs pyproject import contracts and a SCOPE-NET grant, both forbidden files. notify_model defines no queue entry (id, time, link, ack, delivery state), so a row contract now would invent its source."
+   },
+   {
+    "task": "FN13 system pages (health, data and archive, security, audit, settings, updates, help).",
+    "state": "BLOCKED",
+    "blocked_by": "Needs FN12 and the open trader_dash package. The audit.tail row belongs to FN13/FN21. Judging a settings.set tighten or loosen needs the registered keys, which are on open branches. The Help incident-card content is not specified, and inventing it is forbidden."
+   },
+   {
+    "task": "FN14 phone and accessibility pass with the WCAG palette tokens, and V17 (Phase 17 exit).",
+    "state": "BLOCKED",
+    "blocked_by": "Needs FN2-FN13. The portal report §1 contrast measurements and tokens are not in the repo or .cache, and inventing tokens is forbidden (PORTAL-DESIGN-CONTINUITY-20261108). V17 needs the gates, router legs and the user's approval."
+   },
+   {
+    "task": "Phase 17 external-component obligations (COMPONENT-PHASE-EXIT-20261108): Lightweight Charts, OpenMausBot UI, QuantStats reports, Jesse and HKUDS reference views, APScheduler status.",
+    "state": "BLOCKED",
+    "blocked_by": "Each needs an upstream pin, a license and a dependency disposition (network download plus the user's yes) and its consuming FN page, which is itself blocked."
+   },
+   {
+    "task": "Router legs, deployment and Phase 17 acceptance (router portal serving, release, merge to main).",
+    "state": "BLOCKED",
+    "blocked_by": "Native router test capacity stays with Phase 5/6 (E2E-PATH-FIRST-20261109, TEST CAPACITY). Also needs Phase 20 release tooling, the FINAL TRAIN merge rules and the user's approval. This lane may not merge to main."
+   }
+  ],
+  "slices": [
+   {
+    "title": "FN3 account display kernel: carry r4c onto the lane and close every open review finding",
+    "goal": "Bring the built FN3 account kernel (src/trader_domain/portal_account.py) onto the lane and close every finding still open from review:p17:r4:p17-account-kernel-r4c and rereview:p17:r4:p17-account-kernel-r4c (.cache/claude-85437152/lanes-20261112/results/p17.json).\n\n**Step 1: carry r4c over.** Start from the lane head 9fbd6d51b9a3926f68245e008adff3d48a34d83f on branch claude/p17-account-kernel-r5a. Run `git fetch origin claude/p17-account-kernel-r4c`, then `git merge --no-ff origin/claude/p17-account-kernel-r4c`, expecting 58375ecfc. r4c only adds its two new files, so no conflict is expected. Never rebase or force.\n\n**Step 2: close each finding with its measured cause.**\n\n(1) MAJOR (rereview 1). BenchmarkLine (r4c :585-608) stores net as a bare Decimal. Only the builder checks LIVE, so a hand-built BenchmarkLine can carry a PAPER net (PLAN :950).\n- Give it a source (FigureSource) checked in __post_init__ through account_source, or let it hold the AccountFigure that HomeCard.today_net uses. benchmark_line passes it.\n- Update the field pin in check_benchmark_line_plain_parts.\n- Control: build BenchmarkLine by hand with every non-LIVE FigureSource (ValueError) and with RiskBook.LIVE (TypeError, the module's own convention; read it first).\n- Add a lesson-81 fault that drops the constructor check.\n\n(2) Daily ring (review MINOR 5 and rereview MINOR 2).\n- daily_loss_ring takes BOTH the limit-set fraction and the working fraction and computes the min itself (risk_evaluate._state_codes about :2070-2073; read only, the file is on an open branch).\n- It also takes the day latch: risk_state.DayLedger.latched (risk_state.py:254-257, set by _latch_daily about :921-925). A latched day never reads WITHIN; it reads AT_OR_OVER or carries its own closed reason.\n- Add a control and a single mutant for each.\n\n(3) Million card bases (rereview MINOR 3). Growth and drawdown on raw equity count a deposit as growth.\n- Prefer the unitised, deposit-neutral rule of risk_state.NavLedger (nav, hwm_nav, drawdown :154-244), taking NAV-based inputs.\n- Otherwise state in MillionInputs and MillionCard that start and peak must be adjusted for deposits and withdrawals.\n- Record the CHOICE.\n\n(4) Overlapping type guards (rereview MINOR 4, lesson 46).\n- Hand-built MillionCard(equity=<a BenchmarkLine>, ...) raises TypeError.\n- AccountFigure(D, RiskBook.LIVE, FRESH) raises TypeError.\n- Add one fault per guard. Show that each single mutant holds alone where the guards overlap, and that the combined one bites.\n\n(5) Badge age (review MINOR 3). Build ProtectionBadge from guard_view.RouterDownView plus its AgeState (freshness / oldest_as_of_ms, guard_view.py:250-269), keep the AgeState and add is_current.\n- A fresh read with no positions is a known zero with its age. No read, or before the key, is a different closed state.\n- Add a stale-badge control.\n- Keep the pin badge.unprotected == RouterDownView.unprotected_count.\n\n(6) NO_KEY (review MINOR 4). MillionCard, BenchmarkLine and ProtectionBadge get the closed pre-key form, or one closed wrapper, holding no number (None, never 0). Extend the Decimal/number walk test to them.\n\n(7) Fixture (review MINOR 6). Build _metrics (r4c test :111-113) through real risk_book.Exposure values (risk_book.py:615) and book_metrics (:1201), not dataclasses.replace on BookMetrics.\n\n(8) Fixtures out of pytest.raises (review MINOR 7). On r4c these are at about :344-346, :427 and :553. Build every fixture before the with-block; only the target call goes inside.\n\n(9) Progress as a property (review MINOR 8). Pin that no public attribute of BenchmarkLine, properties included (dir()), holds a PROGRESS_WORDS token. Add a fault that adds a @property progress.\n\n(10) Not this slice: the bench.* settings.set versus FN3 :949 conflict and the two mistakes-ledger entries go to the coordinator. Name them in the commit message. Edit no shared file.\n\n**Rules (do not repeat earlier mistakes):**\n- Edit only the two owned files.\n- Do not import or edit portal_view, guard_view, risk_* or admin_wire.\n- Read every constructor and validator before writing a fixture (lesson 5).\n- No noqa comments. Explicit encoding='utf-8'.\n- Every executed-copy fault asserts its anchor occurs exactly once, BEFORE and OUTSIDE pytest.raises (lessons 46 and 81).\n- Avoid SCOPE-LATER class names and SCOPE-TRADE names (tests/architecture/rules/scope.py:189-240).\n- Scratch files only under your own scratchpad subfolder p17r5a/.\n- Work only in your own worktree (lesson 78).\n- Do NOT run pytest or any probe of product code on Windows (lesson 82). Run only the static pre-gate on the clean committed tree: `C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 9fbd6d51b9a3926f68245e008adff3d48a34d83f`. Report every test as UNRUN-PENDING-LINUX, with the pre-gate's affected set.\n- Commit with explicit paths. The message states the measured causes. The trailer is exactly: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "plan_reference": ".cache/p17-design/PLAN.md:\n- FN3 :921-952: Home rings :929-930, pre-key :934, red badge :940, benchmark card :942, field pins and taint :948-949, mutations :950.\n- Law 6 :662-667.\n- 4.3 Phase 4 interfaces :574.\ndocs/spec/master-prompt.md section 46. readme-answers 2026-10-15: 10,000 USD is display only.",
+    "branch_name": "claude/p17-account-kernel-r5a",
+    "owned_files": [
+     "src/trader_domain/portal_account.py",
+     "tests/unit/domain/test_portal_account.py"
+    ],
+    "new_files": [
+     "src/trader_domain/portal_account.py",
+     "tests/unit/domain/test_portal_account.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_portal_account.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "review:p17:r4:p17-account-kernel-r4c and rereview:p17:r4:p17-account-kernel-r4c in C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p17.json",
+     "origin/claude/p17-account-kernel-r4c 58375ecfc: portal_account.py (FigureSource/account_source :151-195, LimitRing, BenchmarkLine :585-632, MillionCard, ProtectionBadge :754-819)",
+     "src/trader_domain/risk_state.py NavLedger :154-244, DayLedger :254-257, _latch_daily about :921-925",
+     "src/trader_domain/risk_evaluate.py _state_codes about :2070-2073 (read only; on an open branch)",
+     "src/trader_domain/risk_book.py Exposure :615, BookMetrics :1147, book_metrics :1201",
+     "src/trader_domain/risk_aggregate.py FastBudget; src/trader_domain/guard_view.py RouterDownView :250-269, ProtectionView",
+     "src/trader_domain/portal_view.py NetPnl :200-229, AgeState :249, fmt_signed :308, CALCULATION_PRECISION :34",
+     "tests/architecture/rules/scope.py :189-240 (SCOPE-TRADE words, LATER_PHASE_CLASSES)"
+    ]
+   },
+   {
+    "title": "FN3 pure PnL-and-costs kernel: daily net calendar, cost breakdown, cost drag, CSV",
+    "goal": "Write a new pure L0 module, src/trader_domain/portal_pnl.py, with tests in tests/unit/domain/test_portal_pnl.py. It is the server-side arithmetic of the FN3 'PnL and costs' page (PLAN.md:941): a daily calendar of net PnL; per day and per instrument: gross, maker and taker fees, funding, measured slippage and net; a split by origin (AI/MANUAL) and lineage; cost drag in bps; CSV export.\n\nThe module has no I/O, no clock read and no config. Times are exchange-ms inputs. Values are finite Decimals, worked on exact Fractions, and displayed through the portal_view rule (CALCULATION_PRECISION, ROUND_HALF_EVEN).\n\n**(1) Input row.** An explicit L0 frozen type. The Phase 5 fills.list rows are still changing on PR83, so the module takes its own type.\n- Identity: the existing multi-venue identity. Use venue_models.VenueScope (:193-205) or RiskBook plus venues.InstrumentKey. The instrument must match the scope segment.\n- asset: the PnL asset. Linear contracts use the quote/margin asset; COIN-M uses the coin.\n- exchange_ms.\n- origin: risk_intent.IntentOrigin (:149-158).\n- lineage: None, or text valid under risk_intent.StrategyVersionId (:367). Reuse it through TypeAdapter, never a hand copy.\n- The venue's realized PnL at fill prices (VenueFill.realized_pnl semantics, venue_models.py:446-459).\n- maker_fee and taker_fee. Read VenueFill.commission: it is signed Money, so a rebate may be negative, while NetPnl refuses a negative commission. Decide how a rebate enters (a fail-closed closed reason, or an explicit rebate field), never clamp, and record the CHOICE.\n- funding: signed, received positive, the NetPnl convention.\n- slippage: non-negative measured adverse cost, or None for UNKNOWN.\n- notional: a positive traded notional.\n- LIVE only: every other RiskBook member is refused with ValueError (law 6; PLAN mutation 'a hypothetical is added to PnL'). The type has no paper, sim, lab, hypothetical or bench field (PLAN :948-949).\n\n**(2) No double count.** NetPnl.net = gross - commission + funding - slippage (portal_view.py:200-229). So gross is before slippage: derive gross = realized_at_fills + slippage, which makes NetPnl.net == realized - fees + funding exactly.\n- Slippage is an attribution column and never counts twice.\n- Unknown slippage: gross, slippage and cost drag are UNKNOWN (None with a closed reason), while net stays known.\n- Pin with a property or parametrized test that net does not depend on slippage, against a Fraction oracle.\n\n**(3) Calendar.**\n- Days are the half-open UTC days of portal_view.trading_day_bounds (:233-237); 00:00 UTC = 03:00 Riyadh.\n- The caller gives the covered window: whole days, bounded (for example at most 400 days), with a bounded row count (state the bound). Days inside the window with no rows are a known zero. A row outside the window is refused.\n- Never add amounts in different assets: every total is per asset. A USD total would need portal_view.coin_value_usd with an explicit index and is out of scope.\n- The breakdown is per (day, instrument, asset), split by origin and by lineage.\n\n**(4) Cost drag in bps.** CHOICE, recorded and pinned: (gross - net) / notional x 10000 = (fees + slippage - funding) / notional x 10000. It is signed: funding received lowers it. It is UNKNOWN when slippage is unknown. A zero notional is refused.\n\n**(5) CSV text.**\n- Standard csv module into an in-memory string, explicit '\\r\\n', a fixed header.\n- Decimals through contract_family.decimal_text (:488).\n- Days as integer ms plus a YYYY-MM-DD computed platform-independently, for example datetime(1970,1,1,tzinfo=UTC) + timedelta(milliseconds=...), never datetime.fromtimestamp.\n- Formula-injection guard (OWASP): a text cell starting with = + - @ TAB or CR is refused. A canonical negative decimal is a number cell, not text. The guard is its own function with its own control and mutant.\n\n**Tests.**\n- Exact goldens, including PLAN FN3's 'a golden trade with fees and funding gives exact gross, cost and net'.\n- Day bounds at 23:59:59.999 and 00:00:00.000 UTC.\n- Two assets never summed.\n- Each refused book; unknown slippage; the rebate decision.\n- CSV goldens and the injection refusal.\n- Field pins.\n- Lesson-81 faults on an executed copy of the real source, each anchor asserted exactly once outside pytest.raises: a non-LIVE row admitted; slippage subtracted twice; a day bound off by 1 ms; two assets summed; the CSV guard removed.\n- Hypothesis is allowed. tests/unit/scaffold/test_hypothesis.py then picks the file up.\n\n**Rules (do not repeat earlier mistakes):**\n- Edit only the two new files.\n- Do NOT import portal_account: r5a carries it in parallel and it is not on the lane yet. Do not edit portal_view or any other module.\n- Read every constructor and validator first (lesson 5).\n- Avoid SCOPE-TRADE names: no trade verb (open, close, new, enter, exit, place, submit, cancel and the rest) within four words before order/position/trade/trades/intent, and no noun-first write verb (scope.py:189-213). Prefer fill/pnl/cost wording.\n- Avoid SCOPE-LATER class names (Portfolio, Audit, Notify, Router and the rest, scope.py:228-240).\n- No noqa comments. Explicit encoding='utf-8'.\n- Scratch files only under your scratchpad subfolder p17r5b/. Work only in your own worktree (lesson 78).\n- Do NOT run pytest or any probe of product code on Windows (lesson 82). Run only the static pre-gate on the clean committed tree: `C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base 9fbd6d51b9a3926f68245e008adff3d48a34d83f`. Report the tests as UNRUN-PENDING-LINUX.\n- Commit with explicit paths. The trailer is exactly: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "plan_reference": ".cache/p17-design/PLAN.md:\n- FN3 'PnL and costs (row :138)' :941.\n- FN3 tests :944-949 (the golden trade with fees and funding; field pins; taint).\n- FN3 mutations :950 ('a hypothetical is added to PnL').\n- Must NOT :952 (no money figure computed in JS).\n- Law 6 :662-667.\n- Law 8 :677 (Decimal values travel as strings).\nFN0 public names NetPnl and trading_day_bounds :777-781.",
+    "branch_name": "claude/p17-pnl-costs-r5b",
+    "owned_files": [
+     "src/trader_domain/portal_pnl.py",
+     "tests/unit/domain/test_portal_pnl.py"
+    ],
+    "new_files": [
+     "src/trader_domain/portal_pnl.py",
+     "tests/unit/domain/test_portal_pnl.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/domain/test_portal_pnl.py",
+     "tests/architecture",
+     "tests/unit/scaffold/test_hypothesis.py"
+    ],
+    "contracts_to_read_first": [
+     "src/trader_domain/portal_view.py NetPnl :200-229, trading_day_bounds :233-237, DAY_MS :37, CALCULATION_PRECISION :34, fmt_signed :308",
+     "src/trader_domain/venue_models.py Money :121, VenueScope :193-205, VenueFill :446-459 (signed commission, realized_pnl), VenueIncome :495-509",
+     "src/trader_domain/risk_intent.py RiskBook :133-139, IntentOrigin :149-158, StrategyVersionId :367 (read only; on an open branch)",
+     "src/trader_domain/venues.py InstrumentKey; src/trader_domain/contract_family.py decimal_text :488",
+     "tests/architecture/rules/scope.py TRADE_VERBS/TRADE_NOUNS/NOUN_FIRST_VERBS :189-213, LATER_PHASE_CLASSES :228-240",
+     "tests/unit/scaffold/test_hypothesis.py (if Hypothesis is used)"
+    ]
+   },
+   {
+    "title": "FN5 market kernel review debt: book grouping rule, early stop, source contract and missing mutants",
+    "goal": "Close every MINOR finding of review:p17:r4:p17-markets-r4b on src/trader_domain/portal_markets.py. Confirm, with a measured disposition, that the r3d review MINORs about missing input checks, controls killed by invariants, and the Context(prec=80) oracle are closed. Do this before the next round builds the Markets-list composer on this API. Branch claude/p17-markets-r5c from the lane head 9fbd6d51b9a3926f68245e008adff3d48a34d83f.\n\n(1) STEP_ABOVE_BID (portal_markets.py about :810-812). One listed sub-step bid today blanks the whole book.\n- Take option (a): refuse only when step > the best bid. Otherwise leave out the bucket that would be priced 0 and every deeper level, and set complete_bid False, exactly like a count cut. The asks are unaffected.\n- Rename the test id 'a step equal to the best bid' (test :1591) to what it tests.\n- Add a control and a single mutant.\n\n(2) Pre-close walk. Add controls and one unique-anchor FAULTS mutant each for:\n- the SESSION_AMBIGUOUS 'inside' guard (about :448-450; mutant: 'if len(current) > 1 or inside:' becomes 'if len(current) > 1:');\n- the later-step NO_NEXT_SESSION branch (about :444-446; mutant: CLEAR on a later step with no next session).\nEach must fail through its control's own assertion.\n\n(3) Source contract. The risk gate reads only the REST TradingSchedule (src/trader/admin/ctl/risk_wiring.py:309-324 and :416; risk_inputs SessionSegment about :1846 and :1913-1915, read only).\n- Prefer to make session_closed accept only TradingSchedule, which removes SessionState from _SESSION_SOURCES (:375). Keep SessionState only if you MEASURE a gate path that reads it, and then document the difference.\n- Document that the caller judges the schedule's age with the gate's schedule max age.\n- A zero-length group row met on the way to the horizon reads SESSION_AMBIGUOUS.\n- Narrow the ChipReason docstring (about :278) to the cases risk actually refuses: not NO_NEXT_SESSION from a state source, and not NOT_SUPPLIED caller facts.\n\n(4) Early stop (carried from r3, finding 2). Levels are best first. _group_side (about :755-766) stops at the first level that would open bucket count+1, which alone makes complete_* False, and at the first bucket that fails the frontier, with no Fraction work on deeper levels.\n- Add production-size tests: 1000-level and 5000-level views built from a real order_book.LocalOrderBook view (order_book.py:636-770), checked for exact equality with a reference grouping.\n- Add a structural control that proves the early stop, for example a deep level beyond the last bucket that a full walk would refuse or mishandle, with a mutant that restores the full walk.\n- NO wall-clock assertion: there is no measured budget. Record the FN5 arm64 timing check as router debt.\n\n(5) Checks (carried from r3, finding 4).\n- GroupedBook.__post_init__ (about :719-728) type-checks reason (BookReason or None), step (a positive, finite native Decimal) and every level (a native Level).\n- group_book refuses a BookView whose state (order_book.BookView.state :413) is outside order_book._USABLE_STATES (:633).\n- Add controls and mutants.\n\n**Rules (do not repeat earlier mistakes):**\n- Edit only the two owned files. risk_evaluate, risk_inputs and risk_wiring are read, never edited.\n- Lesson 81 and lesson 46: every mutant anchor occurs exactly once, asserted before and outside pytest.raises. A control fails through its own oracle, not through a GroupedBook, FundingCountdown or SpreadBps invariant.\n- Use portal_view.CALCULATION_PRECISION, never a hard-coded Context(prec=80).\n- No noqa comments. Explicit encoding='utf-8'.\n- Scratch files only under your scratchpad subfolder p17r5c/. Work only in your own worktree (lesson 78).\n- Do NOT run pytest or any probe on Windows (lesson 82). Run only the static pre-gate on the clean committed tree with --base 9fbd6d51b9a3926f68245e008adff3d48a34d83f, and report the tests as UNRUN-PENDING-LINUX.\n- Commit with explicit paths. The message states the measured causes. The trailer is exactly: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "plan_reference": ".cache/p17-design/PLAN.md:\n- FN5 :993-1019: 'the book (20 levels, grouping, spread in bps)', the eligibility chips 'session closed' and '48 h before delivery', and acceptance '(b) ... the coalescing under the arm64 timing check'.\n- Law 6 :662-667.\n- 4.3 Phase 4 interfaces :574.",
+    "branch_name": "claude/p17-markets-r5c",
+    "owned_files": [
+     "src/trader_domain/portal_markets.py",
+     "tests/unit/domain/test_portal_markets.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_portal_markets.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "review:p17:r4:p17-markets-r4b and review/rereview:p17:r3:p17-markets-r3d in C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p17.json",
+     "src/trader_domain/order_book.py BookView :399-421, _USABLE_STATES :633, LocalOrderBook :636-770",
+     "src/trader_domain/market_models.py SessionState :397, TradingSchedule :452",
+     "src/trader/admin/ctl/risk_wiring.py :309-324, :416 (the gate's schedule source)",
+     "src/trader_domain/risk_inputs.py SessionSegment about :1846, :1913-1915 and src/trader_domain/risk_evaluate.py sessions about :1540-1575 (read only; open branch)",
+     "src/trader_domain/portal_view.py CALCULATION_PRECISION :34"
+    ]
+   },
+   {
+    "title": "FN0 read-row and FN2 request-policy review debt (portal_rows, portal_security)",
+    "goal": "Close the MINOR findings of review:p17:r4:p17-read-rows-r4a (items 1-5) and review:p17:r4:p17-request-policy-r4d (items 1-6). Branch claude/p17-review-debt-r5d from the lane head 9fbd6d51b9a3926f68245e008adff3d48a34d83f.\n\n**portal_rows.py**\n\n(1) validate_rows for guard.status enforces exactly one `view` row, and it comes first. Today a reply of () (the r2b flat-account defect), or of position rows only, still validates.\n- Add a control and a single-guard mutant.\n- Add a mutant that emits the view row only when positions exist, so the empty branch of check_guard_view_row_always bites alone.\n\n(2) Worst-case age. Add RouterDownView.oldest_as_of_ms, and the optional view-level protection_verified_ns, to the view row shape (guard_view.py:250-269). Update the coverage pin and add a mutant. Law 6: the page age is the worst case, never the view's own read when a position row is older.\n\n(3) OPTIONAL_UNSET class-H keys. Measure in the real registry which class-H keys have an OPTIONAL_UNSET default: trader.config.settings.build_settings and Settings.values/get_optional, registry key specs. brain_keys MODEL_KEYS and budget.ollama.max_calls_week are the reviewer's examples; brain_keys.py is on open branches, read only.\n- If any exist: add a third discriminated shape, source 'unset', with version DEFAULT_VERSION and value_json and ts_utc_ns ABSENT. Its control rows come from the real build_settings, never fabricated. Law 6: a missing value is shown with its reason.\n- If none exist: record that measurement in the docstring and keep omission.\n\n(4) Docstring. The row carries only the version in force. The history of earlier versions (ConfigRow actor/rationale/evidence_refs) is FN1's to add, as a further shape or a separate read.\n\n(5) Two guards with no control:\n- Column(name='x', kind=ColumnKind.ABSENT, required=True) raises ValueError.\n- _wire_pattern raises TypeError on an Annotated str without exactly one pattern, and returns the wire pattern for admin_wire._KeyName.\n- Add a single-guard mutant for each in SINGLE_FAULTS/EXTRA_FAULTS.\n\n**portal_security.py**\n\n(6) Sec-Fetch-Site. PLAN.md:877 states the rule without limiting it to writes, and portal fetch/EventSource calls are same-origin. Judge it on READ and STREAM as well, exempting STATIC (navigations and assets) and HEALTHZ (the router watchdog).\n- Update test_reads_do_not_judge_the_write_only_fields (test :699) to the new rule.\n- Add a control (a READ with cross-site is refused) and a mutant.\n- Record the rationale in the module docstring.\n\n(7) Record the 403 for CSRF_UNPAIRED as the slice's CHOICE. Keep the safebox web.py precedent (:1093) only for CSRF_MISMATCH and CSRF_MISSING, and note that the safe box answers 401 DEVICE for an unpaired request (web.py:1091, 1102).\n\n(8) Docstring line 10: list the standard modules actually imported (hmac, re, dataclasses, enum, types, typing).\n\n(9) /healthz precondition: the exact Host '172.31.0.2:8443' that the RouterOS watchdog sends is unmeasured. Record it as an adapter precondition to measure on the router before the watchdog depends on it (lesson 75). No kernel change.\n\n(10) One docstring sentence: the trader_dash adapter sends Allow on a 405, SAFE_METHODS for the read kinds and the route table's pinned method for WRITE (RFC 9110 section 15.5.6).\n\n(11) Give the parametrize with \"x\" * 8_193 (test :738 and :922) explicit short ids.\n\nNot this slice (coordinator):\n- The public-alias request for admin_wire._KeyName (Phase 5 part, :161) and candles._symbol_fault.\n- The scratch-collision ledger entry.\nEdit neither admin_wire nor candles.\n\n**Rules (do not repeat earlier mistakes):**\n- Edit only the four owned files.\n- Lesson 81 and lesson 46: each mutant anchor occurs exactly once, asserted before and outside pytest.raises. Fixtures are built outside pytest.raises.\n- Explicit encoding='utf-8'. No noqa comments.\n- Scratch files only under your scratchpad subfolder p17r5d/. Work only in your own worktree (lesson 78).\n- Do NOT run pytest or any probe on Windows (lesson 82). Run only the static pre-gate on the clean committed tree with --base 9fbd6d51b9a3926f68245e008adff3d48a34d83f, and report every test as UNRUN-PENDING-LINUX.\n- Commit with explicit paths. The message states the measured causes. The trailer is exactly: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "plan_reference": ".cache/p17-design/PLAN.md:\n- FN1 settings.view :845 ('class-H key values with source, range, label and history').\n- FN28 guard.status :605.\n- FN2 Headers and Request integrity :864-882: :877 'Sec-Fetch-Site must be same-origin when present'; /healthz from 172.31.0.1 :881.\n- Law 6 :662-667.\n- Law 8 :673-679.",
+    "branch_name": "claude/p17-review-debt-r5d",
+    "owned_files": [
+     "src/trader_domain/portal_rows.py",
+     "tests/unit/domain/test_portal_rows.py",
+     "src/trader_domain/portal_security.py",
+     "tests/unit/domain/test_portal_security.py"
+    ],
+    "new_files": [],
+    "host_test_paths": [
+     "tests/unit/domain/test_portal_rows.py",
+     "tests/unit/domain/test_portal_security.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "review:p17:r4:p17-read-rows-r4a and review:p17:r4:p17-request-policy-r4d in C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/lanes-20261112/results/p17.json",
+     "src/trader_domain/guard_view.py RouterDownView :250-269 (oldest_as_of_ms, freshness, unprotected_count), ProtectionView",
+     "src/trader/config/settings.py DEFAULT_VERSION :39, version_of :84-86, _apply_defaults :203-217, build_settings; src/trader/config/registry.py key specs and load_json_strict; src/trader/config/rows.py ConfigRow; src/trader/config/brain_keys.py (read only; open branch)",
+     "src/trader_domain/admin_wire.py _KeyName :161, MAX_TEXT, PORTAL_READ_VERBS, PortalReadReply (read only)",
+     "lane portal_security.py RequestKind :159-166, _write_refusal and the docstring :10, :46-55; tests test_portal_security.py :699, :738, :922",
+     "src/trader_safebox/approve/web.py :1091-1102 (read only)"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
  }
 }

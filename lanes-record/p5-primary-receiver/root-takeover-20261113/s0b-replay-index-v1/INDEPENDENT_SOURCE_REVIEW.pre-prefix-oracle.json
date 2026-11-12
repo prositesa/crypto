@@ -1,0 +1,65 @@
+{
+  "format": "root.s0b-independent-source-review.v1",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "base_commit": "4744c446b4d7c35f43c442f27c2552589dc62662",
+  "frozen_candidate_sha256": "854e0394e29635e86f1bd9eb1db2c74c965e46086e4ed9b19ec21b6a3a2dc966",
+  "patch_sha256": "3f3da2342149c4600582f262b3f3a702dd1fcc7b933adb2b0c2766da2c56a4bc",
+  "proof_sha256": "3e0866c7d9ba6a155d9e946d5fe627ac0c62c6d2e55b3b3714b63d0ecfc30cfd",
+  "design_review_input": {
+    "path": ".cache/claude-85437152/p5-primary-receiver/STAGE2_REVISION6_RESULT.json",
+    "sha256": "fe3c446a631669f458942ae0eaa72ba931bdf1e69d3e4f9c9a43eea1e92d3b10",
+    "relevant": [
+      "revise6.design_markdown section3.8",
+      "revise6.build_slices S0b",
+      "reviews6[2].findings[12] restored synthetic-rule teardown concern",
+      "reviews6[0].findings[3] and reviews6[2].findings[2] historical/pending dependency"
+    ]
+  },
+  "findings": [],
+  "verified_contracts": [
+    {
+      "topic": "COMPLETE",
+      "source": "candidate paper_risk.py2115-2176",
+      "result": "Original entire durable enumerator and pure V1 completion verifier retained. Added state checks do not replace full reread with index. Actual pending FULL rows/ROLLBACK/post-COMMIT-before-sync remain handled by same original SQL, subject to required current runtime evidence."
+    },
+    {
+      "topic": "Position-only replay",
+      "source": "paper.py2683-2745; paper_risk.py1498-1677",
+      "result": "Original consume establishes journal/Writer frame, wraps whole replay and each actual event. Publication entries appear only after original verify. Completion entries re-read actual outbox/audit and pure-check against preceding verified publication. Index enumerator requires same current event and admits entries/completions with sequence strictly less than current; future durable completions are not scanned in REPLAYING."
+    },
+    {
+      "topic": "Atomicity and physical read budget",
+      "source": "paper_risk.py _finish_effect_event / _replaying_effects_pending / _complete_effect_replay; original connection.py639-649,665 onward",
+      "result": "New row values are constructed/verified in locals. Existing Writer checkpoints run before entry/position mutation; no added checkpoint follows that mutation in row updater. Prefix scan checks original budget per entry and at return; whole replay completion checks budget after unchanged original terminal checks."
+    },
+    {
+      "topic": "Failure and reset",
+      "source": "paper_risk.py replay contexts/reset/invalidate; paper.py2591-2622",
+      "result": "Row/whole replay failures mark UNTRUSTED and finally clear consuming sequence; sync exceptions invalidate index and clear trust before same exception rethrow. Original full replay resets index/pointer before restoration. COMPLETE outside-frame scanner retained; naked live Writer/journal alone does not authorize REPLAYING."
+    },
+    {
+      "topic": "Original frame capture",
+      "source": "paper_risk.py2486-2581; paper.py EOF",
+      "result": "Once-only defining-module declaration captures original consume function/code/globals/class/MRO/closure/defaults. Built-in _getframe is captured in closure and validated as original sys builtin. Require checks those definitions, walks actual frame chain, and joins exact journal/Writer/owner, with current actual OutboxEvent required for replay reads. No caller-supplied frame or runtime enrolment API added. This is scope verification, not a new financial authority grant."
+    },
+    {
+      "topic": "Control causality",
+      "source": "test_paper_primary_effect_index.py 5 cases",
+      "result": "Outside-frame guard and reset on genuine Writer; three actual Writer-budget faults at row/terminal/sync with same-error identity and UNTRUSTED; genuine PRIMARY NEW/ACKED history with explicit synthetic VERIFY completion, durable prefix oracle, two nonempty row atomicity points, and restored-product refusal. Existing stage1 helper still asserts rollback/in-FULL/post-COMMIT/idempotence. Old tests unchanged."
+    },
+    {
+      "topic": "Fixture teardown",
+      "source": "new test _actual_prefix_scenario; original market_refresh48-88; system_journal508-556; read_data48-67",
+      "result": "Synthetic context is exited before COMPLETE and full-replay refusal assertions. Expected replay error is caught and UNTRUSTED asserted; actual enclosing fixture exit is still executed without suppression or early success. Original Source quiescence and nested fixture cleanup remain mandatory. Source cannot establish teardown PASS; current five-case and unchanged stage1 runtime must measure it."
+    }
+  ],
+  "remaining_dependencies": [
+    "All five new controls and affected original stage1/teardown runtime are UNRUN on this candidate; no gate/source-integration/deployment qualification claimed.",
+    "V2 and consumption/checkpoint-head semantics remain outside S0b.",
+    "Historical provenance versus outstanding-debt admission split remains separate mandatory dependency; index is not that repair.",
+    "Genuine QUERY/effect-completion producer and later genuine cross-trade/reopen regression remain separate; synthetic VERIFY evidence is not financial completion acceptance.",
+    "Physical shared source lease, original H baseline and Root integration/PG release remain governed separately."
+  ],
+  "actual_actions": "Read original/candidate/design and AST/hash-only independent proofs; wrote only these review evidence files. No product import/test/runtime/RouterOS/SSH/deploy/Git mutation/source edits.",
+  "created_utc": "2026-11-12T22:07:36.333064+00:00"
+}

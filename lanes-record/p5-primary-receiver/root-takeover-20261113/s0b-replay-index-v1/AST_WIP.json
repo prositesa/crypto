@@ -1,0 +1,40 @@
+{
+  "src/trader/store/repos/paper_risk.py": {
+    "original_sha256": "44db01e256b6c830bd5979bb0245b6a96b5ab49af500569e01b36d60f92b4335",
+    "candidate_sha256": "bde01d2144b54b52122c582ed1f04941fe330a8def027fd01c3a82f49e038e44",
+    "physical_sha256": "44db01e256b6c830bd5979bb0245b6a96b5ab49af500569e01b36d60f92b4335",
+    "physical_held": true,
+    "removed": [],
+    "changed": [
+      "PaperRiskRepository.__init__",
+      "PaperRiskRepository.primary_effects_pending",
+      "PaperRiskRepository.reset_replay"
+    ],
+    "added": [
+      "PaperRiskRepository._begin_effect_replay",
+      "PaperRiskRepository._complete_effect_replay",
+      "PaperRiskRepository._effect_completion_entry",
+      "PaperRiskRepository._effect_publication_entry",
+      "PaperRiskRepository._enter_effect_event",
+      "PaperRiskRepository._finish_effect_event",
+      "PaperRiskRepository._replaying_effects_pending",
+      "PaperRiskRepository.invalidate_primary_effect_index",
+      "PaperRiskRepository.replay_primary_effect_event",
+      "PaperRiskRepository.replay_primary_effects"
+    ],
+    "held_count": 69
+  },
+  "src/trader/store/repos/paper.py": {
+    "original_sha256": "8d7bec385b3759a43884f06518eb7e6fa40072e5e1a5e2f11e5363fa8edf9612",
+    "candidate_sha256": "88742a8615a05baf5b9788551df950a0a8c496a92af22e45128f40300e739cb1",
+    "physical_sha256": "8d7bec385b3759a43884f06518eb7e6fa40072e5e1a5e2f11e5363fa8edf9612",
+    "physical_held": true,
+    "removed": [],
+    "changed": [
+      "PaperRepository._consume",
+      "PaperRepository._sync"
+    ],
+    "added": [],
+    "held_count": 93
+  }
+}

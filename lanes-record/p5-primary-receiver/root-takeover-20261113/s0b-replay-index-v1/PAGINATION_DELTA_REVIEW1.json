@@ -1,0 +1,16 @@
+{
+  "format": "root.s0b-test-pagination-delta-review.v1",
+  "status": "OPEN1_TEST_ORACLE_SOURCE_ONLY",
+  "reviewed_patch_sha256": "d134a41f7d6d81d1f5910c751f5c764ef0dacfcc13eba0d08316c948c6675392",
+  "reviewed_full_test_sha256": "08ccb1bd94b7de537458b7c95e450af078551241c0fce7e2b83007d0cbaa9407",
+  "original_product_review_reused": "bc9d691096a9d719d1d40684ccae2e096c8238c868fdc559c06347900221c142",
+  "old_limit_issue": "The proposed min(MAX_EVENT_BATCH,remaining) does satisfy the original API limit.",
+  "finding": {
+    "id": "S0B-TEST-PREFIX-SEQUENCE-GAPS",
+    "problem": "The original prefix oracle filters rows.sequence<target. This delta assumes contiguous sequence numbers by requiring nonempty batches until after==target-1 and asserting every returned row<target. Original read_events validates after/limit and uses seq>after ORDER BY seq LIMIT; it does not require contiguous sequences.",
+    "source_only_counterexample": "Durable rows at1 and3, target3: after0/limit2 returns [1,3]. Original filtered prefix is[1]; proposed delta raises on3. This is a source contract counterexample, not an executed test or claim the actual fixture contains a gap.",
+    "repair": "Keep legal batch bound; advance by actual sequence, enforce ordered progress, retain rows below target and stop at first row at/above target or original-reader exhaustion. Keep existing Writer checkpoints. No schema/cap/product change."
+  },
+  "runtime": "UNRUN",
+  "no_other_product_findings": true
+}

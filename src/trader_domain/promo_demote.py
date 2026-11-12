@@ -41,8 +41,8 @@ persistence window, no clock (LR-27).
   - PROTECTION_FAILURES: at least ``protection_failures_max`` protection failures (INV-01
     emergency closes) are counted. LR 8.5 gives this trigger no window: the count is the desk's
     input, and this table does not choose its period.
-  - AAL: brain plan families only (reading 3): the AAL has been below AI_FULL for at least
-    ``aal_max_hours``.
+  - AAL: the AAL has been below AI_FULL for at least ``aal_max_hours``. Every version: LR 8.5
+    gives this row no scope (reading 3).
   - DQ: data quality has been failing for at least ``dq_max_hours``.
   - SLIP_ERROR: the slippage-model error against real fills is at least ``slip_error``. ``None``
     states that no real fills exist to compare (PAPER and SHADOW fills are modelled, LR 8.4); it
@@ -61,15 +61,23 @@ Readings recorded here (not stated word for word by the owner documents):
    rung action (ONE_RUNG, PAPER). They are separate outputs: neither is derived from the other,
    the desk applies both, and each only lowers risk (INV-05). Several triggers watch the same
    event in both tables (a protection failure, an execution incident, the role quorum and the
-   AAL, data quality); RB4 has only a size action, drawdown and slippage error only a rung
-   action, and plan 5.9's CUSUM OFF level and LR 8.5's expectancy alarm stay separate LE1 inputs.
+   AAL with their own scopes of reading 3, data quality); RB4 has only a size action, drawdown
+   and slippage error only a rung action, and plan 5.9's CUSUM OFF level and LR 8.5's expectancy
+   alarm stay separate LE1 inputs.
 2. The drawdown column says "one rung; PAPER" with the single key ``promo.demote.drawdown.action``.
    The soft threshold takes the policy action and the hard threshold takes PAPER, the strict side
    of the column (INV-05). A hard fraction below the soft fraction is refused.
-3. Plan 5.9's role quorum lost for 72 h is LR 8.5's ``aal.max_hours`` below AI_FULL (proposed
-   72): the key ``promo.demote.aal.max_hours`` binds both ``DemotionPolicy.role_quorum_max_hours``
-   and ``StageDemotionPolicy.aal_max_hours``, and both tables apply the trigger to brain plan
-   families only, as plan 5.9 scopes it.
+3. Plan 5.9's role quorum lost for 72 h and LR 8.5's ``aal.max_hours`` below AI_FULL (proposed
+   72) share one key: ``promo.demote.aal.max_hours`` binds both
+   ``DemotionPolicy.role_quorum_max_hours`` and ``StageDemotionPolicy.aal_max_hours``. This
+   reading covers the shared key only. Each table keeps the scope of its own owner text: plan 5.9
+   says "for brain plan families", so ``ROLE_QUORUM_LOST`` fires for brain plan families only;
+   LR 8.5 gives its AAL row no scope, so the AAL row applies to every version and
+   ``StageDemotionFacts`` carries no family fact. The AAL is one level for the whole system
+   (GLOSSARY 2.4): it gates every entry (ARCHITECTURE AR-M-03), and AI_SINGLE marks diversity LOW
+   on every decision (AI_PROVIDERS 12), so its loss is no brain-only condition. A brain-only AAL
+   row would demote less, the loose side (INV-05, plan section 8): only an owner decision recorded
+   in readme-answers could narrow it.
 
 Clock asymmetry. A time after ``now_ns`` (two clocks disagree) is counted as fired by
 ``demotion_decision`` and ``stage_demotion``: the uncertain reading takes the stricter side. The
@@ -97,9 +105,9 @@ time is an integer count of nanoseconds; fractions are ``Decimal``; there is no 
 Owner document: the learning plan of ``.cache/learning-design/PLAN.md`` section 5.9 (Demotion)
     and task LE13; ``docs/LEARNING_RESEARCH.md`` 8.5 (LR-27, the ``promo.demote.*``,
     ``promo.retire.*`` and ``promo.cooldown_s.after_demotion`` keys).
-Filled in: Phase 16 (LE13d kernel, 2026-11-12; the LR 8.5 stage table, 2026-11-12). The keys are
-    plain parameters here; the desk that reads ``promo.*`` through the injected settings binds
-    them (LE13).
+Filled in: Phase 16 (LE13d kernel, 2026-11-12; the LR 8.5 stage table, 2026-11-12; its AAL row
+    on every version, 2026-11-12). The keys are plain parameters here; the desk that reads
+    ``promo.*`` through the injected settings binds them (LE13).
 
 Pure L0: no I/O, no clock, no randomness; the one project import is the sibling
 ``trader_domain.promo_stage`` (for ``RungAction``).
@@ -367,7 +375,8 @@ class StageDemotionFacts:
 
     ``drawdown_fraction`` is the drawdown of the version's stage book (a ``Decimal`` of at least
     0); ``expectancy_cusum_alarm`` is LE1's alarm; ``protection_failure_count`` is the count the
-    desk supplies; ``slip_error`` is ``None`` while no real fills exist to compare.
+    desk supplies; ``slip_error`` is ``None`` while no real fills exist to compare. There is no
+    family fact: every LR 8.5 row, the AAL row included, applies to every version (reading 3).
     """
 
     drawdown_fraction: Decimal
@@ -375,7 +384,6 @@ class StageDemotionFacts:
     exec_incident_times_ns: tuple[int, ...]
     protection_failure_count: int
     aal_below_full_since_ns: int | None
-    is_brain_plan_family: bool
     dq_failing_since_ns: int | None
     slip_error: Decimal | None
     now_ns: int
@@ -594,7 +602,6 @@ def stage_demotion(facts: StageDemotionFacts, policy: StageDemotionPolicy) -> St
     )
     failures = _count(facts.protection_failure_count, "protection_failure_count")
     aal_since = _optional_time(facts.aal_below_full_since_ns, "aal_below_full_since_ns")
-    brain = _flag(facts.is_brain_plan_family, "is_brain_plan_family")
     dq_since = _optional_time(facts.dq_failing_since_ns, "dq_failing_since_ns")
     slip = None if facts.slip_error is None else _decimal_fact(facts.slip_error, "slip_error")
     state = {
@@ -603,7 +610,7 @@ def stage_demotion(facts: StageDemotionFacts, policy: StageDemotionPolicy) -> St
         StageTrigger.EXPECTANCY: alarm,
         StageTrigger.EXEC_INCIDENTS: incidents >= limits.incidents_max,
         StageTrigger.PROTECTION_FAILURES: failures >= limits.protection_max,
-        StageTrigger.AAL: brain and _lasted(aal_since, now_ns, limits.aal_ns),
+        StageTrigger.AAL: _lasted(aal_since, now_ns, limits.aal_ns),  # every version (reading 3)
         StageTrigger.DQ: _lasted(dq_since, now_ns, limits.dq_ns),
         StageTrigger.SLIP_ERROR: slip is not None and slip >= limits.slip,
     }

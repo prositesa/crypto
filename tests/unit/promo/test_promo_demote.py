@@ -164,10 +164,20 @@ STAGE_QUIET: Final = StageDemotionFacts(
     exec_incident_times_ns=(),
     protection_failure_count=0,
     aal_below_full_since_ns=None,
-    is_brain_plan_family=True,
     dq_failing_since_ns=None,
     slip_error=None,
     now_ns=NOW,
+)
+# The LR 8.5 facts, written out by hand: no family fact (reading 3, every row on every version).
+STAGE_FACT_FIELDS: Final = (
+    "drawdown_fraction",
+    "expectancy_cusum_alarm",
+    "exec_incident_times_ns",
+    "protection_failure_count",
+    "aal_below_full_since_ns",
+    "dq_failing_since_ns",
+    "slip_error",
+    "now_ns",
 )
 # The facts that fire exactly one LR 8.5 row (the hard drawdown never fires without the soft one).
 STAGE_ALONE: Final[tuple[tuple[StageTrigger, dict[str, Any], str], ...]] = (
@@ -900,12 +910,23 @@ def test_a_stage_time_after_now_takes_the_strict_side(
     )
 
 
-def test_a_family_without_brain_plans_ignores_the_aal() -> None:
-    """Reading 3. Mutant: the ``is_brain_plan_family`` condition removed from the AAL row."""
-    lost = replace(STAGE_QUIET, aal_below_full_since_ns=NOW - 1000 * HOUR)
-    assert stage_demotion(lost, STAGE_POLICY).fired == ((StageTrigger.AAL, ONE),)
-    other = replace(lost, is_brain_plan_family=False)
-    assert stage_demotion(other, STAGE_POLICY) == StageDemotion(None, ())
+@pytest.mark.parametrize("action", [ONE, PAPER])
+def test_a_family_without_brain_plans_still_fires_the_aal_row(action: RungAction) -> None:
+    """Reading 3: LR 8.5 gives the AAL row no scope, plan 5.9 keeps its brain-plan scope.
+
+    One lineage that is no brain plan family, below AI_FULL (its role quorum lost) for 1000 h:
+    plan 5.9 fires no ROLE_QUORUM_LOST, and LR 8.5 fires AAL with ``aal_action``. Mutant
+    'brain-only condition re-added': a family fact put back on ``StageDemotionFacts`` to gate the
+    AAL row (the exact fact list goes RED), or plan 5.9's own scope dropped (its decision then
+    fires ROLE_QUORUM_LOST).
+    """
+    lost = NOW - 1000 * HOUR
+    other_family = replace(QUIET, role_quorum_lost_since_ns=lost, is_brain_plan_family=False)
+    assert demotion_decision(other_family, POLICY) == DemotionDecision(DemotionAction.NONE, ())
+    assert tuple(field.name for field in fields(StageDemotionFacts)) == STAGE_FACT_FIELDS
+    facts = replace(STAGE_QUIET, aal_below_full_since_ns=lost)
+    policy = _with(STAGE_POLICY, aal_action=action)
+    assert stage_demotion(facts, policy) == StageDemotion(action, ((StageTrigger.AAL, action),))
 
 
 @pytest.mark.parametrize("field", STAGE_FIELDS)
@@ -1000,11 +1021,7 @@ def test_a_stage_policy_changed_after_construction_refuses_even_when_nothing_fir
         ({"protection_failure_count": True}, "protection_failure_count"),
         ({"protection_failure_count": None}, "protection_failure_count"),
         ({"aal_below_full_since_ns": True}, "aal_below_full_since_ns"),
-        (
-            {"aal_below_full_since_ns": -1, "is_brain_plan_family": False},
-            "aal_below_full_since_ns",
-        ),
-        ({"is_brain_plan_family": 0}, "is_brain_plan_family"),
+        ({"aal_below_full_since_ns": -1}, "aal_below_full_since_ns"),
         ({"dq_failing_since_ns": -5}, "dq_failing_since_ns"),
         ({"slip_error": 0.5}, "slip_error"),
         ({"slip_error": Decimal("-0.1")}, "slip_error"),
@@ -1015,7 +1032,7 @@ def test_a_stage_policy_changed_after_construction_refuses_even_when_nothing_fir
 )
 def test_a_malformed_stage_fact_is_refused(change: dict[str, Any], field: str) -> None:
     """Mutant: an exact-type or range check dropped (a float drawdown, a truthy 1, a negative
-    count), or the AAL time checked only behind the ``is_brain_plan_family`` short-circuit.
+    count, or a ``True`` or negative AAL time read as long ago: the AAL row then fires on it).
     """
     with pytest.raises(DemoteError) as caught:
         stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY)

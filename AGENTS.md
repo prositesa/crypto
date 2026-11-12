@@ -763,9 +763,13 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Before dispatching a special gate variant, validate its complete command against the frozen parser, including required flags retained from the ordinary command. `router-pytest --root-control` still requires `--leg A|B`; a parser exit before dispatch is UNRUN, never a native failure. Preserve that receipt and use a new label for the corrected command.
 
+- A retained protection receiver returns its loan only after the SAME child has physically finished its finally and Writer work. Shielding the first await alone does not establish this boundary: on caller cancellation or failure, revoke original ownership, drain the same child despite repeated cancellation, and preserve the original exception plus pending/failure debt. Join completion never grants financial success or ACK; exercise real task cancellation, cleanup and failure identities.
+
 - Nonflat PAPER S9 recovery (2026-11-12): a retained terminal filled reservation is original exposure, not an empty-book defect. Join its exact PRIMARY cumulative fills to the complete saved native fill/position ledger and the replay-verified current protection census; require actual receiver retirement and a same-Writer pre-FULL recheck. Preserve reservation tombstones, fees, equity and day NAV. A VERIFIED checkpoint, a caller-supplied empty debt tuple or a new optional field alone never supplies a recovery grant. Pin every new predicate and census field in the original defining completion, and keep midnight UNRESTORED without the actual original midnight valuation.
 
 - Source-edit preparation (2026-11-12): anchor branch insertion to its fully qualified function and unique surrounding statement, then prove the exact inverse against the baseline AST before qualification. Preserve a misplaced preparation edit before repairing it. Explicitly annotate mutable test variables that start as an empty tuple and later carry typed rows; an absent genuine supplier remains a dependency error, never a generated fake stub.
+
+- Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result.
 
 ## 5. Before you stop (or when a usage limit is near)
 

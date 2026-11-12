@@ -256,7 +256,7 @@ def _install_plan(expected: dict[str, object]) -> dict[str, object]:
             {
                 "path": "bin/claude",
                 "kind": "file",
-                "mode": "0555",
+                "mode": "0755",
                 "bytes": expected["artifact_bytes"],
                 "sha256": expected["artifact_sha256"],
                 "source_member": builder.ARTIFACT_MEMBER,

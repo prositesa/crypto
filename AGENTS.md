@@ -835,3 +835,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 - On Windows, an evidence archival target can exceed MAX_PATH even when its parent exists. Validate canonical workspace containment before extended-path IO, reject symlinks/unknown partial entries, and resume only byte-identical expected artifacts. Preserve the failed archive attempt; never rerun an already terminal test to repair copying or treat an unreadable path as an empty/complete inventory.
 
 - Workflow preparation metadata must bind its own input values in the builder process, not only inside a generated child script. A script generator can compile successfully while its final evidence writer raises NameError. Finish and verify the complete preparation result before dependent dispatch; when orchestrating tool calls, inspect the returned exit code and stop on nonzero. Preserve any partial preparation and exact already-started governed run instead of replaying it.
+
+- When patching shared text, detect its actual newline convention and assert the exact anchor before writing; never assume Windows files are CRLF. Preserve bytes when an anchor precondition refuses.

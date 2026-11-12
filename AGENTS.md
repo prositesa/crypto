@@ -783,6 +783,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Receipt log hashes come from actual persisted read_bytes() after writing. Specify UTF-8/newline, and assert reread equality when claiming exact bytes, before writing a receipt. Preserve mismatched original Windows LF/CRLF receipts and bind their actual raw hashes; do not replay unchanged tests to hide a receipt-format defect.
 
+- RouterOS continuation rendering preserves the original quoted regex escaping as literal bytes, checked automatically against the source before release. Do not name local variables after built-in properties (for example env); use task-specific names and one declaration followed by assignments. Preserve rejected drafts; a source-review defect is not evidence of the cause of a separate operator error.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

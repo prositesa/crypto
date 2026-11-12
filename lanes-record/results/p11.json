@@ -1290,5 +1290,101 @@
    }
   ],
   "tests_rerun": "Ran on HEAD 70acf3d21d7c72480aab9899116139aa27e32fe5 in the review worktree; the import-origin proof showed trader and trader_domain both loading from this worktree's src. tests/unit/position/test_manage_pack.py together with tests/unit/position/test_review_v1.py: 118 passed. The full named command adding tests/architecture/test_import_contracts.py: 2 failed, 257 passed, 99 errors. The 2 failures are the trader.labdata frontier tests, which fail identically at base 1274fefe6 (verified by checking out the base). The 99 errors are a WinError 5 PermissionError at setup on the --basetemp directory, which is environmental, both with and without the sandbox. Pre-gate with --base 1274fefe6: GREEN (static). Affected paths: tests/architecture and tests/unit/position/test_manage_pack.py. Edge probes: a tiny negative R is written as \"0\"; a generator input gives the golden pack_ref; as_of_ns=True is refused; tp_filled beyond the ladder, open quantity above entry quantity, and as_of before the fill are all accepted (finding 1). Checked that the golden values match the hand calculation from the inputs (LONG 1.5/-0.5, SHORT 1.5/-0.35, soft stop at 2h, hard stop at 4h). Each mutant runs the real subject through monkeypatching of module globals, and the controls have no rows that pass by a literal. Only the two owned files changed; trader.agent.brain and brain_wire.py are untouched."
+ },
+ "review:p11:r3:p11-fault-campaign-r3d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/integration/campaigns/test_crash_day_faults.py",
+    "issue": "The PP-8 check cannot see a decided reduction that a fault drops. In crash-long, the 429 on the break-even stop strands the REDUCE prepared in the same handle. When recover confirms the stop, tighten_state_stop bumps state_ver (manage_eval.py:682), so recover applies NOT_SENT to the REDUCE and it is never sent. The golden run still fills a reduction only because the driver keeps supplying cluster_reduce until a REDUCE fill exists (`not any(source == \"REDUCE\" for ... port.fills)`). That condition is tailored to the outcome and hides the drop. I measured it with probe C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/probe_drop.py, which supplies cluster_reduce once, at the decided event only. Result: no REDUCE was ever submitted, the venue fills were [STOP 10.000], and all 7 CHECKS stay GREEN, check_exits_accepted included. The slice requirement 'reductions and closes are always accepted and never blocked by a fault' is therefore not asserted for a decided exit. The checks only cover exits that reached the venue, plus ending flat, which the exchange stop alone delivers. The author flagged this but wrote the check to allow it.",
+    "fix": "Add a check that every REDUCE/CLOSE the manager decided either fills at the venue or is explicitly superseded by a terminal close/flat before the next evaluation. Drive the campaign with cluster_reduce supplied only at the decided event, with no condition on the fills. Add a mutant: the driver above, or a port that drops a stranded exit. If the product turns RED (recover marking the stranded reduction NOT_SENT after its own stop confirmation bumped state_ver), record that as a PositionManager defect against PP-8 under its owner. Do not keep the fill-conditioned refeed that makes it pass."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/integration/campaigns/test_crash_day_faults.py",
+    "issue": "check_no_risk_increase has 4 branches (ACTION/ADD, WIDEN, OVERSIZE, ANSWER), but only WIDEN has a mutant (test_mutant_manager_widening_a_stop_is_red). An OVERSIZE exit and an answer bound to a different intent are never shown to turn RED (lesson 81: every control shows a mutant). The vocabulary has no ADD, so the ACTION branch is structurally unreachable, but OVERSIZE and ANSWER are reachable.",
+    "fix": "Add an OVERSIZE mutant, for example a decide_manage variant whose REDUCE quantity exceeds the venue position after a partial fill. Add an ANSWER mutant, or remove the ANSWER branch if _submit already refuses a mismatched verdict before the port, which manager.py:709-715 appears to do."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/integration/campaigns/test_crash_day_faults.py",
+    "issue": "The 'duplicate venue order' half of check_no_duplicate_or_refire only turns RED under a port mutation (duplicate_on_retry), where the fake venue itself both forgets the write and rewrites. It tests the fake's idempotency more than PositionManager. The manager-side protection is covered only by the REFIRE half (_RefireOnRecover).",
+    "fix": "State in the docstring that the writes-count half guards the venue double. Optionally add a manager mutant that retries with a new intent id after a lost reply, so the duplicate-write half is exercised against the manager."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/integration/campaigns/test_crash_day_faults.py",
+    "issue": "Private names are imported from other test modules (_Journal, _Risk, _trade from test_manager_runtime; _pair, BAR0_MS, MINUTE_MS from test_campaign_paths). The slice said to reuse tests/unit/position/support.py by import only. Importing private doubles from test modules couples this file to unrelated test-module internals. The pregate import graph does pick the dependency up, so this is a maintenance risk, not a correctness issue.",
+    "fix": "Acceptable as is, because support.py may not be edited. Note the coupling, and move these doubles into support.py in a later slice owned by its owner."
+   }
+  ],
+  "tests_rerun": "The import origin points into the worktree (src/trader/__init__.py under wf_4816961f-339-25). Host pytest of test_crash_day_faults.py, test_campaign_paths.py and test_manager_runtime.py: 84 passed in 10.94s. Pregate --base 1274fefe6 on HEAD 355a5fc26: GREEN (static); its affected set is test_crash_day_faults.py. Separate probe (scratchpad probe_drop.py, cluster_reduce supplied only at the decided event): no REDUCE was submitted and all 7 CHECKS stayed GREEN, which confirms the MAJOR finding."
+ },
+ "review:p11:r3:p11-review-bridge-r3a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/plans/review_bridge.py",
+    "issue": "ReviewApplySink.deliver() throws away the ReviewIntake result. When a race makes a delivery STALE_VERSION, LATE or UNBOUND_REF, it is dropped with no alert and no record. ReviewDue.drain then removes it from the outbox as if it had been taken in, so an operator cannot see a reply that was lost to the race. ReviewDue's own eligibility filter makes this rare, but it can still happen.",
+    "fix": "Record or surface outcomes other than APPLIED or DUPLICATE: return them through an optional observer, or log a bounded notice. Alternatively, document that a dropped intake is intended HOLD and that ReviewDue's alert covers it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/plans/review_bridge.py",
+    "issue": "reply_of binds prepared to index only through pack_ref. ReviewPackIndex has no batch_ref, so an index built from a different batch under the same pack_ref would be accepted, and the answers' state_ver would come from that other batch. ReviewDue._finish still catches this, but by raising ValueError rather than treating it as no answer. _checked also accepts any RiskBook member (not only PAPER/LIVE), and the sink never checks delivery.book against the prepared batch.",
+    "fix": "Optionally have the producer or reply_of take the batch and check prepared.batch_ref == batch.batch_ref, with the index built from that same batch. Restrict delivery.book to PAPER/LIVE in _checked."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_review_bridge.py",
+    "issue": "The test borrows private helpers from other test modules (test_manager_runtime._runtime/_Execution/_trade and test_review_due._Clock/_Store/INTERVAL_NS/TIMEOUT_NS). If those modules are refactored, this test breaks silently. The old-pack control checks that no CLOSE was dispatched but does not check that the stop is unchanged (the widening control checks the stop).",
+    "fix": "Move the shared doubles into tests/unit/position/support (or a shared fixture module) in a later shared-infra change. Optionally also assert snapshot.state.stop == 98 in check_old_pack_reply_is_ignored."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_import_contracts.py",
+    "issue": "Not caused by this diff. test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier fail with 'AssertionError: trader.labdata'. src/trader/labdata is tracked at the base, and this diff does not touch it. I confirmed the new module trader.plans.review_bridge is covered by P5_TRADE_FACE_SOURCES. The tests/architecture focused leg will be RED for this reason until its owner fixes the labdata frontier.",
+    "fix": "Report it to the owner of the labdata/frontier change. Do not count it against this slice."
+   }
+  ],
+  "tests_rerun": "The import-origin proof points into the review worktree (src\\trader\\__init__.py under wf_4816961f-339-26), at HEAD 5732c5dba (as expected). The requested command gave 283 passed, 2 failed and 99 errors. All 99 errors are the same PermissionError on the requested --basetemp directory in this sandbox, so they are an environment fault, not the code. The 2 failures are the pre-existing trader.labdata frontier assertions, which the diff does not touch. Run alone, tests/unit/position/test_review_bridge.py, test_review_due.py and test_review_v1.py gave 144 passed. Running test_import_contracts with -k 'AR-P-10 or AR-P-11' gave 16 passed. The pre-gate is GREEN (static); its affected set is tests/architecture and tests/unit/position/test_review_bridge.py. I also ran a probe with the idempotency mutant on the real path: a second apply reaches the port, port.calls goes to 2 and intake returns APPLIED, so the redelivery control's mutant goes RED for the real reason and not only through a later guard. I removed a stray pytest-of-NSDAA folder that one of my reruns created, and the worktree is clean."
+ },
+ "review:p11:r3:p11-training-record-r3c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/manage_record.py",
+    "issue": "Post-exit marks are only lower-bounded (ManageObservation.__post_init__, lines 190-197: mark.at_ns >= exit+window). There is no upper bound and no check that the marks are in time order. A 1 h mark taken long after its window, even after the 24 h mark, is accepted as the 1 h excursion, and path_complete comes out True. A gap therefore yields a value instead of None, and an out-of-order time is not refused. That contradicts the slice goal ('Missing data gives None ... path_complete is False unless every window is observed'; 'refusal of times out of order'). Measured with a probe on _long_observation, using post_exit=(at exit+30h mark 90, at exit+5h mark 101.5, at exit+24h mark 105.7): manage_record returns post_exit_1h_r=-6.25 and path_complete=True.",
+    "fix": "Require post_exit[0].at_ns <= post_exit[1].at_ns <= post_exit[2].at_ns for the marks that are present. Bound each mark to a closed tolerance after its window end (for example a named max staleness constant, or require mark.at_ns < exit + next window). A stale mark should be refused, or mapped to None so path_complete is False. Add refusal tests for an out-of-order mark and for a stale mark."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_record.py",
+    "issue": "_tp1_reached reads the raw TpTarget anchor. For LEVEL it uses the level itself; for R_MULTIPLE it uses the unrounded R. The TP1 order actually placed sits in front of the level (manage_eval.tp_ladder: max(tick, 0.05 ATR)) and on the tick grid. If the mark reached the placed TP1 price but not the anchor, a caller that reports that touch is refused with 'disagree'. The label also differs from the real fill. The behaviour is documented as 'the profile's first target anchor', but the LEVEL branch has no test at all.",
+    "fix": "Either take the TP1 price actually placed (from tp_ladder or as an explicit observation) or keep the anchor convention. In both cases, add a LEVEL-kind golden for a long and a short, plus a control showing that the placed-price-versus-anchor case is handled as intended."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/position/test_manage_record.py",
+    "issue": "No test reaches the refusal 'the stop touch lies after the worst mark that reached it' (manage_record.py line 364-365). The TP-side twin is covered. Deleting that guard would leave every test GREEN.",
+    "fix": "Add a case to test_touches_disagreeing_with_extremes_refused: use the STOP_FIRST observation with stop_touch_ns later than worst_at_ns."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/manage_record.py",
+    "issue": "protection_verified_ns is checked only as at or after the fill; a VERIFIED time after the final exit is accepted. Protection incident refs are not checked for duplicates. The entry-to-stop value passes through record_r, which is named and documented as an R.",
+    "fix": "Decide whether verification after the exit is valid or should be refused, and enforce it; reject duplicate incident refs; use a neutral helper name for the ms ratio."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture/test_import_contracts.py",
+    "issue": "In this environment the requested host run reported 2 failed and 99 errors. The 99 errors are PermissionError and 'No usable temporary directory' errors from the sandbox basetemp, not product failures. The 2 failures name the base-tracked package trader.labdata in the P5 and P10 frontier contracts. They come from the base, not from this diff, which only adds trader_domain/manage_record.py and its test. A base-worktree confirmation could not run because of the same temp-directory restriction, so the architecture leg is not clean evidence for this slice.",
+    "fix": "Record the architecture leg as INCOMPLETE/pre-existing. Rerun tests/architecture in the receipt-backed focused leg that the pre-gate prints, from a detached worktree, and confirm that the two trader.labdata failures also occur on 1274fefe6."
+   }
+  ],
+  "tests_rerun": "Import-origin proof: trader and trader_domain both import from the wf_4816961f-339-27 worktree's src. With a scratch basetemp, tests/unit/position/test_manage_record.py and tests/unit/learn/test_records.py gave 90 passed. tests/architecture/test_import_contracts.py gave 2 failed and 99 errors: the errors are sandbox basetemp PermissionError, and the 2 failures name trader.labdata in the frontier contracts, which come from the base, not this diff. Pre-gate (--base 1274fefe6): PREGATE GREEN (static), affected set tests/architecture plus tests/unit/position/test_manage_record.py. A probe confirmed the post-exit finding: a 1 h mark at exit+30h gave post_exit_1h_r=-6.25 with path_complete=True."
  }
 }

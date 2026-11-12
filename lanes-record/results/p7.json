@@ -518,5 +518,59 @@
   "host_tests": "Ran the HOST tests on the Windows laptop only; this does not qualify the Linux legs (lesson 80). The lane-local branch name claude/p07-lane was already checked out in another worktree (wf_1bf8a0ce-214-1), so I worked on the local alias p07-lane-int-r2 and pushed HEAD:claude/p07-lane.\n\nInterpreter problem, measured: the venv launcher C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe gets WinError 5 on os.mkdir anywhere under AppData/Local/Temp, including the scratchpad and a bare probe dir. That broke every tmp_path setup (2 passed, 111 errors). The base C:/Python314/python.exe is the same 3.14.6 build and mkdir works there. So pytest ran on the base interpreter with PYTHONPATH=\"<worktree>/src;C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages\". Import origins were proven: trader comes from the worktree src, pytest 9.1.1 from the venv.\n\nResults:\n(1) tests/unit/deploy/test_build_claude_bundle.py plus tests/unit/deploy/test_verify_claude_bundle.py, which are the merged slices' tests and the only tests importing the changed modules: 111 passed, 2 failed. The 2 failures are test_symlink_inputs_are_refused[manifest] and [artifact], both OSError WinError 1314 from os.symlink in test setup (this host has no symlink privilege). That test is unchanged by both merges, so this is host environment, not the combination.\n(2) tests/architecture, which the pre-gate named: 133 failed, 1275 passed in 1023.76 s (an earlier run with the deploy files included gave 135 failed, 1386 passed). Measured causes:\n- 123 import-contract failures: the import-linter subprocess analysed 0 files (\"assert 0 >= 696\"). Its origins JSON points into this worktree, so the source origin is right; the run under the non-venv base interpreter analysed nothing.\n- ModuleNotFoundError fcntl (Windows) in trader_safebox/gate/server.py and trader/store/writer_lock.py, plus 6 process-boundary failures (fcntl appears in 3 of them).\n- 3 venue_static failures on files the merges do not touch (market_render_observe.py, listenkey.py, shell.py).\n- 1 ctl_risk_scope failure.\nNo failure line mentions a merged file: a grep for claude_bundle, b12-runbook, phase-7 and scripts/deploy found 0 matches. Not GREEN; the Linux and Docker legs are needed.\nCollecting tests/unit/deploy as a whole errors on 41 Linux-only modules (fcntl) on Windows, so only the two affected files were run there.",
   "pregate": "GREEN (static) on clean committed HEAD 095e090c4, base 8e709fbb4537e9b49193ec1258cde959422e87a1 (= merge-base HEAD origin/main). 6 changed files (4 .py). PREGATE-AFFECTED: tests/architecture, tests/unit/deploy/test_build_claude_bundle.py, tests/unit/deploy/test_verify_claude_bundle.py. Its focused Docker leg is NOT run, as instructed: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/deploy/test_build_claude_bundle.py tests/unit/deploy/test_verify_claude_bundle.py (and leg B), from a dedicated detached worktree at 095e090c4.",
   "summary": "Phase 7 lane round 2 is integrated and pushed. claude/p07-lane fast-forwarded a4f6a98b7 -> 095e090c4 (no force). Both slice branches merged cleanly with --no-ff, in order. bundle-identity-r2a changes scripts/deploy/build_claude_bundle.py, scripts/deploy/verify_claude_bundle.py, their two unit tests and docs/evidence/phase-7/report.md. b12-runbook-r2b adds docs/evidence/phase-7/b12-runbook-draft.md. Nothing was skipped, and no fix commit was needed: no combined failure was traced to the combination.\n\nThe pre-gate is GREEN (static). Host tests are not GREEN:\n- The two affected deploy test files: 111 passed, 2 failed. Both failures are os.symlink WinError 1314 (no symlink privilege on this Windows host) in a test the merges did not change.\n- tests/architecture: 133 failed, 1275 passed, all from host-environment causes: fcntl missing on Windows, and the import-linter analysing 0 files under the base interpreter. That interpreter was used because the venv launcher gets WinError 5 on mkdir under AppData/Local/Temp. No failure references a merged file.\n\nStill owed: the pre-gate's focused Docker legs A/B on a detached worktree at 095e090c4, and the router legs. Worktree: C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-10 (clean). Full architecture log: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p07-arch-r2.log"
+ },
+ "plan:p07:r3": {
+  "lane_head": "095e090c4bfbe6c7108cc639aecced2edeec5715",
+  "phase_area": "scripts/deploy/build_claude_bundle.py, scripts/deploy/verify_claude_bundle.py, tests/unit/deploy/test_build_claude_bundle.py, tests/unit/deploy/test_verify_claude_bundle.py, docs/evidence/phase-7/** (report.md, b12-runbook-draft.md), and read-only use of src/trader_harness/providers/claude/** with its tests (tests/unit/brain/test_prep_claude.py, test_provider_status.py). Everything else Phase 7 needs (deploy/router/trader_release.py, release_manifest.py, brain_root_policy.py, Dockerfile, README.md, supervisor.py, scripts/container_checks.py, src/trader/agent/brain/*, src/trader/sys/service/brain_*, src/trader_domain/brain_specs.py and brain_wire.py, src/trader_safebox/attestd/data/deciders.toml, src/trader_harness/supervisor/*) is changed on open Codex branches (open_branch_files.txt lines 18-47, 71-82, 131-174, e.g. codex/p5-native-contract-price), so it is shared or forbidden for this lane.",
+  "status_summary": "The lane is at 095e090c4 (round 2 merges of r2a 034d6395d/0268b3ac0 and r2b c1888dcea/872226db0 on top of the round 1 merges 7a17d9c6b/a4f6a98b7). Rounds 1 and 2 delivered three things.\n- A fixed-pin offline builder with the encoder-independent tar_sha256 and inventory mode 0555. It is bound to the B5 CLAUDE_SPEC and to the SAFE_BOX deciders.toml profile.\n- A strict offline verifier: scripts/deploy/verify_claude_bundle.py, 20 test functions, with a lesson-81 source mutant.\n- A real two-build proof on the Windows x86_64 host (TWO_BUILDS_IDENTICAL, tar and bundle digests in docs/evidence/phase-7/report.md lines 164-345), plus the B12 runbook draft (docs/evidence/phase-7/b12-runbook-draft.md).\n\nAll of this is host evidence only. No phase gate is GREEN and Phase 7 stays OPEN.\n\nPlanning-time read of the remaining Phase 7 scope (PLAN.md B10 lines 1096-1138, B12 lines 1202-1236; report.md lines 99-115 and 243-248; runbook rows 62-63 and 127-161). Every remaining item needs one of these:\n- A file on another owner's open branch: trader_release cli-install/cli-activate/cli-list, the Root-published tree pin in deciders.toml, the README runbook, image census rows, or the B6-B11 producers in trader/agent/brain and sys/service.\n- A Linux, Docker or router run, which is forbidden in this lane: the Linux x86 focused legs, the Linux rebuild compared by tar_sha256, the 2 native symlink tests, and verifier decompression on the router's Python.\n- Root custody: tree_sha256 in brain_root_policy.py line 368 requires st_uid 0, so the installed tree cannot be measured as uid 1000.\n- A user act: bundle push, sign-in, enable, BR0-BR5.\n- Running the pinned CLI to capture parser fixtures (PLAN.md line 1840).\n\nThe Claude bundle producer and verifier have nothing further worth building in isolation. Further guards there would replay passed checks without a changed input (golden rule 8). The provider harness pieces (src/trader_harness/providers/claude/prep.py and status.py) already exist with tests. No slice is proposed for round 3.",
+  "remaining": [
+   {
+    "task": "B10 trader-release cli-install / cli-activate / cli-list (verify bundle, unpack root-owned read-only into /data/bin/claude_cli/<ver>, flip current only after L0 probe + lockdown probe + canary; mutation 'cli-activate without a canary')",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/trader_release.py and release_manifest.py are changed on open Codex branches (open_branch_files.txt lines 38, 34; codex/p5-native-contract-price and others); shared/forbidden for this lane until released. Activation is driven through core brain.cli.activate in src/trader/agent/brain (also on open branches)."
+   },
+   {
+    "task": "Measured installed tree and Root-accepted publication of the brain.cli.tree.v1 pin in src/trader_safebox/attestd/data/deciders.toml (plus safe-box MANIFEST row)",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/brain_root_policy.py tree_sha256 (line 368) requires st_uid 0, so only a root install on the router measures it, which is an IMAGE/Root obligation. deciders.toml is on an open Codex branch, and MANIFEST.toml is forbidden."
+   },
+   {
+    "task": "Linux x86 focused legs of the lane (pre-gate printed set) and a Linux rebuild of the same bundle compared by tar_sha256",
+    "state": "BLOCKED",
+    "blocked_by": "Docker/Linux run, which the lane rules forbid. Owned by the integration owner after Phase 5/6 closure."
+   },
+   {
+    "task": "Native router legs, including the 2 symlink tests and the verifier's bounded decompression on the router's Python",
+    "state": "BLOCKED",
+    "blocked_by": "router/native run (trader-test*). Router capacity is held by Root's Phase 5/6 closure (HANDOFF Phase 7 row: router0 until Root releases capacity)."
+   },
+   {
+    "task": "B10 image 0.2.1 brain role, supervisor brain table, health-brain.sh, container checks C8-C14 and mutations M82-M84",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/Dockerfile, entrypoint.sh, supervisor.py and scripts/container_checks.py are on open Codex branches (open_branch_files.txt lines 19, 31, 36, 43). Image build and native acceptance also need Phase 5/6 closure."
+   },
+   {
+    "task": "Claude parser fixtures for quota/reset/error handling captured on the pinned CLI (PLAN.md line 1840)",
+    "state": "BLOCKED",
+    "blocked_by": "requires running the official pinned claude CLI with a signed-in account (provider CLI and sign-in forbidden in this lane; a user act)."
+   },
+   {
+    "task": "Account custody, official Claude sign-in from the portal, canary and provider status through the actual call path (B6-B11 producers)",
+    "state": "BLOCKED",
+    "blocked_by": "B6-B11 runtime producers live in src/trader/agent/brain and src/trader/sys/service/brain_* on open Codex branches. Sign-in is a user act, and Phase 5/6 must close first."
+   },
+   {
+    "task": "B12 runbook section in deploy/router/README.md, dress rehearsal on native layout, BR0-BR5, bundle push, rollout and the read-only PREDICTION cycle (Claude then Gemini)",
+    "state": "BLOCKED",
+    "blocked_by": "deploy/router/README.md is on open Codex branches. A native two-container layout needs a RouterOS act of the user or a recorded decision (runbook row 62). The Gemini producer is Phase 8 (codex/p8-gemini-provider, kimi/p8-cli-bundle). Router runs and user acts are needed too."
+   },
+   {
+    "task": "Phase 7 draft PR, authoritative phase gates (x86 + router), integrated review, merge, release/deploy and formal acceptance",
+    "state": "BLOCKED",
+    "blocked_by": "PR creation, merges, gates, deployment and acceptance are outside this lane (PARALLEL-PHASES-7-20-20261112). Acceptance order requires full Phase 5/6 closure first."
+   }
+  ],
+  "slices": [],
+  "no_more_buildable_work": true
  }
 }

@@ -1,6 +1,6 @@
 diff --git a/src/trader_domain/lab_retune_design.py b/src/trader_domain/lab_retune_design.py
 new file mode 100644
-index 000000000..f5394f3a0
+index 000000000..6d118cab8
 --- /dev/null
 +++ b/src/trader_domain/lab_retune_design.py
 @@ -0,0 +1,206 @@
@@ -134,7 +134,9 @@ index 000000000..f5394f3a0
 +                f"stress_multiple must be a Decimal, not {type(stress).__name__}"
 +            )
 +        if not stress.is_finite() or not Decimal(1) < stress <= MAX_STRESS_MULTIPLE:
-+            raise RetuneDesignError(f"stress_multiple must be finite with 1 < m <= {MAX_STRESS_MULTIPLE}")
++            raise RetuneDesignError(
++                f"stress_multiple must be finite with 1 < m <= {MAX_STRESS_MULTIPLE}"
++            )
 +
 +    @property
 +    def cpcv_split_count(self) -> int:
@@ -144,9 +146,7 @@ index 000000000..f5394f3a0
 +    @property
 +    def cpcv_path_count(self) -> int:
 +        """k * C(N, k) / N, the number of backtest paths (9 for the plan); exact or refused."""
-+        paths, remainder = divmod(
-+            self.cpcv_test_groups * self.cpcv_split_count, self.cpcv_groups
-+        )
++        paths, remainder = divmod(self.cpcv_test_groups * self.cpcv_split_count, self.cpcv_groups)
 +        if remainder:
 +            raise RetuneDesignError("k * C(N, k) / N is not an integer")
 +        return paths
@@ -210,3 +210,261 @@ index 000000000..f5394f3a0
 +            f"the re-tune interval of {schedule.interval_days} days is longer than the "
 +            f"{design.window_days}-day study window"
 +        )
+diff --git a/tests/unit/domain/test_lab_retune_design.py b/tests/unit/domain/test_lab_retune_design.py
+new file mode 100644
+index 000000000..e077edcdd
+--- /dev/null
++++ b/tests/unit/domain/test_lab_retune_design.py
+@@ -0,0 +1,246 @@
++"""LE12 study design: the plan's re-tune numbers and their exact derived CPCV/CSCV counts."""
++
++import ast
++import inspect
++from dataclasses import FrozenInstanceError, replace
++from decimal import Decimal
++from math import comb
++from typing import Any
++
++import pytest
++
++from trader_domain import lab_retune_design
++from trader_domain.clock import NS_PER_S, SECONDS_PER_DAY
++from trader_domain.lab_retune_design import (
++    RETUNE_STUDY_DESIGN,
++    RetuneDesignError,
++    RetuneStudyDesign,
++    check_design_consistency,
++)
++from trader_domain.lab_retune_grid import RETUNE_GRID_POLICY, RetuneGridPolicy
++from trader_domain.lab_retune_schedule import RetuneSchedulePolicy
++
++# --- the plan values (PLAN.md:746-747, 1386-1397) -----------------------------------------------
++
++
++def test_the_constant_is_the_plan_values() -> None:
++    assert (
++        RetuneStudyDesign(
++            window_days=365,
++            cpcv_groups=10,
++            cpcv_test_groups=2,
++            cscv_blocks=12,
++            max_candidates=81,
++            stress_multiple=Decimal("2.0"),
++        )
++        == RETUNE_STUDY_DESIGN
++    )
++    assert type(RETUNE_STUDY_DESIGN.stress_multiple) is Decimal
++
++
++def test_the_derived_counts_are_the_plan_counts() -> None:
++    design = RETUNE_STUDY_DESIGN
++    assert design.cpcv_split_count == 45
++    assert design.cpcv_path_count == 9
++    assert design.cscv_combination_count == 924
++    assert design.max_grid_params == 4
++    assert design.window_ns == 365 * 86_400 * 1_000_000_000
++    assert design.window_ns == 365 * SECONDS_PER_DAY * NS_PER_S
++
++
++def test_the_cscv_erratum_is_12870_not_12780() -> None:
++    design = RetuneStudyDesign(cscv_blocks=16)
++    assert design.cscv_combination_count == 12_870
++    assert design.cscv_combination_count != 12_780
++
++
++@pytest.mark.parametrize(
++    ("groups", "tests", "splits", "paths"),
++    [(10, 2, 45, 9), (6, 2, 15, 5), (10, 1, 10, 1), (12, 3, 220, 55), (2, 1, 2, 1)],
++)
++def test_paths_are_exact_and_equal_c_n1_k1(
++    groups: int, tests: int, splits: int, paths: int
++) -> None:
++    design = RetuneStudyDesign(cpcv_groups=groups, cpcv_test_groups=tests)
++    assert design.cpcv_split_count == splits
++    assert design.cpcv_path_count == paths
++    assert design.cpcv_path_count == comb(groups - 1, tests - 1)
++
++
++@pytest.mark.parametrize(("candidates", "params"), [(3, 1), (9, 2), (27, 3), (81, 4)])
++def test_the_parameter_cap_is_log3(candidates: int, params: int) -> None:
++    assert RetuneStudyDesign(max_candidates=candidates).max_grid_params == params
++
++
++def test_the_design_is_frozen() -> None:
++    with pytest.raises(FrozenInstanceError):
++        RETUNE_STUDY_DESIGN.window_days = 1  # type: ignore[misc]
++
++
++def test_no_float_in_the_module() -> None:
++    tree = ast.parse(inspect.getsource(lab_retune_design))
++    floats = [
++        node
++        for node in ast.walk(tree)
++        if (isinstance(node, ast.Constant) and type(node.value) is float)
++        or (isinstance(node, ast.Name) and node.id == "float")
++    ]
++    assert floats == []
++
++
++def test_schedule_keys_are_not_redefined() -> None:
++    names = set(RetuneStudyDesign.__dataclass_fields__)
++    assert names.isdisjoint({"interval_days", "min_new_trades", "quiet_days"})
++
++
++# --- refusals: the adjacent failing value at each bound ------------------------------------------
++
++
++def build(field: str, value: object) -> RetuneStudyDesign:
++    kwargs: dict[str, Any] = {field: value}
++    return RetuneStudyDesign(**kwargs)
++
++
++@pytest.mark.parametrize(
++    ("field", "good", "bad"),
++    [
++        ("window_days", 1, 0),
++        ("window_days", 3_650, 3_651),
++        ("cpcv_groups", 3, 2),  # with k = 2, N = 2 leaves no training group
++        ("cpcv_test_groups", 1, 0),
++        ("cpcv_test_groups", 9, 10),
++        ("cscv_blocks", 2, 0),
++        ("cscv_blocks", 16, 18),
++        ("cscv_blocks", 12, 13),
++        ("max_candidates", 81, 243),
++        ("max_candidates", 3, 1),
++        ("max_candidates", 27, 26),
++        ("max_candidates", 9, 10),
++    ],
++)
++def test_bounds_accept_the_edge_and_refuse_the_neighbour(field: str, good: int, bad: int) -> None:
++    assert getattr(build(field, good), field) == good
++    with pytest.raises(RetuneDesignError):
++        build(field, bad)
++
++
++def test_group_bounds() -> None:
++    assert RetuneStudyDesign(cpcv_groups=2, cpcv_test_groups=1).cpcv_groups == 2
++    with pytest.raises(RetuneDesignError):
++        RetuneStudyDesign(cpcv_groups=1, cpcv_test_groups=1)
++    assert RetuneStudyDesign(cpcv_groups=64, cpcv_test_groups=1).cpcv_split_count == 64
++    with pytest.raises(RetuneDesignError):
++        RetuneStudyDesign(cpcv_groups=65, cpcv_test_groups=1)
++
++
++def test_split_count_bound() -> None:
++    # C(30, 3) = 4060 is inside the Phase 12 fold bound; C(40, 4) = 91390 is not.
++    assert RetuneStudyDesign(cpcv_groups=30, cpcv_test_groups=3).cpcv_split_count == 4_060
++    with pytest.raises(RetuneDesignError, match="splits"):
++        RetuneStudyDesign(cpcv_groups=40, cpcv_test_groups=4)
++
++
++@pytest.mark.parametrize(
++    "field", ["window_days", "cpcv_groups", "cpcv_test_groups", "cscv_blocks", "max_candidates"]
++)
++@pytest.mark.parametrize("value", [True, 10.0, "10", Decimal(10), None])
++def test_non_int_and_bool_are_refused(field: str, value: object) -> None:
++    with pytest.raises(RetuneDesignError, match="must be an int"):
++        build(field, value)
++
++
++@pytest.mark.parametrize(
++    ("value", "ok"),
++    [
++        (Decimal("1.000001"), True),
++        (Decimal(1), False),
++        (Decimal(10), True),
++        (Decimal("10.000001"), False),
++        (Decimal("NaN"), False),
++        (Decimal("Infinity"), False),
++    ],
++)
++def test_stress_multiple_bounds(value: Decimal, ok: bool) -> None:
++    if ok:
++        assert RetuneStudyDesign(stress_multiple=value).stress_multiple == value
++    else:
++        with pytest.raises(RetuneDesignError, match="stress_multiple"):
++            RetuneStudyDesign(stress_multiple=value)
++
++
++@pytest.mark.parametrize("value", [2.0, 2, "2.0", True])
++def test_stress_multiple_must_be_decimal(value: object) -> None:
++    with pytest.raises(RetuneDesignError, match="must be a Decimal"):
++        RetuneStudyDesign(stress_multiple=value)  # type: ignore[arg-type]
++
++
++# --- consistency with the sibling policies ------------------------------------------------------
++
++
++def test_the_plan_design_is_consistent_with_the_plan_policies() -> None:
++    check_design_consistency(RETUNE_STUDY_DESIGN)
++    check_design_consistency(RETUNE_STUDY_DESIGN, RETUNE_GRID_POLICY, RetuneSchedulePolicy())
++
++
++def test_a_candidate_cap_that_differs_from_the_grid_policy_is_refused() -> None:
++    with pytest.raises(RetuneDesignError, match="max_candidates"):
++        check_design_consistency(RetuneStudyDesign(max_candidates=27))
++    with pytest.raises(RetuneDesignError, match="max_candidates"):
++        check_design_consistency(RETUNE_STUDY_DESIGN, RetuneGridPolicy(max_candidates=80))
++
++
++def test_a_parameter_cap_that_differs_from_the_grid_policy_is_refused() -> None:
++    with pytest.raises(RetuneDesignError, match="parameter cap"):
++        check_design_consistency(RETUNE_STUDY_DESIGN, RetuneGridPolicy(max_params=3))
++    # The adjacent consistent pair passes.
++    check_design_consistency(
++        RetuneStudyDesign(max_candidates=27), RetuneGridPolicy(max_params=3, max_candidates=27)
++    )
++
++
++def test_an_interval_longer_than_the_window_is_refused() -> None:
++    schedule = RetuneSchedulePolicy(interval_days=14)
++    check_design_consistency(RetuneStudyDesign(window_days=14), schedule_policy=schedule)
++    with pytest.raises(RetuneDesignError, match="interval"):
++        check_design_consistency(RetuneStudyDesign(window_days=13), schedule_policy=schedule)
++
++
++def test_wrong_classes_are_refused() -> None:
++    with pytest.raises(RetuneDesignError, match="design"):
++        check_design_consistency(object())  # type: ignore[arg-type]
++    with pytest.raises(RetuneDesignError, match="grid_policy"):
++        check_design_consistency(RETUNE_STUDY_DESIGN, object())  # type: ignore[arg-type]
++    with pytest.raises(RetuneDesignError, match="schedule_policy"):
++        check_design_consistency(RETUNE_STUDY_DESIGN, schedule_policy=object())  # type: ignore[arg-type]
++
++
++# --- mutants: each control turns RED when its subject is broken (lesson 81) ---------------------
++
++
++def test_mutant_comb_changes_every_count(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setattr(lab_retune_design, "comb", lambda n, k: comb(n, k) + 1)
++    design = replace(RETUNE_STUDY_DESIGN)
++    assert design.cpcv_split_count == 46
++    assert design.cscv_combination_count == 925
++    # k * 46 = 92 is not a multiple of N = 10: the exact path count refuses instead of rounding.
++    with pytest.raises(RetuneDesignError, match="not an integer"):
++        _ = design.cpcv_path_count
++
++
++def test_mutant_grid_branching_breaks_the_parameter_cap(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setattr(lab_retune_design, "GRID_BRANCHING", 2)
++    with pytest.raises(RetuneDesignError, match=r"3\*\*k"):
++        RetuneStudyDesign()
++
++
++def test_mutant_day_length_changes_the_window(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.setattr(lab_retune_design, "NS_PER_DAY", 86_399 * NS_PER_S)
++    assert RETUNE_STUDY_DESIGN.window_ns != 365 * SECONDS_PER_DAY * NS_PER_S
++
++
++def test_mutant_grid_policy_default_is_refused() -> None:
++    # The consistency default binds the real grid policy: a design built against a mutated
++    # policy object is refused.
++    mutated = RetuneGridPolicy(max_candidates=9, max_params=2)
++    with pytest.raises(RetuneDesignError):
++        check_design_consistency(RETUNE_STUDY_DESIGN, mutated)
+diff --git a/tmpi3ocezxz b/tmpi3ocezxz
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmplehz_4ur b/tmplehz_4ur
+new file mode 100644
+index 000000000..e69de29bb

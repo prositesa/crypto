@@ -1,0 +1,1063 @@
+diff --git a/src/trader_domain/restore_plan.py b/src/trader_domain/restore_plan.py
+new file mode 100644
+index 000000000..4dde45925
+--- /dev/null
++++ b/src/trader_domain/restore_plan.py
+@@ -0,0 +1,373 @@
++"""Pure FN32 restore plan: verified backup, manifest diff and typed confirmation.
++
++This module reads nothing and writes nothing (no I/O, no clock, no secret). It receives the
++chunk verification result of an off-router backup as plain DATA (the ``.tbk1`` container code
++is not imported) together with the current installation's manifest, and it computes what a
++restore would change and the exact phrase the user must type before anything happens.
++
++Plan sources (P17 PLAN FN32 and P17 AMENDMENT 3):
++
++- "Restore: verifies every chunk; shows a diff; typed confirmation; core restarts and
++  reconciles before any entry." A backup whose chunks are not all verified is refused; the diff
++  is sorted; the confirmation phrase is bound to the backup id and a short hash of the whole
++  plan; the returned steps are fixed: stop entries, restore, restart core, reconcile, and only
++  then may entries resume.
++- Contents: the daily snapshot, vault.tv1 and the portal leaf key. The plan text also names
++  the portal CA key, but P17 AMENDMENT 3 (FN32, FN17 TLS) says the export "never contains a CA
++  key" and the old CA key files are excluded; the amendment wins, so the CA key is in the
++  never-restored list.
++- Not included: brain logins (Q14), the archive (re-downloadable), the tape.
++
++A confirmed restore sequence is DATA: it opens no entry and grants no LIVE authority.
++"""
++
++import hashlib
++import re
++from dataclasses import dataclass
++from enum import StrEnum
++from typing import Final
++
++SHA256_HEX_LENGTH: Final = 64
++SHORT_HASH_LENGTH: Final = 12
++PATH_MAX_LENGTH: Final = 255
++DAILY_SNAPSHOT_DEPTH: Final = 3
++_HEX: Final = frozenset("0123456789abcdef")
++_ID: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
++_SEGMENT: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
++_VERSION: Final = re.compile(r"(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}")
++_DIGEST_DOMAIN: Final = "trader-restore-plan-v1"
++
++
++class RestoreItem(StrEnum):
++    """What a restore puts back (FN32 Contents, CA key removed by AMENDMENT 3)."""
++
++    DAILY_SNAPSHOT = "DAILY_SNAPSHOT"
++    VAULT_TV1 = "VAULT_TV1"
++    PORTAL_LEAF_KEY = "PORTAL_LEAF_KEY"
++
++
++class NeverRestored(StrEnum):
++    """What a restore never puts back (FN32 Not included, AMENDMENT 3 CA key)."""
++
++    BRAIN_LOGINS = "BRAIN_LOGINS"
++    ARCHIVE = "ARCHIVE"
++    TAPE = "TAPE"
++    PORTAL_CA_KEY = "PORTAL_CA_KEY"
++
++
++RESTORED_ITEMS: Final[tuple[RestoreItem, ...]] = (
++    RestoreItem.DAILY_SNAPSHOT,
++    RestoreItem.VAULT_TV1,
++    RestoreItem.PORTAL_LEAF_KEY,
++)
++NEVER_RESTORED: Final[tuple[NeverRestored, ...]] = (
++    NeverRestored.BRAIN_LOGINS,
++    NeverRestored.ARCHIVE,
++    NeverRestored.TAPE,
++    NeverRestored.PORTAL_CA_KEY,
++)
++
++_EXACT_PATHS: Final = {
++    "vault/vault.tv1": RestoreItem.VAULT_TV1,
++    "portal/leaf.key": RestoreItem.PORTAL_LEAF_KEY,
++}
++_NEVER_PREFIXES: Final = {
++    "brain": NeverRestored.BRAIN_LOGINS,
++    "archive": NeverRestored.ARCHIVE,
++    "tape": NeverRestored.TAPE,
++}
++_NEVER_EXACT: Final = {"portal/ca.key": NeverRestored.PORTAL_CA_KEY}
++
++
++class RestoreStep(StrEnum):
++    STOP_ENTRIES = "STOP_ENTRIES"
++    RESTORE_FILES = "RESTORE_FILES"
++    RESTART_CORE = "RESTART_CORE"
++    RECONCILE = "RECONCILE"
++    RESUME_ENTRIES_ALLOWED = "RESUME_ENTRIES_ALLOWED"
++
++
++RESTORE_STEP_ORDER: Final[tuple[RestoreStep, ...]] = (
++    RestoreStep.STOP_ENTRIES,
++    RestoreStep.RESTORE_FILES,
++    RestoreStep.RESTART_CORE,
++    RestoreStep.RECONCILE,
++    RestoreStep.RESUME_ENTRIES_ALLOWED,
++)
++
++
++class RestoreRefusalCode(StrEnum):
++    PATH_GRAMMAR = "PATH_GRAMMAR"
++    PATH_OUTSIDE_SET = "PATH_OUTSIDE_SET"
++    PATH_NEVER_RESTORED = "PATH_NEVER_RESTORED"
++    DUPLICATE_PATH = "DUPLICATE_PATH"
++    MANIFEST_ORDER = "MANIFEST_ORDER"
++    HASH_GRAMMAR = "HASH_GRAMMAR"
++    SIZE_RANGE = "SIZE_RANGE"
++    IDENTIFIER_GRAMMAR = "IDENTIFIER_GRAMMAR"
++    VERSION_GRAMMAR = "VERSION_GRAMMAR"
++    CREATED_RANGE = "CREATED_RANGE"
++    UNVERIFIED_BACKUP = "UNVERIFIED_BACKUP"
++    INCOMPLETE_BACKUP = "INCOMPLETE_BACKUP"
++    PLAN_INCONSISTENT = "PLAN_INCONSISTENT"
++    STALE_PLAN = "STALE_PLAN"
++    WRONG_PHRASE = "WRONG_PHRASE"
++
++
++class RestoreRefusalError(ValueError):
++    """A fixed refusal code; the refused value is never copied into the error."""
++
++    def __init__(self, code: RestoreRefusalCode) -> None:
++        self.code = code
++        super().__init__(code.value)
++
++
++def _refuse(code: RestoreRefusalCode) -> RestoreRefusalError:
++    return RestoreRefusalError(code)
++
++
++def _native_str(value: object, what: str) -> str:
++    if type(value) is not str:
++        raise TypeError(f"{what} must be a native str")
++    return value
++
++
++def _hex64(value: object, what: str) -> str:
++    text = _native_str(value, what)
++    if len(text) != SHA256_HEX_LENGTH or any(char not in _HEX for char in text):
++        raise _refuse(RestoreRefusalCode.HASH_GRAMMAR)
++    return text
++
++
++def _segments_ok(path: str) -> bool:
++    if not 0 < len(path) <= PATH_MAX_LENGTH:
++        return False
++    return all(_SEGMENT.fullmatch(part) is not None for part in path.split("/"))
++
++
++def classify_path(path: object) -> RestoreItem:
++    """Map one logical manifest path to its restored item, or refuse it with a fixed code."""
++    text = _native_str(path, "path")
++    if not _segments_ok(text):
++        raise _refuse(RestoreRefusalCode.PATH_GRAMMAR)
++    parts = text.split("/")
++    if text in _NEVER_EXACT or parts[0] in _NEVER_PREFIXES:
++        raise _refuse(RestoreRefusalCode.PATH_NEVER_RESTORED)
++    if text in _EXACT_PATHS:
++        return _EXACT_PATHS[text]
++    if len(parts) == DAILY_SNAPSHOT_DEPTH and parts[:2] == ["snapshot", "daily"]:
++        return RestoreItem.DAILY_SNAPSHOT
++    raise _refuse(RestoreRefusalCode.PATH_OUTSIDE_SET)
++
++
++@dataclass(frozen=True, slots=True)
++class ManifestEntry:
++    """One logical file: its closed-set path, byte size and lowercase sha256 hex."""
++
++    path: str
++    size: int
++    sha256: str
++
++    def __post_init__(self) -> None:
++        classify_path(self.path)
++        if type(self.size) is not int:
++            raise TypeError("size must be a native int")
++        if self.size < 0:
++            raise _refuse(RestoreRefusalCode.SIZE_RANGE)
++        _hex64(self.sha256, "sha256")
++
++    @property
++    def item(self) -> RestoreItem:
++        return classify_path(self.path)
++
++
++@dataclass(frozen=True, slots=True)
++class Manifest:
++    """A frozen manifest: unique paths in strictly ascending order (use ``Manifest.of``)."""
++
++    entries: tuple[ManifestEntry, ...]
++
++    def __post_init__(self) -> None:
++        if type(self.entries) is not tuple:
++            raise TypeError("entries must be a native tuple")
++        if any(type(entry) is not ManifestEntry for entry in self.entries):
++            raise TypeError("entries must hold ManifestEntry values")
++        paths = [entry.path for entry in self.entries]
++        if len(set(paths)) != len(paths):
++            raise _refuse(RestoreRefusalCode.DUPLICATE_PATH)
++        if paths != sorted(paths):
++            raise _refuse(RestoreRefusalCode.MANIFEST_ORDER)
++
++    @classmethod
++    def of(cls, entries: tuple[ManifestEntry, ...]) -> "Manifest":
++        if type(entries) is not tuple:
++            raise TypeError("entries must be a native tuple")
++        if any(type(entry) is not ManifestEntry for entry in entries):
++            raise TypeError("entries must hold ManifestEntry values")
++        return cls(tuple(sorted(entries, key=lambda entry: entry.path)))
++
++    def by_path(self) -> dict[str, ManifestEntry]:
++        return {entry.path: entry for entry in self.entries}
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class VerifiedBackup:
++    """The verification summary of one backup, delivered as plain DATA."""
++
++    backup_id: str
++    key_id: str
++    release: str
++    created_utc_ms: int
++    manifest: Manifest
++    all_chunks_verified: bool
++
++    def __post_init__(self) -> None:
++        for name in ("backup_id", "key_id"):
++            if _ID.fullmatch(_native_str(getattr(self, name), name)) is None:
++                raise _refuse(RestoreRefusalCode.IDENTIFIER_GRAMMAR)
++        if _VERSION.fullmatch(_native_str(self.release, "release")) is None:
++            raise _refuse(RestoreRefusalCode.VERSION_GRAMMAR)
++        if type(self.created_utc_ms) is not int:
++            raise TypeError("created_utc_ms must be a native int")
++        if self.created_utc_ms < 0:
++            raise _refuse(RestoreRefusalCode.CREATED_RANGE)
++        if type(self.manifest) is not Manifest:
++            raise TypeError("manifest must be a Manifest")
++        if type(self.all_chunks_verified) is not bool:
++            raise TypeError("all_chunks_verified must be a native bool")
++
++
++def _entry_line(tag: str, entry: ManifestEntry) -> str:
++    return f"{tag} {entry.path} {entry.size} {entry.sha256}"
++
++
++def plan_digest(backup: VerifiedBackup, current: Manifest) -> str:
++    """The sha256 hex of the canonical plan inputs; any change gives a different digest."""
++    lines = [
++        _DIGEST_DOMAIN,
++        backup.backup_id,
++        backup.key_id,
++        backup.release,
++        str(backup.created_utc_ms),
++        *(_entry_line("B", entry) for entry in backup.manifest.entries),
++        *(_entry_line("C", entry) for entry in current.entries),
++    ]
++    return hashlib.sha256("\n".join(lines).encode("ascii")).hexdigest()
++
++
++def confirmation_phrase(backup_id: str, digest: str) -> str:
++    """The exact phrase to type: bound to the backup id and a short hash of the plan."""
++    return f"RESTORE {backup_id} {digest[:SHORT_HASH_LENGTH]}"
++
++
++def _sorted_unique_paths(value: object, what: str) -> tuple[str, ...]:
++    if type(value) is not tuple or any(type(path) is not str for path in value):
++        raise TypeError(f"{what} must be a native tuple of str")
++    if list(value) != sorted(set(value)):
++        raise _refuse(RestoreRefusalCode.PLAN_INCONSISTENT)
++    return value
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class RestorePlan:
++    """What a restore of ``backup`` would change; DATA until confirmed, never an approval."""
++
++    backup: VerifiedBackup
++    added: tuple[str, ...]
++    removed: tuple[str, ...]
++    changed: tuple[str, ...]
++    unchanged_count: int
++    restored_items: tuple[RestoreItem, ...]
++    never_restored: tuple[NeverRestored, ...]
++    digest: str
++    phrase: str
++
++    def __post_init__(self) -> None:
++        if type(self.backup) is not VerifiedBackup:
++            raise TypeError("backup must be a VerifiedBackup")
++        groups = [
++            set(_sorted_unique_paths(getattr(self, name), name))
++            for name in ("added", "removed", "changed")
++        ]
++        if groups[0] & groups[1] or groups[0] & groups[2] or groups[1] & groups[2]:
++            raise _refuse(RestoreRefusalCode.PLAN_INCONSISTENT)
++        if type(self.unchanged_count) is not int or self.unchanged_count < 0:
++            raise _refuse(RestoreRefusalCode.PLAN_INCONSISTENT)
++        if self.restored_items != RESTORED_ITEMS or self.never_restored != NEVER_RESTORED:
++            raise _refuse(RestoreRefusalCode.PLAN_INCONSISTENT)
++        digest = _hex64(self.digest, "digest")
++        if _native_str(self.phrase, "phrase") != confirmation_phrase(self.backup.backup_id, digest):
++            raise _refuse(RestoreRefusalCode.PLAN_INCONSISTENT)
++
++
++def _require_ready(backup: VerifiedBackup) -> None:
++    if backup.all_chunks_verified is not True:
++        raise _refuse(RestoreRefusalCode.UNVERIFIED_BACKUP)
++    present = {entry.item for entry in backup.manifest.entries}
++    if any(item not in present for item in RESTORED_ITEMS):
++        raise _refuse(RestoreRefusalCode.INCOMPLETE_BACKUP)
++
++
++def plan_restore(backup: VerifiedBackup, current: Manifest) -> RestorePlan:
++    """Diff a fully verified backup against the current installation; refuse anything else."""
++    if type(backup) is not VerifiedBackup:
++        raise TypeError("backup must be a VerifiedBackup")
++    if type(current) is not Manifest:
++        raise TypeError("current must be a Manifest")
++    _require_ready(backup)
++    restored = backup.manifest.by_path()
++    present = current.by_path()
++    added = tuple(sorted(path for path in restored if path not in present))
++    removed = tuple(sorted(path for path in present if path not in restored))
++    both = [path for path in restored if path in present]
++    changed = tuple(sorted(path for path in both if restored[path] != present[path]))
++    digest = plan_digest(backup, current)
++    return RestorePlan(
++        backup=backup,
++        added=added,
++        removed=removed,
++        changed=changed,
++        unchanged_count=len(both) - len(changed),
++        restored_items=RESTORED_ITEMS,
++        never_restored=NEVER_RESTORED,
++        digest=digest,
++        phrase=confirmation_phrase(backup.backup_id, digest),
++    )
++
++
++@dataclass(frozen=True, slots=True)
++class RestoreSequence:
++    """The confirmed, ordered restore steps: entries resume only after RECONCILE."""
++
++    backup_id: str
++    digest: str
++    steps: tuple[RestoreStep, ...]
++
++    def __post_init__(self) -> None:
++        if _ID.fullmatch(_native_str(self.backup_id, "backup_id")) is None:
++            raise _refuse(RestoreRefusalCode.IDENTIFIER_GRAMMAR)
++        digest = _hex64(self.digest, "digest")
++        if type(self.steps) is not tuple or any(
++            type(step) is not RestoreStep for step in self.steps
++        ):
++            raise TypeError("steps must be a native tuple of RestoreStep")
++        if self.steps != RESTORE_STEP_ORDER:
++            raise _refuse(RestoreRefusalCode.PLAN_INCONSISTENT)
++
++
++def confirm(plan: RestorePlan, typed: object, *, current: Manifest) -> RestoreSequence:
++    """Accept the exact typed phrase for a plan that still matches ``current``.
++
++    The plan is recomputed from its own backup and the current manifest observed now; any
++    change in the diff or the inputs makes it STALE. The phrase is compared byte for byte.
++    """
++    if type(plan) is not RestorePlan:
++        raise TypeError("plan must be a RestorePlan")
++    if type(typed) is not str:
++        raise TypeError("typed must be a native str")
++    fresh = plan_restore(plan.backup, current)
++    if fresh != plan:
++        raise _refuse(RestoreRefusalCode.STALE_PLAN)
++    if typed != plan.phrase:
++        raise _refuse(RestoreRefusalCode.WRONG_PHRASE)
++    return RestoreSequence(plan.backup.backup_id, plan.digest, RESTORE_STEP_ORDER)
+diff --git a/tests/unit/domain/test_restore_plan.py b/tests/unit/domain/test_restore_plan.py
+new file mode 100644
+index 000000000..bc74f6e05
+--- /dev/null
++++ b/tests/unit/domain/test_restore_plan.py
+@@ -0,0 +1,678 @@
++"""FN32 pure restore plan tests: goldens, an exact refusal table and source mutants.
++
++Every control runs the model on a concrete input and compares the actual output. Each guard has
++one source mutant that must turn its control RED (AGENTS lesson 81): the mutant is the real
++module source with one exact text replacement, imported from a temporary file.
++"""
++
++import ast
++import dataclasses
++import hashlib
++import importlib.util
++import sys
++from collections.abc import Callable
++from pathlib import Path
++from types import ModuleType
++from typing import Any
++
++import pytest
++
++from tests.conftest import PROJECT_ROOT
++from trader_domain import restore_plan
++
++_SOURCE = PROJECT_ROOT / "src" / "trader_domain" / "restore_plan.py"
++_BACKUP_ID = "bk-20261112-01"
++_GOLDEN_DIGEST = "845e047586f5278a9cdd50ea2b5d9973123519fe434f4c9eba834df8bad70658"
++_GOLDEN_PHRASE = "RESTORE bk-20261112-01 845e047586f5"
++_STEPS = (
++    "STOP_ENTRIES",
++    "RESTORE_FILES",
++    "RESTART_CORE",
++    "RECONCILE",
++    "RESUME_ENTRIES_ALLOWED",
++)
++
++Control = Callable[[ModuleType], None]
++
++
++def _entry(m: ModuleType, path: str, size: int, fill: str) -> Any:
++    return m.ManifestEntry(path, size, fill * 32)
++
++
++def _backup_entries(m: ModuleType) -> tuple[Any, ...]:
++    return (
++        _entry(m, "snapshot/daily/core.db", 4096, "11"),
++        _entry(m, "vault/vault.tv1", 512, "22"),
++        _entry(m, "portal/leaf.key", 256, "33"),
++        _entry(m, "snapshot/daily/brain.db", 2048, "44"),
++    )
++
++
++def _current_entries(m: ModuleType) -> tuple[Any, ...]:
++    return (
++        _entry(m, "snapshot/daily/core.db", 4096, "55"),
++        _entry(m, "vault/vault.tv1", 512, "22"),
++        _entry(m, "portal/leaf.key", 256, "33"),
++        _entry(m, "snapshot/daily/old.db", 100, "66"),
++    )
++
++
++def _backup(m: ModuleType, entries: tuple[Any, ...] | None = None, **changes: Any) -> Any:
++    values: dict[str, Any] = {
++        "backup_id": _BACKUP_ID,
++        "key_id": "tvk1-a",
++        "release": "0.3.1",
++        "created_utc_ms": 1_794_000_000_000,
++        "manifest": m.Manifest.of(_backup_entries(m) if entries is None else entries),
++        "all_chunks_verified": True,
++    }
++    values.update(changes)
++    return m.VerifiedBackup(**values)
++
++
++def _current(m: ModuleType, entries: tuple[Any, ...] | None = None) -> Any:
++    return m.Manifest.of(_current_entries(m) if entries is None else entries)
++
++
++def _refused(m: ModuleType, code: str, build: Callable[..., object], *args: Any, **kw: Any) -> None:
++    with pytest.raises(m.RestoreRefusalError) as caught:
++        build(*args, **kw)
++    assert caught.value.code.value == code
++
++
++# Controls. Each runs its subject on a concrete input; each has a mutant below.
++
++
++def golden_plan_diff_and_phrase(m: ModuleType) -> None:
++    plan = m.plan_restore(_backup(m), _current(m))
++    assert plan.added == ("snapshot/daily/brain.db",)
++    assert plan.removed == ("snapshot/daily/old.db",)
++    assert plan.changed == ("snapshot/daily/core.db",)
++    assert plan.unchanged_count == 2  # noqa: PLR2004
++    assert plan.digest == _GOLDEN_DIGEST
++    assert plan.phrase == _GOLDEN_PHRASE
++
++
++def a_hash_only_change_is_changed(m: ModuleType) -> None:
++    current = (
++        _entry(m, "snapshot/daily/core.db", 4096, "11"),
++        _entry(m, "vault/vault.tv1", 512, "77"),
++        _entry(m, "portal/leaf.key", 256, "33"),
++        _entry(m, "snapshot/daily/brain.db", 2048, "44"),
++    )
++    plan = m.plan_restore(_backup(m), _current(m, current))
++    assert plan.changed == ("vault/vault.tv1",)
++    assert plan.added == ()
++    assert plan.removed == ()
++    assert plan.unchanged_count == 3  # noqa: PLR2004
++
++
++def diff_lists_are_sorted(m: ModuleType) -> None:
++    backup = (
++        *_backup_entries(m),
++        _entry(m, "snapshot/daily/z.db", 1, "aa"),
++        _entry(m, "snapshot/daily/a.db", 1, "bb"),
++    )
++    plan = m.plan_restore(_backup(m, backup), _current(m, ()))
++    assert plan.added == tuple(sorted(entry.path for entry in backup))
++    assert plan.removed == ()
++    assert plan.unchanged_count == 0
++
++
++def closed_restored_and_never_lists(m: ModuleType) -> None:
++    plan = m.plan_restore(_backup(m), _current(m))
++    assert tuple(item.value for item in plan.restored_items) == (
++        "DAILY_SNAPSHOT",
++        "VAULT_TV1",
++        "PORTAL_LEAF_KEY",
++    )
++    assert tuple(item.value for item in plan.never_restored) == (
++        "BRAIN_LOGINS",
++        "ARCHIVE",
++        "TAPE",
++        "PORTAL_CA_KEY",
++    )
++
++
++def brain_logins_are_never_restored(m: ModuleType) -> None:
++    _refused(m, "PATH_NEVER_RESTORED", m.classify_path, "brain/claude/credentials.json")
++    _refused(m, "PATH_NEVER_RESTORED", m.ManifestEntry, "brain/logins.tar", 1, "aa" * 32)
++
++
++def archive_and_tape_are_never_restored(m: ModuleType) -> None:
++    _refused(m, "PATH_NEVER_RESTORED", m.classify_path, "archive/bybit/manifest.json")
++    _refused(m, "PATH_NEVER_RESTORED", m.classify_path, "tape/2026-11-12.bin")
++
++
++def the_portal_ca_key_is_never_restored(m: ModuleType) -> None:
++    _refused(m, "PATH_NEVER_RESTORED", m.classify_path, "portal/ca.key")
++    assert m.classify_path("portal/leaf.key") is m.RestoreItem.PORTAL_LEAF_KEY
++
++
++def a_path_outside_the_set_is_refused(m: ModuleType) -> None:
++    for path in ("etc/passwd", "vault/other.tv1", "portal/leaf.crt", "snapshot/weekly/x.db"):
++        _refused(m, "PATH_OUTSIDE_SET", m.classify_path, path)
++
++
++def daily_snapshot_paths_are_exactly_three_segments(m: ModuleType) -> None:
++    assert m.classify_path("snapshot/daily/core.db") is m.RestoreItem.DAILY_SNAPSHOT
++    _refused(m, "PATH_OUTSIDE_SET", m.classify_path, "snapshot/daily/sub/core.db")
++    _refused(m, "PATH_OUTSIDE_SET", m.classify_path, "snapshot/daily")
++
++
++def path_grammar_is_strict(m: ModuleType) -> None:
++    long_path = "/".join(["a" * 100] * 3)
++    for path in ("", "/vault/vault.tv1", "vault//vault.tv1", "snapshot/daily/..", long_path):
++        _refused(m, "PATH_GRAMMAR", m.classify_path, path)
++    _refused(m, "PATH_GRAMMAR", m.classify_path, "vault\\vault.tv1")
++
++
++def a_duplicate_path_is_refused(m: ModuleType) -> None:
++    entry = _entry(m, "vault/vault.tv1", 512, "22")
++    _refused(m, "DUPLICATE_PATH", m.Manifest.of, (entry, entry))
++    other = _entry(m, "vault/vault.tv1", 1, "23")
++    _refused(m, "DUPLICATE_PATH", m.Manifest, (entry, other))
++
++
++def manifest_order_is_strict(m: ModuleType) -> None:
++    first = _entry(m, "vault/vault.tv1", 512, "22")
++    second = _entry(m, "portal/leaf.key", 256, "33")
++    _refused(m, "MANIFEST_ORDER", m.Manifest, (first, second))
++    assert m.Manifest.of((first, second)).entries == (second, first)
++
++
++def entry_hash_is_lowercase_hex64(m: ModuleType) -> None:
++    _refused(m, "HASH_GRAMMAR", m.ManifestEntry, "vault/vault.tv1", 1, "AA" * 32)
++    _refused(m, "HASH_GRAMMAR", m.ManifestEntry, "vault/vault.tv1", 1, "a" * 63)
++    _refused(m, "HASH_GRAMMAR", m.ManifestEntry, "vault/vault.tv1", 1, "g" * 64)
++
++
++def entry_size_is_non_negative(m: ModuleType) -> None:
++    _refused(m, "SIZE_RANGE", m.ManifestEntry, "vault/vault.tv1", -1, "aa" * 32)
++    assert m.ManifestEntry("vault/vault.tv1", 0, "aa" * 32).size == 0
++
++
++def entry_size_is_native_int(m: ModuleType) -> None:
++    with pytest.raises(TypeError):
++        m.ManifestEntry("vault/vault.tv1", True, "aa" * 32)
++
++
++def identifiers_follow_the_grammar(m: ModuleType) -> None:
++    _refused(m, "IDENTIFIER_GRAMMAR", _backup, m, backup_id="bk 1")
++    _refused(m, "IDENTIFIER_GRAMMAR", _backup, m, key_id="-tvk")
++
++
++def release_is_strict_version(m: ModuleType) -> None:
++    for release in ("0.3", "0.03.1", "v0.3.1", "0.3.1-rc1"):
++        _refused(m, "VERSION_GRAMMAR", _backup, m, release=release)
++
++
++def created_is_non_negative(m: ModuleType) -> None:
++    _refused(m, "CREATED_RANGE", _backup, m, created_utc_ms=-1)
++
++
++def verified_flag_is_native_bool(m: ModuleType) -> None:
++    with pytest.raises(TypeError):
++        _backup(m, all_chunks_verified=1)
++
++
++def an_unverified_backup_is_refused(m: ModuleType) -> None:
++    _refused(
++        m, "UNVERIFIED_BACKUP", m.plan_restore, _backup(m, all_chunks_verified=False), _current(m)
++    )
++
++
++def an_incomplete_backup_is_refused(m: ModuleType) -> None:
++    no_vault = tuple(e for e in _backup_entries(m) if e.path != "vault/vault.tv1")
++    _refused(m, "INCOMPLETE_BACKUP", m.plan_restore, _backup(m, no_vault), _current(m))
++
++
++def confirm_returns_the_exact_step_order(m: ModuleType) -> None:
++    plan = m.plan_restore(_backup(m), _current(m))
++    sequence = m.confirm(plan, _GOLDEN_PHRASE, current=_current(m))
++    assert tuple(step.value for step in sequence.steps) == _STEPS
++    assert sequence.backup_id == _BACKUP_ID
++    assert sequence.digest == _GOLDEN_DIGEST
++
++
++def a_reordered_sequence_is_refused(m: ModuleType) -> None:
++    swapped = tuple(m.RestoreStep(step) for step in (*_STEPS[:3], _STEPS[4], _STEPS[3]))
++    _refused(m, "PLAN_INCONSISTENT", m.RestoreSequence, _BACKUP_ID, _GOLDEN_DIGEST, swapped)
++    dropped = tuple(m.RestoreStep(step) for step in _STEPS if step != "RECONCILE")
++    _refused(m, "PLAN_INCONSISTENT", m.RestoreSequence, _BACKUP_ID, _GOLDEN_DIGEST, dropped)
++
++
++def the_phrase_is_bound_to_the_backup_id(m: ModuleType) -> None:
++    plan_a = m.plan_restore(_backup(m), _current(m))
++    plan_b = m.plan_restore(_backup(m, backup_id="bk-20261112-02"), _current(m))
++    assert plan_a.phrase.split(" ")[1] == _BACKUP_ID
++    assert plan_b.phrase.split(" ")[1] == "bk-20261112-02"
++    _refused(m, "WRONG_PHRASE", m.confirm, plan_a, plan_b.phrase, current=_current(m))
++
++
++def the_digest_covers_the_backup_id(m: ModuleType) -> None:
++    digest_a = m.plan_digest(_backup(m), _current(m))
++    digest_b = m.plan_digest(_backup(m, backup_id="bk-20261112-02"), _current(m))
++    assert digest_a != digest_b
++
++
++def the_digest_covers_the_current_manifest(m: ModuleType) -> None:
++    other = (*_current_entries(m), _entry(m, "snapshot/daily/extra.db", 1, "99"))
++    assert m.plan_digest(_backup(m), _current(m)) != m.plan_digest(_backup(m), _current(m, other))
++
++
++def a_wrong_phrase_is_refused(m: ModuleType) -> None:
++    plan = m.plan_restore(_backup(m), _current(m))
++    for typed in (_GOLDEN_PHRASE.lower(), f" {_GOLDEN_PHRASE}", f"{_GOLDEN_PHRASE} ", "RESTORE"):
++        _refused(m, "WRONG_PHRASE", m.confirm, plan, typed, current=_current(m))
++
++
++def a_stale_plan_is_refused(m: ModuleType) -> None:
++    plan = m.plan_restore(_backup(m), _current(m))
++    moved = (*_current_entries(m), _entry(m, "snapshot/daily/new.db", 7, "88"))
++    _refused(m, "STALE_PLAN", m.confirm, plan, plan.phrase, current=_current(m, moved))
++
++
++def a_plan_with_a_foreign_phrase_is_refused(m: ModuleType) -> None:
++    plan = m.plan_restore(_backup(m), _current(m))
++    _refused(m, "PLAN_INCONSISTENT", dataclasses.replace, plan, phrase="RESTORE x 000000000000")
++
++
++def a_plan_cannot_drop_a_never_restored_item(m: ModuleType) -> None:
++    plan = m.plan_restore(_backup(m), _current(m))
++    fewer = tuple(item for item in plan.never_restored if item.value != "BRAIN_LOGINS")
++    _refused(m, "PLAN_INCONSISTENT", dataclasses.replace, plan, never_restored=fewer)
++
++
++def a_plan_with_overlapping_diff_is_refused(m: ModuleType) -> None:
++    plan = m.plan_restore(_backup(m), _current(m))
++    _refused(m, "PLAN_INCONSISTENT", dataclasses.replace, plan, removed=plan.added)
++
++
++_CONTROLS: tuple[Control, ...] = (
++    golden_plan_diff_and_phrase,
++    a_hash_only_change_is_changed,
++    diff_lists_are_sorted,
++    closed_restored_and_never_lists,
++    brain_logins_are_never_restored,
++    archive_and_tape_are_never_restored,
++    the_portal_ca_key_is_never_restored,
++    a_path_outside_the_set_is_refused,
++    daily_snapshot_paths_are_exactly_three_segments,
++    path_grammar_is_strict,
++    a_duplicate_path_is_refused,
++    manifest_order_is_strict,
++    entry_hash_is_lowercase_hex64,
++    entry_size_is_non_negative,
++    entry_size_is_native_int,
++    identifiers_follow_the_grammar,
++    release_is_strict_version,
++    created_is_non_negative,
++    verified_flag_is_native_bool,
++    an_unverified_backup_is_refused,
++    an_incomplete_backup_is_refused,
++    confirm_returns_the_exact_step_order,
++    a_reordered_sequence_is_refused,
++    the_phrase_is_bound_to_the_backup_id,
++    the_digest_covers_the_backup_id,
++    the_digest_covers_the_current_manifest,
++    a_wrong_phrase_is_refused,
++    a_stale_plan_is_refused,
++    a_plan_with_a_foreign_phrase_is_refused,
++    a_plan_cannot_drop_a_never_restored_item,
++    a_plan_with_overlapping_diff_is_refused,
++)
++
++_MUTANTS: tuple[tuple[str, str, Control], ...] = (
++    (
++        "both if restored[path] != present[path]",
++        "both if restored[path].size != present[path].size",
++        a_hash_only_change_is_changed,
++    ),
++    (
++        "added = tuple(sorted(path for path in restored if path not in present))",
++        "added = tuple(path for path in restored if path not in present)",
++        diff_lists_are_sorted,
++    ),
++    (
++        "unchanged_count=len(both) - len(changed),",
++        "unchanged_count=len(both),",
++        golden_plan_diff_and_phrase,
++    ),
++    (
++        "    NeverRestored.BRAIN_LOGINS,\n    NeverRestored.ARCHIVE,",
++        "    NeverRestored.ARCHIVE,",
++        closed_restored_and_never_lists,
++    ),
++    (
++        "if text in _NEVER_EXACT or parts[0] in _NEVER_PREFIXES:",
++        "if text in _NEVER_EXACT or parts[0] in {'archive', 'tape'}:",
++        brain_logins_are_never_restored,
++    ),
++    (
++        '    "tape": NeverRestored.TAPE,\n',
++        "",
++        archive_and_tape_are_never_restored,
++    ),
++    (
++        '_NEVER_EXACT: Final = {"portal/ca.key": NeverRestored.PORTAL_CA_KEY}',
++        "_NEVER_EXACT: Final = {}",
++        the_portal_ca_key_is_never_restored,
++    ),
++    (
++        "    raise _refuse(RestoreRefusalCode.PATH_OUTSIDE_SET)",
++        "    return RestoreItem.DAILY_SNAPSHOT",
++        a_path_outside_the_set_is_refused,
++    ),
++    (
++        "if len(parts) == DAILY_SNAPSHOT_DEPTH and parts[:2]",
++        "if len(parts) >= 2 and parts[:2]",
++        daily_snapshot_paths_are_exactly_three_segments,
++    ),
++    (
++        "if not 0 < len(path) <= PATH_MAX_LENGTH:",
++        "if not path:",
++        path_grammar_is_strict,
++    ),
++    (
++        "if len(set(paths)) != len(paths):",
++        "if False:",
++        a_duplicate_path_is_refused,
++    ),
++    ("if paths != sorted(paths):", "if False:", manifest_order_is_strict),
++    (
++        '_HEX: Final = frozenset("0123456789abcdef")',
++        '_HEX: Final = frozenset("0123456789abcdefABCDEF")',
++        entry_hash_is_lowercase_hex64,
++    ),
++    ("if self.size < 0:", "if False:", entry_size_is_non_negative),
++    (
++        "if type(self.size) is not int:",
++        "if not isinstance(self.size, int):",
++        entry_size_is_native_int,
++    ),
++    (
++        "if _ID.fullmatch(_native_str(getattr(self, name), name)) is None:",
++        "if False:",
++        identifiers_follow_the_grammar,
++    ),
++    (
++        'if _VERSION.fullmatch(_native_str(self.release, "release")) is None:',
++        "if False:",
++        release_is_strict_version,
++    ),
++    ("if self.created_utc_ms < 0:", "if False:", created_is_non_negative),
++    (
++        "if type(self.all_chunks_verified) is not bool:",
++        "if False:",
++        verified_flag_is_native_bool,
++    ),
++    (
++        "if backup.all_chunks_verified is not True:",
++        "if False:",
++        an_unverified_backup_is_refused,
++    ),
++    (
++        "if any(item not in present for item in RESTORED_ITEMS):",
++        "if False:",
++        an_incomplete_backup_is_refused,
++    ),
++    (
++        "    RestoreStep.RESTART_CORE,\n    RestoreStep.RECONCILE,\n"
++        "    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)",
++        "    RestoreStep.RESTART_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n"
++        "    RestoreStep.RECONCILE,\n)",
++        confirm_returns_the_exact_step_order,
++    ),
++    (
++        "    RestoreStep.RESTART_CORE,\n    RestoreStep.RECONCILE,\n"
++        "    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)",
++        "    RestoreStep.RESTART_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)",
++        confirm_returns_the_exact_step_order,
++    ),
++    (
++        "if self.steps != RESTORE_STEP_ORDER:",
++        "if False:",
++        a_reordered_sequence_is_refused,
++    ),
++    (
++        'return f"RESTORE {backup_id} {digest[:SHORT_HASH_LENGTH]}"',
++        'return f"RESTORE {digest[:SHORT_HASH_LENGTH]}"',
++        the_phrase_is_bound_to_the_backup_id,
++    ),
++    (
++        "        backup.backup_id,\n        backup.key_id,",
++        "        backup.key_id,",
++        the_digest_covers_the_backup_id,
++    ),
++    (
++        '        *(_entry_line("C", entry) for entry in current.entries),\n',
++        "",
++        the_digest_covers_the_current_manifest,
++    ),
++    (
++        "if typed != plan.phrase:",
++        "if typed.strip().lower() != plan.phrase.lower():",
++        a_wrong_phrase_is_refused,
++    ),
++    ("if fresh != plan:", "if False:", a_stale_plan_is_refused),
++    (
++        'if _native_str(self.phrase, "phrase") != confirmation_phrase(',
++        'if _native_str(self.phrase, "phrase") == confirmation_phrase(',
++        a_plan_with_a_foreign_phrase_is_refused,
++    ),
++    (
++        "if self.restored_items != RESTORED_ITEMS or self.never_restored != NEVER_RESTORED:",
++        "if self.restored_items != RESTORED_ITEMS:",
++        a_plan_cannot_drop_a_never_restored_item,
++    ),
++    (
++        "if groups[0] & groups[1] or groups[0] & groups[2] or groups[1] & groups[2]:",
++        "if False:",
++        a_plan_with_overlapping_diff_is_refused,
++    ),
++)
++
++
++def _load_mutant(tmp_path: Path, old: str, new: str) -> ModuleType:
++    source = _SOURCE.read_text(encoding="utf-8")
++    assert source.count(old) == 1, f"mutation anchor is not unique: {old!r}"
++    name = "restore_plan_mutant"
++    path = tmp_path / f"{name}.py"
++    path.write_text(source.replace(old, new), encoding="utf-8", newline="\n")
++    spec = importlib.util.spec_from_file_location(name, path)
++    assert spec is not None
++    assert spec.loader is not None
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    try:
++        spec.loader.exec_module(module)
++    finally:
++        del sys.modules[name]
++    return module
++
++
++@pytest.mark.parametrize("control", _CONTROLS, ids=lambda control: control.__name__)
++def test_control_holds_on_the_real_model(control: Control) -> None:
++    control(restore_plan)
++
++
++@pytest.mark.parametrize(
++    ("old", "new", "control"),
++    _MUTANTS,
++    ids=[f"{index:02d}-{row[2].__name__}" for index, row in enumerate(_MUTANTS)],
++)
++def test_each_guard_mutant_turns_its_control_red(
++    tmp_path: Path, old: str, new: str, control: Control
++) -> None:
++    mutant = _load_mutant(tmp_path, old, new)
++    with pytest.raises((Exception, pytest.fail.Exception)):
++        control(mutant)
++
++
++def test_every_control_has_a_mutant() -> None:
++    assert {row[2] for row in _MUTANTS} == set(_CONTROLS)
++    assert len(set(_CONTROLS)) == len(_CONTROLS)
++
++
++def test_an_unchanged_copy_passes_every_control(tmp_path: Path) -> None:
++    """The mutant loader itself breaks nothing: an identical copy stays GREEN."""
++    anchor = "SHORT_HASH_LENGTH: Final = 12"
++    copy = _load_mutant(tmp_path, anchor, anchor)
++    assert copy is not restore_plan
++    for control in _CONTROLS:
++        control(copy)
++
++
++def test_golden_digest_matches_the_documented_canonical_text() -> None:
++    """Independent recomputation of the golden digest from the canonical lines."""
++    lines = [
++        "trader-restore-plan-v1",
++        _BACKUP_ID,
++        "tvk1-a",
++        "0.3.1",
++        "1794000000000",
++        f"B portal/leaf.key 256 {'33' * 32}",
++        f"B snapshot/daily/brain.db 2048 {'44' * 32}",
++        f"B snapshot/daily/core.db 4096 {'11' * 32}",
++        f"B vault/vault.tv1 512 {'22' * 32}",
++        f"C portal/leaf.key 256 {'33' * 32}",
++        f"C snapshot/daily/core.db 4096 {'55' * 32}",
++        f"C snapshot/daily/old.db 100 {'66' * 32}",
++        f"C vault/vault.tv1 512 {'22' * 32}",
++    ]
++    expected = hashlib.sha256("\n".join(lines).encode("ascii")).hexdigest()
++    assert expected == _GOLDEN_DIGEST
++
++
++@pytest.mark.parametrize(
++    ("code", "build"),
++    [
++        ("PATH_GRAMMAR", lambda m: m.classify_path("../vault.tv1")),
++        ("PATH_OUTSIDE_SET", lambda m: m.classify_path("config/settings.toml")),
++        ("PATH_NEVER_RESTORED", lambda m: m.classify_path("brain/kimi/session")),
++        ("DUPLICATE_PATH", lambda m: m.Manifest.of((_entry(m, "vault/vault.tv1", 1, "aa"),) * 2)),
++        (
++            "MANIFEST_ORDER",
++            lambda m: m.Manifest(
++                (_entry(m, "vault/vault.tv1", 1, "aa"), _entry(m, "portal/leaf.key", 1, "bb"))
++            ),
++        ),
++        ("HASH_GRAMMAR", lambda m: m.ManifestEntry("vault/vault.tv1", 1, "AB" * 32)),
++        ("SIZE_RANGE", lambda m: m.ManifestEntry("vault/vault.tv1", -5, "ab" * 32)),
++        ("IDENTIFIER_GRAMMAR", lambda m: _backup(m, backup_id="")),
++        ("VERSION_GRAMMAR", lambda m: _backup(m, release="1.2")),
++        ("CREATED_RANGE", lambda m: _backup(m, created_utc_ms=-1)),
++        (
++            "UNVERIFIED_BACKUP",
++            lambda m: m.plan_restore(_backup(m, all_chunks_verified=False), _current(m)),
++        ),
++        (
++            "INCOMPLETE_BACKUP",
++            lambda m: m.plan_restore(
++                _backup(m, (_entry(m, "vault/vault.tv1", 1, "aa"),)), _current(m)
++            ),
++        ),
++        (
++            "STALE_PLAN",
++            lambda m: m.confirm(
++                m.plan_restore(_backup(m), _current(m)), _GOLDEN_PHRASE, current=_current(m, ())
++            ),
++        ),
++        (
++            "WRONG_PHRASE",
++            lambda m: m.confirm(
++                m.plan_restore(_backup(m), _current(m)), "RESTORE", current=_current(m)
++            ),
++        ),
++        (
++            "PLAN_INCONSISTENT",
++            lambda m: dataclasses.replace(
++                m.plan_restore(_backup(m), _current(m)), added=("b", "a")
++            ),
++        ),
++    ],
++    ids=lambda value: value if isinstance(value, str) else "",
++)
++def test_refusal_table(code: str, build: Callable[[ModuleType], object]) -> None:
++    _refused(restore_plan, code, build, restore_plan)
++
++
++def test_refusal_table_covers_every_code() -> None:
++    covered = {
++        "PATH_GRAMMAR",
++        "PATH_OUTSIDE_SET",
++        "PATH_NEVER_RESTORED",
++        "DUPLICATE_PATH",
++        "MANIFEST_ORDER",
++        "HASH_GRAMMAR",
++        "SIZE_RANGE",
++        "IDENTIFIER_GRAMMAR",
++        "VERSION_GRAMMAR",
++        "CREATED_RANGE",
++        "UNVERIFIED_BACKUP",
++        "INCOMPLETE_BACKUP",
++        "STALE_PLAN",
++        "WRONG_PHRASE",
++        "PLAN_INCONSISTENT",
++    }
++    assert {code.value for code in restore_plan.RestoreRefusalCode} == covered
++
++
++def test_unverified_backup_is_refused_even_with_the_right_phrase() -> None:
++    """A plan made from a verified backup cannot be confirmed for an unverified twin."""
++    plan = restore_plan.plan_restore(_backup(restore_plan), _current(restore_plan))
++    twin = dataclasses.replace(plan.backup, all_chunks_verified=False)
++    forged = dataclasses.replace(plan, backup=twin)
++    _refused(
++        restore_plan,
++        "UNVERIFIED_BACKUP",
++        restore_plan.confirm,
++        forged,
++        plan.phrase,
++        current=_current(restore_plan),
++    )
++
++
++def test_typed_and_inputs_must_be_native() -> None:
++    plan = restore_plan.plan_restore(_backup(restore_plan), _current(restore_plan))
++    with pytest.raises(TypeError):
++        restore_plan.confirm(plan, b"RESTORE", current=_current(restore_plan))
++    with pytest.raises(TypeError):
++        restore_plan.plan_restore(_backup(restore_plan), list(_current_entries(restore_plan)))
++    with pytest.raises(TypeError):
++        restore_plan.Manifest(list(_current_entries(restore_plan)))
++
++
++def test_models_are_immutable() -> None:
++    plan = restore_plan.plan_restore(_backup(restore_plan), _current(restore_plan))
++    with pytest.raises(dataclasses.FrozenInstanceError):
++        plan.phrase = "x"  # type: ignore[misc]
++    with pytest.raises(dataclasses.FrozenInstanceError):
++        plan.backup.all_chunks_verified = False  # type: ignore[misc]
++    with pytest.raises(dataclasses.FrozenInstanceError):
++        plan.backup.manifest.entries[0].sha256 = "00" * 32  # type: ignore[misc]
++
++
++def test_refusal_error_carries_only_its_code() -> None:
++    with pytest.raises(restore_plan.RestoreRefusalError) as caught:
++        restore_plan.classify_path("brain/secret-login-token")
++    assert caught.value.args == ("PATH_NEVER_RESTORED",)
++    assert "secret-login-token" not in repr(caught.value)
++
++
++def test_restore_plan_is_pure_and_does_not_import_the_container() -> None:
++    tree = ast.parse(_SOURCE.read_bytes(), filename=str(_SOURCE))
++    imported: set[str] = set()
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Import):
++            imported.update(alias.name for alias in node.names)
++        elif isinstance(node, ast.ImportFrom) and node.module:
++            imported.add(node.module)
++    assert imported == {"dataclasses", "enum", "hashlib", "re", "typing"}
++    called = {
++        node.func.id
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
++    }
++    assert not called & {"open", "print", "input", "exec", "eval", "__import__"}

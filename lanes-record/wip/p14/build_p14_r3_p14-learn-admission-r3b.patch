@@ -1,0 +1,1348 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/learn_admission.py b/src/trader_domain/learn_admission.py
+new file mode 100644
+index 000000000..31a761ce1
+--- /dev/null
++++ b/src/trader_domain/learn_admission.py
+@@ -0,0 +1,604 @@
++"""LE10 admission of one LOOSEN or TIGHTEN candidate: step caps, cooldowns, caps (pure L0).
++
++Learning PLAN 5.5 ("Step caps", "Cooldowns and rate limits", e-LOND numbering), 5.6 (the
++doubled evidence of an ESTIMATE-carried LOOSEN), 5.7 (quarantine by vector hash) and 3.3 G4
++(no LOOSEN inside a loss event). This is the pure code behind the future ChangeGate admission:
++a deterministic function of caller-supplied typed facts and a caller-owned policy. No clock,
++entropy, I/O, storage, configuration default or trader import. A verdict is DATA; it applies,
++journals and authenticates nothing. Core binds the real history, journal order and sources.
++
++Rules (each one its own refusal, reported in the canonical order of ``AdmissionRefusal``):
++* step caps: one parameter per change, or one Lab-validated pair; each new value is a
++  ``learn_gate.next_variants`` neighbour of its old value (one grid step, the learn_adapt 20%
++  relative cap, inside the declared bounds); a predicted frequency increase above the cap
++  (at most 50%) is refused;
++* a per-symbol LOOSEN is refused; so is a LOOSEN inside a loss event (daily latch, P4 trip or
++  book drawdown at or above the hold level) and a LOOSEN of a quarantined vector hash;
++* rollbacks: 14 days of scope cooldown after a rollback, and only evidence rows recorded after
++  it count; 3 rollbacks or demotions of the lineage in 90 days retire the lineage;
++* scope cooldown max(7 days, 100 scope trades) after a LOOSEN; global caps of 3 LOOSEN
++  effects per UTC day, 1 per lineage per 7 days, 20% of active lineages per week and probation
++  scopes at most 30% of trailing-7-day trades; one LOOSEN in flight per scope, overlapping
++  scopes serialised;
++* the LOOSEN evidence: a passed S1 study whose e-value reached 1/alpha_j, with enough paired
++  EPISODES (never trades, LM07), twice the floor when ESTIMATE features carry it.
++TIGHTEN has no cooldown, cap, hold or evidence rule; only the step caps apply to it.
++
++Fail closed: a fact the rule needs that is absent (None) refuses that rule and is listed in
++``unknown``; it is never read as a pass. A direction that is not a clean TIGHTEN is a LOOSEN.
++"""
++
++from collections.abc import Sequence
++from enum import StrEnum
++from fractions import Fraction
++from typing import TYPE_CHECKING, Annotated, Final, Literal, Self
++
++from pydantic import Field, StrictBool, StrictInt, model_validator
++
++from trader_domain.brain_pack import RegimeBucket
++from trader_domain.contract_family import ContractFamily
++from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
++from trader_domain.learn_adapt import (
++    MAX_CHALLENGERS,
++    ParamChange,
++    ParamSpec,
++    SymbolChange,
++    classify_change,
++)
++from trader_domain.learn_gate import (
++    ESTIMATE_FLOOR_MULTIPLE,
++    ESTIMATE_MAJORITY,
++    GatePolicy,
++    StudyVerdict,
++    next_variants,
++)
++from trader_domain.learn_records import LearningRawDecimal, Share
++from trader_domain.learn_rollback import QUARANTINE_WINDOW_NS, QuarantineVerdict
++from trader_domain.learn_seq import ELondBudget
++from trader_domain.learn_stats import quantize
++from trader_domain.learn_vocab import Direction
++from trader_domain.risk_records import Sha256Hex
++
++if TYPE_CHECKING:
++    from decimal import Decimal
++
++DAY_NS: Final = 86_400_000_000_000
++FREQUENCY_INCREASE_CAP: Final = Fraction(1, 2)
++"""learn_adapt refuses a predicted frequency above 3/2 of the old one; a policy only tightens."""
++MAX_PAIR: Final = 2
++
++Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
++PositiveShare = Annotated[LearningRawDecimal, Field(gt=0, le=1)]
++OpenShare = Annotated[LearningRawDecimal, Field(gt=0, lt=1)]
++
++
++class AdmissionRefusal(StrEnum):
++    """Why a candidate is not admitted; the declaration order is the canonical order."""
++
++    STEP_NOT_ONE_PARAMETER = "STEP_NOT_ONE_PARAMETER"
++    STEP_CAP = "STEP_CAP"
++    FREQUENCY_INCREASE = "FREQUENCY_INCREASE"
++    PER_SYMBOL_LOOSEN = "PER_SYMBOL_LOOSEN"
++    LOSS_HOLD = "LOSS_HOLD"
++    VECTOR_QUARANTINED = "VECTOR_QUARANTINED"
++    LINEAGE_RETIRED = "LINEAGE_RETIRED"
++    ROLLBACK_COOLDOWN = "ROLLBACK_COOLDOWN"
++    EVIDENCE_BEFORE_ROLLBACK = "EVIDENCE_BEFORE_ROLLBACK"
++    SCOPE_COOLDOWN = "SCOPE_COOLDOWN"
++    DAILY_CAP = "DAILY_CAP"
++    LINEAGE_CAP = "LINEAGE_CAP"
++    ACTIVE_LINEAGE_SHARE = "ACTIVE_LINEAGE_SHARE"
++    PROBATION_SHARE = "PROBATION_SHARE"
++    IN_FLIGHT = "IN_FLIGHT"
++    STUDY_NOT_PASSED = "STUDY_NOT_PASSED"
++    NO_DISCOVERY = "NO_DISCOVERY"
++    EPISODES_BELOW_FLOOR = "EPISODES_BELOW_FLOOR"
++
++
++REFUSAL_ORDER: Final = tuple(AdmissionRefusal)
++
++
++def _ordered(values: tuple[AdmissionRefusal, ...]) -> bool:
++    return values == tuple(x for x in AdmissionRefusal if x in values)
++
++
++class AdmissionPolicy(LabModel):
++    """Required caller-owned thresholds (PLAN section 7 learn.gate.* / learn.adapt.*)."""
++
++    policy_hash: Sha256Hex
++    scope_cooldown_days: Count
++    scope_cooldown_trades: Count
++    after_rollback_days: Count
++    retire_setbacks: Count
++    retire_window_days: Count
++    max_loosen_per_day: Count
++    lineage_cooldown_days: Count
++    max_lineage_share: PositiveShare
++    max_probation_share: PositiveShare
++    freq_increase_max: PositiveShare
++    loss_hold_drawdown: OpenShare
++    max_variants: Annotated[StrictInt, Field(ge=1, le=MAX_CHALLENGERS)]
++
++
++class AdmissionScope(LabModel):
++    """The scope a change acts on: one lineage, a family and a regime bucket (None: all)."""
++
++    lineage_id: Ref
++    family: ContractFamily | None
++    regime_bucket: RegimeBucket | None
++
++    def overlaps(self, other: "AdmissionScope") -> bool:
++        """Same lineage and, per dimension, equal values or a whole-dimension scope (None)."""
++        return (
++            self.lineage_id == other.lineage_id
++            and (self.family is None or other.family is None or self.family is other.family)
++            and (
++                self.regime_bucket is None
++                or other.regime_bucket is None
++                or self.regime_bucket is other.regime_bucket
++            )
++        )
++
++
++type CandidateChange = Annotated[ParamChange | SymbolChange, Field(discriminator="kind")]
++
++
++class AdmissionCandidate(LabModel):
++    """One proposed change: one parameter, or a Lab-validated pair (``lab_pair_ref``).
++
++    ``vector_hash`` is the content hash of the parameter vector after the change (the
++    quarantine key of PLAN 5.7)."""
++
++    candidate_ref: Ref
++    scope: AdmissionScope
++    changes: Annotated[tuple[CandidateChange, ...], Field(min_length=1)]
++    lab_pair_ref: Ref | None
++    vector_hash: Sha256Hex
++
++
++class LoosenEffect(LabModel):
++    """One recorded LOOSEN effect (any lineage)."""
++
++    change_ref: Ref
++    scope: AdmissionScope
++    effect_ns: Nanoseconds
++
++
++class Setback(LabModel):
++    """One recorded rollback or demotion."""
++
++    kind: Literal["ROLLBACK", "DEMOTE"]
++    change_ref: Ref
++    scope: AdmissionScope
++    at_ns: Nanoseconds
++
++
++class InFlightLoosen(LabModel):
++    """A LOOSEN between its proposal and the end of its probation."""
++
++    candidate_ref: Ref
++    scope: AdmissionScope
++
++
++class AdmissionFacts(LabModel):
++    """The caller-measured facts at ``now_ns``; None is an absent fact, never a pass.
++
++    ``scope_trades_since_loosen`` counts the candidate scope's trades since its last LOOSEN
++    effect; ``probation_trades_7d`` the trailing-7-day trades of the scopes in probation (a
++    scope in probation still has its LOOSEN in flight, so it is never the candidate's own);
++    ``scope_trades_7d`` the candidate scope's and ``total_trades_7d`` all trailing-7-day trades.
++    ``book_drawdown`` is the book drawdown from HWM_closed as a share."""
++
++    now_ns: Nanoseconds
++    loosen_effects: tuple[LoosenEffect, ...]
++    setbacks: tuple[Setback, ...]
++    in_flight: tuple[InFlightLoosen, ...]
++    scope_trades_since_loosen: Nanoseconds | None
++    active_lineages: Nanoseconds | None
++    probation_trades_7d: Nanoseconds | None
++    scope_trades_7d: Nanoseconds | None
++    total_trades_7d: Nanoseconds | None
++    daily_latch: StrictBool | None
++    p4_trip: StrictBool | None
++    book_drawdown: Share | None
++
++    @model_validator(mode="after")
++    def _history(self) -> Self:
++        if any(x.effect_ns > self.now_ns for x in self.loosen_effects) or any(
++            x.at_ns > self.now_ns for x in self.setbacks
++        ):
++            raise ValueError("admission history holds an event after now")
++        effects = [x.change_ref for x in self.loosen_effects]
++        setbacks = [(x.kind, x.change_ref, x.at_ns) for x in self.setbacks]
++        flights = [x.candidate_ref for x in self.in_flight]
++        if any(len(set(x)) != len(x) for x in (effects, setbacks, flights)):
++            raise ValueError("admission history holds a replayed identical event")
++        total = self.total_trades_7d
++        for part in (self.probation_trades_7d, self.scope_trades_7d):
++            if part is not None and total is not None and part > total:
++                raise ValueError("a trailing-7-day part exceeds the total trades")
++        return self
++
++
++class AdmissionVerdict(LabModel):
++    """DATA for Core (ChangeGate); never an applied effect or an authority."""
++
++    candidate_ref: Ref
++    policy_hash: Sha256Hex
++    direction: Literal[Direction.LOOSEN, Direction.TIGHTEN]
++    admitted: StrictBool
++    refusals: tuple[AdmissionRefusal, ...]
++    unknown: tuple[AdmissionRefusal, ...]
++    """The refusals caused by an absent fact (a subset of ``refusals``)."""
++    retire_lineage: StrictBool
++    setbacks_in_window: Nanoseconds
++    episodes: Nanoseconds | None
++    episode_floor: Count | None
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        if not _ordered(self.refusals) or not _ordered(self.unknown):
++            raise ValueError("refusal reasons are distinct in catalogue order")
++        if not set(self.unknown) <= set(self.refusals):
++            raise ValueError("an unknown fact is listed among the refusals")
++        if self.admitted is bool(self.refusals):
++            raise ValueError("a candidate is admitted exactly when it carries no refusal")
++        return self
++
++
++Outcome = bool | None
++"""True refuses, False passes, None is an absent fact (refuses and is listed as unknown)."""
++
++
++def _direction(
++    candidate: AdmissionCandidate, specs: tuple[ParamSpec, ...]
++) -> Literal[Direction.LOOSEN, Direction.TIGHTEN]:
++    """G1: only a candidate whose every member is a TIGHTEN is a TIGHTEN; else LOOSEN."""
++    members = tuple(classify_change(change, specs) for change in candidate.changes)
++    return Direction.TIGHTEN if all(x is Direction.TIGHTEN for x in members) else Direction.LOOSEN
++
++
++def _not_one_parameter(candidate: AdmissionCandidate) -> bool:
++    changes = candidate.changes
++    if len(changes) == 1:
++        return changes[0].old == changes[0].new
++    params = [x for x in changes if isinstance(x, ParamChange)]
++    return (
++        len(changes) > MAX_PAIR
++        or candidate.lab_pair_ref is None
++        or len(params) != len(changes)
++        or params[0].name == params[1].name
++        or (params[0].rule_version_id, params[0].new_rule_version_id)
++        != (params[1].rule_version_id, params[1].new_rule_version_id)
++        or any(x.old == x.new for x in params)
++    )
++
++
++def _step_cap(
++    candidate: AdmissionCandidate, specs: tuple[ParamSpec, ...], gate: GatePolicy
++) -> Outcome:
++    """Each parameter's new value is a learn_gate.next_variants neighbour of its old value."""
++    lookup = {spec.name: spec for spec in specs}
++    unknown = False
++    for change in candidate.changes:
++        if not isinstance(change, ParamChange):
++            continue
++        spec = lookup.get(change.name)
++        if spec is None:
++            unknown = True
++            continue
++        if not spec.contains(change.old) or change.new not in next_variants(
++            spec, change.old, policy=gate
++        ):
++            return True
++    return None if unknown else False
++
++
++def _frequency(
++    candidate: AdmissionCandidate,
++    specs: tuple[ParamSpec, ...],
++    policy: AdmissionPolicy,
++    direction: Direction,
++) -> Outcome:
++    """A predicted frequency increase above min(1/2, policy) refuses. A LOOSEN or a frequency
++    proxy needs both predictions; a half prediction is never complete."""
++    cap = 1 + min(FREQUENCY_INCREASE_CAP, Fraction(policy.freq_increase_max))
++    lookup = {spec.name: spec for spec in specs}
++    unknown = False
++    for change in candidate.changes:
++        if not isinstance(change, ParamChange):
++            continue
++        before, after = change.predicted_frequency_before, change.predicted_frequency_after
++        if before is None or after is None:
++            spec = lookup.get(change.name)
++            needed = direction is Direction.LOOSEN or spec is None or spec.frequency_proxy
++            unknown = unknown or needed or (before is None) != (after is None)
++            continue
++        if Fraction(after) > Fraction(before) * cap:
++            return True
++    return None if unknown else False
++
++
++def _per_symbol(candidate: AdmissionCandidate) -> bool:
++    return any(
++        isinstance(change, SymbolChange) and classify_change(change) is not Direction.TIGHTEN
++        for change in candidate.changes
++    )
++
++
++def _loss_hold(facts: AdmissionFacts, policy: AdmissionPolicy) -> Outcome:
++    """G4: the daily latch, any P4 trip or a book drawdown >= the hold level is a loss event."""
++    drawdown = facts.book_drawdown
++    parts = (
++        facts.daily_latch,
++        facts.p4_trip,
++        None if drawdown is None else Fraction(drawdown) >= Fraction(policy.loss_hold_drawdown),
++    )
++    if any(part is True for part in parts):
++        return True
++    return None if any(part is None for part in parts) else False
++
++
++def _quarantined(verdict: QuarantineVerdict | None, vector: str, now_ns: int) -> Outcome:
++    if verdict is None:
++        return None
++    if type(verdict) is not QuarantineVerdict:
++        raise TypeError("the quarantine fact is a native learn_rollback.QuarantineVerdict")
++    if verdict.vector_hash != vector or verdict.window_start_ns != max(
++        0, now_ns - QUARANTINE_WINDOW_NS
++    ):
++        raise ValueError("the quarantine verdict belongs to another vector or time")
++    return verdict.quarantined
++
++
++def _setbacks_in_window(
++    facts: AdmissionFacts, scope: AdmissionScope, policy: AdmissionPolicy
++) -> int:
++    """Rollbacks and demotions of the lineage in the trailing window, both ends inclusive."""
++    start = facts.now_ns - policy.retire_window_days * DAY_NS
++    return sum(
++        1 for x in facts.setbacks if x.scope.lineage_id == scope.lineage_id and x.at_ns >= start
++    )
++
++
++def _last_rollback(facts: AdmissionFacts, scope: AdmissionScope) -> int | None:
++    times = [x.at_ns for x in facts.setbacks if x.kind == "ROLLBACK" and x.scope.overlaps(scope)]
++    return max(times) if times else None
++
++
++def _rollback_cooldown(
++    rollback: int | None, facts: AdmissionFacts, policy: AdmissionPolicy
++) -> bool:
++    """After a rollback in an overlapping scope the scope waits ``after_rollback_days``."""
++    return rollback is not None and facts.now_ns < rollback + policy.after_rollback_days * DAY_NS
++
++
++def _scope_cooldown(
++    facts: AdmissionFacts, scope: AdmissionScope, policy: AdmissionPolicy
++) -> Outcome:
++    """After a LOOSEN in an overlapping scope: wait max(N days, M scope trades), both."""
++    times = [x.effect_ns for x in facts.loosen_effects if x.scope.overlaps(scope)]
++    if not times:
++        return False
++    if facts.now_ns < max(times) + policy.scope_cooldown_days * DAY_NS:
++        return True
++    trades = facts.scope_trades_since_loosen
++    return None if trades is None else trades < policy.scope_cooldown_trades
++
++
++def _daily_cap(facts: AdmissionFacts, policy: AdmissionPolicy) -> bool:
++    today = facts.now_ns // DAY_NS
++    count = sum(1 for x in facts.loosen_effects if x.effect_ns // DAY_NS == today)
++    return count >= policy.max_loosen_per_day
++
++
++def _lineage_cap(facts: AdmissionFacts, scope: AdmissionScope, policy: AdmissionPolicy) -> bool:
++    return any(
++        x.scope.lineage_id == scope.lineage_id
++        and facts.now_ns < x.effect_ns + policy.lineage_cooldown_days * DAY_NS
++        for x in facts.loosen_effects
++    )
++
++
++def _lineage_share(
++    facts: AdmissionFacts, scope: AdmissionScope, policy: AdmissionPolicy
++) -> Outcome:
++    """Distinct lineages changed in the trailing week, this one included, over the active."""
++    active = facts.active_lineages
++    if active is None or active == 0:
++        return None
++    week = {
++        x.scope.lineage_id for x in facts.loosen_effects if facts.now_ns < x.effect_ns + 7 * DAY_NS
++    } | {scope.lineage_id}
++    return Fraction(len(week), active) > Fraction(policy.max_lineage_share)
++
++
++def _probation_share(facts: AdmissionFacts, policy: AdmissionPolicy) -> Outcome:
++    """The probation scopes plus this one stay within the share of trailing-7-day trades."""
++    probation, own, total = facts.probation_trades_7d, facts.scope_trades_7d, facts.total_trades_7d
++    if probation is None or own is None or total is None or total == 0:
++        return None
++    return Fraction(probation + own, total) > Fraction(policy.max_probation_share)
++
++
++def _in_flight(facts: AdmissionFacts, candidate: AdmissionCandidate) -> bool:
++    return any(
++        x.candidate_ref != candidate.candidate_ref and x.scope.overlaps(candidate.scope)
++        for x in facts.in_flight
++    )
++
++
++def _episodes(study: StudyVerdict, _facts: AdmissionFacts) -> int:
++    """The paired EPISODES of the study (LM07): never the scope's trade count."""
++    return study.n
++
++
++def _episode_floor(study: StudyVerdict, gate: GatePolicy) -> int:
++    share = study.estimate_share
++    estimate = share is None or Fraction(share) > ESTIMATE_MAJORITY
++    return gate.s1_min_obs * (ESTIMATE_FLOOR_MULTIPLE if estimate else 1)
++
++
++def _discovered(study: StudyVerdict) -> bool:
++    """E >= 1/alpha_j, read from the measured log e-value and its own threshold."""
++    return study.discovered and quantize(study.log_e) >= quantize(study.log_threshold)
++
++
++def _study(study: StudyVerdict | None, gate: GatePolicy, now_ns: int) -> StudyVerdict | None:
++    if study is None:
++        return None
++    checked = StudyVerdict.model_validate(study)
++    if checked.policy_hash != gate.policy_hash:
++        raise ValueError("the S1 verdict was made under another gate policy")
++    if checked.window_end_ns > now_ns:
++        raise ValueError("the S1 verdict holds evidence after now")
++    return checked
++
++
++def _loosen_rules(
++    candidate: AdmissionCandidate,
++    facts: AdmissionFacts,
++    *,
++    policy: AdmissionPolicy,
++    gate: GatePolicy,
++    study: StudyVerdict | None,
++    quarantine: QuarantineVerdict | None,
++    retire: bool,
++) -> dict[AdmissionRefusal, Outcome]:
++    scope = candidate.scope
++    rollback = _last_rollback(facts, scope)
++    evidence = study
++    return {
++        AdmissionRefusal.PER_SYMBOL_LOOSEN: _per_symbol(candidate),
++        AdmissionRefusal.LOSS_HOLD: _loss_hold(facts, policy),
++        AdmissionRefusal.VECTOR_QUARANTINED: _quarantined(
++            quarantine, candidate.vector_hash, facts.now_ns
++        ),
++        AdmissionRefusal.LINEAGE_RETIRED: retire,
++        AdmissionRefusal.ROLLBACK_COOLDOWN: _rollback_cooldown(rollback, facts, policy),
++        AdmissionRefusal.EVIDENCE_BEFORE_ROLLBACK: (
++            None
++            if evidence is None
++            else rollback is not None and evidence.window_start_ns <= rollback
++        ),
++        AdmissionRefusal.SCOPE_COOLDOWN: _scope_cooldown(facts, scope, policy),
++        AdmissionRefusal.DAILY_CAP: _daily_cap(facts, policy),
++        AdmissionRefusal.LINEAGE_CAP: _lineage_cap(facts, scope, policy),
++        AdmissionRefusal.ACTIVE_LINEAGE_SHARE: _lineage_share(facts, scope, policy),
++        AdmissionRefusal.PROBATION_SHARE: _probation_share(facts, policy),
++        AdmissionRefusal.IN_FLIGHT: _in_flight(facts, candidate),
++        AdmissionRefusal.STUDY_NOT_PASSED: None if evidence is None else not evidence.passed,
++        AdmissionRefusal.NO_DISCOVERY: None if evidence is None else not _discovered(evidence),
++        AdmissionRefusal.EPISODES_BELOW_FLOOR: (
++            None
++            if evidence is None
++            else _episodes(evidence, facts) < _episode_floor(evidence, gate)
++        ),
++    }
++
++
++def evaluate_admission(
++    candidate: AdmissionCandidate,
++    facts: AdmissionFacts,
++    *,
++    policy: AdmissionPolicy,
++    gate: GatePolicy,
++    specs: tuple[ParamSpec, ...],
++    study: StudyVerdict | None,
++    quarantine: QuarantineVerdict | None,
++) -> AdmissionVerdict:
++    """Admission verdict of one candidate at ``facts.now_ns`` (PLAN 5.5).
++
++    ``specs`` are the declared ParamSpecs (unique names) of the changed parameters, ``gate``
++    the gate policy the step cap and the episode floor come from, ``study`` the candidate's S1
++    verdict (required for a LOOSEN) and ``quarantine`` the learn_rollback verdict of the
++    candidate's vector hash at now (required for a LOOSEN)."""
++    checked = AdmissionCandidate.model_validate(candidate)
++    known = AdmissionFacts.model_validate(facts)
++    rules = AdmissionPolicy.model_validate(policy)
++    gate_policy = GatePolicy.model_validate(gate)
++    spec_list = tuple(ParamSpec.model_validate(x) for x in specs)
++    if len({x.name for x in spec_list}) != len(spec_list):
++        raise ValueError("ParamSpec names are unique")
++    direction = _direction(checked, spec_list)
++    setbacks = _setbacks_in_window(known, checked.scope, rules)
++    retire = setbacks >= rules.retire_setbacks
++    outcomes: dict[AdmissionRefusal, Outcome] = {
++        AdmissionRefusal.STEP_NOT_ONE_PARAMETER: _not_one_parameter(checked),
++        AdmissionRefusal.STEP_CAP: _step_cap(checked, spec_list, gate_policy),
++        AdmissionRefusal.FREQUENCY_INCREASE: _frequency(checked, spec_list, rules, direction),
++    }
++    evidence = _study(study, gate_policy, known.now_ns)
++    if direction is Direction.LOOSEN:
++        outcomes |= _loosen_rules(
++            checked,
++            known,
++            policy=rules,
++            gate=gate_policy,
++            study=evidence,
++            quarantine=quarantine,
++            retire=retire,
++        )
++    refusals = tuple(x for x in AdmissionRefusal if outcomes.get(x, False) is not False)
++    unknown = tuple(x for x in AdmissionRefusal if x in outcomes and outcomes[x] is None)
++    measured = evidence if direction is Direction.LOOSEN else None
++    return AdmissionVerdict(
++        candidate_ref=checked.candidate_ref,
++        policy_hash=rules.policy_hash,
++        direction=direction,
++        admitted=not refusals,
++        refusals=refusals,
++        unknown=unknown,
++        retire_lineage=retire,
++        setbacks_in_window=setbacks,
++        episodes=None if measured is None else _episodes(measured, known),
++        episode_floor=None if measured is None else _episode_floor(measured, gate_policy),
++    )
++
++
++class StudyVariant(LabModel):
++    """A variant offered for one study, with its Lab plateau score (None: unmeasured)."""
++
++    variant_ref: Ref
++    plateau_score: LearningRawDecimal | None
++
++
++class NumberedVariant(LabModel):
++    """A registered variant and its e-LOND test number j in the lineage's epoch."""
++
++    j: Count
++    variant_ref: Ref
++    plateau_score: LearningRawDecimal
++
++
++def _too_many(count: int, policy: AdmissionPolicy) -> bool:
++    return count > policy.max_variants
++
++
++def number_variants(
++    variants: Sequence[StudyVariant], *, policy: AdmissionPolicy, budget: ELondBudget
++) -> tuple[NumberedVariant, ...]:
++    """At most ``policy.max_variants`` (K) variants per study, numbered for e-LOND by
++    deterministic priority: the higher Lab plateau score first, then the variant id. The
++    numbers continue the lineage budget (j = tests + 1, ...). An unmeasured plateau score, a
++    duplicate id or more than K variants are refused; the budget is never advanced here."""
++    rules = AdmissionPolicy.model_validate(policy)
++    if type(budget) is not ELondBudget:
++        raise TypeError("the e-LOND budget is a native learn_seq.ELondBudget")
++    checked = tuple(StudyVariant.model_validate(x) for x in variants)
++    if not checked:
++        raise ValueError("a study registers at least one variant")
++    if _too_many(len(checked), rules):
++        raise ValueError("a study registers at most K variants")
++    if len({x.variant_ref for x in checked}) != len(checked):
++        raise ValueError("a study registers distinct variants")
++    scored: list[tuple[Decimal, str]] = []
++    for item in checked:
++        if item.plateau_score is None:
++            raise ValueError("an unmeasured plateau score never registers a variant")
++        scored.append((item.plateau_score, item.variant_ref))
++    ordered = sorted(scored, key=lambda pair: (-Fraction(pair[0]), pair[1]))
++    return tuple(
++        NumberedVariant(j=budget.tests + index, variant_ref=ref, plateau_score=score)
++        for index, (score, ref) in enumerate(ordered, 1)
++    )
+diff --git a/tests/unit/learn/test_learn_admission.py b/tests/unit/learn/test_learn_admission.py
+new file mode 100644
+index 000000000..85ab13097
+--- /dev/null
++++ b/tests/unit/learn/test_learn_admission.py
+@@ -0,0 +1,731 @@
++"""LE10 admission of one candidate (learn_admission, PLAN 5.5 step caps, cooldowns and caps).
++
++The golden is a LOOSEN that every rule admits; each case changes ONE input and asserts the
++exact refusal tuple (canonical order) and the exact ``unknown`` subset. Boundary neighbours
++(a value exactly at a cap or a cooldown end) are admitted, so a >= mutant of a > comparison is
++RED too. Named mutants (lesson 81, PLAN LE10 Mutations) replace one rule of the module and turn
++their golden RED: cooldown removed, rollback cooldown removed, loss hold removed, step cap
++removed, per-symbol LOOSEN accepted, LOOSEN without E >= 1/alpha_j accepted, LM07 (trades
++counted instead of episodes) and the K-variant cap removed.
++
++The S1 verdict comes from the real producer ``learn_gate.evaluate_study`` on the healthy study
++of test_learn_gate (120 paired episodes, discovered and passed); a case that needs a different
++window or an inconsistent e-value revalidates that DATA through StudyVerdict itself.
++"""
++
++from collections.abc import Callable
++from decimal import Decimal
++from functools import cache
++from typing import Any, Final
++
++import pytest
++from pydantic import ValidationError
++
++from tests.unit.learn.test_learn_gate import POLICY_VALUES, study, verdict
++from tests.unit.learn.test_learn_static import learn_modules
++from trader_domain import learn_admission
++from trader_domain.brain_pack import RegimeBucket
++from trader_domain.contract_family import ContractFamily
++from trader_domain.learn_adapt import ParamChange, ParamSpec, SymbolChange
++from trader_domain.learn_admission import (
++    DAY_NS,
++    REFUSAL_ORDER,
++    AdmissionCandidate,
++    AdmissionFacts,
++    AdmissionPolicy,
++    AdmissionRefusal,
++    AdmissionScope,
++    AdmissionVerdict,
++    InFlightLoosen,
++    LoosenEffect,
++    Setback,
++    StudyVariant,
++    evaluate_admission,
++    number_variants,
++)
++from trader_domain.learn_gate import GatePolicy, GateRefusal, StudyVerdict
++from trader_domain.learn_rollback import RollbackEvent, quarantine_after_rollbacks
++from trader_domain.learn_seq import ELondBudget
++from trader_domain.learn_vocab import Direction
++
++D = Decimal
++R = AdmissionRefusal
++NOW: Final = 200 * DAY_NS + DAY_NS // 2
++VECTOR: Final = "ef" * 32
++LINEAGE: Final = "lin-a"
++UP: Final = RegimeBucket.UP_NORMAL
++RANGE: Final = RegimeBucket.RANGE_NORMAL
++PERP: Final = ContractFamily.CRYPTO_PERPETUAL
++SCOPE: Final = AdmissionScope(lineage_id=LINEAGE, family=PERP, regime_bucket=UP)
++RULE: Final = "rv_" + "0" * 26
++NEW_RULE: Final = "rv_" + "1" * 26
++GATE: Final = GatePolicy(**POLICY_VALUES)
++POLICY: Final = AdmissionPolicy(
++    policy_hash="cd" * 32,
++    scope_cooldown_days=7,
++    scope_cooldown_trades=100,
++    after_rollback_days=14,
++    retire_setbacks=3,
++    retire_window_days=90,
++    max_loosen_per_day=3,
++    lineage_cooldown_days=7,
++    max_lineage_share=D("0.20"),
++    max_probation_share=D("0.30"),
++    freq_increase_max=D("0.5"),
++    loss_hold_drawdown=D("0.03"),
++    max_variants=4,
++)
++
++
++def spec(name: str = "entry.z_min") -> ParamSpec:
++    """Raising the threshold TIGHTENs; lowering it LOOSENs (fewer filters, more trades)."""
++    return ParamSpec(
++        name=name,
++        lo=D(0),
++        hi=D(2),
++        grid_step=D("0.1"),
++        default=D(1),
++        direction_when_raised=Direction.TIGHTEN,
++        frequency_proxy=True,
++    )
++
++
++SPECS: Final = (spec(), spec("exit.z_max"))
++FREQ_BEFORE: Final = D(10)
++FREQ_AFTER: Final = D(12)
++
++
++def param(
++    old: str = "1.0",
++    new: str = "0.9",
++    *,
++    name: str = "entry.z_min",
++    before: Decimal | None = FREQ_BEFORE,
++    after: Decimal | None = FREQ_AFTER,
++) -> ParamChange:
++    return ParamChange(
++        rule_version_id=RULE,
++        new_rule_version_id=NEW_RULE,
++        new_version_label="v1.1",
++        name=name,
++        old=D(old),
++        new=D(new),
++        predicted_frequency_before=before,
++        predicted_frequency_after=after,
++    )
++
++
++def candidate(
++    *changes: ParamChange | SymbolChange,
++    pair: str | None = None,
++    scope: AdmissionScope = SCOPE,
++    ref: str = "cand-1",
++) -> AdmissionCandidate:
++    return AdmissionCandidate(
++        candidate_ref=ref,
++        scope=scope,
++        changes=changes or (param(),),
++        lab_pair_ref=pair,
++        vector_hash=VECTOR,
++    )
++
++
++FACTS: Final[dict[str, Any]] = {
++    "now_ns": NOW,
++    "loosen_effects": (),
++    "setbacks": (),
++    "in_flight": (),
++    "scope_trades_since_loosen": 0,
++    "active_lineages": 10,
++    "probation_trades_7d": 0,
++    "scope_trades_7d": 20,
++    "total_trades_7d": 200,
++    "daily_latch": False,
++    "p4_trip": False,
++    "book_drawdown": D("0.01"),
++}
++
++
++@cache
++def healthy_study() -> StudyVerdict:
++    return verdict(study())
++
++
++def study_with(**changes: Any) -> StudyVerdict:
++    return StudyVerdict.model_validate(healthy_study().model_dump() | changes)
++
++
++def scope(lineage: str = LINEAGE, family: Any = PERP, regime: Any = UP) -> AdmissionScope:
++    return AdmissionScope(lineage_id=lineage, family=family, regime_bucket=regime)
++
++
++def effect(ref: str, at_ns: int, where: AdmissionScope = SCOPE) -> LoosenEffect:
++    return LoosenEffect(change_ref=ref, scope=where, effect_ns=at_ns)
++
++
++def setback(kind: Any, ref: str, at_ns: int, where: AdmissionScope = SCOPE) -> Setback:
++    return Setback(kind=kind, change_ref=ref, scope=where, at_ns=at_ns)
++
++
++QUARANTINE_CLEAR: Final = quarantine_after_rollbacks((), VECTOR, NOW)
++_ABSENT: Final = object()
++
++
++def admit(
++    cand: AdmissionCandidate | None = None,
++    *,
++    s1: Any = _ABSENT,
++    quarantine: Any = _ABSENT,
++    policy: AdmissionPolicy = POLICY,
++    **facts: Any,
++) -> AdmissionVerdict:
++    return evaluate_admission(
++        cand or candidate(),
++        AdmissionFacts(**(FACTS | facts)),
++        policy=policy,
++        gate=GATE,
++        specs=SPECS,
++        study=healthy_study() if s1 is _ABSENT else s1,
++        quarantine=QUARANTINE_CLEAR if quarantine is _ABSENT else quarantine,
++    )
++
++
++def test_the_golden_loosen_is_admitted() -> None:
++    result = admit()
++    assert result.direction is Direction.LOOSEN
++    assert (result.admitted, result.refusals, result.unknown) == (True, (), ())
++    assert (result.episodes, result.episode_floor) == (120, 100)
++    assert (result.retire_lineage, result.setbacks_in_window) == (False, 0)
++    assert result.policy_hash == POLICY.policy_hash
++    assert tuple(AdmissionRefusal) == REFUSAL_ORDER
++
++
++# --- one input changed, exact refusals ------------------------------------------------------
++
++NO_STUDY: Final = (
++    R.EVIDENCE_BEFORE_ROLLBACK,
++    R.STUDY_NOT_PASSED,
++    R.NO_DISCOVERY,
++    R.EPISODES_BELOW_FLOOR,
++)
++LATER_STUDY: Final = {"window_start_ns": NOW - 10 * DAY_NS, "window_end_ns": NOW - DAY_NS}
++
++
++def _case(
++    name: str,
++    expected: tuple[AdmissionRefusal, ...],
++    unknown: tuple[AdmissionRefusal, ...] = (),
++    **kwargs: Any,
++) -> Any:
++    return pytest.param(kwargs, expected, unknown, id=name)
++
++
++def _cases() -> list[Any]:
++    other = scope("lin-x")
++    return [
++        _case("two_grid_steps", (R.STEP_CAP,), cand=candidate(param(new="0.8"))),
++        _case("relative_cap", (R.STEP_CAP,), cand=candidate(param(old="0.2", new="0.1"))),
++        _case("off_grid", (R.STEP_CAP,), cand=candidate(param(new="0.95"))),
++        _case("outside_bounds", (R.STEP_CAP,), cand=candidate(param(old="2.0", new="2.1"))),
++        _case(
++            "no_spec",
++            (R.STEP_CAP,),
++            (R.STEP_CAP,),
++            cand=candidate(param(name="other.knob")),
++        ),
++        _case(
++            "unchanged",
++            (R.STEP_NOT_ONE_PARAMETER, R.STEP_CAP),
++            cand=candidate(param(new="1.0")),
++        ),
++        _case(
++            "pair_without_lab",
++            (R.STEP_NOT_ONE_PARAMETER,),
++            cand=candidate(param(), param(name="exit.z_max")),
++        ),
++        _case(
++            "same_name_pair",
++            (R.STEP_NOT_ONE_PARAMETER,),
++            cand=candidate(param(), param(old="0.9", new="0.8"), pair="lab-1"),
++        ),
++        _case(
++            "three_changes",
++            (R.STEP_NOT_ONE_PARAMETER,),
++            cand=candidate(
++                param(), param(name="exit.z_max"), param(name="exit.z_max"), pair="lab-1"
++            ),
++        ),
++        _case(
++            "frequency_above_half",
++            (R.FREQUENCY_INCREASE,),
++            cand=candidate(param(after=D("15.01"))),
++        ),
++        _case(
++            "loosen_without_prediction",
++            (R.FREQUENCY_INCREASE,),
++            (R.FREQUENCY_INCREASE,),
++            cand=candidate(param(before=None, after=None)),
++        ),
++        _case(
++            "per_symbol_loosen",
++            (R.PER_SYMBOL_LOOSEN,),
++            cand=candidate(SymbolChange(symbol="BTCUSDT", old=D("0.5"), new=D(1), until_ns=NOW)),
++        ),
++        _case("daily_latch", (R.LOSS_HOLD,), daily_latch=True),
++        _case("p4_trip", (R.LOSS_HOLD,), p4_trip=True),
++        _case("drawdown_at_hold", (R.LOSS_HOLD,), book_drawdown=D("0.03")),
++        _case("latch_unknown", (R.LOSS_HOLD,), (R.LOSS_HOLD,), daily_latch=None),
++        _case("drawdown_unknown", (R.LOSS_HOLD,), (R.LOSS_HOLD,), book_drawdown=None),
++        _case(
++            "quarantined_vector",
++            (R.VECTOR_QUARANTINED,),
++            quarantine=quarantine_after_rollbacks(
++                (RollbackEvent(VECTOR, NOW - 20 * DAY_NS), RollbackEvent(VECTOR, NOW - DAY_NS)),
++                VECTOR,
++                NOW,
++            ),
++        ),
++        _case(
++            "quarantine_unknown",
++            (R.VECTOR_QUARANTINED,),
++            (R.VECTOR_QUARANTINED,),
++            quarantine=None,
++        ),
++        _case(
++            "three_setbacks_in_90_days",
++            (R.LINEAGE_RETIRED,),
++            setbacks=tuple(
++                setback("DEMOTE", f"chg-{i}", NOW - 90 * DAY_NS + i * DAY_NS) for i in range(3)
++            ),
++        ),
++        _case(
++            "rollback_13_days_ago",
++            (R.ROLLBACK_COOLDOWN,),
++            setbacks=(setback("ROLLBACK", "chg-r", NOW - 13 * DAY_NS),),
++            s1=study_with(**LATER_STUDY),
++        ),
++        _case(
++            "rows_before_rollback",
++            (R.EVIDENCE_BEFORE_ROLLBACK,),
++            setbacks=(setback("ROLLBACK", "chg-r", NOW - 20 * DAY_NS),),
++        ),
++        _case(
++            "loosen_6_days_ago_wider_scope",
++            (R.SCOPE_COOLDOWN, R.LINEAGE_CAP),
++            loosen_effects=(effect("chg-l", NOW - 6 * DAY_NS, scope(family=None)),),
++        ),
++        _case(
++            "loosen_8_days_ago_99_trades",
++            (R.SCOPE_COOLDOWN,),
++            loosen_effects=(effect("chg-l", NOW - 8 * DAY_NS),),
++            scope_trades_since_loosen=99,
++        ),
++        _case(
++            "loosen_8_days_ago_trades_unknown",
++            (R.SCOPE_COOLDOWN,),
++            (R.SCOPE_COOLDOWN,),
++            loosen_effects=(effect("chg-l", NOW - 8 * DAY_NS),),
++            scope_trades_since_loosen=None,
++        ),
++        _case(
++            "three_loosens_today",
++            (R.DAILY_CAP,),
++            active_lineages=100,
++            loosen_effects=tuple(
++                effect(f"chg-{i}", NOW - i, scope(f"lin-{i}")) for i in range(1, 4)
++            ),
++        ),
++        _case(
++            "lineage_loosen_elsewhere_6_days_ago",
++            (R.LINEAGE_CAP,),
++            loosen_effects=(effect("chg-l", NOW - 6 * DAY_NS, scope(family=None, regime=RANGE)),),
++        ),
++        _case(
++            "lineage_share_above_cap",
++            (R.ACTIVE_LINEAGE_SHARE,),
++            loosen_effects=(
++                effect("chg-x", NOW - 2 * DAY_NS, other),
++                effect("chg-y", NOW - 3 * DAY_NS, scope("lin-y")),
++            ),
++        ),
++        _case(
++            "active_lineages_unknown",
++            (R.ACTIVE_LINEAGE_SHARE,),
++            (R.ACTIVE_LINEAGE_SHARE,),
++            active_lineages=None,
++        ),
++        _case(
++            "no_active_lineage",
++            (R.ACTIVE_LINEAGE_SHARE,),
++            (R.ACTIVE_LINEAGE_SHARE,),
++            active_lineages=0,
++        ),
++        _case("probation_share_above_cap", (R.PROBATION_SHARE,), probation_trades_7d=41),
++        _case(
++            "probation_unknown",
++            (R.PROBATION_SHARE,),
++            (R.PROBATION_SHARE,),
++            probation_trades_7d=None,
++        ),
++        _case(
++            "no_trades_in_7_days",
++            (R.PROBATION_SHARE,),
++            (R.PROBATION_SHARE,),
++            total_trades_7d=0,
++            scope_trades_7d=0,
++        ),
++        _case(
++            "overlapping_loosen_in_flight",
++            (R.IN_FLIGHT,),
++            in_flight=(InFlightLoosen(candidate_ref="cand-0", scope=scope(regime=None)),),
++        ),
++        _case(
++            "study_not_passed",
++            (R.STUDY_NOT_PASSED,),
++            s1=study_with(passed=False, refusals=(GateRefusal.DAYS_BELOW_FLOOR,), days=2),
++        ),
++        _case(
++            "e_below_threshold",
++            (R.NO_DISCOVERY,),
++            s1=study_with(log_e=D("2.995732273553")),
++        ),
++        _case(
++            "estimate_carried_needs_twice",
++            (R.EPISODES_BELOW_FLOOR,),
++            s1=study_with(estimate_share=D("0.6")),
++            scope_trades_since_loosen=500,
++        ),
++        _case(
++            "estimate_share_unknown",
++            (R.EPISODES_BELOW_FLOOR,),
++            s1=study_with(estimate_share=None),
++        ),
++        _case(
++            "no_study",
++            NO_STUDY,
++            NO_STUDY,
++            s1=None,
++        ),
++    ]
++
++
++@pytest.mark.parametrize(("kwargs", "expected", "unknown"), _cases())
++def test_one_changed_input_refuses_exactly_its_rule(
++    kwargs: dict[str, Any],
++    expected: tuple[AdmissionRefusal, ...],
++    unknown: tuple[AdmissionRefusal, ...],
++) -> None:
++    arguments = dict(kwargs)
++    result = admit(arguments.pop("cand", None), **arguments)
++    assert result.refusals == expected
++    assert result.unknown == unknown
++    assert result.admitted is False
++
++
++def _boundaries() -> list[Any]:
++    return [
++        pytest.param({"cand": candidate(param(after=D(15)))}, id="frequency_exactly_half"),
++        pytest.param(
++            {"cand": candidate(param(), param(name="exit.z_max"), pair="lab-1")},
++            id="lab_validated_pair",
++        ),
++        pytest.param({"cand": candidate(param(new="0.9", old="1.0"))}, id="one_step_down"),
++        pytest.param({"book_drawdown": D("0.0299")}, id="drawdown_below_hold"),
++        pytest.param(
++            {
++                "setbacks": tuple(
++                    setback("DEMOTE", f"chg-{i}", NOW - 91 * DAY_NS + i * DAY_NS) for i in range(3)
++                )
++            },
++            id="third_setback_ages_out",
++        ),
++        pytest.param(
++            {
++                "setbacks": (setback("ROLLBACK", "chg-r", NOW - 14 * DAY_NS),),
++                "s1": study_with(**LATER_STUDY),
++            },
++            id="rollback_cooldown_over_fresh_rows",
++        ),
++        pytest.param(
++            {
++                "setbacks": (setback("ROLLBACK", "chg-r", NOW - 13 * DAY_NS, scope("lin-x")),),
++            },
++            id="rollback_in_other_lineage",
++        ),
++        pytest.param(
++            {
++                "loosen_effects": (effect("chg-l", NOW - 7 * DAY_NS),),
++                "scope_trades_since_loosen": 100,
++            },
++            id="scope_cooldown_both_met",
++        ),
++        pytest.param(
++            {
++                "active_lineages": 100,
++                "loosen_effects": tuple(
++                    effect(f"chg-{i}", NOW - i, scope(f"lin-{i}")) for i in range(1, 3)
++                ),
++            },
++            id="two_loosens_today",
++        ),
++        pytest.param(
++            {
++                "loosen_effects": tuple(
++                    effect(f"chg-{i}", NOW - DAY_NS - i, scope(f"lin-{i}")) for i in range(1, 4)
++                ),
++                "active_lineages": 100,
++            },
++            id="three_loosens_yesterday",
++        ),
++        pytest.param(
++            {
++                "active_lineages": 15,
++                "loosen_effects": (
++                    effect("chg-x", NOW - 2 * DAY_NS, scope("lin-x")),
++                    effect("chg-y", NOW - 3 * DAY_NS, scope("lin-y")),
++                ),
++            },
++            id="lineage_share_exactly_cap",
++        ),
++        pytest.param({"probation_trades_7d": 40}, id="probation_share_exactly_cap"),
++        pytest.param(
++            {"in_flight": (InFlightLoosen(candidate_ref="cand-0", scope=scope(regime=RANGE)),)},
++            id="disjoint_scope_in_flight",
++        ),
++        pytest.param(
++            {"in_flight": (InFlightLoosen(candidate_ref="cand-1", scope=SCOPE),)},
++            id="itself_in_flight",
++        ),
++        pytest.param({"s1": study_with(estimate_share=D("0.5"))}, id="estimate_exactly_half"),
++    ]
++
++
++@pytest.mark.parametrize("kwargs", _boundaries())
++def test_a_boundary_neighbour_is_admitted(kwargs: dict[str, Any]) -> None:
++    arguments = dict(kwargs)
++    result = admit(arguments.pop("cand", None), **arguments)
++    assert (result.admitted, result.refusals, result.unknown) == (True, (), ())
++
++
++def test_retirement_is_reported_and_counts_both_setback_kinds() -> None:
++    history = (
++        setback("DEMOTE", "chg-1", NOW - 90 * DAY_NS),
++        setback("ROLLBACK", "chg-2", NOW - 60 * DAY_NS, scope(regime=RANGE)),
++        setback("DEMOTE", "chg-3", NOW - 30 * DAY_NS, scope(family=None, regime=RANGE)),
++        setback("ROLLBACK", "chg-4", NOW - DAY_NS, scope("lin-x")),
++    )
++    result = admit(setbacks=history)
++    assert (result.retire_lineage, result.setbacks_in_window) == (True, 3)
++    assert result.refusals == (R.LINEAGE_RETIRED,)
++
++
++# --- TIGHTEN ------------------------------------------------------------------------------
++
++
++def test_tighten_has_no_cooldown_hold_cap_or_evidence_rule() -> None:
++    raise_threshold = candidate(param(old="0.9", new="1.0", after=D(8)))
++    result = admit(
++        raise_threshold,
++        s1=None,
++        quarantine=None,
++        daily_latch=True,
++        p4_trip=None,
++        book_drawdown=None,
++        active_lineages=None,
++        probation_trades_7d=None,
++        loosen_effects=(effect("chg-l", NOW - DAY_NS),),
++        setbacks=(setback("ROLLBACK", "chg-r", NOW - DAY_NS),),
++        in_flight=(InFlightLoosen(candidate_ref="cand-0", scope=SCOPE),),
++    )
++    assert result.direction is Direction.TIGHTEN
++    assert (result.admitted, result.refusals, result.unknown) == (True, (), ())
++    assert (result.episodes, result.episode_floor) == (None, None)
++
++
++def test_tighten_still_meets_the_step_cap() -> None:
++    result = admit(candidate(param(old="0.9", new="1.1", after=D(8))))
++    assert (result.direction, result.refusals) == (Direction.TIGHTEN, (R.STEP_CAP,))
++
++
++def test_a_mixed_pair_is_a_loosen() -> None:
++    mixed = candidate(param(), param(name="exit.z_max", new="1.1", after=D(9)), pair="lab-1")
++    result = admit(mixed, daily_latch=True)
++    assert (result.direction, result.refusals) == (Direction.LOOSEN, (R.LOSS_HOLD,))
++
++
++def test_a_per_symbol_tighten_is_not_refused_as_per_symbol() -> None:
++    throttle = SymbolChange(symbol="BTCUSDT", old=D(1), new=D("0.5"), until_ns=NOW + DAY_NS)
++    result = admit(candidate(throttle))
++    assert (result.direction, result.admitted) == (Direction.TIGHTEN, True)
++
++
++# --- named mutants (PLAN LE10 Mutations) ----------------------------------------------------
++
++
++def _mutant_admits(
++    monkeypatch: pytest.MonkeyPatch, name: str, replacement: Callable[..., Any], **case: Any
++) -> tuple[AdmissionVerdict, AdmissionVerdict]:
++    arguments = dict(case)
++    cand = arguments.pop("cand", None)
++    healthy = admit(cand, **arguments)
++    monkeypatch.setattr(learn_admission, name, replacement)
++    return healthy, admit(cand, **arguments)
++
++
++MUTANTS: Final = [
++    pytest.param(
++        "_scope_cooldown",
++        lambda *_: False,
++        {
++            "loosen_effects": (effect("chg-l", NOW - 8 * DAY_NS),),
++            "scope_trades_since_loosen": 99,
++        },
++        id="cooldown_removed",
++    ),
++    pytest.param(
++        "_rollback_cooldown",
++        lambda *_: False,
++        {
++            "setbacks": (setback("ROLLBACK", "chg-r", NOW - 13 * DAY_NS),),
++            "s1": study_with(**LATER_STUDY),
++        },
++        id="rollback_cooldown_removed",
++    ),
++    pytest.param("_loss_hold", lambda *_: False, {"daily_latch": True}, id="loss_hold_removed"),
++    pytest.param(
++        "_step_cap",
++        lambda *_: False,
++        {"cand": candidate(param(new="0.8"))},
++        id="step_cap_removed",
++    ),
++    pytest.param(
++        "_per_symbol",
++        lambda *_: False,
++        {"cand": candidate(SymbolChange(symbol="BTCUSDT", old=D("0.5"), new=D(1), until_ns=NOW))},
++        id="per_symbol_loosen_accepted",
++    ),
++    pytest.param(
++        "_discovered",
++        lambda *_: True,
++        {"s1": study_with(log_e=D("2.995732273553"))},
++        id="loosen_without_e_at_one_over_alpha_j",
++    ),
++    pytest.param(
++        "_episodes",
++        lambda _study, facts: facts.scope_trades_since_loosen,
++        {"s1": study_with(estimate_share=D("0.6")), "scope_trades_since_loosen": 500},
++        id="LM07_trades_counted_not_episodes",
++    ),
++    pytest.param(
++        "_in_flight",
++        lambda *_: False,
++        {"in_flight": (InFlightLoosen(candidate_ref="cand-0", scope=SCOPE),)},
++        id="in_flight_serialisation_removed",
++    ),
++    pytest.param(
++        "_quarantined",
++        lambda *_: False,
++        {"quarantine": None},
++        id="quarantine_unknown_read_as_clear",
++    ),
++]
++
++
++@pytest.mark.parametrize(("name", "replacement", "case"), MUTANTS)
++def test_named_mutant_turns_its_golden_red(
++    monkeypatch: pytest.MonkeyPatch,
++    name: str,
++    replacement: Callable[..., Any],
++    case: dict[str, Any],
++) -> None:
++    healthy, mutated = _mutant_admits(monkeypatch, name, replacement, **case)
++    assert healthy.admitted is False
++    assert mutated.admitted is True
++
++
++# --- validation -----------------------------------------------------------------------------
++
++
++def test_a_verdict_admitted_with_a_refusal_is_refused() -> None:
++    good = admit().model_dump()
++    with pytest.raises(ValidationError, match=r"admitted exactly"):
++        AdmissionVerdict.model_validate(good | {"refusals": (R.DAILY_CAP,)})
++    with pytest.raises(ValidationError, match=r"catalogue order"):
++        AdmissionVerdict.model_validate(
++            good | {"admitted": False, "refusals": (R.DAILY_CAP, R.LOSS_HOLD)}
++        )
++    with pytest.raises(ValidationError, match=r"among the refusals"):
++        AdmissionVerdict.model_validate(
++            good | {"admitted": False, "refusals": (R.LOSS_HOLD,), "unknown": (R.DAILY_CAP,)}
++        )
++
++
++def test_history_after_now_or_replayed_is_refused() -> None:
++    with pytest.raises(ValidationError, match=r"after now"):
++        AdmissionFacts(**(FACTS | {"loosen_effects": (effect("chg-l", NOW + 1),)}))
++    with pytest.raises(ValidationError, match=r"replayed"):
++        AdmissionFacts(
++            **(FACTS | {"setbacks": (setback("DEMOTE", "c", 5), setback("DEMOTE", "c", 5))})
++        )
++    with pytest.raises(ValidationError, match=r"exceeds the total"):
++        AdmissionFacts(**(FACTS | {"scope_trades_7d": 201}))
++
++
++def test_a_foreign_quarantine_or_study_is_refused() -> None:
++    with pytest.raises(ValueError, match=r"another vector or time"):
++        admit(quarantine=quarantine_after_rollbacks((), "aa" * 32, NOW))
++    with pytest.raises(ValueError, match=r"another vector or time"):
++        admit(quarantine=quarantine_after_rollbacks((), VECTOR, NOW - 1))
++    with pytest.raises(ValueError, match=r"another gate policy"):
++        admit(s1=study_with(policy_hash="aa" * 32))
++    with pytest.raises(ValueError, match=r"after now"):
++        admit(s1=study_with(window_end_ns=NOW + 1))
++
++
++def test_the_scope_overlap_is_symmetric_with_wildcards() -> None:
++    whole = scope(family=None, regime=None)
++    assert whole.overlaps(SCOPE)
++    assert SCOPE.overlaps(whole)
++    assert not scope(regime=RANGE).overlaps(SCOPE)
++    assert not scope("lin-x", None, None).overlaps(SCOPE)
++
++
++# --- e-LOND numbering (at most K variants) --------------------------------------------------
++
++
++def test_variants_are_numbered_by_plateau_score_then_id() -> None:
++    variants = (
++        StudyVariant(variant_ref="v-b", plateau_score=D("0.4")),
++        StudyVariant(variant_ref="v-a", plateau_score=D("0.4")),
++        StudyVariant(variant_ref="v-c", plateau_score=D("0.9")),
++        StudyVariant(variant_ref="v-d", plateau_score=D("-0.1")),
++    )
++    numbered = number_variants(
++        variants, policy=POLICY, budget=ELondBudget(alpha=D("0.10"), tests=2)
++    )
++    assert [(x.j, x.variant_ref) for x in numbered] == [
++        (3, "v-c"),
++        (4, "v-a"),
++        (5, "v-b"),
++        (6, "v-d"),
++    ]
++
++
++def test_more_than_k_or_unmeasured_variants_are_refused(monkeypatch: pytest.MonkeyPatch) -> None:
++    five = tuple(StudyVariant(variant_ref=f"v-{i}", plateau_score=D(i)) for i in range(5))
++    budget = ELondBudget(alpha=D("0.10"))
++    with pytest.raises(ValueError, match=r"at most K"):
++        number_variants(five, policy=POLICY, budget=budget)
++    with pytest.raises(ValueError, match=r"unmeasured plateau"):
++        number_variants(
++            (StudyVariant(variant_ref="v", plateau_score=None),), policy=POLICY, budget=budget
++        )
++    with pytest.raises(ValueError, match=r"distinct"):
++        number_variants(five[:1] * 2, policy=POLICY, budget=budget)
++    # Mutant: the K cap removed registers the fifth variant.
++    monkeypatch.setattr(learn_admission, "_too_many", lambda *_: False)
++    assert len(number_variants(five, policy=POLICY, budget=budget)) == 5
++
++
++def test_the_admission_module_is_scanned_by_the_static_kernel_check() -> None:
++    assert "learn_admission.py" in {path.name for path in learn_modules()}

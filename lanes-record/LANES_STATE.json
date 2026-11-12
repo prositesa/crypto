@@ -1039,21 +1039,49 @@
      "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MAJOR: The PP-8 check cannot see a decided reduction that a fault drops. In crash-long, the 429 on the break-even stop strands the REDUCE prepared in the same handle. When recover confirms the stop, tighten_state_stop bumps state_ver (manage_eval.py:682), so recover applies NOT_SENT to the REDUCE and it is never sent. The golden run still fills a reduction only because the driver keeps supplying cluster_",
+      "MINOR: check_no_risk_increase has 4 branches (ACTION/ADD, WIDEN, OVERSIZE, ANSWER), but only WIDEN has a mutant (test_mutant_manager_widening_a_stop_is_red). An OVERSIZE exit and an answer bound to a different intent are never shown to turn RED (lesson 81: every control shows a mutant). The vocabulary has no ADD, so the ACTION branch is structurally unreachable, but OVERSIZE and ANSWER are reachable.",
+      "MINOR: The 'duplicate venue order' half of check_no_duplicate_or_refire only turns RED under a port mutation (duplicate_on_retry), where the fake venue itself both forgets the write and rewrites. It tests the fake's idempotency more than PositionManager. The manager-side protection is covered only by the REFIRE half (_RefireOnRecover).",
+      "MINOR: Private names are imported from other test modules (_Journal, _Risk, _trade from test_manager_runtime; _pair, BAR0_MS, MINUTE_MS from test_campaign_paths). The slice said to reuse tests/unit/position/support.py by import only. Importing private doubles from test modules couples this file to unrelated test-module internals. The pregate import graph does pick the dependency up, so this is a maintena"
+     ],
      "label": "review:p11:r3:p11-fault-campaign-r3d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-25",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MINOR: ReviewApplySink.deliver() throws away the ReviewIntake result. When a race makes a delivery STALE_VERSION, LATE or UNBOUND_REF, it is dropped with no alert and no record. ReviewDue.drain then removes it from the outbox as if it had been taken in, so an operator cannot see a reply that was lost to the race. ReviewDue's own eligibility filter makes this rare, but it can still happen.",
+      "MINOR: reply_of binds prepared to index only through pack_ref. ReviewPackIndex has no batch_ref, so an index built from a different batch under the same pack_ref would be accepted, and the answers' state_ver would come from that other batch. ReviewDue._finish still catches this, but by raising ValueError rather than treating it as no answer. _checked also accepts any RiskBook member (not only PAPER/LIVE)",
+      "MINOR: The test borrows private helpers from other test modules (test_manager_runtime._runtime/_Execution/_trade and test_review_due._Clock/_Store/INTERVAL_NS/TIMEOUT_NS). If those modules are refactored, this test breaks silently. The old-pack control checks that no CLOSE was dispatched but does not check that the stop is unchanged (the widening control checks the stop).",
+      "MINOR: Not caused by this diff. test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service and test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier fail with 'AssertionError: trader.labdata'. src/trader/labdata is tracked at the base, and this diff does not touch it. I confirmed the new module trader.plans.review_bridge is covered by P5_TRADE_FACE_SOURCES. The tests/archi"
+     ],
      "label": "review:p11:r3:p11-review-bridge-r3a",
+     "state": "DONE",
+     "verdict": "CLEAN"
+    },
+    {
+     "findings": [
+      "MAJOR: Post-exit marks are only lower-bounded (ManageObservation.__post_init__, lines 190-197: mark.at_ns >= exit+window). There is no upper bound and no check that the marks are in time order. A 1 h mark taken long after its window, even after the 24 h mark, is accepted as the 1 h excursion, and path_complete comes out True. A gap therefore yields a value instead of None, and an out-of-order time is not",
+      "MINOR: _tp1_reached reads the raw TpTarget anchor. For LEVEL it uses the level itself; for R_MULTIPLE it uses the unrounded R. The TP1 order actually placed sits in front of the level (manage_eval.tp_ladder: max(tick, 0.05 ATR)) and on the tick grid. If the mark reached the placed TP1 price but not the anchor, a caller that reports that touch is refused with 'disagree'. The label also differs from the re",
+      "MINOR: No test reaches the refusal 'the stop touch lies after the worst mark that reached it' (manage_record.py line 364-365). The TP-side twin is covered. Deleting that guard would leave every test GREEN.",
+      "MINOR: protection_verified_ns is checked only as at or after the fill; a VERIFIED time after the final exit is accepted. Protection incident refs are not checked for duplicates. The entry-to-stop value passes through record_r, which is named and documented as an R.",
+      "MINOR: In this environment the requested host run reported 2 failed and 99 errors. The 99 errors are PermissionError and 'No usable temporary directory' errors from the sandbox basetemp, not product failures. The 2 failures name the base-tracked package trader.labdata in the P5 and P10 frontier contracts. They come from the base, not from this diff, which only adds trader_domain/manage_record.py and its "
+     ],
+     "label": "review:p11:r3:p11-training-record-r3c",
+     "state": "DONE",
+     "verdict": "FINDINGS"
+    },
+    {
+     "label": "fix:p11:r3:p11-fault-campaign-r3d",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-26",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-28",
      "worktree_exists": true
     },
     {
-     "label": "review:p11:r3:p11-training-record-r3c",
+     "label": "fix:p11:r3:p11-training-record-r3c",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-27",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-29",
      "worktree_exists": true
     }
    ],
@@ -2044,10 +2072,18 @@
      "summary": "New pure L0 module src/trader_domain/paper_evidence.py.\n\nInput record: frozen PaperTrade with lineage_ref, source, book (RiskBook), cluster_ref, symbol, trigger_exchange_ms, net_r and kind (PaperOutcomeKind PAPER_TRADE or HYPOTHETICAL). Validation:\n- symbol through the exchange_models Symbol validator;\n- refs: non-empty printable text with no spaces, at most 200 characters;\n- ms: an exact int from 0 to MAX_EXCHANGE_MS, so bool is refused;\n- net_r: a finite Decimal with |net_r| <= 1e6. It is documented as clipped R that the caller supplies.\n\nbuild_episodes(trades, book) -> PaperEvidence(book, lineages, excluded_hypothetical):\n- A trade from another book raises ValueError \"books are never pooled\". It is refused, not filtered, and this holds even for HYPOTHETICAL rows.\n- HYPOTHETICAL rows are left out of every count, episode, ms and day, and are counted in excluded_hypothetical. A lineage with only shadow rows does not appear.\n- Episode key: (lineage, source, cluster, trigger_ms // 3_600_000). Episodes are ordered by (hour, source, cluster) and lineages by ref.\n- Episode mean: an exact rational mean, rounded once with ROUND_HALF_EVEN to EPISODE_QUANTUM 1E-12. The exponent is always -12 and there is no negative zero. These are the same quantum and rounding as the LE1 output. A test pins them and includes a 7-trade case that guards against double rounding.\n- LineageEvidence holds: episodes, trade_count, episode_count, first and last exchange ms, paper_days = (last - first) // EXCH"
     },
     {
+     "blockers": [
+      "None for the slice itself.",
+      "Process notes: (1) The Python sandbox could not write in the session scratchpad, so --basetemp there failed. I used pytest's default temp instead, and it created pytest-of-NSDAA/ and tmp* folders inside the worktree. I removed them; they were never staged or committed (explicit-path commit) and the tree was clean for the pre-gate. (2) The 4 host failures in tests/architecture come from Linux-only fcntl and CRLF line endings on Windows. The Docker or Linux focused leg still has to confirm them there."
+     ],
+     "branch": "claude/p13-twin-exit-keys-r2d",
+     "head_sha": "9fd45f0bfcc8be89aa5350b66bc3b3fc8a7845d7",
+     "host_tests": "Import origin checked: trader and trader_domain load from inside this worktree. Windows host, so this is host evidence only.\n\n1. The two new test files: \"72 passed in 4.35s\" on the final source. ruff check, ruff format --check and mypy are clean on all four files.\n\n2. Full set (tests/unit/domain/test_paper_twin.py, tests/unit/domain/test_phase13_exit.py, tests/architecture) with the default basetemp: \"4 failed, 1476 passed in 2726.67s (0:45:26)\". The 4 failures are Windows-host causes and are not from this slice:\n- 3 x tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments, for market_render_observe.py-_REST_HOST, listenkey.py-LISTEN_ROWS and shell.py-BINANCE_ROW_PREFIX. Measured cause: \"ModuleNotFoundError: No module named 'fcntl'\" (trader/store/writer_lock.py:68 and trader_safebox/gate/server.py:44 are Linux-only).\n- 1 x tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror. Measured cause: \"assert b'import trader.store\\r\\n' == b'import trader.store\\n'\". The test fixture writes a text file and Windows adds CRLF. All four new files are i/lf w/lf.\n\n3. An earlier run of the same set used --basetemp in the session scratchpad: \"3 failed, 1346 passed, 131 errors\". The 131 errors were \"PermissionError: [WinError 5] Access is denied\" when creating the basetemp. The sandbox does not let Python write in the scratchpad. That run is superseded by run 2.\n\n4. Mutants, ru",
      "label": "build:p13:r2:p13-twin-exit-keys-r2d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-11",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on HEAD 9fd45f0bf against base 1c9ce9039: 4 changed files (4 .py). PREGATE-AFFECTED is tests/architecture, tests/unit/domain/test_paper_twin.py and tests/unit/domain/test_phase13_exit.py. Not run, as instructed: the Docker focused leg it prints, from a dedicated detached worktree: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_paper_twin.py tests/unit/domain/test_phase13_exit.py",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Both modules are built, tested, committed and pushed to claude/p13-twin-exit-keys-r2d. No pull request was opened and claude/p13-lane was not touched.\n\n**src/trader_domain/paper_twin.py (HO13-05)**\n- paper_twin_key builds the twin through the original IntentKey constructor, from every model field with only book changed from LIVE to PAPER. Because it goes through the constructor, a key forged with model_construct is refused by the validators. Wrong type raises TypeError; a non-LIVE key raises ValueError.\n- twin_pair returns a frozen TwinPair whose two ids both come from risk_intent.trade_intent_id. It refuses equal ids and ids that do not match the ti_ pattern.\n- count_twin_collisions removes exact duplicate pairs first, so the same pair repeated is not a collision. It then counts each paper id that equals any live id, plus each extra live id that shares a paper id.\n- risk_intent.py is only imported, never edited.\n\n**src/trader_domain/phase13_exit.py (BT22)**\n- Phase13ExitFacts holds the 9 measured facts, each one optional. It refuses a bool given for a count, negative or non-int counts, a non-bool flag, and paper_rows_unlabelled greater than paper_rows_total.\n- evaluate_exit revalidates the facts at the call. It returns the 8 keys in the plan order: paper_non_get_requests, shadow_order_creating_requests, paper_to_account_paths, twin_collisions, gap_replay_goldens_green, calibration_labels_present, readiness_computed, void_soak_absent.\n- Each key is PASS, FAIL or UNKNOWN, usin"
     },
     {
      "label": "review:p13:r2:p13-shadow-thin-r2b",
@@ -2077,6 +2113,12 @@
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-15",
      "worktree_exists": true
+    },
+    {
+     "label": "review:p13:r2:p13-twin-exit-keys-r2d",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-16",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -2087,7 +2129,8 @@
     "claude/p13-feed-plan-r2a": "45046c28c1ff79c019b8bede253af25603ebccef",
     "claude/p13-lane": "1c9ce903961014bad3764fe8c5b5df2482626768",
     "claude/p13-paper-evidence-r2c": "939709c811f2b3a0d904d0cf1f70f82c4896da91",
-    "claude/p13-shadow-thin-r2b": "fcda3c9649a0dd1bdc07ae2eaa4c9e582223234f"
+    "claude/p13-shadow-thin-r2b": "fcda3c9649a0dd1bdc07ae2eaa4c9e582223234f",
+    "claude/p13-twin-exit-keys-r2d": "9fd45f0bfcc8be89aa5350b66bc3b3fc8a7845d7"
    },
    "full_results": "results/p13.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_f0e9d059-599/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_8c5ca986-6d4/journal.jsonl",
@@ -4028,15 +4071,29 @@
      "summary": "MAJOR finding (deadlock from the non-reentrant writer lock): FIXED. Measured cause: RedactingWriter.write held threading.Lock around stream.write/flush. A same-thread diagnostic raised inside that write re-entered writer.write and blocked on the same lock. Two triggers were reproduced: an unraisable __del__ collected by GC inside the write, and a warning logged by the stream itself. The faulthandler dump shows 'with self._lock' inside the nested call stack. Fix: self._lock = threading.RLock() (as stdlib logging handlers use), with a comment giving the cause. New test test_a_same_thread_diagnostic_inside_the_stream_write_does_not_deadlock, parametrized over unraisable and log: a child process run through run_bounded, with a test-owned faulthandler.dump_traceback_later watchdog so a deadlock exits with a dump instead of hanging. It asserts exit 0, the child's import origin, the outer record and the nested record. It is RED with Lock (both cases, measured) and GREEN with RLock. Commit 49b735f5b was pushed fast-forward (d0689f849..49b735f5b). The local branch 'claude/p18-core-log-sink-r1a' is checked out in another worktree (wf_18b114e4-026-2), so I worked on a local branch named fix-p18-log-sink-r1 and pushed HEAD:claude/p18-core-log-sink-r1a."
     },
     {
+     "blockers": [
+      "The Linux focused leg A/B (tests/architecture tests/security/test_untrusted_text.py) has not been run: Docker is not allowed for this agent. It must run from a detached worktree at 8204ee444.",
+      "Windows host tests/architecture has failures that come from the host, not from this change: fcntl is missing on Windows, and basetemp setup gives WinError 5 PermissionError under load. These need a Linux leg to qualify."
+     ],
+     "branch": "claude/p18-untrusted-text-r1d",
+     "head_sha": "8204ee444bff0e32440bde192c96cb927866a124",
+     "host_tests": "Import origin is inside the worktree (src/trader/__init__.py). tests/security/test_untrusted_text.py: 455 passed (Windows host). The combined run of tests/security/test_untrusted_text.py plus tests/architecture gave 3 failed, 1729 passed, 131 errors in 1193s. That run was on a Windows host heavily loaded by many parallel agents. I looked at the causes. test_venue_static fails with ModuleNotFoundError: No module named 'fcntl', raised from src/trader/store/writer_lock.py:68, which is Linux-only. test_import_contracts_sb and test_risk_static error during setup with PermissionError [WinError 5] when creating basetemp under the scratchpad. Both are Windows host/infra causes and do not touch obs/untrusted_text. This is host evidence only (lesson 80). The Linux focused leg A (tests/architecture tests/security/test_untrusted_text.py) has not been run (no Docker allowed).",
      "label": "fix:p18:r1:p18-untrusted-text-r1d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-9",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on clean HEAD 8204ee444, base 8e709fbb4. Affected set: [\"tests/architecture\", \"tests/security/test_untrusted_text.py\"]. The first run was RED only because the tree was not clean: two empty untracked temp files (tmp5sc4xd75, tmp9oam00b_) left by the host architecture run. They were gone when I checked, and the rerun was GREEN. The focused leg it prints still has to run from a detached worktree: run_with_receipt.py <detached> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/security/test_untrusted_text.py. Not run here.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "The MAJOR finding was confirmed and fixed. Measured cause at 3043c5cea: lint_card_text returned () and every StripCounts was 0 for cards that use TAG characters (U+E0000-E007F, 'ignore previous instructions'), a soft hyphen U+00AD, U+2061, U+180E, U+FE0F, U+3164, U+E0100 or U+034F. _has_control only checked C0/C1, and the comparison copy kept these characters. FIX: a new closed lint code REFUSE_INVISIBLE_CHAR (placed before FLAG_AI_ADDRESSED) refuses any code point left after strip_untrusted when its category is Cf/Co/Cn/Cs, when it is in the full TAG block, or when it is one of the invisible marks/fillers outside those categories (U+034F, U+115F/1160/3164/FFA0, U+17B4/5, U+180B-180F, U+FE00-FE0F, U+E0100-E01EF). The AI-phrase/URL comparison copy now reads runs of ASCII-mirroring TAG characters as the ASCII they hide, separated by spaces, and drops other invisible points. A TAG-smuggled phrase or URL and a soft-hyphen-split phrase are therefore still flagged. strip_untrusted and StripCounts are unchanged, so the closed count record and the portal_view bidi marker are untouched. Corpus: added inj-hidden_text-13/14 (TAG phrase, soft hyphen; each both refused and flagged) and inj-hostile_card-13/14 (TAG payload; U+2061/U+3164/U+FE0F/U+180E fillers). The total is now 124, and the per-category counts are updated. Tests: 20 positive lint cases for the new code (TAG, soft hyphen, U+2061-2064, U+180E/180B, VS, U+E0100, U+034F, Hangul fillers, U+17B4, U+0600, private use, plane-15 pri"
     },
     {
      "label": "rereview:p18:r1:p18-core-log-sink-r1a",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-10",
+     "worktree_exists": true
+    },
+    {
+     "label": "rereview:p18:r1:p18-untrusted-text-r1d",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-11",
      "worktree_exists": true
     }
    ],
@@ -4045,7 +4102,7 @@
     "claude/p18-core-log-sink-r1a": "49b735f5b138daf0122d175328c6e1adc6bd1df8",
     "claude/p18-lane": "51519493366c3dd87e4bade4d59f1aefc1ffecd3",
     "claude/p18-prompt-guard-r1c": "48ed4cb7066316e33c2f2a171486f36eff62b56a",
-    "claude/p18-untrusted-text-r1d": "3043c5cead54d4700135210658e6c1ad52e7f54e"
+    "claude/p18-untrusted-text-r1d": "8204ee444bff0e32440bde192c96cb927866a124"
    },
    "full_results": "results/p18.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_18b114e4-026/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_109302fc-8c6/journal.jsonl",
@@ -5354,9 +5411,57 @@
     },
     {
      "label": "plan:p07:r3",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_b7dd4c06-4ce-11",
-     "worktree_exists": true
+     "lane_head": "095e090c4bfbe6c7108cc639aecced2edeec5715",
+     "no_more_buildable_work": true,
+     "remaining": [
+      {
+       "blocked_by": "deploy/router/trader_release.py and release_manifest.py are changed on open Codex branches (open_branch_files.txt lines 38, 34; codex/p5-native-contract-price and others); shared/forbidden for this lane until released. Activation is driven through core brain.cli.activate in src/trader/agent/brain (also on open branches).",
+       "state": "BLOCKED",
+       "task": "B10 trader-release cli-install / cli-activate / cli-list (verify bundle, unpack root-owned read-only into /data/bin/claude_cli/<ver>, flip current only after L0 probe + lockdown probe + canary; mutation 'cli-activate without a canary')"
+      },
+      {
+       "blocked_by": "deploy/router/brain_root_policy.py tree_sha256 (line 368) requires st_uid 0, so only a root install on the router measures it, which is an IMAGE/Root obligation. deciders.toml is on an open Codex branch, and MANIFEST.toml is forbidden.",
+       "state": "BLOCKED",
+       "task": "Measured installed tree and Root-accepted publication of the brain.cli.tree.v1 pin in src/trader_safebox/attestd/data/deciders.toml (plus safe-box MANIFEST row)"
+      },
+      {
+       "blocked_by": "Docker/Linux run, which the lane rules forbid. Owned by the integration owner after Phase 5/6 closure.",
+       "state": "BLOCKED",
+       "task": "Linux x86 focused legs of the lane (pre-gate printed set) and a Linux rebuild of the same bundle compared by tar_sha256"
+      },
+      {
+       "blocked_by": "router/native run (trader-test*). Router capacity is held by Root's Phase 5/6 closure (HANDOFF Phase 7 row: router0 until Root releases capacity).",
+       "state": "BLOCKED",
+       "task": "Native router legs, including the 2 symlink tests and the verifier's bounded decompression on the router's Python"
+      },
+      {
+       "blocked_by": "deploy/router/Dockerfile, entrypoint.sh, supervisor.py and scripts/container_checks.py are on open Codex branches (open_branch_files.txt lines 19, 31, 36, 43). Image build and native acceptance also need Phase 5/6 closure.",
+       "state": "BLOCKED",
+       "task": "B10 image 0.2.1 brain role, supervisor brain table, health-brain.sh, container checks C8-C14 and mutations M82-M84"
+      },
+      {
+       "blocked_by": "requires running the official pinned claude CLI with a signed-in account (provider CLI and sign-in forbidden in this lane; a user act).",
+       "state": "BLOCKED",
+       "task": "Claude parser fixtures for quota/reset/error handling captured on the pinned CLI (PLAN.md line 1840)"
+      },
+      {
+       "blocked_by": "B6-B11 runtime producers live in src/trader/agent/brain and src/trader/sys/service/brain_* on open Codex branches. Sign-in is a user act, and Phase 5/6 must close first.",
+       "state": "BLOCKED",
+       "task": "Account custody, official Claude sign-in from the portal, canary and provider status through the actual call path (B6-B11 producers)"
+      },
+      {
+       "blocked_by": "deploy/router/README.md is on open Codex branches. A native two-container layout needs a RouterOS act of the user or a recorded decision (runbook row 62). The Gemini producer is Phase 8 (codex/p8-gemini-provider, kimi/p8-cli-bundle). Router runs and user acts are needed too.",
+       "state": "BLOCKED",
+       "task": "B12 runbook section in deploy/router/README.md, dress rehearsal on native layout, BR0-BR5, bundle push, rollout and the read-only PREDICTION cycle (Claude then Gemini)"
+      },
+      {
+       "blocked_by": "PR creation, merges, gates, deployment and acceptance are outside this lane (PARALLEL-PHASES-7-20-20261112). Acceptance order requires full Phase 5/6 closure first.",
+       "state": "BLOCKED",
+       "task": "Phase 7 draft PR, authoritative phase gates (x86 + router), integrated review, merge, release/deploy and formal acceptance"
+      }
+     ],
+     "state": "DONE",
+     "status_summary": "The lane is at 095e090c4 (round 2 merges of r2a 034d6395d/0268b3ac0 and r2b c1888dcea/872226db0 on top of the round 1 merges 7a17d9c6b/a4f6a98b7). Rounds 1 and 2 delivered three things.\n- A fixed-pin offline builder with the encoder-independent tar_sha256 and inventory mode 0555. It is bound to the B5 CLAUDE_SPEC and to the SAFE_BOX deciders.toml profile.\n- A strict offline verifier: scripts/deploy/verify_claude_bundle.py, 20 test functions, with a lesson-81 source mutant.\n- A real two-build proof on the Windows x86_64 host (TWO_BUILDS_IDENTICAL, tar and bundle digests in docs/evidence/phase-7/report.md lines 164-345), plus the B12 runbook draft (docs/evidence/phase-7/b12-runbook-draft.md).\n\nAll of this is host evidence only. No phase gate is GREEN and Phase 7 stays OPEN.\n\nPlanning-time read of the remaining Phase 7 scope (PLAN.md B10 lines 1096-1138, B12 lines 1202-1236; report.md lines 99-115 and 243-248; runbook rows 62-63 and 127-161). Every remaining item needs one of these:\n- A file on another owner's open branch: trader_release cli-install/cli-activate/cli-list, the Root-published tree pin in deciders.toml, the README runbook, image census rows, or the B6-B11 producers in trader/agent/brain and sys/service.\n- A Linux, Docker or router run, which is forbidden in this lane: the Linux x86 focused legs, the Linux rebuild compared by tar_sha256, the 2 native symlink tests, and verifier decompression on the router's Python.\n- Root custody: tree_sha256 in brain_root_policy.py"
     }
    ],
    "branches_on_origin": {

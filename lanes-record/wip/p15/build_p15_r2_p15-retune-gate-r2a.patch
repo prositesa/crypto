@@ -831,3 +831,1514 @@ index 000000000..7d8627b08
 -- 
 2.56.0.windows.3
 
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/lab_retune_gate.py b/src/trader_domain/lab_retune_gate.py
+index 243cd96b9..7236eb23b 100644
+--- a/src/trader_domain/lab_retune_gate.py
++++ b/src/trader_domain/lab_retune_gate.py
+@@ -1,57 +1,72 @@
+ """The LE12 re-tune admission gate (L0): one trial outcome per evaluated candidate and the ORDERED
+-proposals of one re-tune study.
++proposals of one re-tune study, judged on the LE12-only rules against explicit policy values.
+ 
+ Owner document: the learning plan (.cache/learning-design/PLAN.md), task LE12 "Lab bridge"
+-    (Objective and selection: param_stability >= 0.6, 2x cost stress, paired status quo with
+-    LCB > 0; DSR >= 0.95; PBO <= 0.20; "Every evaluated candidate is a trial in the ledger,
+-    failures included"; "ORDERED proposals (priority = plateau score)"; "A Lab result never
+-    activates anything by itself"), its variant numbering rule (the Lab plateau score, then id)
+-    and the key ``lab.slip.stress_multiple`` 2.0; the Phase 12 plan (.cache/p12-design/PLAN.md),
+-    section 4.5 (DSR_family >= 0.95 AND DSR_global >= 0.50; PBO never read alone and with at
+-    least 16 candidates), C8 (gate numbers are exact Decimal, never numpy) and BT13
+-    (``promo.lab.param_stability`` 0.6, ``.dsr_family`` 0.95, ``.dsr_global`` 0.50, ``.pbo_max``
+-    0.20).
++    (Objective and selection: plateau selection on the neighbour mean, 2x cost stress, paired
++    status quo by stationary bootstrap with LCB > 0; PBO <= 0.20; "Every evaluated candidate is a
++    trial in the ledger, failures included"; "ORDERED proposals (priority = plateau score)"; "A Lab
++    result never activates anything by itself"); the Phase 12 plan (.cache/p12-design/PLAN.md),
++    section 4.5 PBO (a CASH column is always included; NO_EDGE if CASH is the in-sample best in at
++    least 50% of combinations; at least 16 candidates; never read alone), H-7 (LE12 uses the BT7
++    and BT8 kernels) and BT13 (the ``promo.lab.*`` keys).
+ Filled in: Phase 15 (AR-P-15), task LE12, the pure L0 admission part.
+ 
+-What this module is: a pure function over numbers that somebody else computed. Candidates are
+-opaque string ids with their exact before/after parameter values and their statistics, all
+-supplied as DATA (``Decimal`` or ``None``; ``None`` is the BT7 convention for "the statistic could
+-not be formed"). It imports nothing of the statistics kernel, the splitters or the learning
+-records, reads no clock, no file and no setting, and has no randomness.
++What this module is NOT: it is not the BT13 LAB_to_PAPER evaluator. The LAB thresholds
++(``param_stability``, ``dsr_family``, ``dsr_global``) are judged once, by that evaluator; their
++result reaches this gate per candidate as DATA (``LabJudgement``: a verdict and opaque reason
++codes) and is never judged again from numbers here. This module imports nothing of the statistics
++kernel, the splitters, the BT13 evaluator or the learning records, reads no clock, no file and no
++setting, holds no default policy value and has no randomness.
+ 
+ What its output is: DATA only. A ``RetuneGateResult`` carries NO authority: it is not a
+ permission, a promotion, an activation or a configuration change, and nothing may treat an
+ ``ADMITTED`` outcome or a proposal as one. Proposals are only the ordered input of the forward
+ ladder (LE10 stage S0), which pre-registers and tests each of them itself.
+ 
+-The rules (``policy`` is ``RetuneGatePolicy``; every comparison is exact Decimal):
+-
+-* Study level (applies to every candidate, the status quo included): the PBO must exist, must have
+-  been estimated over at least ``min_pbo_candidates`` candidates and must be ``<= pbo_max``. A
+-  missing PBO or too few candidates is INSUFFICIENT for everybody, a PBO above the limit is
+-  REJECTED for everybody: a failing or missing PBO admits nobody.
+-* ``cost_multiple`` must equal ``stress_multiple`` (the numbers were computed at 2x costs); a
+-  missing or different multiple is INSUFFICIENT, never a failure and never assumed.
+-* ``param_stability >= param_stability_min``; ``dsr_family >= dsr_family_min`` and ``dsr_global >=
+-  dsr_global_min``; ``paired_lcb`` strictly ``> 0``.
+-* ``j`` and ``plateau_score`` must exist (the objective and the priority); they have no threshold
+-  here (plateau selection happens before this gate).
+-* Any missing number is INSUFFICIENT. No number is ever replaced by a default.
++The policy (``RetuneGatePolicy``) arrives as an explicit typed argument whose fields may be
++``None`` (a missing key). Any ``None`` field is the reason ``POLICY_INCOMPLETE``: every candidate
++gets the outcome REJECTED with that single reason, no other rule is judged and nobody is admitted.
++No value ever replaces a missing one.
++
++The rules with a complete policy (every comparison is exact; no number is rounded):
++
++* Study level (applies to every candidate, the status quo included):
++  - the PBO must exist, must have been estimated over at least ``min_pbo_candidates`` candidates
++    and must be ``<= pbo_max``; a missing PBO or too few candidates is INSUFFICIENT, a PBO above
++    the limit is REJECTED;
++  - the NO_EDGE finding of the PBO producer (CASH the in-sample best in at least 50% of the CSCV
++    combinations) must be supplied: ``None`` is INSUFFICIENT, ``True`` is REJECTED.
++  A failing or missing study input admits nobody.
++* ``cost_multiple`` must equal ``stress_multiple`` (the numbers were computed at the stressed
++  costs); a missing or different multiple is INSUFFICIENT, never a failure and never assumed.
++* The LAB judgement must be supplied: ``None`` is INSUFFICIENT, ``INSUFFICIENT`` is INSUFFICIENT,
++  ``FAIL`` is REJECTED, ``PASS`` adds nothing. Its reason codes are carried through verbatim.
++* ``plateau_score`` must exist (it is the priority); it has no threshold here.
++* ``paired_lcb`` must be strictly greater than ``paired_lcb_above`` (the plan value is 0); a
++  missing LCB is INSUFFICIENT. It is not read for the status quo, which has no pair.
+ * The verdict is INSUFFICIENT when any reason is of the missing/not-comparable kind, else REJECTED
+-  when any threshold fails, else ADMITTED. All reasons found are reported, sorted by code.
++  when any rule fails, else ADMITTED. All reasons found are reported, sorted by code.
+ * Every supplied candidate gets exactly one outcome, in the order supplied, failures included.
+ * Proposals are the ADMITTED candidates that are not the status quo, ordered by plateau score
+   descending and then by candidate id ascending, ranked from 1, with their exact changes.
+ 
++The plateau score is the exact ``Fraction`` of ``lab_retune_grid.plateau_scores``: that module
++ranks by the exact fractions and quantizes (``quantize_plateau_score``) only to write a record, so
++the priority here compares the same exact values. A quantized ``Decimal`` would make two scores
++that differ below 1E-12 tie and fall back to the id order; it is refused with ``TypeError``.
++
+ Decisions the plans leave open, taken here (each only tightens or is neutral):
+ 
+-* The status quo has no pair, so its ``paired_lcb`` is not read (neither missing nor failing);
+-  every other rule applies to it. It gets an outcome and never a proposal.
++* ``paired_lcb_above`` must not be negative: a negative floor would admit a candidate whose paired
++  LCB is not above zero, which loosens the plan rule "LCB > 0".
++* A ``PASS`` judgement carries no reason code; a ``FAIL`` or ``INSUFFICIENT`` judgement carries at
++  least one, each a non-empty code without outer white space and named once. A judgement without
++  that shape is refused with ``ValueError``.
+ * A candidate that is not the status quo must change at least one parameter, each named once and
+   with ``after != before``; the status quo must change none; at most one status quo per study.
+   A violation is a ``ValueError`` (malformed input is refused, not judged).
+-* Non-finite Decimals (NaN, infinities) and non-Decimal numbers are refused with a ``ValueError``
+-  or ``TypeError`` at construction: they are not statistics.
++* Non-finite Decimals (NaN, infinities) and numbers of another type are refused with a
++  ``ValueError`` or ``TypeError`` at construction: they are not statistics.
+ * The cap of 4 changed parameters and 81 candidates is ``lab.retune`` configuration of the study
+   builder and is not judged here.
+ """
+@@ -60,12 +75,14 @@ from collections.abc import Sequence
+ from dataclasses import dataclass
+ from decimal import Decimal
+ from enum import StrEnum
++from fractions import Fraction
+ from typing import Final
+ 
+ __all__ = [
+-    "RETUNE_GATE_POLICY",
+     "CandidateNumbers",
+     "GateReason",
++    "LabJudgement",
++    "LabVerdict",
+     "ParamChange",
+     "RetuneGatePolicy",
+     "RetuneGateResult",
+@@ -88,36 +105,43 @@ class TrialVerdict(StrEnum):
+     INSUFFICIENT = "INSUFFICIENT"
+ 
+ 
++class LabVerdict(StrEnum):
++    """The verdict of the BT13 LAB evaluator for one candidate, received as DATA."""
++
++    PASS = "PASS"  # noqa: S105  a verdict word, not a credential
++    FAIL = "FAIL"
++    INSUFFICIENT = "INSUFFICIENT"
++
++
+ class GateReason(StrEnum):
+-    """Why a trial was not admitted. ``MISSING_*``, ``COST_MULTIPLE_NOT_STRESS`` and
+-    ``PBO_TOO_FEW_CANDIDATES`` are of the INSUFFICIENT kind; the others are failed thresholds."""
++    """Why a trial was not admitted. The ``MISSING_*``, ``COST_MULTIPLE_NOT_STRESS``,
++    ``LAB_INSUFFICIENT`` and ``PBO_TOO_FEW_CANDIDATES`` reasons are of the INSUFFICIENT kind;
++    the others are failed rules."""
+ 
+     COST_MULTIPLE_NOT_STRESS = "COST_MULTIPLE_NOT_STRESS"
+-    DSR_FAMILY_BELOW_MIN = "DSR_FAMILY_BELOW_MIN"
+-    DSR_GLOBAL_BELOW_MIN = "DSR_GLOBAL_BELOW_MIN"
++    LAB_FAILED = "LAB_FAILED"
++    LAB_INSUFFICIENT = "LAB_INSUFFICIENT"
+     MISSING_COST_MULTIPLE = "MISSING_COST_MULTIPLE"
+-    MISSING_DSR_FAMILY = "MISSING_DSR_FAMILY"
+-    MISSING_DSR_GLOBAL = "MISSING_DSR_GLOBAL"
+-    MISSING_J = "MISSING_J"
++    MISSING_LAB_JUDGEMENT = "MISSING_LAB_JUDGEMENT"
++    MISSING_NO_EDGE = "MISSING_NO_EDGE"
+     MISSING_PAIRED_LCB = "MISSING_PAIRED_LCB"
+-    MISSING_PARAM_STABILITY = "MISSING_PARAM_STABILITY"
+     MISSING_PBO = "MISSING_PBO"
+     MISSING_PLATEAU_SCORE = "MISSING_PLATEAU_SCORE"
+-    PAIRED_LCB_NOT_POSITIVE = "PAIRED_LCB_NOT_POSITIVE"
+-    PARAM_STABILITY_BELOW_MIN = "PARAM_STABILITY_BELOW_MIN"
++    NO_EDGE = "NO_EDGE"
++    PAIRED_LCB_NOT_ABOVE = "PAIRED_LCB_NOT_ABOVE"
+     PBO_ABOVE_MAX = "PBO_ABOVE_MAX"
+     PBO_TOO_FEW_CANDIDATES = "PBO_TOO_FEW_CANDIDATES"
++    POLICY_INCOMPLETE = "POLICY_INCOMPLETE"
+ 
+ 
+ _INSUFFICIENT_REASONS: Final = frozenset(
+     {
+         GateReason.COST_MULTIPLE_NOT_STRESS,
++        GateReason.LAB_INSUFFICIENT,
+         GateReason.MISSING_COST_MULTIPLE,
+-        GateReason.MISSING_DSR_FAMILY,
+-        GateReason.MISSING_DSR_GLOBAL,
+-        GateReason.MISSING_J,
++        GateReason.MISSING_LAB_JUDGEMENT,
++        GateReason.MISSING_NO_EDGE,
+         GateReason.MISSING_PAIRED_LCB,
+-        GateReason.MISSING_PARAM_STABILITY,
+         GateReason.MISSING_PBO,
+         GateReason.MISSING_PLATEAU_SCORE,
+         GateReason.PBO_TOO_FEW_CANDIDATES,
+@@ -156,34 +180,56 @@ def _count(name: str, value: object) -> int:
+ 
+ @dataclass(frozen=True, slots=True)
+ class RetuneGatePolicy:
+-    """The thresholds of the gate. Frozen DATA; the plan values are ``RETUNE_GATE_POLICY``."""
++    """The policy values of the gate, each explicit; ``None`` states a missing key, no default.
++
++    ``stress_multiple`` is ``lab.slip.stress_multiple``, ``pbo_max`` is ``promo.lab.pbo_max``,
++    ``min_pbo_candidates`` is the PBO candidate floor and ``paired_lcb_above`` the value the paired
++    status-quo LCB must strictly exceed.
++    """
+ 
+-    param_stability_min: Decimal
+-    dsr_family_min: Decimal
+-    dsr_global_min: Decimal
+-    pbo_max: Decimal
+-    stress_multiple: Decimal
+-    min_pbo_candidates: int
++    stress_multiple: Decimal | None
++    min_pbo_candidates: int | None
++    pbo_max: Decimal | None
++    paired_lcb_above: Decimal | None
+ 
+     def __post_init__(self) -> None:
+-        for name in ("param_stability_min", "dsr_family_min", "dsr_global_min", "pbo_max"):
+-            value = _finite(name, getattr(self, name))
+-            if not _ZERO <= value <= _ONE:
+-                raise ValueError(f"{name} must lie in [0, 1]")
+-        if _finite("stress_multiple", self.stress_multiple) < _ONE:
++        if (
++            self.stress_multiple is not None
++            and _finite("stress_multiple", self.stress_multiple) < _ONE
++        ):
+             raise ValueError("stress_multiple must be at least 1")
+-        if _count("min_pbo_candidates", self.min_pbo_candidates) < 1:
++        if (
++            self.min_pbo_candidates is not None
++            and _count("min_pbo_candidates", self.min_pbo_candidates) < 1
++        ):
+             raise ValueError("min_pbo_candidates must be at least 1")
++        if self.pbo_max is not None and not _ZERO <= _finite("pbo_max", self.pbo_max) <= _ONE:
++            raise ValueError("pbo_max must lie in [0, 1]")
++        if (
++            self.paired_lcb_above is not None
++            and _finite("paired_lcb_above", self.paired_lcb_above) < _ZERO
++        ):
++            raise ValueError("paired_lcb_above must not be negative")
+ 
+ 
+-RETUNE_GATE_POLICY: Final = RetuneGatePolicy(
+-    param_stability_min=Decimal("0.6"),
+-    dsr_family_min=Decimal("0.95"),
+-    dsr_global_min=Decimal("0.50"),
+-    pbo_max=Decimal("0.20"),
+-    stress_multiple=Decimal("2.0"),
+-    min_pbo_candidates=16,
+-)
++@dataclass(frozen=True, slots=True)
++class LabJudgement:
++    """The BT13 LAB judgement of one candidate (param_stability, DSR family/global), as DATA."""
++
++    verdict: LabVerdict
++    reasons: tuple[str, ...]
++
++    def __post_init__(self) -> None:
++        if type(self.verdict) is not LabVerdict:
++            raise TypeError("verdict must be a LabVerdict")
++        if type(self.reasons) is not tuple:
++            raise TypeError("reasons must be a tuple")
++        for code in self.reasons:
++            _text("a LAB reason code", code)
++        if len(set(self.reasons)) != len(self.reasons):
++            raise ValueError("a LAB reason code is named more than once")
++        if (self.verdict is LabVerdict.PASS) == bool(self.reasons):
++            raise ValueError("a PASS carries no reason code and any other verdict carries one")
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -204,18 +250,15 @@ class ParamChange:
+ 
+ @dataclass(frozen=True, slots=True)
+ class CandidateNumbers:
+-    """One evaluated candidate: its id, its changes and its statistics (``None`` = not formed)."""
++    """One evaluated candidate: its id, its changes, its inputs (``None`` = not formed)."""
+ 
+     candidate_id: str
+     is_status_quo: bool
+     changes: tuple[ParamChange, ...]
+-    j: Decimal | None
+-    plateau_score: Decimal | None
+-    param_stability: Decimal | None
++    plateau_score: Fraction | None
+     paired_lcb: Decimal | None
+-    dsr_family: Decimal | None
+-    dsr_global: Decimal | None
+     cost_multiple: Decimal | None
++    lab: LabJudgement | None
+ 
+     def __post_init__(self) -> None:
+         _text("candidate_id", self.candidate_id)
+@@ -233,38 +276,38 @@ class CandidateNumbers:
+             raise ValueError("the status quo changes nothing")
+         if not self.is_status_quo and not self.changes:
+             raise ValueError("a candidate that is not the status quo must change a parameter")
+-        for name in (
+-            "j",
+-            "plateau_score",
+-            "param_stability",
+-            "paired_lcb",
+-            "dsr_family",
+-            "dsr_global",
+-            "cost_multiple",
+-        ):
+-            _optional(name, getattr(self, name))
++        if self.plateau_score is not None and type(self.plateau_score) is not Fraction:
++            raise TypeError("plateau_score must be the exact Fraction of plateau_scores")
++        _optional("paired_lcb", self.paired_lcb)
++        _optional("cost_multiple", self.cost_multiple)
++        if self.lab is not None and type(self.lab) is not LabJudgement:
++            raise TypeError("lab must be a LabJudgement")
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+ class StudyNumbers:
+-    """The study-level numbers: the PBO and the number of candidates it was estimated over."""
++    """The study-level inputs: the PBO, its candidate count and the NO_EDGE finding."""
+ 
+     pbo: Decimal | None
+     candidate_count: int
++    no_edge: bool | None
+ 
+     def __post_init__(self) -> None:
+         _optional("pbo", self.pbo)
+         _count("candidate_count", self.candidate_count)
++        if self.no_edge is not None and type(self.no_edge) is not bool:
++            raise TypeError("no_edge must be a bool or None")
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+ class TrialOutcome:
+-    """The outcome of one trial, for the trial ledger. DATA only."""
++    """The outcome of one trial, for the trial ledger, with the LAB codes verbatim. DATA only."""
+ 
+     candidate_id: str
+     is_status_quo: bool
+     verdict: TrialVerdict
+     reasons: tuple[GateReason, ...]
++    lab_reasons: tuple[str, ...]
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -273,7 +316,7 @@ class RetuneProposal:
+ 
+     rank: int
+     candidate_id: str
+-    plateau_score: Decimal
++    plateau_score: Fraction
+     changes: tuple[ParamChange, ...]
+ 
+ 
+@@ -285,58 +328,48 @@ class RetuneGateResult:
+     proposals: tuple[RetuneProposal, ...]
+ 
+ 
+-def _study_reasons(study: StudyNumbers, policy: RetuneGatePolicy) -> set[GateReason]:
++def _study_reasons(
++    study: StudyNumbers, pbo_max: Decimal, min_pbo_candidates: int
++) -> set[GateReason]:
+     reasons: set[GateReason] = set()
+     if study.pbo is None:
+         reasons.add(GateReason.MISSING_PBO)
+-    if study.candidate_count < policy.min_pbo_candidates:
+-        reasons.add(GateReason.PBO_TOO_FEW_CANDIDATES)
+-    if study.pbo is not None and study.pbo > policy.pbo_max:
++    elif study.pbo > pbo_max:
+         reasons.add(GateReason.PBO_ABOVE_MAX)
++    if study.candidate_count < min_pbo_candidates:
++        reasons.add(GateReason.PBO_TOO_FEW_CANDIDATES)
++    if study.no_edge is None:
++        reasons.add(GateReason.MISSING_NO_EDGE)
++    elif study.no_edge:
++        reasons.add(GateReason.NO_EDGE)
+     return reasons
+ 
+ 
+-def _below(
+-    value: Decimal | None, minimum: Decimal, missing: GateReason, below: GateReason
+-) -> set[GateReason]:
+-    if value is None:
+-        return {missing}
+-    return {below} if value < minimum else set()
++def _lab_reasons(lab: LabJudgement | None) -> set[GateReason]:
++    if lab is None:
++        return {GateReason.MISSING_LAB_JUDGEMENT}
++    if lab.verdict is LabVerdict.FAIL:
++        return {GateReason.LAB_FAILED}
++    if lab.verdict is LabVerdict.INSUFFICIENT:
++        return {GateReason.LAB_INSUFFICIENT}
++    return set()
+ 
+ 
+-def _candidate_reasons(candidate: CandidateNumbers, policy: RetuneGatePolicy) -> set[GateReason]:
+-    reasons: set[GateReason] = set()
+-    if candidate.j is None:
+-        reasons.add(GateReason.MISSING_J)
++def _candidate_reasons(
++    candidate: CandidateNumbers, stress_multiple: Decimal, paired_lcb_above: Decimal
++) -> set[GateReason]:
++    reasons = _lab_reasons(candidate.lab)
+     if candidate.plateau_score is None:
+         reasons.add(GateReason.MISSING_PLATEAU_SCORE)
+     if candidate.cost_multiple is None:
+         reasons.add(GateReason.MISSING_COST_MULTIPLE)
+-    elif candidate.cost_multiple != policy.stress_multiple:
++    elif candidate.cost_multiple != stress_multiple:
+         reasons.add(GateReason.COST_MULTIPLE_NOT_STRESS)
+-    reasons |= _below(
+-        candidate.param_stability,
+-        policy.param_stability_min,
+-        GateReason.MISSING_PARAM_STABILITY,
+-        GateReason.PARAM_STABILITY_BELOW_MIN,
+-    )
+-    reasons |= _below(
+-        candidate.dsr_family,
+-        policy.dsr_family_min,
+-        GateReason.MISSING_DSR_FAMILY,
+-        GateReason.DSR_FAMILY_BELOW_MIN,
+-    )
+-    reasons |= _below(
+-        candidate.dsr_global,
+-        policy.dsr_global_min,
+-        GateReason.MISSING_DSR_GLOBAL,
+-        GateReason.DSR_GLOBAL_BELOW_MIN,
+-    )
+     if not candidate.is_status_quo:
+         if candidate.paired_lcb is None:
+             reasons.add(GateReason.MISSING_PAIRED_LCB)
+-        elif candidate.paired_lcb <= _ZERO:
+-            reasons.add(GateReason.PAIRED_LCB_NOT_POSITIVE)
++        elif candidate.paired_lcb <= paired_lcb_above:
++            reasons.add(GateReason.PAIRED_LCB_NOT_ABOVE)
+     return reasons
+ 
+ 
+@@ -348,10 +381,39 @@ def _verdict(reasons: set[GateReason]) -> TrialVerdict:
+     return TrialVerdict.ADMITTED
+ 
+ 
+-def _priority(entry: tuple[Decimal, CandidateNumbers]) -> tuple[Decimal, str]:
++def _priority(entry: tuple[Fraction, CandidateNumbers]) -> tuple[Fraction, str]:
+     return (-entry[0], entry[1].candidate_id)
+ 
+ 
++def _checked_rows(candidates: Sequence[CandidateNumbers]) -> tuple[CandidateNumbers, ...]:
++    rows = tuple(candidates)
++    seen: set[str] = set()
++    status_quo = 0
++    for row in rows:
++        if type(row) is not CandidateNumbers:
++            raise TypeError("candidates must hold CandidateNumbers values")
++        if row.candidate_id in seen:
++            raise ValueError(f"duplicate candidate id: {row.candidate_id}")
++        seen.add(row.candidate_id)
++        status_quo += row.is_status_quo
++    if status_quo > 1:
++        raise ValueError("more than one status quo")
++    return rows
++
++
++def _judge(row: CandidateNumbers, study: StudyNumbers, policy: RetuneGatePolicy) -> set[GateReason]:
++    if (
++        policy.stress_multiple is None
++        or policy.min_pbo_candidates is None
++        or policy.pbo_max is None
++        or policy.paired_lcb_above is None
++    ):
++        return {GateReason.POLICY_INCOMPLETE}
++    return _study_reasons(study, policy.pbo_max, policy.min_pbo_candidates) | _candidate_reasons(
++        row, policy.stress_multiple, policy.paired_lcb_above
++    )
++
++
+ def evaluate_study(
+     candidates: Sequence[CandidateNumbers],
+     study: StudyNumbers,
+@@ -361,7 +423,8 @@ def evaluate_study(
+ 
+     Returns exactly one ``TrialOutcome`` per supplied candidate, in the order supplied (rejected
+     and insufficient ones included), and the proposals: the ADMITTED candidates other than the
+-    status quo, by plateau score descending and then candidate id. Duplicate candidate ids and a
++    status quo, by plateau score descending and then candidate id. An incomplete policy gives
++    every candidate REJECTED with ``POLICY_INCOMPLETE`` alone. Duplicate candidate ids and a
+     second status quo are refused with ``ValueError``. The result is DATA only: it carries no
+     authority and activates nothing.
+     """
+@@ -369,24 +432,12 @@ def evaluate_study(
+         raise TypeError("study must be StudyNumbers")
+     if type(policy) is not RetuneGatePolicy:
+         raise TypeError("policy must be RetuneGatePolicy")
+-    rows = tuple(candidates)
+-    seen: set[str] = set()
+-    status_quo = 0
+-    for row in rows:
+-        if type(row) is not CandidateNumbers:
+-            raise TypeError("candidates must hold CandidateNumbers values")
+-        if row.candidate_id in seen:
+-            raise ValueError(f"duplicate candidate id: {row.candidate_id}")
+-        seen.add(row.candidate_id)
+-        status_quo += row.is_status_quo
+-    if status_quo > 1:
+-        raise ValueError("more than one status quo")
++    rows = _checked_rows(candidates)
+ 
+-    shared = _study_reasons(study, policy)
+     outcomes: list[TrialOutcome] = []
+-    admitted: list[tuple[Decimal, CandidateNumbers]] = []
++    admitted: list[tuple[Fraction, CandidateNumbers]] = []
+     for row in rows:
+-        reasons = shared | _candidate_reasons(row, policy)
++        reasons = _judge(row, study, policy)
+         verdict = _verdict(reasons)
+         outcomes.append(
+             TrialOutcome(
+@@ -394,17 +445,17 @@ def evaluate_study(
+                 is_status_quo=row.is_status_quo,
+                 verdict=verdict,
+                 reasons=tuple(sorted(reasons)),
++                lab_reasons=() if row.lab is None else row.lab.reasons,
+             )
+         )
+         score = row.plateau_score
+         if verdict is TrialVerdict.ADMITTED and not row.is_status_quo and score is not None:
+             admitted.append((score, row))
+ 
+-    proposals: list[RetuneProposal] = []
+-    for rank, (score, row) in enumerate(sorted(admitted, key=_priority), start=1):
+-        proposals.append(
+-            RetuneProposal(
+-                rank=rank, candidate_id=row.candidate_id, plateau_score=score, changes=row.changes
+-            )
++    proposals = tuple(
++        RetuneProposal(
++            rank=rank, candidate_id=row.candidate_id, plateau_score=score, changes=row.changes
+         )
+-    return RetuneGateResult(outcomes=tuple(outcomes), proposals=tuple(proposals))
++        for rank, (score, row) in enumerate(sorted(admitted, key=_priority), start=1)
++    )
++    return RetuneGateResult(outcomes=tuple(outcomes), proposals=proposals)
+diff --git a/tests/unit/domain/test_lab_retune_gate.py b/tests/unit/domain/test_lab_retune_gate.py
+index 7d8627b08..edb65bfed 100644
+--- a/tests/unit/domain/test_lab_retune_gate.py
++++ b/tests/unit/domain/test_lab_retune_gate.py
+@@ -1,357 +1,693 @@
+-"""LE12 re-tune admission gate: thresholds, one outcome per trial, ordered proposals (DATA only)."""
+-
+-from dataclasses import FrozenInstanceError, replace
++"""LE12 re-tune admission gate: LE12-only rules, explicit policy values, LAB judgement as DATA.
++
++Every rule is written once as a CONTROL: a function that runs the gate of a given module on
++concrete inputs and asserts the actual outputs. Each control runs on the real module, and each
++rule has a source mutant (one exact text replacement of the real module) that must turn its
++control RED (lesson 81).
++"""
++
++import ast
++import sys
++import types
++from collections.abc import Callable
++from dataclasses import FrozenInstanceError, fields, replace
+ from decimal import Decimal
+-from typing import Final
++from fractions import Fraction
++from pathlib import Path
++from typing import Any, Final
+ 
+ import pytest
+ 
+-from trader_domain.lab_retune_gate import (
+-    RETUNE_GATE_POLICY,
+-    CandidateNumbers,
+-    GateReason,
+-    ParamChange,
+-    RetuneGatePolicy,
+-    RetuneProposal,
+-    StudyNumbers,
+-    TrialOutcome,
+-    TrialVerdict,
+-    evaluate_study,
++from trader_domain import lab_retune_gate as gate
++from trader_domain.lab_retune_grid import (
++    RetuneAxis,
++    plateau_scores,
++    quantize_plateau_score,
++    retune_grid,
+ )
+ 
+ D = Decimal
++F = Fraction
++M = Any  # a module namespace: the real gate or a mutant of it
++
++_SOURCE: Final = Path(gate.__file__).read_text(encoding="utf-8")
++_POLICY_FIELDS: Final = ("stress_multiple", "min_pbo_candidates", "pbo_max", "paired_lcb_above")
++
++
++# ----------------------------------------------------------------------------------------------
++# Inputs, built from the module under test so a mutant judges its own classes.
++
++
++def _policy(m: M, **over: object) -> Any:
++    # The plan values written as literals (LE12, P12 4.5 and BT13), never read from the module.
++    values: dict[str, object] = {
++        "stress_multiple": D("2.0"),
++        "min_pbo_candidates": 16,
++        "pbo_max": D("0.20"),
++        "paired_lcb_above": D("0"),
++    }
++    values.update(over)
++    return m.RetuneGatePolicy(**values)
+ 
+-# The plan values written as literals (LE12, P12 4.5, BT13), not read from the module constant.
+-_POLICY: Final = RetuneGatePolicy(
+-    param_stability_min=D("0.6"),
+-    dsr_family_min=D("0.95"),
+-    dsr_global_min=D("0.50"),
+-    pbo_max=D("0.20"),
+-    stress_multiple=D("2.0"),
+-    min_pbo_candidates=16,
+-)
+-_STUDY: Final = StudyNumbers(pbo=D("0.10"), candidate_count=16)
+-_CHANGE: Final = ParamChange(name="atr_mult", before=D("2.0"), after=D("2.5"))
+ 
++def _study(m: M, **over: object) -> Any:
++    values: dict[str, object] = {"pbo": D("0.10"), "candidate_count": 16, "no_edge": False}
++    values.update(over)
++    return m.StudyNumbers(**values)
+ 
+-def _cand(candidate_id: str = "c1", **over: object) -> CandidateNumbers:
++
++def _pass(m: M) -> Any:
++    return m.LabJudgement(verdict=m.LabVerdict.PASS, reasons=())
++
++
++def _change(m: M) -> Any:
++    return m.ParamChange(name="atr_mult", before=D("2.0"), after=D("2.5"))
++
++
++def _cand(m: M, candidate_id: str = "c1", **over: object) -> Any:
+     """A candidate that passes every rule; ``over`` replaces single fields."""
+-    base = CandidateNumbers(
+-        candidate_id=candidate_id,
+-        is_status_quo=False,
+-        changes=(_CHANGE,),
+-        j=D("0.05"),
+-        plateau_score=D("0.04"),
+-        param_stability=D("0.8"),
+-        paired_lcb=D("0.01"),
+-        dsr_family=D("0.97"),
+-        dsr_global=D("0.60"),
+-        cost_multiple=D("2.0"),
+-    )
+-    return replace(base, **over)  # type: ignore[arg-type]
++    values: dict[str, object] = {
++        "candidate_id": candidate_id,
++        "is_status_quo": False,
++        "changes": (_change(m),),
++        "plateau_score": F(1, 25),
++        "paired_lcb": D("0.01"),
++        "cost_multiple": D("2.0"),
++        "lab": _pass(m),
++    }
++    values.update(over)
++    return m.CandidateNumbers(**values)
++
+ 
++def _sq(m: M, **over: object) -> Any:
++    values: dict[str, object] = {"is_status_quo": True, "changes": (), "paired_lcb": None}
++    values.update(over)
++    return _cand(m, "sq", **values)
+ 
+-def _status_quo(**over: object) -> CandidateNumbers:
+-    return _cand("sq", is_status_quo=True, changes=(), paired_lcb=None, **over)
+ 
++def _rows(m: M) -> list[Any]:
++    return [_cand(m, "a"), _cand(m, "b"), _sq(m)]
+ 
+-def _one(candidate: CandidateNumbers, study: StudyNumbers = _STUDY) -> TrialOutcome:
+-    result = evaluate_study([candidate], study, _POLICY)
++
++def _verdicts(result: Any) -> list[tuple[str, str, tuple[str, ...]]]:
++    return [(o.candidate_id, str(o.verdict), tuple(map(str, o.reasons))) for o in result.outcomes]
++
++
++def _one(
++    m: M, candidate: Any, study: Any = None, policy: Any = None
++) -> tuple[str, tuple[str, ...]]:
++    result = m.evaluate_study(
++        [candidate], _study(m) if study is None else study, _policy(m) if policy is None else policy
++    )
+     assert len(result.outcomes) == 1
+     outcome = result.outcomes[0]
+     assert outcome.candidate_id == candidate.candidate_id
+-    admitted = outcome.verdict is TrialVerdict.ADMITTED and not candidate.is_status_quo
++    admitted = str(outcome.verdict) == "ADMITTED" and not candidate.is_status_quo
+     assert [p.candidate_id for p in result.proposals] == (
+         [candidate.candidate_id] if admitted else []
+     )
+-    return outcome
+-
+-
+-def test_the_policy_constant_is_the_plan_values() -> None:
+-    assert RETUNE_GATE_POLICY == _POLICY
+-    assert RETUNE_GATE_POLICY.param_stability_min == D("0.6")
+-    assert RETUNE_GATE_POLICY.dsr_family_min == D("0.95")
+-    assert RETUNE_GATE_POLICY.dsr_global_min == D("0.50")
+-    assert RETUNE_GATE_POLICY.pbo_max == D("0.20")
+-    assert RETUNE_GATE_POLICY.stress_multiple == D("2.0")
+-    assert RETUNE_GATE_POLICY.min_pbo_candidates == 16
+-    assert replace(_POLICY, pbo_max=D("0.21")) != RETUNE_GATE_POLICY
+-    with pytest.raises(FrozenInstanceError):
+-        RETUNE_GATE_POLICY.pbo_max = D("0.5")  # type: ignore[misc]
++    return str(outcome.verdict), tuple(map(str, outcome.reasons))
++
++
++_OK: Final = ("ADMITTED", ())
+ 
+ 
+-def test_a_fully_passing_candidate_is_admitted_and_proposed_with_exact_values() -> None:
+-    result = evaluate_study([_cand()], _STUDY, _POLICY)
++def _all(result: Any, verdict: str, reasons: tuple[str, ...]) -> None:
++    assert [(v, r) for _, v, r in _verdicts(result)] == [(verdict, reasons)] * len(result.outcomes)
++    assert result.outcomes
++    assert result.proposals == ()
++
++
++# ----------------------------------------------------------------------------------------------
++# Controls: one per rule, each judging concrete inputs and asserting the actual outputs.
++
++
++def control_baseline_admitted_with_exact_proposal(m: M) -> None:
++    result = m.evaluate_study([_cand(m)], _study(m), _policy(m))
+     assert result.outcomes == (
+-        TrialOutcome(
+-            candidate_id="c1", is_status_quo=False, verdict=TrialVerdict.ADMITTED, reasons=()
++        m.TrialOutcome(
++            candidate_id="c1",
++            is_status_quo=False,
++            verdict=m.TrialVerdict.ADMITTED,
++            reasons=(),
++            lab_reasons=(),
+         ),
+     )
+     assert result.proposals == (
+-        RetuneProposal(rank=1, candidate_id="c1", plateau_score=D("0.04"), changes=(_CHANGE,)),
++        m.RetuneProposal(rank=1, candidate_id="c1", plateau_score=F(1, 25), changes=(_change(m),)),
+     )
+ 
+ 
+-@pytest.mark.parametrize(
+-    ("field", "passing", "failing", "reason"),
+-    [
+-        ("param_stability", "0.6", "0.5999", GateReason.PARAM_STABILITY_BELOW_MIN),
+-        ("dsr_family", "0.95", "0.9499", GateReason.DSR_FAMILY_BELOW_MIN),
+-        ("dsr_global", "0.50", "0.4999", GateReason.DSR_GLOBAL_BELOW_MIN),
+-        ("paired_lcb", "1E-28", "0", GateReason.PAIRED_LCB_NOT_POSITIVE),
+-        ("paired_lcb", "0.0001", "-0.0001", GateReason.PAIRED_LCB_NOT_POSITIVE),
+-    ],
+-)
+-def test_each_candidate_threshold_at_its_boundary_and_the_adjacent_failing_value(
+-    field: str, passing: str, failing: str, reason: GateReason
+-) -> None:
+-    good = _one(_cand("c1", **{field: D(passing)}))
+-    assert (good.verdict, good.reasons) == (TrialVerdict.ADMITTED, ())
+-    bad = _one(_cand("c1", **{field: D(failing)}))
+-    assert (bad.verdict, bad.reasons) == (TrialVerdict.REJECTED, (reason,))
++def _control_policy_incomplete(field: str) -> Callable[[M], None]:
++    def control(m: M) -> None:
++        complete = m.evaluate_study(_rows(m), _study(m), _policy(m))
++        assert [v for _, v, _ in _verdicts(complete)] == ["ADMITTED"] * 3
++        result = m.evaluate_study(_rows(m), _study(m), _policy(m, **{field: None}))
++        _all(result, "REJECTED", ("POLICY_INCOMPLETE",))
+ 
++    control.__name__ = f"control_policy_incomplete_{field}"
++    return control
+ 
+-def test_pbo_at_the_limit_admits_and_just_above_rejects_every_candidate() -> None:
+-    rows = [_cand("a"), _cand("b"), _status_quo()]
+-    at_limit = evaluate_study(rows, StudyNumbers(pbo=D("0.20"), candidate_count=16), _POLICY)
+-    assert [o.verdict for o in at_limit.outcomes] == [TrialVerdict.ADMITTED] * 3
++
++def control_pbo_at_max_admits_and_just_above_rejects_all(m: M) -> None:
++    at_limit = m.evaluate_study(_rows(m), _study(m, pbo=D("0.20")), _policy(m))
++    assert [v for _, v, _ in _verdicts(at_limit)] == ["ADMITTED"] * 3
+     assert [p.candidate_id for p in at_limit.proposals] == ["a", "b"]
+-    above = evaluate_study(rows, StudyNumbers(pbo=D("0.2001"), candidate_count=16), _POLICY)
+-    assert [(o.verdict, o.reasons) for o in above.outcomes] == [
+-        (TrialVerdict.REJECTED, (GateReason.PBO_ABOVE_MAX,))
+-    ] * 3
+-    assert above.proposals == ()
+-
+-
+-def test_a_missing_pbo_admits_nobody_and_is_insufficient() -> None:
+-    rows = [_cand("a"), _cand("b"), _status_quo()]
+-    result = evaluate_study(rows, StudyNumbers(pbo=None, candidate_count=16), _POLICY)
+-    assert [(o.verdict, o.reasons) for o in result.outcomes] == [
+-        (TrialVerdict.INSUFFICIENT, (GateReason.MISSING_PBO,))
+-    ] * 3
+-    assert result.proposals == ()
++    above = m.evaluate_study(_rows(m), _study(m, pbo=D("0.2001")), _policy(m))
++    _all(above, "REJECTED", ("PBO_ABOVE_MAX",))
+ 
+ 
+-def test_a_pbo_over_too_few_candidates_is_insufficient_and_sixteen_is_enough() -> None:
+-    enough = _one(_cand(), StudyNumbers(pbo=D("0.10"), candidate_count=16))
+-    assert enough.verdict is TrialVerdict.ADMITTED
+-    few = _one(_cand(), StudyNumbers(pbo=D("0.10"), candidate_count=15))
+-    assert (few.verdict, few.reasons) == (
+-        TrialVerdict.INSUFFICIENT,
+-        (GateReason.PBO_TOO_FEW_CANDIDATES,),
++def control_pbo_missing_is_insufficient_for_all(m: M) -> None:
++    _all(
++        m.evaluate_study(_rows(m), _study(m, pbo=None), _policy(m)),
++        "INSUFFICIENT",
++        ("MISSING_PBO",),
+     )
+ 
+ 
+-@pytest.mark.parametrize(
+-    ("multiple", "verdict", "reasons"),
+-    [
+-        ("2.0", TrialVerdict.ADMITTED, ()),
+-        ("2", TrialVerdict.ADMITTED, ()),
+-        ("1.0", TrialVerdict.INSUFFICIENT, (GateReason.COST_MULTIPLE_NOT_STRESS,)),
+-        ("1.9999", TrialVerdict.INSUFFICIENT, (GateReason.COST_MULTIPLE_NOT_STRESS,)),
+-        ("2.0001", TrialVerdict.INSUFFICIENT, (GateReason.COST_MULTIPLE_NOT_STRESS,)),
+-        ("3.0", TrialVerdict.INSUFFICIENT, (GateReason.COST_MULTIPLE_NOT_STRESS,)),
+-    ],
+-)
+-def test_numbers_not_computed_at_the_stress_multiple_are_insufficient(
+-    multiple: str, verdict: TrialVerdict, reasons: tuple[GateReason, ...]
+-) -> None:
+-    outcome = _one(_cand(cost_multiple=D(multiple)))
+-    assert (outcome.verdict, outcome.reasons) == (verdict, reasons)
++def control_pbo_candidate_floor(m: M) -> None:
++    assert _one(m, _cand(m), _study(m, candidate_count=16)) == _OK
++    assert _one(m, _cand(m), _study(m, candidate_count=15)) == (
++        "INSUFFICIENT",
++        ("PBO_TOO_FEW_CANDIDATES",),
++    )
++    # The floor is the supplied policy value, not a constant.
++    loose = _policy(m, min_pbo_candidates=4)
++    assert _one(m, _cand(m), _study(m, candidate_count=4), loose) == _OK
++    assert _one(m, _cand(m), _study(m, candidate_count=3), loose)[0] == "INSUFFICIENT"
+ 
+ 
+-@pytest.mark.parametrize(
+-    ("field", "reason"),
+-    [
+-        ("j", GateReason.MISSING_J),
+-        ("plateau_score", GateReason.MISSING_PLATEAU_SCORE),
+-        ("param_stability", GateReason.MISSING_PARAM_STABILITY),
+-        ("paired_lcb", GateReason.MISSING_PAIRED_LCB),
+-        ("dsr_family", GateReason.MISSING_DSR_FAMILY),
+-        ("dsr_global", GateReason.MISSING_DSR_GLOBAL),
+-        ("cost_multiple", GateReason.MISSING_COST_MULTIPLE),
+-    ],
+-)
+-def test_each_missing_number_is_insufficient_and_proposes_nothing(
+-    field: str, reason: GateReason
+-) -> None:
+-    result = evaluate_study([_cand("gap", **{field: None}), _cand("ok")], _STUDY, _POLICY)
+-    assert [(o.candidate_id, o.verdict, o.reasons) for o in result.outcomes] == [
+-        ("gap", TrialVerdict.INSUFFICIENT, (reason,)),
+-        ("ok", TrialVerdict.ADMITTED, ()),
+-    ]
+-    assert [p.candidate_id for p in result.proposals] == ["ok"]
++def control_no_edge_missing_is_insufficient_for_all(m: M) -> None:
++    result = m.evaluate_study(_rows(m), _study(m, no_edge=None), _policy(m))
++    _all(result, "INSUFFICIENT", ("MISSING_NO_EDGE",))
++
++
++def control_no_edge_admits_nobody(m: M) -> None:
++    clear = m.evaluate_study(_rows(m), _study(m, no_edge=False), _policy(m))
++    assert [v for _, v, _ in _verdicts(clear)] == ["ADMITTED"] * 3
++    _all(m.evaluate_study(_rows(m), _study(m, no_edge=True), _policy(m)), "REJECTED", ("NO_EDGE",))
++
++
++def control_cost_multiple_equals_stress_multiple(m: M) -> None:
++    for text in ("2.0", "2", "2.000"):
++        assert _one(m, _cand(m, cost_multiple=D(text))) == _OK
++    for text in ("1.9999", "2.0001", "1", "3"):
++        assert _one(m, _cand(m, cost_multiple=D(text))) == (
++            "INSUFFICIENT",
++            ("COST_MULTIPLE_NOT_STRESS",),
++        )
++    three = _policy(m, stress_multiple=D("3"))
++    assert _one(m, _cand(m, cost_multiple=D("3")), policy=three) == _OK
++    assert _one(m, _cand(m, cost_multiple=D("2.0")), policy=three)[0] == "INSUFFICIENT"
++
++
++def control_cost_multiple_missing(m: M) -> None:
++    assert _one(m, _cand(m, cost_multiple=None)) == ("INSUFFICIENT", ("MISSING_COST_MULTIPLE",))
++
++
++def control_lab_judgement_missing(m: M) -> None:
++    assert _one(m, _cand(m, lab=None)) == ("INSUFFICIENT", ("MISSING_LAB_JUDGEMENT",))
++    assert _one(m, _sq(m, lab=None)) == ("INSUFFICIENT", ("MISSING_LAB_JUDGEMENT",))
++
+ 
++def control_lab_fail_rejects(m: M) -> None:
++    fail = m.LabJudgement(verdict=m.LabVerdict.FAIL, reasons=("PARAM_UNSTABLE",))
++    assert _one(m, _cand(m, lab=fail)) == ("REJECTED", ("LAB_FAILED",))
++    assert _one(m, _sq(m, lab=fail)) == ("REJECTED", ("LAB_FAILED",))
+ 
+-def test_all_reasons_are_reported_sorted_and_missing_wins_over_failing() -> None:
+-    outcome = _one(
+-        _cand(param_stability=D("0.1"), dsr_family=None, paired_lcb=D("-1"), dsr_global=D("0.1")),
+-        StudyNumbers(pbo=D("0.9"), candidate_count=16),
++
++def control_lab_insufficient(m: M) -> None:
++    thin = m.LabJudgement(verdict=m.LabVerdict.INSUFFICIENT, reasons=("DSR_FAMILY",))
++    assert _one(m, _cand(m, lab=thin)) == ("INSUFFICIENT", ("LAB_INSUFFICIENT",))
++
++
++def control_lab_reasons_carried_verbatim(m: M) -> None:
++    codes = ("PARAM_UNSTABLE", "DSR_GLOBAL_LOW", "lab.some-opaque code")
++    fail = m.LabJudgement(verdict=m.LabVerdict.FAIL, reasons=codes)
++    result = m.evaluate_study([_cand(m, lab=fail), _cand(m, "ok")], _study(m), _policy(m))
++    assert [o.lab_reasons for o in result.outcomes] == [codes, ()]
++    incomplete = m.evaluate_study([_cand(m, lab=fail)], _study(m), _policy(m, pbo_max=None))
++    assert incomplete.outcomes[0].lab_reasons == codes
++
++
++def control_plateau_score_missing(m: M) -> None:
++    assert _one(m, _cand(m, plateau_score=None)) == ("INSUFFICIENT", ("MISSING_PLATEAU_SCORE",))
++
++
++def control_paired_lcb_strictly_above_policy_value(m: M) -> None:
++    assert _one(m, _cand(m, paired_lcb=D("1E-28"))) == _OK
++    for text in ("0", "-0.0001"):
++        assert _one(m, _cand(m, paired_lcb=D(text))) == ("REJECTED", ("PAIRED_LCB_NOT_ABOVE",))
++    floor = _policy(m, paired_lcb_above=D("0.01"))
++    assert _one(m, _cand(m, paired_lcb=D("0.0100001")), policy=floor) == _OK
++    assert _one(m, _cand(m, paired_lcb=D("0.01")), policy=floor) == (
++        "REJECTED",
++        ("PAIRED_LCB_NOT_ABOVE",),
++    )
++
++
++def control_paired_lcb_missing(m: M) -> None:
++    assert _one(m, _cand(m, paired_lcb=None)) == ("INSUFFICIENT", ("MISSING_PAIRED_LCB",))
++
++
++def control_status_quo_lcb_not_read(m: M) -> None:
++    assert _one(m, _sq(m, paired_lcb=None)) == _OK
++    assert _one(m, _sq(m, paired_lcb=D("-5"))) == _OK
++
++
++def control_missing_wins_and_all_reasons_sorted(m: M) -> None:
++    fail = m.LabJudgement(verdict=m.LabVerdict.FAIL, reasons=("X",))
++    verdict, reasons = _one(
++        m,
++        _cand(m, lab=fail, paired_lcb=D("-1"), plateau_score=None),
++        _study(m, pbo=D("0.9"), no_edge=True),
+     )
+-    assert outcome.verdict is TrialVerdict.INSUFFICIENT
+-    assert outcome.reasons == (
+-        GateReason.DSR_GLOBAL_BELOW_MIN,
+-        GateReason.MISSING_DSR_FAMILY,
+-        GateReason.PAIRED_LCB_NOT_POSITIVE,
+-        GateReason.PARAM_STABILITY_BELOW_MIN,
+-        GateReason.PBO_ABOVE_MAX,
++    assert verdict == "INSUFFICIENT"
++    assert reasons == (
++        "LAB_FAILED",
++        "MISSING_PLATEAU_SCORE",
++        "NO_EDGE",
++        "PAIRED_LCB_NOT_ABOVE",
++        "PBO_ABOVE_MAX",
+     )
+-    assert list(outcome.reasons) == sorted(outcome.reasons)
++    failing = _one(m, _cand(m, lab=fail, paired_lcb=D("-1")), _study(m, no_edge=True))
++    assert failing == ("REJECTED", ("LAB_FAILED", "NO_EDGE", "PAIRED_LCB_NOT_ABOVE"))
+ 
+ 
+-def test_one_outcome_per_candidate_in_input_order_failures_included() -> None:
++def control_one_outcome_per_candidate_failures_retained(m: M) -> None:
++    fail = m.LabJudgement(verdict=m.LabVerdict.FAIL, reasons=("X",))
+     rows = [
+-        _cand("z-reject", dsr_family=D("0.5")),
+-        _status_quo(),
+-        _cand("m-gap", j=None),
+-        _cand("a-ok"),
++        _cand(m, "z-reject", lab=fail),
++        _sq(m),
++        _cand(m, "m-gap", cost_multiple=None),
++        _cand(m, "a-ok"),
+     ]
+-    result = evaluate_study(rows, _STUDY, _POLICY)
+-    assert [(o.candidate_id, o.is_status_quo, o.verdict) for o in result.outcomes] == [
+-        ("z-reject", False, TrialVerdict.REJECTED),
+-        ("sq", True, TrialVerdict.ADMITTED),
+-        ("m-gap", False, TrialVerdict.INSUFFICIENT),
+-        ("a-ok", False, TrialVerdict.ADMITTED),
++    result = m.evaluate_study(rows, _study(m), _policy(m))
++    assert [(o.candidate_id, o.is_status_quo, str(o.verdict)) for o in result.outcomes] == [
++        ("z-reject", False, "REJECTED"),
++        ("sq", True, "ADMITTED"),
++        ("m-gap", False, "INSUFFICIENT"),
++        ("a-ok", False, "ADMITTED"),
+     ]
+     assert [p.candidate_id for p in result.proposals] == ["a-ok"]
+ 
+ 
+-def test_proposals_are_ordered_by_plateau_score_descending_then_id() -> None:
++def control_proposals_by_plateau_descending_then_id(m: M) -> None:
+     rows = [
+-        _cand("d", plateau_score=D("0.01")),
+-        _cand("b", plateau_score=D("0.03")),
+-        _cand("c", plateau_score=D("0.030")),
+-        _cand("a", plateau_score=D("0.03")),
+-        _cand("e", plateau_score=D("0.09")),
+-        _cand("f", plateau_score=D("0.50"), param_stability=D("0.1")),
+-        _cand("g", plateau_score=D("-0.02")),
++        _cand(m, "d", plateau_score=F(1, 100)),
++        _cand(m, "b", plateau_score=F(3, 100)),
++        _cand(m, "c", plateau_score=F(6, 200)),
++        _cand(m, "a", plateau_score=F(3, 100)),
++        _cand(m, "e", plateau_score=F(9, 100)),
++        _cand(m, "f", plateau_score=F(1, 2), lab=None),
++        _cand(m, "g", plateau_score=F(-1, 50)),
+     ]
+-    result = evaluate_study(rows, _STUDY, _POLICY)
++    result = m.evaluate_study(rows, _study(m), _policy(m))
+     assert [(p.rank, p.candidate_id, p.plateau_score) for p in result.proposals] == [
+-        (1, "e", D("0.09")),
+-        (2, "a", D("0.03")),
+-        (3, "b", D("0.03")),
+-        (4, "c", D("0.030")),
+-        (5, "d", D("0.01")),
+-        (6, "g", D("-0.02")),
++        (1, "e", F(9, 100)),
++        (2, "a", F(3, 100)),
++        (3, "b", F(3, 100)),
++        (4, "c", F(3, 100)),
++        (5, "d", F(1, 100)),
++        (6, "g", F(-1, 50)),
+     ]
+-    assert str(result.proposals[3].plateau_score) == "0.030"
+-    reordered = evaluate_study(list(reversed(rows)), _STUDY, _POLICY)
+-    assert reordered.proposals == result.proposals
++    assert m.evaluate_study(list(reversed(rows)), _study(m), _policy(m)).proposals == (
++        result.proposals
++    )
+ 
+ 
+-def test_the_status_quo_gets_an_outcome_and_never_a_proposal() -> None:
+-    best = _status_quo(plateau_score=D("9"))
+-    result = evaluate_study([best, _cand("c1")], _STUDY, _POLICY)
+-    assert result.outcomes[0] == TrialOutcome(
+-        candidate_id="sq", is_status_quo=True, verdict=TrialVerdict.ADMITTED, reasons=()
+-    )
++def control_ties_broken_by_id_in_any_input_order(m: M) -> None:
++    rows = [_cand(m, cid, plateau_score=F(1, 3)) for cid in ("y", "x", "z")]
++    result = m.evaluate_study(rows, _study(m), _policy(m))
++    assert [(p.rank, p.candidate_id) for p in result.proposals] == [(1, "x"), (2, "y"), (3, "z")]
++
++
++def control_exact_fractions_below_the_record_quantum(m: M) -> None:
++    # Equal at 1E-12 (what quantize_plateau_score writes), different as exact fractions.
++    high = F(1, 3) + F(1, 10**15)
++    rows = [_cand(m, "a", plateau_score=F(1, 3)), _cand(m, "b", plateau_score=high)]
++    assert quantize_plateau_score(F(1, 3)) == quantize_plateau_score(high)
++    result = m.evaluate_study(rows, _study(m), _policy(m))
++    assert [p.candidate_id for p in result.proposals] == ["b", "a"]
++
++
++def control_status_quo_never_proposed(m: M) -> None:
++    best = _sq(m, plateau_score=F(9))
++    result = m.evaluate_study([best, _cand(m, "c1")], _study(m), _policy(m))
++    assert str(result.outcomes[0].verdict) == "ADMITTED"
+     assert [p.candidate_id for p in result.proposals] == ["c1"]
+-    alone = evaluate_study([best], _STUDY, _POLICY)
+-    assert len(alone.outcomes) == 1
+-    assert alone.proposals == ()
+-    failing = _one(_status_quo(dsr_family=D("0.1")))
+-    assert (failing.verdict, failing.reasons) == (
+-        TrialVerdict.REJECTED,
+-        (GateReason.DSR_FAMILY_BELOW_MIN,),
+-    )
++    alone = m.evaluate_study([best], _study(m), _policy(m))
++    assert (len(alone.outcomes), alone.proposals) == (1, ())
++
++
++_CONTROLS: Final[tuple[Callable[[M], None], ...]] = (
++    control_baseline_admitted_with_exact_proposal,
++    *(_control_policy_incomplete(field) for field in _POLICY_FIELDS),
++    control_pbo_at_max_admits_and_just_above_rejects_all,
++    control_pbo_missing_is_insufficient_for_all,
++    control_pbo_candidate_floor,
++    control_no_edge_missing_is_insufficient_for_all,
++    control_no_edge_admits_nobody,
++    control_cost_multiple_equals_stress_multiple,
++    control_cost_multiple_missing,
++    control_lab_judgement_missing,
++    control_lab_fail_rejects,
++    control_lab_insufficient,
++    control_lab_reasons_carried_verbatim,
++    control_plateau_score_missing,
++    control_paired_lcb_strictly_above_policy_value,
++    control_paired_lcb_missing,
++    control_status_quo_lcb_not_read,
++    control_missing_wins_and_all_reasons_sorted,
++    control_one_outcome_per_candidate_failures_retained,
++    control_proposals_by_plateau_descending_then_id,
++    control_ties_broken_by_id_in_any_input_order,
++    control_exact_fractions_below_the_record_quantum,
++    control_status_quo_never_proposed,
++)
++_BY_NAME: Final = {control.__name__: control for control in _CONTROLS}
++
++
++@pytest.mark.parametrize("control", _CONTROLS, ids=[c.__name__ for c in _CONTROLS])
++def test_every_control_holds_on_the_real_gate(control: Callable[[M], None]) -> None:
++    control(gate)
++
++
++# ----------------------------------------------------------------------------------------------
++# Mutants: (control that must turn RED, exact text in the real module, its replacement).
++
++_MUTANTS: Final = (
++    ("control_policy_incomplete_stress_multiple", "policy.stress_multiple is None", "False"),
++    ("control_policy_incomplete_min_pbo_candidates", "policy.min_pbo_candidates is None", "False"),
++    ("control_policy_incomplete_pbo_max", "policy.pbo_max is None", "False"),
++    ("control_policy_incomplete_paired_lcb_above", "policy.paired_lcb_above is None", "False"),
++    (
++        "control_pbo_at_max_admits_and_just_above_rejects_all",
++        "study.pbo > pbo_max",
++        "study.pbo >= pbo_max",
++    ),
++    (
++        "control_pbo_missing_is_insufficient_for_all",
++        "reasons.add(GateReason.MISSING_PBO)",
++        "pass",
++    ),
++    (
++        "control_pbo_candidate_floor",
++        "study.candidate_count < min_pbo_candidates",
++        "study.candidate_count <= min_pbo_candidates",
++    ),
++    (
++        "control_no_edge_missing_is_insufficient_for_all",
++        "reasons.add(GateReason.MISSING_NO_EDGE)",
++        "pass",
++    ),
++    ("control_no_edge_admits_nobody", "elif study.no_edge:", "elif False:"),
++    (
++        "control_cost_multiple_equals_stress_multiple",
++        "candidate.cost_multiple != stress_multiple",
++        "candidate.cost_multiple > stress_multiple",
++    ),
++    (
++        "control_cost_multiple_missing",
++        "reasons.add(GateReason.MISSING_COST_MULTIPLE)",
++        "pass",
++    ),
++    (
++        "control_lab_judgement_missing",
++        "return {GateReason.MISSING_LAB_JUDGEMENT}",
++        "return set()",
++    ),
++    ("control_lab_fail_rejects", "if lab.verdict is LabVerdict.FAIL:", "if False:"),
++    ("control_lab_insufficient", "if lab.verdict is LabVerdict.INSUFFICIENT:", "if False:"),
++    (
++        "control_lab_reasons_carried_verbatim",
++        "lab_reasons=() if row.lab is None else row.lab.reasons",
++        "lab_reasons=()",
++    ),
++    (
++        "control_plateau_score_missing",
++        "reasons.add(GateReason.MISSING_PLATEAU_SCORE)",
++        "pass",
++    ),
++    (
++        "control_paired_lcb_strictly_above_policy_value",
++        "candidate.paired_lcb <= paired_lcb_above",
++        "candidate.paired_lcb < paired_lcb_above",
++    ),
++    ("control_paired_lcb_missing", "reasons.add(GateReason.MISSING_PAIRED_LCB)", "pass"),
++    ("control_status_quo_lcb_not_read", "if not candidate.is_status_quo:", "if True:"),
++    (
++        "control_missing_wins_and_all_reasons_sorted",
++        "return TrialVerdict.INSUFFICIENT",
++        "return TrialVerdict.REJECTED",
++    ),
++    (
++        "control_one_outcome_per_candidate_failures_retained",
++        "        outcomes.append(\n",
++        "        if verdict is TrialVerdict.ADMITTED: outcomes.append(\n",
++    ),
++    (
++        "control_proposals_by_plateau_descending_then_id",
++        "return (-entry[0], entry[1].candidate_id)",
++        "return (entry[0], entry[1].candidate_id)",
++    ),
++    (
++        "control_ties_broken_by_id_in_any_input_order",
++        "return (-entry[0], entry[1].candidate_id)",
++        'return (-entry[0], "")',
++    ),
++    (
++        "control_baseline_admitted_with_exact_proposal",
++        "enumerate(sorted(admitted, key=_priority), start=1)",
++        "enumerate(sorted(admitted, key=_priority), start=0)",
++    ),
++    (
++        "control_status_quo_never_proposed",
++        "if verdict is TrialVerdict.ADMITTED and not row.is_status_quo and score is not None:",
++        "if verdict is TrialVerdict.ADMITTED and score is not None:",
++    ),
++)
++
++
++def _mutant(old: str, new: str, monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
++    assert _SOURCE.count(old) == 1, old
++    name = "trader_domain._lab_retune_gate_mutant"
++    module = types.ModuleType(name)
++    monkeypatch.setitem(sys.modules, name, module)
++    exec(compile(_SOURCE.replace(old, new), f"<mutant {name}>", "exec"), module.__dict__)  # noqa: S102
++    return module
++
++
++def _holds(control: Callable[[M], None], module: M) -> bool:
++    try:
++        control(module)
++    except Exception:  # noqa: BLE001  a crash of a mutant is a RED control
++        return False
++    return True
+ 
+ 
+-def test_proposals_carry_the_exact_before_and_after_values() -> None:
+-    changes = (
+-        ParamChange(name="atr_mult", before=D("2.50"), after=D("3.00")),
+-        ParamChange(name="lookback", before=D("20"), after=D("19")),
++def test_every_control_has_a_mutant() -> None:
++    assert {control for control, _, _ in _MUTANTS} >= set(_BY_NAME) - {
++        "control_exact_fractions_below_the_record_quantum"
++    }
++    assert set(_BY_NAME) >= {control for control, _, _ in _MUTANTS}
++
++
++@pytest.mark.parametrize(("control", "old", "new"), _MUTANTS, ids=[m[0] for m in _MUTANTS])
++def test_each_mutant_turns_its_control_red(
++    control: str, old: str, new: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    subject = _BY_NAME[control]
++    assert _holds(subject, gate)
++    assert not _holds(subject, _mutant(old, new, monkeypatch))
++
++
++def test_a_quantized_score_mutant_turns_the_exactness_control_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    # The mutant accepts the quantized Decimal of a Fraction instead of the Fraction itself.
++    mutant = _mutant(
++        "if self.plateau_score is not None and type(self.plateau_score) is not Fraction:",
++        "if False:",
++        monkeypatch,
+     )
+-    result = evaluate_study([_cand("c1", changes=changes)], _STUDY, _POLICY)
+-    (proposal,) = result.proposals
+-    assert proposal.changes == changes
+-    assert [(c.name, str(c.before), str(c.after)) for c in proposal.changes] == [
+-        ("atr_mult", "2.50", "3.00"),
+-        ("lookback", "20", "19"),
+-    ]
++    original = mutant.CandidateNumbers.__post_init__
+ 
++    def quantizing(self: Any) -> None:
++        if type(self.plateau_score) is Fraction:
++            object.__setattr__(self, "plateau_score", quantize_plateau_score(self.plateau_score))
++        original(self)
+ 
+-def test_duplicate_candidate_ids_and_a_second_status_quo_are_refused() -> None:
+-    assert len(evaluate_study([_cand("a"), _cand("b")], _STUDY, _POLICY).outcomes) == 2
+-    with pytest.raises(ValueError, match=r"duplicate candidate id: a"):
+-        evaluate_study([_cand("a"), _cand("b"), _cand("a", j=None)], _STUDY, _POLICY)
+-    second = replace(_status_quo(), candidate_id="sq2")
+-    with pytest.raises(ValueError, match=r"more than one status quo"):
+-        evaluate_study([_status_quo(), second], _STUDY, _POLICY)
++    monkeypatch.setattr(mutant.CandidateNumbers, "__post_init__", quantizing)
++    assert _holds(control_exact_fractions_below_the_record_quantum, gate)
++    assert not _holds(control_exact_fractions_below_the_record_quantum, mutant)
+ 
+ 
+-def test_an_empty_study_has_no_outcome_and_no_proposal() -> None:
+-    result = evaluate_study([], _STUDY, _POLICY)
+-    assert (result.outcomes, result.proposals) == ((), ())
++# ----------------------------------------------------------------------------------------------
++# Shape, refusal and isolation.
+ 
+ 
+-def test_malformed_input_is_refused_not_judged() -> None:
+-    with pytest.raises(ValueError, match=r"must be finite"):
+-        _cand(dsr_family=D("NaN"))
++def test_the_policy_has_no_default_value_and_the_module_no_default_policy() -> None:
++    for cls in (gate.RetuneGatePolicy, gate.StudyNumbers, gate.CandidateNumbers, gate.LabJudgement):
++        for field in fields(cls):
++            assert field.default is field.default_factory, (cls.__name__, field.name)
++    assert tuple(f.name for f in fields(gate.RetuneGatePolicy)) == _POLICY_FIELDS
++    with pytest.raises(TypeError):
++        gate.RetuneGatePolicy()  # type: ignore[call-arg]
++    assert not [
++        name
++        for name, value in vars(gate).items()
++        if isinstance(value, gate.RetuneGatePolicy) and not name.startswith("__")
++    ]
++    assert "RETUNE_GATE_POLICY" not in vars(gate)
++
++
++def test_the_lab_thresholds_are_not_judged_again_here() -> None:
++    names = {f.name for f in fields(gate.CandidateNumbers)}
++    assert not names & {"param_stability", "dsr_family", "dsr_global", "j"}
++    assert not {f.name for f in fields(gate.RetuneGatePolicy)} & {
++        "param_stability_min",
++        "dsr_family_min",
++        "dsr_global_min",
++    }
++
++
++def test_the_module_imports_only_the_standard_library() -> None:
++    tree = ast.parse(_SOURCE)
++    imported = {
++        alias.name.split(".")[0]
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Import)
++        for alias in node.names
++    } | {
++        (node.module or "").split(".")[0]
++        for node in ast.walk(tree)
++        if isinstance(node, ast.ImportFrom)
++    }
++    assert imported == {"collections", "dataclasses", "decimal", "enum", "fractions", "typing"}
++    for forbidden in ("lab_stats", "lab_splits", "lab_gate", "learn_"):
++        assert forbidden not in _SOURCE.split('"""', 2)[2]
++
++
++def test_the_plateau_scores_of_a_real_grid_feed_the_gate() -> None:
++    grid = retune_grid([RetuneAxis("atr", D("2.0"), D("0.5"), D("1.0"), D("3.0"))])
++    ids = [c.candidate_id for c in grid.candidates]
++    scores = plateau_scores(grid, dict(zip(ids, (D("0.01"), D("0.04"), D("0.10")), strict=True)))
++    rows = []
++    for candidate in grid.candidates:
++        ((name, value),) = candidate.params
++        changes = () if candidate.is_status_quo else (gate.ParamChange(name, D("2.0"), value),)
++        rows.append(
++            _cand(
++                gate,
++                candidate.candidate_id,
++                is_status_quo=candidate.is_status_quo,
++                changes=changes,
++                plateau_score=scores[candidate.candidate_id],
++                paired_lcb=None if candidate.is_status_quo else D("0.01"),
++            )
++        )
++    result = gate.evaluate_study(rows, _study(gate), _policy(gate))
++    assert [p.plateau_score for p in result.proposals] == [F(7, 100), F(1, 40)]
++    assert [p.candidate_id for p in result.proposals] == [ids[2], ids[0]]
++    with pytest.raises(TypeError, match=r"exact Fraction of plateau_scores"):
++        replace(rows[0], plateau_score=quantize_plateau_score(F(1, 40)))
++
++
++@pytest.mark.parametrize(
++    ("field", "value", "error", "pattern"),
++    [
++        ("stress_multiple", D("0.99"), ValueError, r"at least 1"),
++        ("stress_multiple", D("NaN"), ValueError, r"must be finite"),
++        ("stress_multiple", 2, TypeError, r"must be a Decimal"),
++        ("min_pbo_candidates", 0, ValueError, r"at least 1"),
++        ("min_pbo_candidates", True, TypeError, r"must be an int"),
++        ("pbo_max", D("1.01"), ValueError, r"must lie in \[0, 1\]"),
++        ("pbo_max", D("-0.01"), ValueError, r"must lie in \[0, 1\]"),
++        ("paired_lcb_above", D("-1E-28"), ValueError, r"must not be negative"),
++        ("paired_lcb_above", 0.0, TypeError, r"must be a Decimal"),
++    ],
++)
++def test_a_malformed_policy_value_is_refused(
++    field: str, value: object, error: type[Exception], pattern: str
++) -> None:
++    assert _policy(gate, **{field: None}) is not None
++    with pytest.raises(error, match=pattern):
++        _policy(gate, **{field: value})
++
++
++def test_a_malformed_lab_judgement_is_refused() -> None:
++    lab = gate.LabJudgement
++    assert lab(verdict=gate.LabVerdict.FAIL, reasons=("A",)).reasons == ("A",)
++    with pytest.raises(ValueError, match=r"PASS carries no reason code"):
++        lab(verdict=gate.LabVerdict.PASS, reasons=("A",))
++    with pytest.raises(ValueError, match=r"PASS carries no reason code"):
++        lab(verdict=gate.LabVerdict.FAIL, reasons=())
++    with pytest.raises(ValueError, match=r"named more than once"):
++        lab(verdict=gate.LabVerdict.FAIL, reasons=("A", "A"))
++    with pytest.raises(ValueError, match=r"non-empty"):
++        lab(verdict=gate.LabVerdict.FAIL, reasons=(" A",))
++    with pytest.raises(TypeError, match=r"must be a str"):
++        lab(verdict=gate.LabVerdict.FAIL, reasons=(1,))  # type: ignore[arg-type]
++    with pytest.raises(TypeError, match=r"must be a tuple"):
++        lab(verdict=gate.LabVerdict.FAIL, reasons=["A"])  # type: ignore[arg-type]
++    with pytest.raises(TypeError, match=r"must be a LabVerdict"):
++        lab(verdict="PASS", reasons=())  # type: ignore[arg-type]
++
++
++def test_malformed_candidates_and_studies_are_refused_not_judged() -> None:
++    with pytest.raises(TypeError, match=r"exact Fraction"):
++        _cand(gate, plateau_score=D("0.04"))
++    with pytest.raises(TypeError, match=r"must be a LabJudgement"):
++        _cand(gate, lab="PASS")
+     with pytest.raises(ValueError, match=r"must be finite"):
+-        StudyNumbers(pbo=D("Infinity"), candidate_count=16)
++        _cand(gate, paired_lcb=D("NaN"))
+     with pytest.raises(TypeError, match=r"must be a Decimal"):
+-        _cand(param_stability=0.7)
++        _cand(gate, cost_multiple=2.0)
++    with pytest.raises(ValueError, match=r"must be finite"):
++        _study(gate, pbo=D("Infinity"))
++    with pytest.raises(TypeError, match=r"must be a bool or None"):
++        _study(gate, no_edge=1)
+     with pytest.raises(TypeError, match=r"must be an int"):
+-        StudyNumbers(pbo=D("0.1"), candidate_count=True)
++        _study(gate, candidate_count=True)
+     with pytest.raises(ValueError, match=r"must not be negative"):
+-        StudyNumbers(pbo=D("0.1"), candidate_count=-1)
++        _study(gate, candidate_count=-1)
+     with pytest.raises(ValueError, match=r"must change the value"):
+-        ParamChange(name="x", before=D("1.0"), after=D("1"))
++        gate.ParamChange(name="x", before=D("1.0"), after=D("1"))
+     with pytest.raises(ValueError, match=r"changed more than once"):
+-        _cand(changes=(_CHANGE, _CHANGE))
++        _cand(gate, changes=(_change(gate), _change(gate)))
+     with pytest.raises(ValueError, match=r"status quo changes nothing"):
+-        _cand(is_status_quo=True)
++        _cand(gate, is_status_quo=True)
+     with pytest.raises(ValueError, match=r"must change a parameter"):
+-        _cand(changes=())
++        _cand(gate, changes=())
+     with pytest.raises(ValueError, match=r"non-empty"):
+-        _cand(candidate_id="")
+-    with pytest.raises(ValueError, match=r"must lie in \[0, 1\]"):
+-        replace(_POLICY, pbo_max=D("1.01"))
+-    with pytest.raises(ValueError, match=r"at least 1"):
+-        replace(_POLICY, stress_multiple=D("0.5"))
++        _cand(gate, candidate_id="")
+     with pytest.raises(TypeError, match=r"policy must be RetuneGatePolicy"):
+-        evaluate_study([_cand()], _STUDY, None)  # type: ignore[arg-type]
++        gate.evaluate_study([_cand(gate)], _study(gate), None)  # type: ignore[arg-type]
+     with pytest.raises(TypeError, match=r"study must be StudyNumbers"):
+-        evaluate_study([_cand()], None, _POLICY)  # type: ignore[arg-type]
+-
+-
+-def test_the_thresholds_come_from_the_supplied_policy_not_from_constants() -> None:
+-    loose = replace(
+-        _POLICY,
+-        param_stability_min=D("0.5"),
+-        dsr_family_min=D("0.90"),
+-        dsr_global_min=D("0.40"),
+-        pbo_max=D("0.30"),
+-        stress_multiple=D("3"),
+-        min_pbo_candidates=4,
+-    )
+-    row = _cand(
+-        param_stability=D("0.5"),
+-        dsr_family=D("0.90"),
+-        dsr_global=D("0.40"),
+-        cost_multiple=D("3"),
+-    )
+-    study = StudyNumbers(pbo=D("0.30"), candidate_count=4)
+-    assert evaluate_study([row], study, loose).outcomes[0].verdict is TrialVerdict.ADMITTED
+-    strict = evaluate_study([row], study, _POLICY).outcomes[0]
+-    assert strict.verdict is TrialVerdict.INSUFFICIENT
+-    assert strict.reasons == (
+-        GateReason.COST_MULTIPLE_NOT_STRESS,
+-        GateReason.DSR_FAMILY_BELOW_MIN,
+-        GateReason.DSR_GLOBAL_BELOW_MIN,
+-        GateReason.PARAM_STABILITY_BELOW_MIN,
+-        GateReason.PBO_ABOVE_MAX,
+-        GateReason.PBO_TOO_FEW_CANDIDATES,
++        gate.evaluate_study([_cand(gate)], None, _policy(gate))  # type: ignore[arg-type]
++
++
++def test_duplicate_ids_and_a_second_status_quo_are_refused() -> None:
++    policy, study = _policy(gate), _study(gate)
++    assert (
++        len(gate.evaluate_study([_cand(gate, "a"), _cand(gate, "b")], study, policy).outcomes) == 2
+     )
++    with pytest.raises(ValueError, match=r"duplicate candidate id: a"):
++        gate.evaluate_study([_cand(gate, "a"), _cand(gate, "b"), _cand(gate, "a")], study, policy)
++    second = replace(_sq(gate), candidate_id="sq2")
++    with pytest.raises(ValueError, match=r"more than one status quo"):
++        gate.evaluate_study([_sq(gate), second], study, policy)
++    empty = gate.evaluate_study([], study, policy)
++    assert (empty.outcomes, empty.proposals) == ((), ())
+ 
+ 
+ def test_the_result_is_frozen_data_without_any_authority_field() -> None:
+-    result = evaluate_study([_cand()], _STUDY, _POLICY)
++    result = gate.evaluate_study([_cand(gate)], _study(gate), _policy(gate))
+     with pytest.raises(FrozenInstanceError):
+         result.proposals = ()  # type: ignore[misc]
+     with pytest.raises(FrozenInstanceError):
+-        result.outcomes[0].verdict = TrialVerdict.REJECTED  # type: ignore[misc]
++        result.outcomes[0].verdict = gate.TrialVerdict.REJECTED  # type: ignore[misc]
+     assert type(result).__slots__ == ("outcomes", "proposals")
+     assert type(result.proposals[0]).__slots__ == (
+         "rank",
+@@ -364,4 +700,5 @@ def test_the_result_is_frozen_data_without_any_authority_field() -> None:
+         "is_status_quo",
+         "verdict",
+         "reasons",
++        "lab_reasons",
+     )
+diff --git a/tmp0nxrtw9i b/tmp0nxrtw9i
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmp63vosbok b/tmp63vosbok
+new file mode 100644
+index 000000000..e69de29bb

@@ -2081,7 +2081,9 @@ def test_one_persisting_refusal_lands_a_full_live_version_once() -> None:
     """The rereview p16 r4 case on its concrete input: a misspelt ``promo.demote.dq.action``
     refuses the mapping for every version, and the refusal persists over three evaluations of a
     FULL_LIVE version. The version lands on PAPER at the first evaluation and stays there, with
-    one REFUSAL demotion in its history, and is not due for retirement. Mutant 'always
+    one REFUSAL demotion in its history, and is not due for retirement. The history follows
+    reading 6 (one demotion event, one entry): the desk writes a REFUSAL entry only where the
+    landing is MOVED, never for the UNCHANGED landings of the later evaluations. Mutant 'always
     refused_landing': the stages become PAPER, OBSERVE, LAB (the stage list and the history go
     RED).
     """

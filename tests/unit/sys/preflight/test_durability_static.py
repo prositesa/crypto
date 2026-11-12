@@ -10,8 +10,14 @@ hold these rules over the source; each is proven able to fail before it is appli
            an ``except`` handler or a ``finally`` block. An fsync call is ``x.fsync(...)`` or
            ``x.fdatasync(...)`` on any receiver, or a call of a name bound to ``os.fsync`` or
            ``os.fdatasync`` (``from os import fsync as f``, ``f = os.fsync``, tuple unpacking
-           included). A wrapper (``_fsync_once``) is judged where it calls fsync, not where it is
-           called. Scope: FSYNC_SCOPE, one unit per package or journal.
+           included). A retry can also go through a call: a function or method of the same
+           module whose body (nested definitions included) holds an fsync call is a WRAPPER,
+           and a call of a wrapper by its plain name or as ``self.<name>`` inside an ``except``
+           handler or a ``finally`` block (a loop there included) is a finding too
+           (``except OSError: return self._take_spare()``). Not followed: a wrapper called in a
+           loop body outside a handler (the loop clause is judged on direct calls only), a
+           wrapper of a wrapper, another receiver (``cls.x``, ``other.x``) and calls across
+           modules. Scope: FSYNC_SCOPE, one unit per package or journal.
     DUR-2  no code names ``*-wal`` or ``*-shm`` except the store's own derivation. A string or
            bytes constant outside docstrings (f-string parts included) holds the token ``-wal`` or
            ``-shm`` when no letter, digit or underscore follows it (lesson 51: ``-walk`` is no
@@ -42,6 +48,21 @@ Scope decisions:
     and finally blocks, outside FN23's store-and-journals scope.
   * DUR-2 scans words as well as names, so a sentence that speaks of the sidecars outside the
     store is a finding too; the store's own refusal messages are words inside the store.
+
+The measured tree (2026-11-13, by reading) holds DUR-1 findings in other owners' files. They are
+reported to the coordinator as a blocker. The rule is neither narrowed nor allowlisted here, and
+the real-tree DUR-1 test stays RED in these two units until the owners change the product or the
+coordinator narrows the loop clause (for example to a loop-invariant fsync argument):
+  * execution/ejournal.py:382 (except handler, through _take_spare) and :417 (loop body): the
+    one real same-fd retry. ``_open_active`` fsyncs the directory fd at :370. When that fails with
+    ENOSPC or EDQUOT, its handler calls ``_take_spare``, which fsyncs the same directory fd at
+    :417 (the loop there is incidental: return or raise follows that fsync). ``__init__`` then
+    reaches ``_prepare_spares``, which fsyncs that directory fd once more at :458.
+  * execution/ejournal.py:447 (loop body): ``_prepare_spares`` fsyncs each distinct spare file
+    once (ENOSPC returns, any other error raises). It is lexically in a loop but is not a retry.
+  * admin/audit/replay.py:665 (finally handler): ``_copy_raw`` unlinks its pending copy and
+    fsyncs the directory after the copy's own fsync at :643 or :646 may have failed. That is a
+    write after a failed fsync on another fd, not a same-fd retry.
 
 Each control runs its scanner on concrete fixture source, violating and clean, and each named
 mutant of the scanners (one exact replacement of a whole line of this file's own source, loaded
@@ -101,6 +122,10 @@ the power records and FN23's own install anchor."""
 FSYNC_CALL_NAMES: Final = frozenset({"fsync", "fdatasync"})
 OS_MODULES: Final = frozenset({"os", "posix"})
 COMPREHENSIONS: Final = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+HANDLERS: Final = frozenset({"except handler", "finally handler"})
+"""The retry places where a call of a wrapper is judged as well as a direct fsync call."""
+FUNCTIONS: Final = (ast.FunctionDef, ast.AsyncFunctionDef)
+SELF: Final = "self"
 
 
 def _is_fsync_reference(node: ast.expr) -> bool:
@@ -154,19 +179,64 @@ def _retry_context(node: ast.AST, field: str) -> str:
     return ""
 
 
-def fsync_retry_sites(tree: ast.Module) -> list[tuple[int, str]]:
-    """Every fsync call lexically inside a retry place: (line, the innermost such place)."""
+def fsync_wrappers(tree: ast.Module) -> frozenset[str]:
+    """Names of the functions and methods of ``tree`` whose body (nested definitions included)
+    holds an fsync call: calling one of them fsyncs."""
     aliases = fsync_aliases(tree)
+    return frozenset(
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, FUNCTIONS)
+        and any(
+            isinstance(inner, ast.Call) and _is_fsync_call(inner, aliases)
+            for inner in ast.walk(node)
+        )
+    )
+
+
+def _wrapper_called(call: ast.Call, wrappers: frozenset[str]) -> str:
+    """The wrapper ``call`` calls by its plain name or as ``self.<name>``, else ""."""
+    func = call.func
+    name = ""
+    if isinstance(func, ast.Name):
+        name = func.id
+    elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+        name = func.attr if func.value.id == SELF else ""
+    return name if name in wrappers else ""
+
+
+def _retry_site(
+    call: ast.Call, where: str, handler: str, aliases: frozenset[str], wrappers: frozenset[str]
+) -> list[tuple[int, str]]:
+    """The finding of ``call``: a direct fsync call in any retry place (``where``, the innermost
+    one), or a call of a wrapper anywhere inside an except or finally handler (``handler``, the
+    innermost one), else none."""
+    if where and _is_fsync_call(call, aliases):
+        return [(call.lineno, where)]
+    wrapper = _wrapper_called(call, wrappers) if handler else ""
+    return [(call.lineno, f"{handler}, through {wrapper}")] if wrapper else []
+
+
+def fsync_retry_sites(tree: ast.Module) -> list[tuple[int, str]]:
+    """Every fsync call lexically inside a retry place, (line, the innermost such place), and
+    every call of a wrapper inside an except or finally handler, (line, "<handler>, through
+    <wrapper>")."""
+    aliases = fsync_aliases(tree)
+    wrappers = fsync_wrappers(tree)
     found: list[tuple[int, str]] = []
-    pending: list[tuple[ast.AST, str]] = [(tree, "")]
+    pending: list[tuple[ast.AST, str, str]] = [(tree, "", "")]
     while pending:
-        node, where = pending.pop()
-        if where and isinstance(node, ast.Call) and _is_fsync_call(node, aliases):
-            found.append((node.lineno, where))
+        node, where, handler = pending.pop()
+        if isinstance(node, ast.Call):
+            found.extend(_retry_site(node, where, handler, aliases, wrappers))
         for field, value in ast.iter_fields(node):
-            inner = _retry_context(node, field) or where
+            opened = _retry_context(node, field)
+            place = opened or where
+            handled = opened if opened in HANDLERS else handler
             children = value if isinstance(value, list) else [value]
-            pending.extend((child, inner) for child in children if isinstance(child, ast.AST))
+            pending.extend(
+                (child, place, handled) for child in children if isinstance(child, ast.AST)
+            )
     return sorted(found)
 
 
@@ -570,18 +640,78 @@ FSYNC_ROWS: Final = (
         (),
     ),
     FsyncRow(
+        "dur1_wrapper_in_except_retry",
+        _src(
+            "import os",
+            "def _fsync_once(fd):",
+            "    os.fsync(fd)",
+            "try:",
+            "    _fsync_once(fd)",
+            "except OSError:",
+            "    _fsync_once(fd)",
+        ),
+        ((7, "except handler, through _fsync_once"),),
+    ),
+    FsyncRow(
+        "dur1_method_wrapper_in_except",
+        _src(
+            "import os",
+            "class Journal:",
+            "    def _take_spare(self):",
+            "        os.fsync(self.fd)",
+            "    def _open_active(self):",
+            "        try:",
+            "            os.fsync(self.fd)",
+            "        except OSError:",
+            "            return self._take_spare()",
+        ),
+        ((9, "except handler, through _take_spare"),),
+    ),
+    FsyncRow(
+        "dur1_async_wrapper_in_finally",
+        _src(
+            "import os",
+            "class Sink:",
+            "    async def _flush(self):",
+            "        os.fsync(self.fd)",
+            "    async def close(self):",
+            "        try:",
+            "            await self.drain()",
+            "        finally:",
+            "            await self._flush()",
+        ),
+        ((9, "finally handler, through _flush"),),
+    ),
+    FsyncRow(
+        "dur1_wrapper_in_a_loop_in_except",
+        _src(
+            "import os",
+            "def _fsync_once(fd):",
+            "    os.fsync(fd)",
+            "try:",
+            "    _fsync_once(fd)",
+            "except OSError:",
+            "    for spare in spares:",
+            "        _fsync_once(fd)",
+        ),
+        ((8, "except handler, through _fsync_once"),),
+    ),
+    FsyncRow(
         "dur1_wrapper_and_words_clean",
         _src(
             "import os",
+            "class Recorder:",
+            "    def write(self, fd):",
+            "        os.fsync(fd)",
             "def _fsync_once(fd):",
             "    os.fsync(fd)",
             "for fd in fds:",
             "    _fsync_once(fd)",
             "    fsync_count = 1",
             "try:",
-            "    pass",
+            "    _fsync_once(fd)",
             "except OSError:",
-            "    log('fsync failed')",
+            "    log.write('fsync failed')",
         ),
         (),
     ),
@@ -840,6 +970,8 @@ LOOP_LINE: Final = (
 FINALLY_LINE: Final = (
     '\n    if isinstance(node, (ast.Try, ast.TryStar)) and field == "finalbody":\n'
 )
+HANDLERS_LINE: Final = '\nHANDLERS: Final = frozenset({"except handler", "finally handler"})\n'
+SELF_LINE: Final = '\n        name = func.attr if func.value.id == SELF else ""\n'
 KIND_LINE: Final = "\n    if start == 0 or not text[start - 1].isspace():\n"
 TOKEN_LINE: Final = '\nSIDECAR_TOKEN: Final = re.compile(r"-(?:wal|shm)(?![0-9A-Za-z_])")\n'
 MODE_CHARS_LINE: Final = '\nWRITE_MODE_CHARS: Final = frozenset("wax+")\n'
@@ -923,6 +1055,60 @@ MUTANTS: Final = {
         "\n    return isinstance(func, ast.Name) and func.id in aliases\n",
         '\n    return isinstance(func, ast.Name) and "fsync" in func.id\n',
         ("dur1_wrapper_and_words_clean",),
+    ),
+    "dur1_wrapper_pass_disabled": Mutant(
+        "\n    wrappers = fsync_wrappers(tree)\n",
+        "\n    wrappers: frozenset[str] = frozenset()\n",
+        (
+            "dur1_wrapper_in_except_retry",
+            "dur1_method_wrapper_in_except",
+            "dur1_async_wrapper_in_finally",
+            "dur1_wrapper_in_a_loop_in_except",
+        ),
+    ),
+    "dur1_wrapper_plain_name_not_seen": Mutant(
+        "\n        name = func.id\n",
+        '\n        name = ""\n',
+        ("dur1_wrapper_in_except_retry", "dur1_wrapper_in_a_loop_in_except"),
+    ),
+    "dur1_wrapper_self_method_not_seen": Mutant(
+        SELF_LINE,
+        '\n        name = ""\n',
+        ("dur1_method_wrapper_in_except", "dur1_async_wrapper_in_finally"),
+    ),
+    "dur1_wrapper_any_receiver": Mutant(
+        SELF_LINE,
+        "\n        name = func.attr\n",
+        ("dur1_wrapper_and_words_clean",),
+    ),
+    "dur1_async_wrapper_not_seen": Mutant(
+        "\nFUNCTIONS: Final = (ast.FunctionDef, ast.AsyncFunctionDef)\n",
+        "\nFUNCTIONS: Final = (ast.FunctionDef,)\n",
+        ("dur1_async_wrapper_in_finally",),
+    ),
+    "dur1_wrapper_except_not_judged": Mutant(
+        HANDLERS_LINE,
+        HANDLERS_LINE.replace('"except handler", ', ""),
+        (
+            "dur1_wrapper_in_except_retry",
+            "dur1_method_wrapper_in_except",
+            "dur1_wrapper_in_a_loop_in_except",
+        ),
+    ),
+    "dur1_wrapper_finally_not_judged": Mutant(
+        HANDLERS_LINE,
+        HANDLERS_LINE.replace(', "finally handler"', ""),
+        ("dur1_async_wrapper_in_finally",),
+    ),
+    "dur1_wrapper_judged_in_loops": Mutant(
+        HANDLERS_LINE,
+        HANDLERS_LINE.replace('"finally handler"', '"finally handler", "loop body"'),
+        ("dur1_wrapper_and_words_clean",),
+    ),
+    "dur1_wrapper_handler_is_the_innermost_place": Mutant(
+        '\n    wrapper = _wrapper_called(call, wrappers) if handler else ""\n',
+        '\n    wrapper = _wrapper_called(call, wrappers) if where in HANDLERS else ""\n',
+        ("dur1_wrapper_in_a_loop_in_except",),
     ),
     "dur2_no_boundary": Mutant(
         TOKEN_LINE,
@@ -1185,7 +1371,7 @@ def test_dur1_scope_unit_is_the_named_code(unit: str) -> None:
 @pytest.mark.parametrize("unit", sorted(FSYNC_SCOPE))
 def test_dur1_no_fsync_retry_in_the_tree(unit: str) -> None:
     found = [
-        f"{label}:{line} fsync in a {where}"
+        f"{label}:{line} fsync in {where}"
         for label, tree in _parsed(FSYNC_SCOPE[unit].paths)
         for line, where in fsync_retry_sites(tree)
     ]

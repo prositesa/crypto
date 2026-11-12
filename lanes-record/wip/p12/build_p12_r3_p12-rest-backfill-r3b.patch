@@ -1,9 +1,9 @@
 diff --git a/src/trader/labdata/rest_backfill.py b/src/trader/labdata/rest_backfill.py
 new file mode 100644
-index 000000000..ebdfd7a1a
+index 000000000..e8d1a4b02
 --- /dev/null
 +++ b/src/trader/labdata/rest_backfill.py
-@@ -0,0 +1,1191 @@
+@@ -0,0 +1,1220 @@
 +"""BT6 Stage 0 REST gap fills behind injected ports: plan, pace, fetch, validate, normalise.
 +
 +Owner document: .cache/p12-design/PLAN.md BT6 ("REST gap fills of Stage 0, paced in the DATA
@@ -32,11 +32,12 @@ index 000000000..ebdfd7a1a
 +   Slots are calendar minutes, the window the exchange's per-minute weight counter uses.
 +3. ``BackfillExecutor``: runs one due slot at a time (``now_ms`` inside the slot minute), calls
 +   the injected port per request and validates every answer completely before keeping any of
-+   it: a request whose newest bar is not closed at ``now_ms`` is never sent; closed bars only,
-+   inside the requested range, strictly increasing, no duplicates, the series (venue, symbol,
-+   interval, kind) and the request echo match, already-held overlap equal in the stored int64
-+   columns or refused. ``finish`` normalises new bars into one ``BarChunk`` per (series, epoch,
-+   UTC day) and funding rows into ``FundingSettled`` with the interval observed from the rows
++   it: a page whose newest bar is not closed at ``now_ms`` and a funding window that ends after
++   ``now_ms`` are never sent; closed bars only, inside the requested range, strictly increasing,
++   no duplicates, the series (venue, symbol, interval, kind) and the request echo match,
++   already-held overlap equal in the stored int64 columns or refused. ``finish`` normalises new
++   bars into one ``BarChunk`` per (series, epoch, UTC day) and funding rows into
++   ``FundingSettled`` with the interval observed from the rows
 +   (``universe.observed_funding_spacing``), never an assumed 8 h. Bars no page returned are
 +   reported as NO_DATA with their exact intervals, never interpolated.
 +
@@ -140,6 +141,7 @@ index 000000000..ebdfd7a1a
 +    PAGE_ORDER = "PAGE_ORDER"
 +    DUPLICATE = "DUPLICATE"
 +    FORMING_BAR = "FORMING_BAR"
++    FUTURE_WINDOW = "FUTURE_WINDOW"
 +    OUT_OF_RANGE = "OUT_OF_RANGE"
 +    OFF_SCALE = "OFF_SCALE"
 +    HELD_INVALID = "HELD_INVALID"
@@ -253,6 +255,12 @@ index 000000000..ebdfd7a1a
 +            raise _refuse(BackfillRefusal.GAP_INVALID, "a funding gap has typed identities")
 +        if self.key.segment is not ContractVenue.COIN_M:
 +            raise _refuse(BackfillRefusal.GAP_INVALID, "REST funding history reads COIN-M only")
++        try:
++            FundingHistoryRequest(venue=self.key.segment, symbol=self.key.symbol, limit=1)
++        except ValueError:
++            raise _refuse(
++                BackfillRefusal.GAP_INVALID, "the symbol is not a history symbol"
++            ) from None
 +        if self.funding_model is not FundingModel.DISCRETE:
 +            raise _refuse(BackfillRefusal.GAP_INVALID, "funding history is DISCRETE funding")
 +        start = _time(self.start_ms, BackfillRefusal.GAP_INVALID, "start_ms")
@@ -476,9 +484,7 @@ index 000000000..ebdfd7a1a
 +    for index, funding_gap in enumerate(funding):
 +        windows = _funding_pages(funding_gap, index, rows, spacing, weight)
 +        requests.extend(windows if direction is Direction.BACKWARD else reversed(windows))
-+    return BackfillPlan(
-+        klines, funding, tuple(requests), direction, limit, rows, spacing, weight
-+    )
++    return BackfillPlan(klines, funding, tuple(requests), direction, limit, rows, spacing, weight)
 +
 +
 +def _replanned(plan: BackfillPlan) -> BackfillPlan:
@@ -577,6 +583,18 @@ index 000000000..ebdfd7a1a
 +    return None
 +
 +
++def _request_weight(request: object) -> int:
++    """The weight of one typed request; anything else is SCHEDULE_INVALID."""
++    if type(request) is KlineRequest:
++        try:
++            return request.weight
++        except ValueError:
++            raise _refuse(BackfillRefusal.SCHEDULE_INVALID, "a page limit is invalid") from None
++    if type(request) is FundingRequest:
++        return _count(request.weight, BackfillRefusal.SCHEDULE_INVALID, "weight", 1, INT64_MAX)
++    raise _refuse(BackfillRefusal.SCHEDULE_INVALID, "requests are typed")
++
++
 +def _check_slot(slot: object, previous: int, windows: tuple[NightWindow, ...], cap: int) -> int:
 +    if type(slot) is not ScheduledSlot or type(slot.requests) is not tuple or not slot.requests:
 +        raise _refuse(BackfillRefusal.SCHEDULE_INVALID, "a slot holds a tuple of requests")
@@ -589,11 +607,10 @@ index 000000000..ebdfd7a1a
 +        raise _refuse(BackfillRefusal.WINDOW_INVALID, "a slot lies outside the night windows")
 +    used = 0
 +    for request in slot.requests:
-+        if type(request) not in (KlineRequest, FundingRequest):
-+            raise _refuse(BackfillRefusal.SCHEDULE_INVALID, "a slot holds typed requests")
-+        if not _slot_has_room(used, request.weight, cap):
++        weight = _request_weight(request)
++        if not _slot_has_room(used, weight, cap):
 +            raise _refuse(BackfillRefusal.REQUEST_OVER_CAP, "a slot exceeds the weight cap")
-+        used += request.weight
++        used += weight
 +    return start
 +
 +
@@ -647,13 +664,12 @@ index 000000000..ebdfd7a1a
 +    used = 0
 +    slot_start: int | None = None
 +    for request in requests:
-+        if type(request) not in (KlineRequest, FundingRequest):
-+            raise _refuse(BackfillRefusal.SCHEDULE_INVALID, "requests are typed")
-+        if not _slot_has_room(0, request.weight, cap):
++        weight = _request_weight(request)
++        if not _slot_has_room(0, weight, cap):
 +            raise _refuse(BackfillRefusal.REQUEST_OVER_CAP, "one request exceeds the weight cap")
-+        if current and _slot_has_room(used, request.weight, cap):
++        if current and _slot_has_room(used, weight, cap):
 +            current.append(request)
-+            used += request.weight
++            used += weight
 +            continue
 +        cursor = now if slot_start is None else slot_start + MINUTE_MS
 +        if slot_start is not None:
@@ -664,7 +680,7 @@ index 000000000..ebdfd7a1a
 +                BackfillRefusal.WINDOW_EXHAUSTED, "the night windows end before the plan does"
 +            )
 +        current = [request]
-+        used = request.weight
++        used = weight
 +    if slot_start is not None:
 +        slots.append(ScheduledSlot(slot_start, tuple(current)))
 +    return BackfillSchedule(cap, checked, tuple(slots))
@@ -750,6 +766,11 @@ index 000000000..ebdfd7a1a
 +def _request_closed(request: KlineRequest, now_ms: int) -> bool:
 +    """True when the newest bar a page may hold is closed at ``now_ms``."""
 +    return is_bar_closed(request.end_ms, now_ms, 0)
++
++
++def _window_settled(request: FundingRequest, now_ms: int) -> bool:
++    """True when the last millisecond of a funding window is not after ``now_ms``."""
++    return request.end_ms - 1 <= now_ms
 +
 +
 +def _page_reached_present(page: KlinePage) -> bool:
@@ -848,7 +869,9 @@ index 000000000..ebdfd7a1a
 +        )
 +        return CandleData.from_candle(candle)
 +    except ValueError:
-+        raise _refuse(BackfillRefusal.PAGE_INVALID, "a page row is not a bar of the series") from None
++        raise _refuse(
++            BackfillRefusal.PAGE_INVALID, "a page row is not a bar of the series"
++        ) from None
 +
 +
 +def _page_rows(request: KlineRequest, page: KlinePage) -> tuple[CandleData, ...]:
@@ -894,6 +917,10 @@ index 000000000..ebdfd7a1a
 +# ---------------------------------------------------------------------------------------------
 +# The executor
 +# ---------------------------------------------------------------------------------------------
++
++
++type _GroupKey = tuple[tuple[InstrumentKey, int, str], str, bytes, int]
++"""(series, epoch, canonical spec bytes, UTC day): one chunk each."""
 +
 +
 +@dataclass(slots=True)
@@ -954,7 +981,7 @@ index 000000000..ebdfd7a1a
 +    def _begin(self, index: int, now_ms: int) -> ScheduledSlot:
 +        if self._closed:
 +            raise _refuse(BackfillRefusal.EXECUTOR_CLOSED, "the executor is finished or failed")
-+        if type(index) is not int or index != self._next_slot:
++        if type(index) is not int or index != self._next_slot or index >= len(self._schedule.slots):
 +            raise _refuse(BackfillRefusal.SLOT_ORDER, "slots run once each, in schedule order")
 +        now = _time(now_ms, BackfillRefusal.SLOT_NOT_DUE, "now_ms")
 +        slot = self._schedule.slots[index]
@@ -973,6 +1000,8 @@ index 000000000..ebdfd7a1a
 +            if not _request_closed(request, now_ms):
 +                raise _refuse(BackfillRefusal.FORMING_BAR, "the page would reach a forming bar")
 +            return self._ports.fetch_klines(request)
++        if not _window_settled(request, now_ms):
++            raise _refuse(BackfillRefusal.FUTURE_WINDOW, "the window reaches past now_ms")
 +        return self._ports.fetch_funding(request)
 +
 +    def _consume(self, request: BackfillRequest, result: object) -> None:
@@ -1084,14 +1113,14 @@ index 000000000..ebdfd7a1a
 +    def _chunks(self) -> tuple[list[tuple[str, bytes, int]], list[NoData], int]:
 +        """Every (digest, compressed bytes, rows) of the new bars, the kline residuals and the
 +        count of already-held bars the pages confirmed."""
-+        groups: dict[tuple[object, ...], tuple[ChunkSpec, list[CandleData]]] = {}
++        groups: dict[_GroupKey, tuple[ChunkSpec, list[CandleData]]] = {}
 +        residuals: list[NoData] = []
 +        held_total = 0
 +        for gap, state in zip(self._plan.kline_gaps, self._klines, strict=True):
 +            spec = gap.spec
-+            identity = (gap.series(), spec.epoch_id, spec.canonical_bytes())
++            spec_bytes = spec.canonical_bytes()
 +            for open_ms in sorted(state.accepted):
-+                key = (*identity, open_ms // DAY_MS)
++                key: _GroupKey = (gap.series(), spec.epoch_id, spec_bytes, open_ms // DAY_MS)
 +                groups.setdefault(key, (spec, []))[1].append(state.accepted[open_ms])
 +            held_total += state.held_overlap
 +            present = frozenset(state.accepted) | frozenset(state.held or {})

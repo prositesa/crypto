@@ -1,1 +1,162 @@
-{}
+{
+ "plan:p08:r1": {
+  "lane_head": "d6028d2d3e30d35e33f274b093a1cb6d5c0cb515",
+  "phase_area": "Phase 8 provider work (scope: Codex/Copilot extension P8-CODEX-COPILOT-LLAMA-20261112; Grok and Kimi files are owned by the concurrent -r3x run and are excluded here): src/trader_harness/providers/chatgpt/ (package already open in EARLY_BRAIN_PACKAGES, tests/architecture/rules/scope_brain.py:29); new phase-8 vendor-bundle scripts under scripts/deploy/ (new files only, named for codex/copilot; existing lane files scripts/deploy/build_cli_bundle.py and scripts/qualify_agy_artifact.py belong to the lane base); tests/unit/deploy/ (new codex/copilot test files only); tests/unit/brain/test_provider_status_codex.py and other new phase-8 provider test files; tests/fixtures/brain/codex_cli/ (read-only this round); docs/evidence/phase-8/report.md (lane-owned evidence; not edited in round 1). NOT in the area: src/trader_domain/brain_specs.py, src/trader/config/keys.py, brain_keys.py, tests/architecture/rules/*, src/trader_safebox/attestd/** (deciders.toml included), deploy/router/*, scripts/deploy/{__init__,build_bundle,build_image_context,build_sbox_bootstrap}.py: all are changed on open codex/p5-* branches (open_branch_files.txt lines 44-47, 82, 84, 177, 207-256). Grok/Kimi files and the shared fake-CLI files (tests/unit/brain/fakecli/*, test_fakecli.py) are not touched this round.",
+  "status_summary": "The lane already exists, so no setup was needed. origin/claude/p08-lane is at d6028d2d3. It holds PR53 (the agy qualifier), PR143 (the agy CLI bundle builder b6941e0e4), the Grok L0/L1 status report (1dcc33940) and the phase-8 evidence report (089a3ea2b). Its merge-base with main is 8e709fbb4. Main 324e565f0 has no change since then under src/trader_domain, src/trader_harness, tests/unit/brain, tests/unit/deploy, scripts/deploy, tests/architecture, tests/fixtures/brain or attestd/data: that git diff is empty, so a refresh is not needed for these slices. I made no commit and no push. Phase 8 is OPEN and not accepted. Acceptance waits for 5, 6 and 7, and lanes run no native job.\n\nCodex (codex_cli) on main, from the Phase 6 early brain:\n- CODEX_SPEC with pin 0.162.1 and version_regex 'codex-cli (\\d+\\.\\d+\\.\\d+)' (src/trader_domain/brain_specs.py:620-752).\n- parse_codex_stream and parse_codex_login_status (src/trader_domain/brain_cli.py:770 and :992), with CAPTURED K01, K02 and S11 fixtures (tests/fixtures/brain/codex_cli/).\n- providers/chatgpt/prep.py.\n- The attestd decider profile, binary /data/bin/codex_cli/0.162.1/bin/codex (src/trader_safebox/attestd/data/deciders.toml:66-85).\n- Codex has no status report and no offline bundle.\n\nCopilot (copilot_cli): only the catalogue, uid and keys rows exist. keys.py:490 is _never_true(_ADAPTER_IN_B13). There is no spec, no parser, no provider package and no decider profile. The captures are 'NOT CAPTURED' (.cache/brain-design/captures/copilot/README.md).\n\nArtifacts: PROVENANCE.json says VERIFIED and pin_match for both. The pins agree with .cache/ai-tools/install-ai-tools.sh:87-90 and :100-103. I read the two archives with stdlib tarfile, without running anything (script C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p8tools/list_tar.py). Each is gzip with exactly one regular member:\n- codex: 'codex-aarch64-unknown-linux-musl', 254866040 bytes, mode 0755, sha256 071cbe8d821cf1b02b6d8ba6c8b7991b228fcb8519dcb68a37d31222bb8cabe5, ELF64 LE aarch64, e_type 2.\n- copilot: 'copilot', 180095744 bytes, mode 0755, sha256 6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a, ELF64 LE aarch64, e_type 2, OSABI 3.\n\nWhat can be built now: the static qualifier and offline bundle builder for both providers, the Codex L0/L1 status report, and next the bundle verifier, an L0 parser hardening item, a Codex fake-CLI replay and the evidence-report section.\n\nMeasured L0 gap, recorded and not fixed this round: parse_codex_login_status (brain_cli.py:1004-1011) uses first-match. It reports signed-in when both 'Logged in using ChatGPT' and 'Not logged in' lines are present. parse_grok_models_status (brain_cli.py:1046-1048) refuses that conflict.\n\nBranch names: the lane brief says '-r5<letter>' to avoid the concurrent -r3x run, and claude/p08-grok-status-r1a already exists. I therefore used -r5a and -r5b. Neither exists on origin; I checked with ls-remote. Every test these slices add is UNRUN-PENDING-LINUX.",
+  "remaining": [
+   {
+    "task": "Codex+Copilot static artifact qualifier and offline B10 bundle builder (trader.cli-bundle.v1, pinned vendor archive kept, tar_sha256 identity, candidate brain.cli.tree.v1) with synthetic-input tests",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Codex (codex_cli) L0/L1 status-probe report providers/chatgpt/status.py mirroring grok/claude status, plus chatgpt package docstring Filled-in update",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": ""
+   },
+   {
+    "task": "Codex+Copilot offline bundle verifier (read half: bounded gzip/USTAR checks, recompute manifest and both tree digests, re-authenticate the kept archive against the approved pin, rebuild equality of the tar), following scripts/deploy/verify_claude_bundle.py on claude/p07-lane",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "in-lane sequencing only: imports the r5a builder, so start after claude/p08-codex-copilot-bundle-r5a is merged into claude/p08-lane (next round)"
+   },
+   {
+    "task": "L0 hardening: parse_codex_login_status refuses two conflicting state lines as CLI_ERROR (brain_cli.py:1004-1011 first-match vs grok's conflict refusal at :1046-1048), with a causal test in tests/unit/brain/test_cli_parsers_codex.py",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "none external (brain_cli.py is on no open branch); shared L0 consumed by the Phase 6 runner via parse_status (brain_cli.py:1083), so announce in the lane report and expect a large import-graph affected set"
+   },
+   {
+    "task": "Codex fake-CLI process replay of the codex_cli S01-S26 corpus (add CODEX_CLI to FAKE_PROVIDERS tests/unit/brain/fakecli/__init__.py:41, behaviours.json rows from each fixture's exit/signal/stop, stdin prompt per CODEX_SPEC.prompt_via)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "shares fakecli/__init__.py, behaviours.json and test_fakecli.py with the pending Grok replay; serialize with the Grok/Kimi -r3x run, not in parallel"
+   },
+   {
+    "task": "docs/evidence/phase-8/report.md: Codex/Copilot section (scope per P8-CODEX-COPILOT-LLAMA-20261112, delivered r5a/r5b facts, measured member pins, UNRUN-PENDING-LINUX, blocker census)",
+    "state": "BUILDABLE_NOW",
+    "blocked_by": "in-lane sequencing only: after r5a/r5b land on the lane"
+   },
+   {
+    "task": "Copilot spec/argv/version_regex/status/EXTRACT parsers in brain_specs.py and brain_cli.py, providers/copilot prep (COPILOT_HOME) and status, fixtures with CAPTURED S01/S02/S10/S11, keys.py _never_true(_ADAPTER_IN_B13) removal, EARLY_BRAIN_PACKAGES row, attestd decider profile",
+    "state": "BLOCKED",
+    "blocked_by": "no Copilot O2 capture exists (captures/copilot/README.md: NOT CAPTURED; needs a router run and the user's Copilot sign-in); brain_specs.py, keys.py, tests/architecture/rules/scope_brain.py and attestd/data/deciders.toml are changed on open codex/p5-* branches (open_branch_files.txt 84, 177, 213, 251)"
+   },
+   {
+    "task": "Copilot bundle binding to its spec and decider profile (bin/copilot install path, tree pin)",
+    "state": "BLOCKED",
+    "blocked_by": "depends on the Copilot spec row and deciders.toml profile above (open codex/p5-* branches, no capture)"
+   },
+   {
+    "task": "Codex unverified spec facts: successful-call JSONL/schema shapes, device-auth screen and login_url_hosts, code_regex, logout argv, quota texts, sandbox start (CODEX_SPEC.unverified brain_specs.py:718-746)",
+    "state": "BLOCKED",
+    "blocked_by": "new O2 captures on the router after the user's Codex re-login (token revoked 2026-10-24); then a brain_specs.py edit, which is on open codex/p5-* branches"
+   },
+   {
+    "task": "B10 cli-install/cli-activate of the codex/copilot bundles (deploy/router/trader_release.py), measured installed-tree pin, activation canary",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 6 IMAGE/Root/runner runtime; deploy/router/* is on open codex/p5-* branches"
+   },
+   {
+    "task": "Native two-build proof of the codex/copilot bundles and router legs of every lane branch",
+    "state": "BLOCKED",
+    "blocked_by": "router test capacity stays with Root's 5/6 (PARALLEL-PHASES-7-20-20261112: lanes run no native job)"
+   },
+   {
+    "task": "Codex/Copilot runtime acceptance through runner/attestd/helper (native S01-S26, security and mutation sets, sign-in relay, canary, honest status)",
+    "state": "BLOCKED",
+    "blocked_by": "Phase 6 closure (SI9/runner/attestd), router capacity, user sign-ins"
+   },
+   {
+    "task": "Llama local model beside Qwen: propose the exact model file, source and size to the user before any download; then the local-model provider (providers/local/ollama.py, SCOPE-NET row, ai-local service, BR6 measurement)",
+    "state": "BLOCKED",
+    "blocked_by": "user decision on the exact model and a network download; scope_brain.py and the scope grant are on open branches; Phase 6 supervisor; native BR6 measurement on the router"
+   },
+   {
+    "task": "PR53 agy qualifier and PR143 agy CLI bundle: current-main refresh, exact-head receipts (P8-BUNDLE-E01), native legs, final train, verified merge",
+    "state": "BLOCKED",
+    "blocked_by": "FINAL TRAIN and router capacity stay with Root's 5/6; Phase 8 acceptance after 5/6/7"
+   },
+   {
+    "task": "Grok/Kimi offline bundles, Grok fake-CLI replay, Grok sign-in relay facts, Kimi provider",
+    "state": "BLOCKED",
+    "blocked_by": "Grok/Kimi bundles are owned by the concurrent lane run on -r3x slices (do not touch Grok/Kimi files); Grok sign-in facts need router captures; Kimi needs captures and the user's subscription renewal (KIMI-ENDED-20261109); brain_specs.py/keys.py/scope_brain.py are on open branches"
+   },
+   {
+    "task": "Register Phase 8 exit names in keys.PHASE_EXIT_NAMES",
+    "state": "BLOCKED",
+    "blocked_by": "user approval of the names (AR-P-08, docs/ARCHITECTURE.md:358); keys.py is on open codex/p5-* branches"
+   },
+   {
+    "task": "B12 router acceptance (PREDICTION records from Claude, then Gemini; portal tiles) and COMPONENT-PHASE-EXIT obligations, full x86/ARM gates, integrated review, merge, release, formal Phase 8 acceptance",
+    "state": "BLOCKED",
+    "blocked_by": "Phases 5, 6 and 7 accepted first; Phase 9 pool/cycle and Phase 17 portal; router capacity"
+   }
+  ],
+  "slices": [
+   {
+    "title": "Codex and Copilot static artifact qualifier and offline B10 bundle builder",
+    "goal": "Add ONE new module, scripts/deploy/build_codex_copilot_bundle.py, that follows the latest Claude pattern (scripts/deploy/build_claude_bundle.py on origin/claude/p07-lane 095e090c4) for the two pinned vendor tar.gz archives.\n\n(1) Closed provider table, a plain dict that tests can monkeypatch.setitem. Use exactly these values from .cache/ai-tools/install-ai-tools.sh:87-103, which PROVENANCE.json confirms as pin_match:\n- codex_cli: version 0.162.1, archive 'codex-aarch64-unknown-linux-musl.tar.gz', 103595962 bytes, sha256 bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1, source https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-aarch64-unknown-linux-musl.tar.gz, member 'codex-aarch64-unknown-linux-musl', installed as bin/codex.\n- copilot_cli: version 1.0.95, archive 'copilot-linux-arm64.tar.gz', 115973697 bytes, sha256 4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44, source https://github.com/github/copilot-cli/releases/download/v1.0.95/copilot-linux-arm64.tar.gz, member 'copilot', installed as bin/copilot.\nAlso record the planner's measured member pins, read with stdlib tarfile on 2026-11-12 and never executed:\n- codex member: 254866040 bytes, sha256 071cbe8d821cf1b02b6d8ba6c8b7991b228fcb8519dcb68a37d31222bb8cabe5.\n- copilot member: 180095744 bytes, sha256 6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a.\nBoth members are ELF64 LE aarch64 with e_type 2.\n\n(2) qualify(provider, artifact): unknown provider is refused.\n- Take a no-follow, bounded snapshot with stat identity checks, as claude _snapshot does.\n- Archive size and sha256 must equal the approved pin BEFORE any parsing.\n- Decompress with a bound. There must be exactly one member: a regular file with the exact name. Refuse links, directories, devices and any second member.\n- Member size and sha256 must equal the measured pins.\n- ELF check as claude _elf does: first 7 bytes 7f454c46020101, e_machine 183, e_version 1, e_ehsize 64, e_type in {2,3}.\n\n(3) build_bundle(provider, artifact, output) produces trader.cli-bundle.v1.\n- The artifact member is the ORIGINAL pinned vendor archive bytes at artifact/<archive name>, with artifact_format 'tar.gz-single-elf'. This keeps the vendor pin re-checkable, as the agy builder does (scripts/deploy/build_cli_bundle.py on the lane).\n- The manifest carries: provider, version, platform linux-arm64, source_url, artifact_path/bytes/sha256, member name/bytes/sha256, and tree_format trader.cli-tree.v1 with the bin/<binary> file at mode 0555 (claude r2 rule: IMAGE brain_root_policy.tree_sha256 admits only 0444/0555).\n- It also carries tree_sha256, installed_tree_format brain.cli.tree.v1, candidate_installed_tree_inventory [['bin','dir',0o755,0,None],['bin/<binary>','file',0o555,size,sha]] and candidate_installed_tree_sha256.\n- These flags are all False: installed_tree_measured, signature_verified, executed, installed. Say in the docstring that copilot's SHA256SUMS.txt is not on disk and is not checked.\n- qualification is STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN.\n- Serialize to a canonical uncompressed USTAR (members sorted, mode 0644, uid/gid/mtime 0, empty uname/gname). Gzip it with the fixed header: no name, mtime 0, level 9.\n- Create the output exclusively ('xb', fsync).\n- The report includes bundle_sha256 and tar_sha256.\n- CLI: --provider {codex_cli,copilot_cli} --artifact --output. A refusal prints REFUSED JSON with a fixed reason code and no untrusted text.\n\n(4) Tests: new file tests/unit/deploy/test_build_codex_copilot_bundle.py. Use synthetic archives only (a small fake-ELF member) and monkeypatch the pin rows; the real artifacts are never read. Cover:\n- the pins as exact literals;\n- two builds give byte-identical bundles, and tar_sha256 equals the sha256 of the decompressed bundle;\n- the exact brain.cli.tree.v1 digest algorithm;\n- the logical mode is in the IMAGE admitted set, read by AST from deploy/router/brain_root_policy.py as the claude test does;\n- codex binding to brain_specs.CODEX_SPEC (version pin, bin_dir, binary_path ends in bin/codex) and to the packaged deciders.toml codex profile through spawn_profile.load_profiles;\n- for copilot, assert there is no spec row and no decider profile yet: binding stays OPEN, and adding them must force a review;\n- one refusal control per guard, each asserting its specific reason code on a concrete input: wrong size, wrong sha, second member, wrong name, symlink/hardlink/dir member, member hash or size not equal to the measured pin, non-ELF, wrong machine, unknown provider, symlink input, non-regular input, existing output not overwritten.\nList for each control the one-line mutant of the subject that turns it RED (L46/L81), for the coordinator's Linux run.\n\nDo not run pytest on Windows. Report every test as UNRUN-PENDING-LINUX. Run only the static pre-gate (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py \"$PWD\" --base d6028d2d3e30d35e33f274b093a1cb6d5c0cb515) on the clean committed tree, and report the Docker legs it prints without running them. Do not run, install or unpack the real artifacts, and touch no Grok/Kimi file.",
+    "plan_reference": ".cache/brain-design/PLAN.md task B13 (lines 1238-1255) and B10 bundle contract; docs/spec/readme-answers.md P8-CODEX-COPILOT-LLAMA-20261112 (line 1987); .cache/p8-cli-artifacts/PROVENANCE.json; .cache/ai-tools/install-ai-tools.sh:87-103 and 618-722 (pins and member names); pattern: scripts/deploy/build_claude_bundle.py and tests/unit/deploy/test_build_claude_bundle.py on origin/claude/p07-lane (095e090c4), scripts/deploy/build_cli_bundle.py on origin/claude/p08-lane",
+    "branch_name": "claude/p08-codex-copilot-bundle-r5a",
+    "owned_files": [
+     "scripts/deploy/build_codex_copilot_bundle.py",
+     "tests/unit/deploy/test_build_codex_copilot_bundle.py"
+    ],
+    "new_files": [
+     "scripts/deploy/build_codex_copilot_bundle.py",
+     "tests/unit/deploy/test_build_codex_copilot_bundle.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/deploy/test_build_codex_copilot_bundle.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p07-lane:scripts/deploy/build_claude_bundle.py",
+     "origin/claude/p07-lane:tests/unit/deploy/test_build_claude_bundle.py",
+     "origin/claude/p07-lane:scripts/deploy/verify_claude_bundle.py (gzip header and tar identity the later verifier will enforce)",
+     "origin/claude/p08-lane:scripts/deploy/build_cli_bundle.py (archive-keeping agy pattern)",
+     "C:/Users/NSDAA/CRYPTO/.cache/ai-tools/install-ai-tools.sh lines 87-103, 618-722",
+     "C:/Users/NSDAA/CRYPTO/.cache/p8-cli-artifacts/PROVENANCE.json",
+     "src/trader_domain/brain_specs.py:346-357 (bin_dir, binary_path) and 620-752 (CODEX_SPEC)",
+     "src/trader_safebox/attestd/data/deciders.toml:66-85 and src/trader_safebox/attestd/spawn_profile.py load_profiles",
+     "deploy/router/brain_root_policy.py tree_sha256 (admitted file modes)"
+    ]
+   },
+   {
+    "title": "Codex (codex_cli) L0/L1 status-probe report",
+    "goal": "Add src/trader_harness/providers/chatgpt/status.py. It mirrors providers/grok/status.py (lane 1dcc33940) and providers/claude/status.py exactly, bound to CODEX_SPEC.\n\nprobe_report(*, account_id, tree_sha256, version_text, status_text, observed_utc_ns) -> ProviderStatusReport. The order matters:\n- No version text: not installed, reason None.\n- A text that is not 'codex-cli X.Y.Z' (version_of(CODEX_SPEC, ...) gives None): not installed with CLI_ERROR.\n- No tree digest: not installed.\n- Another version: VERSION_MISMATCH. The status text is then NOT read, so signed_in and auth_method stay None.\n- Otherwise read parse_codex_login_status. Signed in gives auth_method 'chatgpt' (fits WireCode, brain_wire.py:388) and no reason. 'Not logged in' gives NOT_SIGNED_IN. Unknown text gives CLI_ERROR with signed_in None.\n\nThe module docstring must state:\n- status_text is the STANDARD ERROR of 'codex login status'. O2 CAPTURED: exit 0 signed in, exit 1 signed out. The runner hands stderr for StatusParser.CODEX_LOGIN_STATUS (src/trader_harness/supervisor/account_control.py:358).\n- The probe reads the local sign-in file, not the server: a revoked token still shows signed in (brain_cli.py:992-1002 note), so the canary is the backstop.\n- A passed probe stays Unavailable until its canary.\n- Imports are only typing and trader_domain.*. No process, file, environment or clock.\n\nUpdate the 'Filled in:' paragraph of src/trader_harness/providers/chatgpt/__init__.py so it also names Phase 8 (P8-CODEX-COPILOT-LLAMA-20261112) and the status report.\n- Keep the literal '.cache/brain-design/PLAN.md' (tripwire test_tripwires.py:1233-1236).\n- That paragraph must never name Phase 1 (names_phase, tests/architecture/rules/scope.py:1718-1731).\n- Before changing the docstring, check tests/unit/scaffold/test_layout.py and the tripwires. If either pins the old text, leave the docstring unchanged and say why.\n\nTests: new file tests/unit/brain/test_provider_status_codex.py, modeled on the lane's tests/unit/brain/test_provider_status_grok.py.\n- Read the inputs straight from the fixture JSON: tests/fixtures/brain/codex_cli k01-status-signed-in.json, k02-version-pinned-binary.json, s11-sign-in-needed-status.json and s12-version-mismatch.json. Join input.stdout_lines with LF and assert scenario, provider and kind.\n- Pin the exact fixture texts the controls rely on: 'codex-cli 0.162.1', 'codex-cli 0.163.0', 'Logged in using ChatGPT', 'Not logged in'.\n- Report cases: signed in on the pin; signed out; another version wins over any sign-in (parametrized over None, K01 and S11); not-installed cases (no version, a non-codex text such as 'grok 1.0.52 (x)', no tree); unknown status texts, including a longer line that only contains the state line, giving CLI_ERROR; status None on the pin gives signed_in None.\n- The probe_display mapping (brain_status), wire refusal (pydantic.ValidationError) of a bad account id or digest, and an AST check that status.py imports only typing and trader_domain.*.\n- Every control runs probe_report on a concrete input. List one mutant per control that turns it RED (L46/L81).\n\nDo NOT add a two-conflicting-lines control. Measured L0 gap: parse_codex_login_status (brain_cli.py:1004-1011) returns signed-in when both state lines appear (first-match), unlike parse_grok_models_status (brain_cli.py:1046-1048). status.py adds no parsing of its own. Record the gap as a follow-up in the commit message; do not edit brain_cli.py in this slice.\n\nNo runtime wiring, and no keys, spec, scope, fakecli or Grok/Kimi edits. Do not run tests on Windows: every test is UNRUN-PENDING-LINUX. Run only the static pre-gate with --base d6028d2d3e30d35e33f274b093a1cb6d5c0cb515 on the clean committed tree, and report the Docker legs it prints without running them.",
+    "plan_reference": ".cache/brain-design/PLAN.md task B6 (lines 859-948: L1 status probe, then one canary) and task B13 (lines 1238-1255, Codex slice); docs/spec/readme-answers.md P8-CODEX-COPILOT-LLAMA-20261112 (line 1987); pattern: origin/claude/p08-lane src/trader_harness/providers/grok/status.py and tests/unit/brain/test_provider_status_grok.py (commit 1dcc33940)",
+    "branch_name": "claude/p08-codex-status-r5b",
+    "owned_files": [
+     "src/trader_harness/providers/chatgpt/__init__.py",
+     "src/trader_harness/providers/chatgpt/status.py",
+     "tests/unit/brain/test_provider_status_codex.py"
+    ],
+    "new_files": [
+     "src/trader_harness/providers/chatgpt/status.py",
+     "tests/unit/brain/test_provider_status_codex.py"
+    ],
+    "host_test_paths": [
+     "tests/unit/brain/test_provider_status_codex.py",
+     "tests/unit/brain/test_provider_status.py",
+     "tests/unit/brain/test_prep_chatgpt.py",
+     "tests/unit/brain/test_cli_parsers_codex.py",
+     "tests/unit/scaffold/test_layout.py",
+     "tests/architecture"
+    ],
+    "contracts_to_read_first": [
+     "origin/claude/p08-lane:src/trader_harness/providers/grok/status.py",
+     "origin/claude/p08-lane:tests/unit/brain/test_provider_status_grok.py",
+     "src/trader_harness/providers/claude/status.py",
+     "src/trader_domain/brain_cli.py:984-1023 (parse_codex_login_status), 1076-1100 (parse_status, version_of, version_reason)",
+     "src/trader_domain/brain_specs.py:620-752 (CODEX_SPEC)",
+     "src/trader_domain/brain_wire.py:388 (WireCode), 534-563 (ProviderStatusReport)",
+     "src/trader_domain/brain_status.py (probe_display, ProviderDisplay)",
+     "src/trader_harness/supervisor/account_control.py:358 (stderr for CODEX_LOGIN_STATUS)",
+     "tests/fixtures/brain/codex_cli/{k01-status-signed-in,k02-version-pinned-binary,s11-sign-in-needed-status,s12-version-mismatch}.json",
+     "tests/architecture/rules/scope.py:1718-1736 (names_phase) and tests/architecture/test_tripwires.py:1229-1241",
+     "tests/unit/scaffold/test_layout.py:55-70"
+    ]
+   }
+  ],
+  "no_more_buildable_work": false
+ }
+}

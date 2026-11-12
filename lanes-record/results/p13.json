@@ -819,5 +819,18 @@
   ],
   "verdict": "FINDINGS",
   "tests_rerun": "I ran no tests on this Windows host (lesson 82). The only thing I ran was the pre-gate, C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 1c9ce9039, on HEAD a2e99a9efdbe0a9087935221a8bd17fa58b03cf3. Result: PREGATE GREEN (static), exit 0, with affected set [\"tests/architecture\", \"tests/unit/domain/test_paper_feed_plan.py\"]. The focused Linux leg and the M13 mutant run are still UNRUN."
+ },
+ "integrate:p13:r2": {
+  "lane_head": "004bf1fbf82e30dd607c4d1994be92adf0d606bd",
+  "pushed": true,
+  "merged": [
+   "claude/p13-shadow-thin-r2b",
+   "claude/p13-paper-evidence-r2c",
+   "claude/p13-twin-exit-keys-r2d"
+  ],
+  "skipped": [],
+  "host_tests": "UNRUN-PENDING-LINUX",
+  "pregate": "GREEN (static). Base a98aaf3d6cede39e3219c00a5f4e577632540a85 (merge-base of HEAD and origin/main), HEAD 004bf1fbf, 16 changed .py files. Affected set (9): tests/architecture, tests/unit/domain/test_fill_calibration.py, test_latency_measurement.py, test_live_ladder.py, test_paper_evidence.py, test_paper_readiness.py, test_paper_twin.py, test_phase13_exit.py, test_shadow_thinning.py. The focused Linux leg the pre-gate printed was NOT run (lesson 82): run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- with those 9 paths, from a detached worktree at 004bf1fbf, plus leg B and the router legs. Full output: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p13_lane_r2_pregate.txt",
+  "summary": "Phase 13 lane, round 2: all three slices merged with no conflicts and pushed as a fast-forward. The lane moved from 1c9ce9039 to 004bf1fbf82e30dd607c4d1994be92adf0d606bd. No force was used, and a fetch afterwards showed origin/claude/p13-lane at 004bf1fbf.\n\nHow it was done: claude/p13-lane is already checked out in another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-6, still at 1c9ce9039 and not touched). So I built the merges on a local branch, p13-lane-r2-integrator, made from origin/claude/p13-lane, and pushed HEAD:refs/heads/claude/p13-lane. That other worktree's local branch is now behind the remote.\n\nMerges, in order, all ordinary --no-ff merges with messages in the form \"Merge branch '<slice>' into claude/p13-lane\":\n1. 5791d0b: shadow-thin-r2b at fcda3c964. Adds src/trader_domain/shadow_thinning.py and its test.\n2. Paper-evidence-r2c at acb12132c, which includes the fix commit \"make the episode mean and net_r bound independent of the decimal context\". Adds src/trader_domain/paper_evidence.py and its test.\n3. 004bf1fbf: twin-exit-keys-r2d at 9fd45f0bf. Adds src/trader_domain/paper_twin.py, phase13_exit.py and their tests.\n\nAll 8 files are new and different from each other. None is a forbidden file, and none appears in open_branch_files.txt. Every module they import (paper_readiness, risk_intent, canonical_json, clock, exchange_models, contract_family) is already on the lane. No fix commit was needed and nothing was skipped.\n\nThe working tree was clean before the pre-gate. The static pre-gate is GREEN on the committed tree. No tests or probes were run on this Windows host, so every test is UNRUN-PENDING-LINUX. The coordinator still has to run the focused Linux Docker legs A and B and the router legs on 004bf1fbf. claude/p13-feed-plan-r2a was not in this round's merge list and was not merged."
  }
 }

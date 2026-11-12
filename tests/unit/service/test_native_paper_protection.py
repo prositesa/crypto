@@ -23,12 +23,17 @@ from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.execution.protection import Cover
 from trader.risk import native_paper
 from trader.risk.memory_store import InvalidCommit
+from trader.store import Store, core_database_settings
 from trader.store.repos import paper_protection as defining_protection
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader.sys.service import paper_protection_records, paper_protection_source
 from trader.sys.service.paper_service import _providers
+from trader_domain.canonical_json import loads_strict
+from trader_domain.clock import SystemClock
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.store.connection import WriterConnection
 
@@ -371,3 +376,181 @@ def test_actual_protection_missing_origin_retires_source_without_issued_loan(
             assert await physical_census(case) == before
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mutation", ["alias", "code"])
+def test_actual_store_fences_imported_health_callback_before_invocation(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+) -> None:
+    async def scenario() -> None:
+        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+            case = active.case
+            before = await physical_census(case)
+            original = vars(defining_protection)["_NATIVE_STORE_HEALTH_CONNECTION"]
+            assert type(original) is FunctionType
+            called: list[None] = []
+            original_census = await case.paper.owner.run(
+                lambda writer: case.paper._read_native_protection_census(
+                    writer,
+                    deadline_ns=case.paper.owner.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+            )
+            code = compile(
+                "def donated(writer):\n"
+                "    _PROTECTION_HEALTH_DONOR_CALLS.append(None)\n"
+                "    raise AssertionError('health donor executed')\n",
+                "<protection-imported-health-donor>",
+                "exec",
+            )
+            body = next(value for value in code.co_consts if type(value) is type(code))
+            donated = FunctionType(body, original.__globals__)
+            deadline = (
+                case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            )
+
+            def exercise(writer: WriterConnection) -> None:
+                # Enter through genuine Writer admission before altering the
+                # helper operand; otherwise its earlier health fence would
+                # reject Code donation before reaching the subject wrapper.
+                with monkeypatch.context() as changed:
+                    changed.setitem(original.__globals__, "_PROTECTION_HEALTH_DONOR_CALLS", called)
+                    if mutation == "alias":
+                        changed.setattr(
+                            defining_protection, "_NATIVE_STORE_HEALTH_CONNECTION", donated
+                        )
+                    else:
+                        changed.setattr(original, "__code__", body)
+                    with pytest.raises(RepositoryError, match="ORIGINAL_STORE_OPERATION_CHANGED"):
+                        case.paper._read_native_protection_census(writer, deadline_ns=deadline)
+
+            await case.paper.owner.run(exercise)
+            assert called == []
+            restored = await case.paper.owner.run(
+                lambda writer: case.paper._read_native_protection_census(
+                    writer,
+                    deadline_ns=case.paper.owner.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+            )
+            assert restored == original_census
+            assert await physical_census(case) == before
+
+    asyncio.run(scenario())
+
+
+def test_actual_protection_data_iteration_obeys_real_clock_on_production_size_rows(
+    tmp_path: Path,
+) -> None:
+    data_dir = tmp_path / "protection-budget"
+    data_dir.mkdir()
+    settings = core_database_settings(data_dir).model_copy(
+        update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS}
+    )
+    clock = SystemClock()
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE protection_read_fixture(value INTEGER NOT NULL)")
+        with writer.transaction():
+            writer.execute(
+                "WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n "
+                "WHERE x<100000) INSERT INTO protection_read_fixture SELECT x FROM n"
+            )
+        # Fixture DATA, not a fabricated PAPER publication, fill, or authority.
+        rows = writer.query(
+            "SELECT json_object('value',value) FROM protection_read_fixture ORDER BY value"
+        )
+        assert len(rows) == 100000
+        before = writer._health_snapshot()
+        original = TimeoutError("actual protection in-memory read budget")
+        started = clock.monotonic_ns()
+        deadline = started + 20_000_000
+        calls = 0
+        decoded = 0
+
+        def check() -> None:
+            nonlocal calls
+            calls += 1
+            if clock.monotonic_ns() >= deadline:
+                raise original
+
+        with pytest.raises(TimeoutError) as refused, writer.read_budget(check):  # noqa: PT012 -- The actual complete-record iterator/decoder is the subject.
+            for row in defining_protection.read_items(writer, rows):
+                assert type(row[0]) is str
+                assert loads_strict(row[0].encode("ascii")) == {"value": decoded + 1}
+                decoded += 1
+        assert refused.value is original
+        assert calls > 2
+        assert 0 < decoded < len(rows)
+        assert clock.monotonic_ns() - started < 1_000_000_000
+        assert writer.audit_observer_owned
+        assert writer._health_snapshot() == before
+        assert writer.query("SELECT count(*) FROM protection_read_fixture") == [(100000,)]
+        # A healthy small iteration completes exactly after the refusal retires.
+        with writer.read_budget(lambda: None):
+            assert tuple(defining_protection.read_items(writer, (1, 2, 3))) == (1, 2, 3)
+
+
+def test_actual_protection_census_ordering_checks_both_heap_phases_on_real_clock(
+    tmp_path: Path,
+) -> None:
+    data_dir = tmp_path / "protection-order-budget"
+    data_dir.mkdir()
+    settings = core_database_settings(data_dir).model_copy(
+        update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS}
+    )
+    clock = SystemClock()
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE protection_key_fixture(value TEXT NOT NULL)")
+        with writer.transaction():
+            writer.execute(
+                "WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n "
+                "WHERE x<100000) INSERT INTO protection_key_fixture SELECT printf('%08d',x) FROM n"
+            )
+        rows = writer.query("SELECT value FROM protection_key_fixture ORDER BY value DESC")
+        assert len(rows) == 100000
+        keys = tuple(str(row[0]) for row in rows)
+        before = writer._health_snapshot()
+        original = TimeoutError("actual protection ordering deadline")
+        started = clock.monotonic_ns()
+        deadline = started + 20_000_000
+        calls = 0
+
+        def check() -> None:
+            nonlocal calls
+            calls += 1
+            if clock.monotonic_ns() >= deadline:
+                raise original
+
+        with pytest.raises(TimeoutError) as refused, writer.read_budget(check):
+            tuple(defining_protection.ordered_keys(writer, keys))
+        assert refused.value is original
+        assert calls > 2
+        assert clock.monotonic_ns() - started < 1_000_000_000
+        assert writer.audit_observer_owned
+        assert writer._health_snapshot() == before
+        with writer.read_budget(lambda: None):
+            assert tuple(defining_protection.ordered_keys(writer, ("z", "a", "x", "a"))) == (
+                "a",
+                "a",
+                "x",
+                "z",
+            )
+        # Expire after a real build has yielded its first element, so the
+        # drain's own checks are independently necessary, too.
+        expired = False
+
+        def drain_check() -> None:
+            if expired:
+                raise original
+
+        with pytest.raises(TimeoutError) as drain_refused, writer.read_budget(drain_check):  # noqa: PT012 -- Expire only after a genuine first heap result.
+            ordering = defining_protection.ordered_keys(writer, ("c", "b", "a"))
+            assert next(ordering) == "a"
+            expired = True
+            next(ordering)
+        assert drain_refused.value is original
+        assert writer.query("SELECT count(*) FROM protection_key_fixture") == [(100000,)]

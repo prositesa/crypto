@@ -726,3 +726,45 @@ Frozen74f3 and exact patchf82a remain preserved. Integrated source review a066f7
 This repair uses the existing completed native operation registry and independently retained consumer resolver metadata; exact caller-bound origin transfer/retirement; same-Writer strict readonly SQL/progress/decoder budget with original observer restoration and actual deadline; real native Source field yielded by the original wiring plus original provider holder/member-slot authentication; and lower stop-only original-first-fill TX1/TX2/send cap. The inherited PR165 health producer was ordinarily merged at30de7d666 with both original runtime EOF groups held, then its complete Writer source inverse and the merged Store/runtime inverse proved exact. Original health methods and current failures remain preserved. R12/R13 static failures and the embedded child-string import edit failure remain saved, fixed with no product import or test execution. Dependent orchestration now explicitly checks native exit codes.
 
 R14 strict Mypy19/Ruff19 GREEN on unchanged inputs; source/ownership/inverse proofs GREEN. Protection17 and Writer8 controls are authored but UNRUN; the joint donor now uses the actual native defining namespace, not a false early-rejected tuple. Real-clock SQL/decoder checks use a real100k-row Store fixture; functional writes use the shared30s standard. No fake filled PRIMARY, checkpoint or origin is supplied. The true issued-origin pre-stage/transfer positive still requires Claude's genuine filled producer. Original startup constructor replay needs the actual retained startup deadline, not a new timeout; before-S9 recovery/ACTIVE sequencing, receiver closure, partialADD/polling/changed-boot/emergency/nonflat/midnight/native/full gates remain OPEN. None of these static results close a whole phase.
+
+
+### P5-NATIVE-PROTECTION-RESIDUAL-03 (2026-11-12)
+
+Independent repair review3b0ee23 on immutable8ba/21668 found two real residuals:
+read_check called the imported health function without its actual Store helper
+completion retaining that namespace operand (the earlier added name was in the
+risk helper instead), and new dispatch/ledger/fill/Saved-ancestry in-memory passes
+could finish before the next physical budget check. Original tuple/accessor and
+unused-issued-origin source fixes remain accepted separately; no runtime result
+was inferred. The final complete census sort was also a whole-size operation
+between checks and is included in the same repair, not left as hidden work.
+
+The successor retains the health callback in the actual Store completion,
+removes the misplaced risk entry, and uses one DATA-only same-Writer checked
+iterator for the complete history passes. Checked heap build/drain preserves
+lexical order without whole-history sorted/heapify; original completion retains
+the two imported primitives before use. Original deadlines, complete-history
+semantics and durable debt remain unchanged. Original17 protection cases and8
+Writer cases remain; new health alias/Code donor-zero/restoration plus actual
+100k persisted DATA decode and ordering controls add4 cases, all UNRUN.
+
+R15 strict typing rejected a new donor test's incidental private reexport;
+its original failure is saved in PREP_R15_mypy and RESIDUAL_R15_TYPE_FAILURE.
+The test now reads the actual raw namespace and checks FunctionType. No product
+predicate was weakened. An initially guessed test path failed read-only lookup;
+rg found the existing tests/unit/service path before edits. Earlier evidence
+lookup exceeded Windows ordinary path length, then used the existing extended
+path convention; no missing evidence was treated as empty. Frozen8ba bytes,
+shared patch and six proposed files are preserved in frozen-8ba. Author source
+changes, statics and DATA controls do not establish genuine filled protection,
+issued-origin positive, runtime closure or full phases5/6 acceptance.
+
+R16 Mypy19 passed while Ruff rejected factory complexity13/12; the exact imported
+heap identity predicate was folded into the existing original-helper refusal,
+with no removed predicate, waiver or moved old function. R17 Mypy19/Ruff19 then
+passed on unchanged inputs. Source tracing placed health Code donation after
+genuine Writer admission and before the original Store wrapper, because the
+admission's independent health fence otherwise preempts this test subject.
+Complete helper inverse to8ba, all old17 protection functions and original
+Writer/venue/Store-runtime inverses remain exact. Four new cases/29 total are
+still UNRUN; source review/current union/runtime remain distinct obligations.

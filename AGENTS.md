@@ -1574,3 +1574,17 @@ incomplete source WIP while required fields/operations are absent.
 A protection adapter must implement the actual declared read protocol with typed forwarding to original Source-owned operations; do not cast a partial adapter into a complete protocol. Use the existing service input owner for wiring, never a guessed chain of incidental attributes. When a new defining module has a cold import cycle, defer only its zero-argument EOF declaration until original parent ports exist, pin its resolver closures at the original consumer, and add real separate-process cold-import order controls before qualification. Static-only approval never replaces those runtime controls.
 
 A protection consumer must obtain an accessor from the existing independently completed original operation registry before invoking it; a coherently replaced exported tuple and namespace callee cannot attest each other. Pin the actual resolver dependencies at the original Store/actor/runtime completion, including Code/closure/default operands, and make the causal donor use that same defining namespace. Retained issued read results belong to one original caller: transfer or retire only that caller's loan after its physical barrier, and include unused loans in quiescence. A physical Writer read budget must restrict SQL to reads, reauthorize cached statements, forbid nested transactions/savepoints, bound SQL progress and decoder iterations with the same original real deadline, and restore observer/progress before rollback. Preserve existing health accounting; observer timeout alone is not physical retirement. Carry a native producer's actual Source through an explicit original holder slot and authenticate the defining holder/descriptor before reading it; a PUBLIC handle or donated getter is not the native producer. Stop TX1/TX2/send may only shorten the original first-fill deadline; reducing emergency/cancel dispatch does not renew it. Source-edit automation must distinguish actual import AST nodes from embedded child-program literals; stop dependent preparation immediately on nonzero.
+
+Protection residual lessons (2026-11-12): pin an imported callback in the completion
+that owns the namespace actually dispatching it. Adding the name to another
+package's helper census leaves the real callback unguarded. Causal tests must
+mutate that exact operand and prove zero donor calls, then restore real access.
+Read budgets cover every growth-dependent in-memory pass as well as SQL: dict
+construction, debt/effect filters, ledger/chain/fill scans and Saved ancestry.
+Check the SAME original budget before/after each item and after exhaustion;
+never introduce a new deadline, row cap, or truncated successful census. A whole
+sorted(generator) still sorts without callbacks after collection; preserve exact
+ordering with checked per-item heap build/drain, retaining the actual imported
+primitive identities in the original consumer. A private incidental reexport is
+not a declared typed API; donor tests can inspect the actual raw module namespace
+and assert the original FunctionType without inventing an export or relaxing typing.

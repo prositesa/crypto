@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 from hashlib import sha256
+from heapq import heappop, heappush
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
@@ -50,7 +51,7 @@ from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import CancelRequest, OrderRequest, VenueFill
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable, Iterator
 
     from trader.store.connection import WriterConnection
     from trader.store.repos.events import OutboxEvent
@@ -82,6 +83,28 @@ class NativePaperProtectionCensus:
 def system_origin_is_protection(origin_json: str) -> bool:
     value = loads_strict(origin_json.encode("ascii"))
     return type(value) is dict and value.get("format") == "trader.native-paper-protection-origin.v1"
+
+
+def read_items[T](writer: WriterConnection, values: Iterable[T]) -> Iterator[T]:
+    """Visit complete DATA under the current physical read budget, never a fresh lease."""
+    writer.check_read_budget()
+    for value in values:
+        writer.check_read_budget()
+        yield value
+        writer.check_read_budget()
+    writer.check_read_budget()
+
+
+def ordered_keys(writer: WriterConnection, keys: Iterable[str]) -> Iterator[str]:
+    """Keep exact census lexical order with checks during both heap build and drain."""
+    heap: list[str] = []
+    for key in read_items(writer, keys):
+        heappush(heap, key)
+    while heap:
+        writer.check_read_budget()
+        yield heappop(heap)
+        writer.check_read_budget()
+    writer.check_read_budget()
 
 
 def read_check(
@@ -128,13 +151,15 @@ def recheck_protection_census(
         raise RepositoryConflictError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
     pending = tuple(
         (debt.publication_id, debt.event_ordinal)
-        for debt in journal.primary_effects_pending(writer, current)
-        if any(effect.kind is EffectKind.PROTECT_FILL for effect in debt.effects)
+        for debt in read_items(writer, journal.primary_effects_pending(writer, current))
+        if any(
+            effect.kind is EffectKind.PROTECT_FILL for effect in read_items(writer, debt.effects)
+        )
     )
-    states = dict(current.machine.dispatch_states)
+    states = dict(read_items(writer, current.machine.dispatch_states))
     unresolved = tuple(
         key
-        for key, body in current.machine.dispatches
+        for key, body in read_items(writer, current.machine.dispatches)
         if key.purpose not in {DispatchPurpose.PRIMARY, DispatchPurpose.SETTING_LEVERAGE}
         and DispatchRecord.from_body(loads_strict(body.encode("ascii"))).scope.book
         is RiskBook.PAPER
@@ -145,8 +170,7 @@ def recheck_protection_census(
         (PROTECTION_CHECKPOINT_KIND,),
     )
     covers: dict[str, tuple[str, str, bytes]] = {}
-    for row in rows:
-        writer.check_read_budget()
+    for row in read_items(writer, rows):
         if len(row) != 1 or type(row[0]) is not str:
             raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_ROW_REQUIRED")
         value = loads_strict(row[0].encode("utf-8"))
@@ -166,7 +190,7 @@ def recheck_protection_census(
         covers[trade_id] = (trade_id, digest, raw)
     return NativePaperProtectionCensus(
         current.event_id,
-        tuple(covers[key] for key in sorted(covers)),
+        tuple(covers[key] for key in ordered_keys(writer, covers)),
         pending,
         unresolved,
     )
@@ -238,11 +262,11 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
         raise RepositoryConflictError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
     debts = tuple(
         debt
-        for debt in journal.primary_effects_pending(writer, current)
+        for debt in read_items(writer, journal.primary_effects_pending(writer, current))
         if debt.publication_id == publication_id and debt.event_ordinal == event_ordinal
     )
     if len(debts) != 1 or not any(
-        effect.kind is EffectKind.PROTECT_FILL for effect in debts[0].effects
+        effect.kind is EffectKind.PROTECT_FILL for effect in read_items(writer, debts[0].effects)
     ):
         raise RepositoryConflictError("PAPER_PROTECTION_ACTUAL_FILL_DEBT_REQUIRED")
     event = journal._event(writer, publication_id)
@@ -258,7 +282,7 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
     saved = paper._primary_observed_saved(writer, event.payload)
     if saved is None or saved.sequence != debts[0].saved_sequence:
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SAVED_REQUIRED")
-    body = dict(current.machine.orders).get(dispatch.key)
+    body = dict(read_items(writer, current.machine.orders)).get(dispatch.key)
     if body is None:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_ORDER_REQUIRED")
     order = TypeAdapter(OrderRecord).validate_json(body, strict=True)
@@ -269,8 +293,7 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
     )
     plan: str | None = None
     first: int | None = None
-    for row in rows:
-        writer.check_read_budget()
+    for row in read_items(writer, rows):
         if len(row) != 1 or type(row[0]) is not str:
             raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_EVENT_REQUIRED")
         prior_event = journal._event(writer, row[0])
@@ -308,7 +331,7 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
     approval.verify()
     original_intents = tuple(
         item.spec.original
-        for item in journal._risk_graph.ledger().items
+        for item in read_items(writer, journal._risk_graph.ledger().items)
         if item.spec.original.intent_id == dispatch.key.intent_id
     )
     if len(original_intents) != 1 or original_intents[0].trade_ref != NEW_TRADE:
@@ -316,14 +339,14 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
         raise RepositoryConflictError("PAPER_PROTECTION_NEW_TRADE_ORIGINAL_RESERVATION_REQUIRED")
     current_saves = tuple(
         chain.latest
-        for chain in paper._chains.values()
+        for chain in read_items(writer, paper._chains.values())
         if chain.latest.transition.scope == dispatch.scope
     )
     if len(current_saves) != 1:
         raise AuditIntegrityError("PAPER_PROTECTION_CURRENT_SAVED_REQUIRED")
     fills = tuple(
         row.fill
-        for row in current_saves[0].transition.fills
+        for row in read_items(writer, current_saves[0].transition.fills)
         if row.fill.client_id == dispatch.client_id
     )
     if (
@@ -337,10 +360,11 @@ def _capture_protection_origin(  # noqa: C901, PLR0912, PLR0915 -- Replay calls 
             or fill.key != dispatch.instrument
             or fill.ownership is not Ownership.OWN
             or fill.side != request.side
-            for fill in fills
+            for fill in read_items(writer, fills)
         )
-        or len({(fill.order_id, fill.trade_id) for fill in fills}) != len(fills)
-        or sum((fill.quantity for fill in fills), Decimal(0)) != order.cumulative_quantity
+        or len({(fill.order_id, fill.trade_id) for fill in read_items(writer, fills)}) != len(fills)
+        or sum((fill.quantity for fill in read_items(writer, fills)), Decimal(0))
+        != order.cumulative_quantity
     ):
         # The original obligation stays bound to its Saved; protection covers
         # the complete current fill ledger, including later partial fills.
@@ -454,8 +478,7 @@ def latest_checkpoint(
         raise RepositoryConflictError("PAPER_PROTECTION_NATIVE_JOURNAL_REQUIRED")
     previous = None
     result = None
-    for row in rows:
-        writer.check_read_budget()
+    for row in read_items(writer, rows):
         if len(row) != 1 or type(row[0]) is not str:
             raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_EVENT_REQUIRED")
         event = journal._event(writer, row[0])
@@ -604,8 +627,8 @@ def check_system_origin(paper: PaperRepository, writer: WriterConnection, text: 
             raise AuditIntegrityError("PAPER_PROTECTION_CLOSED_ACTUAL_OUTCOME_REQUIRED")
         matches = tuple(
             paper._saved_at(writer, chain, index)
-            for chain in paper._chains.values()
-            for index, revision in enumerate(chain.revisions)
+            for chain in read_items(writer, paper._chains.values())
+            for index, revision in enumerate(read_items(writer, chain.revisions))
             if chain.scope == data.record.scope
             and revision.event_id == outcome["transition_event_id"]
         )

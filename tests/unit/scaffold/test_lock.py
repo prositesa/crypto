@@ -27,6 +27,7 @@ from scripts.lock import (
     LockedPackage,
     LockError,
     Pin,
+    PinChangeRequest,
     Wheel,
     all_lock_files,
     canonical,
@@ -933,6 +934,230 @@ def test_a_held_resolution_must_equal_the_current_lock_minus_the_windows_names()
     assert any("newdep 1.0 is new" in problem for problem in problems)
     missing = expected_set_problems("dev", {}, current)
     assert missing == ["dev: pytest 9.1.1 is missing from the resolution"]
+
+
+def _maintenance_fixture(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> tuple[Layout, dict[str, Pin], list[dict[str, str]]]:
+    """Controlled pip boundary; these synthetic reports are unit tests, never native evidence."""
+    layout = _held_layout(tmp_path)
+    _fake_linux(monkeypatch, "2.1")
+    for path in layout.lock_files():
+        path.write_text(
+            path.read_text(encoding="utf-8") + _pin("peer", "1.0", HASH_A) + "\n",
+            encoding="utf-8",
+        )
+    pins = {
+        "purepkg": Pin(
+            "purepkg", "2.1", "purepkg-2.1-py3-none-any.whl", HASH_B, None, py314_classifier=True
+        ),
+        "peer": Pin(
+            "peer", "1.0", "peer-1.0-py3-none-any.whl", HASH_A, None, py314_classifier=True
+        ),
+    }
+    seen: list[dict[str, str]] = []
+
+    def boundary(
+        _python: Path,
+        _requirements: list[str],
+        constraints: dict[str, str] | None = None,
+        _cutoff: str | None = None,
+    ) -> dict[str, Pin]:
+        seen.append(dict(constraints or {}))
+        return dict(pins)
+
+    monkeypatch.setattr(lock_module, "resolve", boundary)
+    return layout, pins, seen
+
+
+def test_single_pin_maintenance_holds_other_versions_hashes_and_records_the_change(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
+    before = {path: path.read_bytes() for path in layout.lock_files()}
+    document = resolve_arch(
+        "x86_64",
+        layout=layout,
+        hold_from=layout.dev_lock,
+        change_pin=PinChangeRequest(("purepkg==2.1",), HASH_B),
+    )
+    assert document["pin_change"] == {
+        "name": "purepkg",
+        "from": "2.0",
+        "to": "2.1",
+        "sha256": HASH_B,
+    }
+    assert seen
+    assert all(row == {"purepkg": "2.1", "peer": "1.0"} for row in seen)
+    assert before == {path: path.read_bytes() for path in layout.lock_files()}
+
+
+@pytest.mark.parametrize(
+    ("pins", "digest", "message"),
+    [
+        (("newpkg==2.1",), HASH_B, "existing Linux pin"),
+        (("pywin32==313",), HASH_B, "existing Linux pin"),
+        (("purepkg==2.0",), HASH_B, "change the existing version"),
+        (("purepkg>=2.1",), HASH_B, "exact name==version"),
+        (("purepkg==2.1", "peer==1.1"), HASH_B, "exactly one"),
+        (("purepkg==2.1", "purepkg==2.1"), HASH_B, "exactly one"),
+        (("purepkg==2.1",), None, "exactly one"),
+        (("purepkg==2.1",), "z" * 64, "exactly one"),
+        ((), HASH_B, "exactly one"),
+        ((), None, "exactly one"),
+    ],
+)
+def test_single_pin_maintenance_refuses_invalid_request_before_pip(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    pins: tuple[str, ...],
+    digest: str | None,
+    message: str,
+) -> None:
+    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
+    with pytest.raises(LockError, match=message):
+        resolve_arch(
+            "x86_64",
+            layout=layout,
+            hold_from=layout.dev_lock,
+            change_pin=PinChangeRequest(pins, digest),
+        )
+    assert seen == []
+
+
+def test_single_pin_maintenance_requires_the_held_lock(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
+    with pytest.raises(LockError, match="requires --hold-from"):
+        resolve_arch(
+            "x86_64",
+            layout=layout,
+            change_pin=PinChangeRequest(("purepkg==2.1",), HASH_B),
+        )
+    assert seen == []
+
+
+@pytest.mark.parametrize(
+    "drift",
+    [
+        "target_absent",
+        "target_old",
+        "target_hash",
+        "target_binary",
+        "extra",
+        "peer_version",
+        "peer_hash",
+    ],
+)
+def test_single_pin_maintenance_refuses_closure_version_or_hash_drift(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, drift: str
+) -> None:
+    layout, pins, seen = _maintenance_fixture(monkeypatch, tmp_path)
+    replacement = {
+        "target_old": Pin(
+            "purepkg", "2.0", "purepkg-2.0-py3-none-any.whl", HASH_B, None, py314_classifier=True
+        ),
+        "target_hash": Pin(
+            "purepkg", "2.1", "purepkg-2.1-py3-none-any.whl", HASH_A, None, py314_classifier=True
+        ),
+        "target_binary": Pin(
+            "purepkg",
+            "2.1",
+            "purepkg-2.1-cp314-cp314-manylinux_2_17_x86_64.whl",
+            HASH_B,
+            None,
+            py314_classifier=True,
+        ),
+        "extra": Pin(
+            "extra", "1.0", "extra-1.0-py3-none-any.whl", HASH_A, None, py314_classifier=True
+        ),
+        "peer_version": Pin(
+            "peer", "1.1", "peer-1.1-py3-none-any.whl", HASH_A, None, py314_classifier=True
+        ),
+        "peer_hash": Pin(
+            "peer", "1.0", "peer-1.0-py3-none-any.whl", HASH_B, None, py314_classifier=True
+        ),
+    }
+    if drift == "target_absent":
+        del pins["purepkg"]
+    else:
+        changed = replacement[drift]
+        pins[changed.name] = changed
+    with pytest.raises(LockError, match="STOP, the held resolution differs"):
+        resolve_arch(
+            "x86_64",
+            layout=layout,
+            hold_from=layout.dev_lock,
+            change_pin=PinChangeRequest(("purepkg==2.1",), HASH_B),
+        )
+    assert seen
+
+
+def test_single_pin_maintenance_keeps_the_real_platform_guard(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
+    monkeypatch.setattr(platform, "machine", lambda: "aarch64")
+    with pytest.raises(LockError, match="must run on that machine"):
+        resolve_arch(
+            "x86_64",
+            layout=layout,
+            hold_from=layout.dev_lock,
+            change_pin=PinChangeRequest(("purepkg==2.1",), HASH_B),
+        )
+    assert seen == []
+
+
+def test_single_pin_maintenance_cli_cannot_hide_repeated_overrides(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
+    code = lock_main(
+        [
+            "--root",
+            str(tmp_path),
+            "resolve",
+            "--arch",
+            "x86_64",
+            "--hold-from",
+            str(layout.dev_lock),
+            "--change-pin",
+            "purepkg==2.1",
+            "--change-pin",
+            "purepkg==2.1",
+            "--change-pin-sha256",
+            HASH_B,
+        ]
+    )
+    assert code == 1
+    assert "exactly one" in capsys.readouterr().err
+    assert seen == []
+
+
+def test_single_pin_maintenance_merge_refuses_conflicting_provenance_before_writes(
+    tmp_path: Path,
+) -> None:
+    x86 = _resolution("x86_64", {"purepkg": PURE_PIN})
+    arm = _resolution("aarch64", {"purepkg": PURE_PIN})
+    x86["pin_change"] = {"name": "purepkg", "from": "1.9", "to": "2.0", "sha256": "c" * 64}
+    layout, paths = _merge_case(tmp_path, x86, arm)
+    before = {p: p.read_bytes() for p in layout.lock_files() if p.exists()}
+    with pytest.raises(LockError, match="disagree on the declared maintenance pin"):
+        merge(layout, paths)
+    assert {p: p.read_bytes() for p in layout.lock_files() if p.exists()} == before
+    assert not layout.manifest.exists()
+
+
+def test_single_pin_maintenance_merge_preserves_the_matching_provenance(tmp_path: Path) -> None:
+    x86 = _resolution("x86_64", {"purepkg": PURE_PIN})
+    arm = _resolution("aarch64", {"purepkg": PURE_PIN})
+    change = {"name": "purepkg", "from": "1.9", "to": "2.0", "sha256": "c" * 64}
+    x86["pin_change"] = change
+    arm["pin_change"] = dict(change)
+    layout, paths = _merge_case(tmp_path, x86, arm)
+    merge(layout, paths)
+    assert json.loads(layout.manifest.read_text(encoding="utf-8"))["pin_change"] == change
 
 
 # --- release age of the locked wheels (review findings SWSC-05 and SWSC-04) -----------------------

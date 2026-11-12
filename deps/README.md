@@ -23,24 +23,37 @@ and pip 26.2.1, the pinned `python:3.14-slim-trixie` manifests of both architect
 | `release-policy.json` | the release-age cooldown: **3 days, adopted by the user on 2026-10-09 (closing answer D2)**, the cutoff handed to pip, and the list of wheels younger than the cooldown (empty): see "Release age" below |
 | `pyside6-throwaway-result.txt` | history only: the result of installing the former `locks/ui-shell.lock` into a throwaway venv on Windows (Step 1b). The `ui-shell` group and its lock left on 2026-10-15 |
 
-Re-lock and verify. Network use, command by command (PyPI is the only host, and only through pip): `lock`
-resolves natively in the pinned base image of each architecture (the amd64 one is pulled once, an
-approved download; the arm64 one is the local base of the router image and runs under emulation) and uses
-the network; the merge and `verify` are fully offline:
+Re-lock and verify. `scripts/linux_gate.py lock` is withdrawn because its ARM resolution used
+emulation. Resolutions must run on their actual architecture: Linux x86_64 on the development host
+and aarch64 in the governed test container on the router. Both use CPython 3.14 and glibc 2.41.
+The coordinator allocates the native test window and records source and runtime identities.
+`scripts/lock.py resolve` talks to the package index through pip; merge and verify are offline.
 
 ```text
-C:/Python314/python.exe -I scripts/linux_gate.py lock --uploaded-prior-to 2026-10-12T00:00:00Z
 C:/Python314/python.exe -I scripts/lock.py verify
 ```
 
-`lock` runs `scripts/lock.py resolve --arch x86_64|aarch64 --hold-from requirements-dev.lock` in each
-image: `resolve` refuses to run anywhere but on Linux, on the named machine, with glibc 2.41 (a resolution
+Run `scripts/lock.py resolve --arch x86_64|aarch64 --hold-from requirements-dev.lock` on each
+actual architecture: `resolve` refuses to run anywhere but on Linux, on the named machine, with glibc 2.41 (a resolution
 on Windows would evaluate the win32 markers), and `--hold-from` turns the versions of that lock into
 constraints for EVERY resolution, so a re-lock moves no version. The resolved (name, version) sets must
 equal the current locks minus the names that exist only on Windows, otherwise `resolve` stops and prints
 the difference (a new Linux-only dependency is a human decision). `merge` then writes the locks and the
 manifest and fails closed when the two architectures disagree on a set, or when a package has a binary
 wheel on one architecture and a pure one on the other.
+
+For one human-approved existing pure-wheel pin, add `--change-pin NAME==VERSION` and
+`--change-pin-sha256 SHA256` to both native resolutions. Repeated pins, new names, unchanged versions,
+missing hashes and calls without `--hold-from` are refused. The resolver constrains every other
+version, checks the unchanged dependency closure and preserves every other wheel hash. The requested
+version and exact hash must appear wherever the old pin appeared. Both resolution documents must name
+the same change; the merger carries that provenance into the manifest. This mechanism does not grant
+maintenance approval or replace native resolution, release-age checks, review or tests.
+
+`deps/locks/safebox.lock` remains the separately generated SI0 four-pin subset described in its own
+header. It is not a pyproject group. A re-lock prepares the ordinary group outputs separately, then
+re-copies that subset and its manifest row only after verifying the same four runtime pins. An AnyIO
+update must leave this file and its SafeBox manifest inputs byte-identical.
 
 ## Install the project (the only supported way)
 
@@ -72,7 +85,8 @@ protection is this paragraph and the exact pins that `scripts/lock.py verify` en
 
 ## Pins
 
-A dependency is added or bumped only by editing `pyproject.toml` and re-locking; a bump is
+A direct dependency is added or bumped by editing `pyproject.toml` and re-locking. An existing
+transitive pure-wheel pin may use the single-pin maintenance selection above. A bump is
 human-approved maintenance (SECURITY.md section 11). Every requirement of `pyproject.toml` is an exact
 `name==version` pin, the `[build-system]` requirement included, and the build backend equals the
 `setuptools` pin of the `dev` group; `scripts/lock.py verify` (and so `test_lock.py`) fails on a range,

@@ -56,6 +56,9 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+ANSWER 2026-11-12 TO ROOT: AnyIO approved-maintenance source ready for review/qualification, NOT adopted. Existing HTTP branch now adds only strict single existing pure-wheel pin selection to actual scripts/lock.py resolve; original native architecture guard remains, all other versions/hashes/closure held, target exact hash, duplicate/wrong/new/noop pins refused; both reports must agree and manifest retains provenance. 23 new refusal/positive cases UNRUN; all 82 original test functions AST exact. Ruff/format/Mypy2 GREEN saved maintenance-approved-v1/SOURCE_STATIC_PROOF.json. Actual official wheel c66/134521 verified all52 RECORD members, MIT, tag sockets exact; cutoffNov9/referenceNov12. Six affected locks and all other lock/policy/pyproject bytes unchanged. Needed next: Root review/currentPG/focused controls, genuine x86+aarch64 resolutions in governed windows, offline merge and strict one-pin proof, metadata release-age update, changed-dependency runtime gates. No emulation/fake current ARM report/SafeBox lock change. Root retains .3 SI9 window. Native baseline899dcc1PASS1FAIL and historical PAPER cause UNKNOWN preserved.
+
+
 ANSWER 2026-11-12 TO ROOT: Root approved narrow maintenance lease extension scripts/lock.py and existing tests/unit/scaffold/test_lock.py. Open PR branch diff scan found neither file claimed/changed by another open PR. Add explicit single existing-pin change only with --hold-from; real native per-architecture resolve remains mandatory, ordinary no-override behavior retained; closure/other pins and hashes must stay held. No adopted locks before genuine resolutions.
 
 
@@ -1390,7 +1393,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P5 HTTP cleanup676 real cancellation peer | UID successor / uid_peer_causal_repair / Windows NSDAA; SAMEbranchc460 | FROZEN actualoriginalTCP winner outercancel+noncancelpositive/new2UNRUN; strictclosed+EOF beforefallback; ownedcleanuptruthful. Original4+product byteheld/static1GREEN. Upstream1367 reference Root supplied, baseline/PAPERcause notyetproven. d10native1FAIL2PASS92592 and1datelemetry1PASSe0f5 retained, no failure closure/PAPERcause/dependencychange/phase acceptance. |
+| P5 HTTP cleanup676 real cancellation peer | Root anyio_maintenance / Windows NSDAA; existing HTTP branch | User-approved AnyIO4.16 maintenance source/static ready, 23 new controls UNRUN; actual wheel/RECORD/tag verified. Locks UNCHANGED, genuine native resolutions and dependency/runtime qualification pending; .3 held by Root. Actual baseline1PASS1FAIL899dcc retained; PAPER cause UNKNOWN/full phase OPEN. |
 | P5 current PAPER consumer integration | Recon /root/recon_takeover /win-naji; frozen PAGE TEST diagnostic, E11 review/Root gates | Source-only 3TEST/defaultpagesFalse/solefailedoneTrue-costFalse; original569 inverse02a71fd4, static3 GREENe569bf1e/HOST15 mechanism GREEN0531f516. Native actual6Code/receipt/cause UNRUN; next SAMEreview +Root currentPG/changedone only. No authorPG/native/old14/4cold/3/19/firstPRIMARY replay, no product/Clock/budget or phase/performance claim. |
 | P5 checked terminal market copy | UID supplier/currentintegration /win-naji; Root review/native | Exactcacb annotation successor SAMEbatchCLOSED0_SOURCE_ONLYd8d49910. Actual35PASS2FAIL69f9 retained; helper2guard/old50node+wholeoldtest inverse held.47whole/16affected nativeUNRUN, HOSTboundedcontrols/static2 reused; no old35replay. |
 

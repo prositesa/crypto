@@ -10,7 +10,9 @@ Fail closed: a missing input (None) never passes a floor or a robustness check, 
 unpaired episode slots are refused outright, and the UNKNOWN regime never counts as a bucket.
 The e-LOND budget is only READ (level and threshold of the next test); it is never advanced.
 Round 2 adds the S2 PAPER verdict, the change-point exception of the long/recent check, the
-plateau at a grid bound and the doubled n_eff floor of an ESTIMATE-carried LOOSEN.
+plateau at a grid bound and the doubled n_eff floor of an ESTIMATE-carried LOOSEN. Round 5 makes
+a PaperVerdict carry every refusal its own numbers decide without the policy (freshness,
+protection incidents, unmeasured inputs and the sign of mean_d), one named guard per refusal.
 """
 
 from collections.abc import Sequence
@@ -56,6 +58,8 @@ ESTIMATE_MAJORITY: Final = Fraction(1, 2)
 ESTIMATE_FLOOR_MULTIPLE: Final = 2
 
 Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
+NonNegativeCount = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
+"""A count that may be zero (trades, days, incidents, alarms); the Nanoseconds bounds, by name."""
 OpenShare = Annotated[LearningRawDecimal, Field(gt=0, lt=1)]
 OneSidedLevel = Annotated[LearningRawDecimal, Field(gt=0, lt=D("0.5"))]
 PositiveShare = Annotated[LearningRawDecimal, Field(gt=0, le=1)]
@@ -99,7 +103,11 @@ ROBUSTNESS_ORDER: Final = tuple(RobustnessName)
 
 
 class GatePolicy(LabModel):
-    """Required caller-owned thresholds (PLAN section 7 learn.gate.*); no defaults live here."""
+    """Required caller-owned thresholds (PLAN section 7 learn.gate.*); no defaults live here.
+
+    ``policy_hash`` is only a label here: this module never derives it from the thresholds or
+    checks it against them, so two policies with different thresholds can carry the same hash.
+    Core (ChangeGate) must bind the hash to the policy content before any verdict counts."""
 
     policy_hash: Sha256Hex
     fdr_alpha: OpenShare
@@ -706,15 +714,21 @@ class PaperVerdict(LabModel):
 
     cs_lower/cs_upper are the confidence sequence of the clipped paired difference d in R at
     the one-sided level s2_cs_alpha per side. A ratio is None when its input was not measured,
-    which refuses its floor."""
+    which refuses its floor.
+
+    Every refusal the verdict's own numbers decide without the policy is checked by its own
+    named guard below, so a hand-built verdict cannot pass beside numbers that refuse it: stale
+    data, a protection incident, an unmeasured n_eff, slippage or frequency, and the sign of
+    mean_d. The floors that need the policy (trades, n_eff, days, cs_lower, slippage, frequency
+    band, excluded share) stay the producer's; Core re-derives them from the bound policy."""
 
     stage: Literal["S2"]
     policy_hash: Sha256Hex
     passed: StrictBool
     refusals: tuple[PaperRefusal, ...]
-    n: Nanoseconds
+    n: NonNegativeCount
     n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
-    days: Nanoseconds
+    days: NonNegativeCount
     mean_d: LearningRecordDecimal | None
     cs_alpha: OneSidedLevel
     cs_lower: LearningRecordDecimal
@@ -722,8 +736,8 @@ class PaperVerdict(LabModel):
     slippage_ratio: Annotated[LearningRecordDecimal, Field(ge=0)] | None
     trades_per_day: Annotated[LearningRecordDecimal, Field(ge=0)]
     frequency_ratio: Annotated[LearningRecordDecimal, Field(ge=0)] | None
-    protection_incidents: Nanoseconds | None
-    excluded_counts: tuple[tuple[Ref, Nanoseconds], ...]
+    protection_incidents: NonNegativeCount | None
+    excluded_counts: tuple[tuple[Ref, NonNegativeCount], ...]
     s1_window_end_ns: Nanoseconds
     window_start_ns: Nanoseconds
     window_end_ns: Nanoseconds
@@ -739,7 +753,71 @@ class PaperVerdict(LabModel):
         names = tuple(key for key, _ in self.excluded_counts)
         if names != tuple(sorted(set(names))):
             raise ValueError("excluded counts use distinct sorted reasons")
+        _paper_fresh(self)
+        _paper_protection(self)
+        _paper_n_eff_measured(self)
+        _paper_slippage_measured(self)
+        _paper_frequency_measured(self)
+        _paper_mean_sign(self)
         return self
+
+
+def _paper_fresh(verdict: PaperVerdict) -> None:
+    """DATA_NOT_FRESH exactly when the paper window starts at or before the S1 window end."""
+    stale = verdict.window_start_ns <= verdict.s1_window_end_ns
+    if stale is not (PaperRefusal.DATA_NOT_FRESH in verdict.refusals):
+        raise ValueError(
+            "DATA_NOT_FRESH is carried exactly when the paper window starts at or before"
+            " the S1 window end"
+        )
+
+
+def _paper_protection(verdict: PaperVerdict) -> None:
+    """PROTECTION_INCIDENT exactly when the incident count is unmeasured or positive."""
+    incidents = verdict.protection_incidents
+    raised = incidents is None or incidents > 0
+    if raised is not (PaperRefusal.PROTECTION_INCIDENT in verdict.refusals):
+        raise ValueError(
+            "PROTECTION_INCIDENT is carried exactly when the incidents are unmeasured or positive"
+        )
+
+
+def _paper_n_eff_measured(verdict: PaperVerdict) -> None:
+    """An unknown effective sample refuses its floor (a known one needs the policy)."""
+    if verdict.n_eff is None and PaperRefusal.N_EFF_BELOW_FLOOR not in verdict.refusals:
+        raise ValueError("an unmeasured n_eff carries N_EFF_BELOW_FLOOR")
+
+
+def _paper_slippage_measured(verdict: PaperVerdict) -> None:
+    """An unmeasured slippage ratio refuses its multiple (a measured one needs the policy)."""
+    if verdict.slippage_ratio is None and PaperRefusal.SLIPPAGE_ABOVE_MODEL not in verdict.refusals:
+        raise ValueError("an unmeasured slippage ratio carries SLIPPAGE_ABOVE_MODEL")
+
+
+def _paper_frequency_measured(verdict: PaperVerdict) -> None:
+    """An unmeasured frequency ratio refuses its band (a measured one needs the policy)."""
+    if (
+        verdict.frequency_ratio is None
+        and PaperRefusal.FREQUENCY_OUTSIDE_BAND not in verdict.refusals
+    ):
+        raise ValueError("an unmeasured frequency ratio carries FREQUENCY_OUTSIDE_BAND")
+
+
+def _paper_mean_sign(verdict: PaperVerdict) -> None:
+    """MEAN_NOT_POSITIVE against the displayed mean_d.
+
+    mean_d is ``_display`` of the exact Fraction mean: a 34-digit LEARN_CTX quotient (sign
+    kept, never zero for a nonzero mean) quantized half even to OUTPUT_QUANTUM. Rounding is
+    monotone and maps 0 to 0, so a positive mean_d implies a positive mean and a negative one a
+    negative mean, but a displayed zero (0 or -0) can come from a mean of 0 or of +/- half a
+    quantum or less. None or a negative mean_d needs the refusal, a positive one forbids it and
+    a displayed zero decides nothing."""
+    refused = PaperRefusal.MEAN_NOT_POSITIVE in verdict.refusals
+    mean = verdict.mean_d
+    if (mean is None or mean < 0) and not refused:
+        raise ValueError("an unmeasured or negative mean_d carries MEAN_NOT_POSITIVE")
+    if mean is not None and mean > 0 and refused:
+        raise ValueError("a positive mean_d never carries MEAN_NOT_POSITIVE")
 
 
 def _incidents(value: int | None) -> int | None:

@@ -1,4 +1,38 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From e196be25480c664168ebaf4d2bacd0122b8bf0b4 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 20:26:13 +0300
+Subject: [PATCH] LE10 learn_admission: step caps, cooldowns, global caps,
+ in-flight serialisation
+
+New pure L0 evaluator (PLAN 5.5 "Step caps" and "Cooldowns and rate limits", 5.6 ESTIMATE
+2x episodes, 5.7 quarantine, 3.3 G4 loss hold) behind the future ChangeGate. Given typed facts
+it returns a frozen AdmissionVerdict with a closed AdmissionRefusal enum in canonical order and
+the subset caused by an absent fact (None never passes):
+- step caps reuse learn_gate.next_variants (one grid step, the learn_adapt 20% cap, bounds),
+  one parameter or one Lab-validated pair, predicted frequency increase <= min(1/2, policy);
+- per-symbol LOOSEN, loss hold (latch, P4 trip, drawdown >= hold), quarantined vector hash
+  (learn_rollback.QuarantineVerdict bound to the vector and now);
+- 14-day rollback cooldown with evidence only after the rollback, 3 setbacks in 90 days
+  retire the lineage, scope cooldown max(7 days, 100 trades), 3 LOOSEN/UTC day, 1 per
+  lineage per 7 days, 20% of active lineages per week, probation <= 30% of 7-day trades,
+  one LOOSEN in flight per overlapping scope; TIGHTEN only meets the step caps;
+- a passed S1 study with E >= 1/alpha_j and enough paired EPISODES (never trades, LM07);
+- number_variants: at most K per study, e-LOND numbering by plateau score then id.
+Tests: golden, one-input refusals with exact tuples, boundary neighbours admitted, and named
+mutants that turn RED (cooldown, rollback cooldown, loss hold, step cap removed; per-symbol
+LOOSEN, E < 1/alpha_j, LM07, in-flight, quarantine unknown, K cap).
+
+Host (Windows, import origin in this worktree): tests/unit/learn/test_learn_admission.py,
+test_learn_static.py, test_learn_rollback.py: 210 passed in 11.40s. ruff, format, mypy clean.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/learn_admission.py     | 604 +++++++++++++++++++
+ tests/unit/learn/test_learn_admission.py | 731 +++++++++++++++++++++++
+ 2 files changed, 1335 insertions(+)
+ create mode 100644 src/trader_domain/learn_admission.py
+ create mode 100644 tests/unit/learn/test_learn_admission.py
+
 diff --git a/src/trader_domain/learn_admission.py b/src/trader_domain/learn_admission.py
 new file mode 100644
 index 000000000..31a761ce1
@@ -1346,3 +1380,12 @@ index 000000000..85ab13097
 +
 +def test_the_admission_module_is_scanned_by_the_static_kernel_check() -> None:
 +    assert "learn_admission.py" in {path.name for path in learn_modules()}
+-- 
+2.56.0.windows.3
+
+diff --git a/tmp9eyo9q15 b/tmp9eyo9q15
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/tmpwae1963h b/tmpwae1963h
+new file mode 100644
+index 000000000..e69de29bb

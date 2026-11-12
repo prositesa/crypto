@@ -1,3 +1,30 @@
+From 80076f51a3477ed8ed3d95d20b1aab4ea389a3c0 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 20:34:21 +0300
+Subject: [PATCH] feat(p20): FN32/FN33 pure ops alert policy (watch escalation,
+ backup and rotation reminders)
+
+Add src/trader_domain/ops_alerts.py, pure (dataclasses/enum/typing only, no I/O, mail or clock):
+- watch_step(state, observation, now_ns): five checks (nvme1, container, /healthz, brain, UPS);
+  CRITICAL at the 3rd consecutive bad minute, repeated every 15 minutes on the caller's monotonic
+  clock, one RECOVERED only after a CRITICAL; closed AlertKind; time must advance.
+- backup_reminder: reminder when the last export (or vault creation if never exported) is
+  strictly older than 7 days, at most one per 7 days (inclusive), nothing without a vault.
+- rotation_status: fresh export (strictly after rotate) required; old key KEEP until 30 days
+  (inclusive) AND a fresh export, then REMOVABLE.
+Tests in tests/unit/domain/test_ops_alerts.py: 2/3/17/18 bad minutes with recovery, 7/30-day
+boundaries, non-native and backwards time refusals, 11 lesson-81 mutants.
+
+Host (Windows, HOST evidence only): test_ops_alerts.py 67 passed; ruff, ruff format, mypy clean.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/ops_alerts.py      | 300 ++++++++++++++++
+ tests/unit/domain/test_ops_alerts.py | 520 +++++++++++++++++++++++++++
+ 2 files changed, 820 insertions(+)
+ create mode 100644 src/trader_domain/ops_alerts.py
+ create mode 100644 tests/unit/domain/test_ops_alerts.py
+
 diff --git a/src/trader_domain/ops_alerts.py b/src/trader_domain/ops_alerts.py
 new file mode 100644
 index 000000000..11108f250
@@ -830,6 +857,9 @@ index 000000000..0bc2387bc
 +    assert imported == {"dataclasses", "enum", "typing"}
 +    names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
 +    assert not names & {"open", "time", "datetime", "print", "input", "smtplib"}
+-- 
+2.56.0.windows.3
+
 diff --git a/tmp4f82ovsm b/tmp4f82ovsm
 new file mode 100644
 index 000000000..e69de29bb

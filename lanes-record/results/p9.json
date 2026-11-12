@@ -919,5 +919,29 @@
   "blockers": [
    "Focused Docker legs A/B (tests/architecture, tests/unit/brain/test_debate.py) and router legs not run: forbidden by this task's rules; they remain for the coordinator from a detached worktree at 46d0db0a6."
   ]
+ },
+ "rereview:p09:r2:p09-debate-engine-r2c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/debate.py",
+    "issue": "Part of the call deadline is not enforced by the engine. _Board.failed treats any answer that is present as on time, and RoleAnswer carries no time of receipt. Take a call whose deadline has passed and whose hop has not been issued yet, because no step ran in between. If its answer arrives in that gap, the answer counts. If a step had run at wake_ms first, the same answer would have been superseded. So the outcome depends on when the runner steps, while the module docstring says a call with no answer by its deadline fails.",
+    "fix": "State in the step() docstring and the module docstring that the runner passes only answers received by call.deadline_ms (DiscussionState.accepts / received_ms), except late answers to superseded calls. Alternatively, take the receipt time per answer and enforce the deadline in failed()."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/debate.py",
+    "issue": "_Board.latest() keys a held answer by role. discussion.quote_peers keys a seat by (role, provider, account_id). A round-2 revision on the same provider under a different active account_id is therefore quoted to FINAL as two seats (round 1 and round 2), while only the round-2 answer votes. In that case the claim that 'the moderator reads exactly the answers that vote' does not hold.",
+    "fix": "Choose one of: pin round-2 revisions to the round-1 account; refuse a round-2 answer whose account differs from the round-1 seat's; or key latest() by (role, provider, account) the same way quote_peers does. Add a control for the case."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/agent/brain/debate.py",
+    "issue": "The slice text says the record is built through DecisionRecord.of_outcome. That method does not exist; the real contract is DecisionRecord.of (brain_records.py:971), and the code correctly uses it. Only the slice description is wrong.",
+    "fix": "No code change. Correct the slice description or the PR body to name DecisionRecord.of."
+   }
+  ],
+  "tests_rerun": "The import-origin check points into this worktree (src/trader/__init__.py). tests/unit/brain/test_debate.py: 48 passed in 6.14s at HEAD 46d0db0a6. Pre-gate against base 4d99736c9: PREGATE GREEN (static); affected set is tests/architecture and tests/unit/brain/test_debate.py. A host run of tests/architecture got 31 passed and 1 error before -x stopped it. The error is a Windows PermissionError on the scratchpad --basetemp in a test_ctl_risk_scope setup, an environment issue that does not touch debate.py. A full host architecture run was stopped for time. The focused receipt leg on Linux is still due. Checked: Finding 1 (supersession) is fixed: _Board.superseded/failed/chosen, and the FINAL/BULL/RISK late-answer test and its mutant are real. Finding 2 (round-2 ABSTAIN keeps the counted round-1 answer) is fixed and has a mutant. Scope: only the two owned files changed."
  }
 }

@@ -1,0 +1,118 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/manage_record.py b/src/trader_domain/manage_record.py
+index ba4f4058a..ef719bd98 100644
+--- a/src/trader_domain/manage_record.py
++++ b/src/trader_domain/manage_record.py
+@@ -28,7 +28,9 @@ Decimal only by ``ExactRatio.display`` of ``learn_records``, never through a flo
+   touches are checked against the extremes: a touch the extremes never reached, or an extreme
+   beyond a barrier with no touch, is refused.
+ * ``post_exit_{1h,4h,24h}_r`` is the excursion after the final exit, ``R(mark) - R(final exit
+-  price)``, from the first mark at or after ``exit + window``; an unknown mark is ``None``.
++  price)``, from the first mark at or after ``exit + window`` and no later than
++  ``POST_EXIT_MARK_MAX_LAG_NS`` after it; an unknown mark is ``None``. Marks out of time order
++  or stale (beyond that bound) are refused, never taken as the window's excursion.
+ * ``path_complete`` is True only when the in-trade mark path and all three post-exit marks are
+   observed.
+ * ``entry_to_stop_window_ms`` is ``(protection VERIFIED - first fill) / 1e6`` exactly, ``None``
+@@ -68,6 +70,10 @@ NS_PER_MS: Final = 1_000_000
+ HOUR_NS: Final = 3600 * 1_000_000_000
+ POST_EXIT_WINDOWS_NS: Final = (HOUR_NS, 4 * HOUR_NS, 24 * HOUR_NS)
+ """The three post-exit windows of LE2: 1 h, 4 h and 24 h."""
++POST_EXIT_MARK_MAX_LAG_NS: Final = 15 * 60 * 1_000_000_000
++"""How long after its window's end a post-exit mark may be taken (15 min, a closed bound): a later
++mark does not measure that window, so the caller passes ``None`` (path incomplete) instead. It is
++well under the 3 h gap between the 1 h and 4 h windows, so marks within it stay in window order."""
+ SCHEMA_GAPS: Final = ("exit_source", "partials")
+ """HLE-01: OP18 fields the TrainingExample schema does not hold yet (carried by ExitSummary)."""
+ 
+@@ -187,14 +193,23 @@ class ManageObservation:
+         marks: object = self.post_exit
+         if not isinstance(marks, tuple) or len(marks) != len(POST_EXIT_WINDOWS_NS):
+             raise ValueError("post-exit marks are a tuple of three (1 h, 4 h, 24 h)")
+-        exit_ns = self.exit_ns
+-        for window, mark in zip(POST_EXIT_WINDOWS_NS, self.post_exit, strict=True):
++        present: list[PostExitMark] = []
++        for mark in self.post_exit:
+             if mark is None:
+                 continue
+             if not isinstance(mark, PostExitMark):
+                 raise TypeError("a post-exit mark is a PostExitMark")
++            present.append(mark)
++        if any(first.at_ns > second.at_ns for first, second in pairwise(present)):
++            raise ValueError("the post-exit marks are in time order (1 h, 4 h, 24 h)")
++        exit_ns = self.exit_ns
++        for window, mark in zip(POST_EXIT_WINDOWS_NS, self.post_exit, strict=True):
++            if mark is None:
++                continue
+             if mark.at_ns < exit_ns + window:
+                 raise ValueError("a post-exit mark lies before the end of its window")
++            if mark.at_ns > exit_ns + window + POST_EXIT_MARK_MAX_LAG_NS:
++                raise ValueError("a post-exit mark is stale: too long after the end of its window")
+ 
+     def _check_fills(self) -> None:
+         fills: object = self.exit_fills
+diff --git a/tests/unit/position/test_manage_record.py b/tests/unit/position/test_manage_record.py
+index bc36a4db1..e01512a8e 100644
+--- a/tests/unit/position/test_manage_record.py
++++ b/tests/unit/position/test_manage_record.py
+@@ -349,6 +349,60 @@ def test_times_out_of_order_refused(changes: dict[str, Any], message: str) -> No
+         _long_observation(**changes)
+ 
+ 
++_EXIT_NS = FILL_NS + 2 * HOUR_NS
++"""The long observation's final exit time."""
++
++
++def test_post_exit_marks_out_of_order_refused() -> None:
++    """The review probe: a 1 h mark taken at exit+30 h, after the 4 h (exit+5 h) and 24 h marks,
++    was accepted as the 1 h excursion with path_complete True; it is now refused by the order
++    check itself (the message names the order, not the later staleness check)."""
++    marks = (
++        PostExitMark(at_ns=_EXIT_NS + 30 * HOUR_NS, mark=D(90)),
++        PostExitMark(at_ns=_EXIT_NS + 5 * HOUR_NS, mark=D("101.5")),
++        PostExitMark(at_ns=_EXIT_NS + 24 * HOUR_NS, mark=D("105.7")),
++    )
++    with pytest.raises(ValueError, match=r"post-exit marks are in time order"):
++        _long_observation(post_exit=marks)
++
++
++@pytest.mark.parametrize("index", [0, 1, 2])
++def test_stale_post_exit_mark_refused(index: int) -> None:
++    """Each window: a mark one ns past its window end plus the lag bound is refused."""
++    marks = list(_long_observation().post_exit)
++    window = module.POST_EXIT_WINDOWS_NS[index]
++    marks[index] = PostExitMark(
++        at_ns=_EXIT_NS + window + module.POST_EXIT_MARK_MAX_LAG_NS + 1, mark=D(100)
++    )
++    with pytest.raises(ValueError, match=r"post-exit mark is stale"):
++        _long_observation(post_exit=tuple(marks))
++
++
++def test_post_exit_mark_at_the_lag_bound_accepted() -> None:
++    """The bound is closed: a mark exactly at window end plus the lag still measures the window."""
++    marks = list(_long_observation().post_exit)
++    marks[0] = PostExitMark(
++        at_ns=_EXIT_NS + HOUR_NS + module.POST_EXIT_MARK_MAX_LAG_NS, mark=D("103.50")
++    )
++    path = trade_path(_long_observation(post_exit=tuple(marks)))
++    assert path.post_exit_1h_r == D("0.5")
++    assert path.path_complete is True
++
++
++def test_stale_mark_guard_mutant_turns_red(monkeypatch: pytest.MonkeyPatch) -> None:
++    """Lesson 81 control: with the lag bound widened (the guard disabled), a 1 h mark taken at
++    exit+3 h is accepted and reported as the 1 h excursion with path_complete True, the defect
++    the review measured. The real bound refuses the same input."""
++    marks = list(_long_observation().post_exit)
++    marks[0] = PostExitMark(at_ns=_EXIT_NS + 3 * HOUR_NS, mark=D(90))
++    with pytest.raises(ValueError, match=r"post-exit mark is stale"):
++        _long_observation(post_exit=tuple(marks))
++    monkeypatch.setattr(module, "POST_EXIT_MARK_MAX_LAG_NS", 100 * HOUR_NS)
++    path = trade_path(_long_observation(post_exit=tuple(marks)))
++    assert path.post_exit_1h_r == D("-6.25")
++    assert path.path_complete is True
++
++
+ def test_worst_mark_after_exit_refused() -> None:
+     state = replace(_long_observation().state, worst_at_ns=FILL_NS + 3 * HOUR_NS)
+     with pytest.raises(ValueError, match="worst mark lies"):

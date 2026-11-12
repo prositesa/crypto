@@ -1,6 +1,6 @@
 diff --git a/src/trader_domain/restore_plan.py b/src/trader_domain/restore_plan.py
 new file mode 100644
-index 000000000..4dde45925
+index 000000000..23f8d3e16
 --- /dev/null
 +++ b/src/trader_domain/restore_plan.py
 @@ -0,0 +1,373 @@
@@ -352,7 +352,7 @@ index 000000000..4dde45925
 +    def __post_init__(self) -> None:
 +        if _ID.fullmatch(_native_str(self.backup_id, "backup_id")) is None:
 +            raise _refuse(RestoreRefusalCode.IDENTIFIER_GRAMMAR)
-+        digest = _hex64(self.digest, "digest")
++        _hex64(self.digest, "digest")
 +        if type(self.steps) is not tuple or any(
 +            type(step) is not RestoreStep for step in self.steps
 +        ):
@@ -379,10 +379,10 @@ index 000000000..4dde45925
 +    return RestoreSequence(plan.backup.backup_id, plan.digest, RESTORE_STEP_ORDER)
 diff --git a/tests/unit/domain/test_restore_plan.py b/tests/unit/domain/test_restore_plan.py
 new file mode 100644
-index 000000000..bc74f6e05
+index 000000000..3a5df2ad9
 --- /dev/null
 +++ b/tests/unit/domain/test_restore_plan.py
-@@ -0,0 +1,678 @@
+@@ -0,0 +1,679 @@
 +"""FN32 pure restore plan tests: goldens, an exact refusal table and source mutants.
 +
 +Every control runs the model on a concrete input and compares the actual output. Each guard has
@@ -473,7 +473,7 @@ index 000000000..bc74f6e05
 +    assert plan.added == ("snapshot/daily/brain.db",)
 +    assert plan.removed == ("snapshot/daily/old.db",)
 +    assert plan.changed == ("snapshot/daily/core.db",)
-+    assert plan.unchanged_count == 2  # noqa: PLR2004
++    assert plan.unchanged_count == 2
 +    assert plan.digest == _GOLDEN_DIGEST
 +    assert plan.phrase == _GOLDEN_PHRASE
 +
@@ -489,7 +489,7 @@ index 000000000..bc74f6e05
 +    assert plan.changed == ("vault/vault.tv1",)
 +    assert plan.added == ()
 +    assert plan.removed == ()
-+    assert plan.unchanged_count == 3  # noqa: PLR2004
++    assert plan.unchanged_count == 3
 +
 +
 +def diff_lists_are_sorted(m: ModuleType) -> None:
@@ -502,6 +502,7 @@ index 000000000..bc74f6e05
 +    assert plan.added == tuple(sorted(entry.path for entry in backup))
 +    assert plan.removed == ()
 +    assert plan.unchanged_count == 0
++    _refused(m, "PLAN_INCONSISTENT", dataclasses.replace, plan, added=plan.added[::-1])
 +
 +
 +def closed_restored_and_never_lists(m: ModuleType) -> None:
@@ -579,7 +580,7 @@ index 000000000..bc74f6e05
 +
 +def entry_size_is_native_int(m: ModuleType) -> None:
 +    with pytest.raises(TypeError):
-+        m.ManifestEntry("vault/vault.tv1", True, "aa" * 32)
++        m.ManifestEntry("vault/vault.tv1", size=True, sha256="aa" * 32)
 +
 +
 +def identifiers_follow_the_grammar(m: ModuleType) -> None:
@@ -708,6 +709,16 @@ index 000000000..bc74f6e05
 +    a_plan_with_overlapping_diff_is_refused,
 +)
 +
++_STEP_TAIL = (
++    "    RestoreStep.RESTART_CORE,\n    RestoreStep.RECONCILE,\n"
++    "    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)"
++)
++_STEP_TAIL_SWAPPED = (
++    "    RestoreStep.RESTART_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n"
++    "    RestoreStep.RECONCILE,\n)"
++)
++_STEP_TAIL_DROPPED = "    RestoreStep.RESTART_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)"
++
 +_MUTANTS: tuple[tuple[str, str, Control], ...] = (
 +    (
 +        "both if restored[path] != present[path]",
@@ -715,8 +726,8 @@ index 000000000..bc74f6e05
 +        a_hash_only_change_is_changed,
 +    ),
 +    (
-+        "added = tuple(sorted(path for path in restored if path not in present))",
-+        "added = tuple(path for path in restored if path not in present)",
++        "if list(value) != sorted(set(value)):",
++        "if len(set(value)) != len(value):",
 +        diff_lists_are_sorted,
 +    ),
 +    (
@@ -802,19 +813,8 @@ index 000000000..bc74f6e05
 +        "if False:",
 +        an_incomplete_backup_is_refused,
 +    ),
-+    (
-+        "    RestoreStep.RESTART_CORE,\n    RestoreStep.RECONCILE,\n"
-+        "    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)",
-+        "    RestoreStep.RESTART_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n"
-+        "    RestoreStep.RECONCILE,\n)",
-+        confirm_returns_the_exact_step_order,
-+    ),
-+    (
-+        "    RestoreStep.RESTART_CORE,\n    RestoreStep.RECONCILE,\n"
-+        "    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)",
-+        "    RestoreStep.RESTART_CORE,\n    RestoreStep.RESUME_ENTRIES_ALLOWED,\n)",
-+        confirm_returns_the_exact_step_order,
-+    ),
++    (_STEP_TAIL, _STEP_TAIL_SWAPPED, confirm_returns_the_exact_step_order),
++    (_STEP_TAIL, _STEP_TAIL_DROPPED, confirm_returns_the_exact_step_order),
 +    (
 +        "if self.steps != RESTORE_STEP_ORDER:",
 +        "if False:",
@@ -1023,10 +1023,11 @@ index 000000000..bc74f6e05
 +    plan = restore_plan.plan_restore(_backup(restore_plan), _current(restore_plan))
 +    with pytest.raises(TypeError):
 +        restore_plan.confirm(plan, b"RESTORE", current=_current(restore_plan))
++    entries: Any = list(_current_entries(restore_plan))
 +    with pytest.raises(TypeError):
-+        restore_plan.plan_restore(_backup(restore_plan), list(_current_entries(restore_plan)))
++        restore_plan.plan_restore(_backup(restore_plan), entries)
 +    with pytest.raises(TypeError):
-+        restore_plan.Manifest(list(_current_entries(restore_plan)))
++        restore_plan.Manifest(entries)
 +
 +
 +def test_models_are_immutable() -> None:

@@ -1,3 +1,27 @@
+From 64e2d101493a672aad6db5b7ddff9eb0dcd1f802 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 20:32:52 +0300
+Subject: [PATCH] feat(p15): LE12 study design bundle with exact CPCV/CSCV
+ counts (L0)
+
+New pure module trader_domain.lab_retune_design: frozen RetuneStudyDesign
+and RETUNE_STUDY_DESIGN pinned to PLAN.md:746-747 (365, 10, 2, 12, 81,
+Decimal 2.0); refuses bool/non-int, out-of-domain values, k >= N, odd S,
+max_candidates not 3**k (k 1..4). Derived counts via math.comb: 45 splits,
+9 paths, 924 CSCV (S=16 -> 12870 erratum), log3 cap 4, window_ns from
+clock constants. check_design_consistency against RETUNE_GRID_POLICY and
+RetuneSchedulePolicy. Group shrink and embargo stay in P12 lab_splits.
+
+Host (Windows): tests/unit/domain/test_lab_retune_design.py 73 passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_design.py      | 206 ++++++++++++++++
+ tests/unit/domain/test_lab_retune_design.py | 246 ++++++++++++++++++++
+ 2 files changed, 452 insertions(+)
+ create mode 100644 src/trader_domain/lab_retune_design.py
+ create mode 100644 tests/unit/domain/test_lab_retune_design.py
+
 diff --git a/src/trader_domain/lab_retune_design.py b/src/trader_domain/lab_retune_design.py
 new file mode 100644
 index 000000000..6d118cab8
@@ -462,9 +486,12 @@ index 000000000..e077edcdd
 +    mutated = RetuneGridPolicy(max_candidates=9, max_params=2)
 +    with pytest.raises(RetuneDesignError):
 +        check_design_consistency(RETUNE_STUDY_DESIGN, mutated)
-diff --git a/tmpi3ocezxz b/tmpi3ocezxz
+-- 
+2.56.0.windows.3
+
+diff --git a/tmpracigk0t b/tmpracigk0t
 new file mode 100644
 index 000000000..e69de29bb
-diff --git a/tmplehz_4ur b/tmplehz_4ur
+diff --git a/tmpypmqegb6 b/tmpypmqegb6
 new file mode 100644
 index 000000000..e69de29bb

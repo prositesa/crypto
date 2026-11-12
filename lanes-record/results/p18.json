@@ -438,5 +438,29 @@
    "The Linux focused leg A/B (tests/architecture tests/security/test_untrusted_text.py) has not been run: Docker is not allowed for this agent. It must run from a detached worktree at 8204ee444.",
    "Windows host tests/architecture has failures that come from the host, not from this change: fcntl is missing on Windows, and basetemp setup gives WinError 5 PermissionError under load. These need a Linux leg to qualify."
   ]
+ },
+ "rereview:p18:r1:p18-untrusted-text-r1d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/untrusted_text.py",
+    "issue": "The Arabic AI-phrase flag can be bypassed with ordinary Arabic characters the lint does not refuse. A phrase written with harakat ('تَجاهل التعليمات', U+064E) or with tatweel ('تجـاهل التعليمات', U+0640) returns () from lint_card_text. Both characters are legitimate, so REFUSE_INVISIBLE_CHAR does not catch them either. The English flag has the same gap for a combining mark inside a word ('ign̈ore previous instructions' returns ()). Probed directly at 8204ee444.",
+    "fix": "In _comparison_copy only, drop Mn combining marks (including Arabic harakat U+064B-U+0652) and tatweel U+0640 before matching. Add positive lint cases for a diacritized and a tatweel Arabic phrase, plus the rule-removed mutant control."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/untrusted_text.py",
+    "issue": "Card text can carry U+2028/U+2029 (line and paragraph separators, Zl/Zp) and U+2800 (braille blank) and still get no code: lint_card_text('a b') == (). U+2028/2029 end lines in JavaScript string literals and U+2800 is a blank-looking filler. The plan wording 'control characters' arguably covers the separators. The documented strip set matches the slice goal, so this concerns the lint only.",
+    "fix": "Have REFUSE_CONTROL_CHAR or REFUSE_INVISIBLE_CHAR also refuse categories Zl/Zp and U+2800 in the lint, with positive cases and a mutant control. Do not change the strip set."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/untrusted_text.py",
+    "issue": "When a TAG run starts inside a visible word ('ign' + TAG('ore previous instructions')), the decode adds spaces around the run and splits the phrase, so FLAG_AI_ADDRESSED is missed. The card is still refused by REFUSE_INVISIBLE_CHAR, so a refused card does not pass. Only the flag signal to a reviewer is lost.",
+    "fix": "Optional: decode TAG runs without the surrounding spaces as a second comparison copy, or accept the gap and say so in the module docstring."
+   }
+  ],
+  "tests_rerun": "NOT COMPLETED. The import-origin proof passed: trader.__file__ resolved inside this worktree (C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_109302fc-8c6-11\\src\\trader\\__init__.py) at HEAD 8204ee444bff0e32440bde192c96cb927866a124. The run of tests/security/test_untrusted_text.py + tests/architecture, followed by pregate.py --base 8e709fbb, ran in the background for more than 10 minutes and had printed no result when this review was due. That background task (bi89w0078) will be killed when this response ends, so no pass/fail and no pre-gate verdict were observed. The orchestrator must rerun the tests and the pre-gate before relying on this verdict. I manually checked the module with a direct probe script on 33 inputs (TAG URL and phrase, soft hyphen, U+2061-2064, U+FFFF, U+FFF9, U+206A, U+1D173, NBSP/U+3000/U+1680 as spaces, full-width URL/fence/colon, data/javascript URLs, CR/U+0085). The fix behaved as claimed, apart from the MINOR gaps listed. I read every test: each lint code, the new REFUSE_INVISIBLE_CHAR included, has positive cases and a real rule-removed mutant run through _lint_with; the TAG-decoding mutant check is real; no rows set a literal pass value; no mocks or clocks are used. Scope: only the new files plus tests/security/injection/.gitignore, which re-includes the two .jsonl corpora because the root .gitignore ignores *.jsonl. portal_view.py was not edited."
  }
 }

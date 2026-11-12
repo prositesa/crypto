@@ -286,5 +286,41 @@
    "There are no Kimi or Ollama captures. Renewing the Kimi subscription is a user act. The O3 Ollama measurement is router-only, and router capacity stays with Phase 5/6.",
    "Grok's x86 focused legs on the 7 round-1 affected paths, and the router legs, have not run."
   ]
+ },
+ "review:p08:r2:p08-evidence-report-r2a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/report.md",
+    "issue": "The Grok section lists the spec's open items in a parenthetical as four entries: sign-out command, signed-out CALL text, model list beyond grok-4.7, and tree_sha256 B10. GROK_SPEC.unverified (src/trader_domain/brain_specs.py:844-871) actually holds seven. The report leaves out the failure shapes of the json envelope (quota, overload and refusal are CLI_ERROR until captured), tool-event visibility (lockdown rests only on the argv denylist), and login_url_hosts/code_regex (the device-auth screen is not captured, so every sign-in URL is refused). Two of those bear directly on the B13 mutations and the sign-in requirement listed under 'Still required'.",
+    "fix": "List all seven unverified items, or drop the enumeration and say 'the items in GROK_SPEC.unverified (brain_specs.py:844-871)'."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/report.md",
+    "issue": "The local-model blocker says O3 'runs on the router only ... and the router's test capacity stays with Phases 5/6'. That suggests a trader-test capacity limit is what blocks it. PLAN.md:86 records O3 as owned by 'user, via ai-probe', run on the router only. It is the user's measurement, not a lane native job.",
+    "fix": "State that O3 (llama-bench / Ollama tokens per second, memory per call) is the user's measurement via ai-probe on the router (PLAN.md:86), and that it is required before BR6 (B14)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/report.md",
+    "issue": "The report says 'GROK_MEMORY checked at src/trader_harness/providers/grok/prep.py:24'. Line 24 only defines the constant MEMORY_ENV_NAME = \"GROK_MEMORY\". The check is elsewhere in the module.",
+    "fix": "Say 'GROK_MEMORY name defined at prep.py:24', or cite the line of the function that asserts it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/report.md",
+    "issue": "The earlier owner line says it is 'kept as history', but it is paraphrased rather than kept. The removed text 'Codex p78-20261108 continues phases7/8 under the user mandate of2026-11-08, without assigning work to Claude; actual shared runtime prerequisites remain.' loses its second half, including 'actual shared runtime prerequisites remain'.",
+    "fix": "Keep the original sentence verbatim (it can be marked historical) instead of shortening it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/report.md",
+    "issue": "I could not verify against any tracked or _wf file that the round-1 'word for word' quote comes from the integrate:p08:r1 lane record. A grep of _wf found no such record, and commit 1dcc33940's message uses different wording. It does agree in substance: status tests pass; the other failures are fcntl, the env limit and the mkdir denial; tests/hardening did not finish. The 7 affected paths claimed for the static pre-gate on c6f457683 with base 8e709fbb4 were also not re-derived in this review; I only confirmed the base equals the merge-base.",
+    "fix": "Name where the lane record lives (path or receipt), or cite the commit message of 1dcc33940 as the tracked source of the host evidence."
+   }
+  ],
+  "tests_rerun": "Checked out at 089a3ea2b. The import origin is in the worktree (src/trader/__init__.py of wf_a4a8534d-aa7-5). pytest tests/unit/scaffold/test_layout.py tests/architecture/test_tripwires.py gave \"2 failed, 250 passed, 4 errors in 461.15s\". These are the same Windows host causes the author measured, and none comes from this docs change: 4 errors are basetemp mkdir PermissionError; [trader.store] fails on the missing fcntl; test_section_6 fails on tmp* dirs that tempfile created in the worktree root, which were gone after the run. pregate.py with --base c6f457683 gave \"PREGATE GREEN (static)\" with 1 changed file (0 .py) and an empty affected set. I spot-checked these citations against the tree and they hold: brain_specs.py:758/812/884, brain_cli.py:863/1038, keys.py:489/491, scope_brain.py:26-35/32, the 28 grok fixtures, and commits 7664700b4/b3ab9a91d/1dcc33940/c6f457683/8e709fbb4. The captures folder has no kimi or ollama folder. codex/p5-native-order-machine changes brain_specs.py, keys.py and scope_brain.py. The HANDOFF board row and the readme-answers decisions match. The Gemini sections below the new header are byte-unchanged."
  }
 }

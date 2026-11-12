@@ -833,5 +833,29 @@
   "blockers": [
    "Every new and existing test in tests/unit/deploy/test_build_ollama_model_bundle.py, and tests/architecture, is UNRUN-PENDING-LINUX: the coordinator must run the focused Linux legs A/B (and the router legs) on d00c615c5 before any claim of GREEN."
   ]
+ },
+ "rereview:p08:r2:p08-llama-model-bundle-r2d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/build_ollama_model_bundle.py",
+    "issue": "Some structural guards in _row (line 274-286) have no isolating control. These are type(row) is not ModelPin, type(row.manifest_bytes) is not int, 0 < manifest_bytes <= MAX_MANIFEST_BYTES, not row.model_family and not row.file_type. Deleting any one of them leaves every test GREEN. test_pin_table_is_closed_and_bound_to_its_model covers only extra-row, foreign-row, provider, source-url, upper-hex and licence. The impact is low because PINS is a code constant that test_approved_pin_is_the_measured_download pins exactly.",
+    "fix": "Add parametrize rows that expect PIN_TABLE for: manifest_bytes=0, manifest_bytes=65537, manifest_bytes=True, model_family='' and file_type=''. Each row's mutant outcome would then differ: MANIFEST_PIN for the size rows, CONFIG_FACTS for the empty family or file type. Alternatively, record in the docstring that these guards are deliberately left uncontrolled."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/build_ollama_model_bundle.py",
+    "issue": "Some custody guards in _chunks (lines 321-334) are not isolated by any control: the after.st_ctime_ns != opened.st_ctime_ns comparison, the os.read(descriptor, 1) growth probe and the 'if not chunk' short-read refusal. Deleting the ctime or growth check changes no control outcome; the growth case is already caught by the after-identity size. Deleting 'if not chunk' turns a blob truncated during the read into an endless loop, and no control would catch it. blob-changed-in-place rewrites the file before _copy_blob's own _observe, so it exercises only the re-hash, not the in-read ctime fence.",
+    "fix": "Add a bounded control that truncates a blob after open (patch os.read so it truncates the file after the first chunk, with CHUNK_BYTES set small) and expect BLOB_CHANGED. Its mutant must run inside the existing bounded-process pattern (lesson 6), not hang. Alternatively, state in the docstring that the ctime and growth checks are defense in depth, equivalent to the digest and after-identity checks, so no one later counts them as tested."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/build_ollama_model_bundle.py",
+    "issue": "Several closed-code mappings still have no control whose input reaches only them. A non-UTF-8 manifest (UnicodeDecodeError -> MANIFEST_JSON) and deep nesting (RecursionError -> MANIFEST_JSON) are unexercised. So are a missing blobs directory (FileNotFoundError -> BLOBS_DIR at line 450; only the symlink case is controlled), a non-string digest or mediaType in _descriptor, and a non-dict rootfs in _config_facts. Deleting any of these mappings turns a closed refusal into INPUT_INVALID or a bare escape, and every control stays unchanged.",
+    "fix": "Add CONTROLS rows with literal expected codes and named mutants: invalid UTF-8 bytes in the manifest -> MANIFEST_JSON; blobs dir removed -> BLOBS_DIR (mutant: re-raise); digest given as an integer -> MANIFEST_DIGEST (mutant: drop the type(digest) is str guard); rootfs null -> CONFIG_DIFF_IDS (mutant: drop type(rootfs) is not dict, which escapes as AttributeError)."
+   }
+  ],
+  "tests_rerun": "I ran no tests on this Windows host (lesson 82). Pre-gate run on d00c615c523164d9714d33e8775bb6b15940b8ca with base eb3c22cc4: PREGATE GREEN (static). Affected set: tests/architecture and tests/unit/deploy/test_build_ollama_model_bundle.py. Neither has been run; all 67 CONTROLS (each run on the builder and on its mutant) and the other tests in the file stay UNRUN-PENDING-LINUX.\n\nI made these read-only checks with stdlib scratchpad scripts. None imports the builder or the tests:\n- Each of the 55 MUTANTS anchors occurs exactly once in the builder, and every mutated source compiles. I compiled only and executed nothing.\n- Every _swap, _config_edit and _config_size fragment occurs exactly once in the synthetic manifest or config.\n- The template sha256 contains a-f letters, so the uppercase control really changes the digest.\n- 8**11 = 8589934592 and 2**63 has 19 digits, as the controls assume.\n- The 17-layer manifest is 2756 bytes. The padded config blob is 66109 bytes and the padded params blob 65550, so both exceed 64 KiB.\n\nAgainst the real artifact, read-only: the .cache/p8-cli-artifacts/llama3.2-3b manifest is 1005 bytes with sha256 a80c4f17..., which equals the pin. Its layers are model, template, license, license, params. The config blob states gguf, llama and Q4_K_M, with diff_ids equal to the layer digests in order. The 96-byte params blob is a JSON object.\n\nI traced each of the 33 new controls by hand, on the healthy builder and under its mutant. Every healthy run reaches its intended guard, and every mutant run gives a different outcome inside ESCAPES (ValueError at the unpack, AttributeError, JSONDecodeError, BLOB_MISSING, BLOB_SIZE, JSON_BLOB_SIZE, MANIFEST_SIZE or BUILT).\n\nScope: the change touches only the two owned files, and the builder is unchanged since 11d02b296. The architecture rules that scan scripts/ and tests/ (host clock, encoding, mojibake) have nothing to flag. The scope and hygiene laws scan src only."
  }
 }

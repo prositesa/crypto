@@ -1,0 +1,519 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/plan_eval.py b/src/trader_domain/plan_eval.py
+index 5db0bd9bb..26bba58f7 100644
+--- a/src/trader_domain/plan_eval.py
++++ b/src/trader_domain/plan_eval.py
+@@ -15,23 +15,27 @@ place and refined until the comparison is decided (``ln_vs_scaled_root``).
+ 
+ Semantics (plan 6.6; the readings of the trigger oracle, R-n, where the plan is silent):
+ 
+-* Three-valued logic (Kleene). UNKNOWN is a missing input, an input older than its max age,
+-  unfinished warm-up, an undecided comparison, or a state token outside its kind's closed
+-  vocabulary (a producer's fail-closed UNKNOWN included). In ARM or TRIGGER, UNKNOWN never fires.
++* Three-valued logic (Kleene). UNKNOWN is a missing input, an input older than its max age
++  (never a cross side: R-2), unfinished warm-up, an undecided comparison, or a state token outside
++  its kind's closed vocabulary (a producer's fail-closed UNKNOWN included). In ARM or TRIGGER,
++  UNKNOWN never fires.
+ * R-1 Edge: a plan fires only on the FALSE-to-TRUE step of its whole TRIGGER between two
+   evaluations; UNKNOWN in between breaks the edge, and a plan activated while TRUE waits for
+   FALSE first. At the start of a judged stretch (the first evaluation after activation, or after
+   the ARM window opened) the TRIGGER counts as FALSE when a PRICE_CROSS of its ALL part, or every
+   member of an ANY group made only of crosses, was FALSE at the previous evaluation (at
+-  activation: a known side, fresh, with no gap after it), so a cross on the first evaluated event
+-  fires whatever was evaluated before it; any other TRIGGER waits for a FALSE first.
++  activation: a known side with no gap after it, however old), so a cross on the first evaluated
++  event fires whatever was evaluated before it; any other TRIGGER waits for a FALSE first.
+   ``max_entries`` is 1: the first FIRE ends the plan.
+ * R-2 CROSS_UP and CROSS_DOWN are TRUE exactly at the observation that takes the price from one
+-  side of the level to the other, relative to the side known at activation. After a gap of the
+-  stream the side is forgotten: the first observation sets it, never counts as a cross, and is a
+-  MISSED_GAP when it lies on the other side; a gap at or after the observation that gave the
+-  side at activation counts so too, whenever it arrived. A late observation (older than the
+-  stream's newest) is kept for windows and never counts as a cross.
++  side of the level to the other, relative to the side known at activation. A known side on a
++  continuous stream does not age: the slot is UNKNOWN only while no side is known (no
++  observation yet, or a gap after the one that gave it), else TRUE at its own crossing
++  observation and FALSE at every other evaluation, however long the stream was silent. After a
++  gap of the stream the side is forgotten: the first observation sets it, never counts as a
++  cross, and is a MISSED_GAP when it lies on the other side; a gap at or after the observation
++  that gave the side at activation counts so too, whenever it arrived. A late observation (older
++  than the stream's newest) is kept for windows and never counts as a cross.
+ * R-3 A window reference is the last observation with E <= t - w (no interpolation).
+ * R-4 A plan EXPIREs at the first event with max(E, receipt) >= valid_until (exclusive) and stays
+   expired; an event with E before the activation is not evaluated.
+@@ -61,8 +65,8 @@ Semantics (plan 6.6; the readings of the trigger oracle, R-n, where the plan is
+ Decisions taken here where the oracle is lenient (fail closed; each pinned by a test): a missing
+ cost (G8) or a missing timeframe verdict (G10) SKIPs an entry; a bar series whose newest closed
+ bar is older than one bar plus ``bar_grace_ms`` is UNKNOWN; a next funding time already past is
+-UNKNOWN; a fact is compared only in the unit it was published in; a late observation never
+-counts as a cross; two gaps in a row keep the side from before the first.
++UNKNOWN; a late observation never counts as a cross; two gaps in a row keep the side from before
++the first.
+ 
+ Lead readings of 2026-10-29 (PLAN amendment LR-7 items 1 and 4 as corrected by LR-10), part 1:
+ 
+@@ -78,6 +82,19 @@ Lead readings of 2026-10-29 (PLAN amendment LR-7 items 1 and 4 as corrected by L
+   counts as a cross (it can enter the in-order log after the slot's first evaluation).
+ * The BTC state's max age is at most ``MAX_BTC_STATE_AGE_MS``.
+ 
++Lead readings, part 2 (PLAN amendment LR-5 with LR-10 item 4 (a) and (b); LR-7 item 4 (a)):
++
++* LR-5, the stale-symbol cross cadence: a cross side does not age (R-1, R-2), so whether a
++  cross on an illiquid symbol fires never depends on what was evaluated during its silence (a
++  clock tick, a GLOBAL state, the S1/S2 republish). Every LEVEL read keeps its max age: P2, P3's
++  newest endpoint (its window reference has none, R-3), V4, the marks, the facts and the states.
++  Its safety rests on the CONTINUITY RULE of OP4 and OP11: every loss of continuity of a source
++  is published as a gap, and G1 judges a silent symbol's health at the fire.
++* LR-7 item 4 (a): a fact is read in the unit it was published in, and between BPS and FRACTION
++  through the exact factor 10,000 (``BPS_PER_UNIT``) when the predicate's kind takes both units
++  (today V7 OI_CHANGE alone); every other unit mismatch is UNKNOWN. The lower-bound rule applies
++  to the value so read.
++
+ Owner document: the Phase 10-11 plan of 2026-10-15 (``.cache/p10-design/PLAN.md``) section 6.6
+     (semantics, implicit guards G1-G10), 6.6b (coverage), 4.2 (``plan_eval``), L7 (determinism),
+     L10 (Fraction oracles) and lane E of task OP6; its amendment 1 (authority); the trigger
+@@ -89,7 +106,8 @@ Filled in: Phase 10 (AR-P-10), lane E of task OP6 (2026-10-23); review round 2 (
+     bindings of the max ages and kappa come with OP6 itself. OP6-R part 1 (2026-11-12): the
+     lower-bound rule, the C5 coverage, the pre-activation observation and the BTC age's bound.
+     With OP7-C (PLAN amendment LR-10 item 2 (d)): S5's closed token set UP, DOWN and INSIDE,
+-    INSIDE reading FALSE for both refs.
++    INSIDE reading FALSE for both refs. OP6-R part 2b (2026-11-12): LR-5 (a cross side does not
++    age) and LR-7 item 4 (a) (V7 read between BPS and FRACTION).
+ 
+ Pure L0: no I/O, no clock, no randomness.
+ """
+@@ -310,6 +328,9 @@ ALWAYS_LOWER_BOUND_KINDS: Final = frozenset({PredicateKind.LIQ_FLOW})
+ """V6: a sample of the liquidations, so its fact is a lower bound whatever its publisher says."""
+ EXACT_OR_LOWER_BOUND_KINDS: Final = frozenset({PredicateKind.DEPTH})
+ """V5: a lower bound of the depth unless its fact is published ``exact``."""
++_BPS_AND_FRACTION: Final = frozenset({PredicateUnit.BPS, PredicateUnit.FRACTION})
++"""PLAN amendment LR-7 item 4 (a): the two units a fact is read across, through the exact factor
++``BPS_PER_UNIT``, for a kind whose rule takes both (today V7 OI_CHANGE alone)."""
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -369,7 +390,8 @@ class TriggerParams:
+             raise ValueError("kappa lies in 2..6")
+ 
+     def source_age_ms(self, source: PriceSource) -> int:
+-        """The max age of an observation of ``source``."""
++        """The max age of an observation of ``source`` read as a level (P2, P3's newest
++        endpoint); a cross side has none (PLAN amendment LR-5)."""
+         if source is PriceSource.LAST:
+             return self.last_max_age_ms
+         if source is PriceSource.MID:
+@@ -1092,6 +1114,23 @@ def _is_lower_bound(kind: PredicateKind, fact: _Fact) -> bool:
+     return kind in EXACT_OR_LOWER_BOUND_KINDS and not fact.exact
+ 
+ 
++def _fact_value(pred: Predicate, fact: _Fact) -> Fraction | None:
++    """The fact's value in the unit of ``pred``, or None when it has no reading in it.
++
++    The published unit is read as is; a BPS fact is read by a FRACTION predicate through
++    division by 10,000 and a FRACTION fact by a BPS predicate through multiplication, exactly,
++    when the predicate's kind takes both units (PLAN amendment LR-7 item 4 (a)). Any other unit
++    mismatch, of V7 too, has no reading.
++    """
++    if fact.unit is pred.unit:
++        return fact.value
++    if {fact.unit, pred.unit} != _BPS_AND_FRACTION or not _BPS_AND_FRACTION <= pred.rule.units:
++        return None
++    if pred.unit is PredicateUnit.BPS:
++        return fact.value * BPS_PER_UNIT
++    return fact.value / BPS_PER_UNIT
++
++
+ def _of_sign(sign: int | None, op: PredicateOp) -> Tri:
+     if sign is None:
+         return Tri.UNKNOWN
+@@ -1125,8 +1164,9 @@ _BOOLEAN_TOKENS: Final = MappingProxyType({HOLDS: True, NOT_HOLDS: False})
+ _STATE_TOKENS: Final[Mapping[PredicateKind, frozenset[str]]] = MappingProxyType(
+     {PredicateKind.DONCHIAN_BREAK: DONCHIAN_TOKENS}
+ )
+-"""The kinds whose closed token set is wider than their refs; every other kind with a ref
+-publishes its refs only."""
++"""The kinds whose closed token set is wider than their refs; every other kind with a ref reads
++only its refs as known tokens (the S3 and C6 producers also publish a fail-closed UNKNOWN, which
++reads UNKNOWN like any token outside the refs)."""
+ 
+ 
+ def _token_holds(pred: Predicate, token: str) -> bool | None:
+@@ -1238,6 +1278,9 @@ class _Pass:
+         No observation of the log is newer than the event: ``run_plans`` ingests an event and
+         evaluates every concerned plan at it, and a late observation never enters the log, so
+         there is nothing to filter (PLAN amendment LR-10 item 6 (a); mutant P14 is equivalent).
++        The slot is UNKNOWN only while no side is known (none yet, or a gap after it); a known
++        side does not age (PLAN amendment LR-5), so an evaluation during a long silence of the
++        stream reads FALSE and the next crossing observation is an edge.
+         """
+         level = Fraction(pred.value)
+         if stream.gaps != memory.gap_count:
+@@ -1262,7 +1305,7 @@ class _Pass:
+             memory = replace(memory, side=side)
+         memory = replace(memory, consumed=stream.log_total)
+         self.crosses[slot] = memory
+-        if memory.after_gap or memory.side == 0 or self.fresh_last(stream, pred.source) is None:
++        if memory.after_gap or memory.side == 0:
+             return Tri.UNKNOWN
+         observed = _OBSERVATION_SOURCES.get(type(self.event)) is pred.source and (
+             getattr(self.event, "symbol", None) == self.symbol_of(pred)
+@@ -1273,15 +1316,15 @@ class _Pass:
+         """The slot as it stood at activation: the side of the last observation at or before
+         it, forgotten when a gap of the stream came at or after that observation (whenever the
+         gap arrived: before activation or before this first evaluation), and the slot's value
+-        then: FALSE with a known, fresh side, else UNKNOWN."""
++        then: FALSE with a known side, however old (PLAN amendment LR-5 and LR-3 R-1), else
++        UNKNOWN."""
+         activated = self.plan.spec.activated_at_ms
+         found = stream.at_or_before(activated)
+         side = 0 if found is None else _sign(found[1] - Fraction(pred.value))
+         gapped = (
+             found is not None and stream.last_gap_ms is not None and stream.last_gap_ms >= found[0]
+         )
+-        fresh = found is not None and activated - found[0] <= self.params.source_age_ms(pred.source)
+-        known = side != 0 and fresh and not gapped
++        known = side != 0 and not gapped
+         return CrossMemory(
+             slot=slot,
+             side=0 if gapped else side,
+@@ -1361,11 +1404,14 @@ class _Pass:
+         )
+         key = (self.symbol_of(pred), FactName(pred.kind.value), pred.tf, pred.window_s)
+         found = self.tape.fact(key, self.now, age)
+-        if found is None or found.unit is not pred.unit:
++        if found is None:
++            return Tri.UNKNOWN
++        value = _fact_value(pred, found)
++        if value is None:
+             return Tri.UNKNOWN
+         if _is_lower_bound(pred.kind, found):
+-            return _compare_bound(found.value, pred.op, Fraction(pred.value))
+-        return _compare(found.value, pred.op, Fraction(pred.value))
++            return _compare_bound(value, pred.op, Fraction(pred.value))
++        return _compare(value, pred.op, Fraction(pred.value))
+ 
+     def clock(self, slot: str, pred: Predicate) -> Tri:  # noqa: ARG002 - one shape
+         return _compare(_clock_value(pred.kind, self.now), pred.op, Fraction(pred.value))
+diff --git a/src/trader_domain/plan_vocab.py b/src/trader_domain/plan_vocab.py
+index ee98fd90a..be3ded88a 100644
+--- a/src/trader_domain/plan_vocab.py
++++ b/src/trader_domain/plan_vocab.py
+@@ -726,7 +726,9 @@ UNPINNED_REF_KINDS: Final = frozenset(
+ )
+ """The kinds that need a ref no plan may name yet (S4, S6 and S8, whose state enums no task has
+ pinned, PLAN amendment LR-2): every plan naming one is refused, with a ref (REF_NOT_FOR_KIND)
+-and without one (REF_REQUIRED). S5 left this set when its producer landed (OP7-C)."""
++and without one (REF_REQUIRED). S5 left this set when its producer landed (OP7-C). The refusal
++follows from their empty ``refs`` alone (``_text_faults`` tests no membership of this set: a kind
++given refs leaves it by construction); the set names them for the census tests."""
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -876,9 +878,7 @@ def _text_faults(pred: Predicate, rule: KindRule, where: str) -> list[Fault]:
+     if pred.ref != NONE:
+         if not is_state_token(pred.ref):
+             faults.append(Fault(FaultCode.REF_MALFORMED, where))
+-        elif rule.ref is not FieldUse.UNUSED and (
+-            pred.ref not in rule.refs or pred.kind in UNPINNED_REF_KINDS
+-        ):
++        elif rule.ref is not FieldUse.UNUSED and pred.ref not in rule.refs:
+             faults.append(Fault(FaultCode.REF_NOT_FOR_KIND, where))
+     if pred.window_s not in WINDOWS_S:
+         faults.append(Fault(FaultCode.OUTSIDE_ENUM, where))
+diff --git a/tests/unit/trigger/oracles/fraction_eval.py b/tests/unit/trigger/oracles/fraction_eval.py
+index 1150dc41a..130f475ce 100644
+--- a/tests/unit/trigger/oracles/fraction_eval.py
++++ b/tests/unit/trigger/oracles/fraction_eval.py
+@@ -21,7 +21,7 @@ without reading the product's code:
+ * R-1: when a judged stretch starts (first evaluation after activation, or the ARM window
+   opening) the previous value is FALSE if a PRICE_CROSS of TRIGGER.all was FALSE at the previous
+   evaluation, or the ANY group holds only crosses that were all FALSE (at activation: a side
+-  known from a fresh observation with no gap at or after it).
++  known from an observation, of any age, with no gap at or after it; LR-5 below).
+ * R-2: a gap whose E is at or after the observation giving the side at activation forgets that
+   side, even if it arrived before the slot's first evaluation.
+ * R-6: the ARM block is evaluated on every event, before the invalidation checks; its value is
+@@ -60,6 +60,19 @@ text, not from the product:
+ * B2's VOLUME_RATIO is V1 (the median of the 60 closed bars before the window); this oracle has
+   no B2 form, so nothing else changes here.
+ 
++Readings of the lead, part 2 (PLAN amendment LR-5 with LR-10 item 4, and LR-7 item 4 (a)), written
++here from the amendment's text, not from the product:
++
++* LR-5: a side once known stays known on a continuous stream, however long the stream is silent.
++  A cross is UNKNOWN only when no side is known: nothing observed yet, or a gap at or after the
++  observation that gave the side. Otherwise it is TRUE at its own crossing observation and FALSE
++  at every other evaluation (a tick, a GLOBAL state, the BTC republish). The max ages still apply
++  to every level read: PRICE_LEVEL, RETURN's newest point, SPREAD, the marks, facts and states.
++* LR-7 item 4 (a): a fact remembers the unit it was published in. A predicate in that unit reads
++  it as published. A kind that takes both BPS and FRACTION (OI_CHANGE today) reads a fact
++  published in the other one of the two through 10,000 bps = 1, exactly. Any other unit is no
++  reading (UNKNOWN). A lower bound stays a lower bound in either unit.
++
+ One helper differs from the draft: ``ok_guards`` also publishes ``TF_OK`` TRUE, because the
+ product fails closed on a missing G10 verdict while this oracle passes it (the draft's lenient
+ default).
+@@ -170,6 +183,21 @@ BOUND_ALWAYS: Final = ("LIQ_FLOW",)
+ """Facts that are a lower bound of the true value, whatever their event says (a sample)."""
+ BOUND_UNLESS_EXACT: Final = ("DEPTH",)
+ """Facts that are a lower bound of the true value unless their event is marked exact."""
++FACT_KIND_UNITS: Final = {
++    "HOUR_TO_DATE": ("BPS",),
++    "RANGE_POSITION": ("FRACTION",),
++    "BOOK_IMBALANCE": ("RATIO",),
++    "DEPTH": ("USD",),
++    "LIQ_FLOW": ("USD",),
++    "OI_CHANGE": ("BPS", "FRACTION"),
++    "BASIS": ("BPS",),
++    "BREADTH": ("FRACTION",),
++    "LIQ_CLUSTER_DIST": ("BPS",),
++}
++"""The units each input-fact kind takes, spelled from PLAN amendment LR-7 item 4 (P4 BPS; P5
++FRACTION; V3 RATIO; V5 and V6 USD; V7 BPS or FRACTION; D4 BPS; S10 FRACTION; S11 BPS)."""
++UNIT_SCALE: Final = {"FRACTION": Fraction(1), "BPS": Fraction(10_000)}
++"""How many of each unit make one whole: 1 FRACTION is 10,000 BPS (LR-7 item 4 (a))."""
+ DEFAULT_FIRE_MARGIN_MS: Final = 500
+ DEC_RE: Final = re.compile(r"^-?(0|[1-9][0-9]*)(\.[0-9]+)?$")
+ SYMBOL_RE: Final = re.compile(r"^[A-Z0-9_]{2,40}$|^NONE$")
+@@ -364,6 +392,9 @@ class Event:
+     value: str = ""
+     exact: bool = False
+     """A fact only: the value is the true value, not a lower bound of it (DEPTH reads it)."""
++    unit: str = ""
++    """A fact only: the unit it is published in (one of ``UNITS``); empty is no unit, which no
++    predicate reads (LR-7 item 4). SIGMA_60 is read by RETURN in SIGMA whatever its unit."""
+ 
+ 
+ @dataclass(frozen=True)
+@@ -662,6 +693,7 @@ class Evaluator:
+         self.bars: dict[tuple[str, str], list[_Bar]] = {}
+         self.facts: dict[tuple[str, str], tuple[int, Fraction | str]] = {}
+         self.exact_facts: dict[tuple[str, str], bool] = {}
++        self.fact_units: dict[tuple[str, str], str] = {}
+         self.log: list[Decision] = []
+ 
+     # ----- inputs -----
+@@ -698,6 +730,7 @@ class Evaluator:
+             value: Fraction | str = dec(ev.value) if t == "fact" else ev.value
+             self.facts[ev.symbol, ev.name] = (ev.E, value)
+             self.exact_facts[ev.symbol, ev.name] = ev.exact
++            self.fact_units[ev.symbol, ev.name] = ev.unit
+             return {"*"} if ev.symbol == "GLOBAL" else {ev.symbol}
+         if t == "tick":
+             return {"*"}
+@@ -742,7 +775,7 @@ class Evaluator:
+         sym = plan.symbol if p.symbol == "NONE" else p.symbol
+         v = dec(p.value)
+         if k == "PRICE_CROSS":
+-            return self._eval_cross(plan, idx, p, sym, t, ev)
++            return self._eval_cross(plan, idx, p, sym, ev)
+         if k == "PRICE_LEVEL":
+             o = self._last_obs(sym, p.source, t)
+             if o is None or not self._fresh(o[0], t, p.source):
+@@ -788,13 +821,15 @@ class Evaluator:
+                 if hit is None:
+                     return UNKNOWN
+                 return TRUE if hit == (p.value == "1") else FALSE
+-            return self._cmp(dec(st), p.op, v)
++            level = _read_in(k, dec(st), self.fact_units.get((scope, name), ""), p.unit)
++            return UNKNOWN if level is None else self._cmp(level, p.op, v)
+         fv = self._fact(sym, k, t)
+-        if fv is None:
++        x = None if fv is None else _read_in(k, dec(fv), self.fact_units[sym, k], p.unit)
++        if x is None:
+             return UNKNOWN
+         if k in BOUND_ALWAYS or (k in BOUND_UNLESS_EXACT and not self.exact_facts[sym, k]):
+-            return _from_lower_bound(dec(fv), p.op, v)
+-        return self._cmp(dec(fv), p.op, v)
++            return _from_lower_bound(x, p.op, v)
++        return self._cmp(x, p.op, v)
+ 
+     def _eval_return(self, p: Pred, sym: str, t: int, v: Fraction) -> str:
+         o = self._last_obs(sym, p.source, t)
+@@ -827,19 +862,19 @@ class Evaluator:
+             return UNKNOWN
+         return self._cmp(sum((b.q for b in recent), Fraction(0)) / (kbars * med), p.op, v)
+ 
+-    def _eval_cross(self, plan: Plan, idx: str, p: Pred, sym: str, t: int, ev: Event) -> str:
++    def _eval_cross(self, plan: Plan, idx: str, p: Pred, sym: str, ev: Event) -> str:
+         """The slot's value now; it remembers the value of the previous evaluation."""
+         st = self.ps[plan.plan_id]
+         if idx not in st.cross_side:
+             self._cross_at_activation(plan, idx, p, sym)
+         st.cross_before[idx] = st.cross_last[idx]
+-        value = self._cross_now(plan, idx, p, sym, t, ev)
++        value = self._cross_now(plan, idx, p, sym, ev)
+         st.cross_last[idx] = value
+         return value
+ 
+     def _cross_at_activation(self, plan: Plan, idx: str, p: Pred, sym: str) -> None:
+         """First evaluation: the side at activation, lost to a gap at or after its observation,
+-        and the slot's value at activation (FALSE only with a fresh, known side)."""
++        and the slot's value at activation (FALSE with a known side of any age, LR-5)."""
+         st = self.ps[plan.plan_id]
+         level = dec(p.value)
+         key = (sym, p.source)
+@@ -848,14 +883,13 @@ class Evaluator:
+         if o is not None and o[1] != level:
+             side = 1 if o[1] > level else -1
+         gapped = o is not None and any(g >= o[0] for g in self.gap_es.get(key, []))
+-        fresh = o is not None and plan.activated_at - o[0] <= self.max_age[p.source]
+         st.cross_side[idx] = (GAP, side) if gapped else side
+         st.cross_gap[idx] = self.gaps.get(key, 0)
+-        st.cross_last[idx] = FALSE if side is not None and fresh and not gapped else UNKNOWN
++        st.cross_last[idx] = FALSE if side is not None and not gapped else UNKNOWN
+         lst = self.obs.get(key, [])
+         st.cross_seen[idx] = sum(1 for e, _ in lst if e <= plan.activated_at)
+ 
+-    def _cross_now(self, plan: Plan, idx: str, p: Pred, sym: str, t: int, ev: Event) -> str:
++    def _cross_now(self, plan: Plan, idx: str, p: Pred, sym: str, ev: Event) -> str:
+         st = self.ps[plan.plan_id]
+         src = p.source
+         level = dec(p.value)
+@@ -895,10 +929,7 @@ class Evaluator:
+             st.cross_side[idx] = side
+         cur = st.cross_side[idx]
+         if isinstance(cur, tuple) or cur is None:
+-            return UNKNOWN
+-        o = self._last_obs(sym, src, t)
+-        if o is None or not self._fresh(o[0], t, src):
+-            return UNKNOWN
++            return UNKNOWN  # LR-5: no known side; a known one never goes stale
+         return TRUE if (crossed and is_obs_event) else FALSE
+ 
+     @staticmethod
+@@ -1045,6 +1076,19 @@ class Evaluator:
+         return list(self.log)
+ 
+ 
++def _read_in(kind: str, value: Fraction, published: str, wanted: str) -> Fraction | None:
++    """The published ``value`` in the predicate's unit ``wanted``, or None (no reading): as
++    published in the same unit; else, for a kind that takes both units, through their scales
++    (``UNIT_SCALE``: 1 FRACTION is 10,000 BPS)."""
++    if published == wanted:
++        return value
++    takes = FACT_KIND_UNITS.get(kind, ())
++    scaled = published in UNIT_SCALE and wanted in UNIT_SCALE
++    if scaled and published in takes and wanted in takes:
++        return value / UNIT_SCALE[published] * UNIT_SCALE[wanted]
++    return None
++
++
+ def _from_lower_bound(b: Fraction, op: str, v: Fraction) -> str:
+     """The true value is at least ``b``: that proves GE v (b >= v) or refutes LE v (b > v)."""
+     if op == "GE":
+diff --git a/tests/unit/trigger/support/bridge.py b/tests/unit/trigger/support/bridge.py
+index ce4b64ce0..9968ca9ab 100644
+--- a/tests/unit/trigger/support/bridge.py
++++ b/tests/unit/trigger/support/bridge.py
+@@ -5,7 +5,9 @@ The oracle (``oracles/fraction_eval.py``) speaks plain records; the product spea
+ both sort the plans alike and their decision rows can be compared byte for byte. ``product_event``
+ maps one oracle event onto one product event (a CELL guard keeps its place in the stream as a
+ guard of a scope no plan reads, because the product takes the cell from the plan's context).
+-``run_both`` replays one stream through both and returns their decision rows.
++``run_both`` replays one stream through both and returns their decision rows. An oracle fact
++carries the unit it is published in (``Event.unit``, PLAN amendment LR-7 item 4) and the product's
++``FactUpdate`` gets that same unit; a fact without one fails the test.
+ 
+ Translations of the oracle's lenient defaults (the product fails closed on each, and the named
+ tests in test_plan_eval_goldens.py pin that): an oracle plan without ``cost`` gets a cost that
+@@ -74,19 +76,6 @@ from trader_domain.plan_vocab import (
+ )
+ from trader_domain.risk_intent import AuthorityKind
+ 
+-FACT_UNITS: Final = {
+-    "SIGMA_60": PredicateUnit.FRACTION,
+-    "HOUR_TO_DATE": PredicateUnit.BPS,
+-    "RANGE_POSITION": PredicateUnit.FRACTION,
+-    "BOOK_IMBALANCE": PredicateUnit.RATIO,
+-    "DEPTH": PredicateUnit.USD,
+-    "LIQ_FLOW": PredicateUnit.USD,
+-    "OI_CHANGE": PredicateUnit.BPS,
+-    "BASIS": PredicateUnit.BPS,
+-    "BREADTH": PredicateUnit.FRACTION,
+-    "LIQ_CLUSTER_DIST": PredicateUnit.BPS,
+-}
+-"""The unit each oracle fact is published in (the oracle's facts carry none)."""
+ CELL_SCOPE_PREFIX: Final = "CELL:"
+ PASSING_COST: Final = CostFacts(Decimal(1), Decimal(0), Decimal(1))
+ """An oracle plan without ``cost`` is not cost-gated: no round-trip cost passes G8."""
+@@ -169,7 +158,9 @@ def product_sheet(sheet: oracle.Sheet) -> ArmingSheet:
+ def _held(event: oracle.Event) -> TriggerEvent:
+     head = (event.seq, event.E, event.rx)
+     if event.type == "fact":
+-        unit = FACT_UNITS[event.name]
++        if not event.unit:
++            pytest.fail(f"the oracle fact {event.name} at seq {event.seq} names no unit")
++        unit = PredicateUnit(event.unit)
+         return FactUpdate(
+             *head,
+             event.symbol,
+diff --git a/tests/unit/trigger/support/events.py b/tests/unit/trigger/support/events.py
+index 10cb288cd..52110fcdd 100644
+--- a/tests/unit/trigger/support/events.py
++++ b/tests/unit/trigger/support/events.py
+@@ -1,9 +1,26 @@
+ """A builder of oracle-schema event streams with increasing ``seq`` (the self-test's style)."""
+ 
++from typing import Final
++
+ from tests.unit.trigger.oracles import fraction_eval as oracle
+ from tests.unit.trigger.support.plans import SYMBOL, T0
+ 
+ DEFAULT_LAG_MS = 100
++PUBLISHED_UNITS: Final = {
++    "SIGMA_60": "FRACTION",
++    "HOUR_TO_DATE": "BPS",
++    "RANGE_POSITION": "FRACTION",
++    "BOOK_IMBALANCE": "RATIO",
++    "DEPTH": "USD",
++    "LIQ_FLOW": "USD",
++    "OI_CHANGE": "BPS",
++    "BASIS": "BPS",
++    "BREADTH": "FRACTION",
++    "LIQ_CLUSTER_DIST": "BPS",
++}
++"""The unit a fact is published in when a test names none (PLAN amendment LR-7 item 4: each
++producer publishes its kind's unit; V7 OI_CHANGE, which takes BPS or FRACTION, defaults to
++BPS). The oracle's fact keeps it and the bridge hands it to the product's ``FactUpdate``."""
+ 
+ 
+ class Stream:
+@@ -84,10 +101,21 @@ class Stream:
+         return self
+ 
+     def fact(
+-        self, e: int, name: str, value: str, *, symbol: str = SYMBOL, exact: bool = False
++        self,
++        e: int,
++        name: str,
++        value: str,
++        *,
++        symbol: str = SYMBOL,
++        exact: bool = False,
++        unit: str = "",
+     ) -> "Stream":
+-        """A numeric fact; ``exact`` marks a DEPTH value that is not a lower bound."""
+-        row = oracle.Event(self._next(), "fact", e, e, symbol, name=name, value=value, exact=exact)
++        """A numeric fact in ``unit`` (its ``PUBLISHED_UNITS`` one when empty); ``exact`` marks a
++        DEPTH value that is not a lower bound."""
++        published = unit or PUBLISHED_UNITS[name]
++        row = oracle.Event(
++            self._next(), "fact", e, e, symbol, name=name, value=value, exact=exact, unit=published
++        )
+         self.events.append(row)
+         return self
+ 
+diff --git a/tests/unit/trigger/support/streams.py b/tests/unit/trigger/support/streams.py
+index b942a7b91..2cf891ddf 100644
+--- a/tests/unit/trigger/support/streams.py
++++ b/tests/unit/trigger/support/streams.py
+@@ -341,6 +341,8 @@ def _stamp(row: Event, seq: int, e: int, rx: int) -> Event:
+         row.T,
+         name=row.name,
+         value=row.value,
++        exact=row.exact,
++        unit=row.unit,
+     )
+ 
+ 

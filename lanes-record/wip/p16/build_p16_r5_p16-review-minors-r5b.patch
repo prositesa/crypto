@@ -1,4 +1,355 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From e8022960ae09bd9f75c38a8fc347c5852166247e Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:01:23 +0300
+Subject: [PATCH] LE13 r5b: close the round-4 CLEAN-review MINORs
+ (promo_gate/pin tests, promo_alloc reading)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Closes the MINORs of review:p16:r4:p16-pin-waiver-r4a and review:p16:r4:p16-criteria-alloc-r4c,
+except the cross-module domain MINOR (slice r5c; promo_pin.py and VALUE_KINDS untouched).
+
+- test_promo_pin.py: the RISES_PLAIN comment now reads the members as non-waivable (M§37;
+  register row 9 removal only); the mutant text of
+  test_a_waiver_refusal_counts_only_for_the_key_it_names is corrected (the pytest.fail guard
+  removed returns False and the pytest.raises(pytest.fail.Exception) expectation turns RED; or
+  the 23cd45a75 helper put back).
+- test_promo_gate.py: LM24 as plan LE13 defines it, executed. New source mutant
+  DRAWDOWN_VETO_INERT ("ok = observed <= bound or criterion is Criterion.DRAWDOWN" in
+  champion_vetoes) through _module_from; the snippet occurs once and the mutated source
+  compiles. The M§37 golden (asserted equal to the :201 case; by reading it fails only the
+  drawdown row: 0.35 vs bound 0.11, other vetoes equal, paired 0.02 > 0, e 25 selected) is
+  HOLD/CRITERIA_FAILED with drawdown_noworse FAILED on the original and PROMOTE on the mutant.
+- promo_alloc.py (docstrings only): ShareView, share_in_force and the module docstring adopt
+  option 1 of r4c MINOR 1: a held raise is not in force, the caller keeps the OLD policy in
+  before until it applies, so every evaluation inside the event is HOLD with
+  loss_event_inactive FAILED (LR-47); the raised policy in before is a caller error
+  share_in_force cannot detect (applied <= before.share), c clamped either way. The broken
+  'daily latch: the Champion at' line is reflowed.
+- test_promo_alloc.py: new test of the desk's flow (three consecutive HOLD/FAILED evaluations
+  inside the event with before=old, the new c at the first one after release), with guard
+  control M11-larger-c-not-a-raise ("return after.share > before.share" -> "return False" in
+  raises_share). test_an_installed_raise_waits_for_the_release kept; its docstring now names
+  it the undetectable caller-error flow (mutant M6-c-recomputed-from-the-installed-policy).
+- promo_criteria.py (docstring only): _MAX_INT64 is the int64 domain of the nanosecond times
+  and of the window count.
+
+Measured on the host (static only, no test run, lesson 82): ruff format --check and ruff check
+GREEN on the 5 files; a text/AST-only script found every GUARDS snippet of test_promo_alloc
+(15, M11 included) and DRAWDOWN_VETO/MEMBER_CHECK of test_promo_gate exactly once, each mutated
+source parsing; an AST comparison with docstrings stripped shows promo_alloc.py and
+promo_criteria.py unchanged in code against 26a9a42b5. Every added or touched test is
+UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_alloc.py     |  60 +++++++-----
+ src/trader_domain/promo_criteria.py  |   3 +-
+ tests/unit/promo/test_promo_alloc.py | 133 ++++++++++++++++++++++++++-
+ tests/unit/promo/test_promo_gate.py  |  56 ++++++++++-
+ tests/unit/promo/test_promo_pin.py   |  12 ++-
+ 5 files changed, 227 insertions(+), 37 deletions(-)
+
+diff --git a/src/trader_domain/promo_alloc.py b/src/trader_domain/promo_alloc.py
+index f0d32777d..d739a2593 100644
+--- a/src/trader_domain/promo_alloc.py
++++ b/src/trader_domain/promo_alloc.py
+@@ -32,25 +32,28 @@ order.
+ * In force (LR-47, INV-05). ``share_in_force(before, after, applied=..., flags=...)`` gives the
+   placement and the c that apply after one evaluation. ``before`` is the view of the previous
+   evaluation, under the policy in force then; a newly installed policy (a TIGHTEN or a raise)
+-  goes only in ``after``. ``applied`` is the c in force before this evaluation, exactly as the
+-  caller persisted it from the previous one (``ShareInForce.share``); it is never recomputed
+-  from a placement. An ``applied`` that cannot be the c in force at ``before`` (not a
+-  ``Decimal`` in ``(0, 1]``, above the c of ``before``, or other than 1 off the live tiers) is
+-  refused (``INPUT``), so a ``before`` built under a newly installed TIGHTEN, whose c is below
+-  the persisted ``applied``, is refused rather than read as a stale higher c. The placement in
+-  force is the requested one, except that a held raise keeps the earlier one (a held promotion
+-  keeps its stage, a held handover end keeps the handover). Its c under the requested policy
+-  applies, except that while a loss event is active a version on a live tier keeps
+-  ``min(applied, that c)``: c never rises inside the event, whether through a held raise, a
+-  demotion into a tier with a larger cap or a later evaluation under a newly installed policy,
+-  and the new c applies only at the first evaluation after the release. A lower c (a demotion,
+-  a TIGHTEN, the start of a handover) applies at once and a demotion never waits. The result
+-  says whether the move was held (``held``, verdict HOLD) and whether the loss-event clamp kept
+-  c down (``clamped``, with ``unclamped_share``). The ``loss_event_inactive`` row is FAILED only
+-  when the move is held, which is ``promo_gate``'s own meaning of that criterion
+-  (``_graded(Criterion.LOSS_EVENT_INACTIVE, ok=not held)``): a clamp without a hold, such as a
+-  demotion inside the event, leaves the row PASSED and stays auditable through ``clamped`` and
+-  ``unclamped_share``.
++  goes only in ``after``. A held raise is not in force: ``before`` keeps the old policy until
++  the raise applies, so every evaluation inside the event is HOLD with ``loss_event_inactive``
++  FAILED (LR-47); a ``before`` under the raised policy while the raise waits is a caller error
++  this kernel cannot detect, which keeps c clamped and leaves the row PASSED. ``applied`` is the
++  c in force before this evaluation, exactly as the caller persisted it from the previous one
++  (``ShareInForce.share``); it is never recomputed from a placement. An ``applied`` that cannot
++  be the c in force at ``before`` (not a ``Decimal`` in ``(0, 1]``, above the c of ``before``,
++  or other than 1 off the live tiers) is refused (``INPUT``), so a ``before`` built under a
++  newly installed TIGHTEN, whose c is below the persisted ``applied``, is refused rather than
++  read as a stale higher c. The placement in force is the requested one, except that a held
++  raise keeps the earlier one (a held promotion keeps its stage, a held handover end keeps the
++  handover). Its c under the requested policy applies, except that while a loss event is active
++  a version on a live tier keeps ``min(applied, that c)``: c never rises inside the event,
++  whether through a held raise, a demotion into a tier with a larger cap or a later evaluation
++  under a newly installed policy, and the new c applies only at the first evaluation after the
++  release. A lower c (a demotion, a TIGHTEN, the start of a handover) applies at once and a
++  demotion never waits. The result says whether the move was held (``held``, verdict HOLD) and
++  whether the loss-event clamp kept c down (``clamped``, with ``unclamped_share``). The
++  ``loss_event_inactive`` row is FAILED only when the move is held, which is ``promo_gate``'s
++  own meaning of that criterion (``_graded(Criterion.LOSS_EVENT_INACTIVE, ok=not held)``): a
++  clamp without a hold, such as a demotion inside the event, leaves the row PASSED and stays
++  auditable through ``clamped`` and ``unclamped_share``.
+ * Challengers. ``challenger_admission`` refuses a new challenger (``CAP``) when the active count
+   is already ``promo.max_concurrent_challengers``.
+ * Summed live share (LR-24, LR-A6). ``within_live_share_bound(shares, bound)`` checks the exact
+@@ -221,6 +224,12 @@ class ShareView:
+ 
+     As the ``before`` of ``share_in_force`` it is the view of the previous evaluation, under the
+     policy in force then; a newly installed policy (a TIGHTEN or a raise) goes only in ``after``.
++    A held raise is not in force: the caller keeps the OLD policy in ``before`` until the raise
++    applies, so every evaluation inside the loss event is HOLD with ``loss_event_inactive``
++    FAILED, as LR-47 reads it. A ``before`` built under the raised policy while the raise waits
++    is a caller error that ``share_in_force`` cannot detect (``applied`` is at most the c of such
++    a ``before``): c stays clamped either way and only the row differs (PASSED, the move then
++    being no raise).
+     """
+ 
+     policy: AllocPolicy
+@@ -372,10 +381,15 @@ def share_in_force(
+     ``before`` is the view of the previous evaluation, under the policy in force then; a newly
+     installed policy (a TIGHTEN or a raise) goes only in ``after``. A ``before`` built under a
+     newly installed TIGHTEN that lowers this version's c, with the old c as ``applied``, is
+-    refused (``INPUT``): that ``applied`` is above the c of such a ``before``. ``applied`` is the
+-    c in force before this evaluation as the caller persisted it, never recomputed from
+-    ``before``. The row is FAILED only when the move is held. Template 1.00 / 1.00 / 0.5 with a
+-    daily latch: the Champion at
++    refused (``INPUT``): that ``applied`` is above the c of such a ``before``. A held raise is
++    not in force: the caller keeps the OLD policy in ``before`` until the raise applies, so every
++    evaluation inside the loss event is HOLD with ``loss_event_inactive`` FAILED, as LR-47 reads
++    it, and the new c applies at the first evaluation after the release. A ``before`` built under
++    the raised policy while the raise waits is a caller error this function cannot detect
++    (``applied`` is at most the c of such a ``before``): c stays clamped either way and only the
++    row differs (PASSED, the move then being no raise). ``applied`` is the c in force before this
++    evaluation as the caller persisted it, never recomputed from ``before``. The row is FAILED
++    only when the move is held. Template 1.00 / 1.00 / 0.5 with a daily latch: the Champion at
+     FULL_LIVE in handover (c 0.5) demoted to CONTROLLED_LIVE (cap 1.00) is at CONTROLLED_LIVE at
+     once with c 0.5, and every later evaluation inside the same event keeps c 0.5 because the
+     caller passes 0.5 back as ``applied``; c 1.00 applies at the first evaluation after release.
+diff --git a/src/trader_domain/promo_criteria.py b/src/trader_domain/promo_criteria.py
+index b964aca0e..255db1a14 100644
+--- a/src/trader_domain/promo_criteria.py
++++ b/src/trader_domain/promo_criteria.py
+@@ -148,7 +148,8 @@ _EXACT: Final = Context(
+ _ZERO: Final = Decimal(0)
+ _ONE: Final = Decimal(1)
+ _MAX_INT64: Final = 2**63 - 1
+-"""The int64 time domain of nanoseconds (the analogy is ``market_models.MAX_INT64``)."""
++"""The int64 domain of the nanosecond times and of the window count
++(``promo.persistence_windows``); the analogy is ``market_models.MAX_INT64``."""
+ 
+ 
+ class WaiverRefusedError(PromoGateError):
+diff --git a/tests/unit/promo/test_promo_alloc.py b/tests/unit/promo/test_promo_alloc.py
+index 103a379d0..0bb30c74e 100644
+--- a/tests/unit/promo/test_promo_alloc.py
++++ b/tests/unit/promo/test_promo_alloc.py
+@@ -6,7 +6,9 @@ LR-45 share of each rung (c = 1 off the live tiers, RETIRED refused), the LR-A6
+ each raise and each non-raise of LR-47 (a demotion never raises), the loss-event hold with every
+ RK-28 flag alone and the persistence count kept, the placement and c in force during and after an
+ event with the applied c persisted by the caller (it never rises inside the event: not after a
+-demotion, not after a held raise whose policy the caller then installs), the clamp and hold
++demotion, not after a held raise; with the old policy kept in ``before``, the desk's flow, every
++evaluation inside the event is HOLD with the row FAILED, and with the raised policy put there by
++a caller error the row is PASSED while c stays clamped), the clamp and hold
+ record (the row FAILED only on a hold, as promo_gate grades it, and the clamp boundary), a
+ TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share bound at its
+ boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
+@@ -594,6 +596,16 @@ def test_an_installed_raise_waits_for_the_release(
+     new_c: Fraction,
+     flag: str,
+ ) -> None:
++    """The caller-error flow, not the desk's (review p16 r4c MINOR 1): after the held raise the
++    caller puts the raised policy into ``before`` while the raise still waits. ``share_in_force``
++    cannot detect that (``applied`` is at most the c of such a ``before``) and the move is then
++    no raise: the row is PASSED and the verdict None, while c stays clamped at the old value and
++    the new c applies only after the release. The desk keeps the old policy in ``before`` until
++    the raise applies (HOLD with the row FAILED at every evaluation of the event: the next test).
++
++    Mutant: M6-c-recomputed-from-the-installed-policy (GUARDS: c recomputed from such a
++    ``before`` rises to the new c inside the event).
++    """
+     flags = _event(flag)
+     held = _in_force(
+         _view(old, stage, handover=handover), _view(new, stage, handover=handover), flags
+@@ -601,7 +613,8 @@ def test_an_installed_raise_waits_for_the_release(
+     assert held.held is True
+     assert held.verdict is Verdict.HOLD
+     assert Fraction(held.share) == held_c
+-    # the caller installs the new policy as current; the next evaluation is no raise of the view
++    # the caller error: the raised policy put into ``before`` while the raise waits; the next
++    # evaluation is then no raise of the view
+     installed = _view(new, stage, handover=handover)
+     assert raises_share(installed, installed) is False
+     again = share_in_force(installed, installed, applied=held.share, flags=flags)
+@@ -616,6 +629,79 @@ def test_an_installed_raise_waits_for_the_release(
+     assert released.clamped is False
+ 
+ 
++@pytest.mark.parametrize(
++    ("old", "new", "stage", "handover", "held_c", "new_c"),
++    [
++        # a raised FULL_LIVE cap fraction
++        (
++            _staged(full="0.5"),
++            _staged(full="0.8"),
++            Stage.FULL_LIVE,
++            False,
++            Fraction(1, 2),
++            Fraction(4, 5),
++        ),
++        # a raised champion share during a handover (FULL_LIVE cap 1)
++        (
++            _staged(share="0.5"),
++            _staged(share="0.6"),
++            Stage.FULL_LIVE,
++            True,
++            Fraction(1, 2),
++            Fraction(3, 5),
++        ),
++        # a raised CONTROLLED_LIVE cap fraction reaching a CONTROLLED_LIVE version
++        (
++            _staged("0.10"),
++            _staged("0.2"),
++            Stage.CONTROLLED_LIVE,
++            False,
++            Fraction(1, 10),
++            Fraction(1, 5),
++        ),
++    ],
++)
++@pytest.mark.parametrize("flag", FLAG_NAMES)
++def test_a_held_raise_with_the_old_policy_in_before_is_hold_at_every_evaluation_of_the_event(
++    old: AllocPolicy,
++    new: AllocPolicy,
++    stage: Stage,
++    handover: bool,
++    held_c: Fraction,
++    new_c: Fraction,
++    flag: str,
++) -> None:
++    """The desk's flow (review p16 r4c MINOR 1; LR-47, docs/LEARNING_RESEARCH.md:256): a raise
++    held by a loss event is not in force, so the caller keeps the OLD policy in ``before`` until
++    the raise applies and passes the persisted c back as ``applied``. Each of three consecutive
++    evaluations inside the event is HOLD with ``loss_event_inactive`` FAILED, keeps the earlier
++    placement and the old c (clamped below the new c); the first evaluation after the release
++    applies the new c with the row PASSED and no verdict.
++
++    Mutant: M11-larger-c-not-a-raise (GUARDS: ``raises_share`` no longer counts a larger c, so
++    the evaluations inside the event are not held and their row is PASSED).
++    """
++    flags = _event(flag)
++    before = _view(old, stage, handover=handover)
++    after = _view(new, stage, handover=handover)
++    applied = before.share
++    assert Fraction(applied) == held_c
++    for _ in range(3):
++        inside = share_in_force(before, after, applied=applied, flags=flags)
++        assert (inside.held, inside.verdict) == (True, Verdict.HOLD)
++        assert inside.row.criterion is Criterion.LOSS_EVENT_INACTIVE
++        assert inside.row.outcome is RowOutcome.FAILED
++        assert inside.placement == Placement(stage, handover)
++        assert (Fraction(inside.share), Fraction(inside.unclamped_share)) == (held_c, new_c)
++        assert inside.clamped is True
++        applied = inside.share
++    released = share_in_force(before, after, applied=applied, flags=NO_EVENT)
++    assert (released.held, released.verdict, released.clamped) == (False, None, False)
++    assert released.row.outcome is RowOutcome.PASSED
++    assert released.placement == Placement(stage, handover)
++    assert Fraction(released.share) == new_c
++
++
+ @pytest.mark.parametrize(
+     ("policy", "before", "after", "c_before", "c_after"),
+     [
+@@ -855,7 +941,9 @@ def test_an_inexact_sum_is_refused() -> None:
+ # counted as a raise), the plan's LE13 mutation "the loss hold removed" (LM), the r3c mutants
+ # of the applied c, the stage in force and the RETIRED refusal, and the round 4 mutants of the
+ # r3c review: the row FAILED on a clamp alone (M7, "failed = held or clamped"), the applied-c
+-# check removed under a TIGHTEN put into ``before`` (M8b) and the clamp at equality (M10).
++# check removed under a TIGHTEN put into ``before`` (M8b) and the clamp at equality (M10), and
++# the round 5 mutant of the r4c review: a larger c not counted as a raise (M11), against the
++# held raise with the old policy kept in ``before``.
+ 
+ LATCH: Final = "daily_latch"
+ 
+@@ -897,8 +985,9 @@ def _demotion_keeps_the_applied_c(module: types.ModuleType) -> bool:
+ 
+ 
+ def _installed_policy_waits_for_the_release(module: types.ModuleType) -> bool:
+-    """A held FULL_LIVE cap raise 0.5 to 0.8, then the new policy installed as current: c stays
+-    1/2 inside the event and is 4/5 at the first evaluation after the release."""
++    """A held FULL_LIVE cap raise 0.5 to 0.8, then the new policy put into ``before`` while the
++    raise waits (the caller-error flow ``share_in_force`` cannot detect): c stays 1/2 inside the
++    event and is 4/5 at the first evaluation after the release."""
+     old = _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.5")})
+     new = _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.8")})
+     event = _m_flags(module, active=True)
+@@ -917,6 +1006,32 @@ def _installed_policy_waits_for_the_release(module: types.ModuleType) -> bool:
+     return observed == (Fraction(1, 2), Fraction(1, 2), Fraction(4, 5))
+ 
+ 
++def _held_raise_is_hold_at_every_evaluation(module: types.ModuleType) -> bool:
++    """The desk's flow: a held FULL_LIVE cap raise 0.5 to 0.8 with the old policy kept in
++    ``before`` is HOLD with the row FAILED and c 1/2 at three consecutive evaluations inside the
++    event, then c 4/5 with the row PASSED and no verdict at the first one after the release."""
++    old = _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.5")}), Stage.FULL_LIVE)
++    new = _m_view(module, _m_policy(module, **{KEY_CAP_FULL_LIVE: D("0.8")}), Stage.FULL_LIVE)
++    event = _m_flags(module, active=True)
++    applied = D("0.5")
++    inside: list[tuple[Any, Any, Fraction]] = []
++    for _ in range(3):
++        result = module.share_in_force(old, new, applied=applied, flags=event)
++        inside.append((result.verdict, result.row.outcome, Fraction(result.share)))
++        applied = result.share
++    released = module.share_in_force(
++        old, new, applied=applied, flags=_m_flags(module, active=False)
++    )
++    observed = (inside, released.verdict, released.row.outcome, Fraction(released.share))
++    expected = (
++        [(Verdict.HOLD, RowOutcome.FAILED, Fraction(1, 2))] * 3,
++        None,
++        RowOutcome.PASSED,
++        Fraction(4, 5),
++    )
++    return observed == expected
++
++
+ def _clamp_alone_leaves_the_row_passed(module: types.ModuleType) -> bool:
+     """The demotion inside the event is not held: its clamp is recorded by ``clamped`` and
+     ``unclamped_share`` and its ``loss_event_inactive`` row is PASSED, promo_gate's meaning; a
+@@ -1096,6 +1211,7 @@ RETIRED_REFUSAL: Final = (
+     "        if self.stage is Stage.RETIRED:  # LR-45 gives c only for the rungs\n"
+     "            _refuse(GateRefusal.INPUT)\n"
+ )
++LARGER_C_RAISES: Final = "    return after.share > before.share\n"
+ 
+ GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] = [
+     ("M1-clamp-removed", _demotion_keeps_the_applied_c, SHARE_LINE, "    share = unclamped\n"),
+@@ -1170,6 +1286,13 @@ GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] =
+         CLAMP_LINE,
+         "    clamped = flags.active and placement.stage in LIVE_TIERS and unclamped >= applied\n",
+     ),
++    (
++        # review p16 r4c MINOR 1: the old policy stays in ``before`` while the raise is held
++        "M11-larger-c-not-a-raise",
++        _held_raise_is_hold_at_every_evaluation,
++        LARGER_C_RAISES,
++        "    return False\n",
++    ),
+ ]
+ 
+ 
 diff --git a/tests/unit/promo/test_promo_gate.py b/tests/unit/promo/test_promo_gate.py
 index 7c705e157..ae0b8bc9a 100644
 --- a/tests/unit/promo/test_promo_gate.py
@@ -123,3 +474,6 @@ index e458fb5c1..db66d3376 100644
      gate = Gate.PAPER_TO_SHADOW
      protected = "promo.gate.paper_to_shadow.min_trades"
      probed = "promo.gate.paper_to_shadow.max_drawdown_fraction"
+-- 
+2.56.0.windows.3
+

@@ -1,0 +1,182 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/agent/brain/provperf.py b/src/trader/agent/brain/provperf.py
+index c11356237..8a9398aa8 100644
+--- a/src/trader/agent/brain/provperf.py
++++ b/src/trader/agent/brain/provperf.py
+@@ -46,13 +46,24 @@ reads the all-time paired skill (``skill_all``) only: whether recent performance
+   FORECAST, before its first label is final. A superseded cell never shares a row with its
+   successor (one call per provider per cycle), so it could neither be compared with it nor stand
+   for the provider now; it is counted in ``superseded``.
+-* DEPARTED: the current providers are the ``providers`` of the newest cycle start record
+-  (``CycleStartedRecord`` or ``CycleStartedRecordV2``) whose boundary is at or before
+-  ``as_of_ms``: journaled data only, no settings key (none before the first cycle; start records
+-  of that cycle that name different providers are refused, ``PROVPERF_CYCLE_AMBIGUOUS``). Of the
+-  cells no successor replaced, a cell of another provider (one that stopped forecasting) is
+-  counted in ``departed``: never the candidate, never a rival, never blocking. Its rows stay in
+-  ``rows``.
++* DEPARTED: a provider the user switched off. Departure is read from a lasting journaled act,
++  never from one cycle's route set: the ``providers`` of a cycle start record are the routes
++  ``runtime.forecast_routes`` picked for THAT cycle, and it leaves an enabled provider out for
++  short-lived reasons (the cadence, which ramps to 3600 s and then 1800 s after an enable or a
++  QUOTA while a cycle starts every 15 minutes; a QUOTA or budget refusal; an ERROR backoff; an
++  account operation in progress; a missing canary or sign-in). Such a provider stays current: it
++  leads and blocks on its evidence. The act is ``brain.provider.disable`` (``BrainAdminRecord``,
++  journaled before it takes effect, C5; it takes the provider out of ``settings.enabled``):
++  a provider has departed when its newest PROVIDER_DISABLE is later than its newest
++  PROVIDER_ENABLE, both read up to the cut. The cut is the UTC time (``at_utc_ns``) of the start
++  record of the newest cycle whose boundary is at or before ``as_of_ms`` (``CycleStartedRecord``
++  or ``CycleStartedRecordV2``; different start records of that cycle are refused,
++  ``PROVPERF_CYCLE_AMBIGUOUS``): a switch journaled after that start counts from the next
++  cycle. Journaled data only, no settings key and no time window. The current providers
++  (``ProvPerf.providers``) are those named by a cycle start at or before ``as_of_ms`` that have
++  not departed (none before the first cycle). Of the cells no successor replaced, a cell of a
++  departed provider is counted in ``departed``: never the candidate, never a rival, never
++  blocking. Its rows stay in ``rows``.
+ * THE CANDIDATE: among the current cells of that regime, the one with the largest all-time paired
+   skill among those whose n_eff reaches ``min_n_eff``; only when none does, the one with the
+   largest skill (content order breaks a tie). A cell with a few lucky rows never stands before a
+@@ -106,7 +117,9 @@ from trader.agent.brain.scores import ScoredRow, ScorePolicy, ScoreRefusedError,
+ from trader_domain.brain_outputs import PlanSide
+ from trader_domain.brain_pack import INSUFFICIENT_DATA, EvidencePack, RegimeBucket
+ from trader_domain.brain_records import (
++    AdminVerb,
+     AiCallRecord,
++    BrainAdminRecord,
+     CheckStatus,
+     CycleStartedRecord,
+     CycleStartedRecordV2,
+@@ -141,6 +154,8 @@ _CTX: Final = Context(prec=50)
+ _PERCENT: Final = 100
+ _P50: Final = 50
+ _P95: Final = 95
++_SWITCHES: Final = frozenset({AdminVerb.PROVIDER_ENABLE, AdminVerb.PROVIDER_DISABLE})
++"""The user's switches of a provider (``brain.provider.enable`` and ``.disable``)."""
+ 
+ type _CellOrder = tuple[str, str, str, int, int, int]
+ type _GroupKey = tuple[_CellOrder, str, str]
+@@ -216,8 +231,8 @@ class Strongest:
+     reaches the floor and ``beaten`` those whose paired difference it clears; ``uncompared``
+     counts the other current cells below that paired floor and ``ahead`` those of them whose
+     shared rows say they are better (each blocks naming); ``superseded`` counts the cells a
+-    successor replaced (C32) and ``departed`` the cells of a provider the newest cycle start at
+-    or before ``as_of_ms`` no longer names."""
++    successor replaced (C32) and ``departed`` the cells of a provider the user switched off
++    (its newest PROVIDER_DISABLE up to the cut is later than its newest PROVIDER_ENABLE)."""
+ 
+     role: Role
+     target_version: int
+@@ -264,7 +279,8 @@ class CallRow:
+ @dataclass(frozen=True, slots=True)
+ class ProvPerf:
+     """``provider_performance`` at ``as_of_ms`` (exchange time). ``providers`` are the current
+-    providers: those of the newest cycle start record at or before ``as_of_ms``."""
++    providers: those named by a cycle start record at or before ``as_of_ms`` that the user has
++    not switched off by the newest of those starts."""
+ 
+     as_of_ms: int
+     min_n_eff: int
+@@ -504,12 +520,34 @@ def _superseded(seen: Sequence[tuple[ScoreCell, int]]) -> set[_CellOrder]:
+     }
+ 
+ 
+-def _current(entries: Sequence[JournalEntry], as_of_ms: int) -> tuple[ProviderId, ...]:
+-    """The providers named by the newest cycle start record at or before ``as_of_ms`` (none
+-    before the first cycle).
++def _switched_off(provider: ProviderId, switches: Sequence[BrainAdminRecord]) -> bool:
++    """True when ``provider``'s newest PROVIDER_DISABLE is later than its newest PROVIDER_ENABLE
++    (a disable and an enable at the same instant leave it current)."""
++
++    def last(verb: AdminVerb) -> int:
++        return max(
++            (
++                switch.at_utc_ns
++                for switch in switches
++                if switch.provider_id is provider and switch.verb is verb
++            ),
++            default=-1,
++        )
++
++    return last(AdminVerb.PROVIDER_DISABLE) > last(AdminVerb.PROVIDER_ENABLE)
++
++
++def _roster(
++    entries: Sequence[JournalEntry], as_of_ms: int
++) -> tuple[tuple[ProviderId, ...], frozenset[ProviderId]]:
++    """(current, departed) providers at the newest cycle start at or before ``as_of_ms``: the
++    providers named by a start up to then, and those of them the user switched off by that
++    start's ``at_utc_ns`` (``brain.provider.disable``, not re-enabled). A provider a cycle start
++    leaves out is not departed: a start names that cycle's routes only. None before the first
++    cycle.
+ 
+     Raises:
+-        ScoreRefusedError: start records of that cycle name different providers
++        ScoreRefusedError: the start records of the newest cycle differ
+             (``PROVPERF_CYCLE_AMBIGUOUS``).
+     """
+     starts = [
+@@ -519,12 +557,25 @@ def _current(entries: Sequence[JournalEntry], as_of_ms: int) -> tuple[ProviderId
+         and entry.record.boundary_exch_ms <= as_of_ms
+     ]
+     if not starts:
+-        return ()
+-    newest = max(start.boundary_exch_ms for start in starts)
+-    named = {start.providers for start in starts if start.boundary_exch_ms == newest}
+-    if len(named) != 1:
++        return (), frozenset()
++    newest = max(starts, key=lambda start: start.boundary_exch_ms)
++    if any(
++        start != newest
++        for start in starts
++        if start.boundary_exch_ms == newest.boundary_exch_ms
++    ):
+         raise ScoreRefusedError("PROVPERF_CYCLE_AMBIGUOUS")
+-    return named.pop()
++    switches = [
++        entry.record
++        for entry in entries
++        if isinstance(entry.record, BrainAdminRecord)
++        and entry.record.verb in _SWITCHES
++        and entry.record.at_utc_ns <= newest.at_utc_ns
++    ]
++    named = {provider for start in starts for provider in start.providers}
++    departed = frozenset(provider for provider in named if _switched_off(provider, switches))
++    current = tuple(sorted(named - departed, key=lambda provider: provider.value))
++    return current, departed
+ 
+ 
+ def _groups(rows: Sequence[ScoredRow]) -> dict[_GroupKey, list[ScoredRow]]:
+@@ -541,7 +592,7 @@ def _leaders(
+     members: Sequence[_Member],
+     policy: ScorePolicy,
+     replaced: set[_CellOrder],
+-    providers: tuple[ProviderId, ...],
++    departed: frozenset[ProviderId],
+ ) -> tuple[Strongest, ...]:
+     """Every regime bucket of every (role, target version, horizon) that has a REGIME row."""
+     pools = sorted({_pool_of(member.row.cell) for member in members}, key=_pool_order)
+@@ -551,7 +602,7 @@ def _leaders(
+         for regime in sorted(RegimeBucket, key=lambda bucket: bucket.value):
+             here = [member for member in in_pool if member.row.bucket == regime.value]
+             kept = [member for member in here if _cell_order(member.row.cell) not in replaced]
+-            current = [member for member in kept if member.row.cell.provider in providers]
++            current = [member for member in kept if member.row.cell.provider not in departed]
+             leaders.append(
+                 _strongest(
+                     pool,
+@@ -646,7 +697,7 @@ def provider_performance(
+     if type(policy) is not ScorePolicy:
+         raise ScoreRefusedError("SCORE_POLICY_REQUIRED")
+     joined = scored_join(entries, load_pack=load_pack, as_of_ms=as_of_ms)
+-    providers = _current(entries, as_of_ms)
++    providers, departed = _roster(entries, as_of_ms)
+     groups = _groups(joined.rows)
+     rows: list[PerfRow] = []
+     members: list[_Member] = []
+@@ -663,6 +714,6 @@ def provider_performance(
+         min_n_eff=policy.weights.min_n_eff,
+         providers=providers,
+         rows=tuple(rows),
+-        strongest=_leaders(members, policy, _superseded(joined.seen), providers),
++        strongest=_leaders(members, policy, _superseded(joined.seen), departed),
+         calls=_call_rows(joined.calls, _boundaries(entries), as_of_ms),
+     )

@@ -15,7 +15,8 @@ in the other files of this package (law L9).
     alarms on a full set never thrash (no symbol leaves in the evaluation that added it, and a
     repeated evaluation changes nothing).
   * SP-6: the candidates of a 24 h ManualClock schedule stay within the cycle and the day budget.
-  * SP-7: the regime hysteresis, the exit evidence and the flip budget equal the reference machine,
+  * SP-7: the regime hysteresis, the exit evidence and the flip budget equal the reference machine
+    (transitions, published primary and active groups; a locked scope publishes UNKNOWN),
     and their invariants (the generator favours whole episodes so that locks are common).
   * SP-8: INSUFFICIENT_DATA (any missing state) never raises an attention score.
 """
@@ -42,6 +43,7 @@ from trader_domain.regime_v1 import (
     RegimeChange,
     RegimeGroup,
     RegimeParams,
+    RegimeReason,
     new_regime_state,
     step_regime,
 )
@@ -388,7 +390,7 @@ VALUES: Final = (
 )
 SP7_GROUPS: Final = (RegimeGroup.TREND_UP, RegimeGroup.RANGE, RegimeGroup.THIN)
 """Two market groups (they count as flips and freeze in a lock) and THIN (a conservative group
-that never counts and keeps running in a lock)."""
+that never counts and keeps running in a lock: in ``active``, never as the published primary)."""
 SP7_TOKENS: Final = (MarketLabel.UPTREND, MarketLabel.RANGE, ContextFact.SPREAD)
 
 
@@ -458,7 +460,10 @@ def test_sp7_regime_hysteresis_and_flip_budget_equal_the_reference(
         assert state.track(RegimeGroup.THIN).exits == ()
         if state.locked_until_ms is not None:
             assert step.reading.active <= {RegimeGroup.THIN}
+            assert step.reading.primary is RegimeGroup.UNKNOWN
+            assert step.reading.reason is RegimeReason.REGIME_UNSTABLE
         assert step.reading.primary.value == machine.primary()
+        assert {group.value for group in step.reading.active} == machine.running()
 
 
 @given(

@@ -5,8 +5,8 @@ basis points, and what does the book look like grouped by a price step?" The FN5
 the read side of the Trade page show these figures; the server computes them here and the browser
 only displays them (PLAN FN3: no money figure is computed in JS beyond display). The module reads
 no clock, does no I/O and holds no configuration value: every time is an integer of exchange
-milliseconds that the caller supplies, and every bound the plan does not fix (the listing
-cooldown) is a caller argument.
+milliseconds that the caller supplies, and every bound that is a configurable risk limit (the
+listing cooldown, the time to delivery) is a caller argument in milliseconds.
 
 Owner document: .cache/p17-design/PLAN.md FN5 (Markets list and Trade page, read side: the
     funding rate and the countdown to ``T`` of ``!markPrice@arr``, the NEXT funding time, never a
@@ -25,12 +25,14 @@ intervals.
 A figure that cannot be computed is a closed reason, never a number: an UNKNOWN or NOT_APPLICABLE
 countdown, a refused spread, a refused grouping. Prices and quantities are exact Decimals worked
 on exact rationals; no float is involved. The ages of open interest and the other figures use
-``portal_view.AgeState``: this module adds no staleness rule. The chips are a closed set of seven.
-Three derive from L0 facts here (delivery within 48 h, session closed, listing cooldown). Four are
-facts the caller supplies, because their owners are later work and this module invents no source
-for them: below the volume floor and managed by the brain (P10 ``scan.top``), reduce-only and
-locked for you (FN6, the manual order path). No display text lives here; the labels come with the
-i18n catalogue.
+``portal_view.AgeState``: this module adds no staleness rule. The chips are a closed set of seven,
+and each one HOLDS, is CLEAR or is UNKNOWN with a closed reason: an input nobody knows is never
+shown as clear (law 6), because the Phase 4 risk engine refuses an entry in every such case. Three
+derive from L0 facts here (delivery within the window, session closed, listing cooldown). Four are
+facts the caller supplies, None until their owners deliver them, because their owners are later
+work and this module invents no source for them: below the volume floor and managed by the brain
+(P10 ``scan.top``), reduce-only and locked for you (FN6, the manual order path). No display text
+lives here; the labels come with the i18n catalogue.
 """
 
 import math
@@ -42,15 +44,21 @@ from types import MappingProxyType
 from typing import Final
 
 from trader_domain.candles import Timeframe
-from trader_domain.contract_family import ContractFamily, ContractRecord, SessionGroup
-from trader_domain.market_models import MarkPriceTick, SessionState, TradingSchedule
+from trader_domain.contract_family import (
+    ContractFamily,
+    ContractRecord,
+    SessionGroup,
+    UnderlyingKind,
+)
+from trader_domain.market_models import MarkPriceTick, SessionState, SessionType, TradingSchedule
 from trader_domain.order_book import BookTopView, BookView, Level
 from trader_domain.portal_view import CALCULATION_PRECISION
 
 HOUR_MS: Final = 3_600_000
 DELIVERY_CHIP_MS: Final = 48 * HOUR_MS
-"""PLAN FN5 "48 h before delivery": the chip shows from 48 h before ``delivery_ms`` (that instant
-included) until ``delivery_ms`` (excluded)."""
+"""PLAN FN5 "48 h before delivery", the label of the chip: the registered default of the risk
+limit ``risk.limits.min_time_to_delivery_s`` (172 800 s) in milliseconds. The chip itself takes the
+CURRENT limit from the caller (``delivery_chip``'s ``window_ms``), so a changed limit reaches it."""
 MAX_BOOK_LEVELS: Final = 20
 """PLAN FN5 "the book (20 levels, grouping, spread in bps)": at most 20 grouped levels per side."""
 BPS_PER_UNIT: Final = 10_000
@@ -254,89 +262,259 @@ class EligibilityChip(StrEnum):
     MANAGED_BY_BRAIN = "MANAGED_BY_BRAIN"
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CallerChipFacts:
-    """The four chip facts that no L0 record holds, supplied by their owners as native bools.
+class ChipState(StrEnum):
+    """A chip HOLDS, is CLEAR, or is UNKNOWN; an UNKNOWN chip is never shown as CLEAR."""
 
-    ``below_volume_floor`` and ``managed_by_brain``: P10 ``scan.top``. ``reduce_only`` and
-    ``locked_for_you``: FN6 (the manual order path). Until an owner supplies a fact the caller
-    passes False explicitly; this module derives none of them.
+    HOLDS = "HOLDS"
+    CLEAR = "CLEAR"
+    UNKNOWN = "UNKNOWN"
+
+
+class ChipReason(StrEnum):
+    """Why a chip is UNKNOWN. The risk engine refuses an entry in every one of these cases.
+
+    NOT_SUPPLIED: the owner of a caller fact has not delivered it (None). NO_SCHEDULE_KEY: the
+        underlying keeps a trading schedule but has none of the six schedule keys (a PREMARKET or
+        an unknown underlying). NO_SESSION_SOURCE: no ``tradingSession`` state and no schedule.
+        NO_CURRENT_SESSION: no session of the underlying's group contains now (a state of another
+        group, a state that has ended or not begun, a schedule without one). SESSION_AMBIGUOUS:
+        more than one session of the group contains now. SESSION_TYPE_UNKNOWN: the session that
+        contains now has the type UNKNOWN. NO_ONBOARD_DATE: the record has no ``onboard_ms`` (risk:
+        LIQUIDITY_UNKNOWN). NO_DELIVERY_DATE: a delivery contract without ``delivery_ms`` (risk:
+        DELIVERY_TOO_CLOSE).
     """
 
-    below_volume_floor: bool
-    reduce_only: bool
-    locked_for_you: bool
-    managed_by_brain: bool
+    NOT_SUPPLIED = "NOT_SUPPLIED"
+    NO_SCHEDULE_KEY = "NO_SCHEDULE_KEY"
+    NO_SESSION_SOURCE = "NO_SESSION_SOURCE"
+    NO_CURRENT_SESSION = "NO_CURRENT_SESSION"
+    SESSION_AMBIGUOUS = "SESSION_AMBIGUOUS"
+    SESSION_TYPE_UNKNOWN = "SESSION_TYPE_UNKNOWN"
+    NO_ONBOARD_DATE = "NO_ONBOARD_DATE"
+    NO_DELIVERY_DATE = "NO_DELIVERY_DATE"
+
+
+@dataclass(frozen=True, slots=True)
+class ChipReading:
+    """One chip at one moment: HOLDS, CLEAR, or UNKNOWN with its closed reason.
+
+    ``reason`` is set exactly when ``state`` is UNKNOWN.
+    """
+
+    state: ChipState
+    reason: ChipReason | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a fact that is not a native bool."""
+        """Refuse a reading that is not a closed state, or an UNKNOWN without its reason."""
+        state: object = self.state
+        reason: object = self.reason
+        if type(state) is not ChipState:
+            raise ValueError("a chip reading has a closed ChipState")
+        if state is ChipState.UNKNOWN:
+            if type(reason) is not ChipReason:
+                raise ValueError("an UNKNOWN chip reading needs its closed reason")
+        elif reason is not None:
+            raise ValueError("only an UNKNOWN chip reading carries a reason")
+
+
+_HOLDS: Final = ChipReading(ChipState.HOLDS)
+_CLEAR: Final = ChipReading(ChipState.CLEAR)
+
+
+def _unknown(reason: ChipReason) -> ChipReading:
+    return ChipReading(ChipState.UNKNOWN, reason)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CallerChipFacts:
+    """The four chip facts that no L0 record holds, as their owners deliver them.
+
+    ``below_volume_floor`` and ``managed_by_brain``: P10 ``scan.top``. ``reduce_only`` and
+    ``locked_for_you``: FN6 (the manual order path). Each is a native bool once its owner delivers
+    it and None until then; a None fact is an UNKNOWN chip (NOT_SUPPLIED), never a clear one. This
+    module derives none of them.
+    """
+
+    below_volume_floor: bool | None
+    reduce_only: bool | None
+    locked_for_you: bool | None
+    managed_by_brain: bool | None
+
+    def __post_init__(self) -> None:
+        """Refuse a fact that is neither a native bool nor None."""
         facts: tuple[object, ...] = (
             self.below_volume_floor,
             self.reduce_only,
             self.locked_for_you,
             self.managed_by_brain,
         )
-        if any(type(fact) is not bool for fact in facts):
-            raise TypeError("every caller chip fact is a native bool")
+        if any(fact is not None and type(fact) is not bool for fact in facts):
+            raise TypeError("every caller chip fact is a native bool, or None until supplied")
+
+
+def _supplied(fact: object) -> ChipReading:
+    """The reading of one validated caller fact: None is UNKNOWN, never CLEAR."""
+    if fact is None:
+        return _unknown(ChipReason.NOT_SUPPLIED)
+    return _HOLDS if fact is True else _CLEAR
 
 
 _SESSION_SOURCES: Final = frozenset({SessionState, TradingSchedule})
+_ROUND_THE_CLOCK: Final = frozenset({UnderlyingKind.COIN, UnderlyingKind.INDEX})
+"""The underlyings without a trading schedule, as the risk session gate reads them
+(``risk_evaluate._ROUND_THE_CLOCK``)."""
+_OPEN_SESSIONS: Final = frozenset(
+    {
+        SessionType.PRE_MARKET,
+        SessionType.REGULAR,
+        SessionType.AFTER_MARKET,
+        SessionType.OVERNIGHT,
+    }
+)
+"""The session types in which the risk session gate admits an entry; NO_TRADING holds the chip
+and UNKNOWN is an UNKNOWN chip."""
 
 
-def delivery_chip(record: ContractRecord, now_ms: int) -> bool:
-    """True from 48 h before ``delivery_ms`` until delivery, for a delivery family only.
+def delivery_chip(record: ContractRecord, now_ms: int, window_ms: int) -> ChipReading:
+    """HOLDS from ``delivery_ms - window_ms`` on, for a delivery family only.
 
-    ``delivery_ms`` of a live perpetual is a far-future sentinel and a SETTLING perpetual carries
-    its settlement time, so the family decides first: no perpetual shows this chip. The window is
-    ``delivery_ms - 48 h <= now_ms < delivery_ms``. A record without ``delivery_ms`` shows none.
+    ``window_ms`` is the caller's: the CURRENT risk limit ``min_time_to_delivery_s`` x 1000
+    (``DELIVERY_CHIP_MS``, 48 h, is its registered default). The risk engine admits an entry only
+    while ``delivery - now > window`` (DELIVERY_TOO_CLOSE otherwise), so the chip holds once
+    ``now_ms >= delivery_ms - window_ms``, the delivery instant and after it included. No
+    perpetual shows it: ``delivery_ms`` of a live perpetual is a far-future sentinel and a SETTLING
+    perpetual carries its settlement time, so the family decides first (CLEAR). A delivery contract
+    without ``delivery_ms`` is UNKNOWN (NO_DELIVERY_DATE): the risk engine refuses it.
+
+    Raises:
+        TypeError: ``record`` is not a ``ContractRecord``.
+        ValueError: ``now_ms`` or ``window_ms`` is not a native int of at least 0.
     """
     checked = _record(record)
     now = _time(now_ms, "now_ms")
+    window = _time(window_ms, "window_ms")
+    if not checked.is_delivery:
+        return _CLEAR
     delivery = checked.delivery_ms
-    if not checked.is_delivery or delivery is None:
-        return False
-    return delivery - DELIVERY_CHIP_MS <= now < delivery
+    if delivery is None:
+        return _unknown(ChipReason.NO_DELIVERY_DATE)
+    return _HOLDS if now >= delivery - window else _CLEAR
+
+
+def _session_reading(
+    group: SessionGroup, sessions: SessionState | TradingSchedule, now: int
+) -> ChipReading:
+    """The reading of the one session of ``group`` that contains ``now``, if exactly one does."""
+    rows = sessions.sessions if isinstance(sessions, TradingSchedule) else (sessions,)
+    current = [row for row in rows if row.group is group and row.contains(now)]
+    if len(current) != 1:
+        reason = ChipReason.SESSION_AMBIGUOUS if current else ChipReason.NO_CURRENT_SESSION
+        return _unknown(reason)
+    kind = current[0].session_type
+    if kind is SessionType.NO_TRADING:
+        return _HOLDS
+    return _CLEAR if kind in _OPEN_SESSIONS else _unknown(ChipReason.SESSION_TYPE_UNKNOWN)
 
 
 def session_closed(
     record: ContractRecord, sessions: SessionState | TradingSchedule | None, now_ms: int
-) -> bool:
-    """True when the underlying's market group is in a NO_TRADING session at ``now_ms``.
+) -> ChipReading:
+    """HOLDS when the underlying's market group is in a NO_TRADING session at ``now_ms``.
 
-    A coin, an index and a PREMARKET symbol have no schedule key and never show it. ``sessions``
-    is the latest ``tradingSession`` state or the REST ``TradingSchedule``. A state of another
-    group, a state that does not contain ``now_ms``, an ambiguous schedule and no source at all
-    show no chip: a session annotates, it never blocks (Phase 3 decision D18).
+    The contracts the risk session gate skips (not TradFi, on a coin or index underlying) are
+    CLEAR. ``sessions`` is the latest ``tradingSession`` state or the REST ``TradingSchedule``;
+    a caller whose source is older than its age limit passes None. A scheduled underlying without
+    a schedule key, no source, no session of the group containing ``now_ms``, more than one, and a
+    session of type UNKNOWN are UNKNOWN with their reason: the risk engine refuses an entry in
+    every one of them (SESSION_CLOSED). The chip reads the session at ``now_ms`` only; the risk
+    engine's refusal near the close (``tradfi_pre_close_cutoff_s``) is not this chip.
+
+    Raises:
+        TypeError: ``record`` is not a ``ContractRecord`` or ``sessions`` not a source or None.
+        ValueError: ``now_ms`` is not a native int of at least 0.
     """
     checked = _record(record)
     source: object = sessions
     if source is not None and type(source) not in _SESSION_SOURCES:
         raise TypeError("sessions is a SessionState, a TradingSchedule or None")
     now = _time(now_ms, "now_ms")
+    if (
+        checked.family is not ContractFamily.TRADIFI_PERPETUAL
+        and checked.underlying in _ROUND_THE_CLOCK
+    ):
+        return _CLEAR
     group = checked.session_group
-    if group is SessionGroup.NONE or sessions is None:
-        return False
-    state = sessions.state_at(group, now) if isinstance(sessions, TradingSchedule) else sessions
-    return (
-        state is not None and state.group is group and state.contains(now) and state.is_no_trading
-    )
+    if group is SessionGroup.NONE:
+        return _unknown(ChipReason.NO_SCHEDULE_KEY)
+    if sessions is None:
+        return _unknown(ChipReason.NO_SESSION_SOURCE)
+    return _session_reading(group, sessions, now)
 
 
-def listing_cooldown(record: ContractRecord, now_ms: int, cooldown_ms: int) -> bool:
-    """True while ``now_ms`` is before ``onboard_ms + cooldown_ms``.
+def listing_cooldown(record: ContractRecord, now_ms: int, cooldown_ms: int) -> ChipReading:
+    """HOLDS while ``now_ms`` is before ``onboard_ms + cooldown_ms``.
 
-    ``cooldown_ms`` is the caller's: the risk limit ``new_listing_cooldown_hours`` in
+    ``cooldown_ms`` is the caller's: the CURRENT risk limit ``new_listing_cooldown_hours`` in
     milliseconds. The risk engine admits an entry once ``now - onboard >= cooldown``, so the chip
-    ends at that instant. A record without ``onboard_ms`` shows no chip: the risk engine refuses
-    such a contract as LIQUIDITY_UNKNOWN, which is not a cooldown.
+    ends at that instant. A record without ``onboard_ms`` is UNKNOWN (NO_ONBOARD_DATE): the risk
+    engine refuses such a contract as LIQUIDITY_UNKNOWN.
+
+    Raises:
+        TypeError: ``record`` is not a ``ContractRecord``.
+        ValueError: ``now_ms`` or ``cooldown_ms`` is not a native int of at least 0.
     """
     checked = _record(record)
     now = _time(now_ms, "now_ms")
     cooldown = _time(cooldown_ms, "cooldown_ms")
     onboard = checked.onboard_ms
     if onboard is None:
-        return False
-    return now < onboard + cooldown
+        return _unknown(ChipReason.NO_ONBOARD_DATE)
+    return _HOLDS if now < onboard + cooldown else _CLEAR
+
+
+@dataclass(frozen=True, slots=True)
+class EligibilityChips:
+    """The reading of every chip of one record at one moment, one per ``EligibilityChip``.
+
+    ``held`` lists the chips that hold and ``unknown`` the chips that cannot be told, with their
+    reasons, both in the order of ``EligibilityChip``; a chip in neither is clear. The browser shows
+    an UNKNOWN chip as missing with its reason (law 6), never as clear.
+    """
+
+    readings: tuple[ChipReading, ...]
+
+    def __post_init__(self) -> None:
+        """Refuse anything but one ChipReading per chip, in the order of ``EligibilityChip``."""
+        readings: object = self.readings
+        if (
+            type(readings) is not tuple
+            or len(readings) != len(EligibilityChip)
+            or any(type(reading) is not ChipReading for reading in readings)
+        ):
+            raise ValueError("eligibility chips hold one ChipReading per EligibilityChip")
+
+    def reading(self, chip: EligibilityChip) -> ChipReading:
+        """The reading of ``chip``."""
+        return self.readings[list(EligibilityChip).index(chip)]
+
+    @property
+    def held(self) -> tuple[EligibilityChip, ...]:
+        """The chips that hold, in the order of ``EligibilityChip``."""
+        return tuple(
+            chip
+            for chip, reading in zip(EligibilityChip, self.readings, strict=True)
+            if reading.state is ChipState.HOLDS
+        )
+
+    @property
+    def unknown(self) -> tuple[tuple[EligibilityChip, ChipReason], ...]:
+        """The chips that cannot be told and their reasons, in the order of ``EligibilityChip``."""
+        pairs: list[tuple[EligibilityChip, ChipReason]] = []
+        for chip, reading in zip(EligibilityChip, self.readings, strict=True):
+            reason = reading.reason
+            if reason is not None:
+                pairs.append((chip, reason))
+        return tuple(pairs)
 
 
 def eligibility_chips(
@@ -345,26 +523,28 @@ def eligibility_chips(
     *,
     sessions: SessionState | TradingSchedule | None,
     listing_cooldown_ms: int,
+    delivery_window_ms: int,
     facts: CallerChipFacts,
-) -> tuple[EligibilityChip, ...]:
-    """The chips that hold for ``record`` at ``now_ms``, in the order of ``EligibilityChip``.
+) -> EligibilityChips:
+    """The reading of every chip of ``record`` at ``now_ms``.
 
-    Three are derived here (listing cooldown, session closed, delivery within 48 h); the other
-    four are the caller's ``facts``, passed through unchanged.
+    Three are derived here (listing cooldown, session closed, delivery within the window), from the
+    caller's current risk limits in milliseconds; the other four are the caller's ``facts``, a None
+    fact being UNKNOWN (NOT_SUPPLIED).
     """
     checked: object = facts
     if type(checked) is not CallerChipFacts:
         raise TypeError("a CallerChipFacts is required")
-    held = {
-        EligibilityChip.BELOW_VOLUME_FLOOR: facts.below_volume_floor,
+    readings = {
+        EligibilityChip.BELOW_VOLUME_FLOOR: _supplied(facts.below_volume_floor),
         EligibilityChip.LISTING_COOLDOWN: listing_cooldown(record, now_ms, listing_cooldown_ms),
         EligibilityChip.SESSION_CLOSED: session_closed(record, sessions, now_ms),
-        EligibilityChip.DELIVERY_WITHIN_48H: delivery_chip(record, now_ms),
-        EligibilityChip.REDUCE_ONLY: facts.reduce_only,
-        EligibilityChip.LOCKED_FOR_YOU: facts.locked_for_you,
-        EligibilityChip.MANAGED_BY_BRAIN: facts.managed_by_brain,
+        EligibilityChip.DELIVERY_WITHIN_48H: delivery_chip(record, now_ms, delivery_window_ms),
+        EligibilityChip.REDUCE_ONLY: _supplied(facts.reduce_only),
+        EligibilityChip.LOCKED_FOR_YOU: _supplied(facts.locked_for_you),
+        EligibilityChip.MANAGED_BY_BRAIN: _supplied(facts.managed_by_brain),
     }
-    return tuple(chip for chip in EligibilityChip if held[chip])
+    return EligibilityChips(readings=tuple(readings[chip] for chip in EligibilityChip))
 
 
 # ---------------------------------------------------------------------------------------------

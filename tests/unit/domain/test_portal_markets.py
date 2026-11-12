@@ -1,18 +1,22 @@
 """P17 FN5: the pure market read kernel (funding countdown, chips, spread and grouped book).
 
-The expectations come from the plan and the Phase 3 contracts, not from the module under test:
-``T`` of ``!markPrice@arr`` is the NEXT funding time (PLAN FN5, market_models.py), the delivery
-chip shows from 48 h before delivery, the spread is ``(ask - bid) / mid`` in basis points (the
-definition of ``BookTop.spread_bps`` and ``risk_inputs``), bids group down and asks group up, and
-the chart timeframes are the plan's eight. Book views come from the real ``LocalOrderBook`` seeded
-with one snapshot, so every frontier is the producer's own; the only hand-built view is a crossed
-one, which no usable book produces.
+The expectations come from the plan and the Phase 3 and Phase 4 contracts, not from the module
+under test: ``T`` of ``!markPrice@arr`` is the NEXT funding time (PLAN FN5, market_models.py), the
+delivery chip holds once the risk limit ``min_time_to_delivery_s`` before delivery is reached (the
+risk engine admits an entry only while ``delivery - now`` exceeds it, risk_evaluate.py), a chip
+whose input nobody knows is UNKNOWN with its reason (law 6; the risk engine refuses every such
+case), the spread is ``(ask - bid) / mid`` in basis points (the definition of
+``BookTop.spread_bps`` and ``risk_inputs``), bids group down and asks group up, and the chart
+timeframes are the plan's eight. Book views come from the real ``LocalOrderBook`` seeded with one
+snapshot, so every frontier is the producer's own; the only hand-built view is a crossed one, which
+no usable book produces.
 
 Every control is a function of the module: it runs on the real ``trader_domain.portal_markets``
 and on a copy of the real source with one fault, loaded from a file under tmp_path by the standard
 source loader, and the faulty copy must turn it RED (lesson 81). The faults are the plan's
 mutation "a fixed 8 h countdown", asks grouped by floor (a crossed grouped top), 21 levels, a
-spread through float and the delivery chip at 49 h, plus a frontier, family, cooldown and
+spread through float and the delivery chip at 49 h, plus an UNKNOWN chip collapsed into CLEAR, the
+48 h label used instead of the caller's limit, and a frontier, family, cooldown, session and
 timeframe fault.
 """
 
@@ -35,9 +39,16 @@ from tests.unit.domain.market_support import (
     make_record,
     mark_tick,
 )
-from trader_domain import portal_markets
+from trader.config.keys import RISK_MIN_TIME_TO_DELIVERY_S, RISK_NEW_LISTING_COOLDOWN_HOURS
+from trader.config.registry import DefaultKind
+from trader_domain import portal_markets, risk_evaluate
 from trader_domain.candles import Timeframe
-from trader_domain.contract_family import ContractFamily, ContractRecord, SessionGroup
+from trader_domain.contract_family import (
+    ContractFamily,
+    ContractRecord,
+    SessionGroup,
+    UnderlyingKind,
+)
 from trader_domain.market_models import SessionState, SessionType, TradingSchedule
 from trader_domain.order_book import (
     BookState,
@@ -54,8 +65,12 @@ from trader_domain.portal_markets import (
     MAX_BOOK_LEVELS,
     BookReason,
     CallerChipFacts,
+    ChipReading,
+    ChipReason,
+    ChipState,
     CountdownStatus,
     EligibilityChip,
+    EligibilityChips,
     FundingCountdown,
     FundingReason,
     GroupedBook,
@@ -88,8 +103,13 @@ NOON_UTC_MS = EIGHT_UTC_MS + 4 * HOUR_MS
 """12:00 UTC, the next funding of a symbol that funds every 4 h: off the 8 h grid."""
 QUARTER_DELIVERY_MS = 1_798_185_600_000
 """The deliveryDate of BTCUSDT_261225 in the captured listing (test_contract_family)."""
+MS_PER_S = 1000
 COOLDOWN_MS = 72 * HOUR_MS
 """The default risk limit new_listing_cooldown_hours (72) in milliseconds."""
+DELIVERY_WINDOW_MS = 48 * HOUR_MS
+"""The default risk limit min_time_to_delivery_s (172 800 s) in milliseconds."""
+TIGHTER_WINDOW_MS = 72 * HOUR_MS
+"""A tightened min_time_to_delivery_s (259 200 s) in milliseconds."""
 PLAN_TIMEFRAMES = ["1m", "3m", "5m", "15m", "30m", "1h", "4h", "1d"]
 PLAN_CHIPS = [
     "BELOW_VOLUME_FLOOR",
@@ -193,6 +213,13 @@ def coin_m_quarterly() -> ContractRecord:
     )
 
 
+def coin_m_record_undated() -> ContractRecord:
+    """A COIN-M quarterly whose listing row carries no delivery date."""
+    return make_coin_m_record(
+        symbol="BTCUSD_261225", contract_type_raw="CURRENT_QUARTER", delivery_ms=None
+    )
+
+
 def gold(**overrides: Any) -> ContractRecord:
     """XAUUSDT, a TradFi perpetual on a commodity: its schedule key is COMMODITY."""
     return make_record(
@@ -200,6 +227,17 @@ def gold(**overrides: Any) -> ContractRecord:
         pair="XAUUSDT",
         contract_type_raw="TRADIFI_PERPETUAL",
         underlying_raw="COMMODITY",
+        **overrides,
+    )
+
+
+def pre_ipo(**overrides: Any) -> ContractRecord:
+    """A pre-IPO TradFi perpetual: its underlying keeps a schedule but has no schedule key."""
+    return make_record(
+        symbol="PREIPOUSDT",
+        pair="PREIPOUSDT",
+        contract_type_raw="TRADIFI_PERPETUAL",
+        underlying_raw="PREMARKET",
         **overrides,
     )
 
@@ -214,11 +252,26 @@ def session(
     return SessionState(group=group, session_type=session_type, start_ms=start_ms, end_ms=end_ms)
 
 
-def no_facts(*, every: bool = False) -> CallerChipFacts:
-    """The four caller facts, all False (or all True with ``every``)."""
+def same_facts(*, value: bool | None) -> CallerChipFacts:
+    """The four caller facts, each ``value`` (None: no owner has delivered them)."""
     return CallerChipFacts(
-        below_volume_floor=every, reduce_only=every, locked_for_you=every, managed_by_brain=every
+        below_volume_floor=value, reduce_only=value, locked_for_you=value, managed_by_brain=value
     )
+
+
+def state_of(reading: Any) -> str:
+    """The state word of a chip reading of any copy of the module."""
+    return str(reading.state.value)
+
+
+def reason_of(reading: Any) -> str | None:
+    """The reason word of a chip reading of any copy of the module, or None."""
+    return None if reading.reason is None else str(reading.reason.value)
+
+
+def pairs_of(unknown: Any) -> list[tuple[str, str]]:
+    """The (chip, reason) words of an ``EligibilityChips.unknown`` of any copy of the module."""
+    return [(str(chip.value), str(reason.value)) for chip, reason in unknown]
 
 
 def test_the_fixtures_are_the_captured_contracts() -> None:
@@ -232,6 +285,10 @@ def test_the_fixtures_are_the_captured_contracts() -> None:
     assert gold().family is ContractFamily.TRADIFI_PERPETUAL
     assert gold().session_group is SessionGroup.COMMODITY
     assert make_record().session_group is SessionGroup.NONE
+    assert pre_ipo().family is ContractFamily.TRADIFI_PERPETUAL
+    assert pre_ipo().underlying is UnderlyingKind.PREMARKET
+    assert pre_ipo().session_group is SessionGroup.NONE
+    assert quarterly(delivery_ms=None, onboard_ms=None).family is ContractFamily.QUARTERLY_DELIVERY
     front = seeded_view(FRONT_BIDS, FRONT_ASKS, limit=FRONT_LIMIT)
     assert (front.bid_frontier, front.ask_frontier) == (Decimal("99.2"), Decimal("101.8"))
     assert (front.complete_bid, front.complete_ask) == (False, False)
@@ -305,13 +362,78 @@ def check_spread_exact(m: ModuleType) -> None:
 
 
 def check_delivery_window(m: ModuleType) -> None:
-    """The chip shows from exactly 48 h before delivery until delivery."""
+    """The chip holds from exactly the window before delivery on, delivery included, as the risk
+    engine refuses once ``delivery - now`` is no longer above the limit."""
     record = quarterly()
-    start = QUARTER_DELIVERY_MS - 48 * HOUR_MS
-    assert m.delivery_chip(record, start) is True
-    assert m.delivery_chip(record, start - 1) is False
-    assert m.delivery_chip(record, QUARTER_DELIVERY_MS - 1) is True
-    assert m.delivery_chip(record, QUARTER_DELIVERY_MS) is False
+    window = DELIVERY_WINDOW_MS
+    start = QUARTER_DELIVERY_MS - window
+    assert state_of(m.delivery_chip(record, start, window)) == "HOLDS"
+    assert state_of(m.delivery_chip(record, start - 1, window)) == "CLEAR"
+    assert state_of(m.delivery_chip(record, QUARTER_DELIVERY_MS - 1, window)) == "HOLDS"
+    assert state_of(m.delivery_chip(record, QUARTER_DELIVERY_MS, window)) == "HOLDS"
+
+
+def check_delivery_window_is_the_callers(m: ModuleType) -> None:
+    """A tightened limit (72 h) reaches the chip: it holds 72 h before delivery, not only 48 h."""
+    record = quarterly()
+    start = QUARTER_DELIVERY_MS - TIGHTER_WINDOW_MS
+    assert state_of(m.delivery_chip(record, start, TIGHTER_WINDOW_MS)) == "HOLDS"
+    assert state_of(m.delivery_chip(record, start - 1, TIGHTER_WINDOW_MS)) == "CLEAR"
+    assert state_of(m.delivery_chip(record, start, DELIVERY_WINDOW_MS)) == "CLEAR"
+
+
+def check_delivery_label_is_the_registered_limit(m: ModuleType) -> None:
+    """The 48 h of the label is the registered default of ``min_time_to_delivery_s``."""
+    default = RISK_MIN_TIME_TO_DELIVERY_S.default
+    assert default.kind is DefaultKind.VALUE
+    assert default.value is not None
+    assert default.value * MS_PER_S == m.DELIVERY_CHIP_MS
+
+
+def check_unknown_is_never_clear(m: ModuleType) -> None:
+    """Inputs nobody knows give UNKNOWN chips with their reasons, held apart; none reads clear."""
+    undated = m.eligibility_chips(
+        quarterly(delivery_ms=None, onboard_ms=None),
+        NOW_MS,
+        sessions=None,
+        listing_cooldown_ms=COOLDOWN_MS,
+        delivery_window_ms=DELIVERY_WINDOW_MS,
+        facts=m.CallerChipFacts(
+            below_volume_floor=None, reduce_only=None, locked_for_you=None, managed_by_brain=None
+        ),
+    )
+    assert undated.held == ()
+    assert pairs_of(undated.unknown) == [
+        ("BELOW_VOLUME_FLOOR", "NOT_SUPPLIED"),
+        ("LISTING_COOLDOWN", "NO_ONBOARD_DATE"),
+        ("DELIVERY_WITHIN_48H", "NO_DELIVERY_DATE"),
+        ("REDUCE_ONLY", "NOT_SUPPLIED"),
+        ("LOCKED_FOR_YOU", "NOT_SUPPLIED"),
+        ("MANAGED_BY_BRAIN", "NOT_SUPPLIED"),
+    ]
+    assert state_of(undated.reading(m.EligibilityChip.SESSION_CLOSED)) == "CLEAR"
+    unscheduled = m.session_closed(gold(), None, NOW_MS)
+    assert (state_of(unscheduled), reason_of(unscheduled)) == ("UNKNOWN", "NO_SESSION_SOURCE")
+
+
+def check_session_states(m: ModuleType) -> None:
+    """NO_TRADING holds, an open type is clear, and what the risk gate cannot judge is UNKNOWN."""
+    readings = {
+        "closed": m.session_closed(gold(), session(SessionType.NO_TRADING), NOW_MS),
+        "regular": m.session_closed(gold(), session(SessionType.REGULAR), NOW_MS),
+        "type unknown": m.session_closed(gold(), session(SessionType.UNKNOWN), NOW_MS),
+        "no source": m.session_closed(gold(), None, NOW_MS),
+        "no key": m.session_closed(pre_ipo(), session(SessionType.REGULAR), NOW_MS),
+        "coin": m.session_closed(make_record(), None, NOW_MS),
+    }
+    assert {name: (state_of(it), reason_of(it)) for name, it in readings.items()} == {
+        "closed": ("HOLDS", None),
+        "regular": ("CLEAR", None),
+        "type unknown": ("UNKNOWN", "SESSION_TYPE_UNKNOWN"),
+        "no source": ("UNKNOWN", "NO_SESSION_SOURCE"),
+        "no key": ("UNKNOWN", "NO_SCHEDULE_KEY"),
+        "coin": ("CLEAR", None),
+    }
 
 
 def check_frontier_respected(m: ModuleType) -> None:
@@ -326,19 +448,22 @@ def check_frontier_respected(m: ModuleType) -> None:
 
 
 def check_delivery_family_only(m: ModuleType) -> None:
-    """The perpetual sentinel and a SETTLING perpetual's settlement time show no delivery chip."""
+    """The perpetual sentinel and a SETTLING perpetual's settlement time are clear."""
+    window = DELIVERY_WINDOW_MS
     settling = make_record(status_raw="SETTLING", delivery_ms=NOW_MS + HOUR_MS)
-    assert m.delivery_chip(make_record(), PERPETUAL_DELIVERY_MS - HOUR_MS) is False
-    assert m.delivery_chip(settling, NOW_MS) is False
-    assert m.delivery_chip(coin_m_quarterly(), QUARTER_DELIVERY_MS - HOUR_MS) is True
+    sentinel = PERPETUAL_DELIVERY_MS - HOUR_MS
+    assert state_of(m.delivery_chip(make_record(), sentinel, window)) == "CLEAR"
+    assert state_of(m.delivery_chip(settling, NOW_MS, window)) == "CLEAR"
+    delivering = m.delivery_chip(coin_m_quarterly(), QUARTER_DELIVERY_MS - HOUR_MS, window)
+    assert state_of(delivering) == "HOLDS"
 
 
 def check_listing_cooldown(m: ModuleType) -> None:
     """The cooldown ends exactly when the risk engine admits an entry: now - onboard >= cooldown."""
     fresh = make_record(onboard_ms=NOW_MS - COOLDOWN_MS + 1)
     done = make_record(onboard_ms=NOW_MS - COOLDOWN_MS)
-    assert m.listing_cooldown(fresh, NOW_MS, COOLDOWN_MS) is True
-    assert m.listing_cooldown(done, NOW_MS, COOLDOWN_MS) is False
+    assert state_of(m.listing_cooldown(fresh, NOW_MS, COOLDOWN_MS)) == "HOLDS"
+    assert state_of(m.listing_cooldown(done, NOW_MS, COOLDOWN_MS)) == "CLEAR"
 
 
 def check_timeframes(m: ModuleType) -> None:
@@ -353,6 +478,10 @@ CHECKS: tuple[Check, ...] = (
     check_at_most_twenty_levels,
     check_spread_exact,
     check_delivery_window,
+    check_delivery_window_is_the_callers,
+    check_delivery_label_is_the_registered_limit,
+    check_unknown_is_never_clear,
+    check_session_states,
     check_frontier_respected,
     check_delivery_family_only,
     check_listing_cooldown,
@@ -391,7 +520,72 @@ FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
     (
         "delivery chip at 49 h",
         check_delivery_window,
+        (
+            (
+                "return _HOLDS if now >= delivery - window else _CLEAR",
+                "return _HOLDS if now >= delivery - window - HOUR_MS else _CLEAR",
+            ),
+        ),
+    ),
+    (
+        "delivery chip ends at delivery",
+        check_delivery_window,
+        (
+            (
+                "return _HOLDS if now >= delivery - window else _CLEAR",
+                "return _HOLDS if delivery - window <= now < delivery else _CLEAR",
+            ),
+        ),
+    ),
+    (
+        "the 48 h label used instead of the caller's limit",
+        check_delivery_window_is_the_callers,
+        (('window = _time(window_ms, "window_ms")', "window = DELIVERY_CHIP_MS"),),
+    ),
+    (
+        "delivery label at 49 h",
+        check_delivery_label_is_the_registered_limit,
         (("DELIVERY_CHIP_MS: Final = 48 * HOUR_MS", "DELIVERY_CHIP_MS: Final = 49 * HOUR_MS"),),
+    ),
+    (
+        "an UNKNOWN chip collapsed into CLEAR",
+        check_unknown_is_never_clear,
+        (("return ChipReading(ChipState.UNKNOWN, reason)", "return _CLEAR"),),
+    ),
+    (
+        "a caller fact not supplied read as clear",
+        check_unknown_is_never_clear,
+        (("return _unknown(ChipReason.NOT_SUPPLIED)", "return _CLEAR"),),
+    ),
+    (
+        "an undated delivery contract read as clear",
+        check_unknown_is_never_clear,
+        (("return _unknown(ChipReason.NO_DELIVERY_DATE)", "return _CLEAR"),),
+    ),
+    (
+        "a missing onboard date read as clear",
+        check_unknown_is_never_clear,
+        (("return _unknown(ChipReason.NO_ONBOARD_DATE)", "return _CLEAR"),),
+    ),
+    (
+        "an UNKNOWN session type read as open",
+        check_session_states,
+        (
+            (
+                "return _CLEAR if kind in _OPEN_SESSIONS else _unknown(",
+                "return _CLEAR if True else _unknown(",
+            ),
+        ),
+    ),
+    (
+        "no session source read as clear",
+        check_session_states,
+        (("return _unknown(ChipReason.NO_SESSION_SOURCE)", "return _CLEAR"),),
+    ),
+    (
+        "a PREMARKET underlying read as round the clock",
+        check_session_states,
+        (("return _unknown(ChipReason.NO_SCHEDULE_KEY)", "return _CLEAR"),),
     ),
     (
         "frontier ignored",
@@ -401,12 +595,17 @@ FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
     (
         "delivery chip for every family",
         check_delivery_family_only,
-        (("if not checked.is_delivery or delivery is None:", "if delivery is None:"),),
+        (("    if not checked.is_delivery:\n", "    if False:\n"),),
     ),
     (
         "cooldown ends late",
         check_listing_cooldown,
-        (("return now < onboard + cooldown", "return now <= onboard + cooldown"),),
+        (
+            (
+                "return _HOLDS if now < onboard + cooldown else _CLEAR",
+                "return _HOLDS if now <= onboard + cooldown else _CLEAR",
+            ),
+        ),
     ),
     ("a timeframe dropped", check_timeframes, (("    Timeframe.D1,", ""),)),
 )
@@ -564,60 +763,162 @@ def test_a_countdown_is_a_positive_time_or_a_closed_reason(remaining_ms: Any, re
 # --- delivery chip ------------------------------------------------------------------------------
 
 
+def test_the_risk_limit_defaults_are_the_registered_keys() -> None:
+    """Lesson 10: the test's window and cooldown, and the module's label, are the registered
+    defaults of the risk limits the chips explain."""
+    delivery = RISK_MIN_TIME_TO_DELIVERY_S.default
+    cooldown = RISK_NEW_LISTING_COOLDOWN_HOURS.default
+    assert delivery.kind is DefaultKind.VALUE
+    assert cooldown.kind is DefaultKind.VALUE
+    assert delivery.value is not None
+    assert cooldown.value is not None
+    assert delivery.value * MS_PER_S == DELIVERY_CHIP_MS == DELIVERY_WINDOW_MS
+    assert cooldown.value * HOUR_MS == COOLDOWN_MS
+
+
 def test_the_delivery_window_is_the_same_for_both_delivery_families() -> None:
     assert DELIVERY_CHIP_MS == 48 * HOUR_MS
+    window = DELIVERY_WINDOW_MS
+    start = QUARTER_DELIVERY_MS - window
     for record in (quarterly(), coin_m_quarterly()):
-        assert delivery_chip(record, QUARTER_DELIVERY_MS - DELIVERY_CHIP_MS) is True
-        assert delivery_chip(record, QUARTER_DELIVERY_MS - DELIVERY_CHIP_MS - 1) is False
-        assert delivery_chip(record, QUARTER_DELIVERY_MS + 1) is False
+        assert delivery_chip(record, start, window) == ChipReading(ChipState.HOLDS)
+        assert delivery_chip(record, start - 1, window) == ChipReading(ChipState.CLEAR)
+        assert delivery_chip(record, QUARTER_DELIVERY_MS + 1, window).state is ChipState.HOLDS
 
 
-def test_no_perpetual_and_no_undated_record_shows_the_delivery_chip() -> None:
-    assert delivery_chip(gold(delivery_ms=NOW_MS + HOUR_MS), NOW_MS) is False
-    assert delivery_chip(make_coin_m_record(delivery_ms=NOW_MS + HOUR_MS), NOW_MS) is False
-    assert delivery_chip(quarterly(delivery_ms=None), NOW_MS) is False
+def test_the_delivery_chip_follows_the_limit_it_is_given() -> None:
+    record = quarterly()
+    start = QUARTER_DELIVERY_MS - TIGHTER_WINDOW_MS
+    assert delivery_chip(record, start, TIGHTER_WINDOW_MS).state is ChipState.HOLDS
+    assert delivery_chip(record, start, DELIVERY_WINDOW_MS).state is ChipState.CLEAR
+    assert delivery_chip(record, QUARTER_DELIVERY_MS - 1, 0).state is ChipState.CLEAR
+    assert delivery_chip(record, QUARTER_DELIVERY_MS, 0).state is ChipState.HOLDS
+
+
+def test_no_perpetual_shows_the_delivery_chip() -> None:
+    window = DELIVERY_WINDOW_MS
+    assert delivery_chip(gold(delivery_ms=NOW_MS + HOUR_MS), NOW_MS, window).state is (
+        ChipState.CLEAR
+    )
+    perpetual = make_coin_m_record(delivery_ms=NOW_MS + HOUR_MS)
+    assert delivery_chip(perpetual, NOW_MS, window).state is ChipState.CLEAR
+    assert delivery_chip(make_record(delivery_ms=None), NOW_MS, window).state is ChipState.CLEAR
+
+
+def test_an_undated_delivery_contract_is_unknown() -> None:
+    for record in (quarterly(delivery_ms=None), coin_m_record_undated()):
+        undated = delivery_chip(record, NOW_MS, DELIVERY_WINDOW_MS)
+        assert undated == ChipReading(ChipState.UNKNOWN, ChipReason.NO_DELIVERY_DATE)
 
 
 def test_the_delivery_chip_refuses_what_is_not_a_record_or_a_time() -> None:
     not_a_record: Any = quarterly().to_record()
-    bad_now: Any = -1
+    window = DELIVERY_WINDOW_MS
     with pytest.raises(TypeError, match="ContractRecord"):
-        delivery_chip(not_a_record, NOW_MS)
-    with pytest.raises(ValueError, match="now_ms"):
-        delivery_chip(quarterly(), bad_now)
+        delivery_chip(not_a_record, NOW_MS, window)
+    for bad in (-1, True, float(NOW_MS)):
+        bad_time: Any = bad
+        with pytest.raises(ValueError, match="now_ms"):
+            delivery_chip(quarterly(), bad_time, window)
+        with pytest.raises(ValueError, match="window_ms"):
+            delivery_chip(quarterly(), NOW_MS, bad_time)
 
 
 # --- session closed and listing cooldown --------------------------------------------------------
 
 
+OPEN_TYPES = (
+    SessionType.PRE_MARKET,
+    SessionType.REGULAR,
+    SessionType.AFTER_MARKET,
+    SessionType.OVERNIGHT,
+)
+"""The session types in which risk_evaluate's session gate admits an entry."""
+
+
+def test_the_session_gate_is_the_risk_engine_s() -> None:
+    assert portal_markets._ROUND_THE_CLOCK == risk_evaluate._ROUND_THE_CLOCK
+    assert frozenset(OPEN_TYPES) == portal_markets._OPEN_SESSIONS
+    assert set(SessionType) == {*OPEN_TYPES, SessionType.NO_TRADING, SessionType.UNKNOWN}
+
+
 def test_session_closed_comes_from_a_state_or_from_a_schedule() -> None:
     closed = session(SessionType.NO_TRADING)
-    assert session_closed(gold(), closed, NOW_MS) is True
-    assert session_closed(gold(), session(SessionType.REGULAR), NOW_MS) is False
+    assert session_closed(gold(), closed, NOW_MS) == ChipReading(ChipState.HOLDS)
+    for open_type in OPEN_TYPES:
+        assert session_closed(gold(), session(open_type), NOW_MS) == ChipReading(ChipState.CLEAR)
     schedule = TradingSchedule(sessions=(closed,), fetched_utc_ns=1)
-    assert session_closed(gold(), schedule, NOW_MS) is True
+    assert session_closed(gold(), schedule, NOW_MS).state is ChipState.HOLDS
+    regular = session(SessionType.REGULAR, start_ms=NOW_MS + HOUR_MS, end_ms=NOW_MS + 2 * HOUR_MS)
+    upcoming = TradingSchedule(sessions=(closed, regular), fetched_utc_ns=1)
+    assert session_closed(gold(), upcoming, NOW_MS).state is ChipState.HOLDS
 
 
-def test_an_unknown_or_foreign_session_shows_no_chip() -> None:
-    closed = session(SessionType.NO_TRADING)
-    other_group = session(SessionType.NO_TRADING, group=SessionGroup.EQUITY)
-    ended = session(SessionType.NO_TRADING, end_ms=NOW_MS)
-    ambiguous = TradingSchedule(sessions=(closed, closed), fetched_utc_ns=1)
-    elsewhere = TradingSchedule(sessions=(other_group,), fetched_utc_ns=1)
-    sources: tuple[SessionState | TradingSchedule | None, ...] = (
-        None,
-        other_group,
-        ended,
-        ambiguous,
-        elsewhere,
-    )
-    for sessions in sources:
-        assert session_closed(gold(), sessions, NOW_MS) is False
+CLOSED = session(SessionType.NO_TRADING)
+OTHER_GROUP = session(SessionType.NO_TRADING, group=SessionGroup.EQUITY)
+UNTYPED = session(SessionType.UNKNOWN)
 
 
-def test_a_coin_never_shows_session_closed() -> None:
+@pytest.mark.parametrize(
+    ("sessions", "reason"),
+    [
+        pytest.param(None, ChipReason.NO_SESSION_SOURCE, id="no source"),
+        pytest.param(OTHER_GROUP, ChipReason.NO_CURRENT_SESSION, id="a state of another group"),
+        pytest.param(
+            session(SessionType.NO_TRADING, end_ms=NOW_MS),
+            ChipReason.NO_CURRENT_SESSION,
+            id="a state that has ended",
+        ),
+        pytest.param(
+            session(SessionType.NO_TRADING, start_ms=NOW_MS + 1),
+            ChipReason.NO_CURRENT_SESSION,
+            id="a state that has not begun",
+        ),
+        pytest.param(
+            TradingSchedule(sessions=(), fetched_utc_ns=1),
+            ChipReason.NO_CURRENT_SESSION,
+            id="an empty schedule",
+        ),
+        pytest.param(
+            TradingSchedule(sessions=(OTHER_GROUP,), fetched_utc_ns=1),
+            ChipReason.NO_CURRENT_SESSION,
+            id="a schedule of another group",
+        ),
+        pytest.param(
+            TradingSchedule(sessions=(CLOSED, CLOSED), fetched_utc_ns=1),
+            ChipReason.SESSION_AMBIGUOUS,
+            id="an ambiguous schedule",
+        ),
+        pytest.param(UNTYPED, ChipReason.SESSION_TYPE_UNKNOWN, id="a state of type UNKNOWN"),
+        pytest.param(
+            TradingSchedule(sessions=(UNTYPED, OTHER_GROUP), fetched_utc_ns=1),
+            ChipReason.SESSION_TYPE_UNKNOWN,
+            id="a schedule of type UNKNOWN",
+        ),
+    ],
+)
+def test_a_session_nobody_can_tell_is_unknown_never_clear(
+    sessions: SessionState | TradingSchedule | None, reason: ChipReason
+) -> None:
+    reading = session_closed(gold(), sessions, NOW_MS)
+    assert reading == ChipReading(ChipState.UNKNOWN, reason)
+
+
+def test_a_coin_or_an_index_never_shows_session_closed() -> None:
     closed = session(SessionType.NO_TRADING, group=SessionGroup.EQUITY)
-    assert session_closed(make_record(), closed, NOW_MS) is False
+    index = make_record(symbol="BTCDOMUSDT", pair="BTCDOMUSDT", underlying_raw="INDEX")
+    assert index.family is ContractFamily.CRYPTO_PERPETUAL
+    for record in (make_record(), index, quarterly()):
+        assert session_closed(record, closed, NOW_MS) == ChipReading(ChipState.CLEAR)
+        assert session_closed(record, None, NOW_MS) == ChipReading(ChipState.CLEAR)
+
+
+def test_a_scheduled_underlying_without_a_schedule_key_is_unknown() -> None:
+    unknown_underlying = make_record(underlying_raw="SOMETHING_NEW")
+    assert unknown_underlying.underlying is UnderlyingKind.UNKNOWN
+    for record in (pre_ipo(), unknown_underlying):
+        reading = session_closed(record, session(SessionType.REGULAR), NOW_MS)
+        assert reading == ChipReading(ChipState.UNKNOWN, ChipReason.NO_SCHEDULE_KEY)
 
 
 def test_session_closed_refuses_another_source() -> None:
@@ -627,12 +928,17 @@ def test_session_closed_refuses_another_source() -> None:
 
 
 def test_the_listing_cooldown_follows_the_onboard_date() -> None:
-    assert listing_cooldown(make_record(onboard_ms=NOW_MS + HOUR_MS), NOW_MS, COOLDOWN_MS) is True
-    assert listing_cooldown(make_record(onboard_ms=None), NOW_MS, COOLDOWN_MS) is False
-    assert listing_cooldown(make_record(onboard_ms=NOW_MS), NOW_MS, 0) is False
+    future = make_record(onboard_ms=NOW_MS + HOUR_MS)
+    assert listing_cooldown(future, NOW_MS, COOLDOWN_MS) == ChipReading(ChipState.HOLDS)
+    assert listing_cooldown(make_record(onboard_ms=NOW_MS), NOW_MS, 0).state is ChipState.CLEAR
     bad_cooldown: Any = -1
     with pytest.raises(ValueError, match="cooldown_ms"):
         listing_cooldown(make_record(), NOW_MS, bad_cooldown)
+
+
+def test_a_record_without_an_onboard_date_is_unknown() -> None:
+    reading = listing_cooldown(make_record(onboard_ms=None), NOW_MS, COOLDOWN_MS)
+    assert reading == ChipReading(ChipState.UNKNOWN, ChipReason.NO_ONBOARD_DATE)
 
 
 # --- eligibility chips --------------------------------------------------------------------------
@@ -642,63 +948,145 @@ def test_the_seven_chips_are_the_plan_s_in_its_order() -> None:
     assert [chip.value for chip in EligibilityChip] == PLAN_CHIPS
 
 
-def test_the_chips_combine_in_their_order() -> None:
-    delivering = eligibility_chips(
-        quarterly(),
-        QUARTER_DELIVERY_MS - HOUR_MS,
-        sessions=None,
+def chips_of(
+    record: ContractRecord,
+    now_ms: int,
+    facts: CallerChipFacts,
+    sessions: SessionState | TradingSchedule | None = None,
+) -> EligibilityChips:
+    """``eligibility_chips`` at the registered default risk limits."""
+    return eligibility_chips(
+        record,
+        now_ms,
+        sessions=sessions,
         listing_cooldown_ms=COOLDOWN_MS,
-        facts=no_facts(),
+        delivery_window_ms=DELIVERY_WINDOW_MS,
+        facts=facts,
     )
-    assert delivering == (EligibilityChip.DELIVERY_WITHIN_48H,)
-    new_gold = eligibility_chips(
+
+
+def test_the_chips_combine_in_their_order() -> None:
+    delivering = chips_of(quarterly(), QUARTER_DELIVERY_MS - HOUR_MS, same_facts(value=False))
+    assert delivering.held == (EligibilityChip.DELIVERY_WITHIN_48H,)
+    assert delivering.unknown == ()
+    new_gold = chips_of(
         gold(onboard_ms=NOW_MS - HOUR_MS),
         NOW_MS,
-        sessions=session(SessionType.NO_TRADING),
-        listing_cooldown_ms=COOLDOWN_MS,
-        facts=CallerChipFacts(
-            below_volume_floor=True, reduce_only=False, locked_for_you=False, managed_by_brain=True
+        CallerChipFacts(
+            below_volume_floor=True, reduce_only=False, locked_for_you=None, managed_by_brain=True
         ),
+        session(SessionType.NO_TRADING),
     )
-    assert new_gold == (
+    assert new_gold.held == (
         EligibilityChip.BELOW_VOLUME_FLOOR,
         EligibilityChip.LISTING_COOLDOWN,
         EligibilityChip.SESSION_CLOSED,
         EligibilityChip.MANAGED_BY_BRAIN,
     )
+    assert new_gold.unknown == ((EligibilityChip.LOCKED_FOR_YOU, ChipReason.NOT_SUPPLIED),)
+    assert new_gold.reading(EligibilityChip.REDUCE_ONLY) == ChipReading(ChipState.CLEAR)
+
+
+def test_the_chips_follow_the_delivery_limit_they_are_given() -> None:
+    at_72h = QUARTER_DELIVERY_MS - TIGHTER_WINDOW_MS
+    tightened = eligibility_chips(
+        quarterly(),
+        at_72h,
+        sessions=None,
+        listing_cooldown_ms=COOLDOWN_MS,
+        delivery_window_ms=TIGHTER_WINDOW_MS,
+        facts=same_facts(value=False),
+    )
+    assert tightened.held == (EligibilityChip.DELIVERY_WITHIN_48H,)
+    assert chips_of(quarterly(), at_72h, same_facts(value=False)).held == ()
 
 
 def test_the_caller_facts_pass_through_unchanged() -> None:
-    chips = eligibility_chips(
-        make_record(),
-        NOW_MS,
-        sessions=None,
-        listing_cooldown_ms=COOLDOWN_MS,
-        facts=no_facts(every=True),
-    )
-    assert chips == (
+    every = chips_of(make_record(), NOW_MS, same_facts(value=True))
+    assert every.held == (
         EligibilityChip.BELOW_VOLUME_FLOOR,
         EligibilityChip.REDUCE_ONLY,
         EligibilityChip.LOCKED_FOR_YOU,
         EligibilityChip.MANAGED_BY_BRAIN,
     )
-    quiet = eligibility_chips(
-        make_record(), NOW_MS, sessions=None, listing_cooldown_ms=COOLDOWN_MS, facts=no_facts()
+    assert every.unknown == ()
+    quiet = chips_of(make_record(), NOW_MS, same_facts(value=False))
+    assert (quiet.held, quiet.unknown) == ((), ())
+    assert all(reading == ChipReading(ChipState.CLEAR) for reading in quiet.readings)
+
+
+def test_a_fact_no_owner_has_delivered_is_unknown_never_clear() -> None:
+    pending = chips_of(make_record(), NOW_MS, same_facts(value=None))
+    assert pending.held == ()
+    assert pending.unknown == (
+        (EligibilityChip.BELOW_VOLUME_FLOOR, ChipReason.NOT_SUPPLIED),
+        (EligibilityChip.REDUCE_ONLY, ChipReason.NOT_SUPPLIED),
+        (EligibilityChip.LOCKED_FOR_YOU, ChipReason.NOT_SUPPLIED),
+        (EligibilityChip.MANAGED_BY_BRAIN, ChipReason.NOT_SUPPLIED),
     )
-    assert quiet == ()
 
 
-def test_caller_facts_are_native_bools() -> None:
+def test_every_unknown_input_is_held_apart_from_the_held_chips() -> None:
+    nothing_known = chips_of(pre_ipo(onboard_ms=None), NOW_MS, same_facts(value=None))
+    assert nothing_known.held == ()
+    assert [chip for chip, _ in nothing_known.unknown] == [
+        EligibilityChip.BELOW_VOLUME_FLOOR,
+        EligibilityChip.LISTING_COOLDOWN,
+        EligibilityChip.SESSION_CLOSED,
+        EligibilityChip.REDUCE_ONLY,
+        EligibilityChip.LOCKED_FOR_YOU,
+        EligibilityChip.MANAGED_BY_BRAIN,
+    ]
+    assert nothing_known.reading(EligibilityChip.SESSION_CLOSED) == ChipReading(
+        ChipState.UNKNOWN, ChipReason.NO_SCHEDULE_KEY
+    )
+    assert nothing_known.reading(EligibilityChip.DELIVERY_WITHIN_48H).state is ChipState.CLEAR
+
+
+def test_caller_facts_are_native_bools_or_none() -> None:
     one: Any = 1
     with pytest.raises(TypeError, match="native bool"):
         CallerChipFacts(
-            below_volume_floor=one, reduce_only=False, locked_for_you=False, managed_by_brain=False
+            below_volume_floor=one, reduce_only=False, locked_for_you=None, managed_by_brain=False
         )
     not_facts: Any = {"reduce_only": True}
     with pytest.raises(TypeError, match="CallerChipFacts"):
         eligibility_chips(
-            make_record(), NOW_MS, sessions=None, listing_cooldown_ms=0, facts=not_facts
+            make_record(),
+            NOW_MS,
+            sessions=None,
+            listing_cooldown_ms=0,
+            delivery_window_ms=0,
+            facts=not_facts,
         )
+
+
+@pytest.mark.parametrize(
+    ("state", "reason"),
+    [
+        (ChipState.UNKNOWN, None),
+        (ChipState.HOLDS, ChipReason.NOT_SUPPLIED),
+        (ChipState.CLEAR, ChipReason.NO_ONBOARD_DATE),
+        ("HOLDS", None),
+        (ChipState.UNKNOWN, "NOT_SUPPLIED"),
+        (None, None),
+    ],
+)
+def test_a_chip_reading_is_a_closed_state_and_an_unknown_has_its_reason(
+    state: Any, reason: Any
+) -> None:
+    with pytest.raises(ValueError, match="chip reading"):
+        ChipReading(state, reason)
+
+
+def test_eligibility_chips_hold_one_reading_per_chip() -> None:
+    clear = ChipReading(ChipState.CLEAR)
+    six: Any = (clear,) * (len(EligibilityChip) - 1)
+    as_list: Any = [clear] * len(EligibilityChip)
+    with_text: Any = ("CLEAR",) * len(EligibilityChip)
+    for readings in (six, as_list, with_text):
+        with pytest.raises(ValueError, match="one ChipReading per EligibilityChip"):
+            EligibilityChips(readings=readings)
 
 
 # --- spread -------------------------------------------------------------------------------------

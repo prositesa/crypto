@@ -50,9 +50,19 @@ from typing import Final
 from tests.unit.learn.support.sizes import GATE_SIZES, active_world_sizes
 from tests.unit.learn.support.worlds import clustered, gaussian, uniform
 from trader_domain.brain_pack import RegimeBucket
-from trader_domain.learn_gate import DAY_NS, GatePolicy, PairedEpisode, evaluate_study, paired_x
+from trader_domain.learn_adapt import ParamSpec
+from trader_domain.learn_gate import (
+    DAY_NS,
+    GatePolicy,
+    GridPoint,
+    LoosenEvidence,
+    PairedEpisode,
+    evaluate_study,
+    paired_x,
+)
 from trader_domain.learn_seq import EbEProcess, ELondBudget
 from trader_domain.learn_stats import LEARN_CTX, Z90, bounds, quantize
+from trader_domain.learn_vocab import Direction
 
 D = Decimal
 _SIZES: Final = active_world_sizes()
@@ -365,6 +375,13 @@ def _policy() -> GatePolicy:
         trim=D("0.05"),
         max_excluded_share=D("0.30"),
         stress_multiple=D(2),
+        s2_min_trades=50,
+        s2_min_n_eff=40,
+        s2_min_days=2,
+        s2_cs_alpha=D("0.05"),
+        s2_cs_lower_floor=D("-0.05"),
+        s2_slippage_multiple=D("1.5"),
+        s2_frequency_band=D("0.5"),
     )
 
 
@@ -396,9 +413,25 @@ def _verdict_log_e(pairs: list[tuple[Decimal, Decimal]]) -> Decimal:
         policy=_policy(),
         budget=ELondBudget(alpha=_FDR_ALPHA),
         overlap_lags=0,
-        neighbour_centres=(D("0.1"), D("0.1")),
-        long_mean=D("0.1"),
-        recent_mean=D("0.1"),
+        evidence=LoosenEvidence(
+            grid_point=GridPoint(
+                spec=ParamSpec(
+                    name="entry.z_min",
+                    lo=D(0),
+                    hi=D(1),
+                    grid_step=D("0.1"),
+                    default=D(0),
+                    direction_when_raised=Direction.TIGHTEN,
+                    frequency_proxy=False,
+                ),
+                value=D("0.5"),
+            ),
+            neighbour_centres=(D("0.1"), D("0.1")),
+            long_mean=D("0.1"),
+            recent_mean=D("0.1"),
+            change_point=None,
+            estimate_share=D(0),
+        ),
     )
     assert verdict.alpha_j == _ALPHA_1
     return verdict.log_e

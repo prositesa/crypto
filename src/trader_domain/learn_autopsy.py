@@ -12,6 +12,16 @@ defaulted here): no clock, entropy, storage, table or brain call. The win sample
 bucket of the trade identity's canonical bytes, so the same trade is always in or out of the
 sample at the same rate; nothing draws a random number.
 
+Selection fails closed: PLAN 4.1 runs the C1 autopsy and the LR-11 loss class (LE4) before the AI
+pass, so a loss or an unknown result that arrives without its loss class is refused, never
+silently left out of "every BAD_LOSS".
+
+The quota is per provider (PLAN 745 and 1620: at most 20 a day per provider), so both passes run
+on the provider whose budget was granted: pass 1's reviewer and the pass 2 reviewer must name it.
+
+Every rule is one named guard function, so a test can remove exactly one rule and show that its
+own control turns RED (lesson 81).
+
 Records are DATA. They publish, persist and authenticate nothing; an AI text never sets a gate
 statistic, a prior, a cause the code measured as clean, or a loss class.
 """
@@ -219,9 +229,7 @@ class SelectionReason(StrEnum):
     SAMPLED_WIN = "SAMPLED_WIN"
     UNSAMPLED_WIN = "UNSAMPLED_WIN"
     GOOD_LOSS = "GOOD_LOSS"
-    UNCLASSIFIED_LOSS = "UNCLASSIFIED_LOSS"
     FLAT = "FLAT"
-    UNKNOWN_RESULT = "UNKNOWN_RESULT"
 
 
 SELECTED_REASONS: Final = frozenset(
@@ -253,17 +261,19 @@ def _reason(
         raise ValueError("a loss class names a loss, never a positive result")
     if loss is not None:
         return SelectionReason(loss.value)
+    # PLAN 4.1: LE4 classes every loss (LR-11 returns GOOD or BAD) before the AI pass; a loss or
+    # an unknown result without that class is a broken pipeline and is refused, never dropped.
     if realised_r is None:
-        reason = SelectionReason.UNKNOWN_RESULT
-    elif realised_r >= WIN_FULL_REVIEW_R:
+        raise ValueError("an unknown result reaches the autopsy only with its LR-11 loss class")
+    if realised_r < 0:
+        raise ValueError("a loss reaches the autopsy only with its LR-11 loss class")
+    if realised_r >= WIN_FULL_REVIEW_R:
         reason = SelectionReason.WIN_AT_LEAST_1R
     elif realised_r > 0:
         sampled = in_win_sample(identity, rate)
         reason = SelectionReason.SAMPLED_WIN if sampled else SelectionReason.UNSAMPLED_WIN
-    elif realised_r == 0:
-        reason = SelectionReason.FLAT
     else:
-        reason = SelectionReason.UNCLASSIFIED_LOSS
+        reason = SelectionReason.FLAT
     return reason
 
 
@@ -338,13 +348,25 @@ class AutopsySkipped(LabModel):
 
     @model_validator(mode="after")
     def _denied(self) -> Self:
-        if self.budget.granted:
-            raise AutopsyBudgetError("a skip records a denied budget, never a granted one")
-        if self.budget.trade_id != self.trade_id:
-            raise ValueError("the budget answer belongs to the skipped trade")
-        if self.selection_reason not in SELECTED_REASONS:
-            raise ValueError("only a selected trade can be skipped for budget")
+        _guard_skip_budget_denied(self)
+        _guard_skip_budget_of_trade(self)
+        _guard_skip_selected(self)
         return self
+
+
+def _guard_skip_budget_denied(skip: AutopsySkipped) -> None:
+    if skip.budget.granted:
+        raise AutopsyBudgetError("a skip records a denied budget, never a granted one")
+
+
+def _guard_skip_budget_of_trade(skip: AutopsySkipped) -> None:
+    if skip.budget.trade_id != skip.trade_id:
+        raise ValueError("the budget answer belongs to the skipped trade")
+
+
+def _guard_skip_selected(skip: AutopsySkipped) -> None:
+    if skip.selection_reason not in SELECTED_REASONS:
+        raise ValueError("only a selected trade can be skipped for budget")
 
 
 # --- (2) the two passes ---------------------------------------------------------------------------
@@ -372,9 +394,13 @@ class Pass1Record(LabModel):
 
     @model_validator(mode="after")
     def _ai(self) -> Self:
-        if self.reviewer.kind != "AI":
-            raise ValueError("pass 1 is the TRADE_REVIEWER brain's answer")
+        _guard_pass1_by_ai(self)
         return self
+
+
+def _guard_pass1_by_ai(record: Pass1Record) -> None:
+    if record.reviewer.kind != "AI":
+        raise ValueError("pass 1 is the TRADE_REVIEWER brain's answer")
 
 
 class CodeVerdict(LabModel):
@@ -400,15 +426,37 @@ class AutopsyStage(StrEnum):
     PASS2_ADMITTED = "PASS2_ADMITTED"
 
 
-def _check_pass2(selection: AutopsySelection, pass1: Pass1Record, pass2: Pass2Request) -> None:
+def _guard_pass2_same_trade(pass1: Pass1Record, pass2: Pass2Request) -> None:
     if pass2.trade_id != pass1.trade_id:
         raise AutopsyOrderError("pass 2 belongs to the same trade as pass 1")
+
+
+def _guard_pass2_holds_hash(pass1: Pass1Record, pass2: Pass2Request) -> None:
     if pass2.pass1_hash != pass1.digest():
         raise AutopsyOrderError("pass 2 holds the stored pass 1 hash")
+
+
+def _guard_pass2_later(pass1: Pass1Record, pass2: Pass2Request) -> None:
     if pass2.requested_ns <= pass1.stored_ns:
         raise AutopsyOrderError("pass 2 is strictly later than the stored pass 1")
-    if pass2.code.loss_class != selection.loss_class or pass2.realised_r != selection.realised_r:
-        raise ValueError("pass 2 reveals the selected trade's own result")
+
+
+def _guard_pass2_loss_class(selection: AutopsySelection, pass2: Pass2Request) -> None:
+    if pass2.code.loss_class != selection.loss_class:
+        raise ValueError("pass 2 reveals the selected trade's own loss class")
+
+
+def _guard_pass2_realised_r(selection: AutopsySelection, pass2: Pass2Request) -> None:
+    if pass2.realised_r != selection.realised_r:
+        raise ValueError("pass 2 reveals the selected trade's own realised R")
+
+
+def _check_pass2(selection: AutopsySelection, pass1: Pass1Record, pass2: Pass2Request) -> None:
+    _guard_pass2_same_trade(pass1, pass2)
+    _guard_pass2_holds_hash(pass1, pass2)
+    _guard_pass2_later(pass1, pass2)
+    _guard_pass2_loss_class(selection, pass2)
+    _guard_pass2_realised_r(selection, pass2)
 
 
 class AutopsyJob(LabModel):
@@ -420,28 +468,60 @@ class AutopsyJob(LabModel):
 
     @model_validator(mode="after")
     def _ordered(self) -> Self:
-        trade_id = self.selection.identity.trade_id
-        if not self.selection.selected:
-            raise ValueError("only a selected trade is reviewed")
-        if not self.budget.granted or self.budget.trade_id != trade_id:
-            raise AutopsyBudgetError("a review runs only on its own granted budget")
-        expected = {
-            AutopsyStage.BUDGETED: (False, False),
-            AutopsyStage.PASS1_STORED: (True, False),
-            AutopsyStage.PASS2_ADMITTED: (True, True),
-        }[self.stage]
-        if (self.pass1 is not None, self.pass2 is not None) != expected:
-            raise AutopsyOrderError("the stage names exactly the passes already stored")
+        _guard_job_selected(self)
+        _guard_job_budget_granted(self)
+        _guard_job_budget_of_trade(self)
+        _guard_job_stage(self)
         if self.pass1 is not None:
-            if self.pass1.trade_id != trade_id:
-                raise ValueError("pass 1 belongs to the selected trade")
-            if self.pass1.stored_ns < self.budget.decided_ns:
-                raise AutopsyOrderError("pass 1 is stored after its budget was granted")
+            _guard_job_pass1_of_trade(self, self.pass1)
+            _guard_job_pass1_on_budget_provider(self, self.pass1)
+            _guard_job_pass1_after_budget(self, self.pass1)
         if self.pass2 is not None:
             if self.pass1 is None:
                 raise AutopsyOrderError("pass 2 never precedes a stored pass 1")
             _check_pass2(self.selection, self.pass1, self.pass2)
         return self
+
+
+def _guard_job_selected(job: AutopsyJob) -> None:
+    if not job.selection.selected:
+        raise ValueError("only a selected trade is reviewed")
+
+
+def _guard_job_budget_granted(job: AutopsyJob) -> None:
+    if not job.budget.granted:
+        raise AutopsyBudgetError("a review runs only on a granted budget")
+
+
+def _guard_job_budget_of_trade(job: AutopsyJob) -> None:
+    if job.budget.trade_id != job.selection.identity.trade_id:
+        raise AutopsyBudgetError("a review runs only on its own trade's budget")
+
+
+def _guard_job_stage(job: AutopsyJob) -> None:
+    expected = {
+        AutopsyStage.BUDGETED: (False, False),
+        AutopsyStage.PASS1_STORED: (True, False),
+        AutopsyStage.PASS2_ADMITTED: (True, True),
+    }[job.stage]
+    if (job.pass1 is not None, job.pass2 is not None) != expected:
+        raise AutopsyOrderError("the stage names exactly the passes already stored")
+
+
+def _guard_job_pass1_of_trade(job: AutopsyJob, pass1: Pass1Record) -> None:
+    if pass1.trade_id != job.selection.identity.trade_id:
+        raise ValueError("pass 1 belongs to the selected trade")
+
+
+def _guard_job_pass1_on_budget_provider(job: AutopsyJob, pass1: Pass1Record) -> None:
+    """PLAN 745 / 1620: the daily cap is per provider, so pass 1 runs on the budgeted provider."""
+    if pass1.reviewer.provider != job.budget.provider:
+        raise AutopsyBudgetError("pass 1 runs on the provider whose budget was granted")
+
+
+def _guard_job_pass1_after_budget(job: AutopsyJob, pass1: Pass1Record) -> None:
+    if pass1.stored_ns < job.budget.decided_ns:
+        raise AutopsyOrderError("pass 1 is stored after its budget was granted")
 
 
 def start_autopsy(
@@ -467,10 +547,8 @@ def record_pass1(job: AutopsyJob, pass1_input: Pass1Input, record: Pass1Record) 
     stored = Pass1Record.model_validate(record)
     if current.stage is not AutopsyStage.BUDGETED:
         raise AutopsyOrderError("pass 1 is stored once, first")
-    if blind.identity != current.selection.identity:
-        raise ValueError("pass 1 reviews the selected trade")
-    if stored.input_digest != blind.digest():
-        raise ValueError("the pass 1 record binds its outcome-blind input")
+    _guard_record_pass1_identity(current, blind)
+    _guard_record_pass1_binds_input(blind, stored)
     return AutopsyJob(
         selection=current.selection,
         budget=current.budget,
@@ -478,6 +556,16 @@ def record_pass1(job: AutopsyJob, pass1_input: Pass1Input, record: Pass1Record) 
         pass1=stored,
         pass2=None,
     )
+
+
+def _guard_record_pass1_identity(job: AutopsyJob, blind: Pass1Input) -> None:
+    if blind.identity != job.selection.identity:
+        raise ValueError("pass 1 reviews the selected trade")
+
+
+def _guard_record_pass1_binds_input(blind: Pass1Input, stored: Pass1Record) -> None:
+    if stored.input_digest != blind.digest():
+        raise ValueError("the pass 1 record binds its outcome-blind input")
 
 
 def admit_pass2(job: AutopsyJob, request: Pass2Request) -> AutopsyJob:
@@ -530,17 +618,35 @@ class MergedClaims(LabModel):
     ai_loss_class_overridden: StrictBool
 
 
+def _refuted_by_code(cause: CauseCode, measured: CodeVerdict) -> bool:
+    """An AI cause outside C1 that the code verdict contradicts.
+
+    NORMAL_LOSS claims a benign loss. LR-11 (learn_records.loss_class) classes a loss GOOD only
+    when every C1 check is clean, so the claim is refuted by a code BAD_LOSS, by any C1 incident,
+    and by a measured non-loss (loss_class None). The other non-C1 codes (TREND_REVERSAL,
+    ABNORMAL_VOLATILITY, UNKNOWN) name nothing the code measures and stay advisory.
+    """
+    if cause is not CauseCode.NORMAL_LOSS:
+        return False
+    incident = any(check.incident is Truth.TRUE for check in measured.c1.checks)
+    return incident or measured.loss_class is not LossClass.GOOD_LOSS
+
+
 def merge_claims(code: CodeVerdict, ai: AiVerdict) -> MergedClaims:
-    """Code TRUE causes and the code loss class are final; an AI cause the code measured FALSE is
+    """Code TRUE causes and the code loss class are final; an AI cause the code measured FALSE or
+    otherwise contradicts (NORMAL_LOSS against a BAD_LOSS, a C1 incident or a non-loss) is
     overridden; an AI cause the code could not measure (UNKNOWN or outside C1) stays advisory."""
     measured = CodeVerdict.model_validate(code)
     answer = AiVerdict.model_validate(ai)
     by_cause = {check.cause: check.incident for check in measured.c1.checks}
     code_causes = tuple(cause for cause in C1_CODES if by_cause[cause] is Truth.TRUE)
     claimed = (answer.primary_cause, *answer.contributing_causes)
+    refuted = frozenset(c for c in claimed if _refuted_by_code(c, measured))
     confirmed = tuple(c for c in claimed if by_cause.get(c) is Truth.TRUE)
-    overridden = tuple(c for c in claimed if by_cause.get(c) is Truth.FALSE)
-    advisory = tuple(c for c in claimed if by_cause.get(c) in (None, Truth.UNKNOWN))
+    overridden = tuple(c for c in claimed if by_cause.get(c) is Truth.FALSE or c in refuted)
+    advisory = tuple(
+        c for c in claimed if by_cause.get(c) in (None, Truth.UNKNOWN) and c not in refuted
+    )
     return MergedClaims(
         loss_class=measured.loss_class,
         code_causes=code_causes,
@@ -574,18 +680,26 @@ class AutopsyReview(LabModel):
 
 def merge_review(job: AutopsyJob, ai: AiVerdict, reviewer: Proposer) -> AutopsyReview:
     current = AutopsyJob.model_validate(job)
+    who = Proposer.model_validate(reviewer)
     if (
         current.stage is not AutopsyStage.PASS2_ADMITTED
         or current.pass1 is None
         or current.pass2 is None
     ):
         raise AutopsyOrderError("a review merges only after pass 2 was admitted")
+    _guard_review_on_budget_provider(current, who)
     return AutopsyReview(
         trade_id=current.selection.identity.trade_id,
         pass1_hash=current.pass1.digest(),
         pass2_hash=current.pass2.digest(),
-        reviewer=reviewer,
+        reviewer=who,
         code=current.pass2.code,
         ai=ai,
         merged=merge_claims(current.pass2.code, ai),
     )
+
+
+def _guard_review_on_budget_provider(job: AutopsyJob, reviewer: Proposer) -> None:
+    """Pass 2 spends the same per-provider budget as pass 1 (the job binds pass 1 to it)."""
+    if reviewer.provider != job.budget.provider:
+        raise AutopsyBudgetError("pass 2 runs on the provider whose budget was granted")

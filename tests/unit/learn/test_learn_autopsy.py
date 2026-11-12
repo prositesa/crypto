@@ -3,7 +3,9 @@
 Every expected value is written here by hand or computed by an independent oracle (the sample
 bucket is recomputed with hashlib from the documented domain string). Each control is a function
 that runs its subject on concrete inputs and returns what it measured; every control is shown
-GREEN on the real subject and RED on at least one named mutant (lesson 81).
+GREEN on the real subject and RED on at least one named mutant (lesson 81). The guard table runs
+every validator guard of the module on a fully valid object with one field changed, and a mutant
+that deletes exactly that guard turns exactly that row from REFUSED to ACCEPTED.
 """
 
 import hashlib
@@ -15,6 +17,7 @@ from fractions import Fraction
 import pytest
 from pydantic import BaseModel, ValidationError
 
+from trader_domain import learn_autopsy
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
@@ -120,14 +123,25 @@ def plan() -> FrozenPlan:
     )
 
 
-def reviewer() -> Proposer:
+def reviewer(provider: ProviderId = ProviderId.CLAUDE_CLI) -> Proposer:
     return Proposer(
         kind="AI",
-        provider=ProviderId.CLAUDE_CLI,
+        provider=provider,
         model="observed-model",
         cli_version="1",
         episode_ref="episode-1",
         actor_ref="trade-reviewer",
+    )
+
+
+def code_reviewer() -> Proposer:
+    return Proposer(
+        kind="CODE",
+        provider=None,
+        model=None,
+        cli_version=None,
+        episode_ref=None,
+        actor_ref="learner",
     )
 
 
@@ -157,9 +171,9 @@ def bad_selection() -> AutopsySelection:
     )
 
 
-def blind_input() -> Pass1Input:
+def blind_input(who: TradeIdentity | None = None) -> Pass1Input:
     return Pass1Input(
-        identity=identity(),
+        identity=identity() if who is None else who,
         plan=plan(),
         pack_hash=HASH,
         evidence_refs=("pack-1", "answer-final"),
@@ -167,11 +181,17 @@ def blind_input() -> Pass1Input:
     )
 
 
-def pass1_record(stored_ns: int = 20) -> Pass1Record:
+def pass1_record(
+    stored_ns: int = 20,
+    *,
+    trade_id: str = "trade-1",
+    provider: ProviderId = ProviderId.CLAUDE_CLI,
+    input_digest: str | None = None,
+) -> Pass1Record:
     return Pass1Record(
-        trade_id="trade-1",
-        input_digest=blind_input().digest(),
-        reviewer=reviewer(),
+        trade_id=trade_id,
+        input_digest=blind_input().digest() if input_digest is None else input_digest,
+        reviewer=reviewer(provider),
         answer_ref="pass1-answer",
         answer_hash="b" * 64,
         stored_ns=stored_ns,
@@ -182,32 +202,49 @@ CODE = CodeVerdict(
     c1=report(SLIPPAGE=Truth.TRUE, RISK_ERROR=Truth.TRUE, NEWS=Truth.UNKNOWN),
     loss_class=LossClass.BAD_LOSS,
 )
+BAD_R = D(-2)
 
 
-def pass2_request(pass1_hash: str, requested_ns: int) -> Pass2Request:
+def pass2_request(
+    pass1_hash: str,
+    requested_ns: int,
+    *,
+    trade_id: str = "trade-1",
+    realised_r: Decimal = BAD_R,
+    code: CodeVerdict = CODE,
+) -> Pass2Request:
     return Pass2Request(
-        trade_id="trade-1",
+        trade_id=trade_id,
         pass1_hash=pass1_hash,
         requested_ns=requested_ns,
-        realised_r=D(-2),
-        code=CODE,
+        realised_r=realised_r,
+        code=code,
     )
 
 
-def stored_job() -> AutopsyJob:
+def budgeted_job() -> AutopsyJob:
     job = start_autopsy(bad_selection(), budget(3))
     assert isinstance(job, AutopsyJob)
-    return record_pass1(job, blind_input(), pass1_record())
+    return job
+
+
+def stored_job() -> AutopsyJob:
+    return record_pass1(budgeted_job(), blind_input(), pass1_record())
+
+
+def stored_hash(job: AutopsyJob) -> str:
+    assert job.pass1 is not None
+    return job.pass1.digest()
 
 
 # --- (1) selection goldens, sample determinism and rate -----------------------------------------
 
-SelectFn = Callable[[TradeIdentity, Decimal | None, LossClass | None, Decimal], SelectionReason]
+SelectFn = Callable[[TradeIdentity, Decimal | None, LossClass | None, Decimal], str]
 
 
 def real_select(
     who: TradeIdentity, realised: Decimal | None, loss: LossClass | None, rate: Decimal
-) -> SelectionReason:
+) -> str:
     return select_for_autopsy(
         who, realised_r=realised, loss_class=loss, win_sample_rate=rate
     ).reason
@@ -225,7 +262,9 @@ SELECTION_CASES: tuple[tuple[Decimal | None, LossClass | None, Decimal], ...] = 
     (D(-1), None, D(1)),
     (None, None, D(1)),
 )
-SELECTION_GOLDEN = (
+UNCLASSIFIED_LOSS = "REFUSED: a loss reaches the autopsy only with its LR-11 loss class"
+UNKNOWN_RESULT = "REFUSED: an unknown result reaches the autopsy only with its LR-11 loss class"
+SELECTION_GOLDEN: tuple[str, ...] = (
     R.BAD_LOSS,
     R.BAD_LOSS,
     R.GOOD_LOSS,
@@ -234,18 +273,25 @@ SELECTION_GOLDEN = (
     R.SAMPLED_WIN,
     R.UNSAMPLED_WIN,
     R.FLAT,
-    R.UNCLASSIFIED_LOSS,
-    R.UNKNOWN_RESULT,
+    UNCLASSIFIED_LOSS,
+    UNKNOWN_RESULT,
 )
 
 
-def selection_control(select: SelectFn) -> tuple[SelectionReason, ...]:
-    return tuple(select(identity(), r, loss, rate) for r, loss, rate in SELECTION_CASES)
+def selection_control(select: SelectFn) -> tuple[str, ...]:
+    """The reason the subject gives each case, or REFUSED with the subject's own message."""
+    measured: list[str] = []
+    for realised, loss, rate in SELECTION_CASES:
+        try:
+            measured.append(select(identity(), realised, loss, rate))
+        except ValueError as error:
+            measured.append(f"REFUSED: {error}")
+    return tuple(measured)
 
 
 def mutant_strict_one_r(
     who: TradeIdentity, realised: Decimal | None, loss: LossClass | None, rate: Decimal
-) -> SelectionReason:
+) -> str:
     """Mutant: only wins strictly above 1R are always reviewed."""
     if realised == 1 and loss is None:
         return R.SAMPLED_WIN if in_win_sample(who, Fraction(rate)) else R.UNSAMPLED_WIN
@@ -254,10 +300,19 @@ def mutant_strict_one_r(
 
 def mutant_sampled_bad_loss(
     who: TradeIdentity, realised: Decimal | None, loss: LossClass | None, rate: Decimal
-) -> SelectionReason:
+) -> str:
     """Mutant: a BAD_LOSS is only reviewed when it falls in the win sample."""
     if loss is LossClass.BAD_LOSS and not in_win_sample(who, Fraction(rate)):
         return R.UNSAMPLED_WIN
+    return real_select(who, realised, loss, rate)
+
+
+def mutant_unclassified_dropped(
+    who: TradeIdentity, realised: Decimal | None, loss: LossClass | None, rate: Decimal
+) -> str:
+    """Mutant (the round-2 behaviour): a loss or unknown result without its class is left out."""
+    if loss is None and (realised is None or realised < 0):
+        return "NOT_SELECTED"
     return real_select(who, realised, loss, rate)
 
 
@@ -265,12 +320,27 @@ def test_selection_goldens_and_mutants() -> None:
     assert selection_control(real_select) == SELECTION_GOLDEN
     assert selection_control(mutant_strict_one_r) != SELECTION_GOLDEN
     assert selection_control(mutant_sampled_bad_loss) != SELECTION_GOLDEN
+    assert selection_control(mutant_unclassified_dropped) != SELECTION_GOLDEN
     selected = {R.BAD_LOSS, R.WIN_AT_LEAST_1R, R.SAMPLED_WIN}
+    reviewable = tuple(
+        (case, reason)
+        for case, reason in zip(SELECTION_CASES, SELECTION_GOLDEN, strict=True)
+        if not reason.startswith("REFUSED")
+    )
     chosen = tuple(
         select_for_autopsy(identity(), realised_r=r, loss_class=loss, win_sample_rate=rate).selected
-        for r, loss, rate in SELECTION_CASES
+        for (r, loss, rate), _ in reviewable
     )
-    assert chosen == tuple(reason in selected for reason in SELECTION_GOLDEN)
+    assert chosen == tuple(reason in selected for _, reason in reviewable)
+
+
+def test_a_forged_unclassified_loss_selection_is_refused_on_revalidation() -> None:
+    flat = select_for_autopsy(identity(), realised_r=D(0), loss_class=None, win_sample_rate=D(0))
+    assert flat.reason is R.FLAT
+    for realised in (D(-1), None):
+        forged = flat.model_copy(update={"realised_r": realised})
+        with pytest.raises(ValidationError, match="only with its LR-11 loss class"):
+            AutopsySelection.model_validate(forged)
 
 
 def test_a_loss_class_on_a_positive_result_is_refused() -> None:
@@ -593,6 +663,236 @@ def test_skip_rows_carry_no_verdict_and_only_a_denied_budget() -> None:
         start_autopsy(unselected, budget(20))
 
 
+# --- every validator guard: one changed field each, a mutant without exactly that guard ----------
+
+GOOD_LOSS_CODE = CodeVerdict(c1=CODE.c1, loss_class=LossClass.GOOD_LOSS)
+NO_REFUSAL = "(no refusal expected)"
+GuardCase = tuple[str, str, Callable[[], object]]
+
+
+def guard_outcome(action: Callable[[], object], expected: str) -> str:
+    """REFUSED when the subject refuses with the guard's own message; otherwise what it did."""
+    try:
+        action()
+    except ValueError as error:
+        return "REFUSED" if expected in str(error) else f"REFUSED_ELSEWHERE: {error}"
+    return "ACCEPTED"
+
+
+def guard_cases() -> tuple[GuardCase, ...]:
+    """(guard, its own message, a fully valid object or call with exactly one field changed)."""
+    budgeted = budgeted_job()
+    stored = stored_job()
+    good = stored_hash(stored)
+    admitted = admit_pass2(stored, pass2_request(good, 21))
+    unselected = select_for_autopsy(
+        identity(), realised_r=D("0.5"), loss_class=None, win_sample_rate=D(0)
+    )
+    other_input = blind_input(identity(cluster_id="other"))
+    return (
+        (
+            "_guard_skip_budget_denied",
+            "a skip records a denied budget",
+            lambda: AutopsySkipped(
+                trade_id="trade-1", selection_reason=R.BAD_LOSS, budget=budget(3)
+            ),
+        ),
+        (
+            "_guard_skip_budget_of_trade",
+            "the budget answer belongs to the skipped trade",
+            lambda: AutopsySkipped(
+                trade_id="trade-1",
+                selection_reason=R.BAD_LOSS,
+                budget=budget(20, trade_id="trade-2"),
+            ),
+        ),
+        (
+            "_guard_skip_selected",
+            "only a selected trade can be skipped for budget",
+            lambda: AutopsySkipped(
+                trade_id="trade-1", selection_reason=R.UNSAMPLED_WIN, budget=budget(20)
+            ),
+        ),
+        (
+            "_guard_pass1_by_ai",
+            "pass 1 is the TRADE_REVIEWER brain",
+            lambda: Pass1Record.model_validate(
+                {**dict(pass1_record()), "reviewer": code_reviewer()}
+            ),
+        ),
+        (
+            "_guard_pass2_same_trade",
+            "pass 2 belongs to the same trade as pass 1",
+            lambda: admit_pass2(stored, pass2_request(good, 21, trade_id="trade-2")),
+        ),
+        (
+            "_guard_pass2_holds_hash",
+            "pass 2 holds the stored pass 1 hash",
+            lambda: admit_pass2(stored, pass2_request("c" * 64, 21)),
+        ),
+        (
+            "_guard_pass2_later",
+            "pass 2 is strictly later than the stored pass 1",
+            lambda: admit_pass2(stored, pass2_request(good, 20)),
+        ),
+        (
+            "_guard_pass2_loss_class",
+            "own loss class",
+            lambda: admit_pass2(stored, pass2_request(good, 21, code=GOOD_LOSS_CODE)),
+        ),
+        (
+            "_guard_pass2_realised_r",
+            "own realised R",
+            lambda: admit_pass2(stored, pass2_request(good, 21, realised_r=D(-3))),
+        ),
+        (
+            "_guard_job_selected",
+            "only a selected trade is reviewed",
+            lambda: AutopsyJob.model_validate({**dict(budgeted), "selection": unselected}),
+        ),
+        (
+            "_guard_job_budget_granted",
+            "a review runs only on a granted budget",
+            lambda: AutopsyJob.model_validate({**dict(budgeted), "budget": budget(20)}),
+        ),
+        (
+            "_guard_job_budget_of_trade",
+            "a review runs only on its own trade",
+            lambda: AutopsyJob.model_validate(
+                {**dict(budgeted), "budget": budget(3, trade_id="trade-2")}
+            ),
+        ),
+        (
+            "_guard_job_stage",
+            "the stage names exactly the passes already stored",
+            lambda: AutopsyJob.model_validate({**dict(stored), "stage": AutopsyStage.BUDGETED}),
+        ),
+        (
+            "_guard_job_pass1_of_trade",
+            "pass 1 belongs to the selected trade",
+            lambda: AutopsyJob.model_validate(
+                {**dict(stored), "pass1": pass1_record(trade_id="trade-2")}
+            ),
+        ),
+        (
+            "_guard_job_pass1_on_budget_provider",
+            "pass 1 runs on the provider whose budget was granted",
+            lambda: record_pass1(
+                budgeted, blind_input(), pass1_record(provider=ProviderId.GEMINI_API)
+            ),
+        ),
+        (
+            "_guard_job_pass1_after_budget",
+            "pass 1 is stored after its budget was granted",
+            lambda: record_pass1(budgeted, blind_input(), pass1_record(stored_ns=9)),
+        ),
+        (
+            "_guard_record_pass1_identity",
+            "pass 1 reviews the selected trade",
+            lambda: record_pass1(
+                budgeted, other_input, pass1_record(input_digest=other_input.digest())
+            ),
+        ),
+        (
+            "_guard_record_pass1_binds_input",
+            "the pass 1 record binds its outcome-blind input",
+            lambda: record_pass1(budgeted, blind_input(), pass1_record(input_digest="d" * 64)),
+        ),
+        (
+            "_guard_review_on_budget_provider",
+            "pass 2 runs on the provider whose budget was granted",
+            lambda: merge_review(admitted, AI, reviewer(ProviderId.CODEX_CLI)),
+        ),
+    )
+
+
+def healthy_cases() -> tuple[tuple[str, Callable[[], object]], ...]:
+    """The unchanged valid objects and calls each guard row starts from."""
+    stored = stored_job()
+    good = stored_hash(stored)
+    admitted = admit_pass2(stored, pass2_request(good, 21))
+    return (
+        (
+            "healthy:skip",
+            lambda: AutopsySkipped(
+                trade_id="trade-1", selection_reason=R.BAD_LOSS, budget=budget(20)
+            ),
+        ),
+        ("healthy:pass1_record", lambda: Pass1Record.model_validate(pass1_record())),
+        ("healthy:budgeted_job", lambda: AutopsyJob.model_validate(budgeted_job())),
+        ("healthy:stored_job", lambda: AutopsyJob.model_validate(stored)),
+        (
+            "healthy:record_pass1",
+            lambda: record_pass1(budgeted_job(), blind_input(), pass1_record()),
+        ),
+        ("healthy:admit_pass2", lambda: admit_pass2(stored, pass2_request(good, 21))),
+        ("healthy:review", lambda: merge_review(admitted, AI, reviewer())),
+    )
+
+
+GUARD_NAMES = (
+    "_guard_skip_budget_denied",
+    "_guard_skip_budget_of_trade",
+    "_guard_skip_selected",
+    "_guard_pass1_by_ai",
+    "_guard_pass2_same_trade",
+    "_guard_pass2_holds_hash",
+    "_guard_pass2_later",
+    "_guard_pass2_loss_class",
+    "_guard_pass2_realised_r",
+    "_guard_job_selected",
+    "_guard_job_budget_granted",
+    "_guard_job_budget_of_trade",
+    "_guard_job_stage",
+    "_guard_job_pass1_of_trade",
+    "_guard_job_pass1_on_budget_provider",
+    "_guard_job_pass1_after_budget",
+    "_guard_record_pass1_identity",
+    "_guard_record_pass1_binds_input",
+    "_guard_review_on_budget_provider",
+)
+HEALTHY_NAMES = (
+    "healthy:skip",
+    "healthy:pass1_record",
+    "healthy:budgeted_job",
+    "healthy:stored_job",
+    "healthy:record_pass1",
+    "healthy:admit_pass2",
+    "healthy:review",
+)
+GUARD_GOLDEN = {
+    **dict.fromkeys(GUARD_NAMES, "REFUSED"),
+    **dict.fromkeys(HEALTHY_NAMES, "ACCEPTED"),
+}
+
+
+def guard_control() -> dict[str, str]:
+    measured = {name: guard_outcome(action, expected) for name, expected, action in guard_cases()}
+    measured.update({name: guard_outcome(action, NO_REFUSAL) for name, action in healthy_cases()})
+    return measured
+
+
+def test_every_guard_refuses_its_one_changed_field() -> None:
+    module_guards = {name for name in vars(learn_autopsy) if name.startswith("_guard_")}
+    assert module_guards == set(GUARD_NAMES)
+    assert tuple(name for name, _, _ in guard_cases()) == GUARD_NAMES
+    assert guard_control() == GUARD_GOLDEN
+
+
+def _no_guard(*_args: object) -> None:
+    """Mutant body: the guard is deleted and checks nothing."""
+
+
+@pytest.mark.parametrize("guard", GUARD_NAMES)
+def test_deleting_one_guard_turns_exactly_its_own_row_red(
+    guard: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(learn_autopsy, guard, _no_guard)
+    measured = guard_control()
+    assert measured != GUARD_GOLDEN
+    assert measured == {**GUARD_GOLDEN, guard: "ACCEPTED"}
+
+
 # --- (4) merging: the code verdict overrides the AI -----------------------------------------------
 
 AI = AiVerdict(
@@ -663,6 +963,104 @@ def test_code_override_golden_and_mutants() -> None:
     assert merge_control(mutant_keeps_refuted_cause) != (MERGE_GOLDEN, AGREE_GOLDEN)
 
 
+# An AI "normal loss" against each code verdict. LR-11 classes a loss GOOD only when every C1 check
+# is clean, so NORMAL_LOSS stands (advisory) only beside a clean GOOD_LOSS. GOOD_WITH_INCIDENT is
+# never produced by LR-11; it isolates the C1-incident clause of the override.
+NORMAL_AI = AiVerdict(
+    primary_cause=CauseCode.NORMAL_LOSS,
+    contributing_causes=(CauseCode.TREND_REVERSAL,),
+    loss_class=LossClass.GOOD_LOSS,
+    text="A normal loss inside the plan.",
+)
+NORMAL_CASES: tuple[CodeVerdict, ...] = (
+    CODE,
+    CodeVerdict(c1=report(), loss_class=LossClass.BAD_LOSS),
+    CodeVerdict(c1=report(), loss_class=LossClass.GOOD_LOSS),
+    CodeVerdict(c1=report(), loss_class=None),
+    CodeVerdict(c1=report(SLIPPAGE=Truth.TRUE), loss_class=LossClass.GOOD_LOSS),
+)
+NL = CauseCode.NORMAL_LOSS
+TR = CauseCode.TREND_REVERSAL
+NORMAL_GOLDEN = (
+    # code BAD_LOSS with C1 incidents
+    MergedClaims(
+        loss_class=LossClass.BAD_LOSS,
+        code_causes=(CauseCode.SLIPPAGE, CauseCode.RISK_ERROR),
+        confirmed_ai_causes=(),
+        overridden_ai_causes=(NL,),
+        advisory_ai_causes=(TR,),
+        ai_loss_class_overridden=True,
+    ),
+    # code BAD_LOSS, every C1 check clean (for example a low process score)
+    MergedClaims(
+        loss_class=LossClass.BAD_LOSS,
+        code_causes=(),
+        confirmed_ai_causes=(),
+        overridden_ai_causes=(NL,),
+        advisory_ai_causes=(TR,),
+        ai_loss_class_overridden=True,
+    ),
+    # code GOOD_LOSS, every C1 check clean: the claim agrees with the code
+    MergedClaims(
+        loss_class=LossClass.GOOD_LOSS,
+        code_causes=(),
+        confirmed_ai_causes=(),
+        overridden_ai_causes=(),
+        advisory_ai_causes=(NL, TR),
+        ai_loss_class_overridden=False,
+    ),
+    # a measured non-loss (loss_class None): there was no loss to call normal
+    MergedClaims(
+        loss_class=None,
+        code_causes=(),
+        confirmed_ai_causes=(),
+        overridden_ai_causes=(NL,),
+        advisory_ai_causes=(TR,),
+        ai_loss_class_overridden=True,
+    ),
+    # GOOD_LOSS beside a C1 incident
+    MergedClaims(
+        loss_class=LossClass.GOOD_LOSS,
+        code_causes=(CauseCode.SLIPPAGE,),
+        confirmed_ai_causes=(),
+        overridden_ai_causes=(NL,),
+        advisory_ai_causes=(TR,),
+        ai_loss_class_overridden=False,
+    ),
+)
+
+
+def normal_loss_control() -> tuple[MergedClaims, ...]:
+    return tuple(merge_claims(code, NORMAL_AI) for code in NORMAL_CASES)
+
+
+def refutes_never(cause: CauseCode, measured: CodeVerdict) -> bool:
+    """Mutant (the round-2 behaviour): a cause outside C1 is advisory whatever the code says."""
+    del cause, measured
+    return False
+
+
+def refutes_on_bad_loss_only(cause: CauseCode, measured: CodeVerdict) -> bool:
+    """Mutant: only a code BAD_LOSS refutes NORMAL_LOSS (a non-loss and a C1 incident do not)."""
+    return cause is CauseCode.NORMAL_LOSS and measured.loss_class is LossClass.BAD_LOSS
+
+
+def refutes_without_incident(cause: CauseCode, measured: CodeVerdict) -> bool:
+    """Mutant: the C1-incident clause is dropped; only the loss class refutes NORMAL_LOSS."""
+    return cause is CauseCode.NORMAL_LOSS and measured.loss_class is not LossClass.GOOD_LOSS
+
+
+@pytest.mark.parametrize(
+    "mutant", [refutes_never, refutes_on_bad_loss_only, refutes_without_incident]
+)
+def test_an_ai_normal_loss_is_overridden_by_the_code_with_mutants(
+    mutant: Callable[[CauseCode, CodeVerdict], bool], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert normal_loss_control() == NORMAL_GOLDEN
+    monkeypatch.setattr(learn_autopsy, "_refuted_by_code", mutant)
+    assert normal_loss_control() != NORMAL_GOLDEN
+
+
 def test_full_flow_and_a_review_overridden_by_ai_is_refused() -> None:
     stored = stored_job()
     assert stored.pass1 is not None
@@ -681,19 +1079,7 @@ def test_full_flow_and_a_review_overridden_by_ai_is_refused() -> None:
     with pytest.raises(ValidationError, match="the code verdict overrides the AI"):
         AutopsyReview.model_validate(forged)
     with pytest.raises(ValidationError, match="TRADE_REVIEWER brain"):
-        AutopsyReview.model_validate(
-            {
-                **dict(review),
-                "reviewer": Proposer(
-                    kind="CODE",
-                    provider=None,
-                    model=None,
-                    cli_version=None,
-                    episode_ref=None,
-                    actor_ref="learner",
-                ),
-            }
-        )
+        AutopsyReview.model_validate({**dict(review), "reviewer": code_reviewer()})
 
 
 # --- the AI text carries no statistic or gate field -----------------------------------------------

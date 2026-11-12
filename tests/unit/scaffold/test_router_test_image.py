@@ -6,7 +6,8 @@ the same shape as trader-vps 0.1.2 (two gzip layers holding /etc/shadow with a l
 the product sshd_config) and check that the result is that base plus exactly one layer of test
 files, that every digest of the result is right, that the same base always gives the same bytes,
 that any other base is refused without leaving a file, and that deploy/router-test/sshd_config is
-deploy/router/sshd_config with exactly the test changes.
+the sshd_config of trader-vps 0.1.2 (deploy/router-test/sshd_config.trader-vps-0.1.2, pinned by
+sha256) with exactly the test changes.
 """
 
 import gzip
@@ -25,7 +26,9 @@ from scripts import router_test_image as image
 
 from tests.conftest import PROJECT_ROOT
 
-PRODUCT = (PROJECT_ROOT / "deploy" / "router" / "sshd_config").read_bytes()
+PRODUCT = (PROJECT_ROOT / "deploy" / "router-test" / "sshd_config.trader-vps-0.1.2").read_bytes()
+# 0.1.2's built-in sshd_config: layer 5 of the deployed trader-test 0.1.3, blob e8fba51b5.
+PRODUCT_SHA256 = "1e997b22a48b7e6413b7433610e9960381bb5924e7fb4282aaf0c7d4717bb9ab"
 TEST = (PROJECT_ROOT / "deploy" / "router-test" / "sshd_config").read_bytes()
 CREATED = "2026-10-15T02:51:04.533440686Z"
 EPOCH = int(datetime.fromisoformat(CREATED).timestamp())
@@ -210,10 +213,10 @@ def _whiteout(name: str) -> list[Member]:
         ({"layers": [*_layers(), _whiteout("etc/.wh.shadow")]},
          "/etc/shadow is not a regular file in the base"),
         ({"layers": [*_layers(), _whiteout("etc/.wh..wh..opq")]},
-         "is not deploy/router/sshd_config"),
+         "is not that of trader-vps 0.1.2"),
         ({"layers": _layers(sshd=PRODUCT + b"PermitRootLogin yes\n")},
-         "is not deploy/router/sshd_config"),
-        ({"layers": _layers(sshd=TEST)}, "is not deploy/router/sshd_config"),
+         "is not that of trader-vps 0.1.2"),
+        ({"layers": _layers(sshd=TEST)}, "is not that of trader-vps 0.1.2"),
         ({"layers": _layers(shadow=SHADOW.replace(b"root:!*:", b"root:*:"))},
          "root's /etc/shadow line is not a locked account"),
         ({"layers": _layers(shadow=SHADOW + b"root:!:1:2:3:4:::\n")},
@@ -282,6 +285,7 @@ def _directives(text: bytes) -> list[tuple[str, str]]:
 
 
 def test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes() -> None:
+    assert hashlib.sha256(PRODUCT).hexdigest() == PRODUCT_SHA256
     product = _directives(PRODUCT)
     assert ("AllowUsers", "trader") in product
     assert ("PermitRootLogin", "no") in product

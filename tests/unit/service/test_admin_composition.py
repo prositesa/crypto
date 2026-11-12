@@ -6,6 +6,7 @@ client; direct UID1002 API calls and the declared lifecycle server seam are DATA
 
 import asyncio
 import grp
+import hashlib
 import io
 import os
 from collections.abc import Callable, Iterator
@@ -20,6 +21,7 @@ from tests.unit.execution.test_journal_model import make_record
 from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health
 from trader.admin.api.api import AdminApi
+from trader.config.settings import Settings
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.runtime import ExecutionStoreRuntime
@@ -28,6 +30,7 @@ from trader.sys.service import admin_composition as composition
 from trader.sys.service import app
 from trader.sys.service.admin_reads import StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
+from trader.sys.service.safety_runtime import SafetyRuntime
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.admin_wire import (
     AdminReply,
@@ -191,6 +194,10 @@ def test_production_ports_bind_same_unopened_runtime_to_deferred_factory(
         ports.store.open_writer(
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
         )
+        directory = tmp_path / "emergency-DATA"
+        directory.mkdir(mode=0o700)
+        monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+        SafetyRuntime.provision_fresh(settings, ports.store, directory).close()
         owner = ports.store.core_writer
         server = ports.server_factory(
             FakePublicHub(),
@@ -341,3 +348,116 @@ def test_composed_native_publication_serves_risk_status_on_the_same_store(
         assert seen == []
         with pytest.raises(ValueError, match="ADMIN_NATIVE_RISK_OWNER_REQUIRED"):
             composition.compose_admin(rig.runtime, publication=object())  # type: ignore[arg-type]
+
+
+def _safety_file_pins(directory: Path) -> dict[str, tuple[int, int, int, int, str]]:
+    pins = {}
+    for path in directory.rglob("*"):
+        stat = path.stat()
+        if path.is_dir():
+            digest = "DIRECTORY"
+        else:
+            with path.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        pins[path.relative_to(directory).as_posix()] = (
+            stat.st_dev,
+            stat.st_ino,
+            stat.st_mode,
+            stat.st_size,
+            digest,
+        )
+    return pins
+
+
+def _assert_sql_held_server(server: CoreServer, store: ExecutionStoreRuntime, path: Path) -> None:
+    owner = store.core_writer
+    assert server._health().preflight_state == "SAFETY_HELD"
+    assert server._owned_shutdown is None
+    assert server._before_shutdown is None
+    api = server._admin
+    assert type(api) is AdminApi
+    reads = api._ports.reads
+    assert type(reads) is StoreAdminReads
+    assert reads._authority is None
+    assert api._ports.desk is None
+    assert api._ports.resumer is None
+    assert not path.exists()
+    audit_before = sequence(store)
+    reply = asyncio.run(
+        api.handle(1002, LiveStopRequest(v=1, request_id="sql-held", verb="live.stop"))
+    )
+    assert reply == RefusedReply(
+        v=1, request_id="sql-held", verb="refused", code=RefusalCode.UNAVAILABLE
+    )
+    assert sequence(store) == audit_before
+    assert store.core_writer is owner
+    assert owner.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+@pytest.mark.parametrize("phase", ["prepare", "open"])
+def test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc(
+    phase: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = configured(tmp_path)
+    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=777)
+    directory = tmp_path / "safety-SQL-DATA"
+    directory.mkdir(mode=0o700)
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    server: CoreServer | None = None
+    before: dict[str, tuple[int, int, int, int, str]] | None = None
+    entered: list[str] = []
+
+    def fail_sql(value: ExecutionStoreRuntime, root: Path) -> None:
+        nonlocal before
+        assert value is store
+        assert root == directory
+        before = _safety_file_pins(root)
+        entered.append(phase)
+        value.core_writer.call(lambda writer: writer.query("SELECT FROM held_factory_DATA"))
+        raise AssertionError("native SQLite syntax failure did not occur")
+
+    def prepare_failure(value: Settings, runtime: ExecutionStoreRuntime, root: Path) -> None:
+        assert value is settings
+        fail_sql(runtime, root)
+
+    def open_failure(
+        cls: type[SafetyRuntime],
+        value: Settings,
+        runtime: ExecutionStoreRuntime,
+        root: Path,
+    ) -> SafetyRuntime:
+        assert cls is SafetyRuntime
+        assert value is settings
+        fail_sql(runtime, root)
+        raise AssertionError("unreachable native SQL failure")
+
+    path = tmp_path / "held-SQL.sock"
+    try:
+        SafetyRuntime.provision_fresh(settings, store, directory).close()
+        if phase == "prepare":
+            monkeypatch.setattr(composition, "prepare_existing", prepare_failure)
+        else:
+            monkeypatch.setattr(SafetyRuntime, "open_existing", classmethod(open_failure))
+        owner = store.core_writer
+        server = composition.AdminServerFactory(store, settings=settings)(
+            FakePublicHub(),
+            health,
+            path=path,
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        assert entered == [phase]
+        assert before is not None
+        assert _safety_file_pins(directory) == before
+        assert store.core_writer is owner
+        _assert_sql_held_server(server, store, path)
+    finally:
+        if server is not None:
+            asyncio.run(server.close())
+        store.close()
+    assert not path.exists()

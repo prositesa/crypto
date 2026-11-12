@@ -53,6 +53,8 @@ class WriterThread:
         self._audit_metadata_lock = threading.Lock()
         self._audit_future: Future[object | None] | None = None
         self._audit_started: threading.Event | None = None
+        self._config_future: Future[tuple[int, int, int, int] | None] | None = None
+        self._config_started: threading.Event | None = None
         self._write_jobs = 0
         self._work_depth = 0
         self._audit_scheduling_unknown = False
@@ -209,6 +211,68 @@ class WriterThread:
             elif self._audit_started is None or self._audit_started.is_set():
                 return None
             future = self._audit_future
+        current = self.clock.monotonic_ns()
+        if type(current) is not int or current < now or current >= deadline_ns:
+            return None
+        try:
+            return future.result(timeout=(deadline_ns - current) / NS_PER_S)
+        except TimeoutError:
+            return None  # The one owned metadata job is retained, never canceled.
+
+    def _observe_configuration(self, started: threading.Event) -> tuple[int, int, int, int] | None:
+        with self._audit_metadata_lock:
+            started.set()
+        writer = self._writer
+        if writer is None or not self.audit_connection_is_owned(writer):
+            return None
+        try:
+            require_full(writer)
+            if writer.transaction_active:
+                return None  # An open transaction cannot attest a committed generation.
+            return writer.configuration_mark()
+        except (MigrationError, StoreError, sqlite3.Error):
+            return None  # No proof; the consumer keeps its configuration unavailable.
+
+    def observe_configuration(self, deadline_ns: int) -> tuple[int, int, int, int] | None:
+        """One fixed coalesced metadata job: the Writer connection's configuration_mark, or None.
+
+        None at once when: called on the Writer thread; closed; any write job queued or
+        running; scheduling unknown; the deadline is not a native int or already passed; or
+        the coalesced job already STARTED (it cannot attest freshness for a newer caller).
+        None from the job when it found no owned connection, an open transaction, or a
+        require_full/StoreError/sqlite3 failure; None when the deadline expires (the job is
+        retained, never canceled). At most one configuration job is queued or running; it is
+        never a write job, so it neither waits behind finance nor delays audit metadata.
+        """
+        with self._audit_metadata_lock:
+            if (
+                threading.get_ident() == self._owner
+                or self._closed
+                or self._write_jobs
+                or self._audit_scheduling_unknown
+            ):
+                return None
+            now = self.clock.monotonic_ns()
+            if (
+                type(now) is not int
+                or type(deadline_ns) is not int
+                or now < 0
+                or now >= deadline_ns
+            ):
+                return None
+            if self._config_future is None or self._config_future.done():
+                started = threading.Event()
+                try:
+                    self._config_future = self._executor.submit(
+                        self._observe_configuration, started
+                    )
+                except BaseException:
+                    self._audit_scheduling_unknown = True
+                    raise
+                self._config_started = started
+            elif self._config_started is None or self._config_started.is_set():
+                return None
+            future = self._config_future
         current = self.clock.monotonic_ns()
         if type(current) is not int or current < now or current >= deadline_ns:
             return None

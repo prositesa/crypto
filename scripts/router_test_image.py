@@ -19,7 +19,9 @@ on top of the eight layers of 0.1.2:
 Everything else (the packages, the entrypoint, the accounts, the volumes) is that of 0.1.2, whose
 files in deploy/router stay as they are. The base must be exactly the reviewed 0.1.2 image
 (``BASE_MANIFEST``); every blob is checked against its sha256 name, every layer against its diff_id,
-and the base's sshd_config against deploy/router/sshd_config. Times, owners and the gzip header are
+and the base's sshd_config against deploy/router-test/sshd_config.trader-vps-0.1.2: the bytes of
+deploy/router/sshd_config as built into 0.1.2 (f3d76a210), because deploy/router now holds the L9
+0.2.x source, which trader-test 0.1.3 does not carry. Times, owners and the gzip header are
 fixed, so the same input always gives the same file (and the same sha256). The layers of the base
 are copied as they are (never recompressed); one layer at a time is streamed.
 
@@ -45,7 +47,8 @@ from typing import IO, Any, Final, NoReturn, cast
 ROOT: Final = Path(__file__).resolve().parent.parent
 BASE_TAR: Final = ROOT / ".cache" / "router" / "trader-vps-0.1.2-arm64.tar"
 OUT_TAR: Final = ROOT / ".cache" / "router" / "trader-test-0.1.3-arm64.tar"
-PRODUCT_SSHD_CONFIG: Final = ROOT / "deploy" / "router" / "sshd_config"
+# The sshd_config built into 0.1.2 (deploy/router/sshd_config at f3d76a210, blob e8fba51b5).
+PRODUCT_SSHD_CONFIG: Final = ROOT / "deploy" / "router-test" / "sshd_config.trader-vps-0.1.2"
 TEST_SSHD_CONFIG: Final = ROOT / "deploy" / "router-test" / "sshd_config"
 # The reviewed product image 0.1.2 (deploy/router/README.md, build of 2026-10-15): its manifest.
 BASE_MANIFEST: Final = "sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643"
@@ -426,7 +429,7 @@ def build(base_tar: Path, out: Path, *, manifest_digest: str | None = None) -> B
         base = read_base(tin, manifest_digest or BASE_MANIFEST)
         current = base.entries.get(SSHD_CONFIG)
         if current is None or current.data != product:
-            fail("the base's /etc/ssh/sshd_config is not deploy/router/sshd_config")
+            fail("the base's /etc/ssh/sshd_config is not that of trader-vps 0.1.2")
         layer_tar = overlay_layer(base.entries, test, _epoch(base.config.get("created")))
         layer_blob = gzip.compress(layer_tar, compresslevel=GZIP_LEVEL, mtime=0)
         diff_id, layer_digest = sha256_digest(layer_tar), sha256_digest(layer_blob)

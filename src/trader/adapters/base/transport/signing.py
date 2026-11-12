@@ -309,12 +309,17 @@ class RequestSigner:
             raise SigningRefusedError("the request already has the API key header")
 
     def _timestamp_ms(self) -> int:
+        failure: str | None = None
         try:
             reported: object = self._time_source.signing_timestamp_ms()
         except Exception as exc:  # noqa: BLE001 - whatever the estimator raises, do not sign
-            raise SigningRefusedError(
-                f"exchange clock unavailable ({type(exc).__name__})"
-            ) from None
+            failure = type(exc).__name__
+            reported = None
+        if failure is not None:
+            # Raised outside the except block on purpose: ``from None`` inside it would only hide
+            # the estimator's exception from the default traceback while ``__context__`` still
+            # held it (and its message can carry a secret). Only the type name is kept.
+            raise SigningRefusedError(f"exchange clock unavailable ({failure})")
         if isinstance(reported, bool) or not isinstance(reported, int) or reported <= 0:
             raise SigningRefusedError("exchange clock returned an invalid time")
         return reported

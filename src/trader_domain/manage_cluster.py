@@ -25,9 +25,11 @@ What is here: ``bind_cluster`` turns the P4 values of one scope into the three P
 * ``cluster_longs`` counts the open LONG positions of the cluster, this one included (one per
   instrument and side; a COLLATERAL row, a working entry and a reservation are not positions);
 * the members of the automatic reduction are the cluster's open positions of either side with a
-  risk above zero (``ClusterMember``: the key ``member_key``, the remaining R the caller knows,
-  the P4 risk of its POSITION rows as the contribution), and the share of this position is the
-  one ``manage_eval.cluster_reduce_plan`` gives for the excess ``used - cap``.
+  risk above zero whose price exposure P4 carries in their own rows (``ClusterMember``: the key
+  ``member_key``, the remaining R the caller knows, the P4 risk of its POSITION rows as the
+  contribution), and the share of this position is the one ``manage_eval.cluster_reduce_plan``
+  gives for the excess ``used - cap``. Reducing such a member lowers the cluster's use by the
+  reduced part of its contribution: its own rows are the only rows of the book it changes.
 
 Decisions taken here (each only withholds an action, none adds one):
 
@@ -41,13 +43,24 @@ Decisions taken here (each only withholds an action, none adds one):
   members) and the drift still asks for the review and the break-even.
 * A position row with a risk of zero cannot lower the cluster's use and is no member; it is
   still counted in ``cluster_longs``.
+* A COIN-M (inverse) position is no member (``linked`` names it): P4 carries its price exposure
+  in the COLLATERAL row of its coin pool (its POSITION row has ``delta`` 0 while its ``notional``
+  is not 0), whose coin delta ``W + sum(side x N x CS / EP)`` changes when it is reduced. Its
+  POSITION risk is therefore not what its reduction takes off the cluster: reducing a short that
+  hedges the pool's coins RAISES the use (a 0.05 BTC pool with a 50-contract short uses 250 USD;
+  closed, 1,500). Such a position still gets the review and the break-even of a drift, never a
+  share.
+* The automatic reduction plans only what it can finish: it reduces no COLLATERAL,
+  WORKING_ENTRY or RESERVATION row and no linked position, so when the members' contributions
+  together (``reducible``) are below the excess, no share is given to anybody (``withheld``
+  NOT_COVERABLE) instead of closing every member and staying above the cap.
 * Without ``auto_reduce`` the plan is empty by ``cluster_reduce_plan`` itself, so
   ``cluster_reduce`` is ``None`` (PM-7: review and break-even only).
 
 No I/O, no clock read, no float.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, DivisionByZero, Inexact, InvalidOperation
 from enum import StrEnum
@@ -67,6 +80,16 @@ _EXACT: Final = Context(
     prec=400, rounding=ROUND_HALF_EVEN, traps=[InvalidOperation, DivisionByZero, Inexact]
 )
 """Sums and products of decimals (traps ``Inexact``: each is exact)."""
+
+
+class ReduceWithheld(StrEnum):
+    """Why a drifted cluster gives no member a share of the automatic reduction."""
+
+    UNRANKED_MEMBER = "UNRANKED_MEMBER"
+    """A member's remaining R is missing, so the order of the reduction is unknown."""
+    NOT_COVERABLE = "NOT_COVERABLE"
+    """The members' contributions together are below the excess: reducing every one of them
+    would still leave the cluster above its cap."""
 
 
 class ClusterUnknownReason(StrEnum):
@@ -100,7 +123,11 @@ class ClusterBinding:
     cap, both in USD (``cap`` exact, not rounded); ``excess`` is ``used - cap`` (above zero
     exactly when ``cluster_cap_drift``); ``members`` the positions the automatic reduction may
     reduce, in key order; ``unranked`` the members left out because their remaining R is
-    missing; ``cluster_reduce`` the share of THIS position the reduction asks for, else ``None``.
+    missing; ``linked`` the positions of the cluster whose price exposure P4 carries in a
+    COLLATERAL row (never members); ``reducible`` the sum of the members' contributions;
+    ``withheld`` why a drift gives no share (``None`` without a drift or when the members can
+    cover it); ``cluster_reduce`` the share of THIS position the reduction asks for, else
+    ``None``.
     """
 
     cluster: str
@@ -111,6 +138,9 @@ class ClusterBinding:
     excess: Decimal
     members: tuple[ClusterMember, ...]
     unranked: tuple[str, ...]
+    linked: tuple[str, ...]
+    reducible: Decimal
+    withheld: ReduceWithheld | None
     cluster_reduce: Decimal | None
 
     def manage_facts(self, base: ManageFacts) -> ManageFacts:
@@ -155,11 +185,21 @@ def _position_rows(metrics: BookMetrics) -> Mapping[str, tuple[Exposure, ...]]:
     return {name: tuple(rows) for name, rows in found.items()}
 
 
-def _risk(rows: tuple[Exposure, ...]) -> Decimal:
+def _collateral_linked(rows: tuple[Exposure, ...]) -> bool:
+    """True when P4 does not carry the price exposure of these POSITION rows in the rows
+    themselves (a COIN-M position: ``delta`` 0, its exposure is in the pool's COLLATERAL row)."""
+    return any(row.delta != row.notional for row in rows)
+
+
+def _sum(values: Iterable[Decimal]) -> Decimal:
     total = Decimal(0)
-    for row in rows:
-        total = _EXACT.add(total, row.risk)
+    for value in values:
+        total = _EXACT.add(total, value)
     return total
+
+
+def _risk(rows: tuple[Exposure, ...]) -> Decimal:
+    return _sum(row.risk for row in rows)
 
 
 def bind_cluster(
@@ -200,7 +240,11 @@ def bind_cluster(
     longs = sum(1 for rows in in_cluster.values() if rows[0].side is PositionDirection.LONG)
     members: list[ClusterMember] = []
     unranked: list[str] = []
+    linked: list[str] = []
     for name in sorted(in_cluster):
+        if _collateral_linked(in_cluster[name]):
+            linked.append(name)
+            continue
         contribution = _risk(in_cluster[name])
         if contribution <= 0:
             continue
@@ -210,9 +254,15 @@ def bind_cluster(
         members.append(
             ClusterMember(key=name, remaining_r=remaining_r[name], contribution=contribution)
         )
+    reducible = _sum(member.contribution for member in members)
     drift = excess > 0
+    withheld = None
+    if drift and unranked:
+        withheld = ReduceWithheld.UNRANKED_MEMBER
+    elif drift and reducible < excess:
+        withheld = ReduceWithheld.NOT_COVERABLE
     share = None
-    if drift and not unranked:
+    if drift and withheld is None:
         plan = dict(cluster_reduce_plan(members, excess, auto_reduce=auto_reduce))
         share = plan.get(own_key)
     return ClusterBinding(
@@ -224,5 +274,8 @@ def bind_cluster(
         excess=excess,
         members=tuple(members),
         unranked=tuple(unranked),
+        linked=tuple(linked),
+        reducible=reducible,
+        withheld=withheld,
         cluster_reduce=share,
     )

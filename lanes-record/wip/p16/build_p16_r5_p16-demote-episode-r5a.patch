@@ -4471,7 +4471,7 @@ index a0a02f64e..41c131c9c 100644
 
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader_domain/promo_demote.py b/src/trader_domain/promo_demote.py
-index 089d72959..0e5f3ccfa 100644
+index 089d72959..51f3ce25e 100644
 --- a/src/trader_domain/promo_demote.py
 +++ b/src/trader_domain/promo_demote.py
 @@ -67,7 +67,12 @@ persistence window, no clock (LR-27).
@@ -4635,7 +4635,17 @@ index 089d72959..0e5f3ccfa 100644
  
  TEMPLATE_RETIRE_MAX_DEMOTIONS: Final = 3
  TEMPLATE_RETIRE_WINDOW_DAYS: Final = 90
-@@ -310,6 +367,11 @@ STAGE_TRIGGER_NAME: Final = MappingProxyType(
+@@ -217,7 +274,8 @@ _PAIR: Final = 2
+ _UNDECIDED_FLOOR: Final = Stage.PAPER
+ """Reading 4: an UNDECIDED_FIRST_LIVE landing lies at or above this rung."""
+ _EVERY_RUNG_ACTION: Final = tuple(RungAction)
+-"""Reading 6: a refused LR 8.5 answer lands as if every action of the table had fired."""
++"""Reading 6: a refused LR 8.5 answer lands, once per refusal episode, as if every action of the
++table had fired."""
+ 
+ 
+ class DemotionTrigger(StrEnum):
+@@ -310,6 +368,11 @@ STAGE_TRIGGER_NAME: Final = MappingProxyType(
  )
  """The LR 8.5 trigger of each row: the ``<trigger>`` of ``promo.demote.<trigger>.*``."""
  
@@ -4647,7 +4657,7 @@ index 089d72959..0e5f3ccfa 100644
  _RUNG_RANK: Final = MappingProxyType({RungAction.ONE_RUNG: 1, RungAction.PAPER: 2})
  
  DEMOTION_POLICY_KEYS: Final = MappingProxyType(
-@@ -345,9 +407,9 @@ STAGE_POLICY_KEYS: Final = MappingProxyType(
+@@ -345,9 +408,9 @@ STAGE_POLICY_KEYS: Final = MappingProxyType(
  
  _STAGE_UNIT_NS: Final = MappingProxyType(
      {
@@ -4659,7 +4669,7 @@ index 089d72959..0e5f3ccfa 100644
          "aal_max_hours": NS_PER_HOUR,
          "dq_max_hours": NS_PER_HOUR,
      }
-@@ -406,8 +468,12 @@ def strictest_rung(actions: Sequence[RungAction]) -> RungAction | None:
+@@ -406,8 +469,12 @@ def strictest_rung(actions: Sequence[RungAction]) -> RungAction | None:
  class DemotionPolicy:
      """The keys of the plan 5.9 table. ``None`` is a missing key: ``SYS.POLICY_INCOMPLETE``.
  
@@ -4674,7 +4684,7 @@ index 089d72959..0e5f3ccfa 100644
      """
  
      exec_incidents_window_days: int | None = None
-@@ -451,9 +517,11 @@ class StageDemotionPolicy:
+@@ -451,9 +518,11 @@ class StageDemotionPolicy:
      """The keys of the LR 8.5 table (``STAGE_POLICY_KEYS``). ``None`` is a missing key.
  
      Fractions and ``slip_error`` are finite ``Decimal`` values above 0 (a fraction at most 1);
@@ -4689,7 +4699,7 @@ index 089d72959..0e5f3ccfa 100644
      """
  
      drawdown_soft_fraction: Decimal | None = None
-@@ -480,19 +548,30 @@ class StageDemotionPolicy:
+@@ -480,19 +549,30 @@ class StageDemotionPolicy:
  class StageDemotionFacts:
      """What is known about one version at ``now_ns`` for the LR 8.5 table.
  
@@ -4731,7 +4741,7 @@ index 089d72959..0e5f3ccfa 100644
  
      There is no family fact: every LR 8.5 row, the AAL row included, applies to every version
      (reading 3).
-@@ -543,9 +622,14 @@ class _StageLimits:
+@@ -543,9 +623,14 @@ class _StageLimits:
      actions: Mapping[StageTrigger, RungAction]
  
  
@@ -4749,7 +4759,7 @@ index 089d72959..0e5f3ccfa 100644
          raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, field)
      return value
  
-@@ -652,10 +736,16 @@ def _incidents_in_window(times: object, now_ns: int, window_ns: int) -> int:
+@@ -652,10 +737,16 @@ def _incidents_in_window(times: object, now_ns: int, window_ns: int) -> int:
  
  def _read_demotion_policy(policy: DemotionPolicy) -> _DemotionLimits:
      """Every key of the plan 5.9 table, in field order (the first bad one is named)."""
@@ -4770,7 +4780,7 @@ index 089d72959..0e5f3ccfa 100644
      return _DemotionLimits(
          incident_window_ns=window_days * NS_PER_DAY,
          incidents_max=incidents_max,
-@@ -672,14 +762,20 @@ def _read_stage_policy(policy: StageDemotionPolicy) -> _StageLimits:
+@@ -672,14 +763,20 @@ def _read_stage_policy(policy: StageDemotionPolicy) -> _StageLimits:
          raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, "drawdown_hard_fraction")
      drawdown = _policy_action(policy.drawdown_action, "drawdown_action")
      expectancy = _policy_action(policy.expectancy_action, "expectancy_action")
@@ -4796,7 +4806,7 @@ index 089d72959..0e5f3ccfa 100644
      dq = _policy_action(policy.dq_action, "dq_action")
      slip = _policy_positive(policy.slip_error, "slip_error")
      slip_action = _policy_action(policy.slip_error_action, "slip_error_action")
-@@ -710,7 +806,7 @@ def _mapping_value(field: str, key: str, value: object) -> int | Decimal | RungA
+@@ -710,7 +807,7 @@ def _mapping_value(field: str, key: str, value: object) -> int | Decimal | RungA
      """One ``promo.*`` value of ``StageDemotionPolicy.<field>``, refused naming ``key``."""
      unit_ns = _STAGE_UNIT_NS.get(field)
      if unit_ns is not None:
@@ -4805,7 +4815,7 @@ index 089d72959..0e5f3ccfa 100644
      if field in _STAGE_FRACTIONS:
          return _policy_fraction(value, key)
      if field == "slip_error":
-@@ -743,7 +839,10 @@ def demotion_policies_from_values(
+@@ -743,7 +840,10 @@ def demotion_policies_from_values(
      turn, then a hard drawdown fraction below the soft one, reading 2); nothing has a default. On
      a refusal both tables have no policy and both refuse: the desk applies OFF for the size,
      records PAPER in the register and lands the version with ``refused_landing(current)``, never
@@ -4817,7 +4827,7 @@ index 089d72959..0e5f3ccfa 100644
      """
      read: dict[str, object] = {}
      for field, key in STAGE_POLICY_KEYS.items():
-@@ -793,7 +892,10 @@ def stage_demotion(facts: StageDemotionFacts, policy: StageDemotionPolicy) -> St
+@@ -793,7 +893,10 @@ def stage_demotion(facts: StageDemotionFacts, policy: StageDemotionPolicy) -> St
      of this table, in the register and lands the version with ``refused_landing(current)``, the
      lowest landing of both actions, never with ``demotion_target(current, PAPER)``, which would
      leave OBSERVE and PAPER above a healthy ONE_RUNG landing: a demotion never waits (LR-27,
@@ -4829,7 +4839,7 @@ index 089d72959..0e5f3ccfa 100644
      """
      limits = _read_stage_policy(policy)
      now_ns = _time_ns(facts.now_ns, "now_ns")
-@@ -830,12 +932,34 @@ def _stage_of(value: object, field: str) -> Stage:
+@@ -830,12 +933,34 @@ def _stage_of(value: object, field: str) -> Stage:
      raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
  
  
@@ -4867,7 +4877,7 @@ index 089d72959..0e5f3ccfa 100644
      """
      field = "result"
      if type(result) is not StageDemotion:
-@@ -843,14 +967,14 @@ def _fired_actions(result: object) -> tuple[RungAction, ...]:
+@@ -843,14 +968,14 @@ def _fired_actions(result: object) -> tuple[RungAction, ...]:
      fired: object = result.fired
      if type(fired) is not tuple:
          raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
@@ -4887,7 +4897,7 @@ index 089d72959..0e5f3ccfa 100644
      if result.action is not strictest_rung(actions):
          raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
      return tuple(action for action in RungAction if action in actions)
-@@ -861,7 +985,9 @@ def _lowest_landing(current: Stage, targets: Sequence[DemotionTarget]) -> Demoti
+@@ -861,7 +986,9 @@ def _lowest_landing(current: Stage, targets: Sequence[DemotionTarget]) -> Demoti
  
      ``targets`` are the ``demotion_target`` results of the fired actions at ``current``. An
      UNDECIDED_FIRST_LIVE lies at or above ``_UNDECIDED_FLOOR``: a decided stage at or below it
@@ -4898,3 +4908,475 @@ index 089d72959..0e5f3ccfa 100644
      """
      lowest: Stage | None = None
      undecided = False
+@@ -882,19 +1009,25 @@ def _lowest_landing(current: Stage, targets: Sequence[DemotionTarget]) -> Demoti
+ def stage_landing(current: Stage | str, result: StageDemotion) -> DemotionTarget:
+     """The stage a version at ``current`` lands on after the LR 8.5 ``result`` (reading 4).
+ 
+-    ``current`` is parsed through the closed ``Stage`` set and ``result`` must be a
+-    ``StageDemotion`` as ``stage_demotion`` produces it; both are checked before anything is
+-    decided, so a misspelt stage or a forged result refuses with ``VALUE_INVALID`` even at
+-    RETIRED. RETIRED gives RETIRED_TERMINAL; no fired trigger gives UNCHANGED at ``current``.
+-    Otherwise ``demotion_target(current, action)`` is applied to each distinct fired action and the
+-    decided stage with the lowest rung is taken: MOVED when it lies below ``current``, UNCHANGED
+-    when it does not. An UNDECIDED_FIRST_LIVE never hides a decided PAPER, and a decided stage
+-    above PAPER never hides an UNDECIDED_FIRST_LIVE. ``result.action`` (the register strictness)
+-    is not the landing: PAPER is UNCHANGED at OBSERVE and PAPER while ONE_RUNG moves them down.
+-    On a refusal for ``result`` the desk lands the version with ``refused_landing(current)``, the
+-    lowest landing of both actions; on a refusal for ``current`` there is no rung to land on, and
+-    the desk holds every upward move, stops new entries of the version (OFF, the strictest action
+-    of plan 5.9) and alerts (reading 6).
++    ``current`` is parsed through the closed ``Stage`` set and ``result`` is checked against the
++    shape ``stage_demotion`` produces (``_fired_actions`` lists exactly what is checked: the
++    type, the pairs, the strict ``StageTrigger`` order, DRAWDOWN_HARD only with PAPER and only
++    with DRAWDOWN_SOFT, and ``action`` the strictest fired action); both are checked before
++    anything is decided, so a misspelt stage or a malformed result refuses with ``VALUE_INVALID``
++    even at RETIRED. RETIRED gives RETIRED_TERMINAL; no fired trigger gives UNCHANGED at
++    ``current``. Otherwise ``demotion_target(current, action)`` is applied to each distinct fired
++    action and the decided stage with the lowest rung is taken: MOVED when it lies below
++    ``current``, UNCHANGED when it does not. An UNDECIDED_FIRST_LIVE never hides a decided PAPER,
++    and a decided stage above PAPER never hides an UNDECIDED_FIRST_LIVE; the desk then resolves
++    that UNDECIDED_FIRST_LIVE no higher than the lowest decided stage (reading 4).
++    ``result.action`` (the register strictness) is not the landing: PAPER is UNCHANGED at OBSERVE
++    and PAPER while ONE_RUNG moves them down. On a refusal for ``result`` the desk lands the
++    version with ``refused_landing(current)``, the lowest landing of both actions, once per
++    refusal episode (``refusal_episode_landing``); while the refusal persists it holds every
++    upward move and every re-promotion, keeps OFF and alerts, and retirement counts only TRIGGER
++    demotions, never that REFUSAL landing (readings for the owner). On a refusal for ``current``
++    there is no rung to land on, and the desk holds every upward move, stops new entries of the
++    version (OFF, the strictest action of plan 5.9) and alerts (reading 6).
+     """
+     here = _stage_of(current, "current")
+     actions = _fired_actions(result)
+@@ -915,11 +1048,41 @@ def refused_landing(current: Stage | str) -> DemotionTarget:
+     through the closed ``Stage`` set: a stage outside it is refused with ``VALUE_INVALID``, and
+     with no rung to land on the desk holds every upward move, stops new entries of the version
+     (OFF, the strictest action of plan 5.9) and alerts.
++
++    The desk lands with it once per refusal episode, at the first evaluation of the episode
++    (``refusal_episode_landing``), never at every evaluation: re-applied, it would walk one
++    persisting refusal from FULL_LIVE to PAPER, OBSERVE and LAB. While the refusal persists the
++    desk holds every upward move and every re-promotion, keeps OFF and alerts. The landing is a
++    REFUSAL demotion (``DemotionEntry``), which retirement does not count
++    (``trigger_demotion_times``). Both rules are readings for the owner (reading 6).
+     """
+     here = _stage_of(current, "current")
+     return _landing(here, _EVERY_RUNG_ACTION)
+ 
+ 
++def refusal_episode_landing(current: Stage | str, *, first_in_episode: bool) -> DemotionTarget:
++    """The landing at one evaluation of a refusal episode (reading 6, a reading for the owner).
++
++    A refusal episode is the run of consecutive evaluations of a version at which its LR 8.5
++    answer is refused (a refused ``stage_demotion``, a ``stage_landing`` refused for its
++    ``result`` or a refused ``demotion_policies_from_values``); the first evaluation with a
++    healthy answer ends it. ``first_in_episode`` is True at the first evaluation of the episode
++    and False at every later one, exactly a ``bool``: anything else is refused with
++    ``VALUE_INVALID`` on ``first_in_episode``. True gives ``refused_landing(current)``, which the
++    desk records as a REFUSAL demotion. False gives UNCHANGED at ``current`` (RETIRED_TERMINAL at
++    RETIRED): while the refusal persists the desk holds every upward move and every
++    re-promotion, keeps OFF for new entries of the version and alerts, but never lands the
++    version again. ``current`` is parsed first, through the closed ``Stage`` set, whatever the
++    flag: a stage outside it is refused with ``VALUE_INVALID`` on ``current``, and with no rung
++    to land on the desk holds every upward move, stops new entries (OFF) and alerts. A refusal
++    for ``first_in_episode`` alone is read as a first evaluation: the desk lands with
++    ``refused_landing(current)`` (the strict side) and alerts.
++    """
++    here = _stage_of(current, "current")
++    first = _flag(first_in_episode, "first_in_episode")
++    return _landing(here, _EVERY_RUNG_ACTION if first else ())
++
++
+ def _landing(here: Stage, actions: Sequence[RungAction]) -> DemotionTarget:
+     """The landing at ``here`` of the distinct fired ``actions`` (reading 4)."""
+     if here is Stage.RETIRED:
+@@ -929,6 +1092,68 @@ def _landing(here: Stage, actions: Sequence[RungAction]) -> DemotionTarget:
+     return _lowest_landing(here, [demotion_target(here, action) for action in actions])
+ 
+ 
++class DemotionCause(StrEnum):
++    """Why a version was demoted, the closed set of its demotion history (reading 6).
++
++    TRIGGER: fired triggers of plan 5.9 or LR 8.5 caused the demotion. REFUSAL: the landing with
++    ``refused_landing`` at the first evaluation of a refusal episode. Retirement counts only the
++    TRIGGER demotions (``trigger_demotion_times``), a reading for the owner.
++    """
++
++    TRIGGER = "TRIGGER"
++    REFUSAL = "REFUSAL"
++
++
++def _cause_of(value: object, field: str) -> DemotionCause:
++    """``value`` exactly a ``DemotionCause``; its text or anything else is ``VALUE_INVALID``."""
++    if type(value) is not DemotionCause:
++        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class DemotionEntry:
++    """One demotion of a version: its exchange time ``at_ns`` and its ``cause``.
++
++    ``at_ns`` is exactly an ``int`` of at least 0 and ``cause`` exactly a ``DemotionCause`` (the
++    text ``"TRIGGER"`` is refused): anything else refuses at construction with ``VALUE_INVALID``
++    naming the field.
++    """
++
++    at_ns: int
++    cause: DemotionCause
++
++    def __post_init__(self) -> None:
++        _time_ns(self.at_ns, "at_ns")
++        _cause_of(self.cause, "cause")
++
++
++def trigger_demotion_times(entries: tuple[DemotionEntry, ...]) -> tuple[int, ...]:
++    """The times of the TRIGGER demotions of a version, in the given order (reading 6).
++
++    ``entries`` is the version's demotion history, a tuple of ``DemotionEntry``. Every entry is
++    checked again, REFUSAL entries included: another container, another record, or a time or a
++    cause changed after construction is refused with ``VALUE_INVALID`` on ``entries``. A REFUSAL
++    entry (the landing at the first evaluation of a refusal episode) is never counted, so a
++    refusal never retires a version, a reading for the owner. The times are kept in their given
++    order and never sorted, merged or dropped: ``retire_due``, which the desk passes them to,
++    refuses times that are unsorted, repeated or after ``now_ns``. On a refusal here the desk
++    allows no upward move and no re-promotion while demotions still apply, never retires the
++    version or clears its demotion count, and alerts.
++    """
++    field = "entries"
++    if type(entries) is not tuple:
++        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
++    times: list[int] = []
++    for entry in entries:
++        if type(entry) is not DemotionEntry:
++            raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
++        at_ns = _time_ns(entry.at_ns, field)
++        if _cause_of(entry.cause, field) is DemotionCause.TRIGGER:
++            times.append(at_ns)
++    return tuple(times)
++
++
+ def retire_due(
+     demotion_times_ns: Sequence[int],
+     now_ns: int,
+@@ -937,15 +1162,17 @@ def retire_due(
+ ) -> bool:
+     """True iff at least ``max_demotions`` demotions lie at most ``window_days`` before ``now_ns``.
+ 
+-    ``demotion_times_ns`` is the version's demotion history, strictly ascending and not after
+-    ``now_ns``; anything else is refused. Both keys are required (no default). A time after
+-    ``now_ns`` is refused here although the demotion tables count it as fired (the clock
+-    asymmetry of the module docstring). On a refusal the desk allows no upward move and no
+-    re-promotion while demotions still apply; it never retires the version and never clears its
+-    demotion count on a refusal, and it alerts (reading 6).
++    ``demotion_times_ns`` is the version's TRIGGER demotion history,
++    ``trigger_demotion_times(entries)``: a REFUSAL landing is never counted (reading 6). It is
++    strictly ascending and not after ``now_ns``; anything else is refused. Both keys are required
++    (no default): ``max_demotions`` from 1 to ``2**63 - 1`` and ``window_days`` from 1 to
++    ``(2**63 - 1) // NS_PER_DAY``. A time after ``now_ns`` is refused here although the demotion
++    tables count it as fired (the clock asymmetry of the module docstring). On a refusal the desk
++    allows no upward move and no re-promotion while demotions still apply; it never retires the
++    version and never clears its demotion count on a refusal, and it alerts (reading 6).
+     """
+-    limit = _policy_int(max_demotions, "max_demotions", 1)
+-    window_ns = _policy_int(window_days, "window_days", 1) * NS_PER_DAY
++    limit = _policy_int(max_demotions, "max_demotions", 1, unit_ns=_PER_COUNT)
++    window_ns = _policy_int(window_days, "window_days", 1, unit_ns=NS_PER_DAY) * NS_PER_DAY
+     now = _time_ns(now_ns, "now_ns")
+     inside = 0
+     previous: int | None = None
+@@ -966,13 +1193,15 @@ def retire_due(
+ def repromotion_allowed(now_ns: int, last_demotion_ns: int | None, cooldown_s: int | None) -> bool:
+     """May the version be judged for promotion again: the cooldown since its last demotion is over.
+ 
+-    A version that was never demoted (``None``) has no cooldown. The cooldown ends exactly
+-    ``cooldown_s`` seconds after the demotion (that instant is allowed, one nanosecond earlier is
+-    not). A demotion after ``now_ns`` is refused, although the demotion tables count such a time
+-    as fired (the clock asymmetry of the module docstring). On a refusal the desk allows no
+-    re-promotion (reading 6), never reading the refusal as an allowed re-promotion.
++    A version that was never demoted (``None``) has no cooldown. ``last_demotion_ns`` is its last
++    demotion of either cause, a REFUSAL landing included (reading 6, the strict side).
++    ``cooldown_s`` is required, from 0 to ``(2**63 - 1) // NS_PER_SECOND``. The cooldown ends
++    exactly ``cooldown_s`` seconds after the demotion (that instant is allowed, one nanosecond
++    earlier is not). A demotion after ``now_ns`` is refused, although the demotion tables count
++    such a time as fired (the clock asymmetry of the module docstring). On a refusal the desk
++    allows no re-promotion (reading 6), never reading the refusal as an allowed re-promotion.
+     """
+-    cooldown_ns = _policy_int(cooldown_s, "cooldown_s", 0) * NS_PER_SECOND
++    cooldown_ns = _policy_int(cooldown_s, "cooldown_s", 0, unit_ns=NS_PER_SECOND) * NS_PER_SECOND
+     now = _time_ns(now_ns, "now_ns")
+     if last_demotion_ns is None:
+         return True
+@@ -985,8 +1214,9 @@ def repromotion_allowed(now_ns: int, last_demotion_ns: int | None, cooldown_s: i
+ def evidence_rows_after(demotion_ns: int, row_times_ns: Sequence[int]) -> tuple[int, ...]:
+     """The row times recorded strictly after the demotion, in their given order.
+ 
+-    A row recorded at the demotion instant itself belongs to the evidence that was demoted. On a
+-    refusal the desk takes no row as evidence (reading 6).
++    ``demotion_ns`` is the version's last demotion of either cause, a REFUSAL landing included
++    (reading 6, the strict side). A row recorded at the demotion instant itself belongs to the
++    evidence that was demoted. On a refusal the desk takes no row as evidence (reading 6).
+     """
+     demotion = _time_ns(demotion_ns, "demotion_ns")
+     return tuple(at_ns for at_ns in row_times_ns if _time_ns(at_ns, "row_times_ns") > demotion)
+diff --git a/tests/unit/promo/test_promo_demote.py b/tests/unit/promo/test_promo_demote.py
+index 41c131c9c..e8548fed8 100644
+--- a/tests/unit/promo/test_promo_demote.py
++++ b/tests/unit/promo/test_promo_demote.py
+@@ -9,7 +9,7 @@ tables.
+ import inspect
+ import operator
+ from collections.abc import Iterator, Mapping
+-from dataclasses import dataclass, fields, replace
++from dataclasses import FrozenInstanceError, dataclass, fields, replace
+ from decimal import Context, Decimal
+ from itertools import combinations
+ from typing import Any, Final
+@@ -30,7 +30,9 @@ from trader_domain.promo_demote import (
+     DemoteError,
+     DemoteRefusal,
+     DemotionAction,
++    DemotionCause,
+     DemotionDecision,
++    DemotionEntry,
+     DemotionFacts,
+     DemotionPolicy,
+     DemotionTrigger,
+@@ -42,6 +44,7 @@ from trader_domain.promo_demote import (
+     demotion_decision,
+     demotion_policies_from_values,
+     evidence_rows_after,
++    refusal_episode_landing,
+     refused_landing,
+     repromotion_allowed,
+     retire_due,
+@@ -49,6 +52,7 @@ from trader_domain.promo_demote import (
+     stage_landing,
+     strictest,
+     strictest_rung,
++    trigger_demotion_times,
+ )
+ from trader_domain.promo_stage import (
+     DemotionOutcome,
+@@ -540,9 +544,13 @@ def test_a_malformed_fact_is_refused(change: dict[str, Any], field: str) -> None
+     """Mutant: the exact-type check dropped (a truthy 1 then fires, a -1 time reads as old), or
+     the quorum time checked only behind the ``is_brain_plan_family`` short-circuit (the r1c gap:
+     a malformed time of a family without brain plans then passed silently).
++
++    The facts are built before the ``pytest.raises`` block, so only ``demotion_decision`` can
++    raise inside it.
+     """
++    facts = replace(QUIET, **change)
+     with pytest.raises(DemoteError) as caught:
+-        demotion_decision(replace(QUIET, **change), POLICY)
++        demotion_decision(facts, POLICY)
+     assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, field)
+ 
+ 
+@@ -1162,9 +1170,13 @@ def test_a_stage_policy_changed_after_construction_refuses_even_when_nothing_fir
+ def test_a_malformed_stage_fact_is_refused(change: dict[str, Any], field: str) -> None:
+     """Mutant: an exact-type or range check dropped (a float drawdown, a truthy 1, a negative
+     count, or a ``True`` or negative AAL time read as long ago: the AAL row then fires on it).
++
++    The facts are built before the ``pytest.raises`` block, so only ``stage_demotion`` can raise
++    inside it.
+     """
++    facts = replace(STAGE_QUIET, **change)
+     with pytest.raises(DemoteError) as caught:
+-        stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY)
++        stage_demotion(facts, STAGE_POLICY)
+     assert (caught.value.code, caught.value.field) == (DemoteRefusal.VALUE_INVALID, field)
+ 
+ 
+@@ -1321,9 +1333,11 @@ def test_the_version_lands_on_the_lowest_decided_rung(
+ ) -> None:
+     """Mutant 'landing taken from result.action alone' (``demotion_target(current,
+     result.action)``): ``both-paper`` and ``both-observe`` go RED, because PAPER is UNCHANGED at
+-    PAPER and OBSERVE. Also RED: the highest decided rung taken instead of the lowest
+-    (``both-shadow``), an undecided first-live landing hiding a decided PAPER
+-    (``both-full-live``), RETIRED or an empty result not handled.
++    PAPER and OBSERVE. Mutant 'the highest decided rung taken instead of the lowest':
++    ``both-controlled-live`` (SHADOW instead of PAPER), ``both-paper`` (UNCHANGED at PAPER
++    instead of OBSERVE) and ``both-observe`` (UNCHANGED at OBSERVE instead of LAB) go RED. Also
++    RED: an undecided first-live landing hiding a decided PAPER (``both-full-live``), RETIRED or
++    an empty result not handled.
+     """
+     result = stage_demotion(replace(STAGE_QUIET, **change), STAGE_POLICY)
+     assert stage_landing(current, result) == DemotionTarget(outcome, stage)
+@@ -1383,6 +1397,27 @@ FORGED_RESULTS: Final[tuple[tuple[str, Any, str], ...]] = (
+         _forged(ONE, ((StageTrigger.PROTECTION_FAILURES, PAPER), (StageTrigger.DQ, ONE))),
+         "the strictness check of action dropped",
+     ),
++    # Review p16 r4 MINOR: each row below is valid but for the one check its mutant drops.
++    (
++        "triggers-descending",
++        _forged(ONE, ((StageTrigger.DQ, ONE), (StageTrigger.AAL, ONE))),
++        "the StageTrigger order check dropped (a reordered result lands)",
++    ),
++    (
++        "trigger-repeated",
++        _forged(ONE, ((StageTrigger.DQ, ONE), (StageTrigger.DQ, ONE))),
++        "the order check made non-strict (a repeated trigger lands)",
++    ),
++    (
++        "hard-with-one-rung",
++        _forged(ONE, ((StageTrigger.DRAWDOWN_SOFT, ONE), (StageTrigger.DRAWDOWN_HARD, ONE))),
++        "the PAPER check of DRAWDOWN_HARD dropped (a hard drawdown lands one rung)",
++    ),
++    (
++        "hard-without-soft",
++        _forged(PAPER, ((StageTrigger.DRAWDOWN_HARD, PAPER),)),
++        "the DRAWDOWN_SOFT check of DRAWDOWN_HARD dropped (a hard drawdown fires alone)",
++    ),
+ )
+ 
+ 
+@@ -1690,6 +1725,14 @@ CAPS: Final = (
+     ("promo.demote.aal.max_hours", "aal_max_hours", INT64_MAX // HOUR),
+     ("promo.demote.dq.max_hours", "dq_max_hours", INT64_MAX // HOUR),
+ )
++# The nanoseconds of one unit of each whole-number key (1 for a count), written out by hand.
++UNITS: Final = {
++    "promo.demote.exec_incidents.max": 1,
++    "promo.demote.exec_incidents.window_days": DAY,
++    "promo.demote.protection_failures.max": 1,
++    "promo.demote.aal.max_hours": HOUR,
++    "promo.demote.dq.max_hours": HOUR,
++}
+ 
+ 
+ class _CountingValues(Mapping[str, object]):
+@@ -1806,14 +1849,28 @@ def test_a_promo_value_of_another_type_or_domain_is_refused_naming_its_key(
+     assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+ 
+ 
+-@pytest.mark.parametrize("key", COUNT_KEYS)
+-def test_a_huge_count_is_refused_before_int(key: str) -> None:
++@pytest.mark.parametrize(
++    ("key", "cap"), [(row[0], row[2]) for row in CAPS], ids=[row[0] for row in CAPS]
++)
++def test_a_huge_count_is_refused_before_int(key: str, cap: int) -> None:
+     """``Decimal('1E+999999999')`` is refused naming its key, never turned into an ``int`` of a
+-    billion digits. Mutant: the cap removed (``int()`` then runs on it; the cap row below goes
+-    RED first).
++    billion digits.
++
++    The value just above the cap is asserted first, on ``_mapping_count`` itself, so a mutant
++    that would hang on the huge value fails fast instead: under the mutant 'the pre-int cap of
++    ``_mapping_count`` removed' (or its unit ignored, for the hour and day keys) it returns that
++    value as an ``int`` at once instead of refusing (the first assertion goes RED). The public
++    path alone cannot show that mutant: the record cap of ``_policy_int`` refuses the same value
++    after ``int()`` (lesson 46). Under the mutant 'both caps removed' the public just-above row
++    is accepted as well.
+     """
+-    values = {**TEMPLATE_VALUES, key: Decimal("1E+999999999")}
+-    refused = _refusal(values)
++    above = Decimal(cap + 1)
++    with pytest.raises(DemoteError) as early:
++        promo_demote._mapping_count(above, key, UNITS[key])
++    assert (early.value.code, early.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
++    just_above = _refusal({**TEMPLATE_VALUES, key: above})
++    assert (just_above.code, just_above.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
++    refused = _refusal({**TEMPLATE_VALUES, key: Decimal("1E+999999999")})
+     assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+ 
+ 
+@@ -1821,9 +1878,12 @@ def test_a_huge_count_is_refused_before_int(key: str) -> None:
+ def test_a_count_is_accepted_at_the_int64_cap_and_refused_just_above(
+     key: str, field: str, cap: int
+ ) -> None:
+-    """The cap control: a count, or hours or days in nanoseconds, of at most ``2**63 - 1``.
+-    Mutant: the cap removed (the value just above is accepted), ``>`` changed to ``>=`` (the cap
+-    itself is refused), or the hours and days compared without their nanoseconds.
++    """The cap control through the mapping: a count, or hours or days in nanoseconds, of at most
++    ``2**63 - 1``. Mutant: both caps removed (the value just above is accepted), or ``>``
++    changed to ``>=`` in either cap (the cap itself is refused). A mutant of one cap alone (the
++    cap removed or its unit ignored) is hidden here by the other cap (lesson 46): the
++    ``_mapping_count`` row of ``test_a_huge_count_is_refused_before_int`` and the direct rows of
++    ``test_a_policy_built_directly_has_the_cap_of_its_key`` show those.
+     """
+     at_cap = {**TEMPLATE_VALUES, key: Decimal(cap)}
+     _, stage = demotion_policies_from_values(at_cap)
+@@ -1833,6 +1893,83 @@ def test_a_count_is_accepted_at_the_int64_cap_and_refused_just_above(
+     assert (refused.code, refused.field) == (DemoteRefusal.POLICY_INCOMPLETE, key)
+ 
+ 
++# Review p16 r4 MINOR, one domain per key: the largest value of each whole-number field of a
++# policy built directly, written out by hand (id, record, field, cap).
++DIRECT_CAPS: Final[tuple[tuple[str, Any, str, int], ...]] = (
++    ("plan59-window-days", POLICY, "exec_incidents_window_days", INT64_MAX // DAY),
++    ("plan59-incidents-max", POLICY, "exec_incidents_max", INT64_MAX),
++    ("plan59-quorum-hours", POLICY, "role_quorum_max_hours", INT64_MAX // HOUR),
++    ("plan59-dq-hours", POLICY, "dq_max_hours", INT64_MAX // HOUR),
++    ("lr85-incidents-max", STAGE_POLICY, "exec_incidents_max", INT64_MAX),
++    ("lr85-window-days", STAGE_POLICY, "exec_incidents_window_days", INT64_MAX // DAY),
++    ("lr85-protection-max", STAGE_POLICY, "protection_failures_max", INT64_MAX),
++    ("lr85-aal-hours", STAGE_POLICY, "aal_max_hours", INT64_MAX // HOUR),
++    ("lr85-dq-hours", STAGE_POLICY, "dq_max_hours", INT64_MAX // HOUR),
++)
++
++
++def _decide_quiet(policy: Any) -> object:
++    """The table of ``policy`` on its quiet facts: the table reads the whole policy again."""
++    if type(policy) is DemotionPolicy:
++        return demotion_decision(QUIET, policy)
++    return stage_demotion(STAGE_QUIET, policy)
++
++
++@pytest.mark.parametrize(
++    ("record", "field", "cap"),
++    [row[1:] for row in DIRECT_CAPS],
++    ids=[row[0] for row in DIRECT_CAPS],
++)
++def test_a_policy_built_directly_has_the_cap_of_its_key(record: Any, field: str, cap: int) -> None:
++    """A record built directly has the domain of its key read through the mapping: the cap is
++    accepted and read back by the table, the value just above it is refused at construction
++    naming its field, and again by the table once forced past construction. Mutant: the record
++    cap removed from ``_policy_int`` (the r4b record accepted ``exec_incidents_window_days`` of
++    ``10**30``): every just-above row goes RED; ``>`` changed to ``>=`` (every cap row goes RED);
++    the unit not passed or ignored (a cap of ``2**63 - 1`` for every field): the ``-days`` and
++    ``-hours`` rows go RED.
++    """
++    at_cap = _with(record, **{field: cap})
++    assert getattr(at_cap, field) == cap
++    quiet = (
++        DemotionDecision(DemotionAction.NONE, ())
++        if type(record) is DemotionPolicy
++        else StageDemotion(None, ())
++    )
++    assert _decide_quiet(at_cap) == quiet
++    with pytest.raises(DemoteError) as built:
++        _with(record, **{field: cap + 1})
++    assert (built.value.code, built.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, field)
++    forced = _forced(record, field, cap + 1)
++    with pytest.raises(DemoteError) as read:
++        _decide_quiet(forced)
++    assert (read.value.code, read.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, field)
++
++
++def test_the_retirement_and_cooldown_keys_have_their_caps() -> None:
++    """One domain per key for the keys ``retire_due`` and ``repromotion_allowed`` take:
++    ``max_demotions`` up to ``2**63 - 1``, ``window_days`` up to ``(2**63 - 1) // DAY`` and
++    ``cooldown_s`` up to ``(2**63 - 1) // SECOND``, each cap accepted and deciding. Mutant: the
++    cap removed (every just-above row is accepted), ``>`` changed to ``>=`` (every cap row is
++    refused), or the unit ignored (the ``window_days`` and ``cooldown_s`` just-above rows are
++    accepted).
++    """
++    assert retire_due((NOW - DAY,), NOW, INT64_MAX, 90) is False
++    assert retire_due((NOW - DAY,), NOW, 1, INT64_MAX // DAY) is True
++    assert repromotion_allowed(NOW, NOW - DAY, INT64_MAX // SECOND) is False
++    beyond: tuple[tuple[dict[str, Any], str], ...] = (
++        ({"max_demotions": INT64_MAX + 1, "window_days": 90}, "max_demotions"),
++        ({"max_demotions": 1, "window_days": INT64_MAX // DAY + 1}, "window_days"),
++    )
++    for arguments, field in beyond:
++        with pytest.raises(DemoteError) as caught:
++            retire_due((NOW - DAY,), NOW, **arguments)
++        assert (caught.value.code, caught.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, field)
++    with pytest.raises(DemoteError) as cooled:
++        repromotion_allowed(NOW, NOW - DAY, INT64_MAX // SECOND + 1)
++    assert (cooled.value.code, cooled.value.field) == (DemoteRefusal.POLICY_INCOMPLETE, "cooldown_s")
++
++
+ def test_a_record_refusal_from_the_mapping_names_the_promo_key() -> None:
+     """Reading 2 through the mapping. Mutant: the record's field name passed on unmapped (the
+     refusal then names ``drawdown_hard_fraction`` instead of its ``promo.*`` key).

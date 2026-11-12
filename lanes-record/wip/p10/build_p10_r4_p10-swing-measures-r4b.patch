@@ -1,0 +1,897 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/swing_pivots.py b/src/trader_domain/swing_pivots.py
+index 265831b00..0c84b9830 100644
+--- a/src/trader_domain/swing_pivots.py
++++ b/src/trader_domain/swing_pivots.py
+@@ -1,10 +1,11 @@
+-"""Causal swing pivots: the one swing primitive (B4-R01 = WYK-F01 = B8-R01) and the B4-R05 trend
+-state with its degree alignment (L0).
++"""Causal swing pivots: the one swing primitive (B4-R01 = WYK-F01 = B8-R01), the B4-R05 trend
++state with its degree alignment, and the WYK-F01 per-swing measures (L0).
+ 
+-"Where are the confirmed swing highs and lows of this series, and which way do they step?" A pivot
+-exists only from the closed bar that confirms it: it is published at that bar, stamped with it and
+-never revised (B4-R01 "Use", WYK-F01 "Timestamps", B8-R01). Exact ``Decimal``; a DATA feature with
+-zero weight until calibrated (PLAN REQ-10-25), never a gate here.
++"Where are the confirmed swing highs and lows of this series, which way do they step, and how
++strong is each swing?" A pivot exists only from the closed bar that confirms it: it is published
++at that bar, stamped with it and never revised (B4-R01 "Use", WYK-F01 "Timestamps", B8-R01); so is
++the measure record of the swing it ends. Exact ``Decimal`` (``Fraction`` for the exact quotients);
++DATA features with zero weight until calibrated (PLAN REQ-10-25), never a gate here.
+ 
+ * One primitive with declared options (the BATCH-4 merge note): ``SwingSpec`` names the mode, the
+   degree and the confirm price (ZIGZAG_ATR), or N (FRACTAL).
+@@ -28,14 +29,17 @@ zero weight until calibrated (PLAN REQ-10-25), never a gate here.
+   - The turn: when a high at ``j`` is confirmed at ``t``, the down leg's running minimum is seeded
+     with the earliest lowest low of the bars after ``j`` through ``t`` (the true low of the move,
+     not only the low of ``t``). That leg is tested at the same bar ``t`` when its low is on an
+-    earlier bar, so several pivots can be confirmed at one bar, in time order (the literal "first
+-    later bar" of each of them).
++    earlier bar, so several pivots can be confirmed at one bar, in time order. Such a pivot is
++    confirmed at ``t``, the first bar at which its leg exists, even when a bar between its low and
++    ``t`` would already have passed with that bar's own ATR: the leg did not exist yet.
+   - The initial direction: a run starts with no direction and two candidates, the earliest highest
+     high and the earliest lowest low since its first bar (warm-up bars included). The first
+-    candidate that passes its test opens the first leg. When both pass at one bar, the one on the
+-    earlier bar is taken (the HIGH when both are on one bar) and the other then follows by the
+-    turn above. A candidate on the run's FIRST bar turns the engine as if confirmed but is never
+-    published: its left side is unknown (the reason W5-P01 discards its first wave).
++    candidate that passes its test opens the first leg. When both pass at one bar and lie on two
++    different bars, the one on the earlier bar is taken and the other follows at that bar by the
++    turn above. When both lie on ONE bar, the HIGH is taken and that bar's low is dropped: the next
++    leg starts after the pivot bar, so only a later low can follow. A candidate on the run's FIRST
++    bar turns the engine as if confirmed but is never published: its left side is unknown (the
++    reason W5-P01 discards its first wave).
+ 
+ * Mode B, FRACTAL N (B4-R01 Mode B; WYK-F01 minor pivots p; F04 uses N = 2 as a parameter): bar
+   ``i`` is a swing high when ``H_i > max(H_{i-N..i-1})`` and ``H_i >= max(H_{i+1..i+N})`` (the
+@@ -48,7 +52,11 @@ zero weight until calibrated (PLAN REQ-10-25), never a gate here.
+   ATR at confirmation, rounded half-even to 1E-9. That opposite pivot is known at confirmation
+   (it was published at the same bar or an earlier one); in Mode A it is the adjacent pivot. The
+   prominence is None for the first pivot of a run. ``readable_at``: a consumer reads a pivot only
+-  at its confirm bar or a later one.
++  at its confirm bar or a later one. The record is validated on construction against what an
++  engine can publish (prices within the ``Candle`` bounds, signed for PREMIUM only; a positive ATR
++  of at most 34 digits; a prominence of None or at least zero; bar open times with run < pivot <
++  confirm), so a fabricated record is refused where it is built, never inside ``trend_state`` or
++  ``swing_measures`` (a price beyond the bounds would make their exact context raise there).
+ * Continuity (as ``scan_features.donchian_break`` and W5-P01): a run is closed bars of one symbol,
+   timeframe and kind, each opening one bar length after the one before. A forming bar, a gap (or
+   any other open time) or a bar of another symbol, timeframe or kind invalidates the engine: it
+@@ -61,43 +69,92 @@ zero weight until calibrated (PLAN REQ-10-25), never a gate here.
+   right after a re-initialisation, M§55).
+ * Alignment A (B4-R05): the sum of the state signs (UP +1, DOWN -1, RANGE and MIXED 0) over the
+   MINOR, INTERMEDIATE and MAJOR readings, in -3..+3. One UNKNOWN degree makes A unknown (None): a
+-  missing component is never imputed (PLAN OP7 ranking), not even as 0.
++  missing component is never imputed (PLAN OP7 ranking), not even as 0. The three readings are of
++  one primitive: zigzag rungs (a FRACTAL spec has no rung) of one confirm price (an EXTREME and a
++  CLOSE reading are of different primitives); anything else is refused.
++* WYK-F01 per-swing measures (``swing_measures``). The swings are those of a ZIGZAG_ATR spec
++  (WYK-F01 "Zigzag"): within a run its published pivots ``X_0, X_1, ...`` alternate, and swing
++  ``s >= 1`` runs from its origin ``X_{s-1}`` to ``X_s``; ``X_0`` ends no swing (its origin is not
++  published). Every swing is read as an impulse of its own direction: an up swing (ending at a
++  HIGH) by the card's uptrend formulas, a down swing by their mirror (the prices negated; ``sig``
++  is +1 for an up swing, -1 for a down swing). ``i - 1`` and ``i - 2`` name the swings of the same
++  direction two and four pivots back.
++
++  - ``Len = |X_s - X_{s-1}| / A``, with ``A`` the ATR published with the origin ``X_{s-1}`` (at
++    its confirmation: the first reading at which the swing's start is known; the ATR of the
++    origin's own bar may not exist yet, a warm-up pivot). ``Dur`` = the bars of the timeframe from
++    the origin's bar to ``X_s``'s bar; ``Spd = Len / Dur``. Both quotients are published rounded
++    half-even to 1E-9; every comparison below uses the exact quotient.
++  - ``L = sig (X_s - X_{s-1})`` (the projection from the origin), ``D = sig (X_s - X_{s-2})``,
++    ``G = sig (X_{s-1} - X_{s-3})``, and the pull-back ``P_{i-1} = sig (X_{s-2} - X_{s-1})``: the
++    depth after the previous same-direction extreme, the latest depth complete at this
++    confirmation. The card's ``P_i = sig (X_s - X_{s+1})`` is complete only when the next pivot
++    confirms: it is the next swing's projection and is published with that swing, never here.
++  - ``S`` in -4..+4: +1, -1 or 0 (a tie) for each of ``L > L_{i-1}``, ``D > D_{i-1}``,
++    ``Spd > Spd_{i-1}`` and the causal depth term ``P_{i-1} < P_{i-2}`` (the card's
++    ``P_i < P_{i-1}`` read on the latest two complete depths). None until all four exist (from
++    ``s = 4``): a missing term is never imputed.
++  - SOT (shortening of thrust): ``D < D_{i-1} < D_{i-2}`` over three consecutive same-direction
++    swings; None until ``D_{i-2}`` exists (from ``s = 6``).
++  - The trend label (WYK-F01, no tolerance; distinct from the B4-R05 state): from the last two
++    highs and the last two lows of the run through ``X_s``, UP for a higher high and a higher low,
++    DOWN for a lower high and a lower low, otherwise SIDEWAYS (an equal high or low included); None
++    with fewer than two of either.
++  - A measure reads ``X_0 .. X_s`` only, exists from ``X_s``'s confirm bar (``readable_at``) and
++    is never revised. A pivot of another run restarts the history (a continuity reset): that run's
++    first pivot again ends no swing.
+ 
+ Not here, with the reason:
+ 
+ * Mode C, the percent reversal (B4-R01, p.499): its "p fixed or c x sigma" is not pinned.
+ * The B4-R05 two-series confirmation: it needs the B4-R02 BREAK_UP grammar and its filter grid,
+   which is E13 grammar.
+-* The WYK-F01 per-swing measures (Len, Dur, Spd, L/D/P/G, S_i, SOT): the next round.
+-* Any use as a gate or a direction filter: Strategy Lab (B4-R05 "as a gate, LAB").
++* The WYK-F01 out-of-sample test (do S and SOT predict the sign and ATR length of the next
++  same-direction swing better than the base rate and the two nulls?): Phase 12 (the Lab), a study
++  over many series, not an L0 reading.
++* Any use as a gate or a direction filter, of a pivot, a state, A or a measure: Strategy Lab
++  (B4-R05 "as a gate, LAB"); every reading here is DATA with zero weight.
++* Measures over FRACTAL pivots: they need not alternate (two highs can follow each other, one bar
++  can be both), so they segment no swings; ``swing_measures`` refuses a FRACTAL spec.
+ 
+ Owner document: .cache/p10-design/PLAN.md (Phases 10-11) task OP7 (REQ-10-25: the ADOPT knowledge
+     cards B4-R01 = WYK-F01 and B4-R05 are DATA features with zero weight until calibrated; a
+     leakage canary on every feature); .cache/knowledge/BATCH-4.md B4-R01, B4-R05 and the merge
+     note (one swing primitive, with confirm_price and the degree ladder as declared options);
+-    BATCH-7.md WYK-F01; BATCH-8.md B8-R01 (merged into it); CANON.md SS-01.
+-Filled in: Phase 10 (task OP7-C, knowledge part 2), 2026-11-12. Decisions taken here (the cards
+-    leave them open): the tie rule of Mode A (the earliest bar), the turn seed and the same-bar
+-    turns, the initial direction and the unpublished first-bar candidate, the warm-up for both
+-    modes, the prominence against the previous published opposite pivot with the ATR at
+-    confirmation and its 1E-9 rounding, the run rule, and an UNKNOWN degree making A unknown.
++    BATCH-7.md WYK-F01 (its per-swing measures, lines 672-686); BATCH-8.md B8-R01 (merged into
++    it); CANON.md SS-01.
++Filled in: Phase 10 (task OP7-C, knowledge part 2), 2026-11-12; the WYK-F01 measures in part 4
++    (round 4), 2026-11-13. Decisions taken here (the cards leave them open): the tie rule of Mode A
++    (the earliest bar), the turn seed and the same-bar turns, the initial direction and the
++    unpublished first-bar candidate, the warm-up for both modes, the prominence against the
++    previous published opposite pivot with the ATR at confirmation and its 1E-9 rounding, the run
++    rule, and an UNKNOWN degree making A unknown. For the measures: the ATR of the swing start
++    read as the ATR published with the origin, the down swing as the mirror, ``G`` from the two
++    origins, the causal depth term, None for an S or SOT whose terms are not all in the run, the
++    1E-9 rounding of Len and Spd, and the zigzag swings only.
+ 
+ Pure L0: no I/O, no clock, no randomness, no float.
+ """
+ 
+ from collections import deque
+-from collections.abc import Iterable
++from collections.abc import Iterable, Sequence
+ from dataclasses import dataclass
+ from decimal import ROUND_HALF_EVEN, Context, Decimal, Inexact, InvalidOperation, Overflow
+ from enum import StrEnum
++from fractions import Fraction
+ from itertools import pairwise
+ from types import MappingProxyType
+ from typing import Final
+ 
+ from trader_domain.candles import Candle, CandleKind, Timeframe
++from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
++from trader_domain.market_models import MAX_INT64
+ 
+ FORMULA_TAG: Final = "swing_pivots.1"
+-"""The version of these formulas: a change of a rule or a default below moves it."""
++"""The version of the pivot and B4-R05 formulas: a change of one of their rules or defaults below
++moves it (the measures have their own ``MEASURE_TAG``)."""
++MEASURE_TAG: Final = "swing_measures.1"
++"""The version of the WYK-F01 per-swing measure formulas: a change of one of them moves it."""
+ ATR_BARS: Final = 14
+ """B4-R01 / WYK-F01: Wilder's ATR14; equal to ``risk_stats.ATR_PERIOD`` (pinned by a test)."""
+ FRACTAL_BARS: Final = 3
+@@ -114,6 +171,8 @@ TREND_TOL_ATR: Final = Decimal("0.25")
+ """B4-R05: tol = 0.25 ATR."""
+ PROMINENCE_PLACES: Final = 9
+ """The prominence is rounded half-even to 1E-9 (our reading: the cards give no precision)."""
++MEASURE_PLACES: Final = 9
++"""Len and Spd are published rounded half-even to 1E-9 (our reading, as the prominence)."""
+ 
+ _ATR: Final = Context(prec=50, rounding=ROUND_HALF_EVEN, traps=[InvalidOperation, Overflow])
+ _ATR_RESULT: Final = Context(prec=34, rounding=ROUND_HALF_EVEN, traps=[InvalidOperation])
+@@ -126,6 +185,7 @@ _ATR_SIZE: Final = Decimal(ATR_BARS)
+ _ATR_KEEP: Final = Decimal(ATR_BARS - 1)
+ _PAIR: Final = 2
+ _PROMINENCE_SCALE: Final = 10**PROMINENCE_PLACES
++_MEASURE_SCALE: Final = 10**MEASURE_PLACES
+ 
+ 
+ class PivotType(StrEnum):
+@@ -173,6 +233,14 @@ class TrendState(StrEnum):
+     UNKNOWN = "UNKNOWN"
+ 
+ 
++class SwingTrend(StrEnum):
++    """The WYK-F01 trend label (no tolerance); distinct from the B4-R05 ``TrendState``."""
++
++    UP = "UP"
++    DOWN = "DOWN"
++    SIDEWAYS = "SIDEWAYS"
++
++
+ _DEGREE_K: Final = MappingProxyType(
+     {
+         SwingDegree.BASE: K_BASE,
+@@ -246,7 +314,19 @@ DEFAULT_FRACTAL: Final = SwingSpec(mode=PivotMode.FRACTAL, fractal_bars=FRACTAL_
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class SwingPivot:
+-    """One published pivot (see the module text); built by ``SwingEngine``, never revised."""
++    """One published pivot (see the module text); built by ``SwingEngine``, never revised.
++
++    Validated on construction against what an engine can publish, so ``trend_state`` and
++    ``swing_measures`` never meet a value their exact context cannot hold: the price within the
++    ``Candle`` bounds (40 digits, an adjusted exponent within +-30, negative for PREMIUM only), a
++    positive finite ATR of at most 34 digits (the reading's precision), a prominence of None or a
++    finite value of at least zero, and the run, pivot and confirm bars as bar open times of the
++    timeframe in that strict order (a pivot on the run's first bar is never published, and no bar
++    confirms itself).
++
++    Raises (on construction):
++        ValueError: a field outside those bounds or not of its type.
++    """
+ 
+     pivot_type: PivotType
+     price: Decimal
+@@ -260,11 +340,72 @@ class SwingPivot:
+     kind: CandleKind
+     run_open_ms: int
+ 
++    def __post_init__(self) -> None:
++        """Refuse a record no ``SwingEngine`` could publish."""
++        fault = _pivot_fault(self)
++        if fault is not None:
++            raise ValueError(f"a SwingPivot needs {fault}")
++
+     def readable_at(self, open_ms: int) -> bool:
+         """True for a reader at the closed bar opening at ``open_ms``: its confirm bar or later."""
+         return open_ms >= self.confirm_open_ms
+ 
+ 
++def _bounded_price(value: object, *, signed: bool) -> bool:
++    """True for a finite ``Decimal`` within the ``Candle`` bounds (negative only when ``signed``)."""
++    return (
++        isinstance(value, Decimal)
++        and value.is_finite()
++        and len(value.as_tuple().digits) <= DECIMAL_MAX_DIGITS
++        and abs(value.adjusted()) <= DECIMAL_MAX_EXPONENT
++        and (signed or value >= 0)
++    )
++
++
++def _bar_time(value: object, timeframe: Timeframe) -> bool:
++    """True for an int open time from 0 to ``MAX_INT64`` on a bucket boundary of ``timeframe``."""
++    return type(value) is int and 0 <= value <= MAX_INT64 and value % timeframe.milliseconds == 0
++
++
++def _pivot_fault(pivot: SwingPivot) -> str | None:
++    """What ``pivot`` lacks to be a record an engine could publish, or None."""
++    pivot_type: object = pivot.pivot_type
++    spec: object = pivot.spec
++    timeframe: object = pivot.timeframe
++    kind: object = pivot.kind
++    symbol: object = pivot.symbol
++    atr: object = pivot.atr
++    prominence: object = pivot.prominence
++    if not (
++        isinstance(pivot_type, PivotType)
++        and isinstance(spec, SwingSpec)
++        and isinstance(timeframe, Timeframe)
++        and isinstance(kind, CandleKind)
++        and type(symbol) is str
++        and len(symbol) > 0
++    ):
++        return "a pivot type, a spec, a timeframe, a candle kind and a symbol"
++    if not _bounded_price(pivot.price, signed=kind is CandleKind.PREMIUM):
++        return "a finite Decimal price within the Candle bounds"
++    if not (
++        isinstance(atr, Decimal)
++        and atr.is_finite()
++        and atr > 0
++        and len(atr.as_tuple().digits) <= _ATR_RESULT.prec
++    ):
++        return "a positive finite Decimal ATR of at most 34 digits"
++    if prominence is not None and not (
++        isinstance(prominence, Decimal) and prominence.is_finite() and prominence >= 0
++    ):
++        return "a prominence of None or a finite Decimal of at least zero"
++    times = (pivot.run_open_ms, pivot.pivot_open_ms, pivot.confirm_open_ms)
++    if not all(_bar_time(value, timeframe) for value in times) or not (
++        pivot.run_open_ms < pivot.pivot_open_ms < pivot.confirm_open_ms
++    ):
++        return "the run, pivot and confirm bars as bar open times, in that strict order"
++    return None
++
++
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class TrendReading:
+     """A B4-R05 trend state of one spec; ``tol`` is None when it is UNKNOWN."""
+@@ -274,6 +415,38 @@ class TrendReading:
+     tol: Decimal | None
+ 
+ 
++@dataclass(frozen=True, slots=True, kw_only=True)
++class SwingMeasure:
++    """The WYK-F01 measures of one confirmed swing (see the module text); built by
++    ``swing_measures``, readable from the confirm bar of ``pivot``, never revised.
++
++    ``origin`` is ``X_{s-1}`` and ``pivot`` is ``X_s``: an up swing ends at a HIGH. ``length``
++    (Len) and ``speed`` (Spd) are rounded half-even to 1E-9; ``duration`` (Dur) is in bars of the
++    timeframe; ``projection`` (L), ``thrust`` (D), ``pullback`` (``P_{i-1}``, the depth complete
++    at this confirmation) and ``origin_step`` (G) are exact price differences read in the swing's
++    direction; ``strength`` is S, ``sot`` the shortening of thrust and ``trend`` the WYK-F01
++    label. None marks a value whose pivots or terms are not in the run yet.
++    """
++
++    pivot: SwingPivot
++    origin: SwingPivot
++    length: Decimal
++    duration: int
++    speed: Decimal
++    projection: Decimal
++    thrust: Decimal | None
++    pullback: Decimal | None
++    origin_step: Decimal | None
++    strength: int | None
++    sot: bool | None
++    trend: SwingTrend | None
++
++    def readable_at(self, open_ms: int) -> bool:
++        """True for a reader at the closed bar opening at ``open_ms``: the confirm bar of
++        ``pivot`` or later."""
++        return self.pivot.readable_at(open_ms)
++
++
+ # ---------------------------------------------------------------------------------------------
+ # Mode A: the legs
+ # ---------------------------------------------------------------------------------------------
+@@ -479,8 +652,12 @@ class SwingEngine:
+ 
+     ``push`` takes the next bar and returns the pivots it confirms, in time order; ``trend`` is the
+     B4-R05 state of the current run; ``atr`` is the ATR at the close of the newest bar (None in a
+-    warm-up and after a re-initialisation). Memory: the bars after each running extreme (a
+-    pull-back's length), never the whole history.
++    warm-up and after a re-initialisation). Memory: the last two published highs and lows, the
++    last 2N + 1 bars (FRACTAL), and the bars after each running extreme (ZIGZAG_ATR). Those can
++    be every bar of the run while no pivot is confirmed: both opening candidates keep theirs until
++    the first pivot, a leg keeps its own until it pulls back k x ATR (a long tight range on a
++    high rung), and a run whose ATR stays zero (a flat price) never confirms one. A
++    re-initialisation drops all of it.
+ 
+     Raises (on construction):
+         TypeError: ``spec`` is not a ``SwingSpec``.
+@@ -675,10 +852,13 @@ def alignment(minor: TrendReading, intermediate: TrendReading, major: TrendReadi
+     """B4-R05 alignment A: the sum of the state signs (UP +1, DOWN -1, RANGE and MIXED 0) over
+     the MINOR, INTERMEDIATE and MAJOR readings, in -3..+3; None when one of them is UNKNOWN.
+ 
++    The three readings are of one primitive: zigzag rungs (another mode has no rung, so the rung
++    check refuses it) of one confirm price (EXTREME and CLOSE readings are different primitives).
++
+     Raises:
+         TypeError: a reading is not a ``TrendReading``.
+         ValueError: the readings are not of the MINOR, INTERMEDIATE and MAJOR zigzag rungs, in
+-            that order.
++            that order, or not of one confirm price.
+     """
+     readings: tuple[object, ...] = (minor, intermediate, major)
+     checked = [row for row in readings if isinstance(row, TrendReading)]
+@@ -686,6 +866,201 @@ def alignment(minor: TrendReading, intermediate: TrendReading, major: TrendReadi
+         raise TypeError("alignment takes three TrendReading values")
+     if tuple(row.spec.degree for row in checked) != LADDER:
+         raise ValueError("the readings must be the MINOR, INTERMEDIATE and MAJOR rungs, in order")
++    if len({row.spec.confirm_price for row in checked}) != 1:
++        raise ValueError("the readings must share one confirm price: one primitive")
+     if any(row.state is TrendState.UNKNOWN for row in checked):
+         return None
+     return sum(_SIGN[row.state] for row in checked)
++
++
++# ---------------------------------------------------------------------------------------------
++# WYK-F01: the per-swing measures
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class _Swing:
++    """The exact readings of one swing that its record and the later comparisons use."""
++
++    projection: Decimal
++    thrust: Decimal | None
++    pullback: Decimal | None
++    origin_step: Decimal | None
++    length: Fraction
++    duration: int
++    speed: Fraction
++
++
++def _toward(end: SwingPivot, step: Decimal) -> Decimal:
++    """``step`` read in the direction of the swing ending at ``end``: as it is for an up swing
++    (``end`` is a HIGH), negated for a down swing (the mirror)."""
++    return step if end.pivot_type is PivotType.HIGH else _EXACT.minus(step)
++
++
++def _rise(run: Sequence[SwingPivot], end: int, later: int, earlier: int) -> Decimal | None:
++    """``sig x (X_{end-later} - X_{end-earlier})`` for the swing ending at ``run[end]``; None when
++    either pivot would be before the run's first published one. Reads no pivot after ``end``."""
++    if max(later, earlier) > end:
++        return None
++    step = _EXACT.subtract(run[end - later].price, run[end - earlier].price)
++    return _toward(run[end], step)
++
++
++def _swing(run: Sequence[SwingPivot], end: int) -> _Swing:
++    """The swing from ``run[end - 1]`` to ``run[end]`` (``end >= 1``), from ``run[:end + 1]``."""
++    pivot, origin = run[end], run[end - 1]
++    move = _EXACT.subtract(pivot.price, origin.price)
++    length = Fraction(_EXACT.abs(move)) / Fraction(origin.atr)
++    duration = (pivot.pivot_open_ms - origin.pivot_open_ms) // pivot.timeframe.milliseconds
++    return _Swing(
++        projection=_toward(pivot, move),
++        thrust=_rise(run, end, 0, 2),
++        pullback=_rise(run, end, 2, 1),
++        origin_step=_rise(run, end, 1, 3),
++        length=length,
++        duration=duration,
++        speed=length / duration,
++    )
++
++
++def _before(run: Sequence[SwingPivot], end: int, swings: int) -> _Swing | None:
++    """The swing ``swings`` same-direction swings before the one ending at ``run[end]``; None when
++    the run does not hold it."""
++    earlier = end - _PAIR * swings
++    return _swing(run, earlier) if earlier >= 1 else None
++
++
++def _order[T: (Decimal, Fraction)](left: T, right: T) -> int:
++    """+1 when ``left`` is strictly greater, -1 when strictly smaller, 0 for a tie."""
++    if left > right:
++        return 1
++    if left < right:
++        return -1
++    return 0
++
++
++def _strength(current: _Swing, previous: _Swing | None) -> int | None:
++    """S: the four comparisons with the previous same-direction swing; the depth term compares
++    the latest two complete depths (``P_{i-1} < P_{i-2}``). None while a term is missing."""
++    if (
++        previous is None
++        or current.thrust is None
++        or previous.thrust is None
++        or current.pullback is None
++        or previous.pullback is None
++    ):
++        return None
++    return (
++        _order(current.projection, previous.projection)
++        + _order(current.thrust, previous.thrust)
++        + _order(current.speed, previous.speed)
++        + _order(previous.pullback, current.pullback)
++    )
++
++
++def _shortening(current: _Swing, previous: _Swing | None, earlier: _Swing | None) -> bool | None:
++    """SOT: ``D < D_{i-1} < D_{i-2}``; None while one of the three thrusts is missing."""
++    if (
++        previous is None
++        or earlier is None
++        or current.thrust is None
++        or previous.thrust is None
++        or earlier.thrust is None
++    ):
++        return None
++    return current.thrust < previous.thrust < earlier.thrust
++
++
++def _label(run: Sequence[SwingPivot], end: int) -> SwingTrend | None:
++    """The WYK-F01 trend label at the confirmation of ``run[end]``: its last two highs and lows
++    (the pivots alternate, so they are among its last four); None with fewer than two of either."""
++    recent = run[max(0, end + 1 - _PAIR * _PAIR) : end + 1]
++    highs = [row.price for row in recent if row.pivot_type is PivotType.HIGH]
++    lows = [row.price for row in recent if row.pivot_type is PivotType.LOW]
++    if len(highs) < _PAIR or len(lows) < _PAIR:
++        return None
++    if highs[-1] > highs[-2] and lows[-1] > lows[-2]:
++        return SwingTrend.UP
++    if highs[-1] < highs[-2] and lows[-1] < lows[-2]:
++        return SwingTrend.DOWN
++    return SwingTrend.SIDEWAYS
++
++
++def _nine_places(value: Fraction) -> Decimal:
++    """``value`` rounded half-even to 1E-9 (``round`` of a Fraction rounds half to even)."""
++    return Decimal(round(value * _MEASURE_SCALE)).scaleb(-MEASURE_PLACES, _EXACT)
++
++
++def _measure(run: Sequence[SwingPivot], end: int) -> SwingMeasure:
++    """The record of the swing ending at ``run[end]`` (``end >= 1``), from ``run[:end + 1]``."""
++    current = _swing(run, end)
++    previous = _before(run, end, 1)
++    earlier = _before(run, end, 2)
++    return SwingMeasure(
++        pivot=run[end],
++        origin=run[end - 1],
++        length=_nine_places(current.length),
++        duration=current.duration,
++        speed=_nine_places(current.speed),
++        projection=current.projection,
++        thrust=current.thrust,
++        pullback=current.pullback,
++        origin_step=current.origin_step,
++        strength=_strength(current, previous),
++        sot=_shortening(current, previous, earlier),
++        trend=_label(run, end),
++    )
++
++
++def _series(pivot: SwingPivot) -> tuple[str, Timeframe, CandleKind]:
++    return (pivot.symbol, pivot.timeframe, pivot.kind)
++
++
++def _runs(rows: Sequence[SwingPivot]) -> list[tuple[SwingPivot, ...]]:
++    """``rows`` split at each change of run, each run checked: its pivots contiguous, in their
++    published order (no earlier confirm bar, a strictly later pivot bar) and alternating."""
++    runs: list[list[SwingPivot]] = []
++    for row in rows:
++        if runs and runs[-1][-1].run_open_ms == row.run_open_ms:
++            runs[-1].append(row)
++        else:
++            runs.append([row])
++    if len({run[0].run_open_ms for run in runs}) != len(runs):
++        raise ValueError("the pivots of each run must be contiguous")
++    for run in runs:
++        if any(
++            later.confirm_open_ms < earlier.confirm_open_ms
++            or later.pivot_open_ms <= earlier.pivot_open_ms
++            or later.pivot_type is earlier.pivot_type
++            for earlier, later in pairwise(run)
++        ):
++            raise ValueError("the pivots of a run must be in their published order and alternate")
++    return [tuple(run) for run in runs]
++
++
++def swing_measures(pivots: Iterable[SwingPivot], spec: SwingSpec) -> tuple[SwingMeasure, ...]:
++    """The WYK-F01 measures of every swing of ``pivots`` (see the module text), in order.
++
++    ``pivots`` are what ``SwingEngine(spec)`` published for ONE series, in their published order;
++    they may span several runs, and each run starts a new history (its first pivot ends no swing).
++    A record reads only its own run's pivots up to its end pivot, so a caller at a bar reads the
++    records with ``readable_at`` of that bar, never a later one.
++
++    Raises:
++        TypeError: ``spec`` is not a ``SwingSpec`` or a pivot is not a ``SwingPivot``.
++        ValueError: a FRACTAL spec (its pivots segment no swings); pivots of another spec or
++            series; the pivots of a run not contiguous, not in their published order, or not
++            alternating.
++    """
++    spec_value: object = spec
++    if not isinstance(spec_value, SwingSpec):
++        raise TypeError("spec must be a SwingSpec")
++    if spec.mode is not PivotMode.ZIGZAG_ATR:
++        raise ValueError("the WYK-F01 swings are those of a ZIGZAG_ATR spec")
++    rows: tuple[object, ...] = tuple(pivots)
++    checked = [row for row in rows if isinstance(row, SwingPivot)]
++    if len(checked) != len(rows):
++        raise TypeError("pivots must hold SwingPivot values only")
++    if any(row.spec != spec for row in checked) or len({_series(row) for row in checked}) > 1:
++        raise ValueError("the pivots must be of this spec and of one series")
++    return tuple(_measure(run, end) for run in _runs(checked) for end in range(1, len(run)))
+diff --git a/tests/unit/scanner/oracles/swing_reference.py b/tests/unit/scanner/oracles/swing_reference.py
+index d0a846301..c38365582 100644
+--- a/tests/unit/scanner/oracles/swing_reference.py
++++ b/tests/unit/scanner/oracles/swing_reference.py
+@@ -26,6 +26,25 @@ module pins):
+     None without one;
+   * the trend at a bar: the last two published highs and lows of its run confirmed at or before
+     it, tol = the ATR of the last of them / 4: UP, DOWN, RANGE (inclusive), MIXED, else UNKNOWN.
++
++The WYK-F01 per-swing measures (BATCH-7 WYK-F01 "Per confirmed swing i", "Uptrend measures",
++"Strength score", "SOT", "Trend label"), restated per run over the published zigzag pivots with
++its own bookkeeping (``reference_measures``): each new pivot after the run's first ends one swing
++from the pivot before it. The swing is read in a frame where it rises: prices are multiplied by +1
++when it ends at a HIGH and by -1 when it ends at a LOW (the card's mirror). In that frame the
++pivots of the end's type are the impulse highs and the others the lows; then
++  * L = the end - the origin (the last frame low); D = the end - the previous frame high;
++    G = the origin - the frame low before it; the depths complete so far are, for each earlier
++    frame high, that high - the pivot right after it; the record's pull-back is the latest one;
++  * Len = |end price - origin price| / the ATR published with the origin; Dur = the bars between
++    their two pivot bars; Spd = Len / Dur; Len and Spd are kept rounded half-even to 1E-9;
++  * S compares with the readings kept for the previous swing of the same end type: +1, -1 or 0 for
++    L, D and Spd (greater is +1) and for the latest two complete depths (a smaller latest depth is
++    +1); None unless that swing, both thrusts and two complete depths exist;
++  * SOT: the thrusts kept for the swings of the same end type: D < the last < the one before it,
++    None without those two;
++  * the trend label: the last two published HIGH prices and LOW prices of the run so far (real
++    prices, no frame): UP when both rose, DOWN when both fell, else SIDEWAYS; None with fewer.
+ """
+ 
+ from collections.abc import Sequence
+@@ -255,6 +274,138 @@ def trend_of(published: Sequence[RefPivot]) -> str:
+     return "MIXED"
+ 
+ 
++@dataclass(frozen=True)
++class RefMeasure:
++    """The WYK-F01 measures of one swing, as the reference states them."""
++
++    kind: str
++    pivot_open_ms: int
++    confirm_open_ms: int
++    origin_open_ms: int
++    run_open_ms: int
++    length: Fraction
++    duration: int
++    speed: Fraction
++    projection: Fraction
++    thrust: Fraction | None
++    pullback: Fraction | None
++    origin_step: Fraction | None
++    strength: int | None
++    sot: bool | None
++    trend: str | None
++
++
++@dataclass
++class _Kept:
++    """The readings of one earlier swing that later swings of its end type compare with."""
++
++    projection: Fraction
++    thrust: Fraction | None
++    speed: Fraction
++
++
++def _nine(value: Fraction) -> Fraction:
++    return Fraction(round(value * PROMINENCE_SCALE), PROMINENCE_SCALE)
++
++
++def _sign(left: Fraction, right: Fraction) -> int:
++    if left == right:
++        return 0
++    return 1 if left > right else -1
++
++
++def _label(run: Sequence[RefPivot]) -> str | None:
++    highs = [pivot.price for pivot in run if pivot.kind == HIGH]
++    lows = [pivot.price for pivot in run if pivot.kind == LOW]
++    if len(highs) < 2 or len(lows) < 2:
++        return None
++    if highs[-1] > highs[-2] and lows[-1] > lows[-2]:
++        return "UP"
++    if highs[-1] < highs[-2] and lows[-1] < lows[-2]:
++        return "DOWN"
++    return "SIDEWAYS"
++
++
++def _one_measure(
++    run: Sequence[RefPivot], length_ms: int, kept: dict[str, list[_Kept]]
++) -> RefMeasure:
++    """The measures of the swing ending at the last pivot of ``run`` (the run so far)."""
++    end, origin = run[-1], run[-2]
++    frame = 1 if end.kind == HIGH else -1
++    tops = [index for index, pivot in enumerate(run) if pivot.kind == end.kind]
++    bottoms = [index for index, pivot in enumerate(run) if pivot.kind != end.kind]
++    projection = frame * end.price - frame * origin.price
++    thrust = (
++        frame * end.price - frame * run[tops[-2]].price if len(tops) >= 2 else None
++    )
++    origin_step = (
++        frame * run[bottoms[-1]].price - frame * run[bottoms[-2]].price
++        if len(bottoms) >= 2
++        else None
++    )
++    depths = [frame * run[index].price - frame * run[index + 1].price for index in tops[:-1]]
++    gap = end.pivot_open_ms - origin.pivot_open_ms
++    assert gap % length_ms == 0, (end, origin)
++    duration = gap // length_ms
++    length = abs(end.price - origin.price) / origin.atr
++    speed = length / duration
++    earlier = kept.get(end.kind, [])
++    previous = earlier[-1] if earlier else None
++    strength: int | None = None
++    if (
++        previous is not None
++        and previous.thrust is not None
++        and thrust is not None
++        and len(depths) >= 2
++    ):
++        strength = (
++            _sign(projection, previous.projection)
++            + _sign(thrust, previous.thrust)
++            + _sign(speed, previous.speed)
++            + _sign(depths[-2], depths[-1])
++        )
++    sot: bool | None = None
++    if len(earlier) >= 2:
++        before_last = earlier[-2].thrust
++        last = earlier[-1].thrust
++        if thrust is not None and last is not None and before_last is not None:
++            sot = thrust < last < before_last
++    kept.setdefault(end.kind, []).append(_Kept(projection=projection, thrust=thrust, speed=speed))
++    return RefMeasure(
++        kind=end.kind,
++        pivot_open_ms=end.pivot_open_ms,
++        confirm_open_ms=end.confirm_open_ms,
++        origin_open_ms=origin.pivot_open_ms,
++        run_open_ms=end.run_open_ms,
++        length=_nine(length),
++        duration=duration,
++        speed=_nine(speed),
++        projection=projection,
++        thrust=thrust,
++        pullback=depths[-1] if depths else None,
++        origin_step=origin_step,
++        strength=strength,
++        sot=sot,
++        trend=_label(run),
++    )
++
++
++def reference_measures(pivots: Sequence[RefPivot], length_ms: int) -> list[RefMeasure]:
++    """The WYK-F01 measures of every swing of ``pivots`` (the published zigzag pivots of one
++    series, in order), the history restarting at each new run."""
++    measures: list[RefMeasure] = []
++    run: list[RefPivot] = []
++    kept: dict[str, list[_Kept]] = {}
++    for pivot in pivots:
++        if run and pivot.run_open_ms != run[-1].run_open_ms:
++            run = []
++            kept = {}
++        run.append(pivot)
++        if len(run) >= 2:
++            measures.append(_one_measure(run, length_ms, kept))
++    return measures
++
++
+ def reference_swings(
+     bars: Sequence[RefBar], *, k: Fraction | None, by_close: bool, fractal_bars: int | None
+ ) -> tuple[list[RefPivot], list[str]]:
+diff --git a/tests/unit/scanner/test_swing_pivots.py b/tests/unit/scanner/test_swing_pivots.py
+index 642280034..192fa614a 100644
+--- a/tests/unit/scanner/test_swing_pivots.py
++++ b/tests/unit/scanner/test_swing_pivots.py
+@@ -6,10 +6,18 @@ its exact confirm bars, the threshold exactly at k x ATR on both sides, the clos
+ equal highs, an outside bar, the ATR of the confirm bar, the warm-up, the unpublished first-bar
+ candidate, the initial-direction tie rule (both opening candidates passing at one bar: the earlier
+ one first, the HIGH on one bar), the re-initialisation after a gap, a forming bar or a foreign
+-bar, and the fractal edges; then the trend state at its tol edges and the alignment. The product
+-is compared with the independent reference (``oracles.swing_reference``) on generated series, its
+-ATR with ``risk_stats.wilder_atr`` at every bar, and it passes the WYK-F01 truncation invariance
+-and a leakage canary.
++bar, and the fractal edges; then the trend state at its tol edges and the alignment, with its
++refusal of readings of mixed confirm prices, and the validation of a ``SwingPivot`` built by hand
++(a record no engine could publish is refused where it is built). The product is compared with the
++independent reference (``oracles.swing_reference``) on generated series, its ATR with
++``risk_stats.wilder_atr`` at every bar, and it passes the WYK-F01 truncation invariance and a
++leakage canary. The WYK-F01 per-swing measures are in ``test_swing_measures``.
++
++Mutations of round 4 (r3c re-review MINORs), not run here (Linux only):
++  * ``alignment`` accepting mixed confirm prices (its ``len({...confirm_price...}) != 1`` check
++    deleted): ``::test_alignment_refuses_readings_of_mixed_confirm_prices`` fails.
++  * ``SwingPivot.__post_init__`` deleted (no validation):
++    ``::test_a_swing_pivot_no_engine_could_publish_is_refused`` fails for every id.
+ """
+ 
+ from collections import Counter
+@@ -450,9 +458,11 @@ TiePublished = dict[int, list[tuple[PivotType, Decimal, int, int, Decimal | None
+ def test_both_opening_candidates_passing_at_one_bar_open_with_the_earlier_one(
+     rows: tuple[Row, ...], expected: TiePublished
+ ) -> None:
+-    """The initial-direction tie rule: when both opening candidates pass at one bar, the one on
+-    the earlier bar is published first and the other follows at that bar by the turn; on one bar
+-    the HIGH is taken. Neither candidate is on the run's first bar, so both are published."""
++    """The initial-direction tie rule: when both opening candidates pass at one bar and lie on two
++    bars, the one on the earlier bar is published first and the other follows at that bar by the
++    turn. When both lie on one bar, the HIGH is taken and that bar's low is dropped (the next leg
++    starts after the pivot bar): only a later low follows. No candidate is on the run's first
++    bar, so every taken one is published."""
+     bars = _bars(rows)
+     head = bars[:ATR_BARS]
+     opening = head[-1]
+@@ -606,6 +616,8 @@ def test_a_fractal_needs_its_n_bars_on_both_sides_inside_the_run() -> None:
+ 
+ 
+ def _pivot(kind: PivotType, price: str, confirm: int, atr: str = "10") -> SwingPivot:
++    """A MINOR pivot one bar before its confirm bar, in a run opening at bar -1 (a pivot on its
++    run's first bar is never published, so ``SwingPivot`` refuses one)."""
+     return SwingPivot(
+         pivot_type=kind,
+         price=Decimal(price),
+@@ -617,10 +629,75 @@ def _pivot(kind: PivotType, price: str, confirm: int, atr: str = "10") -> SwingP
+         symbol=SYMBOL,
+         timeframe=H1,
+         kind=CandleKind.TRADE,
+-        run_open_ms=BASE_MS,
++        run_open_ms=_at(-1),
+     )
+ 
+ 
++@pytest.mark.parametrize(
++    "change",
++    [
++        pytest.param({"price": Decimal("1" * 20 + "." + "1" * 21)}, id="price-41-digits"),
++        pytest.param({"price": Decimal("1E+31")}, id="price-exponent-31"),
++        pytest.param({"price": Decimal("1E-31")}, id="price-exponent-minus-31"),
++        pytest.param({"price": Decimal("NaN")}, id="price-nan"),
++        pytest.param({"price": Decimal("-1")}, id="price-negative-trade"),
++        pytest.param({"price": 100}, id="price-int"),
++        pytest.param({"atr": Decimal(0)}, id="atr-zero"),
++        pytest.param({"atr": Decimal("-10")}, id="atr-negative"),
++        pytest.param({"atr": Decimal("Infinity")}, id="atr-infinite"),
++        pytest.param({"atr": Decimal("1" * 35)}, id="atr-35-digits"),
++        pytest.param({"atr": 10}, id="atr-int"),
++        pytest.param({"prominence": Decimal("-0.5")}, id="prominence-negative"),
++        pytest.param({"prominence": Decimal("NaN")}, id="prominence-nan"),
++        pytest.param({"pivot_open_ms": _at(-1)}, id="pivot-on-the-run-first-bar"),
++        pytest.param({"run_open_ms": _at(2)}, id="run-after-the-pivot"),
++        pytest.param({"confirm_open_ms": _at(1)}, id="pivot-confirms-itself"),
++        pytest.param({"confirm_open_ms": _at(0)}, id="confirm-before-the-pivot"),
++        pytest.param({"pivot_open_ms": _at(1) + 1}, id="pivot-off-the-bar-boundary"),
++        pytest.param({"run_open_ms": -HOUR_MS}, id="run-negative"),
++        pytest.param({"confirm_open_ms": True}, id="confirm-bool"),
++        pytest.param({"pivot_type": "HIGH"}, id="text-pivot-type"),
++        pytest.param({"spec": "MINOR"}, id="text-spec"),
++        pytest.param({"timeframe": "1h"}, id="text-timeframe"),
++        pytest.param({"kind": "TRADE"}, id="text-kind"),
++        pytest.param({"symbol": ""}, id="empty-symbol"),
++    ],
++)
++def test_a_swing_pivot_no_engine_could_publish_is_refused(change: dict[str, Any]) -> None:
++    """r3c re-review MINOR: a hand-built record is validated where it is built. Before round 4 a
++    price beyond the ``Candle`` bounds was accepted here and raised ``decimal.Inexact`` only inside
++    ``trend_state``; a zero ATR or a pivot on its run's first bar was accepted silently."""
++    valid = _pivot(PivotType.HIGH, "100", 2)
++    assert replace(valid) == valid
++    assert (valid.run_open_ms, valid.pivot_open_ms, valid.confirm_open_ms) == (
++        _at(-1),
++        _at(1),
++        _at(2),
++    )
++    with pytest.raises(ValueError, match=r"a SwingPivot needs"):
++        replace(valid, **change)
++
++
++def test_a_pivot_at_the_candle_bounds_is_accepted_and_read_exactly() -> None:
++    """The healthy edges of the validation: a 40-digit price with the adjusted exponent 30, a
++    negative PREMIUM price, a 34-digit ATR and a zero prominence; ``trend_state`` reads 40-digit
++    highs exactly (the steps are 0, so RANGE)."""
++    big = "9" * 31 + "." + "9" * 9
++    small = "0." + "0" * 29 + "1" * 10
++    edge = _pivot(PivotType.HIGH, big, 2)
++    assert edge.price == Decimal(big)
++    assert len(edge.price.as_tuple().digits) == 40
++    assert edge.price.adjusted() == 30
++    assert replace(edge, price=Decimal(small)).price.adjusted() == -30
++    premium = replace(edge, kind=CandleKind.PREMIUM, price=Decimal("-0.0005"))
++    assert premium.price == Decimal("-0.0005")
++    assert replace(edge, atr=Decimal("1" * 34)).atr == Decimal("1" * 34)
++    assert replace(edge, prominence=Decimal(0)).prominence == 0
++    rows = _four((big, big), ("1", "1"))
++    reading = trend_state(rows, MINOR, as_of_open_ms=_at(4))
++    assert reading == TrendReading(state=TrendState.RANGE, spec=MINOR, tol=Decimal("2.5"))
++
++
+ def _four(highs: tuple[str, str], lows: tuple[str, str]) -> list[SwingPivot]:
+     return [
+         _pivot(PivotType.HIGH, highs[0], 1),
+@@ -706,9 +783,11 @@ def test_trend_state_refuses_foreign_or_unordered_pivots() -> None:
+         trend_state(rows, "MINOR", as_of_open_ms=_at(4))  # type: ignore[arg-type]
+ 
+ 
+-def _reading(state: TrendState, degree: SwingDegree) -> TrendReading:
++def _reading(
++    state: TrendState, degree: SwingDegree, confirm: ConfirmPrice = ConfirmPrice.EXTREME
++) -> TrendReading:
+     tol = None if state is TrendState.UNKNOWN else Decimal("2.5")
+-    spec = SwingSpec(mode=PivotMode.ZIGZAG_ATR, degree=degree)
++    spec = SwingSpec(mode=PivotMode.ZIGZAG_ATR, degree=degree, confirm_price=confirm)
+     return TrendReading(state=state, spec=spec, tol=tol)
+ 
+ 
+@@ -752,6 +831,24 @@ def test_alignment_refuses_other_rungs_or_order() -> None:
+         alignment(minor, intermediate, "UP")  # type: ignore[arg-type]
+ 
+ 
++def test_alignment_refuses_readings_of_mixed_confirm_prices() -> None:
++    """r3c re-review MINOR: EXTREME and CLOSE readings are of different primitives, so A refuses
++    to sum them; before round 4 the mixed triples below returned 3 and 1. One confirm price of
++    either kind is accepted (the healthy controls)."""
++    extreme = [_reading(TrendState.UP, degree) for degree in LADDER]
++    close = [_reading(TrendState.UP, degree, ConfirmPrice.CLOSE) for degree in LADDER]
++    assert alignment(extreme[0], extreme[1], extreme[2]) == 3
++    assert alignment(close[0], close[1], close[2]) == 3
++    down = _reading(TrendState.DOWN, SwingDegree.MAJOR, ConfirmPrice.CLOSE)
++    assert alignment(close[0], close[1], down) == 1
++    with pytest.raises(ValueError, match=r"one confirm price"):
++        alignment(extreme[0], close[1], extreme[2])
++    with pytest.raises(ValueError, match=r"one confirm price"):
++        alignment(extreme[0], extreme[1], down)
++    with pytest.raises(ValueError, match=r"one confirm price"):
++        alignment(close[0], extreme[1], close[2])
++
++
+ # --- generated series: the reference, the ATR, truncation invariance and the leakage canary ------
+ 
+ 

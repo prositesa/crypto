@@ -1,0 +1,52 @@
+From f2effb8f671735c0c3cfe5545ec334bd86d6f74e Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:07:20 +0300
+Subject: [PATCH] docs(p20): release_status records the AMENDMENT 3 FN31 :1941
+ check its r2b plan reference skipped
+
+Round-4 review finding (MAJOR, coordinator-level): the class "lane module written from a plan
+reference without its P17 AMENDMENT 3 row" recurred in r2a (.tbk1, FN32 :1553), r2d (ops_alerts
+export reminder and rotation, FN32 :1556-1558) and r2b (release_status, FN31 :1522-1553 without
+:1941/:1942). Measured on the branch at 1b8468270: backup_container and ops_alerts state their
+pre-amendment origin; release_status had Q2 (:1942) but no record of the :1941 check.
+
+Change (docstring only, no behaviour, field, API, control or mutant change): release_status
+states it was first written from FN31 :1522-1553 before AMENDMENT 3 FN31 (:1941, si-design
+:3008) and FN32 (:1942) were checked, and that the :1941 items (G0, sbgk stage, G8 SI
+refinement, si peer, staged activation at his START, pending/tries) are deferred to SI22 in
+release_model (release_model.py:24-28, read), so this view shows none of them before SI22.
+
+The finding's own fix (mistakes-ledger row, numbered AGENTS lesson naming every AI, a Gemini
+context pointer, installed _wf plan_ref_guard, HANDOFF hold) touches forbidden coordinator files
+and stays a blocker for the coordinator; this branch contains r3b and may merge only after it.
+
+Host result: static only (lesson 82, no test run on Windows). Mutant anchors resolved from the
+test ASTs: backup_container 74 entries/76 edits, ops_alerts 20/23, restore_plan 119 (115 + 4
+_with_required), release_status 4 named; all unique, all mutated sources parse; release_status
+guard census 34 (pinned 34). Tests UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/release_status.py | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/trader_domain/release_status.py b/src/trader_domain/release_status.py
+index 1012c23bb..044bb9bef 100644
+--- a/src/trader_domain/release_status.py
++++ b/src/trader_domain/release_status.py
+@@ -24,6 +24,12 @@ with a fixed ``ReleaseStatusBlock`` code and no copied payload text.
+    ``authorize_restore`` accepts a request only in STUCK_SAFE, for exactly the offered snapshot and
+    releases, with exactly the offer's confirmation phrase.
+ 
++This module was first written from FN31 :1522-1553 before P17 AMENDMENT 3 FN31 (:1941,
++si-design :3008) and FN32 (:1942) were checked. FN31 :1941 is now checked: G0 "safe box READY",
++the stage from the sbgk token, the G8 refinement for SI releases, the si peer, staged activation
++at his START and the pending/tries rule are deferred to SI22 in ``release_model`` (its module
++docstring), so this view shows none of them before SI22. FN32 :1942 is question Q2 below.
++
+ Item 3 follows FN31 as worded at P17 :1542, a typed PORTAL action. Where his act happens is open
+ owner question Q2 below; until it is answered, ``RestorePreUpdateSnapshot`` and ``restore_offer``
+ stay DATA as written, and no verb, page or caller is wired to them.
+-- 
+2.56.0.windows.3
+

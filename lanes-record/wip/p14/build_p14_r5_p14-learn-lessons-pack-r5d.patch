@@ -1,4 +1,48 @@
-# ---- uncommitted tracked changes (git diff HEAD) ----
+From ff35466b4a5befdf836eef2fa257364031155256 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:04:30 +0300
+Subject: [PATCH 1/2] LE11 r5d: learn_memory r2d MINORs and learn_pack r4d
+ MINORs
+
+learn_memory:
+- V1 compares the 1,000 draws with the EXACT rational mean (_exact_mean, a
+  Fraction); only the means stored in PatternResult stay quantized. Cause
+  (read from the source): _mean rounds to 1e-12 before empirical_p, so a
+  draw equal to the true mean is dropped when the rounding goes up.
+- V0 across the registration boundary: the confirmation check also needs
+  each symbol's first confirmation event >= min_spacing_ns after its last
+  discovery event (_spaced_across). Cross-symbol clustering stays the
+  caller's (PLAN section 6, M43); no cross-symbol rule invented.
+- Lesson.text is brain_pack.LessonText; _lesson_text and _PRINTABLE_* gone.
+- WindowEstimate: n_eff None or on the 1e-12 grid; an ESTIMATED interval is
+  centred on its mean within MAX_CENTRE_SKEW_QUANTA = 2, the largest skew a
+  genuine window_estimate output has (derived from bounds/quantize; reached
+  by mean 0.2000000000005, se 6.25E-10).
+- MemoryRecord docstring: the MEDIUM/RECENT-vs-LONG n_eff tie and the
+  average-return-in-LONG-interval tie are trusted caller facts (genuine
+  outputs break both), so no rule is added.
+learn_pack:
+- _Target refuses a local model (ProviderFamily.LOCAL) outside LOCAL_ROLES.
+- Docstrings: the 2 KiB fit holds only with sections (a)-(d)
+  INSUFFICIENT_DATA; Core B8 takes the longest priority prefix that fits;
+  section (e) cuts bodies over 256 JSON characters.
+Tests: exact-mean and boundary goldens with mutants, LessonText messages and
+an ASCII mutant, centring/grid forgeries with mutants and the genuine
+two-quantum window, trusted-tie control, worst-case SelfReview (1,371 bytes;
+the len mutant gives 2,371 and is refused), local-role control with a
+deletion mutant; OLLAMA RISK rows moved to SCREENER.
+
+Host: no test or probe run (NO-WINDOWS-TESTS-20261112); every test is
+UNRUN-PENDING-LINUX. Static pre-gate runs on this commit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/learn_memory.py     | 147 +++++++---
+ src/trader_domain/learn_pack.py       |  60 +++--
+ tests/unit/learn/test_learn_memory.py | 373 +++++++++++++++++++++++---
+ tests/unit/learn/test_learn_pack.py   | 121 +++++++--
+ 4 files changed, 599 insertions(+), 102 deletions(-)
+
 diff --git a/src/trader_domain/learn_memory.py b/src/trader_domain/learn_memory.py
 index e50715036..96a921dee 100644
 --- a/src/trader_domain/learn_memory.py
@@ -266,7 +310,7 @@ index e50715036..96a921dee 100644
      pattern_ref: Ref
      conditions: Annotated[tuple[Ref, ...], Field(min_length=1, max_length=MAX_CONDITIONS)]
 diff --git a/src/trader_domain/learn_pack.py b/src/trader_domain/learn_pack.py
-index f620a0dfb..efcdf95f8 100644
+index f620a0dfb..71d13cbc9 100644
 --- a/src/trader_domain/learn_pack.py
 +++ b/src/trader_domain/learn_pack.py
 @@ -11,8 +11,8 @@ Learning PLAN LE11 "Pack sections (B2 amendment)": every section is typed, cappe
@@ -280,7 +324,7 @@ index f620a0dfb..efcdf95f8 100644
      cards          at most 5 knowledge cards (brain plan AMENDMENT 2), at most 80 words each and
                     at most 8 KiB in total.
  
-@@ -45,13 +45,30 @@ SelfReview section (e) (learning PLAN AMENDMENT 2026-10-15, brain plan AMENDMENT
+@@ -45,13 +45,31 @@ SelfReview section (e) (learning PLAN AMENDMENT 2026-10-15, brain plan AMENDMENT
  learns from its own mistakes. ``LessonTie`` says which roles a lesson concerns and which brains'
  own episodes it came from; ``self_review_lessons`` returns, for one brain called in one role, the
  VALIDATED and not stale lessons tied to that role or to that brain, ordered by recency and
@@ -296,10 +340,11 @@ index f620a0dfb..efcdf95f8 100644
 +MAX_LESSONS, each in its fenced form of at most 300 characters (``brain_pack.LessonText``;
 +``self_review_text``).
 +
-+Section (e) EDITS lesson text in one way only: the two fence marks take 44 of the 300 characters,
-+so a body longer than 256 canonical JSON characters (a quote or a backslash counts 2) is cut and
-+ends with CUT_MARK. A legal 257-300 character lesson is therefore never shown whole in section
-+(e); capping new lessons at 256 or fencing the section once is an open owner decision.
++Beyond the stripping both lesson sections apply, section (e) EDITS lesson text in one way only:
++the two fence marks take 44 of the 300 characters, so a body longer than 256 canonical JSON
++characters (a quote or a backslash counts 2) is cut and ends with CUT_MARK. A legal 257-300
++character lesson is therefore never shown whole in section (e); capping new lessons at 256 or
++fencing the section once is an open owner decision.
 +
 +Size: MAX_LESSONS fenced lessons are at most 4 x 302 canonical JSON bytes, so they fit the 2 KiB
 +SelfReview whatever they hold ONLY when sections (a)-(d) are INSUFFICIENT_DATA. With filled
@@ -318,7 +363,7 @@ index f620a0dfb..efcdf95f8 100644
  
  The Core pack integration (brain_pack.py / brain_packs.py and the B8 prompt assembly) is NOT part
  of this module and stays blocked on its owner; these are the sections Core will place.
-@@ -68,7 +85,7 @@ from typing import Annotated, Final, Literal, Self
+@@ -68,7 +86,7 @@ from typing import Annotated, Final, Literal, Self
  
  from pydantic import Field, StrictBool, StrictInt, StrictStr, model_validator
  
@@ -327,7 +372,7 @@ index f620a0dfb..efcdf95f8 100644
  from trader_domain.brain_ids import ModelId
  from trader_domain.brain_pack import MAX_LESSON_CHARS, MAX_LESSONS, LessonText
  from trader_domain.canonical_json import canonical_bytes
-@@ -653,12 +670,22 @@ class LessonTie(LabModel):
+@@ -653,12 +671,22 @@ class LessonTie(LabModel):
  
  
  class _Target(LabModel):
@@ -351,7 +396,7 @@ index f620a0dfb..efcdf95f8 100644
  
  def _concerns(tie: LessonTie, target: _Target) -> bool:
      """Tied to the role the brain is called in, or to this exact (provider, model)."""
-@@ -704,10 +731,12 @@ def _json_chars(text: str) -> int:
+@@ -704,10 +732,12 @@ def _json_chars(text: str) -> int:
  def self_review_text(text: FencedText) -> LessonText:
      """The fenced form of one self-review lesson: at most MAX_LESSON_CHARS characters.
  
@@ -361,8 +406,8 @@ index f620a0dfb..efcdf95f8 100644
 -    length only and never decides which lesson is shown.
 +    The two LESSON marks take their fixed 44 characters; the body keeps the other 256, counted in
 +    canonical JSON characters (a quote or a backslash counts 2), so one fenced lesson is at most
-+    302 canonical JSON bytes. A longer body is cut at that length and ends with CUT_MARK: the one
-+    edit section (e) makes to lesson text; the cut reads the length only and never decides which
++    302 canonical JSON bytes. A longer body is cut at that length and ends with CUT_MARK, the one
++    edit section (e) adds to the stripping; the cut reads the length only and never decides which
 +    lesson is shown. MAX_LESSONS such lessons fit the 2 KiB self-review only when sections (a)-(d)
 +    are INSUFFICIENT_DATA; Core B8 takes the longest priority prefix that fits (module docstring).
      """
@@ -795,10 +840,32 @@ index ff7129f95..68b57d52a 100644
 +    assert trusted_tie_control(MemoryRecord) == []
 +    assert trusted_tie_control(TiedRecord) == [0, 1]
 diff --git a/tests/unit/learn/test_learn_pack.py b/tests/unit/learn/test_learn_pack.py
-index 2df563190..fdd8aa93c 100644
+index 2df563190..3807fa4e0 100644
 --- a/tests/unit/learn/test_learn_pack.py
 +++ b/tests/unit/learn/test_learn_pack.py
-@@ -190,13 +190,14 @@ def wide_manifest(count: int) -> AdaptationSet:
+@@ -3,7 +3,8 @@
+ PLAN LE11 "Pack sections (B2 amendment)" and Tests "injection corpus in lesson and card text
+ changes no decision field"; Must NOT "let a lesson or card set any gate statistic or prior".
+ AMENDMENT 2026-10-15 (each brain learns from its own mistakes): SelfReview section (e) for every
+-brain (brain plan AMENDMENT 3), parametrized over every ProviderId and two local models.
++brain (brain plan AMENDMENT 3), parametrized over every ProviderId and two local models; the local
++models are reviewed only in their roles (brain_catalog.LOCAL_ROLES: FORECASTER, SCREENER).
+ 
+ The model ids below are fixture DATA in the ModelId grammar, not the models the user chose.
+ """
+@@ -11,9 +12,10 @@ The model ids below are fixture DATA in the ModelId grammar, not the models the
+ import re
+ from collections.abc import Callable
+ from decimal import Decimal
++from typing import Self
+ 
+ import pytest
+-from pydantic import BaseModel, ValidationError
++from pydantic import BaseModel, ValidationError, model_validator
+ 
+ from trader_domain import learn_pack
+ from trader_domain.brain_catalog import ProviderId, Role
+@@ -190,13 +192,14 @@ def wide_manifest(count: int) -> AdaptationSet:
      )
  
  
@@ -816,7 +883,7 @@ index 2df563190..fdd8aa93c 100644
          status=MemoryStatus.ESTIMATED,
      )
  
-@@ -719,9 +720,9 @@ def changed_pack(change: str) -> LearningPack:
+@@ -719,9 +722,9 @@ def changed_pack(change: str) -> LearningPack:
      elif change == "card id":
          card_rows = (*card_rows[:-1], card("card-z", 1, "one"))
      elif change == "playbook estimate":
@@ -828,7 +895,7 @@ index 2df563190..fdd8aa93c 100644
              evidence_rows[1],
          )
      else:
-@@ -868,12 +869,13 @@ def test_shared_validated_lessons_still_reach_every_brain(brain: Brain) -> None:
+@@ -868,12 +871,13 @@ def test_shared_validated_lessons_still_reach_every_brain(brain: Brain) -> None:
          lesson("l-role", "role", LessonState.VALIDATED, 20),
          lesson("l-shared", "shared", LessonState.VALIDATED, 10),
      )
@@ -844,7 +911,7 @@ index 2df563190..fdd8aa93c 100644
          ["l-own", "l-role"] if brain == LLAMA else ["l-role"]
      )
  
-@@ -881,14 +883,21 @@ def test_shared_validated_lessons_still_reach_every_brain(brain: Brain) -> None:
+@@ -881,14 +885,21 @@ def test_shared_validated_lessons_still_reach_every_brain(brain: Brain) -> None:
  WORST_TEXTS = (
      '"' * MAX_LESSON_CHARS,
      "\\" * MAX_LESSON_CHARS,
@@ -870,7 +937,7 @@ index 2df563190..fdd8aa93c 100644
      own = tuple(
          lesson(f"l-{index}", text, LessonState.VALIDATED, 50 - index)
          for index, text in enumerate(WORST_TEXTS)
-@@ -896,20 +905,34 @@ def test_self_review_lessons_fit_the_real_self_review(brain: Brain) -> None:
+@@ -896,20 +907,34 @@ def test_self_review_lessons_fit_the_real_self_review(brain: Brain) -> None:
      ties = tuple(tie(f"l-{index}", brains=(brain,)) for index in range(len(WORST_TEXTS)))
      shown = review(own, ties, brain)
      assert isinstance(shown, tuple)
@@ -913,7 +980,7 @@ index 2df563190..fdd8aa93c 100644
  
  
  def test_a_self_review_lesson_is_cut_only_past_its_share() -> None:
-@@ -993,14 +1016,64 @@ def test_self_review_is_capped_and_counts_what_it_dropped() -> None:
+@@ -993,14 +1018,64 @@ def test_self_review_is_capped_and_counts_what_it_dropped() -> None:
      own = tuple(
          lesson(f"l-{index}", "tied", LessonState.VALIDATED, 10 + index) for index in range(6)
      )
@@ -928,7 +995,7 @@ index 2df563190..fdd8aa93c 100644
  
  
 +LOCAL_GOLDEN = frozenset({Role.FORECASTER, Role.SCREENER})
-+"""The roles a local model may hold, written by hand (brain plan C21); not read from the product."""
++"""The roles a local model may hold, by hand (brain plan C21), not read from the product."""
 +
 +
 +def accepted_roles(brain: Brain) -> frozenset[Role]:
@@ -980,3 +1047,45 @@ index 2df563190..fdd8aa93c 100644
  def valid_tie() -> dict[str, object]:
      return {
          "lesson_ref": "l-1",
+-- 
+2.56.0.windows.3
+
+
+From d8d1f246cdd142d8874edbc06ef03b76a89db96b Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Fri, 13 Nov 2026 00:06:46 +0300
+Subject: [PATCH 2/2] LE11 r5d: format the V1 exact-mean mutant row
+
+Pre-gate RED on ff35466b4 measured one cause: ruff format --check would
+reformat tests/unit/learn/test_learn_memory.py (the mutant expectation of
+test_v1_counts_a_draw_equal_to_the_exact_mean). The row is now one named
+tuple; no assertion changed.
+
+Host: no test or probe run (NO-WINDOWS-TESTS-20261112); every test is
+UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/unit/learn/test_learn_memory.py | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/tests/unit/learn/test_learn_memory.py b/tests/unit/learn/test_learn_memory.py
+index 68b57d52a..4ead50ced 100644
+--- a/tests/unit/learn/test_learn_memory.py
++++ b/tests/unit/learn/test_learn_memory.py
+@@ -773,10 +773,9 @@ def test_v1_counts_a_draw_equal_to_the_exact_mean() -> None:
+     assert exact_mean_control() == EXACT_MEAN_GOLDEN
+     # Mutant: V1 compares with the quantized mean, which lies above every tied draw, so p falls
+     # to 1/1001 (anti-conservative) and the 50-tie candidate is wrongly confirmed.
++    row = (PatternVerdict.VALIDATED, "V5", F(1, 1001), F(1, 1001), ROUNDED_MEAN, ROUNDED_MEAN)
+     with patched("_exact_mean", learn_memory._mean):
+-        assert exact_mean_control() == (
+-            (PatternVerdict.VALIDATED, "V5", F(1, 1001), F(1, 1001), ROUNDED_MEAN, ROUNDED_MEAN),
+-        ) * 2
++        assert exact_mean_control() == (row, row)
+ 
+ 
+ def test_empirical_p_compares_the_exact_value() -> None:
+-- 
+2.56.0.windows.3
+

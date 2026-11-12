@@ -61,3 +61,32 @@ class ForecastPreparer(Protocol):
         attempt: int,
         repair_message: str | None,
     ) -> PreparedGroundedContext: ...
+
+
+@dataclass(frozen=True, slots=True)
+class DecisionRoute:
+    """One provider ``BrainRuntime.decision_routes`` could seat in a DECISION role now.
+
+    It carries the account in effect, the configured model of the role's group and the
+    activation (record hash, generation 1 or more) a canary of that model passed in. It is
+    not an admission receipt and not READY: submit/_prepare and the budget recheck every
+    fact before the durable debit. No cadence, budget, prompt, pack or scope fact is in it.
+    """
+
+    provider_id: ProviderId
+    account_id: str
+    model_id: str
+    activation_sha256: str
+    context_generation: int
+
+    def __post_init__(self) -> None:
+        if type(self.provider_id) is not ProviderId:
+            raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")
+        _ACCOUNT.validate_python(self.account_id, strict=True)
+        _MODEL.validate_python(self.model_id, strict=True)
+        _SHA.validate_python(self.activation_sha256, strict=True)
+        if (
+            type(self.context_generation) is not int
+            or not 1 <= self.context_generation <= MAX_INT64
+        ):
+            raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")

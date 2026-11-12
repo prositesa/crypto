@@ -27,7 +27,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
-from trader.agent.brain.routing import ForecastRoute
+from trader.agent.brain.routing import DecisionRoute, ForecastRoute
 from trader.agent.brain.settings import BrainSettings
 from trader_domain.brain_canary import canary_schema_bytes
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
@@ -1360,6 +1360,89 @@ class BrainRuntime:
         }
         order = RoleRouting().chain(Role.FORECASTER, states)
         return tuple(routes[provider] for provider in order)
+
+    def decision_routes(self, role: Role) -> tuple[DecisionRoute, ...]:
+        """The providers this owner could seat in ``role`` for a DECISION call now.
+
+        The per-provider DECISION admission predicate of the AAL hand-over (availability.py,
+        item 4) and of the discussion seats. A provider has a route exactly when every
+        condition of _prepare/_one that does not belong to one call holds now: the runtime
+        is available; a charter owner is present; installation does not hold it; its runner
+        session is live; the AccountBook has an account in effect whose STATUS exchange
+        completed with installed, version_ok and signed_in; the model of the role's group
+        (forecaster for FORECASTER and SCREENER, final for FINAL, advisor otherwise) is
+        configured and accepted by its spec; the local model only in LOCAL_ROLES; the
+        runtime holds a canary of that account and model (only a canary in an activation's
+        context, generation 1 or more, is held); _eligible_state passes (no account
+        operation in progress, no DISABLED/UNAVAILABLE/NOT_INSTALLED book state, no ERROR
+        cooldown); and the activation of that account is the one in effect.
+
+        Left out on purpose: the forecast cadence, the budget ledger (budget.view and
+        reserve), the prompt guard, the pack and the invocation scope. One route per enabled
+        provider, sorted by value; ordering by chain is RoleRouting's job. A route is not an
+        admission receipt: submit, _prepare and the budget recheck every fact before the
+        durable debit.
+        """
+        if type(role) is not Role:
+            raise RuntimeRefusedError("NATIVE_ROLE_REQUIRED")
+        if not self.available or self._charter is None:
+            return ()
+        # The group mapping of _prepare, by role instead of by request.
+        group = (
+            "forecaster"
+            if role in {Role.FORECASTER, Role.SCREENER}
+            else "final"
+            if role is Role.FINAL
+            else "advisor"
+        )
+        self.book.rebuild()
+        routes: list[DecisionRoute] = []
+        for provider in sorted(self.settings.enabled, key=lambda p: p.value):
+            if provider is ProviderId.OLLAMA and role not in LOCAL_ROLES:
+                continue
+            try:
+                self._installation_check(provider)
+            except InstallationHeldError:
+                continue
+            session = self._sessions.get(provider)
+            current = AccountBook.of(self.journal).current(provider, self.clock.now_utc_ns())
+            model, spec = self._models.get((provider, group)), self._specs.get(provider)
+            if session is None or current is None or model is None or spec is None:
+                continue
+            try:
+                native = self._completed_status(session, current.account_id)
+            except (RuntimeRefusedError, ValueError):
+                continue
+            if (
+                not native.installed
+                or not native.version_ok
+                or not native.signed_in
+                or not model_accepted(spec, model)
+                or (provider, native.account_id, model) not in self._canaries
+            ):
+                continue
+            try:
+                self._eligible_state(provider, native.account_id)
+                activation, generation = self._activation(provider, native.account_id)
+                routes.append(
+                    DecisionRoute(provider, native.account_id, model, activation, generation)
+                )
+            except (RuntimeRefusedError, BudgetRefusedError, ValueError):
+                continue
+        return tuple(routes)
+
+    def routable(self) -> frozenset[ProviderId]:
+        """The providers this runtime could route a DECISION call to now (AAL hand-over item 4).
+
+        A provider is in it when ``decision_routes`` seats it for at least one of the
+        FORECASTER, BULL, BEAR, RISK and FINAL roles. It never depends on cadence or budget
+        pacing, and it is not an admission receipt.
+        """
+        return frozenset(
+            route.provider_id
+            for role in (Role.FORECASTER, Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
+            for route in self.decision_routes(role)
+        )
 
     def check_configuration(
         self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]

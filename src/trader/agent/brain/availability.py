@@ -69,20 +69,27 @@ field. The reader is expected to:
 3. keep the returned view as the ``previous`` of its next call (one reader, calls in order) and
    call again often enough that ``as_of_utc_ns`` stays within ``operating_max_age_ns``;
 4. pass ``routable``, REQUIRED (no default; None is ``AAL_ROUTABLE_REFUSED``): the providers the
-   runtime could route a call to now. The journal alone over-states: a closed or broken runtime
-   routes nothing, and after a restart the book still says OK while the runtime holds no canary
-   yet. ``routable`` must never depend on cadence or budget pacing. A provider is in it exactly
-   when it is enabled, its runner has a live session, its status exchange completed with
-   ``installed``, ``version_ok`` and ``signed_in`` for the account in effect, its configured model
-   is accepted (``model_accepted``), the runtime holds a canary of it in the current activation's
-   context, and installation does not hold it. ``BrainRuntime.forecast_routes`` is NOT that set:
+   runtime could route a call to now, which is ``BrainRuntime.routable()``. The journal alone
+   over-states: a closed or broken runtime routes nothing, and after a restart the book still says
+   OK while the runtime holds no canary yet. ``routable`` must never depend on cadence or budget
+   pacing. ``BrainRuntime.routable()`` is the set of providers that
+   ``BrainRuntime.decision_routes(role)``, the per-provider DECISION admission predicate, seats
+   for at least one of the FORECASTER, BULL, BEAR, RISK and FINAL roles. A provider has a route
+   for a role exactly when the runtime is available (not closed or broken), a charter owner is
+   present, it is enabled, installation does not hold it, its runner has a live session, its
+   status exchange completed with ``installed``, ``version_ok`` and ``signed_in`` for the account
+   in effect, the configured model of the role's group (forecaster, advisor or final) is accepted
+   (``model_accepted``), the local model only in a LOCAL_ROLES role, the runtime holds a canary of
+   that account and model in the current activation's context, no account operation is in
+   progress for it (``check_account_operation_idle``), its book state is not DISABLED,
+   UNAVAILABLE or NOT_INSTALLED and no ERROR cooldown is in force (``_eligible_state``), and that
+   account's activation is the one in effect. ``BrainRuntime.forecast_routes`` is NOT that set:
    it also drops every provider whose forecast cadence has not elapsed since its last DECISION
-   dispatch, so right after each cycle it is empty, the view is AI_NONE and every AI entry is
+   dispatch, so right after each cycle it is empty, the view would be AI_NONE and every AI entry
    refused (``RiskCode.AI_UNAVAILABLE`` in risk_evaluate ``system``, ``no_brain`` in settlement).
-   OPEN DEPENDENCY: the per-provider ``BrainRuntime`` predicate that gives this set does not exist
-   yet; it belongs in runtime.py, outside the frozen ``CoreInvocationProducer``, and is not
-   written here. The user's DISABLE needs no ``routable``: the owner reads it from the journal
-   itself (above);
+   No route is an admission receipt: submit and the budget recheck every fact before the durable
+   debit. The user's DISABLE needs no ``routable``: the owner reads it from the journal itself
+   (above);
 5. expect a drop after every settings write: any BrainAdmin settings write calls
    ``BrainRuntime.configure``, which clears every canary, and each new canary journals CHECKING
    first. That ends the READY run and restarts the span, so the AAL can drop, even to AI_NONE,
@@ -257,6 +264,10 @@ class _Reading:
         canary = self._canary(position, provider, account)
         # The canary of this span (the module docstring): the READY run began after every event
         # that opens the span, and the canary was dispatched in the activation in effect.
+        # The switched and generation clauses are defence in depth, implied by the context
+        # check (up to a 59-character record-hash prefix collision): a dispatch whose context
+        # names this activation's record hash was made after that record, so after its switch,
+        # and a generation-0 canary carries its brain.account.add hash instead.
         if canary is None or (
             position < max(wide_position, enable_position)
             or position < self._switched(activation)

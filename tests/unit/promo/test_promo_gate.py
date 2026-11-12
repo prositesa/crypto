@@ -1,0 +1,890 @@
+"""The Champion/Challenger verdict kernel (learning plan LE13a): trader_domain.promo_gate.
+
+Synthetic cases with known answers; every oracle is spelled here with fractions.Fraction, never
+with the product helpers. The M§37 golden (Sharpe up, return up, drawdown far up: no promotion),
+CC3 (a better mean with 3% gap losses of -6R: the CVaR veto), a policy with any key missing or of
+another type (SYS.POLICY_INCOMPLETE, nothing promoted), the approval switch, the veto boundary at
+exactly the margin for every metric and both signs of the champion's value, the paired primary's
+strict bound, e-BH against its thresholds (60, 30, 20 for three e-values at level 0.05), its cap
+and refusals, inadmissible and pre-demotion evidence rows, the loss-event hold, and a static scan
+of the module's imports and names.
+"""
+
+import ast
+import itertools
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+from typing import Any, Final
+
+import pytest
+
+from tests.architecture.rules.scope import LATER_PHASE_CLASSES
+from trader_domain import promo_gate
+from trader_domain.promo_gate import (
+    KEY_CI_LEVEL,
+    KEY_MAX_CHALLENGERS,
+    KEY_MIN_IMPROVEMENT,
+    KEY_NOWORSE_MARGIN,
+    KEY_REQUIRE_APPROVAL,
+    KEY_TAIL_Q,
+    POLICY_KEYS,
+    Criterion,
+    CriterionRow,
+    EvidenceFlag,
+    EvidenceRow,
+    GateRefusal,
+    NicheMetrics,
+    PromoGateError,
+    PromoPolicy,
+    PromotionCase,
+    PromotionVerdict,
+    RowOutcome,
+    Verdict,
+    VerdictCode,
+    champion_vetoes,
+    cvar_r,
+    e_bh,
+    paired_primary,
+    policy_from_values,
+    promotion_verdict,
+    tail_cvar,
+)
+
+D = Decimal
+STEP: Final = D("0.000000000001")
+ME: Final = "ch-a"
+
+DEFAULTS: Final[Mapping[str, object]] = {
+    "promo.gate.vs_champion.noworse_metrics": D("0.10"),
+    "promo.gate.vs_champion.min_improvement": D(0),
+    "promo.tail_q": D("0.05"),
+    "promo.max_concurrent_challengers": 3,
+    "promo.ci_level": D("0.95"),
+    "promo.require_user_approval": False,
+}
+"""The owner's proposed defaults (LR 8.3 as amended by plan 5.9), spelled independently."""
+
+VETO_FIELDS: Final = (
+    ("drawdown", Criterion.DRAWDOWN, True),
+    ("cvar", Criterion.CVAR, True),
+    ("cost_drag", Criterion.COST_DRAG, True),
+    ("stability", Criterion.STABILITY, False),
+    ("regime_robustness", Criterion.REGIME_ROBUSTNESS, False),
+)
+"""Field, its criterion row and whether a lower value is better (M§37, LR 8.1)."""
+
+
+def _policy(**changed: object) -> PromoPolicy:
+    return policy_from_values({**DEFAULTS, **changed})
+
+
+def _metrics(**changed: Any) -> NicheMetrics:
+    base = NicheMetrics(
+        drawdown=D("0.10"),
+        cvar=D("1.0"),
+        cost_drag=D("0.20"),
+        stability=D("0.70"),
+        regime_robustness=D("0.05"),
+        sharpe=D("1.2"),
+        net_return=D("0.30"),
+    )
+    return replace(base, **changed)
+
+
+def _case(**changed: Any) -> PromotionCase:
+    fields: dict[str, Any] = {
+        "candidate": ME,
+        "challenger": _metrics(),
+        "champion": _metrics(),
+        "paired_lcb": D("0.02"),
+        "e_values": {ME: D(25)},
+        "evidence": (EvidenceRow(1_000), EvidenceRow(2_000)),
+        "last_demotion_ms": None,
+        "loss_event_active": False,
+        "raises_allocation": True,
+    }
+    return PromotionCase(**{**fields, **changed})
+
+
+def _row(verdict: PromotionVerdict, criterion: Criterion) -> CriterionRow:
+    (row,) = (row for row in verdict.rows if row.criterion is criterion)
+    return row
+
+
+def _refusal(error: pytest.ExceptionInfo[PromoGateError]) -> tuple[str, str | None]:
+    return error.value.code.value, error.value.key
+
+
+# --- the healthy control ------------------------------------------------------------------------
+
+
+def test_a_challenger_that_meets_every_criterion_is_promoted_with_every_row_graded() -> None:
+    verdict = promotion_verdict(_policy(), _case())
+
+    assert (verdict.verdict, verdict.code) == (Verdict.PROMOTE, VerdictCode.CRITERIA_PASSED)
+    assert verdict.failed == ()
+    assert [row.criterion for row in verdict.rows] == [
+        Criterion.EVIDENCE_PRESENT,
+        Criterion.EVIDENCE_ADMISSIBLE,
+        Criterion.EVIDENCE_AFTER_DEMOTION,
+        Criterion.DRAWDOWN,
+        Criterion.CVAR,
+        Criterion.COST_DRAG,
+        Criterion.STABILITY,
+        Criterion.REGIME_ROBUSTNESS,
+        Criterion.PAIRED_PRIMARY,
+        Criterion.E_BH,
+        Criterion.LOSS_EVENT_INACTIVE,
+    ]
+    assert {row.outcome for row in verdict.rows} == {RowOutcome.PASSED}
+
+
+# --- M§37 golden and CC3 ------------------------------------------------------------------------
+
+
+def test_m37_golden_sharpe_up_return_up_drawdown_far_up_is_not_promoted() -> None:
+    champion = _metrics()
+    challenger = _metrics(sharpe=D("2.4"), net_return=D("0.90"), drawdown=D("0.35"))
+
+    verdict = promotion_verdict(_policy(), _case(challenger=challenger, champion=champion))
+
+    assert (verdict.verdict, verdict.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
+    assert verdict.failed == (Criterion.DRAWDOWN,)
+    row = _row(verdict, Criterion.DRAWDOWN)
+    assert (row.observed, row.bound) == (D("0.35"), D("0.11"))
+    # the same challenger with the champion's drawdown is promoted: the drawdown alone held it
+    same_drawdown = replace(challenger, drawdown=champion.drawdown)
+    assert promotion_verdict(_policy(), _case(challenger=same_drawdown)).verdict is Verdict.PROMOTE
+
+
+def _cvar_oracle(outcomes: Sequence[Decimal], q: Fraction) -> Fraction:
+    worst = -(-q.numerator * len(outcomes) // q.denominator)
+    tail = sorted(Fraction(value) for value in outcomes)[:worst]
+    return -sum(tail, Fraction(0)) / worst
+
+
+def test_cc3_a_better_mean_with_three_percent_gap_losses_of_minus_6r_is_vetoed_on_cvar() -> None:
+    champion_r = [D(-1)] * 40 + [D("1.5")] * 60
+    challenger_r = [D(-6)] * 3 + [D(-1)] * 37 + [D("1.85")] * 58 + [D("1.35")] * 2
+    champion_sum = sum((Fraction(value) for value in champion_r), Fraction(0))
+    challenger_sum = sum((Fraction(value) for value in challenger_r), Fraction(0))
+    assert (challenger_sum - champion_sum) / 100 == Fraction(5, 100)
+    assert sum(1 for value in challenger_r if value == D(-6)) == 3
+    policy = _policy()
+    champion_cvar = tail_cvar(policy, champion_r)
+    challenger_cvar = tail_cvar(policy, challenger_r)
+    assert Fraction(champion_cvar) == _cvar_oracle(champion_r, Fraction(5, 100)) == 1
+    assert Fraction(challenger_cvar) == _cvar_oracle(challenger_r, Fraction(5, 100)) == 4
+
+    verdict = promotion_verdict(
+        policy,
+        _case(
+            challenger=_metrics(cvar=challenger_cvar, net_return=D("0.55")),
+            champion=_metrics(cvar=champion_cvar, net_return=D("0.50")),
+            paired_lcb=D("0.01"),
+        ),
+    )
+
+    assert verdict.verdict is Verdict.HOLD
+    assert verdict.failed == (Criterion.CVAR,)
+
+
+# --- the policy ---------------------------------------------------------------------------------
+
+
+def test_the_policy_keys_are_exactly_the_six_consumed_keys() -> None:
+    assert tuple(DEFAULTS) == POLICY_KEYS
+    assert tuple(DEFAULTS) == (
+        KEY_NOWORSE_MARGIN,
+        KEY_MIN_IMPROVEMENT,
+        KEY_TAIL_Q,
+        KEY_MAX_CHALLENGERS,
+        KEY_CI_LEVEL,
+        KEY_REQUIRE_APPROVAL,
+    )
+
+
+def test_a_complete_policy_is_built_and_other_keys_are_ignored() -> None:
+    policy = policy_from_values({**DEFAULTS, "promo.eval_interval_s": 86_400, "x": object()})
+
+    assert policy == PromoPolicy(
+        noworse_margin=D("0.10"),
+        min_improvement=D(0),
+        tail_q=D("0.05"),
+        max_concurrent_challengers=3,
+        ci_level=D("0.95"),
+        require_user_approval=False,
+    )
+    assert Fraction(policy.alpha) == 1 - Fraction(95, 100)
+
+
+@pytest.mark.parametrize("missing", list(DEFAULTS))
+def test_each_missing_key_is_policy_incomplete_and_nothing_is_built(missing: str) -> None:
+    values = {key: value for key, value in DEFAULTS.items() if key != missing}
+    assert len(values) == 5
+
+    with pytest.raises(PromoGateError) as error:
+        policy_from_values(values)
+
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", missing)
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("promo.gate.vs_champion.noworse_metrics", 0.10),
+        ("promo.gate.vs_champion.noworse_metrics", "0.10"),
+        ("promo.gate.vs_champion.noworse_metrics", D("-0.01")),
+        ("promo.gate.vs_champion.noworse_metrics", D("NaN")),
+        ("promo.gate.vs_champion.noworse_metrics", None),
+        ("promo.gate.vs_champion.min_improvement", 0),
+        ("promo.gate.vs_champion.min_improvement", D("Infinity")),
+        ("promo.tail_q", D(0)),
+        ("promo.tail_q", D(1)),
+        ("promo.tail_q", 0.05),
+        ("promo.max_concurrent_challengers", True),
+        ("promo.max_concurrent_challengers", D(3)),
+        ("promo.max_concurrent_challengers", 0),
+        ("promo.ci_level", D(1)),
+        ("promo.ci_level", D(0)),
+        ("promo.ci_level", "0.95"),
+        ("promo.require_user_approval", 0),
+        ("promo.require_user_approval", "false"),
+        ("promo.require_user_approval", None),
+    ],
+)
+def test_a_wrongly_typed_or_out_of_domain_key_is_policy_incomplete(key: str, value: object) -> None:
+    with pytest.raises(PromoGateError) as error:
+        policy_from_values({**DEFAULTS, key: value})
+
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", key)
+    assert error.value.code is GateRefusal.POLICY_INCOMPLETE
+
+
+def test_a_policy_built_directly_is_held_to_the_same_checks() -> None:
+    bad: Any = 0.10
+    with pytest.raises(PromoGateError) as error:
+        replace(_policy(), noworse_margin=bad)
+
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_MARGIN)
+
+
+def test_the_verdict_refuses_anything_that_is_not_a_built_policy() -> None:
+    not_a_policy: Any = dict(DEFAULTS)
+    with pytest.raises(PromoGateError) as error:
+        promotion_verdict(not_a_policy, _case())
+
+    assert error.value.code is GateRefusal.INPUT
+
+
+# --- the approval switch ------------------------------------------------------------------------
+
+
+def test_the_approval_switch_turns_promote_into_await_approval_and_nothing_else() -> None:
+    off = promotion_verdict(_policy(), _case())
+    on = promotion_verdict(_policy(**{KEY_REQUIRE_APPROVAL: True}), _case())
+
+    assert (off.verdict, off.code) == (Verdict.PROMOTE, VerdictCode.CRITERIA_PASSED)
+    assert (on.verdict, on.code) == (Verdict.AWAIT_APPROVAL, VerdictCode.APPROVAL_PENDING)
+    assert on.rows == off.rows
+    # a held challenger stays held: the switch never upgrades a verdict
+    held = _case(challenger=_metrics(drawdown=D("0.35")))
+    assert promotion_verdict(_policy(**{KEY_REQUIRE_APPROVAL: True}), held).verdict is Verdict.HOLD
+
+
+# --- the vetoes: the boundary at exactly the margin ---------------------------------------------
+
+
+def _bound_oracle(reference: Decimal, margin: Decimal, *, lower_is_better: bool) -> Fraction:
+    slack = Fraction(margin) * abs(Fraction(reference))
+    return Fraction(reference) + slack if lower_is_better else Fraction(reference) - slack
+
+
+@pytest.mark.parametrize(("field", "criterion", "lower_is_better"), VETO_FIELDS)
+@pytest.mark.parametrize("reference", [D("0.40"), D("-0.50"), D(0)])
+def test_each_veto_passes_at_exactly_the_margin_and_fails_one_step_beyond(
+    field: str, criterion: Criterion, lower_is_better: bool, reference: Decimal
+) -> None:
+    margin = D("0.10")
+    bound = _bound_oracle(reference, margin, lower_is_better=lower_is_better)
+    at_bound = D(bound.numerator) / D(bound.denominator)
+    assert Fraction(at_bound) == bound
+    beyond = at_bound + STEP if lower_is_better else at_bound - STEP
+    champion = _metrics(**{field: reference})
+
+    outcomes = {}
+    for label, value in (("at", at_bound), ("beyond", beyond)):
+        rows = champion_vetoes(_metrics(**{field: value}), champion, margin)
+        assert [row.criterion for row in rows] == [name for _, name, _ in VETO_FIELDS]
+        (row,) = (row for row in rows if row.criterion is criterion)
+        assert row.bound is not None
+        assert (row.observed, Fraction(row.bound)) == (value, bound)
+        outcomes[label] = row.outcome
+        others = {other.outcome for other in rows if other.criterion is not criterion}
+        assert others == {RowOutcome.PASSED}
+        verdict = promotion_verdict(
+            _policy(), _case(challenger=_metrics(**{field: value}), champion=champion)
+        )
+        assert verdict.failed == (() if label == "at" else (criterion,))
+        assert verdict.verdict is (Verdict.PROMOTE if label == "at" else Verdict.HOLD)
+
+    assert outcomes == {"at": RowOutcome.PASSED, "beyond": RowOutcome.FAILED}
+
+
+def test_a_negative_regime_robustness_is_held_to_a_bound_below_the_champion() -> None:
+    champion = _metrics(regime_robustness=D("-0.50"))
+
+    def outcome(value: str) -> RowOutcome:
+        rows = champion_vetoes(_metrics(regime_robustness=D(value)), champion, D("0.10"))
+        return rows[-1].outcome
+
+    # -0.50 - 0.10 * |-0.50| = -0.55: a signed margin (-0.50 * 0.90) would put the bound at
+    # -0.45 and refuse the champion's own value
+    assert outcome("-0.50") is RowOutcome.PASSED
+    assert outcome("-0.55") is RowOutcome.PASSED
+    assert outcome("-0.550001") is RowOutcome.FAILED
+    assert outcome("-0.45") is RowOutcome.PASSED
+
+
+def test_a_zero_margin_passes_equal_values_only() -> None:
+    champion = _metrics()
+    assert {row.outcome for row in champion_vetoes(_metrics(), champion, D(0))} == {
+        RowOutcome.PASSED
+    }
+    worse = champion_vetoes(_metrics(drawdown=D("0.10") + STEP), champion, D(0))
+    assert [row.criterion for row in worse if row.outcome is RowOutcome.FAILED] == [
+        Criterion.DRAWDOWN
+    ]
+
+
+def test_sharpe_and_return_are_carried_and_never_gated() -> None:
+    plain = promotion_verdict(_policy(), _case())
+    poor = _metrics(sharpe=D("-9"), net_return=D("-0.99"))
+    absent = _metrics(sharpe=None, net_return=None)
+
+    assert promotion_verdict(_policy(), _case(challenger=poor)) == plain
+    assert promotion_verdict(_policy(), _case(challenger=absent)) == plain
+
+
+@pytest.mark.parametrize("bad", [0.1, "0.1", None, D("NaN"), 1])
+def test_metrics_refuse_a_value_that_is_not_a_finite_decimal(bad: Any) -> None:
+    with pytest.raises(PromoGateError) as error:
+        _metrics(drawdown=bad)
+    assert error.value.code is GateRefusal.INPUT
+
+
+def test_vetoes_refuse_a_negative_margin() -> None:
+    with pytest.raises(PromoGateError) as error:
+        champion_vetoes(_metrics(), _metrics(), D("-0.01"))
+    assert error.value.code is GateRefusal.INPUT
+
+
+# --- no champion --------------------------------------------------------------------------------
+
+
+def test_without_a_champion_the_vetoes_and_the_paired_primary_are_not_applied() -> None:
+    terrible = _metrics(drawdown=D("0.90"), cvar=D(9), stability=D(0))
+    verdict = promotion_verdict(
+        _policy(), _case(challenger=terrible, champion=None, paired_lcb=None)
+    )
+
+    assert (verdict.verdict, verdict.failed) == (Verdict.PROMOTE, ())
+    not_applied = [row.criterion for row in verdict.rows if row.outcome is RowOutcome.NOT_APPLIED]
+    assert not_applied == [name for _, name, _ in VETO_FIELDS] + [Criterion.PAIRED_PRIMARY]
+    # the absolute e-process still decides
+    weak = _case(challenger=terrible, champion=None, paired_lcb=None, e_values={ME: D("19.99")})
+    held = promotion_verdict(_policy(), weak)
+    assert (held.verdict, held.failed) == (Verdict.HOLD, (Criterion.E_BH,))
+
+
+# --- the paired primary -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("lcb", "minimum", "expected"),
+    [
+        (D("0.000000000001"), D(0), RowOutcome.PASSED),
+        (D(0), D(0), RowOutcome.FAILED),
+        (D("-0.01"), D(0), RowOutcome.FAILED),
+        (D("0.05"), D("0.05"), RowOutcome.FAILED),
+        (D("0.050001"), D("0.05"), RowOutcome.PASSED),
+        (None, D(0), RowOutcome.FAILED),
+    ],
+)
+def test_the_paired_lower_bound_must_be_strictly_above_the_minimum_improvement(
+    lcb: Decimal | None, minimum: Decimal, expected: RowOutcome
+) -> None:
+    row = paired_primary(lcb, minimum, has_champion=True)
+    assert (row.criterion, row.outcome) == (Criterion.PAIRED_PRIMARY, expected)
+    assert (row.observed, row.bound) == (lcb, minimum)
+
+    verdict = promotion_verdict(_policy(**{KEY_MIN_IMPROVEMENT: minimum}), _case(paired_lcb=lcb))
+    passed = expected is RowOutcome.PASSED
+    assert verdict.verdict is (Verdict.PROMOTE if passed else Verdict.HOLD)
+    assert verdict.failed == (() if passed else (Criterion.PAIRED_PRIMARY,))
+    assert paired_primary(lcb, minimum, has_champion=False).outcome is RowOutcome.NOT_APPLIED
+
+
+# --- e-BH ---------------------------------------------------------------------------------------
+
+
+def _e_bh_oracle(e_values: Mapping[str, Decimal], alpha: Fraction) -> frozenset[str]:
+    total = len(e_values)
+    ranked = sorted(e_values, key=lambda name: (-Fraction(e_values[name]), name))
+    thresholds = [Fraction(total) / (alpha * rank) for rank in range(1, total + 1)]
+    passing = [
+        rank
+        for rank, name in enumerate(ranked, start=1)
+        if Fraction(e_values[name]) >= thresholds[rank - 1]
+    ]
+    return frozenset(ranked[: max(passing, default=0)])
+
+
+def test_the_e_bh_thresholds_for_three_e_values_at_level_005_are_60_30_20() -> None:
+    alpha = Fraction(5, 100)
+    assert [Fraction(3) / (alpha * rank) for rank in (1, 2, 3)] == [60, 30, 20]
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (("60", "1", "1"), {"a"}),
+        (("59.99", "1", "1"), set()),
+        (("59", "30", "1"), {"a", "b"}),
+        (("59", "29.99", "1"), set()),
+        (("20", "20", "20"), {"a", "b", "c"}),
+        (("59", "29", "20"), {"a", "b", "c"}),
+        (("59", "29", "19.99"), set()),
+        (("1", "30", "100"), {"b", "c"}),
+        (("0", "0", "0"), set()),
+        (("60", "60", "0"), {"a", "b"}),
+    ],
+)
+def test_e_bh_selects_exactly_what_the_fraction_oracle_selects(
+    values: tuple[str, str, str], expected: set[str]
+) -> None:
+    e_values = dict(zip(("a", "b", "c"), map(D, values), strict=True))
+    assert _e_bh_oracle(e_values, Fraction(5, 100)) == expected
+
+    assert e_bh(e_values, D("0.05"), 3) == expected
+    for order in itertools.permutations(e_values):
+        assert e_bh({name: e_values[name] for name in order}, D("0.05"), 3) == expected
+
+
+def test_e_bh_for_one_challenger_is_the_absolute_test_at_one_over_alpha() -> None:
+    assert e_bh({ME: D(20)}, D("0.05"), 3) == {ME}
+    assert e_bh({ME: D("19.999999")}, D("0.05"), 3) == frozenset()
+    assert e_bh({}, D("0.05"), 3) == frozenset()
+
+
+def test_e_bh_refuses_more_e_values_than_the_cap() -> None:
+    four = {name: D(100) for name in ("a", "b", "c", "d")}
+    assert e_bh(four, D("0.05"), 4) == set(four)
+
+    with pytest.raises(PromoGateError) as error:
+        e_bh(four, D("0.05"), 3)
+    assert error.value.code is GateRefusal.CAP
+
+    with pytest.raises(PromoGateError) as in_verdict:
+        promotion_verdict(_policy(), _case(candidate="a", e_values=four))
+    assert in_verdict.value.code is GateRefusal.CAP
+    raised = _policy(**{KEY_MAX_CHALLENGERS: 4})
+    assert promotion_verdict(raised, _case(candidate="a", e_values=four)).verdict is Verdict.PROMOTE
+
+
+@pytest.mark.parametrize("cap", [0, -1, True, D(3)])
+def test_e_bh_refuses_a_cap_that_is_not_a_positive_integer(cap: Any) -> None:
+    with pytest.raises(PromoGateError) as error:
+        e_bh({ME: D(100)}, D("0.05"), cap)
+    assert error.value.code is GateRefusal.CAP
+
+
+def test_e_bh_refuses_a_negative_e_value() -> None:
+    assert e_bh({"a": D(100), "b": D(0)}, D("0.05"), 3) == {"a"}
+    with pytest.raises(PromoGateError) as error:
+        e_bh({"a": D(100), "b": D("-0.000001")}, D("0.05"), 3)
+    assert error.value.code is GateRefusal.NEGATIVE_E
+
+
+@pytest.mark.parametrize("alpha", [D(0), D(1), D("-0.05"), D("1.5"), 0.05, D("NaN")])
+def test_e_bh_refuses_a_level_outside_the_open_unit_interval(alpha: Any) -> None:
+    with pytest.raises(PromoGateError) as error:
+        e_bh({ME: D(100)}, alpha, 3)
+    assert error.value.code is GateRefusal.ALPHA
+
+
+@pytest.mark.parametrize("bad", [{"": D(100)}, {ME: 100}, {ME: D("Infinity")}, {1: D(100)}])
+def test_e_bh_refuses_a_malformed_e_value_or_id(bad: Any) -> None:
+    with pytest.raises(PromoGateError) as error:
+        e_bh(bad, D("0.05"), 3)
+    assert error.value.code is GateRefusal.INPUT
+
+
+def test_the_verdict_uses_e_bh_at_one_minus_the_interval_level_among_the_challengers() -> None:
+    # 30 alone is below 60, but is selected by the step-up with a neighbour at 59
+    crowd = {"other": D(59), ME: D(30), "third": D(1)}
+    promoted = promotion_verdict(_policy(), _case(e_values=crowd))
+    assert promoted.verdict is Verdict.PROMOTE
+    assert _row(promoted, Criterion.E_BH).observed == D(30)
+
+    short = promotion_verdict(_policy(), _case(e_values={**crowd, ME: D("29.99")}))
+    assert (short.verdict, short.failed) == (Verdict.HOLD, (Criterion.E_BH,))
+
+    # a stricter interval level is a smaller alpha: 3 / (0.01 * 2) = 150
+    strict = _policy(**{KEY_CI_LEVEL: D("0.99")})
+    assert promotion_verdict(strict, _case(e_values=crowd)).failed == (Criterion.E_BH,)
+    high = {"other": D(300), ME: D(150), "third": D(1)}
+    assert promotion_verdict(strict, _case(e_values=high)).verdict is Verdict.PROMOTE
+
+
+def test_a_candidate_e_bh_does_not_select_is_held_while_a_neighbour_is_selected() -> None:
+    # thresholds 60, 30, 20: only "other" is selected; the selection is not empty
+    crowd = {"other": D(100), ME: D(1), "third": D(1)}
+    assert _e_bh_oracle(crowd, Fraction(5, 100)) == {"other"}
+    assert e_bh(crowd, D("0.05"), 3) == {"other"}
+
+    mine = promotion_verdict(_policy(), _case(e_values=crowd))
+    assert (mine.verdict, mine.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
+    assert mine.failed == (Criterion.E_BH,)
+    assert _row(mine, Criterion.E_BH).observed == D(1)
+
+    theirs = promotion_verdict(_policy(), _case(candidate="other", e_values=crowd))
+    assert (theirs.verdict, theirs.failed) == (Verdict.PROMOTE, ())
+    assert _row(theirs, Criterion.E_BH).observed == D(100)
+
+
+# --- exact decisions: nothing is rounded into or out of a bound ---------------------------------
+
+NINES_34: Final = D("59." + "9" * 32)
+"""34 significant digits, below 60: times 0.05 it is 2.99...95 (35 digits), which a
+34-digit context rounds half-even to 3."""
+
+
+def test_a_34_digit_e_value_just_below_the_threshold_is_not_selected() -> None:
+    assert len(NINES_34.as_tuple().digits) == 34
+    assert Fraction(NINES_34) < 60
+    below = {"a": NINES_34, "b": D(1), "c": D(1)}
+    assert _e_bh_oracle(below, Fraction(5, 100)) == frozenset()
+
+    assert e_bh(below, D("0.05"), 3) == frozenset()
+    assert e_bh({**below, "a": D(60)}, D("0.05"), 3) == {"a"}
+    above = D("60." + "0" * 31 + "1")
+    assert e_bh({**below, "a": above}, D("0.05"), 3) == {"a"}
+
+    held = promotion_verdict(_policy(), _case(candidate="a", e_values=below))
+    assert (held.verdict, held.failed) == (Verdict.HOLD, (Criterion.E_BH,))
+    # one challenger: 1 / alpha = 20
+    alone = D("19." + "9" * 32)
+    assert e_bh({ME: alone}, D("0.05"), 3) == frozenset()
+    assert promotion_verdict(_policy(), _case(e_values={ME: alone})).failed == (Criterion.E_BH,)
+
+
+@pytest.mark.parametrize(("field", "criterion", "lower_is_better"), VETO_FIELDS)
+def test_a_veto_is_graded_by_the_exact_bound_beyond_34_digits(
+    field: str, criterion: Criterion, lower_is_better: bool
+) -> None:
+    margin = D("0.1")
+    reference = D("0.4" + "0" * 36 + "4")  # 0.4 + 4e-38
+    bound = _bound_oracle(reference, margin, lower_is_better=lower_is_better)
+    # lower is better: 0.44 + 4.4e-38; higher is better: 0.36 + 3.6e-38
+    base, tail = ("0.44", 44) if lower_is_better else ("0.36", 36)
+    assert bound == Fraction(base) + Fraction(tail, 10**39)
+    champion = _metrics(**{field: reference})
+
+    def outcome(tail_units: int) -> RowOutcome:
+        value = D(base + "0" * 35 + str(tail_units))
+        assert Fraction(value) == Fraction(base) + Fraction(tail_units, 10**39)
+        rows = champion_vetoes(_metrics(**{field: value}), champion, margin)
+        (row,) = (row for row in rows if row.criterion is criterion)
+        assert row.bound is not None
+        assert Fraction(row.bound) == bound
+        verdict = promotion_verdict(
+            _policy(), _case(challenger=_metrics(**{field: value}), champion=champion)
+        )
+        assert verdict.failed == (() if row.outcome is RowOutcome.PASSED else (criterion,))
+        return row.outcome
+
+    better, worse = (tail - 1, tail + 1) if lower_is_better else (tail + 1, tail - 1)
+    assert outcome(better) is RowOutcome.PASSED
+    assert outcome(tail) is RowOutcome.PASSED
+    assert outcome(worse) is RowOutcome.FAILED
+
+
+def test_the_e_bh_level_is_exactly_one_minus_the_interval_level() -> None:
+    level = D("0." + "9" * 40 + "5")
+    policy = _policy(**{KEY_CI_LEVEL: level})
+
+    assert Fraction(policy.alpha) == 1 - Fraction(level) == Fraction(5, 10**41)
+    # 1 / alpha = 2e40: selected at it, not one unit below it
+    at, under = D("2" + "0" * 40), D("1" + "9" * 40)
+    assert Fraction(at) == 2 * 10**40 == Fraction(under) + 1
+    assert e_bh({ME: at}, policy.alpha, 3) == {ME}
+    assert e_bh({ME: under}, policy.alpha, 3) == frozenset()
+
+    # 1 - (0.5 + 1e-41) has 41 significant digits: a 34-digit context rounds it to 0.5
+    long_level = D("0.5" + "0" * 39 + "1")
+    long_policy = _policy(**{KEY_CI_LEVEL: long_level})
+    assert (
+        Fraction(long_policy.alpha)
+        == 1 - Fraction(long_level)
+        == Fraction(1, 2) - Fraction(1, 10**41)
+    )
+    # 1 / alpha is just above 2: e = 2 is not selected, e = 2.0000000001 is
+    assert _e_bh_oracle({ME: D(2)}, Fraction(long_policy.alpha)) == frozenset()
+    assert e_bh({ME: D(2)}, long_policy.alpha, 3) == frozenset()
+    assert e_bh({ME: D("2.0000000001")}, long_policy.alpha, 3) == {ME}
+
+
+def test_the_tail_count_is_the_exact_ceiling_of_q_times_n() -> None:
+    q = D("0.05" + "0" * 40 + "1")
+    outcomes = [D(index - 50) for index in range(100)]
+    assert _cvar_oracle(outcomes, Fraction(q)) == Fraction(50 + 49 + 48 + 47 + 46 + 45, 6)
+
+    assert Fraction(cvar_r(outcomes, q)) == _cvar_oracle(outcomes, Fraction(q))
+    assert cvar_r(outcomes, D("0.05")) == D(48)
+
+
+def test_a_result_that_cannot_be_exact_is_refused_not_rounded() -> None:
+    wide = D("1" + "0" * 4999 + "1")
+    assert len(wide.as_tuple().digits) == 5001
+    fits = D("1" + "0" * 2000 + "1")
+    rows = champion_vetoes(_metrics(drawdown=fits), _metrics(drawdown=fits), D("0.1"))
+    assert rows[0].outcome is RowOutcome.PASSED
+    assert rows[0].bound is not None
+    assert Fraction(rows[0].bound) == Fraction(fits) * Fraction(11, 10)
+
+    with pytest.raises(PromoGateError) as veto:
+        champion_vetoes(_metrics(drawdown=wide), _metrics(drawdown=wide), D("0.1"))
+    assert veto.value.code is GateRefusal.INEXACT
+    with pytest.raises(PromoGateError) as in_verdict:
+        promotion_verdict(_policy(), _case(champion=_metrics(drawdown=wide)))
+    assert in_verdict.value.code is GateRefusal.INEXACT
+    with pytest.raises(PromoGateError) as selection:
+        e_bh({ME: wide}, D("0.05"), 3)
+    assert selection.value.code is GateRefusal.INEXACT
+    with pytest.raises(PromoGateError) as tail:
+        cvar_r([D(-1), wide, D("0.5")], D("0.9"))
+    assert tail.value.code is GateRefusal.INEXACT
+    with pytest.raises(PromoGateError) as level:
+        _policy(**{KEY_CI_LEVEL: D("0.5" + "0" * 5000 + "1")})
+    assert _refusal(level) == ("SYS.POLICY_INCOMPLETE", KEY_CI_LEVEL)
+
+
+def test_a_case_whose_candidate_has_no_e_value_is_refused() -> None:
+    assert _case(e_values={ME: D(100), "other": D(100)}).candidate == ME
+    with pytest.raises(PromoGateError) as error:
+        _case(e_values={"other": D(100)})
+    assert error.value.code is GateRefusal.INPUT
+
+
+# --- evidence -----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("flag", list(EvidenceFlag))
+def test_a_flagged_evidence_row_rejects_the_promotion(flag: EvidenceFlag) -> None:
+    rows = (EvidenceRow(1_000), EvidenceRow(2_000, frozenset({flag})))
+
+    verdict = promotion_verdict(_policy(), _case(evidence=rows))
+
+    assert (verdict.verdict, verdict.code) == (Verdict.REJECT, VerdictCode.EVIDENCE_INADMISSIBLE)
+    assert verdict.failed == (Criterion.EVIDENCE_ADMISSIBLE,)
+    assert len(verdict.rows) == 3
+    clean = (EvidenceRow(1_000), EvidenceRow(2_000))
+    assert promotion_verdict(_policy(), _case(evidence=clean)).verdict is Verdict.PROMOTE
+
+
+def test_the_inadmissible_flags_are_the_three_of_lr_25() -> None:
+    assert {flag.value for flag in EvidenceFlag} == {
+        "HYPOTHETICAL",
+        "LEAKY_REPLAY",
+        "QUALITY_FLAGGED",
+    }
+
+
+@pytest.mark.parametrize(
+    ("recorded", "expected"),
+    [(4_999, Verdict.REJECT), (5_000, Verdict.REJECT), (5_001, Verdict.PROMOTE)],
+)
+def test_only_rows_recorded_after_the_last_demotion_count(recorded: int, expected: Verdict) -> None:
+    rows = (EvidenceRow(6_000), EvidenceRow(recorded))
+
+    verdict = promotion_verdict(_policy(), _case(evidence=rows, last_demotion_ms=5_000))
+
+    assert verdict.verdict is expected
+    if expected is Verdict.REJECT:
+        assert verdict.code is VerdictCode.EVIDENCE_PRE_DEMOTION
+        assert verdict.failed == (Criterion.EVIDENCE_AFTER_DEMOTION,)
+    # without a demotion the same rows are admissible
+    assert promotion_verdict(_policy(), _case(evidence=rows)).verdict is Verdict.PROMOTE
+
+
+def test_an_empty_evidence_set_rejects_the_promotion() -> None:
+    verdict = promotion_verdict(_policy(), _case(evidence=()))
+
+    assert (verdict.verdict, verdict.code) == (Verdict.REJECT, VerdictCode.EVIDENCE_EMPTY)
+    assert verdict.failed == (Criterion.EVIDENCE_PRESENT,)
+
+
+def test_a_rejected_case_is_rejected_whatever_the_approval_switch_says() -> None:
+    flagged = (EvidenceRow(1_000, frozenset({EvidenceFlag.HYPOTHETICAL})),)
+    policy = _policy(**{KEY_REQUIRE_APPROVAL: True})
+    assert promotion_verdict(policy, _case(evidence=flagged)).verdict is Verdict.REJECT
+
+
+@pytest.mark.parametrize("bad", [-1, True, "1000", 1.0])
+def test_an_evidence_row_refuses_a_time_that_is_not_a_non_negative_integer(bad: Any) -> None:
+    with pytest.raises(PromoGateError) as error:
+        EvidenceRow(bad)
+    assert error.value.code is GateRefusal.INPUT
+
+
+# --- the loss-event hold ------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("active", "raises", "expected"),
+    [
+        (True, True, Verdict.HOLD),
+        (True, False, Verdict.PROMOTE),
+        (False, True, Verdict.PROMOTE),
+        (False, False, Verdict.PROMOTE),
+    ],
+)
+def test_a_move_that_raises_allocation_is_held_while_a_loss_event_is_active(
+    active: bool, raises: bool, expected: Verdict
+) -> None:
+    case = _case(loss_event_active=active, raises_allocation=raises)
+
+    verdict = promotion_verdict(_policy(), case)
+
+    assert verdict.verdict is expected
+    held = expected is Verdict.HOLD
+    assert verdict.failed == ((Criterion.LOSS_EVENT_INACTIVE,) if held else ())
+    assert verdict.code is (VerdictCode.LOSS_EVENT_ACTIVE if held else VerdictCode.CRITERIA_PASSED)
+    approval = promotion_verdict(_policy(**{KEY_REQUIRE_APPROVAL: True}), case)
+    assert approval.verdict is (Verdict.HOLD if held else Verdict.AWAIT_APPROVAL)
+
+
+def test_a_loss_hold_beside_a_failed_criterion_names_both_rows() -> None:
+    case = _case(challenger=_metrics(drawdown=D("0.35")), loss_event_active=True)
+
+    verdict = promotion_verdict(_policy(), case)
+
+    assert (verdict.verdict, verdict.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
+    assert verdict.failed == (Criterion.DRAWDOWN, Criterion.LOSS_EVENT_INACTIVE)
+
+
+@pytest.mark.parametrize("field", ["loss_event_active", "raises_allocation"])
+@pytest.mark.parametrize("bad", [None, 0, 1, "false"])
+def test_a_loss_flag_that_is_not_a_boolean_is_refused(field: str, bad: Any) -> None:
+    with pytest.raises(PromoGateError) as error:
+        _case(**{field: bad})
+    assert error.value.code is GateRefusal.INPUT
+
+
+# --- CVaR ---------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("count", "q", "worst"),
+    [(100, "0.05", 5), (30, "0.05", 2), (19, "0.05", 1), (20, "0.05", 1), (21, "0.05", 2)],
+)
+def test_cvar_is_the_mean_of_the_worst_ceil_q_n_outcomes_as_a_loss(
+    count: int, q: str, worst: int
+) -> None:
+    outcomes = [D(index * 11 % count) / D(4) - D(3) for index in range(count)]
+    assert len(set(outcomes)) == count
+    tail = sorted(Fraction(value) for value in outcomes)[:worst]
+
+    result = cvar_r(outcomes, D(q))
+
+    assert Fraction(result) == -sum(tail, Fraction(0)) / worst
+    assert Fraction(result) == _cvar_oracle(outcomes, Fraction(q))
+    assert cvar_r(list(reversed(outcomes)), D(q)) == result
+
+
+def test_cvar_of_gains_only_is_a_negative_loss() -> None:
+    assert cvar_r([D(2), D(1), D(3)], D("0.5")) == D("-1.5")
+
+
+def test_cvar_refuses_an_empty_input() -> None:
+    assert cvar_r([D(-1)], D("0.05")) == D(1)
+    with pytest.raises(PromoGateError) as error:
+        cvar_r([], D("0.05"))
+    assert error.value.code is GateRefusal.EMPTY
+
+
+@pytest.mark.parametrize("q", [D(0), D(1), D("-0.05"), D("1.01"), 0.05, D("NaN"), None])
+def test_cvar_refuses_a_quantile_outside_the_open_unit_interval(q: Any) -> None:
+    with pytest.raises(PromoGateError) as error:
+        cvar_r([D(-1), D(1)], q)
+    assert error.value.code is GateRefusal.QUANTILE
+
+
+@pytest.mark.parametrize("bad", [-1.0, "x", None, D("NaN"), 1])
+def test_cvar_refuses_an_outcome_that_is_not_a_finite_decimal(bad: Any) -> None:
+    with pytest.raises(PromoGateError) as error:
+        cvar_r([D(1), bad], D("0.5"))
+    assert error.value.code is GateRefusal.INPUT
+
+
+# --- static: a pure standard-library L0 module --------------------------------------------------
+
+MODULE: Final = Path(promo_gate.__file__)
+ALLOWED_IMPORTS: Final = frozenset({"collections.abc", "dataclasses", "decimal", "enum", "typing"})
+FORBIDDEN_NAMES: Final = frozenset({"float", "math", "random", "uuid", "time"})
+
+
+def _static_findings(source: str) -> list[str]:
+    findings: list[str] = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            findings += [f"import {alias.name}" for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level or node.module not in ALLOWED_IMPORTS:
+                findings.append(f"from {'.' * node.level}{node.module or ''}")
+        elif isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
+            findings.append(f"name {node.id}")
+        elif isinstance(node, ast.Constant) and type(node.value) is float:
+            findings.append("float literal")
+        elif isinstance(node, ast.ClassDef) and node.name in LATER_PHASE_CLASSES:
+            findings.append(f"class {node.name}")
+    if "noqa" in source or "type: ignore" in source:
+        findings.append("suppression")
+    return sorted(findings)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("import math\n", ["import math"]),
+        ("import decimal\n", ["import decimal"]),
+        ("from time import monotonic\n", ["from time"]),
+        (
+            "from trader_domain.canonical_json import canonical_bytes\n",
+            ["from trader_domain.canonical_json"],
+        ),
+        ("from trader.config import keys\n", ["from trader.config"]),
+        ("from . import clock\n", ["from ."]),
+        ("x = float('1')\n", ["name float"]),
+        ("x = 0.5\n", ["float literal"]),
+        ("import uuid\nimport random\n", ["import random", "import uuid"]),
+        ("class Promo:\n    pass\n", ["class Promo"]),
+        ("x = 1  # noqa: E501\n", ["suppression"]),
+        ("from decimal import Decimal\n\nclass PromoPolicy:\n    x = Decimal(1)\n", []),
+    ],
+)
+def test_the_static_scan_finds_each_planted_breach(source: str, expected: list[str]) -> None:
+    assert _static_findings(source) == expected
+
+
+def test_the_module_is_pure_standard_library_decimal_code() -> None:
+    assert MODULE.name == "promo_gate.py"
+    assert MODULE.parent.name == "trader_domain"
+    source = MODULE.read_text(encoding="utf-8")
+    assert "def promotion_verdict(" in source
+
+    assert _static_findings(source) == []

@@ -45,6 +45,11 @@ has a binary wheel on one architecture and a pure one on the other.
   (``check_linux_wheels``);
 * no Windows-only distribution (``WINDOWS_ONLY_NAMES``) appears anywhere.
 
+For one human-approved existing pure-wheel bump, ``resolve --hold-from`` accepts one
+``--change-pin NAME==VERSION --change-pin-sha256 SHA256``. Every other version and hash,
+and the complete per-group dependency closure, remain fixed. Native resolution on both
+architectures is still required; no resolution evidence is synthesized by this option.
+
 ``resolve --uploaded-prior-to <UTC instant>`` hands a release-age cutoff to pip (a wheel uploaded
 later is not considered) and ``merge`` records it in the manifest. The user adopted a release-age
 cooldown of 3 days on 2026-10-09 (``deps/release-policy.json``, SWSC-05, closing answer D2). For
@@ -225,6 +230,24 @@ class LockedPackage:
     name: str
     version: str
     wheels: tuple[Wheel, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PinChangeRequest:
+    """Untrusted CLI maintenance selection; validation remains inside the native resolver."""
+
+    pins: Sequence[str]
+    sha256: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class PinChange:
+    """One human-approved existing pin and the exact wheel allowed to replace it."""
+
+    name: str
+    previous: str
+    version: str
+    sha256: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -566,6 +589,63 @@ def expected_set_problems(
     return problems
 
 
+def _pin_change(
+    pins: Sequence[str], sha256: str | None, held: Mapping[str, str]
+) -> PinChange | None:
+    if not pins and sha256 is None:
+        return None
+    if len(pins) != 1 or sha256 is None or _SHA256_RE.fullmatch(sha256) is None:
+        raise LockError("maintenance requires exactly one --change-pin and its --change-pin-sha256")
+    match = _EXACT_REQUIREMENT_RE.fullmatch(pins[0])
+    if match is None:
+        raise LockError("--change-pin must be one exact name==version")
+    name, version = canonical(match["name"]), match["version"]
+    if name not in held or name in DROPPED_ON_LINUX:
+        raise LockError("--change-pin must name an existing Linux pin in --hold-from")
+    if held[name] == version:
+        raise LockError("--change-pin must change the existing version")
+    return PinChange(name, held[name], version, sha256)
+
+
+def _maintenance_problems(
+    key: str, pins: Mapping[str, Mapping[str, str]], current: Path, change: PinChange
+) -> list[str]:
+    """Keep the whole closure and every other wheel; permit only the declared pin and hash."""
+    original = parse_lock(current.read_text(encoding="utf-8"))
+    expected = {name: version for name, (version, _) in original.items()}
+    problems: list[str] = []
+    if change.name in expected:
+        if expected[change.name] != change.previous:
+            problems.append(f"{key}: maintenance pin disagrees with --hold-from")
+        expected[change.name] = change.version
+    problems += expected_set_problems(key, {n: p["version"] for n, p in pins.items()}, expected)
+    for name in sorted(set(pins) & set(original)):
+        allowed = (change.sha256,) if name == change.name else original[name][1]
+        if pins[name]["sha256"] not in allowed:
+            problems.append(f"{key}: {name} resolved an unapproved wheel hash")
+        if name == change.name and wheel_arch(pins[name]["wheel"]) != ANY_ARCH:
+            problems.append(f"{key}: single-pin maintenance requires a pure wheel")
+    return problems
+
+
+def _held_constraints(
+    hold_from: Path | None, change_request: PinChangeRequest | None
+) -> tuple[dict[str, str], PinChange | None]:
+    if hold_from is None:
+        if change_request is not None:
+            raise LockError("pin maintenance requires --hold-from")
+        return {}, None
+    held = _versions_of_lock(hold_from)
+    constraints = {name: v for name, v in held.items() if name not in WINDOWS_ONLY_NAMES}
+    if change_request is None:
+        return constraints, None
+    change = _pin_change(change_request.pins, change_request.sha256, held)
+    if change is None:
+        raise LockError("maintenance requires exactly one --change-pin and its --change-pin-sha256")
+    constraints[change.name] = change.version
+    return constraints, change
+
+
 def _pip_version(python: Path) -> str:
     done = subprocess.run(
         [str(python), "-m", "pip", "--version"],
@@ -621,6 +701,7 @@ def resolve_arch(
     hold_from: Path | None = None,
     uploaded_prior_to: str | None = None,
     image: str = "",
+    change_pin: PinChangeRequest | None = None,
 ) -> dict[str, Any]:
     """Resolve every lock of one architecture natively; return the resolution document."""
     if uploaded_prior_to is not None:
@@ -630,10 +711,7 @@ def resolve_arch(
         problems.append(f"resolve needs CPython 3.14, this is {platform.python_version()}")
     if problems:
         raise LockError("; ".join(problems))
-    constraints: dict[str, str] = {}
-    if hold_from is not None:
-        held = _versions_of_lock(hold_from)
-        constraints = {name: v for name, v in held.items() if name not in WINDOWS_ONLY_NAMES}
+    constraints, change = _held_constraints(hold_from, change_pin)
     resolutions = _resolve_all(python, layout, constraints, uploaded_prior_to)
     if hold_from is not None:
         found: list[str] = []
@@ -643,10 +721,13 @@ def resolve_arch(
                 found.append(f"{key}: no current lock file to hold against")
                 continue
             resolved = {name: row["version"] for name, row in resolution["pins"].items()}
-            found += expected_set_problems(key, resolved, _versions_of_lock(current))
+            if change is None:
+                found += expected_set_problems(key, resolved, _versions_of_lock(current))
+            else:
+                found += _maintenance_problems(key, resolution["pins"], current, change)
         if found:
             raise LockError("STOP, the held resolution differs:\n" + "\n".join(found))
-    return {
+    document: dict[str, Any] = {
         "format": RESOLUTION_FORMAT,
         "arch": arch,
         "python": platform.python_version(),
@@ -657,6 +738,14 @@ def resolve_arch(
         "hold_from": None if hold_from is None else hold_from.name,
         "locks": resolutions,
     }
+    if change is not None:
+        document["pin_change"] = {
+            "name": change.name,
+            "from": change.previous,
+            "to": change.version,
+            "sha256": change.sha256,
+        }
+    return document
 
 
 def _load_resolution(path: Path, arch: str) -> dict[str, Any]:
@@ -723,6 +812,11 @@ def merge_resolutions(
 
 
 def _targets(documents: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, str]]:
+    changes = [
+        ("pin_change" in document, document.get("pin_change")) for document in documents.values()
+    ]
+    if any(change != changes[0] for change in changes):
+        raise LockError("the architectures disagree on the declared maintenance pin")
     targets = {arch: {f: str(doc[f]) for f in TARGET_FIELDS} for arch, doc in documents.items()}
     cutoffs = {doc.get(UPLOADED_PRIOR_TO_KEY) for doc in documents.values()}
     pythons = {target["python"] for target in targets.values()}
@@ -730,6 +824,50 @@ def _targets(documents: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, 
     if len(cutoffs) != 1 or len(pythons) != 1 or len(pips) != 1:
         raise LockError(f"the resolutions differ: cutoff {cutoffs}, Python {pythons}, pip {pips}")
     return targets
+
+
+def _declared_pin_change(document: object) -> PinChange:
+    if not isinstance(document, dict) or set(document) != {"name", "from", "to", "sha256"}:
+        raise LockError("maintenance declaration needs exactly name, from, to and sha256")
+    if not all(isinstance(value, str) for value in document.values()):
+        raise LockError("maintenance declaration fields must be strings")
+    name, previous, version, digest = (document[k] for k in ("name", "from", "to", "sha256"))
+    if canonical(name) != name or name in DROPPED_ON_LINUX:
+        raise LockError("maintenance declaration needs a canonical Linux name")
+    if any(_EXACT_REQUIREMENT_RE.fullmatch(f"{name}=={v}") is None for v in (previous, version)):
+        raise LockError("maintenance declaration needs exact versions")
+    if previous == version or _SHA256_RE.fullmatch(digest) is None:
+        raise LockError("maintenance declaration needs a changed version and exact sha256")
+    return PinChange(name, previous, version, digest)
+
+
+def _pin_change_binding(document: object, locks: Mapping[str, object]) -> list[str]:
+    """Join maintenance provenance to actual generated/manifest rows, never equality alone."""
+    try:
+        change = _declared_pin_change(document)
+    except LockError as exc:
+        return [str(exc)]
+    matches = [
+        (key, row)
+        for key, rows in locks.items()
+        if isinstance(rows, list)
+        for row in rows
+        if isinstance(row, dict) and row.get("name") == change.name
+    ]
+    if not matches:
+        return ["maintenance declaration target is absent from all locks"]
+    problems: list[str] = []
+    expected = {
+        "wheel": f"{change.name.replace('-', '_')}-{change.version}-py3-none-any.whl",
+        "sha256": change.sha256,
+        "arch": ANY_ARCH,
+    }
+    for key, row in matches:
+        if row.get("version") != change.version or row.get("wheels") != [expected]:
+            problems.append(
+                f"{key}: maintenance declaration differs from the actual pure-wheel pin"
+            )
+    return problems
 
 
 def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
@@ -743,6 +881,11 @@ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
     documents = {arch: _load_resolution(path, arch) for arch, path in resolution_paths.items()}
     targets = _targets(documents)
     merged, groups = merge_resolutions(documents)
+    rows = {key: _manifest_rows(packages) for key, packages in merged.items()}
+    if "pin_change" in documents[ARCHES[0]]:
+        problems = _pin_change_binding(documents[ARCHES[0]]["pin_change"], rows)
+        if problems:
+            raise LockError("; ".join(problems))
     present = [layout.key_of(path) for path in sorted(layout.group_lock_dir.glob("*.lock"))]
     stale = [key for key in present if key not in merged]
     if stale:
@@ -753,10 +896,12 @@ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
             render_lock(packages, groups[key]), encoding="utf-8", newline="\n"
         )
     manifest: dict[str, Any] = {"tool": "scripts/lock.py", "installer": "pip", "targets": targets}
+    if "pin_change" in documents[ARCHES[0]]:
+        manifest["pin_change"] = documents[ARCHES[0]]["pin_change"]
     cutoff = documents[ARCHES[0]].get(UPLOADED_PRIOR_TO_KEY)
     if cutoff is not None:
         manifest[UPLOADED_PRIOR_TO_KEY] = parse_cutoff(str(cutoff))
-    manifest["locks"] = {key: _manifest_rows(packages) for key, packages in merged.items()}
+    manifest["locks"] = rows
     layout.manifest.write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
@@ -975,6 +1120,8 @@ def check_manifest(manifest_path: Path, lock_files: Mapping[str, Path]) -> list[
     if not isinstance(locks, dict):
         return [f"{manifest_path.name}: has no 'locks' table"]
     problems: list[str] = _target_problems(manifest.get("targets"))
+    if "pin_change" in manifest:
+        problems += _pin_change_binding(manifest["pin_change"], locks)
     if UPLOADED_PRIOR_TO_KEY in manifest:
         try:
             parse_cutoff(str(manifest[UPLOADED_PRIOR_TO_KEY]))
@@ -1020,6 +1167,11 @@ def verify(layout: Layout = DEFAULT_LAYOUT) -> list[str]:
 
 
 def _resolve_main(args: argparse.Namespace, layout: Layout) -> int:
+    change = (
+        PinChangeRequest(tuple(args.change_pin), args.change_pin_sha256)
+        if args.change_pin or args.change_pin_sha256 is not None
+        else None
+    )
     document = resolve_arch(
         args.arch,
         layout=layout,
@@ -1027,6 +1179,7 @@ def _resolve_main(args: argparse.Namespace, layout: Layout) -> int:
         hold_from=args.hold_from,
         uploaded_prior_to=args.uploaded_prior_to,
         image=args.image,
+        change_pin=change,
     )
     text = json.dumps(document, indent=1, sort_keys=True) + "\n"
     if args.out == "-":
@@ -1055,6 +1208,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     resolve_parser.add_argument("--arch", required=True, choices=ARCHES)
     resolve_parser.add_argument("--python", type=Path, default=Path(sys.executable))
     resolve_parser.add_argument("--hold-from", type=Path, help="hold the versions of this lock")
+    resolve_parser.add_argument(
+        "--change-pin",
+        action="append",
+        default=[],
+        help="one human-approved existing name==version; requires --hold-from and exact wheel hash",
+    )
+    resolve_parser.add_argument(
+        "--change-pin-sha256", help="sha256 of the only wheel allowed for --change-pin"
+    )
     resolve_parser.add_argument(
         "--uploaded-prior-to",
         metavar="UTC_INSTANT",

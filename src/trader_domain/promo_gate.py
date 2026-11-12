@@ -21,6 +21,14 @@ registers no setting key; it imports the standard library only.
   a lower-is-better metric passes iff ``x <= champion + margin * |champion|``, a higher-is-better
   one iff ``x >= champion - margin * |champion|``. Sharpe and return are carried for the report
   and are never read by a criterion. Drawdown is an input: this module does not compute it.
+* Sign convention of the lower-is-better vetoes. ``drawdown`` is a non-negative magnitude, the
+  fraction of peak equity lost (plan 5.9 ``drawdown <= 0.30``, the risk ladder's
+  ``drawdown=0.15``): a negative drawdown is refused with ``INPUT`` in ``NicheMetrics``, never
+  compared, for the challenger and the champion alike. ``cvar`` is the loss magnitude of
+  ``cvar_r`` and ``cost_drag`` the fee and slippage cost; both are signed on purpose: a tail whose
+  worst outcomes are gains gives a negative ``cvar`` and fee rebates or price improvement give a
+  negative ``cost_drag`` (a fee rate may be negative, ``risk_inputs``), so neither is refused for
+  its sign and the sign-safe bound above grades them.
 * Paired primary (LR-24 b). With a champion, the lower bound of the paired difference (an input)
   must be strictly above ``promo.gate.vs_champion.min_improvement``. Without a champion the
   vetoes and the paired primary are NOT_APPLIED and the absolute criteria alone decide.
@@ -288,7 +296,13 @@ def _graded(
 @dataclass(frozen=True, slots=True)
 class NicheMetrics:
     """The M§37 metrics of one version in its niche. ``sharpe`` and ``net_return`` are carried
-    for the report only and are never read by a criterion."""
+    for the report only and are never read by a criterion.
+
+    Sign convention: lower is better for ``drawdown``, ``cvar`` and ``cost_drag``. ``drawdown``
+    is a non-negative magnitude (a fraction of peak equity lost); a negative one is refused with
+    ``INPUT`` and never compared. ``cvar`` (a loss magnitude) and ``cost_drag`` (fees and
+    slippage, negative with rebates or price improvement) are signed and accepted either way.
+    """
 
     drawdown: Decimal
     cvar: Decimal
@@ -307,6 +321,8 @@ class NicheMetrics:
             self.regime_robustness,
         )
         if not all(_is_number(value) for value in gated):
+            _refuse(GateRefusal.INPUT)
+        if self.drawdown < _ZERO:
             _refuse(GateRefusal.INPUT)
         for shown in (self.sharpe, self.net_return):
             if shown is not None and not _is_number(shown):

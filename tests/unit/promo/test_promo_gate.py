@@ -12,6 +12,8 @@ of the module's imports and names.
 
 import ast
 import itertools
+import sys
+import types
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from decimal import Decimal
@@ -308,6 +310,12 @@ def _bound_oracle(reference: Decimal, margin: Decimal, *, lower_is_better: bool)
 def test_each_veto_passes_at_exactly_the_margin_and_fails_one_step_beyond(
     field: str, criterion: Criterion, lower_is_better: bool, reference: Decimal
 ) -> None:
+    if field == "drawdown" and reference < 0:
+        # a drawdown is a non-negative magnitude: a negative champion value is refused, not graded
+        with pytest.raises(PromoGateError) as refused:
+            _metrics(drawdown=reference)
+        assert _refusal(refused) == (GateRefusal.INPUT.value, None)
+        return
     margin = D("0.10")
     bound = _bound_oracle(reference, margin, lower_is_better=lower_is_better)
     at_bound = D(bound.numerator) / D(bound.denominator)
@@ -374,6 +382,85 @@ def test_metrics_refuse_a_value_that_is_not_a_finite_decimal(bad: Any) -> None:
     with pytest.raises(PromoGateError) as error:
         _metrics(drawdown=bad)
     assert error.value.code is GateRefusal.INPUT
+
+
+# --- the sign convention of the lower-is-better vetoes -------------------------------------------
+
+DRAWDOWN_REFUSAL: Final = (
+    "        if self.drawdown < _ZERO:\n            _refuse(GateRefusal.INPUT)\n"
+)
+"""The exact refusal lines of ``NicheMetrics.__post_init__`` the mutant control removes."""
+
+
+def _negative_drawdown_case(module: types.ModuleType) -> tuple[str, RowOutcome | None]:
+    """The measured r1a case on a given build of the module: challenger drawdown -0.5 against a
+    champion's -0.1 at margin 0.10. Returns the refusal code, or the drawdown row's outcome."""
+    metrics = module.NicheMetrics
+    base = {"cvar": D("1.0"), "cost_drag": D("0.20"), "stability": D("0.70")}
+    base["regime_robustness"] = D("0.05")
+    try:
+        challenger = metrics(drawdown=D("-0.5"), **base)
+        champion = metrics(drawdown=D("-0.1"), **base)
+    except module.PromoGateError as error:
+        return str(error.code.value), None
+    rows = module.champion_vetoes(challenger, champion, D("0.10"))
+    return "graded", rows[0].outcome
+
+
+def _module_from(source: str, name: str, monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
+    module = types.ModuleType(name)
+    module.__file__ = str(MODULE)
+    monkeypatch.setitem(sys.modules, name, module)
+    exec(compile(source, str(MODULE), "exec"), module.__dict__)  # noqa: S102
+    return module
+
+
+def test_a_negative_drawdown_is_refused_not_compared() -> None:
+    # r1a measured: bound = -0.1 + 0.10 * 0.1 = -0.09 and -0.5 <= -0.09 was PASSED
+    assert _bound_oracle(D("-0.1"), D("0.10"), lower_is_better=True) == Fraction(-9, 100)
+    assert _negative_drawdown_case(promo_gate) == (GateRefusal.INPUT.value, None)
+    for challenger, champion in ((D("-0.5"), D("0.10")), (D("0.10"), D("-0.1"))):
+        with pytest.raises(PromoGateError) as error:
+            promotion_verdict(
+                _policy(),
+                _case(
+                    challenger=_metrics(drawdown=challenger), champion=_metrics(drawdown=champion)
+                ),
+            )
+        assert _refusal(error) == (GateRefusal.INPUT.value, None)
+    with pytest.raises(PromoGateError) as smallest:
+        _metrics(drawdown=D("-1E-40"))
+    assert smallest.value.code is GateRefusal.INPUT
+    # zero, the smallest valid magnitude, is graded
+    rows = champion_vetoes(_metrics(drawdown=D(0)), _metrics(drawdown=D(0)), D("0.10"))
+    assert (rows[0].criterion, rows[0].outcome) == (Criterion.DRAWDOWN, RowOutcome.PASSED)
+
+
+@pytest.mark.parametrize("field", ["cvar", "cost_drag"])
+def test_cvar_and_cost_drag_are_signed_and_graded_by_the_sign_safe_bound(field: str) -> None:
+    # a tail of gains gives a negative cvar; a rebate or price improvement a negative cost drag
+    champion = _metrics(**{field: D("-0.1")})
+    criterion = Criterion.CVAR if field == "cvar" else Criterion.COST_DRAG
+    for value, expected in ((D("-0.5"), RowOutcome.PASSED), (D("-0.08"), RowOutcome.FAILED)):
+        rows = champion_vetoes(_metrics(**{field: value}), champion, D("0.10"))
+        (row,) = (row for row in rows if row.criterion is criterion)
+        assert row.bound is not None
+        assert (Fraction(row.bound), row.outcome) == (Fraction(-9, 100), expected)
+
+
+def test_mutant_without_the_negative_drawdown_refusal_grades_the_measured_case_passed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = MODULE.read_text(encoding="utf-8")
+    assert source.count(DRAWDOWN_REFUSAL) == 1
+    original = _module_from(source, "promo_gate_original_copy", monkeypatch)
+    mutant = _module_from(
+        source.replace(DRAWDOWN_REFUSAL, ""), "promo_gate_drawdown_mutant", monkeypatch
+    )
+    # the same build path refuses with the guard and grades the case PASSED without it, so
+    # test_a_negative_drawdown_is_refused_not_compared turns RED when the refusal is removed
+    assert _negative_drawdown_case(original) == (GateRefusal.INPUT.value, None)
+    assert _negative_drawdown_case(mutant) == ("graded", RowOutcome.PASSED)
 
 
 def test_vetoes_refuse_a_negative_margin() -> None:

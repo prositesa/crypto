@@ -51,7 +51,11 @@ class RedactingWriter:
             raise TypeError("stream must have a write method")
         self._stream = stream
         self._mask: Mask | None = None
-        self._lock = threading.Lock()
+        # Reentrant: a diagnostic raised on the same thread while ``stream.write`` runs (an
+        # unraisable ``__del__`` collected inside the write, a warning logged by the stream)
+        # comes back here; a plain Lock deadlocked that thread (measured). stdlib logging
+        # handlers use an RLock for the same reason.
+        self._lock = threading.RLock()
 
     @property
     def stream(self) -> TextIO:

@@ -579,3 +579,53 @@ def test_an_installer_failure_is_a_protection_refusal_with_no_foreign_text() -> 
     assert status == 75, stderr
     assert stdout == '{"event":"service","state":"PROTECTION_REFUSED"}\n'
     assert stderr == ""
+
+
+# A diagnostic raised on the same thread while the stream's ``write`` runs re-enters the writer.
+# The child arms a test-owned faulthandler watchdog, so a deadlock ends the child with exit 1 and
+# a thread dump instead of hanging; run_bounded is the outer bound.
+_NESTED_WATCHDOG_S = 20
+_NESTED_CHILD = r"""
+import faulthandler, gc, io, json, logging, sys
+sys.path.insert(0, sys.argv[1])
+faulthandler.dump_traceback_later(int(sys.argv[3]), exit=True)
+import trader
+from trader.obs import log_sink
+MODE = sys.argv[2]
+class Dying:
+    def __del__(self):
+        raise RuntimeError("nested-unraisable")
+class Stream(io.StringIO):
+    armed = True
+    def write(self, text):
+        if Stream.armed:
+            Stream.armed = False
+            if MODE == "unraisable":
+                dying = Dying()
+                dying.cycle = dying
+                del dying
+                gc.collect()
+            else:
+                logging.getLogger("nested").warning("nested-log")
+        return super().write(text)
+stream = Stream()
+log_sink.install_core_log_sinks(stream)
+logging.getLogger("outer").warning("outer-record")
+print(json.dumps({"origin": trader.__file__, "written": stream.getvalue()}), flush=True)
+"""
+
+
+@pytest.mark.parametrize("mode", ["unraisable", "log"])
+def test_a_same_thread_diagnostic_inside_the_stream_write_does_not_deadlock(mode: str) -> None:
+    done = run_bounded(
+        [sys.executable, "-I", "-B", "-c", _NESTED_CHILD, _SRC, mode, str(_NESTED_WATCHDOG_S)],
+        cwd=PROJECT_ROOT,
+        env=dict(os.environ),
+        timeout_s=_CHILD_TIMEOUT_S,
+    )
+    assert done.returncode == 0, done.stderr
+    report = _assert_child_origin(done.stdout)
+    written = str(report["written"])
+    assert "WARNING outer: outer-record\n" in written
+    nested = "RuntimeError: nested-unraisable" if mode == "unraisable" else "nested: nested-log"
+    assert nested in written

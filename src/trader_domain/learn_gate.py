@@ -9,7 +9,8 @@ pre-registration, journal order, e-LOND epoch and evidence source before any eff
 Fail closed: a missing input (None) never passes a floor or a robustness check, duplicate or
 unpaired episode slots are refused outright, and the UNKNOWN regime never counts as a bucket.
 The e-LOND budget is only READ (level and threshold of the next test); it is never advanced.
-Round 2 adds S2, the rollback triggers and the change-point exception of the long/recent check.
+Round 2 adds the S2 PAPER verdict, the change-point exception of the long/recent check, the
+plateau at a grid bound and the doubled n_eff floor of an ESTIMATE-carried LOOSEN.
 """
 
 from collections.abc import Sequence
@@ -25,7 +26,13 @@ from trader_domain.brain_pack import RegimeBucket
 from trader_domain.exchange_models import Symbol
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
 from trader_domain.learn_adapt import ParamSpec
-from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal, Positive, Share
+from trader_domain.learn_records import (
+    LearningRawDecimal,
+    LearningRecordDecimal,
+    NonNegative,
+    Positive,
+    Share,
+)
 from trader_domain.learn_seq import EbEProcess, ELondBudget
 from trader_domain.learn_stats import (
     LEARN_CTX,
@@ -44,10 +51,13 @@ DAY_NS: Final = 86_400_000_000_000
 ADAPT_RELATIVE_CAP: Final = Fraction(1, 5)
 """The relative step cap learn_adapt enforces on a parameter change (|new - old| <= |old|/5)."""
 _MIN_VARIANCE_COUNT: Final = 2
-_NEIGHBOURS: Final = 2
+ESTIMATE_MAJORITY: Final = Fraction(1, 2)
+"""A LOOSEN is carried mainly by ESTIMATE-labelled features above this attribution share."""
+ESTIMATE_FLOOR_MULTIPLE: Final = 2
 
 Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
 OpenShare = Annotated[LearningRawDecimal, Field(gt=0, lt=1)]
+OneSidedLevel = Annotated[LearningRawDecimal, Field(gt=0, lt=D("0.5"))]
 PositiveShare = Annotated[LearningRawDecimal, Field(gt=0, le=1)]
 
 
@@ -108,6 +118,80 @@ class GatePolicy(LabModel):
     max_excluded_share: Share
     stress_multiple: Annotated[LearningRawDecimal, Field(ge=1)]
     """Provenance of the cost stress both sides were filled at; not applied by this module."""
+    s2_min_trades: Count
+    s2_min_n_eff: Count
+    s2_min_days: Count
+    s2_cs_alpha: OneSidedLevel
+    """One-sided level of the S2 lower confidence-sequence bound of d (0.05 is 95%)."""
+    s2_cs_lower_floor: LearningRawDecimal
+    s2_slippage_multiple: Positive
+    s2_frequency_band: OpenShare
+
+
+class ChangePoint(LabModel):
+    """A caller-measured change-point test of the cell (e.g. a CUSUM score against its h).
+
+    ``significant`` is the typed flag; it must equal its own evidence ``score > h`` (the
+    CusumState alarm rule), so a flag can never stand without the value that raised it."""
+
+    significant: StrictBool
+    score: NonNegative
+    h: Positive
+
+    @model_validator(mode="after")
+    def _evidence(self) -> Self:
+        if self.significant is not (quantize(self.score) > quantize(self.h)):
+            raise ValueError("a change-point flag must equal its own evidence score > h")
+        return self
+
+
+class GridPoint(LabModel):
+    """The new parameter value on its declared grid; it decides how many neighbours exist."""
+
+    spec: ParamSpec
+    value: LearningRawDecimal
+
+    @model_validator(mode="after")
+    def _on_grid(self) -> Self:
+        if not self.spec.contains(self.value):
+            raise ValueError("the new parameter value is off its declared grid")
+        return self
+
+    @property
+    def neighbours(self) -> int:
+        """Number of the two +/-1 grid neighbours inside [lo, hi] (exact arithmetic)."""
+        found = 0
+        for sign in (-1, 1):
+            with localcontext(LEARN_CTX):
+                value = self.value + sign * self.spec.grid_step
+            if Fraction(value) != Fraction(self.value) + sign * Fraction(self.spec.grid_step):
+                raise ValueError("a grid neighbour is not exactly representable")
+            found += self.spec.contains(value)
+        return found
+
+
+class LoosenEvidence(LabModel):
+    """The caller-measured cell facts of one S1 LOOSEN (PLAN 5.6), all required.
+
+    ``neighbour_centres`` are the CS centres of the existing grid neighbours of ``grid_point``,
+    ``long_mean``/``recent_mean`` the long- and recent-window means of the cell,
+    ``change_point`` its change-point test (None: no change point) and ``estimate_share`` the
+    share of the LOOSEN carried by ESTIMATE-labelled features (None: unknown, read as mainly
+    ESTIMATE). A missing measurement fails its check or tightens its floor; never the reverse."""
+
+    grid_point: GridPoint
+    neighbour_centres: tuple[LearningRawDecimal | None, ...] | None
+    long_mean: LearningRawDecimal | None
+    recent_mean: LearningRawDecimal | None
+    change_point: ChangePoint | None
+    estimate_share: Share | None
+
+
+class SlippageEvidence(LabModel):
+    """Measured paper slippage and the fill model's slippage for the same trades."""
+
+    paper: NonNegative
+    model: Positive
 
 
 class PairedEpisode(LabModel):
@@ -175,6 +259,9 @@ class StudyVerdict(LabModel):
     cs_upper: LearningRecordDecimal
     own_n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
     own_lcb90: LearningRecordDecimal | None
+    min_obs: Count
+    """The n_eff floor applied: s1_min_obs, doubled for an ESTIMATE-carried LOOSEN."""
+    estimate_share: Share | None
     symbols: Nanoseconds
     regimes: Nanoseconds
     days: Nanoseconds
@@ -363,19 +450,38 @@ def _halves(rows: tuple[_Row, ...]) -> RobustnessCheck:
     )
 
 
-def _plateau(centres: Sequence[Decimal | None] | None) -> RobustnessCheck:
-    if centres is None or len(centres) != _NEIGHBOURS or any(x is None for x in centres):
+def _plateau(centres: Sequence[Decimal | None] | None, grid_point: GridPoint) -> RobustnessCheck:
+    """Every EXISTING grid neighbour has a CS centre >= 0: two inside the grid, exactly the
+    one at a grid bound; a one-point grid has none and stays unmeasured."""
+    expected = grid_point.neighbours
+    if (
+        expected == 0
+        or centres is None
+        or len(centres) != expected
+        or any(x is None for x in centres)
+    ):
         return _check(RobustnessName.PLATEAU, passed=False, observed=None)
     lowest = min(Fraction(native_decimal(x)) for x in centres if x is not None)
     return _check(RobustnessName.PLATEAU, passed=lowest >= 0, observed=lowest)
 
 
-def _long_recent(long_mean: Decimal | None, recent_mean: Decimal | None) -> RobustnessCheck:
+def _long_recent(
+    long_mean: Decimal | None, recent_mean: Decimal | None, change_point: ChangePoint | None
+) -> RobustnessCheck:
+    """Long and recent windows agree in sign, unless a significant change point exists.
+
+    The exception covers only a strict disagreement whose RECENT window gains (long < 0 <
+    recent): after a change point the recent window is the evidence, and a losing recent window
+    never carries a LOOSEN. A zero mean has no sign and fails either way."""
     if long_mean is None or recent_mean is None:
         return _check(RobustnessName.LONG_RECENT_SIGN, passed=False, observed=None)
     long_value, recent = Fraction(native_decimal(long_mean)), Fraction(native_decimal(recent_mean))
+    point = None if change_point is None else ChangePoint.model_validate(change_point)
+    excused = point is not None and point.significant and long_value < 0 < recent
     return _check(
-        RobustnessName.LONG_RECENT_SIGN, passed=_same_sign(long_value, recent), observed=recent
+        RobustnessName.LONG_RECENT_SIGN,
+        passed=_same_sign(long_value, recent) or excused,
+        observed=recent,
     )
 
 
@@ -385,6 +491,8 @@ def _robustness(
     neighbour_centres: Sequence[Decimal | None] | None,
     long_mean: Decimal | None,
     recent_mean: Decimal | None,
+    grid_point: GridPoint,
+    change_point: ChangePoint | None,
 ) -> RobustnessReport:
     rows = window.rows
     excluded = Fraction(window.excluded, window.total)
@@ -404,8 +512,8 @@ def _robustness(
                 policy.concentration_day,
             ),
             _halves(rows),
-            _plateau(neighbour_centres),
-            _long_recent(long_mean, recent_mean),
+            _plateau(neighbour_centres, grid_point),
+            _long_recent(long_mean, recent_mean, change_point),
             _check(
                 RobustnessName.EXCLUDED_SHARE,
                 passed=excluded <= Fraction(policy.max_excluded_share),
@@ -422,15 +530,25 @@ def robustness(
     neighbour_centres: Sequence[Decimal | None] | None,
     long_mean: Decimal | None,
     recent_mean: Decimal | None,
+    grid_point: GridPoint,
+    change_point: ChangePoint | None,
 ) -> RobustnessReport:
     """The PLAN 5.6 checks as explicit per-check results; all must pass for any LOOSEN.
 
-    ``neighbour_centres`` are the CS centres of the two grid neighbours of the new value and
-    ``long_mean``/``recent_mean`` the long- and recent-window means of the cell, all measured
-    by the caller. A missing one (None) fails its check; it is never read as agreement."""
+    ``neighbour_centres`` are the CS centres of the existing grid neighbours of the new value
+    ``grid_point`` (two inside the grid, one at a bound) and ``long_mean``/``recent_mean`` the
+    long- and recent-window means of the cell, all measured by the caller. A missing one (None)
+    fails its check; it is never read as agreement. ``change_point`` is the caller's measured
+    change-point test; None is no change point."""
     checked = GatePolicy.model_validate(policy)
     return _robustness(
-        _window(episodes, checked), checked, neighbour_centres, long_mean, recent_mean
+        _window(episodes, checked),
+        checked,
+        neighbour_centres,
+        long_mean,
+        recent_mean,
+        GridPoint.model_validate(grid_point),
+        change_point,
     )
 
 
@@ -480,16 +598,21 @@ def evaluate_study(
     policy: GatePolicy,
     budget: ELondBudget,
     overlap_lags: int | None,
-    neighbour_centres: Sequence[Decimal | None] | None,
-    long_mean: Decimal | None,
-    recent_mean: Decimal | None,
+    evidence: LoosenEvidence,
 ) -> StudyVerdict:
     """S1 SHADOW verdict of one pre-registered variant against its champion (PLAN 5.5).
 
     ``budget`` is the lineage's e-LOND state at registration: its next level alpha_j is the
     level this study is tested at. ``overlap_lags`` is the measured episode overlap for the
-    Newey-West correction; None leaves the effective sample unknown, which fails its floor."""
+    Newey-West correction; None leaves the effective sample unknown, which fails its floor.
+    ``evidence`` holds the measured cell facts; an ESTIMATE share above one half, or an
+    unknown one (None), doubles the n_eff floor (PLAN 5.6)."""
     checked = GatePolicy.model_validate(policy)
+    cell = LoosenEvidence.model_validate(evidence)
+    share = cell.estimate_share
+    min_obs = checked.s1_min_obs * (
+        ESTIMATE_FLOOR_MULTIPLE if share is None or Fraction(share) > ESTIMATE_MAJORITY else 1
+    )
     if type(budget) is not ELondBudget or budget.alpha != checked.fdr_alpha:
         raise ValueError("the e-LOND budget must be the policy's own FDR budget")
     alpha_j = budget.next_level
@@ -507,10 +630,18 @@ def evaluate_study(
     symbols = len({row.episode.symbol for row in rows})
     regimes = _known_regimes(rows, checked.s1_min_per_regime)
     days = len({row.day for row in rows})
-    report = _robustness(window, checked, neighbour_centres, long_mean, recent_mean)
+    report = _robustness(
+        window,
+        checked,
+        cell.neighbour_centres,
+        cell.long_mean,
+        cell.recent_mean,
+        cell.grid_point,
+        cell.change_point,
+    )
     failed = {
         GateRefusal.NO_DISCOVERY: not discovered,
-        GateRefusal.N_EFF_BELOW_FLOOR: effective is None or effective < checked.s1_min_obs,
+        GateRefusal.N_EFF_BELOW_FLOOR: effective is None or effective < min_obs,
         GateRefusal.SYMBOLS_BELOW_FLOOR: symbols < checked.s1_min_symbols,
         GateRefusal.REGIMES_BELOW_FLOOR: regimes < checked.s1_min_regimes,
         GateRefusal.DAYS_BELOW_FLOOR: days < checked.s1_min_days,
@@ -542,6 +673,8 @@ def evaluate_study(
         cs_upper=cs_upper,
         own_n_eff=own_effective,
         own_lcb90=own_lcb,
+        min_obs=min_obs,
+        estimate_share=share,
         symbols=symbols,
         regimes=regimes,
         days=days,
@@ -549,4 +682,168 @@ def evaluate_study(
         window_start_ns=window.start_ns,
         window_end_ns=window.end_ns,
         robustness=report,
+    )
+
+
+class PaperRefusal(StrEnum):
+    """Why an S2 PAPER study does not pass; the declaration order is the canonical order."""
+
+    S1_NOT_PASSED = "S1_NOT_PASSED"
+    DATA_NOT_FRESH = "DATA_NOT_FRESH"
+    TRADES_BELOW_FLOOR = "TRADES_BELOW_FLOOR"
+    N_EFF_BELOW_FLOOR = "N_EFF_BELOW_FLOOR"
+    DAYS_BELOW_FLOOR = "DAYS_BELOW_FLOOR"
+    CS_LOWER_BELOW_FLOOR = "CS_LOWER_BELOW_FLOOR"
+    MEAN_NOT_POSITIVE = "MEAN_NOT_POSITIVE"
+    SLIPPAGE_ABOVE_MODEL = "SLIPPAGE_ABOVE_MODEL"
+    FREQUENCY_OUTSIDE_BAND = "FREQUENCY_OUTSIDE_BAND"
+    PROTECTION_INCIDENT = "PROTECTION_INCIDENT"
+    EXCLUDED_SHARE_ABOVE_CAP = "EXCLUDED_SHARE_ABOVE_CAP"
+
+
+class PaperVerdict(LabModel):
+    """S2 PAPER verdict on fresh paired paper trades after a passed S1; data, never authority.
+
+    cs_lower/cs_upper are the confidence sequence of the clipped paired difference d in R at
+    the one-sided level s2_cs_alpha per side. A ratio is None when its input was not measured,
+    which refuses its floor."""
+
+    stage: Literal["S2"]
+    policy_hash: Sha256Hex
+    passed: StrictBool
+    refusals: tuple[PaperRefusal, ...]
+    n: Nanoseconds
+    n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
+    days: Nanoseconds
+    mean_d: LearningRecordDecimal | None
+    cs_alpha: OneSidedLevel
+    cs_lower: LearningRecordDecimal
+    cs_upper: LearningRecordDecimal
+    slippage_ratio: Annotated[LearningRecordDecimal, Field(ge=0)] | None
+    trades_per_day: Annotated[LearningRecordDecimal, Field(ge=0)]
+    frequency_ratio: Annotated[LearningRecordDecimal, Field(ge=0)] | None
+    protection_incidents: Nanoseconds | None
+    excluded_counts: tuple[tuple[Ref, Nanoseconds], ...]
+    s1_window_end_ns: Nanoseconds
+    window_start_ns: Nanoseconds
+    window_end_ns: Nanoseconds
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.refusals != tuple(x for x in PaperRefusal if x in self.refusals):
+            raise ValueError("refusal reasons are distinct in catalogue order")
+        if self.passed is bool(self.refusals):
+            raise ValueError("a verdict passes exactly when it carries no refusal")
+        if self.window_end_ns < self.window_start_ns:
+            raise ValueError("evidence window is ordered")
+        names = tuple(key for key, _ in self.excluded_counts)
+        if names != tuple(sorted(set(names))):
+            raise ValueError("excluded counts use distinct sorted reasons")
+        return self
+
+
+def _incidents(value: int | None) -> int | None:
+    incidents: object = value
+    if incidents is None:
+        return None
+    if type(incidents) is not int or incidents < 0:
+        raise ValueError("protection incidents are a native nonnegative count")
+    return incidents
+
+
+def _predicted(value: Decimal | None) -> Decimal | None:
+    if value is None:
+        return None
+    predicted = native_decimal(value)
+    if predicted <= 0:
+        raise ValueError("the predicted trade frequency is positive")
+    return predicted
+
+
+def evaluate_paper_stage(
+    episodes: Sequence[PairedEpisode],
+    *,
+    policy: GatePolicy,
+    s1: StudyVerdict,
+    overlap_lags: int | None,
+    slippage: SlippageEvidence | None,
+    predicted_trades_per_day: Decimal | None,
+    protection_incidents: int | None,
+) -> PaperVerdict:
+    """S2 PAPER verdict (PLAN 5.5 stage table) of the variant's paired paper trades.
+
+    ``episodes`` are the paired paper trades (one slot per trade, both versions on the same
+    fill model); their frequency is every slot, excluded ones too, over the UTC days the window
+    spans. ``s1`` is the variant's S1 verdict under the same policy: S2 never passes without a
+    passed S1 (no stage skip) and uses only trades after its window. ``slippage`` is the
+    measured paper slippage beside the model's, ``predicted_trades_per_day`` the S1 frequency
+    prediction and ``protection_incidents`` the count of protection incidents in the window.
+    A missing input (None) refuses its floor; it is never read as a pass."""
+    checked = GatePolicy.model_validate(policy)
+    prior = StudyVerdict.model_validate(s1)
+    if prior.policy_hash != checked.policy_hash:
+        raise ValueError("the S1 verdict was made under another policy")
+    incidents = _incidents(protection_incidents)
+    predicted = _predicted(predicted_trades_per_day)
+    evidence = None if slippage is None else SlippageEvidence.model_validate(slippage)
+    window = _window(episodes, checked)
+    rows = window.rows
+    level = checked.s2_cs_alpha
+    with localcontext(LEARN_CTX):
+        # EbEProcess bounds are two-sided at alpha (ln(2/alpha)): each side is alpha/2.
+        process = EbEProcess(alpha=2 * level, lambda_cap=checked.lambda_cap)
+    for row in rows:
+        process = process.update(row.x)
+    effective = _effective(tuple(row.d for row in rows), rows, overlap_lags)
+    days = len({row.day for row in rows})
+    mean = sum((Fraction(row.d) for row in rows), Fraction(0)) / len(rows) if rows else None
+    slip = None if evidence is None else Fraction(evidence.paper) / Fraction(evidence.model)
+    per_day = Fraction(window.total, window.end_ns // DAY_NS - window.start_ns // DAY_NS + 1)
+    frequency = None if predicted is None else per_day / Fraction(predicted)
+    band = Fraction(checked.s2_frequency_band)
+    sequence = process.confidence_sequence
+    with localcontext(LEARN_CTX):
+        clip = checked.clip_r
+        cs_lower = quantize(sequence.lower * 2 * clip - clip)
+        cs_upper = quantize(sequence.upper * 2 * clip - clip)
+    failed = {
+        PaperRefusal.S1_NOT_PASSED: not prior.passed,
+        PaperRefusal.DATA_NOT_FRESH: window.start_ns <= prior.window_end_ns,
+        PaperRefusal.TRADES_BELOW_FLOOR: len(rows) < checked.s2_min_trades,
+        PaperRefusal.N_EFF_BELOW_FLOOR: effective is None or effective < checked.s2_min_n_eff,
+        PaperRefusal.DAYS_BELOW_FLOOR: days < checked.s2_min_days,
+        PaperRefusal.CS_LOWER_BELOW_FLOOR: cs_lower < checked.s2_cs_lower_floor,
+        PaperRefusal.MEAN_NOT_POSITIVE: mean is None or mean <= 0,
+        PaperRefusal.SLIPPAGE_ABOVE_MODEL: (
+            slip is None or slip > Fraction(checked.s2_slippage_multiple)
+        ),
+        PaperRefusal.FREQUENCY_OUTSIDE_BAND: (
+            frequency is None or not 1 - band <= frequency <= 1 + band
+        ),
+        PaperRefusal.PROTECTION_INCIDENT: incidents is None or incidents > 0,
+        PaperRefusal.EXCLUDED_SHARE_ABOVE_CAP: (
+            Fraction(window.excluded, window.total) > Fraction(checked.max_excluded_share)
+        ),
+    }
+    refusals = tuple(reason for reason in PaperRefusal if failed[reason])
+    return PaperVerdict(
+        stage="S2",
+        policy_hash=checked.policy_hash,
+        passed=not refusals,
+        refusals=refusals,
+        n=len(rows),
+        n_eff=effective,
+        days=days,
+        mean_d=None if mean is None else _display(mean),
+        cs_alpha=level,
+        cs_lower=cs_lower,
+        cs_upper=cs_upper,
+        slippage_ratio=None if slip is None else _display(slip),
+        trades_per_day=_display(per_day),
+        frequency_ratio=None if frequency is None else _display(frequency),
+        protection_incidents=incidents,
+        excluded_counts=window.excluded_counts,
+        s1_window_end_ns=prior.window_end_ns,
+        window_start_ns=window.start_ns,
+        window_end_ns=window.end_ns,
     )

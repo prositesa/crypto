@@ -439,6 +439,24 @@
    "Windows host tests/architecture has failures that come from the host, not from this change: fcntl is missing on Windows, and basetemp setup gives WinError 5 PermissionError under load. These need a Linux leg to qualify."
   ]
  },
+ "rereview:p18:r1:p18-core-log-sink-r1a": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/log_sink.py",
+    "issue": "The module docstring lists the things a Python process prints to stderr by itself, which implies the list is complete, but the warnings module is missing from it. warnings.showwarning still writes warning text to sys.stderr without redaction. RuntimeWarning is on by default under -I, so a warnings.warn(f'... {value}') from a dependency would bypass the scanner. The risk is low: the current service has no such call site, and ResourceWarning and DeprecationWarning are ignored by default. The slice also never claimed warnings coverage.",
+    "fix": "Either route warnings through the root handler with logging.captureWarnings(True) inside install_core_log_sinks, with a canary test for warnings.warn, or name warnings.showwarning next to faulthandler in the 'Limits' paragraph as an unhandled sink left for later FN15 work."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/security/test_log_sink.py",
+    "issue": "The pre-gate lists tests/hardening in the affected set because a changed product file is named there. The slice's host_test_paths leave it out. On the Windows host every tests/hardening module and most of tests/unit/service fail to collect (fcntl, grp and resource are missing). Several tests/integration/service/test_lifecycle.py cases also need resource or a writable tmp path. On this host those scopes are unverified, not GREEN.",
+    "fix": "Run the pre-gate's focused leg on Linux (Leg A/B with a receipt from a detached worktree): tests/architecture, tests/hardening, tests/security/test_log_sink.py, tests/security/test_secret_sinks.py, plus tests/integration/service and tests/unit/service. Record that the Windows host run of hardening, unit/service and part of lifecycle could not collect or set up because of the platform."
+   }
+  ],
+  "tests_rerun": "Checked out 49b735f5b138daf0122d175328c6e1adc6bd1df8 detached. The import-origin proof points into this worktree (src/trader/__init__.py).\n\nPre-gate against base 8e709fbb4: exit 0, PREGATE GREEN (static). Affected set: tests/architecture, tests/hardening, tests/security/test_log_sink.py, tests/security/test_secret_sinks.py.\n\ntest_log_sink + test_secret_sinks + test_lifecycle: 427 passed, 1 failed, 3 errors.\n- The failure is test_protection_refusal_takes_no_key_and_imports_no_production_owner: the child exits 1 because 'resource' cannot be imported on Windows. That module is imported by process_guard, which this slice does not change, so this is a platform failure, not a product one.\n- The 3 errors are basetemp WinError 5 at setup. These are environmental.\n- Every test_log_sink case passed, including both modes of the same-thread nested deadlock test.\n\ntests/architecture: 1274 passed, 3 failed, 131 errors.\n- test_the_real_tree_keeps_every_contract passed, so the new trader.sys.service -> trader.obs import satisfies every contract.\n- The 131 errors are basetemp WinError 5 (128) and fcntl (3). These are environmental.\n- The 3 failures are in test_venue_static, on files this diff does not touch.\n\ntests/unit/service and tests/hardening do not collect on Windows (fcntl, grp, resource, and cascading ImportErrors). They need the Linux legs.\n\nMutation probe: I copied src to the scratchpad with RLock replaced by threading.Lock and ran the test's own _NESTED_CHILD in both modes. The Lock copy exits 1 through the faulthandler watchdog (deadlock) and the real tree exits 0. The deadlock test is a real control that bites.\n\nMS-01 controls are real: redact_text replaced by the identity, plus the child run with the sinks absent, turn the canary assertions RED. Scope is limited to the 2 owned and 2 new files; sink_scanner.py, app.py and supervisor.py are untouched."
+ },
  "rereview:p18:r1:p18-untrusted-text-r1d": {
   "verdict": "CLEAN",
   "findings": [

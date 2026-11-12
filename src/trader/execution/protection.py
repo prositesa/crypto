@@ -41,6 +41,7 @@ import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import ROUND_FLOOR, Decimal
 from enum import StrEnum
+from fractions import Fraction
 from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.config.keys import (
@@ -75,6 +76,7 @@ from trader_domain.exec_ids import (
 from trader_domain.exec_machine import (
     AlgoEffect,
     AlgoEffectKind,
+    AlgoEngineEvidence,
     AlgoEvidence,
     AlgoPositionEvidence,
     AlgoRecord,
@@ -108,7 +110,7 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, WorkingType
 from trader_domain.risk_verdict import ApprovedProtectionIntent
-from trader_domain.user_events import AlgoEvent
+from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoType,
@@ -1445,6 +1447,117 @@ class ProtectionDesk:
                 return
             await self._act(cover, effects)
             await self._checkpoint(cover)
+
+    async def on_native_event(
+        self, trade_id: str, event: AlgoEvent | OrderEvent, fills: tuple[VenueFill, ...]
+    ) -> None:
+        """Apply a native owned delivery's actual reductions before reconciliation.
+
+        The Source owns delivery/Saved provenance and durable consumption. This
+        adapter returns no acknowledgement and never invents a parent event when
+        the child order arrived first: the original venue read supplies the parent.
+        """
+        if (
+            type(event) not in (AlgoEvent, OrderEvent)
+            or type(fills) is not tuple
+            or any(type(fill) is not VenueFill for fill in fills)
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_DELIVERY_REQUIRED")
+        cover = self.cover(trade_id)
+        async with self._lock(trade_id):
+            trade, algo = cover.trade, cover.algo
+            if (event.stamp.scope, event.key) != (trade.scope, trade.key):
+                raise ProtectionError("PROTECTION_NATIVE_DELIVERY_SCOPE_CHANGED")
+            effects: tuple[AlgoEffect, ...] = ()
+            if type(event) is AlgoEvent:
+                if algo is None or event.client_algo_id != algo.client_id:
+                    raise ProtectionError("PROTECTION_NATIVE_ALGO_OWNER_REQUIRED")
+                algo, effects = apply_algo_evidence(
+                    algo,
+                    AlgoEvidence(
+                        EvidenceSource.STREAM,
+                        algo.scope,
+                        algo.key,
+                        algo.family,
+                        algo.client_id,
+                        event.stamp.received_mono_ns,
+                        event=event,
+                    ),
+                )
+                order_id = event.child_order_id
+            else:
+                order_id = event.order_id
+                if (
+                    event.side is trade.entry_side
+                    or event.cumulative_quantity is None
+                    or sum((Fraction(fill.quantity) for fill in fills), Fraction())
+                    != Fraction(event.cumulative_quantity)
+                ):
+                    raise ProtectionError("PROTECTION_NATIVE_CHILD_FILL_WINDOW_REQUIRED")
+                if cover.closing is None or event.client_id != cover.closing.client_id:
+                    algo, effects = await self._native_stop_child(cover, event)
+            if any(
+                type(fill) is not VenueFill
+                or (fill.scope, fill.key, fill.ownership, fill.order_id)
+                != (trade.scope, trade.key, Ownership.OWN, order_id)
+                or fill.side is trade.entry_side
+                for fill in fills
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_REDUCING_FILLS_CHANGED")
+            trade, _trade_effects = trade_step(
+                trade, TradeFillEvidence(fills, event.stamp.received_mono_ns)
+            )
+            # Validate both machines before changing either one. In particular,
+            # VERIFY_POSITION must see the ledger after the real reducing fills.
+            cover.trade, cover.algo = trade, algo
+            await self._act(cover, effects)
+            if type(event) is OrderEvent:
+                await self._verify(cover)
+            await self._checkpoint(cover)
+
+    async def _native_stop_child(
+        self, cover: Cover, event: OrderEvent
+    ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+        algo = cover.algo
+        if algo is None:
+            raise ProtectionError("PROTECTION_NATIVE_CHILD_OWNER_REQUIRED")
+        parent_effects: tuple[AlgoEffect, ...] = ()
+        if algo.child_order_id != event.order_id:
+            result = await self._reads.algo_by_client_id(
+                algo.key, algo.client_id, deadline_ns=self._deadline()
+            )
+            if (
+                not result.outcome.data_trustworthy
+                or type(result.snapshot) is not VenueAlgo
+                or result.snapshot.child_order_id != event.order_id
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_CHILD_PARENT_REQUIRED")
+            algo, parent_effects = apply_algo_evidence(
+                algo,
+                AlgoEvidence(
+                    EvidenceSource.QUERY,
+                    algo.scope,
+                    algo.key,
+                    algo.family,
+                    algo.client_id,
+                    self._now(),
+                    result=result,
+                    ack_semantics=cover.binding.capabilities.ack_semantics,
+                ),
+            )
+        algo, child_effects = apply_algo_evidence(
+            algo,
+            AlgoEngineEvidence(
+                EvidenceSource.STREAM,
+                algo.scope,
+                algo.key,
+                algo.family,
+                algo.client_id,
+                event.stamp.received_mono_ns,
+                event=event,
+            ),
+        )
+        return algo, (*parent_effects, *child_effects)
 
     async def tick(self) -> None:
         """Timers: the original deadline, the trigger stall, owed closes, cancels and stops.

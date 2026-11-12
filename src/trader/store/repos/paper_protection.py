@@ -13,7 +13,7 @@ from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
 from heapq import heappop, heappush
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import TypeAdapter
 
@@ -826,9 +826,11 @@ def _delivery_event(saved: PaperSaved, event_ordinal: int) -> AlgoEvent | OrderE
     if type(event_ordinal) is not int or not 0 <= event_ordinal < len(saved.transition.events):
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_ORDINAL_REQUIRED")
     event = saved.transition.events[event_ordinal].event
-    if type(event) not in {AlgoEvent, OrderEvent}:
-        raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EVENT_OWNER_REQUIRED")
-    return cast("AlgoEvent | OrderEvent", event)
+    if type(event) is AlgoEvent:
+        return event
+    if type(event) is OrderEvent:
+        return event
+    raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EVENT_OWNER_REQUIRED")
 
 
 def _delivery_key(
@@ -958,7 +960,10 @@ def checkpoint_consumption_candidate(
         return None
     if type(data) is not ProtectionCheckpointDeliveryData:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_TERMINAL_DELIVERY_DATA_REQUIRED")
-    if not operations["protection_delivery_lent"](source, data.delivery):
+    lent = operations["protection_delivery_lent"](source, data.delivery)
+    if type(lent) is not bool:
+        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_DELIVERY_LENT_REQUIRED")
+    if not lent:
         return None
     image = _checkpoint_image(
         paper, writer, _checkpoint_text(checkpoint, "cover_json").encode("ascii")

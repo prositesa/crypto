@@ -333,6 +333,48 @@
   ],
   "tests_rerun": "HEAD c509529f0a05c2e29de952e6f10dd78fce93eafc (detached, diff vs 8e709fbb4 = exactly the 3 owned files; worktree clean at end, nothing committed). Import-origin proof: trader and trader_domain.promo_gate resolve into C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7b7dfe27-168-7\\src. Host pytest (tests/unit/promo/test_promo_gate.py + tests/architecture): 1426 passed, 3 failed, 131 errors in 18m34s. The 3 failures are tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[...] and were measured as `ModuleNotFoundError: No module named 'fcntl'` from src/trader/store/writer_lock.py (Windows host, not this slice). Of the 131 errors I re-ran two (test_risk_static scope test, test_venue_static kraken test): both are `PermissionError: [WinError 5]` on the pytest basetemp directory at setup (host temp-dir contention on a heavily loaded laptop), not product failures; the other 129 were not individually inspected. tests/architecture/test_tripwires.py re-run alone: 184 passed. tests/unit/promo/test_promo_gate.py alone: 152 passed. So tests/architecture is NOT proven fully green on this host by my run; nothing observed points at the slice. Pre-gate (pregate.py --base 8e709fbb...): NOT COMPLETED - it ran more than 65 minutes without output while ~17 other pregate processes were running on the laptop; I stopped my own process and removed its two empty temp files, so the pre-gate verdict is UNKNOWN, not GREEN. Substitute static checks run directly on the changed files: ruff check passed, ruff format --check 3 files already formatted, mypy (project config) no issues in 2 files. Mutation probe (19 single mutants injected via a pytest plugin, source file untouched): 18 killed, 1 survived (candidate-in-selected -> bool(selected)). Edge probes of the real module confirmed the rounding and untyped-exception findings. Scripts: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\rvmut168\\{mutplug.py,run.sh,probe.py,out.txt}. No Docker, router, network or secrets used."
  },
+ "review:p16:r1:p16-direction-pin-r1b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "demotion_pin() does not check stage_entered against a closed stage set. Any name without a REGISTER dwell key quietly gets dwell 0, so a typo or wrong case makes the horizon shorter and the pin releases early, which is the LOOSEN direction. Measured: with cooldown 100 and PAPER dwell 1000, demotion_pin('P1', p, 0, 'Paper').horizon_ns is 100 s, against 1000 s for 'PAPER'. The author describes stages as 'closed sets from 8.3', but the code does not enforce that.",
+    "fix": "Add a closed tuple of LR stages (LAB, OBSERVE, PAPER, SHADOW, CONTROLLED_LIVE, FULL_LIVE, plus any other terminal stage the plan names). Refuse an unknown stage_entered with ValueError. Keep dwell 0 only for known stages that have no dwell key. Add a refusal control (for example 'Paper' and 'paper') whose mutant is the current dwell_key-in-REGISTER fallback."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/promo/test_promo_pin.py",
+    "issue": "On its own this piece is RED on ruff. `ruff check` reports INP001 implicit-namespace-package because tests/unit/promo/__init__.py is missing. Slice r1a owns that file, and it exists only on origin/claude/p16-verdict-kernel-r1a. pytest collects without it (--import-mode=importlib, 215 passed), but the task required the author to report the dependency, and the summary does not mention it.",
+    "fix": "Do not add the file in this slice. Record in HANDOFF and on the lane that r1b depends on r1a's tests/unit/promo/__init__.py, and merge or carry r1b only together with r1a or after it, so the pre-gate's ruff step is GREEN on the combined head."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "Key-shape conflict with the sibling consumer slice r1a (origin/claude/p16-verdict-kernel-r1a, src/trader_domain/promo_gate.py). r1a reads a single key promo.gate.vs_champion.noworse_metrics as the margin, while r1b registers only per-member keys promo.gate.vs_champion.noworse_metrics.<metric> (metric names spelled by the author). r1a also reads promo.require_user_approval, which has no register row and does not appear in docs/. Under r1b, any change to the policy keys r1a actually reads is an unregistered-key LOOSEN, tightenings included. classify_policy_change would then class a pure tightening of the noworse margin as LOOSEN and delay it under SC-D04. The document supports either reading (8.3 gives one 'margin 0.10 relative', while the register row speaks of members of noworse_metrics).",
+    "fix": "Reconcile one key table on the lane before merge. Either register the single margin key promo.gate.vs_champion.noworse_metrics (RISES, waivable) with the member set represented as r1a consumes it, or change r1a to the per-member spelling. Decide on promo.require_user_approval: give it a documented register row or remove it from r1a. Add a cross-slice control asserting that every key promo_gate reads has a REGISTER row."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "DemotionPin.__post_init__ only checks type and finiteness. A pin accepts values that direction() later refuses, for example promo.demote.dq.action='WHATEVER' or NOT_REQUIRED on the floor key promo.gate.lab_to_paper.min_trades (both measured as accepted). The error appears only at the first effective_values call, after the durable demotion_pin row would already have been written.",
+    "fix": "Validate each pinned value at construction with direction(key, v, v), as classify_policy_change already does for BOOTSTRAP, so an invalid pin is refused before it is stored. Add a refusal control."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "Unregistered keys across several active pins have no defined tighter-of. The later pin in demotion order overwrites the earlier pinned value (measured: pins with x.unk=1 and x.unk=2 give 2), so the result depends on iteration order. A joined group also keeps the first pin binding after its own horizon, until the latest horizon. That is one reading of LR-44 'the horizon is the latest' and should be stated as a design reading.",
+    "fix": "Document the rule for unregistered keys across pins (for example the earliest pin's value, or refuse conflicting values) and pin it with a control. Record the joined-group reading next to the other design readings for the lane."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_pin.py",
+    "issue": "8.5 lists the drawdown trigger's action as 'one rung; PAPER', which suggests one action for soft and another for hard. The module has a single promo.demote.drawdown.action key. This follows the sentence 'The Action column is promo.demote.<trigger>.action', but it loses the soft/hard split.",
+    "fix": "Record this as a design reading for r1c/lane reconciliation, or register promo.demote.drawdown.soft.action and promo.demote.drawdown.hard.action if the demotion kernel needs both."
+   }
+  ],
+  "tests_rerun": "Ran on c81d534 in my worktree. Import origin: trader and trader_domain load from the worktree's src. tests/unit/promo/test_promo_pin.py: 215 passed in 14.8 s. With tests/architecture added: 3 failed, 1489 passed, 131 errors. The 3 failures are test_venue_static Binance-segment cases that import trader.store.writer_lock, which imports fcntl ('No module named fcntl' on the Windows host); these are host-only and do not involve the diff. The 131 errors are setup errors in import_contracts, _mv, _sb, ctl_risk_scope, risk_static and venue_static. One reproduced error ended in 'PermissionError: Access is denied' on mkdir of the --basetemp directory under the scratchpad. I did not check the other 130 errors individually, and none of these tests touch promo_pin. promo_pin.py imports only the standard library, so AR-D-01-L0 holds by inspection, and it has no class named Promo or trade-verb names. My own ruff check fails on INP001 (missing __init__.py, see findings). ruff format --check is clean and mypy reports no issues on both files. Probes I ran confirmed the stage-typo horizon and the invalid values a pin accepts. The pre-gate (pregate.py --base 8e709fb) did not finish: after more than an hour it had printed nothing while about 13 other pregate runs were active on the laptop, so I stopped it. Its verdict is UNRUN, not GREEN. The predecessor worktree wf_7b7dfe27-168-10 holds only a promo_pin.py and no review output. The isolation guard blocked `git -C` into it, so I could not inspect it with git and reused nothing from it."
+ },
  "fix:p16:r1:p16-verdict-kernel-r1a": {
   "branch": "claude/p16-verdict-kernel-r1a",
   "head_sha": "2967f9d3085131aa85e6fb8c4ee253d50d1bd73c",
@@ -364,5 +406,29 @@
    "The pre-gate stays RED on INP001 until this branch is put on a carrier that contains slice r1a's tests/unit/promo/__init__.py. Then ruff and the pre-gate must be rerun on that carrier head.",
    "tests/architecture on this Windows host gives 3 failed and 131 errors. The 3 failures are in test_venue_static, for files outside this slice. The traceback text I captured is ModuleNotFoundError fcntl (Linux-only), seen for the error case only. The Linux legs are needed for a real verdict."
   ]
+ },
+ "rereview:p16:r1:p16-verdict-kernel-r1a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/promo_gate.py",
+    "issue": "NicheMetrics accepts a negative drawdown, and the lower-is-better veto uses the raw value, so the sign convention is never checked. Elsewhere the repo states drawdown as a positive magnitude (risk.py drawdown=Decimal(\"0.15\"); PLAN 5.9 'drawdown <= 0.30'). A caller that passes signed drawdowns (peak-to-trough as a negative number) inverts the M§37 veto. Measured: challenger drawdown -0.5 against champion -0.1 at margin 0.10 gives DRAWDOWN PASSED, a drawdown five times worse that still gets promoted. That is the LM24 failure ('promotion despite the drawdown veto'), and it gets through by input convention, against the fail-closed law. Neither the NicheMetrics docstring nor the module docstring says what sign drawdown has.",
+    "fix": "In NicheMetrics.__post_init__, refuse drawdown < 0 with GateRefusal.INPUT, and state in the docstring that drawdown is a non-negative loss magnitude (cvar stays a signed loss magnitude, matching cvar_r). Add a test that a negative drawdown is refused, and check that the test turns RED with the guard removed."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_gate.py",
+    "issue": "PromoPolicy accepts any noworse_margin >= 0 with no upper bound. A margin of 5, for example, would make every veto pass almost unconditionally. The policy is human-owned, but nothing rejects a value that is clearly out of domain for a 'relative margin'.",
+    "fix": "Optionally require 0 <= margin < 1 (or <= 1) as part of the domain check behind POLICY_INCOMPLETE, and add a test for it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/architecture (host run)",
+    "issue": "On the Windows host, the requested host run of tests/architecture gives 3 failed and 131 errors. All of them are environmental and not caused by this diff, which only adds three new files. The failures are ModuleNotFoundError 'fcntl' in test_venue_static binance-mapping imports. The errors come from fixtures that use the basetemp directory, which raise PermissionError (WinError 5) in the scratchpad. tests/unit/promo/test_promo_gate.py gives 162 passed. Pregate --base 8e709fbb gives GREEN (static).",
+    "fix": "No code change. Run the architecture tripwires on the Linux focused leg (run_with_receipt pytest --leg A) from a detached worktree, as the pre-gate prints, to get a qualifying GREEN."
+   }
+  ],
+  "tests_rerun": "The import origin points into the worktree (wf_ce09ce6c-75e-5/src/trader/__init__.py). HEAD is 2967f9d3085131aa85e6fb8c4ee253d50d1bd73c. tests/unit/promo/test_promo_gate.py: 162 passed. tests/architecture plus promo on the Windows host: 3 failed, 1436 passed, 131 errors. The failures and errors are host-environment only (fcntl import, basetemp PermissionError) and none touch the changed files. Pregate --base 8e709fbb4537e9b49193ec1258cde959422e87a1: PREGATE GREEN (static). The Linux focused leg was not run (no Docker, as instructed)."
  }
 }

@@ -276,5 +276,35 @@
    }
   ],
   "tests_rerun": "Import origin: trader and admin_wire both load from this worktree's src. Results on the Windows host: test_admin_wire_portal_schemas.py 83 passed, test_admin_wire_portal.py 7 passed, tests/unit/service/test_admin_wire.py 195 passed. h3/test_tripwire_mutations.py run with -k admin/live_go/verb/m19: 10 passed. Running the whole h3 file timed out at the 120 s faulthandler limit on Windows. tests/unit/ctl/test_core_client.py: 12 failed, 1 error, 11 passed. The cause is the Windows platform: the CLI answers 'socket must be an absolute path' to a Windows tmp path, and the diff touches only admin_wire.py, not ctl. Collection errors on Windows (no fcntl module): tests/hardening/h5 (7 files) and h3/test_write_paths.py; these stay owed to the Linux legs. tests/architecture: no result yet; its combined run also hit the faulthandler timeout on Windows. Pre-gate with --base 8e709fbb4: PREGATE GREEN (static), 2 changed files, 20 affected paths printed. The predecessor worktree wf_8bb19f9f-2ca-6 is clean with its HEAD at the base, so it had nothing to reuse."
+ },
+ "review:p17:r1:p17-notify-templates-r1b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/domain/test_notify_templates_ar.py",
+    "issue": "The amounts-off leak control `_amount_leaks` (lines 103-109) cannot fail. It runs the test module's own real `sanitize_fields(raw, include_amounts=False)` before calling render, so render never receives a money value. The 'mutant money leaking with amounts off' test (lines 272-287) patches `subject.sanitize_fields` but never runs that control. It asserts the leak inline on a different input. I measured it: with the same leaky mutant installed, `_amount_leaks(EventKind.DAILY_SUMMARY)` still returns [] (probe at C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\probe17.py). So the control named in the test title stays GREEN under its own mutant (lesson 81: a row that cannot fail is not a control). Only the line-267 refusal check would go RED, and no mutant test exercises it.",
+    "fix": "Make the leak control feed render an amounts-on mapping (sanitize_fields(raw, include_amounts=True)) with include_amounts=False. Assert it is refused, or that no money value or label is printed. Have the mutant test call that same control helper and assert it now reports a leak. Drop or rename `_amount_leaks` so it no longer claims to catch subject leaks."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/notify_templates_ar.py",
+    "issue": "Huge but finite Decimals break the refusal contract (refuse with TypeError or ValueError). In `_value_text`, the signed fields (gross_pnl, funding, net_pnl, roe_r) go through fmt_signed, which raises decimal.InvalidOperation for a value like Decimal('1E+10000000') (measured). Unsigned fields go through format(value, 'f') and only then get the 48-character length check: Decimal('1E+30000000') built a 30-million-character string in 0.54 s before being refused. An exponent near 1E+999999999 would allocate about 1 GB.",
+    "fix": "Check the magnitude before formatting, for example refuse when value.adjusted() is beyond the printable bound or when the exponent is too negative, and raise ValueError. Then call fmt_signed or format. Add a test with the signed-field and huge-exponent cases."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/notify_templates_ar.py",
+    "issue": "`_utc_text` has two problems. First, it uses datetime.fromtimestamp(..., tz=UTC), which on the Windows host raises OSError [Errno 22] for years 3001-9999 (measured with occurred_utc_ns = 32_600_000_000e9). That escapes the TypeError/ValueError refusal contract, and the result depends on the platform. Second, `_MAX_UTC_NS` is whole seconds, so a valid sub-second value inside 9999-12-31T23:59:59 (for example +999_999_999 ns) is refused even though it is printable.",
+    "fix": "Compute the time as datetime(1970,1,1,tzinfo=UTC) + timedelta(seconds=value // 10**9), which works the same on every platform. Bound the value with `value // _NS_PER_S > 253_402_300_799`. Add a test at the exact upper bound."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/notify_templates_ar.py",
+    "issue": "The plan's FN12 content is incomplete for three events, and nothing on the board records it. BRAIN_SIGN_IN_REQUIRED has no portal link (the plan requires https://172.31.0.2:8443/...). RECOVERY_DONE has no outage record and no C19 'if the router dies now' table. DAILY_SUMMARY and WEEKLY_SUMMARY have no positions with stop and TP prices and no audit chain heads (C29). The author disclosed these gaps, but 'the Arabic template table is complete for every EventKind' is only true for the rows, not for the content the plan requires. A fixed URL could not pass `_arabic`, which forbids Latin letters.",
+    "fix": "Record these as OPEN FN12 debt in the lane evidence/HANDOFF. They need list-shaped fields and a link field in notify_model, owned elsewhere. Do not count FN12 content as complete until then."
+   }
+  ],
+  "tests_rerun": "I checked out head 3ad81b24c7dddacc5330990714ffef8abb7577d6. The import-origin proof points into this worktree (src\\trader\\__init__.py). The predecessor worktree wf_8bb19f9f-2ca-8 is clean at the same commit, so it holds no extra work.\n\n- test_notify_templates_ar.py + test_notify_model.py: 88 passed.\n- tests/architecture on the Windows host: 3 failed, 131 errors. All are environmental and none involves the new files. The 131 errors are PermissionError on the --basetemp directory (WinError 5); fcntl is missing on Windows; the test_venue_static failures and errors come from Binance/Kraken scans of unchanged files. Import contracts were therefore checked with lint-imports: 32 kept, 0 broken.\n- ruff check, ruff format --check and mypy pass on both files.\n- The pre-gate never finished. It was still running with a git child process after more than 65 minutes, so its result is INCOMPLETE and not GREEN.\n- The probes in C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\probe17.py produced the evidence for the leak-control, Decimal and time findings."
  }
 }

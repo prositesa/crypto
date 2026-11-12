@@ -240,6 +240,42 @@
    "tests/architecture is not fully green on the Windows host: 4 failures with Windows-only causes (3x missing fcntl, 1x CRLF) in files this slice does not touch; they need the Linux focused leg, which was not run (no Docker)."
   ]
  },
+ "review:p18:r1:p18-byte-sweep-r1b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/obs/byte_sweep.py",
+    "issue": "The detector does not handle JSON string escaping, but the plan names journals (JSON lines) as a sweep target. If a multi-line canary is registered as itself and then written into a JSON journal, the sweep finds nothing. Measured with sweep_bytes(CanaryNeedles([v]), json.dumps({'note': v}).encode()): _RSA_PEM gives 0 findings and _PKCS8_PEM gives 0. Two things fail: the VALUE needle contains real newlines while the journal holds the two characters backslash and n, and the PEM_DECODED base64 needles are unwrapped while the PEM body is wrapped every 64 characters. Non-ASCII text under json.dumps' default ensure_ascii (\\uXXXX) is missed the same way. The test suite hides this. In tests/security/test_byte_sweep.py:191, _journal_lines skips every plant whose json.dumps form differs from the text, which is exactly the case that fails. The suite also only passes because CANARIES registers a second, pre-escaped copy of the RSA PEM (_ESCAPED_RSA_PEM) as its own canary.",
+    "fix": "Add a closed JSON-string-escaped rendering (json.dumps(text)[1:-1], ASCII-escaped) as a needle encoding for text canaries, or a JSON_ESCAPED form, with its own label and mutant control. For PEM canaries, also register the line-wrapped base64 body as it appears inside the block (or the escaped PEM). Then remove the filter at test line 191 so the journal case plants the escaped rendering and requires a finding for every canary, PEM ones included, without relying on a pre-escaped extra canary."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/byte_sweep.py",
+    "issue": "_sweep_file checks the path with lstat and then opens it with Path.open('rb'), which follows links, and there is no fstat after the open. If a symlink or FIFO is swapped in between the two calls, the sweep follows the link or blocks forever on the FIFO. Separately, a symlinked file inside a tree is reported as NOT_REGULAR_FILE instead of LINK_NOT_FOLLOWED, which is inconsistent with how linked directories are reported. No test covers links.",
+    "fix": "Open with os.open(O_RDONLY | O_NOFOLLOW (where available) | O_NONBLOCK), fstat the handle and require S_ISREG, and map S_ISLNK to LINK_NOT_FOLLOWED. Add a symlink test that is skipped where the platform cannot create symlinks."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/byte_sweep.py",
+    "issue": "When the findings cap is hit, two orderings are wrong. In _sweep_file, found is cut to the budget (del found[budget:]) while still in needle-iteration order and only sorted afterwards, so a truncated result keeps an arbitrary subset rather than the earliest offsets. In sweep_tree, a file that was cut part-way still counts in files_swept, and its partial byte count is added to bytes_swept.",
+    "fix": "Sort before trimming. Do not count a cut file as swept, or document that files_swept includes a partly read file when truncated is set."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/obs/byte_sweep.py",
+    "issue": "_scan calls bytes.find once per needle (about 1000 needles for the 19 CANARIES) over each buffer. On real core.db/market.db sizes, and certainly on /data/archive scale, that is O(needles x bytes). The 4 KiB SQLite overflow-page limit is also left for later. Both are documented, but the scan would be slow when it is finally wired to the real stores.",
+    "fix": "Combine all needles into one compiled alternation regex (re.compile(b'|'.join(map(re.escape, needles)))) or an equivalent single pass, with lookahead so overlapping matches are still found. Keep the overflow-page limitation recorded as a precondition of the later real-store sweep."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/security/test_byte_sweep.py",
+    "issue": "There is a mutant control for each encoding, but it runs only on the in-memory sweep_bytes path against one value (_PEM). The SQLite, WAL and bundle tests have no mutant of their own. Percent-encoding with Python quote()'s default safe='/', and quote_plus with '+' for spaces (the SMTP canary has spaces), are not among the needles. These are coverage gaps in the closed set, not wrong behaviour.",
+    "fix": "Optionally add a form-encoding variant (quote_plus) and the safe='/' percent variant to the closed set, each with a mutant control, or list them as known non-covered renderings in the module docstring."
+   }
+  ],
+  "tests_rerun": "Ran on HEAD 143dab59a (detached); the import-origin proof points into this worktree (src/trader/__init__.py). The scratchpad basetemp was not writable by the venv python: that run gave 28 setup PermissionErrors in test_byte_sweep. Rerun with basetemp under the worktree's git-ignored .cache (removed afterwards): tests/security/test_byte_sweep.py + test_secret_sinks.py 162 passed. tests/architecture: 4 failed, 1404 passed. Three of the failures are test_venue_static binance-scoped mapping tests (ModuleNotFoundError: fcntl, the Windows host has no fcntl). The fourth is test_import_contracts native fixture (CRLF from the Windows checkout, b'import trader.store\\\\r\\\\n' != b'...\\\\n'). All four look like host issues unrelated to the two new files. Pre-gate on base 8e709fbb4: GREEN (static), affected set tests/architecture and tests/security/test_byte_sweep.py. ruff and mypy on both files: clean. Probe script (C:\\\\Users\\\\NSDAA\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\5c16bbc29a688ce1\\\\85437152-55c0-479b-ac80-6607b16cd72c\\\\scratchpad\\\\probe_bs.py): _RSA_PEM and _PKCS8_PEM give 0 findings in a json.dumps journal line. The predecessor worktree was not inspected because the isolation guard refuses git -C outside this worktree; the reviewed subject is the pushed branch."
+ },
  "review:p18:r1:p18-prompt-guard-r1c": {
   "verdict": "CLEAN",
   "findings": [

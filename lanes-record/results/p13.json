@@ -280,5 +280,29 @@
    }
   ],
   "tests_rerun": "Import origin checked: trader and trader_domain.fill_calibration both load from this reviewer worktree (wf_8c5ca986-6d4-3) at 62695c22a. tests/unit/domain/test_fill_calibration.py: 76 passed. Combined run with tests/architecture: 3 failed, 1350 passed, 131 errors. The 3 failures are test_venue_static::test_a_binance_scoped_mapping_has_exactly_the_binance_segments on src/trader/admin/ctl/market_render_observe.py, src/trader_safebox/gate/listenkey.py and src/trader_safebox/guard/shell.py, all ModuleNotFoundError 'fcntl' (Windows host only; none of those files is in the diff). The 131 errors were not examined: their output was cut off. This environment blocks Python from creating temp directories anywhere (tempfile and pytest capture failed in my mutant runs; the earlier PermissionErrors were under the scratchpad), so they are probably setup errors, not product failures, but that is unproven. A rerun with an error summary and the pre-gate (C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py on this tree --base a98aaf3d6) were both still running when this report was required: the pre-gate verdict is NOT obtained, and the architecture errors and scope scanners are NOT qualified. Reviewer mutants, applied in memory on the exact source with no file written: 28 of 28 killed. They covered: absolute residual; haircut without max(0); haircut before min_fills and off by one; lowering on min_fills instead of lower_min_fills and its edge; bound <=; step >=, x2 and taken of the proposed value; period <= and removed; clock-regress removed; ahead factor lowered before live; pooled versions; size-share edges at 1%, 5% and 10%; maker rule applied to every kind and <=; label skip, downgrade, live and version bump carrying the label; markout sign and denominator; a refused change returning the proposed value; bucket key without v."
+ },
+ "review:p13:r1:p13-bt21-live-ladder-kernel-r1d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/live_ladder.py",
+    "issue": "_number() calls float(value) on any int, so a huge int (for example n_eff=10**400 or SampleSummary(mean=10**400, ...)) raises OverflowError instead of the module's LadderError. That breaks the documented promise in the Raises sections that bad input is refused with LadderError.",
+    "fix": "Wrap the float conversion in try/except OverflowError and raise LadderError(f\"{name} must be finite\"). Add one refusal row with 10**400 to test_a_malformed_n_eff_is_refused and test_a_malformed_sample_is_refused."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/live_ladder.py",
+    "issue": "backtest_consistency accepts an n_eff larger than forward.count. The effective number of independent forward observations cannot exceed n_f, so a caller can pass n_eff=100 with n_f=10 and the n_eff gate turns the result into a decisive verdict.",
+    "fix": "Refuse n_eff > forward.count with LadderError, or return UNKNOWN with a dedicated reason. Add a boundary test (n_eff == n_f accepted, n_f + 1 refused)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/live_ladder.py",
+    "issue": "Debt to track: the promo.live.* keys and promo.paper.backtest_consistency_z are not registered Settings keys. The module docstring records this, but no HANDOFF or board row is visible in this diff, and the caller task that registers them has no owner yet.",
+    "fix": "Put the debt on the Phase 13 board row (or the BT21 caller task) when this lane's HANDOFF entry is updated, so registering the keys is not lost."
+   }
+  ],
+  "tests_rerun": "I checked out HEAD 6b03d76ddc5d511867922cf3797902a0a55fdd23 detached. The predecessor worktree wf_f0e9d059-599-7 is clean, at the same commit, with nothing unpushed, so there was nothing to reuse. Import origin: trader and trader_domain both resolve to src in this worktree.\n\nMandated run (tests/unit/domain/test_live_ladder.py + tests/architecture, basetemp in the scratchpad): 3 failed, 1403 passed, 131 errors.\n- All 131 errors came from the sandbox: Python could not create the scratchpad basetemp (PermissionError WinError 5, measured).\n- I reran the tmp_path-using architecture files plus test_live_ladder.py with pytest's default system-temp basetemp: 4 failed, 872 passed, 0 errors.\n- None of the 4 failures comes from this diff:\n  - The 3 test_venue_static binance_scoped_mapping failures are `ModuleNotFoundError: No module named 'fcntl'` (POSIX-only module, Windows host).\n  - test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror fails on CRLF vs LF bytes (`b'import trader.store\\r\\n'`), also a Windows-host artefact.\n- test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files, an error in the first run, passes on its own.\n\ntest_live_ladder.py alone: 129 passed.\n\nPre-gate (base a98aaf3d6): PREGATE GREEN (static). Affected set: tests/architecture and tests/unit/domain/test_live_ladder.py.\n\nMutants, applied in memory (the module re-executed from mutated source, no file written), each run in its own process; all 15 KILLED, unmutated control 129 passed:\n- any() instead of all()\n- step skip (index+2)\n- drawdown bound changed from <= to <\n- drawdown condition removed\n- sign of the 0.5 factor flipped\n- n_eff gate removed\n- n_eff boundary changed from < to <=\n- z boundary changed from < to <=\n- demotion target set to the first step\n- lineage OR changed to AND\n- LCB95 bound changed from >= to >\n- slippage condition removed\n- TOP_STEP reason removed\n- backtest deviation haircut removed\n- minimum sample lowered to 1\n\nReview findings:\n- Scope: only the two new files.\n- No limits key, no writer, no HUMAN row. Imports are stdlib plus trader_domain.clock.\n- Behaviour matches PLAN.md 559-567 and 1312-1325.\n- No production clock, busy spin, or literal-pass control rows."
  }
 }

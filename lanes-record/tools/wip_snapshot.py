@@ -18,6 +18,12 @@ out_dir = sys.argv[1]
 state = json.load(open(os.path.join(out_dir, "LANES_STATE.json"), encoding="utf-8"))
 ENV = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
 MAX_FILE = 400_000
+MAX_UNTRACKED = 60  # per agent; the rest is listed, not copied
+SKIP_PARTS = (".bt-", "pytest-of-", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules", ".tox")
+
+
+def skipped(rel):
+    return any(part.startswith(SKIP_PARTS) or part in SKIP_PARTS for part in rel.replace("\\", "/").split("/"))
 wip_root = os.path.join(out_dir, "wip")
 fresh = wip_root + ".new"
 shutil.rmtree(fresh, ignore_errors=True)
@@ -53,9 +59,14 @@ for lane, data in state["lanes"].items():
         diff = git(wt, "diff", "HEAD")[1]
         if diff.strip():
             parts.append("# ---- uncommitted tracked changes (git diff HEAD) ----\n" + diff)
-        untracked = git(wt, "ls-files", "--others", "--exclude-standard")[1].splitlines()
+        listed = git(wt, "ls-files", "--others", "--exclude-standard")[1].splitlines()
+        junk = [rel for rel in listed if skipped(rel)]
+        untracked = [rel for rel in listed if not skipped(rel)]
         meta["untracked"] = untracked[:200]
-        for rel in untracked[:200]:
+        meta["untracked_skipped_test_artifacts"] = len(junk)
+        if junk:
+            meta["test_artifacts_inside_worktree"] = sorted({rel.split("/")[0] for rel in junk})[:20]
+        for rel in untracked[:MAX_UNTRACKED]:
             path = os.path.join(wt, rel)
             try:
                 size = os.path.getsize(path)

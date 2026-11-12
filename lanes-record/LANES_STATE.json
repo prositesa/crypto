@@ -446,7 +446,9 @@
     },
     {
      "label": "rereview:p11:r1:p11-cluster-binding-r1c",
-     "state": "RUNNING_OR_CUT"
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4816961f-339-3",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -943,10 +945,14 @@
      "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MINOR: _number() calls float(value) on any int, so a huge int (for example n_eff=10**400 or SampleSummary(mean=10**400, ...)) raises OverflowError instead of the module's LadderError. That breaks the documented promise in the Raises sections that bad input is refused with LadderError.",
+      "MINOR: backtest_consistency accepts an n_eff larger than forward.count. The effective number of independent forward observations cannot exceed n_f, so a caller can pass n_eff=100 with n_f=10 and the n_eff gate turns the result into a decisive verdict.",
+      "MINOR: Debt to track: the promo.live.* keys and promo.paper.backtest_consistency_z are not registered Settings keys. The module docstring records this, but no HANDOFF or board row is visible in this diff, and the caller task that registers them has no owner yet."
+     ],
      "label": "review:p13:r1:p13-bt21-live-ladder-kernel-r1d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_8c5ca986-6d4-4",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     }
    ],
    "branches_on_origin": {
@@ -1410,10 +1416,17 @@
      "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MAJOR: demotion_pin() does not check stage_entered against a closed stage set. Any name without a REGISTER dwell key quietly gets dwell 0, so a typo or wrong case makes the horizon shorter and the pin releases early, which is the LOOSEN direction. Measured: with cooldown 100 and PAPER dwell 1000, demotion_pin('P1', p, 0, 'Paper').horizon_ns is 100 s, against 1000 s for 'PAPER'. The author describes stage",
+      "MAJOR: On its own this piece is RED on ruff. `ruff check` reports INP001 implicit-namespace-package because tests/unit/promo/__init__.py is missing. Slice r1a owns that file, and it exists only on origin/claude/p16-verdict-kernel-r1a. pytest collects without it (--import-mode=importlib, 215 passed), but the task required the author to report the dependency, and the summary does not mention it.",
+      "MAJOR: Key-shape conflict with the sibling consumer slice r1a (origin/claude/p16-verdict-kernel-r1a, src/trader_domain/promo_gate.py). r1a reads a single key promo.gate.vs_champion.noworse_metrics as the margin, while r1b registers only per-member keys promo.gate.vs_champion.noworse_metrics.<metric> (metric names spelled by the author). r1a also reads promo.require_user_approval, which has no register ro",
+      "MINOR: DemotionPin.__post_init__ only checks type and finiteness. A pin accepts values that direction() later refuses, for example promo.demote.dq.action='WHATEVER' or NOT_REQUIRED on the floor key promo.gate.lab_to_paper.min_trades (both measured as accepted). The error appears only at the first effective_values call, after the durable demotion_pin row would already have been written.",
+      "MINOR: Unregistered keys across several active pins have no defined tighter-of. The later pin in demotion order overwrites the earlier pinned value (measured: pins with x.unk=1 and x.unk=2 give 2), so the result depends on iteration order. A joined group also keeps the first pin binding after its own horizon, until the latest horizon. That is one reading of LR-44 'the horizon is the latest' and should be",
+      "MINOR: 8.5 lists the drawdown trigger's action as 'one rung; PAPER', which suggests one action for soft and another for hard. The module has a single promo.demote.drawdown.action key. This follows the sentence 'The Action column is promo.demote.<trigger>.action', but it loses the soft/hard split."
+     ],
      "label": "review:p16:r1:p16-direction-pin-r1b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-1",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "blockers": [
@@ -1450,9 +1463,19 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MAJOR: NicheMetrics accepts a negative drawdown, and the lower-is-better veto uses the raw value, so the sign convention is never checked. Elsewhere the repo states drawdown as a positive magnitude (risk.py drawdown=Decimal(\"0.15\"); PLAN 5.9 'drawdown <= 0.30'). A caller that passes signed drawdowns (peak-to-trough as a negative number) inverts the M§37 veto. Measured: challenger drawdown -0.5 against ch",
+      "MINOR: PromoPolicy accepts any noworse_margin >= 0 with no upper bound. A margin of 5, for example, would make every veto pass almost unconditionally. The policy is human-owned, but nothing rejects a value that is clearly out of domain for a 'relative margin'.",
+      "MINOR: On the Windows host, the requested host run of tests/architecture gives 3 failed and 131 errors. All of them are environmental and not caused by this diff, which only adds three new files. The failures are ModuleNotFoundError 'fcntl' in test_venue_static binance-mapping imports. The errors come from fixtures that use the basetemp directory, which raise PermissionError (WinError 5) in the scratchpa"
+     ],
      "label": "rereview:p16:r1:p16-verdict-kernel-r1a",
+     "state": "DONE",
+     "verdict": "FINDINGS"
+    },
+    {
+     "label": "fix:p16:r1:p16-direction-pin-r1b",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-5",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ce09ce6c-75e-6",
      "worktree_exists": true
     }
    ],
@@ -1630,9 +1653,20 @@
      "verdict": "CLEAN"
     },
     {
+     "findings": [
+      "MAJOR: The amounts-off leak control `_amount_leaks` (lines 103-109) cannot fail. It runs the test module's own real `sanitize_fields(raw, include_amounts=False)` before calling render, so render never receives a money value. The 'mutant money leaking with amounts off' test (lines 272-287) patches `subject.sanitize_fields` but never runs that control. It asserts the leak inline on a different input. I mea",
+      "MINOR: Huge but finite Decimals break the refusal contract (refuse with TypeError or ValueError). In `_value_text`, the signed fields (gross_pnl, funding, net_pnl, roe_r) go through fmt_signed, which raises decimal.InvalidOperation for a value like Decimal('1E+10000000') (measured). Unsigned fields go through format(value, 'f') and only then get the 48-character length check: Decimal('1E+30000000') built",
+      "MINOR: `_utc_text` has two problems. First, it uses datetime.fromtimestamp(..., tz=UTC), which on the Windows host raises OSError [Errno 22] for years 3001-9999 (measured with occurred_utc_ns = 32_600_000_000e9). That escapes the TypeError/ValueError refusal contract, and the result depends on the platform. Second, `_MAX_UTC_NS` is whole seconds, so a valid sub-second value inside 9999-12-31T23:59:59 (fo",
+      "MINOR: The plan's FN12 content is incomplete for three events, and nothing on the board records it. BRAIN_SIGN_IN_REQUIRED has no portal link (the plan requires https://172.31.0.2:8443/...). RECOVERY_DONE has no outage record and no C19 'if the router dies now' table. DAILY_SUMMARY and WEEKLY_SUMMARY have no positions with stop and TP prices and no audit chain heads (C29). The author disclosed these gaps"
+     ],
      "label": "review:p17:r1:p17-notify-templates-r1b",
+     "state": "DONE",
+     "verdict": "FINDINGS"
+    },
+    {
+     "label": "fix:p17:r1:p17-notify-templates-r1b",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-2",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-4",
      "worktree_exists": true
     }
    ],
@@ -1800,10 +1834,16 @@
      "worktree_exists": true
     },
     {
+     "findings": [
+      "MAJOR: The detector does not handle JSON string escaping, but the plan names journals (JSON lines) as a sweep target. If a multi-line canary is registered as itself and then written into a JSON journal, the sweep finds nothing. Measured with sweep_bytes(CanaryNeedles([v]), json.dumps({'note': v}).encode()): _RSA_PEM gives 0 findings and _PKCS8_PEM gives 0. Two things fail: the VALUE needle contains real ",
+      "MINOR: _sweep_file checks the path with lstat and then opens it with Path.open('rb'), which follows links, and there is no fstat after the open. If a symlink or FIFO is swapped in between the two calls, the sweep follows the link or blocks forever on the FIFO. Separately, a symlinked file inside a tree is reported as NOT_REGULAR_FILE instead of LINK_NOT_FOLLOWED, which is inconsistent with how linked dir",
+      "MINOR: When the findings cap is hit, two orderings are wrong. In _sweep_file, found is cut to the budget (del found[budget:]) while still in needle-iteration order and only sorted afterwards, so a truncated result keeps an arbitrary subset rather than the earliest offsets. In sweep_tree, a file that was cut part-way still counts in files_swept, and its partial byte count is added to bytes_swept.",
+      "MINOR: _scan calls bytes.find once per needle (about 1000 needles for the 19 CANARIES) over each buffer. On real core.db/market.db sizes, and certainly on /data/archive scale, that is O(needles x bytes). The 4 KiB SQLite overflow-page limit is also left for later. Both are documented, but the scan would be slow when it is finally wired to the real stores.",
+      "MINOR: There is a mutant control for each encoding, but it runs only on the in-memory sweep_bytes path against one value (_PEM). The SQLite, WAL and bundle tests have no mutant of their own. Percent-encoding with Python quote()'s default safe='/', and quote_plus with '+' for spaces (the SMTP canary has spaces), are not among the needles. These are coverage gaps in the closed set, not wrong behaviour."
+     ],
      "label": "review:p18:r1:p18-byte-sweep-r1b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-3",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "findings": [
@@ -1814,6 +1854,12 @@
      "label": "review:p18:r1:p18-prompt-guard-r1c",
      "state": "DONE",
      "verdict": "CLEAN"
+    },
+    {
+     "label": "fix:p18:r1:p18-byte-sweep-r1b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_109302fc-8c6-5",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
@@ -2240,10 +2286,9 @@
      "state": "DONE"
     },
     {
+     "findings": "TASK E2: NATIVE JOURNAL ROLES. Base: exact 04e44aca2cf5d8800bfcb067523dabd0cea14058, detached and clean in C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_f59708c9-51b-2. Read only: nothing was edited, committed or run, and no Docker, router or network was used. Evidence level is STATIC SOURCE ONLY. Abbreviations: NP = src/trader/risk/native_paper.py, POR = src/trader/sys/service/paper_order_records.py, PFS = src/trader/sys/service/paper_financial_source.py, STORE = src/trader/store/repos/paper.py, RISKJ = src/trader/store/repos/paper_risk.py, RT = src/trader/sys/service/paper_runtime.py, V = src/trader/adapters/paper/venue.py, ENG = src/trader/execution/engine.py, D = src/trader/execution/dispatch.py, PROT = src/trader/execution/protection.py.\n\n=== 1. MAP: HOW ROLES ARE ISSUED AND AUTHENTICATE",
      "label": "E2:journal-roles",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f59708c9-51b-2",
-     "worktree_exists": true
+     "state": "DONE"
     },
     {
      "label": "E3:write-bridge",
@@ -2252,10 +2297,9 @@
      "worktree_exists": true
     },
     {
+     "findings": "E4 RECOVERY AND DISCHARGE. Read-only static map at 04e44aca2 (detached worktree, nothing edited or run). Cited lines are on that commit unless marked @74f3 (protection branch 74f3eab95) or @v2 (nonflat frozen-source-v2).\n\n1. HOW S9 TREATS A RESTART TODAY\n1a. Startup order. paper_service.py:_start runs in this order: Source prep, runtime.start, clock calibration, then restore_startup_risk (563-571). Only after that come configuration activation (573-581) and the market Hub (582-588). So S9 runs before any fresh market data exists.\n1b. Mode selection, PFS:3823-3874. INITIAL is chosen only when risk_revision==0 and there are no orders, dispatches, dispatch_states, effects or unresolved rows (3864-3873). Anything else is OPERATING.\n1c. The OPERATING read takes repository.admission(PAPER) plus ",
      "label": "E4:recovery-discharge",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_f59708c9-51b-4",
-     "worktree_exists": true
+     "state": "DONE"
     }
    ],
    "branches_on_origin": {},
@@ -2272,8 +2316,24 @@
    "agents": [
     {
      "label": "revise1",
+     "state": "DONE"
+    },
+    {
+     "label": "challenge1:1",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-1",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-2",
+     "worktree_exists": true
+    },
+    {
+     "label": "challenge1:2",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-3",
+     "worktree_exists": true
+    },
+    {
+     "label": "challenge1:3",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4743f86f-4b8-4",
      "worktree_exists": true
     }
    ],
@@ -2452,12 +2512,12 @@
    "branches_on_origin": {
     "claude/p07-bundle-bindings-r1a": "b96c633711aa4e5fd010623a21cbad8ef098f00e",
     "claude/p07-bundle-verify-r1b": "0597ffa884cd29b2c9de152e73f1e7f41d783335",
-    "claude/p07-lane": "1739fe1795657c86a3bff7e6005c270d2cc15cd6"
+    "claude/p07-lane": "a4f6a98b7a7c513fc056a50cda0bfb471fdc2f8c"
    },
    "full_results": "results/p7.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_1bf8a0ce-214/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_b7dd4c06-4ce/journal.jsonl",
    "lane_branch": "claude/p07-lane",
-   "lane_head_on_origin": "1739fe1795657c86a3bff7e6005c270d2cc15cd6",
+   "lane_head_on_origin": "a4f6a98b7a7c513fc056a50cda0bfb471fdc2f8c",
    "workflow_run": "wf_b7dd4c06-4ce",
    "workflow_runs": [
     "wf_1bf8a0ce-214",
@@ -2771,14 +2831,27 @@
      "worktree_exists": true
     },
     {
+     "blockers": [
+      "Docker focused leg (pytest --leg A, plus leg B, on tests/architecture and tests/unit/brain/test_discussion_material.py from a detached worktree) not run: Docker is forbidden in this task."
+     ],
+     "branch": "claude/p09-discussion-material-r1d",
+     "head_sha": "60bb7ee8411e00f63d4bf9bde832175a1d1b4393",
+     "host_tests": "Import origin checked: trader resolves to src\\trader\\__init__.py inside the worktree. tests/unit/brain/test_discussion_material.py: 82 passed. ruff check, ruff format --check and mypy are clean on both files. The combined run (test_discussion_material.py, test_prompts.py and tests/architecture) on the Windows host ended 3 failed, 1384 passed, 131 errors. The 3 failures are test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments for market_render_observe.py, listenkey.py and shell.py. They come from ModuleNotFoundError: No module named 'fcntl' at src/trader/store/writer_lock.py:68, which happens because the host is Windows. I opened 3 of the 131 errors (test_import_contracts AR-R-01 and two in test_ctl_risk_scope.py): each is PermissionError [WinError 5] when creating the --basetemp directory, also a Windows-host problem. The other 128 errors were not opened. Neither problem is in the changed files. These are host results only (lesson 80).",
      "label": "fix:p09:r1:p09-discussion-material-r1d",
+     "pregate": "GREEN (static) on clean HEAD 60bb7ee84 with --base 8e709fbb4. PREGATE-AFFECTED: tests/architecture and tests/unit/brain/test_discussion_material.py. I did not run the Docker focused leg it prints: run_with_receipt.py ... pytest --leg A -- tests/architecture tests/unit/brain/test_discussion_material.py, from a detached worktree.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "The MAJOR finding was correct and is fixed. Cause: the three round-2 rows of VISIBILITY were built through quote_peers, which always set quote_thesis(given.thesis). So every round-2 advisor read the peers' free text, but PLAN.md B9 says round 2 \"reads the others' round-1 STRUCTURED answers\". The fix: Visibility now has a required `thesis` flag, True only for (1, RISK) and (3, FINAL). quote_peers takes `thesis=` and, when it is False, gives PeerQuote.thesis=None, whose view has no \"thesis\" key. The RoundMaterial validator refuses a peer thesis where the role reads none (round 2, even an empty string). It also refuses a missing thesis where the role reads one. New controls: _thesis_free checks that a round-2 view has peers, has no thesis key, has the same canonical bytes as the benign material and holds no bytes of the payload's quoted form. _confined now decides which readers may see a thesis from the plan constant THESIS_READERS, not from the table. The new mutant test sets the round-2 rows to thesis=True and turns both controls RED. Validator refusal cases are added, and the table test pins the thesis readers. The round-2 test now asserts entries with the structured fields only. Because the branch was already checked out in another worktree (wf_44d42c90-935-5), I committed on a local branch p09-r1d-fix starting at d39fe8b4d. I pushed it fast-forward to origin/claude/p09-discussion-material-r1d (d39fe8b4d..60bb7ee84)."
+    },
+    {
+     "label": "rereview:p09:r1:p09-discussion-material-r1d",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-5",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d02b348a-16c-6",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
-    "claude/p09-discussion-material-r1d": "d39fe8b4d4ec61252bbc2649287e0469585e89f4",
+    "claude/p09-discussion-material-r1d": "60bb7ee8411e00f63d4bf9bde832175a1d1b4393",
     "claude/p09-family-voting-units-r1c": "6ce5cc86b1c3fea5a0d6a87794daa8b4f142b3c8",
     "claude/p09-lane": "8e709fbb4537e9b49193ec1258cde959422e87a1",
     "claude/p09-outcome-labels-r1a": "b1e2d24919123deed5324ebb3d863c22e825891a",

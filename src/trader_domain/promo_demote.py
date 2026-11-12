@@ -1,12 +1,13 @@
-"""Demotion of a MAJOR version: the deterministic table, retirement and the cooldown (L0).
+"""Demotion of a MAJOR version: the two deterministic tables, retirement and the cooldown (L0).
 
 "Given these facts about one version at exchange time ``now_ns``, which demotion fires, how strict
-is it, is the version due for retirement, and may it be judged for promotion again?" The answer is
-a pure function of its inputs: no AI episode, no persistence window, no clock (LR-27).
+is it, which rung does it send the version to, is the version due for retirement, and may it be
+judged for promotion again?" Each answer is a pure function of its inputs: no AI episode, no
+persistence window, no clock (LR-27).
 
 * ``demotion_decision`` is the table of the learning plan 5.9 ("Demotion: deterministic,
-  immediate, no AI"). Each fired trigger maps to one fixed action and the strictest action wins,
-  so a decision is never less strict than any trigger that fired:
+  immediate, no AI"): the size action. Each fired trigger maps to one fixed action and the
+  strictest action wins, so a decision is never less strict than any trigger that fired:
 
   ====================== ============================================================ ========
   trigger                fires when                                                   action
@@ -14,53 +15,115 @@ a pure function of its inputs: no AI episode, no persistence window, no clock (L
   CUSUM_OFF              the CUSUM detector is at its OFF level                       OFF
   RB4                    the RB4 level holds                                          OFF
   PROTECTION_FAILURE     a protection failure happened                                OFF
-  EXECUTION_INCIDENT     an incident lies at most ``exec_incident_window_days`` back  THROTTLE
+  EXECUTION_INCIDENT     at least ``exec_incidents_max`` incidents lie at most
+                         ``exec_incident_window_days`` back                           THROTTLE
   ROLE_QUORUM_LOST       brain plan families only: the role quorum has been lost for
                          at least ``role_quorum_max_hours``                           THROTTLE
   DATA_QUALITY_FAILURE   data quality has been failing for at least ``dq_max_hours``  THROTTLE
   ====================== ============================================================ ========
 
   Boundaries are exact and all on the strict side: an incident exactly 30 days old still counts
-  (one nanosecond older does not); a quorum lost for exactly 72 h and a data-quality failure of
-  exactly 12 h fire (one nanosecond less does not). A time that lies after ``now_ns`` (two clocks
-  disagree) counts as fired: the uncertain reading takes the stricter side.
-* ``retire_due``: retirement after ``max_demotions`` demotions inside ``window_days`` (3 in 90;
-  ``promo.retire.*``). A demotion exactly ``window_days`` old still counts. Times that are
+  (one nanosecond older does not), and the count fires at exactly ``exec_incidents_max`` (one
+  fewer does not; the proposed 1 makes one incident fire); a quorum lost for exactly 72 h and a
+  data-quality failure of exactly 12 h fire (one nanosecond less does not).
+* ``stage_demotion`` is the table of ``docs/LEARNING_RESEARCH.md`` 8.5 (LR-27): the rung action.
+  Each fired trigger takes the action of its key ``promo.demote.<trigger>.action``, a
+  ``trader_domain.promo_stage.RungAction`` (ONE_RUNG or PAPER):
+
+  - DRAWDOWN_SOFT: the drawdown of the stage book is at least ``drawdown_soft_fraction``; the
+    action is ``drawdown_action``.
+  - DRAWDOWN_HARD: the drawdown is at least ``drawdown_hard_fraction``; the action is PAPER
+    (reading 2).
+  - EXPECTANCY: the expectancy CUSUM is at its alarm. An input fact: LE1 owns the CUSUM, run
+    against the lower bound accepted at the last gate with ``promo.demote.expectancy.arl0_trades``.
+  - EXEC_INCIDENTS: at least ``exec_incidents_max`` incidents lie at most
+    ``exec_incidents_window_days`` back.
+  - PROTECTION_FAILURES: at least ``protection_failures_max`` protection failures (INV-01
+    emergency closes) are counted. LR 8.5 gives this trigger no window: the count is the desk's
+    input, and this table does not choose its period.
+  - AAL: brain plan families only (reading 3): the AAL has been below AI_FULL for at least
+    ``aal_max_hours``.
+  - DQ: data quality has been failing for at least ``dq_max_hours``.
+  - SLIP_ERROR: the slippage-model error against real fills is at least ``slip_error``. ``None``
+    states that no real fills exist to compare (PAPER and SHADOW fills are modelled, LR 8.4); it
+    never fires.
+
+  The strictest action wins: PAPER is stricter than ONE_RUNG (the LR-32 register reads the
+  change from PAPER to one rung as the LOOSEN). Every fired trigger is listed with its own action
+  in ``StageTrigger`` order; ``action`` is ``None`` when nothing fired. The boundaries are those of
+  the first table: a threshold reached exactly fires, one step short does not, and a start after
+  ``now_ns`` fires. ``promo_stage.demotion_target(current, result.action)`` turns the action into
+  the stage the version lands on.
+
+Readings recorded here (not stated word for word by the owner documents):
+
+1. Two tables, two outputs. Plan 5.9 gives the size action (NONE, THROTTLE, OFF) and LR 8.5 the
+   rung action (ONE_RUNG, PAPER). They are separate outputs: neither is derived from the other,
+   the desk applies both, and each only lowers risk (INV-05). Several triggers watch the same
+   event in both tables (a protection failure, an execution incident, the role quorum and the
+   AAL, data quality); RB4 has only a size action, drawdown and slippage error only a rung
+   action, and plan 5.9's CUSUM OFF level and LR 8.5's expectancy alarm stay separate LE1 inputs.
+2. The drawdown column says "one rung; PAPER" with the single key ``promo.demote.drawdown.action``.
+   The soft threshold takes the policy action and the hard threshold takes PAPER, the strict side
+   of the column (INV-05). A hard fraction below the soft fraction is refused.
+3. Plan 5.9's role quorum lost for 72 h is LR 8.5's ``aal.max_hours`` below AI_FULL (proposed
+   72): the key ``promo.demote.aal.max_hours`` binds both ``DemotionPolicy.role_quorum_max_hours``
+   and ``StageDemotionPolicy.aal_max_hours``, and both tables apply the trigger to brain plan
+   families only, as plan 5.9 scopes it.
+
+Clock asymmetry. A time after ``now_ns`` (two clocks disagree) is counted as fired by
+``demotion_decision`` and ``stage_demotion``: the uncertain reading takes the stricter side. The
+same time is refused with ``TIME_IN_FUTURE`` by ``retire_due`` and ``repromotion_allowed``. A
+refusal is never an answer: the desk catches ``DemoteError`` and fails closed (a refused
+``repromotion_allowed`` is no re-promotion, a refused ``retire_due`` is not "not due").
+
+* ``retire_due``: retirement after ``max_demotions`` demotions inside ``window_days``
+  (``promo.retire.*``). A demotion exactly ``window_days`` old still counts. Times that are
   unsorted, repeated or after ``now_ns`` are refused, never repaired.
 * ``repromotion_allowed`` and ``evidence_rows_after``: a demoted version is judged again only
   after ``promo.cooldown_s.after_demotion`` and only on rows recorded strictly after the demotion
   (LR-27, LE13).
 
-A missing policy value (``None``, or a value that is not a whole number in its range) is
-``SYS.POLICY_INCOMPLETE``: nothing is decided on a guessed default (plan section 8, "Fail
-closed"). Every time is an integer count of nanoseconds; there is no float in this module.
+Missing policy values fail closed (plan section 8). Every field of ``DemotionPolicy`` and
+``StageDemotionPolicy`` defaults to ``None``, the missing key. A record with a missing value, or a
+value of another type or outside its domain, refuses at construction with
+``SYS.POLICY_INCOMPLETE`` naming the first such field (so ``DemotionPolicy()`` refuses), and each
+table reads its whole policy again before any fact. ``retire_due`` and ``repromotion_allowed``
+take their keys without a default. ``TEMPLATE_PLAN59_DEMOTION``, ``TEMPLATE_LR85_STAGE`` and
+``TEMPLATE_RETIRE_*`` are the proposed defaults the owner adopts or changes, never fallbacks.
+``DEMOTION_POLICY_KEYS`` and ``STAGE_POLICY_KEYS`` name the ``promo.*`` key of every field. Every
+time is an integer count of nanoseconds; fractions are ``Decimal``; there is no float here.
 
 Owner document: the learning plan of ``.cache/learning-design/PLAN.md`` section 5.9 (Demotion)
     and task LE13; ``docs/LEARNING_RESEARCH.md`` 8.5 (LR-27, the ``promo.demote.*``,
     ``promo.retire.*`` and ``promo.cooldown_s.after_demotion`` keys).
-Filled in: Phase 16 (LE13d kernel, 2026-11-12). The keys are plain parameters here; the desk that
-    reads ``promo.*`` through the injected settings binds them (LE13).
+Filled in: Phase 16 (LE13d kernel, 2026-11-12; the LR 8.5 stage table, 2026-11-12). The keys are
+    plain parameters here; the desk that reads ``promo.*`` through the injected settings binds
+    them (LE13).
 
-Pure L0: no I/O, no clock, no randomness, no other project module.
+Pure L0: no I/O, no clock, no randomness; the one project import is the sibling
+``trader_domain.promo_stage`` (for ``RungAction``).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
+
+from trader_domain.promo_stage import RungAction
 
 NS_PER_SECOND: Final = 1_000_000_000
 NS_PER_HOUR: Final = 3_600 * NS_PER_SECOND
 NS_PER_DAY: Final = 24 * NS_PER_HOUR
 
-DEFAULT_EXEC_INCIDENT_WINDOW_DAYS: Final = 30
-DEFAULT_ROLE_QUORUM_MAX_HOURS: Final = 72
-DEFAULT_DQ_MAX_HOURS: Final = 12
-"""Plan 5.9: an incident in 30 days, a quorum lost for 72 h, a data-quality failure for 12 h."""
-DEFAULT_RETIRE_MAX_DEMOTIONS: Final = 3
-DEFAULT_RETIRE_WINDOW_DAYS: Final = 90
-"""Plan 5.9 and ``promo.retire.max_demotions`` / ``promo.retire.window_days``."""
+TEMPLATE_RETIRE_MAX_DEMOTIONS: Final = 3
+TEMPLATE_RETIRE_WINDOW_DAYS: Final = 90
+"""Plan 5.9 and ``promo.retire.max_demotions`` / ``.window_days``: proposed, never a fallback."""
+
+_ZERO: Final = Decimal(0)
+_ONE: Final = Decimal(1)
 
 
 class DemotionTrigger(StrEnum):
@@ -126,6 +189,67 @@ TRIGGER_ACTION: Final = MappingProxyType(
 """Plan 5.9: the one action of each trigger."""
 
 
+class StageTrigger(StrEnum):
+    """The closed set of LR 8.5, in the fixed order in which a result lists what fired."""
+
+    DRAWDOWN_SOFT = "DRAWDOWN_SOFT"
+    DRAWDOWN_HARD = "DRAWDOWN_HARD"
+    EXPECTANCY = "EXPECTANCY"
+    EXEC_INCIDENTS = "EXEC_INCIDENTS"
+    PROTECTION_FAILURES = "PROTECTION_FAILURES"
+    AAL = "AAL"
+    DQ = "DQ"
+    SLIP_ERROR = "SLIP_ERROR"
+
+
+STAGE_TRIGGER_NAME: Final = MappingProxyType(
+    {
+        StageTrigger.DRAWDOWN_SOFT: "drawdown",
+        StageTrigger.DRAWDOWN_HARD: "drawdown",
+        StageTrigger.EXPECTANCY: "expectancy",
+        StageTrigger.EXEC_INCIDENTS: "exec_incidents",
+        StageTrigger.PROTECTION_FAILURES: "protection_failures",
+        StageTrigger.AAL: "aal",
+        StageTrigger.DQ: "dq",
+        StageTrigger.SLIP_ERROR: "slip_error",
+    }
+)
+"""The LR 8.5 trigger of each row: the ``<trigger>`` of ``promo.demote.<trigger>.*``."""
+
+_RUNG_RANK: Final = MappingProxyType({RungAction.ONE_RUNG: 1, RungAction.PAPER: 2})
+
+DEMOTION_POLICY_KEYS: Final = MappingProxyType(
+    {
+        "exec_incident_window_days": "promo.demote.exec_incidents.window_days",
+        "exec_incidents_max": "promo.demote.exec_incidents.max",
+        "role_quorum_max_hours": "promo.demote.aal.max_hours",  # reading 3
+        "dq_max_hours": "promo.demote.dq.max_hours",
+    }
+)
+"""The ``promo.*`` key of every ``DemotionPolicy`` field."""
+
+STAGE_POLICY_KEYS: Final = MappingProxyType(
+    {
+        "drawdown_soft_fraction": "promo.demote.drawdown.soft_fraction",
+        "drawdown_hard_fraction": "promo.demote.drawdown.hard_fraction",
+        "drawdown_action": "promo.demote.drawdown.action",
+        "expectancy_action": "promo.demote.expectancy.action",
+        "exec_incidents_max": "promo.demote.exec_incidents.max",
+        "exec_incidents_window_days": "promo.demote.exec_incidents.window_days",
+        "exec_incidents_action": "promo.demote.exec_incidents.action",
+        "protection_failures_max": "promo.demote.protection_failures.max",
+        "protection_failures_action": "promo.demote.protection_failures.action",
+        "aal_max_hours": "promo.demote.aal.max_hours",
+        "aal_action": "promo.demote.aal.action",
+        "dq_max_hours": "promo.demote.dq.max_hours",
+        "dq_action": "promo.demote.dq.action",
+        "slip_error": "promo.demote.slip_error",
+        "slip_error_action": "promo.demote.slip_error.action",
+    }
+)
+"""The ``promo.*`` key of every ``StageDemotionPolicy`` field."""
+
+
 class DemoteRefusal(StrEnum):
     """Why an input was refused. POLICY_INCOMPLETE is the project code ``SYS.POLICY_INCOMPLETE``."""
 
@@ -159,13 +283,30 @@ def strictest(actions: Sequence[DemotionAction]) -> DemotionAction:
     return result
 
 
+def strictest_rung(actions: Sequence[RungAction]) -> RungAction | None:
+    """The strictest of ``actions`` (PAPER above ONE_RUNG); ``None`` when there is none."""
+    result: RungAction | None = None
+    for action in actions:
+        if result is None or _RUNG_RANK[action] > _RUNG_RANK[result]:
+            result = action
+    return result
+
+
 @dataclass(frozen=True, slots=True)
 class DemotionPolicy:
-    """The windows of the table. ``None`` is a missing key: ``SYS.POLICY_INCOMPLETE``."""
+    """The keys of the plan 5.9 table. ``None`` is a missing key: ``SYS.POLICY_INCOMPLETE``.
 
-    exec_incident_window_days: int | None = DEFAULT_EXEC_INCIDENT_WINDOW_DAYS
-    role_quorum_max_hours: int | None = DEFAULT_ROLE_QUORUM_MAX_HOURS
-    dq_max_hours: int | None = DEFAULT_DQ_MAX_HOURS
+    Every field defaults to the missing key, so ``DemotionPolicy()`` and every record with a
+    missing or invalid value refuse at construction, naming the first such field.
+    """
+
+    exec_incident_window_days: int | None = None
+    exec_incidents_max: int | None = None
+    role_quorum_max_hours: int | None = None
+    dq_max_hours: int | None = None
+
+    def __post_init__(self) -> None:
+        _read_demotion_policy(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,6 +331,88 @@ class DemotionDecision:
     fired: tuple[DemotionTrigger, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class StageDemotionPolicy:
+    """The keys of the LR 8.5 table (``STAGE_POLICY_KEYS``). ``None`` is a missing key.
+
+    Fractions and ``slip_error`` are finite ``Decimal`` values above 0 (a fraction at most 1);
+    counts and hours are whole numbers of at least 1; an action is a ``RungAction`` or its exact
+    text. Every field defaults to the missing key, so ``StageDemotionPolicy()`` and every record
+    with a missing or invalid value refuse at construction, naming the first such field.
+    """
+
+    drawdown_soft_fraction: Decimal | None = None
+    drawdown_hard_fraction: Decimal | None = None
+    drawdown_action: RungAction | str | None = None
+    expectancy_action: RungAction | str | None = None
+    exec_incidents_max: int | None = None
+    exec_incidents_window_days: int | None = None
+    exec_incidents_action: RungAction | str | None = None
+    protection_failures_max: int | None = None
+    protection_failures_action: RungAction | str | None = None
+    aal_max_hours: int | None = None
+    aal_action: RungAction | str | None = None
+    dq_max_hours: int | None = None
+    dq_action: RungAction | str | None = None
+    slip_error: Decimal | None = None
+    slip_error_action: RungAction | str | None = None
+
+    def __post_init__(self) -> None:
+        _read_stage_policy(self)
+
+
+@dataclass(frozen=True, slots=True)
+class StageDemotionFacts:
+    """What is known about one version at ``now_ns`` for the LR 8.5 table.
+
+    ``drawdown_fraction`` is the drawdown of the version's stage book (a ``Decimal`` of at least
+    0); ``expectancy_cusum_alarm`` is LE1's alarm; ``protection_failure_count`` is the count the
+    desk supplies; ``slip_error`` is ``None`` while no real fills exist to compare.
+    """
+
+    drawdown_fraction: Decimal
+    expectancy_cusum_alarm: bool
+    exec_incident_times_ns: tuple[int, ...]
+    protection_failure_count: int
+    aal_below_full_since_ns: int | None
+    is_brain_plan_family: bool
+    dq_failing_since_ns: int | None
+    slip_error: Decimal | None
+    now_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class StageDemotion:
+    """The strictest rung action (``None``: nothing fired) and every fired trigger with its action.
+
+    ``fired`` is in ``StageTrigger`` order; each entry is ``(trigger, action of that trigger)``.
+    """
+
+    action: RungAction | None
+    fired: tuple[tuple[StageTrigger, RungAction], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _DemotionLimits:
+    incident_window_ns: int
+    incidents_max: int
+    quorum_ns: int
+    dq_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _StageLimits:
+    soft: Decimal
+    hard: Decimal
+    incident_window_ns: int
+    incidents_max: int
+    protection_max: int
+    aal_ns: int
+    dq_ns: int
+    slip: Decimal
+    actions: Mapping[StageTrigger, RungAction]
+
+
 def _policy_int(value: object, field: str, minimum: int) -> int:
     """A policy value: a whole number of at least ``minimum``, else SYS.POLICY_INCOMPLETE."""
     if type(value) is not int or value < minimum:
@@ -197,8 +420,50 @@ def _policy_int(value: object, field: str, minimum: int) -> int:
     return value
 
 
+def _policy_fraction(value: object, field: str) -> Decimal:
+    """A policy fraction: a finite ``Decimal`` above 0 and at most 1, else SYS.POLICY_INCOMPLETE."""
+    if type(value) is not Decimal or not value.is_finite() or not _ZERO < value <= _ONE:
+        raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, field)
+    return value
+
+
+def _policy_positive(value: object, field: str) -> Decimal:
+    """A policy threshold: a finite ``Decimal`` above 0, else SYS.POLICY_INCOMPLETE."""
+    if type(value) is not Decimal or not value.is_finite() or value <= _ZERO:
+        raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, field)
+    return value
+
+
+def _policy_action(value: object, field: str) -> RungAction:
+    """A ``promo.demote.<trigger>.action``: a ``RungAction`` or its exact text."""
+    if type(value) is RungAction:
+        return value
+    if type(value) is str and value in RungAction.__members__ and RungAction[value].value == value:
+        return RungAction[value]
+    raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, field)
+
+
 def _time_ns(value: object, field: str) -> int:
     if type(value) is not int or value < 0:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    return value
+
+
+def _optional_time(value: object, field: str) -> int | None:
+    """``None`` (the state does not hold) or a time in nanoseconds; checked even if unused."""
+    if value is None:
+        return None
+    return _time_ns(value, field)
+
+
+def _count(value: object, field: str) -> int:
+    if type(value) is not int or value < 0:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    return value
+
+
+def _decimal_fact(value: object, field: str) -> Decimal:
+    if type(value) is not Decimal or not value.is_finite() or value < _ZERO:
         raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
     return value
 
@@ -209,46 +474,104 @@ def _flag(value: object, field: str) -> bool:
     return value
 
 
-def _lasted_at_least(since_ns: int | None, now_ns: int, span_ns: int, field: str) -> bool:
+def _lasted(since_ns: int | None, now_ns: int, span_ns: int) -> bool:
     """Has the state that began at ``since_ns`` lasted ``span_ns`` or more (a future start: yes)?"""
     if since_ns is None:
         return False
-    since = _time_ns(since_ns, field)
-    return since > now_ns or now_ns - since >= span_ns
+    return since_ns > now_ns or now_ns - since_ns >= span_ns
+
+
+def _incidents_in_window(times: object, now_ns: int, window_ns: int) -> int:
+    """How many incident times lie at most ``window_ns`` before ``now_ns`` (or after it)."""
+    field = "exec_incident_times_ns"
+    if type(times) is not tuple:
+        raise DemoteError(DemoteRefusal.VALUE_INVALID, field)
+    inside = 0
+    for raw in times:
+        at_ns = _time_ns(raw, field)
+        if at_ns > now_ns or now_ns - at_ns <= window_ns:
+            inside += 1
+    return inside
+
+
+def _read_demotion_policy(policy: DemotionPolicy) -> _DemotionLimits:
+    """Every key of the plan 5.9 table, in field order (the first bad one is named)."""
+    window_days = _policy_int(policy.exec_incident_window_days, "exec_incident_window_days", 1)
+    incidents_max = _policy_int(policy.exec_incidents_max, "exec_incidents_max", 1)
+    quorum_hours = _policy_int(policy.role_quorum_max_hours, "role_quorum_max_hours", 1)
+    dq_hours = _policy_int(policy.dq_max_hours, "dq_max_hours", 1)
+    return _DemotionLimits(
+        incident_window_ns=window_days * NS_PER_DAY,
+        incidents_max=incidents_max,
+        quorum_ns=quorum_hours * NS_PER_HOUR,
+        dq_ns=dq_hours * NS_PER_HOUR,
+    )
+
+
+def _read_stage_policy(policy: StageDemotionPolicy) -> _StageLimits:
+    """Every key of the LR 8.5 table, in field order (the first bad one is named)."""
+    soft = _policy_fraction(policy.drawdown_soft_fraction, "drawdown_soft_fraction")
+    hard = _policy_fraction(policy.drawdown_hard_fraction, "drawdown_hard_fraction")
+    if hard < soft:  # reading 2: the hard threshold is the strict side of the same column
+        raise DemoteError(DemoteRefusal.POLICY_INCOMPLETE, "drawdown_hard_fraction")
+    drawdown = _policy_action(policy.drawdown_action, "drawdown_action")
+    expectancy = _policy_action(policy.expectancy_action, "expectancy_action")
+    incidents_max = _policy_int(policy.exec_incidents_max, "exec_incidents_max", 1)
+    window_days = _policy_int(policy.exec_incidents_window_days, "exec_incidents_window_days", 1)
+    incidents = _policy_action(policy.exec_incidents_action, "exec_incidents_action")
+    protection_max = _policy_int(policy.protection_failures_max, "protection_failures_max", 1)
+    protection = _policy_action(policy.protection_failures_action, "protection_failures_action")
+    aal_hours = _policy_int(policy.aal_max_hours, "aal_max_hours", 1)
+    aal = _policy_action(policy.aal_action, "aal_action")
+    dq_hours = _policy_int(policy.dq_max_hours, "dq_max_hours", 1)
+    dq = _policy_action(policy.dq_action, "dq_action")
+    slip = _policy_positive(policy.slip_error, "slip_error")
+    slip_action = _policy_action(policy.slip_error_action, "slip_error_action")
+    actions = {
+        StageTrigger.DRAWDOWN_SOFT: drawdown,
+        StageTrigger.DRAWDOWN_HARD: RungAction.PAPER,  # reading 2
+        StageTrigger.EXPECTANCY: expectancy,
+        StageTrigger.EXEC_INCIDENTS: incidents,
+        StageTrigger.PROTECTION_FAILURES: protection,
+        StageTrigger.AAL: aal,
+        StageTrigger.DQ: dq,
+        StageTrigger.SLIP_ERROR: slip_action,
+    }
+    return _StageLimits(
+        soft=soft,
+        hard=hard,
+        incident_window_ns=window_days * NS_PER_DAY,
+        incidents_max=incidents_max,
+        protection_max=protection_max,
+        aal_ns=aal_hours * NS_PER_HOUR,
+        dq_ns=dq_hours * NS_PER_HOUR,
+        slip=slip,
+        actions=MappingProxyType(actions),
+    )
 
 
 def demotion_decision(facts: DemotionFacts, policy: DemotionPolicy) -> DemotionDecision:
     """Plan 5.9: every fired trigger and the strictest of their actions, at once.
 
     The whole policy is read before any fact, so a missing value refuses the decision even when
-    the trigger that uses it would not have fired.
+    the trigger that uses it would not have fired. Every fact is checked before any trigger is
+    decided, including ``role_quorum_lost_since_ns`` of a family without brain plans.
     """
-    window_ns = (
-        _policy_int(policy.exec_incident_window_days, "exec_incident_window_days", 1) * NS_PER_DAY
-    )
-    quorum_ns = _policy_int(policy.role_quorum_max_hours, "role_quorum_max_hours", 1) * NS_PER_HOUR
-    dq_ns = _policy_int(policy.dq_max_hours, "dq_max_hours", 1) * NS_PER_HOUR
-
+    limits = _read_demotion_policy(policy)
     now_ns = _time_ns(facts.now_ns, "now_ns")
-    if type(facts.exec_incident_times_ns) is not tuple:
-        raise DemoteError(DemoteRefusal.VALUE_INVALID, "exec_incident_times_ns")
-    incident = False
-    for raw in facts.exec_incident_times_ns:
-        at_ns = _time_ns(raw, "exec_incident_times_ns")
-        if at_ns > now_ns or now_ns - at_ns <= window_ns:
-            incident = True
-    quorum = _flag(facts.is_brain_plan_family, "is_brain_plan_family") and _lasted_at_least(
-        facts.role_quorum_lost_since_ns, now_ns, quorum_ns, "role_quorum_lost_since_ns"
+    incidents = _incidents_in_window(
+        facts.exec_incident_times_ns, now_ns, limits.incident_window_ns
     )
+    quorum_since = _optional_time(facts.role_quorum_lost_since_ns, "role_quorum_lost_since_ns")
+    brain = _flag(facts.is_brain_plan_family, "is_brain_plan_family")
+    dq_since = _optional_time(facts.dq_failing_since_ns, "dq_failing_since_ns")
     state = {
         DemotionTrigger.CUSUM_OFF: _flag(facts.cusum_off, "cusum_off"),
         DemotionTrigger.RB4: _flag(facts.rb4, "rb4"),
         DemotionTrigger.PROTECTION_FAILURE: _flag(facts.protection_failure, "protection_failure"),
-        DemotionTrigger.EXECUTION_INCIDENT: incident,
-        DemotionTrigger.ROLE_QUORUM_LOST: quorum,
-        DemotionTrigger.DATA_QUALITY_FAILURE: _lasted_at_least(
-            facts.dq_failing_since_ns, now_ns, dq_ns, "dq_failing_since_ns"
-        ),
+        DemotionTrigger.EXECUTION_INCIDENT: incidents >= limits.incidents_max,
+        DemotionTrigger.ROLE_QUORUM_LOST: brain and _lasted(quorum_since, now_ns, limits.quorum_ns),
+        DemotionTrigger.DATA_QUALITY_FAILURE: _lasted(dq_since, now_ns, limits.dq_ns),
     }
     fired = tuple(trigger for trigger in DemotionTrigger if state[trigger])
     return DemotionDecision(
@@ -256,16 +579,50 @@ def demotion_decision(facts: DemotionFacts, policy: DemotionPolicy) -> DemotionD
     )
 
 
+def stage_demotion(facts: StageDemotionFacts, policy: StageDemotionPolicy) -> StageDemotion:
+    """LR 8.5: every fired trigger with its rung action and the strictest of them, at once.
+
+    The whole policy is read before any fact and every fact is checked before any trigger is
+    decided, so a missing or bad value refuses even where its trigger would not have fired.
+    """
+    limits = _read_stage_policy(policy)
+    now_ns = _time_ns(facts.now_ns, "now_ns")
+    drawdown = _decimal_fact(facts.drawdown_fraction, "drawdown_fraction")
+    alarm = _flag(facts.expectancy_cusum_alarm, "expectancy_cusum_alarm")
+    incidents = _incidents_in_window(
+        facts.exec_incident_times_ns, now_ns, limits.incident_window_ns
+    )
+    failures = _count(facts.protection_failure_count, "protection_failure_count")
+    aal_since = _optional_time(facts.aal_below_full_since_ns, "aal_below_full_since_ns")
+    brain = _flag(facts.is_brain_plan_family, "is_brain_plan_family")
+    dq_since = _optional_time(facts.dq_failing_since_ns, "dq_failing_since_ns")
+    slip = None if facts.slip_error is None else _decimal_fact(facts.slip_error, "slip_error")
+    state = {
+        StageTrigger.DRAWDOWN_SOFT: drawdown >= limits.soft,
+        StageTrigger.DRAWDOWN_HARD: drawdown >= limits.hard,
+        StageTrigger.EXPECTANCY: alarm,
+        StageTrigger.EXEC_INCIDENTS: incidents >= limits.incidents_max,
+        StageTrigger.PROTECTION_FAILURES: failures >= limits.protection_max,
+        StageTrigger.AAL: brain and _lasted(aal_since, now_ns, limits.aal_ns),
+        StageTrigger.DQ: _lasted(dq_since, now_ns, limits.dq_ns),
+        StageTrigger.SLIP_ERROR: slip is not None and slip >= limits.slip,
+    }
+    fired = tuple((trigger, limits.actions[trigger]) for trigger in StageTrigger if state[trigger])
+    return StageDemotion(action=strictest_rung([action for _, action in fired]), fired=fired)
+
+
 def retire_due(
     demotion_times_ns: Sequence[int],
     now_ns: int,
-    max_demotions: int | None = DEFAULT_RETIRE_MAX_DEMOTIONS,
-    window_days: int | None = DEFAULT_RETIRE_WINDOW_DAYS,
+    max_demotions: int | None,
+    window_days: int | None,
 ) -> bool:
     """True iff at least ``max_demotions`` demotions lie at most ``window_days`` before ``now_ns``.
 
     ``demotion_times_ns`` is the version's demotion history, strictly ascending and not after
-    ``now_ns``; anything else is refused.
+    ``now_ns``; anything else is refused. Both keys are required (no default). A time after
+    ``now_ns`` is refused here although the demotion tables count it as fired (the clock
+    asymmetry of the module docstring): the desk catches ``DemoteError`` and fails closed.
     """
     limit = _policy_int(max_demotions, "max_demotions", 1)
     window_ns = _policy_int(window_days, "window_days", 1) * NS_PER_DAY
@@ -291,7 +648,9 @@ def repromotion_allowed(now_ns: int, last_demotion_ns: int | None, cooldown_s: i
 
     A version that was never demoted (``None``) has no cooldown. The cooldown ends exactly
     ``cooldown_s`` seconds after the demotion (that instant is allowed, one nanosecond earlier is
-    not). A demotion after ``now_ns`` is refused.
+    not). A demotion after ``now_ns`` is refused, although the demotion tables count such a time
+    as fired (the clock asymmetry of the module docstring): the desk catches ``DemoteError`` and
+    fails closed, never reading the refusal as an allowed re-promotion.
     """
     cooldown_ns = _policy_int(cooldown_s, "cooldown_s", 0) * NS_PER_SECOND
     now = _time_ns(now_ns, "now_ns")
@@ -310,3 +669,31 @@ def evidence_rows_after(demotion_ns: int, row_times_ns: Sequence[int]) -> tuple[
     """
     demotion = _time_ns(demotion_ns, "demotion_ns")
     return tuple(at_ns for at_ns in row_times_ns if _time_ns(at_ns, "row_times_ns") > demotion)
+
+
+TEMPLATE_PLAN59_DEMOTION: Final = DemotionPolicy(
+    exec_incident_window_days=30,
+    exec_incidents_max=1,
+    role_quorum_max_hours=72,
+    dq_max_hours=12,
+)
+"""Plan 5.9 (30 d, 72 h, 12 h) with LR 8.5 ``exec_incidents.max`` 1: proposed, never a fallback."""
+
+TEMPLATE_LR85_STAGE: Final = StageDemotionPolicy(
+    drawdown_soft_fraction=Decimal("0.08"),
+    drawdown_hard_fraction=Decimal("0.15"),
+    drawdown_action=RungAction.ONE_RUNG,
+    expectancy_action=RungAction.ONE_RUNG,
+    exec_incidents_max=1,
+    exec_incidents_window_days=30,
+    exec_incidents_action=RungAction.ONE_RUNG,
+    protection_failures_max=1,
+    protection_failures_action=RungAction.PAPER,
+    aal_max_hours=72,
+    aal_action=RungAction.ONE_RUNG,
+    dq_max_hours=12,
+    dq_action=RungAction.ONE_RUNG,
+    slip_error=Decimal("0.50"),
+    slip_error_action=RungAction.ONE_RUNG,
+)
+"""The LR 8.5 proposed defaults and actions (drawdown: reading 2): proposed, never a fallback."""

@@ -16,14 +16,14 @@ import sys
 import types
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from trader_dash import asset_rules
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable, Mapping
 
 SOURCE = Path(asset_rules.__file__).read_text(encoding="utf-8")
 
@@ -124,6 +124,25 @@ CASES: tuple[Case, ...] = (
     ),
     _ok("url-js-comment", "app.js", "const a=1;// a comment\nconst b=a/2//2\n"),
     _ok("url-binary-not-scanned", "logo.png", "ÿ https://example.com eval("),
+    # markup attributes are read decoded, as the browser reads them
+    _bad(
+        "url-entity-colon",
+        "EXTERNAL_URL",
+        "shell.html",
+        '<img src="https&#58;//evil.example/x.png">',
+    ),
+    _bad(
+        "url-entity-slashes", "EXTERNAL_URL", "shell.html", '<img src="&#47;&#47;evil.example/x">'
+    ),
+    _bad(
+        "url-entity-svg-href",
+        "EXTERNAL_URL",
+        "logo.svg",
+        _svg('<image href="&#x68;ttps://evil.example/i.png"/>'),
+    ),
+    _bad("url-entity-tab", "EXTERNAL_URL", "shell.html", '<img src="ht&#9;tps://evil.example/x">'),
+    _bad("url-backslash-relative", "EXTERNAL_URL", "shell.html", '<img src="/\\evil.example/x">'),
+    _ok("url-entity-local", "shell.html", '<img src="assets&#47;x.png" alt="a &amp; b">'),
     # --- UNSAFE_HTML_SINK ---------------------------------------------------------------------
     _bad("sink-innerhtml", "UNSAFE_HTML_SINK", "app.js", "el.innerHTML=x"),
     _bad("sink-outerhtml", "UNSAFE_HTML_SINK", "app.js", "el.outerHTML=x"),
@@ -192,6 +211,8 @@ CASES: tuple[Case, ...] = (
     ),
     _bad("password-js-type", "PASSWORD_FIELD", "app.js", 'h(input,{type:"password"})'),
     _bad("password-js-name", "PASSWORD_FIELD", "app.js", "h(input,{name:'new-password'})"),
+    _bad("password-entity-type", "PASSWORD_FIELD", "shell.html", '<input type="pass&#119;ord">'),
+    _bad("password-entity-name", "PASSWORD_FIELD", "shell.html", '<input name="pass&#119;ord">'),
     _ok("password-other-fields", "shell.html", '<input type="text" name="pairing_code">'),
     _ok(
         "password-longer-words",
@@ -321,12 +342,27 @@ def test_plan_mutation_of_a_clean_asset_is_found(name: str, addition: bytes, rul
 # --- the asset manifest -------------------------------------------------------------------------
 
 PROJECT = "PROJECT"
+ENTRY_SUFFIX = ".html"
+
+
+class FixtureError(RuntimeError):
+    """A fixture precondition failed: never an AssertionError, so it cannot count as a kill."""
+
+
+def _require(condition: bool, what: str) -> None:
+    if not condition:
+        raise FixtureError(what)
 
 
 def _hashed_bundle(module: types.ModuleType) -> dict[str, bytes]:
-    """The clean bundle with every cacheable asset under its content-hashed name."""
+    """The clean bundle with every asset but the entry document under its content-hashed name.
+
+    Which name stays fixed is this fixture's own expectation (the entry documents, ``.html``), not
+    the module's ``is_cacheable``, so a module that hashes the entry document as well disagrees
+    with the files in ``verify_manifest`` instead of agreeing with itself.
+    """
     return {
-        (module.hashed_name(name, data) if module.is_cacheable(name) else name): data
+        (name if name.endswith(ENTRY_SUFFIX) else module.hashed_name(name, data)): data
         for name, data in CLEAN_BUNDLE.items()
     }
 
@@ -368,8 +404,7 @@ def _leaf(files: dict[str, bytes], suffix: str) -> str:
 
 def check_manifest_clean(module: types.ModuleType, root: Path) -> None:
     files = _clean_tree(module, root)
-    assert "shell.html" in files
-    assert len(files) == len(CLEAN_BUNDLE)
+    _require("shell.html" in files and len(files) == len(CLEAN_BUNDLE), "one name per clean asset")
     assert _verify_tree(module, root) == []
 
 
@@ -389,8 +424,7 @@ def check_manifest_substituted_leaf(module: types.ModuleType, root: Path) -> Non
     files = _clean_tree(module, root)
     leaf = _leaf(files, ".js")
     swapped = files[leaf].replace(b"evaluate(1)", b"evaluate(2)")
-    assert swapped != files[leaf]
-    assert len(swapped) == len(files[leaf])
+    _require(swapped != files[leaf] and len(swapped) == len(files[leaf]), "same size, other bytes")
     (root / leaf).write_bytes(swapped)
     assert _verify_tree(module, root) == [(leaf, "SHA256_MISMATCH")]
 
@@ -425,7 +459,7 @@ def check_manifest_foreign_hash_in_name(module: types.ModuleType, root: Path) ->
     files = _hashed_bundle(module)
     leaf = _leaf(files, ".css")
     renamed = module.hashed_name("assets/shell.css", b"other bytes")
-    assert renamed != leaf
+    _require(renamed != leaf, "the foreign hash differs from the file's own")
     files[renamed] = files.pop(leaf)
     _write_tree(root, files)
     (root / module.MANIFEST_NAME).write_bytes(module.render_manifest(_manifest_of(module, files)))
@@ -610,6 +644,297 @@ if sys.platform != "win32":
             asset_rules.load_tree(tmp_path)
 
 
+# --- reviewed findings of third-party files -----------------------------------------------------
+
+# A vendor chunk shaped like React DOM's production build (an @license header with an address,
+# innerHTML handling and an error text that names an address) and its licence notice.
+VENDOR_FILES: dict[str, bytes] = {
+    "assets/vendor.js": (
+        b"/*! @license UI (Apache-2.0) https://www.apache.org/licenses/LICENSE-2.0 */\n"
+        b'function s(a,b){if("innerHTML"in a)a.innerHTML=b}'
+        b'function m(a){return"https://errors.example/"+a}\n'
+    ),
+    "assets/NOTICE-vendor.txt": b"Apache License, Version 2.0\nhttp://www.apache.org/licenses/\n",
+}
+THIRD_PARTY = "Apache-2.0"
+VENDOR_FINDINGS = 4
+REASON = "third-party text: the address is never fetched and the markup is the framework's own"
+
+
+@dataclass(frozen=True, slots=True)
+class VendorTree:
+    """The hashed clean bundle plus the hashed vendor files, and the manifest of the tree."""
+
+    files: dict[str, bytes]
+    manifest: object
+    chunk: str
+    notice: str
+
+
+def _vendor_tree(
+    module: types.ModuleType, *, licence: str = THIRD_PARTY, listed: bool = True
+) -> VendorTree:
+    files = _hashed_bundle(module)
+    vendor = {module.hashed_name(name, data): data for name, data in VENDOR_FILES.items()}
+    files.update(vendor)
+    rows = [
+        module.entry_for(name, files[name], module.Licence(licence if name in vendor else PROJECT))
+        for name in sorted(files)
+        if listed or name not in vendor
+    ]
+    manifest = module.AssetManifest(assets=tuple(rows))
+    return VendorTree(files, manifest, _leaf(vendor, ".js"), _leaf(vendor, ".txt"))
+
+
+def _allowances_for(
+    module: types.ModuleType, files: dict[str, bytes], findings: "Iterable[Any]"
+) -> tuple[object, ...]:
+    """One reviewed row per finding, bound to the current bytes of its file."""
+    rows = (
+        module.AssetAllowance(
+            path=finding.name,
+            sha256=module.sha256_hex(files[finding.name]),
+            line=finding.line,
+            rule=finding.rule,
+            detail=finding.detail,
+            reason=REASON,
+        )
+        for finding in findings
+    )
+    return tuple(sorted(rows))
+
+
+def check_allowance_covers_vendor(module: types.ModuleType) -> None:
+    tree = _vendor_tree(module)
+    findings = module.scan_assets(tree.files)
+    assert [(f.name, f.line, f.rule.value, f.detail) for f in findings] == [
+        (tree.notice, 2, "EXTERNAL_URL", "http://www.apache.org/licenses/"),
+        (tree.chunk, 1, "EXTERNAL_URL", "https://www.apache.org/licenses/LICENSE-2.0"),
+        (tree.chunk, 2, "EXTERNAL_URL", "https://errors.example/"),
+        (tree.chunk, 2, "UNSAFE_HTML_SINK", "innerHTML"),
+    ]
+    rows = _allowances_for(module, tree.files, findings)
+    assert module.apply_allowances(findings, tree.files, tree.manifest, rows) == ((), ())
+    assert module.verify_manifest(tree.files, tree.manifest) == ()
+
+
+def check_allowance_changed_bytes(module: types.ModuleType) -> None:
+    tree = _vendor_tree(module)
+    rows = _allowances_for(module, tree.files, module.scan_assets(tree.files))
+    tree.files[tree.chunk] += b";\n"
+    findings = module.scan_assets(tree.files)
+    remaining, problems = module.apply_allowances(findings, tree.files, tree.manifest, rows)
+    assert [(f.name, f.line) for f in remaining] == [
+        (tree.chunk, 1),
+        (tree.chunk, 2),
+        (tree.chunk, 2),
+    ]
+    assert [(p.allowance.path, p.rule.value) for p in problems] == [
+        (tree.chunk, "STALE_ALLOWANCE")
+    ] * 3
+
+
+def check_allowance_missing_file(module: types.ModuleType) -> None:
+    tree = _vendor_tree(module)
+    rows = _allowances_for(module, tree.files, module.scan_assets(tree.files))
+    del tree.files[tree.notice]
+    findings = module.scan_assets(tree.files)
+    remaining, problems = module.apply_allowances(findings, tree.files, tree.manifest, rows)
+    assert remaining == ()
+    assert [(p.allowance.path, p.rule.value) for p in problems] == [
+        (tree.notice, "STALE_ALLOWANCE")
+    ]
+
+
+def check_allowance_project_file(module: types.ModuleType) -> None:
+    tree = _vendor_tree(module, licence=PROJECT)
+    findings = module.scan_assets(tree.files)
+    _require(len(findings) == VENDOR_FINDINGS, "the vendor files have their four findings")
+    rows = _allowances_for(module, tree.files, findings)
+    remaining, problems = module.apply_allowances(findings, tree.files, tree.manifest, rows)
+    assert remaining == findings
+    assert [p.rule.value for p in problems] == ["NOT_THIRD_PARTY"] * VENDOR_FINDINGS
+
+
+def check_allowance_unlisted_file(module: types.ModuleType) -> None:
+    tree = _vendor_tree(module, listed=False)
+    findings = module.scan_assets(tree.files)
+    _require(len(findings) == VENDOR_FINDINGS, "the vendor files have their four findings")
+    rows = _allowances_for(module, tree.files, findings)
+    remaining, problems = module.apply_allowances(findings, tree.files, tree.manifest, rows)
+    assert remaining == findings
+    assert [p.rule.value for p in problems] == ["NOT_THIRD_PARTY"] * VENDOR_FINDINGS
+
+
+def check_allowance_finding_gone(module: types.ModuleType) -> None:
+    tree = _vendor_tree(module)
+    findings = module.scan_assets(tree.files)
+    gone = module.AssetAllowance(
+        path=tree.chunk,
+        sha256=module.sha256_hex(tree.files[tree.chunk]),
+        line=3,
+        rule=module.AssetRule("UNSAFE_HTML_SINK"),
+        detail="innerHTML",
+        reason=REASON,
+    )
+    rows = tuple(sorted((*_allowances_for(module, tree.files, findings), gone)))
+    remaining, problems = module.apply_allowances(findings, tree.files, tree.manifest, rows)
+    assert remaining == ()
+    assert [(p.allowance, p.rule.value) for p in problems] == [(gone, "STALE_ALLOWANCE")]
+
+
+def check_allowance_exact_row(module: types.ModuleType) -> None:
+    tree = _vendor_tree(module)
+    findings = module.scan_assets(tree.files)
+    header = [f for f in findings if f.name == tree.chunk and f.line == 1]
+    _require(len(header) == 1, "the vendor chunk has one finding on its header line")
+    rows = _allowances_for(module, tree.files, header)
+    remaining, problems = module.apply_allowances(findings, tree.files, tree.manifest, rows)
+    assert problems == ()
+    assert [(f.name, f.line, f.rule.value) for f in remaining] == [
+        (tree.notice, 2, "EXTERNAL_URL"),
+        (tree.chunk, 2, "EXTERNAL_URL"),
+        (tree.chunk, 2, "UNSAFE_HTML_SINK"),
+    ]
+
+
+ALLOWANCE_CHECKS: "dict[str, Callable[[types.ModuleType], None]]" = {
+    "covers-vendor": check_allowance_covers_vendor,
+    "changed-bytes": check_allowance_changed_bytes,
+    "missing-file": check_allowance_missing_file,
+    "project-file": check_allowance_project_file,
+    "unlisted-file": check_allowance_unlisted_file,
+    "finding-gone": check_allowance_finding_gone,
+    "exact-row": check_allowance_exact_row,
+}
+
+
+@pytest.mark.parametrize("label", sorted(ALLOWANCE_CHECKS))
+def test_allowance_covers_only_its_exact_reviewed_finding(label: str) -> None:
+    ALLOWANCE_CHECKS[label](asset_rules)
+
+
+ALLOWANCE_FIELDS: dict[str, object] = {
+    "path": "assets/vendor.js",
+    "sha256": SHA,
+    "line": 1,
+    "rule": "EXTERNAL_URL",
+    "detail": "https://errors.example/",
+    "reason": REASON,
+}
+BAD_ALLOWANCE_ROWS: dict[str, dict[str, object]] = {
+    "rule-dynamic-code": {"rule": "DYNAMIC_CODE"},
+    "rule-source-map": {"rule": "SOURCE_MAP"},
+    "rule-inline-script": {"rule": "INLINE_SCRIPT"},
+    "rule-password-field": {"rule": "PASSWORD_FIELD"},
+    "line-zero": {"line": 0},
+    "line-bool": {"line": True},
+    "line-string": {"line": "1"},
+    "sha256-upper": {"sha256": "A" * 64},
+    "sha256-short": {"sha256": "0" * 63},
+    "path-parent": {"path": "../vendor.js"},
+    "path-is-the-manifest": {"path": "assets.lock.json"},
+    "detail-empty": {"detail": ""},
+    "detail-not-a-finding-detail": {"detail": "a  b"},
+    "detail-too-long": {"detail": "x" * 81},
+    "reason-blank": {"reason": " "},
+    "reason-missing": {"reason": None},
+}
+
+
+def _allowance_row(module: types.ModuleType, changes: "Mapping[str, object]") -> object:
+    fields = {**ALLOWANCE_FIELDS, **changes}
+    fields["rule"] = module.AssetRule(fields["rule"])
+    return module.AssetAllowance(**fields)
+
+
+def check_bad_allowance_row(module: types.ModuleType, label: str) -> None:
+    try:
+        _allowance_row(module, BAD_ALLOWANCE_ROWS[label])
+    except module.AssetManifestError:
+        return
+    raise AssertionError(f"{label}: the allowance row was accepted")
+
+
+def check_bad_allowance_table(module: types.ModuleType, label: str) -> None:
+    first = _allowance_row(module, {"line": 1})
+    second = _allowance_row(module, {"line": 2})
+    tables: dict[str, object] = {
+        "rows-duplicate": (first, first),
+        "rows-unsorted": (second, first),
+        "rows-not-a-tuple": [first],
+        "row-not-an-allowance": ("assets/vendor.js",),
+    }
+    empty = module.AssetManifest(assets=())
+    try:
+        module.apply_allowances((), {}, empty, tables[label])
+    except module.AssetManifestError:
+        return
+    raise AssertionError(f"{label}: the allowance table was accepted")
+
+
+BAD_ALLOWANCE_TABLES = (
+    "rows-duplicate",
+    "rows-unsorted",
+    "rows-not-a-tuple",
+    "row-not-an-allowance",
+)
+
+
+@pytest.mark.parametrize("label", sorted(BAD_ALLOWANCE_ROWS))
+def test_allowance_row_refuses(label: str) -> None:
+    check_bad_allowance_row(asset_rules, label)
+
+
+@pytest.mark.parametrize("label", BAD_ALLOWANCE_TABLES)
+def test_allowance_table_refuses(label: str) -> None:
+    check_bad_allowance_table(asset_rules, label)
+
+
+def test_allowance_schema_accepts_the_valid_control_rows() -> None:
+    url = _allowance_row(asset_rules, {})
+    sink = _allowance_row(asset_rules, {"rule": "UNSAFE_HTML_SINK", "detail": "innerHTML"})
+    assert isinstance(url, asset_rules.AssetAllowance)
+    assert isinstance(sink, asset_rules.AssetAllowance)
+    assert (url.rule, sink.rule) == (
+        asset_rules.AssetRule.EXTERNAL_URL,
+        asset_rules.AssetRule.UNSAFE_HTML_SINK,
+    )
+    # a valid table is accepted; its rows name no file here, so each one is reported stale
+    empty = asset_rules.AssetManifest(assets=())
+    remaining, problems = asset_rules.apply_allowances((), {}, empty, (url, sink))
+    assert remaining == ()
+    assert [(p.allowance, p.rule) for p in problems] == [
+        (url, asset_rules.AllowanceRule.STALE_ALLOWANCE),
+        (sink, asset_rules.AllowanceRule.STALE_ALLOWANCE),
+    ]
+    # the rule must be the enum member itself, not its text
+    text_rule = {**ALLOWANCE_FIELDS, "rule": "EXTERNAL_URL"}
+    with pytest.raises(asset_rules.AssetManifestError):
+        asset_rules.AssetAllowance(**text_rule)  # type: ignore[arg-type]
+
+
+def test_allowance_sets_are_closed_and_the_reviewed_table_is_empty() -> None:
+    assert {rule.value for rule in asset_rules.ALLOWABLE_RULES} == {
+        "EXTERNAL_URL",
+        "UNSAFE_HTML_SINK",
+    }
+    assert {rule.value for rule in asset_rules.AllowanceRule} == {
+        "STALE_ALLOWANCE",
+        "NOT_THIRD_PARTY",
+    }
+    # Rows are added in a reviewed commit together with the vendor file they name; this pin
+    # changes with them.
+    assert asset_rules.THIRD_PARTY_ALLOWANCES == ()
+    files = _hashed_bundle(asset_rules)
+    manifest = _manifest_of(asset_rules, files)
+    assert isinstance(manifest, asset_rules.AssetManifest)
+    findings = asset_rules.scan_assets(files)
+    assert asset_rules.apply_allowances(
+        findings, files, manifest, asset_rules.THIRD_PARTY_ALLOWANCES
+    ) == ((), ())
+
+
 # --- mutants: every rule and boundary above is seen by a named check ----------------------------
 
 
@@ -748,21 +1073,60 @@ MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant("style-attribute-off", 'if attribute == "style":', "if False:", "style-attribute"),
     Mutant("style-element-off", 'if tag == "style":', "if False:", "style-element"),
+    # the decoded attribute value of HTML and SVG
+    Mutant(
+        "markup-url-raw-only",
+        'for url in _URL_RE.finditer(_URL_NOISE_RE.sub("", value)):',
+        "for url in ():",
+        "url-entity-colon",
+    ),
+    Mutant(
+        "markup-url-tab-kept",
+        '_URL_RE.finditer(_URL_NOISE_RE.sub("", value))',
+        "_URL_RE.finditer(value)",
+        "url-entity-tab",
+    ),
+    Mutant(
+        "markup-relative-off",
+        "if _RELATIVE_START_RE.match(address):",
+        "if False:",
+        "url-entity-slashes",
+    ),
+    Mutant(
+        "markup-relative-slash-only",
+        r'r"[\\/]{2}"',
+        r'r"/{2}"',
+        "url-backslash-relative",
+    ),
+    Mutant(
+        "markup-password-type-off",
+        'if attribute == "type" and address == "password":',
+        "if False:",
+        "password-entity-type",
+    ),
+    Mutant(
+        "markup-password-name-off",
+        'if attribute == "name" and "password" in address:',
+        "if False:",
+        "password-entity-name",
+    ),
     Mutant(
         "markup-rules-html-only",
         "_MARKUP_KINDS: Final = frozenset({AssetKind.HTML, AssetKind.SVG})",
         "_MARKUP_KINDS: Final = frozenset({AssetKind.HTML})",
         "handler-svg",
     ),
+    # The raw password rows: markup attributes are also read decoded (below), so their named
+    # fixtures are script assets, which only the raw scan reads.
     Mutant(
         "password-type-off",
         *_drop_row("AssetRule.PASSWORD_FIELD, _PASSWORD_TYPE_RE"),
-        "password-type",
+        "password-js-type",
     ),
     Mutant(
         "password-name-off",
         *_drop_row("AssetRule.PASSWORD_FIELD, _PASSWORD_NAME_RE"),
-        "password-name",
+        "password-js-name",
     ),
     Mutant(
         "password-type-no-boundary",
@@ -865,11 +1229,91 @@ MUTANTS: tuple[Mutant, ...] = (
         "    if False:\n",
         "schema:path-is-the-manifest",
     ),
+    # the reviewed third-party allowance
+    Mutant(
+        "allowance-covers-nothing",
+        "covered.add((row.path, row.line, row.rule, row.detail))",
+        "pass",
+        "allowance:covers-vendor",
+    ),
+    Mutant(
+        "allowance-bytes-free",
+        "if data is None or sha256_hex(data) != row.sha256:",
+        "if data is None:",
+        "allowance:changed-bytes",
+    ),
+    Mutant(
+        "allowance-stale-covers",
+        "!= row.sha256:\n        return AllowanceRule.STALE_ALLOWANCE\n",
+        "!= row.sha256:\n        return None\n",
+        "allowance:missing-file",
+    ),
+    Mutant(
+        "allowance-licence-free",
+        "if licences.get(row.path, Licence.PROJECT) is Licence.PROJECT:",
+        "if False:",
+        "allowance:project-file",
+    ),
+    Mutant(
+        "allowance-unlisted-is-third-party",
+        "licences.get(row.path, Licence.PROJECT)",
+        "licences.get(row.path, Licence.MIT)",
+        "allowance:unlisted-file",
+    ),
+    Mutant(
+        "allowance-any-finding",
+        "return None if key in present else AllowanceRule.STALE_ALLOWANCE",
+        "return None",
+        "allowance:finding-gone",
+    ),
+    Mutant(
+        "allowance-same-rule-covers",
+        "if (finding.name, finding.line, finding.rule, finding.detail) not in covered",
+        "if (finding.name, finding.rule) not in {(key[0], key[2]) for key in covered}",
+        "allowance:exact-row",
+    ),
+    Mutant(
+        "allowance-any-rule",
+        "if not isinstance(rule, AssetRule) or rule not in ALLOWABLE_RULES:",
+        "if not isinstance(rule, AssetRule):",
+        "allowance-row:rule-dynamic-code",
+    ),
+    Mutant(
+        "allowance-any-line",
+        "if type(line) is not int or line < 1:",
+        "if type(line) is not int:",
+        "allowance-row:line-zero",
+    ),
+    Mutant(
+        "allowance-any-detail",
+        "if not isinstance(detail, str) or not detail or detail != _detail(detail):",
+        "if not isinstance(detail, str) or not detail:",
+        "allowance-row:detail-not-a-finding-detail",
+    ),
+    Mutant(
+        "allowance-any-reason",
+        "if not isinstance(reason, str) or not reason.strip():",
+        "if not isinstance(reason, str):",
+        "allowance-row:reason-blank",
+    ),
+    Mutant(
+        "allowance-any-digest",
+        "if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):",
+        "if not isinstance(digest, str):",
+        "allowance-row:sha256-upper",
+    ),
+    Mutant(
+        "allowance-duplicates-accepted",
+        "if previous is not None and key <= previous:",
+        "if previous is not None and key < previous:",
+        "allowance-table:rows-duplicate",
+    ),
 )
 
 
 def _load_mutant(mutant: Mutant) -> types.ModuleType:
-    assert SOURCE.count(mutant.old) == 1, f"{mutant.label}: the mutated text must occur once"
+    # A FixtureError, never an AssertionError: a drifted anchor must not pass as a killed mutant.
+    _require(SOURCE.count(mutant.old) == 1, f"{mutant.label}: the mutated text must occur once")
     module = types.ModuleType(f"asset_rules_mutant_{mutant.label.replace('-', '_')}")
     code = compile(SOURCE.replace(mutant.old, mutant.new), f"{module.__name__}.py", "exec")
     exec(code, module.__dict__)  # noqa: S102 - the module's own source with one mutated line
@@ -882,6 +1326,12 @@ def _run_named_check(module: types.ModuleType, red: str, root: Path) -> None:
         MANIFEST_CHECKS[label](module, root)
     elif kind == "schema":
         check_bad_manifest(module, label)
+    elif kind == "allowance":
+        ALLOWANCE_CHECKS[label](module)
+    elif kind == "allowance-row":
+        check_bad_allowance_row(module, label)
+    elif kind == "allowance-table":
+        check_bad_allowance_table(module, label)
     elif red == "bundle":
         check_clean_bundle(module)
     else:
@@ -894,8 +1344,9 @@ def test_mutant_turns_its_named_check_red(mutant: Mutant, tmp_path: Path) -> Non
     real.mkdir()
     mutated.mkdir()
     _run_named_check(asset_rules, mutant.red, real)
+    module = _load_mutant(mutant)
     with pytest.raises(AssertionError):
-        _run_named_check(_load_mutant(mutant), mutant.red, mutated)
+        _run_named_check(module, mutant.red, mutated)
 
 
 def test_mutant_labels_are_unique_and_cover_every_rule() -> None:
@@ -917,3 +1368,9 @@ def test_mutant_labels_are_unique_and_cover_every_rule() -> None:
         "wrong-size-row",
         "unhashed-name",
     }
+    red_allowance = {
+        mutant.red.partition(":")[2] for mutant in MUTANTS if mutant.red.startswith("allowance:")
+    }
+    assert red_allowance == set(ALLOWANCE_CHECKS)
+    red_kinds = {mutant.red.partition(":")[0] for mutant in MUTANTS if ":" in mutant.red}
+    assert red_kinds == {"manifest", "schema", "allowance", "allowance-row", "allowance-table"}

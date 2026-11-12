@@ -20,7 +20,24 @@ pure checker of those files; it builds nothing, needs no Node and opens no netwo
 * no demo dataset marker;
 * text assets are UTF-8 and every file has a suffix of the closed set ``KIND_BY_SUFFIX``.
 
-There is no exemption list: a finding is removed by changing the asset, never by naming it here.
+In HTML and SVG the address, protocol-relative and password rules also read every attribute value
+as the browser reads it: character references resolved, tab and newline removed from an address,
+and a backslash taken for a slash at the start of a relative address. ``https&#58;//``,
+``&#47;&#47;`` and ``pass&#119;ord`` are therefore found although the raw text does not show them.
+
+Third-party files (a vendor chunk such as React DOM or Lightweight Charts, and the licence notices
+that ship with it) are scanned like every other file. React DOM handles
+``dangerouslySetInnerHTML`` and creates elements through ``innerHTML`` by design, and its
+production error text, a vendor ``@license`` header and every licence notice name an address that
+is never fetched, so such a file breaks ``EXTERNAL_URL`` or ``UNSAFE_HTML_SINK``. The only way to
+accept such a finding is a reviewed ``AssetAllowance`` row: the file's path and sha256, the exact
+finding (line, rule, detail) and the reason it is harmless. ``apply_allowances`` removes exactly
+the findings that rows name; a row exists only for ``ALLOWABLE_RULES``, covers only a file that the
+manifest lists under a third-party licence (never ``PROJECT``), and a row that covers nothing (the
+bytes changed, the file is gone, the finding no longer occurs) is reported itself, so a row cannot
+outlive its file. First-party files have no allowance: their findings are removed by changing the
+asset. The reviewed rows are ``THIRD_PARTY_ALLOWANCES`` in this module and change only in a
+reviewed commit together with the file they name.
 
 ``AssetManifest`` is the model of ``assets.lock.json`` (path, sha256, size, licence), and
 ``verify_manifest`` requires the manifest to equal the files exactly and every cacheable asset to
@@ -146,6 +163,11 @@ _TEXT_RULES: Final[tuple[tuple[AssetRule, re.Pattern[str]], ...]] = (
     (AssetRule.DEMO_DATASET, _DEMO_RE),
 )
 _ADDRESS_NOISE_RE: Final = re.compile(r"[\x00-\x20]+")
+# The URL parser removes every ASCII tab and newline from an address before it reads it.
+_URL_NOISE_RE: Final = re.compile(r"[\t\n\r]")
+# A relative address that starts with two slashes names another host; for an http(s) page the URL
+# parser takes a backslash for a slash there ("special" schemes of the URL standard).
+_RELATIVE_START_RE: Final = re.compile(r"[\\/]{2}")
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -206,13 +228,30 @@ class _MarkupScanner(HTMLParser):
         if tag == "style":
             self._add(AssetRule.INLINE_STYLE, "<style>")
         for attribute, value in attrs:
-            if attribute.startswith("on"):
-                self._add(AssetRule.EVENT_HANDLER_ATTRIBUTE, f"<{tag} {attribute}=>")
-            if attribute == "style":
-                self._add(AssetRule.INLINE_STYLE, f"<{tag} style=>")
-            address = _ADDRESS_NOISE_RE.sub("", value or "").lower()
-            if address.startswith("javascript:"):
-                self._add(AssetRule.INLINE_SCRIPT, f"<{tag} {attribute}=javascript:>")
+            self._check_attribute(tag, attribute, value or "")
+
+    def _check_attribute(self, tag: str, attribute: str, value: str) -> None:
+        """The rules of one attribute on its DECODED value (character references resolved).
+
+        That is the value the browser reads; the raw text scan cannot see an address or a field
+        type that is spelled with character references.
+        """
+        if attribute.startswith("on"):
+            self._add(AssetRule.EVENT_HANDLER_ATTRIBUTE, f"<{tag} {attribute}=>")
+        if attribute == "style":
+            self._add(AssetRule.INLINE_STYLE, f"<{tag} style=>")
+        for url in _URL_RE.finditer(_URL_NOISE_RE.sub("", value)):
+            if not _is_allowed_address(url.group(0)):
+                self._add(AssetRule.EXTERNAL_URL, url.group(0))
+        address = _ADDRESS_NOISE_RE.sub("", value).lower()
+        if address.startswith("javascript:"):
+            self._add(AssetRule.INLINE_SCRIPT, f"<{tag} {attribute}=javascript:>")
+        if _RELATIVE_START_RE.match(address):
+            self._add(AssetRule.EXTERNAL_URL, f"<{tag} {attribute}=//>")
+        if attribute == "type" and address == "password":
+            self._add(AssetRule.PASSWORD_FIELD, f"<{tag} type=password>")
+        if attribute == "name" and "password" in address:
+            self._add(AssetRule.PASSWORD_FIELD, f"<{tag} name=password>")
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "script":
@@ -263,7 +302,8 @@ def scan_assets(files: "Mapping[str, bytes]") -> tuple[AssetFinding, ...]:
 
 
 class AssetManifestError(ValueError):
-    """The manifest, one of its rows or the asset tree is not what the schema allows."""
+    """The manifest, one of its rows, an allowance row or the asset tree is not what the schema
+    allows."""
 
 
 class Licence(enum.StrEnum):
@@ -504,3 +544,131 @@ def load_tree(root: "Path") -> dict[str, bytes]:
         if path.is_file():
             files[path.relative_to(root).as_posix()] = path.read_bytes()
     return files
+
+
+# --- reviewed findings of third-party files ------------------------------------------------------
+
+# The only rules a reviewed third-party file may break (module docstring). Dynamic code (the CSP
+# has no unsafe-eval), inline markup content, password fields, source maps, demo data, non-UTF-8
+# text and unknown file types have no allowance in any file.
+ALLOWABLE_RULES: Final = frozenset({AssetRule.EXTERNAL_URL, AssetRule.UNSAFE_HTML_SINK})
+
+
+class AllowanceRule(enum.StrEnum):
+    """Why an allowance row covers nothing; each such row is a finding of its own."""
+
+    STALE_ALLOWANCE = "STALE_ALLOWANCE"
+    NOT_THIRD_PARTY = "NOT_THIRD_PARTY"
+
+
+def _check_allowance_fields(
+    path: object, digest: object, line: object, rule: object, detail: object, reason: object
+) -> None:
+    name = _check_path(path)
+    if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):
+        raise AssetManifestError(f"{name}: the allowance sha256 is not 64 lower-case hex digits")
+    if type(line) is not int or line < 1:
+        raise AssetManifestError(f"{name}: the allowance line is not a positive integer")
+    if not isinstance(rule, AssetRule) or rule not in ALLOWABLE_RULES:
+        raise AssetManifestError(f"{name}: no allowance exists for the rule {rule!r}")
+    if not isinstance(detail, str) or not detail or detail != _detail(detail):
+        raise AssetManifestError(f"{name}: the allowance detail is not the detail of a finding")
+    if not isinstance(reason, str) or not reason.strip():
+        raise AssetManifestError(f"{name}: an allowance names why its finding is harmless")
+
+
+@dataclass(frozen=True, slots=True, order=True)
+class AssetAllowance:
+    """One reviewed finding of one exact third-party file (a vendor chunk or a licence notice).
+
+    The row covers the finding with exactly its ``line``, ``rule`` and ``detail`` in the file
+    ``path`` while that file's bytes have the sha256 ``sha256``; ``reason`` says why the finding is
+    harmless there. A finding is reported once per line and detail, so one row covers every
+    occurrence of its detail on that line of those exact bytes.
+    """
+
+    path: str
+    sha256: str
+    line: int
+    rule: AssetRule
+    detail: str
+    reason: str
+
+    def __post_init__(self) -> None:
+        _check_allowance_fields(
+            self.path, self.sha256, self.line, self.rule, self.detail, self.reason
+        )
+
+
+@dataclass(frozen=True, slots=True, order=True)
+class AllowanceFinding:
+    """An allowance row that covers no finding, and why."""
+
+    allowance: AssetAllowance
+    rule: AllowanceRule
+
+
+# The reviewed rows. Empty until the first vendor chunk or notice file exists; a row is added
+# only in a reviewed commit together with the exact file it names.
+THIRD_PARTY_ALLOWANCES: Final[tuple[AssetAllowance, ...]] = ()
+
+
+def _check_allowance_table(allowances: object) -> None:
+    if not isinstance(allowances, tuple):
+        raise AssetManifestError("the allowances are not a tuple of rows")
+    previous: tuple[str, str, int, str, str] | None = None
+    for row in allowances:
+        if not isinstance(row, AssetAllowance):
+            raise AssetManifestError("an allowance row is not an AssetAllowance")
+        key = (row.path, row.sha256, row.line, row.rule.value, row.detail)
+        if previous is not None and key <= previous:
+            raise AssetManifestError(f"{row.path}: allowance rows are not ascending, each once")
+        previous = key
+
+
+def _allowance_problem(
+    row: AssetAllowance,
+    root_files: "Mapping[str, bytes]",
+    licences: "Mapping[str, Licence]",
+    present: set[tuple[str, int, AssetRule, str]],
+) -> AllowanceRule | None:
+    data = root_files.get(row.path)
+    if data is None or sha256_hex(data) != row.sha256:
+        return AllowanceRule.STALE_ALLOWANCE
+    if licences.get(row.path, Licence.PROJECT) is Licence.PROJECT:
+        return AllowanceRule.NOT_THIRD_PARTY
+    key = (row.path, row.line, row.rule, row.detail)
+    return None if key in present else AllowanceRule.STALE_ALLOWANCE
+
+
+def apply_allowances(
+    findings: tuple[AssetFinding, ...],
+    root_files: "Mapping[str, bytes]",
+    manifest: AssetManifest,
+    allowances: tuple[AssetAllowance, ...],
+) -> tuple[tuple[AssetFinding, ...], tuple[AllowanceFinding, ...]]:
+    """The findings that no allowance covers, and every allowance row that covers nothing.
+
+    ``findings`` are the findings of ``root_files`` (``scan_assets``). A row covers the finding
+    with its exact path, line, rule and detail only while the file's bytes still have the row's
+    sha256 and ``manifest`` lists the path under a third-party licence. A row that covers nothing
+    is reported: ``STALE_ALLOWANCE`` for changed or removed bytes or a finding that no longer
+    occurs, ``NOT_THIRD_PARTY`` for a ``PROJECT`` file or a file the manifest does not list.
+    """
+    _check_allowance_table(allowances)
+    licences = {entry.path: entry.licence for entry in manifest.assets}
+    present = {(finding.name, finding.line, finding.rule, finding.detail) for finding in findings}
+    covered: set[tuple[str, int, AssetRule, str]] = set()
+    problems: list[AllowanceFinding] = []
+    for row in allowances:
+        problem = _allowance_problem(row, root_files, licences, present)
+        if problem is None:
+            covered.add((row.path, row.line, row.rule, row.detail))
+        else:
+            problems.append(AllowanceFinding(row, problem))
+    remaining = tuple(
+        finding
+        for finding in findings
+        if (finding.name, finding.line, finding.rule, finding.detail) not in covered
+    )
+    return remaining, tuple(sorted(problems))

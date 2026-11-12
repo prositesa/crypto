@@ -6,8 +6,8 @@ order or position; paper.feed.max_symbols 50, bounding the union of the stream h
 distinct params per control frame; at most 900 streams per route connection, its canary included;
 depth rides the PUBLIC route and aggTrade the MARKET route, so every frame carries one kind; a diff
 is applied UNSUBSCRIBE first against the streams the connection already holds, and one plan change
-reaches both route connections or neither). Every refusal row names the message of the guard it
-is for, so a later, unrelated refusal cannot make it pass.
+reaches every route connection of every stream host or none). Every refusal row names the message
+of the guard it is for, so a later, unrelated refusal cannot make it pass.
 
 Mutants: hand-traced, never run (UNRUN-PENDING-LINUX; the Linux mutation leg measures them). The
 round-4 list is the commit message of 9e0cc8ae9 and stands, with these corrections:
@@ -40,16 +40,54 @@ Round 5 adds:
   exact mapping type check: RED the tuple and list rows (``dict()`` accepts both).
 * M50 host_feed_plans bounds each host by max_symbols instead of the union: RED
   test_max_symbols_bounds_the_union_of_the_stream_hosts. M51 without the host_of key and value
-  check: RED the missing-symbol (KeyError), extra-symbol and str-host rows of
+  check: RED the missing-symbol (KeyError), extra-symbol, str-host and over-the-cap
+  (``{"AUSDT": FSTREAM}``, max_symbols 1: the refusal comes back with the unchecked map) rows of
   test_host_feed_plans_refuses_a_host_map_that_is_not_one_host_per_symbol. M52 without its exact
   mapping type check: RED the list row. M53 host_of checked only under the cap: RED the
-  over-the-cap row.
+  over-the-cap row only; no other row catches M53.
 * M54 _require_one_kind without the duplicate check: RED the "a pair appears twice" rows of
   test_control_frame_refuses_inconsistent_direct_construction (x2) and
   test_chunking_refuses_what_is_not_a_tuple_of_pairs_of_one_kind.
+
+Round 6 adds the mutants of host_change_frames. Each selector is the ``ast.unparse`` form of the
+one node of src/trader_domain/paper_feed_plan.py the mutant replaces, and names exactly one node
+there (checked by parsing the source; ``ast.unparse`` doubles the parentheses of a lone generator
+argument). "The DSTREAM budget rows" are the bool-count, missing-kind and list rows of
+test_host_change_frames_refuses_what_is_not_one_value_per_host: they refuse after the FSTREAM call
+has returned its frames.
+
+* M55, the mutant of the slice: host_change_frames returns the frames of the hosts that fit,
+  skipping or stopping at the refused one. Selector (the DictComp replaced by one over the hosts
+  whose call returned):
+  ``{host: plan_change_frames(previous[host], new[host], held[host]) for host in StreamHost}``.
+  RED: test_one_plan_change_gives_no_frame_when_one_stream_host_is_over_budget (both rows) and
+  the DSTREAM budget rows.
+* M56 another host's budget, selector ``held[host]`` replaced by the budget of the other host:
+  RED test_one_plan_change_gives_the_frames_of_every_stream_host (the full FSTREAM depth budget
+  takes the DSTREAM change to 901 streams).
+* M57 the host key check of _checked_per_host, selector (replaced by False)
+  ``len(copy) != len(StreamHost) or any((type(key) is not StreamHost for key in copy))``:
+  RED the missing-host (KeyError), extra-host and str-host rows.
+* M58 its exact mapping type check, selector ``type(values) not in _MAPPING_TYPES`` (replaced by
+  False): RED the list and tuple rows (``dict()`` accepts both) and the FeedPlanRefusal-for-the-
+  plans row (TypeError).
+* M59 the value check of _checked_host_plans, selector
+  ``any((type(plan) is not FeedPlan for plan in copy.values()))`` (replaced by False): RED the
+  FeedPlanRefusal-value and None-value rows (plan_diff refuses them with "two FeedPlan values",
+  not the row's message).
+* Round-5 selectors, same rule: M51
+  ``set(copy) != set(symbols) or any((type(host) is not StreamHost for host in copy.values()))``
+  (replaced by False); M53 ``hosts = _checked_host_of(host_of, whole.symbols)`` (moved below the
+  refusal return).
+* M45 also turns RED every round-6 host test: each runs a change with a non-empty diff through
+  the filter (every refusal row runs its valid control first).
+* M14, M15, M40 and M41 keep turning RED both rows of
+  test_a_live_connection_with_its_canary_never_takes_a_ceiling_plan, whose budget is now the
+  canary count of the CANARIES table.
 """
 
 from collections import Counter
+from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import FrozenInstanceError
 from types import MappingProxyType
@@ -74,6 +112,7 @@ from trader_domain.paper_feed_plan import (
     build_feed_plan,
     chunk_control_params,
     connection_frames,
+    host_change_frames,
     host_feed_plans,
     plan_change_frames,
     plan_diff,
@@ -89,6 +128,13 @@ PLAN_MAX_SYMBOLS = 50
 
 NONE: frozenset[str] = frozenset()
 _DOMAIN_SYMBOL = TypeAdapter(Symbol)
+
+FSTREAM = StreamHost.FSTREAM
+DSTREAM = StreamHost.DSTREAM
+_CANARY_ONLY = {DEPTH: 1, AGG: 1}
+"""The budget of a stream host whose two route connections hold their canary and nothing else."""
+
+_REFUSED_PLAN = FeedPlanRefusal(max_symbols=1, symbols=("AUSDT", "BUSDT"))
 
 
 class _NamedPair(NamedTuple):
@@ -133,6 +179,13 @@ def _hosts(
     hosts = dict.fromkeys(usdm, StreamHost.FSTREAM)
     hosts.update(dict.fromkeys(coinm, coinm_host))
     return hosts
+
+
+def _host_plans(usdm: frozenset[str], coinm: frozenset[str]) -> Mapping[StreamHost, FeedPlan]:
+    """The plan of every stream host (COIN-M on dstream), as ``host_feed_plans`` returns it."""
+    plans = host_feed_plans(usdm, coinm, _hosts(usdm, coinm), PLAN_MAX_SYMBOLS)
+    assert not isinstance(plans, FeedPlanRefusal)
+    return plans
 
 
 def _walk(held: int, frames: tuple[FeedControlFrame, ...]) -> list[int]:
@@ -342,15 +395,21 @@ def test_a_live_connection_with_its_canary_never_takes_a_ceiling_plan(
     kind: PaperFeedStream,
 ) -> None:
     route = ROUTE_OF_STREAM[kind]
-    ceiling = _plan(_symbols(MAX_SYMBOLS_CEILING), set(), MAX_SYMBOLS_CEILING)
-    below = _plan(_symbols(MAX_SYMBOLS_CEILING - 1), set(), MAX_SYMBOLS_CEILING)
+    canaries: dict[StreamHost, int] = {}
     for host in StreamHost:
-        canary = stream_names.CANARIES[(host, route)]  # every live connection carries its canary
+        # The canaries alone: what a live connection holds before any hub or paper stream.
+        canaries[host] = sum(1 for key in stream_names.CANARIES if key == (host, route))
+        assert canaries[host] >= 1  # every live connection carries its canary
+        canary = stream_names.CANARIES[(host, route)]
         assert stream_names.STREAM_ROUTES[host][canary.kind] is route
-        held = 1  # the canary alone: no hub stream and no paper stream yet
-        with pytest.raises(ValueError, match="would carry 901 streams"):
+    ceiling = _plan(_symbols(MAX_SYMBOLS_CEILING), set(), MAX_SYMBOLS_CEILING)
+    for held in sorted(set(canaries.values())):  # connection_frames knows no host: once per budget
+        with pytest.raises(ValueError, match=f"would carry {held + len(ceiling.symbols)} streams"):
             connection_frames(EMPTY_PLAN, ceiling, kind, held)
-        frames = connection_frames(EMPTY_PLAN, below, kind, held)
+        largest = _plan(
+            _symbols(stream_names.MAX_STREAMS_PER_CONNECTION - held), set(), MAX_SYMBOLS_CEILING
+        )
+        frames = connection_frames(EMPTY_PLAN, largest, kind, held)
         assert _walk(held, frames)[-1] == PER_CONNECTION_STREAM_CAP
 
 
@@ -750,3 +809,136 @@ def test_host_feed_plans_refuses_a_host_map_that_is_not_one_host_per_symbol(
     positions = frozenset({"BUSDT"})
     with pytest.raises(ValueError, match=message):
         host_feed_plans(orders, positions, host_of, max_symbols)
+
+
+# --- one plan change on every stream host (all or nothing) --------------------------------------
+
+
+def test_one_plan_change_gives_the_frames_of_every_stream_host() -> None:
+    previous = _host_plans(frozenset({"AUSDT", "BUSDT"}), _coinm(1))
+    new = _host_plans(frozenset({"BUSDT", "CUSDT"}), _coinm(2))
+    held = {
+        FSTREAM: {DEPTH: PER_CONNECTION_STREAM_CAP, AGG: 2 + 3 + 1},  # depth full: 2 + 897 + 1
+        DSTREAM: {DEPTH: 1 + 1, AGG: 1 + 1},  # the paper streams and the canary
+    }
+    frames = host_change_frames(previous, new, held)
+    assert type(frames) is MappingProxyType
+    assert list(frames) == [FSTREAM, DSTREAM]
+    assert frames[FSTREAM] == {
+        DEPTH: (
+            FeedControlFrame(method=UNSUB, pairs=(("AUSDT", DEPTH),)),
+            FeedControlFrame(method=SUB, pairs=(("CUSDT", DEPTH),)),
+        ),
+        AGG: (
+            FeedControlFrame(method=UNSUB, pairs=(("AUSDT", AGG),)),
+            FeedControlFrame(method=SUB, pairs=(("CUSDT", AGG),)),
+        ),
+    }
+    assert frames[DSTREAM] == {
+        DEPTH: (FeedControlFrame(method=SUB, pairs=(("C001USD_PERP", DEPTH),)),),
+        AGG: (FeedControlFrame(method=SUB, pairs=(("C001USD_PERP", AGG),)),),
+    }
+    for host in StreamHost:
+        assert frames[host] == plan_change_frames(previous[host], new[host], held[host])
+    assert host_change_frames(dict(previous), dict(new), MappingProxyType(held)) == frames
+    assert host_change_frames(previous, previous, held) == {
+        FSTREAM: {DEPTH: (), AGG: ()},
+        DSTREAM: {DEPTH: (), AGG: ()},
+    }
+    with pytest.raises(TypeError):
+        frames[FSTREAM] = {}  # type: ignore[index]
+
+
+@pytest.mark.parametrize(("fitting", "over"), [(FSTREAM, DSTREAM), (DSTREAM, FSTREAM)])
+def test_one_plan_change_gives_no_frame_when_one_stream_host_is_over_budget(
+    fitting: StreamHost, over: StreamHost
+) -> None:
+    previous = _host_plans(NONE, NONE)
+    new = _host_plans(_named("U", 10), _coinm(10))
+    held = {fitting: _CANARY_ONLY, over: {DEPTH: 1, AGG: PER_CONNECTION_STREAM_CAP - 9}}
+    alone = plan_change_frames(previous[fitting], new[fitting], held[fitting])
+    sizes = {kind: [(frame.method, len(frame.pairs)) for frame in alone[kind]] for kind in alone}
+    assert sizes == {DEPTH: [(SUB, 10)], AGG: [(SUB, 10)]}  # the fitting host fits alone
+    with pytest.raises(ValueError, match="would carry 901 streams"):
+        host_change_frames(previous, new, held)
+
+
+@pytest.mark.parametrize(
+    ("argument", "value", "message"),
+    [
+        ("previous_plans", {FSTREAM: EMPTY_PLAN}, "previous_plans: every StreamHost member once"),
+        (
+            "new_plans",
+            {FSTREAM: EMPTY_PLAN, DSTREAM: EMPTY_PLAN, "extra": EMPTY_PLAN},
+            "new_plans: every StreamHost member once",
+        ),
+        (
+            "new_plans",
+            {"fstream": EMPTY_PLAN, DSTREAM: EMPTY_PLAN},
+            "new_plans: every StreamHost member once",
+        ),
+        (
+            "previous_plans",
+            [(FSTREAM, EMPTY_PLAN), (DSTREAM, EMPTY_PLAN)],
+            "previous_plans: a dict of every StreamHost",
+        ),
+        (
+            "new_plans",
+            ((FSTREAM, EMPTY_PLAN), (DSTREAM, EMPTY_PLAN)),
+            "new_plans: a dict of every StreamHost",
+        ),
+        ("new_plans", _REFUSED_PLAN, "new_plans: a dict of every StreamHost"),
+        (
+            "new_plans",
+            {FSTREAM: EMPTY_PLAN, DSTREAM: _REFUSED_PLAN},
+            "new_plans: every value is a FeedPlan",
+        ),
+        (
+            "previous_plans",
+            {FSTREAM: None, DSTREAM: EMPTY_PLAN},
+            "previous_plans: every value is a FeedPlan",
+        ),
+        (
+            "held_streams_per_host",
+            {FSTREAM: _CANARY_ONLY},
+            "held_streams_per_host: every StreamHost member once",
+        ),
+        (
+            "held_streams_per_host",
+            {FSTREAM: _CANARY_ONLY, DSTREAM: _CANARY_ONLY, "extra": _CANARY_ONLY},
+            "held_streams_per_host: every StreamHost member once",
+        ),
+        (
+            "held_streams_per_host",
+            [(FSTREAM, _CANARY_ONLY), (DSTREAM, _CANARY_ONLY)],
+            "held_streams_per_host: a dict of every StreamHost",
+        ),
+        (
+            "held_streams_per_host",
+            {FSTREAM: _CANARY_ONLY, DSTREAM: {DEPTH: True, AGG: 1}},
+            "an int is required",
+        ),
+        (
+            "held_streams_per_host",
+            {FSTREAM: _CANARY_ONLY, DSTREAM: {DEPTH: 1}},
+            "held_streams: every PaperFeedStream member once",
+        ),
+        (
+            "held_streams_per_host",
+            {FSTREAM: _CANARY_ONLY, DSTREAM: [(DEPTH, 1), (AGG, 1)]},
+            "held_streams: a dict of every PaperFeedStream",
+        ),
+    ],
+)
+def test_host_change_frames_refuses_what_is_not_one_value_per_host(
+    argument: str, value: Any, message: str
+) -> None:
+    arguments: dict[str, Any] = {
+        "previous_plans": _host_plans(NONE, NONE),
+        "new_plans": _host_plans(frozenset({"AUSDT"}), _coinm(1)),
+        "held_streams_per_host": {FSTREAM: _CANARY_ONLY, DSTREAM: _CANARY_ONLY},
+    }
+    assert host_change_frames(**arguments)[FSTREAM][DEPTH]  # the valid control gives frames
+    arguments[argument] = value
+    with pytest.raises(ValueError, match=message):
+        host_change_frames(**arguments)

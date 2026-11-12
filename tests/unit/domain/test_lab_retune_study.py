@@ -50,6 +50,7 @@ from trader_domain.lab_retune_grid import (
     RetuneCandidate,
     RetuneGrid,
     RetuneGridError,
+    RetuneGridPolicy,
     grid_neighbours,
     plateau_ranking,
     plateau_scores,
@@ -102,7 +103,9 @@ HIGH_AXES: Final = (_axis("a", "10", "1", "9", "10"),)
 
 
 def _due_plan(
-    axes: tuple[RetuneAxis, ...], design: RetuneStudyDesign = RETUNE_STUDY_DESIGN
+    axes: tuple[RetuneAxis, ...],
+    design: RetuneStudyDesign = RETUNE_STUDY_DESIGN,
+    grid_policy: RetuneGridPolicy = RETUNE_GRID_POLICY,
 ) -> RetuneStudyPlan:
     """The plan of a TRADES slot due at SLOT_NS (100 new trades, the last run the week before)."""
     plan = plan_retune_study(
@@ -114,7 +117,7 @@ def _due_plan(
         axes=axes,
         design=design,
         schedule_policy=RetuneSchedulePolicy(),
-        grid_policy=RETUNE_GRID_POLICY,
+        grid_policy=grid_policy,
     )
     assert type(plan) is RetuneStudyPlan
     return plan
@@ -127,6 +130,14 @@ STATUS_QUO_ID: Final = PLAN.status_quo_id
 # Grid index 9 * (a + 1) + 3 * (b + 1) + (c + 1) for the offsets (a, b, c).
 FAILED_ID: Final = IDS[22]  # offsets (1, 0, 0)
 STRESS3_PLAN: Final = _due_plan(AXES, RetuneStudyDesign(stress_multiple=D(3)))
+# The same three axes under a design of at most 27 candidates (3 parameters): the same roster.
+PLAN27: Final = _due_plan(
+    AXES,
+    RetuneStudyDesign(max_candidates=27),
+    RetuneGridPolicy(max_params=3, max_candidates=27),
+)
+# A fourth axis: four axes are more than the 27-candidate design's 3 parameters.
+FOURTH_AXIS: Final = _axis("d", "1", "1", "0", "2")
 LOW_PLAN: Final = _due_plan(LOW_AXES)
 LOW_GRID: Final = retune_grid(LOW_AXES)
 HIGH_GRID: Final = retune_grid(HIGH_AXES)
@@ -664,6 +675,39 @@ def a_grid_that_is_not_the_plans_is_refused(module: ModuleType) -> None:
     assert type(_reduce(module, grid=LOW_GRID, **clipped)) is module.RetuneStudyResult
 
 
+def a_grid_that_is_not_what_its_axes_form_is_refused(module: ModuleType) -> None:
+    """Decision 8: under the plan's ids and status quo, a grid whose offsets or params are not
+    the ones retune_grid forms from its axes is refused; a refusal of the rebuild is named."""
+    error = module.RetuneStudyError
+    not_formed = Refused(error, f"the grid is not the grid its axes form for {PLAN.study_id}")
+    up_a, up_c = GRID.candidates[22], GRID.candidates[14]
+    assert (up_a.offsets, up_c.offsets) == ((1, 0, 0), (0, 0, 1))
+    swapped_cells = list(GRID.candidates)
+    swapped_cells[22] = replace(up_a, offsets=up_c.offsets)
+    swapped_cells[14] = replace(up_c, offsets=up_a.offsets)
+    swapped = RetuneGrid(axes=GRID.axes, candidates=tuple(swapped_cells))
+    # The forgery matters: under the same ids its neighbourhoods give other plateau scores.
+    assert dict(plateau_scores(swapped, J_BY_ID)) != dict(SCORES)
+    assert _reduce(module, grid=swapped) == not_formed
+    moved_cells = list(GRID.candidates)
+    moved_cells[22] = replace(up_a, params=(("a", D(12)), *up_a.params[1:]))
+    moved = RetuneGrid(axes=GRID.axes, candidates=tuple(moved_cells))
+    # The forgery matters: under the same id it changes a to 12, not to the grid's 11.
+    assert module.candidate_changes(moved)[FAILED_ID] == (ParamChange("a", D(10), D(12)),)
+    assert _reduce(module, grid=moved) == not_formed
+    # The rebuild's own refusal (four axes; the 27-candidate design holds 3) is named.
+    four_axes = RetuneGrid(axes=(*AXES, FOURTH_AXIS), candidates=GRID.candidates)
+    assert _reduce(module, plan=PLAN27, grid=four_axes) == Refused(
+        error,
+        f"the grid's axes form no grid within the design of {PLAN27.study_id}: "
+        "a grid has 1 to 3 axes, not 4",
+    )
+    # The adjacent values: the plan's grid formed from the axes in another order is accepted,
+    # and so is the genuine grid under the 27-candidate design.
+    assert _reduced(module, grid=retune_grid(AXES[::-1])) == _reduced(module)
+    assert type(_reduce(module, plan=PLAN27, grid=GRID)) is module.RetuneStudyResult
+
+
 def a_policy_at_another_stress_is_refused(module: ModuleType) -> None:
     """The policy's stress multiple, when given, is the design's; None reaches the gate."""
     error = module.RetuneStudyError
@@ -872,6 +916,7 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     scores_are_written_quantized_and_enums_as_values,
     an_incomplete_foreign_or_repeated_roster_passes_through_unchanged,
     a_grid_that_is_not_the_plans_is_refused,
+    a_grid_that_is_not_what_its_axes_form_is_refused,
     a_policy_at_another_stress_is_refused,
     a_pbo_over_more_candidates_than_the_trials_is_refused,
     the_checks_run_in_their_order,
@@ -1125,6 +1170,24 @@ MODULE_MUTANTS: Final = (
         "if grid.status_quo.candidate_id != plan.status_quo_id:",
         "if False:",
         id="grid-status_quo_unchecked",
+    ),
+    pytest.param(
+        a_grid_that_is_not_what_its_axes_form_is_refused,
+        "    if rebuilt != grid:\n",
+        "    if False:\n",
+        id="grid-not_rebuilt",
+    ),
+    pytest.param(
+        a_grid_that_is_not_what_its_axes_form_is_refused,
+        "max_params=plan.design.max_grid_params, max_candidates=plan.design.max_candidates",
+        "max_params=4, max_candidates=81",
+        id="grid-default_bounds",
+    ),
+    pytest.param(
+        a_grid_that_is_not_what_its_axes_form_is_refused,
+        "    except RetuneGridError as error:\n",
+        "    except RetuneStudyError as error:\n",
+        id="grid-rebuild_refusal_unnamed",
     ),
     pytest.param(
         a_policy_at_another_stress_is_refused,
@@ -1419,6 +1482,7 @@ def docstring_records_the_decisions(text: str) -> None:
     assert "The record binds the J of every candidate." in flat
     assert "follow the PLAN order whatever order the evaluations came in" in flat
     assert "A policy stress multiple that is not the design's is refused, never judged" in flat
+    assert "The grid is authenticated by its own producer." in flat
     assert "A ``RetuneStudyResult`` carries NO authority" in flat
 
 
@@ -1481,6 +1545,12 @@ TEXT_MUTANTS: Final = (
     ),
     pytest.param(
         docstring_records_the_decisions,
+        "The grid is authenticated by its own producer.",
+        "The grid is trusted by its ids.",
+        id="doc-grid",
+    ),
+    pytest.param(
+        docstring_records_the_decisions,
         "carries NO authority",
         "carries the authority",
         id="doc-authority",
@@ -1514,6 +1584,11 @@ def test_the_fixture_is_what_the_controls_assume() -> None:
     assert sum(len(changes) for changes in EXPECTED_CHANGES.values()) == 54
     assert STRESS3_PLAN.candidate_ids == IDS
     assert STRESS3_PLAN.study_id != PLAN.study_id
+    assert PLAN27.candidate_ids == IDS
+    assert PLAN27.status_quo_id == STATUS_QUO_ID
+    assert (PLAN27.design.max_candidates, PLAN27.design.max_grid_params) == (27, 3)
+    assert PLAN27.study_id != PLAN.study_id
+    assert FOURTH_AXIS.name not in {axis.name for axis in AXES}
     high_ids = tuple(candidate.candidate_id for candidate in HIGH_GRID.candidates)
     assert LOW_PLAN.candidate_ids == high_ids
     assert LOW_PLAN.status_quo_id != HIGH_GRID.status_quo.candidate_id

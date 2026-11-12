@@ -706,8 +706,10 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
         "derived_not_at_cycle_boundary",
         check_nothing_derived_is_visible_before_its_inputs,
         VISIBLE_CALL,
-        "if not (_visible(record, as_of_ms) or"
-        " (record.kind is not RecordKind.PREDICTION and cycle_ms <= as_of_ms)):",
+        (
+            "if not (_visible(record, as_of_ms) or"
+            " (record.kind is not RecordKind.PREDICTION and cycle_ms <= as_of_ms)):"
+        ),
     ),
     (
         "decision_hidden_without_exchange_time",

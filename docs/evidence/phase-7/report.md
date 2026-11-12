@@ -159,3 +159,90 @@ Evidence: `.cache/p7-claude-provider/continuation-20261108/`.
 Clean current pregate, affected native Linux/ARM scope (including symlink2), full gates,
 integrated train/verified merge/actual protected installation/activation/B12/release/formal
 phase exit all remain OPEN. The original foundation above is reused, not replayed.
+
+
+## Claude lane p07 round 1, 2026-11-12
+
+Lane base and merge. The Phase 7 lane `claude/p07-lane` starts at
+`1739fe1795657c86a3bff7e6005c270d2cc15cd6`, an ordinary merge of origin/main
+`8e709fbb4537e9b49193ec1258cde959422e87a1` (which contains a98aaf3d6) into Codex's saved
+bundle-producer head `e8679f09a6fac1f9cd8d6b1d8b3ada2c5e9c7177`. Conflict resolution, as
+recorded in that merge commit: conflicts only in AGENTS.md and docs/HANDOFF.md, both
+resolved to origin/main's exact bytes; the lane differs from main only by the bundle
+producer, its test module and this report. Slice branch `claude/p07-bundle-bindings-r1a`
+adds only tests and this section; `scripts/deploy/build_claude_bundle.py` is unchanged
+(SHA256 d556f39f975f2701bbb79a0c8447e952f06186302ab3eff409a87c907db021db, blob f1c87751de).
+
+Consumer requalification (read, not imported: the module needs fcntl, so it is not run on
+Windows). The earlier section cited `tree_sha256` at ff528ede3 (module SHA256 4c8e9922).
+The current lane file `deploy/router/brain_root_policy.py` has SHA256
+23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e (last commit bc3d37391).
+An AST source-segment comparison of the two copies shows `tree_sha256` (current lines
+359-387) and `_tree_file` (335-356) are text-identical, and `_ROOT_DIRECTORY_MODE = 0o755`
+and `_MAX_TREE_ENTRIES = 100000` are unchanged. The function still appends
+`[relative path, "dir"|"file", integer mode, size, sha256|None]`, omits the root, admits
+directories only at 0755 and files only at 0444/0555, sorts by path and hashes compact ASCII
+`["brain.cli.tree.v1", rows]` with no LF. The builder's candidate rows therefore still
+match the consumed algorithm. This is a source reading plus a host recomputation, not a
+native measurement of an installed tree.
+
+New producer-to-consumer bindings (tests/unit/deploy/test_build_claude_bundle.py, appended):
+
+- `test_approved_pin_matches_b5_claude_spec`: builder APPROVED_VERSION equals
+  `brain_specs.CLAUDE_VERSION_PIN` and `CLAUDE_SPEC.version_pin`; the candidate installed
+  file row is `bin/` + `CLAUDE_SPEC.binary_name`; `bin_dir`/`binary_path` render the same
+  `/data/bin/claude_cli/<version>/bin` location.
+- `test_candidate_install_matches_safebox_decider_profile`: the packaged
+  `attestd/data/deciders.toml`, parsed by `spawn_profile.load_profiles` as
+  `attestd/runtime.py` does, has one claude_cli profile at the builder version whose binary,
+  relative to `/data/bin/claude_cli/<version>`, is the candidate file row; the rows are
+  exactly the `bin` directory row plus that file row. The unpublished tree pin
+  (`tree_sha256 = ""`) is deliberately not asserted.
+
+Candidate rows come from running the real builder on the existing synthetic fixture.
+Lesson 81 probes (scratch only, a source-mutated in-memory copy of the builder, nothing
+written to the tree): APPROVED_VERSION 2.1.293 turns both tests RED at their version
+comparisons (`assert '2.1.293' == '2.1.292'`, `assert '2.1.292' == '2.1.293'`); installed
+member `bin/claude2` turns both RED at their row comparisons
+(`assert ['bin/claude2'] == ['bin/claude']`, rows `At index 1 diff`).
+
+Host result (Windows, HOST evidence only). Import origin proven inside the slice worktree
+for trader, trader_domain and trader_safebox. Command: C:/Python314/python.exe with the
+project venv's site-packages on PYTHONPATH, because the venv launcher cannot create a
+directory in the session scratchpad (os.mkdir WinError 5, measured for 0777 and 0700; the
+base interpreter can). Before this slice: 29 passed, 2 failed. With it:
+`2 failed, 31 passed`. Both failures are the existing
+`test_symlink_inputs_are_refused[manifest]` and `[artifact]`, WinError 1314 at fixture
+setup (symlink privilege), so the symlink refusal itself is still unexecuted on native
+Linux. Ruff, format check and mypy on the test module passed. No Docker or router leg ran.
+
+Real offline two-build proof (B10 acceptance item "bundle builds twice with the same
+sha256"), run at source HEAD ff635346974c99abc3e6e67c88a120e55700315e (tree 841dff7505,
+clean status), identity read lock-free before and after and unchanged:
+
+- inputs, read only: artifact 250798072 bytes, SHA256
+  24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0; vendor manifest 2093
+  bytes, SHA256 64f5abe05a43151810acf8c25169872e41293c96d3ae73d6508733a8b336e2b1; both
+  unchanged after the runs;
+- `C:/Python314/python.exe -I scripts/deploy/build_claude_bundle.py --manifest ...
+  --artifact ... --output bundleN.tar.gz` twice, both exit 0, 24.6 s and 28.0 s;
+- both reports equal; bundle_bytes 110264202; bundle_sha256
+  927905999a3e11c0afebb0f6efd42c52bab2c42afe85d6a5ff2cbc70f2255229, equal to the
+  independently hashed output files, which are byte-identical;
+- tree_sha256 63f144ae389d86f714dd1ae8d4790301745ba090277d9caee6679832af926ed8;
+  candidate_installed_tree_sha256
+  4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238, which equals a separate
+  recomputation of the `tree_sha256` shape over the two candidate rows.
+
+The ELF was never executed, installed or copied into the repository; the bundles and the
+evidence JSON stay in the session scratchpad (`p07-proof/two-build-evidence.json`). The
+result is a Windows x86_64 host measurement: it closes "two builds are byte-identical on
+this host" only. It does not show cross-platform reproducibility, does not verify a vendor
+signature, and the candidate digest is not published as the profile pin.
+
+OPEN after this round: clean pre-gate focused legs on Linux x86 and native router legs
+(including the 2 symlink tests); a build of the same bundle on Linux to compare the digest;
+`trader-release cli-install` of the bundle, a measured installed tree and the Root-accepted
+publication of the tree pin in deciders.toml; cli-activate, account custody, official
+sign-in and canary; B12 and the phase gates, integrated review, merge and release listed
+above. No phase or gate GREEN is claimed here.

@@ -1,0 +1,259 @@
+"""Pure FN32 `.tbk1` encrypted backup container framing; no I/O, clock, randomness or cipher.
+
+The caller supplies the header facts (key id, creation time, release and a fresh salt) and an
+AEAD owner already bound to the per-file key. Deriving that key (HKDF-SHA256 over the vault key
+and the salt), building the archive tar and every file or clock access stay outside this module:
+AR-B-01-NOCRED and AR-SB-03 forbid ``cryptography`` in ``trader_domain``.
+
+Byte layout (all integers big-endian, no padding):
+
+    header, exactly 64 bytes, struct ``>8sHH16sQHHHI16sH``
+      offset  size  field
+           0     8  magic           b"TRDTBK1\\x00"
+           8     2  version         1
+          10     2  flags           0 (reserved, must be zero)
+          12    16  key_id          opaque public id of the vault key that derived the file key
+          28     8  created_utc_ms  non-negative creation time, milliseconds since the epoch
+          36     2  release_major
+          38     2  release_minor
+          40     2  release_patch
+          42     4  chunk_bytes     plaintext bytes per chunk, 1 .. 4 MiB (default 4 MiB)
+          46    16  salt            per-file HKDF salt
+          62     2  reserved        0 (must be zero)
+    body: one sealed record per chunk, in index order, nothing after the last record
+      record i = AEAD.encrypt(nonce_i, plaintext_i, aad_i)  (ciphertext followed by a 16-byte tag)
+      every record but the last carries exactly chunk_bytes of plaintext; the last carries
+      0 .. chunk_bytes, and there is always at least one record (an empty payload is one empty
+      last chunk)
+      nonce_i = i as a 12-byte big-endian counter
+      aad_i   = header (64 bytes) || i as 8 bytes big-endian || last flag (1 byte: 0 or 1)
+
+Binding the last flag into the AAD is what refuses a file cut at a record boundary, and the
+index in nonce and AAD refuses reordered records. Errors carry only a closed code, never
+payload, header or key text.
+"""
+
+from dataclasses import dataclass
+from enum import StrEnum
+from struct import Struct
+from typing import Final, Protocol
+
+MAGIC: Final = b"TRDTBK1\x00"
+FORMAT_VERSION: Final = 1
+HEADER_BYTES: Final = 64
+KEY_ID_BYTES: Final = 16
+SALT_BYTES: Final = 16
+NONCE_BYTES: Final = 12
+TAG_BYTES: Final = 16
+DEFAULT_CHUNK_BYTES: Final = 4 * 1024 * 1024
+MAX_CHUNK_BYTES: Final = DEFAULT_CHUNK_BYTES
+MAX_CHUNKS: Final = 2**32
+_U16_LIMIT: Final = 2**16
+_U64_LIMIT: Final = 2**64
+_RELEASE_PARTS: Final = 3
+_INDEX: Final = Struct(">Q")
+_HEADER: Final = Struct(">8sHH16sQHHHI16sH")
+_LAST: Final = b"\x01"
+_NOT_LAST: Final = b"\x00"
+
+
+class ContainerCode(StrEnum):
+    """Closed refusal codes; the only text a container error ever carries."""
+
+    HEADER_FIELDS = "HEADER_FIELDS"
+    HEADER_GRAMMAR = "HEADER_GRAMMAR"
+    PAYLOAD_TYPE = "PAYLOAD_TYPE"
+    TOO_LARGE = "TOO_LARGE"
+    TRUNCATED = "TRUNCATED"
+    KEY_ID_MISMATCH = "KEY_ID_MISMATCH"
+    AUTH_FAILED = "AUTH_FAILED"
+    AEAD_CONTRACT = "AEAD_CONTRACT"
+
+
+class BackupContainerError(ValueError):
+    """A refusal that carries exactly one closed code and nothing else."""
+
+    def __init__(self, code: ContainerCode) -> None:
+        super().__init__(code.value)
+        self.code = code
+
+
+class Aead(Protocol):
+    """An AEAD owner bound to one file key (AESGCM satisfies it); decrypt raises on a bad tag."""
+
+    def encrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes: ...
+
+    def decrypt(self, nonce: bytes, data: bytes, associated_data: bytes, /) -> bytes: ...
+
+
+def _fail(code: ContainerCode) -> BackupContainerError:
+    return BackupContainerError(code)
+
+
+def _u16(value: object) -> bool:
+    return type(value) is int and 0 <= value < _U16_LIMIT
+
+
+@dataclass(frozen=True, slots=True)
+class BackupHeader:
+    """The fixed 64-byte header facts; structural metadata, never authentication evidence."""
+
+    key_id: bytes
+    created_utc_ms: int
+    release: tuple[int, int, int]
+    salt: bytes
+    chunk_bytes: int = DEFAULT_CHUNK_BYTES
+
+    def __post_init__(self) -> None:
+        if type(self.key_id) is not bytes or len(self.key_id) != KEY_ID_BYTES:
+            raise _fail(ContainerCode.HEADER_FIELDS)
+        if type(self.created_utc_ms) is not int or not 0 <= self.created_utc_ms < _U64_LIMIT:
+            raise _fail(ContainerCode.HEADER_FIELDS)
+        release: object = self.release
+        if (
+            type(release) is not tuple
+            or len(release) != _RELEASE_PARTS
+            or not all(_u16(part) for part in release)
+        ):
+            raise _fail(ContainerCode.HEADER_FIELDS)
+        if type(self.salt) is not bytes or len(self.salt) != SALT_BYTES:
+            raise _fail(ContainerCode.HEADER_FIELDS)
+        if type(self.chunk_bytes) is not int or not 1 <= self.chunk_bytes <= MAX_CHUNK_BYTES:
+            raise _fail(ContainerCode.HEADER_FIELDS)
+
+
+def encode_header(header: BackupHeader) -> bytes:
+    """Return the exact 64 header bytes of a validated header."""
+    if type(header) is not BackupHeader:
+        raise _fail(ContainerCode.HEADER_FIELDS)
+    major, minor, patch = header.release
+    return _HEADER.pack(
+        MAGIC,
+        FORMAT_VERSION,
+        0,
+        header.key_id,
+        header.created_utc_ms,
+        major,
+        minor,
+        patch,
+        header.chunk_bytes,
+        header.salt,
+        0,
+    )
+
+
+def decode_header(data: bytes) -> BackupHeader:
+    """Parse exactly 64 native header bytes; any other shape or value is HEADER_GRAMMAR."""
+    if type(data) is not bytes or len(data) != HEADER_BYTES:
+        raise _fail(ContainerCode.HEADER_GRAMMAR)
+    (
+        magic,
+        version,
+        flags,
+        key_id,
+        created_utc_ms,
+        major,
+        minor,
+        patch,
+        chunk_bytes,
+        salt,
+        reserved,
+    ) = _HEADER.unpack(data)
+    if magic != MAGIC or version != FORMAT_VERSION or flags != 0 or reserved != 0:
+        raise _fail(ContainerCode.HEADER_GRAMMAR)
+    try:
+        return BackupHeader(
+            key_id=key_id,
+            created_utc_ms=created_utc_ms,
+            release=(major, minor, patch),
+            salt=salt,
+            chunk_bytes=chunk_bytes,
+        )
+    except BackupContainerError:
+        raise _fail(ContainerCode.HEADER_GRAMMAR) from None
+
+
+def chunk_nonce(index: int) -> bytes:
+    """The counter nonce of chunk ``index``: 12 bytes big-endian."""
+    if type(index) is not int or not 0 <= index < MAX_CHUNKS:
+        raise _fail(ContainerCode.TOO_LARGE)
+    return index.to_bytes(NONCE_BYTES, "big")
+
+
+def chunk_aad(header_bytes: bytes, index: int, *, last: bool) -> bytes:
+    """AAD of one chunk: header || 8-byte big-endian index || last flag."""
+    if type(header_bytes) is not bytes or len(header_bytes) != HEADER_BYTES:
+        raise _fail(ContainerCode.HEADER_GRAMMAR)
+    if type(index) is not int or not 0 <= index < MAX_CHUNKS or type(last) is not bool:
+        raise _fail(ContainerCode.TOO_LARGE)
+    return header_bytes + _INDEX.pack(index) + (_LAST if last else _NOT_LAST)
+
+
+def split_chunks(payload: bytes, chunk_bytes: int) -> tuple[bytes, ...]:
+    """Split a payload into full chunks plus a final short (possibly empty) chunk."""
+    if type(payload) is not bytes:
+        raise _fail(ContainerCode.PAYLOAD_TYPE)
+    if type(chunk_bytes) is not int or not 1 <= chunk_bytes <= MAX_CHUNK_BYTES:
+        raise _fail(ContainerCode.HEADER_FIELDS)
+    count = max(1, -(-len(payload) // chunk_bytes))
+    if count > MAX_CHUNKS:
+        raise _fail(ContainerCode.TOO_LARGE)
+    return tuple(payload[i * chunk_bytes : (i + 1) * chunk_bytes] for i in range(count))
+
+
+def seal(payload: bytes, header: BackupHeader, aead: Aead) -> bytes:
+    """Return the whole `.tbk1` container: header followed by every sealed chunk record."""
+    header_bytes = encode_header(header)
+    chunks = split_chunks(payload, header.chunk_bytes)
+    last_index = len(chunks) - 1
+    records = [header_bytes]
+    for index, chunk in enumerate(chunks):
+        aad = chunk_aad(header_bytes, index, last=index == last_index)
+        record = aead.encrypt(chunk_nonce(index), chunk, aad)
+        if type(record) is not bytes or len(record) != len(chunk) + TAG_BYTES:
+            raise _fail(ContainerCode.AEAD_CONTRACT)
+        records.append(record)
+    return b"".join(records)
+
+
+def _records(body: bytes, chunk_bytes: int) -> tuple[bytes, ...]:
+    stride = chunk_bytes + TAG_BYTES
+    if len(body) < TAG_BYTES:
+        raise _fail(ContainerCode.TRUNCATED)
+    count = -(-len(body) // stride)
+    if count > MAX_CHUNKS:
+        raise _fail(ContainerCode.TOO_LARGE)
+    records = tuple(body[i * stride : (i + 1) * stride] for i in range(count))
+    if len(records[-1]) < TAG_BYTES:
+        raise _fail(ContainerCode.TRUNCATED)
+    return records
+
+
+def open_container(data: bytes, aead: Aead, *, key_id: bytes) -> tuple[BackupHeader, bytes]:
+    """Verify every chunk and return the header and the whole payload, or refuse.
+
+    ``key_id`` is the public id of the vault key that ``aead``'s file key was derived from.
+    Truncation, reordering, a missing last chunk, trailing bytes, a wrong key and a changed
+    header all refuse; nothing of the payload is returned unless every chunk authenticated.
+    """
+    if type(data) is not bytes or len(data) < HEADER_BYTES:
+        raise _fail(ContainerCode.TRUNCATED)
+    if type(key_id) is not bytes or len(key_id) != KEY_ID_BYTES:
+        raise _fail(ContainerCode.HEADER_FIELDS)
+    header_bytes = data[:HEADER_BYTES]
+    header = decode_header(header_bytes)
+    if header.key_id != key_id:
+        raise _fail(ContainerCode.KEY_ID_MISMATCH)
+    records = _records(data[HEADER_BYTES:], header.chunk_bytes)
+    last_index = len(records) - 1
+    plain: list[bytes] = []
+    for index, record in enumerate(records):
+        aad = chunk_aad(header_bytes, index, last=index == last_index)
+        try:
+            chunk = aead.decrypt(chunk_nonce(index), record, aad)
+        except Exception:  # noqa: BLE001 - every AEAD refusal is one closed code, never payload text
+            raise _fail(ContainerCode.AUTH_FAILED) from None
+        if type(chunk) is not bytes or len(chunk) != len(record) - TAG_BYTES:
+            raise _fail(ContainerCode.AEAD_CONTRACT)
+        plain.append(chunk)
+    return header, b"".join(plain)

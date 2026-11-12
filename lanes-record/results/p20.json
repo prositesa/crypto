@@ -805,5 +805,71 @@
    "The second finding asks for the mailbox-wide 'at most 48 a day' cap of P17 AMENDMENT 3 FN33 to be an OPEN follow-up row with an owner on the work board. This worker may not edit docs/HANDOFF.md (rule 3), so the coordinator or lane owner needs to add that row: 'alert.rsc mailbox-wide cap at most 48 a day (P17 AMENDMENT 3 FN33), owner: whoever owns the FN33 RouterOS kit / alert.rsc slice'. The open item is recorded only in the docstring of src/trader_domain/ops_alerts.py.",
    "The local branch claude/p20-ops-alerts-r2d is already checked out in another worktree (C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a1c7c87f-885-16), so 'git checkout -B' failed. I worked on a detached HEAD at origin/claude/p20-ops-alerts-r2d (142449ecb) and pushed with 'git push origin HEAD:refs/heads/claude/p20-ops-alerts-r2d', a fast-forward to ef8eba932. I did not touch the other worktree. Its local branch ref is now behind origin."
   ]
+ },
+ "review:p20:r2:p20-restore-plan-r2c": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/restore_plan.py",
+    "issue": "The archive manifests, which the plan places inside the export, are refused. P17 PLAN.md:1555 reads 'Not included: brain logins (Q14), the archive (re-downloadable; its manifests are inside), the tape'. FN27 (PLAN.md:1452) makes the daily snapshot a SQLite VACUUM INTO copy, and the archive mirror's manifests are separate files (manifests/stage1.tsv, PLAN.md:725-726), so they are not inside the snapshot. No later amendment changes this (grep of p17/si/linux/fv/mv design). The module refuses every path under archive/ with PATH_NEVER_RESTORED (_NEVER_PREFIXES, lines 83-89), and the module docstring (line 19) quotes the plan line without the words 'its manifests are inside'. The test then pins the opposite of the plan: archive_and_tape_are_never_restored (test line 190) asserts that 'archive/bybit/manifest.json' is never restored. Two outcomes follow. A plan-conformant .tbk1 cannot get a RestorePlan, because ManifestEntry refuses the manifest path. Or a producer has to drop the archive manifests, and the archive can then not be re-downloaded and verified after a restore, which is the reason the plan keeps them.",
+    "fix": "Add a closed restored item for the archive manifests, for example RestoreItem.ARCHIVE_MANIFESTS with an exact path shape such as archive/manifests/<name>, classified before the archive/ never-prefix. Keep every other archive/ path PATH_NEVER_RESTORED. Add a control that accepts a manifest path and refuses archive data, and give it a mutant. Fix the docstring quote and replace the archive/bybit/manifest.json row with a real archive data path. If the lane decides to exclude the manifests anyway, record that decision against PLAN.md:1555 instead of silently dropping the parenthesis."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/restore_plan.py",
+    "issue": "The step order lets RESTORE_FILES run while core is still running. RESTORE_STEP_ORDER (lines 93-109) is STOP_ENTRIES, RESTORE_FILES, RESTART_CORE, RECONCILE, RESUME_ENTRIES_ALLOWED: only entries stop before the files are replaced, and core is restarted afterwards. Two contracts forbid this. ARCHITECTURE.md:272 SW-5 says 'Maintenance tools (ctl restore, migrations by hand) run only while core is stopped'. FN27 (PLAN.md:1453) says 'Restore: only while core is stopped (SW-5)', with the mutation 'restore while core runs'. The restored set includes the daily snapshot (core.db) and vault.tv1, so an executor that follows this DATA literally overwrites an open SQLite database and the vault under a live core. RestoreSequence enforces exactly this order, and the tests pin it (_STEPS, test lines 28-34). No control or mutant covers 'files restored before core is stopped'.",
+    "fix": "Make core's stop explicit before RESTORE_FILES. For example, use STOP_ENTRIES, STOP_CORE, RESTORE_FILES, START_CORE, RECONCILE, RESUME_ENTRIES_ALLOWED, or define and document RESTART_CORE as split around RESTORE_FILES. Add a control and a source mutant that moves RESTORE_FILES ahead of the core stop (lesson 81), and update _STEPS, the goldens and the reordered-sequence rows."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/restore_plan.py",
+    "issue": "The portal leaf private key is restored, but its certificate is refused, and the leaf-key choice conflicts with AMENDMENT 3 wording that the author does not discuss. _EXACT_PATHS (lines 77-82) restores portal/leaf.key, while the test pins portal/leaf.crt as PATH_OUTSIDE_SET (test line 216). Any backup older than the last leaf renewal therefore restores a key that does not match the current leaf.crt, and portal TLS breaks after the restore. AMENDMENT 3 FN17 (PLAN.md:1938) also describes the leaf key as '0600, root-only, never leaving trader-vps' and lets the supervisor re-issue the leaf through sbox tls.portal_leaf at any time. The module docstring justifies the CA-key exclusion from the same amendment but does not address the leaf.",
+    "fix": "Either restore the leaf key and certificate as a pair, refusing INCOMPLETE_BACKUP when one is missing, or move the leaf key to NEVER_RESTORED and rely on the tls.portal_leaf re-issue. Record the chosen reading of AMENDMENT 3 in the module docstring and in the lane evidence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/restore_plan.py",
+    "issue": "RestorePlan.__post_init__ (line 302) compares restored_items and never_restored to the constants with !=. Because RestoreItem and NeverRestored are StrEnums, a tuple of plain strings such as ('DAILY_SNAPSHOT','VAULT_TV1','PORTAL_LEAF_KEY') compares equal, so dataclasses.replace(plan, restored_items=<plain str tuple>) is accepted, and confirm() still succeeds because the dataclass equality holds. Every other field in the module gets a native-type check (RestoreSequence.steps has one for exactly this StrEnum reason, which mutant 78 proves). The diff path lists are also only order-checked, not grammar-checked; confirm's STALE recompute catches forgeries.",
+    "fix": "Add native-type checks: type(...) is tuple, and each member's type is RestoreItem or NeverRestored. Add a control that refuses a plain-str tuple, with a mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/restore_plan.py",
+    "issue": "The meaning of 'removed' is not defined. plan_restore lists every current path that is absent from the backup as removed (lines 323-324). A current installation normally holds several local daily snapshots (FN27 keeps 14 DAILY), and an export carries the daily snapshot, so most local snapshots appear as removed. Neither RESTORE_FILES nor the docstrings say whether removed paths are deleted or only shown. An executor that deletes them would destroy local FN27 retention.",
+    "fix": "State in the RestorePlan/RestoreStep docstrings that removed paths are displayed and never deleted by RESTORE_FILES, or exclude local snapshots that are not in the backup from the 'removed' meaning. Pin that with a golden."
+   }
+  ],
+  "tests_rerun": "No tests were run, following the review instruction and lesson 82 (no tests on Windows). The pre-gate ran on 04fe7b5ba against base 957ecff78 and came back GREEN (static); its affected set is tests/architecture and tests/unit/domain/test_restore_plan.py, and both stay UNRUN-PENDING-LINUX. Two static checks were also done without importing product code. First, an AST census of _MUTANTS: all 87 anchors are unique in the source, old != new in every row, and every mutated source parses. Second, the golden digest was recomputed with hashlib from the canonical lines and equals 845e0475...0658. I also traced all 87 mutants by hand against their controls. Each one is killed by a real change in behaviour; mutants 33, 77, 81 and 83 are killed because the exception class changes, from TypeError to ValueError."
+ },
+ "rereview:p20:r2:p20-ops-alerts-r2d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/ops_alerts.py",
+    "issue": "The module docstring (lines 48-55) says the trader-workshop daily WARN (P17 AMENDMENT 3 FN33) and alert.rsc's 'at most 48 a day' cap are an 'OPEN follow-up, see the lane's work board'. No such row exists. I searched docs/HANDOFF.md on origin/main and on origin/claude/p20-lane for ops_alerts, '48 a day', FN32/FN33 and the workshop WARN and found no match. The pointer therefore leads nowhere, so the gap could be silently omitted at Phase 20 acceptance (COMPONENT-PHASE-EXIT: no silent omission). This matters because the cap is the only limit on a flapping check. The 'bounds one check to 8 CRITICALs in its first 24 h' statement is true per incident only: a BBBG pattern repeated all day gives a CRITICAL plus a RECOVERED every 4 minutes for each check.",
+    "fix": "When this slice merges into claude/p20-lane, the lane coordinator adds one open work-board row in docs/HANDOFF.md. HANDOFF is outside this slice's owned files, so the slice itself cannot add it. The row should cover two items: (a) the trader-workshop once-a-day WARN in the watch.rsc oracle; (b) the mailbox-wide 48-a-day cap in alert.rsc, including how flapping CRITICAL/RECOVERED pairs count against it. Optionally add 'per incident; flapping is bounded only by the alert.rsc cap' to the docstring sentence."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/ops_alerts.py",
+    "issue": "The CheckState invariant is not closed. It accepts bad_minutes >= CRITICAL_AFTER_BAD_MINUTES with first_critical_ns and last_critical_ns both None, for example CheckState(check=UPS, bad_minutes=10). watch_step can never produce that state, because a streak reaching 3 always emits CRITICAL. If a caller-restored state carries it, the next bad minute emits a 'first' CRITICAL with bad_minutes 11, and a good minute emits no RECOVERED for a streak that should have alerted.",
+    "fix": "In CheckState.__post_init__, refuse the not-CRITICAL branch when bad_minutes >= CRITICAL_AFTER_BAD_MINUTES (ValueError), so that the state is CRITICAL exactly when the threshold is reached. Add the refusal to test_type_and_invariant_refusals."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/ops_alerts.py",
+    "issue": "backup_reminder refuses an export or reminder without a vault, but it accepts last_export_utc_s or last_reminder_utc_s earlier than vault_created_utc_s. That would be an export or reminder that belongs to a previous vault. The result is conservative (an earlier reminder), but the inputs are inconsistent and still answered, not refused, unlike the module's other consistency refusals.",
+    "fix": "Refuse (ValueError) an export or reminder time before vault_created_utc_s, or document that the caller resets both on vault creation. Pin the chosen rule with one test."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_ops_alerts.py",
+    "issue": "Two rules are covered by plain tests only, with no lesson-81 mutant row: 'no reminder when there was never a vault' (test_no_reminder_without_a_vault) and the watch time-must-advance refusal (now <= last versus now < last). Both plain tests would still go RED under those mutations, so this is a coverage-symmetry note, not a hidden case.",
+    "fix": "Optionally add a control and a mutant for each, for example 'if created is None: return None' replaced by an age computed from the export alone, and '<=' replaced by '<' in watch_step, so that every slice rule appears in the mutant table."
+   }
+  ],
+  "tests_rerun": "Only the pre-gate was run: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 957ecff785be3b649b555c4b3354542eab73cf8d on HEAD ef8eba93254441e00b1b4d94755abd79752354f1 gave PREGATE GREEN (static) with exit 0. It found 2 changed .py files, affected set [tests/architecture, tests/unit/domain/test_ops_alerts.py]. No pytest was run on the Windows host (lesson 82), so the focused leg A/B is still owed from a detached worktree. I checked all 20 mutants by reading the source. Each edit anchor occurs exactly once. Each control passes on the real module and fails on its mutant with the declared exception type: AssertionError from the control's own comparison, or ValueError from the intended invariant. The combined RotationStatus mutant now yields (True, REMOVABLE) against (True, KEEP). The amended cadence (3/18/33/48/63, nothing at 78 or 422, next at 423) matches PLAN.md:1948, and the late-observation (sent at minute 408) and new-incident timelines are correct."
  }
 }

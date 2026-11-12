@@ -1143,5 +1143,29 @@
    "For the integrated review to decide: putting max_drawdown_fraction in FRACTION goes beyond the coordinator's list of five, and keeping param_stability_ratio as ANY goes against that list. Both are deliberate and recorded in the module docstring; either can be reverted in one line if the owner prefers.",
    "The extra ci_level fix renamed the private _GatePolicy field ci_level to alpha. Nothing outside promo_criteria.py and its test uses that field."
   ]
+ },
+ "review:p16:r3:p16-alloc-inforce-r3c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/promo/test_promo_alloc.py",
+    "issue": "No test covers the boundary of the new clamp record. On a live placement inside an event where unclamped == applied, no test asserts clamped False or row PASSED, so the mutant `unclamped > applied` -> `unclamped >= applied` (promo_alloc.py:370) survives. Under that mutant c is unchanged, but every steady evaluation of a live version during any loss event reports clamped=True with loss_event_inactive FAILED. Examples: a no-op FULL_LIVE->FULL_LIVE under the template with applied 1, or the held STAGED CONTROLLED_LIVE->FULL_LIVE promotion whose c 0.1 equals applied. Those cases appear only in tests that assert share, stage or placement (test_a_held_promotion_keeps_the_stage_in_force, test_the_end_of_a_handover_waits_for_the_release, test_the_applied_c_boundaries_are_accepted at_the_c), never clamped or row. The task asks for the clamp to be auditable, so this flag's boundary is part of the deliverable.",
+    "fix": "Add two rows to test_the_hold_and_the_clamp_are_recorded: (_view(STAGED, CONTROLLED_LIVE) -> _view(STAGED, FULL_LIVE), _event(...), held=True, clamped=False) and (_view(TPL, FULL_LIVE) -> _view(TPL, FULL_LIVE), _event(...), held=False, clamped=False). The second must give row PASSED. Also add a GUARDS entry 'M10-clamp-at-equality' whose control runs share_in_force on the no-op live in-event case and expects (clamped, row.outcome) == (False, PASSED), with CLAMP_LINE mutated to `>=`."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_alloc.py",
+    "issue": "ShareInForce.row is FAILED when c is only clamped and not held (line 372: failed = hold.held or clamped), so a demotion inside an event carries a FAILED loss_event_inactive row with verdict None. LR-47 (LEARNING_RESEARCH.md:256) and promo_gate.promotion_verdict (:557-562) pair a FAILED loss_event_inactive row with HOLD. LR-47 also says a demotion never waits. If the LE13 desk later puts this row into a PromotionRecord next to promo_gate's own LOSS_EVENT_INACTIVE row, the record can hold two rows for the same criterion with different outcomes (gate PASSED, alloc FAILED), and the FAILED row reads as a held demotion. The task allowed either the flag or the row, so this is a design choice, not a defect.",
+    "fix": "One option: make the row FAILED only when the move is held, so it keeps promo_gate's meaning, and leave the clamp audit to `clamped` and `unclamped_share`. The other option: keep the row as it is, state in the module and ShareInForce docstrings that here a FAILED row also marks a clamp without a HOLD, and record observed=share, bound=unclamped_share on the row so the clamp can be audited from the row alone."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/promo_alloc.py",
+    "issue": "The applied-c refusal (_applied_matches, :342-349) relies on a caller rule that is not written down: `before.policy` must be the policy under which `applied` was computed, not the policy installed since. Suppose an owner TIGHTEN is installed between evaluations and the caller passes the new policy as `before`. The call is refused with INPUT, and the lower c, which INV-05 applies at once, does not take effect until the caller rebuilds `before`. The refusal itself is justified: accepting an applied value above before.share could keep a stale, too-high c in a move that also raises.",
+    "fix": "In the share_in_force and ShareView docstrings, say that `before` is the view of the previous evaluation, under the policy in force then. Say also that a newly installed policy (TIGHTEN or raise) goes only in `after`. Add one test showing that the TIGHTEN case with `before` under the new policy and `applied` equal to the old c is refused with INPUT, next to the existing tightened case that applies at once."
+   }
+  ],
+  "tests_rerun": "No tests were run (lesson 82: no test runs on this Windows host); I reviewed the tests by reading them against the source. The pre-gate passed (GREEN, static) on 627a58129 against base 6054e104a. It lists two affected paths: tests/architecture and tests/unit/promo/test_promo_alloc.py. A separate static check confirmed that each of the 12 GUARDS mutant snippets occurs exactly once in promo_alloc.py and that every mutated source compiles. By reading each guard control against the real and the mutated source, I confirmed that each one is True on the unchanged kernel and False under its mutant."
  }
 }

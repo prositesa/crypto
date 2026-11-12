@@ -1170,5 +1170,88 @@
     "change": "Add encode_transition and the fill-selector cost to the residual list and to the M-COST criterion at production fill counts. Make index mutations per-row atomic, committed after the last checkpoint of the row. Require a trusted replay (a non-None _trust or an equivalent RISK replay-complete flag) before primary_effects_pending serves the index, and add a mid-row budget-refusal control."
    }
   ]
+ },
+ "challenge4:3": {
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+   {
+    "severity": "BLOCKING",
+    "issue": "S0b cannot pass its own acceptance test. It replaces stage-1 `primary_effects_pending` with a replay-maintained index ('returns the index snapshot when current is self._publication'; maintained only by the `_consume` branch). It also makes the stage-1 public completion API private. Yet S0b (and the c3:3-5 / M4-16 dispositions) claim test_native_paper_primary_effect_receiver.py and test_paper_primary_effect_completion.py stay unchanged and GREEN. A replay index cannot see pending rows in the same FULL, nor committed rows before `_sync`.",
+    "evidence": "In d838e68d2 tests/unit/service/test_native_paper_primary_effect_receiver.py, `_current` returns `paper._risk_publication`, so the index path applies. Inside `writer.transaction()`, after a pending completion write, these assertions read the outbox directly: line 228 `primary_effects_pending(...) == ()`, line 253 `== debts[:-1]` and line 258 `== ()`. After COMMIT and before any `_sync`, line 259 asserts `== ()`. The same file calls the public `journal.complete_primary_effect_pending` and `complete_primary_effects_pending` 19 times (lines 138, 140, 143, 151, 188-211, 223, 252, 254, 266, 272, 277, 291). S1h:RISK:1880-1935 re-reads the outbox, including uncommitted rows, at every call. That is the semantics these oracles pin.",
+    "change": "Choose one stated semantics and qualify it.\n(a) Keep pending-row visibility: return the replay index plus an overlay of completion and QUERY rows after the replay head, read from the same Writer. That keeps the stage-1 oracles valid.\n(b) Or declare the stage-1 tests migrated in S0b and list each changed assertion.\nKeep the stage-1 completion API public until its tests move. Add an S0b control for in-FULL visibility, rollback and post-COMMIT-before-`_sync` visibility."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The 'closed tables this format must join' census (§2.4, which claims all touched tables are listed) is incomplete. Several closed calculation-type gates accept only `PaperJournalCalculation | PaperObservedCalculation`. One of them runs AFTER COMMIT, so every QUERY FULL would commit and then fail to issue its receipt.",
+    "evidence": "Gates missing from the census:\n- `NativePaperJournalPhysicalCommit.__init__` refuses `type(calculation) not in (PaperJournalCalculation, PaperObservedCalculation)` (U:NP:1737; 04e:NP:1717). It is constructed by `_issue_native_paper_journal_commit` after `with writer.transaction()` exits (U:STORE:1964-1966 pattern). The result is a committed FULL with no receipt, then `_retire_accounted_work` leaves the work in `_works` and reports WORK_RETIREMENT_UNCONFIRMED (U:RT:881-884).\n- `backend.publish` JOURNAL result gate (U:STORE:2189; 04e:2098).\n- `_verify_native_return` journal receipt verification, which a new type would silently skip (U:STORE:1516-1524; 04e:1445).\n- The `NativePaperPublicationResult` / `NativePaperPublicationCalculation` unions (U:NP:1105-1116).\n- `_JOURNAL_DATA_ORIGINALS`, the class-definition fence (U:NP:1120-1137; 04e:1100).",
+    "change": "Add every gate above to §2.4, each with an absent-row or donor control. Also add a positive control that asserts a QUERY receipt is issued, accounted and retired: `_works` empty, `work._accounted_root` set. Re-run a mechanical census: grep every `PaperObservedCalculation` type gate in NP, STORE and RT before freezing S6."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The §2.8 single `_source` installer has a precondition (`self._source.risk_publication_id == installed_machine.publication_id`) that is false in normal post-S9 flows. `_account_physical` installs a new machine publication but never assigns `_source`. So TX2/O2 right after a TX1, and Root's first protection SYSTEM FULL after S9's STATE FULL, either raise (breaking existing flows) or skip the install. Skipping leaves `_source` stale and makes the S5 control 'derived source equals capture_source after TX2, O2, observed and a protection SYSTEM FULL' fail.",
+    "evidence": "- 04e:NP:3593-3650 / U:NP:3620-3676: `_account_physical` (DECISION/ENTRY/EXPIRY/STATE receipts) sets `_root`, `_digest`, `_machine_snapshot` and `_NATIVE_PAPER_MACHINE_INSTALLATIONS` with the new publication_id, and no `_source`.\n- U:NP:3800-3869: `_account_journal_physical` serves TX2/O2/observed and SYSTEM receipts (`_NATIVE_PAPER_JOURNAL_ACCOUNT`, U:NP:5374).\n- dispatch.py:270-310: TX2 follows TX1 in every entry.\n- P:1449-1461: protection is bound after S9's STATE FULL.",
+    "change": "Derive the risk half of NativePaperSourceV2 unconditionally from the receipt: publication_id, after-root revision, head and ledger. Take the economic half from the last ECONOMIC install. Drop the 'source was current' precondition, or install in `_account_physical` as well. Then update the census of `_source` assignment sites to match. Add genuine controls TX1→TX2, TX1→O2 and S9 STATE→protection SYSTEM, each asserting `_source == capture_source`."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The interim PROTECT_FILL refusal (§2.10) cannot produce 'HELD QUERY_PROTECTION_FORMAT_PENDING, zero writes, runtime intact' where the design puts it. §2.7 step 1 runs `prepare_native_paper_query` inside the Store Writer callback of an already-created JOURNAL work, as `prepare_native_paper_observed` is today. Any refusal there propagates through RT `_publish`, which revokes exposure and retires the runtime. The result is NotSent and then FAULTED, not HELD.",
+    "evidence": "- U:STORE:1937-1944: the prepare call is in the Writer `publish` callback.\n- U:RT:765-790 (04e:RT:715-738): `_publish` does `except BaseException: self._revoke_exposure(); self._begin_retirement(); raise`.\n- Design §2.7 step 1 lists `prepare_native_paper_query` in the pre-FULL Writer block. §2.10 says that same prepare refuses and the key is HELD.",
+    "change": "Compute `apply_evidence(previous, evidence)` Source-side on the read evidence, before the capture and before `commit_primary_query_async` creates work. Refuse PROTECT_FILL there as HELD DATA. Keep prepare's check only as a defence-in-depth integrity error. Add a control that asserts `runtime._retired is False`, no `_job` failure and `_works` empty after this HELD."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The stage clock design makes the READ_UNAVAILABLE class unreachable, and it misclassifies a genuine expiry during the QUERY read as a fatal stage error. The loan clock is a fixed `PaperOperationClock(cut.utc_ns, cut.mono_ns)` captured at open, so the venue `_read` deadline test never fires and 'the bound is the venue deadline' is false. The real bound is the loan read_budget inside `query_latest`. Its typed RepositoryConflictError is mapped by §7.3 to 'Stage error ... RepositoryConflictError', so the stage goes FAULTED instead of a retryable HELD with zero writes. That contradicts §4 and Root decision 3 ('cover expiry ... during collection').",
+    "evidence": "- adapters/paper/state.py:17-29: `monotonic_ns()` returns the stored `mono_ns`.\n- 04e:V:1211-1215 (bee:V:1291-1293): `clock = self._clock(); if clock.monotonic_ns() >= deadline_ns: NOT_SENT paper:deadline`.\n- §7.4: the `market_operation_clock` arm returns `loan.clock` built from the open's funding cut, which is earlier than every per-key bound.\n- §7.4: `query_latest` runs under `read_budget(loan.check)`.\n- §7.3: READ_UNAVAILABLE is defined only by value as `paper:deadline`.",
+    "change": "Classify the loan's typed read-deadline error, by exact class, code and raising code object, as READ_UNAVAILABLE (retryable, zero writes, no work). Remove the dead `paper:deadline` class or justify it. State the real bound of `_cores` / `restore_engine` CPU time. Add a deterministic control in which the loan check's Writer clock crosses H inside `query_latest`, and assert HELD retryable with the runtime intact."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "Stage open has an await gap between its S9-exclusion checks and setting OPEN. §7.2's checks run first, then it awaits the per-key `_FUNDING` refresh (and the open census), and only then sets OPEN. An S9 entry can be admitted during those awaits and set `s9_started`, after which open still sets OPEN. That violates decision 6 ('without an await gap'; 'open is refused after S9 has started'), and also contradicts the §7.2 header 'synchronous ... before any await'.",
+    "evidence": "- Design §7.2 open: 'requires ... s9_started is None ... It then refreshes per key and captures and validates one funding cut (as at U:PFS:2935-2950), and sets OPEN.'\n- U:PFS:2926-2933: `await _FUNDING[\"refresh\"](...)`.\n- U:PFS:3864-3890 and 4031-4060: S9 entries have no lifecycle predicate until the design adds one.",
+    "change": "Set OPEN, or an explicit OPENING state that S9 and bind_entry already refuse, in the same synchronous block as the checks, before the first await. Make the refresh, cut and census failures FAULTED or HELD transitions. Add a control that schedules `restore_startup_state` during the refresh await and asserts it is refused with the latch unset."
+   },
+   {
+    "severity": "MAJOR",
+    "issue": "The S6 test list is mutually exclusive on any single frozen source. Several QUERY-FILLED controls and crash-window claims are also untestable while the §2.10 interim refusal stands. Any positive QUERY delta yields PROTECT_FILL, so the §2.3 H1 FILL branch is unreachable whenever §2.10 refuses PROTECT_FILL. Further problems: the §3.2 control 'crash after MARKET FULL, restart, QUERY FILLED, next reception' and the §3.4 recovery claim cannot occur (the key is HELD, S9 never runs, there is no next reception), and S2's 'covered-by-QUERY' tests precede S6, so no genuine QUERY producer exists for them.",
+    "evidence": "- exec_machine.py:508-515: `_fills` emits PROTECT_FILL whenever `native.quantity > cumulative`.\n- S6 lists both 'QUERY FILLED: exactly one H1 Fill ... mutant drop-H1-FILL' and 'interim: QUERY with PROTECT_FILL refused pre-FULL with zero writes'.\n- §2.10 gates S6 freeze and merge on Q1b, yet also defines the interim refusal.\n- S2 depends only on S0b and Q1a.",
+    "change": "Split S6 into S6a (ships the interim refusal and the NEW/terminal positives) and S6b (after Q1b: H1-FILL positive, cover, crash-window). Move the S2 cover tests to after S6a, using genuine QUERY NEW rows. Add to §9 that, until Q1b, a restart after an un-received fill is a non-retryable HELD."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "`native_paper_query_disposition(work)` is keyed by the NativePaperWork, which the per-key task never holds. `commit_primary_query_async(capture)` creates `work` locally and returns bool, and `_retire_journal_physical` / `_retire_accounted_work` delete `_works[work]`. Classification markers 'keyed by work' can therefore become unreachable or garbage-collected before the post-reap classification required by decision 3.",
+    "evidence": "- U:NP:4061-4067: the observed analogue creates `work` locally.\n- U:NP:3893: `del self._works[work]`.\n- The ABI gives `commit_primary_query_async(...) -> bool` and `native_paper_query_disposition(work)  # read after reap only`.",
+    "change": "Key the write-once markers by the task-held `_NativePaperQueryInput` capture, or return a registered work handle. Add a control in which classification survives `del _works[work]` plus `gc.collect()`."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "M4-10 is mis-measured. `_economic_venue_binding` reads only `binding.venue_inputs` and `binding.venues` plus the venue code fence; it does not need `binding.economic`. §7.4's hand-copied predicate (the `_venue` predicate without `_task`) duplicates it and drops the `_NATIVE_PAPER_ECONOMIC_VENUE_CODES` fence.",
+    "evidence": "U:PFS:4849-4874: no `binding.economic` access. bee:PPS:193 calls it before `_BINDINGS` registration.",
+    "change": "Correct M4-10. Authenticate the loan venue with the existing `_economic_venue_binding` (plus `_declaration`) rather than a new copied predicate."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "`NativePaperPrimaryReadDeadlineError` is missing from the frozen ABI and has no module. It is raised by check closures inside Store code: `_read_native_operating_recovery` segment blocks and the in-FULL segments. trader.store cannot import trader.sys, so it cannot live in paper_primary_effects.",
+    "evidence": "- pyproject.toml AR-D-01-ACYC (acyclic_siblings over `trader`).\n- `grep '^from trader.sys' src/trader/store` finds nothing; trader.sys already imports trader.store.",
+    "change": "Define it in trader.store.repos (or trader_domain), list it in the ABI with its code, and have paper_primary_effects re-export it if needed."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "The QUERY debt identity and the v2 row kind are unspecified against stage-1 code.",
+    "evidence": "- Stage-1 `primary_effect_debt` and the enumerator mint debts only from observed.v1 rows (S1h:RISK:1121-1146, 1880-1922).\n- `PaperPrimaryEffectDebt` needs `saved_sequence` and `event_ordinal`. §5 only implies `(Q.event_id, 0)` for Root's `pending_primary`.\n- Stage-1 `_primary_effect_completions` / `check_primary_effect_completion` parse every PAPER_PRIMARY_EFFECT_COMPLETION_V1 row as v1 only (S1h:RISK:958, 1209-1228, 1937-1972). A v2 payload under the same kind would raise UNVERIFIED in `complete_primary_effect_pending`'s existing-row lookup.",
+    "change": "Pin the QUERY debt identity: `saved_sequence = served_sequence`, `event_ordinal = 0`, and its uniqueness. Pin the v2 outbox kind and audit action. Specify the dispatch between the v1 and v2 parsers in every reader of completion rows."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "There is an unlisted forever-HELD class. A PRIMARY order that is SENT but absent from the venue gets QUERY not-found, which is QUERY_NO_NATIVE_FACTS, a non-retryable HELD on every restart. This happens after a crash between the durable TX2 and the native write. The E2 absence protocol is not used, and the case is missing from the §9 open items.",
+    "evidence": "- dispatch.py:270-310: TX2 is durable before the native write.\n- tools.py:925-933: not-found returns None.\n- exec_machine.py:280-290: `AbsenceFacts`, the genuine E2 absence inputs.\n- §7.3 maps not-found to QUERY_NO_NATIVE_FACTS. The ABI's `retryable` excludes it.",
+    "change": "List it in §9 with an owner and a question. Alternatively, route not-found after the acceptance horizon through E2's `AbsenceFacts` collection instead of a permanent hold."
+   },
+   {
+    "severity": "MINOR",
+    "issue": "Smaller contract inaccuracies:\n(a) §7.2 says all three S9 entries refuse with the existing code PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED, but `restore_initial_state`'s existing code is PAPER_INITIAL_STATE_ORIGINAL_RUNTIME_REQUIRED.\n(b) The COMMIT/ROLLBACK-error injection controls name no producer compatible with the Writer's real `sqlite3.Connection` checks.\n(c) The c3:2-7 control 'protection SYSTEM FULL between stage READY and S9' has no genuine Service producer, because protection is bound only after S9.",
+    "evidence": "- (a) U:PFS:3504-3507.\n- (b) bee:conn:770-819 uses `type(conn) is sqlite3.Connection` and `_in_transaction(conn)`.\n- (c) P:1449-1461 / U:SVC: `bind_native_protection` runs after `restore_startup_risk` and activation.",
+    "change": "(a) Use each entry's own existing code.\n(b) Name a genuine fault producer, such as a deferred-FK violation or a test-only trigger restored exactly per lesson 62, or a named seam.\n(c) Either add a test-only pre-S9 bind path under Q4, or drop the S9-join half and keep a post-S9 check of `_source` against `capture_source`."
+   }
+  ]
  }
 }

@@ -370,9 +370,21 @@
      "summary": "The MAJOR finding is correct: all test and mutation evidence in commit 5b427cbbc was measured on Windows, so lesson 82 makes it UNQUALIFIED, and it also missed part of the focused set. The finding asks for things this fixer is not allowed to do: run Docker legs (rule 4) and edit HANDOFF (rule 3). So it is handled in three parts:\n(1) Empty fast-forward commit 12c9af8de on claude/p10-op6r-vocab-r2a, pushed (5b427cbbc..12c9af8de). Its tree is identical to 5b427cbbc. The message says the Windows \"632 passed\" and the Windows mutation counts are UNQUALIFIED and must not be cited, that the tests are UNRUN-PENDING-LINUX, and that the Windows run missed tests/unit/brain and other paths of the focused set. It also lists the full 10-path focused set from the pre-gate and the remaining Linux steps.\n(2) I wrote a Linux-only harness for the 8-mutant table: C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/p10r2a_mut/run_mutants_linux.py (sha256 ba50fed445b417f3c11ac608fb429c56eaee797e82ae51ee1c5f1de77817703f).\n- It uses the same anchors as round 1 (M1 migration refusal kept, M2 mean baseline, M3 UNKNOWN among C6's refs, M4 C6 unpinned, M5 S5 ref optional, M6 S5 admitted with a ref, M7 S11 dropped from the market conditions, M8 extra changed row with the digest re-pinned).\n- It mutates the container's private snapshot /work, where the editable install points.\n- Before each run it checks that trader_domain.plan_vocab and plan_eval are i"
     },
     {
+     "findings": [
+      "MAJOR: Round 1's MAJOR is only partly resolved. Commit 12c9af8de correctly withdraws the Windows results of 5b427cbbc ('632 passed' and the 8 mutant counts), names them UNQUALIFIED and lists the full focused set. But the slice still has no qualified evidence. Every test it adds or rewrites is UNRUN-PENDING-LINUX, and the 8-mutant table has no measured counts. The slice goal explicitly requires 'Each must",
+      "MINOR: Two places still describe ref-less S5 as a boolean state, which LR-2 now makes inadmissible (S5 needs a ref UP/DOWN and a tf). The parametrized row 'boolean FALSE' pins the boolean token reading with pred(K.DONCHIAN_BREAK, IS, '1', U.STATE), which has no ref and no tf. The HOLDS/NOT_HOLDS docstring in plan_eval still lists 'a ref-less DONCHIAN_BREAK' among the boolean states. Both are stale. When ",
+      "MINOR: The harness marks a mutant KILLED when pytest exits 1 with any failure. It never checks that the intended guard is among the failures. Under M8 (S7 COMPRESSION frame=_REQ, digest re-pinned), the BAD-corpus row 'NOT on COMPRESSION' (test_plan_vocab.py:610-611) also fails, because it now yields FRAME_REQUIRED instead of NOT_NOT_ALLOWED. So 'M8 KILLED' does not on its own show that the changed-rows g",
+      "MINOR: The LR-2 RULE says that a ref kind entering KindRule.refs is re-pinned 'and HB-01 re-sent to the Phase 9 owner'. This slice moves C6's refs and S5's ref/tf/refs, and no HB-01 re-send is recorded. The slice also edits brain_outputs.py on the assumption in LR-1 that 'no open PR touches' it. That no longer holds: origin/claude/p09-lane and origin/claude/p09-read-views-r2a both change src/trader_domai",
+      "MINOR: The commit message says the oracle's 'evaluator code [is] untouched'. But REF_LISTS is shared with the evaluator's _state_hit (fraction_eval.py:1055), so adding SESSION_STATE changes how the oracle evaluates C6: it used to read UNKNOWN for every token and now compares within the five session tokens. The change is needed and matches the product's _token_holds. Still, no product-vs-oracle evaluation"
+     ],
      "label": "rereview:p10:r2:p10-op6r-vocab-r2a",
+     "state": "DONE",
+     "verdict": "FINDINGS"
+    },
+    {
+     "label": "integrate:p10:r2",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-3",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_ad086c08-b64-4",
      "worktree_exists": true
     }
    ],
@@ -2214,10 +2226,17 @@
      "summary": "MAJOR finding (republish detection with both prior kinds for one key): CONFIRMED and FIXED.\n\nCause, measured by reading the code (no run, per rule 6):\n- _republished joined both prior kinds into one tuple, previous = (*old_plans, *old_rows), and reported a file only when no item was _same_version.\n- _same_version compares a ManifestFile by size alone.\n- The importer writes ManifestFile(name=checked.relative_path, size_bytes=checked.size_bytes) for every imported PlanFile (importer.py lines 395-398).\n- So when a key has a same-size PlanFile with an older LastModified plus its importer row, the row matched and republished came back (). This contradicts PLAN BT5 and the module docstring.\n\nFix in src/trader/labdata/sync.py:\n- New helper _is_new_version(current, old_plans, old_rows). If the key has any prior PlanFile, the file is republished exactly when no prior PlanFile has the same (size_bytes, last_modified_ms). Only a key with no prior PlanFile falls back to its ManifestFile rows, compared by size.\n- _republished calls this helper and still returns both prior lists unchanged in Republished.\n- The module docstring and the Republished docstring now state the per-key evidence rule.\n- Plan building, missing/unexpected, budget and approval semantics are untouched.\n\nTests in tests/unit/lab/test_archive_sync.py:\n- New helpers: _importer_shaped(plan_file) builds the importer's row (same name, same size, epoch btc, day interval). _same_size_republish() returns the current BTC klines P"
     },
     {
+     "findings": [
+      "MAJOR: FakeVenue does not answer the way the real port does (lesson 5, read the contract before the fixture). The real port is MarketClient.fetch_klines(venue, symbol, timeframe, limit, end_ms) at src/trader/adapters/binance/market_client.py:386. It sends only limit and endTime, never startTime, so the exchange returns the newest `limit` bars that open at or before endTime. FakeVenue (lines 232-252) inst",
+      "MAJOR: run_slot_async can be entered twice at once, which breaks the executor's own rule that each slot runs once, in order. _begin (line 975) checks `index != self._next_slot`, but `_next_slot` is incremented only after the whole slot has finished (line 1041), after one or more awaits. Example with two slots: two concurrent calls to run_slot_async(0, t) both pass _begin while the first is awaiting its p",
+      "MAJOR: _funding_events (lines 1148-1187) computes each settlement's interval from the previous settlement in sorted order (or from previous_settlement_ms), even when a funding window between the two settlements came back empty and is itself reported as NO_DATA. Example: a COIN-M gap of about 3000 h with the default 1 h minimum spacing gives 999 h windows. Rows arrive every 8 h in windows 1 and 3, and win",
+      "MINOR: test_mutant_gap_interpolated_turns_the_residual_control_red (line 1260) does not interpolate anything. It replaces _residual_intervals with an empty result, which only drops the NO_DATA report. The slice asks for a 'gap interpolated' mutant. The control's `_written(rig.sink) == present` assertion would catch synthesized bars, but no mutant shows that it does.",
+      "MINOR: _request_closed (line 760) checks is_bar_closed(request.end_ms, now_ms, 0) with zero clock uncertainty. The real adapter cuts the forming bar using exchange time minus its measured uncertainty (about 147 ms LIVE). A current-day-tail slot that runs within that margin after the newest bar closes passes the local check, gets an answer with forming_dropped=True, and the whole run is refused with FORMI",
+      "MINOR: _held validates held bars through BarChunk with the REST gap's spec, which requires the same source. Held bars from another source (STREAM bars from the Stage 0 router tape import) that overlap a gap therefore refuse the whole run with HELD_INVALID, instead of being compared on their stored int64 columns. The held_bars port docstring does not say that only REST bars of the same spec may be returne"
+     ],
      "label": "review:p12:r3:p12-rest-backfill-r3b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-11",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
      "label": "rereview:p12:r3:p12-filter-history-r3d",
@@ -2229,6 +2248,12 @@
      "label": "rereview:p12:r3:p12-archive-sync-r3c",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-13",
+     "worktree_exists": true
+    },
+    {
+     "label": "fix:p12:r3:p12-rest-backfill-r3b",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_937ae94a-4e2-14",
      "worktree_exists": true
     }
    ],
@@ -3401,15 +3426,28 @@
      "verdict": "FINDINGS"
     },
     {
+     "host_tests": "UNRUN-PENDING-LINUX",
      "label": "integrate:p14:r3",
+     "lane_head": "8216571b6cf45abc8c184213e2590a0043d745eb",
+     "merged": [
+      "claude/p14-learn-stage-r3a"
+     ],
+     "pregate": "RED. The RED was already there on the lane before this merge; the merge did not cause it. Command: pregate.py <worktree> --base 449b605f03bd6e7f857155d5297932e8d33f4d1a, run on the clean merged head 8216571b6 (31 changed .py files, exit 1). Ruff check, ruff format and mypy --strict ran on all 31 files and reported no failures. The only RED lines were: (1) guard (lesson 6): tests/unit/learn/test_seq.py:368 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner. (2) guard (lesson 6): tests/unit/learn/test_worlds.py:131, the same finding. Comparison run: with the worktree detached at the pre-merge lane head 698d2050 and the same base, the pre-gate gave exactly these two RED lines (29 changed files, exit 1). The r3a merge adds no new finding, and reverting it would not clear the RED. BLOCKER: the fix (move both child processes onto the bounded own-session runner, run_bounded) is not mine to make here. Both files are in open_branch_files.txt. codex/p11-position-management changes them with different content (blobs ef9f4a4d / 017ec189 against the lane's 8ccc5cfa / b89f83f5). claude/le1-le2 has the same bytes as the lane. Rule 3 forbids the edit, so it needs coordination with Codex in HANDOFF before anyone fixes these files. The Docker focused legs were not printed because the pre-gate is RED.",
+     "pushed": true,
+     "skipped": [],
+     "state": "DONE",
+     "summary": "Phase 14 lane, round 3: the r3a slice is merged and pushed, but the pre-gate is RED. The two RED lines were already on the lane before the merge, and fixing them needs a file another owner is also changing.\n\nMerge and push:\n- Fetched origin. origin/claude/p14-lane was 698d2050 as expected.\n- The local branch name claude/p14-lane is checked out in another worktree (wf_741a4312-39c-4). I did not touch that worktree. Instead I made a local branch p14-lane-r3-integ from origin/claude/p14-lane (the earlier rounds used the same pattern, e.g. p14-lane-r2-integ).\n- Merged origin/claude/p14-learn-stage-r3a (95e4149e) with --no-ff. There were no conflicts; it adds src/trader_domain/learn_stage.py (+537) and tests/unit/learn/test_learn_stage.py (+923). Neither file is in open_branch_files.txt.\n- The merge commit is 8216571b6. I pushed it as a fast-forward to claude/p14-lane (698d20508..8216571b6), with no force, and confirmed it with ls-remote.\n\nPre-gate:\n- RED on 8216571b6 against base 449b605f (the merge-base with origin/main).\n- Ruff, format and mypy --strict passed on all 31 changed files.\n- The only failures are two lesson-6 guard findings: test_seq.py:368 and test_worlds.py:131 call subprocess.run(timeout=..., capture_output=True) in tests from earlier lane rounds.\n- I ran the same pre-gate on the pre-merge lane head 698d2050 and got the identical two RED lines. So the RED is neither caused by the merge nor fixable by reverting it, and I kept the merge.\n\nBlocker:\n- codex/p11-posit"
+    },
+    {
+     "label": "plan:p14:r4",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_87c750d3-cef-7",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_87c750d3-cef-8",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p14-gate-properties-r2c": "7c1b73ba6db80bc34eebbff61edc51661d77f94b",
-    "claude/p14-lane": "698d2050823acb8c3a2d45e8355f033f547e23ff",
+    "claude/p14-lane": "8216571b6cf45abc8c184213e2590a0043d745eb",
     "claude/p14-learn-admission-r3b": "1c6fe5a4962c33756106b2a42260a232929a0d25",
     "claude/p14-learn-autopsy-r3c": "1caee59525cb6bc98274fdf4c7a9202e8bb76b77",
     "claude/p14-learn-gate-s1-r1a": "c44ae42191e4cd23819205818d79aea97c52b03a",
@@ -3422,7 +3460,7 @@
    "full_results": "results/p14.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_b0f54b57-31f/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_741a4312-39c/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_87c750d3-cef/journal.jsonl",
    "lane_branch": "claude/p14-lane",
-   "lane_head_on_origin": "698d2050823acb8c3a2d45e8355f033f547e23ff",
+   "lane_head_on_origin": "8216571b6cf45abc8c184213e2590a0043d745eb",
    "workflow_run": "wf_87c750d3-cef",
    "workflow_runs": [
     "wf_b0f54b57-31f",
@@ -3801,15 +3839,29 @@
      "verdict": "FINDINGS"
     },
     {
+     "blockers": [
+      "Not fixable inside this slice: the sibling P15 gate branch claude/p15-retune-gate-r2a (1129a614b, src/trader_domain/lab_retune_gate.py) still refuses only values below 1 ('stress_multiple must be at least 1'). So the same key now has floor 2 in this design module and in P12 CostPolicy, but floor 1 in the gate. That file belongs to another slice of this lane, so I did not edit it. Its owner should align it to >= 2 (P12 cost_model Field(ge=2)) or record a decision with the P12/LE10 owner.",
+      "UNRUN-PENDING-LINUX: every test in tests/unit/domain/test_lab_retune_design.py, changed or new, still needs the coordinator's focused Linux legs A and B (tests/architecture and tests/unit/domain/test_lab_retune_design.py) and the router legs, from a detached worktree at 481b6615d."
+     ],
+     "branch": "claude/p15-retune-design-r2b",
+     "head_sha": "481b6615d08be4e0b6236a5e5d2eb1dc1550642f",
+     "host_tests": "NOT RUN. No test runs on Windows (rule 6, lesson 82). The only host check was static. Every test in tests/unit/domain/test_lab_retune_design.py, changed or new, is UNRUN-PENDING-LINUX. The pre-gate's focused Linux leg for the coordinator is: run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/domain/test_lab_retune_design.py, then leg B and the router legs. The slice's other host_test_paths (test_lab_retune_grid.py, test_lab_retune_schedule.py) were not in the pre-gate's affected set because neither of their modules changed.",
      "label": "fix:p15:r2:p15-retune-design-r2b",
+     "pregate": "GREEN (static), on the clean committed tree at HEAD 481b6615d with --base 7913386ff371eb018b9f28b1f3a204da391a64b5 (merge-base 7913386ff): 2 changed .py files, exit 0. PREGATE-AFFECTED is tests/architecture and tests/unit/domain/test_lab_retune_design.py. The Docker legs it prints were not run, as the task says.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Both MAJOR findings were confirmed against the real P12 source at origin/claude/p12-lane 0fc27d393, and both are fixed in commit 481b6615d. It is a fast-forward of c8ae67771 and is pushed to origin claude/p15-retune-design-r2b.\n\nFinding 1 (CSCV size, CONFIRMED). In P12 lab_stats.py, pbo_cscv raises \"CSCV has even blocks and bounded exhaustive combinations\" when comb(blocks, blocks // 2) > MAX_COMBINATIONS = 10_000. C(16, 8) = 12870, so S = 16 is refused there.\n- Fix in lab_retune_design.py: added MAX_CSCV_COMBINATIONS = 10_000, citing P12 lab_stats. Added a helper _cscv_combinations(blocks) = comb(blocks, blocks // CSCV_HALVES). The cscv_combination_count property and _check_cscv both use it, so the refusal message and the property come from the same formula.\n- _check_cscv now refuses with \"C(S, S/2) = N CSCV combinations exceed 10000\". The 2..16 range stays as a cheap bound on the input before any binomial is formed.\n- The docstring decision now says: 14 is the largest accepted S (C(14, 7) = 3432), and S = 16 is refused by the combination bound with 12,870, the PLAN.md:1397 erratum value.\n- Tests: cscv_bounds accepts 2 and 14. It refuses 16 with the exact message \"C(16, 8) = 12870 CSCV combinations exceed 10000\", which still pins the erratum. It refuses 0, 1, 17 and 18 by the range. cscv_counts now covers only accepted S: 2, 4, 6, 8, 10, 12, 14 give 2, 6, 20, 70, 252, 924, 3432.\n- New mutants: cscv_bounds-combinations_raised (10_000 to 12_870) and cscv_bounds-combinations_re"
+    },
+    {
+     "label": "rereview:p15:r2:p15-retune-design-r2b",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-6",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_00279948-f99-7",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p15-lane": "7913386ff371eb018b9f28b1f3a204da391a64b5",
-    "claude/p15-retune-design-r2b": "c8ae67771ec0e08880f7b74500217dd5ef6a1855",
+    "claude/p15-retune-design-r2b": "481b6615d08be4e0b6236a5e5d2eb1dc1550642f",
     "claude/p15-retune-gate-r1c": "e6d6904ebcc07470c156fadf897528bd0ae8c944",
     "claude/p15-retune-gate-r2a": "1129a614b881f614019edbc475a3b3f540e82492",
     "claude/p15-retune-grid-r1a": "a3d49bf08310dcb6fd6f43704d95eb6a5d36dcf8",
@@ -4437,10 +4489,14 @@
      "summary": "I closed all seven review MINORs on claude/p16-criteria-stage-r3d, branched from lane head 6054e104a. The branch is pushed (remote head verified as 61c33ec71) with no pull request, and claude/p16-lane was not touched.\n\npromo_criteria.py:\n- (1) GateEvidence.__post_init__ now takes dict(self.lab) once, validates that copy and stores it as a MappingProxyType. A later change to the caller's dict can no longer change the grade; the review's lab['dsr_min'] = '5' probe is now a causal test with a mutant.\n- (2) min_days is converted to nanoseconds in _gate_policy through the new _days_ns. A value the exact context cannot hold is now refused as SYS.POLICY_INCOMPLETE naming its key, at read time and before the dwell. Before, it was INEXACT with key None, and only after the dwell. The min_n_floor side of _effective_bound is now exact integer arithmetic, and the INEXACT try was removed from _rows.\n- Extra fix in the same class: alpha = 1 - promo.ci_level had the same defect. A ci_level with too many digits gave INEXACT with key None. It is now computed in _gate_policy through _alpha and refused naming promo.ci_level. The private _GatePolicy.ci_level field became alpha.\n- (3) Added _Domain.FRACTION [0,1] and checked each item against the documents:\n  - baseline_p is the p-value of the permutation test (LR 6.2, plan 5.9).\n  - pbo_max is the Probability of Backtest Overfitting (LR 6.3).\n  - wf_positive_window_fraction is the positive-window share (LR 6.2, plan 5.9).\n  - mc_drawdown_pctl_fra"
     },
     {
+     "findings": [
+      "MINOR: No test covers the boundary of the new clamp record. On a live placement inside an event where unclamped == applied, no test asserts clamped False or row PASSED, so the mutant `unclamped > applied` -> `unclamped >= applied` (promo_alloc.py:370) survives. Under that mutant c is unchanged, but every steady evaluation of a live version during any loss event reports clamped=True with loss_event_inacti",
+      "MINOR: ShareInForce.row is FAILED when c is only clamped and not held (line 372: failed = hold.held or clamped), so a demotion inside an event carries a FAILED loss_event_inactive row with verdict None. LR-47 (LEARNING_RESEARCH.md:256) and promo_gate.promotion_verdict (:557-562) pair a FAILED loss_event_inactive row with HOLD. LR-47 also says a demotion never waits. If the LE13 desk later puts this row i",
+      "MINOR: The applied-c refusal (_applied_matches, :342-349) relies on a caller rule that is not written down: `before.policy` must be the policy under which `applied` was computed, not the policy installed since. Suppose an owner TIGHTEN is installed between evaluations and the caller passes the new policy as `before`. The call is refused with INPUT, and the lower c, which INV-05 applies at once, does not "
+     ],
      "label": "review:p16:r3:p16-alloc-inforce-r3c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_296106c4-e66-6",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "label": "review:p16:r3:p16-criteria-stage-r3d",
@@ -4842,12 +4898,6 @@
      "verdict": "CLEAN"
     },
     {
-     "label": "fix:p17:r2:p17-read-rows-r2b",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d49ea557-ade-14",
-     "worktree_exists": true
-    },
-    {
      "findings": [
       "BLOCKING: The new module makes tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty RED. trader_dash is not in any CODE_PACKAGES table (tests/architecture/rules/scope.py PHASE_* tables, test_tripwires.py CODE_PACKAGES). I measured this read-only with package_content_findings(src/trader_dash): ['trader_dash/asset_rules.py:1 [SCOPE-EMPTY] module in an empty package']. The auth",
       "MAJOR: The policy conflicts with the user's framework decision (React+TS, Lightweight Charts) and with the module's own closed licence set. The policy is: every .js/.json/.css/.txt is content-scanned (lines 80-90, 135-147), and the docstring (line 23) says 'There is no exemption list'. Measured with scan_asset on React-DOM-shaped input: 'if(\"innerHTML\"in a)a.innerHTML=b;' -> UNSAFE_HTML_SINK; 'case\"dange",
@@ -4864,15 +4914,30 @@
      "verdict": "FINDINGS"
     },
     {
+     "blockers": [
+      "BLOCKING finding 1 is not fixed: opening trader_dash for Phase 17 needs an edit to tests/architecture/test_tripwires.py (or tests/architecture/rules/scope.py). Both are forbidden to this fixer because other owners' open branches change them (test_tripwires.py: 11 codex/p5-* branches, codex/p11-position-management, claude/preserve-lanes-20261023). It also needs a shared-infrastructure notice in docs/HANDOFF.md first (parallel law 4), and that file is forbidden too. The coordinator must post the notice and apply C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\r1d\\open-trader-dash-phase17.patch in the same carrier (it also touches src/trader_dash/__init__.py). Until then tests/architecture::test_packages_that_a_later_phase_owns_are_empty stays RED, and the slice must not merge alone.",
+      "The lane-level decision for finding 2 (option 1: a reviewed, hash-bound third-party allowance limited to EXTERNAL_URL and UNSAFE_HTML_SINK, empty THIRD_PARTY_ALLOWANCES) must be recorded in .cache/p17-design/PLAN.md and docs/HANDOFF.md by the coordinator. Both files are forbidden to this fixer.",
+      "All tests are UNRUN-PENDING-LINUX: the coordinator must run the focused Linux legs A and B (tests/architecture and tests/unit/dash/test_asset_rules.py) from a detached worktree at 34431557158bfc44bd1dbba5dad0ad6d92c100fd, and then the router legs."
+     ],
+     "branch": "claude/p17-asset-rules-r1d",
+     "head_sha": "34431557158bfc44bd1dbba5dad0ad6d92c100fd",
+     "host_tests": "NO test run on this Windows host (lesson 82). Static checks only: ruff check, ruff format --check and mypy --strict are clean on both files. An AST/compile-only scan of the test module (no import, no exec of product code) found 79 mutants: every anchor occurs exactly once in the new source, every mutated source compiles, and every red label exists. Every test in tests/unit/dash/test_asset_rules.py is UNRUN-PENDING-LINUX. tests/architecture stays RED on test_packages_that_a_later_phase_owns_are_empty (trader_dash SCOPE-EMPTY) until trader_dash is opened in the scope tables (blocker 1). Focused Linux leg still needed: tests/architecture and tests/unit/dash/test_asset_rules.py, legs A and B, from a detached worktree at 344315571.",
      "label": "fix:p17:r1:p17-asset-rules-r1d",
+     "pregate": "GREEN (static) on the clean committed tree at 344315571, --base 8e709fbb4537e9b49193ec1258cde959422e87a1, merge-base 8e709fbb4, 2 changed .py. Affected set: [\"tests/architecture\", \"tests/unit/dash/test_asset_rules.py\"]. Printed focused leg (not run here): run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/dash/test_asset_rules.py",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Fixer round 1 for FN2 asset rules. I worked on the local branch fix-p17-asset-rules-r1d because claude/p17-asset-rules-r1d is checked out in worktree wf_8bb19f9f-2ca-5. I committed 344315571 and pushed it as a fast-forward of 8d060b38 to origin/claude/p17-asset-rules-r1d.\n\nFinding 1 (BLOCKING, SCOPE-EMPTY): NOT fixed. It is a blocker. The fix needs tests/architecture/test_tripwires.py (the Phase 18 trader.obs precedent keeps its table there) or rules/scope.py. Both are on the open-branch list: test_tripwires.py differs from base blob 7d03f2af on 13 other-owner branches (11 codex/p5-* at blob 626b55dd, plus codex/p11-position-management and claude/preserve-lanes-20261023). It also needs the HANDOFF notice, and docs/HANDOFF.md is forbidden to me. A ready patch is at C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\r1d\\open-trader-dash-phase17.patch. It adds PHASE_17_PACKAGES = frozenset({\"trader_dash\"}) and CODE_PACKAGES |= PHASE_17_PACKAGES, plus test_phase17_dash_package_exists_and_names_its_plan, built like the Phase 18 test. It also adds a .cache/p17-design/PLAN.md FN2 owner-plan line to the src/trader_dash/__init__.py docstring.\n\nFinding 2 (MAJOR, vendor/notice policy): fixed with option 1. AssetAllowance(path, sha256, line, rule, detail, reason) is allowed only for ALLOWABLE_RULES = {EXTERNAL_URL, UNSAFE_HTML_SINK}. apply_allowances(findings, root_files, manifest, allowances) removes exactly the named findings, and "
+    },
+    {
+     "label": "fix:p17:r2:p17-read-rows-r2b",
      "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-2",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_852eb7f1-085-4",
      "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p17-admin-wire-text": "8128fc10f2352998a2bde2a4b1d7b84858036668",
-    "claude/p17-asset-rules-r1d": "8d060b38eab49866045202abbe45de4484982c69",
+    "claude/p17-asset-rules-r1d": "34431557158bfc44bd1dbba5dad0ad6d92c100fd",
     "claude/p17-lane": "55aca9e5977ebd67fec6e162466193558c34e2f9",
     "claude/p17-notify-templates-r1b": "d42eb4a46bf5072790e2200048b3616b133ef598",
     "claude/p17-read-rows-r2b": "d346e48217db863f5cfb41629dc6a053181c5b83",
@@ -5916,10 +5981,18 @@
      "status_summary": "The lane head is 349c39a54. It holds main's merge-base 8e709fbb4 plus 5 merged CLEAN slices:\n- FN24 alive.json record (r1a, 47f64ee2c);\n- FN24 restart classification (r1b, c9c89432f);\n- FN24 alive loop and restart glue (r2a, b01256717);\n- FN25 S13 gap evidence and S14 reminder (r2c, 58db3c1fe);\n- FN24 on-battery record and decision (r2d, 022c9180f).\n\nTwo slice branches are reviewed FINDINGS and not merged:\n- claude/p19-crash-log-r2b at 0ef6875d8: MAJOR, no Linux run; MINOR, clock-ahead lockout, caller-supplied temp_pattern can match another record, false crash at 64 entries. Its fix agent pushed nothing.\n- claude/p19-data-volume-anchor-r1c at 29d80a258: MAJOR, no Linux run; MAJOR, the install-id derivation has no home (vault owner); 4 open MINOR items.\n\nNo test of this lane has run on Linux. Every earlier result was a Windows host run, which lesson 82 no longer accepts as evidence. All POSIX writer/reader/kill -9 tests are UNRUN-PENDING-LINUX and wait for the coordinator's Docker legs.\n\nThe predecessor worktree wf_62d2dfa6-c5b-16 was inspected read-only. The isolation guard refused git -C. Its files changed since checkout are only a branch-switch footprint: its outage.py hashes to origin/main's blob 5f693fb09. It holds no planner output, no r3 branch exists on origin, and nothing was reused.\n\nAll four r3 slices below are pure or host-file work in the lane's own files. None touches an open-branch, Root-owned or shared-infrastructure file.\n\nPhase 19 acceptance (FN23-FN29, V19) "
     },
     {
+     "blockers": [
+      "Every added or touched test is UNRUN-PENDING-LINUX. The coordinator must run the focused leg from a dedicated detached frozen worktree at ef5596fc5c6a5a89e8beb81092c8c2f472d69952 (lesson 73), with a receipt, on leg A and leg B. Scope: tests/architecture, tests/unit/sys/power/test_crash_log.py and tests/unit/sys/power/test_private_record.py. The router legs are also still to run. That run must show three things. (1) Every new linux_only control is GREEN, and each of its single-guard mutants is RED in exactly the expected form: DID NOT RAISE, the named AssertionError, or the named refusal. (2) The crashes.json kill loop still reaches 64 entries under version 2. (3) The calls-per-write count measured at run time is still a multiple of WRITES. This agent may not use Docker or the router.",
+      "Not decided here, outside this slice: the alive.py copy on claude/p19-lane has the same write() docstring wording (\"or raise and leave the previous record in place\") and its own hard-coded temp name pattern. That file is not owned by this slice, so it was not touched."
+     ],
+     "branch": "claude/p19-crash-log-fix-r3a",
+     "head_sha": "ef5596fc5c6a5a89e8beb81092c8c2f472d69952",
+     "host_tests": "No test was run on this Windows host (lesson 82). Only static checks ran: ruff check and ruff format --check are clean on the 4 files, and mypy is clean on the 4 files. A text-only scratch script (C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/mutant_check_r3a.py) only reads text and calls compile(). It shows all 15 mutants (8 for private_record, 7 for crash_log) apply each replacement exactly once and compile.\n\nAll of these are UNRUN-PENDING-LINUX.\n\ntests/unit/sys/power/test_private_record.py, new:\n- test_the_temporary_names_of_distinct_records_never_meet\n- test_the_temporary_pattern_matches_only_the_records_own_temporary_names\n- test_mutant_deriving_a_broader_temporary_pattern_turns_the_name_control_red\n- test_a_failed_directory_fsync_raises_unretried_with_the_new_record_installed\n- test_mutant_retrying_the_directory_fsync_turns_its_control_red\n- test_mutant_tracking_the_new_record_only_after_the_directory_fsync_turns_its_control_red\n- test_the_writer_refuses_a_directory_swapped_between_fsync_and_replace\n- test_mutant_without_the_directory_recheck_turns_its_control_red\n- test_the_writer_refuses_a_record_swapped_between_fsync_and_replace\n- test_mutant_without_the_record_recheck_turns_its_control_red\n- test_the_writer_refuses_a_temporary_file_swapped_between_fsync_and_replace\n- test_mutant_without_the_temporary_file_recheck_turns_its_control_red\n- test_a_fresh_writer_spares_every_other_record_and_its_temporary_files\n-",
      "label": "build:p19:r3:p19-crash-log-fix-r3a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-2",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on clean committed HEAD ef5596fc5 with --base ed9db45f8b6b70339c65912ca7a9061150ab6f40: 4 changed .py files. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/sys/power/test_crash_log.py\", \"tests/unit/sys/power/test_private_record.py\"]. The focused leg it prints was NOT run (Docker and the router are forbidden to this agent). Run it from a dedicated detached worktree at ef5596fc5 (lesson 73), once with --leg A and once with --leg B:\nC:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/sys/power/test_crash_log.py tests/unit/sys/power/test_private_record.py",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Branch claude/p19-crash-log-fix-r3a starts from origin/claude/p19-crash-log-r2b at 0ef6875d8, so it carries r2b's commit. It adds one commit, ef5596fc5, which closes the five r2b review findings. Pushed; no pull request opened; claude/p19-lane untouched.\n\n(1) RecordSpec(name, max_bytes) no longer takes a temp_pattern. The temp_pattern property is derived from the name: re.escape('.'+name+'.') + '[0-9]+[.][0-9]+'. It matches no record name, and the patterns of two distinct names never overlap, so _remove_stale can no longer unlink another record or that record's live temporary file. Controls:\n- A name control that runs on any host.\n- A Linux directory control: alive.json, .alive.json.1.1 and crashes.json.1 stay untouched, while the writer's own stale .crashes.json.7.8 is removed.\n- Both controls turn RED under mutant temp_pattern_any_record.\n\n(2) Each identity recheck in write() has its own Linux control. A monkeypatched fsync performs the swap right after the real file fsync returns, which is before os.replace. Each control swaps one object and expects the exact refusal:\n- the directory: renamed away and recreated, expecting 'record directory identity changed';\n- the record: replaced by a planted 0600 file, expecting 'record identity changed';\n- the temporary file: replaced by a planted 0600 file, expecting 'record temporary file identity changed'.\nThe single-guard mutants writer_skips_parent_recheck, writer_skips_target_recheck and writer_skips_temp_recheck each remove one r"
     },
     {
      "label": "build:p19:r3:p19-gap-evidence-r3b",
@@ -5928,25 +6001,44 @@
      "worktree_exists": true
     },
     {
+     "blockers": [],
+     "branch": "claude/p19-power-guards-r3c",
+     "head_sha": "16a0cd58dded68504740fa2d4b0f823208c90b13",
+     "host_tests": "No test was run on this Windows host (lesson 82). Every test added or touched is UNRUN-PENDING-LINUX.\n\ntest_outage.py (new):\n- test_guard_control_passes_on_the_subject[precision|alive_stamps|same_boot|stamp_rule]\n- test_every_mutant_and_every_control_is_paired\n- test_each_mutant_changes_the_subject_and_keeps_healthy_bounds[6 mutants]\n- test_each_mutant_turns_its_control_red over 8 (mutant, control) pairs. Each pair expects 'DID NOT RAISE'. Mutants: precision_isinstance, precision_zero_accepted, stamp_isinstance, stamp_negative_accepted, alive_stamps_unchecked, same_boot_int.\n\ntest_restart.py (new):\n- test_host_reboot_window_rests_on_host_utc_alone_golden\n- test_restart_and_outage_share_one_stamp_rule\n\ntest_alive_loop.py:\n- New controls: test_write_failure_ends_the_loop_for_good, test_cancelled_sleeper_is_raised, test_a_new_event_loop_runs_like_the_first, test_a_running_loop_refuses_a_second_run.\n- test_stop_before_run_writes_nothing became a control.\n- New mutant tests: write_failure_not_latched, cancelled_sleeper_is_a_tick, one_event_for_every_loop (expects RuntimeError 'bound to a different event loop'), run_forgets_earlier_stop.\n- Touched:\n  - Every existing control now expects the new 'slept' log entries.\n  - The sleeps_before_first_write anchor was updated.\n  - All mutants are now built outside pytest.raises.\n  - test_stop_ends_the_wait_without_the_interval now asserts that no 'slept' entry appears.\n\ntest_battery.py:\n- New mutant on_mains_returns_none with its control _c",
      "label": "build:p19:r3:p19-power-guards-r3c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-4",
-     "worktree_exists": true
+     "pregate": "PREGATE GREEN (static) on HEAD 16a0cd58d against --base 349c39a5499960e50b60d5a349f614f5f2f85575 (8 changed .py files).\n\nPREGATE-AFFECTED: tests/architecture, tests/unit/sys/power/test_alive_loop.py, tests/unit/sys/power/test_battery.py, tests/unit/sys/power/test_outage.py, tests/unit/sys/power/test_restart.py.\n\nThe focused leg it prints was not run, as instructed. It is owed by the coordinator from a detached worktree:\nrun_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/sys/power/test_alive_loop.py tests/unit/sys/power/test_battery.py tests/unit/sys/power/test_outage.py tests/unit/sys/power/test_restart.py\n\nThe task's own host_test_paths also list tests/unit/sys/power/test_alive.py and tests/hardening. Neither file is touched and nothing in tests/ pins sys/power sources, but they belong in the Linux leg as the task lists them.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "Branch claude/p19-power-guards-r3c, from lane head 349c39a5, is pushed with one commit, 16a0cd58d. It closes the MINOR findings of the r1b, r2a and r2d reviews. alive.py is untouched.\n\n(1) Stamp rule. outage.py's private _timestamp is now the public valid_stamp(value, name). restart.py imports it and drops its _stamp copy. Messages and behaviour are unchanged, and a test pins that restart uses the outage function.\n\n(2) checked_bounds guards. test_outage.py now runs direct controls on checked_bounds:\n- precision_ns that is True, 5.0, 0 or negative;\n- alive stamps that are True, False, -1 or -1 s, tested with same_boot=False so that only the stamp guard can refuse;\n- same_boot of 1, 0, None or \"True\";\n- valid_stamp itself.\nSix in-memory mutants of outage.py each turn their control RED with 'DID NOT RAISE'. A pairing test checks that every mutant and every control is covered.\n\n(3) HOST_REBOOT limit. The classify_restart and RestartEvidence docstrings now say that only a backwards UTC is refused across a reboot, and the checked_bounds docstring says the same for different boots. A golden test pins two windows that are accepted as given: a forward 3 h step (window 110_830_000 ms) and a 30 min backwards step during a 1 h outage. The same steps within one boot are refused.\n\n(4) AliveLoop:\n- A write failure (any BaseException from write) sets a latch. Any later run() raises the new AliveLoopError(RuntimeError) before writing anything.\n- A sleeper that ends cancelled while stop() was "
     },
     {
      "label": "build:p19:r3:p19-anchor-fix-r3d",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-5",
      "worktree_exists": true
+    },
+    {
+     "label": "review:p19:r3:p19-crash-log-fix-r3a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-6",
+     "worktree_exists": true
+    },
+    {
+     "label": "review:p19:r3:p19-power-guards-r3c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_158ba1ec-06b-7",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {
     "claude/p19-alive-loop-r2a": "b01256717a85a4f70f75f30b751a1951eed4c43d",
     "claude/p19-alive-record-r1a": "47f64ee2cca3b00f59df42437ca0de59249bd713",
+    "claude/p19-crash-log-fix-r3a": "ef5596fc5c6a5a89e8beb81092c8c2f472d69952",
     "claude/p19-crash-log-r2b": "0ef6875d81718470b12ec05d39f14461591c4d0d",
     "claude/p19-data-volume-anchor-r1c": "29d80a258d22344b931d8a2e182b3956fba1dd64",
     "claude/p19-lane": "349c39a5499960e50b60d5a349f614f5f2f85575",
     "claude/p19-on-battery-r2d": "022c9180fb43921d58228653def0299d6bd3b471",
+    "claude/p19-power-guards-r3c": "16a0cd58dded68504740fa2d4b0f823208c90b13",
     "claude/p19-power-hardening": "dc3b7313bb4d0fee50af6747cd066cb03764e34c",
     "claude/p19-restart-classify-r1b": "c9c89432f045e7eb49157d8e0e9d9aad7e1eb0a8",
     "claude/p19-resume-gap-r2c": "58db3c1fea9d527a6310c095d520298558d43e71"
@@ -6375,21 +6467,38 @@
      "summary": "Both MAJOR findings are fixed in commit ef8eba932, a fast-forward on top of 142449ecb.\n\nFinding 1 (mutant 'old key removable before the fresh export (invariant removed too)'). The finding is correct, and I confirmed its cause from the code. The old second edit set export_required=False. That alone makes control_old_key_needs_fresh_export compare (False, KEEP) with (True, KEEP) and raise AssertionError, so the control's old_key=KEEP check was never shown to catch early removal. The second edit now replaces the RotationStatus invariant line 'if self.export_required and self.old_key is OldKeyDisposition.REMOVABLE:' with 'if False:'. That anchor occurs once in the source. export_required is no longer touched. The mutant now returns RotationStatus(True, REMOVABLE), and its AssertionError comes only from old_key. The label now reads '(RotationStatus invariant removed too)', and the commit message describes it correctly.\n\nFinding 2 (amended CRITICAL cadence). The finding is correct. P17 AMENDMENT 3 FN33 at PLAN.md:1948 reads 'CRITICAL repeats every 15 min for the first hour, then every 6 h'. The readme-answers decision of 2026-10-15 says urgent items are re-sent at most every 6 hours. The old _step_check repeated every 15 minutes forever, so a 24 h fault on one check sent 96 CRITICALs.\n- CheckState now has first_critical_ns. It is set together with last_critical_ns and must not be later than it; new refusals enforce both rules.\n- _repeat_due: while now - first <= 60 min (inclusive),"
     },
     {
+     "findings": [
+      "MAJOR: The archive manifests, which the plan places inside the export, are refused. P17 PLAN.md:1555 reads 'Not included: brain logins (Q14), the archive (re-downloadable; its manifests are inside), the tape'. FN27 (PLAN.md:1452) makes the daily snapshot a SQLite VACUUM INTO copy, and the archive mirror's manifests are separate files (manifests/stage1.tsv, PLAN.md:725-726), so they are not inside the sna",
+      "MAJOR: The step order lets RESTORE_FILES run while core is still running. RESTORE_STEP_ORDER (lines 93-109) is STOP_ENTRIES, RESTORE_FILES, RESTART_CORE, RECONCILE, RESUME_ENTRIES_ALLOWED: only entries stop before the files are replaced, and core is restarted afterwards. Two contracts forbid this. ARCHITECTURE.md:272 SW-5 says 'Maintenance tools (ctl restore, migrations by hand) run only while core is st",
+      "MINOR: The portal leaf private key is restored, but its certificate is refused, and the leaf-key choice conflicts with AMENDMENT 3 wording that the author does not discuss. _EXACT_PATHS (lines 77-82) restores portal/leaf.key, while the test pins portal/leaf.crt as PATH_OUTSIDE_SET (test line 216). Any backup older than the last leaf renewal therefore restores a key that does not match the current leaf.cr",
+      "MINOR: RestorePlan.__post_init__ (line 302) compares restored_items and never_restored to the constants with !=. Because RestoreItem and NeverRestored are StrEnums, a tuple of plain strings such as ('DAILY_SNAPSHOT','VAULT_TV1','PORTAL_LEAF_KEY') compares equal, so dataclasses.replace(plan, restored_items=<plain str tuple>) is accepted, and confirm() still succeeds because the dataclass equality holds. E",
+      "MINOR: The meaning of 'removed' is not defined. plan_restore lists every current path that is absent from the backup as removed (lines 323-324). A current installation normally holds several local daily snapshots (FN27 keeps 14 DAILY), and an export carries the daily snapshot, so most local snapshots appear as removed. Neither RESTORE_FILES nor the docstrings say whether removed paths are deleted or only"
+     ],
      "label": "review:p20:r2:p20-restore-plan-r2c",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3bd12f70-88f-8",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "FINDINGS"
     },
     {
+     "findings": [
+      "MINOR: The module docstring (lines 48-55) says the trader-workshop daily WARN (P17 AMENDMENT 3 FN33) and alert.rsc's 'at most 48 a day' cap are an 'OPEN follow-up, see the lane's work board'. No such row exists. I searched docs/HANDOFF.md on origin/main and on origin/claude/p20-lane for ops_alerts, '48 a day', FN32/FN33 and the workshop WARN and found no match. The pointer therefore leads nowhere, so the",
+      "MINOR: The CheckState invariant is not closed. It accepts bad_minutes >= CRITICAL_AFTER_BAD_MINUTES with first_critical_ns and last_critical_ns both None, for example CheckState(check=UPS, bad_minutes=10). watch_step can never produce that state, because a streak reaching 3 always emits CRITICAL. If a caller-restored state carries it, the next bad minute emits a 'first' CRITICAL with bad_minutes 11, and ",
+      "MINOR: backup_reminder refuses an export or reminder without a vault, but it accepts last_export_utc_s or last_reminder_utc_s earlier than vault_created_utc_s. That would be an export or reminder that belongs to a previous vault. The result is conservative (an earlier reminder), but the inputs are inconsistent and still answered, not refused, unlike the module's other consistency refusals.",
+      "MINOR: Two rules are covered by plain tests only, with no lesson-81 mutant row: 'no reminder when there was never a vault' (test_no_reminder_without_a_vault) and the watch time-must-advance refusal (now <= last versus now < last). Both plain tests would still go RED under those mutations, so this is a coverage-symmetry note, not a hidden case."
+     ],
      "label": "rereview:p20:r2:p20-ops-alerts-r2d",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3bd12f70-88f-9",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "CLEAN"
     },
     {
      "label": "fix:p20:r2:p20-backup-container-r2a",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3bd12f70-88f-10",
+     "worktree_exists": true
+    },
+    {
+     "label": "fix:p20:r2:p20-restore-plan-r2c",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3bd12f70-88f-11",
      "worktree_exists": true
     }
    ],
@@ -6674,10 +6783,24 @@
      "verdict": "NEEDS_CHANGES"
     },
     {
+     "findings": [
+      "BLOCKING: S0b cannot pass its own acceptance test. It replaces stage-1 `primary_effects_pending` with a replay-maintained index ('returns the index snapshot when current is self._publication'; maintained only by the `_consume` branch). It also makes the stage-1 public completion API private. Yet S0b (and the c3:3-5 / M4-16 dispositions) claim test_native_paper_primary_effect_receiver.py and test_paper_prima",
+      "MAJOR: The 'closed tables this format must join' census (§2.4, which claims all touched tables are listed) is incomplete. Several closed calculation-type gates accept only `PaperJournalCalculation | PaperObservedCalculation`. One of them runs AFTER COMMIT, so every QUERY FULL would commit and then fail to issue its receipt.",
+      "MAJOR: The §2.8 single `_source` installer has a precondition (`self._source.risk_publication_id == installed_machine.publication_id`) that is false in normal post-S9 flows. `_account_physical` installs a new machine publication but never assigns `_source`. So TX2/O2 right after a TX1, and Root's first protection SYSTEM FULL after S9's STATE FULL, either raise (breaking existing flows) or skip the instal",
+      "MAJOR: The interim PROTECT_FILL refusal (§2.10) cannot produce 'HELD QUERY_PROTECTION_FORMAT_PENDING, zero writes, runtime intact' where the design puts it. §2.7 step 1 runs `prepare_native_paper_query` inside the Store Writer callback of an already-created JOURNAL work, as `prepare_native_paper_observed` is today. Any refusal there propagates through RT `_publish`, which revokes exposure and retires the",
+      "MAJOR: The stage clock design makes the READ_UNAVAILABLE class unreachable, and it misclassifies a genuine expiry during the QUERY read as a fatal stage error. The loan clock is a fixed `PaperOperationClock(cut.utc_ns, cut.mono_ns)` captured at open, so the venue `_read` deadline test never fires and 'the bound is the venue deadline' is false. The real bound is the loan read_budget inside `query_latest`.",
+      "MAJOR: Stage open has an await gap between its S9-exclusion checks and setting OPEN. §7.2's checks run first, then it awaits the per-key `_FUNDING` refresh (and the open census), and only then sets OPEN. An S9 entry can be admitted during those awaits and set `s9_started`, after which open still sets OPEN. That violates decision 6 ('without an await gap'; 'open is refused after S9 has started'), and also",
+      "MAJOR: The S6 test list is mutually exclusive on any single frozen source. Several QUERY-FILLED controls and crash-window claims are also untestable while the §2.10 interim refusal stands. Any positive QUERY delta yields PROTECT_FILL, so the §2.3 H1 FILL branch is unreachable whenever §2.10 refuses PROTECT_FILL. Further problems: the §3.2 control 'crash after MARKET FULL, restart, QUERY FILLED, next rece",
+      "MINOR: `native_paper_query_disposition(work)` is keyed by the NativePaperWork, which the per-key task never holds. `commit_primary_query_async(capture)` creates `work` locally and returns bool, and `_retire_journal_physical` / `_retire_accounted_work` delete `_works[work]`. Classification markers 'keyed by work' can therefore become unreachable or garbage-collected before the post-reap classification req",
+      "MINOR: M4-10 is mis-measured. `_economic_venue_binding` reads only `binding.venue_inputs` and `binding.venues` plus the venue code fence; it does not need `binding.economic`. §7.4's hand-copied predicate (the `_venue` predicate without `_task`) duplicates it and drops the `_NATIVE_PAPER_ECONOMIC_VENUE_CODES` fence.",
+      "MINOR: `NativePaperPrimaryReadDeadlineError` is missing from the frozen ABI and has no module. It is raised by check closures inside Store code: `_read_native_operating_recovery` segment blocks and the in-FULL segments. trader.store cannot import trader.sys, so it cannot live in paper_primary_effects.",
+      "MINOR: The QUERY debt identity and the v2 row kind are unspecified against stage-1 code.",
+      "MINOR: There is an unlisted forever-HELD class. A PRIMARY order that is SENT but absent from the venue gets QUERY not-found, which is QUERY_NO_NATIVE_FACTS, a non-retryable HELD on every restart. This happens after a crash between the durable TX2 and the native write. The E2 absence protocol is not used, and the case is missing from the §9 open items.",
+      "MINOR: Smaller contract inaccuracies:\n(a) §7.2 says all three S9 entries refuse with the existing code PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED, but `restore_initial_state`'s existing code is PAPER_INITIAL_STATE_ORIGINAL_RUNTIME_REQUIRED.\n(b) The COMMIT/ROLLBACK-error injection controls name no producer compatible with the Writer's real `sqlite3.Connection` checks.\n(c) The c3:2-7 control 'protection SYST"
+     ],
      "label": "challenge4:3",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_543c4947-ec3-8",
-     "worktree_exists": true
+     "state": "DONE",
+     "verdict": "NEEDS_CHANGES"
     }
    ],
    "branches_on_origin": {},
@@ -6688,6 +6811,25 @@
    "workflow_run": "wf_543c4947-ec3",
    "workflow_runs": [
     "wf_543c4947-ec3"
+   ]
+  },
+  "p5-stage2-revise5": {
+   "agents": [
+    {
+     "label": "revise5",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_a4cb4601-a86-1",
+     "worktree_exists": true
+    }
+   ],
+   "branches_on_origin": {},
+   "full_results": "results/p5-stage2-revise5.json",
+   "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_a4cb4601-a86/journal.jsonl",
+   "lane_branch": null,
+   "lane_head_on_origin": null,
+   "workflow_run": "wf_a4cb4601-a86",
+   "workflow_runs": [
+    "wf_a4cb4601-a86"
    ]
   },
   "p7": {
@@ -7387,10 +7529,12 @@
     }
    ],
    "branches_on_origin": {
+    "claude/p08-codex-copilot-bundle-r5a": "5a43f36c95a1d74a8498b72e5a0357e1b8a44bcd",
     "claude/p08-codex-status-r5b": "8f213dc55508b2a4f1da822c325f03dd40d9cbc9",
     "claude/p08-evidence-report-r2a": "089a3ea2b5868ef7a911cef170fe2bba63f6d3ab",
     "claude/p08-grok-status-r1a": "1dcc33940094e0c49784f371bc95bd9509c9e4d6",
-    "claude/p08-lane": "d6028d2d3e30d35e33f274b093a1cb6d5c0cb515"
+    "claude/p08-lane": "d6028d2d3e30d35e33f274b093a1cb6d5c0cb515",
+    "claude/p08-pinned-cli-bundle-r3a": "ad4c6d189b331d8ec0a2897551843ae23798976f"
    },
    "full_results": "results/p8.json",
    "journal_local": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_278db439-861/journal.jsonl;C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/subagents/workflows/wf_a4a8534d-aa7/journal.jsonl",
@@ -7529,10 +7673,19 @@
      "status_summary": "Phase 8 is OPEN and nothing is accepted. Lane origin/claude/p08-lane is at head d6028d2d3. It holds PR53 (add652385) and PR143 (38de5d5ec) as ancestors (checked with merge-base --is-ancestor), plus rounds 1-2: the Grok L0/L1 status report 1dcc33940 and the evidence report 089a3ea2b. Lane merge-base with main is 8e709fbb4; main is now 324e565f0, ahead only by docs commits.\n\nSCOPE CHANGE TODAY (main 324e565f0, readme-answers P8-CODEX-COPILOT-LLAMA-20261112, the user's «ايوه»): Phase 8 now covers six brains.\n- Gemini (agy_cli)\n- the local model: approved Qwen, with Meta Llama added beside it; the exact Llama file, source and size must be proposed to the user before any download\n- Grok\n- Kimi\n- Codex (codex_cli)\n- Copilot (copilot_cli)\nThe user's message also restates NO-WINDOWS-TESTS-20261112. This planner ran no test or product-code probe on Windows. It only read vendor tar headers and member digests with a stdlib script in the scratchpad: no extraction to disk, no execution, a vendor-data measurement and not product evidence.\n\nARTIFACTS ON DISK: .cache/p8-cli-artifacts/PROVENANCE.json, now 3478 bytes with sha256 c5d20724… (the HANDOFF line 53 value 9b1fa62d… predates the Codex/Copilot rows).\n- Grok wrapper and linux-arm64 npm tarballs: SRI match.\n- Kimi tar.gz: approved size match and binary pin match.\n- Codex 0.162.1 and Copilot 1.0.95 tar.gz: approved sha256 and size match.\n\nMEASURED STRUCTURE:\n- Kimi, Codex and Copilot each hold exactly ONE regular ELF64 AArch64 ET_EXEC mem"
     },
     {
+     "blockers": [
+      "The tests have not run (UNRUN-PENDING-LINUX). The coordinator still has to run the focused Linux legs (tests/architecture and tests/unit/deploy/test_build_pinned_cli_bundle.py, x86 legs A/B and router legs A/B) from a detached worktree at ad4c6d189.",
+      "Kimi and Copilot are still not bound to a ProviderSpec (brain_specs.py) or a deciders.toml profile. Those files change on open codex/p5-* branches; binding tests for these two providers can be added once those branches land.",
+      "The builder has not been run against the real vendor archives (that would be a product probe on Windows). The first real build of each provider must happen on Linux."
+     ],
+     "branch": "claude/p08-pinned-cli-bundle-r3a",
+     "head_sha": "ad4c6d189b331d8ec0a2897551843ae23798976f",
+     "host_tests": "UNRUN-PENDING-LINUX: every test in tests/unit/deploy/test_build_pinned_cli_bundle.py is new and none was run, because no tests run on Windows (lesson 82). The file holds these tests: test_approved_pins_are_fixed_literals, test_providers_are_the_catalog_provider_ids, test_bundle_envelope_carries_the_vendor_archive_verbatim[x3 providers], test_candidate_installed_tree_matches_image_algorithm[x3], test_two_builds_are_byte_identical[x3], test_logical_inventory_mode_is_the_installed_admitted_mode[x3], test_codex_row_matches_the_b5_codex_spec, test_codex_candidate_matches_the_packaged_decider_profile, test_pin_mismatch_is_refused[7], test_member_header_refusals[14], test_tar_structure_refusals[16], test_gzip_refusals[10], test_elf_header_refusals_even_for_matching_pins[8], test_decompressed_size_is_bounded_by_the_binary_plus_tar_overhead[x3], test_unpinned_binary_size_is_bounded[2], test_nonregular_input_is_refused[2], test_input_replacement_between_path_check_and_open_is_refused, test_existing_output_is_never_overwritten[2], test_unknown_provider_is_refused[5], test_pin_table_is_closed_and_bound_to_each_provider, test_main_reports_and_refuses_without_data. Focused Linux leg the pre-gate printed, for the coordinator to run from a detached worktree: tests/architecture tests/unit/deploy/test_build_pinned_cli_bundle.py on both x86 legs and both router legs. tests/hardening was not in the affected set.",
      "label": "build:p08:r1:p08-pinned-cli-bundle-r3a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_1076e8dc-d55-2",
-     "worktree_exists": true
+     "pregate": "GREEN (static). Command: pregate.py <worktree> --base d6028d2d3e30d35e33f274b093a1cb6d5c0cb515, run on clean HEAD ad4c6d189. It checked 2 changed .py files with ruff check, ruff format --check and mypy --strict, plus the MANIFEST and sha pins. PREGATE-AFFECTED [\"tests/architecture\", \"tests/unit/deploy/test_build_pinned_cli_bundle.py\"]. I did not run the Docker or router legs it printed.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "I added scripts/deploy/build_pinned_cli_bundle.py, one deterministic offline B10 bundle builder for kimi_cli 2.1.1, codex_cli 0.162.1 and copilot_cli 1.0.95. It reads a closed PINS table (a MappingProxyType of PinRow) at call time. There are no caller pins and no vendor manifest.\n\nPins and input checks:\n- The archive pins of every row and the Kimi binary pin are the approved literals. Codex and Copilot have no binary pin: their archive pin fixes the binary, and the manifest records the measured binary size and sha256. Their bound is MAX_BINARY_BYTES = 256 MiB.\n- Input custody follows build_claude_bundle: lstat, then O_NOFOLLOW, then an fstat identity check, giving INPUT_NOT_REGULAR, INPUT_SIZE or INPUT_CHANGED. The archive pin is checked next (ARTIFACT_PIN).\n\nArchive parse:\n- The parse reads exactly one gzip member through zlib (wbits 31), streaming and bounded. It refuses a second member, trailing bytes, a truncated stream, and deflate, CRC or ISIZE errors with closed codes. Python's GzipFile was not used: it reads every member and skips trailing NUL bytes.\n- Inside the member there must be one REGTYPE tar entry with the pinned name and mode exactly 0755. Link, dir, fifo, pax, old-regular and regular-with-linkname entries are refused.\n- The content must be ELF64 LE AArch64 with e_type 2 or 3, e_version 1 and ehsize 64. Its size must be exact; a short member gives TAR_MEMBER_TRUNCATED. Padding must be zero, at least two zero end blocks must follow, and nothing may come after "
     },
     {
      "label": "build:p08:r1:p08-grok-npm-bundle-r3b",
@@ -7544,6 +7697,12 @@
      "label": "build:p08:r1:p08-agy-bundle-verify-r3c",
      "state": "RUNNING_OR_CUT",
      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_1076e8dc-d55-4",
+     "worktree_exists": true
+    },
+    {
+     "label": "review:p08:r1:p08-pinned-cli-bundle-r3a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_1076e8dc-d55-5",
      "worktree_exists": true
     }
    ],
@@ -7655,10 +7814,22 @@
      "status_summary": "The lane already exists, so no setup was needed. origin/claude/p08-lane is at d6028d2d3. It holds PR53 (the agy qualifier), PR143 (the agy CLI bundle builder b6941e0e4), the Grok L0/L1 status report (1dcc33940) and the phase-8 evidence report (089a3ea2b). Its merge-base with main is 8e709fbb4. Main 324e565f0 has no change since then under src/trader_domain, src/trader_harness, tests/unit/brain, tests/unit/deploy, scripts/deploy, tests/architecture, tests/fixtures/brain or attestd/data: that git diff is empty, so a refresh is not needed for these slices. I made no commit and no push. Phase 8 is OPEN and not accepted. Acceptance waits for 5, 6 and 7, and lanes run no native job.\n\nCodex (codex_cli) on main, from the Phase 6 early brain:\n- CODEX_SPEC with pin 0.162.1 and version_regex 'codex-cli (\\d+\\.\\d+\\.\\d+)' (src/trader_domain/brain_specs.py:620-752).\n- parse_codex_stream and parse_codex_login_status (src/trader_domain/brain_cli.py:770 and :992), with CAPTURED K01, K02 and S11 fixtures (tests/fixtures/brain/codex_cli/).\n- providers/chatgpt/prep.py.\n- The attestd decider profile, binary /data/bin/codex_cli/0.162.1/bin/codex (src/trader_safebox/attestd/data/deciders.toml:66-85).\n- Codex has no status report and no offline bundle.\n\nCopilot (copilot_cli): only the catalogue, uid and keys rows exist. keys.py:490 is _never_true(_ADAPTER_IN_B13). There is no spec, no parser, no provider package and no decider profile. The captures are 'NOT CAPTURED' (.cache/brain-design/captures/cop"
     },
     {
+     "blockers": [
+      "No blocker for this slice. Open items for the coordinator:",
+      "1) All the new tests are UNRUN-PENDING-LINUX; the focused Linux legs above still have to run.",
+      "2) The qualifier accepts only a single plain ustar or GNU header. The planner read the real archives with stdlib tarfile, and tarfile hides PAX and GNU long-name headers, so the real archives' header format is still unmeasured. If either real archive uses PAX or GNU long-name headers, qualify refuses it fail-closed with ARCHIVE_MEMBER_TYPE. The first qualify run on the real archives (Linux, not by me) settles this.",
+      "3) The member pins come from the planner's 2026-11-12 measurement; this slice did not re-measure them. Copilot's SHA256SUMS.txt cross-check is not done (the file is not on disk).",
+      "4) Copilot binding stays OPEN until B13 adds its brain_specs row and its deciders.toml profile.",
+      "5) There is no Codex/Copilot verifier yet (like verify_claude_bundle); it is not part of this slice."
+     ],
+     "branch": "claude/p08-codex-copilot-bundle-r5a",
+     "head_sha": "5a43f36c95a1d74a8498b72e5a0357e1b8a44bcd",
+     "host_tests": "Every test below is UNRUN-PENDING-LINUX. No pytest run on Windows (lesson 82). The only checks run on the host were static: ruff check, ruff format --check and mypy --strict were clean on both files, and the pre-gate was GREEN. New file: tests/unit/deploy/test_build_codex_copilot_bundle.py.\n\nPositive tests:\n- test_provider_pins_are_the_approved_literals\n- test_two_builds_are_byte_identical[codex_cli|copilot_cli]\n- test_bundle_keeps_the_original_archive_and_its_member_pins[x2] (byte-exact canonical manifest)\n- test_candidate_installed_tree_is_the_image_algorithm[x2]\n- test_logical_inventory_mode_is_the_installed_admitted_mode[x2] (AST read of deploy/router/brain_root_policy.py)\n- test_qualify_reports_static_facts_and_writes_nothing[x2]\n- test_accepted_member_forms[gnu-header|old-regular-type|elf-dyn x2]\n- test_codex_pin_binds_to_b5_spec_and_decider_profile\n- test_copilot_binding_stays_open_until_reviewed\n\nRefusal controls, each with its one-line mutant that turns it RED (L46/L81; the same mutant is also a comment beside each control in the test file):\n- unknown provider -> UNKNOWN_PROVIDER. Mutant: `pin = PROVIDERS.get(provider) or PROVIDERS[\"codex_cli\"]`.\n- archive longer than the pin -> INPUT_SIZE. Mutant: `_snapshot(artifact, pin.archive_bytes + 1)`.\n- archive shorter than the pin -> ARCHIVE_SIZE. Mutant: delete the ARCHIVE_SIZE check.\n- same size but a different sha (gzip MTIME byte) -> ARCHIVE_SHA256. Mutant: delete the ARCHIVE_SHA256 check.\n- member size not equal to the",
      "label": "build:p08:r1:p08-codex-copilot-bundle-r5a",
-     "state": "RUNNING_OR_CUT",
-     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_96c06fa5-ba6-2",
-     "worktree_exists": true
+     "pregate": "GREEN (static) on the clean committed tree at HEAD 5a43f36c9, base/merge-base d6028d2d3: 2 changed .py files.\n\nPREGATE-AFFECTED: tests/architecture and tests/unit/deploy/test_build_codex_copilot_bundle.py.\n\nDocker leg printed by the pre-gate. It was NOT run, so the coordinator must run it from a dedicated detached worktree (lesson 73):\nC:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/deploy/test_build_codex_copilot_bundle.py\nLeg B and the router legs on the same two paths also run on Linux.",
+     "pushed": true,
+     "state": "DONE",
+     "summary": "The new qualifier and offline B10 bundle builder for Codex 0.162.1 and Copilot CLI 1.0.95 is written and pushed to claude/p08-codex-copilot-bundle-r5a at 5a43f36c9. None of its tests have run yet: they are all UNRUN-PENDING-LINUX. The static pre-gate is GREEN. No pull request was opened and claude/p08-lane was not touched.\n\nWhat the module does (scripts/deploy/build_codex_copilot_bundle.py, following build_claude_bundle.py at 095e090c4):\n\n- **Provider table.** PROVIDERS is a plain dict of frozen ProviderPin rows, so tests can use monkeypatch.setitem. The archive pins are copied exactly from install-ai-tools.sh:87-103, which PROVENANCE.json confirms as pin_match. The member pins are the planner's 2026-11-12 measurements:\n  - codex: 254866040 bytes, sha256 071cbe8d…\n  - copilot: 180095744 bytes, sha256 6403d0ba…\n- **qualify(provider, artifact):**\n  - It refuses an unknown provider.\n  - It takes a no-follow, bounded snapshot with stat identity checks, as the Claude builder does.\n  - Archive size and sha256 must equal the pin before any parsing.\n  - It decompresses one gzip member as a stream: input is fed in 64 KiB slices and the output is capped at the member pin plus 1 MiB.\n  - There must be exactly one tar header: a regular file with the exact member name. Links, directories, devices, PAX or GNU extension headers, nonzero padding, and any second member (including one hidden after the end blocks) are refused.\n  - Member size and sha256 must equal the measured pins, and the ELF"
     },
     {
      "blockers": [
@@ -7684,6 +7855,12 @@
      "label": "review:p08:r1:p08-codex-status-r5b",
      "state": "DONE",
      "verdict": "CLEAN"
+    },
+    {
+     "label": "review:p08:r1:p08-codex-copilot-bundle-r5a",
+     "state": "RUNNING_OR_CUT",
+     "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_96c06fa5-ba6-5",
+     "worktree_exists": true
     }
    ],
    "branches_on_origin": {},

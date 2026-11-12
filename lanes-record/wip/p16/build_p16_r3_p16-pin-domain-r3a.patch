@@ -1,7 +1,7 @@
 From c81d534dcdd9aa2219b9abb72eeb7f40b5b9b0e9 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 14:54:55 +0300
-Subject: [PATCH 1/2] feat(p16): LE13b L0 LR-32 direction register and LR-44
+Subject: [PATCH 1/3] feat(p16): LE13b L0 LR-32 direction register and LR-44
  demotion pin
 
 New pure L0 module src/trader_domain/promo_pin.py (stdlib only, no project
@@ -1125,7 +1125,7 @@ index 000000000..e5b5cfe5b
 From 3822e2a941c7b3c17ab50da7692a2ac93c883960 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 17:42:10 +0300
-Subject: [PATCH 2/2] promo_pin: closed stage set and one noworse margin key
+Subject: [PATCH 2/3] promo_pin: closed stage set and one noworse margin key
  (LE13b review round 1)
 
 MAJOR 1 (measured cause): demotion_pin() gave any stage name without a dwell
@@ -1501,7 +1501,54 @@ index e5b5cfe5b..8c528c4db 100644
 -- 
 2.56.0.windows.3
 
-# ---- uncommitted tracked changes (git diff HEAD) ----
+
+From 0eaf35fba959e1d82dd2dec8322a5dbbb345bb66 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 21:44:19 +0300
+Subject: [PATCH 3/3] LE13b: promo_pin value domain and noworse members
+ reconciled with promo_gate
+
+Closes the r1b rereview findings against the integrated kernels of the Phase 16 lane.
+
+MAJOR (value domain). Measured cause: 3822e2a94's _checked accepted only Decimal | str
+(isinstance), so the real typed policy (promo.max_concurrent_challengers int 3 and
+promo.require_user_approval bool, as promo_gate reads them) raised TypeError at the first
+classify_policy_change, while it accepted NOT_REQUIRED on the margin the gate refuses and
+fractional or negative counts promo_criteria refuses. promo_pin now has the closed per-key type
+table VALUE_KINDS: the challenger count exactly int (bool refused, ordered by its number), the
+approval switch exactly bool (no LR-32 row: unregistered, LOOSEN on any change, fail-safe;
+reading recorded), counts/seconds/hours/days whole non-negative Decimal, other numbers finite
+Decimal, choices and REQUIRED/NOT_REQUIRED str; float, NaN and wrong exact types refused. The
+margin of noworse_metrics is a number, not a criterion: no longer waivable (row 2), as the gate
+reads it.
+
+Members. promo_gate reads the five member keys
+promo.gate.vs_champion.noworse_metrics.<drawdown|tail_cvar|fee_slippage_drag|stability|
+regime_robustness> in LR 8.3 order with the pin's spelling, mapped to the five veto rows:
+REQUIRED grades the veto, NOT_REQUIRED gives a NOT_APPLIED row marked waived (new
+CriterionRow.waived, PromotionVerdict.waived), a missing or bad value is SYS.POLICY_INCOMPLETE
+naming the key. min_improvement may be NOT_REQUIRED too (the register marks it waivable).
+Public names imported by promo_criteria and promo_alloc are unchanged.
+
+MINORs. DemotionPin validates every pinned value with direction(key, v, v) at construction;
+an unregistered key held by several binding pins takes the earliest pin's value (documented
+rule); the single promo.demote.drawdown.action key reading is recorded in the docstring.
+
+Controls (each names a mutant): domain equality pin vs gate reader per POLICY_KEY, key-set and
+spelling equality, REGISTER.waivable vs promo_criteria WaiverRefusedError for all five gates,
+the typed TEMPLATE_LR83 + gate policy through classify/effective_values into policy_from_values,
+promotion_verdict and evaluate_gate (fails on 3822e2a94), member waiver controls with
+monkeypatched reader mutants. Host result: ruff check, ruff format and mypy --strict clean on
+the four files; no test run on Windows: all added or changed tests UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/promo_gate.py     | 185 +++++++--
+ src/trader_domain/promo_pin.py      | 267 ++++++++++---
+ tests/unit/promo/test_promo_gate.py | 280 +++++++++++++-
+ tests/unit/promo/test_promo_pin.py  | 570 ++++++++++++++++++++++++----
+ 4 files changed, 1150 insertions(+), 152 deletions(-)
+
 diff --git a/src/trader_domain/promo_gate.py b/src/trader_domain/promo_gate.py
 index 9f73290a2..6de80e126 100644
 --- a/src/trader_domain/promo_gate.py
@@ -1833,10 +1880,10 @@ index 9f73290a2..6de80e126 100644
              Criterion.E_BH, ok=case.candidate in selected, observed=case.e_values[case.candidate]
          ),
 diff --git a/src/trader_domain/promo_pin.py b/src/trader_domain/promo_pin.py
-index 8c0a53426..334658449 100644
+index 8c0a53426..b2f4ffadd 100644
 --- a/src/trader_domain/promo_pin.py
 +++ b/src/trader_domain/promo_pin.py
-@@ -1,33 +1,58 @@
+@@ -1,33 +1,60 @@
  """The LR-32 direction register and the LR-44 demotion pin of the promotion policy (L0).
  
  "Is this change of a ``promo.*`` value a loosening, and which value governs a demoted version?"
@@ -1872,13 +1919,15 @@ index 8c0a53426..334658449 100644
 +  per metric, ``promo.gate.vs_champion.noworse_metrics.<metric>`` for ``NOWORSE_MEMBERS``
 +  (``drawdown``, ``tail_cvar``, ``fee_slippage_drag``, ``stability``, ``regime_robustness``, in
 +  LR 8.3 order), whose value is ``REQUIRED`` or ``NOT_REQUIRED`` (register row 9: a member that
-+  becomes NOT_REQUIRED or is removed is a LOOSEN). ``promo_gate`` reads the same eleven
-+  ``promo.gate.vs_champion.*`` and gate keys with the same spelling.
++  becomes NOT_REQUIRED or is removed is a LOOSEN). ``promo_gate`` reads the same seven
++  ``promo.gate.vs_champion.*`` keys (the margin, the five members and ``min_improvement``) with
++  the same spelling.
 +* Value domain. ``VALUE_KINDS`` is the closed per-key type table, the domain of the typed
 +  readers: ``promo.max_concurrent_challengers`` is exactly ``int`` (a ``bool`` is refused) and is
 +  ordered by its number, as ``promo_gate`` reads it; ``promo.require_user_approval`` is exactly
 +  ``bool``; counts, seconds, hours and days are whole non-negative ``Decimal`` values, as
-+  ``promo_criteria`` reads its counts, seconds and days (``WHOLE``); every other number is a
++  ``promo_criteria`` reads its counts, seconds and days (``WHOLE``; the 8.5 hour thresholds are
++  whole hours, as the LE13d demotion kernel takes them); every other number is a
 +  finite ``Decimal``; an ordered choice, ``REQUIRED`` and ``NOT_REQUIRED`` are ``str``. A float, a
 +  NaN or an infinity, or a value of another exact type is refused (``TypeError`` for the type,
 +  ``ValueError`` for the value). Ranges inside a type (the open unit interval of
@@ -1918,7 +1967,7 @@ index 8c0a53426..334658449 100644
  * ``classify_policy_change(old, new)``: BOOTSTRAP when there is no old policy, else NEUTRAL,
    TIGHTEN, LOOSEN or MIXED from the per-key directions.
  * ``demotion_pin`` stores the policy values in force at a DEMOTE verdict with the horizon
-@@ -35,11 +60,19 @@ register.
+@@ -35,11 +62,19 @@ register.
    ``promo.min_dwell_s.<stage entered>`` (0 for a known stage without a dwell key), both read from
    the PINNED policy. The stage entered is one of the closed set ``STAGES``; any other name (a
    wrong case such as ``Paper`` included) is refused, so a misspelt stage can never shorten the
@@ -1942,7 +1991,7 @@ index 8c0a53426..334658449 100644
  * ``counts_toward_persistence``: an evaluation adds a persistence count only when at least
    ``promo.eval_interval_s`` separates it from the previous counted one.
  """
-@@ -52,15 +85,19 @@ from types import MappingProxyType
+@@ -52,15 +87,19 @@ from types import MappingProxyType
  from typing import Final
  
  __all__ = [
@@ -1962,7 +2011,7 @@ index 8c0a53426..334658449 100644
      "DemotionPin",
      "Direction",
      "EffectiveValues",
-@@ -68,6 +105,7 @@ __all__ = [
+@@ -68,6 +107,7 @@ __all__ = [
      "PolicyChange",
      "PolicyValue",
      "RegisterRow",
@@ -1970,7 +2019,7 @@ index 8c0a53426..334658449 100644
      "WaiverNotPermittedError",
      "classify_policy_change",
      "counted_evaluations",
-@@ -78,8 +116,9 @@ __all__ = [
+@@ -78,8 +118,9 @@ __all__ = [
      "policy_directions",
  ]
  
@@ -1982,7 +2031,7 @@ index 8c0a53426..334658449 100644
  
  NOT_REQUIRED: Final = "NOT_REQUIRED"
  NS_PER_SECOND: Final = 1_000_000_000
-@@ -87,9 +126,20 @@ COOLDOWN_KEY: Final = "promo.cooldown_s.after_demotion"
+@@ -87,9 +128,20 @@ COOLDOWN_KEY: Final = "promo.cooldown_s.after_demotion"
  DWELL_KEY_PREFIX: Final = "promo.min_dwell_s."
  EVAL_INTERVAL_KEY: Final = "promo.eval_interval_s"
  NOWORSE_MARGIN_KEY: Final = "promo.gate.vs_champion.noworse_metrics"
@@ -2003,7 +2052,7 @@ index 8c0a53426..334658449 100644
  
  
  class Direction(StrEnum):
-@@ -118,6 +168,16 @@ class LoosenWhen(StrEnum):
+@@ -118,6 +170,16 @@ class LoosenWhen(StrEnum):
      ORDERED = "ORDERED"
  
  
@@ -2020,7 +2069,7 @@ index 8c0a53426..334658449 100644
  class WaiverNotPermittedError(ValueError):
      """``NOT_REQUIRED`` on a key that LR-25 does not let a policy waive."""
  
-@@ -153,13 +213,6 @@ _DEMOTE_TRIGGERS: Final = (
+@@ -153,13 +215,6 @@ _DEMOTE_TRIGGERS: Final = (
      "dq",
      "slip_error",
  )
@@ -2034,7 +2083,7 @@ index 8c0a53426..334658449 100644
  _REQUIRE_LOWER: Final = (
      "oos_expectancy_lcb_R",
      "wf_positive_window_fraction",
-@@ -169,6 +222,28 @@ _REQUIRE_LOWER: Final = (
+@@ -169,6 +224,28 @@ _REQUIRE_LOWER: Final = (
      "dsr_min",
  )
  _REQUIRE_UPPER: Final = ("mc_drawdown_pctl_fraction", "baseline_p", "pbo_max", "leakage_flags")
@@ -2063,7 +2112,7 @@ index 8c0a53426..334658449 100644
  
  _FALLS: Final = RegisterRow(LoosenWhen.FALLS)
  _RISES: Final = RegisterRow(LoosenWhen.RISES)
-@@ -200,9 +275,9 @@ def _build_register() -> dict[str, RegisterRow]:
+@@ -200,9 +277,9 @@ def _build_register() -> dict[str, RegisterRow]:
          rows[f"promo.gate.{gate}.max_drawdown_fraction"] = _RISES_CRITERION
          rows[f"promo.gate.{gate}.max_slippage_model_error"] = _RISES_CRITERION
          rows[f"promo.gate.{gate}.max_unresolved_incidents"] = _RISES_CRITERION
@@ -2075,7 +2124,7 @@ index 8c0a53426..334658449 100644
      for tier in _LIVE_TIERS:
          rows[f"promo.alloc.{tier}.cap_fraction"] = _RISES
      rows["promo.handover.champion_share"] = _RISES
-@@ -228,12 +303,12 @@ def _build_register() -> dict[str, RegisterRow]:
+@@ -228,12 +305,12 @@ def _build_register() -> dict[str, RegisterRow]:
      # Register row 6: LOOSEN when the window falls (fewer events are counted).
      rows["promo.demote.exec_incidents.window_days"] = _FALLS
      rows["promo.retire.window_days"] = _FALLS
@@ -2090,7 +2139,7 @@ index 8c0a53426..334658449 100644
          rows[f"{NOWORSE_MARGIN_KEY}.{metric}"] = _MEMBER
      return rows
  
-@@ -242,30 +317,90 @@ REGISTER: Final[Mapping[str, RegisterRow]] = MappingProxyType(_build_register())
+@@ -242,30 +319,90 @@ REGISTER: Final[Mapping[str, RegisterRow]] = MappingProxyType(_build_register())
  """Key -> row, closed: a key added later needs a row here before it can be written (LR-32)."""
  
  
@@ -2192,7 +2241,7 @@ index 8c0a53426..334658449 100644
  
  
  def direction(key: str, a: PolicyValue | None, b: PolicyValue | None) -> Direction:
-@@ -315,7 +450,11 @@ def classify_policy_change(
+@@ -315,7 +452,11 @@ def classify_policy_change(
  
  @dataclass(frozen=True, slots=True)
  class DemotionPin:
@@ -2205,7 +2254,7 @@ index 8c0a53426..334658449 100644
  
      policy_ref: str
      values: Mapping[str, PolicyValue]
-@@ -329,7 +468,7 @@ class DemotionPin:
+@@ -329,7 +470,7 @@ class DemotionPin:
          _check_ns("horizon_ns", self.horizon_ns)
          if self.horizon_ns < self.demoted_at_ns:
              raise ValueError("the pin horizon is not before the demotion")
@@ -2214,7 +2263,7 @@ index 8c0a53426..334658449 100644
          object.__setattr__(self, "values", MappingProxyType(frozen))
  
  
-@@ -357,6 +496,13 @@ def _present(key: str, value: object) -> PolicyValue:
+@@ -357,6 +498,13 @@ def _present(key: str, value: object) -> PolicyValue:
      return checked
  
  
@@ -2228,7 +2277,7 @@ index 8c0a53426..334658449 100644
  def _seconds_ns(key: str, policy: Mapping[str, PolicyValue]) -> int:
      """The duration key ``key`` of ``policy`` in nanoseconds (the key is required)."""
      if key not in policy:
-@@ -382,7 +528,8 @@ def demotion_pin(
+@@ -382,7 +530,8 @@ def demotion_pin(
  
      Cooldown and dwell are read from ``pinned_values`` (the ACTIVE policy at the verdict), never
      from a later policy. ``stage_entered`` is one of ``STAGES`` (anything else is refused); a
@@ -2238,7 +2287,7 @@ index 8c0a53426..334658449 100644
      """
      if stage_entered not in STAGES:
          raise ValueError(f"the stage entered {stage_entered!r} is not one of {STAGES}")
-@@ -429,16 +576,22 @@ def effective_values(
+@@ -429,16 +578,22 @@ def effective_values(
  ) -> EffectiveValues:
      """The values governing an evaluation of a demoted version at ``now_ns`` (LR-44).
  
@@ -2669,3 +2718,765 @@ index 23ac6b3ef..17594bc83 100644
  # --- the vetoes: the boundary at exactly the margin ---------------------------------------------
  
  
+diff --git a/tests/unit/promo/test_promo_pin.py b/tests/unit/promo/test_promo_pin.py
+index 8c528c4db..31b3c8660 100644
+--- a/tests/unit/promo/test_promo_pin.py
++++ b/tests/unit/promo/test_promo_pin.py
+@@ -3,30 +3,66 @@
+ The key tables below are transcribed here from ``docs/LEARNING_RESEARCH.md`` 8.3, 8.5 and the LR-32
+ register, independently of the module under test, so a row dropped or flipped in the module turns
+ a test RED. Every control runs its subject on a concrete input; its docstring names one mutant of
+-the subject that turns it RED.
++the subject that turns it RED. The last section holds the register and its value domain equal to
++what the sibling kernels read (``promo_gate`` and ``promo_criteria``) and runs the real typed
++policy through the pin into both of them.
++
++Tests added or changed in round r3a are UNRUN-PENDING-LINUX: no test runs on the Windows host.
+ """
+ 
+-import importlib
+-import importlib.util
++from collections.abc import Mapping
++from dataclasses import fields, replace
+ from decimal import Decimal
+ from itertools import pairwise
++from typing import Any, Final, get_args
+ 
+ import pytest
+ from hypothesis import given
+ from hypothesis import strategies as st
+ 
++from trader_domain import promo_gate
++from trader_domain.promo_criteria import (
++    TEMPLATE_LR83,
++    Gate,
++    GateCode,
++    GateCriterion,
++    GateEvidence,
++    GateStatus,
++    GateTiming,
++    WaiverRefusedError,
++    evaluate_gate,
++    required_keys,
++)
++from trader_domain.promo_gate import (
++    NOWORSE_MEMBER_KEYS,
++    POLICY_KEYS,
++    Criterion,
++    EvidenceRow,
++    NicheMetrics,
++    PromoGateError,
++    PromoPolicy,
++    PromotionCase,
++    Verdict,
++    policy_from_values,
++    promotion_verdict,
++)
+ from trader_domain.promo_pin import (
++    APPROVAL_KEY,
++    MAX_CHALLENGERS_KEY,
+     MEMBER_REQUIRED,
+     NOT_REQUIRED,
+     NOWORSE_MARGIN_KEY,
++    NOWORSE_MEMBERS,
+     NS_PER_SECOND,
+     REGISTER,
+     STAGES,
++    VALUE_KINDS,
+     DemotionPin,
+     Direction,
+     LoosenWhen,
+     PolicyChange,
+     PolicyValue,
++    ValueKind,
+     WaiverNotPermittedError,
+     classify_policy_change,
+     counted_evaluations,
+@@ -53,6 +89,10 @@ DURATION_KEYS = (
+     "promo.min_dwell_s.CONTROLLED_LIVE",
+     "promo.eval_interval_s",
+ )
++INT_KEY = "promo.max_concurrent_challengers"
++BOOL_KEY = "promo.require_user_approval"
++ON: Final = True
++OFF: Final = False
+ 
+ # LOOSEN when the value falls (register rows 1, 3 and 6).
+ FALLS_PLAIN = (
+@@ -76,8 +116,11 @@ FALLS_CRITERIA = (
+ )
+ # LOOSEN when the value rises (register rows 2, 4 and 5).
+ RISES_PLAIN = (
++    # 8.3 gives the no-worse veto ONE margin ("at margin 0.10 relative"), register row 2: a
++    # number, not a criterion, so it is never waived (its members are, row 9)
++    "promo.gate.vs_champion.noworse_metrics",
+     "promo.tail_q",
+-    "promo.max_concurrent_challengers",
++    INT_KEY,
+     "promo.alloc.CONTROLLED_LIVE.cap_fraction",
+     "promo.alloc.FULL_LIVE.cap_fraction",
+     "promo.handover.champion_share",
+@@ -98,8 +141,6 @@ RISES_CRITERIA = (
+         for g in GATES
+         for s in ("max_drawdown_fraction", "max_slippage_model_error", "max_unresolved_incidents")
+     ),
+-    # 8.3 gives the no-worse veto ONE margin ("at margin 0.10 relative"), register row 2
+-    "promo.gate.vs_champion.noworse_metrics",
+     "promo.gate.lab_to_paper.require.mc_drawdown_pctl_fraction",
+     "promo.gate.lab_to_paper.require.baseline_p",
+     "promo.gate.lab_to_paper.require.pbo_max",
+@@ -129,6 +170,27 @@ MEMBERS = (
+     "promo.gate.vs_champion.noworse_metrics.stability",
+     "promo.gate.vs_champion.noworse_metrics.regime_robustness",
+ )
++# Whole non-negative Decimal values: counts, seconds, hours and days (as promo_criteria reads its
++# counts, seconds and days).
++WHOLE_KEYS = (
++    "promo.persistence_windows",
++    *DURATION_KEYS,
++    *(
++        f"promo.gate.{g}.{s}"
++        for g in GATES
++        for s in ("min_trades", "min_days", "min_distinct_regimes", "max_unresolved_incidents")
++    ),
++    "promo.gate.lab_to_paper.require.leakage_flags",
++    "promo.retire.max_demotions",
++    "promo.retire.window_days",
++    "promo.demote.expectancy.arl0_trades",
++    "promo.demote.exec_incidents.max",
++    "promo.demote.exec_incidents.window_days",
++    "promo.demote.protection_failures.max",
++    "promo.demote.aal.max_hours",
++    "promo.demote.dq.max_hours",
++    "promo.demote.flatten_after_s",
++)
+ FALLS_KEYS = (*FALLS_PLAIN, *FALLS_CRITERIA)
+ RISES_KEYS = (*RISES_PLAIN, *RISES_CRITERIA)
+ NUMERIC_KEYS = (*FALLS_KEYS, *RISES_KEYS)
+@@ -137,21 +199,48 @@ NOT_WAIVABLE = (*FALLS_PLAIN, *RISES_PLAIN, *CHOICES)
+ ALL_KEYS = (*NUMERIC_KEYS, *CHOICES, *MEMBERS)
+ 
+ NUMBERS = st.decimals(min_value=-1000, max_value=1000, places=4)
+-UNKNOWN_KEYS = st.text(min_size=1, max_size=30).filter(lambda key: key not in REGISTER)
++UNKNOWN_KEYS = st.text(min_size=1, max_size=30).filter(
++    lambda key: key not in REGISTER and key not in VALUE_KINDS
++)
+ HORIZON_S = 1_209_600
+ 
+ 
+-def looser(key: str, value: Decimal) -> Decimal:
++def number(key: str, value: int) -> Decimal | int:
++    """``value`` in the exact type of the numeric register key ``key``."""
++    return value if key == INT_KEY else Decimal(value)
++
++
++def example(key: str) -> PolicyValue:
++    """One valid value of the register key ``key``."""
++    if key in CHOICES:
++        return CHOICES[key][0]
++    if key in MEMBERS:
++        return MEMBER_REQUIRED
++    if key == INT_KEY:
++        return 3
++    return Decimal(5) if key in WHOLE_KEYS else Decimal("0.5")
++
++
++def values_of(key: str) -> st.SearchStrategy[Decimal | int]:
++    """Valid values of the numeric register key ``key``."""
++    if key == INT_KEY:
++        return st.integers(min_value=-1000, max_value=1000)
++    if key in WHOLE_KEYS:
++        return st.integers(min_value=0, max_value=10**6).map(Decimal)
++    return NUMBERS
++
++
++def looser(key: str, value: Decimal | int) -> Decimal | int:
+     return value - 1 if key in FALLS_KEYS else value + 1
+ 
+ 
+-def tighter(key: str, value: Decimal) -> Decimal:
++def tighter(key: str, value: Decimal | int) -> Decimal | int:
+     return value + 1 if key in FALLS_KEYS else value - 1
+ 
+ 
+ def policy_p1() -> dict[str, PolicyValue]:
+     """A complete policy: every key of the register with a tight value."""
+-    policy: dict[str, PolicyValue] = dict.fromkeys(NUMERIC_KEYS, Decimal(10))
++    policy: dict[str, PolicyValue] = {key: number(key, 10) for key in NUMERIC_KEYS}
+     policy.update({key: choice[0] for key, choice in CHOICES.items()})
+     policy.update(dict.fromkeys(MEMBERS, MEMBER_REQUIRED))
+     policy[COOLDOWN] = Decimal(HORIZON_S)
+@@ -163,7 +252,7 @@ def policy_p2() -> dict[str, PolicyValue]:
+     """P1 with EVERY key moved in its LOOSEN direction (LR-T01): durations 0, criteria waived."""
+     policy: dict[str, PolicyValue] = {key: Decimal(9) for key in FALLS_PLAIN}
+     policy.update(dict.fromkeys(DURATION_KEYS, Decimal(0)))
+-    policy.update(dict.fromkeys(RISES_PLAIN, Decimal(11)))
++    policy.update({key: number(key, 11) for key in RISES_PLAIN})
+     policy.update(dict.fromkeys(CRITERIA, NOT_REQUIRED))
+     policy.update({key: choice[1] for key, choice in CHOICES.items()})
+     return policy
+@@ -186,32 +275,95 @@ def test_every_key_of_8_3_and_8_5_has_exactly_its_register_row() -> None:
+     assert {key for key, row in REGISTER.items() if row.waivable} == set(CRITERIA)
+ 
+ 
+-@given(st.sampled_from(NUMERIC_KEYS), NUMBERS, NUMBERS)
++def test_the_value_kinds_are_the_closed_per_key_type_table() -> None:
++    """Mutants: ``promo.max_concurrent_challengers`` typed WHOLE like the other counts (the int
++    ``promo_gate`` reads would be refused); ``promo.require_user_approval`` dropped from the table
++    (a bool would be refused as an unknown key's value); ``min_trades`` typed DECIMAL."""
++    assert set(WHOLE_KEYS) <= set(REGISTER)
++    assert set(VALUE_KINDS) == {*REGISTER, BOOL_KEY}
++    assert BOOL_KEY not in REGISTER
++    for key, kind in VALUE_KINDS.items():
++        if key == INT_KEY:
++            expected = ValueKind.INT
++        elif key == BOOL_KEY:
++            expected = ValueKind.BOOL
++        elif key in CHOICES or key in MEMBERS:
++            expected = ValueKind.CHOICE
++        elif key in WHOLE_KEYS:
++            expected = ValueKind.WHOLE
++        else:
++            expected = ValueKind.DECIMAL
++        assert kind is expected, key
++    assert (MAX_CHALLENGERS_KEY, APPROVAL_KEY) == (INT_KEY, BOOL_KEY)
++
++
++@pytest.mark.parametrize(
++    ("key", "accepted", "refused"),
++    [
++        (INT_KEY, [3, 0, -2], [True, False, Decimal(3), 3.0, "3"]),
++        (BOOL_KEY, [True, False], [1, 0, Decimal(1), "true", NOT_REQUIRED]),
++        (
++            "promo.gate.paper_to_shadow.min_trades",
++            [Decimal(50), Decimal("50.0"), Decimal(0)],
++            [50, Decimal("50.5"), Decimal(-1), Decimal("NaN"), 50.0, True],
++        ),
++        (
++            "promo.cooldown_s.after_demotion",
++            [Decimal(1_209_600)],
++            [1_209_600, Decimal("0.5"), Decimal(-1), Decimal("Infinity")],
++        ),
++        (
++            # ranges inside the type stay with the reader: -3 is a Decimal, refused by the gate
++            "promo.ci_level",
++            [Decimal("0.95"), Decimal(-3)],
++            [0.95, 1, True, Decimal("NaN"), Decimal("Infinity"), "0.95"],
++        ),
++        ("promo.demote.drawdown.action", ["PAPER", "ONE_RUNG"], [Decimal(0), 0, True, "", "SOFT"]),
++        (
++            "promo.gate.vs_champion.noworse_metrics.stability",
++            [MEMBER_REQUIRED, NOT_REQUIRED],
++            [True, Decimal(1), "OPTIONAL", ""],
++        ),
++    ],
++)
++def test_each_value_kind_accepts_exactly_its_exact_type(
++    key: str, accepted: list[Any], refused: list[Any]
++) -> None:
++    """Mutant: the ``_checked`` of 3822e2a94 (any ``Decimal`` or ``str`` by ``isinstance``): the
++    int and the bool are refused, and a fractional or negative count is accepted."""
++    for value in accepted:
++        assert direction(key, value, value) is Direction.NEUTRAL, value
++    for value in refused:
++        with pytest.raises((TypeError, ValueError)):
++            direction(key, value, value)
++
++
++@given(st.sampled_from(NUMERIC_KEYS), st.data())
+ def test_a_numeric_key_loosens_one_way_and_tightens_the_other(
+-    key: str, a: Decimal, b: Decimal
++    key: str, data: st.DataObject
+ ) -> None:
+     """Mutant: ``_rank`` returns ``value`` for a FALLS row (no sign flip)."""
++    a = data.draw(values_of(key))
++    b = data.draw(values_of(key))
+     forward = direction(key, a, b)
+     backward = direction(key, b, a)
+     assert (forward is Direction.LOOSEN) == (backward is Direction.TIGHTEN)
+     assert (forward is Direction.TIGHTEN) == (backward is Direction.LOOSEN)
+-    assert (forward is Direction.NEUTRAL) == (a == b)
+-    if a != b:
+-        b_is_looser = (b < a) if key in FALLS_KEYS else (b > a)
++    assert (forward is Direction.NEUTRAL) == (Decimal(a) == Decimal(b))
++    if Decimal(a) != Decimal(b):
++        b_is_looser = (Decimal(b) < Decimal(a)) if key in FALLS_KEYS else (Decimal(b) > Decimal(a))
+         assert forward is (Direction.LOOSEN if b_is_looser else Direction.TIGHTEN)
+ 
+ 
+ @pytest.mark.parametrize("key", ALL_KEYS)
+ def test_equal_values_are_neutral_on_every_register_key(key: str) -> None:
+     """Mutant: ``direction`` returns LOOSEN when the ranks are equal."""
+-    value: PolicyValue = Decimal("0.5")
+-    if key in CHOICES:
+-        value = CHOICES[key][0]
+-    elif key in MEMBERS:
+-        value = MEMBER_REQUIRED
++    value = example(key)
+     assert direction(key, value, value) is Direction.NEUTRAL
+     if isinstance(value, Decimal):
+-        assert direction(key, Decimal("0.5"), Decimal("0.50")) is Direction.NEUTRAL
++        same = value + Decimal("0.00")  # equal number, another exponent
++        assert str(same) != str(value)
++        assert direction(key, value, same) is Direction.NEUTRAL
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -240,6 +392,37 @@ def test_the_stated_loosen_direction_of_each_register_row(key: str, old: str, ne
+     assert direction(key, Decimal(new), Decimal(old)) is Direction.TIGHTEN
+ 
+ 
++def test_the_challenger_count_is_an_int_ordered_by_its_number() -> None:
++    """``promo_gate`` reads exactly ``int``. Mutants: the key typed WHOLE (every int refused with
++    ``TypeError``); the row built as FALLS (3 to 4 classed TIGHTEN)."""
++    assert direction(INT_KEY, 3, 4) is Direction.LOOSEN
++    assert direction(INT_KEY, 4, 3) is Direction.TIGHTEN
++    assert direction(INT_KEY, 3, 3) is Direction.NEUTRAL
++    assert direction(INT_KEY, 3, None) is Direction.LOOSEN
++    not_an_int: tuple[Any, ...] = (True, Decimal(3), 3.0, "3")
++    for bad in not_an_int:
++        with pytest.raises(TypeError, match="is an int"):
++            direction(INT_KEY, 3, bad)
++
++
++def test_the_approval_switch_is_an_unregistered_bool_and_any_change_is_a_loosen() -> None:
++    """The reading recorded in the module docstring: no LR-32 row, fail-safe LOOSEN on any change
++    (switching the tap on included); exactly ``bool``. Mutants: a register row added for the key
++    (switching the tap on classed TIGHTEN); the key left out of ``VALUE_KINDS`` (``TypeError``)."""
++    assert BOOL_KEY not in REGISTER
++    assert VALUE_KINDS[BOOL_KEY] is ValueKind.BOOL
++    assert direction(BOOL_KEY, OFF, ON) is Direction.LOOSEN
++    assert direction(BOOL_KEY, ON, OFF) is Direction.LOOSEN
++    assert direction(BOOL_KEY, ON, ON) is Direction.NEUTRAL
++    assert direction(BOOL_KEY, ON, None) is Direction.LOOSEN
++    not_a_bool: tuple[Any, ...] = ("ON", NOT_REQUIRED, 1, Decimal(1))
++    for bad in not_a_bool:
++        with pytest.raises(TypeError, match="is a bool"):
++            direction(BOOL_KEY, ON, bad)
++    base: dict[str, PolicyValue] = {**policy_p1(), BOOL_KEY: OFF}
++    assert classify_policy_change(base, {**base, BOOL_KEY: ON}) is PolicyChange.LOOSEN
++
++
+ def test_a_shorter_evaluation_interval_is_a_loosen() -> None:
+     """Mutant: ``promo.eval_interval_s`` registered as RISES."""
+     key = "promo.eval_interval_s"
+@@ -255,14 +438,14 @@ def test_an_ordered_choice_loosens_towards_its_last_member(key: str) -> None:
+     assert direction(key, loose, tight) is Direction.TIGHTEN
+     with pytest.raises(ValueError, match="is not one of"):
+         direction(key, tight, "SOMETHING_ELSE")
+-    with pytest.raises(ValueError, match="is not one of"):
++    with pytest.raises(TypeError, match="a str, not Decimal"):
+         direction(key, Decimal(1), tight)
+ 
+ 
+ @pytest.mark.parametrize("key", MEMBERS)
+ def test_a_noworse_member_loosens_when_waived_or_removed_and_holds_only_required(key: str) -> None:
+     """Register row 9. Mutant: a member row built as RISES with a numeric margin (the earlier
+-    per-member margin shape), which refuses ``REQUIRED`` as not a number.
++    per-member margin shape), which types the key DECIMAL and refuses ``REQUIRED``.
+     """
+     assert direction(key, MEMBER_REQUIRED, NOT_REQUIRED) is Direction.LOOSEN
+     assert direction(key, MEMBER_REQUIRED, None) is Direction.LOOSEN
+@@ -270,57 +453,28 @@ def test_a_noworse_member_loosens_when_waived_or_removed_and_holds_only_required
+     assert direction(key, MEMBER_REQUIRED, MEMBER_REQUIRED) is Direction.NEUTRAL
+     with pytest.raises(ValueError, match="is not one of"):
+         direction(key, MEMBER_REQUIRED, "OPTIONAL")
+-    with pytest.raises(ValueError, match="is not one of"):
++    with pytest.raises(TypeError, match="a str, not Decimal"):
+         direction(key, Decimal("0.10"), MEMBER_REQUIRED)
+ 
+ 
+-def test_the_noworse_margin_is_one_key_that_loosens_when_it_rises() -> None:
+-    """8.3 "at margin 0.10 relative". Mutant: the single margin row deleted (any change of the
+-    key the gate kernel reads would then be an unregistered LOOSEN, a tightening included).
++def test_the_noworse_margin_is_one_key_that_loosens_when_it_rises_and_is_never_waived() -> None:
++    """8.3 "at margin 0.10 relative". Mutants: the single margin row deleted (any change of the
++    key the gate kernel reads would then be an unregistered LOOSEN, a tightening included); the
++    row built from ``_RISES_CRITERION`` as in 3822e2a94 (the waiver the gate refuses accepted).
+     """
+     assert NOWORSE_MARGIN_KEY == "promo.gate.vs_champion.noworse_metrics"
+     assert direction(NOWORSE_MARGIN_KEY, Decimal("0.10"), Decimal("0.05")) is Direction.TIGHTEN
+     assert direction(NOWORSE_MARGIN_KEY, Decimal("0.10"), Decimal("0.20")) is Direction.LOOSEN
+     tightened = {**policy_p1(), NOWORSE_MARGIN_KEY: Decimal(9)}
+     assert classify_policy_change(policy_p1(), tightened) is PolicyChange.TIGHTEN
+-
+-
+-# The policy keys the sibling gate kernel (slice r1a, ``trader_domain.promo_gate.POLICY_KEYS``)
+-# reads, transcribed from its source at origin/claude/p16-verdict-kernel-r1a.
+-GATE_KERNEL_KEYS = (
+-    "promo.gate.vs_champion.noworse_metrics",
+-    "promo.gate.vs_champion.min_improvement",
+-    "promo.tail_q",
+-    "promo.max_concurrent_challengers",
+-    "promo.ci_level",
+-    "promo.require_user_approval",
+-)
+-# No row in LR 8.3, 8.5 or the LR-32 register (section 9: under UD-17 there is no human approval
+-# step). Until the document gives it a row, it stays unregistered: fail-safe LOOSEN on any change.
+-UNREGISTERED_GATE_KERNEL_KEYS = ("promo.require_user_approval",)
+-
+-
+-def test_every_documented_key_the_gate_kernel_reads_has_a_register_row() -> None:
+-    """Cross-slice control. Mutant: the single margin row removed, or the kernel adding a key
+-    that has no row here (the equality with ``POLICY_KEYS`` turns RED once both slices are on
+-    one head).
+-    """
+-    if importlib.util.find_spec("trader_domain.promo_gate") is not None:
+-        gate = importlib.import_module("trader_domain.promo_gate")
+-        assert tuple(gate.POLICY_KEYS) == GATE_KERNEL_KEYS
+-    for key in GATE_KERNEL_KEYS:
+-        if key in UNREGISTERED_GATE_KERNEL_KEYS:
+-            assert key not in REGISTER, key
+-            assert direction(key, "ON", "OFF") is Direction.LOOSEN
+-            assert direction(key, "OFF", "ON") is Direction.LOOSEN
+-        else:
+-            assert key in REGISTER, key
++    with pytest.raises(WaiverNotPermittedError):
++        direction(NOWORSE_MARGIN_KEY, Decimal("0.10"), NOT_REQUIRED)
+ 
+ 
+ @pytest.mark.parametrize("key", CRITERIA)
+ def test_waiving_or_removing_a_criterion_is_a_loosen(key: str) -> None:
+     """Mutant: ``direction`` returns TIGHTEN when only the new value is waived."""
+-    value: PolicyValue = MEMBER_REQUIRED if key in MEMBERS else Decimal("0.25")
++    value = example(key)
+     assert direction(key, value, NOT_REQUIRED) is Direction.LOOSEN
+     assert direction(key, value, None) is Direction.LOOSEN
+     assert direction(key, NOT_REQUIRED, value) is Direction.TIGHTEN
+@@ -333,7 +487,7 @@ def test_waiving_or_removing_a_criterion_is_a_loosen(key: str) -> None:
+ @pytest.mark.parametrize("key", NOT_WAIVABLE)
+ def test_a_floor_protected_or_non_criterion_key_cannot_be_waived(key: str) -> None:
+     """Mutant: mark the row ``waivable`` (``min_trades`` built from ``_FALLS_CRITERION``)."""
+-    value: PolicyValue = CHOICES[key][0] if key in CHOICES else Decimal(30)
++    value: PolicyValue = CHOICES[key][0] if key in CHOICES else number(key, 30)
+     with pytest.raises(WaiverNotPermittedError):
+         direction(key, value, NOT_REQUIRED)
+     with pytest.raises(WaiverNotPermittedError):
+@@ -360,8 +514,11 @@ def test_a_value_that_is_not_an_exact_number_or_a_text_is_refused(bad: object) -
+     """Mutant: ``_checked`` lets a float (or a NaN) through to the comparison."""
+     with pytest.raises((TypeError, ValueError)):
+         direction("promo.ci_level", Decimal("0.95"), bad)  # type: ignore[arg-type]
+-    with pytest.raises(ValueError, match="is not a number"):
++    with pytest.raises(TypeError, match="a Decimal, not str"):
+         direction("promo.ci_level", Decimal("0.95"), "HIGH")
++    # an unknown key holds a finite Decimal or a non-empty str, never an int, a bool or a float
++    with pytest.raises((TypeError, ValueError)):
++        direction("promo.unknown", Decimal(1), bad)  # type: ignore[arg-type]
+ 
+ 
+ MOVES = st.dictionaries(
+@@ -374,7 +531,8 @@ def moved(base: dict[str, PolicyValue], moves: dict[str, str]) -> dict[str, Poli
+     new = dict(base)
+     for key, move in moves.items():
+         old = base[key]
+-        if isinstance(old, Decimal):
++        if key in NUMERIC_KEYS:
++            assert isinstance(old, Decimal | int)
+             new[key] = looser(key, old) if move == "LOOSEN" else tighter(key, old)
+         elif key in MEMBERS:
+             new[key] = NOT_REQUIRED if move == "LOOSEN" else MEMBER_REQUIRED
+@@ -562,6 +720,33 @@ def test_a_pin_needs_the_cooldown_and_dwell_of_its_own_policy() -> None:
+         demotion_pin("P1", policy_p1(), -1, "PAPER")
+ 
+ 
++@pytest.mark.parametrize(
++    ("key", "bad", "message"),
++    [
++        ("promo.demote.drawdown.action", "SOFT", "is not one of"),
++        ("promo.demote.open_positions_policy", "CLOSE_ALL", "is not one of"),
++        ("promo.gate.vs_champion.noworse_metrics.stability", "OPTIONAL", "is not one of"),
++        ("promo.gate.paper_to_shadow.min_trades", NOT_REQUIRED, "not permitted"),
++        ("promo.tail_q", NOT_REQUIRED, "not permitted"),
++        ("promo.gate.vs_champion.noworse_metrics", NOT_REQUIRED, "not permitted"),
++    ],
++)
++def test_an_invalid_pinned_value_is_refused_at_demote_and_never_stored(
++    key: str, bad: str, message: str
++) -> None:
++    """r1b MINOR: every pinned value is validated with ``direction(key, v, v)`` at construction.
++    Mutant: ``_valid`` without its ``direction`` call (the ``_present``-only check of 3822e2a94):
++    each pin below is stored and fails only at a later evaluation."""
++    pinned: dict[str, PolicyValue] = {**policy_p1(), key: bad}
++    with pytest.raises(ValueError, match=message):
++        demotion_pin("P1", pinned, T_DEMOTE_NS, "PAPER")
++    with pytest.raises(ValueError, match=message):
++        DemotionPin(policy_ref="P1", values=pinned, demoted_at_ns=0, horizon_ns=0)
++    # the same policy with the key's valid value is pinned and usable at once
++    pin = demotion_pin("P1", {**pinned, key: example(key)}, T_DEMOTE_NS, "PAPER")
++    assert effective_values(policy_p1(), pin, T_DEMOTE_NS).pins_used == ("P1",)
++
++
+ def test_a_tighten_applies_at_once_and_a_mixed_policy_resolves_per_key() -> None:
+     """LR-T01 (a), (b). Mutant: the pinned value always wins inside the horizon."""
+     p1 = policy_p1()
+@@ -595,6 +780,37 @@ def test_unregistered_and_absent_keys_follow_lr_44() -> None:
+     assert result.overridden_keys == ("promo.ci_level", "promo.extra")
+ 
+ 
++def test_an_unregistered_key_held_by_several_pins_takes_the_earliest_demotions_value() -> None:
++    """r1b MINOR: the documented rule. Mutant: the loop of 3822e2a94, where a later pin replaces
++    an unregistered key whenever its value differs (the latest pin's value wins)."""
++    first_values: dict[str, PolicyValue] = {**policy_p1(), "promo.extra": Decimal(1), BOOL_KEY: OFF}
++    first_values[COOLDOWN] = Decimal(100)
++    first_values[DWELL_PAPER] = Decimal(0)
++    second_values: dict[str, PolicyValue] = {**first_values, "promo.extra": Decimal(2)}
++    second_values[BOOL_KEY] = ON
++    first = demotion_pin("P1", first_values, 0, "PAPER")
++    second = demotion_pin("P1b", second_values, 60 * NS_PER_SECOND, "PAPER")
++    current: dict[str, PolicyValue] = {**policy_p1(), "promo.extra": Decimal(3), BOOL_KEY: ON}
++    # inside both horizons, then after the first pin's own horizon while the group still binds
++    for now_s in (90, 150):
++        for pins in ((first, second), (second, first)):
++            result = effective_values(current, pins, now_s * NS_PER_SECOND)
++            assert result.pins_used == ("P1", "P1b")
++            assert result.values["promo.extra"] == Decimal(1)
++            assert result.values[BOOL_KEY] is False
++            assert {"promo.extra", BOOL_KEY} <= set(result.overridden_keys)
++    # a key that only the later pin holds takes that pin's value
++    later_values: dict[str, PolicyValue] = {**second_values, "promo.later": Decimal(7)}
++    later = demotion_pin("P1c", later_values, 60 * NS_PER_SECOND, "PAPER")
++    joined = effective_values(current, (first, later), 90 * NS_PER_SECOND)
++    assert (joined.values["promo.extra"], joined.values["promo.later"]) == (Decimal(1), Decimal(7))
++    # equal pinned values are no conflict: the shared value applies
++    same_values: dict[str, PolicyValue] = {**second_values, "promo.extra": Decimal(1)}
++    same = demotion_pin("P1d", same_values, 60 * NS_PER_SECOND, "PAPER")
++    shared = effective_values(current, (same, first), 90 * NS_PER_SECOND)
++    assert shared.values["promo.extra"] == Decimal(1)
++
++
+ def test_a_second_demotion_inside_the_horizon_adds_a_pin() -> None:
+     """LR-T01 (c). Mutant: only the latest pin is applied (the first pin's key is lost)."""
+     first_values = policy_p1()
+@@ -693,3 +909,229 @@ def test_evaluations_closer_than_the_interval_add_at_most_one_count(
+         for moment in times:
+             reference = max(c for c in counted if c <= moment)
+             assert moment - reference < interval_ns or moment in counted
++
++
++# Cross-module controls: the register and its value domain against the kernels that read them
++
++GATE_VALUES: Final[Mapping[str, PolicyValue]] = {
++    "promo.gate.vs_champion.noworse_metrics": Decimal("0.10"),
++    **dict.fromkeys(MEMBERS, MEMBER_REQUIRED),
++    "promo.gate.vs_champion.min_improvement": Decimal(0),
++    "promo.tail_q": Decimal("0.05"),
++    INT_KEY: 3,
++    "promo.ci_level": Decimal("0.95"),
++    BOOL_KEY: False,
++}
++"""The ``promo_gate`` policy (LR 8.3 as amended by plan 5.9) in reading order, each scalar value of
++the exact type of its ``PromoPolicy`` field, each member as its policy text."""
++GATE_FIELDS: Final[Mapping[str, str]] = {
++    "promo.gate.vs_champion.noworse_metrics": "noworse_margin",
++    "promo.gate.vs_champion.min_improvement": "min_improvement",
++    "promo.tail_q": "tail_q",
++    INT_KEY: "max_concurrent_challengers",
++    "promo.ci_level": "ci_level",
++    BOOL_KEY: "require_user_approval",
++}
++PROBES: Final[tuple[Any, ...]] = (
++    NOT_REQUIRED,
++    MEMBER_REQUIRED,
++    "OPTIONAL",
++    "",
++    0.5,
++    Decimal("NaN"),
++    Decimal("Infinity"),
++    3,
++    True,
++    False,
++)
++"""Values each gate key is probed with besides its valid one: waiver, member text, other text,
++float, NaN, infinity, int and bool. No probe is a finite Decimal, so a range of the reader
++(refused by the gate, not a type of the pin) never decides a probe."""
++LATE_NS: Final = 10_000_000 * NS_PER_SECOND
++
++
++def _pin_accepts(key: str, value: Any) -> bool:
++    try:
++        direction(key, value, value)
++    except (TypeError, ValueError):
++        return False
++    return True
++
++
++def _gate_accepts(key: str, value: object) -> bool:
++    try:
++        policy_from_values({**GATE_VALUES, key: value})
++    except PromoGateError:
++        return False
++    return True
++
++
++def test_the_register_and_the_gate_read_the_same_vs_champion_keys_with_one_spelling() -> None:
++    """Mutants: a member renamed in one module only (``fee_slippage_drag`` spelt ``cost_drag``);
++    the gate no longer reading a member key; the ``min_improvement`` row dropped (fails on
++    3822e2a94, whose gate read no member key)."""
++    prefix = "promo.gate.vs_champion."
++    register = {key for key in REGISTER if key.startswith(prefix)}
++    gate = {key for key in POLICY_KEYS if key.startswith(prefix)}
++    assert register == gate == {NOWORSE_MARGIN_KEY, *MEMBERS, f"{prefix}min_improvement"}
++    assert NOWORSE_MEMBERS == promo_gate.NOWORSE_MEMBERS
++    assert tuple(f"{NOWORSE_MARGIN_KEY}.{member}" for member in NOWORSE_MEMBERS) == MEMBERS
++    assert NOWORSE_MEMBER_KEYS == MEMBERS
++    assert tuple(GATE_VALUES) == POLICY_KEYS
++    for key in POLICY_KEYS:
++        assert key in VALUE_KINDS, key
++        assert (key in REGISTER) is (key != BOOL_KEY), key
++    # every member has its own switch in the gate's policy, under the same spelling
++    field_types = {field.name: field.type for field in fields(PromoPolicy)}
++    for member in NOWORSE_MEMBERS:
++        assert field_types[f"{member}_required"] is bool, member
++
++
++@pytest.mark.parametrize("key", POLICY_KEYS)
++def test_the_pin_accepts_exactly_the_values_the_gate_reads(key: str) -> None:
++    """The value domain of the pin equals the gate's typed reader, waivers included. Fails on
++    3822e2a94 (the int count and the bool switch refused by the pin, the margin's waiver accepted
++    by it). Mutants: ``VALUE_KINDS`` typing the count WHOLE; the margin row waivable again."""
++    probes = (GATE_VALUES[key], *PROBES)
++    verdicts = {
++        repr(value): (_pin_accepts(key, value), _gate_accepts(key, value)) for value in probes
++    }
++    assert all(pin is gate for pin, gate in verdicts.values()), verdicts
++    accepted = [name for name, (pin, _) in verdicts.items() if pin]
++    assert repr(GATE_VALUES[key]) in accepted
++    assert len(accepted) < len(verdicts)
++
++
++def _criteria_refuses_waiver(gate: Gate, key: str) -> bool:
++    evidence = GateEvidence(trades=0, span_ns=0, distinct_regimes=0, unresolved_incidents=0)
++    timing = GateTiming(now_ns=LATE_NS, stage_entered_ns=0)
++    try:
++        evaluate_gate(
++            gate,
++            {**TEMPLATE_LR83, key: NOT_REQUIRED},
++            evidence,
++            timing,
++            min_n_floor=1,
++            persistence_count=0,
++            counted=True,
++        )
++    except WaiverRefusedError:
++        return True
++    return False
++
++
++@pytest.mark.parametrize("gate", list(Gate))
++def test_the_register_waives_exactly_what_promo_criteria_waives(gate: Gate) -> None:
++    """``REGISTER.waivable`` against the real criteria kernel, for all five gates: ``NOT_REQUIRED``
++    raises ``WaiverRefusedError`` exactly on the non-waivable keys of ``required_keys(gate)``.
++    Mutants: ``min_trades`` built from ``_FALLS_CRITERION`` in the register; ``promo_criteria``
++    making ``max_unresolved_incidents`` non-waivable."""
++    keys = required_keys(gate)
++    assert set(keys) <= set(REGISTER)
++    refused = [key for key in keys if _criteria_refuses_waiver(gate, key)]
++    protected = [key for key in keys if not REGISTER[key].waivable]
++    assert refused == protected
++    assert 0 < len(protected) < len(keys)
++    for key in keys:
++        if REGISTER[key].waivable:
++            assert direction(key, example(key), NOT_REQUIRED) is Direction.LOOSEN, key
++        else:
++            with pytest.raises(WaiverNotPermittedError):
++                direction(key, example(key), NOT_REQUIRED)
++
++
++def _typed_policy() -> dict[str, PolicyValue]:
++    values: dict[str, PolicyValue] = dict(TEMPLATE_LR83)
++    values.update(GATE_VALUES)
++    return values
++
++
++def test_the_real_typed_policy_flows_through_the_pin_into_both_gate_kernels() -> None:
++    """The r1b MAJOR, end to end: ``TEMPLATE_LR83`` plus the gate's values with ``PromoPolicy``'s
++    own field types, through ``classify_policy_change`` and ``effective_values`` with a pin, back
++    into ``policy_from_values``, ``promotion_verdict`` and ``evaluate_gate``. Fails on 3822e2a94,
++    whose ``_checked`` refused the int count with ``TypeError`` at the first classification.
++    Mutants: the count typed WHOLE; the approval switch left out of ``VALUE_KINDS``."""
++    field_types = {field.name: field.type for field in fields(PromoPolicy)}
++    for key, name in GATE_FIELDS.items():
++        allowed = get_args(field_types[name]) or (field_types[name],)
++        assert type(GATE_VALUES[key]) in allowed, key
++
++    values = _typed_policy()
++    assert classify_policy_change(None, values) is PolicyChange.BOOTSTRAP
++    baseline = policy_from_values(values)
++    assert (baseline.max_concurrent_challengers, baseline.require_user_approval) == (3, False)
++
++    pin = demotion_pin("P1", values, 0, "PAPER")
++    assert pin.horizon_ns == HORIZON_S * NS_PER_SECOND  # the 8.5 cooldown beats the PAPER dwell
++    drawdown_member = MEMBERS[0]
++    paper_min_trades = "promo.gate.paper_to_shadow.min_trades"
++    current = dict(values)
++    current[INT_KEY] = 5  # LOOSEN
++    current[BOOL_KEY] = True  # unregistered: LOOSEN on any change
++    current[drawdown_member] = NOT_REQUIRED  # LOOSEN
++    current[paper_min_trades] = Decimal(60)  # TIGHTEN (template 50)
++    assert classify_policy_change(values, current) is PolicyChange.MIXED
++
++    result = effective_values(current, pin, pin.horizon_ns)
++    assert result.pins_used == ("P1",)
++    assert result.overridden_keys == tuple(sorted((INT_KEY, BOOL_KEY, drawdown_member)))
++    assert type(result.values[INT_KEY]) is int
++    assert result.values[INT_KEY] == 3
++    assert result.values[BOOL_KEY] is False
++    assert result.values[paper_min_trades] == Decimal(60)
++
++    # the verdict kernel reads the effective values: the pinned policy, the drawdown member REQUIRED
++    assert policy_from_values(result.values) == baseline
++    champion = NicheMetrics(
++        drawdown=Decimal("0.10"),
++        cvar=Decimal(1),
++        cost_drag=Decimal("0.20"),
++        stability=Decimal("0.70"),
++        regime_robustness=Decimal("0.05"),
++    )
++    case = PromotionCase(
++        candidate="v",
++        challenger=replace(champion, drawdown=Decimal("0.35")),
++        champion=champion,
++        paired_lcb=Decimal("0.02"),
++        e_values={"v": Decimal(25)},
++        evidence=(EvidenceRow(1),),
++        last_demotion_ms=0,
++        loss_event_active=False,
++        raises_allocation=True,
++    )
++    pinned = promotion_verdict(policy_from_values(result.values), case)
++    assert (pinned.verdict, pinned.failed) == (Verdict.HOLD, (Criterion.DRAWDOWN,))
++    # the loosened current policy alone would have waived the veto (and asked for the tap)
++    loosened = promotion_verdict(policy_from_values(current), case)
++    assert (loosened.verdict, loosened.waived) == (Verdict.AWAIT_APPROVAL, (Criterion.DRAWDOWN,))
++
++    # the criteria kernel reads the same values: the current TIGHTEN of min_trades applies at once
++    timing = GateTiming(now_ns=pin.horizon_ns, stage_entered_ns=0, last_demotion_ns=0)
++    at_bounds = GateEvidence(
++        trades=60,
++        span_ns=21 * DAY_NS,
++        distinct_regimes=2,
++        unresolved_incidents=0,
++        expectancy_lcb_r=Decimal("-0.10"),
++        drawdown_fraction=Decimal("0.15"),
++        slippage_model_error=Decimal("0.50"),
++        e_value=Decimal(20),
++    )
++    outcomes = []
++    for evidence in (at_bounds, replace(at_bounds, trades=55)):
++        evaluation = evaluate_gate(
++            Gate.PAPER_TO_SHADOW,
++            result.values,
++            evidence,
++            timing,
++            min_n_floor=1,
++            persistence_count=2,
++            counted=True,
++        )
++        outcomes.append((evaluation.status, evaluation.code, evaluation.failed))
++    assert outcomes == [
++        (GateStatus.PASSED, GateCode.CRITERIA_PASSED, ()),
++        (GateStatus.HOLD, GateCode.CRITERIA_FAILED, (GateCriterion.MIN_TRADES,)),
++    ]
+-- 
+2.56.0.windows.3
+

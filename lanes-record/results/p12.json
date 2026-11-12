@@ -1514,5 +1514,47 @@
    "None for this fix. Still pending: the focused Linux legs A/B and the router legs on head d7bed3b196e0e0bb75ea31cb5a3b31c85f9f8aca (tests/architecture, tests/unit/lab/test_archive_sync.py). All new and changed tests are UNRUN-PENDING-LINUX.",
    "The local branch name claude/p12-archive-sync-r3c is checked out in worktree wf_fa724d37-ce8-22, which is now behind origin (it still has acd3a9a). Whoever owns that worktree should fast-forward it before reusing it."
   ]
+ },
+ "review:p12:r3:p12-rest-backfill-r3b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/lab/test_rest_backfill.py",
+    "issue": "FakeVenue does not answer the way the real port does (lesson 5, read the contract before the fixture). The real port is MarketClient.fetch_klines(venue, symbol, timeframe, limit, end_ms) at src/trader/adapters/binance/market_client.py:386. It sends only limit and endTime, never startTime, so the exchange returns the newest `limit` bars that open at or before endTime. FakeVenue (lines 232-252) instead returns only the bars inside [first_open_ms, last_open_ms], and its docstring wrongly says that is how fetch_klines behaves. With the real port, a hole inside a gap's range makes the answer reach older bars. Example: gap minutes 0-14, LIMIT 5, minutes 7 and 8 missing at the venue. Page 1 (endTime = close of minute 9) returns minutes 3,4,5,6,9, so `_in_page_range` refuses minute 3 with OUT_OF_RANGE. The executor closes and nothing is written or reported. The slice requires that interval to be reported as NO_DATA [7,9). Two tests prove NO_DATA-for-hole behaviour that the real port cannot produce: the FORWARD part of control_residual_is_reported_never_interpolated, and test_a_hole_in_a_backward_page_skips_the_older_pages_and_reports_them. The two behaviours of the module also assume opposite port contracts. The BACKWARD rule 'a short page ends history' (page_ends_history) is sound only for an endTime-only port. Reaching NO_DATA for an internal hole is possible only with a range-bounded port, and under that port one hole near the newest end would skip every older page and report them as NO_DATA without fetching them. In production, a single venue hole in the Stage 0 BTC window (327 pages) aborts the whole run.",
+    "fix": "Make FakeVenue answer exactly like endTime+limit: the newest `limit` bars with open <= end_ms, forming bar cut. Then change _accept_page so that, for a page that reaches older than its range, it (a) keeps the in-range bars, (b) records the missing in-range open times as evidence of a hole, which becomes NO_DATA, and (c) holds any older bars that fall inside the gap for a byte-equal cross-check against the older page that covers them, or reports them without stitching. Keep OUT_OF_RANGE for bars newer than the range or outside the gap. Fix the docstrings. Add a control for an internal hole under real port semantics, plus a mutant (for example 'out-of-range older bars accepted as in-range') that turns it RED."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/labdata/rest_backfill.py",
+    "issue": "run_slot_async can be entered twice at once, which breaks the executor's own rule that each slot runs once, in order. _begin (line 975) checks `index != self._next_slot`, but `_next_slot` is incremented only after the whole slot has finished (line 1041), after one or more awaits. Example with two slots: two concurrent calls to run_slot_async(0, t) both pass _begin while the first is awaiting its port. Slot 0's requests are sent twice in the same minute, so its weight doubles and can exceed max_weight_per_min (the plan's 300 per minute). held_overlap is counted twice. `_next_slot` ends at 2, so finish() accepts the run although slot 1 never ran, and the bars of slot 1's pages are reported as NO_DATA without ever being requested. No test covers concurrent async calls.",
+    "fix": "Claim the slot inside _begin before the first await: increment `_next_slot`, or set an in-flight flag that _begin refuses with SLOT_ORDER while it is set, and close the executor if the slot fails. Add a test that starts two run_slot_async(0) tasks with an async fake port that yields, and asserts that the second is refused, that the port was called once per request, and that finish() refuses NOT_COMPLETE until slot 1 runs."
+   },
+   {
+    "severity": "MAJOR",
+    "file": "src/trader/labdata/rest_backfill.py",
+    "issue": "_funding_events (lines 1148-1187) computes each settlement's interval from the previous settlement in sorted order (or from previous_settlement_ms), even when a funding window between the two settlements came back empty and is itself reported as NO_DATA. Example: a COIN-M gap of about 3000 h with the default 1 h minimum spacing gives 999 h windows. Rows arrive every 8 h in windows 1 and 3, and window 2 is empty. Window 2 is reported as NO_DATA(FUNDING), yet the first row of window 3 is emitted as a FundingSettled with interval_ns of about 1000 h, measured across the hole. FundingSettled has no upper bound on interval_ns, so this wrong value is stored. The same happens when previous_settlement_ms is set and the first window is empty. The module knows the data is missing and still emits an interval through it, against 'never interpolated'. No test covers an empty window between non-empty ones.",
+    "fix": "When the previous known settlement is separated from a row by a window reported empty, do not observe an interval: report the row in funding_interval_unknown, as is already done for the first row with no earlier settlement. Add a fixture with windows 1 and 3 non-empty and window 2 empty, asserting NO_DATA for window 2, no event for the first row after it, and the 8 h intervals that follow. Add a mutant that ignores the empty window and turns the fixture RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/lab/test_rest_backfill.py",
+    "issue": "test_mutant_gap_interpolated_turns_the_residual_control_red (line 1260) does not interpolate anything. It replaces _residual_intervals with an empty result, which only drops the NO_DATA report. The slice asks for a 'gap interpolated' mutant. The control's `_written(rig.sink) == present` assertion would catch synthesized bars, but no mutant shows that it does.",
+    "fix": "Add a mutant that actually fills the missing bars, for example by wrapping _page_rows or _chunks to insert a bar copied from a neighbour at minutes 7 and 8, and assert that the residual control turns RED through the _written/bars_written assertions."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/rest_backfill.py",
+    "issue": "_request_closed (line 760) checks is_bar_closed(request.end_ms, now_ms, 0) with zero clock uncertainty. The real adapter cuts the forming bar using exchange time minus its measured uncertainty (about 147 ms LIVE). A current-day-tail slot that runs within that margin after the newest bar closes passes the local check, gets an answer with forming_dropped=True, and the whole run is refused with FORMING_BAR.",
+    "fix": "Take an explicit uncertainty_ms argument (or a margin in the schedule) and pass it to is_bar_closed, matching drop_forming_bar's rule. Alternatively, document that tail slots must start at least the adapter's uncertainty after the newest bar's close."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/labdata/rest_backfill.py",
+    "issue": "_held validates held bars through BarChunk with the REST gap's spec, which requires the same source. Held bars from another source (STREAM bars from the Stage 0 router tape import) that overlap a gap therefore refuse the whole run with HELD_INVALID, instead of being compared on their stored int64 columns. The held_bars port docstring does not say that only REST bars of the same spec may be returned.",
+    "fix": "Either document in BackfillPorts.held_bars that only bars with exactly the gap's ChunkSpec (source REST) are returned, or compare stored columns across sources explicitly. Add a test for an overlapping held bar of another source that shows whichever behaviour is chosen."
+   }
+  ],
+  "tests_rerun": "No tests were run on this Windows host (lesson 82); the tests were reviewed by reading them against the source. The only thing run was the pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 0fc27d3935436b986af49ad1a2b70aa5050cccd5 on HEAD 8b9bed080da6774236ea46449bcd822cc5e00f5c (2 changed .py files). Result: PREGATE GREEN (static), exit 0. Affected set: tests/architecture and tests/unit/lab/test_rest_backfill.py. The focused leg was not run."
  }
 }

@@ -54,9 +54,12 @@ DATA features with zero weight until calibrated (PLAN REQ-10-25), never a gate h
   prominence is None for the first pivot of a run. ``readable_at``: a consumer reads a pivot only
   at its confirm bar or a later one. The record is validated on construction against what an
   engine can publish (prices within the ``Candle`` bounds, signed for PREMIUM only; a positive ATR
-  of at most 34 digits; a prominence of None or at least zero; bar open times with run < pivot <
-  confirm), so a fabricated record is refused where it is built, never inside ``trend_state`` or
-  ``swing_measures`` (a price beyond the bounds would make their exact context raise there).
+  of at most 34 digits within the reach of its engine: an adjusted exponent from -71 to 31 for a
+  zigzag, from the reading's least one to 31 for a fractal, derived in ``SwingPivot``; a
+  prominence of None or at least zero; bar open times with run < pivot < confirm), so a
+  fabricated record is refused where it is built, never inside ``trend_state`` or
+  ``swing_measures`` (a price beyond the bounds, or a zigzag ATR below 1E-71 as the origin of a
+  swing, would make their exact context raise there).
 * Continuity (as ``scan_features.donchian_break`` and W5-P01): a run is closed bars of one symbol,
   timeframe and kind, each opening one bar length after the one before. A forming bar, a gap (or
   any other open time) or a bar of another symbol, timeframe or kind invalidates the engine: it
@@ -131,7 +134,8 @@ Filled in: Phase 10 (task OP7-C, knowledge part 2), 2026-11-12; the WYK-F01 meas
     rule, and an UNKNOWN degree making A unknown. For the measures: the ATR of the swing start
     read as the ATR published with the origin, the down swing as the mirror, ``G`` from the two
     origins, the causal depth term, None for an S or SOT whose terms are not all in the run, the
-    1E-9 rounding of Len and Spd, and the zigzag swings only.
+    1E-9 rounding of Len and Spd, and the zigzag swings only. The ATR exponent reach of a
+    ``SwingPivot`` in round 5 (r4b review MINOR 1), 2026-11-13.
 
 Pure L0: no I/O, no clock, no randomness, no float.
 """
@@ -180,7 +184,16 @@ _EXACT: Final = Context(
     prec=200, rounding=ROUND_HALF_EVEN, traps=[InvalidOperation, Overflow, Inexact]
 )
 """Comparisons, the tolerance and the prominence distance: exact for any two ``Candle`` prices
-(at most 40 digits, adjusted exponent within +-30) and a 34-digit ATR; a rounding would raise."""
+(at most 40 digits, adjusted exponent within +-30) and a 34-digit ATR; so is the 1E-9 scaling
+of Len and Spd (at most 112 digits over an origin ATR within the zigzag reach, see
+``SwingPivot``); a rounding would raise."""
+_ATR_TOP: Final = DECIMAL_MAX_EXPONENT + 1
+"""The largest adjusted exponent of a published ATR (31), for every spec: see ``SwingPivot``."""
+_ZIGZAG_ATR_FLOOR: Final = -(DECIMAL_MAX_EXPONENT + DECIMAL_MAX_DIGITS + 1)
+"""The least adjusted exponent of a published zigzag ATR (-71): see ``SwingPivot``."""
+_FRACTAL_ATR_FLOOR: Final = _ATR_RESULT.Etiny()
+"""The least adjusted exponent of a positive 34-digit reading (-1000032 in the default exponent
+range): the floor of a fractal ATR, see ``SwingPivot``."""
 _ATR_SIZE: Final = Decimal(ATR_BARS)
 _ATR_KEEP: Final = Decimal(ATR_BARS - 1)
 _PAIR: Final = 2
@@ -319,10 +332,45 @@ class SwingPivot:
     Validated on construction against what an engine can publish, so ``trend_state`` and
     ``swing_measures`` never meet a value their exact context cannot hold: the price within the
     ``Candle`` bounds (40 digits, an adjusted exponent within +-30, negative for PREMIUM only), a
-    positive finite ATR of at most 34 digits (the reading's precision), a prominence of None or a
-    finite value of at least zero, and the run, pivot and confirm bars as bar open times of the
-    timeframe in that strict order (a pivot on the run's first bar is never published, and no bar
-    confirms itself).
+    positive finite ATR of at most 34 digits (the reading's precision) within the reach below, a
+    prominence of None or a finite value of at least zero, and the run, pivot and confirm bars as
+    bar open times of the timeframe in that strict order (a pivot on the run's first bar is never
+    published, and no bar confirms itself).
+
+    The ATR reach, as an adjusted exponent (``Decimal.adjusted``):
+
+    * At most 31 (``DECIMAL_MAX_EXPONENT + 1``) for every spec. A true range is a distance between
+      two ``Candle`` prices, each below 1E+31 in magnitude, so it is below 2E+31, and the ATR is a
+      mean of true ranges.
+    * At least -71 (``-(DECIMAL_MAX_EXPONENT + DECIMAL_MAX_DIGITS + 1)``) for a zigzag spec. A
+      ``Candle`` price has at most 40 digits under an adjusted exponent of at least -30, so it is
+      a multiple of 1E-69. At the confirm bar t, take the leg that passes without a turn at t
+      (the open leg or an opening candidate; the pivots that the turns at t add carry the same
+      ATR_t): it came back ``D_t >= k x ATR_t > 0``, a difference of two prices, so
+      ``D_t >= 1E-69``. Wilder's step ``13 ATR_{t-1} = 14 ATR_t - TR_t`` gives
+      ``TR_t <= 14 ATR_t`` (likewise ``TR_{t-1} <= 14 ATR_{t-1}``), and a bar moves the confirm
+      price down by at most its true range, so ``D_t <= D_{t-1} + TR_t``. Four cases cover t:
+      the leg was tested at t - 1 and failed, so
+      ``D_t < k ATR_{t-1} + TR_t = (14 k ATR_t + (13 - k) TR_t) / 13 <= 14 ATR_t`` (k <= 6); its
+      extreme is on t - 1 (no test there), so
+      ``D_t <= TR_{t-1} + TR_t <= (196 ATR_t - TR_t) / 13 <= (196 / 13) ATR_t``; t is the run's
+      first bar with an ATR, so D_t is at most the sum of the 14 true ranges, ``14 ATR_t``; or
+      the ATR at t - 1 was zero (no test), so the bars were flat since the run started or since
+      the ATR fell far below 1E-69 and underflowed, ``D_{t-1} = 0`` and
+      ``D_t <= TR_t <= 14 ATR_t``. Hence ``ATR_t >= (13 / 196) D_t > 6.6E-71``: an adjusted
+      exponent of at least -71 (the 50- and 34-digit roundings move these by less than 1E-32
+      relatively). An engine reaches it: ``test_swing_pivots`` publishes 13/196 x 1E-69.
+    * At least the reading's own least exponent for a fractal spec (``_ATR_RESULT.Etiny()``,
+      -1000032): a flat run after the pivot bar decays the ATR by 13/14 a bar, so a fractal with
+      a large N has no tighter floor. Its pivots are read by ``trend_state`` only.
+
+    Downstream, every value stays exact: the tolerance ``0.25 x ATR`` of ``trend_state`` has at
+    most 36 digits, above the least exponent of ``_EXACT``; ``swing_measures`` reads zigzag
+    pivots only, where ``|X_s - X_{s-1}| < 2E+31`` over an origin ATR of at least 1E-71 makes Len
+    below 2E+102, so ``Len x 1E9`` rounds to an integer of at most 112 digits that
+    ``_nine_places`` scales within the 200 digits of ``_EXACT``; ``Spd = Len / Dur`` with
+    ``Dur >= 1`` is no larger. Below the floor it would not be: an origin ATR of 3E-300 makes
+    ``_nine_places`` raise ``decimal.Inexact`` (r4b review MINOR 1).
 
     Raises (on construction):
         ValueError: a field outside those bounds or not of its type.
@@ -367,6 +415,20 @@ def _bar_time(value: object, timeframe: Timeframe) -> bool:
     return type(value) is int and 0 <= value <= MAX_INT64 and value % timeframe.milliseconds == 0
 
 
+def _atr_in_reach(atr: object, mode: PivotMode) -> bool:
+    """True for a positive finite ``Decimal`` of at most 34 digits whose adjusted exponent lies in
+    the reach of an engine of ``mode``: -71 (a zigzag) or the reading's least (a fractal) to 31."""
+    if not (
+        isinstance(atr, Decimal)
+        and atr.is_finite()
+        and atr > 0
+        and len(atr.as_tuple().digits) <= _ATR_RESULT.prec
+    ):
+        return False
+    floor = _ZIGZAG_ATR_FLOOR if mode is PivotMode.ZIGZAG_ATR else _FRACTAL_ATR_FLOOR
+    return floor <= atr.adjusted() <= _ATR_TOP
+
+
 def _pivot_fault(pivot: SwingPivot) -> str | None:
     """What ``pivot`` lacks to be a record an engine could publish, or None."""
     pivot_type: object = pivot.pivot_type
@@ -387,13 +449,8 @@ def _pivot_fault(pivot: SwingPivot) -> str | None:
         return "a pivot type, a spec, a timeframe, a candle kind and a symbol"
     if not _bounded_price(pivot.price, signed=kind is CandleKind.PREMIUM):
         return "a finite Decimal price within the Candle bounds"
-    if not (
-        isinstance(atr, Decimal)
-        and atr.is_finite()
-        and atr > 0
-        and len(atr.as_tuple().digits) <= _ATR_RESULT.prec
-    ):
-        return "a positive finite Decimal ATR of at most 34 digits"
+    if not _atr_in_reach(atr, pivot.spec.mode):
+        return "a positive finite Decimal ATR of at most 34 digits within its engine's reach"
     if prominence is not None and not (
         isinstance(prominence, Decimal) and prominence.is_finite() and prominence >= 0
     ):

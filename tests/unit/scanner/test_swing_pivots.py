@@ -18,6 +18,31 @@ Mutations of round 4 (r3c re-review MINORs), not run here (Linux only):
     deleted): ``::test_alignment_refuses_readings_of_mixed_confirm_prices`` fails.
   * ``SwingPivot.__post_init__`` deleted (no validation):
     ``::test_a_swing_pivot_no_engine_could_publish_is_refused`` fails for every id.
+
+Mutations of round 5 (r4b review MINOR 1, the ATR exponent reach), not run here (Linux only); the
+prefix is ``tests/unit/scanner/test_swing_pivots.py``:
+  * ATR exponent bound removed (in ``_atr_in_reach``, ``return floor <= atr.adjusted() <=
+    _ATR_TOP`` -> ``return True``):
+    ``::test_a_swing_pivot_no_engine_could_publish_is_refused[atr-exponent-tiny]``,
+    ``[atr-exponent-huge]`` and ``[fractal-atr-below-the-reading]`` fail.
+  * The zigzag floor at -70 (the review's suggestion, ``_ZIGZAG_ATR_FLOOR =
+    -(DECIMAL_MAX_EXPONENT + DECIMAL_MAX_DIGITS)``):
+    ``::test_an_engine_publishes_a_zigzag_atr_at_its_floor`` (the engine raises ValueError on its
+    own pivot, ATR 6.63E-71) and
+    ``::test_a_pivot_at_the_candle_bounds_is_accepted_and_read_exactly`` (1E-71 refused) fail,
+    and so does
+    ``test_swing_measures.py::test_a_swing_from_an_origin_atr_at_its_floor_has_an_exact_len``
+    (its origin refused).
+  * The zigzag floor for every spec (``floor = _ZIGZAG_ATR_FLOOR``):
+    ``::test_a_pivot_at_the_candle_bounds_is_accepted_and_read_exactly`` fails (the fractal ATR
+    9.99E-72 refused).
+  * The top at 30 (``_ATR_TOP = DECIMAL_MAX_EXPONENT``):
+    ``::test_a_pivot_at_the_candle_bounds_is_accepted_and_read_exactly`` fails (the 34-digit ATR
+    at the adjusted exponent 31 refused).
+  * The 34-digit check deleted (``and len(atr.as_tuple().digits) <= _ATR_RESULT.prec`` removed):
+    ``::test_a_swing_pivot_no_engine_could_publish_is_refused[atr-35-digits]`` fails; its value
+    sits at the adjusted exponent 24, inside the reach, so the exponent bound does not refuse it
+    too (lesson 46).
 """
 
 from collections import Counter
@@ -645,7 +670,13 @@ def _pivot(kind: PivotType, price: str, confirm: int, atr: str = "10") -> SwingP
         pytest.param({"atr": Decimal(0)}, id="atr-zero"),
         pytest.param({"atr": Decimal(-10)}, id="atr-negative"),
         pytest.param({"atr": Decimal("Infinity")}, id="atr-infinite"),
-        pytest.param({"atr": Decimal("1" * 35)}, id="atr-35-digits"),
+        pytest.param({"atr": Decimal("1" * 35 + "E-10")}, id="atr-35-digits"),
+        pytest.param({"atr": Decimal("9" * 34 + "E-105")}, id="atr-exponent-tiny"),
+        pytest.param({"atr": Decimal("1E+32")}, id="atr-exponent-huge"),
+        pytest.param(
+            {"spec": DEFAULT_FRACTAL, "atr": Decimal("1E-1000033")},
+            id="fractal-atr-below-the-reading",
+        ),
         pytest.param({"atr": 10}, id="atr-int"),
         pytest.param({"prominence": Decimal("-0.5")}, id="prominence-negative"),
         pytest.param({"prominence": Decimal("NaN")}, id="prominence-nan"),
@@ -680,8 +711,12 @@ def test_a_swing_pivot_no_engine_could_publish_is_refused(change: dict[str, Any]
 
 def test_a_pivot_at_the_candle_bounds_is_accepted_and_read_exactly() -> None:
     """The healthy edges of the validation: a 40-digit price with the adjusted exponent 30, a
-    negative PREMIUM price, a 34-digit ATR and a zero prominence; ``trend_state`` reads 40-digit
-    highs exactly (the steps are 0, so RANGE)."""
+    negative PREMIUM price, a zero prominence and the ATR at each end of its reach (round 5): a
+    34-digit ATR at the adjusted exponent 31, a zigzag ATR of 1E-71 (the floor -71) and a fractal
+    ATR below that floor and at the reading's least exponent -1000032. ``trend_state`` reads
+    40-digit highs exactly (the steps are 0, so RANGE), and fractal pivots at the reading's least
+    ATR too (the tolerance 2.5E-1000033 is exact). The 34-digit ATR of round 4, ``"1" * 34``,
+    has the adjusted exponent 33, which no engine publishes: it is refused now."""
     big = "9" * 31 + "." + "9" * 9
     small = "0." + "0" * 29 + "1" * 10
     edge = _pivot(PivotType.HIGH, big, 2)
@@ -691,11 +726,53 @@ def test_a_pivot_at_the_candle_bounds_is_accepted_and_read_exactly() -> None:
     assert replace(edge, price=Decimal(small)).price.adjusted() == -30
     premium = replace(edge, kind=CandleKind.PREMIUM, price=Decimal("-0.0005"))
     assert premium.price == Decimal("-0.0005")
-    assert replace(edge, atr=Decimal("1" * 34)).atr == Decimal("1" * 34)
+    top = Decimal("9" * 34 + "E-2")
+    assert (len(top.as_tuple().digits), top.adjusted()) == (34, 31)
+    assert replace(edge, atr=top).atr == top
+    assert replace(edge, atr=Decimal("1E-71")).atr.adjusted() == -71
+    below = Decimal("9" * 34 + "E-105")
+    assert below.adjusted() == -72
+    fractal = replace(edge, spec=DEFAULT_FRACTAL)
+    assert replace(fractal, atr=below).atr == below
+    assert replace(fractal, atr=Decimal("1E-1000032")).atr.adjusted() == -1000032
     assert replace(edge, prominence=Decimal(0)).prominence == 0
     rows = _four((big, big), ("1", "1"))
     reading = trend_state(rows, MINOR, as_of_open_ms=_at(4))
     assert reading == TrendReading(state=TrendState.RANGE, spec=MINOR, tol=Decimal("2.5"))
+    deep = [
+        replace(row, spec=DEFAULT_FRACTAL, atr=Decimal("1E-1000032"))
+        for row in _four(("100", "100"), ("90", "90"))
+    ]
+    assert trend_state(deep, DEFAULT_FRACTAL, as_of_open_ms=_at(4)) == TrendReading(
+        state=TrendState.RANGE, spec=DEFAULT_FRACTAL, tol=Decimal("2.5E-1000033")
+    )
+
+
+TINY_LOW: Final = "1E-30"
+TINY_SPIKE: Final = "1" + "0" * 38 + "1E-69"
+"""1E-30 + 1E-69: 40 digits at the adjusted exponent -30, one least price step above 1E-30."""
+
+
+def test_an_engine_publishes_a_zigzag_atr_at_its_floor() -> None:
+    """The zigzag floor of ``SwingPivot`` is reached (round 5). Bars 0-13 are flat at 1E-30: the
+    ATR formed at bar 13 is zero, so nothing is tested. Bar 14 spikes one price step (1E-69): its
+    true range makes the ATR 1E-69 / 14; the opening LOW of bar 0 passes (the spike is 14 x ATR
+    above it) and, on the run's first bar, only turns the engine to a HIGH leg on bar 14. Bar 15
+    is flat again (true range 0): the ATR falls to 13/196 x 1E-69 = 6.63E-71, and the spike high
+    of bar 14 is 1E-69 above bar 15's low, more than 2 x ATR, so it is published at bar 15 with
+    that ATR, the adjusted exponent -71. Mutant: the zigzag floor at -70 (the engine raises
+    ValueError on its own pivot)."""
+    flat: Row = (TINY_LOW, TINY_LOW, TINY_LOW, TINY_LOW)
+    spike: Row = (TINY_LOW, TINY_SPIKE, TINY_LOW, TINY_LOW)
+    candles = _bars([*((flat,) * 14), spike, flat])
+    pivots = swing_pivots(candles, DEFAULT_ZIGZAG)
+    assert _turns(pivots) == [("HIGH", 14, 15)]
+    (pivot,) = pivots
+    assert pivot.price == Decimal(TINY_SPIKE)
+    assert pivot.prominence is None
+    assert pivot.atr == _wilder(candles)
+    assert Decimal("6.63E-71") < pivot.atr < Decimal("6.64E-71")
+    assert pivot.atr.adjusted() == -71
 
 
 def _four(highs: tuple[str, str], lows: tuple[str, str]) -> list[SwingPivot]:

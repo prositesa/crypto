@@ -40,7 +40,9 @@ The steps, in the order of the LEARNING_RESEARCH 8.2 flowchart:
    persistence gives HOLD ``PERSISTENCE_PENDING``.
 7. Loss hold (LR-47). ``share_in_force(before, after, ...)`` must hold the move exactly when the
    verdict says ``LOSS_EVENT_ACTIVE`` (else ``INPUT``). A held move is HOLD
-   ``LOSS_EVENT_ACTIVE``: stage, count and c kept.
+   ``LOSS_EVENT_ACTIVE``: stage, count and c kept. This agreement check runs only for a verdict
+   that reached the move: a REJECT, a failed criterion or a pending persistence was decided in
+   step 6 and compares no move, even inside a loss event (R6, R13).
 8. Move. Only a kernel PROMOTE or AWAIT_APPROVAL is moved; any other verdict here is refused
    ``INPUT`` naming ``verdict`` (R13). ``upward_move(stage, target, move_facts)``; any refusal
    gives HOLD ``MOVE_REFUSED`` listing them, count kept.
@@ -61,10 +63,17 @@ Readings, for the integrated review:
   ``PromoGateError`` ``SYS.POLICY_INCOMPLETE`` naming the key, the code every lane kernel uses for
   a policy gap. Without that read ``promo_pin.counts_toward_persistence`` would get ``None`` and
   raise its untyped ``ValueError`` (measured in the tests through a source mutant).
-* R3 The e-value check of step 4 runs on every ``paper_to_shadow`` evaluation, the DWELL_NOT_MET
-  one included: an inconsistent request is refused, never held. A version absent from
-  ``e_values`` is a mismatch. The comparison is numeric ``Decimal`` equality (``25`` equals
-  ``25.0``): both kernels grade the number, never its spelling.
+* R3 The e-values are checked when the request is built (``INPUT`` naming ``e_values``), before
+  step 4 compares anything: every key is a non-empty ``str``, every value an exact finite
+  ``Decimal`` that is not negative (e-BH's own domain), and on a covered gate ``version_id`` is
+  one of the keys. The check is the request's, so it holds on every evaluation of both covered
+  gates, the DWELL_NOT_MET one included, which never reaches the verdict kernel: an inconsistent
+  request is refused, never held. The e-value check of step 4 then runs on every
+  ``paper_to_shadow`` evaluation, DWELL_NOT_MET included. Its own membership test is reached
+  only when the request's is gone, so the tests measure each single mutant and the combined one
+  (lesson 46). The comparison is numeric ``Decimal`` equality (``Decimal("25")`` equals
+  ``Decimal("25.0")``): both kernels grade the number, never its spelling; a ``float`` never
+  reaches it.
 * R4 Time bridge. ``GateTiming`` holds the last demotion ``d`` in nanoseconds, an
   ``EvidenceRow`` its recording time ``r`` in milliseconds, and ``promo_gate`` admits a row iff
   ``r > last_demotion_ms``. The desk passes ``q = floor(d / 10**6)``, by integer floor division of
@@ -81,20 +90,31 @@ Readings, for the integrated review:
   persistence count of the other criteria is not reset"), and ``alloc_policy_in_force`` is
   ``before.policy``: after a held raise the version keeps the allocation policy in force before
   it, so the caller passes it back as ``previous_alloc_policy`` (the reading of slice r5b in
-  ``promo_alloc``). Without a hold it is ``after.policy``.
+  ``promo_alloc``). Without a hold it is ``after.policy``. The agreement check of step 7 runs
+  only for a verdict that reached the move. A loss event with a failed criterion is the step 6
+  HOLD ``CRITERIA_FAILED`` with count 0: the verdict kernel's code is ``CRITERIA_FAILED`` (it
+  grades the criteria before the loss event) while its ``loss_event_inactive`` row is FAILED
+  (the move would raise c), the version stays at its stage and no move is compared, so the
+  request is held, never refused.
 * R7 The LR 8.5 verdict set is PROMOTE, HOLD, REJECT and DEMOTE, so ``promo_gate``'s
   AWAIT_APPROVAL becomes HOLD with the reason ``APPROVAL_PENDING`` until ``user_approved``.
   DEMOTE is in ``DeskVerdict`` for the record's domain; this promotion side never returns it.
 * R8 ``floor_applied`` of a row is true when ``inv.evidence.min_n_floor`` raised that row's bound
   above the policy value (a sample-size row whose floor is larger than the effective policy
-  value); a policy value at or above the floor leaves it false.
+  value); a policy value at or above the floor leaves it false, a floor equal to it included.
 * R9 Rows are in the order evidence, absolute, vs-champion, ``loss_event_inactive``. A
   DWELL_NOT_MET record has no rows (nothing is graded); a REJECT record has the evidence and the
   absolute rows. ``required`` is false only for a waived (``NOT_REQUIRED``) absolute row; a
-  NOT_APPLIED veto row without a champion is still required.
-* R10 ``counted`` is the step 2 decision (an ``EVAL_INTERVAL`` evaluation at least one interval
-  after the previous counted one). ``persistence_count`` is the count after this evaluation; on
-  PROMOTE it is the count that passed the gate, and the core starts the next gate at 0.
+  NOT_APPLIED veto row without a champion is still required. Without a champion (LR-24) the
+  five veto rows and ``paired_primary`` are NOT_APPLIED, the version is promoted on the absolute
+  gates and e-BH, and an e-BH failure still holds it.
+* R10 ``counted`` is the step 2 spacing decision: an ``EVAL_INTERVAL`` evaluation at least one
+  interval after the previous counted one. It says that this evaluation could add a count, not
+  that one was added: a DWELL_NOT_MET record (nothing graded, count kept) and a CRITERIA_FAILED
+  record (count reset to 0) carry ``counted`` true as well. The core therefore advances
+  ``previous_counted_ns`` only when ``persistence_count`` increased. ``persistence_count`` is the
+  count after this evaluation; on PROMOTE it is the count that passed the gate, and the core
+  starts the next gate at 0. The fields of ``PromotionRecord`` are fixed: slice r6c imports it.
 * R11 ``stage_after`` is the stage of the placement that ``share_in_force`` keeps: the target
   only on PROMOTE.
 * R12 No stage skip (INV-13, LR-26). The desk refuses a stage that is not the gate's held stage
@@ -107,16 +127,29 @@ Readings, for the integrated review:
   ``promo_gate`` adds later holds the version too, and the move of steps 8 and 9 is made only on
   a kernel PROMOTE or AWAIT_APPROVAL; any other verdict there is refused ``INPUT`` (field
   ``verdict``). The two refusals overlap: the second is reached only when the first is gone, so
-  the tests measure each single mutant and the combined one (lesson 46). The record's row groups
-  partition ``promo_gate.Criterion``: the vs-champion group is every criterion that is neither an
-  evidence row nor ``loss_event_inactive``, so no row the kernel graded is dropped from the
-  record, and the tests pin each group to its reviewed members.
+  the tests measure each single mutant and the combined one (lesson 46). The agreement check of
+  step 7 is reached only by a verdict that passed both: the decision of step 6 runs first, so a
+  loss event never turns a failed criterion into an ``INPUT`` refusal (R6). The record's row
+  groups partition ``promo_gate.Criterion``: the vs-champion group is every criterion that is
+  neither an evidence row nor ``loss_event_inactive``, so no row the kernel graded is dropped
+  from the record, and the tests pin each group to its reviewed members.
+* R14 Timing against the pins (LR-44). A pin is the record of one demotion, so the last demotion
+  of ``timing`` is at or after the demotion of every pin. Pins given without a
+  ``last_demotion_ns``, or a pin demoted after it, are refused when the request is built
+  (``INPUT`` naming ``timing``): the cooldown and the post-demotion evidence rule (R4) would
+  otherwise be graded against a demotion older than a pin that governs the values.
+* R15 Open questions, for the integrated review. (a) The desk's reasons other than
+  ``PROMO.DWELL_NOT_MET`` have no ``PROMO.*`` code yet; the codes are requested through their
+  owner document (``docs/GLOSSARY.md``), and the desk keeps its present spellings until the
+  owner registers them. (b) ``user_approved`` is a bare flag here: binding the approval tap to
+  the ``(version_id, gate, evidence_snapshot_id)`` it approved, so that a tap given for one
+  evaluation cannot approve another, is the core's task, not this composition's.
 
 Owner documents: the learning plan ``.cache/learning-design/PLAN.md`` 5.9 and task LE13;
     ``docs/LEARNING_RESEARCH.md`` 8.2 (flowchart, LR-25, LR-26), 8.3 (LR-47), 8.5
     (``PromotionRecord``, LR-44), the LR-32 count rule, LR-T01 and LR-T04; ``docs/GLOSSARY.md``
     (``PROMO.DWELL_NOT_MET``, the ``evs_`` id).
-Filled in: Phase 16 (LE13, slice r5d, 2026-11-13).
+Filled in: Phase 16 (LE13, slices r5d and r6b, 2026-11-13).
 """
 
 import re
@@ -196,8 +229,9 @@ ACTOR_SYSTEM: Final = "SYSTEM"
 """The actor of every promotion record (LR 8.5: "actor SYSTEM")."""
 
 _NS_PER_MS: Final = 1_000_000
-_SNAPSHOT_ID: Final = re.compile(r"evs_[0-9A-HJKMNP-TV-Z]{26}")
-"""``EvidenceSnapshot`` id: ``evs_`` and 26 Crockford base32 characters (GLOSSARY, ULID)."""
+_SNAPSHOT_ID: Final = re.compile(r"evs_[0-7][0-9A-HJKMNP-TV-Z]{25}")
+"""``EvidenceSnapshot`` id: ``evs_`` and 26 Crockford base32 characters (GLOSSARY, ULID). A ULID
+is 128 bits in 26 * 5 = 130, so its first character carries 3 bits and is ``0`` to ``7``."""
 
 _COVERED: Final = MappingProxyType(
     {
@@ -297,6 +331,31 @@ def _is_optional_int(value: object) -> bool:
     return value is None or type(value) is int
 
 
+def _is_e_value(value: object) -> bool:
+    """An e-value: an exact finite ``Decimal`` that is not negative (e-BH's own domain)."""
+    return type(value) is Decimal and value.is_finite() and value >= 0
+
+
+def _e_values_ok(e_values: Mapping[str, Decimal], version: object, gate: object) -> bool:
+    """R3: every key a non-empty ``str`` and every value an e-value, and on a covered gate the
+    version itself among the keys. Checked before step 4 compares anything."""
+    for key, value in e_values.items():
+        if not (_is_text(key) and _is_e_value(value)):
+            return False
+    covered = type(gate) is Gate and gate in _COVERED
+    return not covered or (_is_text(version) and version in e_values)
+
+
+def _timing_after_pins(timing: object, pins: object) -> bool:
+    """R14: the last demotion of ``timing`` is at or after the demotion of every pin. A field of
+    another type is refused on its own row, which comes first."""
+    if type(timing) is not GateTiming or type(pins) is not tuple:
+        return True
+    pinned = tuple(pin.demoted_at_ns for pin in pins if type(pin) is DemotionPin)
+    last = timing.last_demotion_ns
+    return not pinned or (last is not None and max(pinned) <= last)
+
+
 @dataclass(frozen=True, slots=True)
 class PromotionRequest:
     """Everything one promotion evaluation of one version reads.
@@ -306,7 +365,9 @@ class PromotionRequest:
     evaluation and ``applied_share`` the c then in force, as the core persisted them from the
     previous record. Both mappings are copied once at construction into read-only mappings, so a
     later change to the caller's mapping cannot change the evaluation. Each field is checked for
-    its exact type (``INPUT`` naming the field); the kernels check the domains.
+    its exact type (``INPUT`` naming the field); the kernels check the domains, except the
+    e-values (R3) and the timing against the pins (R14), which are checked here, so that a
+    DWELL_NOT_MET evaluation, which reaches no verdict kernel, refuses them too.
     """
 
     version_id: str
@@ -361,6 +422,7 @@ class PromotionRequest:
             ("gate", type(self.gate) is Gate),
             ("stage", type(self.stage) is Stage),
             ("timing", type(self.timing) is GateTiming),
+            ("timing", _timing_after_pins(self.timing, self.pins)),
             ("min_n_floor", type(self.min_n_floor) is int),
             ("persistence_count", type(self.persistence_count) is int),
             ("previous_counted_ns", _is_optional_int(self.previous_counted_ns)),
@@ -368,6 +430,7 @@ class PromotionRequest:
             ("challenger", type(self.challenger) is NicheMetrics),
             ("champion", self.champion is None or type(self.champion) is NicheMetrics),
             ("paired_lcb", self.paired_lcb is None or type(self.paired_lcb) is Decimal),
+            ("e_values", _e_values_ok(self.e_values, self.version_id, self.gate)),
             (
                 "evidence_rows",
                 type(self.evidence_rows) is tuple
@@ -400,7 +463,13 @@ class DeskRow:
 @dataclass(frozen=True, slots=True)
 class PromotionRecord:
     """The record of one promotion evaluation (LR 8.5 ``PromotionRecord`` without the ``prm_`` id
-    and the audit seq, which the core adds)."""
+    and the audit seq, which the core adds).
+
+    ``counted`` is the step 2 spacing decision (R10): this evaluation could add a count. It is
+    true on a DWELL_NOT_MET or CRITERIA_FAILED record too, where no count was added, so the core
+    advances ``previous_counted_ns`` only when ``persistence_count`` increased. The fields are
+    fixed: slice r6c imports this record.
+    """
 
     version_id: str
     from_stage: Stage

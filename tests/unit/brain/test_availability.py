@@ -13,7 +13,11 @@ The scenarios: every level and what it allows; each downgrade cause (QUOTA, SIGN
 DISABLED, NOT_INSTALLED) applied at once; the user's ``brain.provider.disable`` (a BRAIN_ADMIN
 record and no book row) applied at once, a provider never enabled left out and a re-enable that
 waits for its own canary and hold; the required routable set; a rise refused before the hold and
-without the canary of its span; the local model alone with a Qwen and with a Llama model id; two
+without the canary of its span; a canary bound to the activation in effect (the C13 switch to an
+account canaried at generation 0 in its own context, a switch C13 defers, an account switched
+away and back: each needs a canary of the new activation); a provider-wide reopen that needs its
+own canary; a canary whose verdict is journaled on the next UTC day, after the journal's
+CHECKPOINT and DAY_ANCHOR; the local model alone with a Qwen and with a Llama model id; two
 accounts of one provider as one family; the API-key adapters ignored; the order of the rows; every
 ProviderId and ProviderFamily (Claude, Codex, Gemini/agy, Grok, Copilot, Kimi, Mistral/vibe and
 the local model); and the discussion engine (``debate.step``) ending NO_DECISION AI_UNAVAILABLE
@@ -73,11 +77,13 @@ from trader_domain.brain_pack import PackSession
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
+    AiDispatchRecord,
     BrainAdminRecord,
     CheckStatus,
     DisabledReason,
     ProviderBookState,
     ProviderStateRecord,
+    RecordKind,
     SwitchReason,
 )
 from trader_domain.brain_status import BOOK_DISPLAY, ProviderDisplay
@@ -96,7 +102,8 @@ S = ProviderBookState
 NS: Final = NS_PER_S
 DAY_NS: Final = 86_400 * NS
 T0: Final = 20_000 * DAY_NS + 3_600 * NS
-"""An hour into a UTC day: every owner scenario stays inside one journal day."""
+"""An hour into a UTC day. A scenario that crosses a day says so; the journal then writes its
+CHECKPOINT and DAY_ANCHOR before the first record of the new day."""
 HOLD_NS: Final = 300 * NS
 """The default ``ai.aal.recover_hold_s`` (AI_AGENT 13), in nanoseconds."""
 ACCOUNT_A: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
@@ -503,10 +510,50 @@ def the_discussion_ends_ai_unavailable_exactly_when_ai_is_not_available(k: Modul
 # --- the owner: a real journal with the records the runtime and BrainAdmin write ------------------
 
 
+def probe_dispatch(
+    provider: ProviderId,
+    account: str,
+    model: str,
+    at_ns: int,
+    serial: int,
+    context: tuple[str, int],
+) -> AiDispatchRecord:
+    """The PROBE dispatch of one canary, as ``BrainRuntime._prepare`` builds it (synthetic): its
+    ``context`` is a record hash and its generation, as ``_probe_context`` gives them, and its
+    ``context_ref`` is ``"core:"`` and the first 59 characters of that hash."""
+    cycle = cycle_id_of(serial)
+    anchor, generation = context
+    digest_text = f"{provider.value}:{account}:{anchor}:{generation}"
+    return AiDispatchRecord(
+        at_utc_ns=at_ns,
+        request_id=request_id_of(cycle, Role.FORECASTER, provider, 0),
+        cycle_id=cycle,
+        episode_id=None,
+        symbol=None,
+        provider_id=provider,
+        account_id=account,
+        model_id=model,
+        role=Role.FORECASTER,
+        purpose=CallPurpose.PROBE,
+        round_no=0,
+        attempt=0,
+        output_schema_id=CANARY_SCHEMA_ID,
+        pack_sha256=None,
+        pack_ref=None,
+        prompt_sha256=PROMPT_SHA,
+        charter_sha256=None,
+        context_ref="core:" + anchor[:59],
+        context_generation=generation,
+        context_sha256=hashlib.sha256(digest_text.encode("utf-8")).hexdigest(),
+        deadline_utc_ns=at_ns + 60 * NS,
+    )
+
+
 def probe_call(
-    provider: ProviderId, account: str, model: str, at_ns: int, serial: int
+    provider: ProviderId, account: str, model: str, at_ns: int, serial: int, deadline_ns: int
 ) -> AiCallRecord:
-    """The PROBE call record of one passed canary, as the runtime journals it (synthetic)."""
+    """The PROBE call record of one passed canary, as the runtime journals it (synthetic): the
+    request and the deadline of the dispatch it answers (``probe_dispatch``, same ``serial``)."""
     cycle = cycle_id_of(serial)
     request = request_id_of(cycle, Role.FORECASTER, provider, 0)
     result = BrainCallResult(
@@ -551,7 +598,7 @@ def probe_call(
         pack_sha256=None,
         pack_ref=None,
         prompt_sha256=PROMPT_SHA,
-        deadline_utc_ns=at_ns + 60 * NS,
+        deadline_utc_ns=deadline_ns,
         result=result,
         check=CheckStatus.NOT_CHECKED,
         check_reason=None,
@@ -635,21 +682,74 @@ class Brains:
         )
         self.tick()
 
+    def context(self, provider: ProviderId, account: str) -> tuple[str, int]:
+        """The context ``BrainRuntime._probe_context`` gives a canary now, read from the real
+        ``AccountBook`` of this journal: the activation in effect when ``account`` is the account
+        in effect, else the account's brain.account.add at generation 0."""
+        from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 - Linux only (fcntl).
+
+        book = AccountBook.of(self.journal)
+        current = book.current(provider, self.clock.now_utc_ns())
+        if current is not None and current.account_id == account:
+            return current.record_hash, current.generation
+        row = book.account(provider, account)
+        assert row is not None, "a canary needs an added account"
+        assert row.removed_utc_ns is None, "a removed account is not canaried"
+        return row.added_hash, 0
+
+    def in_effect(self, provider: ProviderId) -> tuple[str | None, str | None]:
+        """The account in effect now and the account of a switch C13 still defers (the real
+        ``AccountBook``): the scenario's precondition, measured."""
+        from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 - Linux only (fcntl).
+
+        book = AccountBook.of(self.journal)
+        now = self.clock.now_utc_ns()
+        current, waiting = book.current(provider, now), book.waiting(provider, now)
+        return (
+            None if current is None else current.account_id,
+            None if waiting is None else waiting.account_id,
+        )
+
+    def dispatched(self) -> AiDispatchRecord:
+        """The last dispatch in the journal (the one ``canary`` wrote last)."""
+        last: AiDispatchRecord | None = None
+        for entry in self.journal.replay():
+            if isinstance(entry.record, AiDispatchRecord):
+                last = entry.record
+        assert last is not None, "no dispatch yet"
+        return last
+
     def canary(
-        self, provider: ProviderId, account: str = ACCOUNT_A, model: str | None = None
+        self,
+        provider: ProviderId,
+        account: str = ACCOUNT_A,
+        model: str | None = None,
+        *,
+        verdict_after_ns: int = 0,
     ) -> int:
-        """A passed canary as the runtime journals it: CHECKING, then the PROBE call and OK at
-        once. Returns the canary answer's receive time."""
+        """A passed canary as the runtime journals it: the PROBE dispatch in the context
+        ``_probe_context`` gives (``context``), CHECKING unless already, the PROBE call, and the
+        transition to OK ``verdict_after_ns`` later (0: at once, as ``receive`` and ``_probe``
+        write it). Returns the canary answer's receive time."""
+        model_id = model or MODEL_OF[provider]
+        serial = next(self.serials)
+        dispatch = probe_dispatch(
+            provider,
+            account,
+            model_id,
+            self.clock.now_utc_ns(),
+            serial,
+            self.context(provider, account),
+        )
+        self.journal.append(dispatch)
+        self.tick(2 * NS)  # the answer starts after the dispatch (BrainRuntime.receive)
         if self.last(provider, account) is not S.CHECKING:
             self.move(provider, account, S.CHECKING)
         call = probe_call(
-            provider,
-            account,
-            model or MODEL_OF[provider],
-            self.clock.now_utc_ns(),
-            next(self.serials),
+            provider, account, model_id, self.clock.now_utc_ns(), serial, dispatch.deadline_utc_ns
         )
         self.journal.append(call)
+        self.tick(verdict_after_ns)
         self.move(provider, account, S.OK)
         return call.result.received_utc_ns
 
@@ -789,11 +889,17 @@ def the_local_model_alone_is_local_only_qwen_or_llama(o: ModuleType, directory: 
 def the_active_account_decides_and_two_accounts_are_one_family(
     o: ModuleType, directory: Path
 ) -> bool:
+    """Two READY accounts of Claude are one family, and only the account in effect counts. B is
+    added and canaried while A is in effect, so in its own context at generation 0
+    (``_probe_context``). After the C13 switch to B its READY run and canary predate the switch:
+    the switch is not carried, B waits for a canary of the new activation and the full hold, and
+    a removed account never counts."""
     levels: list[AalLevel] = []
     with brains(directory / "journal") as b:
         b.connect(P.CLAUDE_CLI, ACCOUNT_A)
         b.admin(AdminVerb.ACCOUNT_ADD, P.CLAUDE_CLI, ACCOUNT_B)
-        b.canary(P.CLAUDE_CLI, ACCOUNT_B)
+        b.canary(P.CLAUDE_CLI, ACCOUNT_B)  # B is not in effect: generation 0
+        added = b.dispatched().context_generation
         b.tick(HOLD_NS)
         owner = b.owner(o)
         aal = owner.view(routable=ALL)  # two READY accounts of Claude: one family
@@ -802,17 +908,100 @@ def the_active_account_decides_and_two_accounts_are_one_family(
         b.move(P.CLAUDE_CLI, ACCOUNT_A, S.QUOTA)
         aal = owner.view(aal, routable=ALL)  # the account in effect is down; B is not in effect
         levels.append(aal.level)
-        b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CLAUDE_CLI, ACCOUNT_B, SwitchReason.BLOCKED)
-        aal = owner.view(aal, routable=ALL)  # B is in effect since the switch: the hold starts
+        b.canary(P.CLAUDE_CLI, ACCOUNT_A)
+        b.tick(HOLD_NS)
+        aal = owner.view(aal, routable=ALL)  # A is back with a canary and the hold
         levels.append(aal.level)
+        # BLOCKED takes effect at once and is exempt from the 24 h minimum (BrainAdmin._activate).
+        b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CLAUDE_CLI, ACCOUNT_B, SwitchReason.BLOCKED)
+        switched = b.in_effect(P.CLAUDE_CLI)
+        aal = owner.view(aal, routable=ALL)  # B is in effect since the switch: not carried
+        levels.append(aal.level)
+        b.tick(HOLD_NS)
+        aal = owner.view(aal, routable=ALL)  # the full hold, but no canary after the switch
+        levels.append(aal.level)
+        stale = ready_row(owner, P.CLAUDE_CLI)
+        received = b.canary(P.CLAUDE_CLI, ACCOUNT_B)  # in the new activation's context
+        current = b.dispatched().context_generation
         b.tick(HOLD_NS)
         aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
+        fresh = ready_row(owner, P.CLAUDE_CLI)
         b.admin(AdminVerb.ACCOUNT_REMOVE, P.CLAUDE_CLI, ACCOUNT_B)
         aal = owner.view(aal, routable=ALL)  # a removed account never counts
         levels.append(aal.level)
     none, single = AalLevel.AI_NONE, AalLevel.AI_SINGLE
-    return bool(levels == [single, none, none, single, none] and families == {F.CLAUDE})
+    return bool(
+        levels == [single, none, single, none, none, single, none]
+        and families == {F.CLAUDE}
+        and (added, current, switched) == (0, 2, (ACCOUNT_B, None))
+        and (stale.ready, stale.canary_ok_utc_ns) == (True, None)
+        and fresh.canary_ok_utc_ns == received
+    )
+
+
+def a_canary_counts_only_in_the_context_of_the_activation_in_effect(
+    o: ModuleType, directory: Path
+) -> bool:
+    """C13 defers a chosen switch while the account in effect is in QUOTA. B, not in effect yet,
+    is canaried again in its own context (generation 0) after the switch record; once the switch
+    takes effect that canary opens B's READY run but is not its canary. Switched away to A and
+    back, B's canary of the earlier activation does not count either: each activation needs its
+    own canary and the full hold."""
+    from trader.agent.brain.accounts import SWITCH_MIN_NS  # noqa: PLC0415 - Linux only (fcntl).
+
+    levels: list[AalLevel] = []
+    with brains(directory / "journal") as b:
+        b.connect(P.CLAUDE_CLI, ACCOUNT_A)
+        b.admin(AdminVerb.ACCOUNT_ADD, P.CLAUDE_CLI, ACCOUNT_B)
+        b.canary(P.CLAUDE_CLI, ACCOUNT_B)  # generation 0
+        b.tick(HOLD_NS)
+        owner = b.owner(o)
+        aal = owner.view(routable=ALL)
+        levels.append(aal.level)
+        b.tick(SWITCH_MIN_NS)  # a chosen switch comes at least 24 h after the last one
+        b.move(P.CLAUDE_CLI, ACCOUNT_A, S.QUOTA)  # no end time: parked until a transition
+        b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CLAUDE_CLI, ACCOUNT_B, SwitchReason.OTHER)
+        deferred = b.in_effect(P.CLAUDE_CLI)
+        aal = owner.view(aal, routable=ALL)
+        levels.append(aal.level)
+        b.canary(P.CLAUDE_CLI, ACCOUNT_B)  # B is still not in effect: generation 0 again
+        late = b.dispatched().context_generation
+        b.move(P.CLAUDE_CLI, ACCOUNT_A, S.CHECKING)  # A leaves QUOTA: the switch takes effect
+        effective = b.in_effect(P.CLAUDE_CLI)
+        b.tick(HOLD_NS)
+        aal = owner.view(aal, routable=ALL)  # B's run began after the switch, at generation 0
+        levels.append(aal.level)
+        late_row = ready_row(owner, P.CLAUDE_CLI)
+        b.canary(P.CLAUDE_CLI, ACCOUNT_B)  # in the activation's context
+        second = b.dispatched().context_generation
+        b.tick(HOLD_NS)
+        aal = owner.view(aal, routable=ALL)
+        levels.append(aal.level)
+        b.canary(P.CLAUDE_CLI, ACCOUNT_A)  # A is not in effect: generation 0
+        b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CLAUDE_CLI, ACCOUNT_A, SwitchReason.BLOCKED)
+        aal = owner.view(aal, routable=ALL)
+        levels.append(aal.level)
+        b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CLAUDE_CLI, ACCOUNT_B, SwitchReason.BLOCKED)
+        b.tick(HOLD_NS)
+        aal = owner.view(aal, routable=ALL)  # B again: its canary is of the earlier activation
+        levels.append(aal.level)
+        earlier = ready_row(owner, P.CLAUDE_CLI)
+        received = b.canary(P.CLAUDE_CLI, ACCOUNT_B)
+        fourth = b.dispatched().context_generation
+        b.tick(HOLD_NS)
+        aal = owner.view(aal, routable=ALL)
+        levels.append(aal.level)
+        row = ready_row(owner, P.CLAUDE_CLI)
+    none, single = AalLevel.AI_NONE, AalLevel.AI_SINGLE
+    return bool(
+        levels == [single, none, none, single, none, none, single]
+        and (deferred, effective) == ((ACCOUNT_A, ACCOUNT_B), (ACCOUNT_B, None))
+        and (late, second, fourth) == (0, 2, 4)
+        and (late_row.ready, late_row.canary_ok_utc_ns) == (True, None)
+        and (earlier.ready, earlier.canary_ok_utc_ns) == (True, None)
+        and row.canary_ok_utc_ns == received
+    )
 
 
 def missing_keyword(call: Callable[[], object]) -> bool:
@@ -912,6 +1101,9 @@ def the_owner_needs_the_real_journal(o: ModuleType, directory: Path) -> bool:
 
 
 def a_provider_wide_row_that_is_not_ready_blocks(o: ModuleType, directory: Path) -> bool:
+    """A provider-wide row that is not READY takes the provider away at once. A provider-wide
+    reopen opens a new span: the account's canary predates it, so the provider never rises
+    until a canary after the reopen and the full hold."""
     levels: list[AalLevel] = []
     with brains(directory / "journal") as b:
         b.connect(P.CLAUDE_CLI)
@@ -926,11 +1118,56 @@ def a_provider_wide_row_that_is_not_ready_blocks(o: ModuleType, directory: Path)
         b.move(P.CODEX_CLI, None, S.OK)
         aal = owner.view(aal, routable=ALL)  # READY again provider-wide: the hold starts there
         levels.append(aal.level)
+        b.tick(2 * HOLD_NS)
+        aal = owner.view(aal, routable=ALL)  # two holds, but no canary after the reopen
+        levels.append(aal.level)
+        reopened = ready_row(owner, P.CODEX_CLI)
+        received = b.canary(P.CODEX_CLI)
         b.tick(HOLD_NS)
         aal = owner.view(aal, routable=ALL)
         levels.append(aal.level)
+        row = ready_row(owner, P.CODEX_CLI)
     full, single = AalLevel.AI_FULL, AalLevel.AI_SINGLE
-    return levels == [full, single, single, full]
+    return bool(
+        levels == [full, single, single, single, full]
+        and (reopened.ready, reopened.canary_ok_utc_ns) == (True, None)
+        and row.canary_ok_utc_ns == received
+    )
+
+
+def a_day_roll_between_the_canary_and_its_verdict_keeps_the_canary(
+    o: ModuleType, directory: Path
+) -> bool:
+    """The canary's answer arrives just before a UTC midnight and its verdict just after: the
+    journal writes the day's CHECKPOINT and the new day's DAY_ANCHOR between the PROBE call and
+    the transition to OK (``BrainJournal.append``, ``_day_for``). The canary still opens the span
+    and Codex rises after the hold."""
+    with brains(directory / "journal") as b:
+        b.connect(P.CLAUDE_CLI)
+        b.admin(AdminVerb.ACCOUNT_ADD, P.CODEX_CLI, ACCOUNT_A)
+        b.admin(AdminVerb.ACCOUNT_ACTIVATE, P.CODEX_CLI, ACCOUNT_A, SwitchReason.OTHER)
+        b.enable(P.CODEX_CLI)
+        midnight = (b.clock.now_utc_ns() // DAY_NS + 1) * DAY_NS
+        b.tick(midnight - b.clock.now_utc_ns() - 4 * NS)
+        received = b.canary(P.CODEX_CLI, verdict_after_ns=2 * NS)
+        kinds = tuple(entry.record.kind for entry in b.journal.replay()[-4:])
+        owner = b.owner(o)
+        start = owner.view(routable=ALL)
+        row = ready_row(owner, P.CODEX_CLI)
+        b.tick(HOLD_NS)
+        aal = owner.view(start, routable=ALL)
+    journaled = (
+        RecordKind.AI_CALL,
+        RecordKind.CHECKPOINT,
+        RecordKind.DAY_ANCHOR,
+        RecordKind.PROVIDER_STATE,
+    )
+    return bool(
+        kinds == journaled
+        and start.level is AalLevel.AI_SINGLE
+        and row.canary_ok_utc_ns == received
+        and aal.level is AalLevel.AI_FULL
+    )
 
 
 # --- the mutants ----------------------------------------------------------------------------------
@@ -949,9 +1186,11 @@ class Mutant:
 _EXTERNAL = "external = _families(families) - {ProviderFamily.LOCAL}"
 _ELIGIBLE = "if as_of - since >= hold_ns and row.canary_ok_utc_ns is not None:"
 _SINCE = "ready_since = max(opening.at_utc_ns, effective, provider_since, enabled_utc_ns)"
-_CANARY_AFTER_ENABLE = (
-    "canary = None if position < enable_position else self._canary(position, provider, account)"
-)
+_OPENED = "position < max(wide_position, enable_position)"
+_SWITCHED = "            or position < self._switched(activation)\n"
+_CONTEXT = "            or canary.dispatch.context_ref != _context_ref(activation)\n"
+_GENERATION = "            or canary.dispatch.context_generation <= 0\n"
+_SKIP = "while before >= 0 and self._entries[before].record.kind in _JOURNAL_OWNED:"
 _ROUTABLE_CHECK = "    if type(value) is not frozenset or any("
 
 KERNEL_MUTANTS: Final = (
@@ -1116,10 +1355,22 @@ OWNER_MUTANTS: Final = (
     Mutant(
         "any earlier PROBE call in the journal counts",
         a_rise_waits_for_the_hold_and_needs_its_own_canary,
-        "record = read_entry(self._entries[position - 1].line()).record",
+        "record = read_entry(self._entries[before].line()).record",
         "record = next((e.record for e in reversed(self._entries[:position]) "
         "if type(e.record) is AiCallRecord and e.record.purpose is CallPurpose.PROBE), "
-        "self._entries[position - 1].record)",
+        "self._entries[before].record)",
+    ),
+    Mutant(
+        "any record may lie between the canary and its verdict",
+        a_rise_waits_for_the_hold_and_needs_its_own_canary,
+        _SKIP,
+        "while before >= 0 and type(self._entries[before].record) is not AiCallRecord:",
+    ),
+    Mutant(
+        "a day roll between the canary and its verdict loses the canary",
+        a_day_roll_between_the_canary_and_its_verdict_keeps_the_canary,
+        _SKIP,
+        "while False:",
     ),
     Mutant(
         "only a Qwen local model is recognised",
@@ -1145,6 +1396,27 @@ OWNER_MUTANTS: Final = (
         the_active_account_decides_and_two_accounts_are_one_family,
         "if added is None or added.removed_utc_ns is not None:",
         "if added is None:",
+    ),
+    Mutant(
+        "a canary from before the switch counts",
+        the_active_account_decides_and_two_accounts_are_one_family,
+        _SWITCHED + _CONTEXT + _GENERATION,
+        "",
+    ),
+    Mutant(
+        "a canary of an earlier activation of the account counts",
+        a_canary_counts_only_in_the_context_of_the_activation_in_effect,
+        _SWITCHED + _CONTEXT,
+        "",
+    ),
+    Mutant(
+        "a generation-0 canary counts",
+        a_canary_counts_only_in_the_context_of_the_activation_in_effect,
+        _CONTEXT + _GENERATION,
+        "            or (\n"
+        "                canary.dispatch.context_generation > 0\n"
+        "                and canary.dispatch.context_ref != _context_ref(activation)\n"
+        "            )\n",
     ),
     Mutant(
         "the routable filter is ignored",
@@ -1180,8 +1452,8 @@ OWNER_MUTANTS: Final = (
     Mutant(
         "a canary from before the enable still counts",
         the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary,
-        _CANARY_AFTER_ENABLE,
-        "canary = self._canary(position, provider, account)",
+        _OPENED,
+        "position < wide_position",
     ),
     Mutant(
         "the enable time does not restart the hold",
@@ -1207,6 +1479,12 @@ OWNER_MUTANTS: Final = (
         "wide = self._book.history(provider, None)",
         "wide = ()",
     ),
+    Mutant(
+        "a provider-wide reopen keeps the account canary",
+        a_provider_wide_row_that_is_not_ready_blocks,
+        _OPENED,
+        "position < enable_position",
+    ),
 )
 OWNER_CONTROLS: Final = (
     every_brain_is_read_and_all_of_them_make_ai_full,
@@ -1214,10 +1492,12 @@ OWNER_CONTROLS: Final = (
     a_rise_waits_for_the_hold_and_needs_its_own_canary,
     the_local_model_alone_is_local_only_qwen_or_llama,
     the_active_account_decides_and_two_accounts_are_one_family,
+    a_canary_counts_only_in_the_context_of_the_activation_in_effect,
     the_routable_set_is_required_and_only_takes_away,
     the_users_disable_applies_at_once_and_a_re_enable_needs_its_own_canary,
     the_owner_needs_the_real_journal,
     a_provider_wide_row_that_is_not_ready_blocks,
+    a_day_roll_between_the_canary_and_its_verdict_keeps_the_canary,
 )
 KERNEL_SOURCE: Final = Path(brain_availability.__file__).read_text(encoding="utf-8")
 OWNER_SOURCE: Final = Path(availability.__file__).read_text(encoding="utf-8")

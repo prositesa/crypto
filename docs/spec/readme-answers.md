@@ -1956,3 +1956,7 @@ The user told Claude: «شغل وكلاء لمرحله ٧ ووكلاء لمرح�
 ## 2026-11-12 - Resume Claude and multiple agents for full Phase5/6 closure
 
 Decision PARALLEL-CLOSURE-20261112: the user explicitly asks Root to continue with Claude and more than one agent until both phases are fully closed. Claude has returned; resume the existing live inbox coordination. Split substantive unfinished tasks with exact nonoverlapping file leases, continue existing branches/evidence, and do not repeat completed checks. This supersedes the temporary SOLO polling suspension while Claude was stopped; it changes no gate, deployment, financial-authority or acceptance requirement.
+
+## 2026-11-12 - Copyable router commands in ordinary chat
+
+Decision ROUTER-COPYABLE-CHAT-20261112: the user reiterated that RouterOS commands must be delivered in a normal copyable fenced code block in the chat, one command at a time, not inside the async-question UI. Wait for the actual result before any dependent router step and continue independent project work. The same reviewed U1 copy command was re-sent without changing its content; no execution is inferred.

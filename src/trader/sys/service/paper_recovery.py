@@ -10,11 +10,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+from hashlib import sha256
 from types import FunctionType
 from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
 
+from trader.execution.protection import Cover, ProtectionStatus
 from trader.recon.recovery import (
     _NATIVE_PAPER_RECOVERY_MATH_COMPLETION,
     _PAPER_RECOVERY_MATH_CHECK_ROLE,
@@ -29,14 +31,16 @@ from trader.risk.native_paper import (
     _native_paper_issuer,
 )
 from trader.store.repos.paper import _NativeFlatHistory
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractVenue
-from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_machine import TERMINAL, OrderRecord, PendingOp
+from trader_domain.exchange_models import AlgoStatus, OrderStatus, PositionDirection, Side
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+from trader_domain.exec_machine import TERMINAL, AlgoState, OrderRecord, PendingOp, TradeState
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.paper_ports import PaperSaved, encode_state
 from trader_domain.risk_book import RiskScope, _down
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_reservations import reservation_views
+from trader_domain.risk_reservations import ReservationPhase, reservation_views
 from trader_domain.risk_state import RiskState, StateTransition, transition_records
 from trader_domain.venue_models import VenueIncome
 
@@ -49,14 +53,18 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
+    from trader.store.repos.paper_protection import NativePaperProtectionCensus
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock import Clock
+    from trader_domain.paper_financial import PaperNativeProjection
+    from trader_domain.paper_ports import PaperEngineRecord
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
 
 
 _NS_PER_MS = 1_000_000
 _RECOVERY_CHECK_ROLE_SIZE = 5
+_PROTECTION_CHECKPOINT_SIZE = 3
 
 
 class NativePaperRecoveryUnavailableError(RuntimeError):
@@ -123,6 +131,7 @@ class NativePaperRecoveryObservation:
     pending_effects: tuple[object, ...]
     unresolved_dispatches: tuple[DispatchKey, ...]
     corrected_now_ns: int
+    protection: NativePaperProtectionCensus | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -207,7 +216,10 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
     # Original tombstones remain.  FILLED coverage is not released here, and a
     # terminal order never substitutes for the actual receiver/effect closure.
     reservations = reservation_views(projection.reservation_ledger)
-    if (
+    has_filled_history = any(engine.fills for row in saved_states for engine in row.engines)
+    if has_filled_history:
+        _joined_nonflat_census(observed, projection)
+    elif (
         reservations.views
         or reservations.blocks_new_increases
         or any(account.positions or account.working_entries for account in projection.accounts)
@@ -250,6 +262,284 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         )
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_STATE_SCOPES_REQUIRED")
+
+
+def _nonflat_covers(observed: NativePaperRecoveryObservation) -> tuple[Cover, ...]:
+    """Decode original replay DATA only after the Source's same-Writer join.
+
+    A checkpoint alone is never an effect acknowledgement. The Source includes
+    the complete census in its issued cut and the Store rechecks it before FULL.
+    """
+    census = observed.protection
+    if census is None:
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_PROTECTION_CENSUS_REQUIRED")
+    from trader.store.repos.paper_protection import (  # noqa: PLC0415 -- Optional nonflat producer; flat recovery keeps its original imports.
+        NativePaperProtectionCensus,
+    )
+
+    if (
+        type(census) is not NativePaperProtectionCensus
+        or census.publication_id != observed.machine.publication_id
+        or type(census.checkpoints) is not tuple
+        or type(census.pending_primary) is not tuple
+        or type(census.unresolved_dispatches) is not tuple
+        or census.pending_primary
+        or census.unresolved_dispatches
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_PROTECTION_CLOSURE_REQUIRED")
+    adapter = TypeAdapter(Cover)
+    covers: list[Cover] = []
+    for cell in census.checkpoints:
+        if (
+            type(cell) is not tuple
+            or len(cell) != _PROTECTION_CHECKPOINT_SIZE
+            or type(cell[0]) is not str
+            or type(cell[1]) is not str
+            or type(cell[2]) is not bytes
+            or sha256(cell[2]).hexdigest() != cell[1]
+        ):
+            raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_COVER_REQUIRED")
+        cover = adapter.validate_json(cell[2], strict=True)
+        if (
+            canonical_bytes(loads_strict(adapter.dump_json(cover))) != cell[2]
+            or cover.trade.trade_id != cell[0]
+            or cover.closing is not None
+            or cover.close_owed is not None
+            or cover.cancels_owed
+            or cover.retry_pending
+            or cover.depth != 0
+            or cover.extras
+            or (
+                cover.trade.open_quantity > 0
+                and (
+                    cover.status is not ProtectionStatus.VERIFIED
+                    or cover.trade.state is not TradeState.OPEN_PROTECTED
+                )
+            )
+            or (
+                cover.trade.open_quantity == 0
+                and (
+                    cover.status is not ProtectionStatus.FLAT
+                    or cover.trade.state is not TradeState.CLOSED
+                )
+            )
+        ):
+            raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COVER_REQUIRED")
+        covers.append(cover)
+    if not covers or len({cover.trade.trade_id for cover in covers}) != len(covers):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COMPLETE_COVER_CENSUS_REQUIRED")
+    return tuple(covers)
+
+
+def _nonflat_primary_join(
+    observed: NativePaperRecoveryObservation, covers: tuple[Cover, ...]
+) -> None:
+    """Join each retained entry fill to its actual terminal PRIMARY and reservation."""
+    source = observed.history.risk
+    if source is None:
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+    orders = tuple(
+        (key, TypeAdapter(OrderRecord).validate_json(raw, strict=True))
+        for key, raw in observed.machine.orders
+    )
+    covered: set[DispatchKey] = set()
+    ledger = source.reservation_ledger
+    for cover in covers:
+        trade = cover.trade
+        entries = tuple(
+            (key, order)
+            for key, order in orders
+            if key.purpose is DispatchPurpose.PRIMARY
+            and key.intent_id == cover.binding.intent_id
+            and order.scope == trade.scope
+            and order.key == trade.key
+            and order.client_id in trade.entry_client_ids
+        )
+        if (
+            not entries
+            or {row.client_id for _, row in entries} != set(trade.entry_client_ids)
+            or any(key in covered for key, _ in entries)
+            or any(
+                row.state not in TERMINAL or row.pending_op is not PendingOp.NONE
+                for _, row in entries
+            )
+            or sum((Fraction(row.cumulative_quantity) for _, row in entries), Fraction(0))
+            != Fraction(trade.filled_quantity)
+        ):
+            raise NativePaperRecoveryUnavailableError(
+                "PAPER_RECOVERY_ORIGINAL_FILLED_PRIMARY_REQUIRED"
+            )
+        retained = tuple(
+            item for item in ledger.items if item.spec.original.intent_id == cover.binding.intent_id
+        )
+        if (
+            len(retained) != 1
+            or retained[0].phase is not ReservationPhase.TERMINAL_PENDING_RECONCILIATION
+            or retained[0].unfilled_units != 0
+            or retained[0].known_filled_units != Fraction(trade.filled_quantity)
+            or retained[0].retained_units != Fraction(trade.filled_quantity)
+            or retained[0].binding is None
+            or retained[0].binding.client_order_id not in trade.entry_client_ids
+            or retained[0].spec.scope.venue is not trade.scope.venue_id
+            or retained[0].spec.original.key != trade.key
+            or retained[0].spec.original.direction
+            is not (
+                PositionDirection.LONG if trade.entry_side is Side.BUY else PositionDirection.SHORT
+            )
+            or retained[0].spec.original.stop_price != cover.binding.trade.stop.trigger_price
+        ):
+            raise NativePaperRecoveryUnavailableError(
+                "PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED"
+            )
+        native = tuple(
+            row.fill
+            for saved in observed.history.latest
+            if saved is not None and saved.transition.scope == trade.scope
+            for row in saved.transition.fills
+            if row.fill.key == trade.key and row.fill.client_id in trade.entry_client_ids
+        )
+        if (
+            not native
+            or len({(row.order_id, row.trade_id) for row in native}) != len(native)
+            or len(cover.fills) != len(native)
+            or sorted(cover.fills, key=lambda row: (row.order_id, row.trade_id))
+            != sorted(native, key=lambda row: (row.order_id, row.trade_id))
+            or set(trade.fill_ids) != {(row.order_id, row.trade_id) for row in native}
+            or any(
+                row.ownership is not Ownership.OWN or row.side is not trade.entry_side
+                for row in native
+            )
+            or sum((Fraction(row.quantity) for row in native), Fraction(0))
+            != Fraction(trade.filled_quantity)
+        ):
+            raise NativePaperRecoveryUnavailableError(
+                "PAPER_RECOVERY_COMPLETE_NATIVE_FILLS_REQUIRED"
+            )
+        covered.update(key for key, _ in entries)
+    filled = {
+        key
+        for key, row in orders
+        if key.purpose is DispatchPurpose.PRIMARY and row.cumulative_quantity != 0
+    }
+    if covered != filled or any(
+        item.retained_units != 0
+        and item.spec.original.intent_id not in {cover.binding.intent_id for cover in covers}
+        for item in ledger.items
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COMPLETE_FILLED_CENSUS_REQUIRED")
+
+
+def _nonflat_open_cover(cover: Cover, engine: PaperEngineRecord) -> str:
+    """Match the actual working native stop; historical VERIFIED is insufficient."""
+    trade, algo = cover.trade, cover.algo
+    if (
+        cover.status is not ProtectionStatus.VERIFIED
+        or trade.state is not TradeState.OPEN_PROTECTED
+        or trade.protection_verified_mono_ns is None
+        or trade.first_fill_mono_ns is None
+        or algo is None
+        or algo.state is not AlgoState.ACKED
+        or algo.pending_op is not PendingOp.NONE
+        or algo.algo_id is None
+        or algo.request.scope != trade.scope
+        or algo.request.key != trade.key
+        or algo.request.side is trade.entry_side
+        or algo.request.price_protect
+        or not (
+            algo.request.close_position
+            or (
+                algo.request.reduce_only
+                and algo.request.quantity is not None
+                and algo.request.quantity >= trade.open_quantity
+            )
+        )
+    ):
+        raise NativePaperRecoveryUnavailableError(
+            "PAPER_RECOVERY_CURRENT_NATIVE_PROTECTION_REQUIRED"
+        )
+    actual = tuple(row for row in engine.algos if row.request.client_id == algo.client_id)
+    # The saved native request has already consumed its authority. Compare the
+    # complete original request with only that exact documented field removed.
+    if (
+        len(actual) != 1
+        or actual[0].status is not AlgoStatus.NEW
+        or actual[0].algo_id != algo.algo_id
+        or actual[0].request != algo.request.model_copy(update={"envelope": None})
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_SAVED_STOP_JOIN_REQUIRED")
+    return algo.client_id
+
+
+def _nonflat_positions(observed: NativePaperRecoveryObservation, covers: tuple[Cover, ...]) -> None:
+    """Reconcile every saved position against complete original fills and covers."""
+    matched: set[str] = set()
+    for saved in observed.history.latest:
+        if saved is None:
+            raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_SAVED_PAIR_REQUIRED")
+        for engine in saved.transition.state.engines:
+            own = tuple(
+                cover
+                for cover in covers
+                if cover.trade.scope == saved.transition.scope
+                and cover.trade.key == engine.profile.key
+            )
+            matched.update(cover.trade.trade_id for cover in own)
+            signed = sum(
+                (
+                    Fraction(cover.trade.open_quantity)
+                    * (1 if cover.trade.entry_side is Side.BUY else -1)
+                    for cover in own
+                ),
+                Fraction(0),
+            )
+            native = tuple(
+                row.fill for row in saved.transition.fills if row.fill.key == engine.profile.key
+            )
+            native_net = sum(
+                (Fraction(row.quantity) * (1 if row.side is Side.BUY else -1) for row in native),
+                Fraction(0),
+            )
+            if signed != Fraction(engine.quantity) or native_net != signed:
+                raise NativePaperRecoveryUnavailableError(
+                    "PAPER_RECOVERY_NATIVE_POSITION_QUANTITY_CHANGED"
+                )
+            active: set[str] = set()
+            for cover in own:
+                if cover.trade.open_quantity == 0:
+                    if (
+                        cover.status is not ProtectionStatus.FLAT
+                        or cover.trade.state is not TradeState.CLOSED
+                    ):
+                        raise NativePaperRecoveryUnavailableError(
+                            "PAPER_RECOVERY_ORIGINAL_CLOSED_TRADE_REQUIRED"
+                        )
+                else:
+                    active.add(_nonflat_open_cover(cover, engine))
+            working = {
+                row.request.client_id for row in engine.algos if row.status is AlgoStatus.NEW
+            }
+            if active != working or any(
+                row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+                for row in engine.orders
+            ):
+                raise NativePaperRecoveryUnavailableError(
+                    "PAPER_RECOVERY_COMPLETE_WORKING_CENSUS_REQUIRED"
+                )
+    if matched != {cover.trade.trade_id for cover in covers}:
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COVER_POSITION_SCOPE_CHANGED")
+
+
+def _joined_nonflat_census(
+    observed: NativePaperRecoveryObservation, projection: PaperNativeProjection
+) -> None:
+    """Observe original nonzero exposure; never clear or fabricate a reservation."""
+    if any(account.working_entries for account in projection.accounts) or any(
+        item.conflicts for item in projection.reservation_ledger.items
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_NONFLAT_UNRESOLVED_EXPOSURE")
+    covers = _nonflat_covers(observed)
+    _nonflat_primary_join(observed, covers)
+    _nonflat_positions(observed, covers)
 
 
 def _saved_income(saved: PaperSaved, asset: str) -> list[VenueIncome]:

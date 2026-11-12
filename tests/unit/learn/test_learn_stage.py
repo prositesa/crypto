@@ -1,0 +1,923 @@
+"""LE10 learn_stage: S0 pre-registration, the replay screen and the S0-S4 ladder (PLAN 5.5).
+
+The S1 and S2 verdicts come from the real producers (evaluate_study, evaluate_paper_stage) on
+concrete paired windows; nothing here hand-builds a passing StudyVerdict or PaperVerdict.
+Every refusal control runs its subject on a concrete input, and the mutant tests at the end
+remove each guard in turn and show that the same control then no longer sees its refusal
+(lesson 81).
+"""
+
+from collections.abc import Callable
+from decimal import Decimal
+from functools import cache
+from typing import Any, Final
+
+import pytest
+from pydantic import ValidationError
+
+import trader_domain.learn_stage as stage_module
+from trader_domain.brain_pack import RegimeBucket
+from trader_domain.contract_family import ContractFamily
+from trader_domain.learn_adapt import CellKey, ParamChange, ParamSpec, Proposer
+from trader_domain.learn_gate import (
+    DAY_NS,
+    GatePolicy,
+    GridPoint,
+    LoosenEvidence,
+    PairedEpisode,
+    PaperVerdict,
+    SlippageEvidence,
+    StudyVerdict,
+    evaluate_paper_stage,
+    evaluate_study,
+)
+from trader_domain.learn_seq import ELondBudget
+from trader_domain.learn_stage import (
+    EvidenceBook,
+    PairingKey,
+    PreRegistration,
+    ProbationRecord,
+    ProbationRefusal,
+    ProbationVerdict,
+    ReplayRefusal,
+    ReplayResult,
+    ReplayScreenVerdict,
+    Stage,
+    StageEvidence,
+    StagePolicy,
+    StageRefusal,
+    StageRefusedError,
+    StageState,
+    StageVerdict,
+    advance,
+    evaluate_probation,
+    register,
+    screen_replay,
+)
+from trader_domain.learn_vocab import Direction
+
+D = Decimal
+HASH: Final = "ab" * 32
+RESULT_SHA: Final = "cd" * 32
+BASE: Final = 100 * DAY_NS
+"""The S1 window opens on day 100; the registration is one nanosecond earlier."""
+OLD_RULE: Final = "rv_" + "0" * 26
+NEW_RULE: Final = "rv_" + "1" * 26
+OTHER_RULE: Final = "rv_" + "2" * 26
+PAIRING: Final = PairingKey(kind="STUDY", ref="study-0001")
+FOREIGN_PAIRINGS: Final = (
+    PairingKey(kind="STUDY", ref="study-0002"),
+    PairingKey(kind="EPISODE_SLOT", ref="study-0001"),
+)
+SYMBOLS: Final = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT", "DOGEUSDT")
+PERIOD_D: Final = (D("1.5"), D("1.0"), D("-0.5"), D("1.0"))
+PAPER_D: Final = (D("1.0"), D("0.5"))
+CHAMPION_R: Final = D("0.25")
+GATE: Final = GatePolicy(
+    policy_hash=HASH,
+    fdr_alpha=D("0.10"),
+    lambda_cap=D("0.75"),
+    clip_r=D(3),
+    s1_min_obs=100,
+    s1_min_symbols=5,
+    s1_min_regimes=2,
+    s1_min_per_regime=20,
+    s1_min_days=3,
+    step_rel_max=D("0.20"),
+    grid_steps=1,
+    concentration_symbol=D("0.20"),
+    concentration_day=D("0.25"),
+    trim=D("0.05"),
+    max_excluded_share=D("0.30"),
+    stress_multiple=D(2),
+    s2_min_trades=50,
+    s2_min_n_eff=40,
+    s2_min_days=2,
+    s2_cs_alpha=D("0.05"),
+    s2_cs_lower_floor=D("-0.05"),
+    s2_slippage_multiple=D("1.5"),
+    s2_frequency_band=D("0.5"),
+)
+POLICY: Final = StagePolicy(
+    policy_hash=HASH,
+    replay_min_mean_d=D("-0.02"),
+    replay_cost_multiple=D(2),
+    probation_min_trades=50,
+    probation_min_days=5,
+)
+PROPOSER: Final = Proposer(
+    kind="CODE", provider=None, model=None, cli_version=None, episode_ref=None, actor_ref="weekly"
+)
+CHANGE: Final = ParamChange(
+    rule_version_id=OLD_RULE,
+    new_rule_version_id=NEW_RULE,
+    new_version_label="v1.1",
+    name="entry.z_min",
+    old=D("0.5"),
+    new=D("0.4"),
+    predicted_frequency_before=None,
+    predicted_frequency_after=None,
+)
+PREREG_GOLDEN_SHA256: Final = "3d93e6d3be982ee350e1ef8bc20dfe04ec207b099f21ec722e82030416df5253"
+
+
+def prereg(**changes: Any) -> PreRegistration:
+    values: dict[str, Any] = {
+        "schema_version": 1,
+        "lineage_id": "lin-trend",
+        "scope": CHANGE,
+        "before": D("0.5"),
+        "after": D("0.4"),
+        "policy_hash": HASH,
+        "proposer": PROPOSER,
+        "variants": (NEW_RULE,),
+        "pairing_key": PAIRING,
+        "book": "LIVE",
+        "registered_ns": BASE - 1,
+        "window_open_ns": BASE,
+    }
+    return PreRegistration(**(values | changes))
+
+
+PREREG: Final = prereg()
+
+
+def replay_result(**changes: Any) -> ReplayResult:
+    values: dict[str, Any] = {
+        "result_sha256": RESULT_SHA,
+        "prereg_hash": PREREG.prereg_hash,
+        "pairing_key": PAIRING,
+        "policy_hash": HASH,
+        "cost_multiple": D(2),
+        "paired_mean_d": D("0.01"),
+        "own_expectancy": D("0.03"),
+    }
+    return ReplayResult(**(values | changes))
+
+
+# --- real S1/S2 producers on concrete windows --------------------------------------------------
+
+
+def study_slots(*, symbols: int = 6, offset: int = BASE) -> list[PairedEpisode]:
+    """120 paired slots over 5 UTC days from ``offset``: the healthy S1 window of the gate tests."""
+    return [
+        PairedEpisode(
+            episode_ref=f"ep-{i:04d}",
+            at_ns=offset + (i % 5) * DAY_NS + i,
+            symbol=SYMBOLS[i % symbols],
+            regime_bucket=(RegimeBucket.UP_NORMAL, RegimeBucket.RANGE_NORMAL)[i % 2],
+            cluster_id=f"cl-{i:04d}",
+            r_variant=PERIOD_D[i // 30] + CHAMPION_R,
+            r_champion=CHAMPION_R,
+            exclusion=None,
+        )
+        for i in range(120)
+    ]
+
+
+def study_verdict(episodes: list[PairedEpisode]) -> StudyVerdict:
+    spec = ParamSpec(
+        name="entry.z_min",
+        lo=D(0),
+        hi=D(1),
+        grid_step=D("0.1"),
+        default=D(0),
+        direction_when_raised=Direction.TIGHTEN,
+        frequency_proxy=False,
+    )
+    return evaluate_study(
+        episodes,
+        policy=GATE,
+        budget=ELondBudget(alpha=D("0.10")),
+        overlap_lags=0,
+        evidence=LoosenEvidence(
+            grid_point=GridPoint(spec=spec, value=D("0.4")),
+            neighbour_centres=(D("0.1"), D("0.2")),
+            long_mean=D("0.5"),
+            recent_mean=D("0.4"),
+            change_point=None,
+            estimate_share=D(0),
+        ),
+    )
+
+
+@cache
+def s1() -> StudyVerdict:
+    got = study_verdict(study_slots())
+    assert got.passed is True
+    assert (got.window_start_ns, got.window_end_ns) == (BASE, BASE + 4 * DAY_NS + 119)
+    return got
+
+
+def paper_verdict(s1_verdict: StudyVerdict) -> PaperVerdict:
+    days = (BASE // DAY_NS + 10, BASE // DAY_NS + 11)
+    slots = [
+        PairedEpisode(
+            episode_ref=f"pp-{i:04d}",
+            at_ns=days[(i // 2) % 2] * DAY_NS + i,
+            symbol=SYMBOLS[i % 6],
+            regime_bucket=RegimeBucket.UP_NORMAL,
+            cluster_id=f"pc-{i:04d}",
+            r_variant=PAPER_D[i % 2] + CHAMPION_R,
+            r_champion=CHAMPION_R,
+            exclusion=None,
+        )
+        for i in range(60)
+    ]
+    return evaluate_paper_stage(
+        slots,
+        policy=GATE,
+        s1=s1_verdict,
+        overlap_lags=0,
+        slippage=SlippageEvidence(paper=D("1.2"), model=D(1)),
+        predicted_trades_per_day=D(30),
+        protection_incidents=0,
+    )
+
+
+@cache
+def s2() -> PaperVerdict:
+    got = paper_verdict(s1())
+    assert got.passed is True
+    return got
+
+
+S2_END: Final = (BASE // DAY_NS + 11) * DAY_NS + 59
+S3_AT: Final = S2_END + 1
+
+
+def probation(**changes: Any) -> ProbationVerdict:
+    values: dict[str, Any] = {
+        "prereg_hash": PREREG.prereg_hash,
+        "start_ns": S3_AT,
+        "end_ns": S3_AT + 5 * DAY_NS,
+        "book_trades": 50,
+        "alarms": 0,
+    }
+    return evaluate_probation(ProbationRecord(**(values | changes)), policy=POLICY)
+
+
+def bound(
+    verdict: StageVerdict,
+    source: EvidenceBook,
+    *,
+    key: PairingKey = PAIRING,
+    prereg_hash: str | None = None,
+) -> StageEvidence:
+    return StageEvidence(
+        prereg_hash=PREREG.prereg_hash if prereg_hash is None else prereg_hash,
+        pairing_key=key,
+        source=source,
+        verdict=verdict,
+    )
+
+
+def healthy_evidence(stage: Stage, registration: PreRegistration = PREREG) -> StageEvidence:
+    """The passed verdict of ``stage`` from its real producer, bound to ``registration``."""
+    book = EvidenceBook(registration.book)
+    if stage is Stage.S0_PROPOSED:
+        verdict: StageVerdict = screen_replay(
+            replay_result(prereg_hash=registration.prereg_hash), prereg=registration, policy=POLICY
+        )
+        source = EvidenceBook.HYPOTHETICAL
+    elif stage is Stage.S1_SHADOW:
+        verdict, source = s1(), EvidenceBook.HYPOTHETICAL
+    elif stage is Stage.S2_PAPER:
+        verdict, source = s2(), EvidenceBook.PAPER
+    else:
+        verdict = probation(prereg_hash=registration.prereg_hash)
+        source = book
+    return bound(verdict, source, prereg_hash=registration.prereg_hash)
+
+
+STEP_AT: Final = {
+    Stage.S0_PROPOSED: BASE,
+    Stage.S1_SHADOW: BASE + 4 * DAY_NS + 119,
+    Stage.S2_PAPER: S3_AT,
+    Stage.S3_PROBATION: S3_AT + 5 * DAY_NS,
+}
+
+
+def step(state: StageState, registration: PreRegistration = PREREG) -> StageState:
+    target = tuple(Stage)[tuple(Stage).index(state.stage) + 1]
+    return advance(
+        state,
+        target=target,
+        prereg=registration,
+        policy=POLICY,
+        evidence=healthy_evidence(state.stage, registration),
+        at_ns=STEP_AT[state.stage],
+    )
+
+
+def reached(stage: Stage, registration: PreRegistration = PREREG) -> StageState:
+    state = register(registration, policy=POLICY)
+    while state.stage is not stage:
+        state = step(state, registration)
+    return state
+
+
+def refusal_of(action: Callable[[], object]) -> StageRefusal | str:
+    """The single StageRefusal an action raises; 'ACCEPTED' or the error type otherwise."""
+    try:
+        action()
+    except StageRefusedError as error:
+        return error.reason
+    except ValueError as error:
+        return type(error).__name__
+    return "ACCEPTED"
+
+
+# --- S0 pre-registration -----------------------------------------------------------------------
+
+
+def test_preregistration_hash_is_the_canonical_sha256_golden() -> None:
+    assert PREREG.prereg_hash == PREREG.digest() == PREREG_GOLDEN_SHA256
+    assert PreRegistration.from_bytes(PREREG.canonical_bytes()) == PREREG
+    assert prereg(registered_ns=BASE - 2).prereg_hash != PREREG.prereg_hash
+
+
+def test_a_cell_scope_registration_roundtrips_and_binds_its_lineage() -> None:
+    cell = CellKey(
+        lineage_id="lin-trend",
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        regime_bucket=RegimeBucket.UP_NORMAL,
+    )
+    got = prereg(scope=cell, before=D("0.5"), after=D(1))
+    assert PreRegistration.from_bytes(got.canonical_bytes()) == got
+    assert isinstance(PreRegistration.from_bytes(got.canonical_bytes()).scope, CellKey)
+    with pytest.raises(ValidationError, match="registered lineage"):
+        prereg(scope=cell.model_copy(update={"lineage_id": "lin-other"}), after=D(1))
+
+
+@pytest.mark.parametrize(("registered", "window"), [(BASE, BASE), (BASE + 1, BASE), (0, 0)])
+def test_a_registration_at_or_after_its_window_open_is_refused(
+    registered: int, window: int
+) -> None:
+    with pytest.raises(ValidationError, match="strictly before its window opens"):
+        prereg(registered_ns=registered, window_open_ns=window)
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"variants": (NEW_RULE, NEW_RULE)}, "occur once"),
+        ({"variants": (OTHER_RULE, NEW_RULE)}, "sorted order"),
+        ({"variants": ()}, "at least 1"),
+        ({"variants": tuple(f"rv_{i}" + "3" * 25 for i in range(5))}, "at most 4"),
+        ({"before": D("0.4")}, "changes its value|exact values"),
+        ({"after": D("0.3")}, "exact values"),
+        ({"variants": (OTHER_RULE,)}, "registered variant"),
+        ({"book": "HYPOTHETICAL"}, "PAPER"),
+    ],
+)
+def test_preregistration_refuses_an_incomplete_or_inconsistent_registration(
+    changes: dict[str, Any], message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        prereg(**changes)
+
+
+def test_four_variants_are_the_cap() -> None:
+    variants = tuple(sorted((NEW_RULE, *(f"rv_{i}" + "3" * 25 for i in range(3)))))
+    assert len(prereg(variants=variants).variants) == 4
+
+
+def test_register_enters_s0_at_the_registration_time() -> None:
+    state = register(PREREG, policy=POLICY)
+    assert (state.stage, state.m_state, state.entered_ns, state.evidence_digests) == (
+        Stage.S0_PROPOSED,
+        None,
+        BASE - 1,
+        (),
+    )
+    assert state.prereg_hash == PREREG.prereg_hash
+    other = POLICY.model_copy(update={"policy_hash": "ef" * 32})
+    assert refusal_of(lambda: register(PREREG, policy=other)) is StageRefusal.POLICY_MISMATCH
+
+
+# --- S0 replay screen --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("mean", "own", "cost", "refusals"),
+    [
+        (D("0.01"), D("0.03"), D(2), ()),
+        (D("-0.02"), D(0), D(2), ()),
+        (D("-0.0200000001"), D(0), D(2), (ReplayRefusal.MEAN_D_BELOW_FLOOR,)),
+        (D("-0.02"), D("-0.0000001"), D(2), (ReplayRefusal.OWN_EXPECTANCY_NEGATIVE,)),
+        (None, D("0.03"), D(2), (ReplayRefusal.MEAN_D_BELOW_FLOOR,)),
+        (D("0.01"), None, D(2), (ReplayRefusal.OWN_EXPECTANCY_NEGATIVE,)),
+        (D("0.01"), D("0.03"), D(1), (ReplayRefusal.COST_STRESS_MISMATCH,)),
+        (
+            None,
+            None,
+            D(3),
+            (
+                ReplayRefusal.COST_STRESS_MISMATCH,
+                ReplayRefusal.MEAN_D_BELOW_FLOOR,
+                ReplayRefusal.OWN_EXPECTANCY_NEGATIVE,
+            ),
+        ),
+    ],
+)
+def test_replay_screen_goldens(
+    mean: Decimal | None, own: Decimal | None, cost: Decimal, refusals: tuple[ReplayRefusal, ...]
+) -> None:
+    got = screen_replay(
+        replay_result(paired_mean_d=mean, own_expectancy=own, cost_multiple=cost),
+        prereg=PREREG,
+        policy=POLICY,
+    )
+    assert (got.passed, got.refusals) == (not refusals, refusals)
+    assert (got.paired_mean_d, got.own_expectancy, got.result_sha256) == (mean, own, RESULT_SHA)
+    assert (got.prereg_hash, got.policy_hash, got.stage) == (PREREG.prereg_hash, HASH, "S0")
+
+
+def test_replay_floor_is_the_policy_field() -> None:
+    tight = POLICY.model_copy(update={"replay_min_mean_d": D("0.02")})
+    got = screen_replay(replay_result(), prereg=PREREG, policy=tight)
+    assert got.refusals == (ReplayRefusal.MEAN_D_BELOW_FLOOR,)
+
+
+@pytest.mark.parametrize(
+    ("changes", "reason"),
+    [
+        ({"prereg_hash": "ef" * 32}, StageRefusal.PREREG_MISMATCH),
+        ({"pairing_key": FOREIGN_PAIRINGS[0]}, StageRefusal.PAIRING_KEY_MISMATCH),
+        ({"pairing_key": FOREIGN_PAIRINGS[1]}, StageRefusal.PAIRING_KEY_MISMATCH),
+        ({"policy_hash": "ef" * 32}, StageRefusal.POLICY_MISMATCH),
+    ],
+)
+def test_replay_screen_refuses_a_result_bound_elsewhere(
+    changes: dict[str, Any], reason: StageRefusal
+) -> None:
+    result = replay_result(**changes)
+    assert refusal_of(lambda: screen_replay(result, prereg=PREREG, policy=POLICY)) is reason
+
+
+# --- the S0..S4 ladder -------------------------------------------------------------------------
+
+
+def test_the_full_ladder_steps_once_per_stage_to_one_up_level() -> None:
+    state = register(PREREG, policy=POLICY)
+    seen = [(state.stage, state.m_state)]
+    for _ in range(4):
+        state = step(state)
+        seen.append((state.stage, state.m_state))
+    assert seen == [
+        (Stage.S0_PROPOSED, None),
+        (Stage.S1_SHADOW, None),
+        (Stage.S2_PAPER, None),
+        (Stage.S3_PROBATION, D("0.5")),
+        (Stage.S4_ACTIVE, D(1)),
+    ]
+    assert len(state.evidence_digests) == 4
+    assert state.entered_ns == S3_AT + 5 * DAY_NS
+    assert state.window_end_ns == S3_AT + 5 * DAY_NS
+
+
+def test_a_paper_book_registration_climbs_on_paper_probation_rows() -> None:
+    paper_book = prereg(book="PAPER")
+    assert reached(Stage.S4_ACTIVE, paper_book).m_state == D(1)
+
+
+@pytest.mark.parametrize(
+    ("current", "target"),
+    [
+        (Stage.S0_PROPOSED, Stage.S2_PAPER),
+        (Stage.S0_PROPOSED, Stage.S4_ACTIVE),
+        (Stage.S1_SHADOW, Stage.S3_PROBATION),
+        (Stage.S2_PAPER, Stage.S4_ACTIVE),
+        (Stage.S2_PAPER, Stage.S1_SHADOW),
+        (Stage.S3_PROBATION, Stage.S3_PROBATION),
+        (Stage.S4_ACTIVE, Stage.S4_ACTIVE),
+    ],
+)
+def test_no_stage_is_skipped_or_repeated(current: Stage, target: Stage) -> None:
+    state = reached(current)
+    evidence = healthy_evidence(current if current is not Stage.S4_ACTIVE else Stage.S3_PROBATION)
+    got = refusal_of(
+        lambda: advance(
+            state, target=target, prereg=PREREG, policy=POLICY, evidence=evidence, at_ns=S3_AT
+        )
+    )
+    assert got is StageRefusal.STAGE_SKIP
+
+
+def test_a_later_stage_verdict_cannot_carry_an_earlier_step() -> None:
+    state = reached(Stage.S1_SHADOW)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S2_PAPER,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=healthy_evidence(Stage.S2_PAPER),
+            at_ns=S3_AT,
+        )
+    )
+    assert got is StageRefusal.WRONG_EVIDENCE_STAGE
+
+
+@pytest.mark.parametrize("current", list(Stage)[:4])
+@pytest.mark.parametrize("key", FOREIGN_PAIRINGS)
+def test_lm19_evidence_paired_under_another_key_is_refused_at_every_step(
+    current: Stage, key: PairingKey
+) -> None:
+    state = reached(current)
+    healthy = healthy_evidence(current)
+    foreign = bound(healthy.verdict, healthy.source, key=key)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=tuple(Stage)[tuple(Stage).index(current) + 1],
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=foreign,
+            at_ns=STEP_AT[current],
+        )
+    )
+    assert got is StageRefusal.PAIRING_KEY_MISMATCH
+
+
+@pytest.mark.parametrize("source", [EvidenceBook.HYPOTHETICAL, EvidenceBook.PAPER])
+def test_lm18_hypothetical_or_paper_rows_never_carry_a_live_up_move(source: EvidenceBook) -> None:
+    state = reached(Stage.S3_PROBATION)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S4_ACTIVE,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=bound(probation(), source),
+            at_ns=STEP_AT[Stage.S3_PROBATION],
+        )
+    )
+    assert got is StageRefusal.HYPOTHETICAL_OR_PAPER_FOR_LIVE
+
+
+@pytest.mark.parametrize(
+    ("book", "current", "source"),
+    [
+        ("PAPER", Stage.S3_PROBATION, EvidenceBook.HYPOTHETICAL),
+        ("PAPER", Stage.S3_PROBATION, EvidenceBook.LIVE),
+        ("LIVE", Stage.S2_PAPER, EvidenceBook.HYPOTHETICAL),
+        ("LIVE", Stage.S2_PAPER, EvidenceBook.LIVE),
+        ("LIVE", Stage.S1_SHADOW, EvidenceBook.PAPER),
+        ("LIVE", Stage.S0_PROPOSED, EvidenceBook.LIVE),
+    ],
+)
+def test_every_step_reads_its_own_book_only(
+    book: str, current: Stage, source: EvidenceBook
+) -> None:
+    registration = prereg(book=book)
+    state = reached(current, registration)
+    healthy = healthy_evidence(current, registration)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=tuple(Stage)[tuple(Stage).index(current) + 1],
+            prereg=registration,
+            policy=POLICY,
+            evidence=bound(healthy.verdict, source, prereg_hash=registration.prereg_hash),
+            at_ns=STEP_AT[current],
+        )
+    )
+    assert got is StageRefusal.SOURCE_MISMATCH
+
+
+def test_a_failed_s1_verdict_never_steps_to_paper() -> None:
+    failed = study_verdict(study_slots(symbols=4))
+    assert failed.passed is False
+    state = reached(Stage.S1_SHADOW)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S2_PAPER,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=bound(failed, EvidenceBook.HYPOTHETICAL),
+            at_ns=STEP_AT[Stage.S1_SHADOW],
+        )
+    )
+    assert got is StageRefusal.VERDICT_NOT_PASSED
+
+
+def test_a_failed_replay_screen_never_opens_s1() -> None:
+    failed = screen_replay(replay_result(own_expectancy=None), prereg=PREREG, policy=POLICY)
+    state = register(PREREG, policy=POLICY)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S1_SHADOW,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=bound(failed, EvidenceBook.HYPOTHETICAL),
+            at_ns=BASE,
+        )
+    )
+    assert got is StageRefusal.VERDICT_NOT_PASSED
+
+
+@pytest.mark.parametrize(
+    "verdict",
+    [
+        ReplayScreenVerdict(
+            stage="S0",
+            prereg_hash=PREREG.prereg_hash,
+            policy_hash=HASH,
+            result_sha256=RESULT_SHA,
+            passed=True,
+            refusals=(),
+            cost_multiple=D(2),
+            paired_mean_d=None,
+            own_expectancy=D("0.03"),
+        ),
+        ProbationVerdict(
+            stage="S3",
+            prereg_hash=PREREG.prereg_hash,
+            policy_hash=HASH,
+            passed=True,
+            refusals=(),
+            m_state=D("0.5"),
+            book_trades=49,
+            elapsed_ns=5 * DAY_NS,
+            alarms=0,
+            start_ns=S3_AT,
+            end_ns=S3_AT + 5 * DAY_NS,
+        ),
+    ],
+    ids=["replay-unmeasured-mean", "probation-49-trades"],
+)
+def test_a_hand_built_passed_flag_without_its_numbers_is_refused(verdict: StageVerdict) -> None:
+    current = Stage.S0_PROPOSED if verdict.stage == "S0" else Stage.S3_PROBATION
+    source = EvidenceBook.HYPOTHETICAL if current is Stage.S0_PROPOSED else EvidenceBook.LIVE
+    state = reached(current)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=tuple(Stage)[tuple(Stage).index(current) + 1],
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=bound(verdict, source),
+            at_ns=STEP_AT[current],
+        )
+    )
+    assert got is StageRefusal.VERDICT_NOT_PASSED
+
+
+def test_shadow_evidence_from_before_the_registered_window_is_refused() -> None:
+    early = study_verdict(study_slots(offset=BASE - DAY_NS))
+    assert early.passed is True
+    state = reached(Stage.S1_SHADOW)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S2_PAPER,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=bound(early, EvidenceBook.HYPOTHETICAL),
+            at_ns=STEP_AT[Stage.S1_SHADOW],
+        )
+    )
+    assert got is StageRefusal.EVIDENCE_BEFORE_WINDOW
+
+
+def test_paper_evidence_chained_to_another_s1_study_is_refused() -> None:
+    other_s1 = study_verdict(study_slots(offset=BASE + 1))
+    other_paper = paper_verdict(other_s1)
+    assert other_paper.passed is True
+    assert other_paper.s1_window_end_ns != s1().window_end_ns
+    state = reached(Stage.S2_PAPER)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S3_PROBATION,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=bound(other_paper, EvidenceBook.PAPER),
+            at_ns=S3_AT,
+        )
+    )
+    assert got is StageRefusal.EVIDENCE_NOT_CHAINED
+
+
+def test_probation_from_before_its_stage_and_steps_before_their_evidence_are_refused() -> None:
+    state = reached(Stage.S3_PROBATION)
+
+    def go(evidence: StageEvidence, at_ns: int) -> StageRefusal | str:
+        return refusal_of(
+            lambda: advance(
+                state,
+                target=Stage.S4_ACTIVE,
+                prereg=PREREG,
+                policy=POLICY,
+                evidence=evidence,
+                at_ns=at_ns,
+            )
+        )
+
+    early = bound(probation(start_ns=S3_AT - 1, end_ns=S3_AT + 5 * DAY_NS), EvidenceBook.LIVE)
+    assert go(early, S3_AT + 5 * DAY_NS) is StageRefusal.EVIDENCE_NOT_CHAINED
+    healthy = bound(probation(), EvidenceBook.LIVE)
+    assert go(healthy, S3_AT + 5 * DAY_NS - 1) is StageRefusal.TIME_ORDER
+    assert go(healthy, S3_AT + 5 * DAY_NS) == "ACCEPTED"
+
+
+@pytest.mark.parametrize(
+    ("evidence_hash", "verdict_hash"),
+    [("ef" * 32, None), (None, "ef" * 32)],
+    ids=["binding", "verdict"],
+)
+def test_evidence_for_another_registration_is_refused(
+    evidence_hash: str | None, verdict_hash: str | None
+) -> None:
+    state = reached(Stage.S3_PROBATION)
+    verdict = probation() if verdict_hash is None else probation(prereg_hash=verdict_hash)
+    evidence = bound(verdict, EvidenceBook.LIVE, prereg_hash=evidence_hash)
+    got = refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S4_ACTIVE,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=evidence,
+            at_ns=STEP_AT[Stage.S3_PROBATION],
+        )
+    )
+    assert got is StageRefusal.PREREG_MISMATCH
+
+
+def test_a_state_of_another_registration_or_policy_is_refused() -> None:
+    state = reached(Stage.S1_SHADOW)
+    other = prereg(registered_ns=BASE - 2)
+    evidence = healthy_evidence(Stage.S1_SHADOW)
+    assert (
+        refusal_of(
+            lambda: advance(
+                state,
+                target=Stage.S2_PAPER,
+                prereg=other,
+                policy=POLICY,
+                evidence=evidence,
+                at_ns=STEP_AT[Stage.S1_SHADOW],
+            )
+        )
+        is StageRefusal.PREREG_MISMATCH
+    )
+    foreign_policy = POLICY.model_copy(update={"policy_hash": "ef" * 32})
+    assert (
+        refusal_of(
+            lambda: advance(
+                state,
+                target=Stage.S2_PAPER,
+                prereg=PREREG,
+                policy=foreign_policy,
+                evidence=evidence,
+                at_ns=STEP_AT[Stage.S1_SHADOW],
+            )
+        )
+        is StageRefusal.POLICY_MISMATCH
+    )
+
+
+def test_a_step_time_is_native_integer_nanoseconds() -> None:
+    state = reached(Stage.S3_PROBATION)
+    evidence = healthy_evidence(Stage.S3_PROBATION)
+    bads: tuple[Any, ...] = (True, D(STEP_AT[Stage.S3_PROBATION]), -1, 1 << 63)
+    for bad in bads:
+        with pytest.raises(ValueError, match="native integer nanoseconds"):
+            advance(
+                state,
+                target=Stage.S4_ACTIVE,
+                prereg=PREREG,
+                policy=POLICY,
+                evidence=evidence,
+                at_ns=bad,
+            )
+
+
+def test_stage_state_carries_its_exact_m_state_and_evidence_count() -> None:
+    state = reached(Stage.S3_PROBATION)
+    with pytest.raises(ValidationError, match="exact m_state"):
+        StageState(**(state.model_dump() | {"m_state": D(1)}))
+    with pytest.raises(ValidationError, match="one passed evidence per step"):
+        StageState(**(state.model_dump() | {"evidence_digests": state.evidence_digests[:2]}))
+
+
+# --- S3 probation exit -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("changes", "refusals"),
+    [
+        ({}, ()),
+        ({"book_trades": 500, "end_ns": S3_AT + 5 * DAY_NS}, ()),
+        ({"book_trades": 49}, (ProbationRefusal.TRADES_BELOW_FLOOR,)),
+        (
+            {"book_trades": 500, "end_ns": S3_AT + 5 * DAY_NS - 1},
+            (ProbationRefusal.DAYS_BELOW_FLOOR,),
+        ),
+        ({"alarms": 1}, (ProbationRefusal.ALARM_RAISED,)),
+        ({"alarms": None}, (ProbationRefusal.ALARM_RAISED,)),
+    ],
+)
+def test_probation_lasts_the_max_of_trades_and_days_without_an_alarm(
+    changes: dict[str, Any], refusals: tuple[ProbationRefusal, ...]
+) -> None:
+    got = probation(**changes)
+    assert (got.passed, got.refusals, got.m_state) == (not refusals, refusals, D("0.5"))
+
+
+# --- lesson 81: each guard removed turns its control RED ----------------------------------------
+
+
+def skip_control() -> StageRefusal | str:
+    state = reached(Stage.S0_PROPOSED)
+    return refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S2_PAPER,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=healthy_evidence(Stage.S0_PROPOSED),
+            at_ns=BASE,
+        )
+    )
+
+
+def lm19_control() -> StageRefusal | str:
+    state = reached(Stage.S1_SHADOW)
+    return refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S2_PAPER,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=bound(s1(), EvidenceBook.HYPOTHETICAL, key=FOREIGN_PAIRINGS[0]),
+            at_ns=STEP_AT[Stage.S1_SHADOW],
+        )
+    )
+
+
+def lm18_control() -> StageRefusal | str:
+    state = reached(Stage.S3_PROBATION)
+    return refusal_of(
+        lambda: advance(
+            state,
+            target=Stage.S4_ACTIVE,
+            prereg=PREREG,
+            policy=POLICY,
+            evidence=bound(probation(), EvidenceBook.PAPER),
+            at_ns=STEP_AT[Stage.S3_PROBATION],
+        )
+    )
+
+
+def prereg_after_window_control() -> StageRefusal | str:
+    return refusal_of(lambda: prereg(registered_ns=BASE, window_open_ns=BASE))
+
+
+def test_each_control_sees_its_refusal_on_the_healthy_module() -> None:
+    assert skip_control() is StageRefusal.STAGE_SKIP
+    assert lm19_control() is StageRefusal.PAIRING_KEY_MISMATCH
+    assert lm18_control() is StageRefusal.HYPOTHETICAL_OR_PAPER_FOR_LIVE
+    assert prereg_after_window_control() == "ValidationError"
+
+
+@pytest.mark.parametrize(
+    ("guard", "mutant", "control", "healthy"),
+    [
+        ("_check_next", lambda *_: None, skip_control, StageRefusal.STAGE_SKIP),
+        (
+            "_check_pairing",
+            lambda *_: None,
+            lm19_control,
+            StageRefusal.PAIRING_KEY_MISMATCH,
+        ),
+        (
+            "_check_source",
+            lambda *_: None,
+            lm18_control,
+            StageRefusal.HYPOTHETICAL_OR_PAPER_FOR_LIVE,
+        ),
+        (
+            "_registered_before_window",
+            lambda *_: True,
+            prereg_after_window_control,
+            "ValidationError",
+        ),
+    ],
+    ids=["skip", "lm19", "lm18", "prereg-after-window"],
+)
+def test_removing_a_guard_turns_its_control_red(
+    monkeypatch: pytest.MonkeyPatch,
+    guard: str,
+    mutant: Callable[..., object],
+    control: Callable[[], StageRefusal | str],
+    healthy: StageRefusal | str,
+) -> None:
+    assert control() == healthy
+    monkeypatch.setattr(stage_module, guard, mutant)
+    assert control() != healthy

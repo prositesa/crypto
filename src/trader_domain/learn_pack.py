@@ -35,6 +35,7 @@ Pure L0: no clock, entropy, I/O, storage, configuration default or trader import
 from collections.abc import Sequence
 from decimal import Decimal, localcontext
 from enum import StrEnum
+from types import MappingProxyType
 from typing import Annotated, Final, Literal, Self
 
 from pydantic import Field, StrictInt, StrictStr, model_validator
@@ -330,7 +331,7 @@ def track_record(outcomes: RoleOutcomes) -> TrackRecord:
     )
 
 
-_ROLE_ORDER: Final = {role: index for index, role in enumerate(Role)}
+_ROLE_ORDER: Final = MappingProxyType({role: index for index, role in enumerate(Role)})
 
 
 def build_track_records(

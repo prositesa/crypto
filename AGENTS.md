@@ -777,6 +777,12 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (85) A diagnostic reporter preserves an already active subject exception even if fallback output fails. Capture the active exception before reporting; reporting failure without a subject still fails, and best-effort fallback suppression applies only while the original exception is active. Exercise closed-output ValueError and restored output using actual stdlib streams; never replace or hide the original failure.
 
+- Owned helper cleanup requires observed pipe EOF from the original process report in addition to original session/reap/group-empty and archived-byte proof. Missing or non-True EOF is HOLD; closing local handles is not EOF. Fully drained failed work may be cleaned under its separate release without promoting the work to success.
+
+- Before synchronizing workflow templates and generated helpers, compare the WHOLE module. Preserve empty template inputs and refusing template __main__ guards; equal function ASTs do not mean equal modules. Apply the narrow fix while retaining original generation substitutions and bind checks to actual helper paths.
+
+- Receipt log hashes come from actual persisted read_bytes() after writing. Specify UTF-8/newline, and assert reread equality when claiming exact bytes, before writing a receipt. Preserve mismatched original Windows LF/CRLF receipts and bind their actual raw hashes; do not replay unchanged tests to hide a receipt-format defect.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

@@ -9,19 +9,25 @@ journals and authenticates nothing. Core binds the real history, journal order a
 Until the verdict-identity binding lands, Core (ChangeGate) also binds the StudyVerdict, the
 ``lab_pair_ref`` and a pair's joint frequency prediction to the candidate they are offered for:
 nothing here proves that the study measured this candidate's change, that the Lab validated
-this pair or that the joint prediction is the Lab's.
+this pair or that the joint prediction is the Lab's. Core (ChangeGate) also binds ``budget`` to
+the candidate lineage's journaled pre-advance e-LOND state for its 90-day epoch (the state the
+study was registered against). Nothing in this kernel proves that identity: a fresh
+ELondBudget on every call keeps every test at j = 1, so alpha would never be split. This kernel
+only rebuilds the budget it is given, so the ELondBudget invariants hold for the state it reads.
 
 Rules (each one its own refusal, reported in the canonical order of ``AdmissionRefusal``):
 * step caps: one parameter per change, or one Lab-validated pair; each new value is a
   ``learn_gate.next_variants`` neighbour of its old value (one grid step, the learn_adapt 20%
   relative cap, inside the declared bounds);
-* frequency: a predicted frequency increase above the cap (at most 50%) is refused, for each
-  member and for a pair as a whole. A pair is judged by its explicit typed joint prediction
-  (``pair_frequency_before/after``, the Lab's prediction for the pair) when it carries one,
-  else by the product of its member ratios (two +50% members compose to +125%). Equal member
-  predictions are two independent predictions, never read as a joint one. The members of one
-  base rule version predict from one base frequency, and a joint prediction starts from it: a
-  candidate that disagrees with its own base is a DATA error;
+* frequency: a predicted frequency increase above the cap (min(50%, policy)) is refused, for
+  each member and for a pair as a whole. A pair is always judged by the product of its member
+  ratios (two +50% members compose to +125%). When it also carries an explicit typed joint
+  prediction (``pair_frequency_before/after``), that prediction is judged against the cap too.
+  Until Core binds the joint prediction to the Lab record (the verdict-identity binding), the
+  pair fails closed: either bound above the cap refuses, and a joint prediction never replaces
+  the composition. Equal member predictions are two independent predictions, never read as a
+  joint one. The members of one base rule version predict from one base frequency, and a joint
+  prediction starts from it: a candidate that disagrees with its own base is a DATA error;
 * a per-symbol LOOSEN is refused; so is a LOOSEN inside a loss event (daily latch, P4 trip or
   book drawdown at or above the hold level) and a LOOSEN of a quarantined vector hash;
 * rollbacks: 14 days of scope cooldown after a rollback, and only evidence rows recorded after
@@ -40,7 +46,9 @@ Rules (each one its own refusal, reported in the canonical order of ``AdmissionR
   bound to the lineage e-LOND budget (LM08, the split alpha): alpha_j must be the budget's next
   level, j its next test number, threshold its next threshold and log_threshold ln(1/alpha_j)
   as ``learn_gate.evaluate_study`` writes it, so E >= 1/alpha_j is read against the split
-  level, never a level the verdict names itself. An inconsistent verdict is a DATA error.
+  level, never a level the verdict names itself. The budget is rebuilt through its constructor
+  first, so a budget mutated past its invariants (more discoveries than tests) is refused,
+  never read. An inconsistent verdict is a DATA error.
 * the quarantine verdict is re-derived from its measured rollback count; a flag that disagrees
   with the count is refused as an inconsistent verdict, never trusted.
 TIGHTEN has no cooldown, cap, hold or evidence rule; the step caps and the frequency rule apply
@@ -93,7 +101,9 @@ from trader_domain.risk_records import Sha256Hex
 
 FREQUENCY_INCREASE_CAP: Final = Fraction(1, 2)
 """Mirrors the learn_adapt.py:591 literal Fraction(3, 2): learn_adapt refuses a predicted
-frequency above 3/2 of the old one (learn_adapt is not editable here); a policy only tightens."""
+frequency above 3/2 of the old one (learn_adapt is not editable here); a policy only tightens.
+test_learn_admission ties 1 + this cap to learn_adapt.apply_change: exactly 3/2 is applied and
+one LearningRawDecimal quantum above it is refused, by both modules."""
 MAX_PAIR: Final = 2
 
 Tally = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
@@ -178,9 +188,11 @@ class AdmissionCandidate(LabModel):
     quarantine key of PLAN 5.7). ``lab_pair_ref`` is an unauthenticated reference here: Core
     (ChangeGate) binds it to the Lab record of this exact pair. ``pair_frequency_before`` and
     ``pair_frequency_after`` are the pair's optional explicit joint frequency prediction (both
-    or neither, typed as a member's): only a Lab-validated pair carries one, it starts from the
-    members' one base frequency, and without it the pair is judged by the product of its
-    member ratios. Members of one base rule version share one ``predicted_frequency_before``."""
+    or neither, typed as a member's): only a Lab-validated pair carries one and it starts from
+    the members' one base frequency. The pair is judged by the product of its member ratios
+    whether or not it carries one; a joint prediction only adds its own bound (fail closed
+    until Core binds it to the Lab record). Members of one base rule version share one
+    ``predicted_frequency_before``."""
 
     candidate_ref: Ref
     scope: AdmissionScope
@@ -392,16 +404,22 @@ def _pair_frequency(
     predictions: Sequence[tuple[Fraction, Fraction]],
     cap: Fraction,
 ) -> bool:
-    """A pair moves one trade frequency: its explicit joint prediction is judged against the
-    cap; without one, the product of every member ratio must stay within it (10 -> 15 twice
-    composes to +125%, 10 -> 13 twice to +69%). A single member's product is its own ratio."""
-    joint = _joint_prediction(candidate)
-    if joint is not None:
-        return joint[1] > joint[0] * cap
+    """A pair moves one trade frequency: the product of every member ratio must stay within
+    the cap (10 -> 15 twice composes to +125%, 10 -> 13 twice to +69%; a single member's
+    product is its own ratio). An explicit joint prediction is judged against the cap as well.
+    It is fail closed: either bound above the cap refuses, because nothing binds the joint
+    prediction to the Lab record before the verdict-identity binding lands in Core. Once it
+    does, letting the Lab's joint prediction govern the pair is an owner decision."""
     product = Fraction(1)
     for before, after in predictions:
         product *= after / before
-    return product > cap
+    joint = _joint_prediction(candidate)
+    return product > cap or (joint is not None and joint[1] > joint[0] * cap)
+
+
+def _frequency_cap(policy: AdmissionPolicy) -> Fraction:
+    """1 + min(1/2, policy): the caller-owned policy can only tighten the 1/2 ceiling."""
+    return 1 + min(FREQUENCY_INCREASE_CAP, Fraction(policy.freq_increase_max))
 
 
 def _frequency(
@@ -411,10 +429,10 @@ def _frequency(
     direction: Direction,
 ) -> Outcome:
     """A predicted frequency increase above min(1/2, policy) refuses, for each member and for
-    a pair as a whole (its explicit joint prediction, else its composed member ratios); it
-    applies to a TIGHTEN too. A LOOSEN or a frequency proxy needs both member predictions; a
-    half prediction is never complete."""
-    cap = 1 + min(FREQUENCY_INCREASE_CAP, Fraction(policy.freq_increase_max))
+    a pair as a whole (its composed member ratios and, when it carries one, its explicit joint
+    prediction); it applies to a TIGHTEN too. A LOOSEN or a frequency proxy needs both member
+    predictions; a half prediction is never complete."""
+    cap = _frequency_cap(policy)
     lookup = {spec.name: spec for spec in specs}
     unknown = False
     predictions: list[tuple[Fraction, Fraction]] = []
@@ -608,12 +626,20 @@ def _own_budget(budget: ELondBudget, gate: GatePolicy) -> bool:
     return budget.alpha == gate.fdr_alpha
 
 
+def _rebuilt_budget(budget: ELondBudget) -> ELondBudget:
+    """The budget rebuilt through its constructor, so ELondBudget.__post_init__ runs again: a
+    frozen instance mutated past its invariants (object.__setattr__, e.g. more discoveries than
+    tests) is refused, never read as an over-spent next level."""
+    return ELondBudget(alpha=budget.alpha, tests=budget.tests, discoveries=budget.discoveries)
+
+
 def _lineage_budget(budget: ELondBudget, gate: GatePolicy) -> ELondBudget:
     if type(budget) is not ELondBudget:
         raise TypeError("the e-LOND budget is a native learn_seq.ELondBudget")
-    if not _own_budget(budget, gate):
+    rebuilt = _rebuilt_budget(budget)
+    if not _own_budget(rebuilt, gate):
         raise ValueError("the e-LOND budget must be the gate policy's own FDR budget")
-    return budget
+    return rebuilt
 
 
 def _log_threshold(alpha_j: Decimal) -> Decimal:
@@ -723,8 +749,13 @@ def evaluate_admission(  # noqa: PLR0913 - every fact, policy and verdict input 
     the gate policy the step cap and the episode floor come from, ``study`` the candidate's S1
     verdict (required for a LOOSEN), ``budget`` the lineage's e-LOND budget the study was
     registered against (the same native learn_seq.ELondBudget ``number_variants`` numbers
-    from; it is only read, never advanced) and ``quarantine`` the learn_rollback verdict of the
-    candidate's vector hash at now (required for a LOOSEN)."""
+    from; it is rebuilt through its constructor and only read, never advanced) and
+    ``quarantine`` the learn_rollback verdict of the candidate's vector hash at now (required
+    for a LOOSEN).
+
+    Core (ChangeGate) binds ``budget`` to the candidate lineage's journaled pre-advance e-LOND
+    state for its 90-day epoch. Nothing in this kernel proves that identity: a caller passing a
+    fresh ELondBudget on every call keeps every test at j = 1, so alpha is never split."""
     checked = AdmissionCandidate.model_validate(candidate)
     known = AdmissionFacts.model_validate(facts)
     rules = AdmissionPolicy.model_validate(policy)

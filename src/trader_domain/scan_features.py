@@ -73,8 +73,28 @@ the ``regime_v1.DONCHIAN_BARS`` (20) closed bars immediately before it, DOWN whe
 their lowest low, INSIDE otherwise. Close-based, never wick-based (the evaluated bar's own high
 and low are not read), and the channel excludes the evaluated bar (6.6). No ParamSpec: 20 is
 fixed by LR-2. UNKNOWN when the evaluated bar or one of its 20 predecessors is absent (warm-up or
-a gap), forming, of another timeframe, symbol or price kind. Bars after the evaluated bar are
-never read.
+a gap), forming, of another timeframe, symbol or price kind. The values of the bars after the
+evaluated bar are never read; the whole sequence must open in strictly ascending time, else
+ValueError (review r2b: an unsorted input gave a silent UNKNOWN where a lookup by open time gives a
+token).
+
+OP7-C knowledge part 1, closed-bar candle and bar primitives (exact ``Fraction``; zero-weight DATA
+under REQ-10-25, measurements only: they never open a trade, set a size or reach a score, and they
+are this project's classes with the card's numbers, never TradeGuider's, VSA-P0):
+``bar_primitives`` gives, for one closed trade bar, the NIS-C00 7.0 A anatomy (R, B, U, D, TOP,
+BOT, M, colour), its reference scales from the bars before it only (ATRr, Wilder ATR(14); BREF,
+the median body of the 20 bars before), size classes, NEARHI/NEARLO, the EQ tolerance, eps_o, buf,
+the shared shapes and the 0.5 ATRr data-check flag; and the W5-P04 primitives (the merge of VSA-P0
+and HS1-P01) in ATR or percent units: rng, TR, TRu, TRd, CLV, CLV_TR, rng_pct with its class, the
+close location in use (CLV_TR on a bar opening more than 0.1 ATRr from the close before, CLV
+otherwise) with its class, OUTSIDE/INSIDE, the direction and the taker net. CANON E11 wins over
+W5-P04's 0.5: a zero range gives no CLV and no close location. Data hygiene: UNKNOWN when the
+bar or its reference window is not clean, INSUFFICIENT in the warm-up, and the count of clean
+bars for the 50-bar entry rule. Every threshold is a ``Final`` constant of version
+``BAR_PRIMITIVES_VERSION``, frozen before any backtest (NIS-C00). Not here, on purpose: relative
+volume (RV, VREF: CANON E12 R1, NIS-C00 VREF and W5-P02 name three different baselines; the
+lead's PLAN record decides), ``open_loc`` (REJECT, W5P2-84), the TA-Lib reference arm (a new
+dependency) and every candle pattern (Lab).
 
 Cross-section: ``market_breadth`` (the share of rising ``r_15m`` among the pairs given, CIQ-REG-04,
 the S10 BREADTH input). Scan rows: ``merge_features`` carries every symbol that did not change with
@@ -98,7 +118,12 @@ Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Not here (stated in 
     change rings keep 64 minutes with a 2 min reference slack (they missed the 1 h reference on
     the 1 s mark array); readers clamp a skewed ``now``; the window reference searches instead of
     walking; the footprint flag is read at a time; the surge tests and the scan shares moved here
-    (PLN-3). OP7-C (S5 producer): ``donchian_break``, PLAN LR-2 S5 and LR-10 item 2.
+    (PLN-3). OP7-C (S5 producer): ``donchian_break``, PLAN LR-2 S5 and LR-10 item 2. OP7-C
+    knowledge part 1: ``bar_primitives`` (PLAN OP7 Behaviour on the REQ-10-25 ADOPT cards;
+    .cache/knowledge/BATCH-3.md 7.0 A and the NIS-C00 row, BATCH-5.md 6.4 W5-P04, BATCH-2.md
+    VSA-P0 and HS1-P01, CANON.md E11 and E12), and the r2b ordering refusal of donchian_break;
+    review r3: the close class reads the close location in use (CLV_TR on a jump bar), not the
+    raw CLV. The other REQ-10-25 cards stay in the hand-off.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -111,13 +136,26 @@ from dataclasses import dataclass
 from decimal import MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Context, Decimal, Inexact, localcontext
 from enum import StrEnum
 from fractions import Fraction
+from itertools import pairwise
 from types import MappingProxyType
 from typing import Final
 
-from trader_domain.candles import Candle, Timeframe
+from trader_domain.candles import Candle, CandleKind, Timeframe
 from trader_domain.exchange_models import Side, to_decimal
 from trader_domain.regime_v1 import DONCHIAN_BARS
-from trader_domain.scan_vocab import DonchianToken, FeatureState, SurgeKind, ValueLabel
+from trader_domain.scan_vocab import (
+    BarDirection,
+    BarState,
+    CandleColour,
+    CandleShape,
+    CandleSize,
+    CloseClass,
+    DonchianToken,
+    FeatureState,
+    RangeClass,
+    SurgeKind,
+    ValueLabel,
+)
 
 # ---------------------------------------------------------------------------------------------
 # Constants
@@ -309,7 +347,7 @@ def ewma_decay(half_life: int) -> float:
         return float((-(Decimal(2).ln()) / Decimal(bars)).exp())
 
 
-def _median(values: Sequence[Decimal]) -> Fraction:
+def _median[Number: (Decimal, Fraction)](values: Sequence[Number]) -> Fraction:
     ordered = sorted(values)
     middle = len(ordered) // _HALF
     if len(ordered) % _HALF:
@@ -1582,20 +1620,46 @@ class FootprintAbsorption:
 
 
 # ---------------------------------------------------------------------------------------------
+# Closed-bar series: the shared input check
+# ---------------------------------------------------------------------------------------------
+
+
+def _series_head(bars: Sequence[Candle], evaluated_open_ms: int) -> Sequence[Candle]:
+    """The bars opening at or before ``evaluated_open_ms``, after one pass over the whole input.
+
+    Raises:
+        TypeError: an element of ``bars`` is not a ``Candle``.
+        ValueError: a bar does not open strictly after the bar before it (review r2b: an unsorted
+            input must not turn into a silent UNKNOWN; a repeated open time is refused too).
+    """
+    rows: Sequence[object] = bars
+    previous: int | None = None
+    count = 0
+    for row in rows:
+        if not isinstance(row, Candle):
+            raise TypeError("bars must hold Candle values only")
+        if previous is not None and row.open_time_ms <= previous:
+            raise ValueError("bars must be in strictly ascending open time")
+        previous = row.open_time_ms
+        if row.open_time_ms <= evaluated_open_ms:
+            count += 1
+    return bars[:count]
+
+
+# ---------------------------------------------------------------------------------------------
 # S5 DONCHIAN_BREAK (exact)
 # ---------------------------------------------------------------------------------------------
 
 
 def _donchian_window(
-    bars: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int
+    head: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int
 ) -> tuple[Candle, ...] | None:
     """The channel bars and the evaluated bar, oldest first, or None when one is not usable.
 
-    Only bars that open at or before ``evaluated_open_ms`` are looked at; the last
-    ``DONCHIAN_BARS + 1`` of them must be closed bars of ``timeframe``, of one symbol and one
-    price kind, opening exactly one bar length apart and ending at the evaluated bar.
+    ``head`` holds the bars that open at or before ``evaluated_open_ms`` in strictly ascending open
+    time; its last ``DONCHIAN_BARS + 1`` must be closed bars of ``timeframe``, of one symbol and
+    one price kind, opening exactly one bar length apart and ending at the evaluated bar.
     """
-    head = [bar for bar in bars if bar.open_time_ms <= evaluated_open_ms]
     if len(head) < DONCHIAN_BARS + 1:
         return None
     window = tuple(head[-(DONCHIAN_BARS + 1) :])
@@ -1621,12 +1685,13 @@ def donchian_break(
     UP when its close is strictly above the highest high of the ``DONCHIAN_BARS`` closed bars
     immediately before it, DOWN when strictly below their lowest low, INSIDE otherwise; UNKNOWN
     when that bar or one of those predecessors is missing, forming or of another timeframe, symbol
-    or kind. ``bars`` are in ascending open time; bars opening after the evaluated one are ignored.
+    or kind. The values of the bars opening after the evaluated one are never read.
 
     Raises:
         TypeError: ``timeframe`` is not a ``Timeframe`` or an element of ``bars`` is not a
             ``Candle``.
-        ValueError: ``evaluated_open_ms`` is not a plain int.
+        ValueError: ``evaluated_open_ms`` is not a plain int, or ``bars`` are not in strictly
+            ascending open time.
     """
     timeframe_value: object = timeframe
     if not isinstance(timeframe_value, Timeframe):
@@ -1634,10 +1699,8 @@ def donchian_break(
     moment: object = evaluated_open_ms
     if type(moment) is not int:
         raise ValueError("evaluated_open_ms must be an int")
-    rows: Sequence[object] = bars
-    if not all(isinstance(bar, Candle) for bar in rows):
-        raise TypeError("bars must hold Candle values only")
-    window = _donchian_window(bars, timeframe_value, evaluated_open_ms)
+    head = _series_head(bars, evaluated_open_ms)
+    window = _donchian_window(head, timeframe_value, evaluated_open_ms)
     if window is None:
         return DonchianToken.UNKNOWN
     channel, close = window[:-1], window[-1].close
@@ -1646,6 +1709,469 @@ def donchian_break(
     if close < min(bar.low for bar in channel):
         return DonchianToken.DOWN
     return DonchianToken.INSIDE
+
+
+# ---------------------------------------------------------------------------------------------
+# OP7-C knowledge part 1: closed-bar candle and bar primitives (exact, zero-weight DATA)
+# ---------------------------------------------------------------------------------------------
+
+BAR_PRIMITIVES_VERSION: Final = "bar-primitives/1"
+"""NIS-C00 (BATCH-3.md 5.1): "versioned thresholds frozen before any backtest". Every constant of
+this section belongs to version 1; a changed number is a new version, never an edit in place."""
+ATR_REFERENCE_PERIOD: Final = 14
+"""NIS-C00 7.0 A ATRr and W5-P04 ``A``: Wilder ATR(14) through the bar before the evaluated one."""
+ATR_WINDOW_BARS: Final = 150
+"""Engineering bound, no document id (as ``regime_v1.ADX_WINDOW_BARS``): ATRr runs over the last
+150 clean bars before the evaluated one only, so a replay from the bar store gives the same value
+whatever older history it holds; the seed's weight is then below 1e-4."""
+BAR_REFERENCE_BARS: Final = 20
+"""NIS-C00 7.0 A: BREF is the median body of the 20 prior bars and the hygiene reference window is
+20 bars; W5-P04 ``N_b`` = 20 for rng_pct."""
+PRIMITIVE_SPAN_BARS: Final = BAR_REFERENCE_BARS + 2
+"""The clean span one bar needs: itself, its 20 window bars, and the bar before the oldest of
+them, whose close is the oldest window bar's ``C(t-1)`` in its true range (ours; a stricter reading
+of the 20-bar window, never a looser one)."""
+MIN_CLEAN_BARS: Final = 50
+"""NIS-C00 7.0 A hygiene: NO_TRADE for new entries (master prompt section 55) until 50
+clean bars exist."""
+DOJI_RANGE_SHARE: Final = Fraction("0.10")
+"""NIS-C00 7.0 A DOJI: R > 0, B <= min(0.10 R, 0.25 BREF) and R >= 0.3 ATRr."""
+DOJI_BODY_SHARE: Final = Fraction("0.25")
+"""NIS-C00 7.0 A DOJI: the 0.25 BREF body bound."""
+DOJI_MIN_ATR: Final = Fraction("0.3")
+"""NIS-C00 7.0 A DOJI: R >= 0.3 ATRr."""
+SMALL_BODY_SHARE: Final = Fraction("0.5")
+"""NIS-C00 7.0 A SMALL: not DOJI and B <= 0.5 BREF."""
+LONG_BODY_SHARE: Final = Fraction("1.3")
+"""NIS-C00 7.0 A LONG: B >= 1.3 BREF and B >= 0.5 R."""
+LONG_RANGE_SHARE: Final = Fraction("0.5")
+"""NIS-C00 7.0 A LONG: B >= 0.5 R."""
+XLONG_BODY_SHARE: Final = Fraction("2.0")
+"""NIS-C00 7.0 A XLONG: B >= 2.0 BREF."""
+NEAR_EXTREME_SHARE: Final = Fraction("0.15")
+"""NIS-C00 7.0 A NEARHI: H - C <= 0.15 R; NEARLO: C - L <= 0.15 R."""
+EQ_TICKS: Final = 2
+"""NIS-C00 7.0 A EQ(x, y): |x - y| <= max(2 ticks, 0.05 ATRr)."""
+EQ_ATR_SHARE: Final = Fraction("0.05")
+"""NIS-C00 7.0 A EQ: the 0.05 ATRr arm."""
+EPS_O_TICKS: Final = 1
+"""NIS-C00 7.0 A eps_o = max(tick, 0.02 ATRr)."""
+EPS_O_ATR_SHARE: Final = Fraction("0.02")
+"""NIS-C00 7.0 A eps_o: the 0.02 ATRr arm."""
+BUF_TICKS: Final = 2
+"""NIS-C00 7.0 A buf = max(2 ticks, 0.2 ATRr)."""
+BUF_ATR_SHARE: Final = Fraction("0.2")
+"""NIS-C00 7.0 A buf: the 0.2 ATRr arm."""
+UMBRELLA_SHADOW_BODY: Final = Fraction("2.0")
+"""NIS-C00 7.0 A UMBRELLA: D >= 2.0 B, U <= 0.10 R, D >= 0.55 R, R >= 0.75 ATRr, not DOJI;
+INV_UMBRELLA mirrors it with R >= 0.8 ATRr."""
+UMBRELLA_OTHER_SHADOW_SHARE: Final = Fraction("0.10")
+"""NIS-C00 7.0 A UMBRELLA: U <= 0.10 R (INV_UMBRELLA: D <= 0.10 R)."""
+UMBRELLA_SHADOW_RANGE_SHARE: Final = Fraction("0.55")
+"""NIS-C00 7.0 A UMBRELLA: D >= 0.55 R (INV_UMBRELLA: U >= 0.55 R)."""
+UMBRELLA_MIN_ATR: Final = Fraction("0.75")
+"""NIS-C00 7.0 A UMBRELLA: R >= 0.75 ATRr."""
+INV_UMBRELLA_MIN_ATR: Final = Fraction("0.8")
+"""NIS-C00 7.0 A INV_UMBRELLA: R >= 0.8 ATRr."""
+DATA_CHECK_JUMP_ATR: Final = Fraction("0.5")
+"""NIS-C00 7.0 A: any |O_t - C_(t-1)| > 0.5 ATRr goes through the data check first (C06 step 3)."""
+CLV_TR_JUMP_ATR: Final = Fraction("0.1")
+"""W5-P04: CLV_TR is used whenever |O - C_(t-1)| > 0.1 A."""
+RANGE_NARROW_PCT: Final = Fraction("0.2")
+"""W5-P04: rng_pct NARROW at most 0.2, WIDE at least 0.8."""
+RANGE_WIDE_PCT: Final = Fraction("0.8")
+"""W5-P04: rng_pct WIDE at least 0.8."""
+CLOSE_LOW_CLV: Final = Fraction("0.33")
+"""W5-P04: close LOW when the close location in use (CLV, or CLV_TR on a jump bar) is at most
+0.33, HIGH when it is at least 0.67, MID otherwise."""
+CLOSE_HIGH_CLV: Final = Fraction("0.67")
+"""W5-P04: close HIGH when the close location in use is at least 0.67."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CandleAnatomy:
+    """NIS-C00 7.0 A, one bar in price units, exact: R = H - L, B = |C - O|, U = H - max(O, C),
+    D = min(O, C) - L, TOP = max(O, C), BOT = min(O, C), M = (O + C) / 2 and the colour."""
+
+    bar_range: Fraction
+    body: Fraction
+    upper_shadow: Fraction
+    lower_shadow: Fraction
+    top: Fraction
+    bottom: Fraction
+    mid: Fraction
+    colour: CandleColour
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CandleClasses:
+    """NIS-C00 7.0 A: the reference scales and what is measured against them.
+
+    ``atr_ref`` (ATRr) and ``body_ref`` (BREF) come from the bars before the evaluated one only.
+    ``sizes`` and ``shapes`` are None when either scale is zero (ours: a comparison against a zero
+    scale is vacuous, a flat-bodied bar would be XLONG); ``near_high`` and ``near_low`` are None on
+    a zero range (CANON E11: a zero range has no close location). The tolerances are prices.
+    """
+
+    atr_ref: Fraction
+    body_ref: Fraction
+    sizes: frozenset[CandleSize] | None
+    shapes: frozenset[CandleShape] | None
+    near_high: bool | None
+    near_low: bool | None
+    eq_tolerance: Fraction
+    eps_o: Fraction
+    buf: Fraction
+    data_check: bool
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BarRanges:
+    """W5-P04 (= VSA-P0 + HS1-P01), distances in ATR units (``A`` = ATRr), shares and classes.
+
+    ``true_range_up_atr`` (TRu = H - C_(t-1)) and ``true_range_down_atr`` (TRd = C_(t-1) - L) are
+    both given and keep their sign; the caller picks the one of its context. The ATR-unit values
+    are None when ATRr is zero; ``clv`` is None on a zero range (CANON E11 wins over W5-P04's
+    0.5); ``clv_tr`` is None unless |O - C_(t-1)| > 0.1 A. ``close_location`` is the one W5-P04
+    uses ("CLV_TR ... used whenever |O - C_(t-1)| > 0.1 A"): ``clv_tr`` on such a jump bar,
+    ``clv`` on any other, and None on a zero range even where ``clv_tr`` is measured (CANON E11
+    and VSA-P0's ZERO_RANGE: a zero-range bar has no close location and holds back every rule
+    over it); ``close_class`` is the class of ``close_location``. ``taker_net`` (2 x taker-buy
+    base volume / base volume - 1) is None on a zero volume.
+    """
+
+    range_atr: Fraction | None
+    true_range_atr: Fraction | None
+    true_range_up_atr: Fraction | None
+    true_range_down_atr: Fraction | None
+    clv: Fraction | None
+    clv_tr: Fraction | None
+    close_location: Fraction | None
+    range_pct: Fraction
+    range_class: RangeClass
+    close_class: CloseClass | None
+    outside: bool
+    inside: bool
+    direction: BarDirection
+    taker_net: Fraction | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BarPrimitives:
+    """The candle and bar primitives of one closed bar (zero-weight DATA, never a trade signal).
+
+    ``state`` is OK when the bar and its ``PRIMITIVE_SPAN_BARS - 1`` predecessors are clean; then
+    ``anatomy``, ``classes`` and ``ranges`` are set, otherwise all three are None. ``clean_bars``
+    counts the clean bars ending at the evaluated one in every state.
+    """
+
+    open_time_ms: int
+    state: BarState
+    clean_bars: int
+    anatomy: CandleAnatomy | None
+    classes: CandleClasses | None
+    ranges: BarRanges | None
+    version: str = BAR_PRIMITIVES_VERSION
+    label: ValueLabel = ValueLabel.EXACT
+
+    @property
+    def clean_for_entries(self) -> bool:
+        """NIS-C00 7.0 A hygiene: at least ``MIN_CLEAN_BARS`` clean bars. False keeps the symbol
+        in NO_TRADE for new entries; True authorises nothing."""
+        return self.clean_bars >= MIN_CLEAN_BARS
+
+
+@dataclass(frozen=True, slots=True)
+class _Prices:
+    open_price: Fraction
+    high: Fraction
+    low: Fraction
+    close: Fraction
+
+
+def _prices(bar: Candle) -> _Prices:
+    return _Prices(Fraction(bar.open), Fraction(bar.high), Fraction(bar.low), Fraction(bar.close))
+
+
+def _clean_run(head: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int) -> int:
+    """How many bars at the end of ``head`` (strictly ascending) form one clean series ending at
+    the evaluated bar: closed TRADE bars of ``timeframe`` and of the evaluated bar's symbol, each
+    opening exactly one bar length before the next (a gap, a forming bar or any other bar between
+    them ends the run)."""
+    if not head:
+        return 0
+    symbol = head[-1].symbol
+    expected = evaluated_open_ms
+    count = 0
+    for bar in reversed(head):
+        if (
+            bar.open_time_ms != expected
+            or bar.timeframe is not timeframe
+            or bar.kind is not CandleKind.TRADE
+            or not bar.closed
+            or bar.symbol != symbol
+        ):
+            break
+        count += 1
+        expected -= timeframe.milliseconds
+    return count
+
+
+def _true_range(bar: _Prices, previous_close: Fraction) -> Fraction:
+    """Wilder's true range against the close before (W5-P04 ``TR``)."""
+    return max(bar.high, previous_close) - min(bar.low, previous_close)
+
+
+def _wilder_atr(bars: Sequence[_Prices]) -> Fraction:
+    """Wilder's ATR(14) of contiguous ``bars`` (oldest first, at least 14), exact.
+
+    The recursion of ``risk_stats.wilder_atr``: the first true range is ``high - low``, the seed
+    the mean of the first 14, then ``(atr x 13 + tr) / 14``; without its 50-digit rounding.
+    """
+    spans = [bars[0].high - bars[0].low]
+    spans.extend(_true_range(bar, earlier.close) for earlier, bar in pairwise(bars))
+    period = ATR_REFERENCE_PERIOD
+    level = sum(spans[:period], Fraction(0)) / period
+    for span in spans[period:]:
+        level = (level * (period - 1) + span) / period
+    return level
+
+
+def _anatomy(bar: _Prices) -> CandleAnatomy:
+    top = max(bar.open_price, bar.close)
+    bottom = min(bar.open_price, bar.close)
+    colour = CandleColour.NEITHER
+    if bar.close > bar.open_price:
+        colour = CandleColour.WHITE
+    elif bar.close < bar.open_price:
+        colour = CandleColour.BLACK
+    return CandleAnatomy(
+        bar_range=bar.high - bar.low,
+        body=top - bottom,
+        upper_shadow=bar.high - top,
+        lower_shadow=bottom - bar.low,
+        top=top,
+        bottom=bottom,
+        mid=(bar.open_price + bar.close) / 2,
+        colour=colour,
+    )
+
+
+def _shapes(anatomy: CandleAnatomy, atr: Fraction, *, doji: bool) -> frozenset[CandleShape]:
+    size, body = anatomy.bar_range, anatomy.body
+    upper, lower = anatomy.upper_shadow, anatomy.lower_shadow
+    shapes: set[CandleShape] = set()
+    if doji:
+        return frozenset(shapes)
+    if (
+        lower >= UMBRELLA_SHADOW_BODY * body
+        and upper <= UMBRELLA_OTHER_SHADOW_SHARE * size
+        and lower >= UMBRELLA_SHADOW_RANGE_SHARE * size
+        and size >= UMBRELLA_MIN_ATR * atr
+    ):
+        shapes.add(CandleShape.UMBRELLA)
+    if (
+        upper >= UMBRELLA_SHADOW_BODY * body
+        and lower <= UMBRELLA_OTHER_SHADOW_SHARE * size
+        and upper >= UMBRELLA_SHADOW_RANGE_SHARE * size
+        and size >= INV_UMBRELLA_MIN_ATR * atr
+    ):
+        shapes.add(CandleShape.INV_UMBRELLA)
+    return frozenset(shapes)
+
+
+def _scaled_classes(
+    anatomy: CandleAnatomy, atr: Fraction, body_ref: Fraction
+) -> tuple[frozenset[CandleSize], frozenset[CandleShape]]:
+    """The size classes and shapes against positive scales (NIS-C00 7.0 A)."""
+    size, body = anatomy.bar_range, anatomy.body
+    doji = (
+        size > 0
+        and body <= min(DOJI_RANGE_SHARE * size, DOJI_BODY_SHARE * body_ref)
+        and size >= DOJI_MIN_ATR * atr
+    )
+    sizes: set[CandleSize] = set()
+    if doji:
+        sizes.add(CandleSize.DOJI)
+    elif body <= SMALL_BODY_SHARE * body_ref:
+        sizes.add(CandleSize.SMALL)
+    if body >= LONG_BODY_SHARE * body_ref and body >= LONG_RANGE_SHARE * size:
+        sizes.add(CandleSize.LONG)
+    if body >= XLONG_BODY_SHARE * body_ref:
+        sizes.add(CandleSize.XLONG)
+    return frozenset(sizes), _shapes(anatomy, atr, doji=doji)
+
+
+def _candle_classes(
+    anatomy: CandleAnatomy,
+    bar: _Prices,
+    previous_close: Fraction,
+    scales: tuple[Fraction, Fraction],
+    tick: Fraction,
+) -> CandleClasses:
+    atr, body_ref = scales
+    size = anatomy.bar_range
+    sizes: frozenset[CandleSize] | None = None
+    shapes: frozenset[CandleShape] | None = None
+    if atr > 0 and body_ref > 0:
+        sizes, shapes = _scaled_classes(anatomy, atr, body_ref)
+    near_high: bool | None = None
+    near_low: bool | None = None
+    if size > 0:
+        near_high = bar.high - bar.close <= NEAR_EXTREME_SHARE * size
+        near_low = bar.close - bar.low <= NEAR_EXTREME_SHARE * size
+    return CandleClasses(
+        atr_ref=atr,
+        body_ref=body_ref,
+        sizes=sizes,
+        shapes=shapes,
+        near_high=near_high,
+        near_low=near_low,
+        eq_tolerance=max(EQ_TICKS * tick, EQ_ATR_SHARE * atr),
+        eps_o=max(EPS_O_TICKS * tick, EPS_O_ATR_SHARE * atr),
+        buf=max(BUF_TICKS * tick, BUF_ATR_SHARE * atr),
+        data_check=abs(bar.open_price - previous_close) > DATA_CHECK_JUMP_ATR * atr,
+    )
+
+
+def _per_atr(distance: Fraction, atr: Fraction) -> Fraction | None:
+    return distance / atr if atr > 0 else None
+
+
+def _range_class(range_pct: Fraction) -> RangeClass:
+    if range_pct <= RANGE_NARROW_PCT:
+        return RangeClass.NARROW
+    if range_pct >= RANGE_WIDE_PCT:
+        return RangeClass.WIDE
+    return RangeClass.NORMAL
+
+
+def _close_class(clv: Fraction) -> CloseClass:
+    if clv <= CLOSE_LOW_CLV:
+        return CloseClass.LOW
+    if clv >= CLOSE_HIGH_CLV:
+        return CloseClass.HIGH
+    return CloseClass.MID
+
+
+def _bar_direction(close: Fraction, previous_close: Fraction) -> BarDirection:
+    if close > previous_close:
+        return BarDirection.UP
+    if close < previous_close:
+        return BarDirection.DOWN
+    return BarDirection.UNCHANGED
+
+
+def _range_pct(true_range: Fraction, window_ranges: Sequence[Fraction]) -> Fraction:
+    """The percentile rank of ``true_range`` among the window's true ranges: (below + equal / 2)
+    / N (ours: the cards give no tie rule; with it a bar equal to all its predecessors is 0.5)."""
+    below = sum(1 for item in window_ranges if item < true_range)
+    equal = sum(1 for item in window_ranges if item == true_range)
+    return Fraction(2 * below + equal, 2 * len(window_ranges))
+
+
+def _bar_ranges(
+    bar: _Prices,
+    previous: _Prices,
+    atr: Fraction,
+    window_ranges: Sequence[Fraction],
+    flow: tuple[Decimal, Decimal],
+) -> BarRanges:
+    true_range = _true_range(bar, previous.close)
+    size = bar.high - bar.low
+    clv = (bar.close - bar.low) / size if size > 0 else None
+    clv_tr = None
+    if abs(bar.open_price - previous.close) > CLV_TR_JUMP_ATR * atr:
+        # |O - C_(t-1)| > 0 here, and the true range spans both, so it is above zero.
+        clv_tr = (bar.close - min(bar.low, previous.close)) / true_range
+    # W5-P04: CLV_TR is the close location in use on a jump bar, CLV on any other; a zero range
+    # (clv None) has none at all, even where CLV_TR is measured (CANON E11, VSA-P0 ZERO_RANGE).
+    close_location = clv if clv is None or clv_tr is None else clv_tr
+    range_pct = _range_pct(true_range, window_ranges)
+    volume, taker_buy = flow
+    return BarRanges(
+        range_atr=_per_atr(size, atr),
+        true_range_atr=_per_atr(true_range, atr),
+        true_range_up_atr=_per_atr(bar.high - previous.close, atr),
+        true_range_down_atr=_per_atr(previous.close - bar.low, atr),
+        clv=clv,
+        clv_tr=clv_tr,
+        close_location=close_location,
+        range_pct=range_pct,
+        range_class=_range_class(range_pct),
+        close_class=None if close_location is None else _close_class(close_location),
+        outside=bar.high > previous.high and bar.low < previous.low,
+        inside=bar.high <= previous.high and bar.low >= previous.low,
+        direction=_bar_direction(bar.close, previous.close),
+        taker_net=2 * Fraction(taker_buy) / Fraction(volume) - 1 if volume > 0 else None,
+    )
+
+
+def bar_primitives(
+    bars: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int, *, tick: Decimal
+) -> BarPrimitives:
+    """The NIS-C00 7.0 A and W5-P04 primitives of the closed ``timeframe`` trade bar opening at
+    ``evaluated_open_ms``, exact; ``tick`` is the symbol's PRICE_FILTER tickSize.
+
+    Reference scales use the bars before the evaluated one only: ATRr is Wilder's ATR(14) over the
+    last ``ATR_WINDOW_BARS`` clean bars before it, BREF the median body and rng_pct the true-range
+    percentile of the ``BAR_REFERENCE_BARS`` bars before it. The values of the bars opening after
+    the evaluated one are never read. State UNKNOWN when the evaluated bar is absent, or it or one
+    of its ``PRIMITIVE_SPAN_BARS - 1`` predecessors is missing, forming, of another symbol or
+    timeframe, or not a TRADE bar; INSUFFICIENT when the clean run reaches the oldest bar of the
+    input first (warm-up). A zero-volume bar voids only the taker net.
+
+    Not here (BATCH-3.md 5.1, BATCH-5.md 6.4, CANON.md E12): relative volume RV/VREF (CANON E12 R1,
+    NIS-C00 VREF and W5-P02 give three different baselines; the lead's PLAN record decides);
+    ``open_loc`` (REJECT, W5P2-84); the TA-Lib reference arm (a new dependency); candle patterns
+    (Lab, the T163 ledger).
+
+    Raises:
+        TypeError: ``timeframe`` is not a ``Timeframe`` or an element of ``bars`` is not a
+            ``Candle``.
+        ValueError: ``evaluated_open_ms`` is not a plain int, ``tick`` is not a finite Decimal
+            above zero, or ``bars`` are not in strictly ascending open time.
+    """
+    timeframe_value: object = timeframe
+    if not isinstance(timeframe_value, Timeframe):
+        raise TypeError("timeframe must be a Timeframe")
+    moment: object = evaluated_open_ms
+    if type(moment) is not int:
+        raise ValueError("evaluated_open_ms must be an int")
+    unit = Fraction(_source_exact(tick, "tick", positive=True))
+    head = _series_head(bars, evaluated_open_ms)
+    clean = _clean_run(head, timeframe_value, evaluated_open_ms)
+    if clean < PRIMITIVE_SPAN_BARS:
+        warm_up = 0 < clean == len(head)
+        return BarPrimitives(
+            open_time_ms=evaluated_open_ms,
+            state=BarState.INSUFFICIENT if warm_up else BarState.UNKNOWN,
+            clean_bars=clean,
+            anatomy=None,
+            classes=None,
+            ranges=None,
+        )
+    span = [_prices(bar) for bar in head[-min(clean, ATR_WINDOW_BARS + 1) :]]
+    bar, previous = span[-1], span[-2]
+    window = span[-(BAR_REFERENCE_BARS + 1) : -1]
+    atr = _wilder_atr(span[:-1])
+    body_ref = _median([abs(item.close - item.open_price) for item in window])
+    window_ranges = [
+        _true_range(item, earlier.close)
+        for earlier, item in pairwise(span[-PRIMITIVE_SPAN_BARS:-1])
+    ]
+    evaluated = head[-1]
+    anatomy = _anatomy(bar)
+    return BarPrimitives(
+        open_time_ms=evaluated_open_ms,
+        state=BarState.OK,
+        clean_bars=clean,
+        anatomy=anatomy,
+        classes=_candle_classes(anatomy, bar, previous.close, (atr, body_ref), unit),
+        ranges=_bar_ranges(
+            bar, previous, atr, window_ranges, (evaluated.volume, evaluated.taker_buy_volume)
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------------------------

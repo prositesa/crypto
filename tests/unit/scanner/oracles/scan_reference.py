@@ -311,3 +311,256 @@ def reference_donchian(bars: Sequence[RefBar], timeframe: str, evaluated_open_ms
     if evaluated.close < extremes[1]:
         return "DOWN"
     return "INSIDE"
+
+
+# --- OP7-C knowledge part 1: bar primitives (NIS-C00 7.0 A; W5-P04 = VSA-P0 + HS1-P01) ----------
+#
+# Restated from the card text, not from the product: BATCH-3.md 7.0 A (the anatomy, ATRr, BREF, the
+# size classes, NEARHI/NEARLO, EQ, eps_o, buf, the shapes, the 0.5 ATRr data check, the hygiene
+# and its 50 clean bars), BATCH-5.md 6.4 (TR, TRu, TRd, CLV, CLV_TR, rng_pct over N_b = 20, the
+# range and close classes, OUTSIDE/INSIDE, up/down, net = 2 tb / v - 1) and CANON.md E11 (a zero
+# range has no close location, never 0.5). Every bar is looked up by its own open time in a table
+# of the bars that open at or before the evaluated one; prices and volumes are exact fractions; the
+# true range is spelled max(H - L, |H - C_prev|, |L - C_prev|) and the percentile is counted, so no
+# formula is copied from the product. The choices the cards leave open are the product's documented
+# ones, restated:
+#   * ATRr is Wilder's ATR(14) over the last 150 clean bars before the evaluated one (the first
+#     true range H - L, the seed the mean of the first 14, then (A x 13 + TR) / 14);
+#   * the evaluated bar needs itself and 21 clean predecessors: the 20 window bars and the bar whose
+#     close the oldest window bar's true range reads;
+#   * rng_pct is the percentile rank (number below + half the number equal) / 20;
+#   * a zero ATRr or BREF gives no size class and no shape; a zero range no CLV, close location,
+#     close class, NEARHI or NEARLO (its CLV_TR is still measured on a jump); a zero ATRr no value
+#     in ATR units; a zero volume no net;
+#   * the state is UNKNOWN unless that span is clean, INSUFFICIENT when the clean run reaches the
+#     oldest bar of the input (warm-up); a clean bar is the only bar at its time, a closed TRADE bar
+#     of the timeframe and the evaluated symbol, with no other bar opening between it and the next.
+
+PRIMITIVE_LOOKBACK: Final = 20
+PRIMITIVE_PERIOD: Final = 14
+PRIMITIVE_ATR_BARS: Final = 150
+PRIMITIVE_CLEAN: Final = 50
+PRIMITIVE_KEYS: Final = (
+    "bar_range", "body", "upper_shadow", "lower_shadow", "top", "bottom", "mid", "colour",
+    "atr_ref", "body_ref", "sizes", "shapes", "near_high", "near_low", "eq_tolerance", "eps_o",
+    "buf", "data_check", "range_atr", "true_range_atr", "true_range_up_atr",
+    "true_range_down_atr", "clv", "clv_tr", "close_location", "range_pct", "range_class",
+    "close_class", "outside", "inside", "direction", "taker_net",
+)  # fmt: skip
+"""The measured values of one bar (all None unless the state is OK)."""
+
+
+@dataclass(frozen=True)
+class RefKline:
+    """One kline: series key (symbol, kind, timeframe text), open time, length, O H L C, the base
+    volume, the taker-buy base volume and the closed flag."""
+
+    series: tuple[str, str, str]
+    open_ms: int
+    length_ms: int
+    open: Fraction
+    high: Fraction
+    low: Fraction
+    close: Fraction
+    volume: Fraction
+    taker_buy: Fraction
+    closed: bool
+
+
+def _clean_bars(
+    table: dict[int, list[RefKline]], evaluated_open_ms: int, timeframe: str
+) -> list[RefKline]:
+    """The clean run ending at the evaluated bar, oldest first."""
+    found = table.get(evaluated_open_ms, [])
+    if len(found) != 1:
+        return []
+    wanted = (found[0].series[0], "TRADE", timeframe)
+    step = found[0].length_ms
+    keys = sorted(table)
+    run: list[RefKline] = []
+    slot = evaluated_open_ms
+    while True:
+        rows = table.get(slot, [])
+        if len(rows) != 1 or rows[0].series != wanted or not rows[0].closed:
+            break
+        if run and keys[bisect.bisect_right(keys, slot)] != slot + step:
+            break
+        run.append(rows[0])
+        slot -= step
+    run.reverse()
+    return run
+
+
+def _wilder_true_range(bar: RefKline, previous_close: Fraction) -> Fraction:
+    return max(bar.high - bar.low, abs(bar.high - previous_close), abs(bar.low - previous_close))
+
+
+def _reference_atr(bars: Sequence[RefKline]) -> Fraction:
+    ranges = [bars[0].high - bars[0].low]
+    ranges += [_wilder_true_range(bars[k], bars[k - 1].close) for k in range(1, len(bars))]
+    average = sum(ranges[:PRIMITIVE_PERIOD], Fraction(0)) / PRIMITIVE_PERIOD
+    for value in ranges[PRIMITIVE_PERIOD:]:
+        average = (average * (PRIMITIVE_PERIOD - 1) + value) / PRIMITIVE_PERIOD
+    return average
+
+
+def _sizes_and_shapes(
+    bar: RefKline, atr: Fraction, bref: Fraction
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    r = bar.high - bar.low
+    b = abs(bar.close - bar.open)
+    u = bar.high - max(bar.open, bar.close)
+    d = min(bar.open, bar.close) - bar.low
+    doji = r > 0 and b <= min(r / 10, bref / 4) and r >= Fraction(3, 10) * atr
+    sizes = []
+    if doji:
+        sizes.append("DOJI")
+    if not doji and b <= bref / 2:
+        sizes.append("SMALL")
+    if b >= Fraction(13, 10) * bref and b >= r / 2:
+        sizes.append("LONG")
+    if b >= 2 * bref:
+        sizes.append("XLONG")
+    shapes = []
+    umbrella = d >= 2 * b and u <= r / 10 and d >= Fraction(11, 20) * r
+    if umbrella and r >= Fraction(3, 4) * atr and not doji:
+        shapes.append("UMBRELLA")
+    inverted = u >= 2 * b and d <= r / 10 and u >= Fraction(11, 20) * r
+    if inverted and r >= Fraction(4, 5) * atr and not doji:
+        shapes.append("INV_UMBRELLA")
+    return tuple(sorted(sizes)), tuple(sorted(shapes))
+
+
+def _colour(bar: RefKline) -> str:
+    if bar.close > bar.open:
+        return "WHITE"
+    if bar.close < bar.open:
+        return "BLACK"
+    return "NEITHER"
+
+
+def _nis_c00(
+    bar: RefKline, prior: RefKline, scales: tuple[Fraction, Fraction], tick: Fraction
+) -> dict[str, object]:
+    atr, bref = scales
+    r = bar.high - bar.low
+    known = atr > 0 and bref > 0
+    sizes, shapes = _sizes_and_shapes(bar, atr, bref) if known else (None, None)
+    return {
+        "bar_range": r,
+        "body": abs(bar.close - bar.open),
+        "upper_shadow": bar.high - max(bar.open, bar.close),
+        "lower_shadow": min(bar.open, bar.close) - bar.low,
+        "top": max(bar.open, bar.close),
+        "bottom": min(bar.open, bar.close),
+        "mid": (bar.open + bar.close) / 2,
+        "colour": _colour(bar),
+        "atr_ref": atr,
+        "body_ref": bref,
+        "sizes": sizes,
+        "shapes": shapes,
+        "near_high": bar.high - bar.close <= Fraction(15, 100) * r if r > 0 else None,
+        "near_low": bar.close - bar.low <= Fraction(15, 100) * r if r > 0 else None,
+        "eq_tolerance": max(2 * tick, atr / 20),
+        "eps_o": max(tick, atr / 50),
+        "buf": max(2 * tick, atr / 5),
+        "data_check": abs(bar.open - prior.close) > atr / 2,
+    }
+
+
+def _in_atr(distance: Fraction, atr: Fraction) -> Fraction | None:
+    return None if atr == 0 else distance / atr
+
+
+def _classes(pct: Fraction, location: Fraction | None) -> tuple[str, str | None]:
+    """(range class, close class) from rng_pct and the close location in use."""
+    range_class = "NORMAL"
+    if pct <= Fraction(1, 5):
+        range_class = "NARROW"
+    elif pct >= Fraction(4, 5):
+        range_class = "WIDE"
+    if location is None:
+        return range_class, None
+    if location <= Fraction(33, 100):
+        return range_class, "LOW"
+    if location >= Fraction(67, 100):
+        return range_class, "HIGH"
+    return range_class, "MID"
+
+
+def _w5_p04(
+    bar: RefKline, prior: RefKline, atr: Fraction, window_tr: list[Fraction]
+) -> dict[str, object]:
+    rng = bar.high - bar.low
+    tr = _wilder_true_range(bar, prior.close)
+    below = len([value for value in window_tr if value < tr])
+    equal = len([value for value in window_tr if value == tr])
+    pct = (below + Fraction(equal, 2)) / PRIMITIVE_LOOKBACK
+    clv = (bar.close - bar.low) / rng if rng != 0 else None
+    jump = abs(bar.open - prior.close) > atr / 10
+    clv_tr = (bar.close - min(bar.low, prior.close)) / tr if jump else None
+    # BATCH-5.md 6.4: "CLV_TR ... used whenever |O - C_{t-1}| > 0.1 A", and the close class reads
+    # the location in use; CANON E11 with BATCH-2.md VSA-P0: a bar with H = L is ZERO_RANGE and has
+    # no close location at all (NULL), whatever CLV_TR would measure.
+    location = None
+    if rng != 0:
+        location = clv_tr if jump else clv
+    range_class, close_class = _classes(pct, location)
+    direction = "UNCHANGED"
+    if bar.close != prior.close:
+        direction = "UP" if bar.close > prior.close else "DOWN"
+    return {
+        "range_atr": _in_atr(rng, atr),
+        "true_range_atr": _in_atr(tr, atr),
+        "true_range_up_atr": _in_atr(bar.high - prior.close, atr),
+        "true_range_down_atr": _in_atr(prior.close - bar.low, atr),
+        "clv": clv,
+        "clv_tr": clv_tr,
+        "close_location": location,
+        "range_pct": pct,
+        "range_class": range_class,
+        "close_class": close_class,
+        "outside": bar.high > prior.high and bar.low < prior.low,
+        "inside": bar.high <= prior.high and bar.low >= prior.low,
+        "direction": direction,
+        "taker_net": 2 * bar.taker_buy / bar.volume - 1 if bar.volume != 0 else None,
+    }
+
+
+def _primitive_state(table: dict[int, list[RefKline]], run: list[RefKline]) -> str:
+    """OK with the evaluated bar and 21 clean predecessors; else INSUFFICIENT when the clean run
+    reaches the oldest bar of the input (warm-up), UNKNOWN otherwise."""
+    if len(run) >= PRIMITIVE_LOOKBACK + 2:
+        return "OK"
+    if run and min(table) == run[0].open_ms:
+        return "INSUFFICIENT"
+    return "UNKNOWN"
+
+
+def reference_bar_primitives(
+    bars: Sequence[RefKline], timeframe: str, evaluated_open_ms: int, tick: Fraction
+) -> dict[str, object]:
+    """state, clean_bars, clean_for_entries and every ``PRIMITIVE_KEYS`` value of one bar."""
+    table: dict[int, list[RefKline]] = {}
+    for bar in bars:
+        if bar.open_ms <= evaluated_open_ms:
+            table.setdefault(bar.open_ms, []).append(bar)
+    run = _clean_bars(table, evaluated_open_ms, timeframe)
+    result: dict[str, object] = dict.fromkeys(PRIMITIVE_KEYS)
+    result["clean_bars"] = len(run)
+    result["clean_for_entries"] = len(run) >= PRIMITIVE_CLEAN
+    state = _primitive_state(table, run)
+    result["state"] = state
+    if len(run) < PRIMITIVE_LOOKBACK + 2:
+        return result
+    bar, prior = run[-1], run[-2]
+    atr = _reference_atr(run[:-1][-PRIMITIVE_ATR_BARS:])
+    window = run[-1 - PRIMITIVE_LOOKBACK : -1]
+    bref = statistics.median([abs(item.close - item.open) for item in window])
+    window_tr = [
+        _wilder_true_range(run[k], run[k - 1].close)
+        for k in range(len(run) - 1 - PRIMITIVE_LOOKBACK, len(run) - 1)
+    ]
+    result.update(_nis_c00(bar, prior, (atr, bref), tick))
+    result.update(_w5_p04(bar, prior, atr, window_tr))
+    return result

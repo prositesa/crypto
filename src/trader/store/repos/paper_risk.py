@@ -5,7 +5,9 @@ native predecessor, risk records and original economic publication independently
 No venue transition, approval or durability is inferred from a parsed payload.
 """
 
+import re
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from hashlib import sha256
 from types import FunctionType
 from typing import Annotated, Any, Literal, Self
@@ -26,6 +28,7 @@ from trader.risk.native_paper import (
     PaperPrimaryEffectDebt,
     PaperRiskGraph,
     _primary_observed_data,
+    decode_paper_step,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
@@ -41,6 +44,7 @@ from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
+    EffectKind,
     Evidence,
     LocalAction,
     LocalEvidence,
@@ -74,7 +78,8 @@ from trader_domain.risk_inputs import (
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
-from trader_domain.risk_records import GENESIS_HASH, canonical_json, plain_object
+from trader_domain.risk_records import GENESIS_HASH, canonical_json, content_hash, plain_object
+from trader_domain.risk_reservations import ReservationEvent, ReservationEventKind, ReservationItem
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.user_events import AccountEvent, OrderEvent, UserEvent
 from trader_domain.venue_models import (
@@ -864,6 +869,331 @@ def _check_primary_observed_fill(
             raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_FILL_FACTS_CHANGED")
 
 
+PAPER_PRIMARY_EFFECT_COMPLETION_KIND = "PAPER_PRIMARY_EFFECT_COMPLETION_V1"
+PAPER_PRIMARY_EFFECT_COMPLETION_ACTION = "PAPER_PRIMARY_EFFECT_COMPLETION"
+_EFFECTS: TypeAdapter[tuple[OrderEffect, ...]] = TypeAdapter(tuple[OrderEffect, ...])
+# The closed discharge table. A reservation kind is discharged ONLY by the H1 lifecycle the
+# debt publication itself committed. Every other kind has no native PAPER executor: it is
+# refused and its debt stays (an in-Writer comparison is never an executed effect).
+_RESERVATION_EFFECTS = frozenset(
+    {EffectKind.RELEASE_UNFILLED, EffectKind.KEEP_RESERVATION, EffectKind.RELEASE_RESERVATION}
+)
+_UNAVAILABLE_EFFECTS = frozenset(
+    {
+        EffectKind.VERIFY_ORDER,
+        EffectKind.PROTECT_FILL,
+        EffectKind.ADOPT,
+        EffectKind.TWO_STABLE_READS,
+        EffectKind.INCIDENT,
+        EffectKind.CHECK_EXCESS,
+        EffectKind.FREEZE_ENTRY,
+        EffectKind.QUARANTINE_ENTRY,
+        EffectKind.CLOCK_RESYNC,
+        EffectKind.INTENT_FAILED,
+        EffectKind.HOLD_SYMBOL_LOCK,
+    }
+)
+_RELEASED_ORDER_STATES = frozenset({OrderState.CANCELED, OrderState.EXPIRED, OrderState.REJECTED})
+_DISCHARGE_FIELDS = frozenset({"rule", "reservation_id", "reservation_event_id", "units"})
+_DISCHARGE_RULES = frozenset({"H1_TERMINAL_IN_PUBLICATION", "H1_UNKNOWN_IN_PUBLICATION"})
+_DIGEST_TEXT = re.compile(r"[0-9a-f]{64}")
+_UNITS_TEXT = re.compile(r"(0|[1-9][0-9]*)/[1-9][0-9]*")
+
+
+class PaperPrimaryEffectRefusedError(RepositoryConflictError):
+    """Typed refusal of ONE effect; nothing was written and the whole debt stays pending."""
+
+    def __init__(self, code: str, publication_id: str, effect_index: int, kind: EffectKind) -> None:
+        super().__init__(code)
+        self.code = code
+        self.publication_id = publication_id
+        self.effect_index = effect_index
+        self.kind = kind
+
+
+def _discharge_row(row: object) -> bool:
+    if type(row) is not dict or set(row) != _DISCHARGE_FIELDS:
+        return False
+    rule, reservation, event, units = (
+        row["rule"],
+        row["reservation_id"],
+        row["reservation_event_id"],
+        row["units"],
+    )
+    return (
+        type(rule) is str
+        and rule in _DISCHARGE_RULES
+        and type(reservation) is str
+        and bool(reservation)
+        and type(event) is str
+        and _DIGEST_TEXT.fullmatch(event) is not None
+        and (units is None or (type(units) is str and _UNITS_TEXT.fullmatch(units) is not None))
+    )
+
+
+class PaperPrimaryEffectCompletion(BaseModel):
+    """Writer-derived discharge DATA of ONE debt; never a caller verdict, witness or approval.
+
+    Every field is re-derived from the debt publication's own durable bytes at write AND at
+    each read. Chain or head coordinates are deliberately absent: the debt identity alone is
+    the idempotence key, so a later retry derives byte-identical content.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    format: Literal["trader.native-paper-primary-effect-completion.v1"]
+    publication_id: Digest
+    publication_audit_sequence: SequenceNumber
+    dispatch_key: tuple[StrictStr, StrictStr, StrictInt, StrictInt]
+    saved_sequence: Annotated[StrictInt, Field(ge=0)]
+    event_ordinal: Annotated[StrictInt, Field(ge=0)]
+    effects_json: StrictStr
+    discharges_json: StrictStr
+
+    @model_validator(mode="after")
+    def closed_rows(self) -> Self:
+        self.key()
+        effects = _EFFECTS.validate_json(_canonical_text(self.effects_json), strict=True)
+        rows = loads_strict(_canonical_text(self.discharges_json))
+        if (
+            not effects
+            or type(rows) is not list
+            or len(rows) != len(effects)
+            or not all(_discharge_row(row) for row in rows)
+            or any(effect.kind not in _RESERVATION_EFFECTS for effect in effects)
+        ):
+            raise ValueError("PAPER_PRIMARY_EFFECT_COMPLETION_ROWS_CHANGED")
+        return self
+
+    def key(self) -> DispatchKey:
+        intent_id, purpose, attempt, part = self.dispatch_key
+        return DispatchKey(intent_id, DispatchPurpose(purpose), attempt, part)
+
+    def to_bytes(self) -> bytes:
+        if type(self) is not PaperPrimaryEffectCompletion:
+            raise TypeError("PAPER_PRIMARY_EFFECT_EXACT_COMPLETION_REQUIRED")
+        checked = PaperPrimaryEffectCompletion.model_validate_json(
+            self.model_dump_json(), strict=True
+        )
+        return canonical_bytes(checked.model_dump(mode="json"))
+
+    @classmethod
+    def from_bytes(cls, raw: bytes) -> "PaperPrimaryEffectCompletion":
+        value = cls.model_validate_json(raw, strict=True)
+        if value.to_bytes() != raw:
+            raise ValueError("PAPER_PRIMARY_EFFECT_COMPLETION_CANONICAL_BYTES_REQUIRED")
+        return value
+
+
+def _step_reservation(
+    value: PaperRiskEvent, record: DispatchRecord, order: OrderRecord
+) -> ReservationItem | None:
+    """The ONE original reservation item this publication's own STEP replaced, or None."""
+    if value.risk_codec != "STEP" or value.risk_json is None:
+        return None
+    step = decode_paper_step(value.risk_json.encode("ascii"))
+    matches = tuple(
+        item
+        for _index, item in step.ledger_items
+        if (
+            item.spec.original.intent_id == record.key.intent_id
+            and item.spec.original.key == order.key
+            and item.spec.original.quantity == Fraction(order.quantity)
+            and item.binding is not None
+            and item.binding.book is RiskBook.PAPER
+            and item.binding.key == order.key
+            and item.binding.client_order_id == order.client_id
+            and item.binding.trade_ref == item.spec.original.trade_ref
+        )
+    )
+    if len(matches) != 1 or matches[0].conflicts:
+        return None
+    return matches[0]
+
+
+@dataclass(frozen=True, slots=True)
+class _CommittedLifecycle:
+    """The H1 facts ONE publication's own evidence committed into its own STEP item."""
+
+    cause: str
+    terminal: tuple[ReservationEvent, ...]
+    unknown: tuple[ReservationEvent, ...]
+
+
+def _committed_lifecycle(
+    value: PaperRiskEvent, record: DispatchRecord, item: ReservationItem
+) -> _CommittedLifecycle:
+    if value.order_evidence_json is None:
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+    evidence = TypeAdapter(OrderEvidence).validate_json(value.order_evidence_json, strict=True)
+    note = loads_strict(note_payload(record.key, evidence))
+    if type(note) is not dict:
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+    cause = content_hash({"dk": canonical_bytes(note["key"]).decode("ascii"), "evidence": note})
+    mine = tuple(event for event in item.events if event.event_id == cause)
+    return _CommittedLifecycle(
+        cause,
+        tuple(event for event in mine if event.kind is ReservationEventKind.TERMINAL),
+        tuple(event for event in mine if event.kind is ReservationEventKind.UNKNOWN),
+    )
+
+
+def _keep_discharge(
+    effect: OrderEffect, order: OrderRecord, item: ReservationItem, facts: _CommittedLifecycle
+) -> tuple[str, Fraction | None] | str:
+    if any(event.kind is ReservationEventKind.TERMINAL for event in item.events):
+        # Measured (native_paper.py, _primary_observed_terminal): a terminal STREAM event
+        # without a native quantity emits KEEP_RESERVATION while H1 commits TERMINAL. The
+        # ledger did the opposite of the effect, so this is refused and reported, never ACKed.
+        return "PAPER_PRIMARY_EFFECT_KEEP_RESERVATION_TERMINAL_COMMITTED"
+    if (
+        len(facts.unknown) != 1
+        or order.state is not OrderState.UNKNOWN
+        or effect.quantity is not None
+    ):
+        return "PAPER_PRIMARY_EFFECT_KEEP_RESERVATION_NOT_COMMITTED"
+    return "H1_UNKNOWN_IN_PUBLICATION", None
+
+
+def _reservation_discharge(
+    effect: OrderEffect, order: OrderRecord, item: ReservationItem, facts: _CommittedLifecycle
+) -> tuple[str, Fraction | None] | str:
+    """(rule, units) when the committed H1 fact discharges ``effect``; else a refusal code."""
+    if effect.kind is EffectKind.KEEP_RESERVATION:
+        return _keep_discharge(effect, order, item, facts)
+    cumulative = Fraction(order.cumulative_quantity)
+    released = (
+        len(facts.terminal) == 1
+        and facts.terminal[0].units == cumulative
+        and item.unfilled_units == 0
+    )
+    if effect.kind is EffectKind.RELEASE_UNFILLED:
+        if (
+            not released
+            or order.state not in _RELEASED_ORDER_STATES
+            or effect.quantity is None
+            or Fraction(effect.quantity) != Fraction(order.quantity) - cumulative
+        ):
+            return "PAPER_PRIMARY_EFFECT_RELEASE_UNFILLED_NOT_COMMITTED"
+        return "H1_TERMINAL_IN_PUBLICATION", cumulative
+    if effect.kind is not EffectKind.RELEASE_RESERVATION:
+        return "PAPER_PRIMARY_EFFECT_KIND_UNSUPPORTED"
+    if not released or cumulative != 0 or effect.quantity is not None:
+        return "PAPER_PRIMARY_EFFECT_RELEASE_RESERVATION_NOT_COMMITTED"
+    return "H1_TERMINAL_IN_PUBLICATION", cumulative
+
+
+def _primary_effect_discharge(
+    event_id: str, value: PaperRiskEvent, origin: dict[str, Any], index: int, effect: OrderEffect
+) -> dict[str, object]:
+    def refused(code: str) -> PaperPrimaryEffectRefusedError:
+        return PaperPrimaryEffectRefusedError(code, event_id, index, effect.kind)
+
+    if effect.kind in _UNAVAILABLE_EFFECTS:
+        raise refused("PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE")
+    if effect.kind not in _RESERVATION_EFFECTS:
+        raise refused("PAPER_PRIMARY_EFFECT_KIND_UNSUPPORTED")
+    if origin["disposition"] != "APPLIED":
+        # A DUPLICATE delivery runs no lifecycle; it never borrows its twin's discharge.
+        raise refused("PAPER_PRIMARY_EFFECT_DUPLICATE_COMMITTED_NO_LIFECYCLE")
+    if value.order_json is None or value.dispatch_json is None:
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+    record = DispatchRecord.from_body(loads_strict(value.dispatch_json.encode("ascii")))
+    order = _ORDER.validate_json(value.order_json, strict=True)
+    item = _step_reservation(value, record, order)
+    if item is None:
+        raise refused("PAPER_PRIMARY_EFFECT_RESERVATION_STEP_REQUIRED")
+    facts = _committed_lifecycle(value, record, item)
+    result = _reservation_discharge(effect, order, item, facts)
+    if isinstance(result, str):
+        raise refused(result)
+    rule, units = result
+    return {
+        "rule": rule,
+        "reservation_id": item.spec.original.reservation_id,
+        "reservation_event_id": facts.cause,
+        "units": None if units is None else f"{units.numerator}/{units.denominator}",
+    }
+
+
+def primary_effect_debt(event_id: str, value: PaperRiskEvent) -> PaperPrimaryEffectDebt | None:
+    """The debt identity one publication's own bytes define; None when it carries no effect."""
+    text = value.plan_origin_json
+    if text is None or not _is_primary_observed(text):
+        return None
+    origin = _native_primary_observed_origin(value, loads_strict(text.encode("ascii")))
+    effects = _EFFECTS.validate_json(origin["effects_json"], strict=True)
+    if not effects:
+        return None
+    record = DispatchRecord.from_body(loads_strict(origin["dispatch_json"].encode("ascii")))
+    return PaperPrimaryEffectDebt(
+        event_id, record.key, origin["saved_sequence"], origin["event_ordinal"], effects
+    )
+
+
+def derive_primary_effect_completion(
+    event_id: str, audit_sequence: int, value: PaperRiskEvent
+) -> PaperPrimaryEffectCompletion:
+    """Re-derive the WHOLE completion of one debt from its publication's durable bytes.
+
+    Pure DATA calculation: no caller result, verdict or witness exists as an input. Raises
+    PaperPrimaryEffectRefusedError for the first effect that is not discharged, so a debt
+    is completed only when EVERY effect of it is discharged.
+    """
+    debt = primary_effect_debt(event_id, value)
+    if debt is None or value.plan_origin_json is None:
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+    origin = _native_primary_observed_origin(
+        value, loads_strict(value.plan_origin_json.encode("ascii"))
+    )
+    rows = [
+        _primary_effect_discharge(event_id, value, origin, index, effect)
+        for index, effect in enumerate(debt.effects)
+    ]
+    key = debt.dispatch_key
+    return PaperPrimaryEffectCompletion(
+        format="trader.native-paper-primary-effect-completion.v1",
+        publication_id=event_id,
+        publication_audit_sequence=audit_sequence,
+        dispatch_key=(key.intent_id, key.purpose.value, key.attempt, key.slice),
+        saved_sequence=debt.saved_sequence,
+        event_ordinal=debt.event_ordinal,
+        effects_json=origin["effects_json"],
+        discharges_json=canonical_bytes(rows).decode("ascii"),
+    )
+
+
+def check_primary_effect_completion(
+    row: OutboxEvent, debt: OutboxEvent, audit_payload: object
+) -> PaperPrimaryEffectCompletion:
+    """Pure replay check of ONE completion row against its debt publication row.
+
+    The caller supplies only rows it read from the SAME verified outbox and audit. The check
+    is exactly as strong as the write: the whole completion is re-derived and must be equal.
+    """
+    if (
+        type(row) is not OutboxEvent
+        or type(debt) is not OutboxEvent
+        or row.kind != PAPER_PRIMARY_EFFECT_COMPLETION_KIND
+        or debt.kind != PAPER_RISK_EVENT_KIND
+        or audit_payload != row.payload
+    ):
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+    if debt.sequence >= row.sequence or debt.audit_sequence >= row.audit_sequence:
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
+    try:
+        value = PaperPrimaryEffectCompletion.from_bytes(canonical_bytes(row.payload))
+        expected = derive_primary_effect_completion(
+            debt.event_id,
+            debt.audit_sequence,
+            PaperRiskEvent.from_bytes(canonical_bytes(debt.payload)),
+        )
+    except (ValueError, TypeError, InvalidCommit) as error:
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED") from error
+    if expected != value or expected.to_bytes() != canonical_bytes(row.payload):
+        raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
+    return value
+
+
 class PaperRiskRepository:
     """Pending writes on the original FULL owner, without an independent commit."""
 
@@ -1488,7 +1818,12 @@ class PaperRiskRepository:
     def primary_effects_pending(
         self, writer: WriterConnection, current: PaperRiskPublication
     ) -> tuple[PaperPrimaryEffectDebt, ...]:
-        """Verified durable effect DATA; no receiver has acknowledged these effects."""
+        """Verified durable effect DATA without an authenticated, re-verified completion.
+
+        A debt is omitted ONLY when a completion row of this same journal re-derives equal
+        from that debt's own publication. A completion row that does not verify raises; it
+        is never skipped and never shortens this tuple. Query-only: legal inside a FULL.
+        """
         self._home(writer)
         if current is not self._publication:
             raise AuditIntegrityError("PAPER_PRIMARY_CURRENT_EFFECT_PUBLICATION_REQUIRED")
@@ -1523,7 +1858,126 @@ class PaperRiskRepository:
                         effects,
                     )
                 )
-        return tuple(debts)
+        completed = self._primary_effect_completions(writer, head)
+        if not completed:
+            return tuple(debts)
+        listed = {debt.publication_id: debt for debt in debts}
+        for publication_id, (_row, done) in completed.items():
+            debt = listed.get(publication_id)
+            if debt is None or (debt.dispatch_key, debt.saved_sequence, debt.event_ordinal) != (
+                done.key(),
+                done.saved_sequence,
+                done.event_ordinal,
+            ):
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED")
+        return tuple(debt for debt in debts if debt.publication_id not in completed)
+
+    def _primary_effect_completions(
+        self, writer: WriterConnection, head: OutboxEvent
+    ) -> dict[str, tuple[OutboxEvent, PaperPrimaryEffectCompletion]]:
+        """Every completion row, each re-verified as strongly as its write; fail closed."""
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq",
+            (PAPER_PRIMARY_EFFECT_COMPLETION_KIND,),
+        )
+        audit = AuditLog(writer, self.owner.clock)
+        owner = (
+            PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
+            RiskBook.PAPER.value,
+            self.context.component,
+            "paper.db",
+            self.context.actor,
+            None,
+        )
+        completed: dict[str, tuple[OutboxEvent, PaperPrimaryEffectCompletion]] = {}
+        for row in rows:
+            if len(row) != 1 or type(row[0]) is not str:
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+            actual = self._event(writer, row[0])
+            publication_id = actual.payload.get("publication_id")
+            if type(publication_id) is not str or _DIGEST_TEXT.fullmatch(publication_id) is None:
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED")
+            debt = self._event(writer, publication_id)
+            anchor = writer.query(
+                "SELECT action,book,component,database_name,actor,risk_record_hash "
+                "FROM audit_log WHERE seq=?",
+                (actual.audit_sequence,),
+            )
+            if anchor != [owner]:
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_AUDIT_OWNER_CHANGED")
+            value = check_primary_effect_completion(
+                actual, debt, audit.payload(actual.audit_sequence)
+            )
+            if debt.sequence > head.sequence:
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_BEYOND_VERIFIED_HEAD")
+            if value.publication_id in completed:
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED")
+            completed[value.publication_id] = (actual, value)
+        return completed
+
+    def complete_primary_effect_pending(
+        self,
+        writer: WriterConnection,
+        current: PaperRiskPublication,
+        *,
+        publication_id: str,
+        dispatch_key: DispatchKey,
+        saved_sequence: int,
+        event_ordinal: int,
+    ) -> str:
+        """Caller-owned FULL only; takes the debt IDENTITY and re-derives everything else.
+
+        No result, verdict, witness or callable is accepted. The discharge of every effect
+        is recalculated here from the debt publication's own durable bytes; one refused
+        effect refuses the whole debt before any row is written. Completing an already
+        completed debt returns its existing row id and writes nothing. No risk STEP,
+        financial transition, machine change or root install happens here.
+        """
+        self._home(writer)
+        if not writer.transaction_active:
+            raise RepositoryError("PAPER_PRIMARY_EFFECT_COMPLETION_CALLER_FULL_REQUIRED")
+        if current is not self._publication or self._publication is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_CURRENT_EFFECT_PUBLICATION_REQUIRED")
+        self.check_complete(writer)
+        if (
+            type(publication_id) is not str
+            or _DIGEST_TEXT.fullmatch(publication_id) is None
+            or type(dispatch_key) is not DispatchKey
+            or type(saved_sequence) is not int
+            or type(event_ordinal) is not int
+        ):
+            raise RepositoryError("PAPER_PRIMARY_EFFECT_DEBT_IDENTITY_REQUIRED")
+        head = self._event(writer, current.event_id)
+        origin = self._event(writer, publication_id)
+        if origin.kind != PAPER_RISK_EVENT_KIND or origin.sequence > head.sequence:
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+        value = PaperRiskEvent.from_bytes(canonical_bytes(origin.payload))
+        debt = primary_effect_debt(origin.event_id, value)
+        if debt is None or (debt.dispatch_key, debt.saved_sequence, debt.event_ordinal) != (
+            dispatch_key,
+            saved_sequence,
+            event_ordinal,
+        ):
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_DEBT_IDENTITY_CHANGED")
+        # Every existing row is re-verified first: a conflicting row refuses this write.
+        existing = self._primary_effect_completions(writer, head).get(publication_id)
+        if existing is not None:
+            return existing[0].event_id
+        expected = derive_primary_effect_completion(origin.event_id, origin.audit_sequence, value)
+        payload = loads_strict(expected.to_bytes())
+        audit = AuditLog(writer, self.owner.clock).append_pending(
+            PAPER_PRIMARY_EFFECT_COMPLETION_ACTION, payload, self.context
+        )
+        if audit.sequence <= origin.audit_sequence:
+            raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
+        return outbox_pending(
+            writer,
+            self.owner.clock,
+            self.context,
+            PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+            payload,
+            audit.sequence,
+        )
 
     def system_origin_pending(
         self, writer: WriterConnection, key: DispatchKey, current: PaperRiskPublication

@@ -1,0 +1,601 @@
+"""Native PAPER PRIMARY effect completion: closed codec, discharge rules and replay check.
+
+Every event here is produced by the ORIGINAL E2/H1 calculation
+(``prepare_native_paper_observed`` over the original P4 MODEL root of
+``_model_sent_prefix``); the surrounding publication coordinates are explicit MODEL hashes.
+This is DATA: no Source, Saved, Writer or FULL is issued, and nothing here is native
+acceptance. The real-Writer controls live in
+``tests/unit/service/test_native_paper_primary_effect_receiver.py``.
+
+Measured on the original producers (asserted below, not assumed):
+
+* every STREAM step of a non-terminal order carries a trailing VERIFY_ORDER
+  (``trader_domain/exec_machine.py``, ``_native_step``), so NO debt the original STREAM
+  producer emits is reservation-only; with VERIFY_ORDER refused, no real debt completes;
+* a terminal STREAM event WITHOUT a native quantity emits KEEP_RESERVATION while H1 commits
+  a TERMINAL reservation fact in the same publication (``_primary_observed_terminal``).
+
+Each control names the mutant of its subject that turns it RED (lesson 81).
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from decimal import Decimal
+from fractions import Fraction
+from hashlib import sha256
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
+from tests.unit.execution.oms_normal_inputs import stream_event
+from tests.unit.service.test_native_paper_primary_observed import _model_sent_prefix
+from trader.risk.native_paper import prepare_native_paper_observed
+from trader.store.audit_db import AuditIntegrityError
+from trader.store.repos import paper_risk as defining
+from trader.store.repos.events import OutboxEvent
+from trader.store.repos.paper_risk import (
+    PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+    PAPER_RISK_EVENT_KIND,
+    PaperPrimaryEffectCompletion,
+    PaperPrimaryEffectRefusedError,
+    PaperRiskEvent,
+    check_primary_effect_completion,
+    derive_primary_effect_completion,
+    primary_effect_debt,
+)
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_journal import note_payload
+from trader_domain.exec_machine import (
+    EffectKind,
+    EvidenceSource,
+    OrderEffect,
+    OrderEvidence,
+    OrderRecord,
+    OrderState,
+    apply_evidence,
+)
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import ReservationEventKind, ReservationPhase
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from trader.risk.memory_store import _Root
+    from trader.risk.native_paper import NativePaperMachineSnapshot, PaperObservedCalculation
+    from trader_domain.exec_journal import DispatchRecord
+    from trader_domain.user_events import OrderEvent
+
+_EVENT_ID = "9" * 64
+_Model = tuple["_Root", "NativePaperMachineSnapshot", "DispatchRecord", OrderRecord]
+_VERIFY = OrderEffect(EffectKind.VERIFY_ORDER)
+
+
+@contextmanager
+def synthetic_verify_order_discharge(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """TEST-ONLY SYNTHETIC stand-in, never a product capability or native acceptance.
+
+    The original STREAM producer attaches VERIFY_ORDER to every debt and the product
+    refuses VERIFY_ORDER, so no real debt can complete. To exercise the durable row, the
+    enumerator, idempotence and the replay check at all, this stand-in discharges
+    VERIFY_ORDER with a visibly synthetic row. Every other kind still runs the ORIGINAL
+    rule. Leaving the context restores the product rule, under which such a row no longer
+    re-verifies (asserted where it is used).
+    """
+    original = defining._primary_effect_discharge
+
+    def stand_in(
+        event_id: str,
+        value: PaperRiskEvent,
+        origin: dict[str, Any],
+        index: int,
+        effect: OrderEffect,
+    ) -> dict[str, object]:
+        if effect.kind is EffectKind.VERIFY_ORDER:
+            return {
+                "rule": "H1_UNKNOWN_IN_PUBLICATION",
+                "reservation_id": "SYNTHETIC-TEST-STAND-IN",
+                "reservation_event_id": event_id,
+                "units": None,
+            }
+        return original(event_id, value, origin, index, effect)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(defining, "_primary_effect_discharge", stand_in)
+        patch.setattr(
+            defining,
+            "_RESERVATION_EFFECTS",
+            defining._RESERVATION_EFFECTS | {EffectKind.VERIFY_ORDER},
+        )
+        yield
+
+
+@pytest.fixture(scope="module")
+def model() -> _Model:
+    return _model_sent_prefix()
+
+
+def _order_json(order: OrderRecord) -> str:
+    return canonical_bytes(loads_strict(TypeAdapter(OrderRecord).dump_json(order))).decode("ascii")
+
+
+def _observe(
+    model: _Model, event: OrderEvent, *, disposition: str = "APPLIED"
+) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
+    """One ORIGINAL E2/H1 calculation wrapped in explicit MODEL publication coordinates."""
+    root, machine, record, order = model
+    assert record.client_id is not None
+    evidence = OrderEvidence(
+        EvidenceSource.STREAM,
+        record.scope,
+        record.instrument,
+        record.family,
+        record.client_id,
+        event.stamp.received_mono_ns,
+        event=event,
+    )
+    note = loads_strict(note_payload(record.key, evidence))
+    assert isinstance(note, dict)
+    _changed, effects = apply_evidence(order, evidence)
+    fills = () if event.trade_id is None else (event.trade_id,)
+    dispatch = canonical_bytes(record.body()).decode("ascii")
+    evidence_json = canonical_bytes(note["evidence"]).decode("ascii")
+    origin = {
+        "format": "trader.native-paper-primary-observed.v1",
+        "economic_publication_id": "a" * 64,
+        "economic_event_id": "b" * 64,
+        "economic_audit_sequence": 1,
+        "economic_cut_sha256": "c" * 64,
+        "transition_event_id": "d" * 64,
+        "transition_audit_sequence": 2,
+        "transition_sha256": "e" * 64,
+        "dispatch_json": dispatch,
+        "saved_sequence": 1,
+        "event_ordinal": 0,
+        "event_count": 2,
+        "events_sha256": "f" * 64,
+        "previous_observation_id": None,
+        "evidence_json": evidence_json,
+        "effects_json": canonical_bytes(
+            loads_strict(TypeAdapter(tuple[OrderEffect, ...]).dump_json(effects))
+        ).decode("ascii"),
+        "fill_ids_json": canonical_bytes(fills).decode("ascii"),
+        "disposition": disposition,
+    }
+    origin_json = canonical_bytes(origin).decode("ascii")
+    calculation = prepare_native_paper_observed(
+        root, machine, record, evidence, origin_json, parent=machine.risk_digest
+    )
+    assert calculation.effects == effects
+    step = calculation.step
+    previous = dict(machine.orders)[record.key]
+    value = PaperRiskEvent(
+        format="trader.paper-risk-publication.v2",
+        operation="JOURNAL",
+        parent_publication_id="1" * 64,
+        policy_sha256="2" * 64,
+        economic_event_id="b" * 64,
+        economic_audit_sequence=1,
+        economic_cut_sha256="c" * 64,
+        risk_codec="UNCHANGED" if step is None else "STEP",
+        risk_json=None if step is None else step.decode("ascii"),
+        risk_payload_sha256=None if step is None else sha256(step).hexdigest(),
+        risk_audit_sequences=(),
+        dispatch_previous_sha256=sha256(dispatch.encode("ascii")).hexdigest(),
+        dispatch_json=dispatch,
+        effects={},
+        order_previous_sha256=sha256(previous.encode("ascii")).hexdigest(),
+        order_json=_order_json(calculation.order),
+        order_evidence_json=evidence_json,
+        plan_origin_json=origin_json,
+    )
+    return calculation, PaperRiskEvent.from_bytes(value.to_bytes())
+
+
+def _acked(model: _Model) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
+    return _observe(model, stream_event(model[3], OrderStatus.NEW, Decimal(0)))
+
+
+def _canceled(model: _Model) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
+    return _observe(model, stream_event(model[3], OrderStatus.CANCELED, Decimal(0)))
+
+
+def _canceled_without_quantity(model: _Model) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
+    return _observe(model, stream_event(model[3], OrderStatus.CANCELED, None))
+
+
+def _unknown(
+    model: _Model, *, disposition: str = "APPLIED"
+) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
+    return _observe(
+        model, stream_event(model[3], OrderStatus.UNKNOWN, Decimal(0)), disposition=disposition
+    )
+
+
+def _partial(model: _Model) -> tuple[PaperObservedCalculation, PaperRiskEvent]:
+    order, record = model[3], model[2]
+    half = order.quantity / 2
+    return _observe(
+        model,
+        stream_event(
+            order,
+            OrderStatus.PARTIALLY_FILLED,
+            half,
+            side=record.side,
+            last_quantity=half,
+            last_price=Decimal(100),
+            trade_id="MODEL-fill-0",
+        ),
+    )
+
+
+def _item(calculation: PaperObservedCalculation) -> Any:
+    assert calculation.after is not None
+    items = calculation.after.books[RiskBook.PAPER].ledger.items
+    assert len(items) == 1
+    return items[0]
+
+
+def _refusal(value: PaperRiskEvent) -> PaperPrimaryEffectRefusedError:
+    with pytest.raises(PaperPrimaryEffectRefusedError) as caught:
+        derive_primary_effect_completion(_EVENT_ID, 7, value)
+    return caught.value
+
+
+def _rule_inputs(value: PaperRiskEvent, model: _Model) -> tuple[OrderRecord, Any, Any]:
+    assert value.order_json is not None
+    order = TypeAdapter(OrderRecord).validate_json(value.order_json, strict=True)
+    item = defining._step_reservation(value, model[2], order)
+    assert item is not None
+    return order, item, defining._committed_lifecycle(value, model[2], item)
+
+
+def test_measured_original_stream_debts_are_never_reservation_only(model: _Model) -> None:
+    """MEASUREMENT of the original E2/H1 producers, the facts the discharge table rests on.
+
+    Mutant: drop the trailing STREAM VERIFY_ORDER in ``_native_step`` and the exact tuples
+    below and the final all-debts assertion go RED.
+    """
+    quantity = model[3].quantity
+    acked, _ = _acked(model)
+    assert acked.effects == (_VERIFY,)
+    assert acked.step is None
+    assert acked.order.state is OrderState.ACKED
+
+    canceled, _ = _canceled(model)
+    assert canceled.effects == (OrderEffect(EffectKind.RELEASE_UNFILLED, quantity), _VERIFY)
+    assert canceled.step is not None
+    assert _item(canceled).phase is ReservationPhase.RELEASED
+
+    # The review finding, measured: KEEP_RESERVATION is emitted, yet H1 commits TERMINAL.
+    blind, _ = _canceled_without_quantity(model)
+    assert blind.effects == (OrderEffect(EffectKind.KEEP_RESERVATION), _VERIFY, _VERIFY)
+    assert blind.step is not None
+    assert [event.kind for event in _item(blind).events][-1] is ReservationEventKind.TERMINAL
+    assert _item(blind).phase is ReservationPhase.RELEASED
+
+    unknown, _ = _unknown(model)
+    assert unknown.effects == (
+        OrderEffect(EffectKind.FREEZE_ENTRY),
+        OrderEffect(EffectKind.KEEP_RESERVATION),
+        _VERIFY,
+    )
+    assert unknown.step is not None
+    assert _item(unknown).phase is ReservationPhase.UNKNOWN
+    assert all(event.kind is not ReservationEventKind.TERMINAL for event in _item(unknown).events)
+
+    partial, _ = _partial(model)
+    assert partial.effects == (OrderEffect(EffectKind.PROTECT_FILL, quantity / 2), _VERIFY)
+
+    for calculation in (acked, canceled, blind, unknown, partial):
+        assert any(
+            effect.kind not in defining._RESERVATION_EFFECTS for effect in calculation.effects
+        ), "the original STREAM producer emitted a reservation-only debt"
+
+
+def test_closed_table_covers_every_effect_kind_exactly_once() -> None:
+    """Mutant: remove any kind from either closed set and this partition goes RED."""
+    reservation, unavailable = defining._RESERVATION_EFFECTS, defining._UNAVAILABLE_EFFECTS
+    assert reservation == {
+        EffectKind.RELEASE_UNFILLED,
+        EffectKind.KEEP_RESERVATION,
+        EffectKind.RELEASE_RESERVATION,
+    }
+    assert not reservation & unavailable
+    assert reservation | unavailable == set(EffectKind)
+
+
+@pytest.mark.parametrize("kind", sorted(defining._UNAVAILABLE_EFFECTS))
+def test_every_unavailable_kind_is_refused_before_any_fact_is_read(
+    model: _Model, kind: EffectKind
+) -> None:
+    """Mutant: return a row instead of raising for ``_UNAVAILABLE_EFFECTS`` and each case is RED."""
+    _calculation, value = _canceled(model)
+    assert value.plan_origin_json is not None
+    origin = loads_strict(value.plan_origin_json.encode("ascii"))
+    assert isinstance(origin, dict)
+    with pytest.raises(PaperPrimaryEffectRefusedError) as caught:
+        defining._primary_effect_discharge(_EVENT_ID, value, origin, 3, OrderEffect(kind))
+    refusal = caught.value
+    assert (refusal.code, refusal.publication_id, refusal.effect_index, refusal.kind) == (
+        "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE",
+        _EVENT_ID,
+        3,
+        kind,
+    )
+
+
+def test_real_verify_order_and_protect_fill_debts_are_refused_and_stay_debt(model: _Model) -> None:
+    """The debts the original producer really emits: each is refused, none completes.
+
+    Mutant: add VERIFY_ORDER or PROTECT_FILL to the discharged kinds and a completion is
+    returned instead of the typed refusal.
+    """
+    _calculation, acked = _acked(model)
+    debt = primary_effect_debt(_EVENT_ID, acked)
+    assert debt is not None
+    assert debt.effects == (_VERIFY,)
+    refusal = _refusal(acked)
+    assert (refusal.code, refusal.effect_index, refusal.kind) == (
+        "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE",
+        0,
+        EffectKind.VERIFY_ORDER,
+    )
+
+    _calculation, partial = _partial(model)
+    refusal = _refusal(partial)
+    assert (refusal.code, refusal.effect_index, refusal.kind) == (
+        "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE",
+        0,
+        EffectKind.PROTECT_FILL,
+    )
+
+    # The reservation part of the cancel debt IS discharged by its own STEP, but the debt is
+    # completed only when EVERY effect is: the trailing VERIFY_ORDER (index 1) refuses it.
+    _calculation, canceled = _canceled(model)
+    refusal = _refusal(canceled)
+    assert (refusal.code, refusal.effect_index, refusal.kind) == (
+        "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE",
+        1,
+        EffectKind.VERIFY_ORDER,
+    )
+
+
+def test_release_unfilled_is_discharged_only_by_the_terminal_fact_of_its_own_step(
+    model: _Model,
+) -> None:
+    """Mutants: accept any quantity, ignore the STEP, or read a later head -> a case is RED."""
+    calculation, value = _canceled(model)
+    order, item, facts = _rule_inputs(value, model)
+    quantity = model[3].quantity
+    assert order.state is OrderState.CANCELED
+    assert [event.kind for event in facts.terminal] == [ReservationEventKind.TERMINAL]
+    assert facts.terminal[0].units == Fraction(0)
+    assert item == _item(calculation)
+    effect = OrderEffect(EffectKind.RELEASE_UNFILLED, quantity)
+    assert defining._reservation_discharge(effect, order, item, facts) == (
+        "H1_TERMINAL_IN_PUBLICATION",
+        Fraction(0),
+    )
+    # One field changed at a time from the complete valid input (refusal controls).
+    code = "PAPER_PRIMARY_EFFECT_RELEASE_UNFILLED_NOT_COMMITTED"
+    wrong_quantity = OrderEffect(EffectKind.RELEASE_UNFILLED, quantity / 2)
+    assert defining._reservation_discharge(wrong_quantity, order, item, facts) == code
+    missing_quantity = OrderEffect(EffectKind.RELEASE_UNFILLED)
+    assert defining._reservation_discharge(missing_quantity, order, item, facts) == code
+    foreign = defining._CommittedLifecycle("0" * 64, (), ())
+    assert defining._reservation_discharge(effect, order, item, foreign) == code
+    # RELEASE_RESERVATION shares the terminal fact; a zero-fill release is its own rule.
+    release = OrderEffect(EffectKind.RELEASE_RESERVATION)
+    assert defining._reservation_discharge(release, order, item, facts) == (
+        "H1_TERMINAL_IN_PUBLICATION",
+        Fraction(0),
+    )
+    assert (
+        defining._reservation_discharge(release, order, item, foreign)
+        == "PAPER_PRIMARY_EFFECT_RELEASE_RESERVATION_NOT_COMMITTED"
+    )
+    # A kind outside the reservation rules is never discharged by falling through.
+    assert defining._reservation_discharge(_VERIFY, order, item, facts) == (
+        "PAPER_PRIMARY_EFFECT_KIND_UNSUPPORTED"
+    )
+
+
+def test_keep_reservation_follows_the_committed_lifecycle_not_the_effect_name(
+    model: _Model,
+) -> None:
+    """Review finding. Mutant: 'KEEP is always applied in publication' -> first assert RED."""
+    keep = OrderEffect(EffectKind.KEEP_RESERVATION)
+    _calculation, blind = _canceled_without_quantity(model)
+    order, item, facts = _rule_inputs(blind, model)
+    assert order.state is OrderState.CANCELED
+    assert defining._reservation_discharge(keep, order, item, facts) == (
+        "PAPER_PRIMARY_EFFECT_KEEP_RESERVATION_TERMINAL_COMMITTED"
+    )
+
+    _calculation, unknown = _unknown(model)
+    order, item, facts = _rule_inputs(unknown, model)
+    assert order.state is OrderState.UNKNOWN
+    assert [event.kind for event in facts.unknown] == [ReservationEventKind.UNKNOWN]
+    assert defining._reservation_discharge(keep, order, item, facts) == (
+        "H1_UNKNOWN_IN_PUBLICATION",
+        None,
+    )
+    foreign = defining._CommittedLifecycle("0" * 64, (), ())
+    assert (
+        defining._reservation_discharge(keep, order, item, foreign)
+        == "PAPER_PRIMARY_EFFECT_KEEP_RESERVATION_NOT_COMMITTED"
+    )
+
+
+def test_reservation_effect_needs_its_own_applied_step(
+    model: _Model, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Head-vs-event and DUPLICATE findings.
+
+    Mutants: read the reservation from any other state when the publication has no STEP, or
+    let a DUPLICATE delivery discharge -> the matching refusal below goes RED.
+    """
+    _calculation, canceled = _canceled(model)
+    assert canceled.plan_origin_json is not None
+    origin = loads_strict(canceled.plan_origin_json.encode("ascii"))
+    assert isinstance(origin, dict)
+    effect = OrderEffect(EffectKind.RELEASE_UNFILLED, model[3].quantity)
+    row = defining._primary_effect_discharge(_EVENT_ID, canceled, origin, 0, effect)
+    assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION"
+    assert row["units"] == "0/1"
+
+    stripped = canceled.model_copy(
+        update={"risk_codec": "UNCHANGED", "risk_json": None, "risk_payload_sha256": None}
+    )
+    with pytest.raises(PaperPrimaryEffectRefusedError) as caught:
+        defining._primary_effect_discharge(_EVENT_ID, stripped, origin, 0, effect)
+    assert caught.value.code == "PAPER_PRIMARY_EFFECT_RESERVATION_STEP_REQUIRED"
+
+    with pytest.raises(PaperPrimaryEffectRefusedError) as caught:
+        defining._primary_effect_discharge(
+            _EVENT_ID, canceled, origin | {"disposition": "DUPLICATE"}, 0, effect
+        )
+    assert caught.value.code == "PAPER_PRIMARY_EFFECT_DUPLICATE_COMMITTED_NO_LIFECYCLE"
+
+    # A genuine DUPLICATE delivery from the original producer commits no lifecycle STEP and
+    # still owes its own debt; even with the synthetic VERIFY stand-in it never discharges.
+    calculation, duplicate = _unknown(model, disposition="DUPLICATE")
+    assert calculation.step is None
+    assert primary_effect_debt(_EVENT_ID, duplicate) is not None
+    with synthetic_verify_order_discharge(monkeypatch):
+        refusal = _refusal(duplicate)
+    assert refusal.kind is EffectKind.FREEZE_ENTRY
+    assert duplicate.plan_origin_json is not None
+    duplicate_origin = loads_strict(duplicate.plan_origin_json.encode("ascii"))
+    assert isinstance(duplicate_origin, dict)
+    with pytest.raises(PaperPrimaryEffectRefusedError) as caught:
+        defining._primary_effect_discharge(
+            _EVENT_ID, duplicate, duplicate_origin, 1, OrderEffect(EffectKind.KEEP_RESERVATION)
+        )
+    assert caught.value.code == "PAPER_PRIMARY_EFFECT_DUPLICATE_COMMITTED_NO_LIFECYCLE"
+
+
+def _synthetic_completion(
+    model: _Model, monkeypatch: pytest.MonkeyPatch
+) -> tuple[PaperRiskEvent, PaperPrimaryEffectCompletion]:
+    _calculation, canceled = _canceled(model)
+    with synthetic_verify_order_discharge(monkeypatch):
+        return canceled, derive_primary_effect_completion(_EVENT_ID, 7, canceled)
+
+
+def test_completion_is_derived_only_from_the_publication_and_has_a_closed_codec(
+    model: _Model, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SYNTHETIC positive (VERIFY stand-in); the RELEASE_UNFILLED row is the original rule.
+
+    Mutants: drop the canonical-bytes check, allow an extra field, or accept an
+    undischargeable kind in the model -> the matching refusal goes RED.
+    """
+    canceled, completion = _synthetic_completion(model, monkeypatch)
+    record = model[2]
+    assert completion.publication_id == _EVENT_ID
+    assert completion.publication_audit_sequence == 7
+    assert completion.key() == record.key
+    assert (completion.saved_sequence, completion.event_ordinal) == (1, 0)
+    assert canceled.plan_origin_json is not None
+    origin = loads_strict(canceled.plan_origin_json.encode("ascii"))
+    assert isinstance(origin, dict)
+    assert completion.effects_json == origin["effects_json"]
+    rows = loads_strict(completion.discharges_json.encode("ascii"))
+    assert isinstance(rows, list)
+    assert [row["rule"] for row in rows] == [
+        "H1_TERMINAL_IN_PUBLICATION",
+        "H1_UNKNOWN_IN_PUBLICATION",
+    ]
+    assert rows[0]["units"] == "0/1"
+    assert rows[1]["reservation_id"] == "SYNTHETIC-TEST-STAND-IN"
+    with synthetic_verify_order_discharge(monkeypatch):
+        raw = completion.to_bytes()
+        assert PaperPrimaryEffectCompletion.from_bytes(raw) == completion
+        with pytest.raises(ValueError, match="PAPER_PRIMARY_EFFECT_COMPLETION_CANONICAL_BYTES"):
+            PaperPrimaryEffectCompletion.from_bytes(raw.replace(b'{"', b'{ "', 1))
+        plain = loads_strict(raw)
+        assert isinstance(plain, dict)
+        with pytest.raises(ValidationError):
+            PaperPrimaryEffectCompletion.from_bytes(canonical_bytes(plain | {"verdict": "DONE"}))
+        with pytest.raises(ValidationError):
+            PaperPrimaryEffectCompletion.from_bytes(
+                canonical_bytes(plain | {"discharges_json": "[]"})
+            )
+    # Under the product table the very same bytes are not a valid completion at all.
+    with pytest.raises(ValidationError, match="PAPER_PRIMARY_EFFECT_COMPLETION_ROWS_CHANGED"):
+        PaperPrimaryEffectCompletion.from_bytes(raw)
+
+
+def _rows(
+    canceled: PaperRiskEvent, completion: PaperPrimaryEffectCompletion
+) -> tuple[OutboxEvent, OutboxEvent]:
+    debt_payload = loads_strict(canceled.to_bytes())
+    row_payload = loads_strict(completion.to_bytes())
+    assert isinstance(debt_payload, dict)
+    assert isinstance(row_payload, dict)
+    debt = OutboxEvent(5, _EVENT_ID, PAPER_RISK_EVENT_KIND, debt_payload, 7)
+    row = OutboxEvent(9, "8" * 64, PAPER_PRIMARY_EFFECT_COMPLETION_KIND, row_payload, 11)
+    return row, debt
+
+
+def test_pure_replay_check_is_as_strong_as_the_write(
+    model: _Model, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Replay-weaker-than-write and self-ACK findings, on DATA rows.
+
+    Mutants: skip the re-derivation, the audit payload join, the order check or the kind
+    check in ``check_primary_effect_completion`` -> the matching refusal goes RED. A row
+    with a right label and a wrong witness is refused (re-derived, never trusted).
+    """
+    canceled, completion = _synthetic_completion(model, monkeypatch)
+    with synthetic_verify_order_discharge(monkeypatch):
+        row, debt = _rows(canceled, completion)
+        assert check_primary_effect_completion(row, debt, row.payload) == completion
+
+        def refused(changed: OutboxEvent, origin: OutboxEvent, audit: object, code: str) -> None:
+            with pytest.raises(AuditIntegrityError, match=code):
+                check_primary_effect_completion(changed, origin, audit)
+
+        rows = loads_strict(completion.discharges_json.encode("ascii"))
+        assert isinstance(rows, list)
+        for field, wrong in (
+            ("units", "1/1"),
+            ("reservation_event_id", "0" * 64),
+            ("reservation_id", "another-reservation"),
+            ("rule", "H1_UNKNOWN_IN_PUBLICATION"),
+        ):
+            forged = canonical_bytes([rows[0] | {field: wrong}, rows[1]]).decode("ascii")
+            payload = row.payload | {"discharges_json": forged}
+            changed = OutboxEvent(row.sequence, row.event_id, row.kind, payload, 11)
+            refused(changed, debt, payload, "PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
+        for field, wrong_value in (
+            ("saved_sequence", 2),
+            ("event_ordinal", 1),
+            ("publication_audit_sequence", 6),
+            ("publication_id", "7" * 64),
+        ):
+            payload = row.payload | {field: wrong_value}
+            changed = OutboxEvent(row.sequence, row.event_id, row.kind, payload, 11)
+            refused(changed, debt, payload, "PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
+        refused(row, debt, row.payload | {"saved_sequence": 2}, "COMPLETION_OUTBOX_CHANGED")
+        early = OutboxEvent(5, row.event_id, row.kind, row.payload, 11)
+        refused(early, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
+        early_audit = OutboxEvent(9, row.event_id, row.kind, row.payload, 7)
+        refused(early_audit, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_ORDER_CHANGED")
+        wrong_kind = OutboxEvent(9, row.event_id, PAPER_RISK_EVENT_KIND, row.payload, 11)
+        refused(wrong_kind, debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+        foreign_debt = OutboxEvent(5, _EVENT_ID, row.kind, debt.payload, 7)
+        refused(row, foreign_debt, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
+        # The completion names another publication's bytes: an ACKED event owes VERIFY only.
+        _calculation, acked = _acked(model)
+        acked_payload = loads_strict(acked.to_bytes())
+        assert isinstance(acked_payload, dict)
+        other = OutboxEvent(5, _EVENT_ID, PAPER_RISK_EVENT_KIND, acked_payload, 7)
+        refused(row, other, row.payload, "PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
+    # Product table restored: the row no longer re-verifies and RAISES; it is never skipped.
+    with pytest.raises(AuditIntegrityError, match="PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"):
+        check_primary_effect_completion(row, debt, row.payload)

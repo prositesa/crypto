@@ -748,8 +748,7 @@ class PaperVerdict(LabModel):
             raise ValueError("refusal reasons are distinct in catalogue order")
         if self.passed is bool(self.refusals):
             raise ValueError("a verdict passes exactly when it carries no refusal")
-        if self.window_end_ns < self.window_start_ns:
-            raise ValueError("evidence window is ordered")
+        _paper_window_ordered(self)
         names = tuple(key for key, _ in self.excluded_counts)
         if names != tuple(sorted(set(names))):
             raise ValueError("excluded counts use distinct sorted reasons")
@@ -760,6 +759,12 @@ class PaperVerdict(LabModel):
         _paper_frequency_measured(self)
         _paper_mean_sign(self)
         return self
+
+
+def _paper_window_ordered(verdict: PaperVerdict) -> None:
+    """The paper evidence window never ends before it starts (named so a mutant can delete it)."""
+    if verdict.window_end_ns < verdict.window_start_ns:
+        raise ValueError("evidence window is ordered")
 
 
 def _paper_fresh(verdict: PaperVerdict) -> None:

@@ -1562,23 +1562,38 @@ def test_s2_input_order_never_changes_the_verdict() -> None:
     assert paper_verdict(episodes[::-1]) == paper_verdict(episodes)
 
 
+PASSES_WITHOUT_REFUSAL: Final = "a verdict passes exactly when it carries no refusal"
+WINDOW_ORDERED: Final = "evidence window is ordered"
+# The healthy paper window is [10 d, 11 d + 59 ns] after an S1 window ending at 4 d + 119 ns.
+# Ending it one ns before day 10 reverses it while it still starts after S1, so the window
+# order check alone refuses it: _paper_fresh has nothing to refuse (lesson 46).
+REVERSED_FRESH_WINDOW: Final[dict[str, Any]] = {"window_end_ns": 10 * DAY_NS - 1}
+
+
 def test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal() -> None:
     passed = paper_verdict(paper())
     refused = paper_verdict(paper(), incidents=1)
-    for tampered in (
-        passed.model_copy(update={"passed": False}),
-        refused.model_copy(update={"passed": True}),
-        refused.model_copy(update={"refusals": ()}),
-        refused.model_copy(
-            update={
-                "refusals": (PaperRefusal.PROTECTION_INCIDENT, PaperRefusal.S1_NOT_PASSED),
-            }
+    for tampered, message in (
+        (passed.model_copy(update={"passed": False}), PASSES_WITHOUT_REFUSAL),
+        (refused.model_copy(update={"passed": True}), PASSES_WITHOUT_REFUSAL),
+        # Also refused by _paper_protection (one incident, no refusal); the pass check runs first.
+        (refused.model_copy(update={"refusals": ()}), PASSES_WITHOUT_REFUSAL),
+        (
+            refused.model_copy(
+                update={
+                    "refusals": (PaperRefusal.PROTECTION_INCIDENT, PaperRefusal.S1_NOT_PASSED),
+                }
+            ),
+            "refusal reasons are distinct in catalogue order",
         ),
-        passed.model_copy(update={"window_end_ns": 0, "window_start_ns": 1}),
-        passed.model_copy(update={"excluded_counts": (("B", 1), ("A", 1))}),
-        passed.model_copy(update={"stage": "S1"}),
+        (passed.model_copy(update=REVERSED_FRESH_WINDOW), WINDOW_ORDERED),
+        (
+            passed.model_copy(update={"excluded_counts": (("B", 1), ("A", 1))}),
+            "excluded counts use distinct sorted reasons",
+        ),
+        (passed.model_copy(update={"stage": "S1"}), "Input should be 'S2'"),
     ):
-        with pytest.raises(ValidationError):
+        with pytest.raises(ValidationError, match=message):
             PaperVerdict.model_validate(tampered)
     assert PaperVerdict.model_validate(passed) == passed
     assert PaperVerdict.model_validate(refused) == refused
@@ -1587,6 +1602,7 @@ def test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal() -> None:
 # --- round 5: a PaperVerdict carries every refusal its own numbers decide -----------------------
 
 PAPER_GUARDS: Final = (
+    "_paper_window_ordered",
     "_paper_fresh",
     "_paper_protection",
     "_paper_n_eff_measured",
@@ -1594,7 +1610,8 @@ PAPER_GUARDS: Final = (
     "_paper_frequency_measured",
     "_paper_mean_sign",
 )
-"""The named policy-free guards of PaperVerdict; a mutant deletes exactly one of them."""
+"""The named policy-free guards of PaperVerdict (the window order and every refusal its own
+numbers decide); a mutant deletes exactly one of them."""
 FRESH_REFUSAL: Final = (
     "DATA_NOT_FRESH is carried exactly when the paper window starts at or before the S1 window end"
 )
@@ -1653,6 +1670,7 @@ PAPER_GOLDENS: Final[dict[str, Callable[[], PaperVerdict]]] = {
 }
 PAPER_TAMPERS: Final[list[tuple[str, str, dict[str, Any], str]]] = [
     # (guard, golden it tampers, the one changed field, the guard's own message)
+    ("_paper_window_ordered", "healthy", REVERSED_FRESH_WINDOW, WINDOW_ORDERED),
     ("_paper_fresh", "healthy", {"window_start_ns": 4 * DAY_NS + 119}, FRESH_REFUSAL),
     ("_paper_fresh", "stale", {"window_start_ns": 4 * DAY_NS + 120}, FRESH_REFUSAL),
     ("_paper_protection", "healthy", {"protection_incidents": 1}, PROTECTION_REFUSAL),

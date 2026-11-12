@@ -9,8 +9,9 @@ failure, and each guard has a control that runs the real kernel and a mutant tha
 
 import ast
 from collections.abc import Callable, Mapping
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Final
 
 import pytest
@@ -454,6 +455,7 @@ def test_each_missing_key_is_policy_incomplete(gate: Gate, key: str) -> None:
         ("promo.gate.paper_to_shadow.min_expectancy_lcb_R", 0.0),
         ("promo.gate.paper_to_shadow.min_expectancy_lcb_R", D("Infinity")),
         ("promo.gate.paper_to_shadow.max_drawdown_fraction", D("-0.01")),
+        ("promo.gate.paper_to_shadow.max_drawdown_fraction", D("1.01")),
         ("promo.gate.paper_to_shadow.max_unresolved_incidents", D("0.5")),
         ("promo.gate.paper_to_shadow.max_slippage_model_error", "not_required"),
         ("promo.gate.paper_to_shadow.max_slippage_model_error", None),
@@ -479,6 +481,14 @@ def test_a_value_of_another_type_or_outside_its_domain_is_policy_incomplete(
         ("promo.gate.lab_to_paper.require.leakage_flags", D("0.5")),
         ("promo.gate.lab_to_paper.require.pbo_max", D("-0.1")),
         ("promo.gate.lab_to_paper.require.dsr_min", "0.95"),
+        # FRACTION [0, 1] (review p16 r2 gate-criteria-r2b; baseline_p = 7 was its probe)
+        ("promo.gate.lab_to_paper.require.baseline_p", D(7)),
+        ("promo.gate.lab_to_paper.require.baseline_p", D("1.0000000001")),
+        ("promo.gate.lab_to_paper.require.pbo_max", D("1.01")),
+        ("promo.gate.lab_to_paper.require.mc_drawdown_pctl_fraction", D("1.5")),
+        ("promo.gate.lab_to_paper.require.mc_drawdown_pctl_fraction", D("-0.01")),
+        ("promo.gate.lab_to_paper.require.wf_positive_window_fraction", D("-0.1")),
+        ("promo.gate.lab_to_paper.require.wf_positive_window_fraction", D("1.1")),
     ],
 )
 def test_a_bad_lab_require_value_is_policy_incomplete(key: str, value: object) -> None:
@@ -731,6 +741,139 @@ def test_required_keys_refuses_a_gate_name_string() -> None:
         required_keys("paper_to_shadow")  # type: ignore[arg-type]
 
 
+# --- review p16 r2 (gate-criteria-r2b): frozen lab copy, exact policy quantities, FRACTION ------
+
+FRACTION_ITEMS: Final = (  # a probability or a share: LR 6.2 and 6.3, plan 5.9, RISK RK-L13
+    "max_drawdown_fraction",
+    "wf_positive_window_fraction",
+    "mc_drawdown_pctl_fraction",
+    "baseline_p",
+    "pbo_max",
+)
+ANY_READINGS: Final = ("wf_degradation_ratio", "param_stability_ratio", "dsr_min")
+HUGE_DAYS: Final = D("1E+999990")  # days x DAY_NS overflows the exact context
+LONG_DAYS: Final = D("9" * 4090)  # days x DAY_NS has more digits than the precision 4096
+HUGE_CI: Final = D("0.5" + "0" * 5000 + "1")  # 1 - level has more digits than the precision
+EARLY: Final = GateTiming(now_ns=1, stage_entered_ns=0)  # inside the PAPER dwell
+
+
+def _fraction_gate(item: str) -> Gate:
+    return LAB if item in REQUIRE else PAPER
+
+
+def _lab_evidence(dsr_min: Decimal) -> tuple[dict[str, Any], GateEvidence]:
+    """LAB evidence at every bound but ``dsr_min``, built on a ``lab`` dict the caller keeps."""
+    at = _at_bounds(LAB, TEMPLATE_LR83)
+    source: dict[str, Any] = {**at.lab, "dsr_min": dsr_min}
+    evidence = GateEvidence(
+        trades=at.trades,
+        span_ns=at.span_ns,
+        distinct_regimes=at.distinct_regimes,
+        unresolved_incidents=at.unresolved_incidents,
+        expectancy_lcb_r=at.expectancy_lcb_r,
+        drawdown_fraction=at.drawdown_fraction,
+        slippage_model_error=at.slippage_model_error,
+        lab=source,
+    )
+    return source, evidence
+
+
+def _refused_naming(
+    values: Mapping[str, object], gate: Gate, key: str, timing: GateTiming | None = None
+) -> bool:
+    """Whether evaluating ``gate`` under ``values`` is SYS.POLICY_INCOMPLETE naming ``key``."""
+    try:
+        _evaluate(gate, values, _at_bounds(gate, TEMPLATE_LR83), timing=timing)
+    except PromoGateError as error:
+        return (error.code, error.key) == (GateRefusal.POLICY_INCOMPLETE, key)
+    except DecimalException:
+        return False
+    return False
+
+
+def test_the_lab_mapping_is_a_frozen_copy_taken_at_construction() -> None:
+    """Review probe: ``lab['dsr_min'] = '5'`` after construction was graded PASSED.
+
+    Mutant: GateEvidence keeps the caller's ``lab`` mapping by reference (``_lab_by_reference``).
+    """
+    source, evidence = _lab_evidence(D("0.5"))  # below dsr_min 0.95, so it fails
+    source["dsr_min"] = "5"
+    del source["pbo_max"]
+    result = _evaluate(LAB, TEMPLATE_LR83, evidence)
+    assert result.failed == (GateCriterion.DSR_MIN,)
+    row = next(row for row in result.rows if row.criterion is GateCriterion.DSR_MIN)
+    assert row.observed == D("0.5")
+    assert type(evidence.lab) is MappingProxyType
+    assert dict(evidence.lab) == {**_at_bounds(LAB, TEMPLATE_LR83).lab, "dsr_min": D("0.5")}
+    frozen: Any = evidence.lab
+    with pytest.raises(TypeError):
+        frozen["dsr_min"] = D(5)
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("promo.gate.paper_to_shadow.min_days", HUGE_DAYS),
+        ("promo.gate.paper_to_shadow.min_days", LONG_DAYS),
+        ("promo.ci_level", HUGE_CI),
+    ],
+    ids=["days-overflow", "days-too-long", "ci-level-too-long"],
+)
+@pytest.mark.parametrize("timing", [EARLY, None], ids=["inside-dwell", "after-dwell"])
+def test_a_policy_value_the_exact_context_cannot_hold_is_refused_naming_its_key(
+    key: str, value: Decimal, timing: GateTiming | None
+) -> None:
+    """Review probe: min_days 1E+999990 gave INEXACT with key None, and only after the dwell.
+
+    Mutant: ``_days_ns`` or ``_alpha`` without its refusal (the raw decimal error escapes), or
+    the conversion moved back into grading (no refusal inside the dwell, INEXACT after it).
+    """
+    with pytest.raises(PromoGateError) as caught:
+        _evaluate(PAPER, _policy(**{key: value}), _at_bounds(PAPER, TEMPLATE_LR83), timing=timing)
+    assert (caught.value.code, caught.value.key) == (GateRefusal.POLICY_INCOMPLETE, key)
+    assert type(caught.value) is PromoGateError
+
+
+def test_a_huge_evidence_floor_is_graded_exactly_and_never_inexact() -> None:
+    """Mutant: the floor of ``min_days`` multiplied in the exact context (INEXACT, no key)."""
+    floor = 10**5000
+    result = _evaluate(PAPER, TEMPLATE_LR83, _at_bounds(PAPER, TEMPLATE_LR83), floor=floor)
+    assert result.failed == (
+        GateCriterion.MIN_TRADES,
+        GateCriterion.MIN_DAYS,
+        GateCriterion.MIN_DISTINCT_REGIMES,
+    )
+    days = next(row for row in result.rows if row.criterion is GateCriterion.MIN_DAYS)
+    assert days.bound == D(floor * DAY_NS)
+
+
+@pytest.mark.parametrize("item", FRACTION_ITEMS)
+@pytest.mark.parametrize("edge", [D(0), D(1)], ids=["zero", "one"])
+def test_a_fraction_item_accepts_both_ends_of_zero_to_one(item: str, edge: Decimal) -> None:
+    """Mutant: FRACTION as an open interval (a bound of 0 or 1 refused as incomplete)."""
+    gate = _fraction_gate(item)
+    values = _policy(**{_key(gate, item): edge})
+    result = _evaluate(gate, values, _at_bounds(gate, TEMPLATE_LR83))
+    row = next(row for row in result.rows if row.criterion.value == item)
+    assert (row.bound, row.waived) == (edge, False)
+
+
+@pytest.mark.parametrize("item", ANY_READINGS)
+@pytest.mark.parametrize("value", [D("-0.5"), D("1.5")], ids=["negative", "above-one"])
+def test_reading_the_ratios_without_a_documented_range_take_any_finite_value(
+    item: str, value: Decimal
+) -> None:
+    """Reading: LR-A9 (wf_degradation_ratio), no formula in LR 6.2 (param_stability_ratio) and
+    LR-M03 REQUIRES_VERIFICATION (dsr_min) fix no range, so none is guessed.
+
+    Mutant: FRACTION applied to these three ratios (a bound outside [0, 1] refused).
+    """
+    values = _policy(**{_key(LAB, item): value})
+    result = _evaluate(LAB, values, _at_bounds(LAB, TEMPLATE_LR83))
+    row = next(row for row in result.rows if row.criterion.value == item)
+    assert row.bound == value
+
+
 # --- guard controls and their mutants (lesson 81) -----------------------------------------------
 
 
@@ -803,9 +946,8 @@ def _no_reset(count: int, *, passed: bool, counted: bool) -> int:
     return count + 1 if counted else count
 
 
-def _lenient_e_row(e_value: Any, ci_level: Any) -> Any:
+def _lenient_e_row(e_value: Any, alpha: Any) -> Any:
     del e_value
-    alpha = D(1) - ci_level
     return promo_criteria.GateCriterionRow(
         GateCriterion.E_VALUE_ABSOLUTE, RowOutcome.PASSED, None, alpha
     )
@@ -863,12 +1005,88 @@ def test_each_guard_control_goes_red_under_its_mutant(
         def one_window(gate: Gate, values: Mapping[str, object]) -> Any:
             policy = original(gate, values)
             return promo_criteria._GatePolicy(
-                policy.bounds, policy.ci_level, 1, policy.dwell_ns, policy.cooldown_ns
+                policy.bounds, policy.alpha, 1, policy.dwell_ns, policy.cooldown_ns
             )
 
         monkeypatch.setattr(promo_criteria, "_gate_policy", one_window)
     else:
         monkeypatch.setattr(promo_criteria, attribute, mutant)
+    assert not control(), name
+
+
+# The guards of round 3 (review p16 r2, gate-criteria-r2b), each with its own mutant.
+
+_REAL_POST_INIT: Final = GateEvidence.__post_init__
+_REAL_IN_DOMAIN: Final = promo_criteria._in_domain
+
+
+def _lab_copy_guard_holds() -> bool:
+    source, evidence = _lab_evidence(D("0.5"))
+    source["dsr_min"] = "5"
+    return _evaluate(LAB, TEMPLATE_LR83, evidence).failed == (GateCriterion.DSR_MIN,)
+
+
+def _days_guard_holds() -> bool:
+    key = _key(PAPER, "min_days")
+    return _refused_naming(_policy(**{key: HUGE_DAYS}), PAPER, key, EARLY)
+
+
+def _alpha_guard_holds() -> bool:
+    key = "promo.ci_level"
+    return _refused_naming(_policy(**{key: HUGE_CI}), PAPER, key, EARLY)
+
+
+def _fraction_guard_holds() -> bool:
+    key = _key(LAB, "baseline_p")
+    return _refused_naming(_policy(**{key: D(7)}), LAB, key)
+
+
+def _lab_by_reference(self: GateEvidence) -> None:
+    source = self.lab
+    _REAL_POST_INIT(self)
+    object.__setattr__(self, "lab", source)
+
+
+def _days_unchecked(days: Decimal, key: str) -> Decimal:
+    del key
+    return promo_criteria._EXACT.multiply(days, D(DAY_NS))
+
+
+def _alpha_unchecked(ci_level: Decimal) -> Decimal:
+    return promo_criteria._EXACT.subtract(D(1), ci_level)
+
+
+def _fraction_unbounded(value: Decimal, domain: Any) -> bool:
+    if domain is promo_criteria._Domain.FRACTION:
+        return value >= 0
+    return _REAL_IN_DOMAIN(value, domain)
+
+
+GUARDS_R3: Final[list[tuple[str, Callable[[], bool], object, str, object]]] = [
+    ("lab_copy", _lab_copy_guard_holds, GateEvidence, "__post_init__", _lab_by_reference),
+    ("days_exact", _days_guard_holds, promo_criteria, "_days_ns", _days_unchecked),
+    ("alpha_exact", _alpha_guard_holds, promo_criteria, "_alpha", _alpha_unchecked),
+    ("fraction", _fraction_guard_holds, promo_criteria, "_in_domain", _fraction_unbounded),
+]
+
+
+@pytest.mark.parametrize(("name", "control"), [(g[0], g[1]) for g in GUARDS_R3])
+def test_each_r3_guard_control_holds_on_the_real_kernel(
+    name: str, control: Callable[[], bool]
+) -> None:
+    assert control(), name
+
+
+@pytest.mark.parametrize(("name", "control", "target", "attribute", "mutant"), GUARDS_R3)
+def test_each_r3_guard_control_goes_red_under_its_mutant(
+    name: str,
+    control: Callable[[], bool],
+    target: object,
+    attribute: str,
+    mutant: object,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(target, attribute, mutant)
     assert not control(), name
 
 

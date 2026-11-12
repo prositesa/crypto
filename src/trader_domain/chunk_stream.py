@@ -3,17 +3,21 @@
 The reader checks the sha256 of the uncompressed canonical bytes against the chunk's expected
 digest (the digest recorded for that chunk) before any structure is parsed. It then applies the
 BarChunk.from_bytes prefix/header/size refusals, requires the canonical header, and rederives
-the day index and gap list from the actual open-time column. Day blocks are read lazily as
-plain int columns by byte offset; one CandleData or BarClosed is built only on request, for
-one row, so per-bar Candle validation happens at that row's decode and never for untouched
-rows. A matching digest identifies the supplied bytes only; it is not an authenticated source.
-Pure L0: no I/O, clock read, numpy, random, hash() or id().
+the day index and gap list from the actual open-time column. Construction also applies every
+per-row check that from_bytes applies through CandleData/Candle, on plain ints and without
+building any bar: bucket-aligned open time, close time = open + timeframe - 1, nonnegative
+prices/volumes/trades, low <= open, close <= high, and the decimal digit/exponent bounds of each
+decoded amount. So every row the reader hands out is a row from_bytes accepts. Day blocks are
+read lazily as plain int columns by byte offset; one CandleData or BarClosed is built only on
+request, for one row. A matching digest identifies the supplied bytes only; it is not an
+authenticated source. Pure L0: no I/O, clock read, numpy, random, hash() or id().
 """
 
 import hashlib
 import zlib
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Self
 
 from pydantic import TypeAdapter
@@ -34,10 +38,14 @@ from trader_domain.bar_chunk import (
     _Header,
 )
 from trader_domain.clock import NS_PER_MS
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
 from trader_domain.replay_events import AvailabilityPolicy, BarClosed, CandleData
 from trader_domain.risk_records import Sha256Hex
 
 _SHA256: TypeAdapter[str] = TypeAdapter(Sha256Hex)
+_PRICE_COLUMNS = ("open", "high", "low", "close")
+_QUANTITY_COLUMNS = ("volume", "taker_buy_volume")
+_QUOTE_COLUMNS = ("quote_volume", "taker_buy_quote_volume")
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,6 +167,62 @@ def derived_header(spec: ChunkSpec, open_times: Iterable[int]) -> _Header:
     )
 
 
+def amounts_fit(values: Iterable[int], scale: Decimal) -> bool:
+    """Whether every _amount(value, scale) passes the to_decimal digit and exponent bounds.
+
+    _amount(v, scale) is c*v*10**e for the scale's coefficient c and exponent e: its leading
+    digit sits at e + len(str(c*|v|)) - 1 and its digits are those of c*|v| without trailing
+    zeros; zero decodes to Decimal(0). The lower exponent bound always holds, because |v| >= 1
+    puts the leading digit at or above the scale's own, which RawDecimal already bounds.
+    """
+    _, digits, exponent = scale.as_tuple()
+    if not isinstance(exponent, int):
+        raise TypeError("chunk scale must be finite")
+    coefficient = int("".join(str(digit) for digit in digits))
+    ceiling: int = 10 ** max(0, DECIMAL_MAX_EXPONENT + 1 - exponent)
+    wide: int = 10**DECIMAL_MAX_DIGITS
+    for value in values:
+        magnitude = coefficient * abs(value)
+        if magnitude >= ceiling:
+            return False
+        if magnitude >= wide and len(str(magnitude).rstrip("0")) > DECIMAL_MAX_DIGITS:
+            return False
+    return True
+
+
+def check_bars(spec: ChunkSpec, data: bytes, body: int, rows: int) -> None:
+    """The per-row Candle checks of BarChunk.from_bytes on plain ints; no CandleData is built.
+
+    Every scale is positive, so the order and sign of the ints are those of the decoded
+    Decimals, and ChunkSpec refuses PREMIUM, so no price may be negative.
+    """
+
+    def column(name: str) -> Iterator[int]:
+        return iter_column(data, body, rows, COLUMN_NAMES.index(name), 0, rows)
+
+    length = spec.timeframe.milliseconds
+    for open_ms, close_ms in zip(column("open_time_ms"), column("close_time_ms"), strict=True):
+        if open_ms % length:
+            raise ValueError("chunk bar open times lie on a bucket boundary of their timeframe")
+        if close_ms != open_ms + length - 1:
+            raise ValueError("chunk bar close time is its open time plus the timeframe minus 1")
+    if any(min(column(name)) < 0 for name in COLUMN_NAMES[2:]):
+        raise ValueError("chunk bar prices, volumes and trades are nonnegative")
+    ordered = (
+        low <= min(first, last) and max(first, last) <= high
+        for first, high, low, last in zip(*map(column, _PRICE_COLUMNS), strict=True)
+    )
+    if not all(ordered):
+        raise ValueError("chunk bar prices keep low <= open, close <= high")
+    scaled = (
+        (spec.price_scale, _PRICE_COLUMNS),
+        (spec.quantity_scale, _QUANTITY_COLUMNS),
+        (spec.quote_scale, _QUOTE_COLUMNS),
+    )
+    if not all(amounts_fit(column(name), scale) for scale, names in scaled for name in names):
+        raise ValueError("chunk bar amounts stay inside the decimal digit and exponent bounds")
+
+
 class ChunkStream:
     """One verified chunk read by offset; it holds bytes, never a tuple of decoded bars.
 
@@ -188,6 +252,7 @@ class ChunkStream:
         open_times = iter_column(data, body, row_count, 0, 0, row_count)
         if derived_header(header.spec, open_times) != header:
             raise ValueError("chunk day index and gap list must match actual bar columns")
+        check_bars(header.spec, data, body, row_count)
         self._data: bytes = data
         self._header: _Header = header
         self._body: int = body

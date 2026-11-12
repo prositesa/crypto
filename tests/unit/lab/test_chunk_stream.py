@@ -1,10 +1,11 @@
 """BT11 streaming chunk reader: controls on synthetic BT2 chunks with in-memory source mutants.
 
 Every control runs the reader on concrete chunk bytes and compares the actual outcome (refusal
-text, int columns, decoded bars, event times) with BarChunk.from_bytes or with literals. Each
-control runs on the real module and on an unmutated in-memory copy (GREEN), then on mutants of
-chunk_stream's own source text (compiled in memory, never written to disk), and must turn RED
-for every mutant registered against it.
+text, int columns, decoded bars, event times, acceptance) with BarChunk.from_bytes or with
+literals. Each control runs on the real module and on an unmutated in-memory copy (GREEN), then
+on mutants of chunk_stream's own source text (compiled in memory, never written to disk), and
+must turn RED for every mutant registered against it. The fixture uses three distinct scales so
+that a price/quantity/quote scale swap in the reimplemented decode changes the decoded bars.
 """
 
 import ast
@@ -33,7 +34,10 @@ from trader_domain.bar_chunk import (
     MAGIC,
     MAX_CHUNK_ROWS,
     MAX_HEADER_BYTES,
+    MAX_INT64,
+    MIN_INT64,
     BarChunk,
+    ChunkGap,
     ChunkSpec,
     DayBlock,
     _Header,
@@ -68,22 +72,51 @@ FOREIGN_BLOCK = "day block belongs to this chunk's actual index"
 ROW = "row index lies inside the chunk"
 OFFSET = "row offset lies inside its actual day block"
 COLUMN = "column name is one of the BT2 chunk columns"
+ALIGNED = "chunk bar open times lie on a bucket boundary of their timeframe"
+CLOSE_TIME = "chunk bar close time is its open time plus the timeframe minus 1"
+SIGN = "chunk bar prices, volumes and trades are nonnegative"
+ORDERED = "chunk bar prices keep low <= open, close <= high"
+DECIMAL_BOUND = "chunk bar amounts stay inside the decimal digit and exponent bounds"
+
+# Three distinct scales: decoding a column on another column's scale changes its value.
+PRICE_SCALE = Decimal("0.01")
+QUANTITY_SCALE = Decimal("0.001")
+QUOTE_SCALE = Decimal("0.0001")
+# 1E+25 (canonical text 1 and 25 zeros): 10**6 ticks decode to 1E+31, one past the exponent
+# bound of 30; 999999 ticks decode to 9.99999E+30, inside it.
+HUGE_SCALE = Decimal("1E+25")
+# A 40-digit coefficient: 9 ticks decode to 41 significant digits (refused), 10 ticks to 40
+# digits and a trailing zero (accepted).
+WIDE_SCALE = Decimal("1234567890123456789012345678901234567891E-49")
+# Disjoint per-column scale sets for the property strategy.
+PRICE_SCALES = (Decimal("0.01"), Decimal("0.5"), Decimal(10))
+QUANTITY_SCALES = (Decimal("0.001"), Decimal(1), Decimal("0.00001"))
+QUOTE_SCALES = (Decimal("0.0001"), Decimal("0.1"), Decimal("0.000001"))
+SPOT_KINDS = (CandleKind.TRADE, CandleKind.MARK, CandleKind.INDEX)
 
 
 # --------------------------------------------------------------------------- fixtures
 
 
-def _spec() -> ChunkSpec:
+def _spec(
+    *,
+    timeframe: Timeframe = Timeframe.M1,
+    kind: CandleKind = CandleKind.TRADE,
+    source: CandleSource = CandleSource.REST,
+    price_scale: Decimal = PRICE_SCALE,
+    quantity_scale: Decimal = QUANTITY_SCALE,
+    quote_scale: Decimal = QUOTE_SCALE,
+) -> ChunkSpec:
     return ChunkSpec(
         key=KEY,
         family=FAMILY,
         epoch_id="epoch-1",
-        timeframe=Timeframe.M1,
-        kind=CandleKind.TRADE,
-        source=CandleSource.REST,
-        price_scale=Decimal("0.01"),
-        quantity_scale=Decimal("0.001"),
-        quote_scale=Decimal("0.001"),
+        timeframe=timeframe,
+        kind=kind,
+        source=source,
+        price_scale=price_scale,
+        quantity_scale=quantity_scale,
+        quote_scale=quote_scale,
     )
 
 
@@ -159,11 +192,140 @@ def _tampered_index(raw: bytes) -> bytes:
     return tampered
 
 
+def _rows_of(raw: bytes) -> list[list[int]]:
+    chunk = BarChunk.from_bytes(raw)
+    return [list(chunk.row_values(bar)) for bar in chunk.bars]
+
+
+def _assemble(spec: ChunkSpec, rows: list[list[int]]) -> bytes:
+    """BT2 bytes for literal int rows; the day index and gaps are derived here, on the test side.
+
+    No Candle check runs, so rows that from_bytes refuses still get a canonical header that
+    matches their columns and a correct digest can be taken over them.
+    """
+    blocks: list[DayBlock] = []
+    gaps: list[ChunkGap] = []
+    for index, row in enumerate(rows):
+        day = row[0] // DAY_MS * DAY_MS
+        if blocks and blocks[-1].day_start_ms == day:
+            last = blocks[-1]
+            blocks[-1] = DayBlock(
+                day_start_ms=day, first_row=last.first_row, row_count=last.row_count + 1
+            )
+        else:
+            blocks.append(DayBlock(day_start_ms=day, first_row=index, row_count=1))
+        if index:
+            expected = rows[index - 1][0] + spec.timeframe.milliseconds
+            if expected != row[0]:
+                gaps.append(ChunkGap(start_ms=expected, end_ms=row[0]))
+    header = _Header(spec=spec, day_blocks=tuple(blocks), gaps=tuple(gaps)).canonical_bytes()
+    columns = b"".join(struct.pack(f"<{len(rows)}q", *column) for column in zip(*rows, strict=True))
+    return PREFIX.pack(MAGIC, len(header), len(COLUMN_NAMES), len(rows)) + header + columns
+
+
+def _varied(*changes: tuple[int, str, int]) -> bytes:
+    """The fixture rows with each (row, column, value) replaced, re-assembled with its index."""
+    rows = _rows_of(_raw())
+    for row, name, value in changes:
+        rows[row][COLUMN_NAMES.index(name)] = value
+    return _assemble(_spec(), rows)
+
+
+def _one_row(spec: ChunkSpec, *, price: int = 10_000, quote: int = 0) -> bytes:
+    """One flat bar at open time 0 with equal prices and the given quote volume ticks."""
+    close_ms = spec.timeframe.milliseconds - 1
+    return _assemble(spec, [[0, close_ms, price, price, price, price, 0, quote, 0, 0, 0]])
+
+
+@cache
+def _row_cases() -> tuple[tuple[str, bytes, str], ...]:
+    """Per-row Candle cases with a matching index; each breaks (or keeps) exactly one rule."""
+    rows = _rows_of(_raw())
+    low = rows[0][COLUMN_NAMES.index("low")]
+    shifted = [
+        change
+        for index, row in enumerate(rows)
+        for change in ((index, "open_time_ms", row[0] + 1), (index, "close_time_ms", row[1] + 1))
+    ]
+    huge, wide = _spec(price_scale=HUGE_SCALE), _spec(quote_scale=WIDE_SCALE)
+    return (
+        ("close time at its own open time", _varied((0, "close_time_ms", rows[0][0])), CLOSE_TIME),
+        ("open and close one ms off the bucket", _varied(*shifted), ALIGNED),
+        ("high below low", _varied((0, "high", low - 1)), ORDERED),
+        ("negative volume", _varied((0, "volume", -1)), SIGN),
+        ("negative low price", _varied((0, "low", -1)), SIGN),
+        ("negative trades", _varied((1, "trades", -1)), SIGN),
+        ("price decodes to 1E+31", _one_row(huge, price=10**6), DECIMAL_BOUND),
+        ("price decodes to 9.99999E+30", _one_row(huge, price=999_999), ACCEPTED),
+        ("quote volume of 41 digits", _one_row(wide, quote=9), DECIMAL_BOUND),
+        ("quote volume of 40 digits and a zero", _one_row(wide, quote=10), ACCEPTED),
+    )
+
+
+def _bar_chunk_accepts(data: bytes) -> bool:
+    try:
+        BarChunk.from_bytes(data)
+    except ValueError:
+        return False
+    return True
+
+
+def _overwritten(raw: bytes, column: int, row: int, value: int) -> bytes:
+    body, rows = _body(raw)
+    changed = bytearray(raw)
+    struct.pack_into("<q", changed, body + (column * rows + row) * INT64_BYTES, value)
+    return bytes(changed)
+
+
 @st.composite
-def minute_rows(draw: st.DrawFn) -> tuple[int, ...]:
-    start = draw(st.integers(min_value=0, max_value=3 * DAY_MINUTES))
-    steps = draw(st.lists(st.integers(min_value=1, max_value=DAY_MINUTES + 7), max_size=12))
-    return tuple(accumulate(steps, initial=start))
+def chunks(draw: st.DrawFn) -> BarChunk:
+    """Valid chunks over every timeframe, spot kind, source and disjoint per-column scales."""
+    timeframe = draw(st.sampled_from(Timeframe))
+    spec = _spec(
+        timeframe=timeframe,
+        kind=draw(st.sampled_from(SPOT_KINDS)),
+        source=draw(st.sampled_from(CandleSource)),
+        price_scale=draw(st.sampled_from(PRICE_SCALES)),
+        quantity_scale=draw(st.sampled_from(QUANTITY_SCALES)),
+        quote_scale=draw(st.sampled_from(QUOTE_SCALES)),
+    )
+    length = timeframe.milliseconds
+    per_day = DAY_MS // length
+    start = draw(st.integers(min_value=0, max_value=3 * per_day))
+    steps = draw(st.lists(st.integers(min_value=1, max_value=per_day + 7), max_size=12))
+    ticks = st.integers(min_value=0, max_value=10**6)
+    bars: list[CandleData] = []
+    for slot in accumulate(steps, initial=start):
+        low, up, down, top, volume, quote, buy, buy_quote, trades = draw(
+            st.lists(ticks, min_size=9, max_size=9)
+        )
+        bars.append(
+            CandleData(
+                symbol=KEY.symbol,
+                timeframe=timeframe,
+                kind=spec.kind,
+                source=spec.source,
+                open_time_ms=slot * length,
+                close_time_ms=slot * length + length - 1,
+                open=(low + up) * spec.price_scale,
+                high=(low + max(up, down) + top) * spec.price_scale,
+                low=low * spec.price_scale,
+                close=(low + down) * spec.price_scale,
+                volume=volume * spec.quantity_scale,
+                quote_volume=quote * spec.quote_scale,
+                trades=trades,
+                taker_buy_volume=buy * spec.quantity_scale,
+                taker_buy_quote_volume=buy_quote * spec.quote_scale,
+                closed=True,
+            )
+        )
+    return BarChunk(spec=spec, bars=tuple(bars))
+
+
+CELL_CHANGES = st.one_of(
+    st.tuples(st.just("delta"), st.integers(min_value=-3, max_value=3)),
+    st.tuples(st.just("value"), st.integers(min_value=MIN_INT64, max_value=MAX_INT64)),
+)
 
 
 # --------------------------------------------------------------------------- mutants
@@ -195,6 +357,31 @@ MUTANTS: dict[str, Callable[[str], str]] = {
     "block-slice-off-by-one": _swap("block.first_row,", "block.first_row + 1,"),
     "volume-on-price-scale": _swap(
         "volume=_amount(volume, spec.quantity_scale)", "volume=_amount(volume, spec.price_scale)"
+    ),
+    "quote-volume-on-quantity-scale": _swap(
+        "quote_volume=_amount(quote, spec.quote_scale)",
+        "quote_volume=_amount(quote, spec.quantity_scale)",
+    ),
+    "taker-buy-volume-on-quote-scale": _swap(
+        "taker_buy_volume=_amount(buy, spec.quantity_scale)",
+        "taker_buy_volume=_amount(buy, spec.quote_scale)",
+    ),
+    "taker-buy-quote-on-quantity-scale": _swap(
+        "taker_buy_quote_volume=_amount(buy_quote, spec.quote_scale)",
+        "taker_buy_quote_volume=_amount(buy_quote, spec.quantity_scale)",
+    ),
+    "alignment-unchecked": _swap("if open_ms % length:", NEVER),
+    "close-time-unchecked": _swap("if close_ms != open_ms + length - 1:", NEVER),
+    "sign-unchecked": _swap("if any(min(column(name)) < 0 for name in COLUMN_NAMES[2:]):", NEVER),
+    "price-order-unchecked": _swap("if not all(ordered):", NEVER),
+    "decimal-exponent-unchecked": _swap("if magnitude >= ceiling:", NEVER),
+    "decimal-exponent-off-by-one": _swap("if magnitude >= ceiling:", "if magnitude > ceiling:"),
+    "decimal-digits-unchecked": _swap(
+        'if magnitude >= wide and len(str(magnitude).rstrip("0")) > DECIMAL_MAX_DIGITS:', NEVER
+    ),
+    "decimal-digits-untrimmed": _swap('len(str(magnitude).rstrip("0"))', "len(str(magnitude))"),
+    "quote-bound-on-quantity-scale": _swap(
+        "(spec.quote_scale, _QUOTE_COLUMNS)", "(spec.quantity_scale, _QUOTE_COLUMNS)"
     ),
     "bulk-decode": _swap(
         "        for block in self._header.day_blocks:\n",
@@ -238,8 +425,25 @@ MUTANTS: dict[str, Callable[[str], str]] = {
     "column-unchecked": _swap("if name not in COLUMN_NAMES:", NEVER),
     "source-ref-ignored": _swap("source_ref=source_ref,", "source_ref=spec.epoch_id,"),
 }
+ROW_CHECK_MUTANTS = (
+    "alignment-unchecked",
+    "close-time-unchecked",
+    "sign-unchecked",
+    "price-order-unchecked",
+    "decimal-exponent-unchecked",
+    "decimal-exponent-off-by-one",
+    "decimal-digits-unchecked",
+    "decimal-digits-untrimmed",
+    "quote-bound-on-quantity-scale",
+)
 KILLS: dict[str, tuple[str, ...]] = {
-    "equivalence": ("block-slice-off-by-one", "volume-on-price-scale"),
+    "equivalence": (
+        "block-slice-off-by-one",
+        "volume-on-price-scale",
+        "quote-volume-on-quantity-scale",
+        "taker-buy-volume-on-quote-scale",
+        "taker-buy-quote-on-quantity-scale",
+    ),
     "digest": ("digest-skipped",),
     "compressed-digest": ("digest-over-compressed", "digest-skipped"),
     "structure": (
@@ -250,7 +454,9 @@ KILLS: dict[str, tuple[str, ...]] = {
         "canonical-skipped",
         "index-unchecked",
         "order-unchecked",
+        *ROW_CHECK_MUTANTS,
     ),
+    "same-acceptance": ROW_CHECK_MUTANTS,
     "laziness": ("bulk-decode",),
     "availability": ("available-without-closing-ms", "exchange-at-open"),
     "inflate": ("inflate-unbounded", "tail-unchecked"),
@@ -378,9 +584,16 @@ def control_structure(module: ModuleType, raw: bytes) -> None:
         ("day index tamper", _tampered_index(raw), INDEX),
         ("duplicate open time", _with_open_time(raw, 1, first_open), ORDER),
         ("negative open time", _with_open_time(raw, 0, -MINUTE_MS), ORDER),
+        *_row_cases(),
     )
     for name, data, refusal in cases:
         assert _open(module, data, _sha(data)) == refusal, name
+
+
+def control_same_acceptance(module: ModuleType, cases: tuple[bytes, ...]) -> None:
+    """The reader accepts each byte string, under its own digest, exactly when from_bytes does."""
+    for data in cases:
+        assert (_open(module, data, _sha(data)) == ACCEPTED) == _bar_chunk_accepts(data)
 
 
 def control_lazy(module: ModuleType, raw: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -463,10 +676,12 @@ EXPECTED_IMPORTS = frozenset(
         "zlib",
         "collections.abc",
         "dataclasses",
+        "decimal",
         "typing",
         "pydantic",
         "trader_domain.bar_chunk",
         "trader_domain.clock",
+        "trader_domain.exchange_models",
         "trader_domain.replay_events",
         "trader_domain.risk_records",
     }
@@ -528,16 +743,47 @@ def test_fixture_chunk_spans_two_day_blocks_with_one_gap_and_golden_times() -> N
     assert (close_ms + 1) * 1_000_000 + SEE_NS == GOLDEN_AVAILABLE_NS
 
 
-@given(minute_rows())
+@given(chunks())
 @settings(max_examples=40)
-def test_streamed_blocks_and_on_demand_bars_equal_bar_chunk_from_bytes(
-    minutes: tuple[int, ...],
+def test_streamed_blocks_and_on_demand_bars_equal_bar_chunk_from_bytes(chunk: BarChunk) -> None:
+    control_equivalence(chunk_stream, chunk.canonical_bytes())
+
+
+def test_equivalence_control_turns_red_on_a_block_slice_or_scale_swap() -> None:
+    raw = _raw()
+    spec = BarChunk.from_bytes(raw).spec
+    assert len({spec.price_scale, spec.quantity_scale, spec.quote_scale}) == 3
+    killed(control_equivalence, KILLS["equivalence"], raw)
+
+
+def test_row_case_fixtures_qualify_against_bar_chunk_from_bytes() -> None:
+    assert _assemble(_spec(), _rows_of(_raw())) == _raw()
+    for name, data, outcome in _row_cases():
+        assert _bar_chunk_accepts(data) == (outcome == ACCEPTED), name
+
+
+def test_reader_and_from_bytes_accept_the_same_row_cases() -> None:
+    cases = tuple(data for _, data, _ in _row_cases())
+    killed(control_same_acceptance, KILLS["same-acceptance"], cases)
+
+
+@given(
+    chunks(),
+    st.integers(min_value=0, max_value=len(COLUMN_NAMES) - 1),
+    st.integers(min_value=0, max_value=MAX_CHUNK_ROWS),
+    CELL_CHANGES,
+)
+@settings(max_examples=60)
+def test_reader_accepts_a_changed_cell_exactly_when_from_bytes_does(
+    chunk: BarChunk, column: int, row: int, change: tuple[str, int]
 ) -> None:
-    control_equivalence(chunk_stream, _chunk(minutes).canonical_bytes())
-
-
-def test_equivalence_control_turns_red_on_an_off_by_one_block_slice() -> None:
-    killed(control_equivalence, KILLS["equivalence"], _raw())
+    raw = chunk.canonical_bytes()
+    body, rows = _body(raw)
+    index = row % rows
+    (old,) = struct.unpack_from("<q", raw, body + (column * rows + index) * INT64_BYTES)
+    kind, amount = change
+    value = old + amount if kind == "delta" else amount
+    control_same_acceptance(chunk_stream, (_overwritten(raw, column, index, value),))
 
 
 def test_digest_mismatch_and_any_flipped_byte_refuse_before_the_first_block() -> None:

@@ -28,36 +28,43 @@ confirmation, and relaxing either needs his recorded decision.
    the test message core asked sbox to send was received.
 3. The off-router exports downloaded AND a restore drill passed for each of them. P17 AMENDMENT 3
    (FN32 :1942; si-design backup :370 and C18 :231) adds sbox's own sealed export beside the
-   .tbk1 export, so both must be downloaded. The two exports are different files with different
-   keys and contents. A .tbk1 is encrypted to sbox's X25519 backup public key (:1942; C18) and
-   holds the daily snapshot (P17 :1554; never a CA key, :1942). The sbox sealed export is
-   encrypted with HKDF(tvk1) and holds the vault, sbox.db, the journal heads, STATE and the
-   pins (:1942, si-design :370); the vault file itself moves into trader-sbox at SI9 (si-design
-   :374). Whether a .tbk1 still carries vault.tv1 (:1554) after that move is FN32's question,
-   not this checklist's. A drill that restores one export exercises neither the other's key
-   nor its contents, so both ``tbk1_restore_drill_passed`` and ``sbox_restore_drill_passed``
-   are required. FN35 itself says "one restore drill passed" (:1606), written when there was
-   one export; requiring one drill per export is the stricter reading, pending Root's
-   confirmation, and relaxing it to one drill needs his recorded decision.
+   .tbk1 export. The two exports are different files with different keys and contents. A .tbk1
+   is encrypted to sbox's X25519 backup public key (:1942; C18) and holds the daily snapshot
+   (P17 :1554; never a CA key, :1942). The sbox sealed export is encrypted with HKDF(tvk1) and
+   holds the vault, sbox.db, the journal heads, STATE, the pins, the high-water mark and the
+   consumed ids (:1942, si-design :370). The vault leaves trader-vps at SI9 (si-design :374,
+   V8 :2114) and travels only in sbox's sealed export, as ``restore_plan`` states. A drill that
+   restores one export exercises neither the other's key nor its contents, so both
+   ``tbk1_restore_drill_passed`` and ``sbox_restore_drill_passed`` are required.
+   Both halves of this item are the stricter reading. FN35 says "one off-router export
+   downloaded and one restore drill passed" (:1606), written when there was one export, and
+   :1942 says only that the sbox export is "pulled like .tbk1"; it does not amend the FN35
+   checklist. Requiring both exports downloaded and requiring one drill per export are the same
+   fail-closed reading, pending Root's confirmation; relaxing either half needs his recorded
+   decision.
    Routes are not the ground for this requirement. That the sbox export is restored only
    through ``trader-safebox restore`` plus his act on the safe-box page is plan text (:1942,
-   si-design :370). That a .tbk1 stays on the root wrapper ``trader-vault backup restore
-   <file>`` (P17 :556, :1551; the ``trader-vault`` wrappers run in trader-sbox, si-design :376)
-   is only the NARROW reading of :1942, pending the FN32 owner question Q2 (written in
-   ``restore_plan`` and ``backup_container``; not the RS8 Q2 of item 4), which asks whether
-   :1942 covers every restore, the .tbk1 included. This module settles neither reading; one
-   drill per export holds under either answer, because the two exports differ whatever their
-   route.
+   si-design :370). Whether that route covers every restore, the .tbk1 included, or a .tbk1
+   stays on the root wrapper ``trader-vault backup restore <file>`` (P17 :556, :1551; the
+   ``trader-vault`` wrappers run in trader-sbox, si-design :376) is the open scope question of
+   P17 :1942 ("a restore runs only through ``trader-safebox restore`` and his act on the
+   safe-box page (PC2-02)") and of PC2-02 (si-design :3576, Rule SF-P :365, backup :370). This
+   module settles neither reading; one drill per export holds under either answer, because the
+   two exports differ whatever their route.
 4. RS8 done or explicitly declined (Q2): ``wizard_model.PeerRecreationState``; PENDING never
    satisfies.
 5. RS7 taken.
 6. NTP synchronized.
 7. The active release hash equals the approved one: both are required, each exactly 64
    lowercase hex characters, compared by exact equality.
-8. The paired-device table holds only his phone (``paired_devices_only_his_phone``). SI28-R
-   (si-design :2537, ADV-12) approves and rejects one SAFE_BOX release on 844 with a test
-   device paired through the root wrapper and then revoked, and says that "the checklist
-   asserts that, before the hardening round, the paired-device table holds only his phone".
+8. The paired-device table holds only his phone: his phone present and nothing else. Two
+   native facts carry it: ``his_phone_paired`` (a native bool) and ``other_paired_devices`` (a
+   native int, at least 0; a bool is refused). The item holds only when his phone is paired AND
+   no other device is, so an empty table and a table without his phone both block; a producer
+   that counts only "no device other than his phone" cannot satisfy it. SI28-R (si-design
+   :2537, ADV-12) approves and rejects one SAFE_BOX release on 844 with a test device paired
+   through the root wrapper and then revoked, and says that "the checklist asserts that, before
+   the hardening round, the paired-device table holds only his phone".
    si-design calls SI28's own record "the exit report" (:2528, written by SI-V :2552), never
    "the checklist". The checklist evaluated just before the hardening round is this FN35 one
    (V20 :1602, acceptance :1611), and FN35 runs together with SI28 (P17 AMENDMENT 3 :1951).
@@ -181,6 +188,7 @@ class ChecklistVerdict(StrEnum):
 class ChecklistRefusalCode(StrEnum):
     VERSION_GRAMMAR = "VERSION_GRAMMAR"
     HASH_GRAMMAR = "HASH_GRAMMAR"
+    PAIRED_DEVICE_COUNT = "PAIRED_DEVICE_COUNT"
     DRILL_DUPLICATE = "DRILL_DUPLICATE"
     DRILL_MISSING = "DRILL_MISSING"
     RESULT_INCONSISTENT = "RESULT_INCONSISTENT"
@@ -199,7 +207,7 @@ def _version_part(text: str) -> bool:
         return False
     if any(char not in _DIGITS for char in text):
         return False
-    return text == "0" or text[0] != "0"
+    return text == "0" or not text.startswith("0")
 
 
 def _version(value: object, what: str) -> tuple[int, int, int]:
@@ -216,6 +224,15 @@ def _release_hash(value: object, what: str) -> str:
         raise TypeError(f"{what} must be a native str")
     if len(value) != HASH_HEX_LENGTH or any(char not in _HEX for char in value):
         raise ChecklistRefusalError(ChecklistRefusalCode.HASH_GRAMMAR)
+    return value
+
+
+def _device_count(value: object) -> int:
+    """Item 8's count of paired devices other than his phone: a native int, at least 0."""
+    if type(value) is not int:
+        raise TypeError("other_paired_devices must be a native int")
+    if value < 0:
+        raise ChecklistRefusalError(ChecklistRefusalCode.PAIRED_DEVICE_COUNT)
     return value
 
 
@@ -239,7 +256,8 @@ class DeployChecklistFacts:
     ntp_synchronized: bool
     active_release_hash: str
     approved_release_hash: str
-    paired_devices_only_his_phone: bool
+    his_phone_paired: bool
+    other_paired_devices: int
 
     def __post_init__(self) -> None:
         for name in _VERSION_FIELDS:
@@ -251,6 +269,7 @@ class DeployChecklistFacts:
             raise TypeError("peer_recreation must be a PeerRecreationState")
         for name in _HASH_FIELDS:
             _release_hash(getattr(self, name), name)
+        _device_count(self.other_paired_devices)
 
 
 _VERSION_FIELDS: Final = (
@@ -269,7 +288,7 @@ _BOOL_FIELDS: Final = (
     "sbox_restore_drill_passed",
     "rs7_taken",
     "ntp_synchronized",
-    "paired_devices_only_his_phone",
+    "his_phone_paired",
 )
 _HASH_FIELDS: Final = ("active_release_hash", "approved_release_hash")
 
@@ -306,7 +325,8 @@ class DrillRecord:
     def outcome_of(self, drill: DrillCode) -> DrillOutcome:
         if type(drill) is not DrillCode:
             raise TypeError("drill must be a DrillCode")
-        return next(result.outcome for result in self.results if result.drill is drill)
+        # equality, not identity: the type check above is then the only refusal of a str code
+        return next(result.outcome for result in self.results if result.drill == drill)
 
     def blocking(self) -> tuple[DrillResult, ...]:
         """The drills that are not PASSED, in DRILL_ORDER, each with its recorded outcome."""
@@ -317,9 +337,19 @@ class DrillRecord:
         )
 
 
+def _once_each_in_order(codes: tuple[object, ...], order: tuple[object, ...]) -> bool:
+    """Every code at most once and in the fixed order: their positions strictly increase."""
+    positions = [order.index(code) for code in codes]
+    return positions == sorted(set(positions))
+
+
 @dataclass(frozen=True, slots=True)
 class DeployChecklistResult:
-    """What is still missing. READY_FOR_HARDENING is DATA: it grants and opens nothing."""
+    """What is still missing. READY_FOR_HARDENING is DATA: it grants and opens nothing.
+
+    The missing items follow CHECKLIST_ORDER and the blocking drills DRILL_ORDER, each code at
+    most once, exactly as ``evaluate`` reports them; any other result is RESULT_INCONSISTENT.
+    """
 
     verdict: ChecklistVerdict
     missing_items: tuple[ChecklistItem, ...]
@@ -336,6 +366,11 @@ class DeployChecklistResult:
             type(result) is not DrillResult for result in self.blocking_drills
         ):
             raise TypeError("blocking_drills must be a native tuple of DrillResult")
+        if not _once_each_in_order(self.missing_items, CHECKLIST_ORDER):
+            raise ChecklistRefusalError(ChecklistRefusalCode.RESULT_INCONSISTENT)
+        blocking_codes = tuple(result.drill for result in self.blocking_drills)
+        if not _once_each_in_order(blocking_codes, DRILL_ORDER):
+            raise ChecklistRefusalError(ChecklistRefusalCode.RESULT_INCONSISTENT)
         if any(result.outcome is DrillOutcome.PASSED for result in self.blocking_drills):
             raise ChecklistRefusalError(ChecklistRefusalCode.RESULT_INCONSISTENT)
         clear = not self.missing_items and not self.blocking_drills
@@ -396,7 +431,8 @@ def _hash_approved(facts: DeployChecklistFacts) -> bool:
 
 
 def _paired_devices(facts: DeployChecklistFacts) -> bool:
-    return facts.paired_devices_only_his_phone
+    """Item 8: his phone present and nothing else; an empty table blocks."""
+    return facts.his_phone_paired and facts.other_paired_devices == 0
 
 
 _CHECKS: Final = MappingProxyType(

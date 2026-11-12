@@ -26,19 +26,23 @@ from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from types import TracebackType
-from typing import Final, Self
+from typing import Final, Self, get_args
 
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_records import (
     GENESIS_HASH,
     MAX_LINE_BYTES,
-    RECORD_MODELS,
-    BrainRecord,
+    RECORD_PAIRS,
+    TERMINAL_RECORD_VERSION,
     ChainError,
     CheckpointRecord,
+    CheckpointRecordV2,
     DayAnchorRecord,
     JournalEntry,
+    JournalKindCount,
+    JournalRecord,
     KindCount,
+    LegacyRecordKind,
     RecordKind,
     read_entry,
     verify_chain,
@@ -89,9 +93,14 @@ def _name_day(name: str) -> int:
     return (value - _EPOCH_DAY).days
 
 
-def _native_record(record: object) -> BrainRecord:
+def _native_record(record: object) -> JournalRecord:
     """Revalidate native B0 records even when an unsafe model constructor was used."""
-    if not isinstance(record, BrainRecord) or type(record) is not RECORD_MODELS.get(record.kind):
+    if (
+        not isinstance(record, JournalRecord)
+        or type(record.kind) is not RecordKind
+        or type(record.v) is not int
+        or type(record) is not RECORD_PAIRS.get((record.kind, record.v))
+    ):
         raise ValueError("a native brain journal record is required")
     try:
         return read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
@@ -99,8 +108,24 @@ def _native_record(record: object) -> BrainRecord:
         raise ValueError("a native brain journal record is required") from None
 
 
+def _needs_modern_checkpoint(entries: list[JournalEntry]) -> bool:
+    """Keep legacy18 closed; existing modern counts also carry new version1 kinds."""
+    legacy_kinds = get_args(LegacyRecordKind)
+    return any(
+        entry.record.v == TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds
+        for entry in entries
+    )
+
+
 def _kind_counts(counts: Counter[RecordKind]) -> tuple[KindCount, ...]:
-    return tuple(KindCount(kind=kind, count=counts[kind]) for kind in sorted(counts))
+    return tuple(
+        KindCount.model_validate({"kind": kind, "count": counts[kind]}, strict=True)
+        for kind in sorted(counts)
+    )
+
+
+def _kind_counts_v2(counts: Counter[RecordKind]) -> tuple[JournalKindCount, ...]:
+    return tuple(JournalKindCount(kind=kind, count=counts[kind]) for kind in sorted(counts))
 
 
 class BrainJournal:
@@ -157,7 +182,7 @@ class BrainJournal:
         self._healthy()
         return tuple(self._entries)
 
-    def append(self, record: BrainRecord) -> JournalEntry:
+    def append(self, record: JournalRecord) -> JournalEntry:
         """Durably append one strict application record before its downstream effect.
 
         DAY_ANCHOR/CHECKPOINT are journal-owned. Invalid caller inputs produce no
@@ -294,17 +319,21 @@ class BrainJournal:
             record = entry.record
             if index and isinstance(record, DayAnchorRecord):
                 raise JournalBrokenError
-            if isinstance(record, CheckpointRecord):
+            if isinstance(record, (CheckpointRecord, CheckpointRecordV2)):
                 self._check_checkpoint(record)
             elif record.at_utc_ns // _DAY_NS != day:
                 raise JournalBrokenError
             self._published(entry)
 
-    def _check_checkpoint(self, record: CheckpointRecord) -> None:
+    def _check_checkpoint(self, record: CheckpointRecord | CheckpointRecordV2) -> None:
+        needs_v2 = _needs_modern_checkpoint(self._entries)
+        if needs_v2 != isinstance(record, CheckpointRecordV2):
+            raise JournalBrokenError
+        expected_counts = _kind_counts_v2(self._counts) if needs_v2 else _kind_counts(self._counts)
         if (
             record.utc_day != self._day
             or record.records != self._day_count
-            or record.kind_counts != _kind_counts(self._counts)
+            or record.kind_counts != expected_counts
             or record.state_sha256 != self._state_digest(tuple(self._entries))
         ):
             raise JournalBrokenError
@@ -343,6 +372,16 @@ class BrainJournal:
     def _checkpoint(self, now: int) -> JournalEntry:
         if self._day is None:
             raise JournalBrokenError
+        if _needs_modern_checkpoint(self._entries):
+            return self._append(
+                CheckpointRecordV2(
+                    at_utc_ns=now,
+                    utc_day=self._day,
+                    records=self._day_count,
+                    kind_counts=_kind_counts_v2(self._counts),
+                    state_sha256=self._state_digest(tuple(self._entries)),
+                )
+            )
         return self._append(
             CheckpointRecord(
                 at_utc_ns=now,
@@ -367,7 +406,7 @@ class BrainJournal:
             raise JournalBrokenError
         return self._file_fd
 
-    def _append(self, record: BrainRecord) -> JournalEntry:
+    def _append(self, record: JournalRecord) -> JournalEntry:
         entry = read_entry(JournalEntry.seal(self.tip, record).line())
         body = entry.line() + b"\n"
         fd = self._held_file()

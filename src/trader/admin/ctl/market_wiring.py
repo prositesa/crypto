@@ -29,6 +29,7 @@ from trader.marketdata.history import HistorySettings
 from trader.marketdata.session import MarketHub
 from trader.marketdata.settings import MarketSettings
 from trader_domain.clock import Clock, ClockOffsetPolicy
+from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.market_models import StreamHost
 from trader_domain.market_ports import MarketRest, Waiter
 from trader_domain.market_quality import QualityPolicy
@@ -93,6 +94,7 @@ class MarketRuntime:
     clock: Clock
     waiter: Waiter
     policy: QualityPolicy
+    exchange_time: OwnedExchangeTime
 
 
 class MarketWiring(Protocol):

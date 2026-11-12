@@ -12,6 +12,7 @@ parts are here:
 * dash:    a read-only handle opened the way dash will open it cannot write or checkpoint.
 """
 
+import ast
 import sqlite3
 from pathlib import Path
 
@@ -61,9 +62,12 @@ NO_DATABASE_PACKAGES = ("trader_shim", "trader_harness", "trader_lab")
 # exact number of openers, so a new opener anywhere in trader_safebox, or one more in these files,
 # is a violation.
 SAFE_BOX_OWN_DATABASE_OPENERS = {
-    SRC / "trader_safebox" / "ledger.py": 1,  # the sbox.db ledger table (hash chain)
+    SRC
+    / "trader_safebox"
+    / "ledger.py": 2,  # own ledger writer and read-only existing-state observer
     SRC / "trader_safebox" / "gate" / "journal.py": 1,  # the sbox journal's placement index
     SRC / "trader_safebox" / "gate" / "web.py": 1,  # sbox.db.device (web.sock's device check)
+    SRC / "trader_safebox" / "gate" / "attest.py": 1,  # SI6A existing owned sbox.db DATA receipts
     SRC / "trader_safebox" / "gate" / "bench.py": 2,  # SI5 Perf: its sbox.db commit and 1 s tick
     SRC / "trader_safebox" / "guard" / "backstops.py": 1,  # SI6: sbox.db s_star (QR2-09, 4.18)
     SRC / "trader_safebox" / "approve" / "pairing.py": 1,  # SI8: sbox.db pair_request (4.8, 4.18)
@@ -107,6 +111,10 @@ def is_safe_box_own_database_file(path: Path, source: str, openers: int) -> bool
         SAFE_BOX_OWN_DATABASE_OPENERS.get(path) == openers
         and not any(name in source for name in CORE_DATABASE_NAMES)
         and not any(item.what.startswith("trader.store") for item in find_database_imports(source))
+        and (
+            path != SRC / "trader_safebox" / "gate" / "attest.py"
+            or attest_store_has_owned_open(source)
+        )
     )
 
 
@@ -120,12 +128,88 @@ def test_the_safe_box_opens_exactly_its_pinned_own_databases() -> None:
         assert len(find_openers(source)) == count, path
         assert is_safe_box_own_database_file(path, source, count), path
     ledger = SRC / "trader_safebox" / "ledger.py"
-    planted = "import sqlite3\nsqlite3.connect('sbox.db')\n"
-    assert is_safe_box_own_database_file(ledger, planted, 1)
-    assert not is_safe_box_own_database_file(ledger, planted, 2)
-    assert not is_safe_box_own_database_file(SRC / "trader" / "ledger.py", planted, 1)
-    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "core.db"), 1)
-    assert not is_safe_box_own_database_file(ledger, planted + "import trader.store\n", 1)
+    planted = "import sqlite3\nsqlite3.connect('sbox.db')\nsqlite3.connect('sbox.db')\n"
+    assert is_safe_box_own_database_file(ledger, planted, 2)
+    assert not is_safe_box_own_database_file(ledger, planted, 3)
+    assert not is_safe_box_own_database_file(ledger, planted, 1)
+    extra = planted + "sqlite3.connect('sbox.db')\n"
+    assert len(find_openers(extra)) == 3
+    assert not is_safe_box_own_database_file(ledger, extra, len(find_openers(extra)))
+    assert not is_safe_box_own_database_file(SRC / "trader" / "ledger.py", planted, 2)
+    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "core.db"), 2)
+    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "market.db"), 2)
+    assert not is_safe_box_own_database_file(ledger, planted + "import trader.store\n", 2)
+
+
+def ledger_observer_is_read_only(source: str) -> bool:
+    """Pin the native observer connection and its ordered read-only transaction controls."""
+    tree = ast.parse(source)
+    observers = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "observe_existing_ledger"
+    ]
+    if len(observers) != 1:
+        return False
+    observer = observers[0]
+    connection = ast.parse(
+        'closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, isolation_level=None))',
+        mode="eval",
+    ).body
+    wrappers = [
+        node
+        for node in ast.walk(observer)
+        if isinstance(node, ast.Call) and ast.dump(node) == ast.dump(connection)
+    ]
+    controls = [
+        ast.unparse(node.args[0])
+        for node in sorted(
+            (item for item in ast.walk(observer) if isinstance(item, ast.Call)),
+            key=lambda item: item.lineno,
+        )
+        if isinstance(node.func, ast.Attribute)
+        and ast.unparse(node.func) == "db.execute"
+        and node.args
+    ]
+    return len(wrappers) == 1 and controls == [
+        "'PRAGMA query_only=ON'",
+        "'PRAGMA query_only'",
+        "'PRAGMA journal_mode'",
+        "'BEGIN'",
+        "'ROLLBACK'",
+    ]
+
+
+def test_the_existing_ledger_observer_pins_native_read_only_controls() -> None:
+    source = (SRC / "trader_safebox" / "ledger.py").read_text(encoding="utf-8")
+    assert ledger_observer_is_read_only(source)
+
+
+@pytest.mark.parametrize(
+    ("original", "changed"),
+    [
+        ("?mode=ro", "?mode=rw"),
+        ("uri=True", "uri=False"),
+        ("isolation_level=None", 'isolation_level="DEFERRED"'),
+        ("PRAGMA query_only=ON", "PRAGMA query_only=OFF"),
+        ('db.execute("BEGIN")', 'db.execute("BEGIN IMMEDIATE")'),
+        ('db.execute("ROLLBACK")', 'db.execute("COMMIT")'),
+        ("with closing(", "with unowned("),
+    ],
+    ids=[
+        "writable-uri",
+        "uri-disabled",
+        "implicit-transaction",
+        "query-writes",
+        "write-transaction",
+        "commit",
+        "unowned-handle",
+    ],
+)
+def test_the_existing_ledger_observer_refuses_control_mutants(original: str, changed: str) -> None:
+    source = (SRC / "trader_safebox" / "ledger.py").read_text(encoding="utf-8")
+    assert original in source
+    assert not ledger_observer_is_read_only(source.replace(original, changed))
 
 
 def test_the_store_has_exactly_the_documented_openers() -> None:
@@ -386,3 +470,145 @@ def test_a_read_only_open_the_way_dash_does_it_cannot_write_or_checkpoint(
             dash.close()
         assert (sha256_of(main), sha256_of(wal)) == before
         assert writer.query("SELECT count(*) FROM t") == [(1,)]
+
+
+def attest_store_has_owned_open(source: str) -> bool:
+    """Pin the real SI6A constructor's native fences, not a general SQLite allowance."""
+    tree = ast.parse(source)
+    stores = [
+        node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "AttestStore"
+    ]
+    if len(stores) != 1:
+        return False
+    constructors = [
+        node
+        for node in stores[0].body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    ]
+    if len(constructors) != 1:
+        return False
+    guards = [node for node in constructors[0].body if isinstance(node, ast.Try)]
+    constants = [
+        (node.target.id, ast.literal_eval(node.value))
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign)
+        and node.value is not None
+        and isinstance(node.target, ast.Name)
+        and node.target.id in {"_STATE_MODE", "_SQLITE_HEADER"}
+    ]
+    if constants != [("_STATE_MODE", 0o700), ("_SQLITE_HEADER", b"SQLite format 3\x00")]:
+        return False
+    expected = ast.parse(PINNED_ATTEST_NATIVE_OPEN).body[0]
+    return bool(guards) and ast.dump(guards[0]) == ast.dump(expected)
+
+
+# This closed existing constructor fragment pins native path/FD/header/owner/mode/
+# single-link and before/after inode checks, rw/no-create URI and original cleanup.
+# It is explicit policy DATA, never generated from the candidate at test runtime.
+PINNED_ATTEST_NATIVE_OPEN = """\
+try:
+    parent, before = path.parent.lstat(), path.lstat()
+    if (
+        not path.is_absolute()
+        or path.name != "sbox.db"
+        or not stat.S_ISDIR(parent.st_mode)
+        or parent.st_uid != os.geteuid()
+        or stat.S_IMODE(parent.st_mode) != _STATE_MODE
+        or not stat.S_ISREG(before.st_mode)
+        or before.st_uid != os.geteuid()
+        or before.st_nlink != 1
+        or before.st_mode & 0o022
+    ):
+        raise AttestError("STORE_FAILED")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        opened = os.fstat(descriptor)
+        if (before.st_dev, before.st_ino) != (opened.st_dev, opened.st_ino) or os.read(
+            descriptor, len(_SQLITE_HEADER)
+        ) != _SQLITE_HEADER:
+            raise AttestError("STORE_FAILED")
+    finally:
+        os.close(descriptor)
+    opened_db = sqlite3.connect(
+        path.as_uri() + "?mode=rw",
+        uri=True,
+        timeout=0,
+        check_same_thread=False,
+        isolation_level=None,
+    )
+    after = path.lstat()
+    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+        raise AttestError("STORE_FAILED")
+except (OSError, sqlite3.Error, ValueError):
+    if opened_db is not None:
+        opened_db.close()
+    raise AttestError("STORE_FAILED") from None
+"""
+
+
+def test_the_attest_store_pin_requires_actual_existing_owned_native_open() -> None:
+    path = SRC / "trader_safebox" / "gate" / "attest.py"
+    source = path.read_text(encoding="utf-8")
+    assert len(find_openers(source)) == 1
+    assert attest_store_has_owned_open(source)
+    assert is_safe_box_own_database_file(path, source, 1)
+    extra = source + "\nsqlite3.connect('sbox.db')\n"
+    assert len(find_openers(extra)) == 2
+    assert not is_safe_box_own_database_file(path, extra, 2)
+    assert not is_safe_box_own_database_file(SRC / "trader_safebox" / "attest.py", source, 1)
+    assert not is_safe_box_own_database_file(path, source + "\n# core.db\n", 1)
+    assert not is_safe_box_own_database_file(path, source + "\n# market.db\n", 1)
+    assert not is_safe_box_own_database_file(path, source + "\nimport trader.store\n", 1)
+
+
+@pytest.mark.parametrize(
+    ("original", "changed"),
+    [
+        ("not path.is_absolute()", "False"),
+        ('path.name != "sbox.db"', 'path.name != "other.db"'),
+        ("parent.st_uid != os.geteuid()", "False"),
+        ("stat.S_IMODE(parent.st_mode) != _STATE_MODE", "False"),
+        ("before.st_uid != os.geteuid()", "False"),
+        ("before.st_nlink != 1", "False"),
+        ("before.st_mode & 0o022", "False"),
+        ("os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC", "os.O_RDONLY | os.O_CLOEXEC"),
+        ("os.fstat(descriptor)", "path.stat()"),
+        ("!= _SQLITE_HEADER", "== _SQLITE_HEADER"),
+        ("os.close(descriptor)", "pass"),
+        ("?mode=rw", "?mode=rwc"),
+        ("uri=True", "uri=False"),
+        ("timeout=0", "timeout=5"),
+        ("(after.st_dev, after.st_ino)", "(before.st_dev, before.st_ino)"),
+        ("opened_db.close()", "pass"),
+        ("_STATE_MODE: Final = 0o700", "_STATE_MODE: Final = 0o755"),
+        ('_SQLITE_HEADER: Final = b"SQLite format 3\\x00"', '_SQLITE_HEADER: Final = b"WRONG"'),
+    ],
+    ids=[
+        "absolute-path",
+        "fixed-db-name",
+        "parent-owner",
+        "parent-mode",
+        "db-owner",
+        "single-link",
+        "db-write-mode",
+        "nofollow",
+        "fd-metadata",
+        "sqlite-header",
+        "fd-close",
+        "no-create-uri",
+        "uri-enabled",
+        "bounded-existing-connect",
+        "post-identity",
+        "failed-open-close",
+        "parent-mode-constant",
+        "header-constant",
+    ],
+)
+def test_the_attest_store_pin_refuses_native_custody_mutants(original: str, changed: str) -> None:
+    path = SRC / "trader_safebox" / "gate" / "attest.py"
+    source = path.read_text(encoding="utf-8")
+    assert original in source
+    modified = source.replace(original, changed)
+    assert len(find_openers(modified)) == 1
+    assert not attest_store_has_owned_open(modified)
+    assert not is_safe_box_own_database_file(path, modified, 1)

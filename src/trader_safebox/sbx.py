@@ -108,13 +108,14 @@ from trader_safebox.guard.shell import (
 )
 from trader_safebox.guard.steps import LadderState, parse_ladders
 from trader_safebox.guard.view import Switches
-from trader_safebox.ledger import Ledger, LedgerKind
+from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, observe_existing_ledger
 from trader_safebox.mail import templates as mail_templates
 from trader_safebox.mail.identity import IdentityError, MailIdentity
 from trader_safebox.mail.queue import Mailer, Outbox, Transport
 from trader_safebox.mail.smtp import SmtpError, SmtpTransport
 from trader_safebox.mail.templates import MailSchemaError, TemplateError
 from trader_safebox.vault.clock import Clock, SystemClock
+from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.wire import CeilingView, PermissionState, Venue
 
 COMMANDS: Final = ("selftest", "serve")
@@ -678,6 +679,83 @@ def _run(
     return EXIT_OK
 
 
+class _MaintenanceEvents:
+    """Bounded non-durable diagnostics, never ledger/audit/mail or readiness."""
+
+    def __init__(self) -> None:
+        self.observed = 0
+
+    def record(self, kind: str, fields: Mapping[str, str | int]) -> None:  # noqa: ARG002 -- Protocol names retained; untrusted fields are deliberately not retained.
+        # Neither peer fields nor arbitrary handler data are retained.
+        self.observed = min(self.observed + 1, 32)
+
+
+def serve_unrestored(
+    layout: Layout, *, clock: Clock, stop: threading.Event, import_owner: ImportOwner | None = None
+) -> int:
+    """Run only the native root listener; leave every private state byte alone."""
+    root = Path(layout.root_address)
+    if (
+        not layout.local_run.is_absolute()
+        or not layout.local_run.is_dir()
+        or layout.local_run.is_symlink()
+        or root.parent != layout.local_run
+        or root.name != "root.sock"
+    ):
+        return 78
+    if import_owner is not None and type(import_owner) is not ImportOwner:
+        return 78
+    listener = Listener(
+        ROOT_SOCKET,
+        layout.root_address,
+        handler=serve_root({}, clock),
+        events=_MaintenanceEvents(),
+        clock=clock,
+        mode=ROOT_MODE,
+    )
+    try:
+        if import_owner is None:
+            listener.start_root_maintenance(clock)
+        else:
+            listener.start_root_maintenance(clock, import_owner=import_owner)
+        _write_status(layout, "UNRESTORED", clock)
+        while not stop.wait(FLUSH_EVERY_S):
+            listener.refusals.flush()
+            _write_status(layout, "UNRESTORED", clock)
+    finally:
+        listener.stop()
+    return 78
+
+
+def _unrestored_main(
+    layout: Layout, clock: Clock, *, import_owner: ImportOwner | None = None
+) -> int:
+    resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
+    sys.setswitchinterval(SWITCH_INTERVAL_S)
+    threading.stack_size(THREAD_STACK_BYTES)
+    stop = threading.Event()
+
+    def terminate(_signum: int, _frame: FrameType | None) -> None:
+        stop.set()
+
+    previous_term = signal.signal(signal.SIGTERM, terminate)
+    previous_int = signal.signal(signal.SIGINT, terminate)
+    try:
+        if import_owner is None:
+            return serve_unrestored(layout, clock=clock, stop=stop)
+        return serve_unrestored(layout, clock=clock, stop=stop, import_owner=import_owner)
+    finally:
+        signal.signal(signal.SIGTERM, previous_term)
+        signal.signal(signal.SIGINT, previous_int)
+
+
+def bootstrap_maintenance(*, import_owner: ImportOwner | None = None) -> int:
+    """IMAGE bootstrap always takes the existing root-only path, never normal serve."""
+    if import_owner is None:
+        return _unrestored_main(production_layout(), SystemClock())
+    return _unrestored_main(production_layout(), SystemClock(), import_owner=import_owner)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """The closed command line: exactly one of COMMANDS, no other argument."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -693,6 +771,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         words = ("OK" if report.ok else "FAIL", *report.failures, *report.notices)
         sys.stdout.write(" ".join(words) + "\n")
         return EXIT_OK if report.ok else EXIT_FAILED
+
+    try:
+        observe_existing_ledger(layout.state / "sbox.db")
+    except LedgerError:
+        sys.stderr.write("SBOX_STARTUP_UNRESTORED\n")
+        return _unrestored_main(layout, clock)
 
     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
     sys.setswitchinterval(SWITCH_INTERVAL_S)

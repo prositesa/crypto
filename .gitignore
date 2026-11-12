@@ -98,9 +98,10 @@ token*.json
 token.[jtyic]*
 tokens.[jtyic]*
 # The real bootstrap file belongs to the installed application, not to the tree;
-# only the .example file is tracked.
+# only the .example file and the router image's no-secret source (L9) are tracked.
 bootstrap.toml
 !bootstrap.example.toml
+!deploy/router/bootstrap.toml
 # Local overrides of settings (the tracked skeleton is config/settings/*.example.*)
 config/settings/local.*
 config/settings/*.local.*

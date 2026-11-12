@@ -46,9 +46,10 @@ from trader_domain.brain_outputs import ForecastStatus, PlanSide
 from trader_domain.brain_records import (
     GENESIS_HASH,
     RECORD_MODELS,
+    RECORD_PAIRS,
     AdminVerb,
+    AiDispatchRecord,
     BrainAdminRecord,
-    BrainRecord,
     CandidateRecord,
     ChainError,
     ChainFault,
@@ -56,6 +57,7 @@ from trader_domain.brain_records import (
     CycleStartedRecord,
     DecisionRecord,
     JournalEntry,
+    JournalRecord,
     OutcomeLabelRecord,
     OutcomeView,
     PoolRecord,
@@ -74,12 +76,13 @@ from trader_domain.brain_wire import BrainReason, CallOutcome, CallPurpose
 from trader_domain.canonical_json import canonical_bytes
 
 SAMPLES: Final = sample_records()
+LEGACY_KIND_COUNT: Final = 17  # Accepted B4v1 corpus/order/hashes remain the original17.
 
 
 def entries() -> list[JournalEntry]:
     chained: list[JournalEntry] = []
     previous = GENESIS_HASH
-    for record in SAMPLES.values():
+    for record in list(SAMPLES.values())[:LEGACY_KIND_COUNT]:
         entry = JournalEntry.seal(previous, record)
         chained.append(entry)
         previous = entry.record_hash
@@ -89,7 +92,7 @@ def entries() -> list[JournalEntry]:
 LINES: Final = [entry.line() for entry in entries()]
 
 
-def changed(record: BrainRecord, **fields: object) -> dict[str, Any]:
+def changed(record: JournalRecord, **fields: object) -> dict[str, Any]:
     """The fields of ``record`` with some replaced (for a model to validate again)."""
     data: dict[str, Any] = dict(record)
     data.update(fields)
@@ -394,7 +397,8 @@ def test_the_record_hash_is_the_sha256_of_prev_hash_and_record() -> None:
 
 def test_a_whole_journal_verifies_from_genesis() -> None:
     chained = verify_chain(LINES)
-    assert [entry.record.kind for entry in chained] == list(RecordKind)
+    # The legacy corpus is the original 17 kinds in order; AI_DISPATCH/CYCLE_FINISHED are additive.
+    assert [entry.record.kind for entry in chained] == list(RecordKind)[:LEGACY_KIND_COUNT]
     assert chained[0].prev_hash == GENESIS_HASH
     with pytest.raises(ChainError) as start:
         verify_chain(LINES, start=EMPTY_SHA)
@@ -408,6 +412,14 @@ def test_a_missing_or_moved_line_breaks_the_link_after_it() -> None:
     with pytest.raises(ChainError) as moved:
         verify_chain([LINES[1], LINES[0], *LINES[2:]])
     assert moved.value.position == 0
+
+
+@pytest.mark.parametrize("target", [0, 5, LEGACY_KIND_COUNT - 1])
+def test_a_replayed_line_breaks_the_chain_at_the_replay(target: int) -> None:
+    # A line written twice (a retried append) is never skipped as a harmless duplicate.
+    with pytest.raises(ChainError) as replayed:
+        verify_chain([*LINES[: target + 1], LINES[target], *LINES[target + 1 :]])
+    assert (replayed.value.position, replayed.value.fault) == (target + 1, ChainFault.LINK_BROKEN)
 
 
 def flipped(line: bytes, index: int) -> bytes:
@@ -428,7 +440,7 @@ def test_one_flipped_byte_anywhere_in_a_line_breaks_the_chain_at_that_line(targe
         assert broken.value.position == 0, index
 
 
-@pytest.mark.parametrize("target", range(len(RecordKind)))
+@pytest.mark.parametrize("target", range(LEGACY_KIND_COUNT))
 def test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there(target: int) -> None:
     line = LINES[target]
     with pytest.raises(ChainError) as broken:
@@ -480,3 +492,51 @@ def test_the_sample_journal_has_a_pinned_tip() -> None:
 
 
 GOLDEN_TIP: Final = "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5"
+
+
+# AI_DISPATCH is additive; the old17-byte corpus and its literal GOLDEN_TIP above stay unchanged.
+
+
+def test_dispatch_kind_is_appended_without_replacing_old_v1_corpus() -> None:
+    legacy_kinds = tuple(RecordKind)[: LEGACY_KIND_COUNT + 1]
+    assert legacy_kinds[-1] is RecordKind.AI_DISPATCH
+    assert tuple(RecordKind)[LEGACY_KIND_COUNT + 1 :] == (
+        RecordKind.CYCLE_FINISHED,
+        RecordKind.AI_INVOCATION,
+        RecordKind.ACCOUNT_OPERATION,
+    )
+    assert tuple(kind for kind, version in RECORD_PAIRS if version == 1) == (
+        *legacy_kinds,
+        RecordKind.ACCOUNT_OPERATION,
+    )
+    assert len(entries()) == LEGACY_KIND_COUNT
+    assert len(legacy_kinds) == LEGACY_KIND_COUNT + 1
+    assert verify_chain(LINES)[-1].record_hash == GOLDEN_TIP
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("context_generation", True),
+        ("deadline_utc_ns", True),
+        ("charter_sha256", None),
+        ("request_id", "req2_" + "0" * 26),
+        ("context_ref", "../other"),
+        ("provider_id", P.AGY_CLI),
+        ("pack_ref", "pk_0000000000000000"),
+    ],
+)
+def test_dispatch_record_refuses_unbound_or_forged_metadata(field: str, value: object) -> None:
+    record = SAMPLES[RecordKind.AI_DISPATCH]
+    with pytest.raises(ValidationError):
+        AiDispatchRecord.model_validate(changed(record, **{field: value}), strict=True)
+
+
+def test_dispatch_record_encodes_only_metadata_not_prompt_or_account_email() -> None:
+    record = SAMPLES[RecordKind.AI_DISPATCH]
+    assert type(record) is AiDispatchRecord
+    line = JournalEntry.seal(GENESIS_HASH, record).line()
+    assert read_entry(line).record == record
+    assert b"system_text" not in line
+    assert b"user_text" not in line
+    assert b"email" not in line

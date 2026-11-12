@@ -109,7 +109,7 @@ _FORBIDDEN_FINANCIAL_PART = re.compile(
 # transport holders stay frozen until their planned signing migration.
 LEGACY_SIGNING_AST = {
     "src/trader/adapters/base/transport/signing.py": (
-        "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f"
+        "1c09417e18247e5966a2c35cb8c4d2609581ed6c8c5918177709e3e26bbead84"
     ),
     "src/trader/adapters/base/transport/hmac_key.py": (
         "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"

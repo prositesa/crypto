@@ -16,6 +16,9 @@ every change on GitHub reaches every place, the router stays in step, and nothin
    `docs/spec/RULES-PRECEDENCE.md`: `docs/spec/master-prompt.md` is the sole product
    specification, the user's later answers in `docs/spec/readme-answers.md` amend it, and the
    amendments listed in RULES-PRECEDENCE win over the quoted master-prompt text.
+   Then read `docs/spec/mistakes-ledger.md`: every mistake made on this project so far (Claude, Codex and
+   its helpers, Kimi, Gemini), what it cost and which rule now prevents it. Add an entry there in the same
+   commit as each new fix and lesson.
    For a short Arabic checklist on avoiding coding errors (scope, gates, merge discipline),
    also read `docs/spec/dev-error-protection.md`. It does not replace this file or M§84/M§85.
 3. Run `gh pr list --repo prositesa/crypto --state open` (gh is `C:\Program Files\GitHub CLI\gh.exe`
@@ -24,6 +27,38 @@ every change on GitHub reaches every place, the router stays in step, and nothin
 4. Claim your task on the work board in `docs/HANDOFF.md` (assistant + session + machine name from
    `sync_state.py status`), commit, and sync, BEFORE you start. Never work on a task another
    assistant or machine has claimed; ask the user instead.
+
+## 1b. The eight golden rules (user 2026-11-09, readme-answers AUTO-GUARDS-20261109)
+
+Each rule answers one recurring pattern of `docs/spec/mistakes-ledger.md`. Check them before every commit, run,
+merge and message. Where a tool enforces a rule, the tool's refusal wins over any argument.
+
+1. MEASURE BEFORE YOU ACT. Every assumption about an environment, kernel, fake, contract, carrier or base is
+   measured or read from the real source before code or a run depends on it. A refusal word (EACCES, REFUSED) is
+   never absence; a fix without a measured cause is forbidden (NO GUESSING; lessons 8, 70-72, 75).
+2. THE TOOL CHOOSES THE SCOPE. Focused legs are the pre-gate's import-graph affected set plus every importer of a
+   changed script (and tests/hardening when named), never a hand-picked or packet list (lessons 17, 74).
+3. TESTS NEVER BORROW PRODUCTION CLOCKS. Functional waits use FUNCTIONAL_JOURNAL_WAIT_MS; no real-clock deadline
+   that is not the subject; no busy spin; nested processes run in their own bounded session (lessons 1, 4-6, 49).
+4. RUN ONLY FROM A FROZEN TREE. Every receipt or native run uses its own detached, clean worktree that nothing
+   touches until its terminal; receipts are written before and after, never afterwards (lessons 12, 69, 73).
+5. READ THE CONTRACT BEFORE THE FIXTURE. Validators, constructors, codecs, enum values, getters, parser defaults
+   and report schemas are read from the source before a fixture or proof is written (lessons 18-24, 42-43, 58, 62).
+6. PINS MOVE WITH THEIR FILES. MANIFEST rows, sha pins, censuses and hardening anchors change in the same commit as
+   their file (lessons 33, 48, 53); the pre-gate checks them.
+7. COORDINATE, DO NOT WAIT. A tracked inbox watcher, an answer at once, outputs at their canonical path, rules on
+   main, anchored HANDOFF edits, finished rows removed with the merge (lessons 15, 16, 30, 34, 68, 77).
+8. REUSE, DO NOT REPEAT. No passed check is replayed without a changed input; one final train; no agent for a
+   trivial step; no question whose answer is already recorded or delegated (FINAL TRAIN, lesson 66, Lean agent use).
+
+ONE TOOLCHAIN (user 2026-11-09, readme-answers ONE-TOOLCHAIN-20261109): Claude and Codex use ONE shared, tracked
+tool for the pre-gate, receipt runs with their guards, frozen worktrees and the inbox watcher; until it is on main
+both use _wf/claude-85437152/{pregate.py,run_with_receipt.py}. A receipt-wrapper refusal (NOT_DETACHED, DIRTY,
+SCOPE, PREGATE) is never bypassed; a narrow measurement uses --diagnostic and its receipt never qualifies a piece.
+
+META RULE: a mistake class seen twice gets an AUTOMATED GUARD in the tools (pre-gate, receipt wrapper, linux_gate,
+sync), not another text lesson; text stays only for what cannot be checked mechanically. Every new mistake gets its
+ledger entry in the same commit as its fix.
 
 ## 2. Who owns what (the latest is always in HANDOFF "Now")
 
@@ -54,6 +89,8 @@ every change on GitHub reaches every place, the router stays in step, and nothin
   in parallel with 5 and 6 (Codex assigns the preserved Phase 8 Gemini continuation and PR53
   first), without waiving dependencies, phase order or gates. Its open PRs and follow-up rows are
   on the HANDOFF board.
+- Since 2026-11-09 Kimi Code is unavailable (readme-answers KIMI-ENDED-20261109): only Claude and Codex work; Kimi's saved branches and PRs stay preserved and its claimed tasks pass to Codex in their phase's turn.
+- Since 2026-11-12 (readme-answers PARALLEL-PHASES-7-20-20261112) Claude 85437152 runs agent lanes for Phases 7-20 in parallel with Root's 5/6 closure, each on its own claude/pNN-* branch, with no acceptance before its dependencies, no native run until Root releases router capacity and no edit of shared infrastructure or another owner's open files; the lines below about later phases waiting describe acceptance order only.
 - Phases 9-20: Codex 01a187fc continues them after 5-8, in their dependency order (user 2026-11-04,
   readme-answers "Continue every remaining phase through full closure without routine questions"),
   taking over the stopped assistants' saved work in place; Kimi Code's claimed 7-9 task above is the
@@ -287,6 +324,13 @@ they stay where Claude Code keeps them and on claude.ai.
     with no arm64 code run), root-dir `nvme1/test/root2`, layers `nvme1/test/layers2`, mounts
     nvme1/test/{home,data,sshkeys}, memory-max 6 GiB, start-on-boot=no; holds only `/data/test-runs` and
     `/data/test-venv`. Use it as the bullet "Testing on the router" above says.
+  - `trader-test2` (172.31.0.4) and `trader-test3` (172.31.0.5), created by the user 2026-11-09 from the same TEST-ONLY image file
+    `nvme1/trader-test-0.1.3-arm64.tar`: root-dir `/nvme1/test2|3/root`, layer-dir `/nvme1/test2|3/layers`, mounts
+    `/nvme1/test2|3/{home,data,sshkeys}`, envlists test2|test3 (AUTHORIZED_KEY copied from list test, HOSTNAME
+    trader-test2|3), memory-high 3584M, memory-max 4G, start-on-boot=no; the forward rule 'VPS: SSH from the laptop
+    only' now accepts 192.168.0.100 -> 172.31.0.2-172.31.0.5 tcp/22. Not usable until scripts/linux_gate.py has the
+    closed target selector (test/test2/test3); at most 2 simultaneous native jobs until a measured parallel probe
+    (Root, 2026-11-09). Exact commands: .cache/claude-85437152/router-test-containers/KIT-EXECUTED.md.
 
 - Development method (M§84, M§85): a phase or task is done only when its gate is green.
   Practical Arabic summary of the same discipline: `docs/spec/dev-error-protection.md`.
@@ -364,7 +408,7 @@ they stay where Claude Code keeps them and on claude.ai.
   (20) A proof belongs to its exact fully-qualified class/function and source. Similar constructor patterns are not the same component: NativeLocalStateSource constructor checks do not qualify NativeOrderRecords. Read the actual consumer before claiming a delivered fix; compare lock and callback context as well as names.
   (21) A source port of a shared catalogue preserves every untouched TARGET row. Compare predecessor and candidate rows and all anchors before native dispatch; never overwrite other owners' rows with an older whole catalogue or label the resulting failures inherited before checking the predecessor.
   (22) A DATA fixture moved to another book or venue regenerates EVERY bound identifier through the original codecs and validates the complete original constructor before native dispatch; replacing scope alone leaves client IDs/lineage foreign. Preserve the refused fixture and rerun only unexecuted cases (Guard-group PAPER fixture, 2026-11-07).
-  (23) Source-proof preparation reads the actual typed catalogue/constructor first: only RUN/EQUIVALENT rows carry mutation anchors, and module origins can be project tests as well as src. Validate the complete proposed edit and every affected source before writing. Put multi-line generated proof code in a parsed file rather than a shell-escaped inline command. Preserve preparation refusals; no native dispatch or readiness follows a failed proof.
+  (23) Source-proof preparation reads the actual typed catalogue/constructor first: only RUN/EQUIVALENT rows carry mutation anchors, and module origins can be project tests as well as src. Validate the complete proposed edit and every affected source before writing. Put multi-line generated proof code in a parsed file rather than a shell-escaped inline command. Preserve preparation refusals; no native dispatch or readiness follows a failed proof. Preflight the existing constructor complexity budget before adding guards: keep NEW optional-input validation in a small dedicated helper rather than adding a new lint waiver. In controls, narrow a protocol-typed collaborator to its actual concrete type before inspecting concrete private fields; never suppress the type failure. Never autofix RUF100 under a restricted --select that excludes existing suppressed codes: it can delete valid original noqa clauses. Use the full configured rules and preserve the original comments and suppressions with an exact recovery proof before freezing source.
   (24) Validated DATA may be reconstructed by the original API: assert its full canonical content/equality at that boundary, while checking actual owner/Task/receipt identity separately. Read the consumed constructor before asserting packet object identity; a DATA clone is never a replacement owner or a reason to weaken custody guards (dispatch TX2 and captured ReadSet fixtures).
   (25) Deliver each actual completed occurrence to its already-waiting observers before the next await; a later handler cancellation must not erase earlier completed results. Retain results only for live calls, never replay effects or keep an unbounded completion cache.
   (26) A finite batch revalidates its captured original owner references before every next handler after an await. Ownership refusal is outside the per-job retry catcher: retain all unfinished original work and never retry a borrowed replacement.
@@ -386,12 +430,24 @@ they stay where Claude Code keeps them and on claude.ai.
   focused leg it prints (every affected test by the import graph, the safe-box MANIFEST test, tests/architecture,
   tests/hardening when named) is GREEN with a source receipt. The tool checks in seconds what cost 3 h gates on
   2026-11-07: ruff/format/mypy on changed files, the safe-box MANIFEST against the committed bytes, every literal
-  sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers. A full gate started without both is a process
+  sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers, and (lesson 81) no literal pass word assigned to a control row in added test lines. A full gate started without both is a process
   violation and its RED is the starter's error. Every new defect class the tool could have caught is added to it
   in the same commit as the fix (Codex may use it as is or keep an equivalent copy under his own _wf).
   Clarification (Claude, 2026-11-07, for cost only, never to skip a check): when the printed affected set is the whole
   suite or nearly so (a train touching most packages), the focused leg would be a second full leg; the exclusive full
   gate then serves as that leg (same tests, both legs, receipt), and the pre-gate static part stays mandatory.
+- FINAL TRAIN (user 2026-11-09, readme-answers ONE-FINAL-TRAIN-20261109 and FINAL-TRAIN-DELTA-20261109): the remaining Phase 5/6 PRs merge through ONE final carrier train with ONE serial x86 whole gate, ONE router A/B run and ONE integrated review; until then each piece gets only its pre-gate and focused legs. A repaired RED final gate is requalified by a delta run instead of a second whole gate only when ALL hold: (1) the RED run is complete, its receipt PROVEN_CLEAN_AND_UNCHANGED, and every failure has a measured cause; (2) the repair changes only Python files under src/ or tests/, and none of: data, config, TOML/JSON/YAML, shell, Dockerfile, deps/locks, pyproject.toml, scripts/linux_gate.py and its fixtures, tests/conftest.py, tests/support/, a file another test reads by path, or a safe-box MANIFEST row other than those of the changed files; (3) the repaired carrier differs from the RED head only by the repair commits; (4) the pre-gate is GREEN on the repaired head and its affected set is not the whole suite; (5) the delta run covers every failed test of the RED run, the pre-gate import-graph affected set of the repair, always tests/architecture, tests/hardening and tests/safebox/frozen, and the tools step on the whole tree, on both x86 legs and both router legs, each with a source receipt on the exact repaired head; (6) the integrated review covers the repair. If any condition fails, the whole gate runs again.
+- END-TO-END PATH FIRST, UNTIL PHASES 5 AND 6 CLOSE (user 2026-11-09, readme-answers E2E-PATH-FIRST-20261109): the
+  axis of execution is ONE complete small path proven natively on the router: start -> one PAPER order -> its result
+  durably stored -> restart -> correct recovery of that state. Every blocker found on this path is fixed and verified
+  before any work is counted complete; separate component passes never count as progress toward closure without it.
+  Every status report and HANDOFF summary names the furthest step of this path proven natively, with its evidence, and
+  the next blocker. Work that is not on the path waits unless the path's owner says it does not block.
+- TEST CAPACITY (user 2026-11-09, readme-answers WASTE-RULES-20261109): repeated whole gates are replaced by the ONE
+  final train and the strict delta rule (FINAL TRAIN above); native runs use the three throwaway test containers
+  trader-test, trader-test2 and trader-test3 through the closed target selector of scripts/linux_gate.py once its
+  probes are accepted. Each run names its target in HANDOFF; at most 2 simultaneous native jobs until the measured
+  parallel probe is accepted; trader-vps is never a target. Lessons 73-77 cover the process mistakes of 2026-11-09.
 - NO GUESSING, for every assistant and helper (user 2026-11-07, «ممنوع التخمين سواء لك او لكوديكس»): a change
   that claims to fix a failure states its MEASURED cause in the commit message and HANDOFF: a stack dump, a timing
   or counter measurement, an exact log line, or a causal test that fails before the change and passes after it.
@@ -494,11 +550,18 @@ they stay where Claude Code keeps them and on claude.ai.
   class replacement change both sides. Freeze every operand in that same closed binding census, preserve
   the existing owner and check order, and test the healthy binding plus each affected replacement without
   executing the donated callback.
+  Apply the same before-getter rule to newly consumed DATA fields: use the defining original slot descriptor and verify its exact owner/class slot before reading it. A property returning the genuine original value still must not execute; cover donor0 and healthy restoration on the real owner.
+  A retained original helper can still dispatch mutable module aliases. Fence those actual namespace operands against defining originals before calling it or its retained currentness closure; original function Code/globals identity alone does not freeze the values dispatched through its globals.
+  A constructor-shaped native shell may have uninitialized slots. Authenticate its actual completed-instance registry before reading the original slot descriptor; normalize only a missing builtin slot to the same strict domain refusal. Keep copy/unissued-shell controls and a genuine issued missing-slot/refusal/restoration control.
   (60) Keep causal diagnostics bounded by meaningful events, not hot helper successes. For a
   frequently called assertion helper, collect its exceptions only and retain the trace callback so
   later exceptions remain visible. Keep the original fixed CodeObjects, outer phase events,
   guard/budget/data and event cap unchanged. Overflow means UNKNOWN, never a guessed cause; preserve
   that run and repeat only the corrected diagnostic, reusing unchanged passing cases.
+  Monitoring diagnostics must preflight the exact supported event mask on the same Python version before native dispatch. sys.monitoring PY_UNWIND is global-only; never pass it to set_local_events. Prefer only the required local START/RETURN events, prove callback cleanup with a standalone no-product sample, and preserve any failed probe separately from the original product failure.
+  An error label or incidental age is not the failing predicate. When an existing original clause trace identifies a different guard, preserve that evidence, observe the exact original operands without another probe, and qualify their change before selecting a repair.
+  Starting a market hub schedules its jobs, not listing readiness. A functional native test must observe the actual universe listing before watch, assert the accepted WatchResult and resulting candle tracking, then add history. Instrument risk-listing metadata is not universe membership; never repair unknown membership or tracking by hand.
+  Before asserting a native negative error, trace the actual ownership boundary used by that operation. Execution and retirement may intentionally have distinct exact refusal codes; update only the mismatched test literal and retain every before-getter/no-effect oracle instead of broadening the exception or regex.
   (61) When durable admission requires the HUMAN record to be the current journal tip, validate
   and retain its INTENT before local cleanup can append state. Retire previous operations before
   registering the new pending operation, so cleanup cannot cancel that new operation itself. Keep
@@ -561,10 +624,66 @@ they stay where Claude Code keeps them and on claude.ai.
   Missing composition code is implementation debt, not a new user decision. Never require a new
   manual setup or real deposit for PAPER when existing policy already delegates its configuration;
   preserve approved limits, actual market facts and separate LIVE authorization.
-  (67) Path and descriptor stat APIs can expose different timestamp semantics on Windows.
-  Bind the opened regular file to its path with dev/inode/mode/size/mtime, and compare ctime
-  only before/after on the same retained descriptor. Measure the same-inode mismatch before
-  changing a snapshot fence; retain replacement/symlink controls and native qualification.
+  (67) An identity compared across time or between a held FD and its path uses only stable fields. A
+  directory's st_nlink counts its subdirectories, and the /proc root's is the KERNEL-WIDE process count, so any
+  process birth or exit in any container changes it: drop only that field (dev/ino/mode/uid/gid still fence)
+  and keep it where it is stable. Fix every copy of the pattern together, and prove it with a native test that
+  starts real processes between the reads (RED before, GREEN after); never fake stat values or rerun a red away.
+  (68) A merge record removes, in the same commit, the board row of every task that merge completes. The merger
+  checks each contained PR and its row (gh state MERGED, head an ancestor of main, no remaining step in the row or
+  in a newer Now line) and rewrites a partly covered row to state only what remains. A train merger does this for
+  every contained PR, not only its own row. A merged PR alone never makes a row finished.
+  (69) A receipt run's worktree is frozen until its terminal: no commit, edit, checkout or mutation probe in it
+  while the run is active, because the receipt proves source identity only when head, tree and index match
+  before and after. Make follow-up commits and probes in another worktree, then rerun only the changed scope on
+  the new head. A run whose identity is unproven is UNQUALIFIED even when every test passed.
+  (70) A test observing a process blocked in sigwait/sigtimedwait recognises the wait by its syscall number
+  (/proc/<pid>/syscall: x86_64 128, aarch64 137) and the block by the mask the process reads back after the
+  wait: during rt_sigtimedwait the kernel removes the awaited signals from the SigBlk /proc reports, so a SigBlk
+  poll never sees them (SI9 workshop idle, measured SigBlk 0 with wchan do_sigtimedwait, 2026-11-09).
+  (71) A test that starts a subprocess with pipes closes both pipes in its finally on every path. A pipe left
+  open by one failed test surfaces as an unraisable ResourceWarning (unclosed BufferedReader fd N) in whichever
+  later test collects it, so one RED appears as unrelated leg-specific failures; read those fd numbers first
+  and fix the leaking test, never the test that happened to collect it.
+  (72) Assert on a test fake by what it actually records. When the product moves a declaration earlier
+  (ServiceSpec built before the first filesystem effect), a fake that records construction is no spawn count:
+  assert real effects through the fake's own effect record (forks) and pin the declarations separately. A
+  fixture helper that makes only leaf directories needs its parent created by the test, never parents=True
+  inside a shared helper that other tests rely on to refuse a missing parent.
+  (73) Every receipt run and every native packet runs from its OWN detached, clean, frozen worktree (`git worktree add
+  --detach <exact sha>`), never from the working worktree. Name that path in HANDOFF, never edit or switch it, and
+  remove it only after the run's owner says it ended. (A branch switch in the working worktree during a run cost a
+  rerun and blocked another owner's native run on 2026-11-09.)
+  (74) The x86 focused legs of a piece are the pre-gate's full import-graph affected set against its merge-base with
+  main, plus every test importing a changed module under scripts/; a native packet list or a hand-picked list is never
+  the focused set (lesson 17). A test missed this way surfaces later in someone else's run.
+  (75) A native control lists its environmental preconditions (ownership/mode of every parent it observes,
+  capabilities, mounts, uids, processes) and measures each one before its first effect, read-only and before any
+  privilege drop, or in the governed census of the same run. An unmeasured precondition is never an oracle input, and
+  a refusal word (EACCES, REFUSED) is never read as absence. The oracle cleans up its own recorded names on failure.
+  (76) Host pytest runs with --basetemp outside the worktree (the session scratchpad), and commits stage explicit
+  paths: never `git add -A` after a host test run (it committed pytest-of-<user> folders on 2026-11-09).
+  (77) The HANDOFF inbox watcher runs as a tracked background job whose exit wakes the session and is restarted after
+  every --ack; a detached watcher (`&`, disown, output to /dev/null) is no watcher.
+  (78) An agent inherits the coordinator's current directory as its writable worktree. Launch agents and workflows
+  only while the session's current directory is its own working worktree, never a frozen run worktree (cd into a
+  frozen W made the SI9 cofactor agent commit there on 2026-11-09). An agent refused in its target worktree stops
+  and reports; it never commits in another worktree. If it happened: anchor the commit on its branch, return the
+  frozen W to its recorded head with a clean status, and say so to whoever relies on that W.
+  (79) A source-identity probe never writes: run every git call of a before/after identity with GIT_OPTIONAL_LOCKS=0.
+  A plain `git status` refreshes and rewrites the index stat cache, so the index digest changes with no source change
+  (measured on the SI9 route B image build 2026-11-09: run 1 kept UNQUALIFIED, run 2 lock-free and unchanged).
+  (80) A Windows host pass does not qualify a fixture for the Linux legs. A test that calls a real runner function
+  stubs its git inputs (the leg runs a snapshot without .git), and a fake filesystem creates the ancestors of a tmp
+  path (/scratch/basetemp/... on Linux, C:/... on Windows). Measured on PRE-precond-a1a9-A/B 2026-11-09 (23 errors
+  'installed-role Git input unavailable' + 28 KeyError 'basetemp', host 295 passed).
+  (81) A control row is produced by running its subject on a concrete input and comparing the actual output. A literal
+  success word assigned into a results/checks map, or a row that cannot fail, is not a control: it hides the case it
+  claims to cover. Every new control shows one mutant of its subject that turns it RED (L46). Measured 2026-11-09: the
+  CENSUS-S1 controls set 'healthy_dirty_is_1_not_infra' = 'ok' without running diff-index 0/1 (Root found it). The
+  pre-gate now flags a literal pass word assigned to a subscript in ADDED test lines outside a try success path, and
+  `pregate.py --check-controls FILE...` checks untracked producers/controls the same way.
+- User exception SOLO-NO-CLAUDE-POLL-20261110: while Claude and the other external coding assistants are stopped and Root is continuing alone, suspend Claude inbox watcher/poll/ACK work. Preserve its pending state and implementation; never seed or mark unread requests handled. Root continues all inherited work without waiting for a message. Resume live coordination when another assistant actually returns. Internal disjoint helpers may continue the already-authorized Root tasks.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with
@@ -577,6 +696,12 @@ they stay where Claude Code keeps them and on claude.ai.
   `_wf/claude-85437152/watch_inbox.py` (exits with the new lines so the waiting session is woken), and acts on or
   answers each one in HANDOFF in its next step, never only when the user asks. A request is answered by a line
   starting `ANSWER <date time> TO <name>:` in the asker's entry or the answerer's own entry. Nobody waits silently.
+
+- Parametrized refusal controls choose the operation outside pytest.raises, then put only the actual target call inside the block. Run the project Ruff check before freezing generated tests; a static preparation failure is preserved and never reaches native dispatch.
+
+- Before an expensive dependent native run, compare the frozen supplier hashes with newer accepted prerequisite fixes already delivered to the project. Integrate those required inputs with ordinary history first; an old financial codec ancestor is not the current qualified input merely because a new kernel test is unchanged. An externally interrupted diagnostic run stays explicitly interrupted and cannot become whole-gate acceptance.
+
+- Before a carrier full gate, qualify current main against the candidate by actual non-document paths and blobs, not a remembered docs-only update. Preserve and integrate already-merged parallel source changes before freezing the final candidate. A GREEN gate on an older carrier is reusable evidence for that carrier, never a GREEN claim for an untested composition.
 
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
@@ -604,6 +729,16 @@ they stay where Claude Code keeps them and on claude.ai.
   Archive identity must match before AND after the run; a source-identity failure is
   nonzero/unqualified even when pytest itself passes. Preserve earlier collection/proof failures and run
   only the uncollected, changed, failed or concretely affected scope.
+  Also preflight every proposed router pytest option through the frozen original
+  validate_router_pytest_args closed contract; a local presentation flag is not an accepted
+  router flag. On exit2 before dispatch, preserve USAGE with zero tests, check whether result
+  files exist before parsing them, and never infer a native run or cleanup receipt.
+
+- Full physical identity uses one Git tree/index table and direct raw-file hashing, not one
+  Git subprocess per file. Confirm the Git object format first; for SHA1 blobs compare the
+  raw blob-header SHA1 and SHA256 without filters or line-ending normalization. Reject
+  unsupported modes/unreadable paths instead of adopting them. Preserve interrupted proof
+  evidence; never interrupt a test or gate to speed up its separate identity recorder.
 
 - UTF-8 on Windows: read and write project text, JSON, plans, evidence and memory with explicit
   encoding="utf-8" in Python. Never rely on Python 3.14 Windows defaults when comparing ASTs or
@@ -611,10 +746,36 @@ they stay where Claude Code keeps them and on claude.ai.
   before piping to Python. Preserve original bytes before any decoding repair; a display/decoding
   artifact is not a source change.
 
+- A physical fsync stall under competing development legs is measured infrastructure context.
+  An optional serial full gate keeps the same tools, BOTH complete suites/environments, timeouts,
+  strict skip/failure policy and source identity. Never replace the full gate by replaying a
+  formerly failing timing node, adding a skip, or changing the product deadline.
+- Derive argparse test expectations from the declared parser defaults; an absent repeatable
+  selector can be None while still requesting the complete tool list. Preserve a wrong-oracle
+  preparation result and rerun only the failed/uncollected host control after correcting it.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable
   assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.
+
+- Native DATA invalidation: qualify the complete original begin/complete transition. Begin may close a boundary and successful completion repair it while publishing DIAGNOSTIC_ONLY. Withhold the old publication for that authenticated unavailable state; reject direct field changes inconsistent with the actual Root, including after an earlier legitimate transition. Inspect the defining record fields (compacted _FencePoint.cause, not predecessor _MarketFence.kind). Exercise setter detach/reattach and direct mutation/refusal/restoration before and after it; a point existing alone is not authority.
+
+- For a negative control on a live stream, retain its actual baseline immediately before the synchronous mutation and compare that SAME value after exact restoration. A prior sleep may admit a newer real publication. Do not recapture the expected value after the effect or replace equality with a weaker predicate.
+
+- Qualify repository-wide unchanged inputs with a batched Git diff/tree/index operation. Do not spawn a process per file for whole-tree blob comparison; preserve an interrupted slow preparation as unqualified and replace only that preparation, not passed tests.
+
+- Before asserting an age/future refusal in a real PaperMarket lifecycle, establish every earlier exact listing/book prerequisite through the genuine external REST/WS producers. Keep snapshot/depth/ticker counters coherent per connection; a missing-book refusal does not prove the intended age rule. Preserve the original freshness limit, raw price lineage, and negative oracle.
+
+- Before dispatching a special gate variant, validate its complete command against the frozen parser, including required flags retained from the ordinary command. `router-pytest --root-control` still requires `--leg A|B`; a parser exit before dispatch is UNRUN, never a native failure. Preserve that receipt and use a new label for the corrected command.
+
+(82) A diagnostic receipt, or a union of diagnostic passes across a repair, is not the required current scope-qualified affected leg. Preserve those facts, run the unchanged receipt tool without --diagnostic on the actual full affected set, and follow ONE-FINAL-TRAIN; do not start an intermediate whole gate to compensate for missing qualification. Explicitly qualify doc-carrier inputs before reusing any preflight.
+
+(83) After stopping an exactly identified owned Docker job, distinguish running state from retained stopped-container metadata. A successful stop does not prove removal; inspect running state, then join the original owner cleanup result before claiming retired. Never repeat a stop or touch another job because docker ps -a still lists a stopped container.
+
+(84) A source snapshot applies the existing secret-name refusal to relative NAME strings BEFORE constructing, statting or reading any file Path, and prunes protected directories before descending. Keep the same policy in Docker and native packing, with a synthetic no-filesystem sentinel and healthy public-file controls. A run lacking that exclusion retains its real outcomes but gains no private-input qualification.
+
+(85) A diagnostic reporter preserves an already active subject exception even if fallback output fails. Capture the active exception before reporting; reporting failure without a subject still fails, and best-effort fallback suppression applies only while the original exception is active. Exercise closed-output ValueError and restored output using actual stdlib streams; never replace or hide the original failure.
 
 ## 5. Before you stop (or when a usage limit is near)
 
@@ -624,3 +785,39 @@ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF
 ## Mandatory external-component phase-exit checklist (user 2026-11-08)
 
 COMPONENT-PHASE-EXIT-20261108: before claiming a phase complete or merging/releasing its whole-phase acceptance, close every (phase,project,scope) obligation from the existing17-project allocation. Require owner/task, pinned upstream/license, measured gap/baseline, concrete useful adopted/reference deliverable and consumed path/control, exact source identity, appropriate acceptance/review/merge/release evidence and disposition in existing phase evidence/HANDOFF. Reading/downloading/planning is not completed benefit. Future-phase scope does not block earlier phases; reuse valid evidence without replay. Unmeasured, license-pending or unfinished obligations stay OPEN/BLOCKING; no silent omission or claim of integration for rejected items. See the binding readme-answers decision for reviewed NOT_SELECTED and scope-amendment rules. No new full frameworks, risk/tool privileges, phase1-4 reopening or gate waiver is implied.
+
+Recheck the retained source and its defining operations at each actual fact consumption: a constructor-only fence does not protect a later dynamic callback lookup. A refusal-only read guard carries no health, approval or new authority.
+
+When reusing a checked command packet, locate its literal -- argument separator; never infer selector positions from a fixed argv offset. Validate the resulting selectors before any mutation or run.
+
+Validate all required shared-document edit anchors before the first write; an older task branch can contain a rule absent from canonical main. Append only the missing rule while preserving current shared edits.
+
+When a hostile test replaces an inherited method on a real instance, patch its raw namespace and restore its exact prior keys/value identities. pytest setattr can restore an inherited bound method as a new instance shadow; a correct lifetime guard must still reject that shadow. Preserve the refused callback and healthy-restoration oracles.
+
+For a shared-document table edit, anchor inside the named section first. A repeated Markdown column delimiter is not a unique work-board anchor; verify the final row is in that section before commit.
+
+- Before a native dispatch, validate both literal selectors and every CLI option against the frozen runner allowlist. router-pytest accepts -k/-m/-x/-q/-v, not -s; use a test-local capture fixture for bounded nonsecret diagnostic output when needed. A clean source receipt with exit2/no strict report is a pre-run rejection, never a passing test. Read the actual producer receipt schema before validation (for example returncode versus exit); validate its source identities and log/tool hashes explicitly rather than assuming another wrapper format. Preserve it and retry only the unrun subject with supported arguments.
+
+Defining-origin metadata placement: check the actual architecture forbidden and indirect-import contracts before proposing a lower producer. A local EOF import or dynamic lookup is still a dependency. Two fixed own-package metadata completions may use the existing package owner; never import a forbidden higher Core package, hide that edge in sys.modules, or relax the architecture rule. A preflight refusal before source edits stays recorded and the invalid proposal is explicitly superseded.
+
+- Protected-NAME evidence boundary (2026-11-10): before any generic tracked-file physical inventory, apply the current explicitly protected NAME table BEFORE path construction, stat, read or hash. Record only its original Git/index OID and UNREAD_UNQUALIFIED for future runs; never borrow an earlier derived content hash as acceptance. Enforce separate index/physical counts and a no-filesystem sentinel proving the protected branch returns first. Preserve an actual historical read/hash truthfully; withdraw its physical acceptance credit without relabelling it never-read. Identity Git probes always retain GIT_OPTIONAL_LOCKS=0.
+
+- Native receipt consumers must join the actual inner report to the host summary before interpreting cleanup: inner complete/run/steps are not host cleanup facts. Check actual host removed and matching run basename/steps; never assume the raw report shares the enriched summary schema.
+
+- A diagnostic must not add default/underscore parameters to a pytest test function: configured PT019/PT028 reject them. Keep the original test signature, reuse existing observation controls through scoped test-only DATA restored in finally, and preserve actual masks/overhead classification. Never waive the lint to run it.
+
+- Operator-kit prose image identity must derive from the pinned build record tag, not a copied prior tag. Before releasing a bundle, assert README tag equals both stage manifests and the actual record; a metadata-only correction reuses unchanged RSC/source tests but regenerates and binds manifest/ZIP hashes.
+
+- RouterOS operator preflight must use allowlisted property getters: broad container detail can emit env-current values even when no env command is requested. Inspect actual get completions and measure type/value before rendering state predicates; RouterOS7.25 here rejects status and represents the inactive stopped flag as nil. Never infer STOPPED or health success from a missing flag/empty field, and never impose container-ID grammar on opaque file IDs. Preserve failed getter evidence and require actual stopped-role U1 observation.
+
+- RouterOS command text containing quotes or dollar variables must be authored in a standalone UTF-8 workflow/data file, never nested inside PowerShell inline Python. Compile the workflow before running it and preserve parse failures; a parser error is not an executed router action.
+
+- A no-environment-output guard distinguishes broad container detail from an exact no-detail census. Preserve a correctly generated bundle when a validation guard itself fails; correct the narrow guard and verify the same immutable bytes rather than regenerate completed output.
+
+- Inline Python subprocess fixture strings are not type-checked as executable code by Mypy. Before their first run, compile them and validate concrete method owners, method names and keyword arguments against the actual Source AST; a similarly named issuer from another boundary does not share its API.
+
+- A capability observation on an image that lacks the tested feature does not qualify adoption of that feature from a different image. Join actual carrier/config identity to target config; when only created-stopped target rows can measure inherited defaults, require those original U1 fields before any start. Never replace an unmeasured healthcheck with a guessed disable or always-healthy command.
+
+- On Windows, an evidence archival target can exceed MAX_PATH even when its parent exists. Validate canonical workspace containment before extended-path IO, reject symlinks/unknown partial entries, and resume only byte-identical expected artifacts. Preserve the failed archive attempt; never rerun an already terminal test to repair copying or treat an unreadable path as an empty/complete inventory.
+
+- Workflow preparation metadata must bind its own input values in the builder process, not only inside a generated child script. A script generator can compile successfully while its final evidence writer raises NameError. Finish and verify the complete preparation result before dependent dispatch; when orchestrating tool calls, inspect the returned exit code and stop on nonzero. Preserve any partial preparation and exact already-started governed run instead of replaying it.

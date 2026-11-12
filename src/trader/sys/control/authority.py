@@ -22,13 +22,21 @@ an lva_ or a consent that a void, STOP LIVE, emergency-stop or emergency-mode ro
 such a row (or any fallback row: the audit was unwritable then) follows in time. An unreadable or
 malformed history refuses as well (fail closed). ``restore`` also requires the record's
 consent_id to be the safe box's current consent.
+
+The actual GO_LIVE audit companion binds a verified native fallback LOG prefix.
+Restore requires that committed own grant and refuses a later global reducing audit
+row or any later fallback row independently of UTC. A fallback venue note remains
+conservatively held because its native audit failed. A new HUMAN grant may bind an
+older prefix. Legacy/missing/replaced prefixes never receive an inferred binding.
 """
 
 import re
 from collections.abc import Iterable, Mapping
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Final, Protocol
+from threading import RLock
+from typing import Final, Protocol, cast
 
 from trader.sys.control.golive_package import (
     GoLiveLocked,
@@ -100,6 +108,11 @@ VOIDING_ACTIONS: Final = frozenset(
         ControlAction.EMERGENCY_MODE.value,
     }
 )
+_PREFIX_GLOBAL_ACTIONS: Final = VOIDING_ACTIONS | {
+    ControlAction.USER_STOP_TRIP.value,
+    ControlAction.EMERGENCY_CLOSE_ALL.value,
+    ControlAction.EMERGENCY_CANCEL_ENTRIES.value,
+}
 AT_FIELD: Final = "at_utc_ns"
 _ROW_FIELDS: Final = 2
 
@@ -122,6 +135,16 @@ class SafetyFallback(Protocol):
     def note(self, action: str, payload: Mapping[str, object], actor: str) -> None: ...
 
     def control_rows(self) -> Iterable[ControlRow]: ...
+
+
+class _PrefixFallback(SafetyFallback, Protocol):
+    """Optional grant-only capability. Reduction-only original ports stay valid."""
+
+    def prefix_snapshot(self) -> Mapping[str, object]: ...
+
+    def prefix_suffix(self, prefix: Mapping[str, object]) -> Iterable[ControlRow]: ...
+
+    def prefix_guard(self, prefix: Mapping[str, object]) -> AbstractContextManager[None]: ...
 
 
 def _token(value: object, name: str) -> str:
@@ -308,6 +331,9 @@ class AuthorityState:
     def __init__(self, *, audit: ControlAudit, fallback: SafetyFallback, clock: Clock) -> None:
         if any(port is None for port in (audit, fallback, clock)):
             raise AuthorityError("AuthorityState needs its audit, fallback and clock ports")
+        self._lifetime_lock, self._ended = RLock(), False
+        # RAM-only synchronization, not a durable generation or permission witness.
+        self._decision_lock, self._reduction_revision = RLock(), 0
         self._audit = audit
         self._fallback = fallback
         self._clock = clock
@@ -319,15 +345,55 @@ class AuthorityState:
         self._stop_live = False
         self._emergency = False
 
+    def end_lifetime(self) -> None:
+        """Permanent RAM-only end for this instance; does not void durable consent.
+
+        Serializes whole grants with cooperating threads. An in-flight audit may
+        finish before this returns; no later RAM grant/restore can revive us.
+        Lock wait is not syscall preemption; actual audit ports own their bounds.
+        """
+        with self._lifetime_lock:
+            self._ended = True
+            self._live_authorized = False
+            self._lva = None
+            self._vau.clear()
+
+    def _require_lifetime(self) -> None:
+        if self._ended:
+            raise AuthorityRefusedError("AUTHORITY_LIFETIME_ENDED")
+
+    def _lifetime_has_ended(self) -> bool:
+        """Recheck after an audit port may have re-entered end_lifetime."""
+        return self._ended
+
     # ----- reads ------------------------------------------------------------------------------
+
+    def status_nowait(self) -> tuple[bool, bool, bool] | None:
+        """Observe this original owner's flags without waiting behind a grant.
+
+        These are metadata, not consent or execution authority. Existing getter
+        semantics stay intact; the actual RLock is reentrant on this same thread.
+        """
+        if not self._lifetime_lock.acquire(blocking=False):
+            return None
+        try:
+            return self.live_authorized, self.stop_live_active, self.emergency_active
+        finally:
+            self._lifetime_lock.release()
 
     @property
     def live_authorized(self) -> bool:
-        return self._live_authorized and self._lva is not None
+        with self._lifetime_lock:
+            if self._ended:
+                return False
+            return self._live_authorized and self._lva is not None
 
     @property
     def lva(self) -> LiveAuthorization | None:
-        return self._lva if self.live_authorized else None
+        with self._lifetime_lock:
+            if self._ended:
+                return None
+            return self._lva if self.live_authorized else None
 
     @property
     def stop_live_active(self) -> bool:
@@ -338,10 +404,16 @@ class AuthorityState:
         return self._emergency
 
     def venue_authorized(self, venue: VenueId) -> bool:
-        return type(venue) is VenueId and venue in self._vau
+        with self._lifetime_lock:
+            if self._ended:
+                return False
+            return type(venue) is VenueId and venue in self._vau
 
     def vau(self, venue: VenueId) -> VenueAuthorization | None:
-        return self._vau.get(venue)
+        with self._lifetime_lock:
+            if self._ended:
+                return None
+            return self._vau.get(venue)
 
     # ----- grants: audit row FIRST ------------------------------------------------------------
 
@@ -352,36 +424,96 @@ class AuthorityState:
         except Exception as error:
             raise AuthorityRefusedError("AUDIT_FAILED") from error
 
+    def _require_reduction_revision(self, observed: int) -> None:
+        """Under the short decision lock: an actual intervening reduction only refuses."""
+        if observed != self._reduction_revision:
+            raise AuthorityRefusedError("CONTROL_REDUCED_DURING_GRANT")
+
+    @property
+    def _prefix_fallback(self) -> _PrefixFallback:
+        # Typing only, never a custody/permission proof. Missing actual methods raise
+        # inside the fail-closed grant/restore boundaries; reductions do not call this.
+        return cast("_PrefixFallback", self._fallback)
+
+    def _own_grant_prefix(self, record: LiveAuthorization) -> Mapping[str, object]:
+        """Read the exact committed own GO_LIVE companion, never a supplied witness."""
+        found: Mapping[str, object] | None = None
+        for row in self._audit.control_rows():
+            if type(row) is not tuple or len(row) != _ROW_FIELDS:
+                raise AuthorityError("CONTROL_GRANT_HISTORY_REFUSED")
+            action, payload = row
+            if type(action) is not str or not isinstance(payload, Mapping):
+                raise AuthorityError("CONTROL_GRANT_HISTORY_REFUSED")
+            if action == ControlAction.GO_LIVE and payload.get("lva_id") == record.lva_id:
+                prefix = payload.get("fallback_prefix")
+                if (
+                    not isinstance(prefix, Mapping)
+                    or (found is not None and found != prefix)
+                    or dict(payload) != {**record.payload(), "fallback_prefix": prefix}
+                ):
+                    raise AuthorityError("CONTROL_GRANT_PREFIX_REQUIRED")
+                found = prefix
+            elif found is not None and action in _PREFIX_GLOBAL_ACTIONS:
+                raise AuthorityError("CONTROL_GRANT_VOIDED")
+        if found is None:
+            raise AuthorityError("CONTROL_GRANT_PREFIX_REQUIRED")
+        # Every fallback suffix means a failed/unavailable audit, including a
+        # venue note. Preserve that original conservative global refusal.
+        if tuple(self._prefix_fallback.prefix_suffix(found)):
+            raise AuthorityError("CONTROL_GRANT_VOIDED")
+        return found
+
     def go_live(
         self, *, consent: ConsentRecord, package: GoLivePackage | GoLiveLocked, actor: str
     ) -> LiveAuthorization:
         """Mint the lva_ from sbox's consent on the fresh package; audit first, then grant."""
-        if type(package) is GoLiveLocked:
-            raise AuthorityRefusedError("LIVE_LOCKED")
-        if type(package) is not GoLivePackage or type(consent) is not ConsentRecord:
-            raise AuthorityRefusedError("GO_LIVE_INPUT_REFUSED")
-        blockers = press_blockers(package)
-        if blockers:
-            raise AuthorityRefusedError(blockers[0].value)
-        if consent.package_sha256 != package.sha256:
-            raise AuthorityRefusedError("PACKAGE_NOT_FRESH")
-        if consent.ceiling_set_sha256 != package.ceiling_set_sha256:
-            raise AuthorityRefusedError("CEILING_SET_MISMATCH")
-        if consent.consent_id in self._voided_consents or self._durable_void(
-            since_utc_ns=consent.pressed_utc_ns, consent_id=consent.consent_id, lva_id=None
-        ):
-            raise AuthorityRefusedError("CONSENT_VOIDED")
-        record = _mint_lva(consent, self._clock.now_utc_ns())
-        if record.lva_id in self._voided:
-            raise AuthorityRefusedError("LVA_ALREADY_VOIDED")
-        self._grant(ControlAction.GO_LIVE, record.payload(), actor)
-        self._lva = record
-        self._live_authorized = True
-        self._stop_live = False
-        self._emergency = False
-        return record
+        with self._lifetime_lock:
+            with self._decision_lock:
+                reduction_revision = self._reduction_revision
+            self._require_lifetime()
+            if type(package) is GoLiveLocked:
+                raise AuthorityRefusedError("LIVE_LOCKED")
+            if type(package) is not GoLivePackage or type(consent) is not ConsentRecord:
+                raise AuthorityRefusedError("GO_LIVE_INPUT_REFUSED")
+            blockers = press_blockers(package)
+            if blockers:
+                raise AuthorityRefusedError(blockers[0].value)
+            if consent.package_sha256 != package.sha256:
+                raise AuthorityRefusedError("PACKAGE_NOT_FRESH")
+            if consent.ceiling_set_sha256 != package.ceiling_set_sha256:
+                raise AuthorityRefusedError("CEILING_SET_MISMATCH")
+            try:
+                prefix = self._prefix_fallback.prefix_snapshot()
+            except Exception as error:
+                raise AuthorityRefusedError("CONTROL_PREFIX_UNAVAILABLE") from error
+            if consent.consent_id in self._voided_consents or self._durable_void(
+                since_utc_ns=consent.pressed_utc_ns, consent_id=consent.consent_id, lva_id=None
+            ):
+                raise AuthorityRefusedError("CONSENT_VOIDED")
+            record = _mint_lva(consent, self._clock.now_utc_ns())
+            if record.lva_id in self._voided:
+                raise AuthorityRefusedError("LVA_ALREADY_VOIDED")
+            self._require_lifetime()
+            self._grant(
+                ControlAction.GO_LIVE, {**record.payload(), "fallback_prefix": dict(prefix)}, actor
+            )
+            try:
+                if self._own_grant_prefix(record) != prefix:
+                    raise AuthorityError("CONTROL_GRANT_PREFIX_CHANGED")  # noqa: TRY301 -- Fail closed inside grant boundary.
+                with self._prefix_fallback.prefix_guard(prefix), self._decision_lock:
+                    self._require_lifetime()
+                    self._require_reduction_revision(reduction_revision)
+                    self._lva = record
+                    self._live_authorized = True
+                    self._stop_live = False
+                    self._emergency = False
+            except AuthorityRefusedError:
+                raise
+            except Exception as error:
+                raise AuthorityRefusedError("CONTROL_PREFIX_UNAVAILABLE") from error
+            return record
 
-    def restore(
+    def restore(  # noqa: PLR0911 -- Independent original and durable-prefix fail-closed checks.
         self,
         record: LiveAuthorization,
         *,
@@ -390,60 +522,112 @@ class AuthorityState:
         actor: str = "SYSTEM",
     ) -> bool:
         """AMENDMENT 3: re-activate a durable lva_ only after the E13 start recovery passed,
-        only for the safe box's current consent, and never once a durable void follows it."""
-        if type(record) is not LiveAuthorization:
-            raise AuthorityError("record must be a LiveAuthorization")
-        LiveAuthorization.__post_init__(record)
-        if recovery_passed is not True or record.lva_id in self._voided:
-            return False
-        if record.consent_id in self._voided_consents or self._stop_live or self._emergency:
-            return False
-        if type(current_consent_id) is not str or current_consent_id != record.consent_id:
-            return False
-        if self._durable_void(
-            since_utc_ns=record.minted_utc_ns, consent_id=record.consent_id, lva_id=record.lva_id
-        ):
-            return False
-        self._grant(ControlAction.LIVE_RESUME, record.payload(), actor)
-        self._lva = record
-        self._live_authorized = True
-        return True
+        only for the safe box's current consent, and never once a durable void follows it.
+        A closed instance returns False without validating or restoring the record."""
+        with self._lifetime_lock:
+            with self._decision_lock:
+                reduction_revision = self._reduction_revision
+            if self._ended:
+                return False
+            if type(record) is not LiveAuthorization:
+                raise AuthorityError("record must be a LiveAuthorization")
+            LiveAuthorization.__post_init__(record)
+            if (
+                recovery_passed is not True
+                or record.lva_id in self._voided
+                or record.consent_id in self._voided_consents
+                or self._stop_live
+                or self._emergency
+                or type(current_consent_id) is not str
+                or current_consent_id != record.consent_id
+            ):
+                return False
+            if self._durable_void(
+                since_utc_ns=record.minted_utc_ns,
+                consent_id=record.consent_id,
+                lva_id=record.lva_id,
+            ):
+                return False
+            try:
+                self._own_grant_prefix(record)
+                current_prefix = self._prefix_fallback.prefix_snapshot()
+            except Exception:  # noqa: BLE001 -- Unknown own grant/prefix never restores authority.
+                return False
+            if self._lifetime_has_ended():
+                return False
+            self._grant(ControlAction.LIVE_RESUME, record.payload(), actor)
+            try:
+                self._own_grant_prefix(record)
+                with self._prefix_fallback.prefix_guard(current_prefix), self._decision_lock:
+                    if self._lifetime_has_ended():
+                        return False
+                    self._require_reduction_revision(reduction_revision)
+                    self._lva = record
+                    self._live_authorized = True
+            except Exception:  # noqa: BLE001 -- Changed prefix/retirement cannot grant.
+                return False
+            return True
 
     def mint_venue(self, identity: VenueIdentity, *, actor: str = "SYSTEM") -> VenueAuthorization:
         """C12: SYSTEM mints the venue's vau_ after its gates pass; audit first."""
-        if type(identity) is not VenueIdentity:
-            raise AuthorityError("identity must be a VenueIdentity")
-        minted = self._clock.now_utc_ns()
-        body = _vau_body(
-            identity.venue,
-            identity.account_fingerprint,
-            identity.key_fingerprint,
-            identity.baseline_sha256,
-            minted,
-        )
-        vau_id = content_id(_VAU, body)
-        record = VenueAuthorization(
-            vau_id=vau_id,
-            venue=identity.venue,
-            account_fingerprint=identity.account_fingerprint,
-            key_fingerprint=identity.key_fingerprint,
-            baseline_sha256=identity.baseline_sha256,
-            minted_utc_ns=minted,
-            record_sha256=canonical_sha256({**body, "vau_id": vau_id}),
-        )
-        self._grant(ControlAction.VAU_MINT, record.payload(), actor)
-        self._vau[identity.venue] = record
-        return record
+        with self._lifetime_lock:
+            self._require_lifetime()
+            if type(identity) is not VenueIdentity:
+                raise AuthorityError("identity must be a VenueIdentity")
+            minted = self._clock.now_utc_ns()
+            body = _vau_body(
+                identity.venue,
+                identity.account_fingerprint,
+                identity.key_fingerprint,
+                identity.baseline_sha256,
+                minted,
+            )
+            vau_id = content_id(_VAU, body)
+            record = VenueAuthorization(
+                vau_id=vau_id,
+                venue=identity.venue,
+                account_fingerprint=identity.account_fingerprint,
+                key_fingerprint=identity.key_fingerprint,
+                baseline_sha256=identity.baseline_sha256,
+                minted_utc_ns=minted,
+                record_sha256=canonical_sha256({**body, "vau_id": vau_id}),
+            )
+            self._require_lifetime()
+            self._grant(ControlAction.VAU_MINT, record.payload(), actor)
+            self._require_lifetime()
+            self._vau[identity.venue] = record
+            return record
 
     # ----- the durable history ---------------------------------------------------------------
 
-    def _durable_void(self, *, since_utc_ns: int, consent_id: str, lva_id: str | None) -> bool:
+    def _history_utc_ns(self) -> int:
+        observed = self._clock.now_utc_ns()
+        if type(observed) is not int or observed < 0:
+            raise AuthorityError("CONTROL_HISTORY_CLOCK_REFUSED")
+        return observed
+
+    @staticmethod
+    def _history_time_refused(payload: Mapping[str, object], observed_utc_ns: int) -> bool:
+        """A readable historical note is not permission across an ambiguous UTC step.
+
+        Ordinary grant rows have no at_utc_ns and keep their original semantics.
+        The caller supplies only rows read from this owner's actual durable sinks.
+        """
+        if AT_FIELD not in payload:
+            return False
+        at = payload[AT_FIELD]
+        return type(at) is not int or not 0 <= at <= observed_utc_ns
+
+    def _durable_void(  # noqa: PLR0911 -- Separate original and temporal fail-closed refusal checks.
+        self, *, since_utc_ns: int, consent_id: str, lva_id: str | None
+    ) -> bool:
         """True when a durable row ends this consent (or lva_); fail closed on any doubt."""
         try:
             sources = (
                 (False, tuple(self._audit.control_rows())),
                 (True, tuple(self._fallback.control_rows())),
             )
+            observed_utc_ns = self._history_utc_ns()
         except Exception:  # noqa: BLE001 - an unreadable history never restores LIVE
             return True
         for fallback, rows in sources:
@@ -452,6 +636,8 @@ class AuthorityState:
                     return True
                 action, payload = row
                 if type(action) is not str or not isinstance(payload, Mapping):
+                    return True
+                if self._history_time_refused(payload, observed_utc_ns):
                     return True
                 voiding = action in VOIDING_ACTIONS
                 if voiding and (
@@ -468,14 +654,16 @@ class AuthorityState:
     # ----- removals: effect FIRST, audit after ------------------------------------------------
 
     def _drop_lva(self) -> LiveAuthorization | None:
-        self._live_authorized = False
-        old = self._lva
-        self._lva = None
-        if old is None:
-            return None
-        self._voided.add(old.lva_id)
-        self._voided_consents.add(old.consent_id)
-        return old
+        with self._decision_lock:
+            self._reduction_revision += 1
+            self._live_authorized = False
+            old = self._lva
+            self._lva = None
+            if old is None:
+                return None
+            self._voided.add(old.lva_id)
+            self._voided_consents.add(old.consent_id)
+            return old
 
     def record_reducing(
         self, action: ControlAction, payload: Mapping[str, object], actor: str
@@ -483,6 +671,9 @@ class AuthorityState:
         """Audit a risk-reducing step that already took effect; never undoes it. Every row is
         stamped with ``at_utc_ns`` so a later restore can order it against an lva_."""
         _token(actor, "actor")
+        if action.value in _PREFIX_GLOBAL_ACTIONS:
+            with self._decision_lock:
+                self._reduction_revision += 1
         payload = {**payload, AT_FIELD: self._clock.now_utc_ns()}
         try:
             self._audit.append(action.value, payload, actor)
@@ -514,12 +705,13 @@ class AuthorityState:
             return VoidReceipt(
                 reason=reason, lva_id=None, venue=venue, vau_id=vau_id, outcome=outcome
             )
-        if reason is VoidReason.STOP_LIVE:
-            self._stop_live = True
-        elif reason is VoidReason.EMERGENCY_STOP:
-            self._stop_live = True
-            self._emergency = True
-        lost = self._drop_lva()
+        with self._decision_lock:
+            if reason is VoidReason.STOP_LIVE:
+                self._stop_live = True
+            elif reason is VoidReason.EMERGENCY_STOP:
+                self._stop_live = True
+                self._emergency = True
+            lost = self._drop_lva()
         lva_id = None if lost is None else lost.lva_id
         payload = {
             "reason": reason.value,

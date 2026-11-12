@@ -1243,5 +1243,41 @@
    }
   ],
   "tests_rerun": "No tests were run on this Windows host (lesson 82). I ran only the pre-gate on 396f41f2b with --base 349c39a54: PREGATE GREEN (static), 2 changed .py files, affected set tests/architecture and tests/unit/domain/test_resume_gap.py. I checked by reading the source that every mutation anchor matches exactly once and that each control's expected faults follow from the source; all tests remain UNRUN-PENDING-LINUX. Scope is clean: only the two owned files changed, nothing else in the repository uses resume_gap, and claude/p19-lane is untouched."
+ },
+ "review:p19:r3:p19-anchor-fix-r3d": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/sys/preflight/test_data_volume.py",
+    "issue": "The guard 'the own temporary file is removed only while it is still this writer's inode' (_remove_own_temp, data_volume.py:330-335, used on the EEXIST and link-failure paths) has no control. In every test that reaches it, the temp name is still the writer's own file. So the mutant 'unlink the temp name unconditionally' survives every test: the anchor-appears test, the failed-link test, and their real counterparts. The author's summary claims this guard and lists no mutant for it.",
+    "fix": "Add a fake-os test in which link raises EEXIST (and one where it raises EIO) after the temp name was swapped to another node. Assert that the foreign temp node is kept (nodes, nlink, data unchanged) and that the refusal is ALREADY_PRESENT or WRITE_FAILED. Then name the unconditional-unlink mutant in the Linux mutation list."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/preflight/data_volume.py",
+    "issue": "_clear_stale_temp (:287) cannot tell a stale temp from the in-progress temp of a concurrent start, because both are private single-link files. Without the start-up lock this sequence can happen:\n- B removes A's live temp.\n- B creates its own temp under the same name.\n- A's link, which works by name, publishes B's file before B has written or fsynced it. A then gets RECORD_CHANGED.\nEvery participant still ends in a closed refusal and no existing anchor is replaced, so the docstring's claim holds. But 'fsync before publication' does not hold in this race: a crash in that window leaves a durable, partial install.json, and every later start refuses it as RECORD_MALFORMED until someone repairs it by hand. Under r1c, B stopped at TEMP_PRESENT.",
+    "fix": "State in the module docstring that the caller's start-up lock is also what guarantees durability before publication, not only the closed-refusal property. Record in the FN23 wiring obligation that the lock must be held across read, decide and write."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/preflight/data_volume.py",
+    "issue": "read_install_anchor settles an interrupted publish (unlink of the temp name plus one directory fsync, :412-439) before the record is parsed or compared with the expected id. So a read mutates volumes that are refused anyway: a WRONG_VOLUME_OR_KEY volume of another installation, or a malformed anchor. On a read-only volume the unlink fails with EROFS and the read reports RECORD_UNSAFE rather than the read-only condition. This is benign, because the removed name is only a redundant second link of the same inode, but the read is not a pure observation.",
+    "fix": "Say so in the read_install_anchor docstring. In the wiring task, run assess_data_mount (STORE_READONLY) before the read, or defer the settle until after decide returns OK or a writing decision."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/preflight/data_volume.py",
+    "issue": "The option grammar (_options, :686-704) checks the raw bytes for control bytes, but checks upper case only on the unescaped name. It does not refuse escapes the kernel never writes inside an option keyword (\\075 '=', \\054 ',', \\011 tab). So 'barrier\\075-0' is accepted, while 'barrier=-0' is MOUNT_TABLE_MALFORMED. No refused option can be hidden this way, because comparisons use the unescaped word: 'nobarri\\145r' and 'barrier\\0750' are still refused. Only the malformed classification is inconsistent.",
+    "fix": "Refuse any backslash escape inside an option name (the part before the first raw '='), because fixed kernel keywords never contain one. Add the rows 'rw,barrier\\075-0' and 'rw,data\\075writeback' (the latter is currently DATA_WRITEBACK) to the malformed table."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader/sys/power/alive.py",
+    "issue": "Integration hazard, not a defect of this commit. The requested review diff 349c39a5..HEAD shows these lane files deleted:\n- alive.py, alive_loop.py, battery.py, restart.py\n- resume_gap.py, resume_model.py\n- their tests\nIt also shows outage.py changed. This is because the branch starts from r1c (29d80a258), as the slice required, and r1c is not yet in claude/p19-lane (merge-base 8e709fbb4). Commit bb8b44df1 itself changes only the two owned files (git diff 29d80a258..HEAD: data_volume.py and test_data_volume.py).",
+    "fix": "Integrate only by an ordinary merge of r1c and r3d into claude/p19-lane, never by checking out or squashing this branch's tree, which would drop the FN24/FN25 work. Re-run the pre-gate on the merged carrier and check that the lane files are still present."
+   }
+  ],
+  "tests_rerun": "I checked out HEAD bb8b44df1 (detached, clean); git diff 29d80a258..HEAD touches only the two owned files. Pre-gate: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 349c39a5 printed 'PREGATE GREEN (static)', exit 0: merge-base 8e709fbb4, 3 changed .py files, affected set = tests/architecture and tests/unit/sys/preflight/test_data_volume.py.\n\nNo test was run on this Windows host (lesson 82). I reviewed the tests by reading them against data_volume.py, store/volume.py, store/constants.py and canonical_json.py. Every slice item (1) to (7) is implemented, and each has a test that a named mutant would turn RED, except the _remove_own_temp identity guard (MINOR 1).\n\nStill UNRUN-PENDING-LINUX:\n- the focused legs A/B, including the 7 real-POSIX tests;\n- the author's mutation list.\n\nThe rereview's carried items remain open outside this slice: no Linux run yet, and the install-id derivation is BLOCKED on the vault owner."
  }
 }

@@ -265,5 +265,119 @@
   "blockers": [
    "None for this slice. Open items, recorded in the verifier docstring and not blocking: (a) SPECS/deciders.toml pin agy 1.3.5 while the qualified artifact is 1.4.10, to be resolved with the B10 IMAGE/release integration; (b) the gzip header constant and decompression are not yet measured on the router's Python; (c) version and source_url are carried DATA (only the qualifier's rules apply), so installation must still check a separately accepted identity pin. Every added or touched test is UNRUN-PENDING-LINUX until the coordinator runs the focused Linux Docker legs and the router legs."
   ]
+ },
+ "review:p08:r1:p08-pinned-cli-bundle-r3a": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "issue": "Several of the named mutants are equivalent (lesson 46). They would not turn their control RED, and none was measured. (a) The symlink and hardlink rows (lines 533-543) carry linkname='target'. If the named mutant drops the `member.type != REGTYPE` check, `or member.linkname` still refuses with the same TAR_MEMBER_TYPE code, so the rows stay GREEN. (b) test_input_replacement_between_path_check_and_open_is_refused (776-794): if the named mutant drops the open-time fstat-vs-lstat identity check, the post-read fstat check refuses with the same INPUT_CHANGED, and so does the final path lstat check. No single-check mutant of the three _snapshot identity comparisons bites, so this custody guard has no isolating control. (c) The short-header row (632): if the mutant drops the builder's `len(header) != TAR_BLOCK_BYTES` check, tarfile's TruncatedHeaderError is caught as TarError and still gives TAR_FORMAT. (d) test_two_builds_are_byte_identical (342) also claims tar member time, owner and order mutants. In one process on one host and second those mutants do not bite; only the gzip MTIME mutant does, through the [4:8] check. (e) The directory row of test_nonregular_input_is_refused falls under a stat-vs-lstat mutant that does not apply to a directory. The slice requires each control to name a mutant that turns it RED. The author's summary says every refusal does, which is false for these rows.",
+    "fix": "Make each control isolate the guard it names, without weakening any existing row. Add SYMTYPE and LNKTYPE rows with an empty linkname, and keep the linkname rows as the combined case. In the replacement test, rename the original away, put the replacement at the path, open, then rename the original back. The final path lstat then passes and only the descriptor checks refuse. Name the mutant 'drop both descriptor identity comparisons', and add a separate control for the final path re-check. Re-word or drop the short-header mutant claim, since tarfile overlaps it. Trim the two-builds claim to the gzip MTIME mutant. Give the directory row its own mutant (drop the lstat S_ISREG check, which leads to INPUT_SIZE or INPUT_CHANGED). On the Linux legs, measure each named single mutant and the combined one, as lesson 46 requires."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "issue": "Every positive fixture uses tarfile.USTAR_FORMAT ('ustar\\0'). The _header docstring (line 97) says it is 'shaped like the vendor members', but the author measured the real members as GNU 'ustar  \\0', and no GNU_FORMAT fixture exists. The builder has also never run on the three pinned archives: the real-format evidence came from a separate scratchpad script. So the B10 acceptance 'bundle builds twice with the same sha256' on the real artifacts stays OPEN.",
+    "fix": "Add a positive row built with tarfile.GNU_FORMAT (uid/gid 1001, mode 0755). Correct the docstring. Record a Linux run of the CLI, twice per real pinned archive, from a frozen detached worktree with a receipt, comparing tar_sha256. Until then keep B10 acceptance OPEN in HANDOFF."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/build_pinned_cli_bundle.py",
+    "issue": "Docstring lines 5-6 say the archive size and SHA256 of every row are approved download pins from install-ai-tools.sh. The Kimi archive SHA256 is not one: install-ai-tools.sh:746 checks only KIMI_TGZ_SIZE ('sha256 -'), and the value comes from the PROVENANCE.json download measurement. The PINS comment at lines 107-108 states this correctly.",
+    "fix": "Reword the docstring: the Codex and Copilot archive size and SHA256 and the Kimi archive size are approved pins; the Kimi archive SHA256 was measured at download; the Kimi binary size and SHA256 are approved pins."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "issue": "Several _row validator branches have no control: type(row) is PinRow, the version, URL and name regexes, archive_bytes <= 0, and the Kimi binary_bytes bounds. No positive control checks that the shipped, unpatched PINS pass _row. Every build test replaces the sizes and hashes before calling it.",
+    "fix": "Add `for p in builder.PROVIDERS: assert builder._row(p) is builder.PINS[p]` on the real table, and a few closed-table refusal rows (bad URL, bad version, archive_bytes 0, bool archive_bytes, binary_bytes above MAX_BINARY_BYTES), each naming its mutant."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/build_pinned_cli_bundle.py",
+    "issue": "In main() (lines 508-509), any OSError other than FileExistsError raised by _write_new is reported as reason INPUT_INVALID, for example a missing output directory, EACCES or ENOSPC. That is a misleading closed reason for an output fault.",
+    "fix": "In _write_new, map the remaining OSError to a closed OUTPUT_WRITE QualificationError, keep the refusal data-free, and add a control (output under a missing directory gives OUTPUT_WRITE)."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/build_pinned_cli_bundle.py",
+    "issue": "The commit message records only 'ruff check and ruff format clean'. The slice required the static pre-gate, and its result is not recorded. I ran it on ad4c6d189 with --base d6028d2d3: PREGATE GREEN (static), affected set tests/architecture and tests/unit/deploy/test_build_pinned_cli_bundle.py. Lane-level note, outside this slice's scope: in trader.cli-tree.v1 the 'mode' field means the installed mode 0555 here and in build_claude_bundle, but the archive mode 0755 in this lane's build_cli_bundle.py (agy). One format now carries two meanings.",
+    "fix": "Record the pre-gate result and the UNRUN-PENDING-LINUX focused leg in the PR and HANDOFF entry. Raise the trader.cli-tree.v1 mode meaning with the lane owner, to be settled before any verifier consumes that format."
+   }
+  ],
+  "tests_rerun": "No tests run: Windows host, lesson 82. I ran only the static pre-gate on ad4c6d189 (base d6028d2d3): PREGATE GREEN (static). Affected set: tests/architecture and tests/unit/deploy/test_build_pinned_cli_bundle.py. Focused legs: UNRUN-PENDING-LINUX. Contracts read against the source: the pins in install-ai-tools.sh and PROVENANCE.json match; brain_specs CODEX_SPEC and bin_dir; the deciders.toml codex_cli profile and load_profiles; brain_root_policy.tree_sha256 (dir 0o755, files {0o444, 0o555}); Python 3.14 tarfile._frombuf and gzip; CPython zlib decompressobj semantics for max_length, unconsumed_tail and unused_data. By reading, every positive and refusal test should pass on Linux. Scope is clean: only the 2 owned new files changed. Kimi and Copilot have no spec or decider row on any remote branch, so the OPEN binding is correct."
+ },
+ "review:p08:r1:p08-grok-npm-bundle-r3b": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "tests/unit/deploy/test_build_grok_bundle.py",
+    "issue": "The control test_build_refuses_a_digest_that_reaches_the_manifest (lines 532-539) names a mutant that does not turn it RED. The mutant is 'removing the guard call from the manifest path writes a bundle'. The test forges tree_sha256, but build_bundle copies manifest['tree_sha256'] into the report and calls require_unmeasured_nulls(report) (scripts/deploy/build_grok_bundle.py:593 and 605) before output.open('xb'). If the require_unmeasured_nulls(record) call at build_grok_bundle.py:528 is deleted, the build is still refused with the same DIGEST_WITHOUT_MEASUREMENT, no output is created, and the test stays GREEN. This is the overlapping-guard equivalence of lesson 46, and it breaks the slice's lesson-81 requirement that every control names a mutant that turns it RED. The consequence: the manifest guard is the only protection for the manifest-only fields (decoded_binary_sha256, decoded_binary_bytes, decoded_elf_header, tree_inventory, candidate_installed_tree_inventory), and no control proves that guard. If a later change removes it, a bundle carrying a digest with no measurement could be written.",
+    "fix": "Forge a field that the report does not copy, for example decoded_binary_sha256 = 'b'*64, or parametrize over every name in builder.UNMEASURED_FIELDS. Removing the _manifest guard then lets the bundle be written and the test goes RED. Keep the tree_sha256 case only as an extra row, and state in a comment that the report guard also refuses that row."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/deploy/test_build_grok_bundle.py",
+    "issue": "Two mutant claims in test_malformed_sri_is_refused (lines 563-586) cannot fail. (1) The mutant 'base64 decoded without validate=True' is equivalent on every row. I measured this on Python 3.14.6: without validate, the 'sha512-!!!!' row decodes to 0 bytes and is refused by the length check. The rows with a trailing ' ' or '?opt' are refused by the canonical re-encoding comparison, or by the padding error that b64decode raises even without validate. Because of the canonical comparison, validate=True is redundant for every possible input. (2) No row refuses the simplest form of the prefix mutant, which deletes the startswith(SRI_PREFIX) check. The 'sha256-' and 'SHA512-' rows are still refused because '-' fails base64 validation, and '' is refused by the length check.",
+    "fix": "Add a row that is canonical base64 of a 64-byte digest with no 'sha512-' prefix. That row reaches SRI_MISMATCH or is accepted if the startswith check is removed, so it fails the test. Either drop the validate=True mutant claim or say that the canonical comparison makes it equivalent."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/deploy/test_build_grok_bundle.py",
+    "issue": "Nothing tests the INPUT_CHANGED custody path of _snapshot (build_grok_bundle.py:205-217): the identity comparison before and after the open, the fstat after the read, and the final lstat. The Claude pattern the slice points to has test_input_replacement_between_path_check_and_open_is_refused. Here, a mutant that deletes the identity comparisons would survive every test.",
+    "fix": "Add one control that swaps the input file between lstat and os.open, for example by wrapping builder.os.open to rename a different regular file onto the path first, and that expects INPUT_CHANGED. Name the mutant that deletes the identity comparison."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/deploy/test_build_grok_bundle.py",
+    "issue": "CENSUS_CASES (line 642) says the mutant 'names compared as a set rather than in order' also kills the 'renamed' row. Under set membership, 'package/x-README.md' is still not in the set, so that row keeps TAR_MEMBER_NAME and does not fail. Only missing_middle and reordered catch that mutant, through MODE or SIZE. The row does catch a mutant that removes the name comparison entirely.",
+    "fix": "Change the comment so 'renamed' names the mutant it actually catches ('no name comparison'), and leave the set mutant on missing_middle and reordered."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/build_grok_bundle.py",
+    "issue": "vendor_install_contract (lines 495-508) is accurate but incomplete, and nothing in the record says so. I read the pinned postinstall.js in memory. Besides decoding to GROK_HOME/bin/grok-1.0.52 with mode 0755, it does four more things: (1) it swaps the canonical symlink GROK_HOME/bin/grok -> grok-1.0.52 (lines 128-132); (2) under npm it writes a decoded grok-native next to the package and symlinks to it (lines 195-207); (3) it writes GROK_HOME/config.toml with the npm registry that `grok update` uses (lines 222-246, which touches the B10 'auto-update anything' Must NOT); (4) it can spawn the decoded binary for shell completions (lines 251-262). Also, the qualification label is the same STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN that the agy and Claude bundles use, although no executable has been qualified here. installable=false is the only distinction.",
+    "fix": "Add an explicit marker such as 'facts_complete': false to the contract, or record the extra effects (symlink, grok-native, config.toml registry for grok update, completion spawn). Consumers should be documented to key on installable/open_reason, never on the qualification label alone."
+   }
+  ],
+  "tests_rerun": "Pre-gate only, on the detached head 777368dffe094001e08eda7e522959c1c9c6e690: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base d6028d2d3e30d35e33f274b093a1cb6d5c0cb515 gave PREGATE GREEN (static). The affected set is [\"tests/architecture\", \"tests/unit/deploy/test_build_grok_bundle.py\"]. No pytest was run on this Windows host (lesson 82), so the tests remain UNRUN-PENDING-LINUX. I also ran a read-only stdlib measurement of the two real pinned tarballs in .cache/p8-cli-artifacts/grok-1.0.52: everything in memory, nothing extracted, nothing executed, nothing written to the repo, and the builder was not imported. Results: size and sha256 match both pins. Each gzip header is 1f8b0800 00000000 0003 (FLG 0), one member, no trailing bytes. Each USTAR census matches exactly: names in order, modes, sizes, uid/gid 0, mtime 499162500, empty uname/gname, empty prefix, zero padding, exactly two end blocks. grok.br sha256 is 727735de...4f1c. All five postinstall markers occur once each, and the launcher starts with '#!/usr/bin/env node'. The package.json facts match: the wrapper's name, version, os, cpu, bin, optionalDependencies linux-arm64 pin and postinstall; the platform package has no bin and no scripts. So the builder's rules accept the real inputs. I checked the base64 behaviour on Python 3.14.6: validate=True accepts the non-canonical SRI, so the canonical comparison row bites; without validate, the trailing-space SRI decodes to 64 bytes."
+ },
+ "review:p08:r1:p08-agy-bundle-verify-r3c": {
+  "verdict": "CLEAN",
+  "findings": [
+   {
+    "severity": "MINOR",
+    "file": "docs/evidence/phase-8/report.md",
+    "issue": "The 'Current' builder sections become stale once this slice lands. Lines 264-270 and 329-340 still describe the trader.cli-tree.v1 inventory at mode0755 and the round-1 keys installed_tree_inventory and installed_tree_sha256, and say the builder 'preserves that original logical digest'. Lines 342-343 pin 'Source SHA256 f3f355e0...' and 'test SHA256 e792bcab...'. I measured both as exactly the base blobs of scripts/deploy/build_cli_bundle.py and tests/unit/deploy/test_build_cli_bundle.py at d6028d2d3, and this slice changes both files. Doc edits were out of scope for this slice, and no test reads this file, so the pre-gate is still GREEN.",
+    "fix": "In the lane's doc step, before the lane PR merges (golden rule 6, current-status truthfulness): describe the 0555 logical inventory, the candidate_* and artifact_* envelope, tar_sha256 and the new verifier, and replace or retire the f3f355e0 and e792bcab source pins. The real 1.4.10 tree_sha256 changes with the mode; record it when it is measured."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/verify_agy_bundle.py",
+    "issue": "_embedded bounds the embedded bundle manifest with qualifier.MAX_MANIFEST_BYTES (64 KiB), which is the bound for the vendor manifest. The builder writes a bundle manifest that holds the vendor source_url plus about 1.6 KB of fixed fields and has no bound of its own. A vendor manifest the qualifier accepts, with a URL near 64 KiB, therefore produces a bundle that the builder writes and its own verifier refuses with MANIFEST_SIZE. Only an edge case: the real URL is about 110 characters.",
+    "fix": "Add a bound in builder._manifest (refuse when the canonical manifest exceeds the verifier's limit, or bound the source_url length), or derive the verifier's manifest bound from the builder's maximum. Add one control that builds at the bound."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/verify_agy_bundle.py",
+    "issue": "Unlike the Claude verifier, whose builder enforces APPROVED_BYTES and APPROVED_SHA256, BUNDLE_VERIFIED_RUNTIME_OPEN here proves only self-consistency. Any official-shaped URL with a single aarch64 ELF named 'antigravity' at mode 0755 and a self-computed vendor_sha512 verifies. The identities recorded in evidence (archive SHA256 107b7499..., binary SHA256 e0d816ae...) are bound nowhere the verifier reads. The docstring says this openly ('accepted for installation only against a separately accepted pin'), and the slice deliberately added no spec or decider binding.",
+    "fix": "Keep this as an explicit OPEN item for the B10 IMAGE/release integration. The cli-install wiring must compare tar_sha256 and artifact_sha256 (or the binary row sha256) against an accepted pin, coupled with the 1.3.5 vs 1.4.10 SPECS/deciders change. Do not treat BUNDLE_VERIFIED as identity acceptance."
+   },
+   {
+    "severity": "MINOR",
+    "file": "scripts/deploy/verify_agy_bundle.py",
+    "issue": "VERSION_PATTERN, SOURCE_HOST, SOURCE_PREFIX and SOURCE_SUFFIX are copies of the literals in qualify_agy_artifact._manifest. test_carried_rules_are_the_qualifier_vendor_manifest_rules only compares the two on 15 sample values. A later change to the qualifier's rules (another host, another suffix) would diverge silently unless one of the samples happens to cover it.",
+    "fix": "Allowed now, test only: AST-read the literals of qualify_agy_artifact._manifest and assert they equal the verifier constants, the same technique as _admitted_tree_file_modes. Later, factor the rules into a shared qualifier helper when that file can be edited."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/deploy/test_verify_agy_bundle.py",
+    "issue": "Lesson 81 asks each control to name the mutant that turns it RED. A few new controls name none: test_two_builds_verify_to_one_report, test_main_reports_json_and_data_free_refusals and test_mutation_helpers_are_identities_on_the_built_bundle (a helper-identity check). In tests/unit/deploy/test_build_cli_bundle.py, test_report_carries_the_encoder_independent_tar_identity relies on the next test to execute its mutant. I found no literal-pass rows or controls that cannot fail.",
+    "fix": "Add a one-line mutant comment to each, for example 'builder writing a nonzero gzip mtime makes the two-build equality RED' and 'main printing the exception text leaks secret, RED'."
+   }
+  ],
+  "tests_rerun": "None run (Windows host, lesson 82). Only the static pre-gate ran: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base d6028d2d3 was GREEN (static) on HEAD b7c8d3a86, with affected set [tests/architecture, tests/unit/deploy/test_build_cli_bundle.py, tests/unit/deploy/test_verify_agy_bundle.py]. Static checks done by AST and text only, without running pytest: the verifier's raised refusal codes equal VERIFIER_CODES and each appears at least twice in the test file; all 17 mutant anchors (15 verifier, 2 builder) occur exactly once in their sources. The diff touches exactly the 4 owned files. Every test is UNRUN-PENDING-LINUX: the x86 focused leg A/B and the router legs on the affected set are still owed, from a detached frozen worktree."
  }
 }

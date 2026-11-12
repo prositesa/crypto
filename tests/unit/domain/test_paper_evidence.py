@@ -19,7 +19,7 @@ from dataclasses import FrozenInstanceError, fields, replace
 from decimal import ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_EVEN, ROUND_UP, Decimal, localcontext
 from pathlib import Path
 from types import FunctionType, SimpleNamespace
-from typing import Any
+from typing import Any, Final
 
 import pytest
 
@@ -470,11 +470,25 @@ def test_net_r_outside_the_number_bounds_is_refused(name: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "text", ["1E-30", "-1E-30", "0E-30", "0." + "1" * 40, "-999999." + "9" * 34, "1E+6"]
+    "text", ["1E-30", "-1E-30", "0E-30", "0E-12", "0." + "1" * 40, "-999999." + "9" * 34, "1E+6"]
 )
 def test_net_r_at_the_number_bounds_is_accepted(text: str) -> None:
     value = Decimal(text)
     assert trade(net_r=value).net_r == value
+
+
+def test_a_zero_net_r_is_bounded_like_exchange_models_to_decimal() -> None:
+    """A zero of a fine exponent is refused, as the domain-wide ``to_decimal`` refuses it; the
+    zero of the episode quantum is accepted by both (the deliberate difference from
+    ``fill_calibration._decimal``, which exempts zero: the module docstring)."""
+    fine, quantum = Decimal("0E-31"), Decimal("0E-12")
+    assert fine == quantum == 0  # equal numbers: only the exponent bound tells them apart
+    with pytest.raises(ValueError, match=r"adjusted exponent"):
+        trade(net_r=fine)
+    with pytest.raises(ValueError, match=r"number out of range"):
+        exchange_models.to_decimal(fine)
+    assert trade(net_r=quantum).net_r.as_tuple() == quantum.as_tuple()
+    assert exchange_models.to_decimal(quantum).as_tuple() == quantum.as_tuple()
 
 
 def test_a_mean_of_bounded_values_is_exact() -> None:
@@ -595,6 +609,35 @@ def one_day() -> LineageEvidence:
     return lineage_of(trade(trigger_exchange_ms=T0), trade(trigger_exchange_ms=T0 + DAY))
 
 
+def one_hour() -> LineageEvidence:
+    """One episode: two trades inside the exchange hour that starts at T0."""
+    return lineage_of(trade(trigger_exchange_ms=T0 + 10), trade(trigger_exchange_ms=T0 + 20))
+
+
+class _Text(str):
+    """A str subclass: equal to its text, but not exactly a ``str``."""
+
+    __slots__ = ()
+
+
+def _floats(good: LineageEvidence) -> tuple[object, ...]:
+    """The episode means as floats: each compares equal to its Decimal mean."""
+    return tuple(float(value) for value in good.episode_values)
+
+
+def _subclass_cluster(good: LineageEvidence) -> tuple[object, ...]:
+    """The episode clusters with the first one as a str subclass of the same text."""
+    first, *others = good.episode_clusters
+    return (_Text(first), *others)
+
+
+_REVERSED_IN_ONE_HOUR: Final = {
+    "first_exchange_ms": T0 + 20,
+    "last_exchange_ms": T0 + 10,
+    "paper_days": (T0 + 10 - (T0 + 20)) // DAY,  # the raw negative quotient, -1
+}
+
+
 def _counts(*counts: int) -> tuple[PaperEpisode, ...]:
     """The genuine episodes with their trade counts written AFTER their constructor."""
     episodes = tuple(replace(episode) for episode in genuine().episodes)
@@ -672,6 +715,11 @@ LINEAGE_FORGERIES: dict[str, _Forgery] = {
         r"number of episodes",
     ),
     "a reversed span": (genuine, lambda _g: {"first_exchange_ms": T0 + 20 * DAY}, r"before the"),
+    "a reversed span inside one hour": (
+        one_hour,
+        lambda _g: dict(_REVERSED_IN_ONE_HOUR),
+        r"before the first",
+    ),
     "an exchange ms below 0": (genuine, lambda _g: {"last_exchange_ms": -1}, r"exchange milli"),
     "a span started early with matching days": (
         genuine,
@@ -701,6 +749,41 @@ LINEAGE_FORGERIES: dict[str, _Forgery] = {
         lambda g: {"episode_clusters": g.episode_clusters[::-1]},
         r"episode_clusters must be",
     ),
+    "values as floats": (
+        genuine,
+        lambda g: {"episode_values": _floats(g)},
+        r"episode_values must be",
+    ),
+    "values of another exponent": (
+        genuine,
+        lambda _g: {"episode_values": (Decimal(2), Decimal(1))},
+        r"episode_values must be",
+    ),
+    "values as a list": (
+        genuine,
+        lambda g: {"episode_values": list(g.episode_values)},
+        r"episode_values must be",
+    ),
+    "values one short": (
+        genuine,
+        lambda g: {"episode_values": g.episode_values[:-1]},
+        r"episode_values must be",
+    ),
+    "cluster as a str subclass": (
+        genuine,
+        lambda g: {"episode_clusters": _subclass_cluster(g)},
+        r"episode_clusters must be",
+    ),
+    "clusters as a list": (
+        genuine,
+        lambda g: {"episode_clusters": list(g.episode_clusters)},
+        r"episode_clusters must be",
+    ),
+    "clusters one short": (
+        genuine,
+        lambda g: {"episode_clusters": g.episode_clusters[:-1]},
+        r"episode_clusters must be",
+    ),
 }
 
 
@@ -716,6 +799,18 @@ def test_the_genuine_lineages_are_what_the_forgeries_assume() -> None:
     assert good.first_exchange_ms // HOUR == min(e.hour_bucket for e in good.episodes)
     assert good.last_exchange_ms // HOUR == max(e.hour_bucket for e in good.episodes)
     assert one_day().paper_days == 1
+    # Each representation forgery is EQUAL to the genuine tuple, so the old tuple comparison
+    # accepted it (lesson 58); only the per-item type and as_tuple checks refuse it.
+    assert _floats(good) == good.episode_values
+    assert (Decimal(2), Decimal(1)) == good.episode_values
+    assert [value.as_tuple().exponent for value in good.episode_values] == [-12, -12]
+    assert _subclass_cluster(good) == good.episode_clusters
+    assert type(_subclass_cluster(good)[0]) is not str
+    # The reversed span inside one hour: one episode, first and last in the same hour bucket.
+    short = one_hour()
+    assert (short.episode_count, short.paper_days) == (1, 0)
+    assert T0 // HOUR == (T0 + 10) // HOUR == (T0 + 20) // HOUR == short.episodes[0].hour_bucket
+    assert _REVERSED_IN_ONE_HOUR["paper_days"] == -1
     # Each count forgery keeps the sum, so only the per-episode bound can see it.
     assert sum(episode.trade_count for episode in _counts(4, -1)) == good.trade_count
     assert sum(episode.trade_count for episode in _counts(3, 0)) == good.trade_count
@@ -739,6 +834,114 @@ def test_a_lineage_changed_after_its_constructor_fails_its_own_check(name: str) 
         object.__setattr__(copy, field_name, value)
     with pytest.raises(ValueError, match=message):
         LineageEvidence.__post_init__(copy)
+
+
+# --- PaperEvidence carries its own invariants --------------------------------------------------
+
+
+def two_lineages() -> PaperEvidence:
+    """lin-a and lin-b, one trade each, and one HYPOTHETICAL row excluded."""
+    return build_episodes([trade(), trade(lineage_ref="lin-b"), trade(kind=HYP)], PAPER)
+
+
+def _ref_forged(evidence: PaperEvidence, ref: object) -> tuple[LineageEvidence, ...]:
+    """The lineages of ``evidence`` with the first one's ref written AFTER its constructor."""
+    first = replace(evidence.lineages[0])
+    object.__setattr__(first, "lineage_ref", ref)
+    return (first, *evidence.lineages[1:])
+
+
+def _lineage_look_alike(lineage: LineageEvidence) -> object:
+    """An object with every field of the lineage, but not a LineageEvidence."""
+    return SimpleNamespace(**{item.name: getattr(lineage, item.name) for item in fields(lineage)})
+
+
+_EvidenceForgery = tuple[Callable[[PaperEvidence], dict[str, Any]], str]
+_EXCLUDED: Final = r"excluded_hypothetical must be"
+
+EVIDENCE_FORGERIES: dict[str, _EvidenceForgery] = {
+    "the book as text": (lambda _g: {"book": "PAPER"}, r"book must be a RiskBook"),
+    "lineages as a list": (
+        lambda g: {"lineages": list(g.lineages)},
+        r"tuple of LineageEvidence",
+    ),
+    "a lineage look-alike": (
+        lambda g: {"lineages": (_lineage_look_alike(g.lineages[0]), g.lineages[1])},
+        r"tuple of LineageEvidence",
+    ),
+    "a lineage ref with a space": (
+        lambda g: {"lineages": _ref_forged(g, "lin a")},
+        r"evidence lineage_ref must be",
+    ),
+    "an unhashable lineage ref": (
+        lambda g: {"lineages": _ref_forged(g, ["lin-a"])},
+        r"evidence lineage_ref must be",
+    ),
+    "lineages out of order": (
+        lambda g: {"lineages": g.lineages[::-1]},
+        r"ordered by lineage_ref",
+    ),
+    "a lineage twice": (
+        lambda g: {"lineages": (g.lineages[0], g.lineages[0])},
+        r"ordered by lineage_ref",
+    ),
+    "a negative excluded count": (lambda _g: {"excluded_hypothetical": -1}, _EXCLUDED),
+    "an excluded count as a bool": (lambda _g: {"excluded_hypothetical": True}, _EXCLUDED),
+    "an excluded count as a float": (lambda _g: {"excluded_hypothetical": 1.0}, _EXCLUDED),
+    "an excluded count past the limit": (
+        lambda _g: {"excluded_hypothetical": MAX_TRADES + 1},
+        _EXCLUDED,
+    ),
+}
+
+
+def test_the_genuine_evidence_is_what_the_forgeries_assume() -> None:
+    good = two_lineages()
+    assert [lineage.lineage_ref for lineage in good.lineages] == ["lin-a", "lin-b"]
+    assert good.excluded_hypothetical == 1
+    # The spaced ref keeps the order, so only the ref check can refuse it.
+    spaced = [lineage.lineage_ref for lineage in _ref_forged(good, "lin a")]
+    assert spaced == sorted(spaced) == ["lin a", "lin-b"]
+    PaperEvidence.__post_init__(good)
+
+
+@pytest.mark.parametrize("name", sorted(EVIDENCE_FORGERIES))
+def test_evidence_that_breaks_an_invariant_cannot_be_constructed(name: str) -> None:
+    changes, message = EVIDENCE_FORGERIES[name]
+    good = two_lineages()
+    assert replace(good) == good  # the genuine record is accepted as it is
+    forged = changes(good)
+    with pytest.raises(ValueError, match=message):
+        replace(good, **forged)
+
+
+@pytest.mark.parametrize("name", sorted(EVIDENCE_FORGERIES))
+def test_evidence_changed_after_its_constructor_fails_its_own_check(name: str) -> None:
+    changes, message = EVIDENCE_FORGERIES[name]
+    copy = replace(two_lineages())
+    for field_name, value in changes(copy).items():
+        object.__setattr__(copy, field_name, value)
+    with pytest.raises(ValueError, match=message):
+        PaperEvidence.__post_init__(copy)
+
+
+def test_build_episodes_gives_the_evidence_its_own_check_accepts() -> None:
+    """``build_episodes`` sorts the lineages by ref, each once, and counts the excluded rows."""
+    rows = [trade(lineage_ref=ref) for ref in ("lin-c", "lin-a", "lin-b", "lin-a")]
+    evidence = build_episodes([*rows, trade(kind=HYP), trade(kind=HYP)], PAPER)
+    assert [lineage.lineage_ref for lineage in evidence.lineages] == ["lin-a", "lin-b", "lin-c"]
+    assert type(evidence.lineages) is tuple
+    assert evidence.excluded_hypothetical == 2
+    PaperEvidence.__post_init__(evidence)
+    assert replace(evidence) == evidence
+
+
+def test_the_evidence_bounds_themselves_are_accepted() -> None:
+    good = two_lineages()
+    assert replace(good, excluded_hypothetical=0).excluded_hypothetical == 0
+    assert replace(good, excluded_hypothetical=MAX_TRADES).excluded_hypothetical == MAX_TRADES
+    assert replace(good, lineages=()).lineages == ()
+    assert replace(good, lineages=good.lineages[1:]).lineages == good.lineages[1:]
 
 
 # --- lesson 81: each guard has a mutant that turns it RED --------------------------------------
@@ -826,6 +1029,18 @@ def refused_forgery(name: str) -> None:
     assert_refused(lambda: replace(good, **forged), message)
 
 
+def refused_evidence(name: str) -> None:
+    changes, message = EVIDENCE_FORGERIES[name]
+    good = two_lineages()
+    forged = changes(good)
+    assert_refused(lambda: replace(good, **forged), message)
+
+
+def scenario_a_fine_zero_is_refused() -> None:
+    assert_refused(lambda: trade(net_r=Decimal("0E-31")), r"adjusted exponent")
+    assert trade(net_r=Decimal("0E-12")).net_r == 0
+
+
 def scenario_a_tiny_exponent_is_refused() -> None:
     assert_refused(lambda: trade(net_r=Decimal("1E-31")), r"adjusted exponent")
     assert_refused(lambda: trade(net_r=Decimal("1E-999999999")), r"adjusted exponent")
@@ -872,12 +1087,24 @@ def scenario_episodes_are_ordered_each_once() -> None:
 
 
 _SPAN_DAYS = "days = paper_days_between(first_exchange_ms, last_exchange_ms)"
+_VALUE_CHECK = "type(value) is not Decimal or value.as_tuple() != episode.mean_net_r.as_tuple()"
+_CLUSTER_CHECK = "type(cluster) is not str or cluster != episode.cluster_ref"
 
 MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
     "net_r adjusted exponent unbounded": (
         "_check_net_r",
         [("if abs(value.adjusted()) > DECIMAL_MAX_EXPONENT:", "if False:")],
         scenario_a_tiny_exponent_is_refused,
+    ),
+    "zero exempt from the exponent bound": (
+        "_check_net_r",
+        [
+            (
+                "if abs(value.adjusted()) > DECIMAL_MAX_EXPONENT:",
+                "if value and abs(value.adjusted()) > DECIMAL_MAX_EXPONENT:",
+            )
+        ],
+        scenario_a_fine_zero_is_refused,
     ),
     "net_r digits unbounded": (
         "_check_net_r",
@@ -961,28 +1188,53 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
     ),
     "values not checked": (
         "LineageEvidence.__post_init__",
-        [
-            (
-                "if self.episode_values != tuple(episode.mean_net_r for episode in episodes):",
-                "if False:",
-            )
-        ],
+        [(f"if {_VALUE_CHECK}:", "if False:")],
         lambda: refused_forgery("values off the episodes"),
+    ),
+    "values compared by number only": (
+        "LineageEvidence.__post_init__",
+        [(_VALUE_CHECK, "value != episode.mean_net_r")],
+        lambda: refused_forgery("values as floats"),
+    ),
+    "values compared without their exponent": (
+        "LineageEvidence.__post_init__",
+        [("value.as_tuple() != episode.mean_net_r.as_tuple()", "value != episode.mean_net_r")],
+        lambda: refused_forgery("values of another exponent"),
+    ),
+    "values container not checked": (
+        "LineageEvidence.__post_init__",
+        [("if type(values) is not tuple or len(values)", "if len(values)")],
+        lambda: refused_forgery("values as a list"),
+    ),
+    "values length not checked": (
+        "LineageEvidence.__post_init__",
+        [(" or len(values) != len(episodes)", "")],
+        lambda: refused_forgery("values one short"),
     ),
     "clusters not checked": (
         "LineageEvidence.__post_init__",
-        [
-            (
-                "if self.episode_clusters != tuple(episode.cluster_ref for episode in episodes):",
-                "if False:",
-            )
-        ],
+        [(f"if {_CLUSTER_CHECK}:", "if False:")],
         lambda: refused_forgery("clusters off the episodes"),
+    ),
+    "clusters compared without their type": (
+        "LineageEvidence.__post_init__",
+        [("type(cluster) is not str or ", "")],
+        lambda: refused_forgery("cluster as a str subclass"),
+    ),
+    "clusters container not checked": (
+        "LineageEvidence.__post_init__",
+        [("if type(clusters) is not tuple or len(clusters)", "if len(clusters)")],
+        lambda: refused_forgery("clusters as a list"),
+    ),
+    "clusters length not checked": (
+        "LineageEvidence.__post_init__",
+        [(" or len(clusters) != len(episodes)", "")],
+        lambda: refused_forgery("clusters one short"),
     ),
     "span bounds not validated": (
         "_check_span",
         [(_SPAN_DAYS, "days = (last_exchange_ms - first_exchange_ms) // EXCHANGE_DAY_MS")],
-        lambda: refused_forgery("a reversed span"),
+        lambda: refused_forgery("a reversed span inside one hour"),
     ),
     "span start not checked": (
         "_check_span",
@@ -1003,6 +1255,56 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
         "_check_span",
         [("type(paper_days) is not int or ", "")],
         lambda: refused_forgery("paper days as a bool"),
+    ),
+    "evidence book not checked": (
+        "PaperEvidence.__post_init__",
+        [("if type(self.book) is not RiskBook:", "if False:")],
+        lambda: refused_evidence("the book as text"),
+    ),
+    "evidence lineages container not checked": (
+        "PaperEvidence.__post_init__",
+        [("if type(lineages) is not tuple or any(", "if any(")],
+        lambda: refused_evidence("lineages as a list"),
+    ),
+    "evidence lineage type not checked": (
+        "PaperEvidence.__post_init__",
+        [
+            (
+                "type(lineage) is not LineageEvidence for lineage in lineages",
+                "False for lineage in lineages",
+            )
+        ],
+        lambda: refused_evidence("a lineage look-alike"),
+    ),
+    "evidence lineage refs not checked": (
+        "PaperEvidence.__post_init__",
+        [('_ref(lineage.lineage_ref, "evidence lineage_ref")', "None")],
+        lambda: refused_evidence("a lineage ref with a space"),
+    ),
+    "evidence lineage order not checked": (
+        "PaperEvidence.__post_init__",
+        [("if any(earlier >= later for earlier, later in pairwise(refs)):", "if False:")],
+        lambda: refused_evidence("lineages out of order"),
+    ),
+    "a lineage twice in the evidence accepted": (
+        "PaperEvidence.__post_init__",
+        [("earlier >= later", "earlier > later")],
+        lambda: refused_evidence("a lineage twice"),
+    ),
+    "excluded count type not checked": (
+        "PaperEvidence.__post_init__",
+        [("type(excluded) is not int or ", "")],
+        lambda: refused_evidence("an excluded count as a bool"),
+    ),
+    "excluded count not bounded below": (
+        "PaperEvidence.__post_init__",
+        [("not 0 <= excluded <= MAX_TRADES", "not excluded <= MAX_TRADES")],
+        lambda: refused_evidence("a negative excluded count"),
+    ),
+    "excluded count not bounded above": (
+        "PaperEvidence.__post_init__",
+        [("0 <= excluded <= MAX_TRADES", "0 <= excluded")],
+        lambda: refused_evidence("an excluded count past the limit"),
     ),
 }
 

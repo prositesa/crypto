@@ -19,12 +19,15 @@ A source given as ``None`` (not measured) gives a ``None`` fact, which ``evaluat
 UNKNOWN; it never becomes 0, and a soak scan that did not run never becomes "absent".
 
 Unobserved origins. An origin whose ``OriginCounts.requests`` is 0 recorded nothing, so it was
-not observed: its zero is no measurement (the same rule as ``phase13_exit`` NO_PAPER_ROWS).
+not observed: its zero is no measurement (analogous to ``phase13_exit`` NO_PAPER_ROWS; surfaced
+as NOT_MEASURED, because the key is ``None``).
 ``paper_non_get_requests`` is therefore ``None`` while it would be 0 and any origin recorded no
 request, and ``shadow_order_creating_requests`` is ``None`` when SHADOW recorded no request. A
 non-GET that WAS observed stays a measured count even then: an unobserved origin can only add
 requests, never remove one (as ``phase13_exit`` fails a measured unlabelled row whose total was
-not measured), so a recorded write is never hidden as UNKNOWN.
+not measured), so a recorded write is never hidden as UNKNOWN. The accepted reading (r4b review):
+an observed non-GET stays FAIL beside an unobserved origin; a zero with an unobserved origin is
+UNKNOWN.
 
 Order-creating. A request is order-creating when its method is not GET and its path equals, or
 lies under (``path + "/"``), the path of a ``WriteRow`` whose operation creates an order

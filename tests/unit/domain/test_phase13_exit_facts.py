@@ -246,10 +246,10 @@ def check_an_observed_non_get_fails_beside_an_unobserved_origin() -> None:
 
 
 def check_a_batch_order_write_fails_the_non_get_key() -> None:
-    """The real WRITE_TABLE has no batch order row, so the SHADOW order-creating fact cannot see
-    one (it is only as complete as its rows); the non-GET key counts every non-GET whatever the
-    rows, so the exit still FAILS on it."""
-    assert not any("batchorders" in row.path.lower() for row in WRITE_TABLE)
+    """The real WRITE_TABLE has no batch order row (pinned apart by
+    ``test_tripwire_the_write_table_has_no_batch_order_row``), so the SHADOW order-creating fact
+    cannot see one (it is only as complete as its rows); the non-GET key counts every non-GET
+    whatever the rows, so the exit still FAILS on it."""
     audit = _audit(*_read_session(), _req(SHADOW, "POST", "/fapi/v1/batchOrders"))
     assert _counts(audit, SHADOW) == (len(READ_ENDPOINTS) + 1, 1, 0)
     facts = _healthy(partial(_assemble, audit=audit))
@@ -307,6 +307,16 @@ _CHECKS: Final = (
 @pytest.mark.parametrize("check", _CHECKS, ids=[check.__name__ for check in _CHECKS])
 def test_check_holds_on_the_product(check: Callable[[], None]) -> None:
     check()
+
+
+def test_tripwire_the_write_table_has_no_batch_order_row() -> None:
+    """TRIPWIRE, not a product rule: the venue WRITE_TABLE (another owner's file) has no batch
+    order row today, which is why ``check_a_batch_order_write_fails_the_non_get_key`` expects the
+    SHADOW order-creating fact to stay 0 on a batch order. When the batchOrders row lands, this
+    test goes RED on purpose: update it, and that check's SHADOW expectation (the batch order is
+    then order-creating), together with the BT22 carried item (the complete order-creating row
+    set, the batch endpoint included)."""
+    assert not any("batchorders" in row.path.lower() for row in WRITE_TABLE)
 
 
 # --- requests --------------------------------------------------------------------------------

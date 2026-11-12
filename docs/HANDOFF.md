@@ -46,6 +46,9 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+- **Foundation integration 2026-11-12 10:27 UTC, Root/final_train_prepare:** Ordinary merge PR172 exact head `d1b51a108fbb8ebe8db69961a63ce69531cfe8a0` onto `3ee93735dcab7f36159599039f38067fed591657`. Its source paths are byte-identical Git blobs to the supplier; only documentation union required resolution. Current main/claim HANDOFF retained, incoming historical status is in the supplier history. Qualification evidence is reused only for its exact supplier; this combined candidate has NO current gate/review/runtime acceptance yet. Next remaining suppliers, then exact inclusion/dependency packet to Root.
+
+
 - **Foundation integration 2026-11-12 10:26 UTC, Root/final_train_prepare:** Ordinary merge PR171 exact head `2e7f96937bb7b7a531101912c71a582917eceb63` onto `4803a46cede37432ec0891cd2f6b1c292741badd`. Its source paths are byte-identical Git blobs to the supplier; only documentation union required resolution. Current main/claim HANDOFF retained, incoming historical status is in the supplier history. Qualification evidence is reused only for its exact supplier; this combined candidate has NO current gate/review/runtime acceptance yet. Next remaining suppliers, then exact inclusion/dependency packet to Root.
 
 

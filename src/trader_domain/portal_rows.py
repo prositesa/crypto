@@ -20,34 +20,40 @@ Every contract is derived from an existing source, never invented:
 * ``release.status``: ``release_model.ReleaseProgress``. Its gate histories are ordered prefixes
   of ``GATE_ORDER`` (the model refuses anything else), so a count of passed gates is lossless.
 * ``wizard.status``: ``wizard_model.WizardState``, field for field (``step`` as its number).
-* ``notify.list``: ``notify_model.EVENT_RULES`` (event, urgency, template) and ``SAFE_FIELDS``
-  (every field optional, typed by the model's own field classes; ``take_profit_prices`` is a
-  comma-joined list of canonical Decimal texts). Urgency and template must be the event's rule.
 * ``settings.view``: the PLAN FN1 text "class-H key values with source, range, label and
   history", with the stored value and history columns of ``trader.config.rows.ConfigRow``
   (``value_json``, ``version``, ``ts_utc_ns``); L0 cannot import trader.config, so the class is
-  the literal ``H`` of ``trader.config.vocab.KeyClass.H``.
+  the literal ``H`` of ``trader.config.vocab.KeyClass.H``. ``value_json`` is the ConfigRow text
+  exactly as the registry writes and reads it: any strict JSON that
+  ``trader.config.registry.load_json_strict`` accepts (floats and white space allowed; NaN,
+  Infinity, duplicate object keys and bad syntax refused), bounded here by the wire's
+  ``MAX_TEXT``. It is NOT ``canonical_json``: the registry writes a float-typed key (the
+  ``fraction_key`` ratios, such as ``rate.order_fraction`` 0.5) as a JSON number.
 
 The verbs whose fields neither the plan nor the code defines yet are pinned in
 ``PORTAL_ROWS_DEFERRED`` to the task that owns them; ``validate_rows`` refuses them (fail
 closed) until that task adds their contract. The two sets are disjoint and together equal
-``PORTAL_READ_VERBS``.
+``PORTAL_READ_VERBS``. ``notify.list`` is one of them: its row is the PLAN FN12 portal centre
+entry ("event, severity, time, link, acknowledged") of FN12's notify_queue, while
+``notify_model`` defines only the e-mail body fields, not a queue entry's id, time, link,
+acknowledgement or delivery state. FN12 adds that contract, with a required ``event_id`` that
+is always a valid ``admin_wire.NotifyAckRequest.event_id``, so every listed entry can be acked.
 
 A row is closed: no field outside its contract, no field twice, every required field present
 and not ``None``. An optional field may be absent or ``None``; both mean UNKNOWN or not shown.
 """
 
+import json
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Final
+from typing import Final, Never
 
 from trader_domain.admin_wire import MAX_TEXT, PORTAL_READ_VERBS, PortalReadReply, PortalVerb
 from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
-from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.contract_family import QuantityUnit, decimal_text
 from trader_domain.exchange_models import SYMBOL_MAX_LENGTH
 from trader_domain.guard_view import (
@@ -56,16 +62,6 @@ from trader_domain.guard_view import (
     ProtectiveKind,
     ProtectiveLeg,
     RouterDownView,
-)
-from trader_domain.notify_model import (
-    _IDENTITY,
-    _IDENTITY_FIELDS,
-    _INTEGER_FIELDS,
-    EVENT_RULES,
-    MONEY_FIELDS,
-    SAFE_FIELDS,
-    EventKind,
-    Urgency,
 )
 from trader_domain.outage_model import BootClass, OutageRecord
 from trader_domain.release_model import (
@@ -92,9 +88,6 @@ MAX_INT64: Final = 2**63 - 1
 _DECIMAL_TEXT: Final = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]*[1-9])?")
 _KEY_NAME: Final = re.compile(r"[a-z][a-z0-9_.]{0,127}")
 """``admin_wire._KeyName``: the settings key grammar."""
-_TEMPLATE_ID: Final = re.compile(r"notify\.[a-z0-9_]{1,64}\.ar")
-"""``notify_model._TEMPLATE_ID``: a fixed template id."""
-_LIST_SEPARATOR: Final = ","
 _PAIR: Final = 2
 _SETTINGS_KEY_CLASS: Final = "H"
 _CANDLE_RECORD_KIND: Final = "candle"
@@ -111,8 +104,6 @@ class ColumnKind(StrEnum):
     """Exactly one of ``Column.members``."""
     DECIMAL = "DECIMAL"
     """Canonical Decimal text (``decimal_text``), never a float or an int."""
-    DECIMAL_LIST = "DECIMAL_LIST"
-    """Comma-joined canonical Decimal texts, possibly empty."""
     INTEGER = "INTEGER"
     """A native int (never a bool) in ``[minimum, maximum]``, in ``Column.unit``."""
     BOOL = "BOOL"
@@ -122,7 +113,7 @@ class ColumnKind(StrEnum):
     INSTRUMENT = "INSTRUMENT"
     """An ``InstrumentKey`` text form, ``<SEGMENT>:<SYMBOL>``."""
     JSON = "JSON"
-    """Canonical strict JSON text (``canonical_json``)."""
+    """Strict JSON text up to ``MAX_TEXT``, as ``registry.load_json_strict`` accepts it."""
 
 
 class IntegerUnit(StrEnum):
@@ -171,7 +162,6 @@ class RowContract:
     source: str
     shapes: Mapping[str, tuple[Column, ...]]
     discriminator: str | None = None
-    row_check: Callable[[Mapping[str, object]], None] | None = None
 
 
 def _text(name: str, *, required: bool = True, pattern: re.Pattern[str] | None = None) -> Column:
@@ -336,35 +326,6 @@ _WIZARD_COLUMNS: Final = (
 )
 
 
-def _notify_field(name: str) -> Column:
-    if name in _INTEGER_FIELDS:
-        unit = IntegerUnit.UTC_NS if name.endswith("_utc_ns") else IntegerUnit.COUNT
-        return _integer(name, unit, required=False)
-    if name in _IDENTITY_FIELDS:
-        return _text(name, required=False, pattern=_IDENTITY)
-    if name == "take_profit_prices":
-        return Column(name=name, kind=ColumnKind.DECIMAL_LIST, required=False)
-    if name == "disk_free_gib":
-        return _decimal(name, sign=Sign.NON_NEGATIVE, required=False)
-    if name in MONEY_FIELDS:
-        return _decimal(name, required=False)
-    raise ValueError(f"no column type for the notify field {name}")
-
-
-_NOTIFY_COLUMNS: Final = (
-    _enum("event", _values(EventKind)),
-    _enum("urgency", _values(Urgency)),
-    _text("template_id", pattern=_TEMPLATE_ID),
-    *(_notify_field(name) for name in sorted(SAFE_FIELDS)),
-)
-
-
-def _notify_rule(row: Mapping[str, object]) -> None:
-    rule = EVENT_RULES[EventKind(str(row["event"]))]
-    if row["urgency"] != rule.urgency.value or row["template_id"] != rule.template_id:
-        raise PortalRowError("notify.list: urgency and template_id must be the event's rule")
-
-
 _SETTINGS_COLUMNS: Final = (
     _text("key", pattern=_KEY_NAME),
     _enum("key_class", (_SETTINGS_KEY_CLASS,)),
@@ -396,11 +357,6 @@ PORTAL_ROW_CONTRACTS: Final[Mapping[PortalVerb, RowContract]] = MappingProxyType
         PortalVerb.WIZARD_STATUS: _single(
             "trader_domain.wizard_model.WizardState", _WIZARD_COLUMNS
         ),
-        PortalVerb.NOTIFY_LIST: RowContract(
-            source="trader_domain.notify_model.EVENT_RULES and SAFE_FIELDS",
-            shapes=MappingProxyType({"": _NOTIFY_COLUMNS}),
-            row_check=_notify_rule,
-        ),
         PortalVerb.SETTINGS_VIEW: _single("PLAN FN1 settings.view", _SETTINGS_COLUMNS),
     }
 )
@@ -415,6 +371,7 @@ PORTAL_ROWS_DEFERRED: Final[Mapping[PortalVerb, str]] = MappingProxyType(
         PortalVerb.SECURITY_STATUS: "FN13",
         PortalVerb.AUDIT_VERIFY: "FN21",
         PortalVerb.DRILLS_STATUS: "FN28",
+        PortalVerb.NOTIFY_LIST: "FN12",
     }
 )
 """Read verbs whose fields neither the plan nor the code defines yet, by owning task (4.4)."""
@@ -466,25 +423,37 @@ def _instrument_fault(value: object) -> str | None:
     return None if key.text == value else "is not an instrument key"
 
 
+def _refuse_json_constant(_name: str) -> Never:
+    raise ValueError("NaN and Infinity are not JSON")
+
+
+def _refuse_json_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for name, value in pairs:
+        if name in result:
+            raise ValueError("duplicate object key")
+        result[name] = value
+    return result
+
+
 def _json_fault(value: object) -> str | None:
+    """``trader.config.registry.load_json_strict``'s grammar, bounded by the wire's MAX_TEXT.
+
+    L0 cannot import trader.config, so the two refusal hooks above repeat the registry's own
+    ``_refuse_constant`` and ``_refuse_duplicates``; the tests compare both on the same texts.
+    """
     if type(value) is not str:
         return "is not JSON text"
-    data = value.encode("utf-8")
+    if len(value) > MAX_TEXT:
+        return "is too long"
     try:
-        canonical = canonical_bytes(loads_strict(data))
-    except CanonicalJsonError:
-        return "is not canonical JSON"
-    return None if canonical == data else "is not canonical JSON"
-
-
-def _list_fault(value: object) -> str | None:
-    if type(value) is not str:
-        return "is not a Decimal list"
-    if not value:
-        return None
-    for item in value.split(_LIST_SEPARATOR):
-        if _decimal_fault(item, Sign.ANY) is not None:
-            return "is not a list of canonical Decimal text"
+        json.loads(
+            value,
+            parse_constant=_refuse_json_constant,
+            object_pairs_hook=_refuse_json_duplicates,
+        )
+    except (ValueError, RecursionError):
+        return "is not strict JSON"
     return None
 
 
@@ -509,7 +478,6 @@ _FAULTS: Final[Mapping[ColumnKind, Callable[[object, Column], str | None]]] = Ma
         ColumnKind.TEXT: _text_fault,
         ColumnKind.ENUM: _enum_fault,
         ColumnKind.DECIMAL: lambda value, column: _decimal_fault(value, column.sign),
-        ColumnKind.DECIMAL_LIST: lambda value, _column: _list_fault(value),
         ColumnKind.INTEGER: _integer_fault,
         ColumnKind.BOOL: _bool_fault,
         ColumnKind.SYMBOL: lambda value, _column: _symbol_fault(value),
@@ -561,8 +529,6 @@ def _check_row(verb: PortalVerb, contract: RowContract, row: object) -> None:
         fault = _FAULTS[column.kind](value, column)
         if fault is not None:
             raise PortalRowError(f"{verb.value}: the field {column.name} {fault}")
-    if contract.row_check is not None:
-        contract.row_check(fields)
 
 
 def validate_rows(verb: PortalVerb, rows: Sequence[object]) -> None:
@@ -711,25 +677,3 @@ def wizard_row(state: WizardState) -> PortalRow:
     enums = tuple((name, getattr(state, name).value) for name in _WIZARD_ENUMS)
     flags = tuple((name, getattr(state, name)) for name in _WIZARD_BOOLS)
     return (("step", int(state.step)), *enums, *flags)
-
-
-def _notify_value(name: str, value: object) -> object:
-    if name == "take_profit_prices" and type(value) is tuple:
-        return _LIST_SEPARATOR.join(decimal_text(price) for price in value)
-    if type(value) is Decimal:
-        return decimal_text(value)
-    return value
-
-
-def notify_row(event: EventKind, fields: Mapping[str, object]) -> PortalRow:
-    """The ``notify.list`` row of one event and its ``notify_model.sanitize_fields`` result."""
-    if type(event) is not EventKind:
-        raise TypeError("a native EventKind is required")
-    rule = EVENT_RULES[event]
-    values = tuple((name, _notify_value(name, fields[name])) for name in sorted(fields))
-    return (
-        ("event", event.value),
-        ("urgency", rule.urgency.value),
-        ("template_id", rule.template_id),
-        *values,
-    )

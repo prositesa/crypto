@@ -2,10 +2,13 @@
 
 Every control is a function of the module under test: it runs once on the real
 ``trader_domain.portal_rows`` and once on an executed copy of the real source with one fault, and
-the faulty copy must turn it RED (lesson 81). The rows come from the real L0 models.
+the faulty copy must turn it RED (lesson 81). The rows come from the real L0 models, and the
+settings.view rows from the real config registry (one per class-H key with a VALUE default, its
+``value_json`` written by the registry's own adapter and checked by the real ``ConfigRow``).
 """
 
 import dataclasses
+import functools
 import sys
 from collections.abc import Callable
 from decimal import Decimal
@@ -14,9 +17,20 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from pydantic import ValidationError
 
-from trader_domain import portal_rows
-from trader_domain.admin_wire import PORTAL_READ_VERBS, PortalReadReply, PortalVerb
+from trader.config.errors import ConfigError
+from trader.config.keys import default_registry
+from trader.config.registry import DefaultKind, load_json_strict
+from trader.config.rows import ConfigRow
+from trader.config.vocab import KeyClass
+from trader_domain import notify_model, portal_rows
+from trader_domain.admin_wire import (
+    PORTAL_READ_VERBS,
+    NotifyAckRequest,
+    PortalReadReply,
+    PortalVerb,
+)
 from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_view import (
@@ -26,7 +40,6 @@ from trader_domain.guard_view import (
     ProtectiveLeg,
     RouterDownView,
 )
-from trader_domain.notify_model import SAFE_FIELDS, EventKind, sanitize_fields
 from trader_domain.outage_model import BootClass, OutageRecord, OutageWindow
 from trader_domain.portal_rows import Column
 from trader_domain.release_model import (
@@ -179,45 +192,91 @@ def _releases() -> tuple[ReleaseProgress, ...]:
     return (started, passed, stuck)
 
 
-def _notify_fields() -> dict[str, object]:
-    return dict(
-        sanitize_fields(
+FRACTION_RANGE = "(0, 1]"
+"""``keys.fraction_key``'s domain (``Field(gt=0, le=1)``), shown as the range of its keys."""
+
+
+@functools.cache
+def registry_settings_rows() -> Rows:
+    """One settings.view row per class-H key with a VALUE default, from the real registry.
+
+    ``value_json`` is ``registry.adapter(key).dump_json(default)``, the text a ``config`` row
+    holds for the default; the row's stored columns are first validated by the real
+    ``ConfigRow`` and its text by the registry's own ``load_json_strict``, so the contract is
+    measured against the producer, never against hand-written JSON.
+    """
+    registry = default_registry()
+    rows: list[RowT] = []
+    for key in registry.keys:
+        if key.cls is not KeyClass.H or key.default.kind is not DefaultKind.VALUE:
+            continue
+        value_json = registry.adapter(key).dump_json(key.default.value).decode("utf-8")
+        stored = ConfigRow.model_validate(
             {
-                "event_id": "evt-1",
-                "symbol": "BTCUSDT",
-                "occurred_utc_ns": 1_700_000_000_000_000_000,
-                "net_pnl": Decimal("-12.5"),
-                "take_profit_prices": (Decimal(61000), Decimal("62000.5")),
-                "disk_free_gib": Decimal(8),
-            },
-            include_amounts=True,
+                "key": key.name,
+                "key_class": key.cls,
+                "type_name": key.type_name,
+                "value_json": value_json,
+                "version": 1,
+                "ts_utc_ns": 1_700_000_000_000_000_000,
+                "actor": {"kind": "HUMAN"},
+            }
         )
-    )
+        load_json_strict(stored.value_json, stored.key)
+        shown_range = (("range", FRACTION_RANGE),) if stored.type_name == "float" else ()
+        rows.append(
+            (
+                ("key", stored.key),
+                ("key_class", stored.key_class.value),
+                ("value_json", stored.value_json),
+                ("source", "default"),
+                *shown_range,
+                ("label", stored.key),
+                ("version", stored.version),
+                ("ts_utc_ns", stored.ts_utc_ns),
+            )
+        )
+    return tuple(rows)
+
+
+def _float_valued(rows: Rows) -> set[str]:
+    """The keys whose stored value is a JSON float, read by the registry's own reader."""
+    floats: set[str] = set()
+    for row in rows:
+        fields = dict(row)
+        name = str(fields["key"])
+        if type(load_json_strict(str(fields["value_json"]), name)) is float:
+            floats.add(name)
+    return floats
+
+
+def _registry_accepts(text: str) -> bool:
+    try:
+        load_json_strict(text, "portal.probe")
+    except ConfigError:
+        return False
+    return True
+
+
+def _ack_accepts(event_id: str) -> bool:
+    try:
+        NotifyAckRequest.model_validate(
+            {"v": 1, "request_id": "r1", "verb": "notify.ack", "event_id": event_id}
+        )
+    except ValidationError:
+        return False
+    return True
 
 
 def real_rows(module: ModuleType) -> dict[PortalVerb, Rows]:
     """Rows of every contract verb, built with the module's own builders from real models."""
-    settings = (
-        ("key", "ui.locale"),
-        ("key_class", "H"),
-        ("value_json", '"ar"'),
-        ("source", "default"),
-        ("range", "ar | en"),
-        ("label", "language"),
-        ("version", 3),
-        ("ts_utc_ns", 1_700_000_000_000_000_000),
-    )
     return {
         PortalVerb.MARKET_CANDLES: (module.candle_row(_candle()),),
         PortalVerb.OUTAGE_LIST: tuple(module.outage_row(r) for r in _outages()),
         PortalVerb.GUARD_STATUS: module.guard_rows(_guard()),
         PortalVerb.RELEASE_STATUS: tuple(module.release_row(p) for p in _releases()),
         PortalVerb.WIZARD_STATUS: (module.wizard_row(WizardState()),),
-        PortalVerb.NOTIFY_LIST: (
-            module.notify_row(EventKind.LARGE_LOSS, _notify_fields()),
-            module.notify_row(EventKind.DISK_LOW, {}),
-        ),
-        PortalVerb.SETTINGS_VIEW: (settings,),
+        PortalVerb.SETTINGS_VIEW: registry_settings_rows(),
     }
 
 
@@ -259,7 +318,7 @@ def check_sets_partition_the_read_verbs(module: ModuleType) -> None:
     deferred = set(module.PORTAL_ROWS_DEFERRED)
     assert not contracts & deferred
     assert contracts | deferred == set(PORTAL_READ_VERBS)
-    assert set(module.PORTAL_ROWS_DEFERRED.values()) <= {"FN1", "FN13", "FN21", "FN28"}
+    assert set(module.PORTAL_ROWS_DEFERRED.values()) <= {"FN1", "FN12", "FN13", "FN21", "FN28"}
 
 
 def check_real_rows_accepted(module: ModuleType) -> None:
@@ -314,7 +373,6 @@ _WRONG_TYPE = {
     "TEXT": 7,
     "ENUM": 7,
     "DECIMAL": 7,
-    "DECIMAL_LIST": 7,
     "INTEGER": True,
     "BOOL": 1,
     "SYMBOL": 7,
@@ -351,9 +409,6 @@ def check_noncanonical_decimal_refused(module: ModuleType) -> None:
     (row,) = real_rows(module)[verb]
     for bad in ("100.50", "1e2", "+100", "-0", "0100", "NaN"):
         assert _refused(module, verb, (_replace(row, "close", bad),)), bad
-    notify = PortalVerb.NOTIFY_LIST
-    loss = real_rows(module)[notify][0]
-    assert _refused(module, notify, (_replace(loss, "take_profit_prices", "61000,1.10"),))
 
 
 def check_sign_refused(module: ModuleType) -> None:
@@ -383,11 +438,112 @@ def check_guard_row_kind_closed(module: ModuleType) -> None:
     assert _refused(module, verb, (_replace(leg, "row", "position"),))
 
 
-def check_notify_rule_bound(module: ModuleType) -> None:
+def check_settings_registry_values_accepted(module: ModuleType) -> None:
+    """Every class-H default exactly as the registry writes it, the float-typed keys included,
+    is a valid settings.view row (the round-1 contract refused the floats as non-canonical)."""
+    verb = PortalVerb.SETTINGS_VIEW
+    rows = registry_settings_rows()
+    floats = _float_valued(rows)
+    assert floats
+    assert len(rows) > len(floats)
+    for row in rows:
+        assert not _refused(module, verb, (row,)), dict(row)["key"]
+
+
+_JSON_PROBES = (
+    "0.5",
+    " 1 ",
+    '{"a": [1.5, 2]}',
+    '"ar"',
+    "true",
+    "null",
+    "1e3",
+    "-0",
+    "[]",
+    "{}",
+    '"\\u00e9"',
+    "[" * 200 + "]" * 200,
+    "NaN",
+    "[Infinity]",
+    "-Infinity",
+    '{"a": 1, "a": 2}',
+    '{"a": {"b": 1, "b": 2}}',
+    "{",
+    "",
+    "  ",
+    "'a'",
+    "[1,]",
+    "01",
+    "tru",
+    '"a',
+    "1 2",
+)
+
+
+def check_settings_json_is_the_registry_grammar(module: ModuleType) -> None:
+    """On every probe within MAX_TEXT, value_json accepts exactly what the real
+    ``registry.load_json_strict`` accepts (the L0 copy of its hooks cannot drift)."""
+    verb = PortalVerb.SETTINGS_VIEW
+    row = registry_settings_rows()[0]
+    refused = 0
+    for text in _JSON_PROBES:
+        assert len(text) <= module.MAX_TEXT
+        by_registry = _registry_accepts(text)
+        by_contract = not _refused(module, verb, (_replace(row, "value_json", text),))
+        assert by_contract == by_registry, text[:20]
+        refused += not by_registry
+    assert 0 < refused < len(_JSON_PROBES)
+
+
+def check_settings_json_bounded(module: ModuleType) -> None:
+    """value_json longer than the wire's MAX_TEXT is refused although the registry (64 KiB)
+    accepts it; MAX_TEXT itself fits."""
+    verb = PortalVerb.SETTINGS_VIEW
+    row = registry_settings_rows()[0]
+    fits = '"' + "a" * (module.MAX_TEXT - 2) + '"'
+    too_long = '"' + "a" * (module.MAX_TEXT - 1) + '"'
+    assert len(fits) == module.MAX_TEXT
+    assert _registry_accepts(too_long)
+    assert not _refused(module, verb, (_replace(row, "value_json", fits),))
+    assert _refused(module, verb, (_replace(row, "value_json", too_long),))
+
+
+_EVENT_ID_PROBES = (
+    "evt-1",
+    "E",
+    "1:2.3_4",
+    "a" * 128,
+    "a" * 129,
+    "",
+    "-evt",
+    "evt 1",
+    "evt/1",
+    "évt",
+    "evt\n",
+)
+
+
+def check_notify_list_ackable(module: ModuleType) -> None:
+    """notify.list stays FN12's (refused, fail closed) until its contract carries what
+    notify.ack needs: a required event_id whose every accepted value is a valid
+    ``NotifyAckRequest.event_id``, so every listed entry can be acknowledged."""
     verb = PortalVerb.NOTIFY_LIST
-    loss = real_rows(module)[verb][0]
-    assert _refused(module, verb, (_replace(loss, "urgency", "URGENT"),))
-    assert _refused(module, verb, (_replace(loss, "template_id", "notify.disk_low.ar"),))
+    if verb in module.PORTAL_ROWS_DEFERRED:
+        assert module.PORTAL_ROWS_DEFERRED[verb] == "FN12"
+        assert verb not in module.PORTAL_ROW_CONTRACTS
+        assert _refused(module, verb, ((("event_id", "evt-1"),),))
+        return
+    assert verb in module.PORTAL_ROW_CONTRACTS
+    for columns in module.PORTAL_ROW_CONTRACTS[verb].shapes.values():
+        by_name = {column.name: column for column in columns}
+        assert "event_id" in by_name
+        column = by_name["event_id"]
+        assert column.required
+        checker = module._FAULTS[column.kind]
+        accepted = [probe for probe in _EVENT_ID_PROBES if checker(probe, column) is None]
+        assert accepted
+        for probe in accepted:
+            assert _ack_accepts(probe), probe
 
 
 def check_deferred_and_non_read_refused(module: ModuleType) -> None:
@@ -411,7 +567,10 @@ CHECKS: tuple[Check, ...] = (
     check_sign_refused,
     check_integer_range_refused,
     check_guard_row_kind_closed,
-    check_notify_rule_bound,
+    check_settings_registry_values_accepted,
+    check_settings_json_is_the_registry_grammar,
+    check_settings_json_bounded,
+    check_notify_list_ackable,
     check_deferred_and_non_read_refused,
 )
 
@@ -444,6 +603,33 @@ POSITION_TAG_WIDENED = (
     '            _enum("row", (_GUARD_POSITION,)),\n',
     '            _enum("row", (_GUARD_POSITION, "summary")),\n',
 )
+
+JSON_PARSE = "            parse_constant=_refuse_json_constant,\n"
+JSON_FLOAT_REFUSED = (JSON_PARSE, JSON_PARSE + "            parse_float=_refuse_json_constant,\n")
+"""The round-1 defect: a JSON float refused, as the canonical form refuses it."""
+JSON_CONSTANT_ADMITTED = (JSON_PARSE, "")
+JSON_DUPLICATES_ADMITTED = ("            object_pairs_hook=_refuse_json_duplicates,\n", "")
+JSON_LENGTH_UNBOUNDED = ("    if len(value) > MAX_TEXT:\n", "    if False:\n")
+
+NOTIFY_DEFERRAL = '        PortalVerb.NOTIFY_LIST: "FN12",\n'
+SETTINGS_ENTRY = (
+    '        PortalVerb.SETTINGS_VIEW: _single("PLAN FN1 settings.view", _SETTINGS_COLUMNS),\n'
+)
+ACK_GRAMMAR = f"re.compile({notify_model._IDENTITY.pattern!r})"
+"""notify_model's identity grammar, the grammar of NotifyAckRequest.event_id."""
+
+
+def _notify_contract(column: str) -> tuple[tuple[str, str], ...]:
+    """Move notify.list from the deferred set to a contract whose one column is ``column``."""
+    entry = f'        PortalVerb.NOTIFY_LIST: _single("mutant", ({column},)),\n'
+    return ((NOTIFY_DEFERRAL, ""), (SETTINGS_ENTRY, SETTINGS_ENTRY + entry))
+
+
+NOTIFY_FREE_TEXT_ID = _notify_contract('_text("event_id")')
+NOTIFY_OPTIONAL_ID = _notify_contract(f'_text("event_id", required=False, pattern={ACK_GRAMMAR})')
+NOTIFY_NO_ID = _notify_contract('_text("template_id")')
+NOTIFY_ACKABLE_ID = _notify_contract(f'_text("event_id", pattern={ACK_GRAMMAR})')
+NOTIFY_OWNER_MOVED = ((NOTIFY_DEFERRAL, '        PortalVerb.NOTIFY_LIST: "FN1",\n'),)
 
 SINGLE_FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
     (
@@ -515,9 +701,24 @@ SINGLE_FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
         (SHAPE_FALLBACK, POSITION_TAG_WIDENED),
     ),
     (
-        "notify urgency is not bound to the event",
-        check_notify_rule_bound,
-        (("            row_check=_notify_rule,\n", ""),),
+        "a registry float default is refused (the round-1 canonical-JSON defect)",
+        check_settings_registry_values_accepted,
+        (JSON_FLOAT_REFUSED,),
+    ),
+    (
+        "duplicate JSON object keys are admitted",
+        check_settings_json_is_the_registry_grammar,
+        (JSON_DUPLICATES_ADMITTED,),
+    ),
+    (
+        "value_json is not bounded by MAX_TEXT",
+        check_settings_json_bounded,
+        (JSON_LENGTH_UNBOUNDED,),
+    ),
+    (
+        "a notify.list event_id need not be a valid notify.ack event_id",
+        check_notify_list_ackable,
+        NOTIFY_FREE_TEXT_ID,
     ),
     (
         "a deferred verb is admitted",
@@ -550,6 +751,36 @@ def test_overlapping_guards_each_hold_alone(mutant: Mutant) -> None:
     check_guard_row_kind_closed(mutant(SHAPE_FALLBACK))
     check_guard_row_kind_closed(mutant(POSITION_TAG_WIDENED))
     _bites(check_guard_row_kind_closed, mutant(SHAPE_FALLBACK, POSITION_TAG_WIDENED))
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [JSON_FLOAT_REFUSED, JSON_CONSTANT_ADMITTED, JSON_DUPLICATES_ADMITTED],
+    ids=["floats-refused", "constants-admitted", "duplicates-admitted"],
+)
+def test_each_json_hook_bites_the_registry_comparison(
+    mutant: Mutant, fault: tuple[str, str]
+) -> None:
+    """Lesson 46: each value_json hook (floats kept, NaN/Infinity refused, duplicate keys
+    refused) is its own guard; changing any one alone turns the registry comparison RED."""
+    _bites(check_settings_json_is_the_registry_grammar, mutant(fault))
+
+
+def test_an_ackable_notify_contract_passes(mutant: Mutant) -> None:
+    """The positive control of the contracted branch: an FN12 contract whose required event_id
+    has notify_model's identity grammar passes check_notify_list_ackable."""
+    check_notify_list_ackable(mutant(*NOTIFY_ACKABLE_ID))
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [NOTIFY_OWNER_MOVED, NOTIFY_NO_ID, NOTIFY_OPTIONAL_ID, NOTIFY_FREE_TEXT_ID],
+    ids=["owner-moved", "no-event-id", "optional-event-id", "free-text-event-id"],
+)
+def test_each_notify_guard_bites(mutant: Mutant, changes: tuple[tuple[str, str], ...]) -> None:
+    """Each condition of check_notify_list_ackable alone turns it RED: the deferral owner, the
+    event_id column, its being required, and its grammar fitting notify.ack."""
+    _bites(check_notify_list_ackable, mutant(*changes))
 
 
 # --- the contracts are derived from their sources -------------------------------------------------
@@ -595,17 +826,10 @@ def test_the_guard_contract_covers_the_protection_models() -> None:
     assert {f.name for f in dataclasses.fields(ProtectiveLeg)} <= leg
 
 
-def test_the_notify_contract_is_the_rule_and_every_safe_field() -> None:
-    assert _names(PortalVerb.NOTIFY_LIST) == SAFE_FIELDS | {"event", "urgency", "template_id"}
-    for column in portal_rows.PORTAL_ROW_CONTRACTS[PortalVerb.NOTIFY_LIST].shapes[""]:
-        assert column.required == (column.name in {"event", "urgency", "template_id"})
-
-
-def test_the_amount_off_notify_row_drops_money() -> None:
-    fields = sanitize_fields({"net_pnl": Decimal(1), "symbol": "BTCUSDT"}, include_amounts=False)
-    row = portal_rows.notify_row(EventKind.LARGE_PROFIT, fields)
-    assert "net_pnl" not in dict(row)
-    portal_rows.validate_rows(PortalVerb.NOTIFY_LIST, (row,))
+def test_the_settings_contract_carries_the_config_row_columns() -> None:
+    stored = {"key", "key_class", "value_json", "version", "ts_utc_ns"}
+    assert stored <= set(ConfigRow.model_fields)
+    assert stored | {"source", "range", "label"} == _names(PortalVerb.SETTINGS_VIEW)
 
 
 def test_every_column_kind_has_one_checker() -> None:

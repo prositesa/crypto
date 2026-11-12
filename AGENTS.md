@@ -758,6 +758,7 @@ they stay where Claude Code keeps them and on claude.ai.
 - Before dispatching a special gate variant, validate its complete command against the frozen parser, including required flags retained from the ordinary command. `router-pytest --root-control` still requires `--leg A|B`; a parser exit before dispatch is UNRUN, never a native failure. Preserve that receipt and use a new label for the corrected command.
 
 - A human-approved single dependency bump keeps every other version, wheel hash and closure member fixed. Use the native resolver's explicit single-pin selection and declared wheel hash; do not fabricate an architecture report or revive the withdrawn emulated ARM lock command. Standalone SafeBox lock copies retain their original four pins and bytes unless separately authorized. Schema inspection precedes reading dependency-manifest rows: `locks` values are lists of package rows, not mappings by name.
+- Matching provenance from two producers is insufficient: validate its exact schema and bind the declared target/version/hash to actual generated rows before any write, and validate the same binding on later manifest reads. Two identical malformed or false claims must fail closed while legacy manifests with no optional declaration retain their original behavior.
 
 ## 5. Before you stop (or when a usage limit is near)
 

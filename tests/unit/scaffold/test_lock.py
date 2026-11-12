@@ -1160,6 +1160,99 @@ def test_single_pin_maintenance_merge_preserves_the_matching_provenance(tmp_path
     assert json.loads(layout.manifest.read_text(encoding="utf-8"))["pin_change"] == change
 
 
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        "null",
+        "list",
+        "missing",
+        "extra",
+        "name",
+        "canonical",
+        "from",
+        "same",
+        "to",
+        "type",
+        "hash",
+        "hash_shape",
+    ],
+)
+def test_single_pin_paired_resolution_provenance_tamper_fails_before_any_write(
+    tmp_path: Path, tamper: str
+) -> None:
+    x86 = _resolution("x86_64", {"purepkg": PURE_PIN})
+    arm = _resolution("aarch64", {"purepkg": PURE_PIN})
+    declaration = _tampered_maintenance_declaration(
+        {"name": "purepkg", "from": "1.9", "to": PURE_PIN[0], "sha256": PURE_PIN[2]}, tamper
+    )
+    x86["pin_change"] = declaration
+    arm["pin_change"] = declaration
+    layout, paths = _merge_case(tmp_path, x86, arm)
+    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    with pytest.raises(LockError, match="maintenance declaration"):
+        merge(layout, paths)
+    assert {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()} == before
+    assert not layout.manifest.exists()
+
+
+def _tampered_maintenance_declaration(original: dict[str, str], tamper: str) -> object:
+    changes: dict[str, object] = {
+        "null": None,
+        "list": list(original.items()),
+        "missing": {k: v for k, v in original.items() if k != "from"},
+        "extra": {**original, "approved": "yes"},
+        "name": {**original, "name": "absent"},
+        "canonical": {**original, "name": original["name"].upper()},
+        "from": {**original, "from": ">=1.9"},
+        "same": {**original, "from": original["to"]},
+        "to": {**original, "to": "9.9"},
+        "type": {**original, "to": True},
+        "hash": {**original, "sha256": HASH_B},
+        "hash_shape": {**original, "sha256": "z" * 64},
+    }
+    return changes[tamper]
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        "null",
+        "list",
+        "missing",
+        "extra",
+        "name",
+        "canonical",
+        "from",
+        "same",
+        "to",
+        "type",
+        "hash",
+        "hash_shape",
+    ],
+)
+def test_single_pin_manifest_provenance_tamper_is_rejected(tmp_path: Path, tamper: str) -> None:
+    manifest, locks = _manifest_case(tmp_path)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["pin_change"] = _tampered_maintenance_declaration(
+        {"name": "demo", "from": "0.9", "to": "1.0", "sha256": HASH_A}, tamper
+    )
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    problems = check_manifest(manifest, locks)
+    assert problems
+    assert all("maintenance declaration" in problem for problem in problems)
+
+
+def test_single_pin_manifest_provenance_matches_the_actual_lock_and_legacy_stays_valid(
+    tmp_path: Path,
+) -> None:
+    manifest, locks = _manifest_case(tmp_path)
+    assert check_manifest(manifest, locks) == []
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["pin_change"] = {"name": "demo", "from": "0.9", "to": "1.0", "sha256": HASH_A}
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    assert check_manifest(manifest, locks) == []
+
+
 # --- release age of the locked wheels (review findings SWSC-05 and SWSC-04) -----------------------
 AGES = PROJECT_ROOT / "deps" / "release-ages.json"
 POLICY = PROJECT_ROOT / "deps" / "release-policy.json"

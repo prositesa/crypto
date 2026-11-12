@@ -812,7 +812,9 @@ def merge_resolutions(
 
 
 def _targets(documents: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, str]]:
-    changes = [document.get("pin_change") for document in documents.values()]
+    changes = [
+        ("pin_change" in document, document.get("pin_change")) for document in documents.values()
+    ]
     if any(change != changes[0] for change in changes):
         raise LockError("the architectures disagree on the declared maintenance pin")
     targets = {arch: {f: str(doc[f]) for f in TARGET_FIELDS} for arch, doc in documents.items()}
@@ -822,6 +824,50 @@ def _targets(documents: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, 
     if len(cutoffs) != 1 or len(pythons) != 1 or len(pips) != 1:
         raise LockError(f"the resolutions differ: cutoff {cutoffs}, Python {pythons}, pip {pips}")
     return targets
+
+
+def _declared_pin_change(document: object) -> PinChange:
+    if not isinstance(document, dict) or set(document) != {"name", "from", "to", "sha256"}:
+        raise LockError("maintenance declaration needs exactly name, from, to and sha256")
+    if not all(isinstance(value, str) for value in document.values()):
+        raise LockError("maintenance declaration fields must be strings")
+    name, previous, version, digest = (document[k] for k in ("name", "from", "to", "sha256"))
+    if canonical(name) != name or name in DROPPED_ON_LINUX:
+        raise LockError("maintenance declaration needs a canonical Linux name")
+    if any(_EXACT_REQUIREMENT_RE.fullmatch(f"{name}=={v}") is None for v in (previous, version)):
+        raise LockError("maintenance declaration needs exact versions")
+    if previous == version or _SHA256_RE.fullmatch(digest) is None:
+        raise LockError("maintenance declaration needs a changed version and exact sha256")
+    return PinChange(name, previous, version, digest)
+
+
+def _pin_change_binding(document: object, locks: Mapping[str, object]) -> list[str]:
+    """Join maintenance provenance to actual generated/manifest rows, never equality alone."""
+    try:
+        change = _declared_pin_change(document)
+    except LockError as exc:
+        return [str(exc)]
+    matches = [
+        (key, row)
+        for key, rows in locks.items()
+        if isinstance(rows, list)
+        for row in rows
+        if isinstance(row, dict) and row.get("name") == change.name
+    ]
+    if not matches:
+        return ["maintenance declaration target is absent from all locks"]
+    problems: list[str] = []
+    expected = {
+        "wheel": f"{change.name.replace('-', '_')}-{change.version}-py3-none-any.whl",
+        "sha256": change.sha256,
+        "arch": ANY_ARCH,
+    }
+    for key, row in matches:
+        if row.get("version") != change.version or row.get("wheels") != [expected]:
+            problems.append(
+                f"{key}: maintenance declaration differs from the actual pure-wheel pin"
+            )
+    return problems
 
 
 def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
@@ -835,6 +881,11 @@ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
     documents = {arch: _load_resolution(path, arch) for arch, path in resolution_paths.items()}
     targets = _targets(documents)
     merged, groups = merge_resolutions(documents)
+    rows = {key: _manifest_rows(packages) for key, packages in merged.items()}
+    if "pin_change" in documents[ARCHES[0]]:
+        problems = _pin_change_binding(documents[ARCHES[0]]["pin_change"], rows)
+        if problems:
+            raise LockError("; ".join(problems))
     present = [layout.key_of(path) for path in sorted(layout.group_lock_dir.glob("*.lock"))]
     stale = [key for key in present if key not in merged]
     if stale:
@@ -850,7 +901,7 @@ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
     cutoff = documents[ARCHES[0]].get(UPLOADED_PRIOR_TO_KEY)
     if cutoff is not None:
         manifest[UPLOADED_PRIOR_TO_KEY] = parse_cutoff(str(cutoff))
-    manifest["locks"] = {key: _manifest_rows(packages) for key, packages in merged.items()}
+    manifest["locks"] = rows
     layout.manifest.write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
@@ -1069,6 +1120,8 @@ def check_manifest(manifest_path: Path, lock_files: Mapping[str, Path]) -> list[
     if not isinstance(locks, dict):
         return [f"{manifest_path.name}: has no 'locks' table"]
     problems: list[str] = _target_problems(manifest.get("targets"))
+    if "pin_change" in manifest:
+        problems += _pin_change_binding(manifest["pin_change"], locks)
     if UPLOADED_PRIOR_TO_KEY in manifest:
         try:
             parse_cutoff(str(manifest[UPLOADED_PRIOR_TO_KEY]))

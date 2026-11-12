@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-allocator4-2fc-a",
+ "label": "DIAG-PRIMARY-ALLOCATOR4-2FC-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PRIMARY-ALLOCATOR4-2FC-A",
+  "--",
+  "tests/unit/service/test_native_paper_financial_source.py::test_actual_unstarted_public_facts_cannot_become_financial_genesis",
+  "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+ ],
+ "before": {
+  "utc": "2026-11-12T23:05:37Z",
+  "head": "2fc0bfe05a221327ea49d705657b144997c86464",
+  "tree": "133439c2820ae23068440040bba94636b7aa4d0f",
+  "status_porcelain": [],
+  "tracked_files": 2583,
+  "tracked_index_sha256": "1ac04abbc5c9a26e4b383315b69dded23393e019c19704a7073b2635d02f01ba"
+ },
+ "after": {
+  "utc": "2026-11-12T23:06:57Z",
+  "head": "2fc0bfe05a221327ea49d705657b144997c86464",
+  "tree": "133439c2820ae23068440040bba94636b7aa4d0f",
+  "status_porcelain": [],
+  "tracked_files": 2583,
+  "tracked_index_sha256": "1ac04abbc5c9a26e4b383315b69dded23393e019c19704a7073b2635d02f01ba"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+  "RED DIAG-PRIMARY-ALLOCATOR4-2FC-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

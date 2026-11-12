@@ -57,6 +57,8 @@ from trader.execution.dispatch import (
 )
 from trader.execution.dispatch import (
     _bind as _dispatch_bind,
+)
+from trader.execution.dispatch import (
     _write as _dispatch_write,
 )
 from trader.recon.recovery import _NATIVE_PAPER_RESTORE_ORIGINALS
@@ -5138,7 +5140,11 @@ def _economic_dispatch_originals() -> dict[str, FunctionType]:
     # before returning the defining originals. The tuple itself is not authority.
     roles = cast("FunctionType", operation)(_DISPATCH_BINDING_ORIGINALS)
     originals = {name: function for name, function, _code, _globals in roles}
-    if originals != {"_bind": _dispatch_bind, "send_window": send_window, "_write": _dispatch_write}:
+    if originals != {
+        "_bind": _dispatch_bind,
+        "send_window": send_window,
+        "_write": _dispatch_write,
+    }:
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_DISPATCH_ALIAS_CHANGED")
     return cast("dict[str, FunctionType]", originals)
 

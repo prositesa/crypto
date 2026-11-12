@@ -74,5 +74,13 @@ rebuild reproduces.
 
 ## Budget (L11: 3.5 MB gz for Phases 10-11)
 
-The scanner fixtures already use 490,311 bytes (`tests/unit/scanner/data/README.md`); this file
-adds 27,372, so the Phase 10-11 fixtures use 517,683 bytes of the 3.5 MB.
+The tracked Phase 10-11 gz fixtures use 523,190 bytes of the 3.5 MB:
+
+| file | phase, task | bytes |
+|---|---|---|
+| `tests/unit/scanner/data/fx1_scan.json.gz` and `fx4_crash.json.gz` (`tests/unit/scanner/data/README.md`) | Phase 10 OP7 scanner | 490,311 |
+| `tests/unit/trigger/data/gt01_btc_w1.json.gz` (`tests/unit/trigger/data/README.md`) | Phase 10 OP6 trigger | 5,507 |
+| `fx4_crash_paths.json.gz` (this file) | Phase 11 OP18 | 27,372 |
+
+The OP18 replays added after the first build (the two X-M2 long protection-first subjects) reuse
+the X-M2 long window, so the file was not rebuilt and its hashes are unchanged.

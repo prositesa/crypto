@@ -155,7 +155,8 @@ class StudyVerdict(LabModel):
     """S1 SHADOW verdict with EvidenceSnapshot-compatible numbers; data, never authority.
 
     cs_lower/cs_upper are the confidence sequence of the clipped paired difference d in R;
-    a running intersection may be empty and is reported as measured."""
+    a running intersection may be empty and is reported as measured. n_eff is the effective
+    sample of d; own_n_eff that of the variant's own unclipped net R, which own_lcb90 uses."""
 
     stage: Literal["S1"]
     policy_hash: Sha256Hex
@@ -172,6 +173,7 @@ class StudyVerdict(LabModel):
     j: Nanoseconds
     cs_lower: LearningRecordDecimal
     cs_upper: LearningRecordDecimal
+    own_n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
     own_lcb90: LearningRecordDecimal | None
     symbols: Nanoseconds
     regimes: Nanoseconds
@@ -284,14 +286,12 @@ def _window(episodes: Sequence[PairedEpisode], policy: GatePolicy) -> _Window:
             continue
         if item.r_variant is None or item.r_champion is None:
             raise ValueError("unpaired episode slot: both versions must have seen it")
-        with localcontext(LEARN_CTX):
-            own = min(clip, max(-clip, item.r_variant))
         rows.append(
             _Row(
                 item,
                 paired_d(item.r_variant, item.r_champion, clip_r=clip),
                 paired_x(item.r_variant, item.r_champion, clip_r=clip),
-                own,
+                item.r_variant,
                 item.at_ns // DAY_NS,
             )
         )
@@ -435,7 +435,11 @@ def robustness(
 
 
 def _own_lcb(rows: tuple[_Row, ...], effective: Decimal | None) -> Decimal | None:
-    """One-sided 90% lower bound of the variant's own clipped mean R at the effective n."""
+    """One-sided 90% lower bound of the variant's own NET mean R (PLAN 5.5 S1 floor).
+
+    The own R is the native, unclipped net R: clip_R bounds only the paired difference d that
+    feeds the e-process; a fat left tail must reach this floor in full, in the mean and in the
+    variance (no winsorisation). ``effective`` is the effective sample of the OWN series."""
     if effective is None or effective <= 0 or len(rows) < _MIN_VARIANCE_COUNT:
         return None
     with localcontext(LEARN_CTX):
@@ -445,10 +449,15 @@ def _own_lcb(rows: tuple[_Row, ...], effective: Decimal | None) -> Decimal | Non
         return bounds(mean, (variance / effective).sqrt(), z=Z90).lower
 
 
-def _effective(rows: tuple[_Row, ...], overlap_lags: int | None) -> Decimal | None:
+def _effective(
+    values: tuple[Decimal, ...], rows: tuple[_Row, ...], overlap_lags: int | None
+) -> Decimal | None:
+    """Kish n over the cluster design effect and the Newey-West factor of ``values``.
+
+    The paired d and the variant's own R carry different dependence (a shock shared by both
+    versions cancels in d but stays in own R), so each series gets its own effective sample."""
     if not rows:
         return None
-    values = tuple(row.d for row in rows)
     return n_eff(
         tuple(D(1) for _ in rows),
         deff=design_effect(values, tuple(row.episode.cluster_id for row in rows)),
@@ -492,8 +501,9 @@ def evaluate_study(
     for row in rows:
         process = process.update(row.x)
     discovered = process.crossed(alpha=alpha_j)
-    effective = _effective(rows, overlap_lags)
-    own_lcb = _own_lcb(rows, effective)
+    effective = _effective(tuple(row.d for row in rows), rows, overlap_lags)
+    own_effective = _effective(tuple(row.own for row in rows), rows, overlap_lags)
+    own_lcb = _own_lcb(rows, own_effective)
     symbols = len({row.episode.symbol for row in rows})
     regimes = _known_regimes(rows, checked.s1_min_per_regime)
     days = len({row.day for row in rows})
@@ -530,6 +540,7 @@ def evaluate_study(
         j=budget.tests + 1,
         cs_lower=cs_lower,
         cs_upper=cs_upper,
+        own_n_eff=own_effective,
         own_lcb90=own_lcb,
         symbols=symbols,
         regimes=regimes,

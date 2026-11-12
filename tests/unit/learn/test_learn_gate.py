@@ -578,7 +578,7 @@ def test_strong_positive_stream_passes_s1_at_the_first_e_lond_level() -> None:
     assert got.log_e > got.log_threshold
     assert got.e_value is not None
     assert got.e_value > D(20)
-    assert (got.n, got.n_eff) == (STUDY_SIZE, D(STUDY_SIZE))
+    assert (got.n, got.n_eff, got.own_n_eff) == (STUDY_SIZE, D(STUDY_SIZE), D(STUDY_SIZE))
     own = [F(item.r_variant) for item in ordered if item.r_variant is not None]
     assert got.own_lcb90 is not None
     assert abs(got.own_lcb90 - oracle_own_lcb(own, F(STUDY_SIZE))) <= TOLERANCE
@@ -734,6 +734,7 @@ def test_unknown_overlap_leaves_the_effective_sample_and_own_bound_unknown() -> 
     got = verdict(study(), overlap_lags=None)
     assert got.refusals == (GateRefusal.N_EFF_BELOW_FLOOR, GateRefusal.OWN_LCB_BELOW_ZERO)
     assert got.n_eff is None
+    assert got.own_n_eff is None
     assert got.own_lcb90 is None
     assert got.discovered is True
 
@@ -764,6 +765,77 @@ def test_own_lower_bound_boundary_is_the_z90_bound_not_the_mean() -> None:
     outside = verdict(study(champion=D("-0.67")))  # own mean 0.08 > 0 but LCB90 < 0
     assert inside.refusals == ()
     assert outside.refusals == (GateRefusal.OWN_LCB_BELOW_ZERO,)
+
+
+def shock_study(champion: Decimal) -> list[PairedEpisode]:
+    """Clusters of eight slots share a +/-0.8R shock that hits BOTH versions.
+
+    d = PERIOD_D[i % 4] sums to zero deviation inside every cluster, so d is unclustered (its
+    design effect floors at 1) while the variant's own R carries the whole common shock."""
+    return [
+        slot(
+            i,
+            symbol=SYMBOLS[i % 6],
+            day=i % 5,
+            d=PERIOD_D[i % 4],
+            champion=champion + (D("0.8") if (i // 8) % 2 == 0 else D("-0.8")),
+        ).model_copy(update={"regime_bucket": (UP, RANGE)[i % 2], "cluster_id": f"cl-{i // 8:03d}"})
+        for i in range(STUDY_SIZE)
+    ]
+
+
+def test_own_lower_bound_uses_the_effective_sample_of_the_own_series() -> None:
+    # Mutant "own bound at the effective sample of d" passes this window: its LCB90 is +0.075.
+    episodes = shock_study(D("-0.6"))
+    ordered = canonical(episodes)
+    own = [F(item.r_variant) for item in ordered if item.r_variant is not None]
+    clusters = [item.cluster_id for item in ordered]
+    assert oracle_design_effect([oracle_d(item) for item in ordered], clusters) == 1
+    own_effective = STUDY_SIZE / oracle_design_effect(own, clusters)
+    assert 26 < own_effective < 27
+    assert oracle_own_lcb(own, F(STUDY_SIZE)) > D("0.07")
+    expected = oracle_own_lcb(own, own_effective)
+    assert expected < D("-0.07")
+    got = verdict(episodes)
+    assert got.refusals == (GateRefusal.OWN_LCB_BELOW_ZERO,)
+    assert got.n_eff == D(STUDY_SIZE)
+    assert got.own_n_eff is not None
+    assert abs(got.own_n_eff - decimal_of(own_effective)) <= TOLERANCE
+    assert got.own_lcb90 is not None
+    assert abs(got.own_lcb90 - expected) <= TOLERANCE
+    # Neighbour control: 0.1R better a slot, the same dependence passes the floor.
+    better = verdict(shock_study(D("-0.5")))
+    assert better.refusals == ()
+    assert better.own_lcb90 is not None
+    assert D(0) < better.own_lcb90 < D("0.05")
+
+
+def test_own_lower_bound_takes_the_unclipped_net_r_of_a_fat_left_tail() -> None:
+    # One slot where both versions lose 60R: d (and so the e-process) is unchanged, but the
+    # variant's own net R is -58.5R. Mutant "own R clipped to +/-clip_R" keeps LCB90 at +0.86.
+    episodes = study()
+    item = episodes[7]
+    assert item.r_variant is not None
+    assert item.r_champion is not None
+    episodes[7] = item.model_copy(
+        update={"r_champion": D(-60), "r_variant": D(-60) + item.r_variant - item.r_champion}
+    )
+    own = [F(row.r_variant) for row in canonical(episodes) if row.r_variant is not None]
+    assert min(own) == F("-58.5")
+    clipped = [max(F(-3), min(F(3), value)) for value in own]
+    assert oracle_own_lcb(clipped, F(STUDY_SIZE)) > D("0.8")
+    expected = oracle_own_lcb(own, F(STUDY_SIZE))
+    assert expected < D("-0.14")
+    got = verdict(episodes)
+    assert got.refusals == (GateRefusal.OWN_LCB_BELOW_ZERO,)
+    assert got.log_e == verdict(study()).log_e
+    assert got.own_lcb90 is not None
+    assert abs(got.own_lcb90 - expected) <= TOLERANCE
+    # A 40R loss on the same slot still clears the floor: the tail is weighed, not banned.
+    episodes[7] = item.model_copy(
+        update={"r_champion": D(-40), "r_variant": D(-40) + item.r_variant - item.r_champion}
+    )
+    assert verdict(episodes).refusals == ()
 
 
 def test_robustness_failure_refuses_the_study_alone() -> None:

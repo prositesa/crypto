@@ -100,8 +100,16 @@ Codex:
 2. `CODEX_SPEC.unverified` holds two stale entries and a stale docstring (success shapes and
    schema enforcement "not captured"; `brain_specs.py:718-722`, `:738-739`, `:750-753`). The text
    came from `2d9dc1dc9` (2026-10-24 13:47Z), before the 14:30Z success and schema captures; the
-   fixture commit `9fb874d37` did not update it. The correction is the hunk in
-   `hunks/codex-copilot/` (Section 7); the file is not edited on the lane.
+   fixture commit `9fb874d37` did not update it. The same spec also holds a stale CAPTURED
+   provenance pointer: `CODEX_ERROR_TEXTS` row 2 (`brain_specs.py:670-671`, the dead-token 401
+   row) names `case2-exec-success.txt` as its source, but that file (sha256 `98cc700d...`) holds 0
+   lines with "workspace routing discovery unauthorized" and 0 with "token_revoked", while
+   `case2-exec-dead-token.txt` (sha256 `2687ec35...`, the source of fixture s10) holds 13 and 5.
+   Measured cause: the 13:32Z dead-token stream was first saved as `case2-exec-success.txt` (its
+   header still reads `# codex_cli capture: case2-exec-success`); row 670 was written against that
+   name in `2d9dc1dc9`, and the stream was renamed at 2026-10-24 18:03 local (both files carry that
+   mtime) when the 14:30Z success stream took the old name. The correction of all three is the
+   4-hunk patch in `hunks/codex-copilot/` (Section 7); the file is not edited on the lane.
 3. The success stream under the exact production argv is not captured: both success captures ran
    with the `-o <run>/out/last.json` pair that AMENDMENT 6/PC2-19 later removed from `CODEX_ARGV`.
 4. Device-auth sign-in screen: `login_url_hosts` and `code_regex` stay fail-closed until the
@@ -205,9 +213,11 @@ Codex, Copilot and Llama rows). It records `executed: false`, `installed: false`
 
 ## 7. Correction hunk for `CODEX_SPEC` (hunk route)
 
-`hunks/codex-copilot/brain_specs.py.patch` replaces the two stale `unverified` entries and the
-`CODEX_SPEC` docstring with the captured facts (s01, s02, `case2-exec-success.txt`,
-`case3-exec-schema-unsatisfiable.txt`) and keeps the six other entries. Its base, the open
+`hunks/codex-copilot/brain_specs.py.patch` (4 hunks, sha256 `f7e72658...`, result blob
+`d6378206...`) points the `source` of `CODEX_ERROR_TEXTS` row 2 at `case2-exec-dead-token.txt`
+(2026-10-24T13:32Z), replaces the two stale `unverified` entries and the `CODEX_SPEC` docstring
+with the captured facts (s01, s02, `case2-exec-success.txt`,
+`case3-exec-schema-unsatisfiable.txt`), and keeps the six other entries. Its base, the open
 branches, the read-only validation and the commands for the coordinator are in
 `hunks/codex-copilot/README.md`.
 
@@ -237,7 +247,8 @@ does not exist.
   revoked token" and case 3 has no file and is BLOCKED, the header says 0 of 5 model calls used,
   and the "Cases 1b, 2 and 3" section says case 3 was not run. The folder now holds
   `case2-exec-success.txt` (exit 0), `case3-exec-schema-unsatisfiable.txt` (exit 0) and
-  `case2-exec-dead-token.txt` (the earlier failure).
+  `case2-exec-dead-token.txt` (the earlier failure; its header title still reads
+  `case2-exec-success`, the name it was first saved under, see blocker 2).
 - `docs/HANDOFF.md` on `origin/main` `6485e752e`, work-board row "Phase 8 Gemini provider
   continuation" (line 2063): it still reads "scope now Gemini, local model, Grok and Kimi:
   GROK-P8-20261109, KIMI-P8-20261109", without Codex, Copilot and P8-CODEX-COPILOT-LLAMA-20261112.

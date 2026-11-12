@@ -41,7 +41,7 @@ Per-provider state on lane head `c6f4576836c5b7f57c99ae113056ae2ecf386801`
 | Grok (`grok_cli`) | Spec, parsers, fixtures, prep and L0/L1 status report exist (host evidence only); no native, router or runtime acceptance. |
 | Kimi (`kimi_cli`) | Nothing implemented; blocked (see below). |
 | Local model (Ollama) | Nothing implemented; blocked (see below). |
-| Codex (`codex_cli`) | At lane head `be4aaacf3`: spec, parsers, 28 fixtures, prep, L0/L1 status report and the offline B10 bundle builder exist; static pre-gate only, every test UNRUN-PENDING-LINUX; a correction hunk for two stale `CODEX_SPEC.unverified` entries waits in `hunks/codex-copilot/`. No Linux, router or runtime acceptance. See [codex-copilot.md](codex-copilot.md). |
+| Codex (`codex_cli`) | At lane head `be4aaacf3`: spec, parsers, 28 fixtures, prep, L0/L1 status report and the offline B10 bundle builder exist; static pre-gate only, every test UNRUN-PENDING-LINUX; a 4-hunk correction patch (two stale `CODEX_SPEC.unverified` entries, the `CODEX_SPEC` docstring and the stale dead-token capture name at `brain_specs.py:670`) waits in `hunks/codex-copilot/`. No Linux, router or runtime acceptance. See [codex-copilot.md](codex-copilot.md). |
 | Copilot (`copilot_cli`) | At lane head `be4aaacf3`: only the pinned artifact (canonical `.cache/p8-cli-artifacts/`, outside the repository) and its row in the offline B10 bundle builder; O2 NOT CAPTURED, so no spec, parser, fixture, prep or status exists. See [codex-copilot.md](codex-copilot.md). |
 
 ## Grok (`grok_cli`)

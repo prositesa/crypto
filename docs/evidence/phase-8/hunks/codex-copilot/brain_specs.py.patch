@@ -1,7 +1,18 @@
 diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
-index 372aea042688..72c1f35dc21a 100644
+index 372aea042688..d6378206f4a6 100644
 --- a/src/trader_domain/brain_specs.py
 +++ b/src/trader_domain/brain_specs.py
+@@ -667,8 +667,8 @@
+         r"workspace routing discovery unauthorized \(401\)",
+         BrainReason.NOT_SIGNED_IN,
+         Provenance.CAPTURED,
+-        _O2_CODEX + "/case2-exec-success.txt (2026-10-24: the stored token was revoked; the"
+-        " turn.failed message and the error events, while stderr logged token_revoked and 'Your"
++        _O2_CODEX + "/case2-exec-dead-token.txt (2026-10-24T13:32Z: the stored token was revoked;"
++        " the turn.failed message and the error events, while stderr logged token_revoked and 'Your"
+         " session has ended. Please log in again.'). The same day's `login status` still printed"
+         " signed-in: the probe alone cannot see a revoked token, so this row is what stops a"
+         " dead-token call being misread",
 @@ -715,9 +715,11 @@
      error_texts=CODEX_ERROR_TEXTS,
      unverified=(

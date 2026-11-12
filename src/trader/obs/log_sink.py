@@ -109,7 +109,7 @@ class RedactingLogHandler(logging.Handler):
 
     def adopt(self, owner: "CoreLogSinks") -> None:
         """Record the one installation this handler belongs to."""
-        if self._owner is not None or self not in (owner.root_handler, owner.last_resort):
+        if self._owner is not None:
             raise ValueError("a handler belongs to the one installation that holds it")
         self._owner = owner
 

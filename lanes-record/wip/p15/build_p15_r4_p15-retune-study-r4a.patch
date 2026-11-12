@@ -1,3 +1,49 @@
+From 7e1ce14b7936475888b61015736ce58e77980b6a Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:39:13 +0300
+Subject: [PATCH] feat(p15): LE12 study reduction, evaluations to gate inputs
+ to a bound study result (L0)
+
+Adds src/trader_domain/lab_retune_study.py, pure L0 (stdlib plus canonical_json.content_id,
+lab_retune_plan, lab_retune_grid and lab_retune_gate only; no I/O, clock, float or randomness;
+DATA only, no authority). It composes the existing plan, grid and gate end to end:
+
+- candidate_changes(grid): read-only id -> name-sorted ParamChange tuple against the status quo
+  (status quo -> ()); refuses a non-RetuneGrid, a candidate without the status quo's params and
+  a repeated id.
+- CandidateEvaluation (j, paired_lcb, cost_multiple: None or exact finite Decimal; lab: None or
+  exact LabJudgement) and EvaluationFailure (code 1..64 chars, no outer white space), both frozen,
+  slotted, keyword-only.
+- reduce_study(plan, grid, evaluations, study, policy): exact types; grid ids in grid order and
+  status quo equal to the plan's; policy stress None or the design's; PBO candidate_count <= the
+  plan's trial_count; require_full_roster (RetuneRosterError unchanged); then J per candidate
+  (None for a failure), plateau_scores, one CandidateNumbers per candidate in PLAN order and
+  evaluate_study.
+- RetuneStudyResult (study_id, lineage_id, candidates, objectives, failures, study, policy,
+  outcomes, proposals) with to_payload() keyed by exact field names, plateau scores written only
+  through quantize_plateau_score, enums as values, and result_id = content_id("rtr_", payload).
+  Decision 1 adds the objectives field (the J of every candidate): the quantized scores alone
+  let two evaluations whose J differ below 1E-12, or only behind a failed neighbour, share one id.
+  The record checks itself on construction (tuples, alignment, failures in candidate order with
+  no number, outcomes and proposals equal to the gate's answer, canonical form at build time).
+
+tests/unit/domain/test_lab_retune_study.py: fixtures from the real producers (plan at the literal
+2026-01-04T01:00:00Z = 1_767_488_400 s TRADES slot, a 3-axis 27-candidate grid so the PBO floor
+16 can ADMIT); 18 module controls and 3 text controls, each with its adjacent failing value, and
+81 + 9 anchored in-memory source mutants (lesson 81).
+
+Host result (Windows, static only; no test or product code was run here): ruff check and ruff
+format --check clean, mypy --strict clean on both files; a static AST/text census found each of
+the 90 mutant anchors exactly once in the module text. Every test is UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/lab_retune_study.py      |  489 ++++++
+ tests/unit/domain/test_lab_retune_study.py | 1590 ++++++++++++++++++++
+ 2 files changed, 2079 insertions(+)
+ create mode 100644 src/trader_domain/lab_retune_study.py
+ create mode 100644 tests/unit/domain/test_lab_retune_study.py
+
 diff --git a/src/trader_domain/lab_retune_study.py b/src/trader_domain/lab_retune_study.py
 new file mode 100644
 index 000000000..97ebb6195
@@ -495,10 +541,10 @@ index 000000000..97ebb6195
 +    )
 diff --git a/tests/unit/domain/test_lab_retune_study.py b/tests/unit/domain/test_lab_retune_study.py
 new file mode 100644
-index 000000000..633800b9f
+index 000000000..49a8a511e
 --- /dev/null
 +++ b/tests/unit/domain/test_lab_retune_study.py
-@@ -0,0 +1,1584 @@
+@@ -0,0 +1,1590 @@
 +"""LE12 study reduction: evaluations to gate inputs to one bound study result (PLAN.md:1384-1399).
 +
 +Every fixture comes from the real producers: the plan from ``plan_retune_study`` at the literal
@@ -635,6 +681,8 @@ index 000000000..633800b9f
 +# The J of the candidate at grid index i is (i + 1) / 100: 0.01 to 0.27, rising in grid order.
 +J_BY_ID: Final = {candidate_id: D(f"0.{index + 1:02d}") for index, candidate_id in enumerate(IDS)}
 +SCORES: Final = plateau_scores(GRID, J_BY_ID)
++# Every J is given, so every candidate is scored (the fixture test checks all 27).
++SCORED: Final = {cid: score for cid, score in SCORES.items() if score is not None}
 +RANKING: Final = plateau_ranking(SCORES)
 +SQ_VALUES: Final = dict(GRID.status_quo.params)
 +
@@ -659,7 +707,9 @@ index 000000000..633800b9f
 +POLICY: Final = RetuneGatePolicy(
 +    stress_multiple=D("2.0"), min_pbo_candidates=16, pbo_max=D("0.20"), paired_lcb_above=D("0")
 +)
-+STUDY: Final = StudyNumbers(pbo=D("0.10"), candidate_count=27, no_edge=False, cost_multiple=D("2.0"))
++STUDY: Final = StudyNumbers(
++    pbo=D("0.10"), candidate_count=27, no_edge=False, cost_multiple=D("2.0")
++)
 +NO_PBO: Final = StudyNumbers(pbo=None, candidate_count=0, no_edge=None, cost_multiple=None)
 +EVALUATION: Final[dict[str, object]] = {
 +    "candidate_id": IDS[0],
@@ -749,13 +799,13 @@ index 000000000..633800b9f
 +    return module.EvaluationFailure(candidate_id=candidate_id, code=code)
 +
 +
-+def _rows(module: ModuleType, replaced: Mapping[str, object] | None = None) -> list[object]:
++def _rows(module: ModuleType, replaced: Mapping[str, object] | None = None) -> list[Any]:
 +    """One healthy evaluation per planned id in plan order, with ``replaced`` rows swapped in."""
 +    swap = {} if replaced is None else dict(replaced)
 +    return [swap[cid] if cid in swap else _evaluation(module, cid) for cid in IDS]
 +
 +
-+def _one(module: ModuleType, candidate_id: str, **changes: object) -> list[object]:
++def _one(module: ModuleType, candidate_id: str, **changes: object) -> list[Any]:
 +    """The healthy rows with one evaluation changed."""
 +    return _rows(module, {candidate_id: _evaluation(module, candidate_id, **changes)})
 +
@@ -786,7 +836,7 @@ index 000000000..633800b9f
 +    return _outcome(partial(record, **values))
 +
 +
-+def _forge(result: object, **changes: object) -> object:
++def _forge(result: Any, **changes: object) -> object:
 +    """``result`` rebuilt with ``changes`` (its own checks run again), or the refusal."""
 +    return _outcome(partial(replace, result, **changes))
 +
@@ -919,7 +969,7 @@ index 000000000..633800b9f
 +        RetuneProposal(
 +            rank=rank,
 +            candidate_id=cid,
-+            plateau_score=SCORES[cid],
++            plateau_score=SCORED[cid],
 +            changes=EXPECTED_CHANGES[cid],
 +        )
 +        for rank, cid in enumerate(ranked, start=1)
@@ -1097,10 +1147,10 @@ index 000000000..633800b9f
 +        written = row["plateau_score"]
 +        assert type(written) is Decimal
 +        assert written.as_tuple().exponent == -12
-+        assert written == quantize_plateau_score(SCORES[row["candidate_id"]])
++        assert written == quantize_plateau_score(SCORED[row["candidate_id"]])
 +    for proposal in payload["proposals"]:
 +        assert type(proposal["plateau_score"]) is Decimal
-+        assert proposal["plateau_score"] == quantize_plateau_score(SCORES[proposal["candidate_id"]])
++        assert proposal["plateau_score"] == quantize_plateau_score(SCORED[proposal["candidate_id"]])
 +        assert proposal["plateau_score"].as_tuple().exponent == -12
 +    assert str(payload["candidates"][13]["plateau_score"]) == "0.140000000000"
 +    assert str(payload["proposals"][0]["plateau_score"]) == "0.237500000000"
@@ -1186,7 +1236,8 @@ index 000000000..633800b9f
 +def a_pbo_over_more_candidates_than_the_trials_is_refused(module: ModuleType) -> None:
 +    """The PBO's candidates are trials of the study: 28 over 27 trials is refused, 27 is not."""
 +    assert _reduce(module, study=replace(STUDY, candidate_count=28)) == Refused(
-+        module.RetuneStudyError, f"a PBO over 28 candidates exceeds the 27 trials of {PLAN.study_id}"
++        module.RetuneStudyError,
++        f"a PBO over 28 candidates exceeds the 27 trials of {PLAN.study_id}",
 +    )
 +    at_roster = _reduced(module, study=replace(STUDY, candidate_count=27))
 +    assert len(at_roster.proposals) == 26
@@ -1250,10 +1301,10 @@ index 000000000..633800b9f
 +    evaluation = module.CandidateEvaluation
 +    assert type(_make(evaluation, **EVALUATION)) is evaluation
 +    for name in ("j", "paired_lcb", "cost_multiple"):
-+        for value in (None, D("-0.5"), D(0)):
-+            assert type(_make(evaluation, **{**EVALUATION, name: value})) is evaluation
-+        for value, kind in ((0.5, "float"), (1, "int"), ("0.5", "str")):
-+            assert _make(evaluation, **{**EVALUATION, name: value}) == Refused(
++        for number in (None, D("-0.5"), D(0)):
++            assert type(_make(evaluation, **{**EVALUATION, name: number})) is evaluation
++        for wrong, kind in ((0.5, "float"), (1, "int"), ("0.5", "str")):
++            assert _make(evaluation, **{**EVALUATION, name: wrong}) == Refused(
 +                TypeError, f"{name} must be a Decimal or None, not {kind}"
 +            )
 +        for text in ("NaN", "Infinity", "-Infinity"):
@@ -1289,7 +1340,9 @@ index 000000000..633800b9f
 +    failure = _failure(module, FAILED_ID)
 +    result = _reduced(module, evaluations=_rows(module, {FAILED_ID: failure}))
 +    assert _forge(result) == result
-+    gate = Refused(error, "the outcomes and proposals are not the gate's answer to the recorded inputs")
++    gate = Refused(
++        error, "the outcomes and proposals are not the gate's answer to the recorded inputs"
++    )
 +    assert _forge(result, outcomes=result.outcomes[::-1]) == gate
 +    assert _forge(result, proposals=result.proposals[1:]) == gate
 +    admitted = replace(result.outcomes[22], verdict=TrialVerdict.ADMITTED, reasons=())
@@ -1306,7 +1359,8 @@ index 000000000..633800b9f
 +    )
 +    assert _forge(result, failures=(_failure(module, "rtc_X", "TIMEOUT"),)) == misplaced
 +    assert _forge(result, failures=(failure, failure)) == misplaced
-+    two = _reduced(module, evaluations=_rows(module, {FAILED_ID: failure, IDS[0]: _failure(module, IDS[0])}))
++    both = _rows(module, {FAILED_ID: failure, IDS[0]: _failure(module, IDS[0])})
++    two = _reduced(module, evaluations=both)
 +    assert _forge(two, failures=two.failures[::-1]) == misplaced
 +    for name in ("candidates", "objectives", "failures"):
 +        assert _forge(result, **{name: list(getattr(result, name))}) == Refused(
@@ -1324,7 +1378,9 @@ index 000000000..633800b9f
 +    assert _forge(result, study_id="rtx_" + PLAN.study_id[4:]) == Refused(
 +        error, "study_id must be a re-tune study id"
 +    )
-+    assert _forge(result, study_id=None) == Refused(TypeError, "study_id must be a str, not NoneType")
++    assert _forge(result, study_id=None) == Refused(
++        TypeError, "study_id must be a str, not NoneType"
++    )
 +    assert _forge(result, lineage_id=None) == Refused(
 +        TypeError, "lineage_id must be a str, not NoneType"
 +    )
@@ -1333,8 +1389,7 @@ index 000000000..633800b9f
 +def a_number_without_a_canonical_form_is_refused_when_built(module: ModuleType) -> None:
 +    """Decision 7: a number outside the canonical JSON bounds is refused when the result is
 +    built, never at a later read of its id; the largest exponent inside them builds."""
-+    inside = _reduce(module, evaluations=_one(module, IDS[0], paired_lcb=D("1E+30")))
-+    assert type(inside) is module.RetuneStudyResult
++    inside = _reduced(module, evaluations=_one(module, IDS[0], paired_lcb=D("1E+30")))
 +    assert inside.result_id.startswith("rtr_")
 +    outside = _reduce(module, evaluations=_one(module, IDS[0], paired_lcb=D("1E+31")))
 +    assert outside == Refused(CanonicalJsonError, CANONICAL_BOUND)
@@ -1380,12 +1435,8 @@ index 000000000..633800b9f
 +_STRESS_CALL: Final = "    _check_stress(plan, policy)\n"
 +_PBO_CALL: Final = "    _check_pbo_count(plan, study)\n"
 +_CARRIED: Final = "(objective, row.plateau_score, row.paired_lcb, row.cost_multiple, row.lab)"
-+_GATE_CHECK: Final = (
-+    "if (self.outcomes, self.proposals) != (answer.outcomes, answer.proposals):"
-+)
-+_FAILURES_ARG: Final = (
-+    "failures=tuple(row for row in ordered if type(row) is EvaluationFailure),"
-+)
++_GATE_CHECK: Final = "if (self.outcomes, self.proposals) != (answer.outcomes, answer.proposals):"
++_FAILURES_ARG: Final = "failures=tuple(row for row in ordered if type(row) is EvaluationFailure),"
 +
 +
 +def _drop(line: str) -> tuple[str, str]:
@@ -2004,6 +2055,7 @@ index 000000000..633800b9f
 +    assert GRID.candidates[26].offsets == (1, 1, 1)
 +    assert set(grid_neighbours(GRID)[FAILED_ID]) == {IDS[i] for i in (13, 19, 21, 23, 25)}
 +    assert (J_BY_ID[IDS[0]], J_BY_ID[IDS[26]]) == (D("0.01"), D("0.27"))
++    assert len(SCORED) == len(SCORES) == 27
 +    assert SCORES[STATUS_QUO_ID] == Fraction(7, 50)
 +    assert RANKING[0] == IDS[26]
 +    assert sum(len(changes) for changes in EXPECTED_CHANGES.values()) == 54
@@ -2083,3 +2135,6 @@ index 000000000..633800b9f
 +        "an evaluation must be a CandidateEvaluation or an EvaluationFailure, "
 +        "not CandidateEvaluation",
 +    )
+-- 
+2.56.0.windows.3
+

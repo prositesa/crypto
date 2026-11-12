@@ -1,0 +1,359 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/tests/unit/domain/test_lab_retune_static.py b/tests/unit/domain/test_lab_retune_static.py
+index b7460e077..83d18ffd2 100644
+--- a/tests/unit/domain/test_lab_retune_static.py
++++ b/tests/unit/domain/test_lab_retune_static.py
+@@ -11,7 +11,10 @@ transcendental function). A module is refused when it
+            os, io, pathlib, shutil, tempfile, sqlite3, socket, ssl, subprocess, multiprocessing,
+            threading, asyncio, concurrent, urllib or http, or a project root package other than
+            trader_domain, or imports math except by naming an integer function in measured use
+-           (comb);
++           (comb), or imports from trader_domain except by naming a name of a lab_retune module
++           or a measured name of DOMAIN_NAMES; ``import trader_domain...`` and ``from
++           trader_domain import <module>`` (each binds a whole domain module) and a relative
++           import (it hides the dotted module name) are refused;
+     LRT-2  holds a float or complex literal, or names ``float`` or ``complex`` (as a name or as an
+            attribute);
+     LRT-3  names __import__, import_module, exec, eval, compile or open, as a name, an attribute
+@@ -22,11 +25,18 @@ transcendental function). A module is refused when it
+ 
+ Measured at e84331907 (claude/p15-lane) from the source text: the five modules import collections,
+ collections.abc, dataclasses, decimal, enum, fractions, itertools, math (comb only), types and
+-typing, plus trader_domain.canonical_json, clock, plan_vocab and lab_retune_*. The census reads
+-direct imports; a relative import can only name a trader_domain module and is not read. The other
+-trader_domain modules these import are outside it: AR-D-01-L0 (tests/architecture) keeps
+-trader_domain off every other project package, and test_lab_retune_gate.py walks the gate
+-module's own closure.
++typing, plus lab_retune_* modules and five names of three other domain modules: canonical_json
++(CanonicalJsonError, content_id), clock (NS_PER_S, SECONDS_PER_DAY) and plan_vocab
++(is_lineage_id). The census reads the direct imports only, so it pins the domain names that enter
++the kernel and does not walk the modules they come from. The domain outside the kernel is not
++pure: clock.py imports time and datetime and holds SystemClock, risk_stats.py and
++brain_calibration.py call math.sqrt, math.log and math.exp on floats, and market_source.py
++imports threading. Nothing else checks the standard-library reach of a domain name: AR-D-01-L0
++(tests/architecture) keeps trader_domain off the other project packages only, and the closure
++walk of test_lab_retune_gate.py looks only for the names lab_stats, lab_splits, lab_gate and
++learn_. So DOMAIN_NAMES admits exactly the measured names (two int constants, an id hash with
++its error class and a regex check) and no other name of those modules; every other domain module
++is refused, and a lab_retune module may be named by any name because the census reads it too.
+ 
+ Each planted control runs ``findings`` on a concrete text and expects its rule id. A named mutant
+ of ``findings`` (one check replaced by a weaker one) misses that text, so the control is shown to
+@@ -35,6 +45,7 @@ over-reaching mutant instead. The LRT-4 controls do the same with ``module_list_
+ """
+ 
+ import ast
++import re
+ from collections.abc import Callable, Iterable, Iterator, Mapping
+ from pathlib import Path
+ from typing import Final
+@@ -90,6 +101,16 @@ OTHER_ROOT_PACKAGES: Final = frozenset(
+ )
+ REFUSED_ROOTS: Final = FORBIDDEN_MODULES | OTHER_ROOT_PACKAGES
+ MATH_INTEGER_FUNCTIONS: Final = frozenset({"comb"})
++DOMAIN_PACKAGE: Final = "trader_domain"
++RETUNE_MODULE: Final = re.compile(r"trader_domain\.lab_retune_[a-z0-9_]+")
++# The names the five modules import from a domain module outside the kernel, measured at
++# e84331907. Any other name of these modules is refused: clock.py also holds SystemClock, the
++# float DEFAULT_DEGRADED_FRACTION and the names it binds by ``import time`` and ``from datetime``.
++DOMAIN_NAMES: Final[Mapping[str, frozenset[str]]] = {
++    "trader_domain.canonical_json": frozenset({"CanonicalJsonError", "content_id"}),
++    "trader_domain.clock": frozenset({"NS_PER_S", "SECONDS_PER_DAY"}),
++    "trader_domain.plan_vocab": frozenset({"is_lineage_id"}),
++}
+ FLOAT_NAMES: Final = frozenset({"float", "complex"})
+ IMPORT_HOOKS: Final = frozenset({"__import__", "import_module"})
+ DYNAMIC_NAMES: Final = IMPORT_HOOKS | frozenset({"exec", "eval", "compile", "open"})
+@@ -114,12 +135,56 @@ def _math_refused(name: str | None) -> bool:
+     return name not in MATH_INTEGER_FUNCTIONS
+ 
+ 
+-def check_imports(node: ast.AST) -> Iterator[str]:
+-    """LRT-1."""
++def _domain_refused(module: str, name: str | None) -> bool:
++    """``import trader_domain.x`` binds the package, whose attributes reach every loaded domain
++    module, and ``from trader_domain import x`` binds a whole module; a from-import of a domain
++    module may name any name of a lab_retune module and a measured name of DOMAIN_NAMES only."""
++    if name is None or module == DOMAIN_PACKAGE:
++        return True
++    if RETUNE_MODULE.fullmatch(module) is not None:
++        return False
++    return name not in DOMAIN_NAMES.get(module, frozenset())
++
++
++def _refused(
++    module: str,
++    name: str | None,
++    *,
++    roots: frozenset[str] = REFUSED_ROOTS,
++    root_of: Callable[[str], str] = _root,
++    math_refused: Callable[[str | None], bool] = _math_refused,
++    domain_refused: Callable[[str, str | None], bool] = _domain_refused,
++) -> bool:
++    """Whether importing ``name`` (None for ``import module``) breaks LRT-1; each keyword is a
++    clause that a mutant weakens."""
++    root = root_of(module)
++    return (
++        root in roots
++        or (root == "math" and math_refused(name))
++        or (root == DOMAIN_PACKAGE and domain_refused(module, name))
++    )
++
++
++def _relative_imports(node: ast.AST) -> Iterator[str]:
++    """A relative import names a domain module without its dotted name, so it would hide a name
++    from DOMAIN_NAMES; ruff TID252 bans it in the tree as well."""
++    if isinstance(node, ast.ImportFrom) and node.level > 0:
++        yield "." * node.level + (node.module or "")
++
++
++def _import_breaks(
++    node: ast.AST, refused: Callable[[str, str | None], bool], *, relative: bool = True
++) -> Iterator[str]:
+     for module, name in _imports(node):
+-        root = _root(module)
+-        if root in REFUSED_ROOTS or (root == "math" and _math_refused(name)):
++        if refused(module, name):
+             yield module if name is None else f"{module}.{name}"
++    if relative:
++        yield from _relative_imports(node)
++
++
++def check_imports(node: ast.AST) -> Iterator[str]:
++    """LRT-1."""
++    return _import_breaks(node, _refused)
+ 
+ 
+ def check_floats(node: ast.AST) -> Iterator[str]:
+@@ -169,6 +234,19 @@ def module_list_findings(paths: Iterable[Path]) -> list[tuple[str, str]]:
+     return [("LRT-4", name) for name in sorted(KERNEL_MODULES - names)]
+ 
+ 
++def domain_names_in_use(paths: Iterable[Path]) -> dict[str, frozenset[str]]:
++    """(module -> names) the modules import from a domain module outside the kernel."""
++    used: dict[str, set[str]] = {}
++    for path in paths:
++        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
++            for module, name in _imports(node):
++                if name is None or _root(module) != DOMAIN_PACKAGE:
++                    continue
++                if RETUNE_MODULE.fullmatch(module) is None:
++                    used.setdefault(module, set()).add(name)
++    return {module: frozenset(names) for module, names in used.items()}
++
++
+ def _rules(found: Iterable[Finding]) -> set[str]:
+     return {rule for _, rule, _ in found}
+ 
+@@ -188,43 +266,114 @@ def _imports_from_only(node: ast.AST) -> Iterator[str]:
+         yield from check_imports(node)
+ 
+ 
++def _whole_name(module: str) -> str:
++    return module
++
++
++def _never_math(_name: str | None) -> bool:
++    return False
++
++
++def _plain_math(name: str | None) -> bool:
++    return name is None
++
++
++def _never_domain(_module: str, _name: str | None) -> bool:
++    return False
++
++
++def _domain_by_module(module: str, name: str | None) -> bool:
++    """Reads the module of a domain from-import, not its name."""
++    if name is None or module == DOMAIN_PACKAGE:
++        return True
++    return RETUNE_MODULE.fullmatch(module) is None and module not in DOMAIN_NAMES
++
++
++def _domain_from_only(module: str, name: str | None) -> bool:
++    return name is not None and _domain_refused(module, name)
++
++
++def _domain_submodules_only(module: str, name: str | None) -> bool:
++    return module != DOMAIN_PACKAGE and _domain_refused(module, name)
++
++
++def _domain_retune_only(module: str, name: str | None) -> bool:
++    return name is None or RETUNE_MODULE.fullmatch(module) is None
++
++
+ def _imports_full_name(node: ast.AST) -> Iterator[str]:
+     """Compares the whole dotted name, not its root package: ``import numpy.linalg`` passes."""
+-    for module, name in _imports(node):
+-        if module in REFUSED_ROOTS or (module == "math" and _math_refused(name)):
+-            yield module
++    return _import_breaks(node, lambda module, name: _refused(module, name, root_of=_whole_name))
+ 
+ 
+ def _imports_without_project_roots(node: ast.AST) -> Iterator[str]:
+     """Forgets the other project root packages: ``import trader`` passes."""
+-    for module, name in _imports(node):
+-        root = _root(module)
+-        if root in FORBIDDEN_MODULES or (root == "math" and _math_refused(name)):
+-            yield module
++    return _import_breaks(
++        node, lambda module, name: _refused(module, name, roots=FORBIDDEN_MODULES)
++    )
+ 
+ 
+ def _imports_without_io(node: ast.AST) -> Iterator[str]:
+     """Refuses the chance and clock modules only: ``import os`` passes."""
+-    for module, name in _imports(node):
+-        root = _root(module)
+-        refused = CHANCE_AND_CLOCK_MODULES | OTHER_ROOT_PACKAGES
+-        if root in refused or (root == "math" and _math_refused(name)):
+-            yield module
++    roots = CHANCE_AND_CLOCK_MODULES | OTHER_ROOT_PACKAGES
++    return _import_breaks(node, lambda module, name: _refused(module, name, roots=roots))
+ 
+ 
+ def _imports_math_free(node: ast.AST) -> Iterator[str]:
+     """Never refuses math: ``import math`` passes."""
+-    for module, _ in _imports(node):
+-        if _root(module) in REFUSED_ROOTS:
+-            yield module
++    return _import_breaks(
++        node, lambda module, name: _refused(module, name, math_refused=_never_math)
++    )
+ 
+ 
+ def _imports_math_whole_only(node: ast.AST) -> Iterator[str]:
+     """Refuses a plain ``import math`` only: ``from math import sqrt`` passes."""
+-    for module, name in _imports(node):
+-        root = _root(module)
+-        if root in REFUSED_ROOTS or (root == "math" and name is None):
+-            yield module
++    return _import_breaks(
++        node, lambda module, name: _refused(module, name, math_refused=_plain_math)
++    )
++
++
++def _imports_any_domain_name(node: ast.AST) -> Iterator[str]:
++    """Admits every domain import: ``from trader_domain.risk_stats import x`` passes."""
++    return _import_breaks(
++        node, lambda module, name: _refused(module, name, domain_refused=_never_domain)
++    )
++
++
++def _imports_domain_by_module(node: ast.AST) -> Iterator[str]:
++    """Admits every name of a module of DOMAIN_NAMES: ``from trader_domain.clock import
++    SystemClock`` passes."""
++    return _import_breaks(
++        node, lambda module, name: _refused(module, name, domain_refused=_domain_by_module)
++    )
++
++
++def _imports_domain_from_only(node: ast.AST) -> Iterator[str]:
++    """Reads domain from-imports only: ``import trader_domain.lab_retune_grid`` passes, and with
++    it the attribute path ``trader_domain.clock.SystemClock``."""
++    return _import_breaks(
++        node, lambda module, name: _refused(module, name, domain_refused=_domain_from_only)
++    )
++
++
++def _imports_domain_submodules_only(node: ast.AST) -> Iterator[str]:
++    """Reads domain submodules only: ``from trader_domain import clock`` passes."""
++    return _import_breaks(
++        node, lambda module, name: _refused(module, name, domain_refused=_domain_submodules_only)
++    )
++
++
++def _imports_absolute_only(node: ast.AST) -> Iterator[str]:
++    """Reads absolute imports only: ``from .clock import SystemClock`` passes."""
++    return _import_breaks(node, _refused, relative=False)
++
++
++def _imports_domain_retune_only(node: ast.AST) -> Iterator[str]:
++    """Over-reaches: only a lab_retune module may be named, so the measured names of
++    DOMAIN_NAMES (the clock constants among them) are refused."""
++    return _import_breaks(
++        node, lambda module, name: _refused(module, name, domain_refused=_domain_retune_only)
++    )
+ 
+ 
+ def _imports_by_prefix(node: ast.AST) -> Iterator[str]:
+@@ -320,6 +469,12 @@ MUTANTS: Final[Mapping[str, tuple[str, Check]]] = {
+     "imports_without_io": ("LRT-1", _imports_without_io),
+     "imports_math_free": ("LRT-1", _imports_math_free),
+     "imports_math_whole_only": ("LRT-1", _imports_math_whole_only),
++    "imports_any_domain_name": ("LRT-1", _imports_any_domain_name),
++    "imports_domain_by_module": ("LRT-1", _imports_domain_by_module),
++    "imports_domain_from_only": ("LRT-1", _imports_domain_from_only),
++    "imports_domain_submodules_only": ("LRT-1", _imports_domain_submodules_only),
++    "imports_absolute_only": ("LRT-1", _imports_absolute_only),
++    "imports_domain_retune_only": ("LRT-1", _imports_domain_retune_only),
+     "imports_by_prefix": ("LRT-1", _imports_by_prefix),
+     "floats_without_complex": ("LRT-2", _floats_without_complex),
+     "floats_names_only": ("LRT-2", _floats_names_only),
+@@ -366,6 +521,27 @@ PLANTED: Final[tuple[Control, ...]] = (
+     ("from math import comb, log\n", "LRT-1", "imports_math_whole_only"),
+     ("from math import isqrt\n", "LRT-1", "imports_math_whole_only"),
+     ("from math import *\n", "LRT-1", "imports_math_whole_only"),
++    ("from trader_domain.risk_stats import x\n", "LRT-1", "imports_any_domain_name"),
++    ("from trader_domain.clock import SystemClock\n", "LRT-1", "imports_domain_by_module"),
++    (
++        "from trader_domain.clock import time as wall\nnow = wall.time_ns()\n",
++        "LRT-1",
++        "imports_domain_by_module",
++    ),
++    (
++        "from trader_domain.clock import DEFAULT_DEGRADED_FRACTION\n",
++        "LRT-1",
++        "imports_domain_by_module",
++    ),
++    ("from trader_domain.canonical_json import *\n", "LRT-1", "imports_domain_by_module"),
++    (
++        "import trader_domain.lab_retune_grid\nclock = trader_domain.clock.SystemClock()\n",
++        "LRT-1",
++        "imports_domain_from_only",
++    ),
++    ("from trader_domain import clock\n", "LRT-1", "imports_domain_submodules_only"),
++    ("from .clock import SystemClock\n", "LRT-1", "imports_absolute_only"),
++    ("from . import clock\n", "LRT-1", "imports_absolute_only"),
+     ("x = 0.5\n", "LRT-2", "floats_names_only"),
+     ("limit = 1e-9\n", "LRT-2", "floats_names_only"),
+     ("z = 1j\n", "LRT-2", "floats_without_complex"),
+@@ -413,6 +589,7 @@ ROOT_CONTROLS: Final[tuple[Control, ...]] = tuple(
+ # One planted line appended to each real module: (line, rule id, the mutant that misses it).
+ REAL_PLANTS: Final[tuple[Control, ...]] = (
+     ("import os\n", "LRT-1", "imports_without_io"),
++    ("from trader_domain.clock import SystemClock\n", "LRT-1", "imports_domain_by_module"),
+     ("half = 0.5\n", "LRT-2", "floats_names_only"),
+     ("run = exec\n", "LRT-3", "dynamic_calls_only"),
+ )
+@@ -427,7 +604,7 @@ MEASURED_IMPORTS: Final = (
+     "from math import comb\n"
+     "from types import MappingProxyType\n"
+     "from typing import Final\n"
+-    "from trader_domain.canonical_json import content_id\n"
++    "from trader_domain.canonical_json import CanonicalJsonError, content_id\n"
+     "from trader_domain.clock import NS_PER_S, SECONDS_PER_DAY\n"
+     "from trader_domain.lab_retune_design import RetuneStudyDesign\n"
+     "from trader_domain.plan_vocab import is_lineage_id\n"
+@@ -449,6 +626,7 @@ NEAR_NAMES: Final = (
+ # (clean source, the over-reaching mutant that refuses it)
+ CLEAN: Final[tuple[tuple[str, str], ...]] = (
+     (MEASURED_IMPORTS, "imports_by_prefix"),
++    (MEASURED_IMPORTS, "imports_domain_retune_only"),
+     (EXACT_NUMBERS, "floats_in_text"),
+     (NEAR_NAMES, "dynamic_by_substring"),
+ )
+@@ -477,6 +655,11 @@ def test_the_other_root_packages_are_those_of_the_import_contracts() -> None:
+     assert ROOT_PACKAGES - {"trader_domain"} == OTHER_ROOT_PACKAGES
+ 
+ 
++def test_the_admitted_domain_names_are_those_in_measured_use() -> None:
++    # Every admitted name is imported by a real module, so DOMAIN_NAMES never grows past use.
++    assert domain_names_in_use(retune_modules()) == DOMAIN_NAMES
++
++
+ @pytest.mark.parametrize(("source", "rule", "mutant"), PLANTED + ROOT_CONTROLS)
+ def test_a_planted_break_is_found_and_its_mutant_misses_it(
+     source: str, rule: str, mutant: str

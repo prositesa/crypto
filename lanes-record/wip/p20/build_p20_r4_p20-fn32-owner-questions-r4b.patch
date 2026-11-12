@@ -4678,3 +4678,34 @@ index d55c7b774..a8f4ead1c 100644
 -- 
 2.56.0.windows.3
 
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/backup_container.py b/src/trader_domain/backup_container.py
+index f1046b969..a76bc3d86 100644
+--- a/src/trader_domain/backup_container.py
++++ b/src/trader_domain/backup_container.py
+@@ -15,18 +15,19 @@ info = b"trader-backup-v1" || ephemeral_public_key || recipient_public_key. What
+ chooses, the sealing side hands this module the header facts, the ephemeral public key and an
+ AEAD owner bound to the file key (AES-256-GCM in version 1); to open, the holder of the private
+ key reads the prefix (``read_prefix``), derives the same file key and passes an AEAD owner bound
+-to it to ``open_container``.
++to it to ``open_container``. Where the sealing side runs is owner question Q1 below.
+ 
+ The FN32 text "HKDF-SHA256(tvk1, salt, ...)" (:1553) is superseded for `.tbk1` by AMENDMENT 3.
+ This module never sees a private key, a shared secret or a file key: X25519, HKDF, the archive
+ tar, compression and every file, clock or randomness access stay with the caller, because
+ AR-B-01-NOCRED and AR-SB-03 forbid ``cryptography`` in ``trader_domain``.
+ 
+-Restore routing. ``trader-safebox restore`` (AMENDMENT 3 :1942, si-design :370) restores sbox's
+-OWN sealed export (the vault, sbox.db, the journal heads, STATE, the pins), encrypted with
+-HKDF(tvk1); that export does not use this module. The `.tbk1` restore wrapper is
+-``trader-vault backup restore <file>`` (P17 :556, :1551), and the ``trader-vault`` root wrappers
+-run in trader-sbox (si-design :376), where the private key is.
++Restore routing, the NARROW reading of P17 AMENDMENT 3 FN32 (:1942), pending owner question Q2
++below; this module settles neither reading. ``trader-safebox restore`` (si-design :370) restores
++sbox's OWN sealed export (the vault, sbox.db, the journal heads, STATE, the pins), encrypted with
++HKDF(tvk1); that export does not use this module. Under the narrow reading the `.tbk1` restore
++wrapper stays ``trader-vault backup restore <file>`` (P17 :556, :1551), and the ``trader-vault``
++root wrappers run in trader-sbox (si-design :376), where the private key is.
+ 
+ RECORDED PLACEMENT DEPARTURE. P17 :549 and :1551 put `.tbk1` in src/trader/admin/vault/fileformat.py
+ (the only AEAD/HKDF importer, L6). That file is under vault custody until SI9 (Q-SI3-1/A3) and

@@ -1321,5 +1321,41 @@
    }
   ],
   "tests_rerun": "No test was run (lesson 82: Windows host); every test stays UNRUN-PENDING-LINUX. Static pre-gate on detached b3c765dcf with --base 5ec1d60eb: GREEN (affected: tests/architecture and tests/unit/domain/test_portal_candle_reads.py). A static check (AST read of the test, compile() only, nothing executed) confirmed that each of the 20 mutant anchors occurs exactly once in the source and that all 20 single and 3 combined mutants compile. I traced every check by hand against the real source and against each mapped mutant, including the 4 new cache-guard faults and the lesson-46 single-fault survivors: each GREEN on the real module and RED under its fault. Scope: only the 2 owned new files changed; admin_wire.py and portal_rows.py are untouched; no noqa, and files are read and written with explicit utf-8. Contracts checked against the source: MarketCandlesRequest fields and strictness, _CandleLimit, _Nat, PortalRefusalCode.RATE_CAPPED/LIMIT, kline_weight tiers, SHARED_POOL_WEIGHT_PER_MINUTE 2400, ReferenceSymbol rules, the Hypothesis profiles' deadline None, and the plan FN1 text at PLAN.md lines 837-855."
+ },
+ "rereview:p17:r3:p17-markets-r3d": {
+  "verdict": "FINDINGS",
+  "findings": [
+   {
+    "severity": "MAJOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "Part of the round-3 'UNKNOWN never reads clear' defect is still there. At line 396, delivery_chip returns CLEAR (`if not checked.is_delivery: return _CLEAR`) for any record whose family is ContractFamily.UNKNOWN. classify_contract (contract_family.py:386-423, _RULES :316) returns UNKNOWN for real dated contracts: CURRENT_MONTH, NEXT_MONTH and PERPETUAL_DELIVERING (exchange_models.ContractType :253-263 has no _RULES row for them), and a quarterly whose underlying or pair check fails. Such a record carries a real, possibly close delivery_ms. Example: make_record(contract_type_raw='PERPETUAL_DELIVERING', delivery_ms=NOW_MS + HOUR_MS) shows the delivery chip CLEAR one hour before delivery. That is a guessed 'not near delivery'. It breaks law 6 and the module's own docstring (lines 28-31: 'an input nobody knows is never shown as clear'). It also contradicts funding_countdown in the same module, which reports the same family as UNKNOWN (FAMILY_UNKNOWN). No test or lesson-81 control covers delivery_chip or eligibility_chips with an UNKNOWN family: test_no_perpetual_shows_the_delivery_chip only covers known perpetual families. Unlike session_closed, the UNKNOWN family's underlying cannot settle this, because the family alone decides delivery.",
+    "fix": "Add a closed ChipReason (for example FAMILY_UNKNOWN). In delivery_chip, return _unknown(ChipReason.FAMILY_UNKNOWN) when `not checked.family.is_known`, before the is_delivery check. Document it in ChipReason and delivery_chip. Add a test with an UNKNOWN-family record carrying a near delivery_ms (CURRENT_MONTH or PERPETUAL_DELIVERING), both directly and through eligibility_chips (.unknown must contain (DELIVERY_WITHIN_48H, FAMILY_UNKNOWN)). Add a FAULTS mutant ('an unknown family read as clear', replacing the new return with `return _CLEAR`) on a check that turns RED."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "The chip now follows the caller's window, but its identity is still fixed at 48 h. The chip is EligibilityChip.DELIVERY_WITHIN_48H, and DELIVERY_CHIP_MS is described as 'the label of the chip', yet no code uses it. With a tightened min_time_to_delivery_s (for example 72 h, the case in check_delivery_window_is_the_callers), the chip holds 72 h before delivery while its label and identifier say 48 h. The output carries nothing that would let the i18n label show the real limit.",
+    "fix": "Keep the plan's chip name, but have ChipReading or EligibilityChips carry the window_ms that was applied, so the label can show the actual limit. Or state in the docstring and in a test that the label is rendered from the caller's current limit, not from DELIVERY_CHIP_MS."
+   },
+   {
+    "severity": "MINOR",
+    "file": "tests/unit/domain/test_portal_markets.py",
+    "issue": "Lesson 10 asks that a copy be pinned to its source. _OPEN_SESSIONS is checked only against OPEN_TYPES, a constant inside the test file (test_the_session_gate_is_the_risk_engine_s, line 839), and not against the admitted set in the risk engine. That set is an inline literal in risk_evaluate.Evaluation.sessions (risk_evaluate.py:1562-1568). If risk changes it, portal_markets diverges with no test failing. _ROUND_THE_CLOCK, by contrast, is pinned to risk_evaluate._ROUND_THE_CLOCK.",
+    "fix": "Pin _OPEN_SESSIONS to risk's set by reading the literal from risk_evaluate's AST (the set inside the `session_type not in {...}` comparison of Evaluation.sessions). Or ask risk_evaluate's owner in HANDOFF to expose a named module constant and pin against that."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "group_book can return a grouped bid level priced 0. On a complete bid side with a price below step (for example bids near 0.00001234 with step 0.0001), floor gives bucket 0 and _levels_of emits (Decimal('0'), qty). The display would then show a 0-price bid row. Neither GroupedBook.__post_init__ nor group_book refuses a step that is large relative to the touch. With a frontier the 0 bucket is always dropped, so this only happens on complete sides.",
+    "fix": "Refuse a step at or above the best bid with a closed reason, or refuse or omit a 0-price bid bucket. Add a test for it."
+   },
+   {
+    "severity": "MINOR",
+    "file": "src/trader_domain/portal_markets.py",
+    "issue": "session_closed reads the session at now_ms only. Inside risk.limits.tradfi_pre_close_cutoff_s before the close, the risk engine refuses entries with the same code, RiskCode.SESSION_CLOSED (risk_evaluate.py:1556-1574, horizon = now + cutoff), while the SESSION_CLOSED chip shows CLEAR. The docstring (lines 429-430) states this, but it is the same kind of gap as round-3 finding 2: risk refuses an entry while the chip shows nothing.",
+    "fix": "Either take the caller's pre_close_cutoff_ms and hold, or mark UNKNOWN, when the current open session ends within it (the same horizon rule as risk). Or keep the exclusion, record the plan owner's acceptance of it in HANDOFF, and pin it with a test."
+   }
+  ],
+  "tests_rerun": "None run on this Windows host (lesson 82): tests are UNRUN-PENDING-LINUX. Only the static pre-gate ran: C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <worktree> --base 5ec1d60eb on HEAD 0715e90dee8aa0b14b13a7c5cb1697b2556b02b1 gave PREGATE GREEN (static), exit 0, affected set [\"tests/architecture\", \"tests/unit/domain/test_portal_markets.py\"]. All 19 mutant anchors and their expected RED outcomes were checked by reading against the source: each anchor occurs exactly once, and each mutant breaks its control on concrete inputs (the fixed 8 h countdown is caught by the 4 h and T-1ms cases, since the captured T lies on the 8 h grid). Scope is limited to the two owned files, with no noqa."
  }
 }

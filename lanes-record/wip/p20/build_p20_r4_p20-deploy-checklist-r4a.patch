@@ -1,7 +1,7 @@
 From 9c6db477c59188f5a004e241ca522b05b96e1316 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 14:05:06 +0300
-Subject: [PATCH 1/6] test(deploy): FN33 RouterOS static rule checker with
+Subject: [PATCH 1/7] test(deploy): FN33 RouterOS static rule checker with
  synthetic controls
 
 Adds tests/unit/deploy/test_routeros_static.py (P17 plan FN33 'Static tests' and
@@ -917,7 +917,7 @@ index 000000000..b409c1ad1
 From 2d0ecb9c04fcabec6b6a1e688cbb200e1a4673c9 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 18:13:38 +0300
-Subject: [PATCH 2/6] test(deploy): FN33 container-add rule matches only
+Subject: [PATCH 2/7] test(deploy): FN33 container-add rule matches only
  /container add, not sub-menu adds
 
 Measured cause: rule_container_add selected every statement with head[:1]
@@ -1018,7 +1018,7 @@ index b409c1ad1..d55c7b774 100644
 From 04fe7b5ba645b21365806e0a75ff09e850013d36 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 21:24:39 +0300
-Subject: [PATCH 3/6] P20 FN32: pure restore plan (chunk verification, manifest
+Subject: [PATCH 3/7] P20 FN32: pure restore plan (chunk verification, manifest
  diff, typed confirmation)
 
 Add src/trader_domain/restore_plan.py, pure: no I/O, clock or secret, and it does not
@@ -2535,7 +2535,7 @@ index 000000000..eb44cbe30
 From 2ff9df124834caab9e14dea0e955cc4ba969a7d2 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 21:48:23 +0300
-Subject: [PATCH 4/6] P20 FN32 restore plan: restore archive manifests; restore
+Subject: [PATCH 4/7] P20 FN32 restore plan: restore archive manifests; restore
  files only while core is stopped
 
 Review round 2, two MAJOR findings, both measured against the sources:
@@ -2969,7 +2969,7 @@ index eb44cbe30..e240c3dd0 100644
 From 92ed91a68a9281c9d0f052595de24cb88b6de004 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 22:42:25 +0300
-Subject: [PATCH 5/6] P20 FN32 restore plan r3a: apply P17 AMENDMENT 3
+Subject: [PATCH 5/7] P20 FN32 restore plan r3a: apply P17 AMENDMENT 3
  contents, close r2c re-review
 
 Closes the five findings of rereview:p20:r2:p20-restore-plan-r2c (measured against
@@ -4095,7 +4095,7 @@ index e240c3dd0..8b638256d 100644
 From 14c021975ccdab9f0db641c214d0271d4776a7d6 Mon Sep 17 00:00:00 2001
 From: albalawin-stack <albalawin@np-designs.com>
 Date: Thu, 12 Nov 2026 22:45:31 +0300
-Subject: [PATCH 6/6] test(deploy): FN33 groups inherit their statement's menu;
+Subject: [PATCH 6/7] test(deploy): FN33 groups inherit their statement's menu;
  secret and container-set guards
 
 Closes the three findings of rereview:p20:r1:p20-routeros-static-r1d.
@@ -4675,6 +4675,499 @@ index d55c7b774..a8f4ead1c 100644
  def test_kit_discovery_and_findings_on_synthetic_trees(tmp_path: Path) -> None:
      absent = tmp_path / "absent"
      absent.mkdir()
+-- 
+2.56.0.windows.3
+
+
+From 78fb4f2aa6e7cc39c5ff70b9eaeb36c912b69390 Mon Sep 17 00:00:00 2001
+From: albalawin-stack <albalawin@np-designs.com>
+Date: Thu, 12 Nov 2026 23:40:37 +0300
+Subject: [PATCH 7/7] fix(p20): FN35 checklist models the paired-device clause
+ and one restore drill per export
+
+Closes rereview:p20:r3:p20-deploy-checklist-r3d (one MAJOR, two MINOR).
+
+- MAJOR: new required native-bool fact paired_devices_only_his_phone (si-design :2537,
+  ADV-12) blocks the new eighth ChecklistItem PAIRED_DEVICES_ONLY_HIS_PHONE, appended after
+  ACTIVE_HASH_IS_APPROVED so the seven FN35 items keep their plan order. The docstring cites
+  :2537 with :2528/:2552 (SI28's own record is the exit report, never "the checklist") and
+  replaces the "open with Root, not modelled" paragraph with the fail-closed model.
+- MINOR: restore_drill_passed is split into tbk1_restore_drill_passed (trader-vault backup
+  restore <file>, P17 :556, :1551; wrappers in trader-sbox, si-design :376) and
+  sbox_restore_drill_passed (trader-safebox restore plus his act, P17 :1942, si-design :370);
+  both are required. Marked as the stricter reading pending Root; relaxing needs his decision.
+- MINOR: DrillCode D1-D6 are only FN35's deployment drills; DR-9-V's steps D0-D8 (mv-design
+  :1920-1929; P17 AMENDMENT 2 :1929) and P17 AMENDMENT 4's FN35/FN29 rows (kr-design
+  :2415-2434) are not recorded or accepted here.
+
+Tests: 53 controls (3 new restore/paired controls), 66 mutant rows (7 new: tbk1/sbox restore
+-> True, both -> either, paired -> True, paired item moved before the hash item, and each new
+bool left out of _BOOL_FIELDS). Counts move to 10 bools and 17 fields; the bool-to-item table
+is shared with the native-bool control and checked against the real fields. Purity AST test
+and the RESULT_INCONSISTENT invariant unchanged.
+
+Measured host result (static only, no test run on Windows, lesson 82): an AST-only census of
+the 66 mutant rows finds every anchor exactly once in the edited source, every mutated source
+parses and none equals the original; every control has a mutant. All tests UNRUN-PENDING-LINUX.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/trader_domain/deploy_checklist.py      |  94 ++++++++++-----
+ tests/unit/domain/test_deploy_checklist.py | 129 +++++++++++++++++----
+ 2 files changed, 171 insertions(+), 52 deletions(-)
+
+diff --git a/src/trader_domain/deploy_checklist.py b/src/trader_domain/deploy_checklist.py
+index bd133a7a8..38ca8f98b 100644
+--- a/src/trader_domain/deploy_checklist.py
++++ b/src/trader_domain/deploy_checklist.py
+@@ -6,9 +6,11 @@ missing. Its best verdict is READY_FOR_HARDENING: V20 comes next, then the secti
+ round and the user's own approval. LIVE is never opened, authorized or implied by this module,
+ and a READY_FOR_HARDENING result is DATA, not permission.
+ 
+-The seven items are the plan's GO LIVE deployment checklist (P17 PLAN, FN35), in plan order,
+-as the later P17 amendments change them. This is not yet the complete amended checklist: one
+-amended clause, the paired-device table (the last paragraph below), is open with Root.
++There are eight items. Items 1-7 are the plan's GO LIVE deployment checklist (P17 PLAN FN35
++:1603-1610), in plan order, as the later P17 amendments change them. Item 8 is the paired-device
++assertion of SI28-R (si-design :2537), appended after them so the seven FN35 items keep their
++plan order. Items 3 and 8 follow the stricter, fail-closed reading; both wait for Root's
++confirmation, and relaxing either needs his recorded decision.
+ 
+ 1. 0.3.x in every container. The FN35 text says "both containers"; that two-container prose is
+    historical where superseded (P17 PLAN, ROOT/Kimi note). M§79 keeps the separate vps, brain,
+@@ -24,34 +26,50 @@ amended clause, the paired-device table (the last paragraph below), is open with
+    sbox.sock verb ``mail.send`` to the recipient of sbox's mail identity, and core never sets an
+    address (si-design mail identity and the core peer verbs). The core fact therefore means that
+    the test message core asked sbox to send was received.
+-3. The off-router exports downloaded AND one restore drill passed. P17 AMENDMENT 3 (FN32; si-design
+-   backup and C18) adds sbox's own sealed export beside the .tbk1 export, and the vault, with
+-   every exchange key in it, now travels only in the sbox export, so both must be downloaded.
+-   The plan keeps one restore drill fact. Whether that drill must also exercise
+-   ``trader-safebox restore`` is not stated by the amended text and is not decided here.
++3. The off-router exports downloaded AND a restore drill passed for each of them. P17 AMENDMENT 3
++   (FN32 :1942; si-design backup :370 and C18) adds sbox's own sealed export beside the .tbk1
++   export, and the vault, with every exchange key in it, now travels only in the sbox export,
++   so both must be downloaded. The two exports are restored by different routes. A .tbk1 goes
++   through the root wrapper ``trader-vault backup restore <file>`` (P17 :556, :1551; the
++   ``trader-vault`` wrappers run in trader-sbox, si-design :376). The sbox sealed export, which
++   alone carries the vault and every exchange key, goes only through ``trader-safebox
++   restore`` plus his act on the safe-box page (:1942, si-design :370). A drill on one route
++   proves nothing about the other, so both ``tbk1_restore_drill_passed`` and
++   ``sbox_restore_drill_passed`` are required. FN35 itself says "one restore drill passed"
++   (:1606), written when there was one export; requiring one drill per export is the stricter
++   reading, pending Root's confirmation, and relaxing it to one drill needs his recorded
++   decision.
+ 4. RS8 done or explicitly declined (Q2): ``wizard_model.PeerRecreationState``; PENDING never
+    satisfies.
+ 5. RS7 taken.
+ 6. NTP synchronized.
+ 7. The active release hash equals the approved one: both are required, each exactly 64
+    lowercase hex characters, compared by exact equality.
+-
+-The drill record holds DR-1..DR-8 and the D1-D6 deployment drills (FN35: "He runs DR-1..DR-8
+-and the D1-D6 deployment drills; the results are recorded"). The codes are closed. The plan
+-names D4-D6 only inside "D1-D6 deployment drills", so no meaning is attached to any drill code
+-here. Every drill appears exactly once; NOT_RUN and FAILED both block.
+-
+-DR-9 is replaced by DR-9-V (P17 AMENDMENT 2, FN29; MV29). DR-9-V is not a member and is never
+-recorded or requested here. FN35 runs together with SI28 (P17 AMENDMENT 3); SI28's drills are
+-SI28's own record, not members of this one.
+-
+-Open with Root, not modelled here: SI28-R (si-design, ADV-12) approves and rejects one SAFE_BOX
+-release on 844 with a test device paired through the root wrapper and then revoked, and says
+-that "the checklist asserts that, before the hardening round, the paired-device table holds
+-only his phone". The amended text does not say whether that is an assertion of this FN35
+-checklist (the only checklist set before the hardening round) or SI28-R's own exit record.
+-Until Root decides, this model holds no paired-device fact, and a READY_FOR_HARDENING result
+-says nothing about the paired-device table: a leftover test device is not excluded by it.
++8. The paired-device table holds only his phone (``paired_devices_only_his_phone``). SI28-R
++   (si-design :2537, ADV-12) approves and rejects one SAFE_BOX release on 844 with a test
++   device paired through the root wrapper and then revoked, and says that "the checklist
++   asserts that, before the hardening round, the paired-device table holds only his phone".
++   si-design calls SI28's own record "the exit report" (:2528, written by SI-V :2552), never
++   "the checklist". The checklist evaluated just before the hardening round is this FN35 one
++   (V20 :1602, acceptance :1611), and FN35 runs together with SI28 (P17 AMENDMENT 3 :1951).
++   So this model holds the fact and blocks while any other device, such as a leftover test
++   device that could approve a SAFE_BOX release, is still paired. This fail-closed reading
++   waits for Root's confirmation; if he moves the clause to the SI28 exit report, only this
++   stricter fact is removed.
++
++The drill record holds DR-1..DR-8 and the D1-D6 deployment drills (FN35 :1601: "He runs
++DR-1..DR-8 and the D1-D6 deployment drills; the results are recorded"). The codes are closed.
++The plan names D4-D6 only inside "D1-D6 deployment drills", so no meaning is attached to any
++drill code here. Every drill appears exactly once; NOT_RUN and FAILED both block.
++
++DR-9 is replaced by DR-9-V (P17 AMENDMENT 2 :1929, FN29; MV29). DR-9-V is not a member and is
++never recorded or requested here. DrillCode D1-D6 are only FN35's "D1-D6 deployment drills":
++DR-9-V's own steps D0-D8 (mv-design :1920-1929; P17 AMENDMENT 2 :1929) are neither recorded
++nor accepted here, although their labels overlap. P17 AMENDMENT 4 (KRAKEN, kr-design
++:2415-2434, which exists only in kr-design) adds "FN35: the rehearsal with four venues" and
++"FN29: DR-9-V for Kraken"; they belong to the rehearsal and to FN29, and neither is a
++checklist item or a drill code here. FN35 runs together with SI28 (P17 AMENDMENT 3 :1951);
++SI28's drills are SI28's own record (its exit report), not members of this one.
+ """
+ 
+ from dataclasses import dataclass
+@@ -72,7 +90,10 @@ _VERSION_PART_MAX_DIGITS: Final = 5
+ 
+ 
+ class ChecklistItem(StrEnum):
+-    """The seven GO LIVE deployment checklist items; fixed codes, no free text."""
++    """The eight checklist items: FN35's seven in plan order, then SI28-R's paired-device item.
++
++    Fixed codes, no free text.
++    """
+ 
+     RELEASE_0_3_IN_EVERY_CONTAINER = "RELEASE_0_3_IN_EVERY_CONTAINER"
+     ROUTER_SCRIPTS_AND_TEST_EMAILS = "ROUTER_SCRIPTS_AND_TEST_EMAILS"
+@@ -81,6 +102,7 @@ class ChecklistItem(StrEnum):
+     RS7_TAKEN = "RS7_TAKEN"
+     NTP_SYNCHRONIZED = "NTP_SYNCHRONIZED"
+     ACTIVE_HASH_IS_APPROVED = "ACTIVE_HASH_IS_APPROVED"
++    PAIRED_DEVICES_ONLY_HIS_PHONE = "PAIRED_DEVICES_ONLY_HIS_PHONE"
+ 
+ 
+ CHECKLIST_ORDER: Final[tuple[ChecklistItem, ...]] = (
+@@ -91,6 +113,7 @@ CHECKLIST_ORDER: Final[tuple[ChecklistItem, ...]] = (
+     ChecklistItem.RS7_TAKEN,
+     ChecklistItem.NTP_SYNCHRONIZED,
+     ChecklistItem.ACTIVE_HASH_IS_APPROVED,
++    ChecklistItem.PAIRED_DEVICES_ONLY_HIS_PHONE,
+ )
+ 
+ 
+@@ -200,12 +223,14 @@ class DeployChecklistFacts:
+     core_test_email_received: bool
+     tbk1_export_downloaded: bool
+     sbox_export_downloaded: bool
+-    restore_drill_passed: bool
++    tbk1_restore_drill_passed: bool
++    sbox_restore_drill_passed: bool
+     peer_recreation: PeerRecreationState
+     rs7_taken: bool
+     ntp_synchronized: bool
+     active_release_hash: str
+     approved_release_hash: str
++    paired_devices_only_his_phone: bool
+ 
+     def __post_init__(self) -> None:
+         for name in _VERSION_FIELDS:
+@@ -231,9 +256,11 @@ _BOOL_FIELDS: Final = (
+     "core_test_email_received",
+     "tbk1_export_downloaded",
+     "sbox_export_downloaded",
+-    "restore_drill_passed",
++    "tbk1_restore_drill_passed",
++    "sbox_restore_drill_passed",
+     "rs7_taken",
+     "ntp_synchronized",
++    "paired_devices_only_his_phone",
+ )
+ _HASH_FIELDS: Final = ("active_release_hash", "approved_release_hash")
+ 
+@@ -334,8 +361,12 @@ def _scripts_and_emails(facts: DeployChecklistFacts) -> bool:
+ 
+ 
+ def _exports_and_restore(facts: DeployChecklistFacts) -> bool:
++    """Both exports downloaded and one passed restore drill per export, on its own route."""
+     return (
+-        facts.tbk1_export_downloaded and facts.sbox_export_downloaded and facts.restore_drill_passed
++        facts.tbk1_export_downloaded
++        and facts.sbox_export_downloaded
++        and facts.tbk1_restore_drill_passed
++        and facts.sbox_restore_drill_passed
+     )
+ 
+ 
+@@ -355,6 +386,10 @@ def _hash_approved(facts: DeployChecklistFacts) -> bool:
+     return facts.active_release_hash == facts.approved_release_hash
+ 
+ 
++def _paired_devices(facts: DeployChecklistFacts) -> bool:
++    return facts.paired_devices_only_his_phone
++
++
+ _CHECKS: Final = MappingProxyType(
+     {
+         ChecklistItem.RELEASE_0_3_IN_EVERY_CONTAINER: _release_in_every_container,
+@@ -364,6 +399,7 @@ _CHECKS: Final = MappingProxyType(
+         ChecklistItem.RS7_TAKEN: _rs7,
+         ChecklistItem.NTP_SYNCHRONIZED: _ntp,
+         ChecklistItem.ACTIVE_HASH_IS_APPROVED: _hash_approved,
++        ChecklistItem.PAIRED_DEVICES_ONLY_HIS_PHONE: _paired_devices,
+     }
+ )
+ 
+diff --git a/tests/unit/domain/test_deploy_checklist.py b/tests/unit/domain/test_deploy_checklist.py
+index e35d61350..83ac4b011 100644
+--- a/tests/unit/domain/test_deploy_checklist.py
++++ b/tests/unit/domain/test_deploy_checklist.py
+@@ -26,6 +26,7 @@ _HASH_A = "a1" * 32
+ _HASH_B = "b2" * 32
+ _RELEASE_ITEM = "RELEASE_0_3_IN_EVERY_CONTAINER"
+ _EXPORT_ITEM = "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"
++_PAIRED_ITEM = "PAIRED_DEVICES_ONLY_HIS_PHONE"
+ # trader-vps, trader-brain, trader-sbox and trader-workshop (M§79; P17 AMENDMENT 3)
+ _CONTAINER_FIELDS = (
+     "vps_container_version",
+@@ -33,6 +34,19 @@ _CONTAINER_FIELDS = (
+     "sbox_container_version",
+     "workshop_container_version",
+ )
++# every native-bool fact in declaration order, with the one item it blocks when False
++_BOOL_ITEMS = (
++    ("router_scripts_installed", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
++    ("router_test_email_received", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
++    ("core_test_email_received", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
++    ("tbk1_export_downloaded", _EXPORT_ITEM),
++    ("sbox_export_downloaded", _EXPORT_ITEM),
++    ("tbk1_restore_drill_passed", _EXPORT_ITEM),
++    ("sbox_restore_drill_passed", _EXPORT_ITEM),
++    ("rs7_taken", "RS7_TAKEN"),
++    ("ntp_synchronized", "NTP_SYNCHRONIZED"),
++    ("paired_devices_only_his_phone", _PAIRED_ITEM),
++)
+ 
+ Control = Callable[[ModuleType], None]
+ 
+@@ -54,12 +68,14 @@ def _facts(m: ModuleType, **changes: Any) -> Any:
+         "core_test_email_received": True,
+         "tbk1_export_downloaded": True,
+         "sbox_export_downloaded": True,
+-        "restore_drill_passed": True,
++        "tbk1_restore_drill_passed": True,
++        "sbox_restore_drill_passed": True,
+         "peer_recreation": PeerRecreationState.DONE,
+         "rs7_taken": True,
+         "ntp_synchronized": True,
+         "active_release_hash": _HASH_A,
+         "approved_release_hash": _HASH_A,
++        "paired_devices_only_his_phone": True,
+     }
+     values.update(changes)
+     return m.DeployChecklistFacts(**values)
+@@ -165,8 +181,22 @@ def sbox_export_not_downloaded_blocks(m: ModuleType) -> None:
+     )
+ 
+ 
+-def restore_drill_not_passed_blocks(m: ModuleType) -> None:
+-    assert _missing(m, restore_drill_passed=False) == (_EXPORT_ITEM,)
++def tbk1_restore_drill_not_passed_blocks(m: ModuleType) -> None:
++    # the .tbk1 route: the root wrapper trader-vault backup restore <file> (P17 :556, :1551)
++    assert _missing(m, tbk1_restore_drill_passed=False) == (_EXPORT_ITEM,)
++
++
++def sbox_restore_drill_not_passed_blocks(m: ModuleType) -> None:
++    # the sbox sealed export route: trader-safebox restore plus his act (si-design :370)
++    assert _missing(m, sbox_restore_drill_passed=False) == (_EXPORT_ITEM,)
++
++
++def each_export_needs_its_own_restore_drill(m: ModuleType) -> None:
++    for tbk1, sbox in ((True, False), (False, True), (False, False)):
++        restore = {"tbk1_restore_drill_passed": tbk1, "sbox_restore_drill_passed": sbox}
++        assert _missing(m, **restore) == (_EXPORT_ITEM,)
++    both = {"tbk1_restore_drill_passed": True, "sbox_restore_drill_passed": True}
++    assert _missing(m, **both) == ()
+ 
+ 
+ def rs8_pending_blocks(m: ModuleType) -> None:
+@@ -192,17 +222,24 @@ def hash_mismatch_blocks(m: ModuleType) -> None:
+     assert _missing(m, active_release_hash=_HASH_B, approved_release_hash=_HASH_B) == ()
+ 
+ 
++def paired_devices_not_only_his_phone_blocks(m: ModuleType) -> None:
++    # SI28-R, ADV-12 (si-design :2537): a leftover paired test device blocks
++    assert _missing(m, paired_devices_only_his_phone=False) == (_PAIRED_ITEM,)
++
++
+ def every_missing_item_is_reported_in_plan_order(m: ModuleType) -> None:
+     missing = _missing(
+         m,
+         vps_container_version="0.2.0",
+         router_scripts_installed=False,
+-        restore_drill_passed=False,
++        sbox_restore_drill_passed=False,
+         peer_recreation=PeerRecreationState.PENDING,
+         rs7_taken=False,
+         ntp_synchronized=False,
+         approved_release_hash=_HASH_B,
++        paired_devices_only_his_phone=False,
+     )
++    # the seven FN35 items in plan order (P17 :1604-1610), then SI28-R's paired-device item
+     assert missing == (
+         "RELEASE_0_3_IN_EVERY_CONTAINER",
+         "ROUTER_SCRIPTS_AND_TEST_EMAILS",
+@@ -211,6 +248,7 @@ def every_missing_item_is_reported_in_plan_order(m: ModuleType) -> None:
+         "RS7_TAKEN",
+         "NTP_SYNCHRONIZED",
+         "ACTIVE_HASH_IS_APPROVED",
++        "PAIRED_DEVICES_ONLY_HIS_PHONE",
+     )
+     assert missing == tuple(item.value for item in m.ChecklistItem)
+ 
+@@ -279,10 +317,13 @@ def every_bool_fact_must_be_a_native_bool(m: ModuleType) -> None:
+     names = [
+         field.name for field in dataclasses.fields(m.DeployChecklistFacts) if field.type is bool
+     ]
+-    assert len(names) == 8
++    assert len(names) == 10
++    assert tuple(names) == tuple(field for field, _ in _BOOL_ITEMS)
+     for name in names:
++        # 1 and 0 are ints, not bools; True is accepted only as the native bool itself
+         for bad in (1, 0, None, "True", 1.0):
+             _type_refused(_facts, m, **{name: bad})
++        assert getattr(_facts(m, **{name: True}), name) is True
+ 
+ 
+ def peer_recreation_must_be_the_wizard_enum(m: ModuleType) -> None:
+@@ -292,7 +333,7 @@ def peer_recreation_must_be_the_wizard_enum(m: ModuleType) -> None:
+ 
+ def every_fact_is_a_required_keyword(m: ModuleType) -> None:
+     fields = dataclasses.fields(m.DeployChecklistFacts)
+-    assert len(fields) == 15
++    assert len(fields) == 17
+     assert [field.name for field in fields if field.type is str][:4] == list(_CONTAINER_FIELDS)
+     for field in fields:
+         assert field.default is dataclasses.MISSING
+@@ -450,6 +491,13 @@ def verdict_never_exceeds_ready_for_hardening(m: ModuleType) -> None:
+     for enum in (m.ChecklistVerdict, m.ChecklistItem, m.ChecklistRefusalCode):
+         names.update(member.value for member in enum)
+     names.update(field.name.upper() for field in dataclasses.fields(m.DeployChecklistFacts))
++    # the round-4 names are scanned too: the item, its fact and the two restore-drill facts
++    assert {
++        "PAIRED_DEVICES_ONLY_HIS_PHONE",
++        "TBK1_RESTORE_DRILL_PASSED",
++        "SBOX_RESTORE_DRILL_PASSED",
++    } <= names
++    assert "RESTORE_DRILL_PASSED" not in names
+     assert not any(
+         banned in name
+         for name in names
+@@ -471,12 +519,15 @@ _CONTROLS: tuple[Control, ...] = (
+     core_test_email_missing_blocks,
+     tbk1_export_not_downloaded_blocks,
+     sbox_export_not_downloaded_blocks,
+-    restore_drill_not_passed_blocks,
++    tbk1_restore_drill_not_passed_blocks,
++    sbox_restore_drill_not_passed_blocks,
++    each_export_needs_its_own_restore_drill,
+     rs8_pending_blocks,
+     rs8_declined_is_accepted,
+     rs7_not_taken_blocks,
+     ntp_not_synchronized_blocks,
+     hash_mismatch_blocks,
++    paired_devices_not_only_his_phone_blocks,
+     every_missing_item_is_reported_in_plan_order,
+     short_or_long_hash_is_refused,
+     uppercase_or_non_hex_hash_is_refused,
+@@ -517,6 +568,10 @@ _NATIVE_STR = (
+ _LOOSE_STR = (
+     'if not isinstance(value, str):\n        raise TypeError(f"{what} must be a native str")\n'
+ )
++_HASH_LINE = "    ChecklistItem.ACTIVE_HASH_IS_APPROVED,\n"
++_PAIRED_LINE = "    ChecklistItem.PAIRED_DEVICES_ONLY_HIS_PHONE,\n"
++_HASH_THEN_PAIRED = _HASH_LINE + _PAIRED_LINE
++_PAIRED_THEN_HASH = _PAIRED_LINE + _HASH_LINE
+ 
+ # (exact source text, its replacement, the control that must turn RED)
+ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
+@@ -548,9 +603,24 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
+     ),
+     ("and facts.router_test_email_received\n", "and True\n", router_test_email_missing_blocks),
+     ("and facts.core_test_email_received\n", "and True\n", core_test_email_missing_blocks),
+-    ("facts.tbk1_export_downloaded and", "True and", tbk1_export_not_downloaded_blocks),
+-    ("and facts.sbox_export_downloaded and", "and True and", sbox_export_not_downloaded_blocks),
+-    ("and facts.restore_drill_passed\n", "and True\n", restore_drill_not_passed_blocks),
++    ("        facts.tbk1_export_downloaded\n", "        True\n", tbk1_export_not_downloaded_blocks),
++    ("and facts.sbox_export_downloaded\n", "and True\n", sbox_export_not_downloaded_blocks),
++    (
++        "and facts.tbk1_restore_drill_passed\n",
++        "and True\n",
++        tbk1_restore_drill_not_passed_blocks,
++    ),
++    (
++        "and facts.sbox_restore_drill_passed\n",
++        "and True\n",
++        sbox_restore_drill_not_passed_blocks,
++    ),
++    # both restore drills -> either one of them
++    (
++        "and facts.tbk1_restore_drill_passed\n        and facts.sbox_restore_drill_passed\n",
++        "and (facts.tbk1_restore_drill_passed\n        or facts.sbox_restore_drill_passed)\n",
++        each_export_needs_its_own_restore_drill,
++    ),
+     ("is not PeerRecreationState.PENDING", "is not None", rs8_pending_blocks),
+     ("is not PeerRecreationState.PENDING", "is PeerRecreationState.DONE", rs8_declined_is_accepted),
+     ("return facts.rs7_taken\n", "return True\n", rs7_not_taken_blocks),
+@@ -560,11 +630,18 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
+         "facts.active_release_hash == facts.active_release_hash",
+         hash_mismatch_blocks,
+     ),
++    (
++        "return facts.paired_devices_only_his_phone\n",
++        "return True\n",
++        paired_devices_not_only_his_phone_blocks,
++    ),
+     (
+         "for item in CHECKLIST_ORDER if not",
+         "for item in reversed(CHECKLIST_ORDER) if not",
+         every_missing_item_is_reported_in_plan_order,
+     ),
++    # the paired-device item moved in front of the last FN35 item
++    (_HASH_THEN_PAIRED, _PAIRED_THEN_HASH, every_missing_item_is_reported_in_plan_order),
+     ("len(value) != HASH_HEX_LENGTH or", "False or", short_or_long_hash_is_refused),
+     (
+         'frozenset("0123456789abcdef")',
+@@ -616,6 +693,10 @@ _MUTANTS: tuple[tuple[str, str, Control], ...] = (
+         "if not isinstance(getattr(self, name), (bool, int)):",
+         every_bool_fact_must_be_a_native_bool,
+     ),
++    # each round-4 bool fact is left out of the native-bool check
++    ('    "tbk1_restore_drill_passed",\n', "", every_bool_fact_must_be_a_native_bool),
++    ('    "sbox_restore_drill_passed",\n', "", every_bool_fact_must_be_a_native_bool),
++    ('    "paired_devices_only_his_phone",\n', "", every_bool_fact_must_be_a_native_bool),
+     (
+         "if type(self.peer_recreation) is not PeerRecreationState:",
+         "if False:",
+@@ -761,23 +842,25 @@ def test_an_unchanged_copy_passes_every_control(tmp_path: Path) -> None:
+         control(copy)
+ 
+ 
+-@pytest.mark.parametrize(
+-    ("field", "item"),
+-    [
+-        ("router_scripts_installed", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
+-        ("router_test_email_received", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
+-        ("core_test_email_received", "ROUTER_SCRIPTS_AND_TEST_EMAILS"),
+-        ("tbk1_export_downloaded", "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"),
+-        ("sbox_export_downloaded", "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"),
+-        ("restore_drill_passed", "OFF_ROUTER_EXPORT_AND_RESTORE_DRILL"),
+-        ("rs7_taken", "RS7_TAKEN"),
+-        ("ntp_synchronized", "NTP_SYNCHRONIZED"),
+-    ],
+-)
++@pytest.mark.parametrize(("field", "item"), _BOOL_ITEMS, ids=[row[0] for row in _BOOL_ITEMS])
+ def test_each_bool_fact_belongs_to_exactly_its_item(field: str, item: str) -> None:
+     assert _missing(deploy_checklist, **{field: False}) == (item,)
+ 
+ 
++def test_the_bool_table_covers_every_bool_fact_and_every_bool_item() -> None:
++    bools = [
++        field.name for field in dataclasses.fields(DeployChecklistFacts) if field.type is bool
++    ]
++    assert [field for field, _ in _BOOL_ITEMS] == bools
++    items = {item for _, item in _BOOL_ITEMS}
++    # the three items not decided by a bool fact: versions, RS8, the hash pair
++    assert {item.value for item in deploy_checklist.ChecklistItem} - items == {
++        "RELEASE_0_3_IN_EVERY_CONTAINER",
++        "RS8_DONE_OR_DECLINED",
++        "ACTIVE_HASH_IS_APPROVED",
++    }
++
++
+ def test_models_are_immutable() -> None:
+     facts = _facts(deploy_checklist)
+     record = _record(deploy_checklist)
 -- 
 2.56.0.windows.3
 

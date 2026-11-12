@@ -14,8 +14,8 @@ out, and the runner hands standard error for ``StatusParser.CODEX_LOGIN_STATUS``
   plan 3.1);
 * another version than the pin: VERSION_MISMATCH, which disables the provider until a person acts;
 * 'Logged in using ChatGPT': signed in with the method the parser names (``chatgpt``, a ChatGPT
-  subscription sign-in, never an API key); 'Not logged in': NOT_SIGNED_IN; any other text:
-  CLI_ERROR with an UNKNOWN sign-in, never a guess;
+  subscription sign-in, never an API key); 'Not logged in': NOT_SIGNED_IN; both lines together
+  (in either order) or any other text: CLI_ERROR with an UNKNOWN sign-in, never a guess;
 * the version reason comes first: a wrong binary's status is no evidence about the account, so
   its status text is not read and the report's sign-in and method stay UNKNOWN (``None``).
 

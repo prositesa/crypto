@@ -3,10 +3,10 @@
 Every table here is typed in from the brain plan, the ai-tools runbook and the O2 codex captures
 (2026-10-15: case1 login status, case4 invalid flag, case5 version; 2026-10-24: case1b signed-out
 status, case2's dead-token failure stream), never read back from
-``trader_domain.brain_specs``. The SUCCESS call's JSONL stream is not captured yet (case2 of
-2026-10-24 met the revoked token; cases 2/3 rerun after the user's re-login); the parsers of a
-success stream are pinned by ``test_cli_parsers_codex.py`` with streams that say they are
-SYNTHETIC, plus the verbatim replay of the captured failure stream.
+``trader_domain.brain_specs``. The success and schema JSONL streams are CAPTURED too (O2
+case2-exec-success and case3-exec-schema-unsatisfiable of 2026-10-24, corpus S01 and S02):
+``test_cli_parsers_codex.py`` replays them from their fixture files, beside the verbatim replay of
+the captured failure stream and SYNTHETIC streams that each pin one rule of the item model.
 """
 
 import dataclasses
@@ -17,6 +17,7 @@ import pytest
 
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_cli import (
+    AuthStatus,
     UrlRefusal,
     check_login_url,
     extract_login,
@@ -75,6 +76,8 @@ CODEX_C_OVERRIDES: Final = frozenset(
 CODEX_ENV: Final = (("CODEX_HOME", "{home}/.codex"),)
 # O2 case1 (CAPTURED): the signed-in status line of codex-cli 0.162.1, on standard error.
 SIGNED_IN_LINE: Final = "Logged in using ChatGPT"
+# O2 case1b (CAPTURED 2026-10-24): the signed-out status line, on standard error with exit 1.
+SIGNED_OUT_LINE: Final = "Not logged in"
 
 
 def test_the_spec_is_registered_and_frozen() -> None:
@@ -185,6 +188,33 @@ def test_the_status_probe_signed_in_and_signed_out_lines_are_captured() -> None:
     for text in ("", "Logged in using ChatGPT Plus\n"):
         other = parse_status(ProviderId.CODEX_CLI, text)
         assert (other.signed_in, other.reason) == (None, BrainReason.CLI_ERROR), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"{SIGNED_IN_LINE}\n{SIGNED_OUT_LINE}\n",
+        f"{SIGNED_OUT_LINE}\n{SIGNED_IN_LINE}\n",
+    ],
+)
+def test_two_conflicting_status_lines_are_unknown_in_either_order(text: str) -> None:
+    """Section 6 (fail closed): exactly one state line decides, so both lines together are an
+    UNKNOWN sign-in with CLI_ERROR, never the state of whichever line the parser meets first.
+    Mutant that turns both cases RED: the old first-match-wins branch of
+    ``parse_codex_login_status`` (signed in with ``chatgpt`` whenever the signed-in line appears).
+    """
+    # The valid controls: each captured line alone still reaches its own state.
+    alone_in = parse_status(ProviderId.CODEX_CLI, f"{SIGNED_IN_LINE}\n")
+    alone_out = parse_status(ProviderId.CODEX_CLI, f"{SIGNED_OUT_LINE}\n")
+    assert (alone_in.signed_in, alone_in.auth_method, alone_in.reason) == (True, "chatgpt", None)
+    assert (alone_out.signed_in, alone_out.reason) == (False, BrainReason.NOT_SIGNED_IN)
+    assert parse_status(ProviderId.CODEX_CLI, text) == AuthStatus(
+        signed_in=None,
+        auth_method=None,
+        api_provider=None,
+        plan=None,
+        reason=BrainReason.CLI_ERROR,
+    )
 
 
 def test_status_sign_in_and_sign_out_commands() -> None:

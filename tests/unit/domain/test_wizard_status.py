@@ -26,11 +26,15 @@ from trader_domain.wizard_model import (
     WizardStep,
 )
 from trader_domain.wizard_status import (
+    ITEM_SURFACES,
     PAYLOAD_VERSION,
+    STEP_ITEMS,
     STEP_SURFACES,
     ActSurface,
     ProviderOutcomes,
     SafeBoxPrerequisites,
+    WizardItem,
+    WizardItemRow,
     WizardStatus,
     WizardStatusBlock,
     WizardStatusError,
@@ -51,7 +55,23 @@ _TOP_KEYS = [
     "regressions",
     "safe_box",
     "providers",
+    "local_ai",
+    "phone_peer_recreation",
 ]
+# (item, surface) of every step, written out from the plan text (module docstring).
+_ITEMS: dict[int, list[tuple[str, str]]] = {
+    1: [("TRIAL_AI_LOGINS_REMOVED", "SHELL"), ("VAULT_KEY", "SHELL")],
+    2: [("EXCHANGE_KEY", "SAFE_BOX_PAGE")],
+    3: [("PROVIDERS", "PORTAL")],
+    4: [("TEST_CHATGPT", "PORTAL")],
+    5: [("TEST_CLAUDE", "PORTAL")],
+    6: [("TEST_GEMINI", "PORTAL")],
+    7: [("LOCAL_AI", "PORTAL")],
+    8: [("RISK_LIMITS", "SAFE_BOX_PAGE")],
+    9: [("MODE", "PORTAL")],
+    10: [("HEALTH_CHECK", "PORTAL"), ("EMAIL", "SHELL"), ("PHONE_PEER_RECREATION", "ROUTEROS")],
+}
+_ALL_ITEMS = frozenset(name for items in _ITEMS.values() for name, _ in items)
 _SURFACES = {
     1: "SHELL",
     2: "SAFE_BOX_PAGE",
@@ -114,16 +134,38 @@ def _regressed() -> WizardState:
     return replace(_completed(), phone_pairing=PhonePairingState.PENDING_APPROVAL, gemini=_P.ERROR)
 
 
-def _rows(ready: set[int], current: int) -> list[dict[str, object]]:
+def _health_email_missing() -> WizardState:
+    """At step 10: health check passed, RS8 declined, the e-mail item (a shell act) not done."""
+    return replace(
+        _all_ready(),
+        email_ready=False,
+        phone_peer_recreation=PeerRecreationState.DECLINED,
+    )
+
+
+def _rows(ready: set[int], current: int, items_ready: frozenset[str]) -> list[dict[str, object]]:
     return [
         {
             "step": number,
             "ready": number in ready,
             "is_current": number == current,
             "surface": _SURFACES[number],
+            "items": [
+                {"item": name, "ready": name in items_ready, "surface": surface}
+                for name, surface in _ITEMS[number]
+            ],
         }
         for number in range(1, 11)
     ]
+
+
+_SAFE_BOX_READY = {
+    "phone_root_certificate": "TRUSTED",
+    "laptop_root_certificate": "TRUSTED",
+    "phone_pairing": "PAIRED",
+    "ready": True,
+}
+_ALL_CONNECTED = {"chatgpt": "CONNECTED", "claude": "CONNECTED", "gemini": "CONNECTED"}
 
 
 _GOLDENS: dict[str, tuple[Callable[[], WizardState], dict[str, object]]] = {
@@ -134,7 +176,7 @@ _GOLDENS: dict[str, tuple[Callable[[], WizardState], dict[str, object]]] = {
             "current_step": 1,
             "completed": False,
             "can_advance": False,
-            "steps": _rows(set(), 1),
+            "steps": _rows(set(), 1, frozenset()),
             "missing_steps": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
             "regressions": [],
             "safe_box": {
@@ -144,6 +186,8 @@ _GOLDENS: dict[str, tuple[Callable[[], WizardState], dict[str, object]]] = {
                 "ready": False,
             },
             "providers": {"chatgpt": "NOT_TESTED", "claude": "NOT_TESTED", "gemini": "NOT_TESTED"},
+            "local_ai": "NOT_CONFIGURED",
+            "phone_peer_recreation": "PENDING",
         },
     ),
     "mid": (
@@ -153,16 +197,25 @@ _GOLDENS: dict[str, tuple[Callable[[], WizardState], dict[str, object]]] = {
             "current_step": 5,
             "completed": False,
             "can_advance": False,
-            "steps": _rows({1, 2, 3, 4}, 5),
+            "steps": _rows(
+                {1, 2, 3, 4},
+                5,
+                frozenset(
+                    {
+                        "TRIAL_AI_LOGINS_REMOVED",
+                        "VAULT_KEY",
+                        "EXCHANGE_KEY",
+                        "PROVIDERS",
+                        "TEST_CHATGPT",
+                    }
+                ),
+            ),
             "missing_steps": [5, 6, 7, 8, 9, 10],
             "regressions": [],
-            "safe_box": {
-                "phone_root_certificate": "TRUSTED",
-                "laptop_root_certificate": "TRUSTED",
-                "phone_pairing": "PAIRED",
-                "ready": True,
-            },
+            "safe_box": _SAFE_BOX_READY,
             "providers": {"chatgpt": "CONNECTED", "claude": "RATE_LIMITED", "gemini": "NOT_TESTED"},
+            "local_ai": "NOT_CONFIGURED",
+            "phone_peer_recreation": "PENDING",
         },
     ),
     "completed": (
@@ -172,16 +225,13 @@ _GOLDENS: dict[str, tuple[Callable[[], WizardState], dict[str, object]]] = {
             "current_step": 10,
             "completed": True,
             "can_advance": False,
-            "steps": _rows(set(range(1, 11)), 10),
+            "steps": _rows(set(range(1, 11)), 10, _ALL_ITEMS),
             "missing_steps": [],
             "regressions": [],
-            "safe_box": {
-                "phone_root_certificate": "TRUSTED",
-                "laptop_root_certificate": "TRUSTED",
-                "phone_pairing": "PAIRED",
-                "ready": True,
-            },
-            "providers": {"chatgpt": "CONNECTED", "claude": "CONNECTED", "gemini": "CONNECTED"},
+            "safe_box": _SAFE_BOX_READY,
+            "providers": _ALL_CONNECTED,
+            "local_ai": "CONFIGURED",
+            "phone_peer_recreation": "DONE",
         },
     ),
     "completed_then_regressed": (
@@ -191,7 +241,8 @@ _GOLDENS: dict[str, tuple[Callable[[], WizardState], dict[str, object]]] = {
             "current_step": 10,
             "completed": True,
             "can_advance": False,
-            "steps": _rows({1, 3, 4, 5, 7, 9, 10}, 10),
+            # steps 2 and 8 are missing for the safe box, not for their own items.
+            "steps": _rows({1, 3, 4, 5, 7, 9, 10}, 10, _ALL_ITEMS - {"TEST_GEMINI"}),
             "missing_steps": [2, 6, 8],
             "regressions": [2, 6, 8],
             "safe_box": {
@@ -201,6 +252,24 @@ _GOLDENS: dict[str, tuple[Callable[[], WizardState], dict[str, object]]] = {
                 "ready": False,
             },
             "providers": {"chatgpt": "CONNECTED", "claude": "CONNECTED", "gemini": "ERROR"},
+            "local_ai": "CONFIGURED",
+            "phone_peer_recreation": "DONE",
+        },
+    ),
+    "health_check_email_missing": (
+        _health_email_missing,
+        {
+            "v": 1,
+            "current_step": 10,
+            "completed": False,
+            "can_advance": False,
+            "steps": _rows(set(range(1, 10)), 10, _ALL_ITEMS - {"EMAIL"}),
+            "missing_steps": [10],
+            "regressions": [],
+            "safe_box": _SAFE_BOX_READY,
+            "providers": _ALL_CONNECTED,
+            "local_ai": "CONFIGURED",
+            "phone_peer_recreation": "DECLINED",
         },
     ),
 }
@@ -255,7 +324,111 @@ def test_surfaces_are_one_shell_step_the_safe_box_page_steps_and_the_portal() ->
     assert {
         step for step, surface in STEP_SURFACES.items() if surface is ActSurface.SAFE_BOX_PAGE
     } == set(SAFE_BOX_PAGE_STEPS)
-    assert [member.value for member in ActSurface] == ["SHELL", "SAFE_BOX_PAGE", "PORTAL"]
+    assert [member.value for member in ActSurface] == [
+        "SHELL",
+        "SAFE_BOX_PAGE",
+        "ROUTEROS",
+        "PORTAL",
+    ]
+
+
+def test_items_and_their_surfaces_follow_the_plan_text() -> None:
+    assert {
+        step.value: [(item.value, ITEM_SURFACES[item].value) for item in items]
+        for step, items in STEP_ITEMS.items()
+    } == _ITEMS
+    assert set(ITEM_SURFACES) == set(WizardItem) == {WizardItem(name) for name in _ALL_ITEMS}
+    shell = {item for item, surface in ITEM_SURFACES.items() if surface is ActSurface.SHELL}
+    assert shell == {WizardItem.TRIAL_AI_LOGINS_REMOVED, WizardItem.VAULT_KEY, WizardItem.EMAIL}
+    # no item where a secret is typed is a portal item (PLAN l.1596).
+    secret_acts = {WizardItem.VAULT_KEY, WizardItem.EXCHANGE_KEY, WizardItem.EMAIL}
+    assert not any(ITEM_SURFACES[item] is ActSurface.PORTAL for item in secret_acts)
+
+
+_ITEM_FLAGS: dict[str, tuple[str, int]] = {
+    "trial_ai_logins_removed": ("TRIAL_AI_LOGINS_REMOVED", 1),
+    "vault_ready": ("VAULT_KEY", 1),
+    "exchange_ready": ("EXCHANGE_KEY", 2),
+    "providers_ready": ("PROVIDERS", 3),
+    "risk_ready": ("RISK_LIMITS", 8),
+    "mode_ready": ("MODE", 9),
+    "health_ready": ("HEALTH_CHECK", 10),
+    "email_ready": ("EMAIL", 10),
+}
+
+
+def _off(flag: str) -> dict[str, Any]:
+    """``replace()`` keyword arguments that turn one bool requirement off."""
+    return {flag: False}
+
+
+def _not_ready_items(status: WizardStatus) -> list[tuple[int, str, str]]:
+    return [
+        (row.step.value, item.item.value, item.surface.value)
+        for row in status.steps
+        for item in row.items
+        if not item.ready
+    ]
+
+
+@pytest.mark.parametrize("flag", list(_ITEM_FLAGS))
+def test_a_missing_item_names_itself_and_where_his_act_is(flag: str) -> None:
+    name, step = _ITEM_FLAGS[flag]
+    status = WizardStatus.from_state(replace(_all_ready(), **_off(flag)))
+    assert status.missing_steps == (WizardStep(step),)
+    assert _not_ready_items(status) == [(step, name, ITEM_SURFACES[WizardItem(name)].value)]
+
+
+def test_step_ten_points_to_the_shell_for_the_email_and_routeros_for_rs8() -> None:
+    email = WizardStatus.from_state(_health_email_missing())
+    assert email.steps[-1].surface is ActSurface.PORTAL
+    assert _not_ready_items(email) == [(10, "EMAIL", "SHELL")]
+    for peer, ready in (
+        (PeerRecreationState.PENDING, False),
+        (PeerRecreationState.DONE, True),
+        (PeerRecreationState.DECLINED, True),
+    ):
+        status = WizardStatus.from_state(replace(_all_ready(), phone_peer_recreation=peer))
+        assert status.phone_peer_recreation is peer
+        assert status.to_payload()["phone_peer_recreation"] == peer.value
+        assert status.steps[-1].item(WizardItem.PHONE_PEER_RECREATION).ready is ready
+        assert _not_ready_items(status) == (
+            [] if ready else [(10, "PHONE_PEER_RECREATION", "ROUTEROS")]
+        )
+
+
+def test_step_one_tells_la4_from_the_vault_key() -> None:
+    la4 = WizardStatus.from_state(replace(_all_ready(), trial_ai_logins_removed=False))
+    vault = WizardStatus.from_state(replace(_all_ready(), vault_ready=False))
+    assert _not_ready_items(la4) == [(1, "TRIAL_AI_LOGINS_REMOVED", "SHELL")]
+    assert _not_ready_items(vault) == [(1, "VAULT_KEY", "SHELL")]
+
+
+def test_local_ai_state_tells_not_configured_from_skipped_without_a_provider() -> None:
+    none_connected = {"chatgpt": _P.ERROR, "claude": _P.ERROR, "gemini": _P.ERROR}
+    skips = {"chatgpt_skipped": True, "claude_skipped": True, "gemini_skipped": True}
+    cases: list[tuple[LocalAIState, dict[str, Any], bool]] = [
+        (LocalAIState.NOT_CONFIGURED, {}, False),
+        (LocalAIState.SKIPPED, {}, True),
+        (LocalAIState.SKIPPED, {**none_connected, **skips}, False),
+        (LocalAIState.CONFIGURED, {**none_connected, **skips}, True),
+    ]
+    for local, changes, ready in cases:
+        status = WizardStatus.from_state(replace(_all_ready(), local_ai=local, **changes))
+        assert status.local_ai is local
+        assert status.to_payload()["local_ai"] == local.value
+        assert status.steps[6].item(WizardItem.LOCAL_AI).ready is ready
+        assert (_S.LOCAL_AI in status.missing_steps) is not ready
+
+
+def test_item_readiness_agrees_with_row_readiness() -> None:
+    for state in _states():
+        status = WizardStatus.from_state(state)
+        for row in status.steps:
+            items_ready = all(item.ready for item in row.items)
+            if row.step in SAFE_BOX_PAGE_STEPS:
+                items_ready = items_ready and status.safe_box.ready
+            assert row.ready is items_ready
 
 
 _NOT_SAFE: dict[str, dict[str, Any]] = {
@@ -309,6 +482,22 @@ def _states() -> Iterator[WizardState]:
     for outcome in ProviderTestState:
         for skipped in (False, True):
             yield replace(_all_ready(_S.TEST_GEMINI), gemini=outcome, gemini_skipped=skipped)
+    for flag in _ITEM_FLAGS:
+        yield replace(_all_ready(), **_off(flag))
+    for peer in PeerRecreationState:
+        yield replace(_all_ready(), phone_peer_recreation=peer)
+    for local in LocalAIState:
+        yield replace(_all_ready(_S.LOCAL_AI), local_ai=local)
+        yield replace(
+            _all_ready(_S.LOCAL_AI),
+            local_ai=local,
+            chatgpt=_P.ERROR,
+            claude=_P.UNAVAILABLE,
+            gemini=_P.RATE_LIMITED,
+            chatgpt_skipped=True,
+            claude_skipped=True,
+            gemini_skipped=True,
+        )
 
 
 def test_round_trip_equality() -> None:
@@ -324,12 +513,20 @@ def test_round_trip_equality() -> None:
         assert list(decoded) == sorted(_TOP_KEYS) != _TOP_KEYS
         assert WizardStatus.from_payload(decoded) == status
         count += 1
-    assert count == 35
+    assert count == 53
 
 
 _ENUM_VALUES = frozenset(
     member.value
-    for kind in (ActSurface, ProviderTestState, RootCertificateState, PhonePairingState)
+    for kind in (
+        ActSurface,
+        WizardItem,
+        ProviderTestState,
+        RootCertificateState,
+        PhonePairingState,
+        LocalAIState,
+        PeerRecreationState,
+    )
     for member in kind
 )
 _INT_VALUES = frozenset({PAYLOAD_VERSION} | {step.value for step in WizardStep})
@@ -361,7 +558,7 @@ def test_every_leaf_is_a_bool_an_int_or_a_closed_enum_value() -> None:
         for leaf in _leaves(WizardStatus.from_state(state).to_payload()):
             assert _leaf_is_closed(leaf), leaf
             seen += 1
-    assert seen > 35 * 50
+    assert seen > 53 * 90
     # the control bites: free text, a float, None and an open int are not closed leaves.
     assert not any(_leaf_is_closed(bad) for bad in ("sk-live-text", 1.0, None, 11, ""))
 
@@ -377,12 +574,16 @@ def test_payload_has_no_secret_or_free_text_field() -> None:
     assert type(steps) is list
     for row in steps:
         names |= set(row)
+        for item in row["items"]:
+            names |= set(item)
     assert names == {
         *_TOP_KEYS,
         "step",
         "ready",
         "is_current",
         "surface",
+        "items",
+        "item",
         "phone_root_certificate",
         "laptop_root_certificate",
         "phone_pairing",
@@ -393,7 +594,13 @@ def test_payload_has_no_secret_or_free_text_field() -> None:
     banned = ("secret", "password", "token", "credential", "private", "paper", "phrase", "text")
     fields = {
         field.name
-        for kind in (WizardStatus, WizardStepRow, SafeBoxPrerequisites, ProviderOutcomes)
+        for kind in (
+            WizardStatus,
+            WizardStepRow,
+            WizardItemRow,
+            SafeBoxPrerequisites,
+            ProviderOutcomes,
+        )
         for field in dataclasses.fields(kind)
     }
     assert not any(part in name.lower() for name in names | fields for part in banned)
@@ -482,6 +689,7 @@ def _status_kwargs(m: ModuleType, **changes: Any) -> dict[str, Any]:
                 ready=False,
                 is_current=step is _S.VAULT_KEY,
                 surface=m.STEP_SURFACES[step],
+                items=_item_rows(m, step),
             )
             for step in WizardStep
         ),
@@ -495,9 +703,19 @@ def _status_kwargs(m: ModuleType, **changes: Any) -> dict[str, Any]:
         "providers": m.ProviderOutcomes(
             chatgpt=_P.NOT_TESTED, claude=_P.NOT_TESTED, gemini=_P.NOT_TESTED
         ),
+        "local_ai": LocalAIState.NOT_CONFIGURED,
+        "phone_peer_recreation": PeerRecreationState.PENDING,
     }
     kwargs.update(changes)
     return kwargs
+
+
+def _item_rows(m: ModuleType, step: WizardStep) -> tuple[object, ...]:
+    """The not-ready item rows of ``step``, built from the subject's own classes."""
+    return tuple(
+        m.WizardItemRow(item=item, ready=False, surface=m.ITEM_SURFACES[item])
+        for item in m.STEP_ITEMS[step]
+    )
 
 
 def _direct(**changes: Any) -> _Case:
@@ -505,7 +723,30 @@ def _direct(**changes: Any) -> _Case:
 
 
 def _plain_row(m: ModuleType) -> object:
-    return m.WizardStepRow(step=1, ready=False, is_current=True, surface=m.ActSurface.SHELL)
+    return m.WizardStepRow(
+        step=1, ready=False, is_current=True, surface=m.ActSurface.SHELL, items=()
+    )
+
+
+def _skipped_local_ai() -> WizardState:
+    """Local AI SKIPPED; ChatGPT is the one CONNECTED provider, the others tested and skipped."""
+    return replace(
+        _all_ready(_S.LOCAL_AI),
+        local_ai=LocalAIState.SKIPPED,
+        claude=_P.ERROR,
+        gemini=_P.ERROR,
+        claude_skipped=True,
+        gemini_skipped=True,
+    )
+
+
+def _move_item(payload: dict[str, Any]) -> None:
+    payload["steps"][2]["items"] = copy.deepcopy(payload["steps"][3]["items"])
+
+
+def _swap_items(payload: dict[str, Any]) -> None:
+    items = payload["steps"][9]["items"]
+    items[0], items[1] = items[1], items[0]
 
 
 _REFUSALS: dict[str, tuple[WizardStatusBlock, _Case]] = {
@@ -572,7 +813,9 @@ _REFUSALS: dict[str, tuple[WizardStatusBlock, _Case]] = {
     "row_plain_step": (_B.FIELD_TYPE, _plain_row),
     "row_plain_surface": (
         _B.FIELD_TYPE,
-        lambda m: m.WizardStepRow(step=_S.VAULT_KEY, ready=False, is_current=True, surface="SHELL"),
+        lambda m: m.WizardStepRow(
+            step=_S.VAULT_KEY, ready=False, is_current=True, surface="SHELL", items=()
+        ),
     ),
     "safe_box_plain_text": (
         _B.FIELD_TYPE,
@@ -683,6 +926,110 @@ _REFUSALS: dict[str, tuple[WizardStatusBlock, _Case]] = {
             ),
         ),
     ),
+    # items, local AI and RS8
+    "item_is_text": (_B.NOT_AN_OBJECT, _edited(_mid, _set("steps", 9, "items", 1, to="EMAIL"))),
+    "item_key_missing": (_B.KEYS, _edited(_mid, _drop("steps", 9, "items", 1, "surface"))),
+    "item_key_unknown": (_B.KEYS, _edited(_mid, _set("steps", 0, "items", 0, "label", to="X"))),
+    "row_items_key_missing": (_B.KEYS, _edited(_mid, _drop("steps", 9, "items"))),
+    "local_ai_key_missing": (_B.KEYS, _edited(_mid, _drop("local_ai"))),
+    "peer_key_missing": (_B.KEYS, _edited(_mid, _drop("phone_peer_recreation"))),
+    "items_is_an_object": (_B.NATIVE_TYPE, _edited(_mid, _set("steps", 0, "items", to={}))),
+    "item_ready_int": (_B.NATIVE_TYPE, _edited(_mid, _set("steps", 9, "items", 1, "ready", to=0))),
+    "item_name_int": (_B.NATIVE_TYPE, _edited(_mid, _set("steps", 9, "items", 1, "item", to=12))),
+    "local_ai_none": (_B.NATIVE_TYPE, _edited(_mid, _set("local_ai", to=None))),
+    "peer_bool": (_B.NATIVE_TYPE, _edited(_mid, _set("phone_peer_recreation", to=True))),
+    "item_unknown": (
+        _B.ENUM_VALUE,
+        _edited(_mid, _set("steps", 9, "items", 1, "item", to="SMTP_PASSWORD")),
+    ),
+    "item_surface_unknown": (
+        _B.ENUM_VALUE,
+        _edited(_mid, _set("steps", 9, "items", 2, "surface", to="WINBOX")),
+    ),
+    "local_ai_unknown": (_B.ENUM_VALUE, _edited(_mid, _set("local_ai", to="LOCAL"))),
+    "peer_unknown": (_B.ENUM_VALUE, _edited(_mid, _set("phone_peer_recreation", to="SKIPPED"))),
+    "item_row_plain_item": (
+        _B.FIELD_TYPE,
+        lambda m: m.WizardItemRow(item="EMAIL", ready=False, surface=m.ActSurface.SHELL),
+    ),
+    "item_row_ready_int": (
+        _B.FIELD_TYPE,
+        lambda m: m.WizardItemRow(item=m.WizardItem.EMAIL, ready=0, surface=m.ActSurface.SHELL),
+    ),
+    "row_items_is_a_list": (
+        _B.FIELD_TYPE,
+        lambda m: m.WizardStepRow(
+            step=_S.VAULT_KEY,
+            ready=False,
+            is_current=True,
+            surface=m.ActSurface.SHELL,
+            items=list(_item_rows(m, _S.VAULT_KEY)),
+        ),
+    ),
+    "status_local_ai_plain_text": (_B.FIELD_TYPE, _direct(local_ai="CONFIGURED")),
+    "status_peer_plain_text": (_B.FIELD_TYPE, _direct(phone_peer_recreation="DONE")),
+    "email_item_on_the_portal": (
+        _B.SURFACE,
+        _edited(_mid, _set("steps", 9, "items", 1, "surface", to="PORTAL")),
+    ),
+    "rs8_item_at_the_shell": (
+        _B.SURFACE,
+        _edited(_mid, _set("steps", 9, "items", 2, "surface", to="SHELL")),
+    ),
+    "la4_item_on_the_portal": (
+        _B.SURFACE,
+        _edited(_mid, _set("steps", 0, "items", 0, "surface", to="PORTAL")),
+    ),
+    "items_email_dropped": (_B.ITEMS, _edited(_mid, _drop("steps", 9, "items", 1))),
+    "items_swapped": (_B.ITEMS, _edited(_mid, _swap_items)),
+    "items_empty": (_B.ITEMS, _edited(_mid, _set("steps", 0, "items", to=[]))),
+    "items_of_another_step": (_B.ITEMS, _edited(_mid, _move_item)),
+    "row_ready_while_email_item_not": (
+        _B.ITEM_READY,
+        _edited(
+            _health_email_missing,
+            _many(
+                _set("steps", 9, "ready", to=True),
+                _set("missing_steps", to=[]),
+                _set("can_advance", to=True),
+            ),
+        ),
+    ),
+    "item_not_ready_while_row_ready": (
+        _B.ITEM_READY,
+        _edited(_all_ready, _set("steps", 0, "items", 0, "ready", to=False)),
+    ),
+    "safe_box_step_not_ready_with_everything_ready": (
+        _B.ITEM_READY,
+        _edited(
+            _all_ready,
+            _many(
+                _set("steps", 1, "ready", to=False),
+                _set("missing_steps", to=[2]),
+                _set("can_advance", to=False),
+            ),
+        ),
+    ),
+    "local_ai_not_configured_but_ready": (
+        _B.LOCAL_AI,
+        _edited(_all_ready, _set("local_ai", to="NOT_CONFIGURED")),
+    ),
+    "local_ai_skipped_ready_without_a_connected_provider": (
+        _B.LOCAL_AI,
+        _edited(_skipped_local_ai, _set("providers", "chatgpt", to="ERROR")),
+    ),
+    "local_ai_configured_not_ready": (
+        _B.LOCAL_AI,
+        _edited(WizardState, _set("local_ai", to="CONFIGURED")),
+    ),
+    "rs8_pending_but_ready": (
+        _B.PEER,
+        _edited(_completed, _set("phone_peer_recreation", to="PENDING")),
+    ),
+    "rs8_declined_but_not_ready": (
+        _B.PEER,
+        _edited(WizardState, _set("phone_peer_recreation", to="DECLINED")),
+    ),
 }
 
 
@@ -730,11 +1077,11 @@ def _mutant(
 
 
 def test_guard_census() -> None:
-    assert len(_GUARD_SITES) == 25
+    assert len(_GUARD_SITES) == 31
     assert {code for _, _, code in _GUARD_SITES} == {code.value for code in WizardStatusBlock}
 
 
-@pytest.mark.parametrize("site", range(25))
+@pytest.mark.parametrize("site", range(31))
 def test_one_mutant_per_guard_turns_its_refusal_red(
     site: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -769,6 +769,12 @@ admission's independent health fence otherwise preempts this test subject.
 Complete helper inverse to8ba, all old17 protection functions and original
 Writer/venue/Store-runtime inverses remain exact. Four new cases/29 total are
 still UNRUN; source review/current union/runtime remain distinct obligations.
+## 2026-11-12: nonflat S9 cannot be inferred from a flat-only recovery predicate
+
+At immutable04e, `_joined_flat_census` refused all positions and all retained filled reservations. Original same-Writer history already retained exact financial and native engine rows. The repair adds complete PRIMARY/fill/reservation/position/current-stop joins and consumes the original protection census; no ledger/tombstone/limit is cleared. The Source must carry that census through original issued observation metadata and the Store must recheck it before FULL. Source-only integration proposal is in nonempty-recovery-v1/nonflat-recovery-v1/claude-integration-v1; producer/receiver completion and actual nonflat/reopen remain unqualified until their genuine integration. Original flat38 and cancellation source are held.
+
+Preparation failures are retained in the same evidence directory: an initially ambiguous patch put the new branch before its inputs (repaired before any runtime, guarded by exact qualified-function AST inverse), and MYPY1 found a test variable inferred as empty-tuple-only (explicit row-tuple annotation repaired). MYPY supplier-import debt remains real; no fake stub or ignored import was added. Compile/Ruff/format and 16 new DATA/refusal cases are separate from executed native acceptance.
+
 
 ### P5-Q2-Q7-TERMINAL-DELIVERY-01 (2026-11-13)
 
@@ -802,3 +808,16 @@ Evidence: native-protection-v1/q2-checkpoint-completion-v1 current source proof
 886e33df; original preparation failuresR1-R11 retained. Current original
 function structure remains held except declared additive witness fields/checks;
 historical/pending split awaits the coordinated current H1-H5 baseline.
+
+### S9 census deadline and selector integration follow-up (2026-11-12)
+
+The preserved, unapplied a6fc Source/Store proposal extended the Store census from three to four fields but missed the existing startup selector's three-field unpack/cast/reader annotation. The same proposal had not yet been statically qualified with its authentic supplier. The corrected successor carries the fourth DATA value in both consumers and passes the actual Source pending.deadline_ns into both committed reads, then captured.deadline_ns into the pre-FULL recheck. No deadline is recaptured or extended. The new Store recheck input is a single checked census/deadline DATA pair, retaining all six original parameters and self; original producer wrappers retain their explicit keyword deadline_ns. Actual class verification precedes census equality. Original recovery.py, prepared-risk file and both operating/nonflat test files remain byte-identical to471.
+
+First v3 preparation incorrectly selected the first awaited assignment for an AST tuple assertion; it failed before Source output/freeze and is preserved with its script. The guard now matches the exact paper.owner.run(read) assignment and requires one match. Ruff then found proposal import ordering/format and too many recheck arguments, plus the scratch copy lacked real package markers. Preserve RUFF1/FORMAT1. The successor copies only authentic04e __init__.py markers, sorts the new imports, formats the proposed hunks and uses the explicit DATA pair without a suppression or fake module. v4 compile/Ruff/format and AST inverse pass; actual supplier bodies remain WIP, integration Mypy/runtime/nonflat positive/reopen are still unqualified. Evidence: nonflat-recovery-v1/claude-integration-v3 and v4; old a6fc untouched.
+
+
+### S9 exact supplier union: overload census and implicit export (2026-11-12)
+
+The first union proof refused before Mypy because its declaration map assumed unique names. The original Source intentionally contains three `_economic_issued` overloads and one implementation. Preserve that refusal/script; count every same-name declaration by source-order occurrence and verify the exact disjoint supplier/consumer definition union. Do not collapse the overloads into the final binding.
+
+The first actual Mypy21 union of source471 and protection8ba16f with proposed shared21668f/v4 then found two strict implicit-export errors: `paper_recovery.Cover` is an imported consumer alias, not an explicit export. v5 changes only those two proposed Source comparisons to `vars(paper_recovery).get("Cover") is not cover_kind`. The original `_operating_definition` exact ModuleType/sys.modules identity guard is byte-held and precedes both comparisons without an intervening await; the original issued cover_kind remains authority. Recovery source471 and its export surface are untouched. Both combined shared files pass Ruff/format. Changed Source1 Mypy passes; the unchanged20 error-free files from original21 are retained, not described as a single21-success run. Original Mypy21 exit1 and all inputs remain. No product imports/tests/runtime/native ran. Evidence: nonflat-recovery-v1/protection-union-v1 and v2, claude-integration-v5; combined patch dd0bfe19a0279ad8c16e4235515e75eda5d3f7584f0771e3ecf2e74a803541e8, own successor9e9d7a7f. Genuine producer startup replay deadline, receiver/nonflat/reopen and Root qualification remain OPEN.

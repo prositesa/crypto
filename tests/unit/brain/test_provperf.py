@@ -77,7 +77,11 @@ if TYPE_CHECKING:
 
 A: Final = ProviderId.CLAUDE_CLI
 B: Final = ProviderId.CODEX_CLI
+C: Final = ProviderId.GROK_CLI
+A3_CLI: Final = "3.0.1"
+"""A's successor CLI major version (C32): its cell is a new learning cell."""
 B_CLI: Final = "1.4.0"
+C_CLI: Final = "0.9.3"
 BTC: Final = "BTCUSDT"
 ETH: Final = "ETHUSDT"
 SYMBOLS: Final = ((BTC, "67000"), (ETH, "2500"))
@@ -87,6 +91,7 @@ DOWN: Final = OutcomeClass.DOWN
 RIGHT_UP: Final = (60, 20, 20)
 RIGHT_DOWN: Final = (20, 20, 60)
 LEAN_UP: Final = (40, 35, 25)
+LUCKY_UP: Final = (80, 10, 10)
 UP_NORMAL: Final = ("1.2", "1.1")
 """(z24, vol_ratio) of the regime bucket UP_NORMAL (trend z24 >= 1, ratio below 1.3)."""
 DOWN_HIGH: Final = ("-1.5", "1.4")
@@ -427,8 +432,8 @@ def lean(outcome: OutcomeClass, confidence: int = 60) -> Row:
     return Row(LEAN_UP, outcome, side=PlanSide.LONG, confidence=confidence)
 
 
-def outcomes() -> list[OutcomeClass]:
-    return [UP if index % 2 == 0 else DOWN for index in range(FLOOR_CYCLES)]
+def outcomes(count: int = FLOOR_CYCLES) -> list[OutcomeClass]:
+    return [UP if index % 2 == 0 else DOWN for index in range(count)]
 
 
 @cache
@@ -462,6 +467,45 @@ def near_tie() -> Journal:
         others = (lean(outcome), rows[1]) if index == 0 else rows
         cycles.append(Cycle((Brain(A, rows), Brain(B, others, cli_version=B_CLI))))
     return journal(*cycles)
+
+
+@cache
+def successor() -> Journal:
+    """50 cycles: A puts 60% on every outcome, on CLI 2 in the first 25 cycles and on CLI 3 in the
+    last 25 (C32: a new cell); B leans UP beside A2 and leaves when A3 comes. A2 has one UP
+    cycle more than A3 (13 against 12), so the larger mean skill of the two."""
+    cycles: list[Cycle] = []
+    for index, outcome in enumerate(outcomes(2 * FLOOR_CYCLES)):
+        brains: tuple[Brain, ...]
+        if index < FLOOR_CYCLES:
+            brains = (
+                Brain(A, both(right(outcome))),
+                Brain(B, both(lean(outcome)), cli_version=B_CLI),
+            )
+        else:
+            brains = (Brain(A, both(right(outcome)), cli_version=A3_CLI),)
+        cycles.append(Cycle(brains))
+    return journal(*cycles)
+
+
+@cache
+def visited(visitor: Brain, cycles: int) -> Journal:
+    """25 cycles of A putting 60% on every outcome; ``visitor`` forecasts beside A in the first
+    ``cycles`` cycles (its rows are written for the outcome UP of cycle 0, or VOID)."""
+    return journal(
+        *(
+            Cycle((Brain(A, both(right(outcome))), *((visitor,) if index < cycles else ())))
+            for index, outcome in enumerate(outcomes())
+        )
+    )
+
+
+VOID_RIVAL: Final = Brain(B, both(Row(label=LabelStatus.VOID)), cli_version=B_CLI)
+"""B in every cycle, every label VOID: rows, no loss, no scored row shared with A."""
+TINY_RIVAL: Final = Brain(B, (lean(UP), wrong(UP)), cli_version=B_CLI)
+"""B in cycle 0 only, worse than A on both rows by two different Brier differences."""
+LUCKY_ONE: Final = Brain(C, both(Row(LUCKY_UP, UP)), cli_version=C_CLI)
+"""C in cycle 0 only, 80% on the outcome: a larger mean skill than A's, on two rows."""
 
 
 # --- running the view ---------------------------------------------------------------------------
@@ -507,6 +551,13 @@ def row_of(result: Any, provider: ProviderId, view: str, bucket: str) -> Any:
         row
         for row in result.rows
         if (row.cell.provider, row.view.value, row.bucket) == (provider, view, bucket)
+    ]
+    return found
+
+
+def row_at(result: Any, at: ScoreCell, view: str, bucket: str) -> Any:
+    (found,) = [
+        row for row in result.rows if (row.cell, row.view.value, row.bucket) == (at, view, bucket)
     ]
     return found
 
@@ -587,17 +638,22 @@ def mutant(target: str, old: str, new: str) -> ModuleType:
 # --- the controls: each holds on the view and is RED on its mutant -------------------------------
 
 
+def counts(entry: Any) -> tuple[int, int, int, int]:
+    """(rivals, beaten, uncompared, superseded) of a ``Strongest``."""
+    return entry.rivals, entry.beaten, entry.uncompared, entry.superseded
+
+
 def check_the_strongest_needs_the_floor(module: ModuleType) -> None:
-    """M§9: a brain clearly ahead on 50 effective rows is not named below a floor of 150; at a
-    floor of 50 it is."""
+    """M§9: a brain clearly ahead on 50 effective rows is not named below a floor of 150 (and its
+    50 paired rows with B are below that floor too); at a floor of 50 it is, B beaten."""
     given = separated(40, 90)
     as_of = ready_ms(FLOOR_CYCLES - 1)
     below = leader_of(perf(module, given, as_of), RegimeBucket.UP_NORMAL)
     assert below.leader == INSUFFICIENT_DATA
-    assert (below.candidate, below.n_eff, below.rivals, below.beaten) == (cell(), 50, 1, 1)
+    assert (below.candidate, below.n_eff, counts(below)) == (cell(), 50, (0, 0, 1, 0))
     assert below.lcb90 > 0
     reached = leader_of(perf(module, given, as_of, min_n_eff=50), RegimeBucket.UP_NORMAL)
-    assert reached.leader == cell()
+    assert (reached.leader, counts(reached)) == (cell(), (1, 1, 0, 0))
 
 
 def check_the_strongest_beats_the_climatology(module: ModuleType) -> None:
@@ -614,9 +670,60 @@ def check_the_strongest_clears_every_rival(module: ModuleType) -> None:
     paired difference's lower bound is not above 0, so nobody is named."""
     result = perf(module, near_tie(), ready_ms(FLOOR_CYCLES - 1), min_n_eff=50)
     entry = leader_of(result, RegimeBucket.UP_NORMAL)
-    assert (entry.candidate, entry.n_eff, entry.rivals, entry.beaten) == (cell(), 50, 1, 0)
+    assert (entry.candidate, entry.n_eff, counts(entry)) == (cell(), 50, (1, 0, 0, 0))
     assert entry.lcb90 > 0
     assert entry.leader == INSUFFICIENT_DATA
+
+
+def check_a_successor_replaces_its_predecessor(module: ModuleType) -> None:
+    """C32: A moves from CLI 2 to CLI 3 and B leaves when A3 comes. A2, the larger mean skill,
+    is superseded: it neither leads nor blocks. B shares no row with A3: uncompared, never
+    blocking. A3 is named on its own 50 effective rows."""
+    result = perf(module, successor(), ready_ms(2 * FLOOR_CYCLES - 1), min_n_eff=50)
+    old = row_at(result, cell(A, 2), "REGIME", "UP_NORMAL")
+    new = row_at(result, cell(A, 3), "REGIME", "UP_NORMAL")
+    assert (old.skill_all.n_eff, new.skill_all.n_eff) == (50, 50)
+    assert old.skill_all.mean > new.skill_all.mean > 0
+    entry = leader_of(result, RegimeBucket.UP_NORMAL)
+    assert (entry.leader, entry.candidate, entry.n_eff) == (cell(A, 3), cell(A, 3), 50)
+    assert counts(entry) == (0, 0, 1, 1)
+
+
+def check_a_void_only_rival_never_blocks(module: ModuleType) -> None:
+    """B's every label is VOID: rows, no loss, no scored row shared with A. B is uncompared, never
+    beaten, and A is named."""
+    result = perf(
+        module, visited(VOID_RIVAL, FLOOR_CYCLES), ready_ms(FLOOR_CYCLES - 1), min_n_eff=50
+    )
+    rival = row_at(result, cell(B, 1), "REGIME", "UP_NORMAL")
+    assert (rival.labelled, rival.void, rival.skill_all.n) == (50, 50, 0)
+    entry = leader_of(result, RegimeBucket.UP_NORMAL)
+    assert (entry.leader, entry.candidate, entry.n_eff) == (cell(), cell(), 50)
+    assert counts(entry) == (0, 0, 1, 0)
+
+
+def check_a_tiny_overlap_is_never_beaten(module: ModuleType) -> None:
+    """B forecasts only in cycle 0, worse than A on both rows: two shared rows are below the
+    paired floor, so B is uncompared, not beaten (its 2-point paired statistic is not evidence)."""
+    result = perf(module, visited(TINY_RIVAL, 1), ready_ms(FLOOR_CYCLES - 1), min_n_eff=50)
+    rival = row_at(result, cell(B, 1), "REGIME", "UP_NORMAL")
+    assert (rival.skill_all.n, rival.skill_all.n_eff) == (2, 2)
+    entry = leader_of(result, RegimeBucket.UP_NORMAL)
+    assert (entry.leader, entry.candidate, entry.n_eff) == (cell(), cell(), 50)
+    assert counts(entry) == (0, 0, 1, 0)
+
+
+def check_a_lucky_small_sample_never_leads(module: ModuleType) -> None:
+    """C forecasts only in cycle 0 with 80% on the outcome: a larger mean skill than A's, on two
+    rows. The candidate comes from the cells at the floor first: A is named, C is uncompared."""
+    result = perf(module, visited(LUCKY_ONE, 1), ready_ms(FLOOR_CYCLES - 1), min_n_eff=50)
+    lucky = row_at(result, cell(C, 0), "REGIME", "UP_NORMAL")
+    steady = row_at(result, cell(), "REGIME", "UP_NORMAL")
+    assert (lucky.skill_all.n_eff, steady.skill_all.n_eff) == (2, 50)
+    assert lucky.skill_all.mean > steady.skill_all.mean
+    entry = leader_of(result, RegimeBucket.UP_NORMAL)
+    assert (entry.leader, entry.candidate, entry.n_eff) == (cell(), cell(), 50)
+    assert counts(entry) == (0, 0, 1, 0)
 
 
 def check_regimes_are_not_mixed(module: ModuleType) -> None:
@@ -718,6 +825,41 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str, str], .
         PROVPERF,
         "beaten == len(rivals)",
         "beaten >= 0",
+    ),
+    (
+        "successor-replaces-its-predecessor",
+        check_a_successor_replaces_its_predecessor,
+        PROVPERF,
+        "new.successor_of(old) and age(new) > age(old)",
+        "False",
+    ),
+    (
+        "rival-without-shared-rows-never-blocks",
+        check_a_successor_replaces_its_predecessor,
+        PROVPERF,
+        "beaten == len(rivals)",
+        "beaten == len(others)",
+    ),
+    (
+        "void-only-rival-never-blocks",
+        check_a_void_only_rival_never_blocks,
+        PROVPERF,
+        "beaten == len(rivals)",
+        "beaten == len(others)",
+    ),
+    (
+        "tiny-overlap-is-never-beaten",
+        check_a_tiny_overlap_is_never_beaten,
+        PROVPERF,
+        "_paired_n_eff(best.losses, rival.losses, lag) >= min_n_eff",
+        "_paired_n_eff(best.losses, rival.losses, lag) >= 0",
+    ),
+    (
+        "lucky-small-sample-never-leads",
+        check_a_lucky_small_sample_never_leads,
+        PROVPERF,
+        "member.row.skill_all.n_eff < min_n_eff",
+        "False",
     ),
     (
         "regimes-are-not-mixed",

@@ -34,14 +34,30 @@ Per (cell, view, bucket) a ``PerfRow`` gives:
   compared with a hit rate (C7, BR-REF-20261026-5).
 
 THE STRONGEST. Per (role, target version, horizon) seen, every regime bucket gets a
-``Strongest``. Its candidate is the cell of that regime with the largest all-time paired skill
-(content order breaks a tie). The candidate is NAMED only when its n_eff reaches ``min_n_eff``
-(the injected ``ensemble.weights.min_n_eff``, default 150), its lcb90 against the climatology is
-above 0, and against every other cell of that regime the paired Brier difference on the shared
-(cycle, symbol) rows has its one-sided 90% lower bound above 0: ``mean - 1.2816 se > 0`` with the
-Newey-West se of ``brain_scoring.diebold_mariano`` (the skill's HAC lag), that is a statistic
-above 1.2816. Otherwise the bucket is INSUFFICIENT_DATA (M§9: never promote a brain on a tiny
-sample; the B11 regime heatmap greys it).
+``Strongest``; ``min_n_eff`` is the injected ``ensemble.weights.min_n_eff`` (default 150).
+
+* SUPERSEDED: a cell its successor replaced (C32, ``ScoreCell.successor_of``: a new model or CLI
+  major version of the same provider, role, target version and horizon whose newest labelled row
+  is later; a tie is ordered as ScoreBook's chains, by CLI major, then model) takes no part. It
+  never shares a row with its successor (one call per provider per cycle), so it could neither be
+  compared with it nor stand for the provider now; it is counted in ``superseded``.
+* THE CANDIDATE: among the other cells of that regime, the one with the largest all-time paired
+  skill among those whose n_eff reaches ``min_n_eff``; only when none does, the one with the
+  largest skill (content order breaks a tie). A cell with a few lucky rows never stands before a
+  cell with enough rows.
+* RIVALS: every other cell whose paired sample with the candidate reaches the floor: the
+  effective n of the paired Brier differences on their shared (cycle, symbol) scored rows (per
+  symbol, the pairs times ``brain_scoring.hac_factor`` of their time-ordered differences, as the
+  skill's n_eff) is at least ``min_n_eff``. A cell below it (no shared row: a provider that left
+  before the candidate came; only VOID or EXCLUDED_LATE labels; a few shared rows) is counted in
+  ``uncompared``: never beaten, never blocking. No time window is applied: rows are all-time.
+
+The candidate is NAMED only when its n_eff reaches ``min_n_eff``, its lcb90 against the
+climatology is above 0, and against every rival the paired Brier difference has its one-sided 90%
+lower bound above 0: ``mean - 1.2816 se > 0`` with the Newey-West se of
+``brain_scoring.diebold_mariano`` (the skill's HAC lag), that is a statistic above 1.2816.
+Otherwise the bucket is INSUFFICIENT_DATA (M§9: never promote a brain on a tiny sample; the B11
+regime heatmap greys it).
 
 THE CALLS. Per (provider, model, role), over the DECISION calls of the cycles whose boundary
 (exchange time, from the cycle's start record) is at or before ``as_of_ms``: the calls, the
@@ -87,8 +103,10 @@ from trader_domain.brain_scoring import (
     brier3,
     cell_score,
     diebold_mariano,
+    hac_factor,
     hac_lag,
     is_hit,
+    quantised,
     wilson_interval,
 )
 from trader_domain.brain_targets import LabelStatus, regime_of
@@ -174,8 +192,10 @@ class PerfRow:
 @dataclass(frozen=True, slots=True)
 class Strongest:
     """The strongest cell of one regime at one (role, target version, horizon), or
-    INSUFFICIENT_DATA. ``candidate`` is the cell with the largest skill, named or not; ``beaten``
-    counts the other cells whose paired difference it clears."""
+    INSUFFICIENT_DATA. ``candidate`` is the cell with the largest skill (at the floor first),
+    named or not; ``rivals`` counts the other cells whose paired sample with it reaches the
+    floor and ``beaten`` those whose paired difference it clears; ``uncompared`` counts the other
+    cells below that paired floor and ``superseded`` the cells a successor replaced (C32)."""
 
     role: Role
     target_version: int
@@ -187,6 +207,8 @@ class Strongest:
     lcb90: Decimal | None
     rivals: int
     beaten: int
+    uncompared: int
+    superseded: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -336,9 +358,38 @@ def _clears(best: Sequence[LossPoint], rival: Sequence[LossPoint], lag: int) -> 
     return test is not None and test.stat > Z_ONE_SIDED_90
 
 
+def _at(point: LossPoint) -> tuple[int, str]:
+    return point.cycle_ms, point.symbol
+
+
+def _paired_n_eff(best: Sequence[LossPoint], rival: Sequence[LossPoint], lag: int) -> Decimal:
+    """The effective n of the paired Brier differences ``rival - best`` on their shared (cycle,
+    symbol) rows, as the skill's n_eff: per symbol, the pairs times the HAC factor of their
+    time-ordered differences (0 when no scored row is shared)."""
+    theirs = {_at(point): point.loss for point in rival}
+    series: dict[str, list[Decimal]] = {}
+    with localcontext(_CTX):
+        for point in sorted(best, key=_at):
+            loss = theirs.get(_at(point))
+            if loss is not None:
+                series.setdefault(point.symbol, []).append(loss - point.loss)
+        total = sum(
+            (len(series[symbol]) * hac_factor(series[symbol], lag) for symbol in sorted(series)),
+            Decimal(0),
+        )
+    return quantised(total)
+
+
 def _strongest(
-    pool: _Pool, regime: RegimeBucket, members: Sequence[_Member], *, min_n_eff: int, lag: int
+    pool: _Pool,
+    regime: RegimeBucket,
+    members: Sequence[_Member],
+    *,
+    superseded: int,
+    min_n_eff: int,
+    lag: int,
 ) -> Strongest:
+    """``members`` are the regime's cells no successor replaced; ``superseded`` the others."""
     role, target_version, horizon_s = pool
     if not members:
         return Strongest(
@@ -352,12 +403,21 @@ def _strongest(
             lcb90=None,
             rivals=0,
             beaten=0,
+            uncompared=0,
+            superseded=superseded,
         )
     ranked = sorted(
         members,
-        key=lambda member: (-member.row.skill_all.mean, _cell_order(member.row.cell)),
+        key=lambda member: (
+            member.row.skill_all.n_eff < min_n_eff,
+            -member.row.skill_all.mean,
+            _cell_order(member.row.cell),
+        ),
     )
-    best, rivals = ranked[0], ranked[1:]
+    best, others = ranked[0], ranked[1:]
+    rivals = [
+        rival for rival in others if _paired_n_eff(best.losses, rival.losses, lag) >= min_n_eff
+    ]
     beaten = sum(1 for rival in rivals if _clears(best.losses, rival.losses, lag))
     skill = best.row.skill_all
     named = (
@@ -377,7 +437,33 @@ def _strongest(
         lcb90=skill.lcb90,
         rivals=len(rivals),
         beaten=beaten,
+        uncompared=len(others) - len(rivals),
+        superseded=superseded,
     )
+
+
+def _superseded(cells: Sequence[ScoreCell], newest: dict[_CellOrder, int]) -> set[_CellOrder]:
+    """The cells a successor replaced (C32): a new model or CLI major version of the same
+    provider, role, target version and horizon whose newest labelled row is later (a tie is
+    ordered as ScoreBook's chains: CLI major, then model)."""
+
+    def age(cell: ScoreCell) -> tuple[int, int, str]:
+        return newest[_cell_order(cell)], cell.cli_major, cell.model_id
+
+    return {
+        _cell_order(old)
+        for old in cells
+        if any(new.successor_of(old) and age(new) > age(old) for new in cells)
+    }
+
+
+def _newest(rows: Sequence[ScoredRow]) -> dict[_CellOrder, int]:
+    """The newest cycle (exchange ms) of every cell's labelled rows."""
+    newest: dict[_CellOrder, int] = {}
+    for item in rows:
+        order = _cell_order(item.cell)
+        newest[order] = max(item.row.cycle_ms, newest.get(order, item.row.cycle_ms))
+    return newest
 
 
 def _groups(rows: Sequence[ScoredRow]) -> dict[_GroupKey, list[ScoredRow]]:
@@ -390,24 +476,30 @@ def _groups(rows: Sequence[ScoredRow]) -> dict[_GroupKey, list[ScoredRow]]:
     return groups
 
 
-def _leaders(members: Sequence[_Member], policy: ScorePolicy) -> tuple[Strongest, ...]:
+def _leaders(
+    members: Sequence[_Member], policy: ScorePolicy, newest: dict[_CellOrder, int]
+) -> tuple[Strongest, ...]:
     """Every regime bucket of every (role, target version, horizon) that has a REGIME row."""
     pools = sorted({_pool_of(member.row.cell) for member in members}, key=_pool_order)
-    return tuple(
-        _strongest(
-            pool,
-            regime,
-            [
-                member
-                for member in members
-                if _pool_of(member.row.cell) == pool and member.row.bucket == regime.value
-            ],
-            min_n_eff=policy.weights.min_n_eff,
-            lag=hac_lag(pool[2], policy.cadence_s),
-        )
-        for pool in pools
-        for regime in sorted(RegimeBucket, key=lambda bucket: bucket.value)
-    )
+    leaders: list[Strongest] = []
+    for pool in pools:
+        in_pool = [member for member in members if _pool_of(member.row.cell) == pool]
+        cells = list({_cell_order(member.row.cell): member.row.cell for member in in_pool}.values())
+        replaced = _superseded(cells, newest)
+        for regime in sorted(RegimeBucket, key=lambda bucket: bucket.value):
+            here = [member for member in in_pool if member.row.bucket == regime.value]
+            current = [member for member in here if _cell_order(member.row.cell) not in replaced]
+            leaders.append(
+                _strongest(
+                    pool,
+                    regime,
+                    current,
+                    superseded=len(here) - len(current),
+                    min_n_eff=policy.weights.min_n_eff,
+                    lag=hac_lag(pool[2], policy.cadence_s),
+                )
+            )
+    return tuple(leaders)
 
 
 def _latency(values: Sequence[int]) -> LatencyStats | None:
@@ -504,6 +596,6 @@ def provider_performance(
         as_of_ms=as_of_ms,
         min_n_eff=policy.weights.min_n_eff,
         rows=tuple(rows),
-        strongest=_leaders(members, policy),
+        strongest=_leaders(members, policy, _newest(joined.rows)),
         calls=_call_rows(joined.calls, _boundaries(entries), as_of_ms),
     )

@@ -30,10 +30,14 @@ that carries that reply, so consecutive such runs are a persistent producer defe
   (a run whose intake outbox holds a delivery the intake does not acknowledge stops before it
   reserves, so no unit is spent on a call that is certainly never sent); and a book is reserved
   again only after a new cause: a FAST entry, an event notice, the cadence or the time-stop
-  notice window. The one cause that may serve twice is a FAST entry's FIRST_FILL wake, which a
-  failed preparation gives back once per entry (``ReviewDue._abandon``): no FIRST_FILL wake is
-  ever journalled beyond that one give-back, so a persistent preparation failure spends at most
-  two units on a FAST entry's FIRST_FILL wake.
+  notice window. A failed preparation gives back the wakes its reservation took
+  (``ReviewDue._abandon``), and these are the only causes that may serve twice, each at most once
+  per position: a FAST entry's FIRST_FILL wake, and a position's event wakes (a notice or the
+  time-stop notice). Besides the FIRST_FILL give-back, a given-back event wake is the one
+  allowed re-reservation cause per position. No FIRST_FILL wake and no event wake is ever
+  journalled back beyond its one give-back, so a persistent preparation failure spends at most
+  two units on a FAST entry's FIRST_FILL wake and at most one extra unit per position on its
+  event wakes.
 
 The oracle is a model the test keeps from its own operations (opened, closed and noticed
 positions, the clock) and from the reservations journalled in the store; it never asks ReviewDue
@@ -214,6 +218,9 @@ class _Entry:
     noticed: bool = False
     given_back: bool = False
     """A failed preparation already gave this FAST entry's FIRST_FILL wake back (once only)."""
+    events_given_back: bool = False
+    """A failed preparation already gave this position's event wakes back (once only); read from
+    the journal by ``_Executor._give_back``."""
 
     def caused(self, at_ns: int) -> bool:
         """A new reason to review since the last reservation that covered this position.
@@ -223,8 +230,10 @@ class _Entry:
         notice that comes within EVENT_DEDUPE_NS (30 min) of the position's last event while the
         position has no wake queued, drops its time-stop wake in the same way, and wakes for the
         time stop only in a run inside the notice window; a notice or a passed window counts here
-        in every case. ``awaiting_fast`` is exact: the FIRST_FILL wake, given back once after a
-        failed preparation (``_Executor._give_back``). P3 reads only the exact causes: the
+        in every case. ``noticed`` is also set again when a failed preparation gives this
+        position's event wakes back, once per position (``_Executor._give_back``): that is the one
+        re-reservation cause of its event wakes. ``awaiting_fast`` is exact: the FIRST_FILL wake,
+        given back once after a failed preparation. P3 reads only the exact causes: the
         FIRST_FILL wake and the cadence.
         """
         return (
@@ -253,7 +262,9 @@ class RunRecord:
     ``queued_fast_after``: positions whose FIRST_FILL wake is journalled after the run;
     ``lost_fast_wakes``: FAST entries still awaiting review whose FIRST_FILL wake is gone;
     ``extra_fast_wakes``: journalled FIRST_FILL wakes of positions the model says no longer await
-    their FAST review (a wake given back beyond its one give-back).
+    their FAST review (a wake given back beyond its one give-back);
+    ``extra_event_wakes``: positions a failed preparation of this run gave event wakes back
+    although an earlier one already had (a give-back beyond the one per position).
     """
 
     at_ns: int
@@ -276,6 +287,7 @@ class RunRecord:
     queued_fast_after: frozenset[Key]
     lost_fast_wakes: frozenset[Key]
     extra_fast_wakes: frozenset[Key]
+    extra_event_wakes: frozenset[Key]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -549,10 +561,11 @@ class _Executor:
         finally:
             self.sink.lose_ack = False
         reservations = self._scan()
-        if reply is Reply.FAILS:
-            self._give_back(reservations, awaiting)
         after = self.store.state
         assert after is not None, "run_once journals its queue state before any call"
+        again = (
+            self._give_back(reservations, awaiting, after) if reply is Reply.FAILS else frozenset()
+        )
         still = frozenset(k for k, e in self.entries.items() if e.awaiting_fast)
         queued = _queued_fast(after)
         self.runs.append(
@@ -577,19 +590,47 @@ class _Executor:
                 queued_fast_after=queued,
                 lost_fast_wakes=still - queued,
                 extra_fast_wakes=queued - still,
+                extra_event_wakes=again,
             )
         )
 
-    def _give_back(self, reservations: tuple[ReviewBatch, ...], awaiting: frozenset[Key]) -> None:
-        """The model of a failed preparation (Reply.FAILS): every reservation of the run reached
-        prepare (the intake is drained before the reservation), which raised; each FAST entry of
-        its book that awaited its review before the run gets its FIRST_FILL wake back, once per
-        entry."""
+    def _give_back(
+        self,
+        reservations: tuple[ReviewBatch, ...],
+        awaiting: frozenset[Key],
+        after: ReviewQueueState,
+    ) -> frozenset[Key]:
+        """The model of a failed preparation (Reply.FAILS). Every reservation of the run reached
+        prepare (the intake is drained before the reservation), which raised.
+
+        * FIRST_FILL, from the model alone: each FAST entry of the batch's book that awaited its
+          review before the run gets its FIRST_FILL wake back, once per entry.
+        * Event wakes, read from the journal. The model over-approximates the event causes (a
+          deduplicated notice counts too), so it cannot tell which event wakes the reservation
+          took. The reservation cleared every wake of its book in this run, and nothing ran
+          before ``_abandon`` gave wakes back. So the event wakes the journal holds on the book's
+          slots after the run are exactly the given-back ones. An entry's first event give-back
+          is its one allowed re-reservation cause (``noticed`` again).
+
+        Returns the entries given event wakes back again, beyond that one give-back.
+        """
+        again: set[Key] = set()
         for batch in reservations:
             for key in sorted(awaiting):
                 entry = self.entries.get(key)
                 if key[0] is batch.book and entry is not None and not entry.given_back:
                     entry.awaiting_fast = entry.given_back = True
+            for slot in after.slots:
+                key = (slot.position.book, slot.position.trade_ref)
+                entry = self.entries.get(key)
+                events = set(slot.wakes) - {ReviewWake.FIRST_FILL}
+                if key[0] is not batch.book or entry is None or not events:
+                    continue
+                if entry.events_given_back:
+                    again.add(key)
+                else:
+                    entry.events_given_back = entry.noticed = True
+        return frozenset(again)
 
     async def _settle(self) -> None:
         """After the program: wait out calls in flight, roll the UTC day when the quota is
@@ -776,6 +817,10 @@ def check_p4(trace: Trace) -> None:
             f"P4: the FIRST_FILL wakes of {sorted(run.extra_fast_wakes)} were given back again at "
             f"{run.at_ns}, beyond the one give-back of a failed preparation"
         )
+        assert not run.extra_event_wakes, (
+            f"P4: the event wakes of {sorted(run.extra_event_wakes)} were given back again at "
+            f"{run.at_ns}, beyond the one give-back of a failed preparation"
+        )
         for batch in run.reservations:
             assert batch.book in run.caused_books, (
                 f"P4: {batch.book} was reserved again at {run.at_ns} without a new cause"
@@ -927,6 +972,17 @@ RETRY = _program(
 """A persistent preparation failure at one exchange time: LIVE's FAST batch fails, its FIRST_FILL
 wake is given back once and its retry fails too; the third run reserves PAPER's FAST batch, which
 fails and is retried by the settle run."""
+EVENT_RETRY = _program(
+    Open(book=RiskBook.PAPER, fast=False, lag_ns=0),
+    Notice(pick=0, reason=ReviewWake.REGIME_FLIP),
+    _FAILING,
+    _FAILING,
+    _FAILING,
+    cap=24,
+)
+"""A persistent preparation failure at one exchange time on a non-FAST position woken by a regime
+flip: its MANAGE batch fails, the REGIME_FLIP wake is given back once and the retry fails too;
+the third run finds nothing due."""
 
 
 def golden_quota(trace: Trace) -> None:
@@ -1023,6 +1079,25 @@ def golden_retry(trace: Trace) -> None:
     assert not trace.unserved_fast
 
 
+def golden_event_retry(trace: Trace) -> None:
+    """EVENT_RETRY: PAPER's failing MANAGE batch is reserved twice (its REGIME_FLIP wake given back
+    once), then nothing is due; one REVIEW_PREPARE_FAILED alert, no provider call, and the event
+    wake stays cleared after its retry."""
+    manage = ReviewPurpose.MANAGE
+    reserved = [[(b.book, b.purpose) for b in run.reservations] for run in trace.runs]
+    assert reserved == [[(RiskBook.PAPER, manage)], [(RiskBook.PAPER, manage)], []]
+    assert len(trace.prepared_refs) == 2
+    assert not trace.called_refs
+    final = trace.history[-1]
+    assert final.reserved_today == 2
+    assert [(a.book, a.reason) for a in final.alerts] == [(RiskBook.PAPER, "REVIEW_PREPARE_FAILED")]
+    assert final.missed_books == (RiskBook.PAPER,)
+    (slot,) = final.slots
+    assert slot.wakes == ()
+    assert slot.event_wakes_given_back
+    assert not slot.first_fill_given_back
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class _Mutant:
     """One method of ReviewDue recompiled with ``pattern`` replaced by ``replacement`` once;
@@ -1070,7 +1145,7 @@ _QUOTA_TEST = r"state\.reserved_today \+ held >= self\._max_per_day"
 _RESERVATION = (
     "async with self._lock:\n"
     "        state, expected, now = self._load()\n"
-    "        first_fills = self._first_fills(state)\n"
+    "        before = state\n"
     "        state, batch = self._begin(state, now)\n"
     "        self._save(state, expected, now)\n"
 )
@@ -1160,10 +1235,18 @@ MUTANTS: dict[str, _Mutant] = {
     "first_fill_given_back_unbounded": _Mutant(
         prop="P4",
         method="_abandon",
-        pattern=r" and not s\.first_fill_given_back",
+        pattern=r" and not slot\.first_fill_given_back",
         replacement="",
         program=RETRY,
         red=r"P4: the FIRST_FILL wakes of \[.+\] were given back again at \d+, beyond the one",
+    ),
+    "event_wakes_given_back_unbounded": _Mutant(
+        prop="P4",
+        method="_abandon",
+        pattern=r" and not slot\.event_wakes_given_back",
+        replacement="",
+        program=EVENT_RETRY,
+        red=r"P4: the event wakes of \[.+\] were given back again at \d+, beyond the one",
     ),
 }
 """The property mutants: the cap compared with '>', the FIRST_FILL priority key removed, the hold
@@ -1171,9 +1254,10 @@ of the units FAST entries behind a call in flight need removed, the day roll not
 uncertain call re-reserved (put back in the queue) or refunded, the intake outbox drained after
 the reservation (the order before the round-4 fix), a quota refusal that alerts only the book it
 chose (the round-4 order: another FAST book or a cadence-due MANAGE book refused in the same run
-missed its cycle with no alert), and a failed preparation that gives the FIRST_FILL wake back on
+missed its cycle with no alert), a failed preparation that gives the FIRST_FILL wake back on
 every failure (the round-5 give-back of 3fd5963bb, which let one persistent failure take every
-unit of the day)."""
+unit of the day), and one that gives the event wakes back on every failure (the same quota burn
+for a position woken by an event)."""
 HEAD_MUTANTS: dict[str, _Mutant] = {
     "fast_entry_not_queued": _Mutant(
         prop="P2",
@@ -1203,6 +1287,7 @@ GOLDENS: dict[str, tuple[Callable[[Trace], None], Program, str]] = {
     "held": (golden_held, HELD, "fast_hold_removed"),
     "stuck_intake": (golden_stuck_intake, STUCK, "intake_drained_after_reservation"),
     "retry": (golden_retry, RETRY, "first_fill_given_back_unbounded"),
+    "event_retry": (golden_event_retry, EVENT_RETRY, "event_wakes_given_back_unbounded"),
 }
 """Each golden with its program and the property mutant that turns it RED."""
 

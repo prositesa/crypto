@@ -1,0 +1,850 @@
+"""P17 FN5: the pure market read kernel (funding countdown, chips, spread and grouped book).
+
+The expectations come from the plan and the Phase 3 contracts, not from the module under test:
+``T`` of ``!markPrice@arr`` is the NEXT funding time (PLAN FN5, market_models.py), the delivery
+chip shows from 48 h before delivery, the spread is ``(ask - bid) / mid`` in basis points (the
+definition of ``BookTop.spread_bps`` and ``risk_inputs``), bids group down and asks group up, and
+the chart timeframes are the plan's eight. Book views come from the real ``LocalOrderBook`` seeded
+with one snapshot, so every frontier is the producer's own; the only hand-built view is a crossed
+one, which no usable book produces.
+
+Every control is a function of the module: it runs on the real ``trader_domain.portal_markets``
+and on a copy of the real source with one fault, loaded from a file under tmp_path by the standard
+source loader, and the faulty copy must turn it RED (lesson 81). The faults are the plan's
+mutation "a fixed 8 h countdown", asks grouped by floor (a crossed grouped top), 21 levels, a
+spread through float and the delivery chip at 49 h, plus a frontier, family, cooldown and
+timeframe fault.
+"""
+
+import importlib.util
+import sys
+from collections.abc import Callable
+from dataclasses import replace
+from decimal import ROUND_HALF_EVEN, Context, Decimal
+from itertools import count
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+
+from tests.unit.domain.market_support import (
+    PERPETUAL_DELIVERY_MS,
+    book_top,
+    make_coin_m_record,
+    make_record,
+    mark_tick,
+)
+from trader_domain import portal_markets
+from trader_domain.candles import Timeframe
+from trader_domain.contract_family import ContractFamily, ContractRecord, SessionGroup
+from trader_domain.market_models import SessionState, SessionType, TradingSchedule
+from trader_domain.order_book import (
+    BookState,
+    BookTopView,
+    BookView,
+    DepthSnapshot,
+    Level,
+    LocalOrderBook,
+    SyncOutcome,
+)
+from trader_domain.portal_markets import (
+    CHART_TIMEFRAMES,
+    DELIVERY_CHIP_MS,
+    MAX_BOOK_LEVELS,
+    BookReason,
+    CallerChipFacts,
+    CountdownStatus,
+    EligibilityChip,
+    FundingCountdown,
+    FundingReason,
+    GroupedBook,
+    SpreadBps,
+    SpreadReason,
+    delivery_chip,
+    eligibility_chips,
+    funding_countdown,
+    group_book,
+    listing_cooldown,
+    session_closed,
+    spread_bps,
+)
+
+SOURCE_PATH = Path(portal_markets.__file__)
+REAL = SOURCE_PATH.read_text(encoding="utf-8")
+Check = Callable[[ModuleType], None]
+Mutant = Callable[..., ModuleType]
+
+_serial = count()
+
+HOUR_MS = 3_600_000
+EIGHT_UTC_MS = 1_791_619_200_000
+"""2026-10-10 08:00:00 UTC, a boundary of the 8 h funding grid."""
+NOW_MS = 1_791_619_557_000
+"""08:05:57 UTC, the ``E`` of the captured BTCUSDT markPriceUpdate frame (``mark_tick``)."""
+SIXTEEN_UTC_MS = EIGHT_UTC_MS + 8 * HOUR_MS
+"""16:00 UTC, the captured ``T`` of BTCUSDT, which funds every 8 h."""
+NOON_UTC_MS = EIGHT_UTC_MS + 4 * HOUR_MS
+"""12:00 UTC, the next funding of a symbol that funds every 4 h: off the 8 h grid."""
+QUARTER_DELIVERY_MS = 1_798_185_600_000
+"""The deliveryDate of BTCUSDT_261225 in the captured listing (test_contract_family)."""
+COOLDOWN_MS = 72 * HOUR_MS
+"""The default risk limit new_listing_cooldown_hours (72) in milliseconds."""
+PLAN_TIMEFRAMES = ["1m", "3m", "5m", "15m", "30m", "1h", "4h", "1d"]
+PLAN_CHIPS = [
+    "BELOW_VOLUME_FLOOR",
+    "LISTING_COOLDOWN",
+    "SESSION_CLOSED",
+    "DELIVERY_WITHIN_48H",
+    "REDUCE_ONLY",
+    "LOCKED_FOR_YOU",
+    "MANAGED_BY_BRAIN",
+]
+
+
+# --- builders -------------------------------------------------------------------------------------
+
+
+def ladder(*pairs: tuple[str, str]) -> tuple[Level, ...]:
+    """Levels from (price, quantity) texts, as exact Decimals."""
+    return tuple((Decimal(price), Decimal(quantity)) for price, quantity in pairs)
+
+
+TIGHT_BIDS = ladder(("100.1", "1.5"), ("99.4", "2"), ("98.7", "3"))
+TIGHT_ASKS = ladder(("100.2", "0.1"), ("100.9", "0.2"), ("101.3", "5"))
+WIDE_BIDS = tuple((Decimal(1000 - offset), Decimal(offset + 1)) for offset in range(25))
+WIDE_ASKS = tuple((Decimal(1001 + offset), Decimal(offset + 1)) for offset in range(25))
+FRONT_BIDS = ladder(("100.4", "1"), ("100.1", "2"), ("99.6", "4"), ("99.2", "8"))
+FRONT_ASKS = ladder(("100.6", "1"), ("100.9", "2"), ("101.4", "4"), ("101.8", "8"))
+EDGE_BIDS = ladder(("100.4", "1"), ("100.1", "2"), ("99.6", "4"), ("99", "8"))
+EDGE_ASKS = ladder(("100.6", "1"), ("100.9", "2"), ("101.4", "4"), ("102", "8"))
+FRONT_LIMIT = 4
+"""A snapshot side that holds as many levels as were requested ends at its last price."""
+
+
+def seeded_view(
+    bids: tuple[Level, ...],
+    asks: tuple[Level, ...],
+    *,
+    limit: int = 1000,
+    levels: int | None = None,
+) -> BookView:
+    """A view of the real LocalOrderBook seeded with one snapshot requested at ``limit``.
+
+    A side with fewer levels than ``limit`` is known entirely; a side with ``limit`` levels ends at
+    its last price. ``levels`` cuts the view as ``LocalOrderBook.view`` does.
+    """
+    book = LocalOrderBook("TESTUSDT", max_buffer_events=1000, min_levels=1)
+    snapshot = DepthSnapshot(
+        last_update_id=10, event_ms=1, tx_ms=1, bids=bids, asks=asks, requested_limit=limit
+    )
+    assert book.load_snapshot(snapshot) is SyncOutcome.SEEDED
+    view = book.view(levels)
+    assert view is not None
+    return view
+
+
+def crossed_view(bid: str, ask: str) -> BookView:
+    """A crossed or locked view built by hand: DATA only, no usable LocalOrderBook produces one
+    (a crossed snapshot or event moves the book to DESYNC)."""
+    return BookView(
+        symbol="TESTUSDT",
+        version=1,
+        last_update_id=10,
+        state=BookState.SYNCED,
+        bids=ladder((bid, "1")),
+        asks=ladder((ask, "1")),
+        bid_frontier=None,
+        ask_frontier=None,
+        known_depth_bps_bid=None,
+        known_depth_bps_ask=None,
+        complete_bid=True,
+        complete_ask=True,
+    )
+
+
+def top_view(bid: str, ask: str, bid_quantity: str = "1", ask_quantity: str = "1") -> BookTopView:
+    return BookTopView(
+        bid=Decimal(bid),
+        bid_quantity=Decimal(bid_quantity),
+        ask=Decimal(ask),
+        ask_quantity=Decimal(ask_quantity),
+        last_update_id=1,
+        version=1,
+    )
+
+
+def quarterly(**overrides: Any) -> ContractRecord:
+    """The USD-M BTCUSDT_261225 quarterly of the captured listing."""
+    fields: dict[str, Any] = {
+        "symbol": "BTCUSDT_261225",
+        "pair": "BTCUSDT",
+        "contract_type_raw": "CURRENT_QUARTER",
+        "delivery_ms": QUARTER_DELIVERY_MS,
+    }
+    fields.update(overrides)
+    return make_record(**fields)
+
+
+def coin_m_quarterly() -> ContractRecord:
+    """A COIN-M quarterly delivering at the same time."""
+    return make_coin_m_record(
+        symbol="BTCUSD_261225", contract_type_raw="CURRENT_QUARTER", delivery_ms=QUARTER_DELIVERY_MS
+    )
+
+
+def gold(**overrides: Any) -> ContractRecord:
+    """XAUUSDT, a TradFi perpetual on a commodity: its schedule key is COMMODITY."""
+    return make_record(
+        symbol="XAUUSDT",
+        pair="XAUUSDT",
+        contract_type_raw="TRADIFI_PERPETUAL",
+        underlying_raw="COMMODITY",
+        **overrides,
+    )
+
+
+def session(
+    session_type: SessionType,
+    *,
+    group: SessionGroup = SessionGroup.COMMODITY,
+    start_ms: int = NOW_MS - HOUR_MS,
+    end_ms: int = NOW_MS + HOUR_MS,
+) -> SessionState:
+    return SessionState(group=group, session_type=session_type, start_ms=start_ms, end_ms=end_ms)
+
+
+def no_facts(*, every: bool = False) -> CallerChipFacts:
+    """The four caller facts, all False (or all True with ``every``)."""
+    return CallerChipFacts(
+        below_volume_floor=every, reduce_only=every, locked_for_you=every, managed_by_brain=every
+    )
+
+
+def test_the_fixtures_are_the_captured_contracts() -> None:
+    assert mark_tick().event_ms == NOW_MS
+    assert mark_tick().next_funding_ms == SIXTEEN_UTC_MS
+    assert EIGHT_UTC_MS % (8 * HOUR_MS) == 0
+    assert quarterly().family is ContractFamily.QUARTERLY_DELIVERY
+    assert coin_m_quarterly().family is ContractFamily.COIN_M_DELIVERY
+    assert make_record().family is ContractFamily.CRYPTO_PERPETUAL
+    assert make_record().delivery_ms == PERPETUAL_DELIVERY_MS
+    assert gold().family is ContractFamily.TRADIFI_PERPETUAL
+    assert gold().session_group is SessionGroup.COMMODITY
+    assert make_record().session_group is SessionGroup.NONE
+    front = seeded_view(FRONT_BIDS, FRONT_ASKS, limit=FRONT_LIMIT)
+    assert (front.bid_frontier, front.ask_frontier) == (Decimal("99.2"), Decimal("101.8"))
+    assert (front.complete_bid, front.complete_ask) == (False, False)
+    whole = seeded_view(TIGHT_BIDS, TIGHT_ASKS)
+    assert (whole.bid_frontier, whole.ask_frontier) == (None, None)
+
+
+# --- controls: each runs on the real module and on a faulty copy -------------------------------
+
+
+def _grouped(m: ModuleType, view: BookView, step: Decimal, levels: int | None = None) -> Any:
+    """``m.group_book``; a refusal of a valid view fails the control instead of erroring it."""
+    try:
+        grouped = m.group_book(view, step) if levels is None else m.group_book(view, step, levels)
+    except ValueError as error:
+        raise AssertionError(f"group_book refused a valid view: {error}") from error
+    return grouped
+
+
+def check_countdown_uses_t(m: ModuleType) -> None:
+    """The countdown is ``T - now``: the captured 8 h symbol, a 4 h symbol off the 8 h grid and
+    the last millisecond before ``T``."""
+    family = ContractFamily.CRYPTO_PERPETUAL
+    captured = m.funding_countdown(mark_tick(), family, NOW_MS)
+    four_hourly = m.funding_countdown(mark_tick(next_funding_ms=NOON_UTC_MS), family, NOW_MS)
+    last = m.funding_countdown(mark_tick(next_funding_ms=NOW_MS + 1), family, NOW_MS)
+    assert captured.remaining_ms == 28_443_000
+    assert four_hourly.remaining_ms == 14_043_000
+    assert last.remaining_ms == 1
+
+
+def check_grouping_goldens(m: ModuleType) -> None:
+    """Bids group down and asks group up: the tight top 100.1 / 100.2 groups to 100 / 101."""
+    view = seeded_view(TIGHT_BIDS, TIGHT_ASKS)
+    whole = _grouped(m, view, Decimal(1))
+    assert whole.bids == ladder(("100", "1.5"), ("99", "2"), ("98", "3"))
+    assert whole.asks == ladder(("101", "0.3"), ("102", "5"))
+    assert whole.bids[0][0] < whole.asks[0][0]
+    assert (whole.complete_bid, whole.complete_ask) == (True, True)
+    half = _grouped(m, view, Decimal("0.5"))
+    assert half.bids == ladder(("100", "1.5"), ("99", "2"), ("98.5", "3"))
+    assert half.asks == ladder(("100.5", "0.1"), ("101", "0.2"), ("101.5", "5"))
+
+
+def check_at_most_twenty_levels(m: ModuleType) -> None:
+    """25 buckets a side give the best 20, and the side is no longer complete."""
+    view = seeded_view(WIDE_BIDS, WIDE_ASKS)
+    full = _grouped(m, view, Decimal(1))
+    assert len(full.bids) == 20
+    assert len(full.asks) == 20
+    assert full.bids[0] == (Decimal(1000), Decimal(1))
+    assert full.bids[-1] == (Decimal(981), Decimal(20))
+    assert full.asks[-1] == (Decimal(1020), Decimal(20))
+    assert (full.complete_bid, full.complete_ask) == (False, False)
+    five = _grouped(m, view, Decimal(1), 5)
+    assert len(five.bids) == 5
+    assert len(five.asks) == 5
+
+
+def check_spread_exact(m: ModuleType) -> None:
+    """Exact Decimal basis points of the mid, never a float approximation."""
+    tenths = m.spread_bps(top_view("0.1", "0.3"))
+    assert type(tenths.bps) is Decimal
+    assert tenths.bps == Decimal(10000)
+    assert m.spread_bps(top_view("99.9975", "100.0025")).bps == Decimal("0.5")
+    captured = m.spread_bps(top_view("82784.30", "82784.40"))
+    oracle = Context(prec=80, rounding=ROUND_HALF_EVEN).divide(
+        Decimal("2000.0"), Decimal("165568.70")
+    )
+    assert captured.bps == oracle
+
+
+def check_delivery_window(m: ModuleType) -> None:
+    """The chip shows from exactly 48 h before delivery until delivery."""
+    record = quarterly()
+    start = QUARTER_DELIVERY_MS - 48 * HOUR_MS
+    assert m.delivery_chip(record, start) is True
+    assert m.delivery_chip(record, start - 1) is False
+    assert m.delivery_chip(record, QUARTER_DELIVERY_MS - 1) is True
+    assert m.delivery_chip(record, QUARTER_DELIVERY_MS) is False
+
+
+def check_frontier_respected(m: ModuleType) -> None:
+    """A bucket that reaches past the frontier is left out; one that ends on it is listed."""
+    cut = _grouped(m, seeded_view(FRONT_BIDS, FRONT_ASKS, limit=FRONT_LIMIT), Decimal(1))
+    assert cut.bids == ladder(("100", "3"))
+    assert cut.asks == ladder(("101", "3"))
+    assert (cut.complete_bid, cut.complete_ask) == (False, False)
+    edge = _grouped(m, seeded_view(EDGE_BIDS, EDGE_ASKS, limit=FRONT_LIMIT), Decimal(1))
+    assert edge.bids == ladder(("100", "3"), ("99", "12"))
+    assert edge.asks == ladder(("101", "3"), ("102", "12"))
+
+
+def check_delivery_family_only(m: ModuleType) -> None:
+    """The perpetual sentinel and a SETTLING perpetual's settlement time show no delivery chip."""
+    settling = make_record(status_raw="SETTLING", delivery_ms=NOW_MS + HOUR_MS)
+    assert m.delivery_chip(make_record(), PERPETUAL_DELIVERY_MS - HOUR_MS) is False
+    assert m.delivery_chip(settling, NOW_MS) is False
+    assert m.delivery_chip(coin_m_quarterly(), QUARTER_DELIVERY_MS - HOUR_MS) is True
+
+
+def check_listing_cooldown(m: ModuleType) -> None:
+    """The cooldown ends exactly when the risk engine admits an entry: now - onboard >= cooldown."""
+    fresh = make_record(onboard_ms=NOW_MS - COOLDOWN_MS + 1)
+    done = make_record(onboard_ms=NOW_MS - COOLDOWN_MS)
+    assert m.listing_cooldown(fresh, NOW_MS, COOLDOWN_MS) is True
+    assert m.listing_cooldown(done, NOW_MS, COOLDOWN_MS) is False
+
+
+def check_timeframes(m: ModuleType) -> None:
+    """The chart offers exactly the plan's eight timeframes, which are all of ``Timeframe``."""
+    assert tuple(Timeframe) == m.CHART_TIMEFRAMES
+    assert [frame.value for frame in m.CHART_TIMEFRAMES] == PLAN_TIMEFRAMES
+
+
+CHECKS: tuple[Check, ...] = (
+    check_countdown_uses_t,
+    check_grouping_goldens,
+    check_at_most_twenty_levels,
+    check_spread_exact,
+    check_delivery_window,
+    check_frontier_respected,
+    check_delivery_family_only,
+    check_listing_cooldown,
+    check_timeframes,
+)
+
+FAULTS: tuple[tuple[str, Check, tuple[tuple[str, str], ...]], ...] = (
+    (
+        "a fixed 8 h countdown",
+        check_countdown_uses_t,
+        (("remaining_ms=next_funding - now,", "remaining_ms=8 * HOUR_MS - now % (8 * HOUR_MS),"),),
+    ),
+    (
+        "asks grouped by floor",
+        check_grouping_goldens,
+        (
+            (
+                "index = math.floor(ratio) if is_bid else math.ceil(ratio)",
+                "index = math.floor(ratio)",
+            ),
+        ),
+    ),
+    (
+        "21 levels returned",
+        check_at_most_twenty_levels,
+        (("bids=_levels_of(bids[:count], size),", "bids=_levels_of(bids[: count + 1], size),"),),
+    ),
+    (
+        "spread through float",
+        check_spread_exact,
+        (
+            ("bid = Fraction(top.bid)", "bid = Fraction(float(top.bid))"),
+            ("ask = Fraction(top.ask)", "ask = Fraction(float(top.ask))"),
+        ),
+    ),
+    (
+        "delivery chip at 49 h",
+        check_delivery_window,
+        (("DELIVERY_CHIP_MS: Final = 48 * HOUR_MS", "DELIVERY_CHIP_MS: Final = 49 * HOUR_MS"),),
+    ),
+    (
+        "frontier ignored",
+        check_frontier_respected,
+        (("return boundary >= edge if is_bid else boundary <= edge", "return True"),),
+    ),
+    (
+        "delivery chip for every family",
+        check_delivery_family_only,
+        (("if not checked.is_delivery or delivery is None:", "if delivery is None:"),),
+    ),
+    (
+        "cooldown ends late",
+        check_listing_cooldown,
+        (("return now < onboard + cooldown", "return now <= onboard + cooldown"),),
+    ),
+    ("a timeframe dropped", check_timeframes, (("    Timeframe.D1,", ""),)),
+)
+
+
+@pytest.fixture
+def mutant(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Mutant:
+    """Load a copy of the real portal_markets source with each (old, new) applied exactly once."""
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)
+
+    def build(*changes: tuple[str, str]) -> ModuleType:
+        source = REAL
+        for old, new in changes:
+            assert source.count(old) == 1, f"mutant anchor is not unique: {old!r}"
+            source = source.replace(old, new)
+        name = f"p17_portal_markets_mutant_{next(_serial)}"
+        path = tmp_path / f"{name}.py"
+        path.write_text(source, encoding="utf-8")
+        spec = importlib.util.spec_from_file_location(f"trader_domain.{name}", path)
+        assert spec is not None
+        assert spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        monkeypatch.setitem(sys.modules, spec.name, module)
+        spec.loader.exec_module(module)
+        return module
+
+    return build
+
+
+def _bites(check: Check, module: ModuleType) -> None:
+    try:
+        check(module)
+    except AssertionError:
+        return
+    raise AssertionError(f"the mutant survived {check.__name__}")
+
+
+@pytest.mark.parametrize("check", CHECKS, ids=[check.__name__ for check in CHECKS])
+def test_the_real_module_passes(check: Check) -> None:
+    check(portal_markets)
+
+
+def test_an_unchanged_copy_of_the_source_passes_every_check(mutant: Mutant) -> None:
+    """The positive control of the rig: a loaded copy without a fault is GREEN."""
+    copy = mutant()
+    assert copy is not portal_markets
+    assert copy.funding_countdown is not portal_markets.funding_countdown
+    for check in CHECKS:
+        check(copy)
+
+
+@pytest.mark.parametrize(
+    ("check", "changes"),
+    [(check, changes) for _, check, changes in FAULTS],
+    ids=[fault for fault, _, _ in FAULTS],
+)
+def test_a_fault_turns_its_control_red(
+    mutant: Mutant, check: Check, changes: tuple[tuple[str, str], ...]
+) -> None:
+    _bites(check, mutant(*changes))
+
+
+def test_every_check_has_a_fault() -> None:
+    assert {check for _, check, _ in FAULTS} == set(CHECKS)
+
+
+# --- funding countdown --------------------------------------------------------------------------
+
+
+def test_the_countdown_ends_at_t_and_is_unknown_from_then_on() -> None:
+    family = ContractFamily.CRYPTO_PERPETUAL
+    running = funding_countdown(mark_tick(), family, NOW_MS)
+    assert running.status is CountdownStatus.COUNTING
+    assert running.reason is None
+    for now in (SIXTEEN_UTC_MS, SIXTEEN_UTC_MS + 1):
+        reached = funding_countdown(mark_tick(), family, now)
+        assert reached.remaining_ms is None
+        assert reached.reason is FundingReason.FUNDING_TIME_REACHED
+        assert reached.status is CountdownStatus.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "family",
+    [
+        ContractFamily.CRYPTO_PERPETUAL,
+        ContractFamily.TRADIFI_PERPETUAL,
+        ContractFamily.COIN_M_PERPETUAL,
+    ],
+)
+def test_a_zero_t_of_a_perpetual_is_unknown(family: ContractFamily) -> None:
+    countdown = funding_countdown(mark_tick(next_funding_ms=0, funding_rate=None), family, NOW_MS)
+    assert countdown.remaining_ms is None
+    assert countdown.reason is FundingReason.NO_FUNDING_TIME
+    assert countdown.status is CountdownStatus.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "family", [ContractFamily.QUARTERLY_DELIVERY, ContractFamily.COIN_M_DELIVERY]
+)
+@pytest.mark.parametrize("next_funding_ms", [0, SIXTEEN_UTC_MS])
+def test_a_delivery_family_has_no_countdown_whatever_t_says(
+    family: ContractFamily, next_funding_ms: int
+) -> None:
+    countdown = funding_countdown(mark_tick(next_funding_ms=next_funding_ms), family, NOW_MS)
+    assert countdown.remaining_ms is None
+    assert countdown.reason is FundingReason.DELIVERY_CONTRACT
+    assert countdown.status is CountdownStatus.NOT_APPLICABLE
+
+
+def test_an_unknown_family_has_no_countdown() -> None:
+    countdown = funding_countdown(mark_tick(), ContractFamily.UNKNOWN, NOW_MS)
+    assert countdown.reason is FundingReason.FAMILY_UNKNOWN
+    assert countdown.status is CountdownStatus.UNKNOWN
+
+
+def test_every_reason_belongs_to_one_status() -> None:
+    assert {reason: reason.status for reason in FundingReason} == {
+        FundingReason.NO_FUNDING_TIME: CountdownStatus.UNKNOWN,
+        FundingReason.FUNDING_TIME_REACHED: CountdownStatus.UNKNOWN,
+        FundingReason.FAMILY_UNKNOWN: CountdownStatus.UNKNOWN,
+        FundingReason.DELIVERY_CONTRACT: CountdownStatus.NOT_APPLICABLE,
+    }
+
+
+def test_the_countdown_refuses_what_is_not_a_tick_a_family_or_a_time() -> None:
+    family = ContractFamily.CRYPTO_PERPETUAL
+    not_a_tick: Any = book_top()
+    not_a_family: Any = "CRYPTO_PERPETUAL"
+    with pytest.raises(TypeError, match="MarkPriceTick"):
+        funding_countdown(not_a_tick, family, NOW_MS)
+    with pytest.raises(TypeError, match="ContractFamily"):
+        funding_countdown(mark_tick(), not_a_family, NOW_MS)
+    for now in (-1, True, float(NOW_MS)):
+        bad_now: Any = now
+        with pytest.raises(ValueError, match="now_ms"):
+            funding_countdown(mark_tick(), family, bad_now)
+
+
+@pytest.mark.parametrize(
+    ("remaining_ms", "reason"),
+    [
+        (None, None),
+        (0, None),
+        (-1, None),
+        (5, FundingReason.NO_FUNDING_TIME),
+        (None, "NO_FUNDING_TIME"),
+        (True, None),
+    ],
+)
+def test_a_countdown_is_a_positive_time_or_a_closed_reason(remaining_ms: Any, reason: Any) -> None:
+    with pytest.raises(ValueError, match="countdown"):
+        FundingCountdown(remaining_ms=remaining_ms, reason=reason)
+
+
+# --- delivery chip ------------------------------------------------------------------------------
+
+
+def test_the_delivery_window_is_the_same_for_both_delivery_families() -> None:
+    assert DELIVERY_CHIP_MS == 48 * HOUR_MS
+    for record in (quarterly(), coin_m_quarterly()):
+        assert delivery_chip(record, QUARTER_DELIVERY_MS - DELIVERY_CHIP_MS) is True
+        assert delivery_chip(record, QUARTER_DELIVERY_MS - DELIVERY_CHIP_MS - 1) is False
+        assert delivery_chip(record, QUARTER_DELIVERY_MS + 1) is False
+
+
+def test_no_perpetual_and_no_undated_record_shows_the_delivery_chip() -> None:
+    assert delivery_chip(gold(delivery_ms=NOW_MS + HOUR_MS), NOW_MS) is False
+    assert delivery_chip(make_coin_m_record(delivery_ms=NOW_MS + HOUR_MS), NOW_MS) is False
+    assert delivery_chip(quarterly(delivery_ms=None), NOW_MS) is False
+
+
+def test_the_delivery_chip_refuses_what_is_not_a_record_or_a_time() -> None:
+    not_a_record: Any = quarterly().to_record()
+    bad_now: Any = -1
+    with pytest.raises(TypeError, match="ContractRecord"):
+        delivery_chip(not_a_record, NOW_MS)
+    with pytest.raises(ValueError, match="now_ms"):
+        delivery_chip(quarterly(), bad_now)
+
+
+# --- session closed and listing cooldown --------------------------------------------------------
+
+
+def test_session_closed_comes_from_a_state_or_from_a_schedule() -> None:
+    closed = session(SessionType.NO_TRADING)
+    assert session_closed(gold(), closed, NOW_MS) is True
+    assert session_closed(gold(), session(SessionType.REGULAR), NOW_MS) is False
+    schedule = TradingSchedule(sessions=(closed,), fetched_utc_ns=1)
+    assert session_closed(gold(), schedule, NOW_MS) is True
+
+
+def test_an_unknown_or_foreign_session_shows_no_chip() -> None:
+    closed = session(SessionType.NO_TRADING)
+    other_group = session(SessionType.NO_TRADING, group=SessionGroup.EQUITY)
+    ended = session(SessionType.NO_TRADING, end_ms=NOW_MS)
+    ambiguous = TradingSchedule(sessions=(closed, closed), fetched_utc_ns=1)
+    elsewhere = TradingSchedule(sessions=(other_group,), fetched_utc_ns=1)
+    sources: tuple[SessionState | TradingSchedule | None, ...] = (
+        None,
+        other_group,
+        ended,
+        ambiguous,
+        elsewhere,
+    )
+    for sessions in sources:
+        assert session_closed(gold(), sessions, NOW_MS) is False
+
+
+def test_a_coin_never_shows_session_closed() -> None:
+    closed = session(SessionType.NO_TRADING, group=SessionGroup.EQUITY)
+    assert session_closed(make_record(), closed, NOW_MS) is False
+
+
+def test_session_closed_refuses_another_source() -> None:
+    not_a_source: Any = {"group": "COMMODITY", "session_type": "NO_TRADING"}
+    with pytest.raises(TypeError, match="SessionState"):
+        session_closed(gold(), not_a_source, NOW_MS)
+
+
+def test_the_listing_cooldown_follows_the_onboard_date() -> None:
+    assert listing_cooldown(make_record(onboard_ms=NOW_MS + HOUR_MS), NOW_MS, COOLDOWN_MS) is True
+    assert listing_cooldown(make_record(onboard_ms=None), NOW_MS, COOLDOWN_MS) is False
+    assert listing_cooldown(make_record(onboard_ms=NOW_MS), NOW_MS, 0) is False
+    bad_cooldown: Any = -1
+    with pytest.raises(ValueError, match="cooldown_ms"):
+        listing_cooldown(make_record(), NOW_MS, bad_cooldown)
+
+
+# --- eligibility chips --------------------------------------------------------------------------
+
+
+def test_the_seven_chips_are_the_plan_s_in_its_order() -> None:
+    assert [chip.value for chip in EligibilityChip] == PLAN_CHIPS
+
+
+def test_the_chips_combine_in_their_order() -> None:
+    delivering = eligibility_chips(
+        quarterly(),
+        QUARTER_DELIVERY_MS - HOUR_MS,
+        sessions=None,
+        listing_cooldown_ms=COOLDOWN_MS,
+        facts=no_facts(),
+    )
+    assert delivering == (EligibilityChip.DELIVERY_WITHIN_48H,)
+    new_gold = eligibility_chips(
+        gold(onboard_ms=NOW_MS - HOUR_MS),
+        NOW_MS,
+        sessions=session(SessionType.NO_TRADING),
+        listing_cooldown_ms=COOLDOWN_MS,
+        facts=CallerChipFacts(
+            below_volume_floor=True, reduce_only=False, locked_for_you=False, managed_by_brain=True
+        ),
+    )
+    assert new_gold == (
+        EligibilityChip.BELOW_VOLUME_FLOOR,
+        EligibilityChip.LISTING_COOLDOWN,
+        EligibilityChip.SESSION_CLOSED,
+        EligibilityChip.MANAGED_BY_BRAIN,
+    )
+
+
+def test_the_caller_facts_pass_through_unchanged() -> None:
+    chips = eligibility_chips(
+        make_record(),
+        NOW_MS,
+        sessions=None,
+        listing_cooldown_ms=COOLDOWN_MS,
+        facts=no_facts(every=True),
+    )
+    assert chips == (
+        EligibilityChip.BELOW_VOLUME_FLOOR,
+        EligibilityChip.REDUCE_ONLY,
+        EligibilityChip.LOCKED_FOR_YOU,
+        EligibilityChip.MANAGED_BY_BRAIN,
+    )
+    quiet = eligibility_chips(
+        make_record(), NOW_MS, sessions=None, listing_cooldown_ms=COOLDOWN_MS, facts=no_facts()
+    )
+    assert quiet == ()
+
+
+def test_caller_facts_are_native_bools() -> None:
+    one: Any = 1
+    with pytest.raises(TypeError, match="native bool"):
+        CallerChipFacts(
+            below_volume_floor=one, reduce_only=False, locked_for_you=False, managed_by_brain=False
+        )
+    not_facts: Any = {"reduce_only": True}
+    with pytest.raises(TypeError, match="CallerChipFacts"):
+        eligibility_chips(
+            make_record(), NOW_MS, sessions=None, listing_cooldown_ms=0, facts=not_facts
+        )
+
+
+# --- spread -------------------------------------------------------------------------------------
+
+
+def test_the_spread_has_the_definition_of_the_phase_3_book_top() -> None:
+    captured_top = book_top()
+    expected = captured_top.spread_bps
+    assert expected is not None
+    figure = spread_bps(top_view(str(captured_top.bid), str(captured_top.ask))).bps
+    assert figure is not None
+    assert float(figure) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    ("top", "reason"),
+    [
+        (top_view("0", "100"), SpreadReason.ZERO_TOP),
+        (top_view("99", "100", ask_quantity="0"), SpreadReason.ZERO_TOP),
+        (top_view("99", "100", bid_quantity="0"), SpreadReason.ZERO_TOP),
+        (top_view("101", "100"), SpreadReason.CROSSED_TOP),
+        (top_view("100", "100"), SpreadReason.CROSSED_TOP),
+    ],
+)
+def test_a_zero_or_crossed_top_is_a_reason_never_a_number(
+    top: BookTopView, reason: SpreadReason
+) -> None:
+    refused = spread_bps(top)
+    assert refused.bps is None
+    assert refused.reason is reason
+
+
+def test_the_spread_refuses_what_is_not_a_top_view() -> None:
+    not_a_view: Any = book_top()
+    with pytest.raises(TypeError, match="BookTopView"):
+        spread_bps(not_a_view)
+    with pytest.raises(ValueError, match="finite"):
+        spread_bps(top_view("NaN", "100"))
+    float_bid: Any = 99.5
+    with pytest.raises(TypeError, match="Decimal"):
+        spread_bps(replace(top_view("99", "100"), bid=float_bid))
+
+
+@pytest.mark.parametrize(
+    ("bps", "reason"),
+    [
+        (None, None),
+        (Decimal(0), None),
+        (Decimal(-1), None),
+        (Decimal("NaN"), None),
+        (Decimal(1), SpreadReason.ZERO_TOP),
+        (1.5, None),
+    ],
+)
+def test_a_spread_is_a_positive_decimal_or_a_closed_reason(bps: Any, reason: Any) -> None:
+    with pytest.raises(ValueError, match="spread"):
+        SpreadBps(bps=bps, reason=reason)
+
+
+# --- grouped book -------------------------------------------------------------------------------
+
+
+def test_grouping_by_the_tick_keeps_every_level() -> None:
+    grouped = group_book(seeded_view(TIGHT_BIDS, TIGHT_ASKS), Decimal("0.1"))
+    assert grouped.bids == TIGHT_BIDS
+    assert grouped.asks == TIGHT_ASKS
+    assert grouped.reason is None
+    assert grouped.asks[0][1] == Decimal("0.1")
+    assert all(type(value) is Decimal for level in grouped.asks for value in level)
+
+
+def test_a_coarse_step_sums_exactly() -> None:
+    grouped = group_book(seeded_view(WIDE_BIDS, WIDE_ASKS), Decimal(10))
+    assert grouped.bids == ladder(("1000", "1"), ("990", "65"), ("980", "165"), ("970", "94"))
+    assert grouped.asks == ladder(("1010", "55"), ("1020", "155"), ("1030", "115"))
+    assert (grouped.complete_bid, grouped.complete_ask) == (True, True)
+    assert MAX_BOOK_LEVELS == 20
+
+
+def test_a_cut_view_groups_only_what_it_lists() -> None:
+    grouped = group_book(seeded_view(TIGHT_BIDS, TIGHT_ASKS, levels=2), Decimal(1))
+    assert grouped.bids == ladder(("100", "1.5"))
+    assert grouped.asks == ()
+    assert (grouped.complete_bid, grouped.complete_ask) == (False, False)
+
+
+@pytest.mark.parametrize(("bid", "ask"), [("100.5", "100.4"), ("100.4", "100.4")])
+def test_a_crossed_or_locked_view_is_refused(bid: str, ask: str) -> None:
+    grouped = group_book(crossed_view(bid, ask), Decimal(1))
+    assert grouped.reason is BookReason.CROSSED_VIEW
+    assert (grouped.bids, grouped.asks) == ((), ())
+    assert (grouped.complete_bid, grouped.complete_ask) == (False, False)
+
+
+@pytest.mark.parametrize(
+    ("step", "levels", "error", "match"),
+    [
+        (Decimal(0), 20, ValueError, "step"),
+        (Decimal(-1), 20, ValueError, "step"),
+        (Decimal("Infinity"), 20, ValueError, "step"),
+        (1, 20, TypeError, "step"),
+        (Decimal(1), 0, ValueError, "levels"),
+        (Decimal(1), 21, ValueError, "levels"),
+        (Decimal(1), True, ValueError, "levels"),
+    ],
+)
+def test_grouping_refuses_a_bad_step_or_level_count(
+    step: Any, levels: Any, error: type[Exception], match: str
+) -> None:
+    view = seeded_view(TIGHT_BIDS, TIGHT_ASKS)
+    with pytest.raises(error, match=match):
+        group_book(view, step, levels)
+
+
+def test_grouping_refuses_a_malformed_view() -> None:
+    view = seeded_view(TIGHT_BIDS, TIGHT_ASKS)
+    not_a_view: Any = TIGHT_BIDS
+    with pytest.raises(TypeError, match="BookView"):
+        group_book(not_a_view, Decimal(1))
+    with pytest.raises(ValueError, match="disagree"):
+        group_book(replace(view, complete_bid=False), Decimal(1))
+    with pytest.raises(ValueError, match="best first"):
+        group_book(replace(view, asks=tuple(reversed(TIGHT_ASKS))), Decimal(1))
+    with pytest.raises(ValueError, match="positive"):
+        group_book(replace(view, bids=ladder(("100.1", "0"))), Decimal(1))
+
+
+def test_a_grouped_book_never_holds_a_crossed_top_or_too_many_levels() -> None:
+    one = ladder(("100", "1"))
+    with pytest.raises(ValueError, match="crossed or locked"):
+        GroupedBook(step=Decimal(1), bids=one, asks=one, complete_bid=True, complete_ask=True)
+    with pytest.raises(ValueError, match="at most 20"):
+        GroupedBook(
+            step=Decimal(1), bids=WIDE_BIDS, asks=(), complete_bid=False, complete_ask=False
+        )
+    with pytest.raises(ValueError, match="nothing"):
+        GroupedBook(
+            step=Decimal(1),
+            bids=one,
+            asks=(),
+            complete_bid=False,
+            complete_ask=False,
+            reason=BookReason.CROSSED_VIEW,
+        )
+
+
+def test_the_chart_timeframes_are_exactly_the_candle_timeframes() -> None:
+    assert tuple(Timeframe) == CHART_TIMEFRAMES
+    assert len(CHART_TIMEFRAMES) == 8

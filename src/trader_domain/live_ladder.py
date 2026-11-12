@@ -7,8 +7,9 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
   increasing fractions in (0, 1] (the plan's 0.10, 0.25, 0.50, 1.00, passed explicitly).
   ``base_fraction`` is ``E_base`` as a FRACTION only: ``min(E as a share of the reference
   capital, the first ladder fraction)``; no amount is formed here. ``decide_step`` reads one
-  frozen ``StepFacts`` record of the CURRENT step and three explicit gate inputs, none of them
+  frozen ``StepFacts`` record of the CURRENT step and four explicit gate inputs, none of them
   with a default: ``demotion`` (the demotion condition the caller observed, or None),
+  ``learning_gates`` (the closed ``LearningGates`` outcome of the learning gates for a step up),
   ``brains_review`` (the closed ``BrainsReview`` outcome of the brains' discussion of a step up)
   and ``frozen`` (the Freeze switch is on). It returns a ``LadderDecision``:
 
@@ -16,15 +17,17 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
     step (exchange-clock milliseconds, floor) >= ``step_min_days``; live trades at the step >=
     ``step_min_trades``; the live LCB95 at real costs >= 0; the drawdown as a fraction of E_base
     <= ``step_max_dd_of_base``; the slippage model error <= ``step_slip_model_error_max``; zero
-    incidents; no loss event; the brains' review is NO_OBJECTION; the ladder is not frozen. A
-    step is never skipped and nothing lies above the top step.
+    incidents; no loss event; the learning gates PASSED; the brains' review is NO_OBJECTION; the
+    ladder is not frozen. A step is never skipped and nothing lies above the top step.
   - HOLD otherwise, with EVERY withholding reason in the fixed order of ``LadderReason``: the
-    failing code criteria, then BRAINS_OBJECT or BRAINS_UNAVAILABLE, then FROZEN, then TOP_STEP
-    at the last step. The review and the switch can only WITHHOLD a step up: they never grant or
+    failing code criteria, then LEARNING_GATES_NOT_PASSED or LEARNING_GATES_UNKNOWN, then
+    BRAINS_OBJECT or BRAINS_UNAVAILABLE, then FROZEN, then TOP_STEP at the last step. The
+    learning gates, the review and the switch can only WITHHOLD a step up: they never grant or
     force one, and with a failing criterion the verdict and the other reasons are the same
     whatever they say.
-  - DEMOTE at once when a ``DemotionCondition`` is given, whatever the review or the switch say
-    (steps down are immediate): no waiting condition is read and no step up is returned with it.
+  - DEMOTE at once when a ``DemotionCondition`` is given, whatever the learning gates, the review
+    or the switch say (steps down are immediate): no waiting condition is read and no step up is
+    returned with it.
     Its ``DemotionKind`` sets the target: ONE_STEP lands on the step directly below (None at the
     first step: the caller decides what leaving the first step means); DRAWDOWN_RESTART (the
     resume after a DRAWDOWN flatten) lands on the FIRST step from any step, the first step itself
@@ -39,6 +42,15 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
   target step and the same ``StepFacts`` window; a stale review or a review of another proposal
   is passed as UNAVAILABLE. Only NO_OBJECTION lets a step up through: OBJECTS withholds it as
   BRAINS_OBJECT and every other outcome as BRAINS_UNAVAILABLE. No review changes a DEMOTE.
+
+* The learning gates are fail-safe the same way (Q15, docs/spec/readme-answers.md line 196: a
+  step up needs the code criteria, "at least 45 days and 100 live trades at the current step with
+  clean evidence and the learning gates passed", AND no objection from the brains). Because Q15
+  counts the learning gates among the code criteria, their reasons follow LOSS_EVENT and precede
+  the brains'. ``LearningGates`` is closed: PASSED, NOT_PASSED and UNKNOWN. The caller passes
+  UNKNOWN for a result that is absent, stale or whose computation failed, never PASSED. Only
+  PASSED lets a step up through: NOT_PASSED withholds it as LEARNING_GATES_NOT_PASSED and every
+  other outcome as LEARNING_GATES_UNKNOWN. No outcome grants a step up or changes a DEMOTE.
 
 * The decision is the SYSTEM's, under the pre-authorisation the user gives once at the single
   GO LIVE press: there is no tap per step and no step-up verb (the portal's ladder verbs are
@@ -66,9 +78,11 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
     (``RISK_CONTROLLED_LIVE_CAPITAL_FRACTION`` in src/trader/config/keys.py, a ``_share_key``
     with the default ``KeyClass.H``: a HUMAN-class key). A SYSTEM write of it under the GO LIVE
     pre-authorisation therefore needs an actor or key-class decision; that decision is open.
-  - Learning gates: Q15's "the learning gates passed" (readme-answers line 196) is a caller
-    input. This kernel has no field for it, so the shell must not apply a STEP_UP while it does
-    not hold.
+  - Learning gates mapping: the kernel reads Q15's "the learning gates passed" as the required
+    ``learning_gates`` input; the shell maps the learning plan's gates to that outcome (which
+    gates, for which lineage, over which window) and binds it to THIS proposal, passing UNKNOWN
+    for a result that is absent, stale, of another step or window, or whose computation failed.
+    That mapping is open and is decided outside this kernel.
   - Review binding: ``BrainsReview`` carries no reference to the proposal it reviewed, so the
     shell binds it. A review counts as NO_OBJECTION only for THIS proposal: the same current
     step, the same target step and the same ``StepFacts`` window (``step_started_exchange_ms``).
@@ -148,15 +162,18 @@ Filled in: Phase 13 (task BT21b, the L0 kernel), 2026-11-12; corrected the same 
     again (r6a, the second r5a re-review): the n_eff clamp is asymmetric (rule 3 above, read
     after the THROTTLE rule; the symmetric clamp read before it removed the plan's THROTTLE when
     ``n_f < min_n_eff <= n_eff``), and the z is computed on floats (a deviation of ``10**155``
-    passed the sample's finiteness check and then leaked ``OverflowError`` from an int division).
+    passed the sample's finiteness check and then leaked ``OverflowError`` from an int division);
+    corrected again (r6a, Q15): the learning gates are the closed required input
+    ``LearningGates`` instead of a caller convention with no field in the kernel.
     Decisions taken here (the plan gives the conditions and the formula): days are WHOLE days
     (floor) between two exchange-clock millisecond readings; the ONE_STEP target is the step
     directly below and None at the first step; a DRAWDOWN_RESTART at the first step stays there
-    with the verdict DEMOTE; the review and the switch are reported after the code criteria
-    (BRAINS_OBJECT or BRAINS_UNAVAILABLE, then FROZEN) and never change a DEMOTE; a held top step
-    reports TOP_STEP last, after its other reasons; zero variance means the whole variance term
-    is zero; UNKNOWN below ``min_n_eff`` in both directions; a pass reads ``min(n_eff, n_f)``
-    and the THROTTLE reads ``n_eff`` as given (the asymmetric clamp).
+    with the verdict DEMOTE; the learning gates are reported after the other code criteria
+    (LEARNING_GATES_NOT_PASSED or LEARNING_GATES_UNKNOWN), the review and the switch after them
+    (BRAINS_OBJECT or BRAINS_UNAVAILABLE, then FROZEN), and none of them changes a DEMOTE; a
+    held top step reports TOP_STEP last, after its other reasons; zero variance means the whole
+    variance term is zero; UNKNOWN below ``min_n_eff`` in both directions; a pass reads
+    ``min(n_eff, n_f)`` and the THROTTLE reads ``n_eff`` as given (the asymmetric clamp).
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -204,10 +221,25 @@ class LadderReason(StrEnum):
     SLIP_MODEL_ERROR_ABOVE_MAX = "SLIP_MODEL_ERROR_ABOVE_MAX"
     INCIDENTS_PRESENT = "INCIDENTS_PRESENT"
     LOSS_EVENT = "LOSS_EVENT"
+    LEARNING_GATES_NOT_PASSED = "LEARNING_GATES_NOT_PASSED"
+    LEARNING_GATES_UNKNOWN = "LEARNING_GATES_UNKNOWN"
     BRAINS_OBJECT = "BRAINS_OBJECT"
     BRAINS_UNAVAILABLE = "BRAINS_UNAVAILABLE"
     FROZEN = "FROZEN"
     TOP_STEP = "TOP_STEP"
+
+
+class LearningGates(StrEnum):
+    """The outcome of the learning gates for a step up, as the caller read it (Q15: "... and the
+    learning gates passed").
+
+    UNKNOWN is the outcome of a result that is absent, stale or whose computation failed: it is
+    never passed as PASSED. Only PASSED lets a step up through; no outcome grants one.
+    """
+
+    PASSED = "PASSED"
+    NOT_PASSED = "NOT_PASSED"
+    UNKNOWN = "UNKNOWN"
 
 
 class BrainsReview(StrEnum):
@@ -476,6 +508,25 @@ def _conditions(
     )
 
 
+def _learning_withheld(learning_gates: LearningGates) -> tuple[LadderReason, ...]:
+    """The reason the learning gates add, in the fixed order of ``LadderReason``. Like the
+    brains' review they can only withhold a step up; they never grant one.
+
+    Only PASSED adds nothing: NOT_PASSED adds LEARNING_GATES_NOT_PASSED and every other outcome
+    (the closed member UNKNOWN) adds LEARNING_GATES_UNKNOWN, so an outcome that is not a
+    recognised pass never lets a step up through.
+    """
+    unsettled = (
+        learning_gates is not LearningGates.PASSED
+        and learning_gates is not LearningGates.NOT_PASSED
+    )
+    inputs = (
+        (learning_gates is LearningGates.NOT_PASSED, LadderReason.LEARNING_GATES_NOT_PASSED),
+        (unsettled, LadderReason.LEARNING_GATES_UNKNOWN),
+    )
+    return tuple(reason for withholds, reason in inputs if withholds)
+
+
 def _withheld(*, brains_review: BrainsReview, frozen: bool) -> tuple[LadderReason, ...]:
     """The reasons the brains' review and the Freeze switch add, in the fixed order of
     ``LadderReason``. Each can only withhold a step up; neither ever grants one.
@@ -504,13 +555,21 @@ def _demotion_target(ladder: tuple[Decimal, ...], index: int, kind: DemotionKind
 
 
 def _check_inputs(
-    thresholds: object, facts: object, demotion: object, *, brains_review: object, frozen: object
+    thresholds: object,
+    facts: object,
+    demotion: object,
+    *,
+    learning_gates: object,
+    brains_review: object,
+    frozen: object,
 ) -> None:
     """Refuse an argument of ``decide_step`` that is not of its declared type."""
     if not _is(thresholds, LadderThresholds) or not _is(facts, StepFacts):
         raise LadderError("decide_step reads a LadderThresholds and a StepFacts")
     if demotion is not None and not _is(demotion, DemotionCondition):
         raise LadderError("a demotion is a DemotionCondition or None")
+    if not _is(learning_gates, LearningGates):
+        raise LadderError("a learning gates outcome is a LearningGates")
     if not _is(brains_review, BrainsReview):
         raise LadderError("a brains review is a BrainsReview")
     if not _is(frozen, bool):
@@ -522,21 +581,31 @@ def decide_step(
     facts: StepFacts,
     *,
     demotion: DemotionCondition | None,
+    learning_gates: LearningGates,
     brains_review: BrainsReview,
     frozen: bool,
 ) -> LadderDecision:
     """Step up to the step directly above the current one, hold and say why, or demote at once.
 
     ``demotion`` is the demotion condition the caller observed (None when there is none);
+    ``learning_gates`` is the outcome of the learning gates for THIS step up (UNKNOWN when the
+    result is absent, stale or its computation failed, or was about another step or window);
     ``brains_review`` is the outcome of the brains' discussion of THIS step up (UNAVAILABLE when
     the discussion is absent, failed or timed out, or was about another step or window);
     ``frozen`` is True while the Freeze switch is on.
-    All three are explicit (no default); see the module text.
+    All four are explicit (no default); see the module text.
 
     Raises:
         LadderError: an argument of the wrong type, or a ``current_fraction`` off the ladder.
     """
-    _check_inputs(thresholds, facts, demotion, brains_review=brains_review, frozen=frozen)
+    _check_inputs(
+        thresholds,
+        facts,
+        demotion,
+        learning_gates=learning_gates,
+        brains_review=brains_review,
+        frozen=frozen,
+    )
     ladder = thresholds.ladder
     index = _step_index(ladder, facts.current_fraction)
     current = ladder[index]
@@ -552,9 +621,10 @@ def decide_step(
             demotion_kind=demotion.kind,
         )
     failing = tuple(reason for holds, reason in _conditions(thresholds, facts) if not holds)
+    learning = _learning_withheld(learning_gates)
     withheld = _withheld(brains_review=brains_review, frozen=frozen)
     above = ladder[index + 1] if index + 1 < len(ladder) else None
-    if above is not None and not failing and not withheld:
+    if above is not None and not failing and not learning and not withheld:
         return LadderDecision(
             verdict=LadderVerdict.STEP_UP,
             current_fraction=current,
@@ -570,7 +640,7 @@ def decide_step(
         current_fraction=current,
         target_fraction=None,
         days_at_step=days,
-        reasons=(*failing, *withheld, *top),
+        reasons=(*failing, *learning, *withheld, *top),
         demotion_code=None,
         demotion_kind=None,
     )

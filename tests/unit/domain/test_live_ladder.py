@@ -5,10 +5,14 @@ module constant, so a changed kernel is caught. The ladder is automatic (P12 AME
 AMENDMENT 4): the kernel decides, the brains' review and the Freeze switch only withhold a step
 up, steps down are immediate and a DRAWDOWN restart lands on the first step. The brains' review is
 the closed BrainsReview: only NO_OBJECTION lets a step up through, and an absent, failed or
-timed-out discussion (UNAVAILABLE) withholds it (readme-answers lines 195-197). Each of those
+timed-out discussion (UNAVAILABLE) withholds it (readme-answers lines 195-197). Q15's learning
+gates (readme-answers line 196) are the closed required input LearningGates: only PASSED lets a
+step up through, NOT_PASSED and UNKNOWN (an absent, stale or failed result) withhold it, after the
+other code criteria and before the brains, and no outcome changes a DEMOTE. Each of those
 controls runs against the real kernel AND against a mutant recompiled from the real source with
 one expression replaced (frozen ignored, objection ignored, unavailable ignored, restart to one
-step below), which must turn it RED. The static tests at the end pin that the kernel's code names
+step below, UNKNOWN read as PASSED, NOT_PASSED ignored, the learning gates dropped, their type
+check dropped), which must turn it RED. The static tests at the end pin that the kernel's code names
 no limits key (only the module docstring's debt note does) and that it has no writer.
 
 r5a (the r1d review): an int too large for a float (10**400) is a LadderError, never a leaked
@@ -57,6 +61,7 @@ from trader_domain.live_ladder import (
     LadderReason,
     LadderThresholds,
     LadderVerdict,
+    LearningGates,
     LineageStart,
     SampleSummary,
     StepFacts,
@@ -109,6 +114,23 @@ _ONE_FAILING: Final = (
 _NO_OBJECTION: Final = BrainsReview.NO_OBJECTION
 _OBJECTS: Final = BrainsReview.OBJECTS
 _UNAVAILABLE: Final = BrainsReview.UNAVAILABLE
+_PASSED: Final = LearningGates.PASSED
+_NOT_PASSED: Final = LearningGates.NOT_PASSED
+_GATES_UNKNOWN: Final = LearningGates.UNKNOWN
+# (learning_gates, the reasons they add): only PASSED adds none.
+_LEARNING_OUTCOMES: Final = (
+    (_PASSED, ()),
+    (_NOT_PASSED, (LadderReason.LEARNING_GATES_NOT_PASSED,)),
+    (_GATES_UNKNOWN, (LadderReason.LEARNING_GATES_UNKNOWN,)),
+)
+_LEARNING_REASONS: Final = {
+    _NOT_PASSED: LadderReason.LEARNING_GATES_NOT_PASSED,
+    _GATES_UNKNOWN: LadderReason.LEARNING_GATES_UNKNOWN,
+}
+_REVIEW_REASONS: Final = {
+    _OBJECTS: LadderReason.BRAINS_OBJECT,
+    _UNAVAILABLE: LadderReason.BRAINS_UNAVAILABLE,
+}
 # (brains_review, frozen) with the reasons they add, in the fixed order.
 _WITHHOLDING_GATES: Final = (
     (_OBJECTS, False, (LadderReason.BRAINS_OBJECT,)),
@@ -127,13 +149,20 @@ def _decide(
     facts: StepFacts,
     *,
     demotion: DemotionCondition | None = None,
+    learning_gates: LearningGates = _PASSED,
     brains_review: BrainsReview = _NO_OBJECTION,
     frozen: bool = False,
 ) -> LadderDecision:
-    """``decide_step`` on the plan thresholds. The defaults (no demotion, no objection, not
-    frozen) belong to this test helper only: the kernel itself has none."""
+    """``decide_step`` on the plan thresholds. The defaults (no demotion, the learning gates
+    passed, no objection, not frozen) belong to this test helper only: the kernel itself has
+    none."""
     return decide_step(
-        _THRESHOLDS, facts, demotion=demotion, brains_review=brains_review, frozen=frozen
+        _THRESHOLDS,
+        facts,
+        demotion=demotion,
+        learning_gates=learning_gates,
+        brains_review=brains_review,
+        frozen=frozen,
     )
 
 
@@ -336,18 +365,17 @@ def test_every_failing_reason_is_reported_in_order() -> None:
     assert decision.days_at_step == 44
 
 
-@pytest.mark.parametrize(
-    ("review", "reported", "excluded"),
-    [
-        (_OBJECTS, LadderReason.BRAINS_OBJECT, LadderReason.BRAINS_UNAVAILABLE),
-        (_UNAVAILABLE, LadderReason.BRAINS_UNAVAILABLE, LadderReason.BRAINS_OBJECT),
-    ],
-)
+@pytest.mark.parametrize("review", [_OBJECTS, _UNAVAILABLE])
+@pytest.mark.parametrize("learning_gates", [_NOT_PASSED, _GATES_UNKNOWN])
 def test_every_reason_at_once_follows_the_declaration_order(
-    review: BrainsReview, reported: LadderReason, excluded: LadderReason
+    learning_gates: LearningGates, review: BrainsReview
 ) -> None:
-    # The top step, every criterion failing, the brains' review withholding and the switch on.
-    # The two review reasons exclude each other: one review has one outcome.
+    # The top step, every criterion failing, the learning gates and the brains' review
+    # withholding and the switch on. The two learning reasons exclude each other, and so do the
+    # two review reasons: one outcome each.
+    learned = _LEARNING_REASONS[learning_gates]
+    heard = _REVIEW_REASONS[review]
+    excluded = {*_LEARNING_REASONS.values(), *_REVIEW_REASONS.values()} - {learned, heard}
     facts = StepFacts(
         current_fraction=Decimal("1.00"),
         step_started_exchange_ms=_START_MS,
@@ -359,10 +387,16 @@ def test_every_reason_at_once_follows_the_declaration_order(
         incidents=1,
         loss_event=True,
     )
-    decision = _decide(facts, brains_review=review, frozen=True)
+    decision = _decide(facts, learning_gates=learning_gates, brains_review=review, frozen=True)
     assert decision.verdict is LadderVerdict.HOLD
-    assert decision.reasons == tuple(reason for reason in LadderReason if reason is not excluded)
-    assert decision.reasons[-3:] == (reported, LadderReason.FROZEN, LadderReason.TOP_STEP)
+    assert decision.reasons == tuple(reason for reason in LadderReason if reason not in excluded)
+    assert decision.reasons[-5:] == (
+        LadderReason.LOSS_EVENT,
+        learned,
+        heard,
+        LadderReason.FROZEN,
+        LadderReason.TOP_STEP,
+    )
 
 
 @pytest.mark.parametrize(
@@ -418,7 +452,12 @@ def test_the_step_is_found_by_value_not_by_spelling() -> None:
 
 
 def test_decide_step_refuses_other_argument_types() -> None:
-    gates = {"demotion": None, "brains_review": _NO_OBJECTION, "frozen": False}
+    gates = {
+        "demotion": None,
+        "learning_gates": _PASSED,
+        "brains_review": _NO_OBJECTION,
+        "frozen": False,
+    }
     with pytest.raises(LadderError):
         decide_step(object(), _AT_BOUNDARY, **gates)  # type: ignore[arg-type]
     with pytest.raises(LadderError):
@@ -431,7 +470,34 @@ def test_decide_step_refuses_other_argument_types() -> None:
 def test_a_review_that_is_not_a_brains_review_is_refused(review: object) -> None:
     # The old bool, a missing value or the member's spelling never stands in for the closed type.
     with pytest.raises(LadderError, match=r"a brains review is a BrainsReview"):
-        decide_step(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_review=review, frozen=False)  # type: ignore[arg-type]
+        decide_step(
+            _THRESHOLDS,
+            _AT_BOUNDARY,
+            demotion=None,
+            learning_gates=_PASSED,
+            brains_review=review,  # type: ignore[arg-type]
+            frozen=False,
+        )
+
+
+@pytest.mark.parametrize(
+    "learning_gates",
+    [False, True, None, 0, "PASSED", "NOT_PASSED", "UNKNOWN", BrainsReview.NO_OBJECTION],
+)
+def test_learning_gates_that_are_not_a_learning_gates_outcome_are_refused(
+    learning_gates: object,
+) -> None:
+    # A bool, a missing value, a member's spelling or another closed outcome never stands in
+    # for LearningGates.
+    with pytest.raises(LadderError, match=r"^a learning gates outcome is a LearningGates$"):
+        decide_step(
+            _THRESHOLDS,
+            _AT_BOUNDARY,
+            demotion=None,
+            learning_gates=learning_gates,  # type: ignore[arg-type]
+            brains_review=_NO_OBJECTION,
+            frozen=False,
+        )
 
 
 @pytest.mark.parametrize("frozen", [0, 1, None, "no"])
@@ -441,6 +507,7 @@ def test_a_switch_that_is_not_a_bool_is_refused(frozen: object) -> None:
             _THRESHOLDS,
             _AT_BOUNDARY,
             demotion=None,
+            learning_gates=_PASSED,
             brains_review=_NO_OBJECTION,
             frozen=frozen,  # type: ignore[arg-type]
         )
@@ -448,17 +515,30 @@ def test_a_switch_that_is_not_a_bool_is_refused(frozen: object) -> None:
 
 def test_the_gate_inputs_are_explicit_keyword_only_and_have_no_default() -> None:
     parameters = inspect.signature(decide_step).parameters
-    assert list(parameters) == ["thresholds", "facts", "demotion", "brains_review", "frozen"]
-    for name in ("demotion", "brains_review", "frozen"):
+    assert list(parameters) == [
+        "thresholds",
+        "facts",
+        "demotion",
+        "learning_gates",
+        "brains_review",
+        "frozen",
+    ]
+    for name in ("demotion", "learning_gates", "brains_review", "frozen"):
         assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
         assert parameters[name].default is inspect.Parameter.empty
+    assert parameters["learning_gates"].annotation is LearningGates
     with pytest.raises(TypeError):
         DemotionCondition("DRAWDOWN")  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        decide_step(  # type: ignore[call-arg]
+            _THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_review=_NO_OBJECTION, frozen=False
+        )
 
 
-def test_the_verdicts_reasons_reviews_and_demotion_kinds_are_pinned() -> None:
+def test_the_verdicts_reasons_gates_reviews_and_demotion_kinds_are_pinned() -> None:
     assert [verdict.value for verdict in LadderVerdict] == ["STEP_UP", "HOLD", "DEMOTE"]
     assert [kind.value for kind in DemotionKind] == ["ONE_STEP", "DRAWDOWN_RESTART"]
+    assert [gates.value for gates in LearningGates] == ["PASSED", "NOT_PASSED", "UNKNOWN"]
     assert [review.value for review in BrainsReview] == [
         "NO_OBJECTION",
         "OBJECTS",
@@ -472,6 +552,8 @@ def test_the_verdicts_reasons_reviews_and_demotion_kinds_are_pinned() -> None:
         "SLIP_MODEL_ERROR_ABOVE_MAX",
         "INCIDENTS_PRESENT",
         "LOSS_EVENT",
+        "LEARNING_GATES_NOT_PASSED",
+        "LEARNING_GATES_UNKNOWN",
         "BRAINS_OBJECT",
         "BRAINS_UNAVAILABLE",
         "FROZEN",
@@ -529,9 +611,15 @@ def test_only_no_objection_lets_a_step_up_through() -> None:
 
 
 def _frozen_withholds(decide: _Decide) -> bool:
-    """Control: every criterion holds and the brains do not object, but the switch is on."""
+    """Control: every criterion holds, the learning gates passed and the brains do not object,
+    but the switch is on."""
     decision = decide(
-        _THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_review=_NO_OBJECTION, frozen=True
+        _THRESHOLDS,
+        _AT_BOUNDARY,
+        demotion=None,
+        learning_gates=_PASSED,
+        brains_review=_NO_OBJECTION,
+        frozen=True,
     )
     return (
         decision.verdict is LadderVerdict.HOLD
@@ -541,9 +629,15 @@ def _frozen_withholds(decide: _Decide) -> bool:
 
 
 def _objection_withholds(decide: _Decide) -> bool:
-    """Control: every criterion holds and the switch is off, but the brains object."""
+    """Control: every criterion holds, the learning gates passed and the switch is off, but the
+    brains object."""
     decision = decide(
-        _THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_review=_OBJECTS, frozen=False
+        _THRESHOLDS,
+        _AT_BOUNDARY,
+        demotion=None,
+        learning_gates=_PASSED,
+        brains_review=_OBJECTS,
+        frozen=False,
     )
     return (
         decision.verdict is LadderVerdict.HOLD
@@ -553,10 +647,15 @@ def _objection_withholds(decide: _Decide) -> bool:
 
 
 def _unavailable_withholds(decide: _Decide) -> bool:
-    """Control: every criterion holds and the switch is off, but the brains' discussion is
-    absent, failed or timed out (UNAVAILABLE)."""
+    """Control: every criterion holds, the learning gates passed and the switch is off, but the
+    brains' discussion is absent, failed or timed out (UNAVAILABLE)."""
     decision = decide(
-        _THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_review=_UNAVAILABLE, frozen=False
+        _THRESHOLDS,
+        _AT_BOUNDARY,
+        demotion=None,
+        learning_gates=_PASSED,
+        brains_review=_UNAVAILABLE,
+        frozen=False,
     )
     return (
         decision.verdict is LadderVerdict.HOLD
@@ -575,6 +674,174 @@ def test_the_objection_withholds_a_step_up() -> None:
 
 def test_an_unavailable_review_withholds_a_step_up() -> None:
     assert _unavailable_withholds(decide_step)
+
+
+# ---------------------------------------------------------------------------------------------
+# The learning gates (Q15) only withhold a step up
+# ---------------------------------------------------------------------------------------------
+
+
+def test_only_passed_learning_gates_let_a_step_up_through() -> None:
+    verdicts = {
+        gates: _decide(_AT_BOUNDARY, learning_gates=gates).verdict for gates in LearningGates
+    }
+    assert verdicts == {
+        _PASSED: LadderVerdict.STEP_UP,
+        _NOT_PASSED: LadderVerdict.HOLD,
+        _GATES_UNKNOWN: LadderVerdict.HOLD,
+    }
+
+
+@pytest.mark.parametrize(("learning_gates", "added"), _LEARNING_OUTCOMES)
+def test_the_learning_gates_against_passing_facts(
+    learning_gates: LearningGates, added: tuple[LadderReason, ...]
+) -> None:
+    # Every criterion at its passing boundary, no objection, the switch off: PASSED steps up and
+    # each other outcome holds with its own reason only.
+    decision = _decide(_AT_BOUNDARY, learning_gates=learning_gates)
+    stepped = learning_gates is _PASSED
+    assert decision == LadderDecision(
+        verdict=LadderVerdict.STEP_UP if stepped else LadderVerdict.HOLD,
+        current_fraction=Decimal("0.10"),
+        target_fraction=Decimal("0.25") if stepped else None,
+        days_at_step=45,
+        reasons=added,
+        demotion_code=None,
+        demotion_kind=None,
+    )
+
+
+@pytest.mark.parametrize(("learning_gates", "added"), _LEARNING_OUTCOMES)
+@pytest.mark.parametrize(("field", "value", "reason"), _ONE_FAILING)
+def test_the_learning_gates_against_failing_facts(
+    field: str,
+    value: object,
+    reason: LadderReason,
+    learning_gates: LearningGates,
+    added: tuple[LadderReason, ...],
+) -> None:
+    # A failing criterion holds whatever the learning gates say: PASSED never forces a step up,
+    # and the learning reason follows the criterion's.
+    facts = replace(_AT_BOUNDARY, **{field: value})  # type: ignore[arg-type]
+    decision = _decide(facts, learning_gates=learning_gates)
+    assert decision.verdict is LadderVerdict.HOLD
+    assert decision.target_fraction is None
+    assert decision.reasons == (reason, *added)
+    assert decision.demotion_code is None
+    assert decision.demotion_kind is None
+
+
+@pytest.mark.parametrize(("learning_gates", "added"), _LEARNING_OUTCOMES)
+@pytest.mark.parametrize(("brains_review", "frozen", "withheld"), _EVERY_GATE)
+def test_the_learning_reason_comes_before_the_review_and_the_switch(
+    brains_review: BrainsReview,
+    frozen: bool,
+    withheld: tuple[LadderReason, ...],
+    learning_gates: LearningGates,
+    added: tuple[LadderReason, ...],
+) -> None:
+    decision = _decide(
+        _AT_BOUNDARY, learning_gates=learning_gates, brains_review=brains_review, frozen=frozen
+    )
+    stepped = not added and not withheld
+    assert decision.verdict is (LadderVerdict.STEP_UP if stepped else LadderVerdict.HOLD)
+    assert decision.reasons == (*added, *withheld)
+
+
+@pytest.mark.parametrize("frozen", [False, True])
+@pytest.mark.parametrize("brains_review", [_NO_OBJECTION, _UNAVAILABLE])
+@pytest.mark.parametrize("learning_gates", list(LearningGates))
+@pytest.mark.parametrize(
+    ("demotion", "target"), [(_ONE_STEP, Decimal("0.25")), (_RESTART, Decimal("0.10"))]
+)
+def test_the_learning_gates_never_change_a_demotion(
+    demotion: DemotionCondition,
+    target: Decimal,
+    learning_gates: LearningGates,
+    brains_review: BrainsReview,
+    frozen: bool,
+) -> None:
+    # NOT_PASSED and UNKNOWN withhold a step up only, and PASSED grants nothing: a DEMOTE is the
+    # same whatever the learning gates say.
+    facts = replace(_AT_BOUNDARY, current_fraction=Decimal("0.50"))
+    decision = _decide(
+        facts,
+        demotion=demotion,
+        learning_gates=learning_gates,
+        brains_review=brains_review,
+        frozen=frozen,
+    )
+    assert decision == LadderDecision(
+        verdict=LadderVerdict.DEMOTE,
+        current_fraction=Decimal("0.50"),
+        target_fraction=target,
+        days_at_step=45,
+        reasons=(),
+        demotion_code=demotion.code,
+        demotion_kind=demotion.kind,
+    )
+
+
+def _decided_with(decide: _Decide, learning_gates: object) -> LadderDecision:
+    """``decide`` on the facts at every boundary, no demotion, no objection, the switch off,
+    with these learning gates (passed as given, not checked here)."""
+    decision: LadderDecision = decide(
+        _THRESHOLDS,
+        _AT_BOUNDARY,
+        demotion=None,
+        learning_gates=learning_gates,
+        brains_review=_NO_OBJECTION,
+        frozen=False,
+    )
+    return decision
+
+
+def _passed_learning_gates_step_up(decide: _Decide) -> bool:
+    """Control: every criterion holds, the brains do not object, the switch is off and the
+    learning gates PASSED: a step up to 0.25."""
+    decision = _decided_with(decide, _PASSED)
+    return (
+        decision.verdict is LadderVerdict.STEP_UP
+        and decision.target_fraction == Decimal("0.25")
+        and decision.reasons == ()
+    )
+
+
+def _failed_learning_gates_withhold(decide: _Decide) -> bool:
+    """Control: the same facts and gates, but the learning gates did NOT pass."""
+    decision = _decided_with(decide, _NOT_PASSED)
+    return (
+        decision.verdict is LadderVerdict.HOLD
+        and decision.target_fraction is None
+        and decision.reasons == (LadderReason.LEARNING_GATES_NOT_PASSED,)
+    )
+
+
+def _unknown_learning_gates_withhold(decide: _Decide) -> bool:
+    """Control: the same facts and gates, but the learning gates' result is absent, stale or
+    failed (UNKNOWN)."""
+    decision = _decided_with(decide, _GATES_UNKNOWN)
+    return (
+        decision.verdict is LadderVerdict.HOLD
+        and decision.target_fraction is None
+        and decision.reasons == (LadderReason.LEARNING_GATES_UNKNOWN,)
+    )
+
+
+def _learning_gates_of_another_type_are_refused(decide: _Decide) -> bool:
+    """Control: the member's spelling ``"PASSED"`` is refused as a LadderError, never read."""
+    try:
+        _decided_with(decide, "PASSED")
+    except LadderError as error:
+        return str(error) == "a learning gates outcome is a LearningGates"
+    return False
+
+
+def test_the_learning_gates_controls_hold_on_the_real_kernel() -> None:
+    assert _passed_learning_gates_step_up(decide_step)
+    assert _failed_learning_gates_withhold(decide_step)
+    assert _unknown_learning_gates_withhold(decide_step)
+    assert _learning_gates_of_another_type_are_refused(decide_step)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -671,6 +938,7 @@ def _restart_lands_on_the_first_step(decide: _Decide) -> bool:
             _THRESHOLDS,
             replace(_AT_BOUNDARY, current_fraction=step),
             demotion=_RESTART,
+            learning_gates=_PASSED,
             brains_review=_NO_OBJECTION,
             frozen=False,
         )
@@ -691,6 +959,7 @@ def _one_step_lands_directly_below(decide: _Decide) -> bool:
             _THRESHOLDS,
             replace(_AT_BOUNDARY, current_fraction=step),
             demotion=_ONE_STEP,
+            learning_gates=_PASSED,
             brains_review=_NO_OBJECTION,
             frozen=False,
         )
@@ -746,19 +1015,30 @@ _FIRST_R5A_REFUSAL: Final = "n_eff must not exceed the forward count"
 _FIRST_R5A_STATEMENT: Final = (
     f"if {_FIRST_R5A_CHECK}:\n    raise LadderError({_FIRST_R5A_REFUSAL!r})"
 )
+_NOT_PASSED_CHECK: Final = "learning_gates is LearningGates.NOT_PASSED"
+_LEARNING_TYPE_CHECK: Final = "not _is(learning_gates, LearningGates)"
+_LEARNING_CALL: Final = "_learning_withheld(learning_gates)"
+"""The learning gates' reasons in ``decide_step``; swapped for ``()`` the check is dropped."""
 _EXPRESSION_TARGETS: Final = (
     ("_withheld", _OBJECTION_CHECK),
     ("_demotion_target", _RESTART_CHECK),
     ("backtest_consistency", _CLAMP_CHECK),
     ("_z_or_reason", _TOO_SMALL_CHECK),
+    ("_learning_withheld", _NOT_PASSED_CHECK),
+    ("_check_inputs", _LEARNING_TYPE_CHECK),
 )
 """Every (helper, expression) a mutant in this file replaces by False."""
 _SWAP_TARGETS: Final = (
     ("_floats", _FLOATS, _RAW_VALUES),
     (_COUNT_GUARD_METHOD, _COUNT_GUARD, _COUNT_WHOLE),
+    ("decide_step", _LEARNING_CALL, "()"),
 )
 """Every (helper, expression, replacement) a mutant in this file swaps."""
-_LOAD_TARGETS: Final = (("_withheld", "frozen"), ("_withheld", "unheard"))
+_LOAD_TARGETS: Final = (
+    ("_withheld", "frozen"),
+    ("_withheld", "unheard"),
+    ("_learning_withheld", "unsettled"),
+)
 """Every (helper, name) whose load a mutant in this file replaces by False."""
 _IF_TARGETS: Final = (
     ("backtest_consistency", _CLAMP_CHECK),
@@ -993,8 +1273,16 @@ def _consistency_mutant(helper: str, replacer: _Replacer) -> _Consistency:
 
 
 def _decided_by(decide: _Decide, review: BrainsReview, *, frozen: bool) -> LadderDecision:
-    """``decide`` on the facts at every boundary, no demotion, with this review and switch."""
-    return decide(_THRESHOLDS, _AT_BOUNDARY, demotion=None, brains_review=review, frozen=frozen)
+    """``decide`` on the facts at every boundary, no demotion, the learning gates passed, with
+    this review and switch."""
+    return decide(
+        _THRESHOLDS,
+        _AT_BOUNDARY,
+        demotion=None,
+        learning_gates=_PASSED,
+        brains_review=review,
+        frozen=frozen,
+    )
 
 
 def test_the_switch_control_turns_red_when_frozen_is_ignored() -> None:
@@ -1034,10 +1322,77 @@ def test_the_restart_control_turns_red_when_the_restart_goes_one_step_below() ->
         _THRESHOLDS,
         replace(_AT_BOUNDARY, current_fraction=Decimal("0.50")),
         demotion=_RESTART,
+        learning_gates=_PASSED,
         brains_review=_NO_OBJECTION,
         frozen=False,
     )
     assert restart_from_half.target_fraction == Decimal("0.25")
+
+
+def _review_and_switch_still_withhold(decide: _Decide) -> bool:
+    """The brains' and the switch's controls together: each still withholds a step up."""
+    return (
+        _objection_withholds(decide)
+        and _unavailable_withholds(decide)
+        and _frozen_withholds(decide)
+    )
+
+
+def test_the_unknown_learning_gates_control_turns_red_when_unknown_is_read_as_passed() -> None:
+    # Q15: an absent, stale or failed learning-gates result read as "passed".
+    mutant = _mutant("_learning_withheld", _load_of("unsettled"))
+    assert not _unknown_learning_gates_withhold(mutant)
+    assert _decided_with(mutant, _GATES_UNKNOWN).verdict is LadderVerdict.STEP_UP
+    # Only UNKNOWN is broken: NOT_PASSED still withholds, PASSED still steps up, another type is
+    # still refused, and the review and the switch still withhold.
+    assert _failed_learning_gates_withhold(mutant)
+    assert _passed_learning_gates_step_up(mutant)
+    assert _learning_gates_of_another_type_are_refused(mutant)
+    assert _review_and_switch_still_withhold(mutant)
+
+
+def test_the_failed_learning_gates_control_turns_red_when_not_passed_is_ignored() -> None:
+    mutant = _mutant("_learning_withheld", _source_is(_NOT_PASSED_CHECK))
+    assert not _failed_learning_gates_withhold(mutant)
+    assert _decided_with(mutant, _NOT_PASSED).verdict is LadderVerdict.STEP_UP
+    # Only NOT_PASSED is broken: UNKNOWN still withholds, PASSED still steps up, another type is
+    # still refused, and the review and the switch still withhold.
+    assert _unknown_learning_gates_withhold(mutant)
+    assert _passed_learning_gates_step_up(mutant)
+    assert _learning_gates_of_another_type_are_refused(mutant)
+    assert _review_and_switch_still_withhold(mutant)
+
+
+def test_both_learning_gates_controls_turn_red_when_the_learning_gates_check_is_dropped() -> None:
+    # The learning gates' reasons in decide_step replaced by no reasons at all.
+    mutant = cast(
+        "_Decide",
+        _recompiled("decide_step", "decide_step", _Swap(_source_is(_LEARNING_CALL), "()")),
+    )
+    assert not _failed_learning_gates_withhold(mutant)
+    assert not _unknown_learning_gates_withhold(mutant)
+    for gates in LearningGates:
+        assert _decided_with(mutant, gates).verdict is LadderVerdict.STEP_UP
+    # Only the learning gates' reasons are dropped: PASSED still steps up, the type check still
+    # refuses another type, and the review and the switch still withhold.
+    assert _passed_learning_gates_step_up(mutant)
+    assert _learning_gates_of_another_type_are_refused(mutant)
+    assert _review_and_switch_still_withhold(mutant)
+
+
+def test_the_type_control_turns_red_when_the_learning_gates_type_check_is_dropped() -> None:
+    mutant = _mutant("_check_inputs", _source_is(_LEARNING_TYPE_CHECK))
+    assert not _learning_gates_of_another_type_are_refused(mutant)
+    # Without the type check the member's spelling is not refused, and it still never steps up:
+    # a value that is not a recognised PASSED reads as UNKNOWN (the closed-outcome fail-safe).
+    unrefused = _decided_with(mutant, "PASSED")
+    assert unrefused.verdict is LadderVerdict.HOLD
+    assert unrefused.reasons == (LadderReason.LEARNING_GATES_UNKNOWN,)
+    # Only the type check is broken: the three outcomes still decide as on the real kernel.
+    assert _passed_learning_gates_step_up(mutant)
+    assert _failed_learning_gates_withhold(mutant)
+    assert _unknown_learning_gates_withhold(mutant)
+    assert _review_and_switch_still_withhold(mutant)
 
 
 def _count_of(helper: str, matches: Callable[[ast.expr], bool]) -> int:
@@ -1048,9 +1403,10 @@ def _count_of(helper: str, matches: Callable[[ast.expr], bool]) -> int:
 
 def test_every_mutant_selector_names_exactly_one_node() -> None:
     """The census of the selectors (the source read as text, nothing executed): each target is
-    spelt as ``ast.unparse`` writes it, and every selector, the two name loads, the swapped
-    expressions (the count guard of a method included), the moved and anchoring ``if`` tests and
-    the one OverflowError wrap, names exactly one node of its helper."""
+    spelt as ``ast.unparse`` writes it, and every selector, the three name loads, the swapped
+    expressions (the count guard of a method and the learning gates' call included), the moved
+    and anchoring ``if`` tests and the one OverflowError wrap, names exactly one node of its
+    helper."""
     for helper, text in _EXPRESSION_TARGETS:
         assert _normalised(text) == text, text
         assert _count_of(helper, _source_is(text)) == 1, (helper, text)
@@ -1819,7 +2175,7 @@ def test_the_debt_note_names_the_consumed_key_and_its_human_class() -> None:
     ("anchor", "insert"),
     [
         ("def decide_step(", f"_KEY = {_CONSUMED_KEY!r}\n\n\n"),
-        ("    _check_inputs(thresholds", "    # writes controlled_live_capital_fraction\n"),
+        ("    _check_inputs(", "    # writes controlled_live_capital_fraction\n"),
         ("    withheld = _withheld(", "    key = 'risk.limits.' + 'x'\n"),
     ],
 )

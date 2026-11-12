@@ -14,9 +14,11 @@ order.
   ``promo.handover.champion_share`` is a ``Decimal`` in ``(0, 1]``;
   ``promo.max_concurrent_challengers`` is an ``int`` of at least 1. The 8.3 template (as amended
   by the USER DEPARTURE of 2026-10-09) is 1.00, 1.00 and 0.5.
-* Share (LR-45, RK-40). At a live tier T, ``c = promo.alloc.T.cap_fraction``; a version without a
-  live tier (LAB, OBSERVE, PAPER, SHADOW) has ``c = 1``. Handover (LR-A6): while a Challenger is
-  in its CONTROLLED_LIVE dwell, the Champion (at FULL_LIVE) has
+* Share (LR-45, RK-40). The stages are ``promo_stage.Stage`` and the live tiers its
+  ``LIVE_TIERS`` (imported, never copied). At a live tier T, ``c = promo.alloc.T.cap_fraction``;
+  a version on a rung without a live tier (LAB, OBSERVE, PAPER, SHADOW) has ``c = 1``. RETIRED is
+  not a rung and has no c: a RETIRED placement is refused (``INPUT``). Handover (LR-A6): while a
+  Challenger is in its CONTROLLED_LIVE dwell, the Champion (at FULL_LIVE) has
   ``c = promo.alloc.FULL_LIVE.cap_fraction x promo.handover.champion_share``. A handover flag on
   any other stage is refused (``INPUT``).
 * Raise (LR-47). ``raises_share(before, after)`` is true only when ``after`` is at a live tier and
@@ -26,10 +28,21 @@ order.
 * Loss-event hold (LR-47). ``loss_event_hold(raises, flags, persistence_count)`` is HOLD with the
   criterion ``loss_event_inactive`` failed when the move raises and any RK-28 loss-event flag is
   set; the persistence count is returned unchanged in every case and the flags object is a
-  read-only input, never computed here. ``share_in_force`` gives the c that applies: the one
-  before the move while the raise is held, the new one otherwise (a lower c applies at once). A
-  demotion is not held, but inside a loss event it never gives a live version a larger c: its c
-  stays at the earlier value until the release (LR-47, INV-05).
+  read-only input, never computed here.
+* In force (LR-47, INV-05). ``share_in_force(before, after, applied=..., flags=...)`` gives the
+  placement and the c that apply after one evaluation. ``applied`` is the c in force before it,
+  exactly as the caller persisted it from the previous evaluation (``ShareInForce.share``); it is
+  never recomputed from a placement. An ``applied`` that cannot be the c in force at ``before``
+  (not a ``Decimal`` in ``(0, 1]``, above the c of ``before``, or other than 1 off the live
+  tiers) is refused (``INPUT``). The placement in force is the requested one, except that a
+  held raise keeps the earlier one (a held promotion keeps its stage, a held handover end keeps
+  the handover). Its c under the requested policy applies, except that while a loss event is
+  active a version on a live tier keeps ``min(applied, that c)``: c never rises inside the event,
+  whether through a held raise, a demotion into a tier with a larger cap or a later evaluation
+  under a newly installed policy, and the new c applies only at the first evaluation after the
+  release. A lower c (a demotion, a TIGHTEN, the start of a handover) applies at once and a
+  demotion never waits. The result says whether the move was held and whether the loss-event
+  clamp kept c down, with the ``loss_event_inactive`` row failed in either case.
 * Challengers. ``challenger_admission`` refuses a new challenger (``CAP``) when the active count
   is already ``promo.max_concurrent_challengers``.
 * Summed live share (LR-24, LR-A6). ``within_live_share_bound(shares, bound)`` checks the exact
@@ -53,7 +66,6 @@ from decimal import (
     Overflow,
     Rounded,
 )
-from enum import StrEnum
 from typing import Final, NoReturn
 
 from trader_domain.promo_gate import (
@@ -65,6 +77,7 @@ from trader_domain.promo_gate import (
     RowOutcome,
     Verdict,
 )
+from trader_domain.promo_stage import LIVE_TIERS, Stage, rung_index
 
 KEY_CAP_CONTROLLED_LIVE: Final = "promo.alloc.CONTROLLED_LIVE.cap_fraction"
 KEY_CAP_FULL_LIVE: Final = "promo.alloc.FULL_LIVE.cap_fraction"
@@ -165,30 +178,17 @@ def alloc_policy_from_values(values: Mapping[str, object]) -> AllocPolicy:
 # --- the share ----------------------------------------------------------------------------------
 
 
-class Stage(StrEnum):
-    """The promotion ladder in order (LR 8.3); only the last two are live tiers."""
-
-    LAB = "LAB"
-    OBSERVE = "OBSERVE"
-    PAPER = "PAPER"
-    SHADOW = "SHADOW"
-    CONTROLLED_LIVE = "CONTROLLED_LIVE"
-    FULL_LIVE = "FULL_LIVE"
-
-
-_LADDER: Final = tuple(Stage)
-LIVE_TIERS: Final = frozenset({Stage.CONTROLLED_LIVE, Stage.FULL_LIVE})
-
-
 @dataclass(frozen=True, slots=True)
 class Placement:
-    """Where one version stands: its stage and whether a challenger is in its handover dwell."""
+    """Where one version stands: its rung and whether a challenger is in its handover dwell."""
 
     stage: Stage
     handover: bool = False
 
     def __post_init__(self) -> None:
         if type(self.stage) is not Stage or type(self.handover) is not bool:
+            _refuse(GateRefusal.INPUT)
+        if self.stage is Stage.RETIRED:  # LR-45 gives c only for the rungs
             _refuse(GateRefusal.INPUT)
         if self.handover and self.stage is not Stage.FULL_LIVE:
             _refuse(GateRefusal.INPUT)
@@ -228,8 +228,8 @@ def raises_share(before: ShareView, after: ShareView) -> bool:
     """Whether the move ``before`` -> ``after`` is a raise that LR-47 holds in a loss event."""
     if type(before) is not ShareView or type(after) is not ShareView:
         _refuse(GateRefusal.INPUT)
-    old_rank = _LADDER.index(before.placement.stage)
-    new_rank = _LADDER.index(after.placement.stage)
+    old_rank = rung_index(before.placement.stage)
+    new_rank = rung_index(after.placement.stage)
     if after.placement.stage not in LIVE_TIERS or new_rank < old_rank:
         return False
     if new_rank > old_rank:
@@ -309,18 +309,71 @@ def loss_event_hold(
     )
 
 
-def share_in_force(before: ShareView, after: ShareView, flags: LossEventFlags) -> Decimal:
-    """The c that applies after the move: the earlier one while a raise is held, else the new.
+@dataclass(frozen=True, slots=True)
+class ShareInForce:
+    """What applies after one evaluation: the placement and the c in force, and why.
 
-    A demotion is never held (its stage applies at once), but inside a loss event it never gives a
-    live version a larger c either (LR-47, INV-05): a Champion at FULL_LIVE in handover (template
-    c = 0.5) demoted to CONTROLLED_LIVE (cap 1.00) keeps c = 0.5 until the release.
+    ``placement`` is the requested one unless the raise is held, then the earlier one. ``share``
+    is the c in force; the caller persists it and passes it back as ``applied`` at the next
+    evaluation. ``unclamped_share`` is the c of ``placement`` under the requested policy before
+    the loss-event clamp. ``held`` is the LR-47 hold of the move (verdict HOLD); ``clamped`` says
+    that the active loss event kept c at ``applied``, below ``unclamped_share``. ``row`` is the
+    ``loss_event_inactive`` criterion, FAILED when the move is held or c is clamped.
     """
-    if loss_event_hold(raises=raises_share(before, after), flags=flags, persistence_count=0).held:
-        return before.share
-    if flags.active and after.placement.stage in LIVE_TIERS and after.share > before.share:
-        return before.share
-    return after.share
+
+    placement: Placement
+    share: Decimal
+    unclamped_share: Decimal
+    held: bool
+    clamped: bool
+    row: CriterionRow
+
+    @property
+    def stage(self) -> Stage:
+        """The stage in force: never the requested stage of a held promotion."""
+        return self.placement.stage
+
+    @property
+    def verdict(self) -> Verdict | None:
+        """HOLD when the move is held, else nothing."""
+        return Verdict.HOLD if self.held else None
+
+
+def _applied_matches(before: ShareView, applied: Decimal) -> bool:
+    """Whether ``applied`` can be the c in force at ``before``: a share, at most the c of its
+    placement, and exactly 1 off the live tiers (LR-45: a version without a live tier has c 1)."""
+    if not _is_share(applied):
+        return False
+    if before.placement.stage not in LIVE_TIERS:
+        return applied == _ONE
+    return applied <= before.share
+
+
+def share_in_force(
+    before: ShareView, after: ShareView, *, applied: Decimal, flags: LossEventFlags
+) -> ShareInForce:
+    """The placement and c in force after the move ``before`` -> ``after`` (LR-47, INV-05).
+
+    ``applied`` is the c in force before this evaluation as the caller persisted it, never
+    recomputed from ``before``. Template 1.00 / 1.00 / 0.5 with a daily latch: the Champion at
+    FULL_LIVE in handover (c 0.5) demoted to CONTROLLED_LIVE (cap 1.00) is at CONTROLLED_LIVE at
+    once with c 0.5, and every later evaluation inside the same event keeps c 0.5 because the
+    caller passes 0.5 back as ``applied``; c 1.00 applies at the first evaluation after release.
+    """
+    if type(before) is not ShareView or type(after) is not ShareView:
+        _refuse(GateRefusal.INPUT)
+    if type(flags) is not LossEventFlags or not _applied_matches(before, applied):
+        _refuse(GateRefusal.INPUT)
+    hold = loss_event_hold(raises=raises_share(before, after), flags=flags, persistence_count=0)
+    placement = before.placement if hold.held else after.placement
+    unclamped = effective_share(after.policy, placement)
+    clamped = flags.active and placement.stage in LIVE_TIERS and unclamped > applied
+    share = applied if clamped else unclamped
+    failed = hold.held or clamped
+    row = CriterionRow(
+        Criterion.LOSS_EVENT_INACTIVE, RowOutcome.FAILED if failed else RowOutcome.PASSED
+    )
+    return ShareInForce(placement, share, unclamped, hold.held, clamped, row)
 
 
 # --- challengers and the summed live share ------------------------------------------------------

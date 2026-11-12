@@ -792,6 +792,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Dependency-repair tooling is qualified on its own exact source and complete tool-derived affected scope before it generates replacement dependency evidence. Do not require a known failing product dependency regression to pass before resolving its approved repair. Preserve that regression and run it with the repaired dependency before product acceptance. A narrowed tool carrier must prove every runtime input unchanged, keep all other parent source entries exact, retain current pre-gate/receipt/review guards and bind any deployment helper to the honestly qualified head; no diagnostic-to-qualified promotion.
 
+- A workflow that extracts and executes helper functions from another file pins the complete loaded source bytes BEFORE parsing or execution and rechecks that source after the operation. Pinning the invoked gate alone does not cover a separately loaded capture helper. Bind an expected saved snapshot to its original qualified receipt hash before comparing it; preserve any pre-execution review finding and original helper bytes.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

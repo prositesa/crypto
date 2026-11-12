@@ -843,3 +843,7 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 - For deep Windows evidence, use extended paths for Python file I/O but ordinary absolute paths with core.longpaths=true for Git merge-file. Preserve failed path-adaptation attempts before repair.
 
 - For source-union custody, compare imports by their actual module, level, name and alias bindings as well as method AST and whole-byte inverse; formatter grouping of ImportFrom nodes is not removed import authority.
+
+- A native metadata derivative preserves every original config value including created/history except its explicitly selected field, then recomputes the real content-addressed graph. Never claim BuildKit history or Docker inspection for a Python transform. Snapshot source hashes are DATA tied by the original governed transport, not a replacement Git or permission authority. Native workflow deadlines use an owned Timer/Event with cancellation and join; do not add a banned raw-clock API or a Windows qualification prerequisite.
+
+- A file-shape refusal must not block before it can inspect the descriptor: preserve original Linux O_NONBLOCK on nofollow input opens, then reject FIFOs/devices with the original fstat. A successful bounded operation rechecks the SAME expiry Event after the original Timer is physically cancelled/joined; late expiry cannot become success, and original body/cleanup failures must still propagate. Causal controls use actual FIFO/syscall and actual Timer lifetimes, not substituted results.

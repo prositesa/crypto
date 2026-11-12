@@ -64,6 +64,20 @@ bar is older than one bar plus ``bar_grace_ms`` is UNKNOWN; a next funding time 
 UNKNOWN; a fact is compared only in the unit it was published in; a late observation never
 counts as a cross; two gaps in a row keep the side from before the first.
 
+Lead readings of 2026-10-29 (PLAN amendment LR-7 items 1 and 4 as corrected by LR-10), part 1:
+
+* A LOWER-BOUND fact decides only what its bound b proves, in every block: ``GE x`` is TRUE when
+  ``b >= x`` and UNKNOWN otherwise; ``LE x`` is FALSE when ``b > x`` and UNKNOWN otherwise. V6
+  LIQ_FLOW is always a lower bound (a SAMPLE); V5 DEPTH is one unless its ``FactUpdate`` says
+  ``exact``, and then it is read as any level. A FALSE or a TRUE drawn from the bound alone would
+  fail open (in an INVALIDATION a FALSE means "do not kill").
+* C5 EVENT_WINDOW is read against a calendar that states the end of its coverage
+  (``PlanContext.covered_until_ms``): with no coverage, or at and after its end, both ``IS 1`` and
+  ``IS 0`` are UNKNOWN; an empty calendar with future coverage IS outside every window.
+* An observation at or before the plan's activation only updates a cross slot's side; it never
+  counts as a cross (it can enter the in-order log after the slot's first evaluation).
+* The BTC state's max age is at most ``MAX_BTC_STATE_AGE_MS``.
+
 Owner document: the Phase 10-11 plan of 2026-10-15 (``.cache/p10-design/PLAN.md``) section 6.6
     (semantics, implicit guards G1-G10), 6.6b (coverage), 4.2 (``plan_eval``), L7 (determinism),
     L10 (Fraction oracles) and lane E of task OP6; its amendment 1 (authority); the trigger
@@ -72,7 +86,8 @@ Filled in: Phase 10 (AR-P-10), lane E of task OP6 (2026-10-23); review round 2 (
     the edge at the start of a judged stretch, gaps before the first evaluation, the ARM read at
     every evaluation, reduces past G1, G2 and G5, closed state vocabularies, the BTC state's age
     and both latches, the fire margin as a parameter. ``intent_of_plan`` and the ParamSpec
-    bindings of the max ages and kappa come with OP6 itself.
+    bindings of the max ages and kappa come with OP6 itself. OP6-R part 1 (2026-11-12): the
+    lower-bound rule, the C5 coverage, the pre-activation observation and the BTC age's bound.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -150,6 +165,9 @@ MIN_KAPPA: Final = Decimal(2)
 MAX_KAPPA: Final = Decimal(6)
 DEFAULT_KAPPA: Final = Decimal(3)
 """Plan 6.6 G8: kappa is a ParamSpec 2..6, default 3 (plain until OP6 binds it)."""
+MAX_BTC_STATE_AGE_MS: Final = 70_000
+"""PLAN amendment LR-10 item 3 (b): the S1 and S2 BTC state is never read older than one 1m bar
+plus the grace, whatever the parameters say (a longer age lets G6 trust a stopped publisher)."""
 DEFAULT_FIRE_MARGIN_MS: Final = 500
 """Plan 6.6 G4 and the OP11 key table: ``plans.fire_margin_ms`` defaults to 500."""
 RETENTION_MS: Final = 18_000_000
@@ -278,6 +296,10 @@ _STATE_AGE_KINDS: Final = frozenset({PredicateKind.BREADTH, PredicateKind.LIQ_CL
 """Numeric STATE-group kinds: read at the state max age (they change at bar close)."""
 _BTC_STATE_KINDS: Final = frozenset({PredicateKind.BTC_SHOCK, PredicateKind.BTC_CALM})
 """The BTC states of task OP7 (S1 and S2), read at ``btc_state_max_age_ms``."""
+ALWAYS_LOWER_BOUND_KINDS: Final = frozenset({PredicateKind.LIQ_FLOW})
+"""V6: a sample of the liquidations, so its fact is a lower bound whatever its publisher says."""
+EXACT_OR_LOWER_BOUND_KINDS: Final = frozenset({PredicateKind.DEPTH})
+"""V5: a lower bound of the depth unless its fact is published ``exact``."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -298,8 +320,9 @@ class TriggerParams:
     author can lower it.
 
     Raises:
-        ValueError: an age that is not a positive int, a fire margin that is not an int >= 0, or
-            kappa outside 2..6.
+        ValueError: an age that is not a positive int, a BTC state age above
+            ``MAX_BTC_STATE_AGE_MS``, a fire margin that is not an int >= 0, or kappa outside
+            2..6.
     """
 
     last_max_age_ms: int = 5_000
@@ -308,7 +331,7 @@ class TriggerParams:
     book_max_age_ms: int = 1_000
     fact_max_age_ms: int = 60_000
     state_max_age_ms: int = 7_200_000
-    btc_state_max_age_ms: int = 70_000
+    btc_state_max_age_ms: int = MAX_BTC_STATE_AGE_MS
     bar_grace_ms: int = 10_000
     fire_margin_ms: int = DEFAULT_FIRE_MARGIN_MS
     kappa: Decimal = DEFAULT_KAPPA
@@ -327,6 +350,8 @@ class TriggerParams:
         loose: tuple[object, ...] = ages
         if any(type(age) is not int for age in loose) or min(ages) <= 0:
             raise ValueError("every max age is a positive int")
+        if self.btc_state_max_age_ms > MAX_BTC_STATE_AGE_MS:
+            raise ValueError("the BTC state max age is at most 70,000 ms")
         margin: object = self.fire_margin_ms
         if type(margin) is not int or self.fire_margin_ms < 0:
             raise ValueError("the fire margin is an int >= 0")
@@ -412,13 +437,28 @@ class EventWindow:
 
 @dataclass(frozen=True, slots=True)
 class PlanContext:
-    """Everything one plan's evaluation needs besides the tape and the event."""
+    """Everything one plan's evaluation needs besides the tape and the event.
+
+    ``calendar`` is the static event calendar of C5 and ``covered_until_ms`` the end (exclusive)
+    of what it covers: C5 is UNKNOWN at and after it, and always when it is None (no calendar was
+    given, so "outside every window" is not known).
+
+    Raises:
+        ValueError: a coverage end that is neither None nor a non-negative int.
+    """
 
     cell: AdaptCell
     cost: CostFacts | None
     coverage: CoverageFacts
     calendar: tuple[EventWindow, ...] = ()
     params: TriggerParams = DEFAULT_TRIGGER_PARAMS
+    covered_until_ms: int | None = None
+
+    def __post_init__(self) -> None:
+        covered = self.covered_until_ms
+        loose: object = covered
+        if covered is not None and (type(loose) is not int or covered < 0):
+            raise ValueError("the calendar's coverage end is None or a non-negative int")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -534,7 +574,16 @@ class StreamGap:
 
 @dataclass(frozen=True, slots=True)
 class FactUpdate:
-    """A numeric fact of the feature layer at its coordinates (scope, timeframe, window)."""
+    """A numeric fact of the feature layer at its coordinates (scope, timeframe, window).
+
+    ``exact`` says the value is the true value and not a lower bound of it. Only V5 DEPTH reads
+    it (task OP2's DepthFact.exact): a DEPTH fact published without it is a lower bound, the
+    fail-closed default. V6 LIQ_FLOW is a lower bound whatever the flag says; every other fact is
+    a level.
+
+    Raises:
+        ValueError: a value that is not finite, or an ``exact`` that is not a bool.
+    """
 
     seq: int
     exch_ms: int
@@ -545,11 +594,15 @@ class FactUpdate:
     window_s: int
     value: Decimal
     unit: PredicateUnit
+    exact: bool = False
 
     def __post_init__(self) -> None:
         _check_head(self.seq, self.exch_ms, self.receipt_ms)
         if not self.value.is_finite():
             raise ValueError("a fact value is finite")
+        flag: object = self.exact
+        if type(flag) is not bool:
+            raise ValueError("a fact's exact flag is a bool")
 
 
 @dataclass(frozen=True, slots=True)
@@ -716,6 +769,7 @@ class _Fact:
     exch_ms: int
     value: Fraction
     unit: PredicateUnit
+    exact: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -779,7 +833,9 @@ class TriggerTape:
         if isinstance(event, FactUpdate):
             key = (event.scope, event.fact, event.frame, event.window_s)
             if _newer(self._facts.get(key), event.exch_ms):
-                self._facts[key] = _Fact(event.exch_ms, Fraction(event.value), event.unit)
+                self._facts[key] = _Fact(
+                    event.exch_ms, Fraction(event.value), event.unit, event.exact
+                )
         elif isinstance(event, StateUpdate):
             state_key = (event.scope, event.kind, event.frame)
             if _newer(self._states.get(state_key), event.exch_ms):
@@ -1012,6 +1068,20 @@ def _compare(x: Fraction, op: PredicateOp, value: Fraction) -> Tri:
     return Tri.TRUE if x <= value else Tri.FALSE
 
 
+def _compare_bound(bound: Fraction, op: PredicateOp, value: Fraction) -> Tri:
+    """What a LOWER BOUND of the true value proves: ``GE value`` when the bound reaches it,
+    ``not LE value`` when the bound is above it, and nothing else."""
+    if op is PredicateOp.GE:
+        return Tri.TRUE if bound >= value else Tri.UNKNOWN
+    return Tri.FALSE if bound > value else Tri.UNKNOWN
+
+
+def _is_lower_bound(kind: PredicateKind, fact: _Fact) -> bool:
+    if kind in ALWAYS_LOWER_BOUND_KINDS:
+        return True
+    return kind in EXACT_OR_LOWER_BOUND_KINDS and not fact.exact
+
+
 def _of_sign(sign: int | None, op: PredicateOp) -> Tri:
     if sign is None:
         return Tri.UNKNOWN
@@ -1089,6 +1159,7 @@ class _Pass:
         self.notes: list[Decision] = []
         self.params = context.params
         self.calendar = context.calendar
+        self.covered_until_ms = context.covered_until_ms
 
     def block(self, block: Block, preds: Sequence[Predicate]) -> list[Tri]:
         values: list[Tri] = []
@@ -1141,7 +1212,15 @@ class _Pass:
         return value
 
     def advance(self, slot: str, pred: Predicate, stream: _Stream, memory: CrossMemory) -> Tri:
-        """Consume the new observations of ``stream`` into ``memory`` and give the slot's value."""
+        """Consume the new observations of ``stream`` into ``memory`` and give the slot's value.
+
+        An observation at or before the plan's activation only sets the side (plan 6.6: crosses
+        are relative to the side at activation): it can enter the log after the slot's first
+        evaluation, when its E is newer than the log's last but older than the activation.
+        No observation of the log is newer than the event: ``run_plans`` ingests an event and
+        evaluates every concerned plan at it, and a late observation never enters the log, so
+        there is nothing to filter (PLAN amendment LR-10 item 6 (a); mutant P14 is equivalent).
+        """
         level = Fraction(pred.value)
         if stream.gaps != memory.gap_count:
             before = memory.side_before_gap if memory.after_gap else memory.side
@@ -1150,16 +1229,18 @@ class _Pass:
             )
         crossed = False
         wanted = 1 if pred.op is PredicateOp.CROSS_UP else -1
+        activated = self.plan.spec.activated_at_ms
         for seen_ms, price in stream.log_from(memory.consumed):
             side = _sign(price - level)
-            if seen_ms > self.now or side == 0:
+            if side == 0:
                 continue
             if memory.after_gap:
                 if memory.side_before_gap not in {0, side}:
                     self.notes.append(self.note(DecisionKind.MISSED_GAP, f"{pred.kind}#{slot}"))
                 memory = replace(memory, after_gap=False, side=side)
                 continue
-            crossed = crossed or (memory.side not in {0, side} and side == wanted)
+            if seen_ms > activated and memory.side not in {0, side} and side == wanted:
+                crossed = True
             memory = replace(memory, side=side)
         memory = replace(memory, consumed=stream.log_total)
         self.crosses[slot] = memory
@@ -1264,12 +1345,17 @@ class _Pass:
         found = self.tape.fact(key, self.now, age)
         if found is None or found.unit is not pred.unit:
             return Tri.UNKNOWN
+        if _is_lower_bound(pred.kind, found):
+            return _compare_bound(found.value, pred.op, Fraction(pred.value))
         return _compare(found.value, pred.op, Fraction(pred.value))
 
     def clock(self, slot: str, pred: Predicate) -> Tri:  # noqa: ARG002 - one shape
         return _compare(_clock_value(pred.kind, self.now), pred.op, Fraction(pred.value))
 
     def event_window(self, slot: str, pred: Predicate) -> Tri:  # noqa: ARG002 - one shape
+        covered = self.covered_until_ms
+        if covered is None or self.now >= covered:
+            return Tri.UNKNOWN
         inside = any(window.start_ms <= self.now < window.end_ms for window in self.calendar)
         return Tri.TRUE if inside == (pred.value == STATE_IS) else Tri.FALSE
 

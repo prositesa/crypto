@@ -171,7 +171,14 @@ def _held(event: oracle.Event) -> TriggerEvent:
     if event.type == "fact":
         unit = FACT_UNITS[event.name]
         return FactUpdate(
-            *head, event.symbol, FactName(event.name), BarFrame.NONE, 0, Decimal(event.value), unit
+            *head,
+            event.symbol,
+            FactName(event.name),
+            BarFrame.NONE,
+            0,
+            Decimal(event.value),
+            unit,
+            event.exact,
         )
     if event.type == "state":
         kind = PredicateKind.BTC_SHOCK if event.name == "BTC_STATE" else PredicateKind(event.name)
@@ -214,7 +221,8 @@ def product_event(event: oracle.Event) -> TriggerEvent:  # noqa: PLR0911 - one r
 @dataclass(frozen=True)
 class World:
     """What the oracle Evaluator takes besides plans and events, for both sides (the fire margin
-    is the key plans.fire_margin_ms, 500 unless a test says otherwise)."""
+    is the key plans.fire_margin_ms, 500 unless a test says otherwise). ``covered_until_ms``
+    is the end of the event calendar's coverage (None: no calendar was given, so C5 is UNKNOWN)."""
 
     sheets: tuple[oracle.Sheet, ...] = ()
     catalogue: frozenset[str] = frozenset()
@@ -222,6 +230,7 @@ class World:
     clusters: Mapping[str, str] | None = None
     event_windows: tuple[tuple[int, int], ...] = ()
     fire_margin_ms: int = DEFAULT_FIRE_MARGIN_MS
+    covered_until_ms: int | None = None
 
 
 def _cell(plan: oracle.Plan, events: Sequence[oracle.Event]) -> CellState:
@@ -251,7 +260,12 @@ def context_for(plan: oracle.Plan, events: Sequence[oracle.Event], world: World)
     )
     windows = tuple(EventWindow(a, b) for a, b in world.event_windows)
     return PlanContext(
-        AdaptCell(_cell(plan, events), plan.adapt_set_id), cost, coverage, windows, params
+        AdaptCell(_cell(plan, events), plan.adapt_set_id),
+        cost,
+        coverage,
+        windows,
+        params,
+        world.covered_until_ms,
     )
 
 
@@ -265,6 +279,7 @@ def oracle_run(
         families=dict(world.families or {}),
         clusters=dict(world.clusters or {}),
         event_windows=world.event_windows,
+        covered_until=world.covered_until_ms,
         fire_margin_ms=world.fire_margin_ms,
     )
     return evaluator.run(events)

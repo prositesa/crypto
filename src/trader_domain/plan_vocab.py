@@ -45,6 +45,10 @@ Readings taken where the plan text is silent (the lead confirms; each is pinned 
   state.
 * S9 CHANGE_ALARM is "gate only": its positive form stands in INVALIDATION only, its NOT form
   anywhere. S11 LIQ_CLUSTER_DIST is "context and invalidation only": ARM and INVALIDATION.
+* V6 LIQ_FLOW is a SAMPLE, so its fact is a LOWER BOUND of the true flow (PLAN amendment LR-10
+  item 5): it takes GE only (LE could never be TRUE: ``OP_NOT_FOR_KIND``) and stands in ARM and
+  TRIGGER only (``KIND_NOT_IN_BLOCK`` in an INVALIDATION: GE would suspend the plan whenever the
+  sample is below the level, and LE would never kill).
 * S1 BTC_SHOCK names its direction in ``ref`` (SHOCK_UP or SHOCK_DOWN, the BTC state of task
   OP7); a ref-less S1 would be ambiguous.
 * A kind's unused fields must hold ``NONE`` or 0 (the portable-schema rule of B2); state and
@@ -290,6 +294,7 @@ _SLOT_PREFIX: Final = MappingProxyType(
 )
 _EVERY_BLOCK: Final = frozenset(Block)
 _TRIGGER_BLOCKS: Final = frozenset({Block.ALL, Block.ANY})
+_ARM_AND_TRIGGER: Final = _TRIGGER_BLOCKS | {Block.ARM}
 
 
 class FieldUse(StrEnum):
@@ -433,6 +438,8 @@ class KindRule:
 
 
 _LEVEL_OPS: Final = frozenset({PredicateOp.GE, PredicateOp.LE})
+_LOWER_BOUND_OPS: Final = frozenset({PredicateOp.GE})
+"""A kind whose fact is always a lower bound of the true value: only GE can ever be TRUE."""
 _CROSS_OPS: Final = frozenset({PredicateOp.CROSS_UP, PredicateOp.CROSS_DOWN})
 _IS_OPS: Final = frozenset({PredicateOp.IS})
 _STATE_UNIT: Final = frozenset({PredicateUnit.STATE})
@@ -523,9 +530,10 @@ KIND_RULES: Final[Mapping[PredicateKind, KindRule]] = MappingProxyType(
             "V6",
             _F,
             DataGrade.SAMPLE,
-            _LEVEL_OPS,
+            _LOWER_BOUND_OPS,
             _units(PredicateUnit.USD),
             window=_OPT,
+            blocks=_ARM_AND_TRIGGER,
             low=_ZERO,
         ),
         PredicateKind.OI_CHANGE: KindRule(

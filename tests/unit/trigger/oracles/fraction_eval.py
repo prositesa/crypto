@@ -33,6 +33,19 @@ without reading the product's code:
   a known token with no latch against the side. A ref outside its kind's list is refused; S5
   counts as a market condition.
 
+Readings of the lead (PLAN amendment 2026-10-29, LR-7 items 1 and 4 with the corrections of
+LR-10), written here from the amendment's text, not from the product:
+
+* Lower bounds: a LIQ_FLOW fact is always a lower bound of the true flow, a DEPTH fact is one
+  unless its event says ``exact``. A lower bound b answers GE x with TRUE when b >= x and LE x
+  with FALSE when b > x; every other case is UNKNOWN. LIQ_FLOW takes GE only and is refused in
+  an INVALIDATION.
+* EVENT_WINDOW: the calendar says until when it is complete (``covered_until``). Without that
+  moment, or from it on, IS 1 and IS 0 are both UNKNOWN.
+* CROSS: an observation whose E is not after the plan's activation moves the side and is never a
+  cross. The old filter on observations newer than the evaluated event is gone: an event is
+  stored and then evaluated at once, so no stored observation is newer than it.
+
 One helper differs from the draft: ``ok_guards`` also publishes ``TF_OK`` TRUE, because the
 product fails closed on a missing G10 verdict while this oracle passes it (the draft's lenient
 default).
@@ -128,6 +141,10 @@ SHOCK_LATCHES: Final = {
 }
 """The BTC_STATE tokens this oracle reads, with the latches each holds (D down, U up)."""
 BTC_STATE_MAX_AGE_MS: Final = 70_000
+BOUND_ALWAYS: Final = ("LIQ_FLOW",)
+"""Facts that are a lower bound of the true value, whatever their event says (a sample)."""
+BOUND_UNLESS_EXACT: Final = ("DEPTH",)
+"""Facts that are a lower bound of the true value unless their event is marked exact."""
 DEFAULT_FIRE_MARGIN_MS: Final = 500
 DEC_RE: Final = re.compile(r"^-?(0|[1-9][0-9]*)(\.[0-9]+)?$")
 SYMBOL_RE: Final = re.compile(r"^[A-Z0-9_]{2,40}$|^NONE$")
@@ -320,6 +337,8 @@ class Event:
     sources: tuple[str, ...] = ()
     name: str = ""
     value: str = ""
+    exact: bool = False
+    """A fact only: the value is the true value, not a lower bound of it (DEPTH reads it)."""
 
 
 @dataclass(frozen=True)
@@ -368,6 +387,8 @@ def validate_predicate(p: Pred, where: str) -> list[str]:  # noqa: C901, PLR0912
         errs.append(f"{where}: {k} ref must be an enum token or NONE")
     elif k in REF_KINDS and p.ref != "NONE" and p.ref not in REF_LISTS.get(k, ()):
         errs.append(f"{where}: {k} ref {p.ref} is not in its pinned enum")
+    if k in BOUND_ALWAYS and p.op != "GE":
+        errs.append(f"{where}: {k} is a lower bound and takes GE only")
     spec = KSPEC.get(k)
     if spec:
         ops, units, need_src, need_win = spec
@@ -426,6 +447,9 @@ def validate_plan(plan: Plan) -> list[str]:  # noqa: C901, PLR0912 - the draft's
             errs.append(f"{where}: SAMPLE or ESTIMATE kinds are the only market condition")
     if any(p.kind == "SURGE_ALARM" for p in plan.trig_all + plan.trig_any + plan.inv):
         errs.append("SURGE_ALARM is usable in ARM only")
+    for p in plan.inv:
+        if p.kind in BOUND_ALWAYS:
+            errs.append(f"{p.kind} is a lower bound: usable in ARM and TRIGGER only")
     if plan.origin == "BRAIN_PLAN":
         life = plan.valid_until - plan.created_at
         if not BRAIN_LIFE_MS[0] <= life <= BRAIN_LIFE_MS[1]:
@@ -580,6 +604,7 @@ class Evaluator:
         families: dict[str, str] | None = None,
         clusters: dict[str, str] | None = None,
         event_windows: Sequence[tuple[int, int]] = (),
+        covered_until: int | None = None,
         validate: bool = True,
         fire_margin_ms: int = DEFAULT_FIRE_MARGIN_MS,
     ) -> None:
@@ -595,6 +620,7 @@ class Evaluator:
         self.families = families or {}
         self.clusters = clusters or {}
         self.event_windows = sorted(event_windows)
+        self.covered_until = covered_until
         self.max_age = dict(DEFAULT_MAX_AGE_MS)
         self.fire_margin_ms = fire_margin_ms
         self.obs: dict[tuple[str, str], list[tuple[int, Fraction]]] = {}
@@ -604,6 +630,7 @@ class Evaluator:
         self.mark: dict[str, tuple[int, Fraction, Fraction, Fraction, int]] = {}
         self.bars: dict[tuple[str, str], list[_Bar]] = {}
         self.facts: dict[tuple[str, str], tuple[int, Fraction | str]] = {}
+        self.exact_facts: dict[tuple[str, str], bool] = {}
         self.log: list[Decision] = []
 
     # ----- inputs -----
@@ -639,6 +666,7 @@ class Evaluator:
         if t in {"fact", "state", "guard"}:
             value: Fraction | str = dec(ev.value) if t == "fact" else ev.value
             self.facts[ev.symbol, ev.name] = (ev.E, value)
+            self.exact_facts[ev.symbol, ev.name] = ev.exact
             return {"*"} if ev.symbol == "GLOBAL" else {ev.symbol}
         if t == "tick":
             return {"*"}
@@ -713,6 +741,8 @@ class Evaluator:
         if k in {"MINUTE_OF_HOUR", "HOUR_OF_DAY", "DAY_OF_WEEK", "TIME_TO_HOUR_CLOSE"}:
             return self._cmp(_clock(k, t), p.op, v)
         if k == "EVENT_WINDOW":
+            if self.covered_until is None or not t < self.covered_until:
+                return UNKNOWN  # the calendar does not say what holds at t
             inside = any(a <= t < b for a, b in self.event_windows)
             return TRUE if inside == (p.value == "1") else FALSE
         if KINDS[k][1] == "STATE" or k == "SESSION_STATE":
@@ -731,6 +761,8 @@ class Evaluator:
         fv = self._fact(sym, k, t)
         if fv is None:
             return UNKNOWN
+        if k in BOUND_ALWAYS or (k in BOUND_UNLESS_EXACT and not self.exact_facts[sym, k]):
+            return _from_lower_bound(dec(fv), p.op, v)
         return self._cmp(dec(fv), p.op, v)
 
     def _eval_return(self, p: Pred, sym: str, t: int, v: Fraction) -> str:
@@ -808,8 +840,7 @@ class Evaluator:
         is_obs_event = ev.type in kinds and ev.symbol == sym and kinds[ev.type] == src
         crossed = False
         for e, price in new:
-            if e > t:
-                continue
+            after_activation = e > plan.activated_at
             side = 0 if price == level else (1 if price > level else -1)
             cur = st.cross_side[idx]
             if isinstance(
@@ -826,7 +857,7 @@ class Evaluator:
                 continue
             if side == 0:
                 continue
-            if cur is not None and cur != side:
+            if after_activation and cur is not None and cur != side:
                 want = 1 if p.op == "CROSS_UP" else -1
                 if side == want:
                     crossed = True
@@ -981,6 +1012,15 @@ class Evaluator:
         for ev in events:
             self.on_event(ev)
         return list(self.log)
+
+
+def _from_lower_bound(b: Fraction, op: str, v: Fraction) -> str:
+    """The true value is at least ``b``: that proves GE v (b >= v) or refutes LE v (b > v)."""
+    if op == "GE":
+        return TRUE if b >= v else UNKNOWN
+    if op == "LE":
+        return FALSE if b > v else UNKNOWN
+    raise ValueError(op)
 
 
 def _state_hit(kind: str, ref: str, token: str) -> bool | None:

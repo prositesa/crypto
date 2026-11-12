@@ -6,6 +6,10 @@ the unit a fact was published in, the state token and its NOT, the clock arithme
 against ``datetime``), the certified ``ln`` comparison (checked against the oracle's atanh
 series and a constructed undecidable case), the cross memory around gaps and late observations,
 and the tape's retention.
+
+OP6-R part 1 (PLAN amendment LR-7 items 1 and 4 with LR-10): the calendar's coverage end for C5,
+the lower-bound rule of V5 and V6, the window reference without an age on an illiquid stream, the
+retention's hour of margin and the BTC state age's upper bound.
 """
 
 import hashlib
@@ -28,6 +32,7 @@ from trader_domain.plan_eval import (
     BTC_LATCHES,
     INITIAL_STATE,
     LN_DIGITS,
+    MAX_BTC_STATE_AGE_MS,
     RETENTION_MS,
     TRIM_BATCH,
     AdaptCell,
@@ -151,6 +156,13 @@ class Tape:
         return self.add(
             FactUpdate(len(self.events), e, e, scope, name, frame, window, Decimal(value), unit)
         )
+
+    def exact_fact(self, e: int, name: FactName, value: str, unit: U, *, window: int = 0) -> "Tape":
+        """A fact published as the true value (``exact``), not as a lower bound of it."""
+        row = FactUpdate(
+            len(self.events), e, e, SYMBOL, name, BarFrame.NONE, window, Decimal(value), unit
+        )
+        return self.add(replace(row, exact=True))
 
     def state(
         self,
@@ -451,18 +463,68 @@ def test_the_clock_kinds_agree_with_datetime(day: int) -> None:
         assert (Tape().tick(t).value(close) is Tri.TRUE) is holds, (op, bound)
 
 
+C5_INSIDE: Final = pred(K.EVENT_WINDOW, IS, "1", U.STATE)
+C5_OUTSIDE: Final = pred(K.EVENT_WINDOW, IS, "0", U.STATE)
+HOUR_MS: Final = 3_600_000
+
+
+def _calendar(windows: tuple[EventWindow, ...], covered_until_ms: int | None) -> PlanContext:
+    return replace(CONTEXT, calendar=windows, covered_until_ms=covered_until_ms)
+
+
 def test_the_event_window_is_start_inclusive_end_exclusive() -> None:
-    inside = pred(K.EVENT_WINDOW, IS, "1", U.STATE)
-    outside = pred(K.EVENT_WINDOW, IS, "0", U.STATE)
-    calendar = PlanContext(
-        CONTEXT.cell, CONTEXT.cost, CONTEXT.coverage, (EventWindow(T0, T0 + 10),)
-    )
+    calendar = _calendar((EventWindow(T0, T0 + 10),), T0 + HOUR_MS)
     for t, holds in ((T0 - 1, False), (T0, True), (T0 + 9, True), (T0 + 10, False)):
         tape = Tape().tick(t)
-        assert (tape.value(inside, context=calendar) is Tri.TRUE) is holds
-        assert (tape.value(outside, context=calendar) is Tri.TRUE) is not holds
+        expected = (Tri.TRUE, Tri.FALSE) if holds else (Tri.FALSE, Tri.TRUE)
+        assert tape.value(C5_INSIDE, context=calendar) is expected[0]
+        assert tape.value(C5_OUTSIDE, context=calendar) is expected[1]
     with pytest.raises(ValueError, match="start < end"):
         EventWindow(5, 5)
+
+
+def test_an_empty_calendar_with_future_coverage_is_outside_every_window() -> None:
+    """LR-10 item 7: no window and a coverage end one hour ahead: IS 0 is TRUE, IS 1 FALSE."""
+    tape = Tape().tick(T0)
+    covered = _calendar((), T0 + HOUR_MS)
+    assert tape.value(C5_OUTSIDE, context=covered) is Tri.TRUE
+    assert tape.value(C5_INSIDE, context=covered) is Tri.FALSE
+
+
+def test_c5_is_unknown_for_both_values_at_the_coverage_end_and_one_ms_before_it_is_known() -> None:
+    """The coverage end is exclusive: at it (and after) neither value is known."""
+    window = (EventWindow(T0 - 5, T0 + 5),)
+    for windows in ((), window):
+        for end in (T0, T0 - 1):
+            at_end = _calendar(windows, end)
+            assert Tape().tick(T0).value(C5_OUTSIDE, context=at_end) is Tri.UNKNOWN, (windows, end)
+            assert Tape().tick(T0).value(C5_INSIDE, context=at_end) is Tri.UNKNOWN, (windows, end)
+    last = _calendar((), T0 + 1)
+    assert Tape().tick(T0).value(C5_OUTSIDE, context=last) is Tri.TRUE
+    assert Tape().tick(T0).value(C5_INSIDE, context=last) is Tri.FALSE
+    inside = _calendar(window, T0 + 1)
+    assert Tape().tick(T0).value(C5_INSIDE, context=inside) is Tri.TRUE
+    assert Tape().tick(T0).value(C5_OUTSIDE, context=inside) is Tri.FALSE
+
+
+def test_c5_without_a_coverage_end_is_unknown_for_both_values() -> None:
+    """No calendar was given (the default context), or windows without their coverage end: an
+    empty calendar is never read as "outside every window"."""
+    assert CONTEXT.covered_until_ms is None
+    assert CONTEXT.calendar == ()
+    tape = Tape().tick(T0)
+    assert tape.value(C5_OUTSIDE) is Tri.UNKNOWN
+    assert tape.value(C5_INSIDE) is Tri.UNKNOWN
+    uncovered = _calendar((EventWindow(T0 - 5, T0 + 5),), None)
+    assert tape.value(C5_INSIDE, context=uncovered) is Tri.UNKNOWN
+    assert tape.value(C5_OUTSIDE, context=uncovered) is Tri.UNKNOWN
+
+
+@pytest.mark.parametrize("covered", [-1, 1.5, "1", True])
+def test_a_coverage_end_is_none_or_a_non_negative_int(covered: object) -> None:
+    with pytest.raises(ValueError, match="coverage end"):
+        replace(CONTEXT, covered_until_ms=covered)  # type: ignore[arg-type]
+    assert replace(CONTEXT, covered_until_ms=0).covered_until_ms == 0
 
 
 # --- states and facts ----------------------------------------------------------------------------
@@ -632,6 +694,76 @@ def test_numeric_facts_at_their_coordinates_unit_and_age() -> None:
     assert newer.tick(T0 + 10).value(oi) is Tri.TRUE
 
 
+# --- lower-bound facts (LR-10 item 5) ------------------------------------------------------------
+
+_BOUND_CASES: Final = [
+    (GE, "400000", "400000", Tri.TRUE),
+    (GE, "400001", "400000", Tri.TRUE),
+    (GE, "399999", "400000", Tri.UNKNOWN),
+    (LE, "400001", "400000", Tri.FALSE),
+    (LE, "400000", "400000", Tri.UNKNOWN),
+    (LE, "399999", "400000", Tri.UNKNOWN),
+]
+"""(op, the published bound b, the level x, what b proves): GE x is TRUE when b >= x, LE x is
+FALSE when b > x, and UNKNOWN otherwise."""
+_LEVEL_CASES: Final = [
+    (GE, "400000", "400000", Tri.TRUE),
+    (GE, "399999", "400000", Tri.FALSE),
+    (LE, "400001", "400000", Tri.FALSE),
+    (LE, "400000", "400000", Tri.TRUE),
+    (LE, "399999", "400000", Tri.TRUE),
+]
+
+
+@pytest.mark.parametrize(("op", "bound", "level", "expected"), _BOUND_CASES)
+def test_a_depth_fact_not_published_exact_is_a_lower_bound(
+    op: PredicateOp, bound: str, level: str, expected: Tri
+) -> None:
+    """The default of ``FactUpdate.exact`` is the fail-closed one: an unflagged V5 is a bound."""
+    depth = pred(K.DEPTH, op, level, U.USD)
+    assert Tape().fact(T0, FactName.DEPTH, bound, U.USD).value(depth) is expected
+    row = FactUpdate(1, T0, T0, SYMBOL, FactName.DEPTH, BarFrame.NONE, 0, Decimal(bound), U.USD)
+    assert row.exact is False
+
+
+@pytest.mark.parametrize(("op", "value", "level", "expected"), _LEVEL_CASES)
+def test_a_depth_fact_published_exact_is_read_as_a_level(
+    op: PredicateOp, value: str, level: str, expected: Tri
+) -> None:
+    depth = pred(K.DEPTH, op, level, U.USD)
+    assert Tape().exact_fact(T0, FactName.DEPTH, value, U.USD).value(depth) is expected
+
+
+@pytest.mark.parametrize("exact", [False, True])
+@pytest.mark.parametrize(("op", "bound", "level", "expected"), _BOUND_CASES)
+def test_a_liq_flow_fact_is_a_lower_bound_whatever_its_exact_flag_says(
+    op: PredicateOp, bound: str, level: str, expected: Tri, exact: bool
+) -> None:
+    """V6 is a sample: the reader applies the rule to LE too, though no plan may hold V6 LE."""
+    flow = pred(K.LIQ_FLOW, op, level, U.USD, window_s=60)
+    tape = Tape()
+    publish = tape.exact_fact if exact else tape.fact
+    assert publish(T0, FactName.LIQ_FLOW, bound, U.USD, window=60).value(flow) is expected
+
+
+def test_the_newest_depth_fact_decides_whether_the_depth_is_exact() -> None:
+    depth = pred(K.DEPTH, LE, "400000", U.USD)
+    tape = Tape().exact_fact(T0, FactName.DEPTH, "300000", U.USD)
+    assert tape.value(depth) is Tri.TRUE
+    assert tape.fact(T0 + 1, FactName.DEPTH, "300000", U.USD).value(depth) is Tri.UNKNOWN
+    assert tape.exact_fact(T0 + 2, FactName.DEPTH, "300000", U.USD).value(depth) is Tri.TRUE
+
+
+def test_every_other_fact_stays_a_level_whatever_its_exact_flag_says() -> None:
+    oi = pred(K.OI_CHANGE, GE, "0.02", U.FRACTION, window_s=300)
+    for exact in (False, True):
+        low = Tape()
+        publish = low.exact_fact if exact else low.fact
+        publish(T0, FactName.OI_CHANGE, "0.01", U.FRACTION, window=300)
+        assert low.value(oi) is Tri.FALSE
+        assert low.value(replace(oi, op=LE)) is Tri.TRUE
+
+
 # --- the cross memory ----------------------------------------------------------------------------
 
 
@@ -733,6 +865,19 @@ def test_events_refuse_impossible_values() -> None:
         )
     with pytest.raises(ValueError, match="finite"):
         FactUpdate(1, T0, T0, SYMBOL, FactName.DEPTH, BarFrame.NONE, 0, Decimal("NaN"), U.USD)
+    with pytest.raises(ValueError, match="exact flag"):
+        FactUpdate(
+            1,
+            T0,
+            T0,
+            SYMBOL,
+            FactName.DEPTH,
+            BarFrame.NONE,
+            0,
+            Decimal(1),
+            U.USD,
+            exact=1,  # type: ignore[arg-type]
+        )
     assert ClockTick(1, T0, None).receipt_ms is None
 
 
@@ -756,6 +901,13 @@ def test_parameters_refuse_what_their_ranges_forbid() -> None:
         TriggerParams(book_max_age_ms=0)
     with pytest.raises(ValueError, match="positive"):
         TriggerParams(btc_state_max_age_ms=0)
+    assert MAX_BTC_STATE_AGE_MS == 70_000
+    with pytest.raises(ValueError, match="at most 70,000"):
+        TriggerParams(btc_state_max_age_ms=70_001)
+    with pytest.raises(ValueError, match="at most 70,000"):
+        TriggerParams(btc_state_max_age_ms=7_200_000)
+    assert TriggerParams(btc_state_max_age_ms=70_000).btc_state_max_age_ms == 70_000
+    assert TriggerParams(btc_state_max_age_ms=69_999).btc_state_max_age_ms == 69_999
     with pytest.raises(ValueError, match="fire margin"):
         TriggerParams(fire_margin_ms=-1)
     with pytest.raises(ValueError, match="fire margin"):
@@ -819,3 +971,46 @@ def test_the_tape_trims_old_observations_and_keeps_a_window_reference() -> None:
     assert stream.at_or_before(newest - 14_400_000) is not None
     assert stream.log_total == count
     assert stream.log_from(count - 1) == [(newest, Fraction(1000 + count - 1))]
+
+
+def test_a_late_evaluation_inside_the_hour_of_margin_still_finds_its_4h_reference() -> None:
+    """LR-10 item 8 (b): 6 x 4096 trades one a second at rising prices; a tick 50 minutes behind
+    the newest still reads its 4 h RETURN (the reference is 4 h 50 min behind the newest, inside
+    the 14,400 s window plus the hour of margin that RETENTION_MS keeps)."""
+    assert RETENTION_MS == 14_400_000 + 3_600_000
+    count = 6 * TRIM_BATCH
+    tape = Tape()
+    for i in range(count):
+        tape.add(LastTrade(i, T0 + i * 1_000, T0 + i * 1_000, SYMBOL, Decimal(1000 + i)))
+    newest = T0 + (count - 1) * 1_000
+    stream = tape.tape.stream(SYMBOL, PriceSource.LAST)
+    assert len(stream.es) < count
+    four_hours = pred(K.RETURN, GE, "0", U.BPS, source=PriceSource.LAST, window_s=14_400)
+    assert tape.tick(newest - 50 * 60_000).value(four_hours) is Tri.TRUE
+    falling = replace(four_hours, op=LE)
+    assert tape.value(falling) is Tri.FALSE
+
+
+def test_a_window_reference_has_no_age_on_an_illiquid_stream() -> None:
+    """LR-10 item 4 (d), R-3: the reference of a 300 s RETURN is the last trade at or before
+    t - 300 s, however old: here 20 minutes before it. The answer is TRUE or FALSE, never
+    UNKNOWN, in the product and in the oracle."""
+    t = T0 + 20 * 60_000 + 300_000
+    up = pred(K.RETURN, GE, "0", U.BPS, source=PriceSource.LAST, window_s=300)
+    far = pred(K.RETURN, GE, "100", U.BPS, source=PriceSource.LAST, window_s=300)
+    tape = Tape().trade(T0, "2000").trade(t, "2001")
+    assert tape.value(up) is Tri.TRUE
+    assert tape.value(far) is Tri.FALSE
+    assert tape.value(replace(up, op=LE)) is Tri.FALSE
+    assert tape.value(replace(far, op=LE)) is Tri.TRUE
+    reference = oracle.Evaluator([], validate=False)
+    reference.on_event(oracle.Event(1, "trade", T0, T0, SYMBOL, p="2000"))
+    reference.on_event(oracle.Event(2, "trade", t, t, SYMBOL, p="2001"))
+    for op, value, expected in (
+        ("GE", "0", "TRUE"),
+        ("GE", "100", "FALSE"),
+        ("LE", "0", "FALSE"),
+        ("LE", "100", "TRUE"),
+    ):
+        asked = oracle.Pred("RETURN", op, value, "BPS", source="LAST", window_s=300)
+        assert reference._eval_return(asked, SYMBOL, t, Fraction(value)) == expected, (op, value)

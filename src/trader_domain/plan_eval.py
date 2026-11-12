@@ -15,23 +15,27 @@ place and refined until the comparison is decided (``ln_vs_scaled_root``).
 
 Semantics (plan 6.6; the readings of the trigger oracle, R-n, where the plan is silent):
 
-* Three-valued logic (Kleene). UNKNOWN is a missing input, an input older than its max age,
-  unfinished warm-up, an undecided comparison, or a state token outside its kind's closed
-  vocabulary (a producer's fail-closed UNKNOWN included). In ARM or TRIGGER, UNKNOWN never fires.
+* Three-valued logic (Kleene). UNKNOWN is a missing input, an input older than its max age
+  (never a cross side: R-2), unfinished warm-up, an undecided comparison, or a state token outside
+  its kind's closed vocabulary (a producer's fail-closed UNKNOWN included). In ARM or TRIGGER,
+  UNKNOWN never fires.
 * R-1 Edge: a plan fires only on the FALSE-to-TRUE step of its whole TRIGGER between two
   evaluations; UNKNOWN in between breaks the edge, and a plan activated while TRUE waits for
   FALSE first. At the start of a judged stretch (the first evaluation after activation, or after
   the ARM window opened) the TRIGGER counts as FALSE when a PRICE_CROSS of its ALL part, or every
   member of an ANY group made only of crosses, was FALSE at the previous evaluation (at
-  activation: a known side, fresh, with no gap after it), so a cross on the first evaluated event
-  fires whatever was evaluated before it; any other TRIGGER waits for a FALSE first.
+  activation: a known side with no gap after it, however old), so a cross on the first evaluated
+  event fires whatever was evaluated before it; any other TRIGGER waits for a FALSE first.
   ``max_entries`` is 1: the first FIRE ends the plan.
 * R-2 CROSS_UP and CROSS_DOWN are TRUE exactly at the observation that takes the price from one
-  side of the level to the other, relative to the side known at activation. After a gap of the
-  stream the side is forgotten: the first observation sets it, never counts as a cross, and is a
-  MISSED_GAP when it lies on the other side; a gap at or after the observation that gave the
-  side at activation counts so too, whenever it arrived. A late observation (older than the
-  stream's newest) is kept for windows and never counts as a cross.
+  side of the level to the other, relative to the side known at activation. A known side on a
+  continuous stream does not age: the slot is UNKNOWN only while no side is known (no
+  observation yet, or a gap after the one that gave it), else TRUE at its own crossing
+  observation and FALSE at every other evaluation, however long the stream was silent. After a
+  gap of the stream the side is forgotten: the first observation sets it, never counts as a
+  cross, and is a MISSED_GAP when it lies on the other side; a gap at or after the observation
+  that gave the side at activation counts so too, whenever it arrived. A late observation (older
+  than the stream's newest) is kept for windows and never counts as a cross.
 * R-3 A window reference is the last observation with E <= t - w (no interpolation).
 * R-4 A plan EXPIREs at the first event with max(E, receipt) >= valid_until (exclusive) and stays
   expired; an event with E before the activation is not evaluated.
@@ -61,8 +65,8 @@ Semantics (plan 6.6; the readings of the trigger oracle, R-n, where the plan is 
 Decisions taken here where the oracle is lenient (fail closed; each pinned by a test): a missing
 cost (G8) or a missing timeframe verdict (G10) SKIPs an entry; a bar series whose newest closed
 bar is older than one bar plus ``bar_grace_ms`` is UNKNOWN; a next funding time already past is
-UNKNOWN; a fact is compared only in the unit it was published in; a late observation never
-counts as a cross; two gaps in a row keep the side from before the first.
+UNKNOWN; a late observation never counts as a cross; two gaps in a row keep the side from before
+the first.
 
 Lead readings of 2026-10-29 (PLAN amendment LR-7 items 1 and 4 as corrected by LR-10), part 1:
 
@@ -78,6 +82,19 @@ Lead readings of 2026-10-29 (PLAN amendment LR-7 items 1 and 4 as corrected by L
   counts as a cross (it can enter the in-order log after the slot's first evaluation).
 * The BTC state's max age is at most ``MAX_BTC_STATE_AGE_MS``.
 
+Lead readings, part 2 (PLAN amendment LR-5 with LR-10 item 4 (a) and (b); LR-7 item 4 (a)):
+
+* LR-5, the stale-symbol cross cadence: a cross side does not age (R-1, R-2), so whether a
+  cross on an illiquid symbol fires never depends on what was evaluated during its silence (a
+  clock tick, a GLOBAL state, the S1/S2 republish). Every LEVEL read keeps its max age: P2, P3's
+  newest endpoint (its window reference has none, R-3), V4, the marks, the facts and the states.
+  Its safety rests on the CONTINUITY RULE of OP4 and OP11: every loss of continuity of a source
+  is published as a gap, and G1 judges a silent symbol's health at the fire.
+* LR-7 item 4 (a): a fact is read in the unit it was published in, and between BPS and FRACTION
+  through the exact factor 10,000 (``BPS_PER_UNIT``) when the predicate's kind takes both units
+  (today V7 OI_CHANGE alone); every other unit mismatch is UNKNOWN. The lower-bound rule applies
+  to the value so read.
+
 Owner document: the Phase 10-11 plan of 2026-10-15 (``.cache/p10-design/PLAN.md``) section 6.6
     (semantics, implicit guards G1-G10), 6.6b (coverage), 4.2 (``plan_eval``), L7 (determinism),
     L10 (Fraction oracles) and lane E of task OP6; its amendment 1 (authority); the trigger
@@ -89,7 +106,8 @@ Filled in: Phase 10 (AR-P-10), lane E of task OP6 (2026-10-23); review round 2 (
     bindings of the max ages and kappa come with OP6 itself. OP6-R part 1 (2026-11-12): the
     lower-bound rule, the C5 coverage, the pre-activation observation and the BTC age's bound.
     With OP7-C (PLAN amendment LR-10 item 2 (d)): S5's closed token set UP, DOWN and INSIDE,
-    INSIDE reading FALSE for both refs.
+    INSIDE reading FALSE for both refs. OP6-R part 2b (2026-11-12): LR-5 (a cross side does not
+    age) and LR-7 item 4 (a) (V7 read between BPS and FRACTION).
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -310,6 +328,9 @@ ALWAYS_LOWER_BOUND_KINDS: Final = frozenset({PredicateKind.LIQ_FLOW})
 """V6: a sample of the liquidations, so its fact is a lower bound whatever its publisher says."""
 EXACT_OR_LOWER_BOUND_KINDS: Final = frozenset({PredicateKind.DEPTH})
 """V5: a lower bound of the depth unless its fact is published ``exact``."""
+_BPS_AND_FRACTION: Final = frozenset({PredicateUnit.BPS, PredicateUnit.FRACTION})
+"""PLAN amendment LR-7 item 4 (a): the two units a fact is read across, through the exact factor
+``BPS_PER_UNIT``, for a kind whose rule takes both (today V7 OI_CHANGE alone)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -369,7 +390,8 @@ class TriggerParams:
             raise ValueError("kappa lies in 2..6")
 
     def source_age_ms(self, source: PriceSource) -> int:
-        """The max age of an observation of ``source``."""
+        """The max age of an observation of ``source`` read as a level (P2, P3's newest
+        endpoint); a cross side has none (PLAN amendment LR-5)."""
         if source is PriceSource.LAST:
             return self.last_max_age_ms
         if source is PriceSource.MID:
@@ -1092,6 +1114,23 @@ def _is_lower_bound(kind: PredicateKind, fact: _Fact) -> bool:
     return kind in EXACT_OR_LOWER_BOUND_KINDS and not fact.exact
 
 
+def _fact_value(pred: Predicate, fact: _Fact) -> Fraction | None:
+    """The fact's value in the unit of ``pred``, or None when it has no reading in it.
+
+    The published unit is read as is; a BPS fact is read by a FRACTION predicate through
+    division by 10,000 and a FRACTION fact by a BPS predicate through multiplication, exactly,
+    when the predicate's kind takes both units (PLAN amendment LR-7 item 4 (a)). Any other unit
+    mismatch, of V7 too, has no reading.
+    """
+    if fact.unit is pred.unit:
+        return fact.value
+    if {fact.unit, pred.unit} != _BPS_AND_FRACTION or not pred.rule.units >= _BPS_AND_FRACTION:
+        return None
+    if pred.unit is PredicateUnit.BPS:
+        return fact.value * BPS_PER_UNIT
+    return fact.value / BPS_PER_UNIT
+
+
 def _of_sign(sign: int | None, op: PredicateOp) -> Tri:
     if sign is None:
         return Tri.UNKNOWN
@@ -1125,8 +1164,9 @@ _BOOLEAN_TOKENS: Final = MappingProxyType({HOLDS: True, NOT_HOLDS: False})
 _STATE_TOKENS: Final[Mapping[PredicateKind, frozenset[str]]] = MappingProxyType(
     {PredicateKind.DONCHIAN_BREAK: DONCHIAN_TOKENS}
 )
-"""The kinds whose closed token set is wider than their refs; every other kind with a ref
-publishes its refs only."""
+"""The kinds whose closed token set is wider than their refs; every other kind with a ref reads
+only its refs as known tokens (the S3 and C6 producers also publish a fail-closed UNKNOWN, which
+reads UNKNOWN like any token outside the refs)."""
 
 
 def _token_holds(pred: Predicate, token: str) -> bool | None:
@@ -1238,6 +1278,9 @@ class _Pass:
         No observation of the log is newer than the event: ``run_plans`` ingests an event and
         evaluates every concerned plan at it, and a late observation never enters the log, so
         there is nothing to filter (PLAN amendment LR-10 item 6 (a); mutant P14 is equivalent).
+        The slot is UNKNOWN only while no side is known (none yet, or a gap after it); a known
+        side does not age (PLAN amendment LR-5), so an evaluation during a long silence of the
+        stream reads FALSE and the next crossing observation is an edge.
         """
         level = Fraction(pred.value)
         if stream.gaps != memory.gap_count:
@@ -1262,7 +1305,7 @@ class _Pass:
             memory = replace(memory, side=side)
         memory = replace(memory, consumed=stream.log_total)
         self.crosses[slot] = memory
-        if memory.after_gap or memory.side == 0 or self.fresh_last(stream, pred.source) is None:
+        if memory.after_gap or memory.side == 0:
             return Tri.UNKNOWN
         observed = _OBSERVATION_SOURCES.get(type(self.event)) is pred.source and (
             getattr(self.event, "symbol", None) == self.symbol_of(pred)
@@ -1273,15 +1316,15 @@ class _Pass:
         """The slot as it stood at activation: the side of the last observation at or before
         it, forgotten when a gap of the stream came at or after that observation (whenever the
         gap arrived: before activation or before this first evaluation), and the slot's value
-        then: FALSE with a known, fresh side, else UNKNOWN."""
+        then: FALSE with a known side, however old (PLAN amendment LR-5 and LR-3 R-1), else
+        UNKNOWN."""
         activated = self.plan.spec.activated_at_ms
         found = stream.at_or_before(activated)
         side = 0 if found is None else _sign(found[1] - Fraction(pred.value))
         gapped = (
             found is not None and stream.last_gap_ms is not None and stream.last_gap_ms >= found[0]
         )
-        fresh = found is not None and activated - found[0] <= self.params.source_age_ms(pred.source)
-        known = side != 0 and fresh and not gapped
+        known = side != 0 and not gapped
         return CrossMemory(
             slot=slot,
             side=0 if gapped else side,
@@ -1361,11 +1404,14 @@ class _Pass:
         )
         key = (self.symbol_of(pred), FactName(pred.kind.value), pred.tf, pred.window_s)
         found = self.tape.fact(key, self.now, age)
-        if found is None or found.unit is not pred.unit:
+        if found is None:
+            return Tri.UNKNOWN
+        value = _fact_value(pred, found)
+        if value is None:
             return Tri.UNKNOWN
         if _is_lower_bound(pred.kind, found):
-            return _compare_bound(found.value, pred.op, Fraction(pred.value))
-        return _compare(found.value, pred.op, Fraction(pred.value))
+            return _compare_bound(value, pred.op, Fraction(pred.value))
+        return _compare(value, pred.op, Fraction(pred.value))
 
     def clock(self, slot: str, pred: Predicate) -> Tri:  # noqa: ARG002 - one shape
         return _compare(_clock_value(pred.kind, self.now), pred.op, Fraction(pred.value))

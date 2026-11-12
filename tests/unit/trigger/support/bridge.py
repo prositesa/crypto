@@ -5,7 +5,9 @@ The oracle (``oracles/fraction_eval.py``) speaks plain records; the product spea
 both sort the plans alike and their decision rows can be compared byte for byte. ``product_event``
 maps one oracle event onto one product event (a CELL guard keeps its place in the stream as a
 guard of a scope no plan reads, because the product takes the cell from the plan's context).
-``run_both`` replays one stream through both and returns their decision rows.
+``run_both`` replays one stream through both and returns their decision rows. An oracle fact
+carries the unit it is published in (``Event.unit``, PLAN amendment LR-7 item 4) and the product's
+``FactUpdate`` gets that same unit; a fact without one fails the test.
 
 Translations of the oracle's lenient defaults (the product fails closed on each, and the named
 tests in test_plan_eval_goldens.py pin that): an oracle plan without ``cost`` gets a cost that
@@ -74,19 +76,6 @@ from trader_domain.plan_vocab import (
 )
 from trader_domain.risk_intent import AuthorityKind
 
-FACT_UNITS: Final = {
-    "SIGMA_60": PredicateUnit.FRACTION,
-    "HOUR_TO_DATE": PredicateUnit.BPS,
-    "RANGE_POSITION": PredicateUnit.FRACTION,
-    "BOOK_IMBALANCE": PredicateUnit.RATIO,
-    "DEPTH": PredicateUnit.USD,
-    "LIQ_FLOW": PredicateUnit.USD,
-    "OI_CHANGE": PredicateUnit.BPS,
-    "BASIS": PredicateUnit.BPS,
-    "BREADTH": PredicateUnit.FRACTION,
-    "LIQ_CLUSTER_DIST": PredicateUnit.BPS,
-}
-"""The unit each oracle fact is published in (the oracle's facts carry none)."""
 CELL_SCOPE_PREFIX: Final = "CELL:"
 PASSING_COST: Final = CostFacts(Decimal(1), Decimal(0), Decimal(1))
 """An oracle plan without ``cost`` is not cost-gated: no round-trip cost passes G8."""
@@ -169,7 +158,9 @@ def product_sheet(sheet: oracle.Sheet) -> ArmingSheet:
 def _held(event: oracle.Event) -> TriggerEvent:
     head = (event.seq, event.E, event.rx)
     if event.type == "fact":
-        unit = FACT_UNITS[event.name]
+        if not event.unit:
+            pytest.fail(f"the oracle fact {event.name} at seq {event.seq} names no unit")
+        unit = PredicateUnit(event.unit)
         return FactUpdate(
             *head,
             event.symbol,

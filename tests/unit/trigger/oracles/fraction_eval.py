@@ -21,7 +21,7 @@ without reading the product's code:
 * R-1: when a judged stretch starts (first evaluation after activation, or the ARM window
   opening) the previous value is FALSE if a PRICE_CROSS of TRIGGER.all was FALSE at the previous
   evaluation, or the ANY group holds only crosses that were all FALSE (at activation: a side
-  known from a fresh observation with no gap at or after it).
+  known from an observation, of any age, with no gap at or after it; LR-5 below).
 * R-2: a gap whose E is at or after the observation giving the side at activation forgets that
   side, even if it arrived before the slot's first evaluation.
 * R-6: the ARM block is evaluated on every event, before the invalidation checks; its value is
@@ -59,6 +59,19 @@ text, not from the product:
   alone, or beside clock or state kinds only, is refused.
 * B2's VOLUME_RATIO is V1 (the median of the 60 closed bars before the window); this oracle has
   no B2 form, so nothing else changes here.
+
+Readings of the lead, part 2 (PLAN amendment LR-5 with LR-10 item 4, and LR-7 item 4 (a)), written
+here from the amendment's text, not from the product:
+
+* LR-5: a side once known stays known on a continuous stream, however long the stream is silent.
+  A cross is UNKNOWN only when no side is known: nothing observed yet, or a gap at or after the
+  observation that gave the side. Otherwise it is TRUE at its own crossing observation and FALSE
+  at every other evaluation (a tick, a GLOBAL state, the BTC republish). The max ages still apply
+  to every level read: PRICE_LEVEL, RETURN's newest point, SPREAD, the marks, facts and states.
+* LR-7 item 4 (a): a fact remembers the unit it was published in. A predicate in that unit reads
+  it as published. A kind that takes both BPS and FRACTION (OI_CHANGE today) reads a fact
+  published in the other one of the two through 10,000 bps = 1, exactly. Any other unit is no
+  reading (UNKNOWN). A lower bound stays a lower bound in either unit.
 
 One helper differs from the draft: ``ok_guards`` also publishes ``TF_OK`` TRUE, because the
 product fails closed on a missing G10 verdict while this oracle passes it (the draft's lenient
@@ -170,6 +183,21 @@ BOUND_ALWAYS: Final = ("LIQ_FLOW",)
 """Facts that are a lower bound of the true value, whatever their event says (a sample)."""
 BOUND_UNLESS_EXACT: Final = ("DEPTH",)
 """Facts that are a lower bound of the true value unless their event is marked exact."""
+FACT_KIND_UNITS: Final = {
+    "HOUR_TO_DATE": ("BPS",),
+    "RANGE_POSITION": ("FRACTION",),
+    "BOOK_IMBALANCE": ("RATIO",),
+    "DEPTH": ("USD",),
+    "LIQ_FLOW": ("USD",),
+    "OI_CHANGE": ("BPS", "FRACTION"),
+    "BASIS": ("BPS",),
+    "BREADTH": ("FRACTION",),
+    "LIQ_CLUSTER_DIST": ("BPS",),
+}
+"""The units each input-fact kind takes, spelled from PLAN amendment LR-7 item 4 (P4 BPS; P5
+FRACTION; V3 RATIO; V5 and V6 USD; V7 BPS or FRACTION; D4 BPS; S10 FRACTION; S11 BPS)."""
+UNIT_SCALE: Final = {"FRACTION": Fraction(1), "BPS": Fraction(10_000)}
+"""How many of each unit make one whole: 1 FRACTION is 10,000 BPS (LR-7 item 4 (a))."""
 DEFAULT_FIRE_MARGIN_MS: Final = 500
 DEC_RE: Final = re.compile(r"^-?(0|[1-9][0-9]*)(\.[0-9]+)?$")
 SYMBOL_RE: Final = re.compile(r"^[A-Z0-9_]{2,40}$|^NONE$")
@@ -364,6 +392,9 @@ class Event:
     value: str = ""
     exact: bool = False
     """A fact only: the value is the true value, not a lower bound of it (DEPTH reads it)."""
+    unit: str = ""
+    """A fact only: the unit it is published in (one of ``UNITS``); empty is no unit, which no
+    predicate reads (LR-7 item 4). SIGMA_60 is read by RETURN in SIGMA whatever its unit."""
 
 
 @dataclass(frozen=True)
@@ -662,6 +693,7 @@ class Evaluator:
         self.bars: dict[tuple[str, str], list[_Bar]] = {}
         self.facts: dict[tuple[str, str], tuple[int, Fraction | str]] = {}
         self.exact_facts: dict[tuple[str, str], bool] = {}
+        self.fact_units: dict[tuple[str, str], str] = {}
         self.log: list[Decision] = []
 
     # ----- inputs -----
@@ -698,6 +730,7 @@ class Evaluator:
             value: Fraction | str = dec(ev.value) if t == "fact" else ev.value
             self.facts[ev.symbol, ev.name] = (ev.E, value)
             self.exact_facts[ev.symbol, ev.name] = ev.exact
+            self.fact_units[ev.symbol, ev.name] = ev.unit
             return {"*"} if ev.symbol == "GLOBAL" else {ev.symbol}
         if t == "tick":
             return {"*"}
@@ -742,7 +775,7 @@ class Evaluator:
         sym = plan.symbol if p.symbol == "NONE" else p.symbol
         v = dec(p.value)
         if k == "PRICE_CROSS":
-            return self._eval_cross(plan, idx, p, sym, t, ev)
+            return self._eval_cross(plan, idx, p, sym, ev)
         if k == "PRICE_LEVEL":
             o = self._last_obs(sym, p.source, t)
             if o is None or not self._fresh(o[0], t, p.source):
@@ -788,13 +821,15 @@ class Evaluator:
                 if hit is None:
                     return UNKNOWN
                 return TRUE if hit == (p.value == "1") else FALSE
-            return self._cmp(dec(st), p.op, v)
+            level = _read_in(k, dec(st), self.fact_units.get((scope, name), ""), p.unit)
+            return UNKNOWN if level is None else self._cmp(level, p.op, v)
         fv = self._fact(sym, k, t)
-        if fv is None:
+        x = None if fv is None else _read_in(k, dec(fv), self.fact_units[sym, k], p.unit)
+        if x is None:
             return UNKNOWN
         if k in BOUND_ALWAYS or (k in BOUND_UNLESS_EXACT and not self.exact_facts[sym, k]):
-            return _from_lower_bound(dec(fv), p.op, v)
-        return self._cmp(dec(fv), p.op, v)
+            return _from_lower_bound(x, p.op, v)
+        return self._cmp(x, p.op, v)
 
     def _eval_return(self, p: Pred, sym: str, t: int, v: Fraction) -> str:
         o = self._last_obs(sym, p.source, t)
@@ -827,19 +862,19 @@ class Evaluator:
             return UNKNOWN
         return self._cmp(sum((b.q for b in recent), Fraction(0)) / (kbars * med), p.op, v)
 
-    def _eval_cross(self, plan: Plan, idx: str, p: Pred, sym: str, t: int, ev: Event) -> str:
+    def _eval_cross(self, plan: Plan, idx: str, p: Pred, sym: str, ev: Event) -> str:
         """The slot's value now; it remembers the value of the previous evaluation."""
         st = self.ps[plan.plan_id]
         if idx not in st.cross_side:
             self._cross_at_activation(plan, idx, p, sym)
         st.cross_before[idx] = st.cross_last[idx]
-        value = self._cross_now(plan, idx, p, sym, t, ev)
+        value = self._cross_now(plan, idx, p, sym, ev)
         st.cross_last[idx] = value
         return value
 
     def _cross_at_activation(self, plan: Plan, idx: str, p: Pred, sym: str) -> None:
         """First evaluation: the side at activation, lost to a gap at or after its observation,
-        and the slot's value at activation (FALSE only with a fresh, known side)."""
+        and the slot's value at activation (FALSE with a known side of any age, LR-5)."""
         st = self.ps[plan.plan_id]
         level = dec(p.value)
         key = (sym, p.source)
@@ -848,14 +883,13 @@ class Evaluator:
         if o is not None and o[1] != level:
             side = 1 if o[1] > level else -1
         gapped = o is not None and any(g >= o[0] for g in self.gap_es.get(key, []))
-        fresh = o is not None and plan.activated_at - o[0] <= self.max_age[p.source]
         st.cross_side[idx] = (GAP, side) if gapped else side
         st.cross_gap[idx] = self.gaps.get(key, 0)
-        st.cross_last[idx] = FALSE if side is not None and fresh and not gapped else UNKNOWN
+        st.cross_last[idx] = FALSE if side is not None and not gapped else UNKNOWN
         lst = self.obs.get(key, [])
         st.cross_seen[idx] = sum(1 for e, _ in lst if e <= plan.activated_at)
 
-    def _cross_now(self, plan: Plan, idx: str, p: Pred, sym: str, t: int, ev: Event) -> str:
+    def _cross_now(self, plan: Plan, idx: str, p: Pred, sym: str, ev: Event) -> str:
         st = self.ps[plan.plan_id]
         src = p.source
         level = dec(p.value)
@@ -895,10 +929,7 @@ class Evaluator:
             st.cross_side[idx] = side
         cur = st.cross_side[idx]
         if isinstance(cur, tuple) or cur is None:
-            return UNKNOWN
-        o = self._last_obs(sym, src, t)
-        if o is None or not self._fresh(o[0], t, src):
-            return UNKNOWN
+            return UNKNOWN  # LR-5: no known side; a known one never goes stale
         return TRUE if (crossed and is_obs_event) else FALSE
 
     @staticmethod
@@ -1043,6 +1074,19 @@ class Evaluator:
         for ev in events:
             self.on_event(ev)
         return list(self.log)
+
+
+def _read_in(kind: str, value: Fraction, published: str, wanted: str) -> Fraction | None:
+    """The published ``value`` in the predicate's unit ``wanted``, or None (no reading): as
+    published in the same unit; else, for a kind that takes both units, through their scales
+    (``UNIT_SCALE``: 1 FRACTION is 10,000 BPS)."""
+    if published == wanted:
+        return value
+    takes = FACT_KIND_UNITS.get(kind, ())
+    scaled = published in UNIT_SCALE and wanted in UNIT_SCALE
+    if scaled and published in takes and wanted in takes:
+        return value / UNIT_SCALE[published] * UNIT_SCALE[wanted]
+    return None
 
 
 def _from_lower_bound(b: Fraction, op: str, v: Fraction) -> str:

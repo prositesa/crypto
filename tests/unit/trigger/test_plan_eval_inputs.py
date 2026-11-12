@@ -20,6 +20,11 @@ refs, UNKNOWN or any other token is UNKNOWN, and a token older than one bar of i
 the grace is UNKNOWN; an INVALIDATION S5 IS DOWN on an INSIDE bar lets the plan live (no
 SUSPEND). The oracle's own reading of the same tokens is checked alone: its state store has no
 timeframe, so paired S5 cases come with a later step.
+
+OP6-R part 2b (LR-5, LR-7 item 4 (a)): a cross side does not age (a slot with a known side reads
+FALSE at a tick 10 s after its observation and fires at the next crossing trade; the same slot
+after a gap is UNKNOWN), V7 OI_CHANGE reads a BPS fact in FRACTION and back through exactly 10,000,
+every other kind reads only its own unit, and a lower bound is decided on the converted value.
 """
 
 import hashlib
@@ -34,6 +39,7 @@ import pytest
 
 from tests.unit.trigger.oracles import fraction_eval as oracle
 from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, pred, spec
+from trader_domain import plan_eval
 from trader_domain.arming import ArmingParams
 from trader_domain.brain_outputs import BtcState as B2BtcState
 from trader_domain.brain_outputs import (
@@ -849,8 +855,8 @@ def test_numeric_facts_at_their_coordinates_unit_and_age() -> None:
     assert tape.tick(T0 + 60_001).value(oi) is Tri.UNKNOWN
     other_window = Tape().fact(T0, FactName.OI_CHANGE, "0.02", U.FRACTION, window=60)
     assert other_window.value(oi) is Tri.UNKNOWN
-    in_bps = Tape().fact(T0, FactName.OI_CHANGE, "200", U.BPS, window=300)
-    assert in_bps.value(oi) is Tri.UNKNOWN
+    in_ratio = Tape().fact(T0, FactName.OI_CHANGE, "0.02", U.RATIO, window=300)
+    assert in_ratio.value(oi) is Tri.UNKNOWN
     breadth = pred(K.BREADTH, GE, "0.6", U.FRACTION)
     wide = Tape().fact(T0, FactName.BREADTH, "0.7", U.FRACTION, scope="GLOBAL")
     assert wide.tick(T0 + 7_200_000).value(breadth) is Tri.TRUE
@@ -858,6 +864,64 @@ def test_numeric_facts_at_their_coordinates_unit_and_age() -> None:
     newer = Tape().fact(T0 + 5, FactName.OI_CHANGE, "0.03", U.FRACTION, window=300)
     newer.fact(T0, FactName.OI_CHANGE, "0.01", U.FRACTION, window=300)
     assert newer.tick(T0 + 10).value(oi) is Tri.TRUE
+
+
+# --- units of a fact (PLAN amendment LR-7 item 4 (a)) --------------------------------------------
+
+_V7_READINGS: Final = [
+    pytest.param(U.FRACTION, "0.02", GE, U.BPS, "200", Tri.TRUE, id="fraction_ge_bps_at"),
+    pytest.param(U.FRACTION, "0.02", GE, U.BPS, "200.0001", Tri.FALSE, id="fraction_ge_bps_above"),
+    pytest.param(U.FRACTION, "0.02", LE, U.BPS, "200", Tri.TRUE, id="fraction_le_bps_at"),
+    pytest.param(U.FRACTION, "0.02", LE, U.BPS, "199.9999", Tri.FALSE, id="fraction_le_bps_below"),
+    pytest.param(U.FRACTION, "-0.0003", LE, U.BPS, "-3", Tri.TRUE, id="fraction_negative"),
+    pytest.param(U.BPS, "200", GE, U.FRACTION, "0.02", Tri.TRUE, id="bps_ge_fraction_at"),
+    pytest.param(U.BPS, "200", GE, U.FRACTION, "0.0200001", Tri.FALSE, id="bps_ge_fraction_above"),
+    pytest.param(U.BPS, "1.2345", GE, U.FRACTION, "0.00012345", Tri.TRUE, id="bps_exact_at"),
+    pytest.param(U.BPS, "1.2345", GE, U.FRACTION, "0.000123451", Tri.FALSE, id="bps_exact_above"),
+    pytest.param(U.RATIO, "0.02", GE, U.FRACTION, "0.02", Tri.UNKNOWN, id="ratio_no_reading"),
+    pytest.param(U.USD, "200", GE, U.BPS, "200", Tri.UNKNOWN, id="usd_no_reading"),
+]
+"""(published unit, value, op, predicate unit, level, reading) of V7 OI_CHANGE: 10,000 bps make
+one FRACTION, exactly (no rounding at any scale); any unit but those two is no reading."""
+
+
+@pytest.mark.parametrize(("unit", "value", "op", "pred_unit", "level", "expected"), _V7_READINGS)
+def test_v7_reads_bps_and_fraction_through_ten_thousand_and_nothing_else(
+    unit: U, value: str, op: PredicateOp, pred_unit: U, level: str, expected: Tri
+) -> None:
+    oi = pred(K.OI_CHANGE, op, level, pred_unit, window_s=300)
+    assert Tape().fact(T0, FactName.OI_CHANGE, value, unit, window=300).value(oi) is expected
+
+
+def test_a_kind_that_takes_one_unit_reads_a_fact_in_no_other() -> None:
+    """Only a kind whose rule takes both BPS and FRACTION converts: of the kinds read from a
+    fact that is V7 alone (D1 FUNDING takes both too but is read from the mark row). P4 and D4
+    (BPS) never read a FRACTION fact, P5 and S10 (FRACTION) never a BPS one, at the same value."""
+    both = {kind for kind, rule in KIND_RULES.items() if {U.BPS, U.FRACTION} <= rule.units}
+    assert both == {K.OI_CHANGE, K.FUNDING}
+    for kind, name, own, other, scope in (
+        (K.HOUR_TO_DATE, FactName.HOUR_TO_DATE, ("50", U.BPS), ("0.005", U.FRACTION), SYMBOL),
+        (K.BASIS, FactName.BASIS, ("50", U.BPS), ("0.005", U.FRACTION), SYMBOL),
+        (K.RANGE_POSITION, FactName.RANGE_POSITION, ("0.5", U.FRACTION), ("5000", U.BPS), SYMBOL),
+        (K.BREADTH, FactName.BREADTH, ("0.5", U.FRACTION), ("5000", U.BPS), "GLOBAL"),
+    ):
+        level = pred(kind, GE, own[0], own[1])
+        assert Tape().fact(T0, name, *own, scope=scope).value(level) is Tri.TRUE, kind
+        assert Tape().fact(T0, name, *other, scope=scope).value(level) is Tri.UNKNOWN, kind
+
+
+def test_a_lower_bound_is_decided_on_the_converted_value(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No kind is both a lower bound and in two units today; made one (V7 a lower bound unless
+    exact, like V5), a FRACTION fact 0.02 is a bound of 200 bps: GE 200 TRUE and above it
+    UNKNOWN, LE below 200 FALSE and at it UNKNOWN; never decided on 0.02 itself."""
+    kinds = frozenset({K.DEPTH, K.OI_CHANGE})
+    monkeypatch.setattr(plan_eval, "EXACT_OR_LOWER_BOUND_KINDS", kinds)
+    oi = pred(K.OI_CHANGE, GE, "200", U.BPS, window_s=300)
+    tape = Tape().fact(T0, FactName.OI_CHANGE, "0.02", U.FRACTION, window=300)
+    assert tape.value(oi) is Tri.TRUE
+    assert tape.value(replace(oi, value=Decimal("200.0001"))) is Tri.UNKNOWN
+    assert tape.value(replace(oi, op=LE, value=Decimal("199.9999"))) is Tri.FALSE
+    assert tape.value(replace(oi, op=LE)) is Tri.UNKNOWN
 
 
 # --- lower-bound facts (LR-10 item 5) ------------------------------------------------------------
@@ -998,6 +1062,25 @@ def test_an_observation_on_the_level_neither_sets_a_side_nor_crosses() -> None:
     assert _cross(tape).state.crosses[0].side == 0
     tape.trade(T0 + 2_000, "2009").trade(T0 + 3_000, "2010").trade(T0 + 4_000, "2011")
     assert [d.kind for d in _cross(tape).decisions] == [DecisionKind.FIRE]
+
+
+def test_a_known_side_does_not_age_and_a_gap_still_forgets_it() -> None:
+    """PLAN amendment LR-5: the side from the trade at T0 + 1 s is still known at a tick 10 s
+    later (twice LAST's max age): the cross reads FALSE there, not UNKNOWN, and the next crossing
+    trade fires. A side 10 s old at the activation is a known FALSE too (LR-3 R-1 without
+    "fresh"). After a gap the same tick reads UNKNOWN: no side is known."""
+    tape = _guarded().trade(T0 + 1_000, "2000").tick(T0 + 11_000)
+    silent = _cross(tape)
+    assert silent.state.crosses[0].side == -1
+    assert silent.state.previous is Tri.FALSE
+    tape.trade(T0 + 11_500, "2011")
+    assert [d.kind for d in _cross(tape).decisions] == [DecisionKind.FIRE]
+    at_activation = _guarded().trade(T0 - 10_000, "2000").trade(T0 + 500, "2011")
+    assert [d.kind for d in _cross(at_activation).decisions] == [DecisionKind.FIRE]
+    gapped = _guarded().trade(T0 + 1_000, "2000")
+    last = frozenset({PriceSource.LAST})
+    gapped.add(StreamGap(len(gapped.events), T0 + 5_000, T0 + 5_000, SYMBOL, last))
+    assert _cross(gapped.tick(T0 + 11_000)).state.previous is Tri.UNKNOWN
 
 
 # --- events, parameters, records -----------------------------------------------------------------

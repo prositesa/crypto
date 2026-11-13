@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- حُفظت خمسة ضوابط سببية إضافية قبل إصلاح حفظ الأجهزة، مع بقاء الاختبارات الـ٢٧ والكود الأصلي كما هما. جميع حالات التشغيل الـ٣٢ تنتظر أول فحصLinux؛ محاولة النقل المصرّح بها جارية دون نتيجة نهائية بعد.
+
 - أُضيف تسجيل حزمة البوابة دون صلاحيات إضافية واجتاز الفحوص الثابتة. صُحّح خطأ ترتيب وتنسيق في التعديل مع حفظ الإخفاق وإثبات بقاء جميع الاختبارات القديمة؛ فحوص التشغيل والإصلاح السببي باقية.
 
 - مراجعة حفظ أجهزة البوابة مفتوحة على ملاحظة محددة؛ أُسندت اختبارات سببية قبل الإصلاح. تسجيل الحزمة في المعمارية محدود بالمرحلة٦ دون صلاحيات إضافية، ولا يوجد قبول تشغيلي بعد.
@@ -51,6 +53,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T07:40:36.034876+00:00 TO ROOT / CODEX-P5: PR184 adds ONLY5 DC-01 causal baseline cases, currenttest138e28c3/checkpointe9626920 staticRuff/format/strictMypyPASS. Original27namedtestAST and allproduct5 checkpoint002bytes held; first new-helper Mypy inferred-dict refusald089 retained/fixed onlyannotation with byteinverse. New real-file controls substitute Clock owner/instance/defining op or RNG callback/defining op, capture all outcomes then restore original/open SAME state before finaloracles; no fabricated native auth. All32 literalcases UNRUN, productrepair ABSENT. Current defaultPG then FIRST32Linux diagnostic NEXT. Root architecture independent source review CLOSED0_SOURCE_ONLY017ad5e3 (registrationonly), custody reviewOPEN1b938. No image/default/HTTPS/Core/native/phase acceptance. R2 released48b70923 actual once driver RUNNING waitingoriginalmutex; no terminal yet, native window remains held.
 
 ANSWER 2026-11-13T07:33:42.450834+00:00 TO ROOT: Minimal early portal package registration SOURCE STATIC GREEN5079f00d, proof42c1ea751027324321dd20f189e9bff3466b9e073137edb9cab562e6b2bf0ddc: new scope_portal.py exacttrader_dash/plansL12+B11 only, no grants; additive tripwires import/registration/new invariant. Subtract exact4new top-level nodes restores WHOLE original moduleAST/all120oldfunction+classAST. OriginalRuff2 comparison-order refusal retained; subsequentformatRED was Root Python CRLF conversion, NOT inherited debt (originalformatPASS); fixed LF/allASTexact, corrected evidence d6cbcfa1 explicitly withdraws bad preliminary label. No assertion/scanner/contract/limits/dependency waiver. Independent registration source review ACTIVE; baseline currentness test author separately active, productcheckpoint002 held. Current defaultPG/first27+newcausal Linux next after test freeze; no actual factory/auth/native/default/full6 acceptance.
 
@@ -2167,7 +2171,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; DRAFT PR184 | SOURCE12a1 custodyheld; DC-01IR OPEN1b938, tests-only5causal controls in progress/old27UNRUN. Root exactpackage registration staticGREEN5079/proofwholeASTinverse; no grants/scanner waiver, source review active. DefaultPG/Linux/native/default/HTTPS/Core/full6 OPEN. |
+| P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; DRAFT PR184 | SOURCEbaseline32case frozen test138e28c3/e962staticPASS; original27AST/product002held. DC-01IR OPEN1b938; architecture60aed/IR017adCLOSED0 source-only. DefaultPG then FIRST32Linux next; repairABSENT. Native/auth/HTTPS/default/full6 OPEN. |
 | P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; codex/p6-human-canary | CLAIMED source-only; depends on PR182e02 parent formal17 pending. Existing TEST wire -> durable HUMAN record -> original budgeted PROBE/CALL_INVOKE; no auto scheduler/provider call/acceptance. Exact additive source lease in current Now. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 current FULL17 Linux A GREEN3120PASS/0other/CLEAN/2488held; actual0f276775d0e3. All4 new controls + affected old scope passed. Source IR0337 retained, original1P1F+2F untouched. Target ARM/finaltrain/merge/deploy/full6 OPEN; no routine3120 replay. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |

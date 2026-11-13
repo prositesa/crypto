@@ -25,8 +25,14 @@ existing227e helper authenticates this collector/hub/Source/controller, receives
 new real MARK, refreshes original funding and restores quiescence before any Work.
 NoWork/Writer-idle/physical-census/financial5-fields assertions prove no financial
 change. All old arguments/oracles/approval/completion/return remain. Ruff/Mypy2 with
-full2090 context identity passed. Current pre-gate and ONEcommit FIRST are NEXT;
-product3s age/horizon/deadline/budget remain unchanged and no cure is claimed yet.
+full2090 context identity passed. Dff default pre-gate passed0/207/all2589meta
++2588publicRAW. Actual ONEcommit R9 ended0PASS1FAIL/CLEAN28.2s, Rootd63bb: every
+fresh/noWork/Writer/census/financial proof passed, but later funding capture still
+refused event4.040s/receipt3.986s>original3s. The fresh fixture is not a cure.
+Claimcc9426fb3e6a leases ONLY lifecycle._genuine_query for one optional
+observe_cost=False keyword; all5 HTTP callbacks/mask retirement, one original
+refresh and every conservation/original oracle remain. Postfresh proof, observer
+and product delay shares are unmeasured. No repeated refresh or limit waiver.
 
 Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
 Original native-callable/static-dispatch and no-effect Stale failures are retained.

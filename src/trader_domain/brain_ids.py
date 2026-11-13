@@ -44,7 +44,7 @@ from typing import Annotated, Final
 from pydantic import Field, StrictStr, TypeAdapter, ValidationError
 
 from trader_domain.brain_catalog import ProviderId, Role
-from trader_domain.canonical_json import CONTENT_ID_CHARS, content_id
+from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_sha256, content_id
 from trader_domain.exchange_models import Symbol
 
 ID_SCHEME_VERSION: Final = 1
@@ -284,3 +284,50 @@ def pack_ref_of(pack_sha256: str) -> str:
     """
     digest = _matching(pack_sha256, _SHA256, name="pack_sha256")
     return PACK_REF_PREFIX + digest[:PACK_REF_HEX_CHARS]
+
+
+_CURRENT_STATUS_ACCOUNT: Final = re.compile(ACCOUNT_ID_PATTERN)
+_CURRENT_STATUS_NONCE: Final = re.compile(r"[0-9a-f]{32}")
+_CURRENT_STATUS_BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+_CURRENT_STATUS_DOMAIN: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
+
+
+def current_status_operation_id_of(
+    *,
+    purpose: str,
+    provider: ProviderId,
+    account_id: str,
+    account_add_record_hash: str,
+    activation_record_hash: str,
+    context_generation: int,
+    start_nonce: str,
+    boot_id: str,
+    time_namespace: str,
+    stable_installation_sha256: str,
+) -> str:
+    """Hash closed lineage DATA; no native selection, attempt claim or STATUS permit.
+
+    Observed refresh bytes and issued/expiry times deliberately are not inputs.
+    Trigger classification and coalescing remain the future original owner's duty.
+    """
+    if type(purpose) is not str or purpose not in {"STARTUP", "VERIFIED_VERSION"}:
+        raise ValueError("current STATUS purpose is not supported")
+    fields: dict[str, object] = {
+        "format": "brain.current-account-status/v1",
+        "purpose": purpose,
+        "provider": _provider(provider),
+        "context_generation": _whole(context_generation, 1, MAX_INT64, "context_generation"),
+    }
+    for name, value, pattern in (
+        ("account_id", account_id, _CURRENT_STATUS_ACCOUNT),
+        ("account_add_record_hash", account_add_record_hash, _SHA256),
+        ("activation_record_hash", activation_record_hash, _SHA256),
+        ("start_nonce", start_nonce, _CURRENT_STATUS_NONCE),
+        ("boot_id", boot_id, _CURRENT_STATUS_BOOT),
+        ("time_namespace", time_namespace, _CURRENT_STATUS_DOMAIN),
+        ("stable_installation_sha256", stable_installation_sha256, _SHA256),
+    ):
+        if type(value) is not str:
+            raise ValueError("current STATUS lineage requires native text")
+        fields[name] = _matching(value, pattern, name=name)
+    return canonical_sha256(fields)

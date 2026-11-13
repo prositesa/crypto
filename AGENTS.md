@@ -819,3 +819,5 @@ Governed test deployment selection (2026-11-10): a test fixture destination does
 
 
 Deployment IO on Windows: a successful extended-path asset proof does not qualify a separate plain-path deployment reader. After the original src_path lexical and resolved containment checks, use the existing io_path adapter at every local hash, test working-directory and copy working-directory consumer, including inventory comparison. Keep logical manifest names and remote destinations unchanged. Cover both short and deep real local files, child-process cwd and copy reads; retain any no-copy refusal and require a fresh qualified attempt before claiming transfer.
+
+Windows process working directories retain a MAX_PATH constraint even when file IO accepts an extended path. Use only an existing short directory name returned by the native read-only query and verify samefile identity before launching; refuse unavailable, oversized, relative or different-directory answers. Never create aliases, change filesystem settings or global cwd to pass. Exercise an actual child at both the precopy-test and copy boundary; a fake transport file read alone misses CreateProcess failures.

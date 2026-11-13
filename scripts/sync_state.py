@@ -3278,7 +3278,8 @@ def router_inventory(ctx: Context, manifest: Manifest, *, write: bool) -> Router
     drift = sum(
         1
         for entry in manifest.entries
-        if local_sha256(src_path(ctx.repo, entry.src)) != files.get(entry.dst)
+        if local_sha256(io_path(src_path(ctx.repo, entry.src), windows=ctx.windows))
+        != files.get(entry.dst)
     )
     partial = "" if done.ok else f", partial (exit {done.code})"
     return RouterStatus(reachable=True, detail=f"{len(files)} files{partial}", drift=drift)
@@ -3321,7 +3322,7 @@ def run_tests(ctx: Context, entries: Sequence[Entry]) -> dict[TestSpec, str]:
     specs = [entry.test for entry in entries if entry.test is not None]
     for spec in dict.fromkeys(specs):
         argv = [sys.executable if item == PYTHON_PLACEHOLDER else item for item in spec.argv]
-        cwd = src_path(ctx.repo, spec.cwd)
+        cwd = io_path(src_path(ctx.repo, spec.cwd), windows=ctx.windows)
         done = ctx.runner(argv, cwd=cwd, env=ctx.env, timeout=TEST_TIMEOUT_S)
         if not done.ok:
             failed[spec] = f"test failed: {done.detail()}"
@@ -3337,7 +3338,7 @@ def deploy_plan(ctx: Context, manifest: Manifest, only: Sequence[str]) -> Deploy
     ]
     local: dict[str, str] = {}
     for entry in wanted:
-        digest = local_sha256(src_path(ctx.repo, entry.src))
+        digest = local_sha256(io_path(src_path(ctx.repo, entry.src), windows=ctx.windows))
         if digest is None:
             plan.refused.append(f"{entry.name}: src {entry.src} cannot be read")
         else:
@@ -3369,7 +3370,7 @@ def rollback_command(entry: Entry) -> str:
 
 def deploy_entry(ctx: Context, manifest: Manifest, entry: Entry) -> tuple[bool, str]:
     """Copy, install, check (``after``, with rollback on failure), restart; ok and a line."""
-    source = src_path(ctx.repo, entry.src)
+    source = io_path(src_path(ctx.repo, entry.src), windows=ctx.windows)
     copy = ctx.runner(
         scp_argv(
             manifest, ctx.home, source.name, entry.dst + ".sync-new", openssh_tool(ctx, "scp")

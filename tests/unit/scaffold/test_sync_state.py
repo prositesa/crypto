@@ -1280,6 +1280,97 @@ def _router_machine(world: World, entries: list[dict[str, object]], router: Rout
     return laptop
 
 
+@pytest.fixture(params=[1, 5], ids=["short", "long"])
+def deploy_io_case(
+    tmp_path: Path, request: pytest.FixtureRequest
+) -> tuple[Context, sync.Manifest, list[bytes]]:
+    """Real local IO and Python children; the injected transport never leaves the host."""
+    windows = os.name == "nt"
+    folder = "cache/" + "/".join(["owned-input-" + "x" * 48] * request.param)
+    payload = b"public deployment fixture\n"
+    source = sync.io_path(sync.src_path(tmp_path, folder + "/check.py"), windows=windows)
+    source.parent.mkdir(parents=True)
+    source.write_bytes(payload)
+    key = tmp_path / "home" / ".ssh" / "trader_vps_ed25519"
+    key.parent.mkdir(parents=True)
+    key.write_text("not a key", encoding="utf-8")
+    copied: list[bytes] = []
+
+    def runner(
+        argv: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        env: Mapping[str, str] | None = None,
+        stdin: bytes | None = None,
+        timeout: float = sync.QUICK_TIMEOUT_S,
+    ) -> Done:
+        if _tool(argv[0]) == "scp":
+            assert cwd is not None
+            copied.append((cwd / argv[-2]).read_bytes())
+            return Done(0)
+        if _tool(argv[0]) == "ssh":
+            if argv[-1].startswith("find "):
+                return Done(0, f"{hashlib.sha256(payload).hexdigest()}  {ENTRY['dst']}\n".encode())
+            return Done(0)
+        return run_process(argv, cwd=cwd, env=env, stdin=stdin, timeout=timeout)
+
+    ctx = replace(
+        _context(tmp_path, system="Windows" if windows else "Linux", runner=runner),
+        env=dict(os.environ),
+    )
+    test = {
+        "cwd": folder,
+        "argv": [
+            "{python}",
+            "-I",
+            "-c",
+            f"from pathlib import Path; assert Path('check.py').read_bytes() == {payload!r}",
+        ],
+    }
+    manifest = parse_manifest(
+        _manifest([{**ENTRY, "src": folder + "/check.py", "test": test}]), tmp_path
+    )
+    assert not manifest.refused
+    return ctx, manifest, copied
+
+
+def test_deploy_plan_reads_deep_source_and_checks_it(
+    deploy_io_case: tuple[Context, sync.Manifest, list[bytes]],
+) -> None:
+    ctx, manifest, copied = deploy_io_case
+    plan = sync.deploy_plan(ctx, manifest, ())
+    assert plan.refused == []
+    assert plan.changed == list(manifest.entries)
+    assert copied == []
+
+
+def test_deploy_test_child_reads_from_deep_working_directory(
+    deploy_io_case: tuple[Context, sync.Manifest, list[bytes]],
+) -> None:
+    ctx, manifest, copied = deploy_io_case
+    assert sync.run_tests(ctx, manifest.entries) == {}
+    assert copied == []
+
+
+def test_deploy_copy_reads_the_real_deep_source(
+    deploy_io_case: tuple[Context, sync.Manifest, list[bytes]],
+) -> None:
+    ctx, manifest, copied = deploy_io_case
+    ok, detail = sync.deploy_entry(ctx, manifest, manifest.entries[0])
+    assert ok, detail
+    assert copied == [b"public deployment fixture\n"]
+
+
+def test_inventory_compares_the_real_deep_source(
+    deploy_io_case: tuple[Context, sync.Manifest, list[bytes]],
+) -> None:
+    ctx, manifest, copied = deploy_io_case
+    result = sync.router_inventory(ctx, manifest, write=False)
+    assert result.reachable
+    assert result.drift == 0
+    assert copied == []
+
+
 def test_inventory_lands_in_the_state_and_drift_is_counted(world: World) -> None:
     router = Router(remote={"/home/trader/check.py": DIGEST_OLD, "/data/x.json": "1" * 64})
     laptop = _router_machine(world, [ENTRY], router)

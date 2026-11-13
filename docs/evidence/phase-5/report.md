@@ -11,7 +11,7 @@ are source-integrated (freeze90bd/444e, Root703a; source reviews9dca/02a909 clos
 Ruff/Mypy7 passed. Runtime completion/replay remains unaccepted: original3f actual6
 ended0PASS6FAIL/CLEAN80e1 before primary approval, so no E2 body ran.
 
-Latest d9ade default pre-gate passed0/207 with all2589 metadata/2588 public RAW held.
+Historical d9ade default pre-gate passed0/207 with all2589 metadata/2588 public RAW held.
 Its CLOCK+ONEcommit run ended1PASS1FAIL/CLEAN39.3s, Rootf30d0c6b. Clock tripwire
 passed. In the one E2 case, the original fixed observer captured
 PaperFundingUnavailableError/_forecast530: past event age4.203219596s and receipt
@@ -53,8 +53,20 @@ Current395082 default pre-gate passed0/207 with all2589 metadata/2588 publicRAW 
 FIRST actual HYG11 new3+old8 ended11PASS/0other/CLEAN8.5s, Root874d623f888a:
 all2589 metadata/2588 publicRAW, original canonical receipt and producer-defined
 cleanup label held. This qualifies the bounded changed declaration; remaining72
-HYG findings stay open. Actual ONEcommit timing is now RUNNING before negative3.
-No whole-gate, cure or performance pass.
+HYG findings stay open. Actual ONEcommit R12 ended0PASS1FAIL/CLEAN25.3s, Root666aebf79b35. Original
+funding event4.368634251s/receipt4.287508888s exceed3s; other11 predicates true.
+Conservation took4.226552ms; intake took3.988258525s. Three exact Risk._decide
+Code entries were observed, but receiver/intent/Task association and original
+return/commit outcomes are unmeasured. No retry/publisher/Clocktick cause is
+proven. The E2 body remains unreached. R12negative3 ended0PASS3FAIL/CLEAN49.3s,
+Root4d9bc4373a3a. All return UNIT/REJECTED/noapproval; quality/probe codes are
+staleMarket/staleIntent/calc/liquidity, invalidate omits staleMarket. Fault rows
+are empty in all3. Their funding capture begins about0.336/0.342/0.345s after
+decide; no funding exception cause is inferred. No negative commit/matrix/retire
+oracles ran. Full metadata/publicRAW/canonical receipts/producer label held.
+R13 associated returned-step/refusal observation and genuine causal repair are
+assigned, with strong QUERY registry ownership source in parallel. No whole-gate,
+cure, repeated refresh or performance pass.
 
 HYG clock declaration bcdad/c270 is also source-integrated, freezec5b4/RootIRa8b9
 CLOSED0/Ruff-Mypy2/full2085 identity PASS. One genuine private issued-port list

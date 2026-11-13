@@ -84,6 +84,7 @@ from trader.store.repos.paper_risk import (
     PaperRiskEvent,
     derive_primary_effect_completion,
 )
+from trader.sys.service import paper_funding as funding_source
 from trader.sys.service.paper_primary_effects import (
     PaperPrimaryEffectReceipt,
     complete_primary_effects_pending,
@@ -95,7 +96,7 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterator, Mapping
     from types import CodeType
     from typing import Literal
 
@@ -1066,6 +1067,9 @@ def _actual_stale_signal_donor_controls(
 ) -> None:
     current = work._owner._capture_root()
     calls: list[str] = []
+    own = object.__getattribute__(work, "__dict__")
+    assert "check" not in own
+    assert "_check_lifetime" not in own
 
     def donated_check(_work: NativePaperWork, *, caller: bool) -> None:
         calls.append("caller" if caller else "worker")
@@ -1077,17 +1081,20 @@ def _actual_stale_signal_donor_controls(
             work.check_prewrite()
     assert calls == []
     with monkeypatch.context() as patch:
-        patch.setattr(work, "check", donated_check)
+        patch.setitem(own, "check", donated_check)
         with pytest.raises(InvalidCommit, match="original work operation shadowed"):
             native_work.NativePaperWork.check_prewrite(work)
     assert calls == []
+    assert "check" not in own
     with monkeypatch.context() as patch:
-        patch.setattr(work, "_check_lifetime", donated_check)
+        patch.setitem(own, "_check_lifetime", donated_check)
         with pytest.raises(InvalidCommit, match="original work operation shadowed"):
             NativePaperWork.check(work, caller=False)
         with pytest.raises(InvalidCommit, match="original work operation shadowed"):
             NativePaperWork.stale_decision(work)
     assert calls == []
+    assert "check" not in own
+    assert "_check_lifetime" not in own
     assert work.check_prewrite() is True
 
 
@@ -1378,6 +1385,8 @@ def _observe_original_evaluate_fault() -> Iterator[None]:
     """Bounded exception type/code DATA at the actual fail-closed risk boundary."""
     original = RiskEngine._evaluate_fault
     code, monitor = original.__code__, sys.monitoring
+    forecast = funding_source._forecast
+    funding_code = forecast.__code__
     before = tuple(monitor.get_tool(index) for index in range(6))
     tool = next(index for index, name in enumerate(before) if name is None)
     rows: list[dict[str, object]] = []
@@ -1395,8 +1404,11 @@ def _observe_original_evaluate_fault() -> Iterator[None]:
             error = sys.exception()
             trace = None if error is None else error.__traceback__
             frames: list[tuple[str, str, int]] = []
+            funding_pair: dict[str, object] | None = None
             while trace is not None and len(frames) < 16:
                 frame_code = trace.tb_frame.f_code
+                if frame_code is funding_code:
+                    funding_pair = _original_funding_pair_facts(trace.tb_frame.f_locals)
                 frames.append((frame_code.co_filename, frame_code.co_name, trace.tb_lineno))
                 trace = trace.tb_next
             rows.append(
@@ -1407,6 +1419,7 @@ def _observe_original_evaluate_fault() -> Iterator[None]:
                     else (type(error).__module__, type(error).__qualname__),
                     "trace_code_lines": frames,
                     "trace_overflow": trace is not None,
+                    "funding_pair_predicates": funding_pair,
                 }
             )
         except Exception:  # noqa: BLE001 -- Diagnostic must preserve the original refusal.
@@ -1426,6 +1439,7 @@ def _observe_original_evaluate_fault() -> Iterator[None]:
             monitor.register_callback(tool, monitor.events.PY_START, None)
             monitor.free_tool_id(tool)
             assert RiskEngine._evaluate_fault is original
+            assert funding_source._forecast is forecast
             assert tuple(monitor.get_tool(index) for index in range(6)) == before
             sys.stdout.write(
                 "ORIGINAL_EVALUATE_FAULT "
@@ -1575,3 +1589,48 @@ def _observe_original_stale_refusal() -> Iterator[None]:
         except Exception:  # Preserve the exact original scenario failure.
             if subject_error is None:
                 raise
+
+
+def _original_funding_pair_facts(local: Mapping[str, Any]) -> dict[str, object]:
+    """Predicates from immutable locals of the original failed forecast, no fresh read."""
+    if not all(
+        name in local
+        for name in (
+            "rows",
+            "mark",
+            "point",
+            "history",
+            "observation",
+            "key",
+            "max_age_ns",
+            "received",
+        )
+    ):
+        return {"original_pair_locals_complete": False}
+    rows, mark, point = local["rows"], local["mark"], local["point"]
+    history, observation = local["history"], local["observation"]
+    key, age, received = local["key"], local["max_age_ns"], local["received"]
+    return {
+        "original_pair_locals_complete": True,
+        "two_rows": len(rows) == 2,
+        "history_ordered": rows[0].funding_time_ms < rows[1].funding_time_ms
+        if len(rows) == 2
+        else None,
+        "regular_rates_only": all(row.rate_type in (None, "Regular") for row in rows),
+        "next_funding_matches": history.next_funding_ms == mark.next_funding_ms,
+        "funding_interval_matches": mark.next_funding_ms - rows[1].funding_time_ms
+        == rows[1].funding_time_ms - rows[0].funding_time_ms
+        if len(rows) == 2
+        else None,
+        "event_in_current_interval": rows[1].funding_time_ms <= mark.event_ms < mark.next_funding_ms
+        if len(rows) == 2
+        else None,
+        "settlement_after_original_point": mark.next_funding_ms * 1_000_000 > point.utc_ns,
+        "original_receipt_age_in_limit": 0 <= point.mono_ns - received <= age,
+        "original_event_age_in_limit": 0 <= point.utc_ns - mark.event_ms * 1_000_000 <= age,
+        "original_body_page_point_order": observation.body_available_mono_ns
+        <= observation.page_accepted_mono_ns
+        <= point.mono_ns,
+        "request_symbol_matches": observation.page.request.symbol == key.symbol,
+        "request_venue_matches": observation.page.request.venue is key.segment,
+    }

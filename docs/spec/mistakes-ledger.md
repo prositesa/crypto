@@ -847,3 +847,6 @@ The first actual Mypy21 union of source471 and protection8ba16f with proposed sh
 
 
 2026-11-13 workflow path discovery: Resolve unfamiliar source paths with rg --files before a content search. List a newly produced evidence directory before reading its logs, and use the producer names: active bounded outputs are OUTER.*, while ROOT_OUTER.* exists only after archival. Keep discovery and dependent reads sequential. A missing diagnostic path is not a failed product test or an empty result.
+
+
+2026-11-13 empty-engine projection reads: A per-order SQL budget does not cover engines with zero orders. Check the original Writer read budget at each engine before entering its order loop. Prove the cut and unchanged retry using the genuine GR1 publication/Saved and original Writer; do not donate a model publication merely to reach the branch. Other order loops and production-size costs retain their own acceptance debt.

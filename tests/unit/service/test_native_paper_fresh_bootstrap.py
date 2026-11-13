@@ -71,6 +71,9 @@ from trader_domain.risk_state import StateStatus
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
+    from types import FrameType
+
+    from trader.store.connection import WriterConnection
     from trader_domain.market_models import SymbolSnapshot
 
 
@@ -706,6 +709,46 @@ async def _start_with_original_peer_drain(
             drain.result()
 
 
+class _ProjectionBudgetCutError(Exception):
+    """Causal cut through the original Writer, never a replacement clock or owner."""
+
+
+async def _assert_original_empty_engine_projection_budget(
+    paper: PaperRepository, journal: PaperRiskRepository, saved: PaperSaved
+) -> None:
+    assert saved.transition.state.engines
+    assert all(not row.orders for row in saved.transition.state.engines)
+
+    def exercise(writer: "WriterConnection") -> None:
+        publication = journal._publication
+        assert publication is not None
+        before = AuditLog(writer, paper.owner.clock).verify()
+        journal.check_primary_core_projection(writer, saved)
+        error = _ProjectionBudgetCutError("original empty engine")
+        fired = False
+
+        def budget() -> None:
+            nonlocal fired
+            frame: FrameType | None = sys._getframe(1)
+            while frame is not None:
+                if frame.f_code is PaperRiskRepository.check_primary_core_projection.__code__:
+                    if "engine" in frame.f_locals:
+                        fired = True
+                        raise error
+                    return
+                frame = frame.f_back
+
+        with pytest.raises(_ProjectionBudgetCutError) as caught, writer.read_budget(budget):
+            journal.check_primary_core_projection(writer, saved)
+        assert fired
+        assert caught.value is error
+        journal.check_primary_core_projection(writer, saved)
+        assert journal._publication is publication
+        assert AuditLog(writer, paper.owner.clock).verify() == before
+
+    await paper.owner.run(exercise)
+
+
 def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool(  # noqa: PLR0915 -- One complete actual wire/Core/Writer/GR1/retirement lifecycle.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -887,6 +930,9 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                             assert bounded_history.financial == history.financial
                             assert bounded_history.risk == history.risk
                             assert str(journal._effect_index_state) == "COMPLETE"
+                            await _assert_original_empty_engine_projection_budget(
+                                paper, journal, saved
+                            )
                             cut = history.financial
                             assert cut is not None
                             assert history.risk is not None

@@ -1881,6 +1881,7 @@ class PaperRiskRepository:
         if current is None:
             raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_PLAN_PUBLICATION_REQUIRED")
         for engine in saved.transition.state.engines:
+            writer.check_read_budget()
             for order in engine.orders:
                 body = dict(current.machine.dispatches).get(order.request.dispatch_key)
                 if body is None:

@@ -1,4 +1,82 @@
 #!/bin/sh
+# Builtins only before key copies/unsets; inherited export attributes are removed.
+set +x
+# Inspect names before vault transport or any external command. export's output
+# stays inside shell memory; values are never evaluated, printed or sent onward.
+ROLE=${ROLE-vps}
+case $ROLE in vps | brain | sbox) ;; *) exit 78 ;; esac
+if [ "$ROLE" = sbox ]; then
+    # First native input: no key consumption, subprocess or mutable path precedes mountinfo.
+    _sbox_mounts=0
+    while IFS=' ' read -r _sbox_id _sbox_parent _sbox_dev _sbox_root _sbox_path _sbox_rest; do
+        if [ "$_sbox_path" = /data/sb ]; then _sbox_mounts=$((_sbox_mounts + 1)); fi
+    done < /proc/self/mountinfo
+    # This observation never grants normal mode; the Root supervisor independently remeasures.
+    unset _sbox_mounts _sbox_id _sbox_parent _sbox_dev _sbox_root _sbox_path _sbox_rest
+    unset _trader_current _trader_next
+    _trader_current=${TRADER_VAULT_KEY-}
+    _trader_next=${TRADER_VAULT_KEY_NEXT-}
+    unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
+    env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
+        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
+        --prepare-role sbox 3<&- || exit 78
+    _sbox_nl='
+'
+    _sbox_cr=$(printf '\r')
+    for _sbox_slot in current next; do
+        case $_sbox_slot in current) _sbox_candidate=$_trader_current ;; next) _sbox_candidate=$_trader_next ;; esac
+        case $_sbox_candidate in *"$_sbox_nl"* | *"$_sbox_cr"*) _sbox_candidate=invalid-key ;; esac
+        if [ "${#_sbox_candidate}" -gt 55 ]; then _sbox_candidate=invalid-key; fi
+        case $_sbox_slot in current) _trader_current=$_sbox_candidate ;; next) _trader_next=$_sbox_candidate ;; esac
+    done
+    unset _sbox_slot _sbox_candidate _sbox_nl _sbox_cr
+    _sbox_pid=
+    _sbox_stop() { [ -z "$_sbox_pid" ] || kill -TERM "$_sbox_pid" 2>/dev/null || :; }
+    trap _sbox_stop HUP INT TERM QUIT
+    env --default-signal=INT,QUIT -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+        LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
+        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py --serve-sbox \
+        3<<SBOX_KEY_PAYLOAD &
+current=${_trader_current}
+next=${_trader_next}
+SBOX_KEY_PAYLOAD
+    _sbox_pid=$!
+    unset _trader_current _trader_next
+    while :; do
+        if wait "$_sbox_pid"; then _sbox_rc=0; else _sbox_rc=$?; fi
+        kill -0 "$_sbox_pid" 2>/dev/null || break
+    done
+    trap - HUP INT TERM QUIT
+    exit "$_sbox_rc"
+fi
+if [ "$ROLE" = brain ]; then
+    brain_old_ifs=$IFS
+    IFS='
+'
+    set -f
+    for brain_export in $(export -p); do
+        brain_name=${brain_export#export }
+        brain_name=${brain_name%%=*}
+        case $brain_name in
+            TRADER_VAULT_KEY* | AUTHORIZED_KEY | *_API_KEY | *_AUTH_TOKEN | *_OAUTH_TOKEN | \
+            ANTHROPIC_* | OPENAI_* | CLAUDE_CODE_USE_* | GOOGLE_APPLICATION_CREDENTIALS | \
+            GH_TOKEN | GITHUB_TOKEN | COPILOT_GITHUB_TOKEN | DBUS_SESSION_BUS_ADDRESS | \
+            HTTP_PROXY | HTTPS_PROXY | ALL_PROXY | http_proxy | https_proxy | all_proxy | \
+            NODE_OPTIONS | LD_PRELOAD | LD_LIBRARY_PATH | PYTHONPATH | SSH_AUTH_SOCK | DISPLAY | XDG_*)
+                exit 78 ;;
+        esac
+    done
+    set +f
+    IFS=$brain_old_ifs
+    unset brain_export brain_name brain_old_ifs
+fi
+unset _trader_current _trader_next
+_trader_current=${TRADER_VAULT_KEY-}
+_trader_next=${TRADER_VAULT_KEY_NEXT-}
+unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
+env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
+    /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
+    --prepare-role "$ROLE" 3<&- || exit 78
 # trader-vps entrypoint (deploy/router/entrypoint.sh): PID 1 of the container, run as root.
 # Since 0.1.2 this shell IS PID 1 (no tini): RouterOS kills a container at once with SIGKILL
 # when PID 1 does not CATCH the stop signal ("signal 15 (Terminated) not caught, kill
@@ -14,10 +92,9 @@
 #    modes, logging each change (README.md, "On RouterOS"),
 # 2. creates the SSH host key on first start and keeps it on the /etc/ssh/keys volume,
 # 3. writes the ONE authorized public key from AUTHORIZED_KEY after strict validation,
-# 4. starts sshd under a process limit, its log through a filter that drops the carriage
-#    return sshd -e puts before each line feed, and stays its parent: a stop signal (TERM, INT
-#    or QUIT) becomes a SIGTERM to EVERY process of the container, which then have STOP_GRACE
-#    seconds to end before the rest is killed; HUP makes sshd re-read its configuration.
+# 4. starts the root supervisor under the retained process limit. It owns sshd, strips log
+#    controls and reaps descendants. PID1 first gives its ordered stop35s, then uses the
+#    retained all-process TERM/8s/KILL fallback; HUP reloads only the verified SSH child.
 # The value of AUTHORIZED_KEY is never evaluated: it is only matched by case patterns, printed
 # with printf '%s' and read from a file by ssh-keygen. It is never logged, only the reason.
 # Info goes to stdout; refusals and errors go to stderr (sshd's own log too).
@@ -55,6 +132,8 @@ as_trader() { setpriv --reuid="$TRADER_UID" --regid="$TRADER_UID" --clear-groups
 # --- the stop of the whole container (the traps are set before anything else runs) ---------
 STOP_SIGNAL=
 SSHD_PID=
+SUPERVISOR_PID=
+SUPERVISOR_GRACE=35
 cap_eff=
 has_cap() { [ -n "$cap_eff" ] && [ $(((0x$cap_eff >> $1) & 1)) -eq 1 ]; }
 # signal_all SIGNAL: to every process except PID 1 (this shell). Without CAP_KILL (bit 5)
@@ -63,6 +142,10 @@ signal_all() {
     kill -s "$1" -- -1 2>/dev/null || :
     if ! has_cap 5; then
         as_trader sh -c 'kill -s "$1" -- -1' sh "$1" 2>/dev/null || :
+        for uid in 1001 1002 1003; do
+            setpriv --reuid="$uid" --regid="$uid" --clear-groups -- \
+                sh -c 'kill -s "$1" -- -1' sh "$1" 2>/dev/null || :
+        done
     fi
 }
 on_stop() { # trap of TERM, INT and QUIT
@@ -71,12 +154,22 @@ on_stop() { # trap of TERM, INT and QUIT
         return 0
     fi
     STOP_SIGNAL=$1
+    if [ -n "$SUPERVISOR_PID" ] && kill -0 "$SUPERVISOR_PID" 2>/dev/null; then
+        info "received SIG$1: supervisor TERM, ordered grace $SUPERVISOR_GRACE s"
+        kill -s TERM "$SUPERVISOR_PID" 2>/dev/null || :
+        return 0
+    fi
     info "received SIG$1: SIGTERM to every process, SIGKILL to what is left after $STOP_GRACE s"
     signal_all TERM
 }
 on_hup() {
     info "received SIGHUP: sshd re-reads its configuration"
-    if [ -n "$SSHD_PID" ]; then kill -s HUP "$SSHD_PID" 2>/dev/null || :; fi
+    if [ -n "$SSHD_PID" ]; then
+        kill -s HUP "$SSHD_PID" 2>/dev/null || :
+    elif [ -n "$SUPERVISOR_PID" ]; then
+        env -i PATH="$PATH" LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
+            /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py --hup || :
+    fi
 }
 trap 'on_stop TERM' TERM
 trap 'on_stop INT' INT
@@ -134,6 +227,14 @@ if [ -n "$cap_eff" ]; then
         warn "capability CAP_$name is missing: $effect"
     done
 fi
+if [ "$ROLE" = brain ]; then
+    # The root helper must be able to own staging, switch uid/groups, drop its
+    # children's bounding set and kill every descendant in an AI process group.
+    for brain_cap in 0 3 5 6 7 8; do
+        has_cap "$brain_cap" || { warn "brain root helper capability unavailable"; exit 78; }
+    done
+    unset brain_cap
+fi
 # uid_mapped UID: 0 when a line of the uid map covers UID
 uid_mapped() {
     while read -r m_in _ m_count; do
@@ -142,9 +243,14 @@ uid_mapped() {
     return 1
 }
 sshd_uid=$(id -u sshd 2>/dev/null) || sshd_uid=
-for uid in 0 $sshd_uid "$TRADER_UID"; do
+for uid in 0 $sshd_uid "$TRADER_UID" 1001 1002 1003; do
     uid_mapped "$uid" || warn "uid $uid (root, sshd or trader) is outside the uid map of the container"
 done
+if [ "$ROLE" = brain ]; then
+    for uid in 1003 1101 1102 1103 1104 1105 1106 1107 1109 1120 1131 1132 1133 1134 1135 1136 1137 1139; do
+        uid_mapped "$uid" || { warn "brain uid map incomplete"; exit 78; }
+    done
+fi
 # mount_type DIR: prints the file system type when DIR is a mount point, nothing otherwise
 mount_type() {
     m_found=
@@ -168,6 +274,10 @@ mode_now() { stat -c '%u:%g %a' "$1" 2>/dev/null; }
 set_mode_as_owner() { # PATH MODE OWNER-UID:GID
     case $3 in
         "$TRADER_UID":*) as_trader chmod "00$2" "$1" 2>/dev/null ;;
+        1001:* | 1002:* | 1003:*)
+            mode_uid=${3%%:*}
+            setpriv --reuid="$mode_uid" --regid="$mode_uid" --clear-groups -- \
+                chmod "00$2" "$1" 2>/dev/null ;;
         *) chmod "00$2" "$1" 2>/dev/null ;;
     esac
 }
@@ -232,11 +342,64 @@ done
 set_owner_mode "$KEYS_DIR" 0:0 700 || fail "$REASON"
 # 700, not 750: the AI command-line tools keep their logins in the home
 set_owner_mode "$HOME_DIR" "$TRADER_UID:$TRADER_UID" 700 || fail "$REASON"
-set_owner_mode "$DATA_DIR" "$TRADER_UID:$TRADER_UID" 750 || fail "$REASON"
+set_owner_mode "$DATA_DIR" 0:0 755 || fail "$REASON"
+# Refuse an unsafe Root control pathname before preparing any product data.
+[ ! -L "$WORK_DIR" ] || fail "supervisor control path is a symbolic link"
+# L9 persistent paths: nonrecursive owner repair, never copy existing user files.
+if [ "$ROLE" = vps ]; then
+for item in logs:0:1003:750 portal:1002:1002:700 releases:1003:1004:755 inbox:1003:1003:700; do
+    old_ifs=$IFS; IFS=:; set -- $item; IFS=$old_ifs
+    path=$DATA_DIR/$1
+    if [ "$1" = logs ] && [ -L "$path" ]; then
+        warn "persistent logs refused; supervisor output remains unpersisted"
+        continue
+    fi
+    [ ! -L "$path" ] || fail "managed data path is a symbolic link"
+    if [ "$1" = logs ]; then
+        if ! mkdir -p "$path" || ! set_owner_mode "$path" "$2:$3" "$4"; then
+            warn "persistent logs unavailable; supervisor output remains unpersisted"
+        fi
+    else
+        mkdir -p "$path"
+        set_owner_mode "$path" "$2:$3" "$4" || fail "$REASON"
+    fi
+done
+if [ -d /run/trader-brain ]; then
+    [ ! -L /run/trader-brain ] || fail "brain link path is a symbolic link"
+    set_owner_mode /run/trader-brain 1001:1110 710 || fail "$REASON"
+fi
+else
+    # Never create vault/Core/portal state here or recursively walk an AI home.
+    for item in /home/ai:0:0:755 /home/brn:0:0:755 /home/attestd:1120:1120:700 \
+        /data/bin:0:0:755 /data/releases:1003:1004:755 /data/inbox:1003:1003:700 \
+        /data/brain:0:0:700 /data/brain/trust:0:0:700 \
+        /data/brain/state:0:0:700 /data/brain/logs:0:0:700 \
+        /run/brain:0:0:711 /run/brain/slots:0:1110:770; do
+        old_ifs=$IFS; IFS=:; set -- $item; IFS=$old_ifs
+        [ ! -L "$1" ] || fail "brain managed path is a symbolic link"
+        mkdir -p "$1"
+        set_owner_mode "$1" "$2:$3" "$4" || fail "$REASON"
+    done
+    for item in claude_cli:1101 agy_cli:1102 codex_cli:1103 grok_cli:1104 \
+        copilot_cli:1105 kimi_cli:1106 vibe_cli:1107 ollama:1109; do
+        brain_provider=${item%:*}; brain_provider=${brain_provider%_cli}
+        brain_uid=${item##*:}; brain_runner=$((brain_uid + 30))
+        for item in "/home/ai/$brain_provider:$brain_uid" "/home/brn/$brain_provider:$brain_runner"; do
+            path=${item%:*}; uid=${item##*:}
+            [ ! -L "$path" ] || fail "brain home is a symbolic link"
+            mkdir -p "$path"
+            set_owner_mode "$path" "$uid:$uid" 700 || fail "$REASON"
+        done
+    done
+    unset brain_provider brain_uid brain_runner
+    # The shared image's vps root wrappers are absent from a running brain.
+    rm -f /usr/local/sbin/trader-vault /usr/local/sbin/trader-ctl
+fi
+
 # First start on an empty home: copy the Debian skeleton files AS trader, so a link planted in
 # the home can never make root write outside it. The check runs as trader too: root may lack
 # the power to look into trader's 700 home (no CAP_DAC_OVERRIDE).
-if ! as_trader test -e "$HOME_DIR/.profile" && ! as_trader test -L "$HOME_DIR/.profile"; then
+if [ "$ROLE" = vps ] && ! as_trader test -e "$HOME_DIR/.profile" && ! as_trader test -L "$HOME_DIR/.profile"; then
     as_trader cp -R -n /etc/skel/. "$HOME_DIR/" || warn "could not copy the skeleton files to $HOME_DIR"
     info "prepared an empty $HOME_DIR (first start on this volume)"
 fi
@@ -373,13 +536,78 @@ else
     warn "AUTHORIZED_KEY refused: $REASON."
     warn "Nothing was written: NOBODY CAN LOG IN over SSH until a valid key is set."
 fi
+# Only a proved-unavailable overflow UID may use the historical RouterOS fallback.
+fallback_uid_unavailable() {
+    fu_rows=0
+    case $overflow_uid in '' | *[!0-9]*) return 1 ;; esac
+    [ "${#overflow_uid}" -le 10 ] && [ "$overflow_uid" -le 4294967295 ] || return 1
+    [ -r "$1" ] || return 1
+    while read -r fu_in fu_host fu_count fu_extra; do
+        [ -z "$fu_extra" ] || return 1
+        for fu_value in "$fu_in" "$fu_host" "$fu_count"; do
+            case $fu_value in '' | *[!0-9]*) return 1 ;; esac
+            [ "${#fu_value}" -le 10 ] && [ "$fu_value" -le 4294967295 ] || return 1
+        done
+        [ "$fu_count" -gt 0 ] || return 1
+        if [ "$overflow_uid" -ge "$fu_in" ] && [ "$overflow_uid" -lt $((fu_in + fu_count)) ]; then
+            return 1
+        fi
+        fu_rows=$((fu_rows + 1))
+    done < "$1"
+    [ "$fu_rows" -gt 0 ]
+}
+auth_fallback_element() {
+    [ ! -L "$1" ] || return 1
+    case $3 in
+        file) [ -f "$1" ] || return 1 ;;
+        dir) [ -d "$1" ] || return 1 ;;
+        *) return 1 ;;
+    esac
+    ae_meta=$(stat -c '%u %a' "$1" 2>/dev/null) || return 1
+    [ $((0${ae_meta#* } & 022)) -eq 0 ] || return 1
+    case ${ae_meta% *} in
+        0) return 0 ;;
+        "$overflow_uid") [ "$3" = dir ] && fallback_uid_unavailable "$2" ;;
+        *) return 1 ;;
+    esac
+}
+auth_fallback_path_safe() {
+    ap_path=$1
+    ap_kind=file
+    while :; do
+        auth_fallback_element "$ap_path" "$2" "$ap_kind" || return 1
+        [ "$ap_path" != / ] || return 0
+        path_up "$ap_path"; ap_path=$UP; ap_kind=dir
+    done
+}
+
+# Same strict public-key validator for deploy; no shell/forwarding is granted.
+DEPLOY_AUTH_FILE=$AUTH_DIR/deploy
+DEPLOY_KEY_WRITTEN=
+rm -f "$DEPLOY_AUTH_FILE" || fail "cannot delete the previous deploy public key"
+if [ -n "${DEPLOY_KEY:-}" ]; then
+    if validate_key "$DEPLOY_KEY"; then
+        printf '%s\n' "$KEY_LINE" > "$WORK_DIR/deploy"
+        if install -m 644 -o root -g root "$WORK_DIR/deploy" "$DEPLOY_AUTH_FILE" \
+            && set_owner_mode "$DEPLOY_AUTH_FILE" 0:0 644; then
+            DEPLOY_KEY_WRITTEN=yes
+            info "authorized key for deploy: $KEY_FP"
+        else
+            rm -f "$DEPLOY_AUTH_FILE" 2>/dev/null || :
+            warn "deploy public key installation refused"
+        fi
+    else
+        warn "DEPLOY_KEY refused: $REASON"
+    fi
+fi
+unset DEPLOY_KEY
 rm -rf "$WORK_DIR"
 unset AUTHORIZED_KEY
 # What sshd will decide about the key path. If step 1 could not repair it, sshd's StrictModes
 # would refuse the key. That check exists so that nobody but root and the user can change the
-# key file; here trader is the only user, so when trader cannot write the file or any
-# directory above it, this start runs sshd with StrictModes=no (logged), and otherwise
-# StrictModes stays on and nobody can log in.
+# key file. New runtime identities must never own or write any auth ancestor. Only root
+# ancestry and a proved-unavailable RouterOS overflow UID may use the logged fallback;
+# ambiguous ownership, writable groups and mapped non-root owners keep StrictModes on.
 SSHD_OPTS=
 if [ -n "$KEY_WRITTEN" ]; then
     refused=$(strict_refusals "$AUTH_FILE")
@@ -388,11 +616,25 @@ if [ -n "$KEY_WRITTEN" ]; then
             "it belong to root and only root can write them"
     else
         writable=$(trader_writable "$AUTH_FILE")
-        if [ -z "$writable" ]; then
+        if [ -n "$DEPLOY_KEY_WRITTEN" ]; then
+            for checked in "$AUTH_FILE" "$DEPLOY_AUTH_FILE"; do
+                checked_path=$checked
+                while :; do
+                    if setpriv --reuid=1003 --regid=1003 --clear-groups -- test -w "$checked_path"; then
+                        writable="$writable $checked_path"
+                    fi
+                    [ "$checked_path" != / ] || break
+                    path_up "$checked_path"; checked_path=$UP
+                done
+            done
+        fi
+        if [ -z "$writable" ] && auth_fallback_path_safe "$AUTH_FILE" /proc/self/uid_map \
+            && { [ -z "$DEPLOY_KEY_WRITTEN" ] \
+                || auth_fallback_path_safe "$DEPLOY_AUTH_FILE" /proc/self/uid_map; }; then
             SSHD_OPTS='-o StrictModes=no'
             warn "sshd's StrictModes would refuse the key because of: $refused."
             warn "trader cannot write $AUTH_FILE or any directory above it (checked as trader)," \
-                "so this start runs sshd with StrictModes=no."
+                "all runtime roles are excluded by owner/mode/UID-map checks; StrictModes=no."
         else
             warn "sshd's StrictModes will refuse the key because of: $refused;" \
                 "trader can write: $writable."
@@ -402,42 +644,103 @@ if [ -n "$KEY_WRITTEN" ]; then
     fi
 fi
 
-# --- 4. sshd, with this shell as its parent until the container stops ------------------------
-# shellcheck disable=SC2086  # SSHD_OPTS is empty or exactly "-o StrictModes=no"
+# --- 4. root supervisor, while this retained dash remains PID1 ---------------------------
+# The brain command-line allowlist overrides the shared file's AllowUsers.
+if [ "$ROLE" = brain ]; then SSHD_OPTS='-o AllowUsers=deploy'; fi
+# shellcheck disable=SC2086  # Fixed, image-owned options only.
 if ! sshd_test=$(/usr/sbin/sshd -t $SSHD_OPTS 2>&1); then
     printf '%s\n' "$sshd_test" | sed 's/\r$//' >&2 || :
     fail "the sshd configuration test failed"
 fi
 if [ -n "$STOP_SIGNAL" ]; then
-    info "stopped before sshd started"
+    unset _trader_current _trader_next
+    info "stopped before supervisor started"
     exit 0
 fi
-# The process limit (dash spells RLIMIT_NPROC -p; bash calls it ulimit -u) is inherited by sshd
-# and every session; trader cannot raise it. Memory is capped on the router (README).
 ulimit -p "$MAX_PROCESSES"
-info "starting sshd on port 22 (user trader, public key only, at most $MAX_PROCESSES processes)"
-# sshd -e ends every log line with a carriage return and a line feed; the RouterOS log shows
-# the carriage return as a stray "r". sshd writes into a FIFO and sed passes each line on
-# without it, unbuffered. The filter ignores the stop signals, so it still passes sshd's last
-# lines on; it ends when sshd and its children have closed the FIFO.
-rm -rf "$WORK_DIR"
-mkdir -m 700 "$WORK_DIR"
-mkfifo -m 600 "$LOG_FIFO"
-(trap '' TERM INT QUIT HUP; exec sed -u 's/\r$//' < "$LOG_FIFO" >&2) &
-# env resets INT and QUIT, which a POSIX shell ignores in a background command, to the default.
-# shellcheck disable=SC2086
-env --default-signal=INT,QUIT /usr/sbin/sshd -D -e $SSHD_OPTS 2> "$LOG_FIFO" &
-SSHD_PID=$!
-sshd_rc=
-while [ -z "$STOP_SIGNAL" ]; do
-    # wait returns when sshd ends or when a trapped signal arrives (the trap has run then);
-    # orphans that end meanwhile are collected inside the same wait
-    if wait "$SSHD_PID"; then sshd_rc=0; else sshd_rc=$?; fi
-    kill -0 "$SSHD_PID" 2>/dev/null || break
+mkdir -m 750 "$WORK_DIR"
+set_owner_mode "$WORK_DIR" 0:1005 750 || fail "$REASON"
+# Product preparation is best-effort only after the actual Root control exists.
+if [ "$ROLE" = vps ]; then
+for name in state vault backups; do
+    path=$DATA_DIR/$name
+    if [ -L "$path" ]; then
+        warn "product data path refused; product stays HELD"
+        continue
+    fi
+    if ! mkdir -p "$path" || ! set_owner_mode "$path" 1001:1001 700; then
+        warn "product data preparation unavailable; product stays HELD"
+    fi
 done
+for name in core core-logs; do
+    path=$DATA_DIR/state/$name
+    if [ -L "$DATA_DIR/state" ] || [ -L "$path" ]; then
+        warn "managed core path refused; product stays HELD"
+        continue
+    fi
+    if ! mkdir -p "$path" || ! set_owner_mode "$path" 1001:1001 700; then
+        warn "managed core preparation unavailable; product stays HELD"
+    fi
+done
+if [ -L /run/trader-core ]; then
+    warn "core run path refused; product stays HELD"
+elif ! mkdir -p /run/trader-core || ! set_owner_mode /run/trader-core 1001:1004 750; then
+    warn "core run preparation unavailable; product stays HELD"
+fi
+fi
+if [ "$ROLE" = brain ]; then
+    printf '%s\n' brain > /run/brain/role
+    chmod 0600 /run/brain/role
+fi
+# Keep malformed transport bounded so SSH can stay up; native L6 authenticates keys.
+for key_slot in current next; do
+    case $key_slot in current) candidate=$_trader_current ;; next) candidate=$_trader_next ;; esac
+    case $candidate in
+        *"$NL"* | *"$CR"*) candidate=invalid-key ;;
+    esac
+    if [ "${#candidate}" -gt 55 ]; then candidate=invalid-key; fi
+    case $key_slot in current) _trader_current=$candidate ;; next) _trader_next=$candidate ;; esac
+done
+unset candidate
+supervisor_option=
+[ -z "$SSHD_OPTS" ] || supervisor_option=--strict-modes-no
+info "starting supervised SSH; Core only from an activated release, portal HELD"
+# The payload is <128bytes. Debian dash supplies this here-document as a pipe.
+# No secret is an environment value, argv element or disk file of the child.
+# shellcheck disable=SC2086  # One fixed, non-secret option or empty.
+if [ "$ROLE" = brain ]; then
+    env --default-signal=INT,QUIT -i PATH="$PATH" LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
+        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py --serve-brain &
+else
+env --default-signal=INT,QUIT -i PATH="$PATH" LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
+    /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
+    --serve $supervisor_option 3<<VAULT_PAYLOAD &
+current=${_trader_current}
+next=${_trader_next}
+VAULT_PAYLOAD
+fi
+SUPERVISOR_PID=$!
+unset _trader_current _trader_next
+supervisor_rc=
+while [ -z "$STOP_SIGNAL" ]; do
+    if wait "$SUPERVISOR_PID"; then supervisor_rc=0; else supervisor_rc=$?; fi
+    kill -0 "$SUPERVISOR_PID" 2>/dev/null || break
+done
+if [ -n "$STOP_SIGNAL" ]; then
+    now_cs
+    supervisor_deadline=$((NOW + SUPERVISOR_GRACE * 100))
+    while kill -0 "$SUPERVISOR_PID" 2>/dev/null; do
+        now_cs
+        [ "$NOW" -lt "$supervisor_deadline" ] || break
+        sleep 0.2
+    done
+    # Retained0.1.2 fallback follows only after the supervisor's35s allowance.
+    signal_all TERM
+fi
+sshd_rc=$supervisor_rc
 exit_code=0
 if [ -z "$STOP_SIGNAL" ]; then
-    warn "sshd ended on its own (exit status $sshd_rc): stopping the container"
+    warn "supervisor ended on its own (exit status $sshd_rc): stopping the container"
     STOP_SIGNAL=none
     exit_code=1
     signal_all TERM

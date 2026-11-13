@@ -272,7 +272,9 @@ def test_fullpack_hash_does_not_collapse_selfreview_into_market_hash() -> None:
 
 
 @pytest.mark.parametrize("field", ["system_text", "user_text"])
-@pytest.mark.parametrize("suffix", ["\n", "\r\n", "أ©", "e\u0301", "ط§ظ„ط¹ط±ط¨ظٹط©"])
+@pytest.mark.parametrize(
+    "suffix", ["\n", "\r\n", "\u00e9", "e\u0301", "\u0627\u0644\u0639\u0631\u0628\u064a\u0629"]
+)
 def test_exact_utf8_text_hashes_without_normalization(field: str, suffix: str) -> None:
     request, pack = original()
     before = prepare(request, pack).inspection()

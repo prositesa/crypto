@@ -24,6 +24,7 @@ from trader.risk.stage_a import StageACapture, capture_stage_a_from_context
 from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_evaluate import DerivedInputs, derive_inputs, evaluate
 from trader_domain.risk_inputs import SeriesCompleteness
 from trader_domain.risk_intent import IntentEffect
@@ -99,13 +100,15 @@ def _seal(
     bar_clock: BarClock,
 ) -> _Fixture:
     """Use the actual evaluator and independent verifier, including real refusals."""
+    guard = case[5].guard
+    assert guard is None or type(guard) is GuardFacts
     answer = evaluate(*case)
     if answer.approval is not None:
         assert verify_approval(*case, answer)
     context = DecisionContextV2.capture(
         *case,
         original_ceiling=case[5].ceiling,
-        original_guard=case[5].guard,
+        original_guard=guard,
         expected_answer=answer,
         release_sha256=_RELEASE,
         record_prev_hash=GENESIS_HASH,

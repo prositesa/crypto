@@ -7,7 +7,8 @@ Owner document: the multi-venue plan of 2026-10-16 (.cache/mv-design/PLAN.md tas
     region restriction); the Bybit V5 error page DOC https://bybit-exchange.github.io/docs/v5/error
     (no saved copy exists in .cache; the codes that only that page names are marked so in
     ``RET_CODES``); the L0 classes of ``trader_domain.outcomes`` (research/binance.md 7.2).
-Filled in: multi-venue task MV7, READ SIDE ONLY.
+Filled in: multi-venue task MV7 (the read side); task MV17 appended the write classes
+    (``classify_bybit_write``, the plan's DOC docs/v5/error table) and the write latch.
 
 The rules (LIVE 2026-10-15, .cache/mv-design/fixtures/bybit, unless marked):
 
@@ -30,15 +31,21 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
 
+from trader.adapters.base.gate_face import Latch, LatchKind, unknown_write, write_result
+from trader.adapters.bybit.budget import IP_BAN_S
+from trader_domain.canonical_json import CanonicalJsonError, loads_strict
+from trader_domain.contract_family import ContractVenue
 from trader_domain.outcomes import (
     HTTP_MAX_STATUS,
     HTTP_MIN_STATUS,
     HTTP_OK,
     HTTP_TOO_MANY_REQUESTS,
     ClassifiedOutcome,
+    ClassifiedWriteOutcome,
     OutcomeClass,
     classify_read_outcome,
 )
+from trader_domain.venue_write_binding import WriteOperation
 
 HTTP_STATUS_FIRST: Final = HTTP_MIN_STATUS
 HTTP_STATUS_LAST: Final = HTTP_MAX_STATUS
@@ -202,6 +209,105 @@ def classify_bybit_read(
     return _status_outcome(status)
 
 
+# --- MV17: the write outcome classes (DOC docs/v5/error; the plan's table) ----------------------
+
+WRITE_REJECTED_CODES: Final = frozenset(
+    {10001, 10002, 10006, 10018, 110003, 110004, 110007, 110012, 110017, 110094}
+    | {110009, 110092, 110093}
+)
+"""Rejected: nothing executed; resend only after fixing (10002: re-sync the clock first).
+
+110009 ("The number of stop orders exceeds the maximum allowable limit"), 110092 ("expect Rising,
+but trigger_price <= current") and 110093 ("expect Falling, but trigger_price >= current") are
+definite refusals of a conditional order (DOC docs/v5/error, UTA codes), added beside the plan's
+table after the MV16 FakeBybit work found them INDETERMINATE: a protective stop on the wrong side
+of the price is REJECTED at once instead of queried by id."""
+WRITE_HALT_CODES: Final = frozenset(
+    {10003, 10004, 10005, 10007, 10009, 10010, 10024, 10027, 10028, 33004}
+)
+"""Alarm and HALT: the key, its permissions, the IP binding or the region refuse every write."""
+WRITE_CONFLICT_CODES: Final = frozenset({110001, 110008, 110010, 110072})
+"""State conflict: the order is not where we think it is; query it by orderLinkId."""
+WRITE_INDETERMINATE_CODES: Final = frozenset({10000, 10016, 110079})
+"""Indeterminate (with HTTP 5XX and timeouts): the write may have executed."""
+WRITE_NOOP_CODES: Final = frozenset({110025, 110026, 110043})
+"""No-op success of a SETTING (110043: the leverage is already the requested one)."""
+WRITE_CLOCK_CODES: Final = frozenset({10002})
+_SETTING_OPERATIONS: Final = frozenset({WriteOperation.LEVERAGE, WriteOperation.MARGIN_TYPE})
+_SEGMENT: Final = ContractVenue.BYBIT_LINEAR
+
+
+def _ret_code(body: str) -> int | None:
+    try:
+        payload = loads_strict(body.encode("utf-8"))
+    except (CanonicalJsonError, UnicodeEncodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    code = payload.get("retCode")
+    message = payload.get("retMsg")
+    if not _is_plain_int(code) or (message is not None and not isinstance(message, str)):
+        return None
+    return code if isinstance(code, int) else None
+
+
+def _write_code(operation: WriteOperation, status: int, code: int) -> ClassifiedWriteOutcome:
+    if code == RET_CODE_OK:
+        # ASYNC_ACCEPT: retCode 0 is ACCEPTED_PENDING until the stream or a query confirms; it is
+        # never a fill (MV-M45): the face carries no snapshot.
+        return write_result(OutcomeClass.ACCEPTED, "write:accepted", _SEGMENT, status, code)
+    if code in WRITE_NOOP_CODES and operation in _SETTING_OPERATIONS:
+        return write_result(OutcomeClass.ACCEPTED, "write:noop", _SEGMENT, status, code)
+    if code in WRITE_REJECTED_CODES:
+        return write_result(
+            OutcomeClass.REJECTED,
+            "write:rejected_other",
+            _SEGMENT,
+            status,
+            code,
+            clock_resync=code in WRITE_CLOCK_CODES,
+        )
+    if code in WRITE_HALT_CODES:
+        return write_result(OutcomeClass.AUTH_OR_CLOCK, "write:auth_clock", _SEGMENT, status, code)
+    if code in WRITE_CONFLICT_CODES:
+        return write_result(
+            OutcomeClass.STATE_CONFLICT, "write:state_conflict", _SEGMENT, status, code
+        )
+    return write_result(OutcomeClass.INDETERMINATE, "write:indeterminate", _SEGMENT, status, code)
+
+
+def classify_bybit_write(
+    operation: WriteOperation, http_status: int, body: str
+) -> ClassifiedWriteOutcome:
+    """Classify one SENT Bybit write answer (the MV17 table); anything unnamed is INDETERMINATE.
+
+    HTTP 403 (the IP ban) and 429 are RATE_LIMITED whatever the body says (the face stops writes on
+    a 403, M17-3); HTTP 5XX is INDETERMINATE (the write may have executed); a retCode decides only
+    on HTTP 200, and retCode 0 on any other status is INDETERMINATE.
+    """
+    if not _is_plain_int(http_status) or not HTTP_STATUS_FIRST <= http_status <= HTTP_STATUS_LAST:
+        return unknown_write(_SEGMENT)
+    if http_status in {HTTP_IP_BAN, HTTP_TOO_MANY_REQUESTS}:
+        return write_result(
+            OutcomeClass.RATE_LIMITED, "write:rate_limited", _SEGMENT, http_status, None
+        )
+    if HTTP_SERVER_ERROR_FIRST <= http_status <= HTTP_SERVER_ERROR_LAST:
+        return unknown_write(_SEGMENT, http_status)
+    code = _ret_code(body)
+    if code is None or http_status != HTTP_OK:
+        return unknown_write(_SEGMENT, http_status)
+    return _write_code(operation, http_status, code)
+
+
+def bybit_write_latch(outcome: ClassifiedWriteOutcome) -> Latch | None:
+    """A 403 stops every write for the ban (600 s, M17-3); a HALT code stops them until HUMAN."""
+    if outcome.http_status == HTTP_IP_BAN:
+        return Latch(LatchKind.BAN, IP_BAN_S)
+    if outcome.exchange_code in WRITE_HALT_CODES:
+        return Latch(LatchKind.HALT, None)
+    return None
+
+
 __all__ = [
     "HTTP_IP_BAN",
     "REGION_CODES",
@@ -212,9 +318,16 @@ __all__ = [
     "RULE_OK",
     "RULE_THROTTLED",
     "RULE_UNKNOWN_CODE",
+    "WRITE_CONFLICT_CODES",
+    "WRITE_HALT_CODES",
+    "WRITE_INDETERMINATE_CODES",
+    "WRITE_NOOP_CODES",
+    "WRITE_REJECTED_CODES",
     "CodeRow",
     "CodeSource",
     "ErrorKind",
+    "bybit_write_latch",
     "classify_bybit_read",
+    "classify_bybit_write",
     "code_row",
 ]

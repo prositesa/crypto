@@ -39,6 +39,7 @@ from trader.adapters.binance.parsing import (
     as_array,
     as_flag,
     as_object,
+    integer_value,
     non_zero_or_none,
     optional,
     required,
@@ -124,9 +125,21 @@ def parse_account(raw: object, ctx: ParseContext) -> AccountSnapshot:
     )
 
 
-def _position_row(row: object, ctx: ParseContext, where: str) -> Position:
+def _margin_type_text(value: object | None) -> object | None:
+    """``marginType`` as the model's text: COIN-M ``positionRisk`` writes ``isolated`` and
+    ``cross`` in lower case (BX-ACC-01), symbolConfig writes ``ISOLATED`` and ``CROSSED``."""
+    if not isinstance(value, str):
+        return value
+    folded = value.strip().upper()
+    return MarginType.CROSSED.value if folded == "CROSS" else folded
+
+
+def _position_row(
+    row: object, ctx: ParseContext, where: str, *, notional_key: str = "notional"
+) -> Position:
     obj = as_object(row, where)
     ctx.note_enum("positionRisk.positionSide", obj.get("positionSide"), PositionSide)
+    leverage = optional(obj, "leverage")
     return validated(
         Position,
         {
@@ -137,7 +150,9 @@ def _position_row(row: object, ctx: ParseContext, where: str) -> Position:
             "mark_price": required(obj, "markPrice"),
             "unrealized_pnl": required(obj, "unRealizedProfit"),
             "liquidation_price": required(obj, "liquidationPrice"),
-            "notional": required(obj, "notional"),
+            "notional": required(obj, notional_key),
+            "leverage": None if leverage is None else integer_value(leverage, f"{where}.leverage"),
+            "margin_type": _margin_type_text(optional(obj, "marginType")),
             "margin_asset": optional(obj, "marginAsset"),
             "break_even_price": optional(obj, "breakEvenPrice"),
             "isolated_margin": optional(obj, "isolatedMargin"),
@@ -153,18 +168,23 @@ def _position_row(row: object, ctx: ParseContext, where: str) -> Position:
     )
 
 
-def parse_positions(raw: object, ctx: ParseContext) -> tuple[Position, ...]:
+def parse_positions(
+    raw: object, ctx: ParseContext, *, notional_key: str = "notional"
+) -> tuple[Position, ...]:
     """``GET /fapi/v3/positionRisk`` (BX-ACC-06): every row the exchange reports, flat ones too.
 
     A flat row (``positionAmt`` zero) is a symbol that has only an open order; it is kept, and
-    ``Position.is_open`` tells the two apart. An empty array is a valid answer ("none").
+    ``Position.is_open`` tells the two apart. An empty array is a valid answer ("none"). The
+    COIN-M twin ``GET /dapi/v1/positionRisk`` (BX-ACC-01) names the notional ``notionalValue``
+    (``notional_key``) and also carries ``leverage`` and ``marginType``, which v3 does not.
 
     Raises:
         ParseFailure: the answer is not an array of valid rows, or a (symbol, side) repeats.
     """
     rows = as_array(raw, "positionRisk")
     positions = tuple(
-        _position_row(row, ctx, f"positionRisk[{index}]") for index, row in enumerate(rows)
+        _position_row(row, ctx, f"positionRisk[{index}]", notional_key=notional_key)
+        for index, row in enumerate(rows)
     )
     if len({(item.symbol, item.position_side) for item in positions}) != len(positions):
         raise ParseFailure("positionRisk", "duplicate_symbol_and_side")

@@ -16,3 +16,13 @@ conditional-plan fields of its AMENDMENT 1.
 `tests/unit/brain/test_outputs.py` compares the bytes of each file and their SHA-256 with what the
 code produces. A change of a schema is deliberate: rewrite the file and the pinned digest in the
 same change, and append rather than rename (task B9 appends the critique fields to the advisor).
+
+The canary schema of task B6 is kept apart, because the canary is a probe and not a role answer
+(it is not an `OutputSchemaId`): `brain.canary.v1.schema.json` holds the canonical bytes of
+`trader_domain.brain_canary.CANARY_SCHEMA` (`{"ok": true, "echo": "<nonce>"}`, closed), written
+from the code on 2026-10-29 (P78-3), and `tests/unit/brain/test_outputs_canary.py` pins its bytes
+and SHA-256 the same way.
+
+`account_entry_matrix.json` is not a schema: it is the account-metadata oracle matrix of the
+Claude and agy homes (task B6, AMENDMENT 6; P78-2 design T3), read by
+`tests/unit/brain/test_account_matrix.py` and, later, by the IMAGE helper's test.

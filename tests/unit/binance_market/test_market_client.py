@@ -549,6 +549,9 @@ def test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
         "fetch_instrument_risk",
         "fetch_coin_m_funding_history",
         "fetch_coin_m_funding_history_observed",
+        # .cache/p5-design/PLAN.md E15 and "Allowed edits to Phase 1-4 files": ONE additive public
+        # read, fetch_mark_price_klines (GET markPriceKlines, fapi and dapi), for the gap catch-up
+        "fetch_mark_price_klines",
         "diagnostics",
     }
     assert not write_names(public_surface(BinanceMarketClient))

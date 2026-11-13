@@ -17,6 +17,7 @@ Evidence used, and its limits:
 import base64
 import hashlib
 import hmac
+import traceback
 from urllib.parse import parse_qsl, unquote
 
 import pytest
@@ -305,6 +306,22 @@ def test_an_unavailable_exchange_clock_means_no_signature_and_no_secret_in_the_e
     assert "RuntimeError" in str(caught.value)
     assert API_KEY not in str(caught.value)  # the estimator's message is not repeated
     assert caught.value.__cause__ is None
+
+
+def test_an_unavailable_exchange_clock_chains_no_exception_that_could_carry_a_secret() -> None:
+    """H3 finding: ``from None`` inside ``except`` only hides the context from the default
+    traceback; ``__context__`` still holds the estimator's exception (here carrying the API key),
+    so any code that walks the chain (a logger, an error reporter) could print it."""
+    signer, _ = generated_signer(BrokenTime())
+    with pytest.raises(SigningRefusedError) as caught:
+        signer.sign(read_request())
+    assert caught.value.__context__ is None
+    rendered = "".join(
+        traceback.format_exception(caught.value, chain=True)
+        + traceback.format_exception(caught.value, chain=False)
+    )
+    assert API_KEY not in rendered
+    assert "offset never measured" not in rendered
 
 
 @pytest.mark.parametrize("bad", [0, -1, True, False, 1.5, "1591702613943", None])

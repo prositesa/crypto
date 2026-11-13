@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import array
 import ctypes
+import errno
 import hashlib
 import importlib.util
 import json
@@ -26,9 +27,9 @@ import struct
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from deploy.router import brain_spawn_helper as helper
@@ -645,6 +646,7 @@ def _run_native(
         os.close(report_read)
         _, status = os.waitpid(pid, 0)
         assert status == 0
+    assert result is None or isinstance(result, helper.Exit)
     return result, _report(raw)
 
 
@@ -809,6 +811,8 @@ def _native_main() -> None:
         findings.append("actual_post_exec_parent_death_KILL")
         _parent_death_native(fixture, race=True)
         findings.append("actual_pre_setpriv_parent_death_race_no_target_exec")
+        _pty_native(fixture)
+        findings.append("actual1120_PTY1101_setsid_controlling_tty_dimensions_cloexec_exit_receipt")
         print(  # noqa: T201 - explicit supplemental native report.
             json.dumps(
                 {
@@ -823,7 +827,1748 @@ def _native_main() -> None:
         shutil.rmtree(fixture.root)
 
 
+def _matrix_stat(row: dict[str, Any]) -> os.stat_result | None:
+    state = row["state"]
+    if state is None:
+        raise AssertionError("invalid-uid rows must refuse before requesting metadata")
+    if not state["exists"]:
+        return None
+    kind = state["kind"]
+    if state["symlink"]:
+        file_type = stat.S_IFLNK
+    elif kind == "dir":
+        file_type = stat.S_IFDIR
+    elif kind == "file":
+        file_type = stat.S_IFREG
+    elif kind == "fifo":
+        file_type = stat.S_IFIFO
+    else:
+        file_type = 0
+    # stat_result cannot express an unknown permission value. For these abstract rows,
+    # denied mode0 exercises the same refusal branch; it is not an observed/unknown stat.
+    mode = 0 if state["mode"] is None else int(state["mode"], 8)
+    owner = {"root": 0, "account": row["owner_uid"], "other": 999, "unknown": -1}[state["owner"]]
+    return os.stat_result((file_type | mode, 0, 0, 0, owner, 0, 0, 0, 0, 0, 0))
+
+
+def test_account_entry_matrix_exact() -> None:
+    matrix = json.loads(
+        Path("tests/unit/brain/data/account_entry_matrix.json").read_text(encoding="utf-8")
+    )
+    for row in matrix["rows"]:
+        kind = row["entry"]
+        if kind == "ancestor":
+            entry = helper.AccountEntry("dir", ".", frozenset({0o711, 0o755}))
+            uid = 0
+        elif kind == "auth":
+            entry = helper.AccountEntry("file", "auth", frozenset({0o400, 0o600}))
+            uid = row["owner_uid"]
+        else:
+            entry = helper.AccountEntry("dir", "private", frozenset({0o700}))
+            uid = row["owner_uid"]
+        if kind == "account_uid":
+            actual = helper._account_refusal(Path("/unobserved-account"), (), uid)
+        else:
+            actual = helper._entry_refusal(
+                _matrix_stat(row), entry, uid, ancestor=kind == "ancestor"
+            )
+        assert actual == row["expect"]["helper"], row["id"]
+
+
+def test_matrix_unknown_mode_is_only_a_denied_branch_representative() -> None:
+    matrix = json.loads(
+        Path("tests/unit/brain/data/account_entry_matrix.json").read_text(encoding="utf-8")
+    )
+    rows = [
+        row
+        for row in matrix["rows"]
+        if row["state"] is not None and row["state"]["exists"] and row["state"]["mode"] is None
+    ]
+    assert len(rows) == 4
+    for row in rows:
+        details = _matrix_stat(row)
+        assert details is not None
+        assert stat.S_IMODE(details.st_mode) == 0
+        assert details.st_uid == (0 if row["entry"] == "ancestor" else row["owner_uid"])
+        assert (
+            stat.S_ISDIR(details.st_mode)
+            if row["entry"] == "ancestor"
+            else stat.S_ISREG(details.st_mode)
+        )
+
+
+@pytest.mark.parametrize("uid", [0, -1, True])
+def test_invalid_account_uid_refuses_without_any_metadata_observation(
+    uid: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden(_path: Path) -> os.stat_result:
+        raise AssertionError("invalid account uid reached lstat")
+
+    monkeypatch.setattr(Path, "lstat", forbidden)
+    assert helper._account_refusal(Path("/unobserved-account"), (), uid) == "account_uid"
+
+
+@pytest.mark.parametrize("entry", ["ancestor", "home", "dir", "auth"])
+@pytest.mark.parametrize("error_number", [errno.EACCES, errno.EIO])
+def test_owned_lstat_error_refuses_without_inventing_missing_or_opening_auth(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, entry: str, error_number: int
+) -> None:
+    # Unit metadata custody is real uid1000; this private judge never grants a launch.
+    home = tmp_path / "home"
+    home.mkdir(mode=0o700)
+    private = home / ".claude"
+    private.mkdir(mode=0o700)
+    auth = private / ".credentials.json"
+    auth.write_bytes(b"synthetic metadata marker")
+    auth.chmod(0o600)
+    chain = [home, private, auth]
+    target = {"ancestor": Path(home.anchor), "home": home, "dir": private, "auth": auth}[entry]
+    original = Path.lstat
+    observed: list[Path] = []
+
+    def lstat(path: Path) -> os.stat_result:
+        observed.append(path)
+        if path == target:
+            raise OSError(error_number, "private metadata diagnostic")
+        return original(path)
+
+    monkeypatch.setattr(Path, "lstat", lstat)
+    if entry != "ancestor":
+        monkeypatch.setattr(helper, "_ancestor_refusal", lambda _path: None)
+    entries = (
+        helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+        helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+    )
+    launch = helper.Launch(
+        "claude_cli", os.geteuid(), tmp_path / "unused", home, "a" * 64, 1000, entries
+    )
+    opened: list[str] = []
+    enabled = True
+
+    def audit(event: str, args: tuple[object, ...]) -> None:
+        if enabled and event == "open" and args and Path(str(args[0])).name == auth.name:
+            opened.append(str(args[0]))
+
+    sys.addaudithook(audit)
+    expected = {
+        "ancestor": "ancestor_read_error",
+        "home": "account_dir_read_error",
+        "dir": "account_dir_read_error",
+        "auth": "auth_read_error",
+    }[entry]
+    try:
+        with pytest.raises(helper.AccountMetadataRefusedError, match="^" + expected + "$"):
+            helper._require_account(launch)
+    finally:
+        enabled = False
+    assert observed == (
+        [target] if entry == "ancestor" else chain[: {"home": 1, "dir": 2, "auth": 3}[entry]]
+    )
+    assert opened == []
+
+
+@pytest.mark.parametrize("fault", ["remove", "sweep", "both"])
+def test_stage_cleanup_attempts_sweep_before_removal_and_preserves_each_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    run = tmp_path / "run"
+    run.mkdir()
+    paths = helper.RunPaths(run, run / "in", run / "tmp", run / "cwd")
+    observed: list[str] = []
+    original = shutil.rmtree
+
+    def sweep(_uid: int, _clock: helper.ClockPort) -> None:
+        observed.append("sweep")
+        if fault in {"sweep", "both"}:
+            raise OSError("synthetic sweep fault")
+
+    def remove(path: Path) -> None:
+        observed.append("remove")
+        if fault in {"remove", "both"}:
+            raise PermissionError("synthetic removal fault")
+        original(path)
+
+    monkeypatch.setattr(helper, "_sweep_orphans", sweep)
+    monkeypatch.setattr(shutil, "rmtree", remove)
+    if fault == "both":
+        with pytest.raises(BaseExceptionGroup, match="IMAGE owned cleanup failed") as grouped:
+            helper._finish_stage(
+                None, paths, SystemClock(), uid=1101, completed=False, handed_off=False
+            )
+        assert len(grouped.value.exceptions) == 2
+        assert isinstance(grouped.value.exceptions[0], OSError)
+        assert isinstance(grouped.value.exceptions[1], PermissionError)
+    else:
+        with pytest.raises(OSError, match="synthetic"):
+            helper._finish_stage(
+                None, paths, SystemClock(), uid=1101, completed=False, handed_off=False
+            )
+    assert observed == ["sweep", "remove"]
+    assert run.exists() is (fault != "sweep")
+
+
+def test_uid_wait_is_bounded_even_when_a_clock_does_not_advance(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Clock:
+        def monotonic_ns(self) -> int:
+            return 0
+
+    waits: list[float] = []
+    monkeypatch.setattr(helper, "_reap_uid", lambda _uid: None)
+    monkeypatch.setattr(helper, "_orphans", lambda _uid: [(99999, 1)])
+    monkeypatch.setattr(
+        select, "select", lambda _read, _write, _error, timeout: waits.append(timeout)
+    )
+    assert helper._wait_uid(1101, Clock()) is False
+    assert len(waits) == helper.TERM_GRACE_NS // helper.RSS_INTERVAL_NS
+    assert sum(waits) <= helper.TERM_GRACE_NS / helper.RSS_INTERVAL_NS
+
+
+def test_startup_cleanup_refusal_precedes_any_socket_advertisement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refused(_clock: helper.ClockPort) -> None:
+        raise helper.HeldError("unconfirmed dedicated uid cleanup")
+
+    def socket_forbidden(*_args: object, **_kwargs: object) -> socket.socket:
+        raise AssertionError("listener advertised before confirmed cleanup")
+
+    monkeypatch.setattr(helper, "_daemon_startup", refused)
+    monkeypatch.setattr(socket, "socket", socket_forbidden)
+    with pytest.raises(helper.HeldError, match="unconfirmed"):
+        helper._accept_loop(tmp_path / "helper.sock", tmp_path, -1, None, SystemClock())  # type: ignore[arg-type]
+
+
+def test_startup_cleanup_attempts_only_every_fixed_image_cli_uid_on_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed: list[int] = []
+
+    def sweep(uid: int, _clock: helper.ClockPort) -> None:
+        observed.append(uid)
+        if uid == 1101:
+            raise OSError("synthetic cleanup observation fault")
+
+    monkeypatch.setattr(helper, "_sweep_orphans", sweep)
+    with pytest.raises(helper.HeldError, match="dedicated CLI cleanup not confirmed"):
+        helper._sweep_all_cli(SystemClock())
+    assert observed == [1101, 1102, 1103, 1104, 1105, 1106, 1107, 1109]
+    assert 0 not in observed
+    assert helper.ATTESTD_UID not in observed
+
+
+@pytest.mark.parametrize(
+    "payload", [b"x", struct.pack("=I", 0), struct.pack("=I", 1120), struct.pack("=I", 1108)]
+)
+def test_worker_uid_notice_absent_or_unapproved_never_gets_an_ack(payload: bytes) -> None:
+    parent, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    with parent, child:
+        child.send(payload)
+        child.shutdown(socket.SHUT_WR)
+        with pytest.raises(helper.HeldError):
+            helper._record_worker_uid(helper._WorkerLease(parent), acknowledge=True)
+        assert select.select([child], [], [], 0)[0] == []
+
+
+def test_control_eof_before_ack_is_no_launch_without_sweeping_other_providers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    parent, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    with parent, child:
+        child.close()
+        worker = helper._WorkerLease(parent)
+        helper._record_worker_uid(worker, acknowledge=True)
+        assert worker.uid is None
+        assert worker.phase is helper._WorkerPhase.NO_LAUNCH
+        controls: dict[int, helper._WorkerLease] = {99999: worker}
+        monkeypatch.setattr(os, "waitpid", lambda _pid, _flags: (99999, 78 << 8))
+
+        def forbidden(_uid: int, _clock: helper.ClockPort) -> None:
+            raise AssertionError("NO_LAUNCH swept an unrelated provider")
+
+        monkeypatch.setattr(helper, "_sweep_orphans", forbidden)
+        helper._reap_workers(controls, SystemClock())
+        assert controls == {}
+
+
+def test_worker_uid_is_acknowledged_before_a_root_worker_can_continue() -> None:
+    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    parent, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    with parent, child:
+        pid = os.fork()
+        if pid == 0:
+            os.close(read_fd)
+            parent.close()
+            try:
+                helper._announce_uid(child, 1101, SystemClock())
+            except helper.HelperError:
+                os._exit(70)
+            os.write(write_fd, b"AFTER_ACK")
+            os.close(write_fd)
+            os._exit(0)
+        child.close()
+        os.close(write_fd)
+        reaped = False
+        try:
+            assert select.select([parent], [], [], 5)[0] == [parent]
+            assert select.select([read_fd], [], [], 0)[0] == []
+            worker = helper._WorkerLease(parent)
+            helper._record_worker_uid(worker, acknowledge=True)
+            assert worker.uid == 1101
+            assert os.read(read_fd, 64) == b"AFTER_ACK"
+            _, status = os.waitpid(pid, 0)
+            reaped = True
+            assert status == 0
+        finally:
+            os.close(read_fd)
+            if not reaped:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+
+
+def test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(helper, "_ancestor_refusal", lambda _path: None)
+    home = tmp_path / "home"
+    home.mkdir(mode=0o700)
+    private = home / ".claude"
+    private.mkdir(mode=0o700)
+    auth = private / ".credentials.json"
+    auth.write_bytes(b"fixture")
+    auth.chmod(0o600)
+    entries = (
+        helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+        helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+    )
+    assert helper._account_refusal(home, entries, os.geteuid()) is None
+    auth.chmod(0o644)
+    assert helper._account_refusal(home, entries, os.geteuid()) == "auth_mode"
+    auth.unlink()
+    auth.symlink_to(private / ".credentials.json")
+    assert helper._account_refusal(home, entries, os.geteuid()) == "auth_symlink"
+
+
+def test_account_is_checked_twice_before_spawn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    events: list[str] = []
+    home = tmp_path / "home"
+    home.mkdir(mode=0o700)
+    private = home / ".claude"
+    private.mkdir(mode=0o700)
+    auth = private / ".credentials.json"
+    auth.write_bytes(b"fixture")
+    auth.chmod(0o600)
+    entries = (
+        helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+        helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+    )
+    launch = helper.Launch("claude_cli", 1101, tmp_path / "binary", home, "a" * 64, 1000, entries)
+
+    class Policy:
+        def resolve(self, _request: bytes) -> helper.Launch:
+            return launch
+
+        def verify_tree(self, _launch: helper.Launch) -> None:
+            events.append("verify")
+
+        def render(self, _launch: helper.Launch, _paths: helper.RunPaths) -> helper.Invocation:
+            return helper.Invocation((), (), b"", b"", b"")
+
+    monkeypatch.setattr(helper, "_root_main", lambda: None)
+    monkeypatch.setattr(helper, "_peer", lambda _connection: None)
+    monkeypatch.setattr(helper, "_receive_request", lambda *_args: b"")
+    monkeypatch.setattr(helper, "_root_file", lambda _path: None)
+    monkeypatch.setattr(helper, "_directory", lambda *_args: None)
+    monkeypatch.setattr(helper, "_ancestor_refusal", lambda _path: None)
+    monkeypatch.setattr(helper, "_sweep_orphans", lambda *_args: None)
+    monkeypatch.setattr(
+        helper,
+        "_stage",
+        lambda _root, _uid: helper.RunPaths(
+            tmp_path / "run", tmp_path / "in", tmp_path / "tmp", tmp_path / "cwd"
+        ),
+    )
+    monkeypatch.setattr(helper, "_invocation", lambda *_args: None)
+    monkeypatch.setattr(helper, "_finish_stage", lambda **_kwargs: None)
+    original = helper._account_refusal
+
+    def checked(
+        home_path: Path,
+        rows: tuple[helper.AccountEntry, ...],
+        uid: int,
+        *,
+        custody: helper.HomeCustody | None = None,
+    ) -> str | None:
+        events.append("account")
+        assert uid == 1101
+        # Unit-only order fixture: actual temporary metadata belongs to pytest uid1000.
+        # The separate root-native custody control uses genuine uid1101 without this seam.
+        assert custody is None  # Original legacy DATA Launch has no native HOME lease.
+        return original(home_path, rows, os.geteuid(), custody=custody)
+
+    monkeypatch.setattr(helper, "_account_refusal", checked)
+
+    def stop(*_args: object) -> None:
+        events.append("spawn")
+        raise helper.HelperError("stop")
+
+    monkeypatch.setattr(helper, "_spawn", stop)
+    with _SocketPair() as pair, pytest.raises(helper.HelperError, match="stop"):
+        helper.serve_connection(
+            pair[0],
+            policy=Policy(),
+            clock=SystemClock(),
+            run_root=tmp_path,
+            request_timeout_ms=1000,
+        )
+    assert events == ["account", "verify", "account", "verify", "account", "spawn"]
+
+
+def test_account_mutation_during_sweep_refuses_before_render_or_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "home"
+    home.mkdir(mode=0o700)
+    auth = home / "auth-fixture"
+    auth.write_bytes(b"synthetic account marker")
+    auth.chmod(0o600)
+    launch = helper.Launch(
+        "claude_cli",
+        1101,
+        tmp_path / "binary",
+        home,
+        "a" * 64,
+        1000,
+        (helper.AccountEntry("file", "auth-fixture", frozenset({0o600})),),
+    )
+    events: list[str] = []
+
+    class Policy:
+        def resolve(self, _request: bytes) -> helper.Launch:
+            return launch
+
+        def verify_tree(self, _launch: helper.Launch) -> None:
+            events.append("verify")
+
+        def render(self, _launch: helper.Launch, _paths: helper.RunPaths) -> helper.Invocation:
+            raise AssertionError("refused custody reached root settings render")
+
+    original = helper._account_refusal
+
+    def checked(
+        home_path: Path,
+        rows: tuple[helper.AccountEntry, ...],
+        uid: int,
+        *,
+        custody: helper.HomeCustody | None = None,
+    ) -> str | None:
+        assert uid == 1101
+        events.append("account")
+        assert custody is None  # Original legacy DATA Launch has no native HOME lease.
+        return original(home_path, rows, os.geteuid(), custody=custody)
+
+    def sweep(_uid: int, _clock: helper.ClockPort) -> None:
+        events.append("sweep")
+        auth.chmod(0o644)
+
+    def stage(_path: Path, _uid: int) -> helper.RunPaths:
+        raise AssertionError("refused custody reached root staging")
+
+    monkeypatch.setattr(helper, "_root_main", lambda: None)
+    monkeypatch.setattr(helper, "_peer", lambda _connection: None)
+    monkeypatch.setattr(helper, "_receive_request", lambda *_args: b"")
+    monkeypatch.setattr(helper, "_root_file", lambda _path: None)
+    monkeypatch.setattr(helper, "_directory", lambda *_args: None)
+    monkeypatch.setattr(helper, "_ancestor_refusal", lambda _path: None)
+    monkeypatch.setattr(helper, "_account_refusal", checked)
+    monkeypatch.setattr(helper, "_sweep_orphans", sweep)
+    monkeypatch.setattr(helper, "_stage", stage)
+    with _SocketPair() as pair, pytest.raises(helper.HelperError, match="auth_mode"):
+        helper.serve_connection(
+            pair[0],
+            policy=Policy(),
+            clock=SystemClock(),
+            run_root=tmp_path,
+            request_timeout_ms=1000,
+        )
+    assert events == ["account", "verify", "sweep", "account"]
+
+
+def _finish_process(process: subprocess.Popen[bytes]) -> None:
+    if process.poll() is None:
+        process.kill()
+    process.wait()
+
+
+def test_uid_sweep_kills_a_setsid_grandchild_and_reaps_it() -> None:
+    process = subprocess.Popen(
+        [sys.executable, "-c", "import os,select; os.setsid(); select.select([],[],[],60)"]
+    )
+    try:
+        helper._sweep_orphans(os.geteuid(), SystemClock())
+        with pytest.raises(ChildProcessError):
+            os.waitpid(process.pid, os.WNOHANG)
+    finally:
+        _finish_process(process)
+
+
+def test_uid_sweep_does_not_touch_another_uid() -> None:
+    process = subprocess.Popen([sys.executable, "-c", "import select; select.select([],[],[],60)"])
+    try:
+        helper._sweep_orphans(1101, SystemClock())
+        os.kill(process.pid, 0)
+    finally:
+        _finish_process(process)
+
+
+def test_uid_sweep_revalidates_identity_before_a_signal() -> None:
+    process = subprocess.Popen([sys.executable, "-c", "import select; select.select([],[],[],60)"])
+    try:
+        identity = helper._proc_identity(process.pid)
+        assert identity is not None
+        assert not helper._signal_orphan(process.pid, identity[0], identity[1] + 1, signal.SIGKILL)
+        os.kill(process.pid, 0)
+    finally:
+        _finish_process(process)
+
+
+def test_actual_pty_handoff_is_master_only_and_cloexec() -> None:
+    master, slave = os.openpty()
+    try:
+        with _SocketPair() as (sender, receiver):
+            helper._send_pty(sender, master)
+            received = helper.receive_pty(receiver)
+            try:
+                assert not os.get_inheritable(received)
+                os.write(slave, b"owned PTY output")
+                assert os.read(received, 64) == b"owned PTY output"
+            finally:
+                os.close(received)
+    finally:
+        helper._close((master, slave))
+
+
+@pytest.mark.parametrize("fault", ["slave", "two", "pipe", "marker"])
+def test_bad_pty_handoff_closes_all_received_descriptors(fault: str) -> None:
+    master, slave = os.openpty()
+    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    try:
+        before = _fd_set()
+        descriptors = {
+            "slave": [slave],
+            "two": [master, slave],
+            "pipe": [read_fd],
+            "marker": [master],
+        }[fault]
+        with _SocketPair() as (sender, receiver):
+            payload = b"R" if fault == "marker" else b"P"
+            sender.sendmsg(
+                [payload], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", descriptors))]
+            )
+            with pytest.raises((helper.HelperError, OSError)):
+                helper.receive_pty(receiver)
+        assert _fd_set() == before
+    finally:
+        helper._close((master, slave, read_fd, write_fd))
+
+
+def test_ancestor_union_never_widens_home_or_account_directory_modes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(helper, "_ancestor_refusal", lambda _path: None)
+    home = tmp_path / "home"
+    home.mkdir(mode=0o755)
+    assert helper._home_refusal(home, os.geteuid()) == "account_dir_mode"
+    home.chmod(0o700)
+    assert helper._home_refusal(home, os.geteuid()) is None
+    with pytest.raises(helper.HelperError, match="wider than the custody modes"):
+        helper.AccountEntry("dir", ".claude", frozenset({0o755}))
+    ancestor = helper.AccountEntry("dir", ".", frozenset({0o711, 0o755}))
+    details = os.stat_result((stat.S_IFDIR | 0o755, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+    assert helper._entry_refusal(details, ancestor, 0, ancestor=True) is None
+    assert helper._entry_refusal(details, ancestor, 0) == "account_uid"
+
+
+def test_terminal_receipt_carries_only_exit_facts() -> None:
+    expected = helper.Exit("EXITED", 0, 1234)
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        helper._send_exit(sender, expected)
+        assert (
+            helper.receive_exit(
+                receiver, clock=clock, deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS
+            )
+            == expected
+        )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("wait_status", True), ("wait_status", -1), ("peak_rss_bytes", -1), ("reason", "OK")],
+)
+def test_terminal_receipt_never_converts_invalid_fields_to_success(
+    field: str, value: object
+) -> None:
+    row: dict[str, object] = {"reason": "EXITED", "wait_status": 0, "peak_rss_bytes": 0}
+    row[field] = value
+    raw = json.dumps(row).encode("ascii")
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        sender.sendall(struct.pack("!I", len(raw)) + raw)
+        with pytest.raises(helper.HelperError):
+            helper.receive_exit(
+                receiver, clock=clock, deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS
+            )
+
+
+@dataclass(frozen=True)
+class _PtyPolicy:
+    fixture: _Fixture
+    launch_mode: str = "LOGIN"
+
+    def resolve(self, request_bytes: bytes) -> helper.Launch:
+        if request_bytes != b"synthetic PTY fixture only":
+            raise helper.HelperError("synthetic PTY request refused")
+        return helper.Launch(
+            "claude_cli",
+            _CLI_UID,
+            self.fixture.binary,
+            self.fixture.home,
+            hashlib.sha256(self.fixture.binary.read_bytes()).hexdigest(),
+            10000,
+            mode=self.launch_mode,
+        )
+
+    def verify_tree(self, launch: helper.Launch) -> None:
+        if hashlib.sha256(self.fixture.binary.read_bytes()).hexdigest() != launch.tree_sha256:
+            raise helper.HelperError("synthetic PTY tree changed")
+
+    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
+        return helper.Invocation(
+            (),
+            (
+                ("HOME", str(launch.home)),
+                ("TMPDIR", str(paths.temporary)),
+                ("TERM", "xterm-256color"),
+                ("PATH", "/usr/bin:/bin"),
+            ),
+            b"",
+            b"",
+            b"",
+        )
+
+
+def _pty_client(
+    path: Path, report_write: int, clock: SystemClock, *, cancel: bool, exit_code: int
+) -> None:
+    helper._close_except({0, 1, 2, report_write})
+    os.setgroups([])
+    os.setgid(_CLIENT_UID)
+    os.setuid(_CLIENT_UID)
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(_FIXTURE_TIMEOUT)
+        connection.connect(str(path))
+        request_bytes = b"synthetic PTY fixture only"
+        connection.sendall(struct.pack("!I", len(request_bytes)) + request_bytes)
+        descriptor = helper.receive_pty(connection)
+        try:
+            assert select.select([descriptor], [], [], _FIXTURE_TIMEOUT)[0]
+            observed = bytearray()
+            while b"\n" not in observed:
+                observed.extend(os.read(descriptor, 4096))
+            first = json.loads(bytes(observed).splitlines()[0])
+            assert first["uid"] == _CLI_UID
+            assert first["pid"] == first["sid"]
+            assert first["tty"] == [True, True, True]
+            assert first["size"] == [50, 500]
+            if cancel:
+                connection.sendall(b"C")
+            else:
+                os.write(descriptor, b"fixture-code\r")
+            receipt = helper.receive_exit(
+                connection,
+                clock=clock,
+                deadline=clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
+            )
+            assert receipt.reason == ("CANCELLED" if cancel else "EXITED")
+            assert os.waitstatus_to_exitcode(receipt.wait_status) == (
+                -signal.SIGKILL if cancel else exit_code
+            )
+            if cancel:
+                with pytest.raises(ProcessLookupError):
+                    os.kill(first["grandchild"], 0)
+            os.write(report_write, b"actual1120-PTY1101-PASS")
+        finally:
+            os.close(descriptor)
+    os.close(report_write)
+    os._exit(0)
+
+
+def _pty_script(*, cancel: bool) -> str:
+    prefix = (
+        "#!" + str(Path(sys.executable).resolve()) + "\nimport json,os,sys,termios,signal,select\n"
+    )
+    if cancel:
+        prefix += (
+            "signal.signal(signal.SIGTERM,signal.SIG_IGN)\n"
+            "r,w=os.pipe()\ngrandchild=os.fork()\n"
+            "if grandchild==0:\n"
+            " os.close(r); os.setsid(); os.write(w,b'R'); os.close(w)\n"
+            " while True: select.select([],[],[],1)\n"
+            "os.close(w); assert os.read(r,1)==b'R'; os.close(r)\n"
+        )
+    else:
+        prefix += "grandchild=0\n"
+    return prefix + (
+        "print(json.dumps({'uid':os.getuid(),'pid':os.getpid(),'sid':os.getsid(0),"
+        "'tty':[os.isatty(i) for i in range(3)],"
+        "'size':list(termios.tcgetwinsize(0)),'grandchild':grandchild}),flush=True)\n"
+        "assert sys.stdin.readline().strip()=='fixture-code'\n"
+        "print('fixture-success',flush=True)\n"
+    )
+
+
+def _pty_native(
+    fixture: _Fixture, *, cancel: bool = False, launch_mode: str = "LOGIN", exit_code: int = 0
+) -> None:
+    original = fixture.binary.read_bytes()
+    fixture.binary.write_text(
+        _pty_script(cancel=cancel) + f"sys.exit({exit_code})\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    path = fixture.root / "pty.sock"
+    report_read, report_write = os.pipe2(os.O_CLOEXEC)
+    library = ctypes.CDLL(None, use_errno=True)
+    assert library.prctl(36, 1, 0, 0, 0) == 0
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(str(path))
+            path.chmod(0o666)
+            listener.listen(1)
+            listener.settimeout(_FIXTURE_TIMEOUT)
+            pid = os.fork()
+            if pid == 0:
+                os.close(report_read)
+                _pty_client(path, report_write, fixture.clock, cancel=cancel, exit_code=exit_code)
+            os.close(report_write)
+            connection, _ = listener.accept()
+            started = fixture.clock.monotonic_ns()
+            result = helper.serve_connection(
+                connection,
+                policy=_PtyPolicy(fixture, launch_mode),
+                clock=fixture.clock,
+                run_root=fixture.runs,
+                request_timeout_ms=5000,
+            )
+            assert isinstance(result, helper.Exit)
+            assert result.reason == ("CANCELLED" if cancel else "EXITED")
+            assert os.waitstatus_to_exitcode(result.wait_status) == (
+                -signal.SIGKILL if cancel else exit_code
+            )
+            if cancel:
+                assert fixture.clock.monotonic_ns() - started >= helper.TERM_GRACE_NS
+            assert _read_all(report_read) == b"actual1120-PTY1101-PASS"
+            assert os.waitpid(pid, 0)[1] == 0
+            assert list(fixture.runs.iterdir()) == []
+            if launch_mode == "REMOVE":
+                assert fixture.home.exists() is (cancel or exit_code != 0)
+    finally:
+        os.close(report_read)
+        path.unlink(missing_ok=True)
+        fixture.binary.write_bytes(original)
+        assert library.prctl(36, 0, 0, 0, 0) == 0
+
+
+def _native_account_custody(fixture: _Fixture) -> None:
+    private = fixture.home / ".claude"
+    private.mkdir(mode=0o700)
+    os.chown(private, _CLI_UID, _CLI_UID)
+    auth = private / ".credentials.json"
+    auth.write_bytes(b"synthetic account metadata marker")
+    auth.chmod(0o600)
+    os.chown(auth, _CLI_UID, _CLI_UID)
+    entries = (
+        helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+        helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+    )
+    launch = helper.Launch(
+        "claude_cli", _CLI_UID, fixture.binary, fixture.home, "a" * 64, 1000, entries
+    )
+    opened: list[str] = []
+    enabled = True
+
+    def audit(event: str, args: tuple[object, ...]) -> None:
+        if enabled and event == "open" and args and str(args[0]) == str(auth):
+            opened.append(str(args[0]))
+
+    sys.addaudithook(audit)
+    try:
+        assert helper._launch(launch) == 1000
+        auth.chmod(0o644)
+        with pytest.raises(helper.HelperError, match="auth_mode"):
+            helper._launch(launch)
+        auth.chmod(0o600)
+        os.chown(auth, 0, 0)
+        with pytest.raises(helper.HelperError, match="auth_owner"):
+            helper._launch(launch)
+        os.chown(auth, _CLI_UID, _CLI_UID)
+        saved = fixture.home / "saved-private"
+        private.rename(saved)
+        private.symlink_to(saved, target_is_directory=True)
+        try:
+            with pytest.raises(helper.HelperError, match="account_dir_symlink"):
+                helper._launch(launch)
+        finally:
+            private.unlink()
+            saved.rename(private)
+        assert opened == []
+        assert list(fixture.runs.iterdir()) == []
+    finally:
+        enabled = False
+        shutil.rmtree(private)
+
+
+def test_v1_handoff_keeps_actual_directional_pipe_contract(real_pipes: tuple[int, ...]) -> None:
+    _, stdin_write, stdout_read, stdout_write, stderr_read, _ = real_pipes
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        helper._send_stdio(sender, (stdin_write, stdout_read, stderr_read))
+        handed = helper.receive_handoff(
+            receiver,
+            kind="CALL",
+            clock=clock,
+            deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+        )
+        try:
+            assert handed.kind == "CALL"
+            assert len(handed.descriptors) == 3
+            assert all(not os.get_inheritable(fd) for fd in handed.descriptors)
+            os.write(stdout_write, b"actual v1 output")
+            assert os.read(handed.descriptors[1], 64) == b"actual v1 output"
+        finally:
+            helper._close(handed.descriptors)
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (helper.NotSignedInError("private synthetic detail"), helper.RefusalCode.NOT_SIGNED_IN),
+        (
+            helper.AccountMetadataRefusedError("private synthetic detail"),
+            helper.RefusalCode.ACCOUNT_METADATA_REFUSED,
+        ),
+        (helper.HeldError("private synthetic detail"), helper.RefusalCode.PROFILE_HELD),
+        (OSError("private synthetic detail"), helper.RefusalCode.FAILED),
+        (helper.HelperError("NOT_SIGNED_IN"), helper.RefusalCode.FAILED),
+    ],
+)
+def test_v1_refusal_uses_error_type_and_never_transmits_error_text(
+    error: BaseException, expected: helper.RefusalCode
+) -> None:
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        helper._send_error(sender, helper._Exchange(1, authenticated=True), error)
+        assert b"private synthetic detail" not in receiver.recv(1024, socket.MSG_PEEK)
+        with pytest.raises(helper.RemoteRefusalError) as refused:
+            helper.receive_handoff(
+                receiver,
+                kind="CALL",
+                clock=clock,
+                deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+            )
+        assert refused.value.code is expected
+        assert refused.value.cleanup == "COMPLETE"
+
+
+def test_v1_cleanup_failure_cannot_be_downgraded_to_not_signed_in() -> None:
+    error = helper._cleanup_group(helper.NotSignedInError("missing"), OSError("cleanup fault"))
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        helper._send_error(sender, helper._Exchange(1, authenticated=True), error)
+        with pytest.raises(helper.RemoteRefusalError) as refused:
+            helper.receive_handoff(
+                receiver,
+                kind="CALL",
+                clock=clock,
+                deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+            )
+        assert refused.value.code is helper.RefusalCode.FAILED
+        assert refused.value.cleanup == "FAILED"
+
+
+@pytest.mark.parametrize("raw_status", [0, 7 << 8, int(signal.SIGKILL), signal.SIGSEGV | 0x80])
+def test_v1_exit_preserves_raw_status_and_requires_complete_cleanup(raw_status: int) -> None:
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        helper._send_exit(sender, helper.Exit("EXITED", raw_status, 1234), protocol_version=1)
+        observed = helper.receive_exit(
+            receiver,
+            clock=clock,
+            deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+            protocol_version=1,
+        )
+        assert observed.wait_status == raw_status
+        assert observed.peak_rss_bytes == 1234
+        assert observed.cleanup == "COMPLETE"
+        assert observed.protocol_version == 1
+
+
+@pytest.mark.parametrize(
+    "fault", ["legacy", "false_version", "failed_cleanup", "unknown", "duplicate", "truncated"]
+)
+def test_v1_never_accepts_legacy_or_incomplete_completion(fault: str) -> None:
+    value: dict[str, object] = {
+        "type": "helper.exit",
+        "version": 1,
+        "reason": "EXITED",
+        "wait_status": 0,
+        "peak_rss_bytes": 0,
+        "cleanup": "COMPLETE",
+    }
+    if fault == "legacy":
+        value = {key: value[key] for key in ("reason", "wait_status", "peak_rss_bytes")}
+    elif fault == "false_version":
+        value["version"] = True
+    elif fault == "failed_cleanup":
+        value["cleanup"] = "FAILED"
+    elif fault == "unknown":
+        value["trusted"] = True
+    data = json.dumps(value).encode("ascii")
+    if fault == "duplicate":
+        data = data[:-1] + b',"cleanup":"COMPLETE"}'
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        sender.sendall(struct.pack("!I", len(data)) + (data[:-1] if fault == "truncated" else data))
+        sender.shutdown(socket.SHUT_WR)
+        with pytest.raises(helper.HelperError):
+            helper.receive_exit(
+                receiver,
+                clock=clock,
+                deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+                protocol_version=1,
+            )
+
+
+@pytest.mark.parametrize("cleanup_failed", [False, True])
+def test_v1_terminal_failure_has_known_raw_facts_and_explicit_cleanup(cleanup_failed: bool) -> None:
+    child = helper._Child(99999, -1, (), 0, wait_status=7 << 8, peak_rss_bytes=1234)
+    exchange = helper._Exchange(
+        1, authenticated=True, granted=True, cleanup_failed=cleanup_failed, child=child
+    )
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        helper._send_error(sender, exchange, OSError("never disclose this text"))
+        with pytest.raises(helper.RemoteFailureError) as failed:
+            helper.receive_exit(
+                receiver,
+                clock=clock,
+                deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+                protocol_version=1,
+            )
+        assert failed.value.wait_status == 7 << 8
+        assert failed.value.peak_rss_bytes == 1234
+        assert failed.value.cleanup == ("FAILED" if cleanup_failed else "COMPLETE")
+        assert failed.value.code is (
+            helper.FailureCode.CLEANUP_FAILED
+            if cleanup_failed
+            else helper.FailureCode.EXECUTION_FAILED
+        )
+
+
+def test_v1_refusal_with_a_descriptor_is_rejected_without_fd_leak(
+    real_pipes: tuple[int, ...],
+) -> None:
+    before = _fd_set()
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        sender.sendmsg(
+            [b"F"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", [real_pipes[0]]))]
+        )
+        with pytest.raises(helper.HelperError, match="cannot carry authority"):
+            helper.receive_handoff(
+                receiver,
+                kind="CALL",
+                clock=clock,
+                deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+            )
+    assert _fd_set() == before
+
+
+def test_v1_error_before_kernel_peer_admission_sends_no_refusal_packet() -> None:
+    clock = SystemClock()
+    with _SocketPair() as (sender, receiver):
+        helper._send_error(sender, helper._Exchange(1), helper.HeldError("not authenticated"))
+        sender.shutdown(socket.SHUT_WR)
+        assert receiver.recv(1) == b""
+        with pytest.raises(helper.HelperError):
+            helper.receive_handoff(
+                receiver,
+                kind="CALL",
+                clock=clock,
+                deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+            )
+
+
+def test_v1_policy_cannot_downgrade_a_launch_to_legacy_protocol(tmp_path: Path) -> None:
+    launch = helper.Launch(
+        "claude_cli", 1101, tmp_path / "binary", tmp_path / "home", "a" * 64, 1000
+    )
+    with pytest.raises(helper.HelperError, match="protocol differs"):
+        helper._bind_launch(launch, helper._Exchange(1))
+
+
+def _protocol_child(stdio: tuple[int, ...], clock: SystemClock) -> helper._Child:
+    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    pid = os.fork()
+    if pid == 0:
+        os.close(read_fd)
+        os.setpgid(0, 0)
+        os.write(write_fd, b"R")
+        os.close(write_fd)
+        os._exit(7)
+    os.close(write_fd)
+    try:
+        assert os.read(read_fd, 1) == b"R"
+    finally:
+        os.close(read_fd)
+    return helper._Child(pid, -1, stdio, clock.monotonic_ns() + 5 * helper.RSS_INTERVAL_NS)
+
+
+@pytest.mark.parametrize("fault", ["none", "execution", "cleanup"])
+def test_v1_receipt_follows_cleanup_and_preserves_actual_waitpid(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, real_pipes: tuple[int, ...], fault: str
+) -> None:
+    # Unit-only root ports; child status and staging deletion use the real kernel/filesystem.
+    clock = SystemClock()
+    run = tmp_path / "call"
+    run.mkdir()
+    paths = helper.RunPaths(run, run / "in", run / "tmp", run / "cwd")
+    launch = helper.Launch(
+        "claude_cli",
+        1101,
+        tmp_path / "unused-binary",
+        tmp_path / "unused-home",
+        "a" * 64,
+        1000,
+        protocol_version=1,
+    )
+    children: list[helper._Child] = []
+    events: list[str] = []
+
+    class Policy:
+        protocol_version = 1
+
+        def resolve(self, _data: bytes) -> helper.Launch:
+            return launch
+
+        def verify_tree(self, _launch: helper.Launch) -> None:
+            return None
+
+        def render(self, _launch: helper.Launch, _paths: helper.RunPaths) -> helper.Invocation:
+            return helper.Invocation((), (), b"", b"", b"")
+
+    def spawn(*_args: object) -> helper._Child:
+        child = _protocol_child((real_pipes[1], real_pipes[2], real_pipes[4]), clock)
+        children.append(child)
+        return child
+
+    original_finish = helper._finish_stage
+
+    def finish(**kwargs: object) -> None:
+        original_finish(**kwargs)  # type: ignore[arg-type]
+        assert not run.exists()
+        events.append("cleanup")
+        if fault == "cleanup":
+            raise OSError("synthetic cleanup port failure")
+
+    original_send = helper._send_exit
+
+    def send(connection: socket.socket, result: helper.Exit, *, protocol_version: int = 0) -> None:
+        assert not run.exists()
+        events.append("exit")
+        original_send(connection, result, protocol_version=protocol_version)
+
+    def failed_monitor(
+        _child: helper._Child, _connection: socket.socket, _clock: helper.ClockPort
+    ) -> helper.Exit:
+        raise OSError("synthetic observation failure")
+
+    ports: dict[str, object] = {
+        "_root_main": lambda: None,
+        "_peer": lambda _connection: None,
+        "_receive_request": lambda *_args: b"{}",
+        "_launch": lambda _launch: 1000,
+        "_sweep_orphans": lambda *_args: None,
+        "_stage": lambda *_args: paths,
+        "_invocation": lambda *_args: None,
+        "_spawn": spawn,
+        "_ready": lambda *_args: None,
+        "_send_stdio": lambda *_args: None,
+        "_finish_stage": finish,
+        "_send_exit": send,
+    }
+    for name, port in ports.items():
+        monkeypatch.setattr(helper, name, port)
+    if fault == "execution":
+        monkeypatch.setattr(helper, "_monitor", failed_monitor)
+    with _SocketPair() as (sender, receiver):
+        if fault == "none":
+            result = helper.serve_connection(
+                sender, policy=Policy(), clock=clock, run_root=tmp_path, request_timeout_ms=1000
+            )
+            observed = helper.receive_exit(
+                receiver,
+                clock=clock,
+                deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+                protocol_version=1,
+            )
+            assert observed == result
+            assert observed.wait_status == 7 << 8
+            assert events == ["cleanup", "exit"]
+        else:
+            with pytest.raises(OSError, match="synthetic"):
+                helper.serve_connection(
+                    sender, policy=Policy(), clock=clock, run_root=tmp_path, request_timeout_ms=1000
+                )
+            with pytest.raises(helper.RemoteFailureError) as failed:
+                helper.receive_exit(
+                    receiver,
+                    clock=clock,
+                    deadline=clock.monotonic_ns() + helper.RSS_INTERVAL_NS,
+                    protocol_version=1,
+                )
+            assert failed.value.wait_status == children[0].wait_status
+            assert failed.value.wait_status is not None
+            assert failed.value.cleanup == ("FAILED" if fault == "cleanup" else "COMPLETE")
+            assert events == ["cleanup"]
+    assert len(children) == 1
+    with pytest.raises(ChildProcessError):
+        os.waitpid(children[0].pid, os.WNOHANG)
+
+
+@dataclass(frozen=True)
+class _V1Policy:
+    fixture: _Fixture
+    mode: str
+
+    @property
+    def protocol_version(self) -> int:
+        return 1
+
+    def resolve(self, data: bytes) -> helper.Launch:
+        launch = _SyntheticPolicy(self.fixture, "inspect", unknown_pin=self.mode == "held").resolve(
+            data
+        )
+        entries: tuple[helper.AccountEntry, ...] = ()
+        if self.mode in {"missing", "metadata"}:
+            entries = (
+                helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+                helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+            )
+        return replace(launch, account=entries, protocol_version=1)
+
+    def verify_tree(self, launch: helper.Launch) -> None:
+        _SyntheticPolicy(self.fixture, "inspect").verify_tree(launch)
+
+    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
+        if self.mode == "failed":
+            raise OSError("synthetic root staging fault")
+        return _SyntheticPolicy(self.fixture, "inspect").render(launch, paths)
+
+
+def _native_protocol_client(path: Path, report: int, mode: str, clock: SystemClock) -> None:
+    helper._close_except({0, 1, 2, report})
+    os.setgroups([])
+    os.setgid(_CLIENT_UID)
+    os.setuid(_CLIENT_UID)
+    outcome: dict[str, object] = {"ok": False}
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+            connection.settimeout(_FIXTURE_TIMEOUT)
+            connection.connect(str(path))
+            _, uid, _ = struct.unpack(
+                "3i",
+                connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")),
+            )
+            assert uid == 0
+            data = b"synthetic fixture only"
+            connection.sendall(struct.pack("!I", len(data)) + data)
+            if mode != "call":
+                with pytest.raises(helper.RemoteRefusalError) as refused:
+                    _native_handoff(connection, clock)
+                assert (
+                    refused.value.code
+                    is {
+                        "missing": helper.RefusalCode.NOT_SIGNED_IN,
+                        "metadata": helper.RefusalCode.ACCOUNT_METADATA_REFUSED,
+                        "held": helper.RefusalCode.PROFILE_HELD,
+                        "failed": helper.RefusalCode.FAILED,
+                    }[mode]
+                )
+                assert refused.value.cleanup == "COMPLETE"
+            else:
+                handed = _native_handoff(connection, clock)
+                try:
+                    assert mode == "call"
+                    os.write(handed.descriptors[0], b"real pipe bytes")
+                    os.close(handed.descriptors[0])
+                    stdout = _read_all(handed.descriptors[1])
+                    assert _read_all(handed.descriptors[2]) == b""
+                    receipt = helper.receive_exit(
+                        connection,
+                        clock=clock,
+                        deadline=clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
+                        protocol_version=1,
+                    )
+                    observed = json.loads(stdout)
+                    assert observed["uid"] == _CLI_UID
+                    assert observed["fds"] == [0, 1, 2]
+                    assert observed["nnp"] == "1"
+                    assert receipt.wait_status == 7 << 8
+                    assert receipt.reason == "EXITED"
+                    assert receipt.cleanup == "COMPLETE"
+                    assert receipt.protocol_version == 1
+                finally:
+                    helper._close(handed.descriptors)
+            outcome = {"ok": True, "mode": mode}
+    except BaseException as error:  # noqa: BLE001 - isolated synthetic client reports only error type.
+        outcome = {"ok": False, "mode": mode, "error_type": type(error).__name__}
+    os.write(report, json.dumps(outcome).encode("ascii"))
+    os.close(report)
+    os._exit(0)
+
+
+def _native_handoff(connection: socket.socket, clock: SystemClock) -> helper.Handoff:
+    return helper.receive_handoff(
+        connection,
+        kind="CALL",
+        clock=clock,
+        deadline=clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
+    )
+
+
+def _native_protocol_case(fixture: _Fixture, mode: str) -> None:
+    path = fixture.root / "protocol.sock"
+    report_read, report_write = os.pipe2(os.O_CLOEXEC)
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(str(path))
+            path.chmod(0o666)
+            listener.listen(1)
+            listener.settimeout(_FIXTURE_TIMEOUT)
+            pid = os.fork()
+            if pid == 0:
+                os.close(report_read)
+                _native_protocol_client(path, report_write, mode, fixture.clock)
+            os.close(report_write)
+            connection, _ = listener.accept()
+            policy = _V1Policy(fixture, mode)
+            if mode == "call":
+                result = helper.serve_connection(
+                    connection,
+                    policy=policy,
+                    clock=fixture.clock,
+                    run_root=fixture.runs,
+                    request_timeout_ms=5000,
+                )
+                assert isinstance(result, helper.Exit)
+                assert result.wait_status == 7 << 8
+                assert result.protocol_version == 1
+            else:
+                expected = {
+                    "missing": helper.NotSignedInError,
+                    "metadata": helper.AccountMetadataRefusedError,
+                    "held": helper.HeldError,
+                    "failed": OSError,
+                }[mode]
+                with pytest.raises(expected):
+                    helper.serve_connection(
+                        connection,
+                        policy=policy,
+                        clock=fixture.clock,
+                        run_root=fixture.runs,
+                        request_timeout_ms=5000,
+                    )
+            observed = json.loads(_read_all(report_read))
+            assert observed == {"ok": True, "mode": mode}
+            assert os.waitpid(pid, 0)[1] == 0
+            assert list(fixture.runs.iterdir()) == []
+    finally:
+        os.close(report_read)
+        path.unlink(missing_ok=True)
+
+
+@dataclass(frozen=True)
+class _CleanupPolicy:
+    fixture: _Fixture
+
+    @property
+    def protocol_version(self) -> int:
+        return 1
+
+    def resolve(self, data: bytes) -> helper.Launch:
+        return replace(_PtyPolicy(self.fixture).resolve(data), protocol_version=1)
+
+    def verify_tree(self, launch: helper.Launch) -> None:
+        _PtyPolicy(self.fixture).verify_tree(launch)
+
+    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
+        return _PtyPolicy(self.fixture).render(launch, paths)
+
+
+def _native_cleanup_client(path: Path, report: int, clock: SystemClock) -> None:
+    helper._close_except({0, 1, 2, report})
+    os.setgroups([])
+    os.setgid(_CLIENT_UID)
+    os.setuid(_CLIENT_UID)
+    outcome: dict[str, object] = {"ok": False}
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+            connection.settimeout(_FIXTURE_TIMEOUT)
+            connection.connect(str(path))
+            _, uid, _ = struct.unpack(
+                "3i",
+                connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")),
+            )
+            assert uid == 0
+            data = b"synthetic PTY fixture only"
+            connection.sendall(struct.pack("!I", len(data)) + data)
+            handed = helper.receive_handoff(
+                connection,
+                kind="PTY",
+                clock=clock,
+                deadline=clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
+            )
+            try:
+                observed = bytearray()
+                while b"\n" not in observed:
+                    assert select.select([handed.descriptors[0]], [], [], _FIXTURE_TIMEOUT)[0]
+                    observed.extend(os.read(handed.descriptors[0], 4096))
+                first = json.loads(bytes(observed).splitlines()[0])
+                assert first["uid"] == _CLI_UID
+                assert first["pid"] == first["sid"]
+                connection.sendall(b"C")
+                with pytest.raises(helper.RemoteFailureError) as failed:
+                    helper.receive_exit(
+                        connection,
+                        clock=clock,
+                        deadline=clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
+                        protocol_version=1,
+                    )
+                assert failed.value.code is helper.FailureCode.CLEANUP_FAILED
+                assert failed.value.cleanup == "FAILED"
+                assert failed.value.wait_status == signal.SIGKILL
+                with pytest.raises(ProcessLookupError):
+                    os.kill(first["grandchild"], 0)
+                outcome = {"ok": True, "grandchild": first["grandchild"]}
+            finally:
+                helper._close(handed.descriptors)
+    except BaseException as error:  # noqa: BLE001 - isolated fixture reports only exception type.
+        outcome = {"ok": False, "error_type": type(error).__name__}
+    os.write(report, json.dumps(outcome).encode("ascii"))
+    os.close(report)
+    os._exit(0)
+
+
+def _native_cleanup_main() -> None:
+    fixture = _root_fixture()
+    library = ctypes.CDLL(None, use_errno=True)
+    assert library.prctl(36, 1, 0, 0, 0) == 0
+    fixture.binary.write_text(_pty_script(cancel=True), encoding="utf-8", newline="\n")
+    report_read, report_write = os.pipe2(os.O_CLOEXEC)
+    client: int | None = None
+    path = fixture.root / "cleanup.sock"
+    removed: list[Path] = []
+
+    def fail_removal(stage: Path) -> None:
+        assert stage.parent == fixture.runs
+        assert helper._orphans(_CLI_UID) == []
+        removed.append(stage)
+        raise OSError("synthetic stage removal failure")
+
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(str(path))
+            path.chmod(0o666)
+            listener.listen(1)
+            listener.settimeout(_FIXTURE_TIMEOUT)
+            client = os.fork()
+            if client == 0:
+                os.close(report_read)
+                _native_cleanup_client(path, report_write, fixture.clock)
+            os.close(report_write)
+            connection, _ = listener.accept()
+            with pytest.MonkeyPatch.context() as patch:
+                patch.setattr(shutil, "rmtree", fail_removal)
+                with pytest.raises(OSError, match="synthetic stage removal failure"):
+                    helper.serve_connection(
+                        connection,
+                        policy=_CleanupPolicy(fixture),
+                        clock=fixture.clock,
+                        run_root=fixture.runs,
+                        request_timeout_ms=5000,
+                    )
+            observed = json.loads(_read_all(report_read))
+            assert observed["ok"] is True
+            _, client_status = os.waitpid(client, 0)
+            client = None
+            assert client_status == 0
+            with pytest.raises(ChildProcessError):
+                os.waitpid(observed["grandchild"], os.WNOHANG)
+            assert len(removed) == 1
+            assert helper._orphans(_CLI_UID) == []
+            print(  # noqa: T201 - explicit supplemental native report.
+                json.dumps(
+                    {
+                        "status": "ROOT_CLEANUP_FIXTURE_PASS",
+                        "controls": [
+                            "actual_UID1101_setsid_grandchild_KILL_reaped_before_stage_removal_fault",
+                            "actual_v1_CLEANUP_FAILED_never_COMPLETE_after_removal_fault",
+                        ],
+                        "production_release_accepted": False,
+                    }
+                )
+            )
+    finally:
+        if client is not None and client > 0:
+            os.kill(client, signal.SIGKILL)
+            os.waitpid(client, 0)
+        if helper._orphans(_CLI_UID):
+            helper._sweep_orphans(_CLI_UID, fixture.clock)
+        os.close(report_read)
+        assert library.prctl(36, 0, 0, 0, 0) == 0
+        shutil.rmtree(fixture.root)
+
+
+@dataclass(frozen=True)
+class _LifecyclePolicy:
+    fixture: _Fixture
+
+    @property
+    def protocol_version(self) -> int:
+        return 1
+
+    def resolve(self, data: bytes) -> helper.Launch:
+        if data == b"held":
+            raise helper.HeldError("synthetic held command")
+        if data not in {b"claude_cli", b"agy_cli"}:
+            raise helper.HelperError("synthetic malformed body")
+        provider = data.decode("ascii")
+        uid = helper._UIDS[provider]
+        home = self.fixture.home if uid == _CLI_UID else self.fixture.root / "home/agy"
+        return helper.Launch(
+            provider,
+            uid,
+            self.fixture.binary,
+            home,
+            hashlib.sha256(self.fixture.binary.read_bytes()).hexdigest(),
+            helper.SIGN_IN_TTL_MS,
+            mode="LOGIN",
+            protocol_version=1,
+        )
+
+    def verify_tree(self, launch: helper.Launch) -> None:
+        _PtyPolicy(self.fixture).verify_tree(launch)
+
+    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
+        return _PtyPolicy(self.fixture).render(launch, paths)
+
+
+def _lifecycle_daemon(fixture: _Fixture, endpoint: Path) -> None:
+    signal.signal(signal.SIGTERM, helper._daemon_shutdown)
+    lock = helper._daemon_lock(fixture.root)
+    try:
+        helper._accept_loop(endpoint, fixture.runs, lock, _LifecyclePolicy(fixture), fixture.clock)
+    except SystemExit:
+        os._exit(0)
+    except BaseException:  # noqa: BLE001 - isolated synthetic daemon reports no raw diagnostics.
+        os._exit(70)
+    finally:
+        os.close(lock)
+
+
+def _lifecycle_client(endpoint: Path, mode: str, report: int, clock: SystemClock) -> None:
+    helper._close_except({0, 1, 2, report})
+    os.setgroups([])
+    os.setgid(_CLIENT_UID)
+    os.setuid(_CLIENT_UID)
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+            connection.settimeout(_FIXTURE_TIMEOUT)
+            connection.connect(str(endpoint))
+            if mode == "disconnected":
+                os.write(report, b'{"ok":true}')
+            else:
+                data = mode.encode("ascii")
+                connection.sendall(struct.pack("!I", len(data)) + data)
+                if mode in {"malformed", "held"}:
+                    with pytest.raises(helper.RemoteRefusalError) as refused:
+                        helper.receive_handoff(
+                            connection,
+                            kind="PTY",
+                            clock=clock,
+                            deadline=clock.monotonic_ns()
+                            + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
+                        )
+                    assert refused.value.code is (
+                        helper.RefusalCode.PROFILE_HELD
+                        if mode == "held"
+                        else helper.RefusalCode.FAILED
+                    )
+                    os.write(report, b'{"ok":true}')
+                else:
+                    _lifecycle_active(connection, report, clock)
+                    os._exit(0)
+        os.close(report)
+        os._exit(0)
+    except BaseException:  # noqa: BLE001 - isolated fixture signals failure without diagnostics.
+        os._exit(70)
+
+
+def _lifecycle_active(connection: socket.socket, report: int, clock: SystemClock) -> None:
+    handed = helper.receive_handoff(
+        connection,
+        kind="PTY",
+        clock=clock,
+        deadline=clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
+    )
+    try:
+        raw = bytearray()
+        while b"\n" not in raw:
+            assert select.select([handed.descriptors[0]], [], [], _FIXTURE_TIMEOUT)[0]
+            raw.extend(os.read(handed.descriptors[0], 4096))
+        data = json.loads(bytes(raw).splitlines()[0])
+        os.write(report, json.dumps(data).encode("ascii"))
+        os.close(report)
+        # SIGKILL of the exact owner closes the stream; EOF is a transport failure,
+        # never a successful helper completion. Keep this client/PTY alive until then.
+        with pytest.raises(helper.HelperError):
+            helper.receive_exit(
+                connection,
+                clock=clock,
+                deadline=clock.monotonic_ns() + 2 * _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS,
+                protocol_version=1,
+            )
+    finally:
+        helper._close(handed.descriptors)
+
+
+def _lifecycle_start_client(
+    endpoint: Path, mode: str, clock: SystemClock
+) -> tuple[int, dict[str, Any]]:
+    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    pid = os.fork()
+    if pid == 0:
+        os.close(read_fd)
+        _lifecycle_client(endpoint, mode, write_fd, clock)
+    os.close(write_fd)
+    try:
+        return pid, json.loads(_read_all(read_fd))
+    finally:
+        os.close(read_fd)
+
+
+def _wait_fixture_absent(pid: int, fixture: _Fixture) -> None:
+    deadline = fixture.clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS
+    while helper._proc_identity(pid) is not None and fixture.clock.monotonic_ns() < deadline:
+        select.select([], [], [], 0.05)
+    assert helper._proc_identity(pid) is None
+
+
+def _lifecycle_prelaunch_refusals(
+    fixture: _Fixture,
+    endpoint: Path,
+    daemon: int,
+    owned: set[int],
+    active: tuple[dict[str, Any], ...] = (),
+) -> None:
+    for mode in ("malformed", "disconnected", "held"):
+        pid, result = _lifecycle_start_client(endpoint, mode, fixture.clock)
+        owned.add(pid)
+        status = _reap_bounded(pid, fixture)
+        owned.remove(pid)
+        assert result == {"ok": True}
+        assert status == 0
+        children = Path("/proc") / str(daemon) / "task" / str(daemon) / "children"
+        deadline = fixture.clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS
+        while (
+            len(children.read_bytes().split()) > len(active)
+            and fixture.clock.monotonic_ns() < deadline
+        ):
+            select.select([], [], [], 0.05)
+        assert len(children.read_bytes().split()) == len(active)
+        for item in active:
+            identity = helper._proc_identity(item["grandchild"])
+            assert identity is not None
+            assert identity[0] == item["uid"]
+
+
+def _lifecycle_prepare_and_worker_control(
+    fixture: _Fixture, endpoint: Path, daemon: int, owned: set[int]
+) -> tuple[int, dict[str, Any]]:
+    deadline = fixture.clock.monotonic_ns() + _FIXTURE_TIMEOUT * helper.RSS_INTERVAL_NS
+    while not endpoint.exists() and fixture.clock.monotonic_ns() < deadline:
+        select.select([], [], [], 0.05)
+    assert endpoint.exists()
+    _lifecycle_prelaunch_refusals(fixture, endpoint, daemon, owned)
+    first_pid, first = _lifecycle_start_client(endpoint, "claude_cli", fixture.clock)
+    owned.add(first_pid)
+    second_pid, second = _lifecycle_start_client(endpoint, "agy_cli", fixture.clock)
+    owned.add(second_pid)
+    assert first["uid"] == 1101
+    assert second["uid"] == 1102
+    _lifecycle_prelaunch_refusals(fixture, endpoint, daemon, owned, (first, second))
+    os.kill(first["worker"], signal.SIGKILL)
+    _wait_fixture_absent(first["grandchild"], fixture)
+    identity = helper._proc_identity(second["grandchild"])
+    assert identity is not None
+    assert identity[0] == 1102
+    status = _reap_bounded(first_pid, fixture)
+    owned.remove(first_pid)
+    assert status == 0
+    return second_pid, second
+
+
+def _native_lifecycle_main() -> None:
+    fixture = _root_fixture()
+    library = ctypes.CDLL(None, use_errno=True)
+    assert library.prctl(36, 1, 0, 0, 0) == 0
+    other_home = fixture.root / "home/agy"
+    other_home.mkdir(mode=0o700)
+    os.chown(other_home, 1102, 1102)
+    script = _pty_script(cancel=True).replace(
+        "'uid':os.getuid()", "'worker':os.getppid(),'uid':os.getuid()", 1
+    )
+    fixture.binary.write_text(script, encoding="utf-8", newline="\n")
+    endpoint = fixture.root / "lifecycle.sock"
+    owned: set[int] = set()
+    daemon = os.fork()
+    if daemon == 0:
+        _lifecycle_daemon(fixture, endpoint)
+        os._exit(70)
+    owned.add(daemon)
+    try:
+        second_pid, second = _lifecycle_prepare_and_worker_control(fixture, endpoint, daemon, owned)
+        os.kill(daemon, signal.SIGKILL)
+        status = _reap_bounded(daemon, fixture)
+        owned.remove(daemon)
+        assert os.waitstatus_to_exitcode(status) == -signal.SIGKILL
+        assert (
+            os.waitstatus_to_exitcode(_reap_bounded(second["worker"], fixture)) == -signal.SIGKILL
+        )
+        assert os.waitstatus_to_exitcode(_reap_bounded(second["pid"], fixture)) == -signal.SIGKILL
+        identity = helper._proc_identity(second["grandchild"])
+        assert identity is not None
+        assert identity[0] == 1102
+        lock = helper._daemon_lock(fixture.root)
+        try:
+            helper._daemon_startup(fixture.clock)
+            assert helper._proc_identity(second["grandchild"]) is None
+        finally:
+            os.close(lock)
+        status = _reap_bounded(second_pid, fixture)
+        owned.remove(second_pid)
+        assert status == 0
+        print(  # noqa: T201 - explicit supplemental native report.
+            json.dumps(
+                {
+                    "status": "ROOT_LIFECYCLE_FIXTURE_PASS",
+                    "controls": [
+                        "actual_prelaunch_malformed_disconnect_held_then_successful_connection",
+                        "actual_failed_worker_UID1101_cleaned_other_active_UID1102_untouched",
+                        "actual_killed_daemon_restart_lock_startup_sweeps_escaped_UID1102_without_next_model_call",
+                    ],
+                    "production_release_accepted": False,
+                }
+            )
+        )
+    finally:
+        for pid in owned:
+            os.kill(pid, signal.SIGKILL)
+            _reap_bounded(pid, fixture)
+        helper._sweep_all_cli(fixture.clock)
+        assert library.prctl(36, 0, 0, 0, 0) == 0
+        shutil.rmtree(fixture.root)
+
+
+def _native_protocol_main() -> None:
+    fixture = _root_fixture()
+    try:
+        fixture.binary.write_text(
+            _fake_cli_text() + "raise SystemExit(7)\n", encoding="utf-8", newline="\n"
+        )
+        _native_protocol_case(fixture, "call")
+        private = fixture.home / ".claude"
+        private.mkdir(mode=0o700)
+        os.chown(private, _CLI_UID, _CLI_UID)
+        _native_protocol_case(fixture, "missing")
+        auth = private / ".credentials.json"
+        auth.write_bytes(b"synthetic account metadata marker")
+        os.chown(auth, _CLI_UID, _CLI_UID)
+        auth.chmod(0o644)
+        _native_protocol_case(fixture, "metadata")
+        _native_protocol_case(fixture, "held")
+        _native_protocol_case(fixture, "failed")
+        print(  # noqa: T201 - explicit supplemental native report.
+            json.dumps(
+                {
+                    "status": "ROOT_PROTOCOL_FIXTURE_PASS",
+                    "controls": [
+                        "actual1120_CALL1101_v1_three_pipes_raw_exit7_after_cleanup",
+                        "actual_missing_auth_NOT_SIGNED_IN",
+                        "actual_bad_auth_mode_ACCOUNT_METADATA_REFUSED",
+                        "actual_unknown_pin_PROFILE_HELD",
+                        "actual_root_staging_failure_FAILED",
+                    ],
+                    "production_release_accepted": False,
+                }
+            )
+        )
+    finally:
+        shutil.rmtree(fixture.root)
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] != ["--root-native"]:
-        raise RuntimeError("explicit --root-native fixture mode required")
-    _native_main()
+    if sys.argv[1:] == ["--root-native"]:
+        _native_main()
+    elif sys.argv[1:] == ["--root-native-protocol"]:
+        _native_protocol_main()
+    elif sys.argv[1:] == ["--root-native-cleanup"]:
+        _native_cleanup_main()
+    elif sys.argv[1:] == ["--root-native-lifecycle"]:
+        _native_lifecycle_main()
+    elif sys.argv[1:] == ["--root-native-pty"]:
+        pty_fixture = _root_fixture()
+        try:
+            _native_account_custody(pty_fixture)
+            _pty_native(pty_fixture)
+            _pty_native(pty_fixture, cancel=True)
+            sentinel = pty_fixture.root / "outside-remove-sentinel"
+            sentinel.write_bytes(b"synthetic outside home")
+            (pty_fixture.home / "outside-link").symlink_to(sentinel)
+            _pty_native(pty_fixture, launch_mode="REMOVE", exit_code=7)
+            assert (pty_fixture.home / "outside-link").is_symlink()
+            _pty_native(pty_fixture, launch_mode="REMOVE")
+            assert sentinel.read_bytes() == b"synthetic outside home"
+            print(  # noqa: T201 - explicit supplemental native report.
+                json.dumps(
+                    {
+                        "status": "ROOT_PTY_FIXTURE_PASS",
+                        "controls": [
+                            "actual1101_account_metadata_positive_mode_owner_symlink_refusal_no_auth_open",
+                            "actual1120_PTY1101_setsid_controlling_tty_dimensions_cloexec_exit_receipt",
+                            "actual_PTY_cancel_TERM5_KILL_and_setsid_grandchild_uid_sweep",
+                            "actual_failed_logout_keeps_home_successful_logout_then_remove_no_follow",
+                        ],
+                        "production_backend_accepted": False,
+                    }
+                )
+            )
+        finally:
+            shutil.rmtree(pty_fixture.root)
+    else:
+        raise RuntimeError("explicit root-native fixture mode required")

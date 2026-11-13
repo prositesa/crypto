@@ -116,6 +116,65 @@ def test_the_lock_is_free_again_after_release(db_path: Path, clock: ManualClock)
     second.release()
 
 
+def test_emergency_acquire_never_creates_a_missing_database(
+    db_path: Path, clock: ManualClock
+) -> None:
+    """P5 E16: ``core --emergency`` takes the same lock without creating or opening core.db."""
+    emergency = WriterLock(db_path, clock)
+    emergency.acquire(create_database=False)
+    try:
+        assert not db_path.exists()
+        assert emergency.held is True
+        assert emergency.database is None
+        assert emergency.path == lock_path_for(db_path)
+        assert emergency.verify_still_held() is True
+        with pytest.raises(WriterLockHeldError):
+            WriterLock(db_path, clock).acquire()  # core cannot start meanwhile
+    finally:
+        emergency.release()
+    core = WriterLock(db_path, clock)
+    core.acquire()
+    try:
+        assert db_path.exists()  # only the writer creates the database
+        with pytest.raises(WriterLockHeldError):
+            WriterLock(db_path, clock).acquire(create_database=False)
+    finally:
+        core.release()
+
+
+def test_emergency_acquire_of_an_existing_database_guards_it_without_opening_it(
+    db_path: Path, clock: ManualClock
+) -> None:
+    db_path.write_bytes(b"x" * 64)
+    before = db_path.stat()
+    emergency = WriterLock(db_path, clock)
+    emergency.acquire(create_database=False)
+    try:
+        assert emergency.database is not None
+        assert emergency.database.path == db_path
+    finally:
+        emergency.release()
+    after = db_path.stat()
+    assert (after.st_mtime_ns, after.st_size, after.st_ino) == (
+        before.st_mtime_ns,
+        before.st_size,
+        before.st_ino,
+    )
+
+
+def test_emergency_acquire_still_refuses_a_bad_database_name(
+    tmp_path: Path, clock: ManualClock
+) -> None:
+    target = tmp_path / "real.db"
+    target.write_bytes(b"")
+    link = tmp_path / "core.db"
+    link.symlink_to(target)
+    with pytest.raises(StoreError) as refused:
+        WriterLock(link, clock).acquire(create_database=False)
+    assert refused.value.refusal is StoreRefusal.PATH_INVALID
+    assert not lock_path_for(link).exists()
+
+
 def test_release_is_idempotent(db_path: Path, clock: ManualClock) -> None:
     lock = WriterLock(db_path, clock)
     lock.acquire()

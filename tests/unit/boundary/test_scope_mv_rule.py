@@ -191,18 +191,36 @@ def test_the_classes_of_later_multi_venue_tasks_are_reserved(name: str) -> None:
 
 
 def test_the_multi_venue_table_names_the_two_packages_and_its_plan() -> None:
-    assert {"trader.adapters.bybit", "trader.adapters.okx"} == MV_PACKAGES
+    assert {"trader.adapters.bybit", "trader.adapters.okx", "trader.sys.venues"} == MV_PACKAGES
     assert MV_PLAN == ".cache/mv-design/PLAN.md"
 
 
-def test_mv8_adds_only_two_exact_public_origin_grants() -> None:
-    """The MV8 grant cannot spill into endpoints, credentials or a different port."""
+_OKX_TABLE = "src/trader/adapters/okx/trade_endpoints.py"
+_OKX_FACE = "src/trader/adapters/okx/trade_face.py"
+
+
+def test_mv8_adds_only_two_exact_public_origin_grants_and_mv18_its_exact_face_rows() -> None:
+    """The MV8 grant cannot spill into endpoints, credentials or a different port; task MV18 adds
+    exactly its trade face's rows (written out literally here)."""
     rows = [row for row in MV_GRANTS if row.path.startswith("src/trader/adapters/okx/")]
     assert [(row.path, row.rule, row.detail) for row in rows] == [
         ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'https://openapi.okx.com'"),
         ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'wss://ws.okx.com:443'"),
+        (_OKX_TABLE, "SCOPE-STREAM", "literal 'POST'"),
+        (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order'"),
+        (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/cancel-order'"),
+        (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order-algo'"),
+        (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/cancel-algos'"),
+        (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/account/set-leverage'"),
+        (_OKX_FACE, "SCOPE-LATER", "class OkxTradeFace"),
+        (_OKX_FACE, "SCOPE-TRADE", "defines submit_order"),
+        (_OKX_FACE, "SCOPE-TRADE", "defines cancel_order"),
+        (_OKX_FACE, "SCOPE-TRADE", "defines amend_order"),
+        (_OKX_FACE, "SCOPE-TRADE", "defines set_leverage"),
+        (_OKX_FACE, "SCOPE-TRADE", "defines set_margin_type"),
     ]
-    assert all(MV_PLAN in row.document and "MV8" in row.document for row in rows)
+    assert all(MV_PLAN in row.document and "MV8" in row.document for row in rows[:2])
+    assert all(MV_PLAN in row.document and "MV18" in row.document for row in rows[2:])
 
 
 # --- default deny over the two V5 APIs (finding MUT-MV-01) -------------------------------------

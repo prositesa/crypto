@@ -89,10 +89,10 @@ def _note_common_enums(
     ctx.note_enum(f"{prefix}.{status_key}", obj.get(status_key), status_enum)
 
 
-def _order_row(row: object, ctx: ParseContext, where: str) -> Order:
+def _order_row(row: object, ctx: ParseContext, where: str, label: str = "openOrders") -> Order:
     obj = as_object(row, where)
     _note_common_enums(
-        ctx, obj, "openOrders", type_key="type", status_key="status", status_enum=OrderStatus
+        ctx, obj, label, type_key="type", status_key="status", status_enum=OrderStatus
     )
     return validated(
         Order,
@@ -123,17 +123,31 @@ def _order_row(row: object, ctx: ParseContext, where: str) -> Order:
     )
 
 
-def parse_orders(raw: object, ctx: ParseContext) -> tuple[Order, ...]:
+def parse_orders(raw: object, ctx: ParseContext, *, label: str = "openOrders") -> tuple[Order, ...]:
     """``GET /fapi/v1/openOrders`` (BX-ORD-05): the normal store. An empty array means none.
+
+    The same order object is the row of ``allOrders`` and ``forceOrders`` and of their COIN-M
+    twins (BX-ORD-05, BX-LIF-04); ``label`` names the answer in a failure's location.
 
     Raises:
         ParseFailure: the answer is not an array of valid orders, or an order id repeats.
     """
-    rows = as_array(raw, "openOrders")
-    orders = tuple(_order_row(row, ctx, f"openOrders[{index}]") for index, row in enumerate(rows))
+    rows = as_array(raw, label)
+    orders = tuple(
+        _order_row(row, ctx, f"{label}[{index}]", label) for index, row in enumerate(rows)
+    )
     if len({order.order_id for order in orders}) != len(orders):
-        raise ParseFailure("openOrders", "duplicate_order_id")
+        raise ParseFailure(label, "duplicate_order_id")
     return orders
+
+
+def parse_order(raw: object, ctx: ParseContext) -> Order:
+    """``GET /fapi/v1/order`` (and ``/dapi/v1/order``): one order object (BX-ORD-05).
+
+    Raises:
+        ParseFailure: the answer is not one valid order.
+    """
+    return _order_row(raw, ctx, "order", "order")
 
 
 def _algo_quantity(obj: Mapping[str, object], *, close_position: bool) -> object | None:
@@ -159,12 +173,14 @@ def _actual_order_id(obj: Mapping[str, object]) -> int | None:
     return integer_value(value, "actualOrderId")
 
 
-def _algo_row(row: object, ctx: ParseContext, where: str) -> AlgoOrder:
+def _algo_row(
+    row: object, ctx: ParseContext, where: str, label: str = "openAlgoOrders"
+) -> AlgoOrder:
     obj = as_object(row, where)
     _note_common_enums(
         ctx,
         obj,
-        "openAlgoOrders",
+        label,
         type_key="orderType",
         status_key="algoStatus",
         status_enum=AlgoStatus,
@@ -197,22 +213,37 @@ def _algo_row(row: object, ctx: ParseContext, where: str) -> AlgoOrder:
             "created_time_ms": optional(obj, "createTime"),
             "update_time_ms": optional(obj, "updateTime"),
             "trigger_time_ms": non_zero_or_none(obj.get("triggerTime")),
+            "good_till_date_ms": non_zero_or_none(obj.get("goodTillDate")),
         },
         where,
     )
 
 
-def parse_algo_orders(raw: object, ctx: ParseContext) -> tuple[AlgoOrder, ...]:
+def parse_algo_orders(
+    raw: object, ctx: ParseContext, *, label: str = "openAlgoOrders"
+) -> tuple[AlgoOrder, ...]:
     """``GET /fapi/v1/openAlgoOrders`` (BX-ALG-07, BX-ALG-11): the Algo Service store.
+
+    ``allAlgoOrders`` answers the same rows (BX-ALG-07); ``label`` names the answer in a
+    failure's location.
 
     Raises:
         ParseFailure: the answer is not a JSON array of valid algo orders, or an algo id repeats.
     """
-    rows = as_array(raw, "openAlgoOrders")
-    algos = tuple(_algo_row(row, ctx, f"openAlgoOrders[{index}]") for index, row in enumerate(rows))
+    rows = as_array(raw, label)
+    algos = tuple(_algo_row(row, ctx, f"{label}[{index}]", label) for index, row in enumerate(rows))
     if len({algo.algo_id for algo in algos}) != len(algos):
-        raise ParseFailure("openAlgoOrders", "duplicate_algo_id")
+        raise ParseFailure(label, "duplicate_algo_id")
     return algos
+
+
+def parse_algo_order(raw: object, ctx: ParseContext) -> AlgoOrder:
+    """``GET /fapi/v1/algoOrder``: one algo order object (BX-ALG-07).
+
+    Raises:
+        ParseFailure: the answer is not one valid algo order.
+    """
+    return _algo_row(raw, ctx, "algoOrder", "algoOrder")
 
 
 def combine_working_orders(

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Final, cast
 import pytest
 from pydantic import ValidationError
 
+from tests.unit.brain.test_record_v2 import terminal
 from trader.agent.brain import journal as journal_module
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook, provider_state_digest
@@ -371,3 +372,14 @@ def test_digest_refuses_non_native_or_invalid_chain_instead_of_hashing_an_unchec
         inputs = cast("tuple[JournalEntry, ...]", ({"verified": True},))
     with pytest.raises(JournalBrokenError, match=r"^JOURNAL_BROKEN$"):
         provider_state_digest(inputs)
+
+
+def test_native_mixed_revision_metadata_preserves_provider_projection(tmp_path: Path) -> None:
+    clock = ManualClock(START_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        before = provider_state_digest(journal.replay())
+        journal.append(terminal(clock.now_utc_ns()))
+        journal.checkpoint()
+        book = ProviderBook(journal)
+        assert book.snapshot() == ()
+        assert provider_state_digest(journal.replay()) == before

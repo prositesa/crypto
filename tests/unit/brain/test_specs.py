@@ -18,7 +18,7 @@ from typing import Final
 import pytest
 
 from tests.architecture.rules.scope import _PROVIDER_HOST, _URL
-from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_catalog import TERMS_REGISTER, ProviderId
 from trader_domain.brain_outputs import SchemaMode
 from trader_domain.brain_specs import (
     AGY_SPEC,
@@ -429,6 +429,37 @@ def test_what_is_still_unverified_is_named_with_the_step_that_settles_it() -> No
     assert any("tree_sha256" in item for item in AGY_SPEC.unverified)
 
 
+AGY_TELEMETRY_UNVERIFIED: Final = (
+    "telemetry: settings.json enableTelemetry is ignored by the current schema; no working "
+    "off-switch is proven for the pinned version (B10 egress allow-list; B12 capture)"
+)
+AGY_AUTO_UPDATE_UNVERIFIED: Final = (
+    "auto-update: AGY_CLI_DISABLE_AUTO_UPDATE is not proven for the pinned version (B12 capture: "
+    "tree digest unchanged and no executable under the account home after the canary)"
+)
+
+
+def test_agy_telemetry_and_auto_update_switches_stay_unverified() -> None:
+    """P78-2 D4: no record claims agy telemetry or self-update is off before a capture proves it.
+
+    The telemetry row agrees with the terms register's re-check note for every Gemini plan (the
+    settings schema ignores ``enableTelemetry``); the auto-update row names the environment switch
+    the spec sets. Both rows are B5 metadata, outside the AMENDMENT 6 execution subset, so the two
+    decider pins below stay as they are.
+    """
+    assert AGY_SPEC.unverified[-2:] == (AGY_TELEMETRY_UNVERIFIED, AGY_AUTO_UPDATE_UNVERIFIED)
+    notes = {
+        record.recheck_note for record in TERMS_REGISTER if record.provider is AGY_SPEC.provider
+    }
+    assert len(notes) == 1
+    (note,) = notes
+    assert "ignores enableTelemetry" in note
+    assert "enableTelemetry is ignored" in AGY_TELEMETRY_UNVERIFIED
+    assert AGY_SPEC.autoupdate_env == ("AGY_CLI_DISABLE_AUTO_UPDATE", "1")
+    assert AGY_SPEC.autoupdate_env[0] in AGY_AUTO_UPDATE_UNVERIFIED
+    assert not any("telemetry" in item for item in CLAUDE_SPEC.unverified)
+
+
 # AMENDMENT 6 checks the static mirror here; L0 never opens or imports SAFE_BOX.
 DECIDERS_DATA: Final = Path(__file__).parents[3] / "src/trader_safebox/attestd/data/deciders.toml"
 DECIDERS_FIELDS: Final = (
@@ -481,7 +512,7 @@ def _subset_bytes(subset: dict[str, object]) -> bytes:
 
 def test_the_authoritative_decider_profile_bytes_are_pinned() -> None:
     assert DECIDERS_PROFILE_SHA256 == (
-        "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+        "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
     )
     assert hashlib.sha256(DECIDERS_DATA.read_bytes()).hexdigest() == DECIDERS_PROFILE_SHA256
 

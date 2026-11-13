@@ -23,6 +23,7 @@ from tests.architecture.rules.scope import (
     scan_scope_law,
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS
+from tests.architecture.rules.scope_sb import SB_GRANTS
 from tests.architecture.rules.sources import Violation
 from trader.admin.ctl import (
     market,
@@ -72,7 +73,16 @@ OKX_STREAM_GRANTS: Final = tuple(
     for grant in MV_GRANTS
     if (grant.path, grant.rule, grant.detail) == (OKX_SETTINGS, "SCOPE-URL", OKX_STREAM_LITERAL)
 )
-PUBLIC_ADAPTER_STREAM_GRANTS: Final = BYBIT_STREAM_GRANTS + OKX_STREAM_GRANTS
+SBOX_WEBSOCK: Final = "src/trader_safebox/gate/websock.py"
+SBOX_STREAM_LITERAL: Final = "literal 'wss://\\x00\\x00'"
+# SI5 (si-design 4.4): the safe box owns the private user streams and builds their wss URL from
+# its egress hosts; this exact SB grant (tests/architecture/rules/scope_sb.py) is not a market one.
+SBOX_STREAM_GRANTS: Final = tuple(
+    grant
+    for grant in SB_GRANTS
+    if (grant.path, grant.rule, grant.detail) == (SBOX_WEBSOCK, "SCOPE-URL", SBOX_STREAM_LITERAL)
+)
+PUBLIC_ADAPTER_STREAM_GRANTS: Final = BYBIT_STREAM_GRANTS + OKX_STREAM_GRANTS + SBOX_STREAM_GRANTS
 
 
 def source_of(name: str) -> str:
@@ -151,6 +161,12 @@ def test_the_two_stream_hosts_are_written_once_each_and_in_one_file() -> None:
         for finding in streams
         if OKX_STREAM_GRANTS[0].matches(finding)
     ] == [(OKX_SETTINGS, OKX_STREAM_LITERAL)]
+    assert len(SBOX_STREAM_GRANTS) == 1
+    assert [
+        (finding.path, finding.detail)
+        for finding in streams
+        if SBOX_STREAM_GRANTS[0].matches(finding)
+    ] == [(SBOX_WEBSOCK, SBOX_STREAM_LITERAL)]
     wss = [
         (finding.path, finding.detail)
         for finding in apply_grants(streams, PUBLIC_ADAPTER_STREAM_GRANTS)

@@ -14,6 +14,7 @@ from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from trader_domain import risk_evaluate, risk_verify
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.contract_family import ContractFamily
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.paper_config import (
     PaperConfigKeyOrigin,
     PaperConfigRowOrigin,
@@ -97,10 +98,12 @@ def _model_case(*, kind: str = "entry", at: int = 0, nonzero: bool = False) -> F
 
 
 def _capture(case: FamilyCase) -> DecisionContextV2:
+    legacy_guard = case[5].guard
+    assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
     return DecisionContextV2.capture(
         *case,
         original_ceiling=case[5].ceiling,
-        original_guard=case[5].guard,
+        original_guard=legacy_guard,
         expected_answer=evaluate(*case),
         release_sha256=_RELEASE,
         record_prev_hash=GENESIS_HASH,

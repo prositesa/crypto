@@ -287,6 +287,8 @@ def management_case() -> tuple[
         margin_type_pref=None,
     )
     assert policy.guard is not None
+    if not isinstance(policy.guard, GuardFacts):
+        raise TypeError("the original management fixture requires legacy wire guard facts")
     venue = policy.guard.venues[VenueId.BINANCE]
     venue = replace(
         venue,

@@ -975,7 +975,10 @@ def test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults(name:
 
 def test_k9_their_deferred_neighbours_stay_deferred() -> None:
     names = {row.name for row in DEFERRED_KEYS}
-    assert {"exec.intent.max_revisions", "exec.report_wait_ms", "paper.fee.*"} <= names
+    assert {"paper.fee.*"} <= names
+    for name, expected in (("exec.intent.max_revisions", 3), ("exec.report_wait_ms", 8000)):
+        assert name not in names
+        assert REGISTRY.resolve(name).default.value == expected
 
 
 # --- K12: the exchange account setup is still never configuration --------------------------------

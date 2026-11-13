@@ -20,6 +20,7 @@ import pytest
 
 from tests.safebox.attestd.test_slots import DATA, profiles
 from trader_safebox import wire
+from trader_safebox.attestd import account_protocol
 from trader_safebox.attestd.protocol import (
     MAX_CALL_BYTES,
     BoundCall,
@@ -29,9 +30,20 @@ from trader_safebox.attestd.protocol import (
     bind_call,
     encode_call,
 )
-from trader_safebox.attestd.server import AttestServer, ServiceRefusedError, peer_uid, read_call
+from trader_safebox.attestd.server import (
+    AttestServer,
+    ServiceRefusedError,
+    peer_uid,
+    read_call,
+    read_request,
+)
 from trader_safebox.attestd.slots import SlotPool, SlotRefusedError
-from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileHeldError, load_profiles
+from trader_safebox.attestd.spawn_profile import (
+    LaunchProfile,
+    ProfileHeldError,
+    RunKind,
+    load_profiles,
+)
 
 SOCKET_BLOCKING: Final = False
 BAD_FRAMES: Final[tuple[Callable[[wire.AttestFrame], wire.AttestFrame], ...]] = (
@@ -72,11 +84,14 @@ def packet(call: CallRun) -> bytes:
 
 def frame(call: BoundCall) -> wire.AttestFrame:
     answer = '{"synthetic":true}'
+    kind = call.request.kind
+    assert call.request.episode_id is not None
     return wire.AttestFrame(
         provider_id=call.profile.provider,
         call_id=call.request.call_id,
         episode_id=call.request.episode_id,
-        call_kind=call.request.kind,
+        # A non-attested RunKind has no wire kind: a backend could only forge an attested one.
+        call_kind=kind if isinstance(kind, wire.CallKind) else wire.CallKind.FINAL,
         role=call.request.role,
         model=call.request.model,
         cli_version=call.profile.version,
@@ -178,6 +193,68 @@ def test_no_answer_bytes_leave_before_the_exact_attestation_acknowledgement() ->
         result = wire.decode(wire.AttestFrame, bytes(writer.data[4:]))
         assert result.call_id == "call1"
         assert result.answer_bytes == '{"synthetic":true}'
+        assert pool.snapshot().total == 0
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("kind", tuple(wire.CallKind))
+def test_every_attested_kind_still_submits_exactly_one_frame(kind: wire.CallKind) -> None:
+    async def scenario() -> None:
+        server, pool, backend, sink, profile = service()
+        call = replace(request(profile), kind=kind, role=kind.value)
+        reader, writer = asyncio.StreamReader(), MemoryWriter()
+        reader.feed_data(packet(call))
+        await admitted(server, profile, reader, writer)
+        assert backend.events == ["execute", "attest"]
+        assert sink.started.is_set()
+        result = wire.decode(wire.AttestFrame, bytes(writer.data[4:]))
+        assert result.call_kind is kind
+        assert pool.snapshot().total == 0
+
+    asyncio.run(scenario())
+
+
+RUN_ROLES: Final = {
+    RunKind.FORECASTER: "FORECASTER",
+    RunKind.ADVISOR: "PORTFOLIO",
+    RunKind.PROBE: "FINAL",
+    RunKind.STATUS: "FINAL",
+    RunKind.VERSION: "FINAL",
+}
+
+
+@pytest.mark.parametrize("forged", [False, True])
+@pytest.mark.parametrize("kind", tuple(RunKind))
+def test_a_non_attested_kind_never_submits_a_frame(kind: RunKind, forged: bool) -> None:
+    async def scenario() -> None:
+        server, pool, backend, _, profile = service()
+        call = replace(request(profile), kind=kind, role=RUN_ROLES[kind])
+        if forged:
+            # A backend that relabels the run as an attested FINAL is still refused.
+            backend.change = lambda value: replace(value, call_kind=wire.CallKind.FINAL)
+        reader, writer = asyncio.StreamReader(), MemoryWriter()
+        reader.feed_data(packet(call))
+        with pytest.raises(ServiceRefusedError):
+            await admitted(server, profile, reader, writer)
+        assert backend.events == ["execute"]
+        assert writer.data == b""
+        assert pool.snapshot().total == 0
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("kind", ["ENGINEERING", "probe", "FORECAST", "CallKind.FINAL"])
+def test_an_unknown_kind_on_the_wire_never_reaches_the_backend(kind: str) -> None:
+    async def scenario() -> None:
+        server, pool, backend, _, profile = service()
+        raw = encode_call(request(profile)).replace(b'"kind":"FINAL"', f'"kind":"{kind}"'.encode())
+        reader, writer = asyncio.StreamReader(), MemoryWriter()
+        reader.feed_data(len(raw).to_bytes(4, "big") + raw)
+        with pytest.raises(ProtocolError, match="kind"):
+            await admitted(server, profile, reader, writer)
+        assert backend.events == []
+        assert writer.data == b""
         assert pool.snapshot().total == 0
 
     asyncio.run(scenario())
@@ -597,3 +674,31 @@ def test_cancelling_writer_shutdown_also_aborts_its_transport() -> None:
         assert pool.snapshot().total == 0
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("extra", [False, True])
+def test_metadata_actual_stream_frame_uses_closed_separate_parser(extra: bool) -> None:
+    async def run() -> None:
+        reader = asyncio.StreamReader()
+        row: dict[str, object] = {
+            "format": "account.operation.lookup.v1",
+            "operation_id": "a" * 64,
+            "provider_id": "claude_cli",
+            "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+            "session_start_nonce": "b" * 32,
+            "lookup_nonce": "c" * 32,
+        }
+        if extra:
+            row["action"] = "RUN"
+        payload = account_protocol.canonical(row)
+        reader.feed_data(len(payload).to_bytes(4, "big") + payload)
+        if extra:
+            with pytest.raises(ProtocolError):
+                await read_request(reader, frame_timeout_ms=1000)
+        else:
+            decoded = await read_request(reader, frame_timeout_ms=1000)
+            assert type(decoded) is account_protocol.AccountOperationLookup
+            assert decoded.bytes() == payload
+            assert decoded.provider_id == "claude_cli"
+
+    asyncio.run(run())

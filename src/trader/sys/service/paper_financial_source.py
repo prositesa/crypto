@@ -1500,6 +1500,8 @@ class NativePaperFinancialSource:
         if len(origin.bound) != 1:
             return None
         binding = origin.bound[0]
+        if not _protection_operation("economic_bindings")(self):
+            return None
         economic: _EconomicBinding | None = _protection_operation("select_economic")(
             self, saved=saved
         )

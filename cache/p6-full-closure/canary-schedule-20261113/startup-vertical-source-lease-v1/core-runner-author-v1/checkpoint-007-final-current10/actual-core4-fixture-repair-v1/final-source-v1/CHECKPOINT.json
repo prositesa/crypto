@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-13T18:39:23.917436+00:00",
+  "status": "FROZEN_TEST_FIXTURE1_SOURCE_STATIC_PASS_ACTUAL_FAILED4_RETEST_REQUIRED",
+  "sources": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "sha256": "3a11d113259fb264501e48ca9c3b82ac7145b9dee97bb2c6b0e4203dc47b312b",
+      "bytes": 80048,
+      "lines": 1895,
+      "before_sha256": "9afe2d9a2d9ba37ec95f2573a72f45b0299504ac0cc12a850c969d21726b01fb"
+    }
+  },
+  "claim_commit": "2426c21a5a5bbb15b55360143ebee5ee39eb0cfe",
+  "claim_sha256": "1b141c2877046485210174fd780c1cf67684ca46aeadc6fb8156c74b94c67bf5",
+  "static_sha256": "d9986f15aefd1da8e9f9f64588a6051a6731a63aa9f8c330c65bfd66a6d54cb7",
+  "proof_sha256": "ab61304bc2c0d1b02d5619ae344b0289b48125f5d1715c47f4abd58f739cae08",
+  "selectors_sha256": "250810f756b862725c585a533a69913a7835e1d7d5e8ac075274d3597086381b",
+  "literal_test_cases": 87,
+  "test_functions": 44,
+  "actual_original_result": "4FAIL2PASS/CLEAN9e25 preserved; interrupted243 remainsUNQUALIFIED; no cure inferred until exactnewactual failed4.",
+  "actual_raw_sha256": "26b64d3eb2fd4b32e7f6a411cb4372c39bedc7e249482f95c0407da5dbab0d57",
+  "scope": "Only this existing testfile. All production/timeout/guard code held; all oldassertion/payload AST retained. Portal5 ebd7 HOLD otherWT. Root/SafeBox otherfile scopes untouched.",
+  "new_next_failed4": [
+    "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+    "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method]",
+    "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+    "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+  ],
+  "next": "Root/Gate preserve source1+HF/rule/ledger then exactoriginalPG/failed4 only; currentremaining gates/native/release/full6OPEN.",
+  "hold": "This source1 FROZEN/HOLD; no edits absent explicitRootlease/actualfailure assignment."
+}

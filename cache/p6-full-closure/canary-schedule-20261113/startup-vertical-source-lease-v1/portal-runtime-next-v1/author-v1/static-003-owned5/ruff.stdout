@@ -1,0 +1,29 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_adminwire.py:3:1
+   |
+ 1 |   """Private C5 codec: strict bytes/forged models, no native peer or provider authority."""
+ 2 |
+ 3 | / import json
+ 4 | | from datetime import date
+ 5 | |
+ 6 | | import pytest
+ 7 | | from pydantic import ValidationError
+ 8 | |
+ 9 | | from tests.unit.domain import test_brain_portal_view as portal_data
+10 | |
+11 | | from trader_domain import brain_adminwire as aw
+12 | | from trader_domain.brain_catalog import ProviderId, VendorPlan
+13 | | from trader_domain.brain_portal_view import PortalRead
+14 | | from trader_domain.brain_records import AdminVerb, SwitchReason
+15 | | from trader_domain.canonical_json import canonical_bytes
+16 | | from trader_domain.health_wire import MAX_FRAME_BYTES, READ_ONLY_VERBS, WireError
+   | |_________________________________________________________________________________^
+help: Organize imports
+   |
+9  | from tests.unit.domain import test_brain_portal_view as portal_data
+   -
+10 | from trader_domain import brain_adminwire as aw
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

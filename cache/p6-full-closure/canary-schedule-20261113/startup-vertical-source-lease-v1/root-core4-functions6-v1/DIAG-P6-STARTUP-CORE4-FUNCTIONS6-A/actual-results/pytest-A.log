@@ -1,0 +1,474 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider
+F.F.FF                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_no_effective_human_activation_never_publishes_or_constructs_signin ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_no_effective_human_activa0')
+owned_status_files = PosixPath('/scratch/basetemp/test_no_effective_human_activa0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b7a46bae3f0>
+
+    def test_no_effective_human_activation_never_publishes_or_constructs_signin(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(
+                tmp_path, owned_status_files, monkeypatch, activated=False
+            ) as value:
+                value.owner.notify_startup(value.session)
+                await value.runtime._flush()
+                assert value.channel.sent.empty()
+                assert not value.path.exists()
+                assert not value.runtime._signins
+                assert not value.owner._attempts
+                assert not value.runtime._current_status_pending
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:506: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:495: in run
+    async with startup_data(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/scratch/basetemp/test_no_effective_human_activa0')
+root = PosixPath('/scratch/basetemp/test_no_effective_human_activa0/owned-status-context-DATA')
+patch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b7a46bae3f0>
+activated = False, cleanup_debt = False, spec_data = None
+
+    @asynccontextmanager
+    async def startup_data(
+        tmp_path: Path,
+        root: Path,
+        patch: pytest.MonkeyPatch,
+        *,
+        activated: bool = True,
+        cleanup_debt: bool = False,
+        spec_data: ProviderSpec | None = None,
+    ) -> AsyncIterator[StartupData]:
+        clock = ManualClock(old.AT_NS, NS_PER_S)
+        journal_dir, settings_dir = tmp_path / "startup-journal", tmp_path / "startup-settings"
+        journal_dir.mkdir(mode=0o700)
+        settings_dir.mkdir(mode=0o700)
+        base = _base(model_set=True)
+        policy, models = snapshot(base)
+        with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
+            runtime = BrainRuntime(
+                journal,
+                clock,
+                policy,
+                {P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data},
+                models,
+                prompt_guard=looks_like_secret,
+                charter_hash=None,
+            )
+            contexts = AccountContextPublisher(journal, clock, status_data._IdentityData())
+            runtime.bind_login_contexts(contexts)
+            runtime.bind_status_contexts(contexts)
+            files = SettingsFile(settings_dir, journal, base)
+            admin = BrainAdmin(base, runtime, files, contexts=contexts)
+            account = applied(admin.handle(action(AdminVerb.ACCOUNT_ADD))).account_id
+            assert account is not None
+            if activated:
+                applied(admin.handle(action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+            enabled = admin.handle(
+                aw.AdminWriteV2(
+                    v=2,
+                    request_id="startup-HUMAN-enable-DATA",
+                    verb=AdminVerb.PROVIDER_ENABLE,
+                    device_id="synthetic-human-device",
+                    provider_id=P,
+                    if_settings_sha256=files.current_digest,
+                    changes=(),
+                )
+            )
+>           assert type(enabled) is aw.AdminStateV2
+E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='startup-HUMAN-enable-DATA', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))
+E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/service/test_brain_current_status.py:222: AssertionError
+_ test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_changed_actual_owner_refu1')
+owned_status_files = PosixPath('/scratch/basetemp/test_changed_actual_owner_refu1/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b7a46bb5590>
+target = 'producer_method'
+
+    @pytest.mark.parametrize("target", ["runtime_method", "producer_method", "owner_pointer"])
+    def test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        target: str,
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                calls: list[str] = []
+                original = BrainRuntime.runner_session
+    
+                def substituted(_runtime: BrainRuntime) -> object:
+                    calls.append("getter")
+                    return original.__get__(_runtime, BrainRuntime)
+    
+                with monkeypatch.context() as changed:
+                    if target == "runtime_method":
+                        changed.setattr(BrainRuntime, "runner_session", property(substituted))
+                    elif target == "producer_method":
+                        changed.setattr(
+                            value.producer, "prepare_startup", lambda _session: calls.append("producer")
+                        )
+                    else:
+                        changed.setattr(value.runtime, "_current_status_owner", object())
+                    with pytest.raises(RuntimeRefusedError):
+                        value.owner.notify_startup(value.session)
+                    assert calls == []
+                    assert not value.path.exists()
+                    assert value.channel.sent.empty()
+                    assert not value.runtime._current_status_pending
+                check = await value.check()
+                value.runtime.account_current_status(value.session, value.report(check))
+                assert (
+                    value.runtime._completed_status(value.session, value.account).operation_id
+                    == check.operation_id
+                )
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:547: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:540: in run
+    check = await value.check()
+            ^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:150: in check
+    self.owner.notify_startup(self.session)
+src/trader/sys/service/brain_current_status.py:138: in notify_startup
+    CurrentStatusOwner.check_binding(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain_current_status.CurrentStatusOwner object at 0x7b7a474d3750>
+
+    def check_binding(self) -> None:
+        _definitions()
+        runtime, files, contexts, producer = self._original
+        if (
+            type(self) is not CurrentStatusOwner
+            or (
+                self.runtime is not runtime
+                or self.files is not files
+                or self.contexts is not contexts
+                or self.producer is not producer
+            )
+            or type(self._journal) is not BrainJournal
+            or runtime.journal is not self._journal
+            or runtime.clock is not self._clock
+            or (self._bound and runtime._current_status_owner is not self)  # noqa: SLF001 -- Exact constructor-bound native owner, never a caller flag.
+            or files._journal is not self._journal  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
+            or contexts.journal is not self._journal
+            or contexts.clock is not self._clock
+            or producer._runtime is not runtime  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
+            or producer._contexts is not contexts  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
+            or runtime._status_contexts is not contexts  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
+        ):
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        for owner, name, source, _code in _DEFINITIONS:
+            instance = next(
+                (
+                    actual
+                    for actual in (self, runtime, files, contexts, producer, self._journal)
+                    if type(actual) is owner
+                ),
+                None,
+            )
+            if instance is not None and not _method(instance, name, source):
+>               raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+E               trader.agent.brain.runtime.RuntimeRefusedError: CURRENT_STATUS_OWNER_REQUIRED
+
+src/trader/sys/service/brain_current_status.py:118: RuntimeRefusedError
+_ test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe _
+
+tmp_path = PosixPath('/scratch/basetemp/test_genuine_current_receipt_i0')
+owned_status_files = PosixPath('/scratch/basetemp/test_genuine_current_receipt_i0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b7a46ef86e0>
+
+    def test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                current = await value.check()
+                value.runtime.account_current_status(value.session, value.report(current))
+                invocation = value.runtime._invocations
+                assert invocation is not None
+                human = HumanCanaryOwner(value.runtime, value.files, value.contexts, invocation)
+                value.admin.bind_canary(human)
+                human.start()
+                schedule = AutomaticCanaryOwner(human)
+                value.admin.bind_canary_event(schedule.event)
+                observed = asyncio.Event()
+                defining = AutomaticCanaryOwner.consume.__code__
+                previous_profile = sys.getprofile()
+    
+                def profile(
+                    frame: FrameType,
+                    event: Literal["call", "return", "c_call", "c_return", "c_exception"],
+                    arg: object,
+                ) -> None:
+                    # The observer reads exact code/self only, forwards the original
+                    # profiler, and neither changes owner state nor supplies facts.
+                    if previous_profile is not None:
+                        previous_profile(frame, event, arg)
+                    if (
+                        event == "return"
+                        and frame.f_code is defining
+                        and frame.f_locals.get("self") is schedule
+                    ):
+                        observed.set()
+    
+                sys.setprofile(profile)
+                try:
+                    schedule.start()
+                    async with asyncio.timeout(2):
+                        await observed.wait()
+                    assert schedule._task is not None
+                    assert not schedule._task.done()
+                    assert not value.runtime._signins
+                    assert not value.channel.sent.qsize()
+                    assert not any(
+                        type(row.record) is AiDispatchRecord for row in value.journal.replay()
+                    )
+                    await _old_signin_probe(value, human, observed)
+                finally:
+                    sys.setprofile(previous_profile)
+                    schedule.begin_close()
+                    await schedule.close()
+                    human.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:892: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:885: in run
+    await _old_signin_probe(value, human, observed)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = StartupData(clock=<trader_domain.clock.ManualClock object at 0x7b7a46ee43e0>, journal=<trader.agent.brain.journal.Brai...BrainStatusListener object at 0x7b7a46ee4fc0>, server=<trader.sys.service.server.BrainServer object at 0x7b7a46ee5480>)
+human = <trader.sys.service.brain_canary.HumanCanaryOwner object at 0x7b7a46f517f0>
+observed = <asyncio.locks.Event object at 0x7b7a46ef9c70 [set]>
+
+    async def _old_signin_probe(
+        value: StartupData, human: HumanCanaryOwner, observed: asyncio.Event
+    ) -> None:
+        # No relabelled current receipt: actual HUMAN SIGNIN produces
+        # the original SID family, whose original budgeted path remains.
+        reply = applied(value.admin.handle(action(AdminVerb.SIGNIN_START, account=value.account)))
+        sid = reply.session_id
+        assert sid is not None
+        async with asyncio.timeout(2):
+            start = await value.channel.sent.get()
+        assert start.verb is LinkVerb.SIGNIN_START
+    
+        def event(state: SignInState) -> SignInEvent:
+            return SignInEvent(
+                session_id=sid,
+                provider_id=P,
+                account_id=value.account,
+                state=state,
+                url=None,
+                user_code=None,
+                needs_paste=False,
+                expires_utc_ns=None,
+                reason=None,
+            )
+    
+        value.runtime.signin_event(value.session, event(SignInState.VERIFYING))
+        async with asyncio.timeout(2):
+            status = await value.channel.sent.get()
+        assert type(status.body) is AccountStatusCheckV1
+        old_check = status.body
+        value.runtime.account_status(
+            value.session,
+            AccountStatusReportV1(
+                operation_version=1,
+                session_id=sid,
+                operation_id=old_check.operation_id,
+                context_sha256=old_check.context_sha256,
+                provider_id=P,
+                account_id=value.account,
+                installed=True,
+                cli_version=CODEX_SPEC.version_pin,
+                tree_sha256=TREE,
+                version_ok=True,
+                signed_in=True,
+                auth_method="chatgpt",
+                reason=None,
+                observed_utc_ns=value.clock.now_utc_ns(),
+            ),
+        )
+        value.runtime.signin_event(value.session, event(SignInState.DONE_OK))
+        async with asyncio.timeout(2):
+            call = await value.channel.sent.get()
+        assert call.verb is LinkVerb.CALL_INVOKE
+        assert type(call.body) is BrainInvocationV1
+>       job = human._calls[P].job
+              ^^^^^^^^^^^^^^^
+E       KeyError: <ProviderId.CODEX_CLI: 'codex_cli'>
+
+tests/unit/service/test_brain_current_status.py:949: KeyError
+_ test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider _
+
+tmp_path = PosixPath('/scratch/basetemp/test_unpublished_hold_reconnec0')
+owned_status_files = PosixPath('/scratch/basetemp/test_unpublished_hold_reconnec0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b7a46d43c50>
+
+    def test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(
+                tmp_path, owned_status_files, monkeypatch, activated=False
+            ) as value:
+                value.owner.notify_startup(value.session)
+                current = value.session
+                channels: list[weakref.ReferenceType[Channel]] = []
+                channel: Channel | None = None
+                for _index in range(12):
+                    value.runtime.detach(current)
+                    channel = Channel(value.journal)
+                    channels.append(weakref.ref(channel))
+                    current = value.runtime.attach(1133, value.session.hello, channel)
+                    value.owner.notify_startup(current)
+                del channel
+                gc.collect()
+                assert value.owner._notified == {P: current}
+                assert value.owner._waiting == {P: current}
+                assert all(reference() is None for reference in channels[:-1])
+                assert channels[-1]() is current.channel
+                assert not value.owner._attempts
+                assert not value.runtime._current_status_pending
+                assert not value.runtime._current_status_exchanges
+                assert value.channel.sent.empty()
+                assert not value.path.exists()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:1116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:1091: in run
+    async with startup_data(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/scratch/basetemp/test_unpublished_hold_reconnec0')
+root = PosixPath('/scratch/basetemp/test_unpublished_hold_reconnec0/owned-status-context-DATA')
+patch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b7a46d43c50>
+activated = False, cleanup_debt = False, spec_data = None
+
+    @asynccontextmanager
+    async def startup_data(
+        tmp_path: Path,
+        root: Path,
+        patch: pytest.MonkeyPatch,
+        *,
+        activated: bool = True,
+        cleanup_debt: bool = False,
+        spec_data: ProviderSpec | None = None,
+    ) -> AsyncIterator[StartupData]:
+        clock = ManualClock(old.AT_NS, NS_PER_S)
+        journal_dir, settings_dir = tmp_path / "startup-journal", tmp_path / "startup-settings"
+        journal_dir.mkdir(mode=0o700)
+        settings_dir.mkdir(mode=0o700)
+        base = _base(model_set=True)
+        policy, models = snapshot(base)
+        with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
+            runtime = BrainRuntime(
+                journal,
+                clock,
+                policy,
+                {P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data},
+                models,
+                prompt_guard=looks_like_secret,
+                charter_hash=None,
+            )
+            contexts = AccountContextPublisher(journal, clock, status_data._IdentityData())
+            runtime.bind_login_contexts(contexts)
+            runtime.bind_status_contexts(contexts)
+            files = SettingsFile(settings_dir, journal, base)
+            admin = BrainAdmin(base, runtime, files, contexts=contexts)
+            account = applied(admin.handle(action(AdminVerb.ACCOUNT_ADD))).account_id
+            assert account is not None
+            if activated:
+                applied(admin.handle(action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+            enabled = admin.handle(
+                aw.AdminWriteV2(
+                    v=2,
+                    request_id="startup-HUMAN-enable-DATA",
+                    verb=AdminVerb.PROVIDER_ENABLE,
+                    device_id="synthetic-human-device",
+                    provider_id=P,
+                    if_settings_sha256=files.current_digest,
+                    changes=(),
+                )
+            )
+>           assert type(enabled) is aw.AdminStateV2
+E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='startup-HUMAN-enable-DATA', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))
+E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/service/test_brain_current_status.py:222: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin
+FAILED tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method]
+FAILED tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe
+FAILED tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider
+4 failed, 2 passed in 8.53s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T18:29:51.413406+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 190652, "steps": {"snapshot": {"exit": 0, "seconds": 26.2, "tail": "{\"files\": 2514, \"directories\": 203, \"skipped\": 0}", "files": 2514, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 10.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin", "kind": "failed", "fingerprint": "4e4b7c9794f5bded3e078dfab404e4be6dc5344977ed5999bff38747823e6a89", "lines": ["E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='startup-HUMAN-enable-DATA', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))", "E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}, {"id": "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method]", "kind": "failed", "fingerprint": "23ae885c37a24ad13c4d895a9eb343d393e43b4f240847a353da9bdae77efec0", "lines": ["E               trader.agent.brain.runtime.RuntimeRefusedError: CURRENT_STATUS_OWNER_REQUIRED"]}, {"id": "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe", "kind": "failed", "fingerprint": "806f8263f25a64dfd121c9105d161b3512ec09244ebf180293a989885c253953", "lines": ["E       KeyError: <ProviderId.CODEX_CLI: 'codex_cli'>"]}, {"id": "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider", "kind": "failed", "fingerprint": "4e4b7c9794f5bded3e078dfab404e4be6dc5344977ed5999bff38747823e6a89", "lines": ["E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='startup-HUMAN-enable-DATA', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))", "E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}], "skips": {}, "skip_ids": {}}}}}

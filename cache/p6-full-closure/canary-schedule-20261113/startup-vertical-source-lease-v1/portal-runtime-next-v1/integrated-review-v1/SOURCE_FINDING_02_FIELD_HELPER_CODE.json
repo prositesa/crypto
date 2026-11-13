@@ -1,0 +1,36 @@
+{
+  "reviewer": "/root/p6_acceptance_audit",
+  "utc": "2026-11-13T19:01:03.750656+00:00",
+  "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+  "batch": "Same eventual portal integrated8; stable author5+Rootfactory reviewed, Rootarchitecture2 pending; no whole-batch closure",
+  "checkpoint_sha256": "ebd7ea4317764ba8d951a93c2b0dc823597e8df35882e2b413c81e89dbfda945",
+  "source_pins_sha256": {
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader/sys/service/brain_admin.py": "dcb9ea9806266f65eda0bb2372adcca95b7d17367d2b3a82d0cea85d0d7b80be",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+    "tests/unit/dash/test_core.py": "15ef44f7143a4fe820b009da191b6f102eff1e692c5ef157ab671e8674aeff46"
+  },
+  "original_projection_sha256": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+  "root_factory_sha256": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+  "static_author_reported": "a987bdf56bbfcb30a4772e206f1dcbd1fb7b944d00a7e534f22e7a53ae7eab00 PASS5; all41 new tests UNRUN",
+  "reviewer_execution": "Read-only source/AST/hash/JSON only plus evidence write; no product import/test/static/Git/HF/source/native operations",
+  "id": "PORTAL-IPC-IR02",
+  "title": "Direct field-producing projection helper code is not retained by namespace object identity",
+  "refs": [
+    "src/trader/sys/service/brain_admin.py:721-724 namespace entries retain objects only",
+    "src/trader/sys/service/brain_admin.py:729-735 checks object identity, not nested function code",
+    "src/trader/sys/service/brain_portal_view.py:410-411 direct global _activation field producer",
+    "src/trader/sys/service/brain_portal_view.py:_DEFINITIONS includes Runtime/Settings/Journal/AccountBook/ProviderBook methods, not module field helpers"
+  ],
+  "condition": "After original binding, _read namespace global _activation remains same FunctionType object while its __code__ changes. New capsule does not retain this direct field producer code. Original read can return valid wrong active/pending display even though all old native owners and source stamps are unchanged. _activation(arg)->None is a concrete valid wrong-view path for original genuine active account.",
+  "scope_classification": "Actual finite direct field-producer contract gap for private source read, NOT a demand to protect transitive library functions or arbitrary heap. Keep direct module-owned _activation and _account scope explicit.",
+  "minimal_failure_oracle": {
+    "setup": "Original native client healthy read has active non-None. Save original projection-module _activation FunctionType object and __code__; replace ONLY __code__ with a no-freevar def changed(value): return None. Do not replace function object, mutate existing namespace bindings, native owners, journal, query, models or source data.",
+    "observation": "Current-thread sys.setprofile may count only calls to exact changed code, restored in finally together with original __code__. Capture actual reply/refusal and unchanged journal/settings/outbox/budget/FD facts BEFORE final zero-call/refusal assertions; restored original native client must recover healthy active view.",
+    "expected": "Source capsule refuses before foreign code executes; changed-code call count0 and no wrong view.",
+    "source_predicted": "Class/read/globals object checks pass, changed helper executes, original view construction accepts active=None. No actual runtime RED claimed."
+  },
+  "minimal_source_repair": "Extend NEW BrainAdmin _PortalBinding capsule to retain/check actual direct module-owned field helper function code (and their selected namespace bindings if contract chooses) BEFORE consuming original read; _activation/_account are exact bounded fields, not recursive allheap closure. Original projection4 can remain bytefixed; no source outside existing Admin/test_core scope appears necessary. Root must choose amendment/release before edit.",
+  "qualification_limit": "Object identity of imported/domain/library functions alone is not code integrity. No claim whole helper graph is pinned; current scope covers selected native field producers only."
+}

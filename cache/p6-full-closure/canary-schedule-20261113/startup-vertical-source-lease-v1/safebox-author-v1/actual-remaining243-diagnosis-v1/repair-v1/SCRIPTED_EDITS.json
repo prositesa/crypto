@@ -1,0 +1,38 @@
+[
+  {
+    "before": "import asyncio\n",
+    "after": "import asyncio\nimport errno\n"
+  },
+  {
+    "before": "import socket\n",
+    "after": "import socket\nimport sys\n"
+  },
+  {
+    "before": "    startup_data,\n)\nfrom trader_safebox.attestd import accounts",
+    "after": "    startup_data,\n)\nfrom trader_domain.clock import ManualClock\nfrom trader_safebox.attestd import accounts"
+  },
+  {
+    "before": "        self.native: transport.HelperSession | None = None\n",
+    "after": "        self.native: transport.HelperSession | None = None\n        self._input_retired = False\n"
+  },
+  {
+    "before": "        assert self.native is None\n        self.native = transport.HelperSession",
+    "after": "        assert self.native is None and not self._input_retired and len(self._handoff) == 3\n        self.native = transport.HelperSession"
+  },
+  {
+    "before": "            return b\"\".join(chunks)\n        finally:\n            os.close(self.input)\n",
+    "after": "            # Fixture-only EOF cannot impersonate an admitted Root child.\n            assert self.native is not None\n            return b\"\".join(chunks)\n        finally:\n            os.close(self.input)\n"
+  },
+  {
+    "before": "    def close_writers(self) -> None:\n",
+    "after": "    async def finish_peer(\n        self, peer: asyncio.Task[None], *, primary: BaseException | None\n    ) -> None:\n        \"\"\"Retire the fixture writer and join its reader; prove no native cleanup.\"\"\"\n        cleanup_error: BaseException | None = None\n        try:\n            if self.native is None and not self._input_retired:\n                assert len(self._handoff) == 3\n                descriptor = self._handoff[0]\n                self._handoff = self._handoff[1:]\n                self._input_retired = True\n                os.close(descriptor)\n        except BaseException as error:\n            cleanup_error = error\n        try:\n            await asyncio.gather(peer, return_exceptions=True)\n        except BaseException as error:\n            if cleanup_error is None:\n                cleanup_error = error\n        if cleanup_error is not None:\n            if primary is None:\n                raise cleanup_error\n            primary.add_note(\"native fixture peer cleanup failed\")\n\n    def close_writers(self) -> None:\n"
+  },
+  {
+    "before": "                finally:\n                    eof.set()\n                    await asyncio.gather(native, work, return_exceptions=True)\n                    rpc.cancel()\n                    await asyncio.gather(rpc, return_exceptions=True)\n                    if result is not None:\n                        result.close()\n                    rig.close()\n",
+    "after": "                finally:\n                    eof.set()\n                    try:\n                        await rig.pipes.finish_peer(native, primary=sys.exception())\n                    finally:\n                        await asyncio.gather(work, return_exceptions=True)\n                        rpc.cancel()\n                        await asyncio.gather(rpc, return_exceptions=True)\n                        if result is not None:\n                            result.close()\n                        rig.close()\n"
+  },
+  {
+    "before": "                finally:\n                    await asyncio.gather(native, return_exceptions=True)\n                    rpc.cancel()\n                    await asyncio.gather(rpc, return_exceptions=True)\n                    rig.close()\n",
+    "after": "                finally:\n                    try:\n                        await rig.pipes.finish_peer(native, primary=sys.exception())\n                    finally:\n                        rpc.cancel()\n                        await asyncio.gather(rpc, return_exceptions=True)\n                        rig.close()\n"
+  }
+]

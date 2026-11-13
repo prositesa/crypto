@@ -1,0 +1,59 @@
+{
+  "sources": {
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader/sys/service/brain_admin.py": "dcb9ea9806266f65eda0bb2372adcca95b7d17367d2b3a82d0cea85d0d7b80be",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "49d6541124f78921f2c71914922551e210323afc1ee479effd559e613c9e2d06",
+    "tests/unit/dash/test_core.py": "15ef44f7143a4fe820b009da191b6f102eff1e692c5ef157ab671e8674aeff46"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/brain_adminwire.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader_dash/core.py",
+        "tests/unit/brain/test_adminwire.py",
+        "tests/unit/dash/test_core.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "17402583e803f2d39780ba1887e433eb3bad69f311dcb2f8199492230d0eb06a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/brain_adminwire.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader_dash/core.py",
+        "tests/unit/brain/test_adminwire.py",
+        "tests/unit/dash/test_core.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-runtime-next-v1\\author-v1\\mypy",
+        "src/trader_domain/brain_adminwire.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader_dash/core.py",
+        "tests/unit/brain/test_adminwire.py",
+        "tests/unit/dash/test_core.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "source_before_after_held": true,
+  "tests": "ALL_UNRUN"
+}

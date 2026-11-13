@@ -1,0 +1,202 @@
+{
+  "sources": {
+    "src/trader_domain/brain_adminwire.py": {
+      "before_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+      "whole_byte_inverse_exact": true,
+      "whole_inverse": [
+        {
+          "start": 30,
+          "end": 31,
+          "before_lines": []
+        },
+        {
+          "start": 322,
+          "end": 381,
+          "before_lines": []
+        },
+        {
+          "start": 382,
+          "end": 389,
+          "before_lines": [
+            "    AdminRead | AdminWrite | AdminReadV2 | AdminWriteV2 | AdminActionV2 | AdminSignInCodeV2\n"
+          ]
+        },
+        {
+          "start": 390,
+          "end": 398,
+          "before_lines": [
+            "AdminReply = AdminState | AdminRefused | AdminStateV2 | AdminRefusedV2 | AdminActionStateV2\n"
+          ]
+        },
+        {
+          "start": 421,
+          "end": 431,
+          "before_lines": []
+        },
+        {
+          "start": 438,
+          "end": 439,
+          "before_lines": [
+            "        return _pack(adapter.validate_python(fresh, strict=True))\n"
+          ]
+        },
+        {
+          "start": 452,
+          "end": 453,
+          "before_lines": [
+            "        if _pack(value) != frame:\n"
+          ]
+        },
+        {
+          "start": 463,
+          "end": 472,
+          "before_lines": [
+            "        (AdminRead, AdminWrite, AdminReadV2, AdminWriteV2, AdminActionV2, AdminSignInCodeV2),\n"
+          ]
+        },
+        {
+          "start": 483,
+          "end": 491,
+          "before_lines": [
+            "        (AdminState, AdminRefused, AdminStateV2, AdminRefusedV2, AdminActionStateV2),\n"
+          ]
+        }
+      ],
+      "old_functions": 16,
+      "old_functions_AST_exact": 12,
+      "changed_old_functions": [
+        "_encode",
+        "_decode",
+        "encode_request",
+        "encode_reply"
+      ]
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "before_sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "whole_byte_inverse_exact": true,
+      "whole_inverse": [
+        {
+          "start": 23,
+          "end": 26,
+          "before_lines": [
+            "from types import MappingProxyType\n"
+          ]
+        },
+        {
+          "start": 65,
+          "end": 66,
+          "before_lines": []
+        },
+        {
+          "start": 85,
+          "end": 86,
+          "before_lines": []
+        },
+        {
+          "start": 691,
+          "end": 790,
+          "before_lines": []
+        },
+        {
+          "start": 813,
+          "end": 814,
+          "before_lines": []
+        },
+        {
+          "start": 831,
+          "end": 837,
+          "before_lines": []
+        },
+        {
+          "start": 1370,
+          "end": 1374,
+          "before_lines": []
+        }
+      ],
+      "old_functions": 59,
+      "old_functions_AST_exact": 57,
+      "changed_old_functions": [
+        "BrainAdmin.__init__",
+        "BrainAdmin._dispatch"
+      ]
+    },
+    "src/trader_dash/core.py": {
+      "before_sha256": null,
+      "whole_byte_inverse_exact": true,
+      "whole_inverse": [
+        {
+          "start": 0,
+          "end": 293,
+          "before_lines": []
+        }
+      ],
+      "old_functions": 0,
+      "old_functions_AST_exact": 0,
+      "changed_old_functions": []
+    },
+    "tests/unit/brain/test_adminwire.py": {
+      "before_sha256": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86",
+      "whole_byte_inverse_exact": true,
+      "whole_inverse": [
+        {
+          "start": 3,
+          "end": 4,
+          "before_lines": []
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "before_lines": []
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "before_lines": []
+        },
+        {
+          "start": 324,
+          "end": 449,
+          "before_lines": []
+        }
+      ],
+      "old_functions": 13,
+      "old_functions_AST_exact": 13,
+      "changed_old_functions": []
+    },
+    "tests/unit/dash/test_core.py": {
+      "before_sha256": null,
+      "whole_byte_inverse_exact": true,
+      "whole_inverse": [
+        {
+          "start": 0,
+          "end": 434,
+          "before_lines": []
+        }
+      ],
+      "old_functions": 0,
+      "old_functions_AST_exact": 0,
+      "changed_old_functions": []
+    }
+  },
+  "original_all_wire_class_AST_exact": true,
+  "original_pack_source_segment_byte_exact": true,
+  "reader_revision2_held": true,
+  "old_test_functions_AST_exact": true,
+  "newfamily_only": "Only required private-portal/v1 native v2 union branches; old bare status and all original validators/goldens/fields retained. Separate JSON pack only for newfamily, full envelope cap unchanged.",
+  "projection_original4_held": {
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader/sys/service/brain_portal_view.py": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+    "tests/unit/domain/test_brain_portal_view.py": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160",
+    "tests/unit/service/test_brain_portal_view.py": "3c5c9cf0087e998d3948d095f08bbc1245e3078cce039e7069ea117fabc31765"
+  },
+  "effective_plan_pins": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+  },
+  "production_callback_primary": "New binding before+after sources and original owner pointer capsule; unknown read primary retained with source refusal note. New client primary preserved through writer/endpoint/task cleanup; cleanup failure remains latched HOLD. These are source-derived fixes, no old native RED/cure claim.",
+  "source_inverse_scope": "Mapped whole bytes vs source release. ROOT3 not authored/accepted here; ordinary Root fixture dependency only otherpaths."
+}

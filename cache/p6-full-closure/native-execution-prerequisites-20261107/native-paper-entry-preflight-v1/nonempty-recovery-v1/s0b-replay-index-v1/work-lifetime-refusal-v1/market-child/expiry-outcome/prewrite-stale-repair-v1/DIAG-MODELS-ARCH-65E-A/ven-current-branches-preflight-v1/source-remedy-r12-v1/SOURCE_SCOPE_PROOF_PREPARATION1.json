@@ -1,0 +1,8 @@
+{
+  "status": "UNQUALIFIED_PROOF_HARNESS_FAILURE",
+  "command": "python -I -X utf8 - <extended-loader prove_source_scopes.py>",
+  "exit": 1,
+  "cause": "Harness assumed unique qualified original function names; existing _economic_issued overload declarations repeat. No product/test imports or source mutations.",
+  "remedy": "Preserve every ordinal declaration rather than overwrite a qualname; compare each old raw body and AST. Raw inverse switches to equivalent linewise hunks to bound preparation cost.",
+  "runtime": "UNRUN"
+}

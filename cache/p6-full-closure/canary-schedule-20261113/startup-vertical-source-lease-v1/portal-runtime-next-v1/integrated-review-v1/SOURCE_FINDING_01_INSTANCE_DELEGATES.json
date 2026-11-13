@@ -1,0 +1,36 @@
+{
+  "reviewer": "/root/p6_acceptance_audit",
+  "utc": "2026-11-13T19:01:03.750656+00:00",
+  "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+  "batch": "Same eventual portal integrated8; stable author5+Rootfactory reviewed, Rootarchitecture2 pending; no whole-batch closure",
+  "checkpoint_sha256": "ebd7ea4317764ba8d951a93c2b0dc823597e8df35882e2b413c81e89dbfda945",
+  "source_pins_sha256": {
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader/sys/service/brain_admin.py": "dcb9ea9806266f65eda0bb2372adcca95b7d17367d2b3a82d0cea85d0d7b80be",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+    "tests/unit/dash/test_core.py": "15ef44f7143a4fe820b009da191b6f102eff1e692c5ef157ab671e8674aeff46"
+  },
+  "original_projection_sha256": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+  "root_factory_sha256": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+  "static_author_reported": "a987bdf56bbfcb30a4772e206f1dcbd1fb7b944d00a7e534f22e7a53ae7eab00 PASS5; all41 new tests UNRUN",
+  "reviewer_execution": "Read-only source/AST/hash/JSON only plus evidence write; no product import/test/static/Git/HF/source/native operations",
+  "id": "PORTAL-IPC-IR01",
+  "title": "Captured projection instance delegates can be shadowed before original read dispatch",
+  "refs": [
+    "src/trader/sys/service/brain_admin.py:707-724 captures8 method definitions",
+    "src/trader/sys/service/brain_admin.py:738-758 checks bound INSTANCE only read/_check",
+    "src/trader/sys/service/brain_admin.py:766 invokes original read",
+    "src/trader/sys/service/brain_portal_view.py:371 dynamic self._read,375-422 dynamic helpers",
+    "tests/unit/dash/test_core.py:151-175 class-replacement controls only"
+  ],
+  "condition": "Exact bound original projection may receive an instance shadow _read/_stamp/_signin/_challenge/_page while original class methods/code/globals and runtime/files/journal/Clock remain unchanged. check validates instance delegate only for read/_check, so later actual dynamic helper call is foreign and can supply a valid private view. This is within the eight explicitly captured operations, not a transitive/allheap claim.",
+  "minimal_failure_oracle": {
+    "setup": "Use existing genuine portal_case and first original native-client read; retain same valid healthy view, all native owners and private query. Shadow actual projection._read with a forwarding wrapper to retained original delegate, or same valid healthy view, with actual foreign-call counter. No fake paired/UID/auth/Ready/model/config payload.",
+    "capture_before_oracle": "Capture result/refusal, exact journal tip/settings generation/outbox/budget, owned client cleanup/FD facts. Restore original instance attribute in finally; genuine native read must still equal healthy snapshot.",
+    "expected": "Altered-instance read refuses BEFORE wrapper call; foreign count0; no native state changes; restored healthy succeeds.",
+    "source_predicted": "Foreign _read is invoked and valid view may be returned; current controls do not exercise this. Actual runtime RED has NOT been measured."
+  },
+  "minimal_source_repair": "In NEW _PortalBinding, validate EVERY captured actual instance delegate with getattr_static before any dynamic resolution; exact retained raw descriptor/function identity, staticmethod-aware bound identity. Keep all four original projection files bytefixed; author exact existing Admin+test_core scope under Root release only.",
+  "boundary": "One source finding with captured-delegate variants; no new Source permission or schema/auth bypass implied."
+}

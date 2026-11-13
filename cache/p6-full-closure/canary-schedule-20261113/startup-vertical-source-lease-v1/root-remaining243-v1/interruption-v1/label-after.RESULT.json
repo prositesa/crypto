@@ -1,0 +1,15 @@
+{
+  "args": [
+    "docker",
+    "ps",
+    "--all",
+    "--no-trunc",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P6-STARTUP-REMAINING243-A",
+    "--format",
+    "{{.ID}}"
+  ],
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

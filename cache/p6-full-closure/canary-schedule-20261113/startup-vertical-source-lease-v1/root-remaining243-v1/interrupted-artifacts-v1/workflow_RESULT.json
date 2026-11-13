@@ -1,0 +1,27 @@
+{
+  "head": "6022deb708bd66cd6e354048e1de45047edcab47",
+  "tree": "b2098f9a7b0535c08485cfd54bbcf538952bbb34",
+  "label": "DIAG-P6-STARTUP-REMAINING243-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING_REMAINING243",
+  "workflow_pid": 85844,
+  "stages": [
+    {
+      "name": "bounded-remaining243",
+      "exit": 3,
+      "stdout_sha256": "041cd877f6bd2c561f42f6e0a50279e3b9f06386a3d041bf7c92f94762b5a740",
+      "stderr_sha256": "16ba9d91145147b61bed7af9efe51d72ca98440d4db12b20e2efcd4289d15c87"
+    },
+    {
+      "name": "archive-remaining243",
+      "exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "b32cad16ec1b96c95e52679b51aac4d960d3fc562bbc4a803dd55005a100c14e"
+    }
+  ],
+  "exit": 2,
+  "status": "HOLD_DEPENDENT_SEQUENCE_STOPPED_NO_FORMAL_FALLTHROUGH",
+  "failure": {
+    "type": "RuntimeError",
+    "detail": "archive-remaining243 exit1"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "status": "ACTUAL_STDLIB_SOURCE_TRACE_CORRECTION_NOT_RUNTIME",
+  "source": "C:/Python314/Lib/enum.py174:class property(DynamicClassAttribute), value1326; types.py189",
+  "prior_bug": "Builtin property-only snapshot omitted actual enum.property fget Code; prior control also assumed wrong builtin type.",
+  "repair": "Close exact actual descriptor __get__ class Code plus raw fget/fset/fdel/dispatch links and original fget metadata; guard before any original error-format lookup. Original publicDomainbodies untouched.",
+  "scope": "Same consumed enum value descriptor leaf, no general thirdparty graph or Source grant.",
+  "runtime": "UNRUN"
+}

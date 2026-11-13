@@ -42,25 +42,27 @@ def _native_segment_enum_snapshot() -> tuple[tuple[_NativeSegmentEnumShape, ...]
     """Snapshot only enum slots/property functions consumed by the existing vocabulary."""
     class_field = type.__getattribute__
     missing = object()
-    names = ("__getattribute__", "__getattr__", "__instancecheck__", "__hash__", "__eq__", "__ne__", "__dict__", "value")
-    enums = tuple((kind, class_field(kind, "__mro__"), tuple((base, name, class_field(base, "__dict__").get(name, missing)) for base in (*class_field(kind, "__mro__"), *class_field(type(kind), "__mro__")) for name in (*names, *(kind.__members__ if base is kind else ())))) for kind in (ContractVenue, VenueId, MarginModel))
-    functions = tuple((operation, operation.__code__, operation.__globals__, operation.__closure__, tuple(cell.cell_contents for cell in operation.__closure__ or ()), operation.__defaults__, operation.__kwdefaults__) for _kind, _mro, fields in enums for _base, _name, value in fields for operation in (value.fget if type(value) is property else value,) if type(operation) is FunctionType)
+    names = ("__getattribute__", "__getattr__", "__instancecheck__", "__get__", "__set__", "__delete__", "__hash__", "__eq__", "__ne__", "__dict__", "value")
+    enums = tuple((kind, class_field(kind, "__mro__"), tuple((base, name, class_field(base, "__dict__").get(name, missing)) for base in (*class_field(kind, "__mro__"), *class_field(type(kind), "__mro__")) for name in (*names, *(kind.__members__ if base is kind and kind in (ContractVenue, VenueId, MarginModel) else ())))) for kind in (ContractVenue, VenueId, MarginModel, EnumProperty, DynamicClassAttribute))
+    functions = tuple((operation, operation.__code__, operation.__globals__, operation.__closure__, tuple(cell.cell_contents for cell in operation.__closure__ or ()), operation.__defaults__, operation.__kwdefaults__) for _kind, _mro, fields in enums for _base, _name, value in fields for operation in (value.fget if isinstance(value, (property, DynamicClassAttribute)) else value,) if type(operation) is FunctionType)
     return enums, functions, missing
 
 
-def _native_segment_member_snapshot() -> tuple[tuple[_NativeSegmentMemberShape, ...], object]:
+def _native_segment_member_snapshot(descriptors: tuple[DynamicClassAttribute, ...]) -> tuple[tuple[_NativeSegmentMemberShape, ...], object]:
     own_field = object.__getattribute__
     missing = object()
     members = tuple((member, tuple((name, own_field(member, "__dict__").get(name, missing)) for name in ("_value_", "_name_", "__objclass__"))) for kind in (ContractVenue, VenueId, MarginModel) for member in kind)
+    members += tuple((descriptor, tuple((name, own_field(descriptor, "__dict__").get(name, missing)) for name in ("fget", "fset", "fdel", "member", "_attr_type", "_cls_type", "name", "clsname"))) for descriptor in descriptors)
     return members, missing
 
 
 def _complete_native_segment_enum_checks(
     enum_snapshot: tuple[tuple[_NativeSegmentEnumShape, ...], tuple[_SegmentSupplierMetadata, ...], object],
-    member_snapshot: tuple[tuple[_NativeSegmentMemberShape, ...], object],
+    member_snapshot: Callable[[tuple[DynamicClassAttribute, ...]], tuple[tuple[_NativeSegmentMemberShape, ...], object]],
 ) -> Callable[[], None]:
     enums, functions, absent_slot = enum_snapshot
-    members, absent_member = member_snapshot
+    descriptors = tuple(value for _kind, _mro, fields in enums for _base, _name, value in fields if isinstance(value, DynamicClassAttribute))
+    members, absent_member = member_snapshot(descriptors)
     class_field, own_field = type.__getattribute__, object.__getattribute__
     length_of, pairwise, every = len, zip, all
     error = ValueError
@@ -124,9 +126,12 @@ def _complete_native_segment_supplier(enum_check: Callable[[], None]) -> tuple[_
     return declaration[0], current
 
 
-_NATIVE_SEGMENT_SUPPLIER, _native_segment_operations = _complete_native_segment_supplier(_complete_native_segment_enum_checks(_native_segment_enum_snapshot(), _native_segment_member_snapshot()))
+_NATIVE_SEGMENT_SUPPLIER, _native_segment_operations = _complete_native_segment_supplier(_complete_native_segment_enum_checks(_native_segment_enum_snapshot(), _native_segment_member_snapshot))
 del _complete_native_segment_supplier, _complete_native_segment_enum_checks, _native_segment_enum_snapshot, _native_segment_member_snapshot
 '''
+addition = addition.replace("from enum import EnumProperty", "")
+candidate = candidate.replace("from enum import StrEnum", "from enum import StrEnum, property as EnumProperty", 1)
+candidate = candidate.replace("from types import CellType, CodeType, FunctionType, MappingProxyType", "from types import CellType, CodeType, DynamicClassAttribute, FunctionType, MappingProxyType", 1)
 candidate += addition
 tree = ast.parse(candidate)
 old_tree = ast.parse(original)

@@ -1,0 +1,39 @@
+{
+  "utc": "2026-11-13T18:33:42.466421+00:00",
+  "status": "ACTUAL_BOUNDED4FAIL2PASS_CLEAN_THREE_TEST_FIXTURE_CAUSES_CONFIRMED; SOURCE_EDIT_NOT_YET_RELEASED",
+  "actual_source_head": "6022deb708bd66cd6e354048e1de45047edcab47",
+  "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-core4-functions6-v1\\DIAG-P6-STARTUP-CORE4-FUNCTIONS6-A\\actual-results\\pytest-A.log",
+  "raw_sha256": "26b64d3eb2fd4b32e7f6a411cb4372c39bedc7e249482f95c0407da5dbab0d57",
+  "root_result_sha256": "9e25ada969409d3dc10189fac97caaae4a9757f7d64206d2fc9638ca53fb2954",
+  "source_sha256": "9afe2d9a2d9ba37ec95f2573a72f45b0299504ac0cc12a850c969d21726b01fb",
+  "failed4_exact_selectors": [
+    "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+    "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method]",
+    "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+    "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+  ],
+  "parameter_id_qualification": "Canonical terminal trace explicitly names producer_method. Frozen AST has literal target values and no custom IDs; no parameterID inferred from progress dots.",
+  "confirmed_causes": [
+    {
+      "failed_cases": 2,
+      "at": "startup_data222",
+      "cause": "Actual original HUMAN PROVIDER_ENABLE returns AdminRefusedV2 TERMS_RECORD_REQUIRED when activated=False; fixture unconditionally expected AdminStateV2 before yielding subject.",
+      "proposal": "Keep genuine original enable call; retain exact activated=True accepted assertions, while inactive branch requires actual typed TERMS_RECORD_REQUIRED and no active/enabled state. This is a joint genuine HUMAN prerequisites control, not isolated activation-only causality or a fake enabled flag."
+    },
+    {
+      "failed_cases": 1,
+      "at": "test body540 after mutation context",
+      "cause": "Instance monkeypatch setattr undo leaves inherited original prepare_startup bound method in instance namespace; original native owner check correctly refuses namespace key during restored healthy call.",
+      "proposal": "Replace only mutation mechanism with setitem(vars(producer),same key,same lambda), preserving substituted payload, zero-call checks and genuine healthy original restoration."
+    },
+    {
+      "failed_cases": 1,
+      "at": "_old_signin_probe949",
+      "cause": "After genuine Admin SIGNIN\u2192original V1STATUS\u2192DONE_OK\u2192automatic CALL_INVOKE, helper incorrectly reads HUMAN TEST owner._calls[P]. No HUMAN TEST was submitted, so its map is correctly empty. Actual AutomaticCanaryOwner._submit398-452 stores admitted job/future in schedule._calls[P] at450.",
+      "proposal": "Pass actual schedule into helper with AutomaticCanaryOwner type and consume its genuine original admitted job. Preserve exact echo/result/accounting assertions; no new TEST/call/grant or injected job/receipt."
+    }
+  ],
+  "preserve": "Keep actual4F2P and earlier interrupted243 separate. Two original target cases runtime_method/owner_pointer PASS and oldhealthy6 distinct passes retained. Root next selects failed4 only after explicit source1 claim/lease, no healthy replay.",
+  "source_change_scope": "Only existing test_brain_current_status.py, pending Root claimed commit. All production guards, assertions/payloads of old32 except explicitly necessary helper/owner argument remain held; portal5 ebd7 frozen.",
+  "execution": "Read-only source/AST +evidence only; no source/Git/HF/import/pytest/native action."
+}

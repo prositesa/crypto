@@ -1,0 +1,61 @@
+{
+  "head": "154f8165a63bfb4450a86c22b7f123cd9437efb0",
+  "tree": "88a311a5236e8e8223d4df08331dd925545d48b3",
+  "label": "DIAG-P6-STARTUP-FAILED4-REPAIRED-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 4
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "seconds": 9.0,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 1529,
+      "sha256": "ec8fa2c653143423f7d8503327c60c6ba9887cc58218be1df6c10c5c9a04c9c4"
+    },
+    "summary.json": {
+      "bytes": 762,
+      "sha256": "fa56c64f4842672d3d89bb84dc14c76e75e59414056cefafb843bd7e9e95c4f5"
+    },
+    "receipt.json": {
+      "bytes": 1638,
+      "sha256": "e498fab95a95bee74dde7b294801f88f3b4e0fa436e08a84954f5ef6f57df6e2"
+    },
+    "ROOT_START.json": {
+      "bytes": 1359,
+      "sha256": "859af841cb48ef828815c2446813f91a09d7c77b4da493e7d03ad2010388c9e5"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 762498,
+      "sha256": "3a443cab18926365b4817cf7fcdcbf3eeaabcacf936be994439f5a8bd540c1fc"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 762498,
+      "sha256": "3a443cab18926365b4817cf7fcdcbf3eeaabcacf936be994439f5a8bd540c1fc"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 466,
+      "sha256": "d9dc6ed1f6175258f6449cdf51cab5cec58e459f42943ae6d433919a07626775"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 1698,
+      "sha256": "f0829bba0763667ddb3d8755e7b9502b65f4ca3e569cc9fbb5ce22ee51aa1cd0"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

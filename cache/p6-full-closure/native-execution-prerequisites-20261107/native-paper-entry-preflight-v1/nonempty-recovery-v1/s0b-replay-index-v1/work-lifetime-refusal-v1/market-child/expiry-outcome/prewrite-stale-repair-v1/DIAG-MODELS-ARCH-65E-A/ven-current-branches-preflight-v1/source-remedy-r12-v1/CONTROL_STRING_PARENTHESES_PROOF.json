@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "ruff",
+    "check",
+    "--select",
+    "ISC004",
+    "--fix",
+    "--unsafe-fixes",
+    "--config",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+    "--stdin-filename",
+    "tests/unit/service/test_paper_profiles.py",
+    "-"
+  ],
+  "exit": 0,
+  "before_sha256": "8d8cd043c3ee43b5979bc6ebf2c0489912a6276b9dfdbeefec230efa0257a8af",
+  "after_sha256": "b511592f1e3d4eb2d3ba4c9ae417d97162517b14502aab10b4bcf9edb7992f92",
+  "entire_AST_equal": true,
+  "actual_fix": "Explicit parentheses around joined literals in collection; no policy/config/noqa/assertion change. Historical STATIC4 E501/STATIC5 ISC004 preserved.",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,86 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_adminwire.py:3:1
+   |
+ 1 |   """Private C5 codec: strict bytes/forged models, no native peer or provider authority."""
+ 2 |
+ 3 | / import json
+ 4 | | from datetime import date
+ 5 | |
+ 6 | | from tests.unit.domain import test_brain_portal_view as portal_data
+ 7 | |
+ 8 | | import pytest
+ 9 | | from pydantic import ValidationError
+10 | |
+11 | | from trader_domain import brain_adminwire as aw
+12 | | from trader_domain.brain_catalog import ProviderId, VendorPlan
+13 | | from trader_domain.brain_portal_view import PortalRead
+14 | | from trader_domain.brain_records import AdminVerb, SwitchReason
+15 | | from trader_domain.canonical_json import canonical_bytes
+16 | | from trader_domain.health_wire import MAX_FRAME_BYTES, READ_ONLY_VERBS, WireError
+   | |_________________________________________________________________________________^
+help: Organize imports
+   |
+5  |
+   - from tests.unit.domain import test_brain_portal_view as portal_data
+   -
+6  | import pytest
+7  | from pydantic import ValidationError
+8  |
+9  + from tests.unit.domain import test_brain_portal_view as portal_data
+10 | from trader_domain import brain_adminwire as aw
+   |
+
+typing-only-first-party-import: Move application import `trader.sys.service.brain_admin.BrainAdmin` into a type-checking block
+  --> tests\unit\dash\test_core.py:28:44
+   |
+26 | from tests.unit.service import test_server as public_data
+27 | from trader.sys.service import server
+28 | from trader.sys.service.brain_admin import BrainAdmin
+   |                                            ^^^^^^^^^^
+29 | from trader.sys.service.brain_portal_view import BrainPortalProjection
+30 | from trader_dash import core
+   |
+help: Move into type-checking block
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core.py:137:13
+    |
+135 |             assert tuple(row.account_id for row in view.accounts) == (value.account,)
+136 |             assert view.models.forecaster == MODEL
+137 |             assert view.active is not None and view.active.account_id == value.account
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 |             assert view.journal_tip == value.journal.tip
+139 |             assert view.settings.sha256 == value.files.current_digest
+    |
+help: Break down assertion into multiple parts
+    |
+136 |             assert view.models.forecaster == MODEL
+    -             assert view.active is not None and view.active.account_id == value.account
+137 +             assert view.active is not None
+138 +             assert view.active.account_id == value.account
+139 |             assert view.journal_tip == value.journal.tip
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\dash\test_core.py:252:17
+    |
+250 |             async def replace_path(path: Path) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+251 |                 reader, writer = await original(path)
+252 |                 path.unlink()
+    |                 ^^^^^^^^^^^
+253 |                 path.symlink_to(foreign)
+254 |                 return reader, writer
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\dash\test_core.py:253:17
+    |
+251 |                 reader, writer = await original(path)
+252 |                 path.unlink()
+253 |                 path.symlink_to(foreign)
+    |                 ^^^^^^^^^^^^^^^
+254 |                 return reader, writer
+    |
+
+Found 5 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

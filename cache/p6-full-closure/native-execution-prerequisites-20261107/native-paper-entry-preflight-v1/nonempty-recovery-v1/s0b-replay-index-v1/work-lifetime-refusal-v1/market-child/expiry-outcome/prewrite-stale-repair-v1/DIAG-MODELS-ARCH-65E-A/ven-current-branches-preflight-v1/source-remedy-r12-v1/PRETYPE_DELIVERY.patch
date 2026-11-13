@@ -1,0 +1,2369 @@
+--- a/src/trader/sys/service/binance_capabilities.py
++++ b/src/trader/sys/service/binance_capabilities.py
+@@ -8,6 +8,7 @@
+ from __future__ import annotations
+ 
+ # ruff: noqa: SLF001 -- Verify the actual service-owned producer graph.
++from types import FunctionType
+ from typing import TYPE_CHECKING
+ 
+ from trader.adapters.binance.adapter import BinanceAdapter
+@@ -20,7 +21,12 @@
+ from trader_domain.contract_family import ContractVenue, quantity_unit_of
+ from trader_domain.venue_models import ConditionalStore, MarginModeScope, VenueCapabilities
+ from trader_domain.venue_write_binding import WriteOperation
+-from trader_domain.venues import VenueId, require_binance_segment
++from trader_domain.venues import (
++    _NATIVE_SEGMENT_SUPPLIER,
++    VenueId,
++    _native_segment_operations,
++    require_binance_segment,
++)
+ 
+ if TYPE_CHECKING:
+     from trader.adapters.base.face_context import RegistryInput
+@@ -103,6 +109,33 @@
+         registry = self._registry.source
+         if type(registry) is not NativeImageRegistry:
+             raise RuntimeError("NATIVE_BINANCE_REGISTRY_CHANGED")
++        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_size = 7
++        if type(segment_role) is not tuple or len(segment_role) != segment_size:
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        segment_current = segment_role[0]
++        if (
++            type(segment_current) is not FunctionType
++            or _native_segment_operations is not segment_current
++            or segment_current.__code__ is not segment_role[1]
++            or segment_current.__globals__ is not segment_role[2]
++            or segment_current.__closure__ is not segment_role[3]
++            or segment_current.__defaults__ is not segment_role[5]
++            or segment_current.__kwdefaults__ is not segment_role[6]
++            or len(segment_current.__closure__ or ()) != len(segment_role[4])
++            or any(
++                cell.cell_contents is not value
++                for cell, value in zip(
++                    segment_current.__closure__ or (), segment_role[4], strict=True
++                )
++            )
++        ):
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            require_binance_segment, _ = segment_current()
++        except ValueError as refusal:
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
++        require_binance_segment(key.segment)
+         rows = tuple(row for row in WRITE_TABLE if row.segment is key.segment)
+         for row in rows:
+             actual = await registry.row(row.endpoint_id, deadline_ns=deadline_ns)
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -83,7 +83,12 @@
+ from trader_domain.market_ports import MarketRestError
+ from trader_domain.market_quality import Admission
+ from trader_domain.outcomes import ExchangeReadError
+-from trader_domain.venues import InstrumentKey, VenueId
++from trader_domain.venues import (
++    _NATIVE_SEGMENT_SUPPLIER,
++    InstrumentKey,
++    VenueId,
++    _native_segment_operations,
++)
+ 
+ if TYPE_CHECKING:
+     from collections.abc import AsyncIterator, Mapping
+@@ -237,7 +242,37 @@
+ 
+ def _paper_keys(listing: Listing) -> tuple[InstrumentKey, ...]:
+     """All actually listed contracts in the existing funded native profile scope."""
+-    if type(listing) is not Listing or listing.venue is not ContractVenue.USD_M:
++    if type(listing) is not Listing:
++        raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED")
++    segment_role = _NATIVE_SEGMENT_SUPPLIER
++    segment_size = 7
++    if type(segment_role) is not tuple or len(segment_role) != segment_size:
++        raise RuntimeInputsUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    segment_current = segment_role[0]
++    if (
++        type(segment_current) is not FunctionType
++        or _native_segment_operations is not segment_current
++        or segment_current.__code__ is not segment_role[1]
++        or segment_current.__globals__ is not segment_role[2]
++        or segment_current.__closure__ is not segment_role[3]
++        or segment_current.__defaults__ is not segment_role[5]
++        or segment_current.__kwdefaults__ is not segment_role[6]
++        or len(segment_current.__closure__ or ()) != len(segment_role[4])
++        or any(
++            cell.cell_contents is not value
++            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
++        )
++    ):
++        raise RuntimeInputsUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    try:
++        require_binance_segment, _ = segment_current()
++    except ValueError as refusal:
++        raise RuntimeInputsUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
++    try:
++        require_binance_segment(listing.venue)
++    except ValueError:
++        raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED") from None
++    if listing.venue is not ContractVenue.USD_M:
+         raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED")
+     keys = tuple(
+         InstrumentKey(record.venue, record.symbol)
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -184,7 +184,12 @@
+ )
+ from trader_domain.venue_ports import DispatchToken
+ from trader_domain.venue_write_binding import WriteOperation
+-from trader_domain.venues import InstrumentKey, VenueId
++from trader_domain.venues import (
++    _NATIVE_SEGMENT_SUPPLIER,
++    InstrumentKey,
++    VenueId,
++    _native_segment_operations,
++)
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Awaitable, Callable
+@@ -854,7 +859,13 @@
+             or not keys
+             or any(type(key) is not InstrumentKey for key in keys)
+             or len(set(keys)) != len(keys)
+-            or any(key.segment is not ContractVenue.USD_M for key in keys)
++            or (
++                (require_binance_segment := self._segment_guard)
++                and any(
++                    require_binance_segment(key.segment) and key.segment is not ContractVenue.USD_M
++                    for key in keys
++                )
++            )
+         ):
+             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+         if vars(NativePaperFunding).get("__init__") is not _FUNDING["__init__"]:
+@@ -5605,6 +5616,70 @@
+         if not retained:
+             origin.bound.clear()
+ 
++    _segment_configuration = (
++        _NATIVE_SEGMENT_SUPPLIER,
++        _native_segment_operations,
++        (type, FunctionType, tuple, len, any, zip, ValueError),
++        NativePaperFinancialUnavailableError,
++        "PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED",
++    )
++
++    def _segment_guard(self, segment: ContractVenue) -> ContractVenue:
++        """New metadata only; original owner completion authenticates this method first."""
++        role, getter, primitives, refusal, scope_code = self.__class__.__dict__[
++            "_segment_configuration"
++        ]
++        kind_of, function_kind, _tuple_kind, length_of, any_true, paired, value_error = primitives
++        own_role = self.__class__.__dict__["_segment_helper_shape"]
++        operation = own_role[0]
++        if (
++            operation.__code__ is not own_role[1]
++            or operation.__globals__ is not own_role[2]
++            or operation.__closure__ is not own_role[3]
++            or operation.__defaults__ is not own_role[5]
++            or operation.__kwdefaults__ is not own_role[6]
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
++            )
++        ):
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        current = role[0]
++        if (
++            kind_of(current) is not function_kind
++            or getter is not current
++            or current.__code__ is not role[1]
++            or current.__globals__ is not role[2]
++            or current.__closure__ is not role[3]
++            or current.__defaults__ is not role[5]
++            or current.__kwdefaults__ is not role[6]
++            or length_of(current.__closure__ or ()) != length_of(role[4])
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(current.__closure__ or (), role[4], strict=True)
++            )
++        ):
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            guard, _model = getter()
++        except value_error as cause:
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
++        try:
++            result: ContractVenue = guard(segment)
++        except value_error:
++            raise refusal(scope_code) from None
++        return result
++
++    _segment_helper_shape = (
++        _segment_guard,
++        _segment_guard.__code__,
++        _segment_guard.__globals__,
++        _segment_guard.__closure__,
++        tuple(cell.cell_contents for cell in _segment_guard.__closure__ or ()),
++        _segment_guard.__defaults__,
++        _segment_guard.__kwdefaults__,
++    )
++
+ 
+ _SOURCE_SEAL = object()
+ 
+@@ -5672,7 +5747,14 @@
+     )
+     special = tuple(
+         (name, vars(kind).get(name, absent))
+-        for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
++        for name in (
++            "__getattribute__",
++            "__getattr__",
++            "__new__",
++            "__setattr__",
++            "__delattr__",
++            "__class__",
++        )
+     )
+     completed: weakref.WeakKeyDictionary[
+         NativePaperFinancialSource, weakref.ReferenceType[_SourceOrigin]
+@@ -5687,11 +5769,38 @@
+         )
+     )
+ 
++    segment_kind = NativePaperFinancialSource
++    segment_fields = vars
++    segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
++    segment_configuration = segment_fields(segment_kind)["_segment_configuration"]
++    segment_class = segment_fields(segment_kind).get("__class__")
++    segment_any = any
++    segment_paired = zip
++
+     def check(source: NativePaperFinancialSource, *, allow_closed: bool = False) -> _SourceOrigin:
+         if any(globals().get(name) is not value for name, value in primary_fixed):
+             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_REGISTRIES_REQUIRED")
+-        if type(source) is not kind or any(
+-            vars(kind).get(name, absent) is not value for name, value in methods + special
++        if (
++            type(source) is not kind
++            or (
++                segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
++                or segment_fields(segment_kind).get("_segment_configuration")
++                is not segment_configuration
++                or segment_fields(segment_kind).get("__class__") is not segment_class
++                or segment_fields(segment_kind).get("_segment_guard") is not segment_shape[0]
++                or segment_shape[0].__code__ is not segment_shape[1]
++                or segment_shape[0].__globals__ is not segment_shape[2]
++                or segment_shape[0].__closure__ is not segment_shape[3]
++                or segment_shape[0].__defaults__ is not segment_shape[5]
++                or segment_shape[0].__kwdefaults__ is not segment_shape[6]
++                or segment_any(
++                    cell.cell_contents is not value
++                    for cell, value in segment_paired(
++                        segment_shape[0].__closure__ or (), segment_shape[4], strict=True
++                    )
++                )
++            )
++            or any(vars(kind).get(name, absent) is not value for name, value in methods + special)
+         ):
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED"
+@@ -5723,8 +5832,29 @@
+         *,
+         deadline_ns: int,
+     ) -> NativePaperFinancialSource:
+-        if vars(kind).get("__init__") is not constructor or any(
+-            vars(kind).get(name, absent) is not original for name, original in methods + special
++        if (
++            vars(kind).get("__init__") is not constructor
++            or (
++                segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
++                or segment_fields(segment_kind).get("_segment_configuration")
++                is not segment_configuration
++                or segment_fields(segment_kind).get("__class__") is not segment_class
++                or segment_fields(segment_kind).get("_segment_guard") is not segment_shape[0]
++                or segment_shape[0].__code__ is not segment_shape[1]
++                or segment_shape[0].__globals__ is not segment_shape[2]
++                or segment_shape[0].__closure__ is not segment_shape[3]
++                or segment_shape[0].__defaults__ is not segment_shape[5]
++                or segment_shape[0].__kwdefaults__ is not segment_shape[6]
++                or segment_any(
++                    cell.cell_contents is not value
++                    for cell, value in segment_paired(
++                        segment_shape[0].__closure__ or (), segment_shape[4], strict=True
++                    )
++                )
++            )
++            or any(
++                vars(kind).get(name, absent) is not original for name, original in methods + special
++            )
+         ):
+             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_CONSTRUCTOR_CHANGED")
+         source = kind(settings, store, market, keys, deadline_ns=deadline_ns, seal=_SOURCE_SEAL)
+--- a/src/trader/sys/service/paper_funding.py
++++ b/src/trader/sys/service/paper_funding.py
+@@ -63,7 +63,12 @@
+     UsdFundingHistoryRequest,
+     UsdFundingHistoryRow,
+ )
+-from trader_domain.venues import InstrumentKey, VenueId
++from trader_domain.venues import (
++    _NATIVE_SEGMENT_SUPPLIER,
++    InstrumentKey,
++    VenueId,
++    _native_segment_operations,
++)
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+@@ -482,7 +487,40 @@
+         or snapshot.record != current.record
+         or snapshot.mark != current.mark
+         or snapshot.mark_received_mono_ns != current.mark_received_mono_ns
+-        or snapshot.record.venue is not ContractVenue.USD_M
++    ):
++        raise PaperFundingUnavailableError("PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED")
++    segment_role = _NATIVE_SEGMENT_SUPPLIER
++    segment_size = 7
++    if type(segment_role) is not tuple or len(segment_role) != segment_size:
++        raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    segment_current = segment_role[0]
++    if (
++        type(segment_current) is not FunctionType
++        or _native_segment_operations is not segment_current
++        or segment_current.__code__ is not segment_role[1]
++        or segment_current.__globals__ is not segment_role[2]
++        or segment_current.__closure__ is not segment_role[3]
++        or segment_current.__defaults__ is not segment_role[5]
++        or segment_current.__kwdefaults__ is not segment_role[6]
++        or len(segment_current.__closure__ or ()) != len(segment_role[4])
++        or any(
++            cell.cell_contents is not value
++            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
++        )
++    ):
++        raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    try:
++        require_binance_segment, _ = segment_current()
++    except ValueError as refusal:
++        raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
++    try:
++        require_binance_segment(snapshot.record.venue)
++    except ValueError:
++        raise PaperFundingUnavailableError(
++            "PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED"
++        ) from None
++    if (
++        snapshot.record.venue is not ContractVenue.USD_M
+         or snapshot.record.symbol != key.symbol
+         or snapshot.record.family is not ContractFamily.CRYPTO_PERPETUAL
+         or snapshot.record.margin_asset != "USDT"
+@@ -558,8 +596,43 @@
+             or not keys
+             or any(type(k) is not InstrumentKey for k in keys)
+             or len(set(keys)) != len(keys)
+-            or any(k.segment is not ContractVenue.USD_M for k in keys)
+-        ):
++        ):
++            raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
++        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_size = 7
++        if type(segment_role) is not tuple or len(segment_role) != segment_size:
++            raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        segment_current = segment_role[0]
++        if (
++            type(segment_current) is not FunctionType
++            or _native_segment_operations is not segment_current
++            or segment_current.__code__ is not segment_role[1]
++            or segment_current.__globals__ is not segment_role[2]
++            or segment_current.__closure__ is not segment_role[3]
++            or segment_current.__defaults__ is not segment_role[5]
++            or segment_current.__kwdefaults__ is not segment_role[6]
++            or len(segment_current.__closure__ or ()) != len(segment_role[4])
++            or any(
++                cell.cell_contents is not value
++                for cell, value in zip(
++                    segment_current.__closure__ or (), segment_role[4], strict=True
++                )
++            )
++        ):
++            raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            require_binance_segment, _ = segment_current()
++        except ValueError as refusal:
++            raise PaperFundingUnavailableError(
++                "VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED"
++            ) from refusal
++        try:
++            _ = (*(require_binance_segment(k.segment) for k in keys),)
++        except ValueError:
++            raise PaperFundingUnavailableError(
++                "PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED"
++            ) from None
++        if any(k.segment is not ContractVenue.USD_M for k in keys):
+             raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
+         bundle, hub = source._bundle, _HUB(source)
+         if (
+--- a/src/trader/sys/service/paper_plans.py
++++ b/src/trader/sys/service/paper_plans.py
+@@ -78,7 +78,12 @@
+ from trader_domain.risk_money import LiquidationStatus
+ from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
+ from trader_domain.venue_models import OrderRequest, VenueScope
+-from trader_domain.venues import VenueId
++from trader_domain.venues import (
++    _NATIVE_SEGMENT_SUPPLIER,
++    MarginModel,
++    VenueId,
++    _native_segment_operations,
++)
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+@@ -239,8 +244,14 @@
+             type(scope) is not VenueScope
+             or scope.book is not RiskBook.PAPER
+             or scope.venue_id is not VenueId.BINANCE
+-            or scope.segment is not ContractVenue.USD_M
+-        ):
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED")
++        require_binance_segment, _ = self._segment_originals()
++        try:
++            require_binance_segment(scope.segment)
++        except ValueError:
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED") from None
++        if scope.segment is not ContractVenue.USD_M:
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED")
+         _runtime_storage(_RUNTIME_METADATA, runtime)
+         store = cast("ExecutionStoreRuntime", _RUNTIME_STORE(runtime))
+@@ -528,6 +539,68 @@
+         ):
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_FINAL_ORIGIN_CHANGED")
+         return final.payload
++
++    _segment_configuration = (
++        _NATIVE_SEGMENT_SUPPLIER,
++        _native_segment_operations,
++        (type, FunctionType, tuple, len, any, zip, ValueError),
++        NativePaperPlanUnavailableError,
++        "PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED",
++    )
++
++    def _segment_originals(
++        self,
++    ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
++        """New metadata only; original owner completion authenticates this method first."""
++        role, getter, primitives, refusal, _scope_code = self.__class__.__dict__[
++            "_segment_configuration"
++        ]
++        kind_of, function_kind, _tuple_kind, length_of, any_true, paired, value_error = primitives
++        own_role = self.__class__.__dict__["_segment_helper_shape"]
++        operation = own_role[0]
++        if (
++            operation.__code__ is not own_role[1]
++            or operation.__globals__ is not own_role[2]
++            or operation.__closure__ is not own_role[3]
++            or operation.__defaults__ is not own_role[5]
++            or operation.__kwdefaults__ is not own_role[6]
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
++            )
++        ):
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        current = role[0]
++        if (
++            kind_of(current) is not function_kind
++            or getter is not current
++            or current.__code__ is not role[1]
++            or current.__globals__ is not role[2]
++            or current.__closure__ is not role[3]
++            or current.__defaults__ is not role[5]
++            or current.__kwdefaults__ is not role[6]
++            or length_of(current.__closure__ or ()) != length_of(role[4])
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(current.__closure__ or (), role[4], strict=True)
++            )
++        ):
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            guard, model = getter()
++        except value_error as cause:
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
++        return guard, model
++
++    _segment_helper_shape = (
++        _segment_originals,
++        _segment_originals.__code__,
++        _segment_originals.__globals__,
++        _segment_originals.__closure__,
++        tuple(cell.cell_contents for cell in _segment_originals.__closure__ or ()),
++        _segment_originals.__defaults__,
++        _segment_originals.__kwdefaults__,
++    )
+ 
+ 
+ def _venue_scope(venue: PaperVenue) -> VenueScope:
+@@ -849,7 +922,9 @@
+     )
+ 
+ 
+-_PLAN_SURFACE = _surface(NativePaperPlans)
++_PLAN_SURFACE = _surface(
++    NativePaperPlans, ("_segment_configuration", "_segment_helper_shape", "__class__")
++)
+ _PLAN_OWNED = NativePaperPlans._owned
+ 
+ # Original defining refs for a future concrete PAPER consumer; DATA, not a grant.
+--- a/src/trader/sys/service/paper_profiles.py
++++ b/src/trader/sys/service/paper_profiles.py
+@@ -12,7 +12,7 @@
+ from dataclasses import dataclass
+ from decimal import Decimal
+ from pathlib import Path
+-from types import MappingProxyType, MethodType
++from types import FunctionType, MappingProxyType, MethodType
+ from typing import TYPE_CHECKING, cast
+ 
+ from trader.adapters.paper.wire import HashFaultSource, PaperWire
+@@ -74,7 +74,13 @@
+     VenueScope,
+ )
+ from trader_domain.venue_profile import VenueProfile
+-from trader_domain.venues import InstrumentKey, VenueId
++from trader_domain.venues import (
++    _NATIVE_SEGMENT_SUPPLIER,
++    InstrumentKey,
++    MarginModel,
++    VenueId,
++    _native_segment_operations,
++)
+ from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
+ 
+ if TYPE_CHECKING:
+@@ -294,6 +300,68 @@
+         """Withdraw this DATA loan only; never close or reopen an owner's Store."""
+         self._closed = True
+ 
++    _segment_configuration = (
++        _NATIVE_SEGMENT_SUPPLIER,
++        _native_segment_operations,
++        (type, FunctionType, tuple, len, any, zip, ValueError),
++        PaperConfigurationUnavailable,
++        "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED",
++    )
++
++    def segment_operations(
++        self,
++    ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
++        """New metadata only; original owner completion authenticates this method first."""
++        role, getter, primitives, refusal, _scope_code = self.__class__.__dict__[
++            "_segment_configuration"
++        ]
++        kind_of, function_kind, _tuple_kind, length_of, any_true, paired, value_error = primitives
++        own_role = self.__class__.__dict__["_segment_helper_shape"]
++        operation = own_role[0]
++        if (
++            operation.__code__ is not own_role[1]
++            or operation.__globals__ is not own_role[2]
++            or operation.__closure__ is not own_role[3]
++            or operation.__defaults__ is not own_role[5]
++            or operation.__kwdefaults__ is not own_role[6]
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
++            )
++        ):
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        current = role[0]
++        if (
++            kind_of(current) is not function_kind
++            or getter is not current
++            or current.__code__ is not role[1]
++            or current.__globals__ is not role[2]
++            or current.__closure__ is not role[3]
++            or current.__defaults__ is not role[5]
++            or current.__kwdefaults__ is not role[6]
++            or length_of(current.__closure__ or ()) != length_of(role[4])
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(current.__closure__ or (), role[4], strict=True)
++            )
++        ):
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            guard, model = getter()
++        except value_error as cause:
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
++        return guard, model
++
++    _segment_helper_shape = (
++        segment_operations,
++        segment_operations.__code__,
++        segment_operations.__globals__,
++        segment_operations.__closure__,
++        tuple(cell.cell_contents for cell in segment_operations.__closure__ or ()),
++        segment_operations.__defaults__,
++        segment_operations.__kwdefaults__,
++    )
++
+ 
+ def _make_profile_loader() -> tuple[
+     Callable[..., NativePaperProfileInputs], Callable[[NativePaperProfileInputs], None]
+@@ -310,11 +378,40 @@
+         }
+     )
+ 
++    segment_kind = NativePaperProfileInputs
++    segment_fields = vars
++    segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
++    segment_configuration = segment_fields(segment_kind)["_segment_configuration"]
++    segment_class = segment_fields(segment_kind).get("__class__")
++    segment_any = any
++    segment_paired = zip
++
+     def check(source: NativePaperProfileInputs) -> None:
+-        if type(source) is not NativePaperProfileInputs or any(
+-            vars(NativePaperProfileInputs).get(name) is not method
+-            or not _bound(getattr(source, name, None), source, method)
+-            for name, method in methods.items()
++        if (
++            type(source) is not NativePaperProfileInputs
++            or (
++                segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
++                or segment_fields(segment_kind).get("_segment_configuration")
++                is not segment_configuration
++                or segment_fields(segment_kind).get("__class__") is not segment_class
++                or segment_fields(segment_kind).get("segment_operations") is not segment_shape[0]
++                or segment_shape[0].__code__ is not segment_shape[1]
++                or segment_shape[0].__globals__ is not segment_shape[2]
++                or segment_shape[0].__closure__ is not segment_shape[3]
++                or segment_shape[0].__defaults__ is not segment_shape[5]
++                or segment_shape[0].__kwdefaults__ is not segment_shape[6]
++                or segment_any(
++                    cell.cell_contents is not value
++                    for cell, value in segment_paired(
++                        segment_shape[0].__closure__ or (), segment_shape[4], strict=True
++                    )
++                )
++            )
++            or any(
++                vars(NativePaperProfileInputs).get(name) is not method
++                or not _bound(getattr(source, name, None), source, method)
++                for name, method in methods.items()
++            )
+         ):
+             raise PaperConfigurationUnavailable("PAPER_PROFILE_ORIGINAL_SOURCE_REQUIRED")
+         witness = completed.get(source)
+@@ -324,7 +421,24 @@
+     def load(
+         settings: Settings, store: ExecutionStoreRuntime, *, deadline_ns: int
+     ) -> NativePaperProfileInputs:
+-        if NativePaperProfileInputs.__init__ is not constructor:
++        if NativePaperProfileInputs.__init__ is not constructor or (
++            segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
++            or segment_fields(segment_kind).get("_segment_configuration")
++            is not segment_configuration
++            or segment_fields(segment_kind).get("__class__") is not segment_class
++            or segment_fields(segment_kind).get("segment_operations") is not segment_shape[0]
++            or segment_shape[0].__code__ is not segment_shape[1]
++            or segment_shape[0].__globals__ is not segment_shape[2]
++            or segment_shape[0].__closure__ is not segment_shape[3]
++            or segment_shape[0].__defaults__ is not segment_shape[5]
++            or segment_shape[0].__kwdefaults__ is not segment_shape[6]
++            or segment_any(
++                cell.cell_contents is not value
++                for cell, value in segment_paired(
++                    segment_shape[0].__closure__ or (), segment_shape[4], strict=True
++                )
++            )
++        ):
+             raise PaperConfigurationUnavailable("PAPER_PROFILE_CONSTRUCTOR_CHANGED")
+         source = NativePaperProfileInputs(settings, store, deadline_ns=deadline_ns, seal=_SEAL)
+         completed[source] = weakref.ref(source._origin)  # noqa: SLF001
+@@ -352,10 +466,17 @@
+     """
+     _CHECK(inputs)
+     inputs.check_current(deadline_ns=deadline_ns)
++    if type(market) is not BinanceMarketSource or type(key) is not InstrumentKey:
++        raise PaperConfigurationUnavailable("PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED")
++    require_binance_segment, _ = inputs.segment_operations()
++    try:
++        require_binance_segment(key.segment)
++    except ValueError:
++        raise PaperConfigurationUnavailable(
++            "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED"
++        ) from None
+     if (
+-        type(market) is not BinanceMarketSource
+-        or type(key) is not InstrumentKey
+-        or key.segment is not ContractVenue.USD_M
++        key.segment is not ContractVenue.USD_M
+         or type(rtt_max_age_ns) is not int
+         or rtt_max_age_ns <= 0
+         or not _bound(market._hub_required, market, _HUB)  # noqa: SLF001
+--- a/src/trader/sys/service/paper_recovery.py
++++ b/src/trader/sys/service/paper_recovery.py
+@@ -52,6 +52,7 @@
+ from trader_domain.risk_reservations import ReservationItem, ReservationPhase, reservation_views
+ from trader_domain.risk_state import RiskState, StateTransition, transition_records
+ from trader_domain.venue_models import VenueIncome
++from trader_domain.venues import _NATIVE_SEGMENT_SUPPLIER, MarginModel, _native_segment_operations
+ 
+ if TYPE_CHECKING:
+     import asyncio
+@@ -210,6 +211,13 @@
+         or observed.cash_holds
+     ):
+         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
++    require_binance_segment, _ = _NATIVE_OPERATING_RECOVERY_COMPLETION.segment_operations()
++    try:
++        _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
++    except ValueError:
++        raise NativePaperRecoveryUnavailableError(
++            "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED"
++        ) from None
+     if any(pool.segment is not ContractVenue.USD_M or pool.asset != "USDT" for pool in cut.pools):
+         raise NativePaperRecoveryUnavailableError(
+             "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED"
+@@ -800,6 +808,68 @@
+     fields: tuple[str, ...]
+     observation_fields: tuple[str, ...]
+ 
++    _segment_configuration = (
++        _NATIVE_SEGMENT_SUPPLIER,
++        _native_segment_operations,
++        (type, FunctionType, tuple, len, any, zip, ValueError),
++        NativePaperRecoveryUnavailableError,
++        "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED",
++    )
++
++    def segment_operations(
++        self,
++    ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
++        """New metadata only; original owner completion authenticates this method first."""
++        role, getter, primitives, refusal, _scope_code = self.__class__.__dict__[
++            "_segment_configuration"
++        ]
++        kind_of, function_kind, _tuple_kind, length_of, any_true, paired, value_error = primitives
++        own_role = self.__class__.__dict__["_segment_helper_shape"]
++        operation = own_role[0]
++        if (
++            operation.__code__ is not own_role[1]
++            or operation.__globals__ is not own_role[2]
++            or operation.__closure__ is not own_role[3]
++            or operation.__defaults__ is not own_role[5]
++            or operation.__kwdefaults__ is not own_role[6]
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
++            )
++        ):
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        current = role[0]
++        if (
++            kind_of(current) is not function_kind
++            or getter is not current
++            or current.__code__ is not role[1]
++            or current.__globals__ is not role[2]
++            or current.__closure__ is not role[3]
++            or current.__defaults__ is not role[5]
++            or current.__kwdefaults__ is not role[6]
++            or length_of(current.__closure__ or ()) != length_of(role[4])
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(current.__closure__ or (), role[4], strict=True)
++            )
++        ):
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            guard, model = getter()
++        except value_error as cause:
++            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
++        return guard, model
++
++    _segment_helper_shape = (
++        segment_operations,
++        segment_operations.__code__,
++        segment_operations.__globals__,
++        segment_operations.__closure__,
++        tuple(cell.cell_contents for cell in segment_operations.__closure__ or ()),
++        segment_operations.__defaults__,
++        segment_operations.__kwdefaults__,
++    )
++
+ 
+ # Old pure-math controls reload their consumer after restoring its imports.
+ # Reload never reissues operating provenance: changed class/function identities
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -41,7 +41,7 @@
+ from trader_domain.paper_config import PaperConfigAvailability
+ from trader_domain.paper_financial import PaperFinancialPolicy
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.venues import InstrumentKey
++from trader_domain.venues import _NATIVE_SEGMENT_SUPPLIER, InstrumentKey, _native_segment_operations
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Awaitable, Callable, Mapping
+@@ -438,8 +438,43 @@
+             or not keys
+             or any(type(key) is not InstrumentKey for key in keys)
+             or len(set(keys)) != len(keys)
+-            or any(key.segment is not ContractVenue.USD_M for key in keys)
+         ):
++            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
++        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_size = 7
++        if type(segment_role) is not tuple or len(segment_role) != segment_size:
++            raise NativePaperServiceUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        segment_current = segment_role[0]
++        if (
++            type(segment_current) is not FunctionType
++            or _native_segment_operations is not segment_current
++            or segment_current.__code__ is not segment_role[1]
++            or segment_current.__globals__ is not segment_role[2]
++            or segment_current.__closure__ is not segment_role[3]
++            or segment_current.__defaults__ is not segment_role[5]
++            or segment_current.__kwdefaults__ is not segment_role[6]
++            or len(segment_current.__closure__ or ()) != len(segment_role[4])
++            or any(
++                cell.cell_contents is not value
++                for cell, value in zip(
++                    segment_current.__closure__ or (), segment_role[4], strict=True
++                )
++            )
++        ):
++            raise NativePaperServiceUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            require_binance_segment, _ = segment_current()
++        except ValueError as refusal:
++            raise NativePaperServiceUnavailableError(
++                "VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED"
++            ) from refusal
++        try:
++            _ = (*(require_binance_segment(key.segment) for key in keys),)
++        except ValueError:
++            raise NativePaperServiceUnavailableError(
++                "PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED"
++            ) from None
++        if any(key.segment is not ContractVenue.USD_M for key in keys):
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
+         provider = _providers()[0]
+         _clock_provider()  # Metadata only: the actual defining module must be completed first.
+--- a/src/trader_domain/paper_native_flat.py
++++ b/src/trader_domain/paper_native_flat.py
+@@ -7,6 +7,7 @@
+ """
+ 
+ from decimal import Decimal
++from types import FunctionType
+ from typing import Annotated, Literal, Self
+ 
+ from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+@@ -14,7 +15,12 @@
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.venue_profile import VenueProfile
+-from trader_domain.venues import InstrumentKey, VenueId
++from trader_domain.venues import (
++    _NATIVE_SEGMENT_SUPPLIER,
++    InstrumentKey,
++    VenueId,
++    _native_segment_operations,
++)
+ 
+ Positive = Annotated[Decimal, Field(gt=0, allow_inf_nan=False)]
+ Nonnegative = Annotated[Decimal, Field(ge=0, allow_inf_nan=False)]
+@@ -57,7 +63,42 @@
+         if (
+             self.profile.capabilities.scope.book is not RiskBook.PAPER
+             or self.profile.capabilities.scope.venue_id is not VenueId.BINANCE
+-            or self.profile.key.segment is not ContractVenue.USD_M
++        ):
++            raise ValueError("native flat initialization supports funded Binance USD-M/USDT only")
++        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_size = 7
++        if type(segment_role) is not tuple or len(segment_role) != segment_size:
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        segment_current = segment_role[0]
++        if (
++            type(segment_current) is not FunctionType
++            or _native_segment_operations is not segment_current
++            or segment_current.__code__ is not segment_role[1]
++            or segment_current.__globals__ is not segment_role[2]
++            or segment_current.__closure__ is not segment_role[3]
++            or segment_current.__defaults__ is not segment_role[5]
++            or segment_current.__kwdefaults__ is not segment_role[6]
++            or len(segment_current.__closure__ or ()) != len(segment_role[4])
++            or any(
++                cell.cell_contents is not value
++                for cell, value in zip(
++                    segment_current.__closure__ or (), segment_role[4], strict=True
++                )
++            )
++        ):
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            require_binance_segment, _ = segment_current()
++        except ValueError as refusal:
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
++        try:
++            require_binance_segment(self.profile.key.segment)
++        except ValueError:
++            raise ValueError(
++                "native flat initialization supports funded Binance USD-M/USDT only"
++            ) from None
++        if (
++            self.profile.key.segment is not ContractVenue.USD_M
+             or self.profile.margin_asset != "USDT"
+             or self.profile.commission_asset != "USDT"
+         ):
+--- a/src/trader_domain/recon_model.py
++++ b/src/trader_domain/recon_model.py
+@@ -11,6 +11,7 @@
+ from decimal import Context, Decimal, localcontext
+ from enum import Enum, StrEnum
+ from itertools import pairwise
++from types import FunctionType
+ from typing import Final, cast
+ 
+ from pydantic import BaseModel
+@@ -90,7 +91,14 @@
+     VenueResult,
+     VenueScope,
+ )
+-from trader_domain.venues import SEGMENTS_OF, InstrumentKey, VenueId
++from trader_domain.venues import (
++    _NATIVE_SEGMENT_SUPPLIER,
++    SEGMENTS_OF,
++    InstrumentKey,
++    MarginModel,
++    VenueId,
++    _native_segment_operations,
++)
+ 
+ _NS: Final = 1000000000
+ _BINANCE_ORDER_ABSENT: Final = -2013
+@@ -3307,11 +3315,33 @@
+     This is pure input agreement, never native receipt, freshness or permission
+     authority. Missing/partial/foreign/conflicting input stays unavailable.
+     """
++    if row.margin_type is not MarginType.UNKNOWN or row.scope.venue_id is not VenueId.BINANCE:
++        raise ValueError("RECON_POSITION_FACT_MISMATCH")
++    segment_role = _NATIVE_SEGMENT_SUPPLIER
++    segment_size = 7
++    if type(segment_role) is not tuple or len(segment_role) != segment_size:
++        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    segment_current = segment_role[0]
+     if (
+-        row.margin_type is not MarginType.UNKNOWN
+-        or row.scope.venue_id is not VenueId.BINANCE
+-        or row.scope.segment is not ContractVenue.USD_M
++        type(segment_current) is not FunctionType
++        or _native_segment_operations is not segment_current
++        or segment_current.__code__ is not segment_role[1]
++        or segment_current.__globals__ is not segment_role[2]
++        or segment_current.__closure__ is not segment_role[3]
++        or segment_current.__defaults__ is not segment_role[5]
++        or segment_current.__kwdefaults__ is not segment_role[6]
++        or len(segment_current.__closure__ or ()) != len(segment_role[4])
++        or any(
++            cell.cell_contents is not value
++            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
++        )
+     ):
++        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    try:
++        _, margin_model_of = segment_current()
++    except ValueError as refusal:
++        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
++    if margin_model_of(row.scope.segment) is not MarginModel.BINANCE_USDM:
+         raise ValueError("RECON_POSITION_FACT_MISMATCH")
+     packet = read.segment(row.scope)
+     positions = _rows(None if packet is None else packet.positions, VenuePosition)
+@@ -3351,12 +3381,35 @@
+         return
+     original = supplement.position
+     margin, leverage = row.margin_type, row.leverage
+-    if (
+-        margin is MarginType.UNKNOWN
+-        and scope.venue_id is VenueId.BINANCE
+-        and scope.segment is ContractVenue.USD_M
+-    ):
+-        margin, leverage = same_read_position_config(c.read, row)
++    if margin is MarginType.UNKNOWN and scope.venue_id is VenueId.BINANCE:
++        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_size = 7
++        if type(segment_role) is not tuple or len(segment_role) != segment_size:
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        segment_current = segment_role[0]
++        if (
++            type(segment_current) is not FunctionType
++            or _native_segment_operations is not segment_current
++            or segment_current.__code__ is not segment_role[1]
++            or segment_current.__globals__ is not segment_role[2]
++            or segment_current.__closure__ is not segment_role[3]
++            or segment_current.__defaults__ is not segment_role[5]
++            or segment_current.__kwdefaults__ is not segment_role[6]
++            or len(segment_current.__closure__ or ()) != len(segment_role[4])
++            or any(
++                cell.cell_contents is not value
++                for cell, value in zip(
++                    segment_current.__closure__ or (), segment_role[4], strict=True
++                )
++            )
++        ):
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        try:
++            _, margin_model_of = segment_current()
++        except ValueError as refusal:
++            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
++        if margin_model_of(scope.segment) is MarginModel.BINANCE_USDM:
++            margin, leverage = same_read_position_config(c.read, row)
+     if (original.direction, original.quantity, original.margin_asset, original.margin_type) != (
+         PositionDirection.LONG if row.signed_quantity > 0 else PositionDirection.SHORT,
+         abs(row.signed_quantity),
+--- a/src/trader_domain/usdm_funding_history.py
++++ b/src/trader_domain/usdm_funding_history.py
+@@ -7,17 +7,49 @@
+ 
+ from dataclasses import dataclass
+ from decimal import Decimal
++from types import FunctionType
+ from typing import Final
+ 
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import ID_MAX_LENGTH, SYMBOL_MAX_LENGTH
+ from trader_domain.funding_history import FUNDING_HISTORY_MAX_LIMIT, _number, _time
++from trader_domain.venues import _NATIVE_SEGMENT_SUPPLIER, _native_segment_operations
+ 
+ _SHA256_HEX_LENGTH: Final = 64
+ 
+ 
+ def _instrument(venue: object, symbol: object) -> None:
+-    if type(venue) is not ContractVenue or venue is not ContractVenue.USD_M:
++    if type(venue) is not ContractVenue:
++        raise ValueError("USD-M funding history requires its exact segment")
++    segment_role = _NATIVE_SEGMENT_SUPPLIER
++    segment_size = 7
++    if type(segment_role) is not tuple or len(segment_role) != segment_size:
++        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    segment_current = segment_role[0]
++    if (
++        type(segment_current) is not FunctionType
++        or _native_segment_operations is not segment_current
++        or segment_current.__code__ is not segment_role[1]
++        or segment_current.__globals__ is not segment_role[2]
++        or segment_current.__closure__ is not segment_role[3]
++        or segment_current.__defaults__ is not segment_role[5]
++        or segment_current.__kwdefaults__ is not segment_role[6]
++        or len(segment_current.__closure__ or ()) != len(segment_role[4])
++        or any(
++            cell.cell_contents is not value
++            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
++        )
++    ):
++        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    try:
++        require_binance_segment, _ = segment_current()
++    except ValueError as refusal:
++        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
++    try:
++        require_binance_segment(venue)
++    except ValueError:
++        raise ValueError("USD-M funding history requires its exact segment") from None
++    if venue is not ContractVenue.USD_M:
+         raise ValueError("USD-M funding history requires its exact segment")
+     if type(symbol) is not str:
+         raise ValueError("USD-M funding history symbol must be native text")
+--- a/src/trader_domain/venues.py
++++ b/src/trader_domain/venues.py
+@@ -55,10 +55,11 @@
+ """
+ 
+ import re
+-from collections.abc import Mapping
++from collections.abc import Callable, Mapping
+ from dataclasses import dataclass
+ from enum import StrEnum
+-from types import MappingProxyType
++from enum import property as enum_property
++from types import CellType, CodeType, DynamicClassAttribute, FunctionType, MappingProxyType
+ from typing import Annotated, Final
+ 
+ from pydantic import AfterValidator, StrictStr, TypeAdapter, ValidationError
+@@ -411,3 +412,315 @@
+     }
+ )
+ """The descriptor of each venue (a total table, in ``VenueId`` order)."""
++
++
++type _SegmentSupplierMetadata = tuple[
++    FunctionType,
++    CodeType,
++    dict[str, object],
++    tuple[CellType, ...] | None,
++    tuple[object, ...],
++    tuple[object, ...] | None,
++    dict[str, object] | None,
++]
++
++
++type _NativeSegmentEnumShape = tuple[
++    type[object], tuple[type[object], ...], tuple[tuple[type[object], str, object], ...]
++]
++type _NativeSegmentMemberShape = tuple[object, tuple[tuple[str, object], ...]]
++
++
++def _native_segment_enum_snapshot() -> tuple[
++    tuple[_NativeSegmentEnumShape, ...], tuple[_SegmentSupplierMetadata, ...], object
++]:
++    """Snapshot only enum slots/property functions consumed by the existing vocabulary."""
++    class_field = type.__getattribute__
++    missing = object()
++    names = (
++        "__getattribute__",
++        "__getattr__",
++        "__instancecheck__",
++        "__get__",
++        "__set__",
++        "__delete__",
++        "__hash__",
++        "__eq__",
++        "__ne__",
++        "__dict__",
++        "value",
++    )
++    enums = tuple(
++        (
++            kind,
++            class_field(kind, "__mro__"),
++            tuple(
++                (base, name, class_field(base, "__dict__").get(name, missing))
++                for base in (*class_field(kind, "__mro__"), *class_field(type(kind), "__mro__"))
++                for name in (
++                    *names,
++                    *(
++                        kind.__members__
++                        if base is kind and kind in (ContractVenue, VenueId, MarginModel)
++                        else ()
++                    ),
++                )
++            ),
++        )
++        for kind in (ContractVenue, VenueId, MarginModel, enum_property, DynamicClassAttribute)
++    )
++    functions = tuple(
++        (
++            operation,
++            operation.__code__,
++            operation.__globals__,
++            operation.__closure__,
++            tuple(cell.cell_contents for cell in operation.__closure__ or ()),
++            operation.__defaults__,
++            operation.__kwdefaults__,
++        )
++        for _kind, _mro, fields in enums
++        for _base, _name, value in fields
++        for operation in (
++            value.fget if isinstance(value, (property, DynamicClassAttribute)) else value,
++        )
++        if type(operation) is FunctionType
++    )
++    return enums, functions, missing
++
++
++def _native_segment_member_snapshot(
++    descriptors: tuple[DynamicClassAttribute, ...],
++) -> tuple[tuple[_NativeSegmentMemberShape, ...], object]:
++    own_field = object.__getattribute__
++    missing = object()
++    members = tuple(
++        (
++            member,
++            tuple(
++                (name, own_field(member, "__dict__").get(name, missing))
++                for name in ("_value_", "_name_", "__objclass__")
++            ),
++        )
++        for kind in (ContractVenue, VenueId, MarginModel)
++        for member in kind
++    )
++    members += tuple(
++        (
++            descriptor,
++            tuple(
++                (name, own_field(descriptor, "__dict__").get(name, missing))
++                for name in (
++                    "fget",
++                    "fset",
++                    "fdel",
++                    "member",
++                    "_attr_type",
++                    "_cls_type",
++                    "name",
++                    "clsname",
++                )
++            ),
++        )
++        for descriptor in descriptors
++    )
++    return members, missing
++
++
++def _complete_native_segment_enum_checks(
++    enum_snapshot: tuple[
++        tuple[_NativeSegmentEnumShape, ...], tuple[_SegmentSupplierMetadata, ...], object
++    ],
++    member_snapshot: Callable[
++        [tuple[DynamicClassAttribute, ...]], tuple[tuple[_NativeSegmentMemberShape, ...], object]
++    ],
++) -> Callable[[], None]:
++    enums, functions, absent_slot = enum_snapshot
++    descriptors = tuple(
++        value
++        for _kind, _mro, fields in enums
++        for _base, _name, value in fields
++        if isinstance(value, DynamicClassAttribute)
++    )
++    members, absent_member = member_snapshot(descriptors)
++    class_field, own_field = type.__getattribute__, object.__getattribute__
++    length_of, pairwise, every = len, zip, all
++    error = ValueError
++
++    def check() -> None:
++        for operation, code, scope, cells, values, defaults, keyword_defaults in functions:
++            if (
++                operation.__code__ is not code
++                or operation.__globals__ is not scope
++                or operation.__closure__ is not cells
++                or operation.__defaults__ is not defaults
++                or operation.__kwdefaults__ is not keyword_defaults
++                or length_of(operation.__closure__ or ()) != length_of(values)
++                or not every(
++                    cell.cell_contents is value
++                    for cell, value in pairwise(operation.__closure__ or (), values, strict=True)
++                )
++            ):
++                raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        for kind, mro, fields in enums:
++            if class_field(kind, "__mro__") is not mro or not every(
++                class_field(base, "__dict__").get(name, absent_slot) is value
++                for base, name, value in fields
++            ):
++                raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        for member, fields in members:
++            if not every(
++                own_field(member, "__dict__").get(name, absent_member) is value
++                for name, value in fields
++            ):
++                raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++
++    return check
++
++
++def _complete_native_segment_supplier(
++    enum_check: Callable[[], None],
++) -> tuple[
++    _SegmentSupplierMetadata,
++    Callable[
++        [], tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]
++    ],
++]:
++    """Retain only the existing guard/model and their actually consumed operands."""
++    home = globals()
++    kind_of, function_kind = type, FunctionType
++    length_of, pairwise, every = len, zip, all
++    error = ValueError
++    missing = object()
++    functions = tuple(
++        (
++            name,
++            operation,
++            operation.__code__,
++            operation.__globals__,
++            operation.__closure__,
++            tuple(cell.cell_contents for cell in operation.__closure__ or ()),
++            operation.__defaults__,
++            operation.__kwdefaults__,
++        )
++        for name, operation in (
++            ("_segment", _segment),
++            ("venue_of", venue_of),
++            ("require_binance_segment", require_binance_segment),
++            ("margin_model_of", margin_model_of),
++        )
++    )
++    operands = tuple(
++        (name, home.get(name, missing))
++        for name in (
++            "ContractVenue",
++            "VenueId",
++            "MarginModel",
++            "BINANCE_SEGMENTS",
++            "_VENUE_OF_SEGMENT",
++            "_MARGIN_MODELS",
++            "isinstance",
++            "TypeError",
++            "ValueError",
++        )
++    )
++    builtins_scope = require_binance_segment.__builtins__
++    builtin_operands = tuple(
++        (name, builtins_scope.get(name, missing))
++        for name in ("isinstance", "TypeError", "ValueError")
++    )
++    tables = tuple((table, tuple(table.items())) for table in (_VENUE_OF_SEGMENT, _MARGIN_MODELS))
++    if not isinstance(enum_check, FunctionType):
++        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    enum_shape = (
++        enum_check,
++        enum_check.__code__,
++        enum_check.__globals__,
++        enum_check.__closure__,
++        tuple(cell.cell_contents for cell in enum_check.__closure__ or ()),
++        enum_check.__defaults__,
++        enum_check.__kwdefaults__,
++    )
++    operations = (require_binance_segment, margin_model_of)
++    declaration: list[_SegmentSupplierMetadata] = []
++
++    def current() -> tuple[
++        Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]
++    ]:
++        if (
++            length_of(declaration) != 1
++            or home.get("_NATIVE_SEGMENT_SUPPLIER") is not declaration[0]
++            or home.get("_native_segment_operations") is not declaration[0][0]
++        ):
++            raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        for name, operation, code, scope, cells, values, defaults, keyword_defaults in functions:
++            if (
++                home.get(name) is not operation
++                or kind_of(operation) is not function_kind
++                or operation.__code__ is not code
++                or operation.__globals__ is not scope
++                or operation.__closure__ is not cells
++                or operation.__defaults__ is not defaults
++                or operation.__kwdefaults__ is not keyword_defaults
++                or length_of(operation.__closure__ or ()) != length_of(values)
++                or not every(
++                    cell.cell_contents is value
++                    for cell, value in pairwise(operation.__closure__ or (), values, strict=True)
++                )
++            ):
++                raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        if not every(home.get(name, missing) is value for name, value in operands):
++            raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        if not every(
++            builtins_scope.get(name, missing) is value for name, value in builtin_operands
++        ):
++            raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        if (
++            enum_check.__code__ is not enum_shape[1]
++            or enum_check.__globals__ is not enum_shape[2]
++            or enum_check.__closure__ is not enum_shape[3]
++            or enum_check.__defaults__ is not enum_shape[5]
++            or enum_check.__kwdefaults__ is not enum_shape[6]
++            or not every(
++                cell.cell_contents is value
++                for cell, value in pairwise(
++                    enum_check.__closure__ or (), enum_shape[4], strict=True
++                )
++            )
++        ):
++            raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        enum_check()
++        for table, rows in tables:
++            if length_of(table) != length_of(rows) or not every(
++                table.get(key, missing) is value for key, value in rows
++            ):
++                raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++        return operations
++
++    if not isinstance(current, FunctionType):
++        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    declaration.append(
++        (
++            current,
++            current.__code__,
++            current.__globals__,
++            current.__closure__,
++            tuple(cell.cell_contents for cell in current.__closure__ or ()),
++            current.__defaults__,
++            current.__kwdefaults__,
++        )
++    )
++    return declaration[0], current
++
++
++_NATIVE_SEGMENT_SUPPLIER, _native_segment_operations = _complete_native_segment_supplier(
++    _complete_native_segment_enum_checks(
++        _native_segment_enum_snapshot(), _native_segment_member_snapshot
++    )
++)
++del (
++    _complete_native_segment_supplier,
++    _complete_native_segment_enum_checks,
++    _native_segment_enum_snapshot,
++    _native_segment_member_snapshot,
++)
+--- a/tests/architecture/test_venue_static.py
++++ b/tests/architecture/test_venue_static.py
+@@ -106,29 +106,50 @@
+ )
+ 
+ # VEN-1: original14 K1 sites, funding-history, and E1 write rejection, all guarded first.
+-GUARDED_BRANCHES: Final = frozenset(
++
++# R12: exact native Binance/PAPER owners; every row retains the real early guard.
++NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
+     {
+-        (_MARKET_ENDPOINTS, "_host_of"),
+-        (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
+-        (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
+-        (_MARKET_ENDPOINTS, "premium_index_endpoint"),
+-        ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
+-        ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
+-        ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
+-        ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
+-        (_RESTMETER, "MeteredRest.fetch_book_tickers"),
+-        (_RESTMETER, "MeteredRest.fetch_mark_prices"),
+-        ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
+-        (_FACTS, "MarketFacts.listing_of"),
+-        (_FACTS, "MarketFacts.book_of"),
+-        ("src/trader_domain/market_models.py", "stream_host_for"),
+-        ("src/trader_domain/funding_history.py", "_instrument"),
+-        (_OUTCOMES, "_write_rejection"),
+-        (_EXEC_MACHINE, "_algo_binance_queries"),
+-        ("src/trader_domain/binance_write.py", "_number"),
+-        ("src/trader_domain/binance_write.py", "_amend_params"),
+-        ("src/trader_domain/binance_write.py", "_gate_shape"),
++        ("src/trader/sys/service/binance_capabilities.py", "NativeBinanceCapabilities.snapshot"),
++        ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
++        ("src/trader/sys/service/paper_financial_source.py", "NativePaperFinancialSource.__init__"),
++        ("src/trader/sys/service/paper_funding.py", "_snapshot"),
++        ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"),
++        ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"),
++        ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"),
++        ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"),
++        ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
++        ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
++        ("src/trader_domain/usdm_funding_history.py", "_instrument"),
+     }
++)
++
++GUARDED_BRANCHES: Final = (
++    frozenset(
++        {
++            (_MARKET_ENDPOINTS, "_host_of"),
++            (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
++            (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
++            (_MARKET_ENDPOINTS, "premium_index_endpoint"),
++            ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
++            ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
++            ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
++            ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
++            (_RESTMETER, "MeteredRest.fetch_book_tickers"),
++            (_RESTMETER, "MeteredRest.fetch_mark_prices"),
++            ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
++            (_FACTS, "MarketFacts.listing_of"),
++            (_FACTS, "MarketFacts.book_of"),
++            ("src/trader_domain/market_models.py", "stream_host_for"),
++            ("src/trader_domain/funding_history.py", "_instrument"),
++            (_OUTCOMES, "_write_rejection"),
++            (_EXEC_MACHINE, "_algo_binance_queries"),
++            ("src/trader_domain/binance_write.py", "_number"),
++            ("src/trader_domain/binance_write.py", "_amend_params"),
++            ("src/trader_domain/binance_write.py", "_gate_shape"),
++        }
++    )
++    | NATIVE_PAPER_GUARDED_BRANCHES
+ )
+ # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
+ ITERATION_FILES: Final = frozenset(
+@@ -1096,7 +1117,7 @@
+     found = _typed_margin_branches(tree, _RISK_VERIFY)
+     assert len(found) == 1
+     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
+-    assert len(GUARDED_BRANCHES) == 20
++    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
+ 
+ 
+ def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
+@@ -1237,7 +1258,7 @@
+ 
+ 
+ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
+-    assert GUARDED_BRANCHES - {
++    assert (GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) - {
+         (_OUTCOMES, "_write_rejection"),
+         (_EXEC_MACHINE, "_algo_binance_queries"),
+         ("src/trader_domain/binance_write.py", "_number"),
+@@ -1260,7 +1281,7 @@
+         ("src/trader_domain/market_models.py", "stream_host_for"),
+         ("src/trader_domain/funding_history.py", "_instrument"),
+     }
+-    assert len(GUARDED_BRANCHES) == 20
++    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
+     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
+         "WRITE_REJECTED_EXTRA",
+         "WRITE_INDETERMINATE_EXTRA",
+@@ -1359,7 +1380,9 @@
+         tree = ast.parse(path.read_bytes())
+         seen.update((label, scope) for scope, _, _ in _branches(tree))
+     assert GUARDED_BRANCHES - seen == set()
+-    assert len(GUARDED_BRANCHES) == 20  # original16 sites + E2 algo query + E8 face
++    assert (
++        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
++    )  # original16 sites + E2 algo query + E8 face
+ 
+ 
+ def test_the_risk_inputs_branch_on_no_segment() -> None:
+@@ -1504,6 +1527,7 @@
+     assert (
+         len(
+             GUARDED_BRANCHES
++            - NATIVE_PAPER_GUARDED_BRANCHES
+             - {
+                 (_EXEC_MACHINE, "_algo_binance_queries"),
+                 ("src/trader_domain/binance_write.py", "_number"),
+@@ -1565,3 +1589,107 @@
+         changed += "    require_binance_segment(segment)\n"
+     assert changed != source
+     assert rules_of(scan_branches(ast.parse(changed), label)) == {"VEN-1"}
++
++
++_NATIVE_PAPER_GUARD_OPERANDS = MappingProxyType(
++    {
++        (
++            "src/trader/sys/service/binance_capabilities.py",
++            "NativeBinanceCapabilities.snapshot",
++        ): "key.segment",
++        ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"): "listing.venue",
++        (
++            "src/trader/sys/service/paper_financial_source.py",
++            "NativePaperFinancialSource.__init__",
++        ): "key.segment",
++        ("src/trader/sys/service/paper_funding.py", "_snapshot"): "snapshot.record.venue",
++        ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"): "k.segment",
++        ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"): "scope.segment",
++        ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"): "key.segment",
++        ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"): "pool.segment",
++        ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"): "key.segment",
++        (
++            "src/trader_domain/paper_native_flat.py",
++            "NativeFlatInstrumentGenesis.paper_only",
++        ): "self.profile.key.segment",
++        ("src/trader_domain/usdm_funding_history.py", "_instrument"): "venue",
++    }
++)
++
++
++def _native_guard_model(site: tuple[str, str], fault: str) -> str:
++    """AST MODEL only; this is never a Source, issuance or runtime-positive fixture."""
++    _label, scope = site
++    parts = scope.split(".")
++    name = parts[-1]
++    if fault == "copied_function":
++        name = "copied_" + name
++    operand = _NATIVE_PAPER_GUARD_OPERANDS[site]
++    guard = f"require_binance_segment({operand})"
++    if fault == "wrong_operand":
++        guard = "require_binance_segment(other.segment)"
++    body = [] if fault in {"missing", "late"} else [guard]
++    body.extend((f"if {operand} is ContractVenue.USD_M:", "    return True"))
++    if fault == "late":
++        body.append(guard)
++    if fault == "second_operand":
++        body.extend(("if other.segment is ContractVenue.COIN_M:", "    return True"))
++    body.append("return False")
++    source = f"def {name}(self, key, k, scope, listing, snapshot, pool, venue, other):\n"
++    source += "".join("    " + line + "\n" for line in body)
++    if len(parts) == 2:
++        source = f"class {parts[0]}:\n" + "".join(
++            "    " + line + "\n" for line in source.splitlines()
++        )
++    return source
++
++
++def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() -> None:
++    expected = frozenset(
++        {
++            (
++                "src/trader/sys/service/binance_capabilities.py",
++                "NativeBinanceCapabilities.snapshot",
++            ),
++            ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
++            (
++                "src/trader/sys/service/paper_financial_source.py",
++                "NativePaperFinancialSource.__init__",
++            ),
++            ("src/trader/sys/service/paper_funding.py", "_snapshot"),
++            ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"),
++            ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"),
++            ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"),
++            ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"),
++            ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
++            ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
++            ("src/trader_domain/usdm_funding_history.py", "_instrument"),
++        }
++    )
++    assert expected == NATIVE_PAPER_GUARDED_BRANCHES
++    assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
++    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
++    assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 11
++    assert not any(
++        label.endswith("recon_model.py") for label, _name in NATIVE_PAPER_GUARDED_BRANCHES
++    )
++
++
++@pytest.mark.parametrize("site", sorted(NATIVE_PAPER_GUARDED_BRANCHES))
++def test_native_paper_guard_model_is_clean_only_at_its_actual_site(site: tuple[str, str]) -> None:
++    assert scan_branches(ast.parse(_native_guard_model(site, "healthy")), site[0]) == []
++
++
++@pytest.mark.parametrize(
++    "fault",
++    ["missing", "late", "wrong_operand", "copied_function", "foreign_file", "second_operand"],
++)
++@pytest.mark.parametrize("site", sorted(NATIVE_PAPER_GUARDED_BRANCHES))
++def test_native_paper_guard_model_refuses_missing_foreign_or_non_dominating_calls(
++    site: tuple[str, str], fault: str
++) -> None:
++    source = _native_guard_model(site, fault)
++    label = "src/not_the_owner.py" if fault == "foreign_file" else site[0]
++    findings = scan_branches(ast.parse(source), label)
++    assert len(findings) == 1
++    assert findings[0].rule == "VEN-1"
+--- a/tests/unit/domain/test_usdm_funding_history.py
++++ b/tests/unit/domain/test_usdm_funding_history.py
+@@ -2,10 +2,13 @@
+ 
+ from dataclasses import fields, replace
+ from decimal import Decimal
++from types import FunctionType
+ from typing import Any
+ 
+ import pytest
+ 
++from trader_domain import usdm_funding_history as history
++from trader_domain import venues
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.usdm_funding_history import (
+     UsdFundingHistoryObservation,
+@@ -111,3 +114,65 @@
+     ):
+         with pytest.raises(ValueError, match=r"USD-M funding|funding history"):
+             replace(value, **change)
++
++
++def _segment_code_donor(*_args: object, **_kwargs: object) -> object:
++    raise AssertionError("the segment code donor executed")
++
++
++@pytest.mark.parametrize(
++    "segment",
++    [
++        ContractVenue.COIN_M,
++        ContractVenue.BYBIT_LINEAR,
++        ContractVenue.OKX_SWAP,
++        ContractVenue.KRAKEN_PF,
++    ],
++)
++def test_usdm_history_guard_refuses_every_other_segment_with_original_error(
++    segment: ContractVenue,
++) -> None:
++    with pytest.raises(ValueError, match=r"^USD-M funding history requires its exact segment$"):
++        UsdFundingHistoryRequest(venue=segment, symbol="BTCUSDT", limit=2)
++
++
++@pytest.mark.parametrize("fault", ["getter_alias", "getter_code", "guard_alias", "guard_code"])
++def test_usdm_history_authenticates_defining_supplier_before_getter_or_guard(
++    monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    hits: list[bool] = []
++
++    def donated(*_args: object, **_kwargs: object) -> object:
++        hits.append(True)
++        raise AssertionError("the USD-M history supplier donor executed")
++
++    owner = history if fault.startswith("getter") else venues
++    name = "_native_segment_operations" if fault.startswith("getter") else "require_binance_segment"
++    original = getattr(owner, name)
++    assert isinstance(original, FunctionType)
++    with monkeypatch.context() as mutation:
++        if fault.endswith("alias"):
++            mutation.setattr(owner, name, donated)
++        else:
++            mutation.setattr(
++                original,
++                "__code__",
++                _segment_code_donor.__code__.replace(co_freevars=original.__code__.co_freevars),
++            )
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            UsdFundingHistoryRequest(venue=ContractVenue.USD_M, symbol="BTCUSDT", limit=2)
++        assert hits == []
++    assert (
++        UsdFundingHistoryRequest(venue=ContractVenue.USD_M, symbol="BTCUSDT", limit=2).venue
++        is ContractVenue.USD_M
++    )
++
++
++def test_usdm_history_retains_original_type_error_before_symbol_interpretation() -> None:
++    class ForeignSymbol:
++        def __str__(self) -> str:
++            raise AssertionError("foreign symbol conversion executed")
++
++    invalid: dict[str, Any] = {"venue": "USD_M", "symbol": ForeignSymbol(), "limit": 2}
++    with pytest.raises(ValueError, match=r"^USD-M funding history requires its exact segment$"):
++        UsdFundingHistoryRequest(**invalid)
+--- a/tests/unit/domain/test_venues.py
++++ b/tests/unit/domain/test_venues.py
+@@ -11,7 +11,9 @@
+ 
+ import dataclasses
+ from decimal import Decimal
++from enum import Enum
+ from pathlib import Path
++from types import DynamicClassAttribute, FunctionType, MappingProxyType
+ from typing import Final
+ 
+ import pytest
+@@ -640,3 +642,181 @@
+ ) -> None:
+     with pytest.raises(ValidationError, match=message):
+         _kraken_spec(**changes)
++
++
++def _segment_code_donor(*_args: object, **_kwargs: object) -> object:
++    raise AssertionError("the segment code donor executed")
++
++
++def test_original_segment_completion_retains_the_public_total_vocabulary() -> None:
++    """Pure DATA: these original operations confer no native Source or admission."""
++    guard, model = venues._native_segment_operations()
++    assert guard is venues.require_binance_segment
++    assert model is venues.margin_model_of
++    assert {segment: model(segment) for segment in ContractVenue} == MODEL_OF
++    for segment in BINANCE_SEGMENTS:
++        assert guard(segment) is segment
++    for segment in (BYBIT_LINEAR, OKX_SWAP, KRAKEN_PF):
++        with pytest.raises(ValueError, match="not to Binance"):
++            guard(segment)
++
++
++@pytest.mark.parametrize(
++    "name", ["_segment", "venue_of", "require_binance_segment", "margin_model_of"]
++)
++@pytest.mark.parametrize("fault", ["alias", "code"])
++def test_segment_completion_refuses_changed_originals_before_the_donor(
++    monkeypatch: pytest.MonkeyPatch, name: str, fault: str
++) -> None:
++    """Pure defining-function custody; no Source registry is seeded or copied."""
++    current = venues._native_segment_operations
++    original = getattr(venues, name)
++    assert isinstance(original, FunctionType)
++    hits: list[bool] = []
++
++    def donated(*_args: object, **_kwargs: object) -> object:
++        hits.append(True)
++        raise AssertionError("the segment supplier donor executed")
++
++    with monkeypatch.context() as mutation:
++        if fault == "alias":
++            mutation.setattr(venues, name, donated)
++        else:
++            # Same function object; code identity must be authenticated, not names.
++            mutation.setattr(
++                original,
++                "__code__",
++                _segment_code_donor.__code__.replace(co_freevars=original.__code__.co_freevars),
++            )
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()
++        assert hits == []
++    guard, model = current()
++    assert guard(USD_M) is USD_M
++    assert model(OKX_SWAP) is MarginModel.OKX_SWAP
++
++
++@pytest.mark.parametrize("name", ["_VENUE_OF_SEGMENT", "_MARGIN_MODELS", "BINANCE_SEGMENTS"])
++def test_segment_completion_refuses_equal_replacement_tables_and_restores(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    current = venues._native_segment_operations
++    original = getattr(venues, name)
++    replacement = (*original,) if name == "BINANCE_SEGMENTS" else MappingProxyType(dict(original))
++    assert replacement == original
++    assert replacement is not original
++    with monkeypatch.context() as mutation:
++        mutation.setattr(venues, name, replacement)
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()
++    assert current()[1](COIN_M) is MarginModel.BINANCE_COINM
++
++
++@pytest.mark.parametrize("name", ["isinstance", "TypeError", "ValueError"])
++def test_segment_completion_refuses_consumed_namespace_alias_before_call(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    current = venues._native_segment_operations
++    hits: list[bool] = []
++
++    def donated(*_args: object, **_kwargs: object) -> object:
++        hits.append(True)
++        raise AssertionError("the consumed primitive donor executed")
++
++    with monkeypatch.context() as mutation:
++        mutation.setattr(venues, name, donated, raising=False)
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()
++        assert hits == []
++    assert current()[0](USD_M) is USD_M
++
++
++@pytest.mark.parametrize("kind", [ContractVenue, VenueId, MarginModel])
++def test_segment_completion_refuses_enum_hash_donor_before_table_lookup(
++    monkeypatch: pytest.MonkeyPatch, kind: type[Enum]
++) -> None:
++    current = venues._native_segment_operations
++    hits: list[bool] = []
++
++    def donated(_value: object) -> int:
++        hits.append(True)
++        return 0
++
++    with monkeypatch.context() as mutation:
++        mutation.setattr(kind, "__hash__", donated)
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()
++        assert hits == []
++    assert current()[1](KRAKEN_PF) is MarginModel.KRAKEN_PF
++
++
++def test_segment_completion_refuses_value_property_code_and_member_storage_donation(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    current = venues._native_segment_operations
++    descriptor = next(
++        vars(base)["value"] for base in ContractVenue.__mro__ if "value" in vars(base)
++    )
++    assert isinstance(descriptor, DynamicClassAttribute)
++    operation = descriptor.fget
++    assert isinstance(operation, FunctionType)
++    with monkeypatch.context() as mutation:
++        mutation.setattr(
++            operation,
++            "__code__",
++            _segment_code_donor.__code__.replace(co_freevars=operation.__code__.co_freevars),
++        )
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()
++    with monkeypatch.context() as mutation:
++        mutation.setattr(USD_M, "_value_", "FOREIGN_MEMBER_DATA")
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()
++    assert current()[0](USD_M) is USD_M
++
++
++def test_segment_completion_refuses_direct_enum_member_alias_donation() -> None:
++    current = venues._native_segment_operations
++    original = ContractVenue.USD_M
++    try:
++        type.__setattr__(ContractVenue, "USD_M", COIN_M)
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()
++    finally:
++        type.__setattr__(ContractVenue, "USD_M", original)
++    assert current()[0](USD_M) is USD_M
++
++
++def test_segment_completion_checks_actual_enum_descriptor_links_before_foreign_error(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The actual enum.property dispatch and fget are one consumed descriptor leaf."""
++    current = venues._native_segment_operations
++    descriptor = next(
++        vars(base)["value"] for base in ContractVenue.__mro__ if "value" in vars(base)
++    )
++    assert isinstance(descriptor, DynamicClassAttribute)
++    descriptor_get = vars(type(descriptor))["__get__"]
++    assert isinstance(descriptor_get, FunctionType)
++    hits: list[bool] = []
++
++    def donated(_value: object) -> object:
++        hits.append(True)
++        raise AssertionError("the enum value fget donor executed")
++
++    with monkeypatch.context() as mutation:
++        mutation.setattr(descriptor, "fget", donated)
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()[0](BYBIT_LINEAR)
++        assert hits == []
++    with monkeypatch.context() as mutation:
++        mutation.setattr(
++            descriptor_get,
++            "__code__",
++            _segment_code_donor.__code__.replace(co_freevars=descriptor_get.__code__.co_freevars),
++        )
++        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            current()[0](BYBIT_LINEAR)
++    with pytest.raises(ValueError, match="not to Binance"):
++        current()[0](BYBIT_LINEAR)
++    assert current()[1](BYBIT_LINEAR) is MarginModel.BYBIT_LINEAR
+--- a/tests/unit/paper/test_native_flat_pool.py
++++ b/tests/unit/paper/test_native_flat_pool.py
+@@ -12,6 +12,7 @@
+ from trader.adapters.paper.state import capture_engine
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.clock import ManualClock
++from trader_domain.contract_family import ContractVenue
+ from trader_domain.paper_financial import (
+     FinancialError,
+     PaperFinancialPolicy,
+@@ -32,7 +33,7 @@
+ from trader_domain.risk_records import plain_object
+ from trader_domain.venue_core import VenueCore
+ from trader_domain.venue_profile import VenueProfile
+-from trader_domain.venues import VenueId
++from trader_domain.venues import InstrumentKey, VenueId
+ 
+ D = Decimal
+ 
+@@ -254,3 +255,31 @@
+     # cannot fund its actual worst fee50. The old per-core base is not fresh cash.
+     with pytest.raises(FinancialError, match="NEW_ALLOCATION_AND_FEES_NOT_FUNDED"):
+         derive_financial(policy, current, proposed, supplied.capture(proposed))
++
++
++@pytest.mark.parametrize(
++    "segment",
++    [
++        ContractVenue.COIN_M,
++        ContractVenue.BYBIT_LINEAR,
++        ContractVenue.OKX_SWAP,
++        ContractVenue.KRAKEN_PF,
++    ],
++)
++def test_native_flat_model_guard_does_not_adopt_a_foreign_profile_key(
++    segment: ContractVenue,
++) -> None:
++    """Hostile MODEL only: unvalidated copies never confer native Source authority."""
++    native = profile()
++    hostile = native.model_copy(update={"key": InstrumentKey(segment, native.key.symbol)})
++    shell = NativeFlatInstrumentGenesis.model_construct(
++        kind="NATIVE_FLAT_POOL_V1", profile=hostile, initial_wallet=D(10000)
++    )
++    with pytest.raises(
++        ValueError, match=r"^native flat initialization supports funded Binance USD-M/USDT only$"
++    ):
++        shell.paper_only()
++    healthy = NativeFlatInstrumentGenesis(
++        kind="NATIVE_FLAT_POOL_V1", profile=native, initial_wallet=D(10000)
++    )
++    assert healthy.paper_only() is healthy
+--- a/tests/unit/recon/test_account_reader.py
++++ b/tests/unit/recon/test_account_reader.py
+@@ -19,6 +19,7 @@
+ from trader.recon.account import ReconAccountReader
+ from trader_domain import recon_model as model
+ from trader_domain.clock import ManualClock
++from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import MarginType, PositionDirection
+ from trader_domain.recon_model import (
+     AccountLifetime,
+@@ -29,8 +30,8 @@
+ )
+ from trader_domain.risk_inputs import HeldPosition, PoolBalance
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.venue_models import ConfigKind, VenuePosition
+-from trader_domain.venues import InstrumentKey, VenueId
++from trader_domain.venue_models import ConfigKind, VenuePosition, VenueScope
++from trader_domain.venues import InstrumentKey, VenueId, venue_of
+ 
+ if TYPE_CHECKING:
+     from trader_domain.venue_models import VenueBalance
+@@ -250,3 +251,76 @@
+     )
+     with pytest.raises(ValueError, match="RECON_POSITION_FACT_MISMATCH"):
+         model.same_read_position_config(read, changed)
++
++
++@pytest.mark.parametrize(
++    "segment",
++    [
++        ContractVenue.COIN_M,
++        ContractVenue.BYBIT_LINEAR,
++        ContractVenue.OKX_SWAP,
++        ContractVenue.KRAKEN_PF,
++    ],
++)
++def test_v3_usdm_config_qualification_refuses_other_typed_margin_models(
++    segment: ContractVenue,
++) -> None:
++    """Hostile MODEL input: a copied row is DATA, not a FULL/native read receipt."""
++    _, read, _ = _v3_projection_inputs()
++    packet = read.segments[0]
++    assert packet.positions is not None
++    assert packet.positions.result.snapshot is not None
++    original = packet.positions.result.snapshot[0]
++    scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
++    changed = VenuePosition.model_validate(
++        {
++            **original.model_dump(mode="python"),
++            "scope": scope,
++            "key": InstrumentKey(segment, original.key.symbol),
++        },
++        strict=True,
++    )
++    with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):
++        model.same_read_position_config(read, changed)
++    assert model.same_read_position_config(read, original) == (MarginType.ISOLATED, 2)
++
++
++@pytest.mark.parametrize("segment", list(ContractVenue))
++@pytest.mark.parametrize("unknown", [False, True])
++def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
++    segment: ContractVenue, unknown: bool
++) -> None:
++    """Private pure MODEL predicate only: no native provenance or read is created."""
++    local, read, facts = _v3_projection_inputs()
++    packet = read.segments[0]
++    assert packet.positions is not None
++    assert packet.positions.result.snapshot is not None
++    original = packet.positions.result.snapshot[0]
++    scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
++    key = InstrumentKey(segment, original.key.symbol)
++    changed = VenuePosition.model_validate(
++        {
++            **original.model_dump(mode="python"),
++            "scope": scope,
++            "key": key,
++            "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
++            "leverage": None if unknown else 2,
++        },
++        strict=True,
++    )
++    fact = facts.positions[0]
++    position = HeldPosition.model_validate(
++        {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
++    )
++    changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))
++    projection = model._Projection(local, read, changed_facts, model.compare(local, read))
++    if unknown and segment is not ContractVenue.USD_M:
++        with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):
++            model._project_position(projection, scope, changed)
++        assert projection.positions == []
++    else:
++        model._project_position(projection, scope, changed)
++        assert len(projection.positions) == 1
++        assert projection.positions[0].venue is segment
++        assert projection.positions[0].margin_type is MarginType.ISOLATED
++        assert projection.positions[0].leverage == 2
+--- a/tests/unit/service/test_binance_capabilities.py
++++ b/tests/unit/service/test_binance_capabilities.py
+@@ -6,6 +6,7 @@
+ from dataclasses import replace
+ from functools import partial
+ from pathlib import Path
++from types import FunctionType
+ 
+ import pytest
+ 
+@@ -26,11 +27,13 @@
+ from trader.marketdata.session import MarketHub
+ from trader.risk.engine import RiskEngine
+ from trader.risk.inputs import GuardSources, OwnedInstruments
++from trader.sys.service import binance_capabilities as capability_module
+ from trader.sys.service import sbox_channel
+ from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
+ from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
+ from trader.sys.service.retained_job import RetainedJob
+ from trader.sys.service.runtime_inputs import NativeMarketPlans
++from trader_domain import venues
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import ManualClock
+ from trader_domain.contract_family import ContractVenue, quantity_unit_of
+@@ -399,3 +402,64 @@
+                 assert source._bundle.repository.financial_snapshot() == before
+ 
+         asyncio.run(scenario())
++
++
++def _segment_code_donor(*_args: object, **_kwargs: object) -> object:
++    raise AssertionError("the segment code donor executed")
++
++
++@pytest.mark.parametrize("fault", ["getter_alias", "getter_code", "guard_alias", "guard_code"])
++def test_native_capabilities_refuse_changed_supplier_without_registry_or_financial_effect(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    """Original restored graph; donor controls never install a synthetic Source."""
++    with handoff_rig(tmp_path) as current:
++
++        async def scenario() -> None:
++            _publish_data(monkeypatch)
++            async with _native_parts(tmp_path, current) as (source, clock):
++                before = source._bundle.repository.financial_snapshot()
++                hits: list[bool] = []
++
++                def donated(*_args: object, **_kwargs: object) -> object:
++                    hits.append(True)
++                    raise AssertionError("the native capability supplier donor executed")
++
++                owner = capability_module if fault.startswith("getter") else venues
++                name = (
++                    "_native_segment_operations"
++                    if fault.startswith("getter")
++                    else "require_binance_segment"
++                )
++                original = getattr(owner, name)
++                assert isinstance(original, FunctionType)
++                with monkeypatch.context() as mutation:
++                    if fault.endswith("alias"):
++                        mutation.setattr(owner, name, donated)
++                    else:
++                        mutation.setattr(
++                            original,
++                            "__code__",
++                            _segment_code_donor.__code__.replace(
++                                co_freevars=original.__code__.co_freevars
++                            ),
++                        )
++                    with pytest.raises(
++                        ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"
++                    ):
++                        await source.snapshot(
++                            InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
++                            deadline_ns=clock.monotonic_ns() + 5_000_000_000,
++                        )
++                    assert hits == []
++                    assert source._bundle.repository.financial_snapshot() == before
++                healthy = await source.snapshot(
++                    InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
++                    deadline_ns=clock.monotonic_ns() + 5_000_000_000,
++                )
++                assert healthy is not None
++                assert healthy.preplaced_stop == "UNPROVEN"
++                assert healthy.close_position_stop is CapabilityStatus.UNVERIFIED
++                assert source._bundle.repository.financial_snapshot() == before
++
++        asyncio.run(scenario())
+--- a/tests/unit/service/test_paper_profiles.py
++++ b/tests/unit/service/test_paper_profiles.py
+@@ -14,7 +14,8 @@
+ from contextlib import contextmanager
+ from decimal import Decimal
+ from pathlib import Path
+-from types import CodeType
++from types import CodeType, FunctionType
++from typing import Any
+ 
+ import pytest
+ 
+@@ -43,6 +44,7 @@
+ from trader.store.repos.paper import PaperRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterThread
++from trader.sys.service import paper_financial_source as financial_module
+ from trader.sys.service.paper_configuration import (
+     _SETTINGS_VALUE_IDENTITY,
+     NativePaperConfiguration,
+@@ -53,6 +55,7 @@
+     native_usdm_paper_profile,
+ )
+ from trader.sys.service.paper_runtime import NativePaperRuntime
++from trader_domain import venues
+ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_S, Clock, SystemClock
+ from trader_domain.contract_family import ContractVenue
+@@ -766,3 +769,183 @@
+     )
+     assert result.returncode == 0, (result.stdout, result.stderr)
+     assert result.stdout.splitlines() == ["PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK"]
++
++
++def _segment_code_donor(*_args: object, **_kwargs: object) -> object:
++    raise AssertionError("the segment code donor executed")
++
++
++@pytest.mark.parametrize(
++    "fault",
++    ["getter_alias", "getter_code", "guard_alias", "guard_code", "helper_code", "helper_defaults"],
++)
++def test_owned_profile_loan_checks_new_supplier_before_any_donor(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    """Actual original Core loan and public market; no donated Source or approval."""
++    world = native_world()
++    _serve(world)
++    _read(world)
++    run_async(world.bundle.metered_rest.fetch_server_time())
++    with _core(tmp_path / "core", world.clock) as (settings, store):
++        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
++        before = store.startup_call(lambda _owner, writer: store.configuration_generation(writer))
++        hits: list[bool] = []
++
++        def donated(*_args: object, **_kwargs: object) -> object:
++            hits.append(True)
++            raise AssertionError("the original profile supplier donor executed")
++
++        owner = venues
++        name = (
++            "_native_segment_operations"
++            if fault.startswith("getter")
++            else "require_binance_segment"
++        )
++        original = (
++            getattr(owner, name)
++            if not fault.startswith("helper")
++            else NativePaperProfileInputs.segment_operations
++        )
++        assert isinstance(original, FunctionType)
++        with monkeypatch.context() as mutation:
++            if fault.endswith("alias"):
++                mutation.setattr(owner, name, donated)
++            elif fault == "helper_defaults":
++                mutation.setattr(original, "__defaults__", (None,))
++            else:
++                mutation.setattr(
++                    original,
++                    "__code__",
++                    _segment_code_donor.__code__.replace(co_freevars=original.__code__.co_freevars),
++                )
++            with pytest.raises(
++                PaperConfigurationUnavailable,
++                match=r"^(VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED|PAPER_PROFILE_ORIGINAL_SOURCE_REQUIRED)$",
++            ):
++                native_usdm_paper_profile(
++                    loan,
++                    world.source,
++                    _KEY,
++                    rtt_max_age_ns=NS_PER_S,
++                    deadline_ns=_deadline(world.clock),
++                )
++            assert hits == []
++            assert (
++                store.startup_call(lambda _owner, writer: store.configuration_generation(writer))
++                == before
++            )
++        selected = native_usdm_paper_profile(
++            loan,
++            world.source,
++            _KEY,
++            rtt_max_age_ns=NS_PER_S,
++            deadline_ns=_deadline(world.clock),
++        )
++        assert selected.maximum_quantity == 1000
++        assert selected.market_maximum_quantity == 120
++        assert (
++            store.startup_call(lambda _owner, writer: store.configuration_generation(writer))
++            == before
++        )
++        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()
++
++
++def test_original_financial_factory_fences_new_helper_before_argument_interpretation(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Original factory custody negative only; invalid DATA never becomes a Source."""
++    method = financial_module.NativePaperFinancialSource._segment_guard
++    assert isinstance(method, FunctionType)
++    original_code = method.__code__
++    invalid: Any = None
++    with monkeypatch.context() as mutation:
++        mutation.setattr(
++            method,
++            "__code__",
++            _segment_code_donor.__code__.replace(co_freevars=original_code.co_freevars),
++        )
++        with pytest.raises(
++            financial_module.NativePaperFinancialUnavailableError,
++            match=r"^PAPER_FINANCIAL_CONSTRUCTOR_CHANGED$",
++        ):
++            financial_module.load_native_flat_financial_source(
++                invalid, invalid, invalid, (), deadline_ns=0
++            )
++    with pytest.raises(
++        financial_module.NativePaperFinancialUnavailableError,
++        match=r"^PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED$",
++    ):
++        financial_module.load_native_flat_financial_source(
++            invalid, invalid, invalid, (), deadline_ns=0
++        )
++    assert method.__code__ is original_code
++
++
++def _segment_preimport_program() -> str:
++    """Reuse the exact original isolated driver and its owned-loan/restoration oracles."""
++    program = _PREIMPORT_ORIGINAL_CONTROL
++    edits = (
++        (
++            "from trader_domain.venues import InstrumentKey",
++            (
++                "from trader_domain import venues as venues_module\n"
++                "from trader_domain.venues import InstrumentKey"
++            ),
++        ),
++        (
++            "targets = {",
++            (
++                'targets = {\n    "segment_guard": (venues_module, '
++                '"require_binance_segment", "_native_segment_operations"),'
++            ),
++        ),
++        (
++            'replacement in {"hub", "links", "risk_links", "instrument"}',
++            'replacement in {"hub", "links", "risk_links", "instrument", "segment_guard"}',
++        ),
++        (
++            '"PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case',
++            (
++                '"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED" '
++                'if replacement == "segment_guard" else '
++                '"PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case'
++            ),
++        ),
++    )
++    for original, changed in edits:
++        assert program.count(original) == 1
++        program = program.replace(original, changed, 1)
++    alias_assertion = "assert getattr(profiles, alias) is original"
++    assert program.count(alias_assertion) == 2
++    return program.replace(
++        alias_assertion,
++        "assert (profiles._NATIVE_SEGMENT_SUPPLIER[0] "
++        'is venues_module._native_segment_operations if replacement == "segment_guard" '
++        "else getattr(profiles, alias) is original)",
++    )
++
++
++def test_defining_segment_guard_donor_before_first_profile_import_never_runs(
++    tmp_path: Path,
++) -> None:
++    """Real original Core/market driver; do not nominate a replacement as native authority."""
++    root = Path(__file__).resolve().parents[3]
++    result = run_bounded(
++        [
++            sys.executable,
++            "-I",
++            "-W",
++            "error",
++            "-c",
++            _segment_preimport_program(),
++            str(root),
++            str(tmp_path / "child"),
++            "segment_guard",
++        ],
++        cwd=root,
++        env=dict(os.environ),
++        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++    )
++    assert result.returncode == 0, (result.stdout, result.stderr)
++    assert result.stdout.splitlines() == ["PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK"]

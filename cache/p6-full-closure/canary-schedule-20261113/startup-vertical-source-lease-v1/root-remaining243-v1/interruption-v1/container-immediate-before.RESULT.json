@@ -1,0 +1,12 @@
+{
+  "args": [
+    "docker",
+    "inspect",
+    "--format",
+    "{\"id\":{{json .Id}},\"name\":{{json .Name}},\"running\":{{json .State.Running}},\"status\":{{json .State.Status}},\"label\":{{json (index .Config.Labels \"trader.linux-gate.label\")}},\"step\":{{json (index .Config.Labels \"trader.linux-gate.step\")}},\"source\":{{range .Mounts}}{{if eq .Destination \"/src\"}}{{json .Source}}{{end}}{{end}}}",
+    "7833ea38fa12953416dedbf82375e1cbadcd19a7451b1190b3cccbf7e657fa5c"
+  ],
+  "exit": 0,
+  "stdout_sha256": "fa24a854c796a477f0589a67c02e871abc3ee0c952d84279c8b6305b587715be",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

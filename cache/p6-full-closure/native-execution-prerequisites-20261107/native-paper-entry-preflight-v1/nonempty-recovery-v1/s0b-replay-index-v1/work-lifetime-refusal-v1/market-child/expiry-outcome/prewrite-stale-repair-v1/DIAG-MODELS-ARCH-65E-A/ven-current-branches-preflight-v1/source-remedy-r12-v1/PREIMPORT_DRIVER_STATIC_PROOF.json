@@ -1,0 +1,26 @@
+{
+  "original_driver_sha256": "0cf59724a6bdfe1cdfb1b7b1c448826f737c0368c8d5a030647d647cec0fca8b",
+  "derived_driver_sha256": "ca4996bc503e57000c043ada3488ea913eff8121fbe578b7d411ef9b83b411df",
+  "edits": [
+    [
+      "from trader_domain.venues import InstrumentKey",
+      "from trader_domain import venues as venues_module\nfrom trader_domain.venues import InstrumentKey"
+    ],
+    [
+      "targets = {",
+      "targets = {\n    \"segment_guard\": (venues_module, \"require_binance_segment\", \"_native_segment_operations\"),"
+    ],
+    [
+      "replacement in {\"hub\", \"links\", \"risk_links\", \"instrument\"}",
+      "replacement in {\"hub\", \"links\", \"risk_links\", \"instrument\", \"segment_guard\"}"
+    ],
+    [
+      "\"PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED\" if market_case",
+      "\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\" if replacement == \"segment_guard\" else \"PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED\" if market_case"
+    ]
+  ],
+  "AST_parse_compile": true,
+  "executed": false,
+  "scope": "Reuse original actual Core/market producer, expected refused defining guard alias before first consumer import, original restoration/healthy oracles. Simultaneous donated role+getter not qualified.",
+  "runtime": "UNRUN"
+}

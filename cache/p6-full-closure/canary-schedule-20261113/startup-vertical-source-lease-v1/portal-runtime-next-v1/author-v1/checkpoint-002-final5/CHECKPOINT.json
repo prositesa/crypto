@@ -1,0 +1,62 @@
+{
+  "utc": "2026-11-13T18:25:26.970421+00:00",
+  "status": "FROZEN_PORTAL5_SOURCE_STATIC_PASS_ALL_NEW_CONTROLS_UNRUN_NOT_PHASE_ACCEPTANCE",
+  "sources": {
+    "src/trader_domain/brain_adminwire.py": {
+      "sha256": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+      "bytes": 15604,
+      "lines": 496
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "sha256": "dcb9ea9806266f65eda0bb2372adcca95b7d17367d2b3a82d0cea85d0d7b80be",
+      "bytes": 58585,
+      "lines": 1424
+    },
+    "src/trader_dash/core.py": {
+      "sha256": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+      "bytes": 11077,
+      "lines": 293
+    },
+    "tests/unit/brain/test_adminwire.py": {
+      "sha256": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+      "bytes": 17087,
+      "lines": 449
+    },
+    "tests/unit/dash/test_core.py": {
+      "sha256": "15ef44f7143a4fe820b009da191b6f102eff1e692c5ef157ab671e8674aeff46",
+      "bytes": 17141,
+      "lines": 434
+    }
+  },
+  "static_sha256": "a987bdf56bbfcb30a4772e206f1dcbd1fb7b944d00a7e534f22e7a53ae7eab00",
+  "proof_sha256": "5620543b32075ed0a315303981fa644c9c7755fceeeeff57d443bc4e026f6a72",
+  "selectors_sha256": "43a385637a36173d30c9cc51944669243dd42afc1bcbaa5d3be6dea5f49e26d5",
+  "shared_observation_sha256": "0fb80ffaa8be79ae083101a1e5d47c2c08b00571197d78cbb5148407202bd261",
+  "preserved_history_sha256": "d8d00cd69213a30dfdb24dca54913440d09bf82cf638912c598fa35130514c3b",
+  "functions": 25,
+  "literal_cases": 78,
+  "retained_old_cases": 37,
+  "new_cases": 41,
+  "per_file": {
+    "tests/unit/brain/test_adminwire.py": {
+      "functions": 16,
+      "literal_cases": 58
+    },
+    "tests/unit/dash/test_core.py": {
+      "functions": 9,
+      "literal_cases": 20
+    }
+  },
+  "first_healthy_selector": "tests/unit/dash/test_core.py::test_original_core_projection_read_reaches_native_portal_client_without_mutation",
+  "binder_signature": "BrainAdmin.bind_portal_projection(self, projection: BrainPortalProjection) -> None",
+  "client_API": "PortalCoreClient(path: Path); async read(query: PortalRead) -> BrainPortalView; begin_close() -> None; async close() -> None",
+  "mandatory_ABI": "native v2; brain.status/brain.reply; projection=private-portal/v1; exact PortalRead echo+BrainPortalView; no new verb/authority/legacy revision",
+  "native_client_syntax": {
+    "imports_socket": 1,
+    "calls_open_unix_connection": 1
+  },
+  "scope": "Author5 only; Root factory+architecture3 separate. Original projection4 bytefixed. No caller authenticated/paired/UID DTO promotes authority; tester UID constants DATA only.",
+  "controls": "Original HUMAN/Runtime/SettingsFile/Journal/Admin/Projection/CoreServer/native Unix client normal path first, original private unknowns/no mutation; source substitutions, foreign actual owners, scope/current settings, real pathreplacement, native peer expectation at actual boundary, malformed/correlated/frame/EOF refusal, cancellation joined cleanup, primary+cleanupsecondary/latchedHOLD; closedcodec date/native/strict/mixed/cap controls.",
+  "remaining": "Root source preservation/factory/grants exact delta qualification/one integrated independent batch/currentPG/firsthealthy+affected Linux gates; actual Core1001/portal1002/provision/pairedHTTP/TLS/SSE/default/release/verifiedmerge/deploy/fullPhase6 OPEN. CurrentCore interrupted cases require separate read-only diagnosis after this seal.",
+  "hold": "All five source/test files held at these hashes. No edits absent explicit newRootlease/actualfailure assignment."
+}

@@ -1,0 +1,64 @@
+{
+  "utc": "2026-11-13T18:31:07.139231+00:00",
+  "status": "READONLY_SOURCE_CONTRACT_FINDINGS2_RUNTIME_FAILURE_CAUSES_UNCONFIRMED_NO_SOURCE_LEASE",
+  "actual_evidence": {
+    "interruption_result_sha256": "3854b835bd9aa1d1e145164808f631eff42e9d7160a3d7c00651c774ec4c066e",
+    "source_head": "6022deb708bd66cd6e354048e1de45047edcab47",
+    "label": "DIAG-P6-STARTUP-REMAINING243-A",
+    "qualification": "Original governed run interrupted after hang; no whole243 pytest verdict and no terminal failuretrace/parameterID yet. Four provisional Core F markers mapped by separate owner, not relabelled native fullRED or exact cause.",
+    "fresh_live_stdout_sha256": "ab35b93876095595548b507def370c04a29659d1024a49a277f7d94efde40d3f",
+    "fresh_live_stderr_sha256": "f82bedf235ecde59684c0883492c6b9683eb739fcaa42ab34c54c4476286c407",
+    "cleanup": "Original governed kill returned; exact container/label absent; host left to drain, no duplicate operational action by author."
+  },
+  "source_pins": {
+    "tests/unit/service/test_brain_current_status.py": "9afe2d9a2d9ba37ec95f2573a72f45b0299504ac0cc12a850c969d21726b01fb",
+    "tests/unit/service/canary_status_fixture.py": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/sys/service/brain_canary_schedule.py": "a6e215c686018932fc702dcad34cfb34fff7da04b771ff51f7dea0f6c3cf935f",
+    "src/trader/config/keys.py": "a5e4b630787dc862adfd791d222eb6cf0f9d502ef0041ba6ab807eedf59e2c1d"
+  },
+  "source_findings": [
+    {
+      "id": "CORE-FIXTURE-SOURCE-01",
+      "status": "SOURCE_ONLY_CONTRACT_CONTRADICTION_NO_RUNTIME_TRACE",
+      "source": "tests/unit/service/test_brain_current_status.py:209-223",
+      "cause": "activated=False skips ACCOUNT_ACTIVATE but still calls HUMAN PROVIDER_ENABLE and requires AdminStateV2. Imported original _base(model_set=True) in canary_status_fixture107-111 contains only min_gap/ramp/model rows; provider enabled defaults False at keys507-512. Original BrainAdmin._enable_terms891-903 requires an active actual account and returns TERMS_RECORD_REQUIRED without one. Thus the fixture cannot reach inactive-subject assertions through this same original enable path.",
+      "affected_provisional_selectors": [
+        "test_no_effective_human_activation_never_publishes_or_constructs_signin",
+        "test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+      ],
+      "repair_boundary": "No product enable guard relaxation, fake HUMAN activation, caller readiness flag or injected success. Qualify a legitimate inactive setup explicitly before source repair; simply skipping enable leaves provider disabled too and cannot alone prove activation as an isolated causal guard. Keep original activated=True healthy path byte-exact where possible."
+    },
+    {
+      "id": "CORE-FIXTURE-SOURCE-02",
+      "status": "SOURCE_ONLY_EXACT_NAMESPACE_RESTORATION_CONTRADICTION_NO_RUNTIME_PARAMID",
+      "source": "tests/unit/service/test_brain_current_status.py:528-531",
+      "cause": "MonkeyPatch.setattr on producer instance captures the inherited bound prepare_startup method and undo sets that boundMethod into the instance namespace. Original CurrentStatusOwner._method41-45 refuses any name present in vars(instance), even a bound original method. The mutation context therefore does not restore initial namespace absence before the existing healthy recheck.",
+      "local_toolchain_primary_source": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\monkeypatch.py",
+        "sha256": "b5c405ed57dbd58adfb7f0fae44f84d62402993c50058e07f03387285c03df33",
+        "setattr_lines": [
+          240,
+          248
+        ],
+        "undo_lines": [
+          407,
+          422
+        ],
+        "qualification": "Read original installed pure-Python source only, no import/execution. Not claimed identical Linux package source without corresponding lock/carrier check."
+      },
+      "minimal_candidate": "Use original MonkeyPatch.setitem(vars(value.producer), \"prepare_startup\", substituted) so an initially absent key is deleted by undo; preserve exact lambda payload/zero-call/health-restoration assertions. Or explicitly restore actual original namespace absence. Do not weaken original namespace fence.",
+      "affected_provisional_selector": "test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy",
+      "parameter_ID": "UNKNOWN from actual terminal output; no ID inferred from progress dots."
+    }
+  ],
+  "unresolved": [
+    {
+      "selector": "test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+      "cause": "UNKNOWN; old timer exact native old-family guard remains source-held; no actual failure line or timeout/debt/accounting cause measured. Need terminal canonical trace or Root-governed failed-only diagnostic, not source speculation."
+    }
+  ],
+  "next": "Root archive actual host terminal when available, qualify exact failed IDs/traces. Root alone releases any fixture repair and runs failed/changed/affected-only scopes; passing5 retained. Separate SafeBox nativejoin hang owned by its original author. Portal5 ebd7 remains held, no source/Git/HF/native/test action by this read-only diagnosis.",
+  "execution": "Only bounded file/AST/source reads and evidence write. No product imports/tests/static reruns/native/SSH/provider/paid process actions; no source/Git/HF/index edits."
+}

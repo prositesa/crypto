@@ -1,0 +1,43 @@
+{
+  "source_sha256": "074d0de22178d2ac5a233d32c2c28a645109bda96001fa7068711e07cdb6d296",
+  "source_before_after_held": true,
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "b51423959246f6153c9c53ee39eb8ce197b5afef200e95777fe08d5dde87ce46",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\safebox\\attestd\\test_current_status_native_execution.py:622:9\n    |\n621 |     def grant_session(self, duration: int) -> transport.HelperSession:\n622 |         assert self.native is None and not self._input_retired and len(self._handoff) == 3\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n623 |         self.native = transport.HelperSession(self.helper, self.left, self._handoff, duration)\n624 |         self._handoff = ()\n    |\nhelp: Break down assertion into multiple parts\n    |\n621 |     def grant_session(self, duration: int) -> transport.HelperSession:\n    -         assert self.native is None and not self._input_retired and len(self._handoff) == 3\n622 +         assert self.native is None and not self._input_retired\n623 +         assert len(self._handoff) == 3\n624 |         self.native = transport.HelperSession(self.helper, self.left, self._handoff, duration)\n    |\n\nblind-except: Do not catch blind exception: `BaseException`\n   --> tests\\safebox\\attestd\\test_current_status_native_execution.py:654:16\n    |\n652 |                 self._input_retired = True\n653 |                 os.close(descriptor)\n654 |         except BaseException as error:\n    |                ^^^^^^^^^^^^^\n655 |             cleanup_error = error\n656 |         try:\n    |\n\nblind-except: Do not catch blind exception: `BaseException`\n   --> tests\\safebox\\attestd\\test_current_status_native_execution.py:658:16\n    |\n656 |         try:\n657 |             await asyncio.gather(peer, return_exceptions=True)\n658 |         except BaseException as error:\n    |                ^^^^^^^^^^^^^\n659 |             if cleanup_error is None:\n660 |                 cleanup_error = error\n    |\n\ntoo-many-statements: Too many statements (67 > 50)\n    --> tests\\safebox\\attestd\\test_current_status_native_execution.py:1050:5\n     |\n1050 | def test_pregrant_fixture_failure_preserves_primary_and_joins_actual_pipe_reader(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1051 |     monkeypatch: pytest.MonkeyPatch,\n1052 | ) -> None:\n     |\n\ntoo-many-statements: Too many statements (65 > 50)\n    --> tests\\safebox\\attestd\\test_current_status_native_execution.py:1053:15\n     |\n1051 |     monkeypatch: pytest.MonkeyPatch,\n1052 | ) -> None:\n1053 |     async def run() -> None:\n     |               ^^^\n1054 |         before_fds = len(os.listdir(\"/proc/self/fd\"))\n1055 |         pipes = StartupNativePipes(ManualClock(0))\n     |\n\nos-listdir: Use `pathlib.Path.iterdir()` instead.\n    --> tests\\safebox\\attestd\\test_current_status_native_execution.py:1054:26\n     |\n1052 | ) -> None:\n1053 |     async def run() -> None:\n1054 |         before_fds = len(os.listdir(\"/proc/self/fd\"))\n     |                          ^^^^^^^^^^\n1055 |         pipes = StartupNativePipes(ManualClock(0))\n1056 |         writer = pipes._handoff[0]\n     |\nhelp: Replace with `Path(...).iterdir()`\n\npytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead\n    --> tests\\safebox\\attestd\\test_current_status_native_execution.py:1094:13\n     |\n1092 |                     await pipes.finish_peer(native, primary=sys.exception())\n1093 |         except RuntimeError as error:\n1094 |             assert error is primary\n     |             ^^^^^^^^^^^^^^^^^^^^^^^\n1095 |             assert primary.__notes__ == [\"native fixture peer cleanup failed\"]\n1096 |             assert close_failed\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\safebox\\attestd\\test_current_status_native_execution.py:1097:13\n     |\n1095 |             assert primary.__notes__ == [\"native fixture peer cleanup failed\"]\n1096 |             assert close_failed\n1097 |             assert reader.done() and not reader.cancelled()\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1098 |             assert type(reader.exception()) is AssertionError\n1099 |             assert native.done() and not native.cancelled()\n     |\nhelp: Break down assertion into multiple parts\n     |\n1096 |             assert close_failed\n     -             assert reader.done() and not reader.cancelled()\n1097 +             assert reader.done()\n1098 +             assert not reader.cancelled()\n1099 |             assert type(reader.exception()) is AssertionError\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\safebox\\attestd\\test_current_status_native_execution.py:1099:13\n     |\n1097 |             assert reader.done() and not reader.cancelled()\n1098 |             assert type(reader.exception()) is AssertionError\n1099 |             assert native.done() and not native.cancelled()\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1100 |             assert type(native.exception()) is AssertionError\n1101 |             assert not advanced\n     |\nhelp: Break down assertion into multiple parts\n     |\n1098 |             assert type(reader.exception()) is AssertionError\n     -             assert native.done() and not native.cancelled()\n1099 +             assert native.done()\n1100 +             assert not native.cancelled()\n1101 |             assert type(native.exception()) is AssertionError\n     |\n\nos-listdir: Use `pathlib.Path.iterdir()` instead.\n    --> tests\\safebox\\attestd\\test_current_status_native_execution.py:1126:20\n     |\n1124 |             finally:\n1125 |                 pipes.close()\n1126 |         assert len(os.listdir(\"/proc/self/fd\")) == before_fds\n     |                    ^^^^^^^^^^\n1127 |\n1128 |     asyncio.run(run())\n     |\nhelp: Replace with `Path(...).iterdir()`\n\nFound 10 errors.\n[*] 3 fixable with the `--fix` option.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "1 file already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safebox-author-v1\\actual-remaining243-diagnosis-v1\\repair-v1\\mypy",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 1 source file\r\n"
+    }
+  }
+}

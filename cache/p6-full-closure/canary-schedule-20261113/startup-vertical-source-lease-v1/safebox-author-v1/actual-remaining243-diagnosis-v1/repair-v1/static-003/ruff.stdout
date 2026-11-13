@@ -1,0 +1,38 @@
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+    --> tests\safebox\attestd\test_current_status_native_execution.py:1116:32
+     |
+1114 | ) -> None:
+1115 |     async def run() -> None:
+1116 |         before_fds = len(tuple(Path("/proc/self/fd").iterdir()))
+     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1117 |         pipes = StartupNativePipes(ManualClock(0))
+1118 |         rig = PregrantPipeFailure(pipes)
+     |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+    --> tests\safebox\attestd\test_current_status_native_execution.py:1123:17
+     |
+1121 |               async with asyncio.timeout(2):
+1122 |                   await rig.started.wait()
+1123 | /                 with pytest.raises(RuntimeError) as caught:
+1124 | |                     try:
+1125 | |                         raise rig.primary
+1126 | |                     finally:
+1127 | |                         await pipes.finish_peer(rig.native, primary=sys.exception())
+     | |____________________________________________________________________________________^
+1128 |               assert caught.value is rig.primary
+1129 |               assert rig.primary.__notes__ == ["native fixture peer cleanup failed"]
+     |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+    --> tests\safebox\attestd\test_current_status_native_execution.py:1144:26
+     |
+1142 |         finally:
+1143 |             await rig.close()
+1144 |         assert len(tuple(Path("/proc/self/fd").iterdir())) == before_fds
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1145 |
+1146 |     asyncio.run(run())
+     |
+
+Found 3 errors.

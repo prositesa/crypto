@@ -1,0 +1,49 @@
+{
+  "utc": "2026-11-13T18:21:02.662800+00:00",
+  "status": "READONLY_LIVE_DIAGNOSIS_PARTIAL_NO_TERMINAL_CAUSE_OR_PASS",
+  "source_head": "6022deb708bd66cd6e354048e1de45047edcab47",
+  "source_path": "tests/safebox/attestd/test_current_status_native_execution.py",
+  "source_sha256": "22eaa9e0c9354c3d807c24933f47624c59583be733c6429f5fdb0263ad284a88",
+  "live_observation_sha256": "83c0c14fbaee15e22afbe1f8ecebc24b78c37966d6bf7fcdf8dd494f4da3ae96",
+  "live_stdout_sha256": "559c2b017933b690fc697d66900b8c30b405da6e98fca595d8848756009d059a",
+  "live_stderr_sha256": "e7f4482ef9316faf66760f32cec7b65ad0c885f9e21ca54950d955109862a5dc",
+  "observed_stack": {
+    "main": "unconfirmed cleanup control finally awaits gather(native) line1014",
+    "worker": "StartupNativePipes.read_input os.read line631",
+    "meaning": "Native peer has not observed fixture stdin EOF; finally cannot reach rig.close while awaiting that peer."
+  },
+  "source_proven_conditional_deadlock": {
+    "fixture_writer": "StartupNativePipes._handoff[0] retains stdin write FD until grant_session transfers it",
+    "reader": "peer unconditionally starts asyncio.to_thread(read_input), which waits EOF",
+    "early_failure": "If execute exits before original helper grant, fixture still owns open _handoff and reader cannot finish",
+    "finally_order": "await gather(native) precedes rig.close, the only current fixture close of untransferred handoff; hence cleanup cannot unblock its reader",
+    "limitation": "This is proven conditional fixture liveness failure and matches live stack, not proof of exact hidden original execute exception."
+  },
+  "provisional_four_F_mapping": [
+    {
+      "progress_ordinal": 13,
+      "selector": "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+      "literal_case_ordinal": 1
+    },
+    {
+      "progress_ordinal": 15,
+      "selector": "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy",
+      "literal_case_ordinal": 2
+    },
+    {
+      "progress_ordinal": 30,
+      "selector": "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+      "literal_case_ordinal": 1
+    },
+    {
+      "progress_ordinal": 35,
+      "selector": "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider",
+      "literal_case_ordinal": 1
+    }
+  ],
+  "mapping_limit": "Matches explicit selector order and frozen literal counts; no terminal pytest report or exact parameter IDs yet. All four occur in Core service controls, not proven SafeBox failures.",
+  "timeout50_hypothesis": "Negative control sets frame_timeout_ms/cleanup_timeout_ms=50 before preflight; actual deadline/exception not known. No immutable timeout identity guard found, so do not claim mutation itself invalid or change timeout as remedy.",
+  "minimal_repair_direction": "Test-only teardown must finish/cancel owned async work and release the actually untransferred fixture stdin writer before joining its reader; keep reader FD ownership until its own finally closes it. Avoid cross-thread close of read FD, FD-number reuse, fake cleanup ACK or product debt retirement. Preserve all existing assertions/payloads; first rerun must expose actual primary instead of hanging. Root selects exact source lease after original run interruption/terminal preservation.",
+  "root_orchestration": "Original gate timeout21600s; Root/Gate own exact-label governed original _kill path if authorized, --rm/--init cleanup and INTERRUPTED/UNQUALIFIED archive; no action by reviewer",
+  "execution": "No source/Git/HF/index changes, product imports/tests/Docker/SSH/signal/timeout edits."
+}

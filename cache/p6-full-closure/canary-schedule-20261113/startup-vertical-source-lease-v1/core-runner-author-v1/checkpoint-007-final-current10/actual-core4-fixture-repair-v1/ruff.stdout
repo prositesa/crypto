@@ -1,0 +1,11 @@
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\service\test_brain_current_status.py:177:11
+    |
+176 | @asynccontextmanager
+177 | async def startup_data(
+    |           ^^^^^^^^^^^^
+178 |     tmp_path: Path,
+179 |     root: Path,
+    |
+
+Found 1 error.

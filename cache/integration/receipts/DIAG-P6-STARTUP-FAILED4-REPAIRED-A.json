@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-startup-failed4-repaired",
+ "label": "DIAG-P6-STARTUP-FAILED4-REPAIRED-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-STARTUP-FAILED4-REPAIRED-A",
+  "--",
+  "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+  "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method]",
+  "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+  "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+ ],
+ "before": {
+  "utc": "2026-11-13T18:49:35Z",
+  "head": "154f8165a63bfb4450a86c22b7f123cd9437efb0",
+  "tree": "88a311a5236e8e8223d4df08331dd925545d48b3",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "863fabb7ca495eb68c2bf173e45f5c5418f304aaaae840f5d193238d0755bc82"
+ },
+ "after": {
+  "utc": "2026-11-13T18:50:20Z",
+  "head": "154f8165a63bfb4450a86c22b7f123cd9437efb0",
+  "tree": "88a311a5236e8e8223d4df08331dd925545d48b3",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "863fabb7ca495eb68c2bf173e45f5c5418f304aaaae840f5d193238d0755bc82"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-STARTUP-FAILED4-REPAIRED-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

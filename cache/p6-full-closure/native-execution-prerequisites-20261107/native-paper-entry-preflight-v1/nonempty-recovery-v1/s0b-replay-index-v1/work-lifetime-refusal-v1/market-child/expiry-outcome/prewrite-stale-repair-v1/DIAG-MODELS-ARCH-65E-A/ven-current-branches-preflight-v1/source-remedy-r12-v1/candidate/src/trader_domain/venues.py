@@ -58,7 +58,8 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from types import CellType, CodeType, FunctionType, MappingProxyType
+from enum import property as enum_property
+from types import CellType, CodeType, DynamicClassAttribute, FunctionType, MappingProxyType
 from typing import Annotated, Final
 
 from pydantic import AfterValidator, StrictStr, TypeAdapter, ValidationError
@@ -440,6 +441,9 @@ def _native_segment_enum_snapshot() -> tuple[
         "__getattribute__",
         "__getattr__",
         "__instancecheck__",
+        "__get__",
+        "__set__",
+        "__delete__",
         "__hash__",
         "__eq__",
         "__ne__",
@@ -453,10 +457,17 @@ def _native_segment_enum_snapshot() -> tuple[
             tuple(
                 (base, name, class_field(base, "__dict__").get(name, missing))
                 for base in (*class_field(kind, "__mro__"), *class_field(type(kind), "__mro__"))
-                for name in (*names, *(kind.__members__ if base is kind else ()))
+                for name in (
+                    *names,
+                    *(
+                        kind.__members__
+                        if base is kind and kind in (ContractVenue, VenueId, MarginModel)
+                        else ()
+                    ),
+                )
             ),
         )
-        for kind in (ContractVenue, VenueId, MarginModel)
+        for kind in (ContractVenue, VenueId, MarginModel, enum_property, DynamicClassAttribute)
     )
     functions = tuple(
         (
@@ -470,13 +481,17 @@ def _native_segment_enum_snapshot() -> tuple[
         )
         for _kind, _mro, fields in enums
         for _base, _name, value in fields
-        for operation in (value.fget if type(value) is property else value,)
+        for operation in (
+            value.fget if isinstance(value, (property, DynamicClassAttribute)) else value,
+        )
         if type(operation) is FunctionType
     )
     return enums, functions, missing
 
 
-def _native_segment_member_snapshot() -> tuple[tuple[_NativeSegmentMemberShape, ...], object]:
+def _native_segment_member_snapshot(
+    descriptors: tuple[DynamicClassAttribute, ...],
+) -> tuple[tuple[_NativeSegmentMemberShape, ...], object]:
     own_field = object.__getattribute__
     missing = object()
     members = tuple(
@@ -490,6 +505,25 @@ def _native_segment_member_snapshot() -> tuple[tuple[_NativeSegmentMemberShape, 
         for kind in (ContractVenue, VenueId, MarginModel)
         for member in kind
     )
+    members += tuple(
+        (
+            descriptor,
+            tuple(
+                (name, own_field(descriptor, "__dict__").get(name, missing))
+                for name in (
+                    "fget",
+                    "fset",
+                    "fdel",
+                    "member",
+                    "_attr_type",
+                    "_cls_type",
+                    "name",
+                    "clsname",
+                )
+            ),
+        )
+        for descriptor in descriptors
+    )
     return members, missing
 
 
@@ -497,10 +531,18 @@ def _complete_native_segment_enum_checks(
     enum_snapshot: tuple[
         tuple[_NativeSegmentEnumShape, ...], tuple[_SegmentSupplierMetadata, ...], object
     ],
-    member_snapshot: tuple[tuple[_NativeSegmentMemberShape, ...], object],
+    member_snapshot: Callable[
+        [tuple[DynamicClassAttribute, ...]], tuple[tuple[_NativeSegmentMemberShape, ...], object]
+    ],
 ) -> Callable[[], None]:
     enums, functions, absent_slot = enum_snapshot
-    members, absent_member = member_snapshot
+    descriptors = tuple(
+        value
+        for _kind, _mro, fields in enums
+        for _base, _name, value in fields
+        if isinstance(value, DynamicClassAttribute)
+    )
+    members, absent_member = member_snapshot(descriptors)
     class_field, own_field = type.__getattribute__, object.__getattribute__
     length_of, pairwise, every = len, zip, all
     error = ValueError
@@ -673,7 +715,7 @@ def _complete_native_segment_supplier(
 
 _NATIVE_SEGMENT_SUPPLIER, _native_segment_operations = _complete_native_segment_supplier(
     _complete_native_segment_enum_checks(
-        _native_segment_enum_snapshot(), _native_segment_member_snapshot()
+        _native_segment_enum_snapshot(), _native_segment_member_snapshot
     )
 )
 del (

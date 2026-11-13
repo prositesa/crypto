@@ -1,0 +1,91 @@
+{
+  "before_sha256": "9afe2d9a2d9ba37ec95f2573a72f45b0299504ac0cc12a850c969d21726b01fb",
+  "current_sha256": "3a11d113259fb264501e48ca9c3b82ac7145b9dee97bb2c6b0e4203dc47b312b",
+  "whole_byte_inverse_exact": true,
+  "whole_inverse": [
+    {
+      "start": 175,
+      "end": 201,
+      "before_lines": []
+    },
+    {
+      "start": 236,
+      "end": 237,
+      "before_lines": [
+        "        enabled = admin.handle(\n",
+        "            aw.AdminWriteV2(\n",
+        "                v=2,\n",
+        "                request_id=\"startup-HUMAN-enable-DATA\",\n",
+        "                verb=AdminVerb.PROVIDER_ENABLE,\n",
+        "                device_id=\"synthetic-human-device\",\n",
+        "                provider_id=P,\n",
+        "                if_settings_sha256=files.current_digest,\n",
+        "                changes=(),\n",
+        "            )\n",
+        "        )\n",
+        "        assert type(enabled) is aw.AdminStateV2\n",
+        "        assert enabled.state == \"APPLIED\"\n"
+      ]
+    },
+    {
+      "start": 542,
+      "end": 546,
+      "before_lines": [
+        "                    changed.setattr(\n",
+        "                        value.producer, \"prepare_startup\", lambda _session: calls.append(\"producer\")\n"
+      ]
+    },
+    {
+      "start": 900,
+      "end": 901,
+      "before_lines": [
+        "                await _old_signin_probe(value, human, observed)\n"
+      ]
+    },
+    {
+      "start": 911,
+      "end": 912,
+      "before_lines": [
+        "    value: StartupData, human: HumanCanaryOwner, observed: asyncio.Event\n"
+      ]
+    },
+    {
+      "start": 964,
+      "end": 965,
+      "before_lines": [
+        "    job = human._calls[P].job\n"
+      ]
+    }
+  ],
+  "whole_module_AST_inverse_exact": true,
+  "changed_old_top_functions": [
+    "startup_data",
+    "test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy",
+    "test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+    "_old_signin_probe"
+  ],
+  "new_helper_only": "_enable_startup_provider (same original Admin call, original accepted assertions and added actual inactive refusal/joint-prerequisite assertions)",
+  "old32_test_function_AST_exact_except": [
+    "test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy",
+    "test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe"
+  ],
+  "old30_test_function_AST_exact": true,
+  "all_original_assertion_AST_occurrences_preserved": true,
+  "all_original_AdminWriteV2_SignInEvent_AccountStatusReportV1_call_result_payload_AST_preserved": true,
+  "mutation_payload_held": "Only setattr->setitem(vars(originalinstance),same key,same lambda); original absence restored, original guard held.",
+  "automatic_job_owner": "Same actual automatic schedule passed into original helper, original admitted job/echo/result/accounting consume; no new HUMAN TEST or injected receipt.",
+  "inactive_scope": "Actual original HUMANenable returns TERMS_RECORD_REQUIRED with no activeaccount; provider remainsdisabled. Test claims joint absent prerequisites, not isolatedactivation authority.",
+  "other9_core007_sources_held": {
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c"
+  },
+  "static_sha256": "d9986f15aefd1da8e9f9f64588a6051a6731a63aa9f8c330c65bfd66a6d54cb7",
+  "initial_static_refusal": "Root STATIC_RESULT05577e85 Ruff51>50 preserved, no waiver; original Adminflow extracted to clear samefilehelper; Mypy/format had passed."
+}

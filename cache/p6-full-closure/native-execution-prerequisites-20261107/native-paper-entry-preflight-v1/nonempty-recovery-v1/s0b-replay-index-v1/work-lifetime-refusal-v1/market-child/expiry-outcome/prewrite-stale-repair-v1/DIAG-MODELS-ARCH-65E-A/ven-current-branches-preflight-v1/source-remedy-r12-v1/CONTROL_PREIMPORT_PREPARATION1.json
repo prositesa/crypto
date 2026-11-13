@@ -1,0 +1,7 @@
+{
+  "status": "GENERATOR_UNQUALIFIED_SYNTAX_FAILURE",
+  "exit": 1,
+  "cause": "Nested template newline escaping emitted a literal newline inside a generated single quoted string. AST failed before writing profile candidate; earlier rebuilt unit files remain WIP.",
+  "remedy": "Retain literal backslash-n in generated helper source; AST parse both helper module and transformed isolated driver without execution.",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,6 @@
+{
+  "cause": "wrapper used incorrect Path.parents index for existing frozen packet",
+  "effects": "only static002 directory/ownedsource snapshot created, before subprocess checks; source unchanged",
+  "correction": "explicit canonical cache path, fresh static003 outputs",
+  "test_or_product_failure": false
+}

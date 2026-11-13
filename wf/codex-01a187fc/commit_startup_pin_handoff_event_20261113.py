@@ -11,7 +11,8 @@ W = R / ".claude/worktrees/p6-current-status-startup"
 B = R / ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/root-homes-pin-repair-v1"
 ALLOWED = {"deploy/router/brain_root_policy.py", "tests/unit/deploy/test_brain_clock_daemon_relay.py",
            "tests/unit/deploy/test_brain_status_cancel_native.py", "tests/unit/deploy/test_image_context.py",
-           "AGENTS.md", "docs/spec/mistakes-ledger.md", "tests/unit/service/test_brain_current_status.py"}
+           "AGENTS.md", "docs/spec/mistakes-ledger.md", "tests/unit/service/test_brain_current_status.py",
+           "tests/safebox/attestd/test_current_status_native_execution.py", "src/trader_safebox/data/MANIFEST.toml"}
 assert len(sys.argv) == 3
 P = Path(sys.argv[1]).resolve()
 assert P.is_relative_to(R / "_wf/codex-01a187fc")

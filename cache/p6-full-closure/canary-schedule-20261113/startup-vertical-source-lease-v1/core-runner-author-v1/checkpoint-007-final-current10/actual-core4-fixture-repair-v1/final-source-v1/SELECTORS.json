@@ -1,0 +1,502 @@
+{
+  "functions": 44,
+  "literal_cases": 87,
+  "per_file": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "functions": 32,
+      "literal_cases": 60
+    },
+    "tests/unit/brain/test_current_status_control_worker.py": {
+      "functions": 12,
+      "literal_cases": 27
+    }
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+      "literal_cases": 1,
+      "line": 291,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_completed_receipt_survives_original_window_and_same_stable_observation_refresh",
+      "literal_cases": 1,
+      "line": 335,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+      "literal_cases": 1,
+      "line": 361,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_current_rpc_pairs_exact_twenty_fields_and_original_observed_bytes",
+      "literal_cases": 1,
+      "line": 379,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_mismatched_report_refuses_then_original_clean_report_completes",
+      "literal_cases": 6,
+      "line": 419,
+      "parameters": [
+        {
+          "names": [
+            "changed"
+          ],
+          "values": [
+            "operation",
+            "context",
+            "account",
+            "version",
+            "tree",
+            "future"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_negative_clean_report_retires_permit_without_grant_or_new_window",
+      "literal_cases": 2,
+      "line": 452,
+      "parameters": [
+        {
+          "names": [
+            "reason"
+          ],
+          "values": "[None, BrainReason.NOT_SIGNED_IN]",
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_expired_sent_operation_retains_debt_until_actual_correlated_report_only",
+      "literal_cases": 1,
+      "line": 476,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+      "literal_cases": 1,
+      "line": 503,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy",
+      "literal_cases": 3,
+      "line": 524,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "values": [
+            "runtime_method",
+            "producer_method",
+            "owner_pointer"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_same_nonce_reconnect_does_not_mint_a_second_attempt_or_restore_a_receipt",
+      "literal_cases": 1,
+      "line": 566,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_copied_seed_or_intent_cannot_become_original_producer_proof",
+      "literal_cases": 1,
+      "line": 588,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run",
+      "literal_cases": 2,
+      "line": 631,
+      "parameters": [
+        {
+          "names": [
+            "automatic_primary"
+          ],
+          "values": [
+            true,
+            false
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_original_service_start_primary_is_retained_when_current_close_also_fails",
+      "literal_cases": 1,
+      "line": 694,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_actual_factory_disposal_keeps_primary_and_attempts_journal_after_files_failure",
+      "literal_cases": 1,
+      "line": 728,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_defining_producer_helpers_are_checked_before_resolution_and_restore_healthy",
+      "literal_cases": 6,
+      "line": 769,
+      "parameters": [
+        {
+          "names": [
+            "helper"
+          ],
+          "values": [
+            "_owner",
+            "_startup_selection",
+            "_observe_startup"
+          ],
+          "custom_ids": false
+        },
+        {
+          "names": [
+            "mutation"
+          ],
+          "values": [
+            "property",
+            "delete"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+      "literal_cases": 1,
+      "line": 808,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+      "literal_cases": 1,
+      "line": 853,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_unknown_send_failure_latches_admission_but_actual_late_report_retires_debt_only",
+      "literal_cases": 1,
+      "line": 991,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_actual_clock_failure_before_admission_cannot_leave_partial_rows_or_retry",
+      "literal_cases": 3,
+      "line": 1036,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "raise",
+            "bool",
+            "overflow"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider",
+      "literal_cases": 1,
+      "line": 1101,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+      "literal_cases": 1,
+      "line": 1210,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report",
+      "literal_cases": 2,
+      "line": 1326,
+      "parameters": [
+        {
+          "names": [
+            "cause"
+          ],
+          "values": [
+            "revoke",
+            "forward_unknown"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_current_denial_never_authenticates_wrong_or_mixed_request_fields",
+      "literal_cases": 8,
+      "line": 1387,
+      "parameters": [
+        {
+          "names": [
+            "changed"
+          ],
+          "values": [
+            "nonce",
+            "start_nonce",
+            "provider",
+            "operation",
+            "context",
+            "account",
+            "unknown",
+            "native_version_bool"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_denial_requires_both_original_correlated_native_owner_records",
+      "literal_cases": 3,
+      "line": 1426,
+      "parameters": [
+        {
+          "names": [
+            "corruption"
+          ],
+          "values": [
+            "missing_pending",
+            "copied_intent",
+            "foreign_exchange"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_denial_cannot_adopt_unknown_old_session_after_same_nonce_reconnect",
+      "literal_cases": 1,
+      "line": 1463,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_denial_defining_classifier_substitution_cannot_supply_a_native_intent",
+      "literal_cases": 2,
+      "line": 1490,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "values": [
+            "runtime",
+            "producer"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_retired_obsolete_source_proofs_do_not_accumulate_old_session_channels",
+      "literal_cases": 2,
+      "line": 1526,
+      "parameters": [
+        {
+          "names": [
+            "positive"
+          ],
+          "values": [
+            false,
+            true
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement",
+      "literal_cases": 1,
+      "line": 1585,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+      "literal_cases": 1,
+      "line": 1703,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+      "literal_cases": 1,
+      "line": 1789,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+      "literal_cases": 1,
+      "line": 1824,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake",
+      "literal_cases": 1,
+      "line": 1855,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_original_pump_delivers_current_family_once_without_a_signin_pair",
+      "literal_cases": 1,
+      "line": 140,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_seen_operation_is_reserved_before_transport_await_and_duplicate_never_restarts",
+      "literal_cases": 1,
+      "line": 168,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_wrong_result_keeps_shared_debt_and_never_sends_a_core_success",
+      "literal_cases": 5,
+      "line": 193,
+      "parameters": [
+        {
+          "names": [
+            "changed"
+          ],
+          "values": [
+            "operation",
+            "context",
+            "account",
+            "version",
+            "tree"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_eof_or_cancelled_transport_is_not_a_cleanup_ack",
+      "literal_cases": 1,
+      "line": 228,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_current_transport_error_holds_shared_debt_and_original_run_primary_escapes",
+      "literal_cases": 1,
+      "line": 250,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_negative_native_result_is_forwarded_as_data_without_ready_or_new_sid",
+      "literal_cases": 2,
+      "line": 277,
+      "parameters": [
+        {
+          "names": [
+            "reason"
+          ],
+          "values": "[None, BrainReason.NOT_SIGNED_IN]",
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_independent_runner_current_codec_is_string_two_and_never_contains_a_sid",
+      "literal_cases": 1,
+      "line": 300,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_independent_current_response_codec_rejects_mixed_and_uncorrelated_bytes",
+      "literal_cases": 7,
+      "line": 331,
+      "parameters": [
+        {
+          "names": [
+            "changed"
+          ],
+          "values": [
+            "version",
+            "native_bool_uid",
+            "unknown",
+            "sid",
+            "operation",
+            "duplicate",
+            "overflow"
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_actual_v2_exchange_keeps_primary_and_joins_original_cleanup_before_secondary",
+      "literal_cases": 4,
+      "line": 365,
+      "parameters": [
+        {
+          "names": [
+            "main_failure"
+          ],
+          "values": [
+            "unexpected",
+            "normalized"
+          ],
+          "custom_ids": false
+        },
+        {
+          "names": [
+            "cleanup_failure"
+          ],
+          "values": [
+            false,
+            true
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_known_unsupported_v2_status_is_no_start_before_transport_and_never_masks_clock_fault",
+      "literal_cases": 2,
+      "line": 421,
+      "parameters": [
+        {
+          "names": [
+            "clock_fault"
+          ],
+          "values": [
+            false,
+            true
+          ],
+          "custom_ids": false
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_original_native_unix_v2_client_returns_positive_after_sealed_output_eof_and_cleanup",
+      "literal_cases": 1,
+      "line": 665,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_original_native_unix_v2_client_cleanup_failure_cannot_return_its_positive_parse",
+      "literal_cases": 1,
+      "line": 672,
+      "parameters": []
+    }
+  ],
+  "next_failed4_only": [
+    "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+    "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method]",
+    "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+    "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+  ],
+  "parameter_id": "Actualcanonical26b report explicitly names [producer_method]; frozen AST confirms literalvalue/no custom IDs.",
+  "reserved_request": false,
+  "passed_scopes_reused": "Keep prioractual2otherparamcases+old6 distinct passes; no replay unless later changed input specifically requires them.",
+  "tests": "No author collection/import/pytest/native run."
+}

@@ -1,0 +1,50 @@
+2026-11-13T18:11:11.389241426Z Timeout (0:02:00)!
+2026-11-13T18:11:11.389267260Z Thread 0x000075376e7aa6c0 [asyncio_0] (most recent call first):
+2026-11-13T18:11:11.389268907Z   File "/work/tests/safebox/attestd/test_current_status_native_execution.py", line 631 in read_input
+2026-11-13T18:11:11.389271319Z   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+2026-11-13T18:11:11.389272978Z   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+2026-11-13T18:11:11.389274082Z   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+2026-11-13T18:11:11.389276259Z   File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+2026-11-13T18:11:11.389277398Z   File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+2026-11-13T18:11:11.389278461Z   File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+2026-11-13T18:11:11.389279494Z 
+2026-11-13T18:11:11.389376299Z Thread 0x000075377817e380 [python] (most recent call first):
+2026-11-13T18:11:11.389389318Z   File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+2026-11-13T18:11:11.389391556Z   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+2026-11-13T18:11:11.389394026Z   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+2026-11-13T18:11:11.389395324Z   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+2026-11-13T18:11:11.389396580Z   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+2026-11-13T18:11:11.389397861Z   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+2026-11-13T18:11:11.389399210Z   File "/work/tests/safebox/attestd/test_current_status_native_execution.py", line 1014 in test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup
+2026-11-13T18:11:11.389427656Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+2026-11-13T18:11:11.389429762Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+2026-11-13T18:11:11.389431069Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+2026-11-13T18:11:11.389432331Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+2026-11-13T18:11:11.389433588Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+2026-11-13T18:11:11.389434921Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+2026-11-13T18:11:11.389436224Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+2026-11-13T18:11:11.389466114Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+2026-11-13T18:11:11.389467306Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+2026-11-13T18:11:11.389468150Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+2026-11-13T18:11:11.389468955Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+2026-11-13T18:11:11.389469703Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+2026-11-13T18:11:11.389470454Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+2026-11-13T18:11:11.389471219Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+2026-11-13T18:11:11.389472290Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+2026-11-13T18:11:11.389473797Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+2026-11-13T18:11:11.389474625Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+2026-11-13T18:11:11.389475363Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+2026-11-13T18:11:11.389476108Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+2026-11-13T18:11:11.389476847Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+2026-11-13T18:11:11.389477582Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+2026-11-13T18:11:11.389478318Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+2026-11-13T18:11:11.389479065Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+2026-11-13T18:11:11.389479824Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+2026-11-13T18:11:11.389480591Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+2026-11-13T18:11:11.389481329Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+2026-11-13T18:11:11.389482061Z   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+2026-11-13T18:11:11.389482785Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+2026-11-13T18:11:11.389483540Z   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+2026-11-13T18:11:11.389484342Z   File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+2026-11-13T18:11:11.389485131Z   File "<frozen runpy>", line 88 in _run_code
+2026-11-13T18:11:11.389486681Z   File "<frozen runpy>", line 203 in _run_module_as_main

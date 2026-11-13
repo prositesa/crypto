@@ -1,0 +1,29 @@
+{
+  "schema": "p6.portal.source-finding-origin-supplement.v1",
+  "utc": "2026-11-13T19:04:59.148810+00:00",
+  "id": "PORTAL-IPC-IR02-ORIGIN",
+  "status": "OPEN_SOURCE_ONLY_UNMEASURED_ROOT_AMENDMENT_REQUIRED",
+  "reviewer": "/root/p6_acceptance_audit",
+  "prior_IR02_sha256": "0671437dba2fe98beb36ffaf13404ecf038b19eaf38820dd8a7aeab9018c6f88",
+  "declaring_origin_gap": "Capturing expected _activation/_account.__code__ only at _PortalBinding.of would adopt code already replaced before constructor or binder. Actual helper objects and __code__ are defined in original producer; its current _DEFINITIONS does not retain those free field-producing functions. Original field donor is therefore absent today for this finite prebind guarantee.",
+  "minimal_explicit_exception_to_fixed4": {
+    "path": "src/trader/sys/service/brain_portal_view.py",
+    "before_sha256": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+    "change": "Add only module-declaration EOF capsule for exact own free helpers _activation and _account, retaining names, original FunctionType object, original __code__, and selected original co_names namespace bindings if contract selects them. No helper body, original class method, view fields, policy, account/book/clock/source parser or public IPC API change. Expected originals are created at module initialization under actual loaded protected source, before binder consumes them.",
+    "new_Admin_consumption": "_PortalBinding.of must import/consume the DECLARED donors and verify helper object/code/selected namespace before first read; then retain the same donor capsule and recheck before+after private read. It must never redefine expected code from current mutable helpers at bind. Instance checks from IR01 remain independently required.",
+    "tests_scope": "Existing new tests/unit/dash/test_core.py may add controls for each finite helper before constructor/bind and after binding, original Native Admin/Runtime/Settings/Journal/Projection/Unix chain and all old41 payload/assertions held. Producer service90 original tests/classes bodies remain fixed; if Root chooses a dedicated existing-producer test amendment, claim its exact path separately.",
+    "ownership": "Root must publish narrow producer1 exception and Admin/testcore continuation before source edits. No reviewer source/claim. If adopted, original portal8 gains this one explicit producer source companion (same integrated batch9), so dependency/grant/gate affected-input qualification must include it."
+  },
+  "causal_controls": {
+    "prebind": "Save original helper object and code. Modify ONLY helper.__code__ before constructing/binding actual Projection (constructor does not call these helpers). Bind must refuse before altered helper code executes. Restore __code__/profile in finally; bind genuine original projection and actual native healthy private read afterward.",
+    "postbind": "Same object/code mutation after genuine original bind; _activation(arg)->None can yield a valid wrong active display in old source, without altering native owners/query/global object identity. Capture reply/refusal and original no-mutation/resource accounting before final zero-call/refusal oracle.",
+    "counter": "Use exact changed-code current-thread profile if needed, restore prior profile finally; no new authority flag or fake Ready.",
+    "measurement": "No actual runtime RED/cure or collection is claimed."
+  },
+  "finite_authority_boundary": [
+    "Module-declaration origin under the actual trusted loaded service module is the selected minimal donor. No generic filesystem/code verifier, recursive dependency graph or allheap guarantee is proposed.",
+    "Do not claim defense against simultaneously replacing declaration metadata/guard/source package itself; protect and test the exact two field producers and captured eight instance delegates.",
+    "Declaration-only producer1 change keeps existing helper/class bodies exact; actual authoritative gates and producer input qualification still required."
+  ],
+  "reviewer_execution": "Source/AST/hash/JSON/evidence only; no source/test/Git/HF/native execution."
+}

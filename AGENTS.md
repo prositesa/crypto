@@ -799,6 +799,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result.
 
+- A newly admitted provider canary withdraws only its prior provider/account/model readiness before sending. A successful completion revalidates the SAME original native STATUS receipt identity and the live installation/session/account/model/context/deadline before restoring readiness. Refusing readiness preserves the original budget debit, journaled completion, visible owner errors and pending/future retirement; a retired or replaced receipt never gains a legacy fallback.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

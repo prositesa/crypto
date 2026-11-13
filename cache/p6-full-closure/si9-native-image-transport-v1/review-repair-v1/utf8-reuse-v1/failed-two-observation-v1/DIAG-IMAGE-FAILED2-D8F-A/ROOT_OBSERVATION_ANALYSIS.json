@@ -1,0 +1,88 @@
+{
+  "status": "DIAGNOSTIC_PASSED_2_ORIGINAL_FAILURE_CAUSE_UNRESOLVED",
+  "utc": "2026-11-13T01:45:52.097381+00:00",
+  "actual_result_sha256": "16dfe44844b3ca076d62f36cfd8e1d815e37d0311b76cdf57c097ea78f837286",
+  "decoder": {
+    "base_source": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+    "cursor_span": [
+      147855,
+      167653
+    ],
+    "fixture_bytes": 1586751,
+    "fixture_sha256": "20f7fd76950cdc05a53d7aae35f0faeb7b7ed0f90d59aecf65d4fb9b334d270e",
+    "held_ns": 333304,
+    "interval_cpu_ns": 333647,
+    "kind": "DECODER_OBSERVATION_ONLY_NOT_ACCEPTANCE",
+    "measured_append_overhead_ns": 498858,
+    "overhead_note": "Clock calls, wrapper dispatch and instrumentation scheduling effects are additional, not subtracted.",
+    "pauses": 67,
+    "queued_ns": 0,
+    "raw_call_range": [
+      196,
+      221
+    ],
+    "raw_calls": 2009,
+    "raw_count": 25,
+    "raw_sum_cpu_ns": 256852,
+    "raw_sum_wall_ns": 268819,
+    "schedstat_fd_available": true,
+    "worst_interval": 9,
+    "worst_raw_span": [
+      166863,
+      167653,
+      47163257494,
+      47163288421,
+      2208267644,
+      2208297839
+    ]
+  },
+  "marker": {
+    "sample_count": 5,
+    "all_owned_birth": true,
+    "select_wait_ns": [
+      165865,
+      4220
+    ],
+    "all_selects_readable": true,
+    "final_ready": {
+      "available": false,
+      "fd": null
+    },
+    "cleanup": [
+      {
+        "group_present": true,
+        "kind": "FIXTURE_CLEANUP_ENTER",
+        "owned_child_pids": [
+          18,
+          20
+        ]
+      },
+      {
+        "all_rows_without_children": true,
+        "group_absent": true,
+        "kind": "FIXTURE_CLEANUP_RETURNED",
+        "wall_ns": 47606984751
+      }
+    ]
+  },
+  "docker_absence": {
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--no-trunc",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-IMAGE-FAILED2-D8F-A",
+      "--format",
+      "{{.ID}} {{.Status}}"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "limits": [
+    "Different schedule/instrumented timing: not a cure or uninstrumented acceptance.",
+    "Original full67 and earlier H baseline SI5 failures remain RED and retained.",
+    "No original 7785/native54/66 replay, no derivative-image release."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "utc_recorded": "2026-11-13T01:59:03.978186+00:00",
+  "observation": "Actual exec chunk dbdb33, exit0, empty stdout",
+  "argv": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-HISTORY-BUDGET-04AC-A",
+    "--format",
+    "{{.ID}} {{.Status}}"
+  ],
+  "scope": "Only exact-label container absence; no removal performed"
+}

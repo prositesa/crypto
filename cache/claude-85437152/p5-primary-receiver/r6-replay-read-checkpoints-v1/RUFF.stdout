@@ -1,0 +1,59 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_paper_primary_effect_index.py:376:13
+    |
+374 |                 _marker(paper, writer)
+375 |             events = read_events(writer, after=0, limit=MAX_EVENT_BATCH)
+376 |             assert len(events) == 3 and paper._risk is None
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+377 |             error = _BudgetCutError("second original event")
+378 |             fired = False
+    |
+help: Break down assertion into multiple parts
+    |
+375 |             events = read_events(writer, after=0, limit=MAX_EVENT_BATCH)
+    -             assert len(events) == 3 and paper._risk is None
+376 +             assert len(events) == 3
+377 +             assert paper._risk is None
+378 |             error = _BudgetCutError("second original event")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_paper_primary_effect_index.py:389:13
+    |
+387 |             with pytest.raises(_BudgetCutError) as caught, writer.read_budget(budget):
+388 |                 paper._sync(writer, ())
+389 |             assert fired and caught.value is error
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+390 |             assert paper._after == events[0].sequence
+391 |             assert paper._trust is None
+    |
+help: Break down assertion into multiple parts
+    |
+388 |                 paper._sync(writer, ())
+    -             assert fired and caught.value is error
+389 +             assert fired
+390 +             assert caught.value is error
+391 |             assert paper._after == events[0].sequence
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_paper_primary_effect_index.py:472:9
+    |
+470 |         with pytest.raises(_BudgetCutError) as caught, writer.read_budget(budget):
+471 |             paper._rebuild(writer, chain, start, stop)
+472 |         assert fired and caught.value is error
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+473 |         assert paper._rebuild(writer, chain, start, stop) == expected
+474 |         assert len(chain.revisions) == count
+    |
+help: Break down assertion into multiple parts
+    |
+471 |             paper._rebuild(writer, chain, start, stop)
+    -         assert fired and caught.value is error
+472 +         assert fired
+473 +         assert caught.value is error
+474 |         assert paper._rebuild(writer, chain, start, stop) == expected
+    |
+
+Found 3 errors.
+[*] 3 fixable with the `--fix` option.

@@ -1,0 +1,53 @@
+{
+  "existingrequiredmethods": [
+    "fetch_book_tickers",
+    "fetch_depth",
+    "fetch_klines",
+    "fetch_listing",
+    "fetch_mark_prices",
+    "fetch_server_time",
+    "fetch_trading_schedule"
+  ],
+  "candidatefiles_after_literal_filter": 10,
+  "own_full_implementations": [
+    {
+      "file": "src/trader_domain/market_ports.py",
+      "class": "MarketRest",
+      "line": 450,
+      "24h_stats_observed_member_present": false
+    },
+    {
+      "file": "src/trader/marketdata/restmeter.py",
+      "class": "MeteredRest",
+      "line": 60,
+      "24h_stats_observed_member_present": false
+    },
+    {
+      "file": "src/trader/adapters/binance/market_client.py",
+      "class": "BinanceMarketClient",
+      "line": 333,
+      "24h_stats_observed_member_present": false
+    },
+    {
+      "file": "tests/unit/domain/test_market_ports.py",
+      "class": "FakeRest",
+      "line": 588,
+      "24h_stats_observed_member_present": false
+    },
+    {
+      "file": "tests/unit/marketcheck/test_runner.py",
+      "class": "SpyRest",
+      "line": 63,
+      "24h_stats_observed_member_present": false
+    },
+    {
+      "file": "tests/unit/marketdata/hubrig.py",
+      "class": "FakeMarketRest",
+      "line": 197,
+      "24h_stats_observed_member_present": false
+    }
+  ],
+  "meaning": "Static directclassmember census, no Mypy/behavior/import or fullinheritance resolution. Separate optionalHubParts stats capability preserves existing MarketRest structuralinterface.",
+  "preparation": "First wholeAST inventory stdout unavailable after commandyield; repeated with literalfilter and persistedreceipt only, no source/runtimeeffect.",
+  "precision_correction": "Firstcensus property used broad ticker substring, incorrectly counted ordinarybook_tickers as24h stats. Actualclassmethod lists/source alreadyprove no24hstats method; corrected field to explicit24h stats capability, originalreceipt preserved. This doesnotchange full7method classcensus."
+}

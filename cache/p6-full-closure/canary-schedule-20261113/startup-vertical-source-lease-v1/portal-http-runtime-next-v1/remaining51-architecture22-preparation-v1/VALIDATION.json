@@ -1,0 +1,313 @@
+{
+  "status": "AST_SCHEMA_VALIDATED_ONLY_NOT_EXECUTED_NOT_PASSED_IDS",
+  "HTTP_input_schema": "dict / per_file dict / lists of row dictionaries; checked before extracting selector strings",
+  "architecture_input_schema": "list of row dictionaries; checked before extraction",
+  "source7": {
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+    "tests/unit/dash/test_app.py": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+  },
+  "validated_rows": [
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+      "literal_cases": 1,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "7eccbc86d2b7abaff0c0624735fd5592367df19ef2abe5698999e3a691d240fe",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core",
+      "literal_cases": 5,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "c0eb28c5e7a14311d0d24601e3b0a1ad592d1a34850047870dd36a44f3a9eff0",
+      "parameter_names": [
+        [
+          "attack"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_host_and_method_refusals_precede_private_effects",
+      "literal_cases": 4,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "08a119ae58daff28734e1bdd9e29fb7672d700b81743401b31e0689143549a90",
+      "parameter_names": [
+        [
+          "headers",
+          "method",
+          "expected"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_closed_query_refuses_without_empty_success_or_state_change",
+      "literal_cases": 5,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "8fb0e32461d49d6c9da14831f7bf4abbad00b859331cdce75f471541c3029e6e",
+      "parameter_names": [
+        [
+          "query"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy",
+      "literal_cases": 2,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "691299cf8b9504849af1c79ffa03ca0f07c88e120e7c491945047d65145a2820",
+      "parameter_names": [
+        [
+          "target"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_at_response_start_blocks_private_body_send",
+      "literal_cases": 1,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "0caec402f779009c6a6f8f6b70b975a2304794580c1bea0c1bfd524e3bddcfae",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_send_primary_survives_actual_revocation_postcheck_and_restores_genuine_pair",
+      "literal_cases": 1,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "9ef33bdf859b888552969451095dac5bd9e2712c90aa4461a9760c431b6474c2",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract",
+      "literal_cases": 4,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "75e88e1467ba755025499b445a812a02e9f430df17c0fa80558f524ae2bd78f1",
+      "parameter_names": [
+        [
+          "attack"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_on_original_core_completion_blocks_private_http_reply",
+      "literal_cases": 1,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "d6ec035c0eafde7abebe2910cfdd8baeb9f2130eceb40f928aca7698425975ee",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold",
+      "literal_cases": 1,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "926b05d8e4191174160f03d67581cae499e26f3c4ae9b4a3657b63ec2a891f6f",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code",
+      "literal_cases": 2,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "8266ad258857baf1c4cfdf35c92bce2edcdcf9436568c4cf8c82f2829ff49fc2",
+      "parameter_names": [
+        [
+          "target"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser",
+      "literal_cases": 1,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "4d49c19c01816e60d28e984062ff908f4b64a14e0ac492c0b5b54dd3ce530252",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect",
+      "literal_cases": 1,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "3b5f4f3669d08f75f308ecbc83a37e584918c22803ee940a76e7375a9cdbb0a2",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair",
+      "literal_cases": 1,
+      "source_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "function_AST_sha256": "03fb41f0fdbf5efd9c2f3a0c5494ea4412ea471bfe1e78d5014b9bfc3584af0e",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_production_factory_refuses_actual_wrong_uid_before_path_io",
+      "literal_cases": 1,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "77d57e47008918a9e5219ab05d3c40f30e0935917d34f10b2a16d9c40c5a08d3",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_only_owned_shutdown_retires_original_consumers_before_custody",
+      "literal_cases": 1,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "4dd1fbff8c642e7ee6a80bbaee82fad3d5d8ceb7745dc7cef5ebe180753c9208",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_only_shutdown_preserves_actual_asgi_send_primary",
+      "literal_cases": 1,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "2f22011b1c16259024c6ae00c5d43073271294ea2af27bc46d655d207a3be738",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_original_pair_worker_error_is_observed_and_holds_resource_http_owner",
+      "literal_cases": 1,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "4a1683c720aeb59232b4311547fcb8cb4ab613b75320006aaf505032a231e063",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody",
+      "literal_cases": 1,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "db868be8afed832553e89e9a77f800f9e14c57d2054ca0641d778cf01c1243bb",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_secondary",
+      "literal_cases": 1,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "552364a6b4cc6a5bc38df85f9b9a746fb143da2a69d8a6b03dea0f0211e1602c",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_retires_actual_http_before_original_custody_close",
+      "literal_cases": 2,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "f5553618ff8161ede771b0a3c89f5dbbdb7f1485329cdf3cc0e722192b3f335b",
+      "parameter_names": [
+        [
+          "boundary"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_never_cancels_or_awaits_its_own_http_operation",
+      "literal_cases": 1,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "121e4ae14029ed7e6e15d791faa5ecae3e5455f08dad6bbe2ddf416c47aebfcd",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_rejects_genuine_foreign_owner_then_restores_original_read",
+      "literal_cases": 4,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "3a9067ae1c8558530a041b719955c6490a570876dad237bd61b950d87b44b1c7",
+      "parameter_names": [
+        [
+          "field_name"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched",
+      "literal_cases": 4,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "259f803e5280d1143adeb98e63547c4e4ed7dbd772f68754f74339f9130605f2",
+      "parameter_names": [
+        [
+          "field_name"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate",
+      "literal_cases": 3,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "ca50439d8230addcbc4b4518a7c22db4d0ecfe9834c83ce6730f4dbfe6695ece",
+      "parameter_names": [
+        [
+          "target"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+      "literal_cases": 2,
+      "source_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "function_AST_sha256": "a520b105dc5018e26b670ebe0e1911dcc7a818ac6d1f467e43dab9a44ec4c1c2",
+      "parameter_names": [
+        [
+          "operand"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_app_framework_grants_are_exact_live_and_context_bounded",
+      "literal_cases": 1,
+      "source_sha256": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e",
+      "function_AST_sha256": "9583b8bf9d41e5ba7f200ff73578c24f5d6336f98207f5a30b39dbc3c5e8122f",
+      "parameter_names": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_app_framework_imports_cannot_admit_a_changed_context",
+      "literal_cases": 13,
+      "source_sha256": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e",
+      "function_AST_sha256": "a4411049871c6f63284b77b92ba3d7a70335980c346e45a5b69e022e44493d3d",
+      "parameter_names": [
+        [
+          "fault"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_app_framework_rows_require_original_identity_and_one_wiring",
+      "literal_cases": 3,
+      "source_sha256": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e",
+      "function_AST_sha256": "a1e38a942239f19c737e269bb0f131f920f7797ffe974347608a418519184607",
+      "parameter_names": [
+        [
+          "fault"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_app_import_rows_do_not_grant_unrelated_capabilities",
+      "literal_cases": 5,
+      "source_sha256": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e",
+      "function_AST_sha256": "c3c81a2038f7ce877e8756d2d7ad54d5569bb49c403500e524b387a90bae0071",
+      "parameter_names": [
+        [
+          "fault"
+        ]
+      ]
+    }
+  ],
+  "reserved_request_absent": true,
+  "healthy1_excluded": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+  "HTTP52": {
+    "functions": 26,
+    "literal_cases": 52
+  },
+  "HTTP_remaining51": {
+    "functions": 25,
+    "literal_cases": 51
+  },
+  "architecture22": {
+    "functions": 4,
+    "literal_cases": 22
+  },
+  "combined73": {
+    "functions": 29,
+    "literal_cases": 73
+  },
+  "source_before_after_held": true,
+  "input_selector_jsons": {
+    "HTTP": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\author-v1\\safe-operands-repair-v1\\checkpoint-001-final-source5\\SELECTORS.json",
+      "sha256": "3801dc2f505a426d0e00c04be3dad547004ca1fa1b79920918abc8d234d49527"
+    },
+    "architecture": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\framework-architecture2-repair-v1\\SELECTORS.json",
+      "sha256": "cf1366adbdab6246f87f3ed703e917eef19fa36320c13e496a1af1a086aecafc"
+    }
+  }
+}

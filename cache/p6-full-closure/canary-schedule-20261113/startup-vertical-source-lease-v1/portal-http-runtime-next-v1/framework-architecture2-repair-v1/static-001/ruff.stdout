@@ -1,0 +1,138 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4578:5
+     |
+4576 |         and ast.dump(node.test) == ast.dump(ast.Name("TYPE_CHECKING", ast.Load()))
+4577 |     ]
+4578 |     assert len(checking) == 1 and not checking[0].orelse
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4579 |     assert types[0] in checking[0].body
+4580 |     _assert_portal_app_unshadowed_imports(tree, framework, types)
+     |
+help: Break down assertion into multiple parts
+     |
+4577 |     ]
+     -     assert len(checking) == 1 and not checking[0].orelse
+4578 +     assert len(checking) == 1
+4579 +     assert not checking[0].orelse
+4580 |     assert types[0] in checking[0].body
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4596:21
+     |
+4594 |                 if name == "TYPE_CHECKING":
+4595 |                     assert isinstance(node, ast.ImportFrom)
+4596 |                     assert node in tree.body and node.module == "typing" and alias.asname is None
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4597 |         if isinstance(node, ast.Name) and node.id in {"FastAPI", "TYPE_CHECKING"}:
+4598 |             assert isinstance(node.ctx, ast.Load)
+     |
+help: Break down assertion into multiple parts
+     |
+4595 |                     assert isinstance(node, ast.ImportFrom)
+     -                     assert node in tree.body and node.module == "typing" and alias.asname is None
+4596 +                     assert node in tree.body and node.module == "typing"
+4597 +                     assert alias.asname is None
+4598 |         if isinstance(node, ast.Name) and node.id in {"FastAPI", "TYPE_CHECKING"}:
+     |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:4607:9
+     |
+4605 |   def _assert_portal_app_factory_context(tree: ast.Module) -> None:
+4606 |       expected = ast.parse(
+4607 | /         '''
+4608 | | def _framework(owner: _HTTP | _Runtime) -> FastAPI:
+4609 | |     _sources(owner)
+4610 | |     _held(condition=type(owner) in (_HTTP, _Runtime))
+4611 | |     application = FastAPI(
+4612 | |         debug=False, docs_url=None, redoc_url=None, openapi_url=None,
+4613 | |         redirect_slashes=False,
+4614 | |         lifespan=owner.lifespan if type(owner) is _Runtime else None,
+4615 | |     )
+4616 | |     application.mount("/", owner)
+4617 | |     return application
+4618 | |
+4619 | | def compose_http_app(security: PortalSecurity, client: PortalCoreClient) -> FastAPI:
+4620 | |     _sources(security, client)
+4621 | |     return _framework(_HTTP(security, client))
+4622 | |
+4623 | | def create_app(core_path: Path) -> FastAPI:
+4624 | |     _sources()
+4625 | |     _held(
+4626 | |         condition=type(core_path) is type(Path("/"))
+4627 | |         and core_path.is_absolute() and core_path.name == "core.sock"
+4628 | |     )
+4629 | |     return _framework(_Runtime(core_path))
+4630 | | '''
+     | |___^
+4631 |       )
+4632 |       for template in expected.body:
+     |
+help: Replace single multiline quotes with double quotes
+     |
+4606 |     expected = ast.parse(
+     -         '''
+4607 +         """
+4608 | def _framework(owner: _HTTP | _Runtime) -> FastAPI:
+--------------------------------------------------------------------------------
+4629 |     return _framework(_Runtime(core_path))
+     - '''
+4630 + """
+4631 |     )
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4637:9
+     |
+4635 |         assert isinstance(actual, ast.FunctionDef)
+4636 |         assert ast.dump(actual.args) == ast.dump(template.args)
+4637 |         assert actual.returns is not None and template.returns is not None
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4638 |         assert ast.dump(actual.returns) == ast.dump(template.returns)
+4639 |         body = actual.body
+     |
+help: Break down assertion into multiple parts
+     |
+4636 |         assert ast.dump(actual.args) == ast.dump(template.args)
+     -         assert actual.returns is not None and template.returns is not None
+4637 +         assert actual.returns is not None
+4638 +         assert template.returns is not None
+4639 |         assert ast.dump(actual.returns) == ast.dump(template.returns)
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> tests\architecture\test_tripwires.py:4656:101
+     |
+4654 |         node
+4655 |         for node in ast.walk(tree)
+4656 |         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "FastAPI"
+     |                                                                                                     ^^^
+4657 |     ]
+4658 |     assert len(constructors) == 1
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> tests\architecture\test_tripwires.py:4758:101
+     |
+4756 |         "debug": ("debug=False", "debug=True"),
+4757 |         "docs": ("docs_url=None", 'docs_url="/docs"'),
+4758 |         "lifespan": ("lifespan=owner.lifespan if type(owner) is _Runtime else None", "lifespan=None"),
+     |                                                                                                     ^^
+4759 |         "root_mount": ('application.mount("/", owner)', 'application.mount("/other", owner)'),
+4760 |         "foreign_mount_owner": ('application.mount("/", owner)', 'application.mount("/", object())'),
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> tests\architecture\test_tripwires.py:4760:101
+     |
+4758 |         "lifespan": ("lifespan=owner.lifespan if type(owner) is _Runtime else None", "lifespan=None"),
+4759 |         "root_mount": ('application.mount("/", owner)', 'application.mount("/other", owner)'),
+4760 |         "foreign_mount_owner": ('application.mount("/", owner)', 'application.mount("/", object())'),
+     |                                                                                                     ^
+4761 |         "extra_constructor": (
+4762 |             "def _framework(owner:",
+     |
+
+Found 7 errors.
+[*] 4 fixable with the `--fix` option.

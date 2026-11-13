@@ -1,0 +1,127 @@
+{
+  "at": "2026-11-13T23:14:35.360041+00:00",
+  "status": "CLAIMED_CACHE_SOURCE_ONLY_NO_RUNTIME_OR_PHYSICAL_WRITES",
+  "coordinator": "RootCodex01a1d35d/win-naji",
+  "branch": "claude/p5-primary-receiver",
+  "PR": 181,
+  "effective_P5_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "effective_owner": "Root inherited P5 E15/E17 native PAPER prerequisite, AMD5 Core unsigned GET only; later MV/FV universal scope remains OPEN",
+  "source_product_head": "117157fb2ac02ef88d999a6b20093fa15ca0dec1",
+  "old_failures_preserved": true,
+  "Mypy": "SERIALIZE_ON_FRESH_FROZEN_CONTEXT_AFTER_CANDIDATE_FREEZE",
+  "runtime": "UNRUN_NO_ACTUAL_VENUE_REQUESTS",
+  "merge_phase5": "OPEN_NO_READINESS",
+  "owner": "/root/maintenance_recovery",
+  "reviewer": "Root plus independent integrated batch reviewer",
+  "proposal_sha256": "4d76c79a78ce32150415c44215599f68526c1d9be708648888a4601c874c67a6",
+  "files": [
+    "src/trader_domain/market_models.py",
+    "src/trader_domain/market_ports.py",
+    "src/trader/adapters/binance/market_endpoints.py",
+    "src/trader/adapters/binance/parse_market_rest.py",
+    "src/trader/adapters/binance/market_client.py",
+    "src/trader/marketdata/session.py",
+    "src/trader/admin/ctl/market_real_wiring.py",
+    "src/trader/admin/ctl/market_source.py",
+    "tests/unit/service/test_native_paper_order_records.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py"
+  ],
+  "before_sha256": {
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader/adapters/binance/market_endpoints.py": "300dd2cfdde9179e6fb01fd5bda9e46cec3dc7ab98af2a51090de26b77ea1f4c",
+    "src/trader/adapters/binance/parse_market_rest.py": "e416d2571041f4cf47344940c5ba604bbaa032ab0ac7f3915f967de64e987a47",
+    "src/trader/adapters/binance/market_client.py": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+    "src/trader/marketdata/session.py": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3",
+    "src/trader/admin/ctl/market_real_wiring.py": "38596f340b5c77d76efa32e13494c0dd203c367455882af128654c078ba47f76",
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "44e3f756e01572c7ee4d973cfb993feba8b65f1677fe190c5a1668964b00ef3f"
+  },
+  "new_files": [
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py"
+  ],
+  "scope": [
+    {
+      "file": "src/trader_domain/market_models.py",
+      "scope": "New immutable USD-M24hstats payload +actual observedHubread DATA: symbol/segment, quoteVolume,lastPrice, open/close_ms, actualbodyavailable/pageaccepted/Hubcompletionmonotonic readings +bodySHA. No SymbolSnapshot edits."
+    },
+    {
+      "file": "src/trader_domain/market_ports.py",
+      "scope": "New narrow optional observedstats-read Protocol. Existing MarketRest7methods remain BYTEexact; no addedrequiredmember."
+    },
+    {
+      "file": "src/trader/adapters/binance/market_endpoints.py",
+      "scope": "One original unsignedPUBLIC laneDATA VERIFIED USD-M endpoint row: exactsymbol mandatoryconsumer, weight1, tablewithout-symbol40 retainedtruthfully; sourceURL. No auth/signing/allowlist changes."
+    },
+    {
+      "file": "src/trader/adapters/binance/parse_market_rest.py",
+      "scope": "Pure strictsingleobject24hstats parser, exactrequested symbol, decimalstrings finite/nonnegativevolume/positivelastPrice, integerorderedtimes; no symbol/segmentguessing or syntheticcloseTime."
+    },
+    {
+      "file": "src/trader/adapters/binance/market_client.py",
+      "scope": "One new asyncsingle-symbol fetch_usdm_quote_statistics_24h_observed using SAME _get_observed/_whole originalReadClient/transport/budgets/error mapping; body/page samples retained, no retry or extra request."
+    },
+    {
+      "file": "src/trader/marketdata/session.py",
+      "scope": "HubParts new keyword-only optional stats port defaultNone; capture in actualMarketHub, new quote_statistics_24h_snapshot(symbol) checks actuallistedTRADING USD-M record, awaits actualconfiguredport once and retainsactual measuredresult/receipt. None/unsupported=>originaltypedunavailable, no favorabledefault. No SymbolSnapshot/WS/Root mutations."
+    },
+    {
+      "file": "src/trader/admin/ctl/market_real_wiring.py",
+      "scope": "ExactactualBinanceHub composition kwargs: optionalstats=alreadyowned bundle.market in original paper_runtime (and corresponding sameclass constructor path if needed). No new client/session/budget."
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "scope": "Extend only actualconsumed metadata roles/link witnesses: Hub stats part must originalbundle.market (orNone unavailable), newHubmethod+clientmethod+parser/data metadata authentic beforegetter/call and afterawait. No arbitrary enrollment/firstseen authority or checker API."
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "scope": "_controlled_manual_chain original NEWmanualvalidatedcreation at actualissuance seam AFTER healthyproducers, retain immutablefreshrequest identity thereafter; _NativeHubReads quote can consume ONLY sameactualHub prefetchedstats for samekey/segment and originaltimestamps. Prefetch actualdepth asneeded, preservegenuinefunding/source checks, alloracles. Earlyselection DTO if necessary is onlyunissued instrumentselection, never caller-grant or renewedheldintent."
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "scope": "Extend existing actualmanualhealthyinput preparation onlybefore selectedWork/firstcapture: one ownedHubstats snapshot and actualdepth plus existinggenuinefunding recipe; syncquote cache retains returnedDATA, closeTime and receipt, not now-stamp. No repeatedrefreshloop fornewstats, no TTL/deadline renewal or facts mutatedunderWork."
+    },
+    {
+      "file": "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+      "new": true,
+      "scope": "Real original adapter/HTTPloopback request+budget/responseobservation/parser boundaries, malformed/wrongscope/time/decimal failures, bodyreceiptpreservation, noauth and exactlyone GET."
+    },
+    {
+      "file": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "new": true,
+      "scope": "ActualHubownedread/optionalNone-unavailable/oldMarketRestcompatibility/selectedTRADINGsymbol/segment/actualdatano-favorabledefaults; causal getter/callback donors refusebeforecall under actualSourcemetadata whereowned."
+    }
+  ],
+  "deferred_readonly_file": {
+    "file": "src/trader/sys/service/execution_bootstrap.py",
+    "scope": "ExactHubParts stats=alreadyownedbundle.market keyword hunk only, READONLYproposal now. VEN19/recovery_source lease active; no concurrent authoring. Join onlyafterVENphysicalintegration underRootownership.",
+    "state": "DEFERRED_NOT_SOURCEAUTHORITY"
+  },
+  "default_consumer_obligation": {
+    "fact": "HubRiskInputs defaultquote.volume=None/lastNone remainsfailclosed in thisboundedbatch. Newoptionalport availability or genuinefixturepass isNOT defaultproductionreadiness.",
+    "required_before_phaseclosure": "ActualdefaultLinuxPAPER consumer needs fixed original asyncprefetch/refresh+ownedcache invalidation/freshness using thisrealHubproducer; muststay usablewithlaptopoff. Need explicit defaultwiring/provenance/source/currentness controls and affectedauthoritativegates. No inventedpollinterval/budget/age.",
+    "scope_fence": "No venue/productscope shrinking or fallbacks. Existingunsupportedconsumer/venues remainexplicitunavailable; allMV/FVownership/debts remainOPEN."
+  },
+  "contract": {
+    "scope": "Request mandatoryexactsymbol; endpointidentityHostFUTURES+/fapi path establishesUSD-M, returnedbody symbol mustexactmatch request and actualHublistingrecordsegment/trading. No accidentalCoin-M/defaultsegment or allsymbolroute.",
+    "measurements": "Originalbody_available_mono<=page_accepted_mono<=actualHubcompleted_mono, from same capturedactualClock ownership; carrybodySHA. Originaleventpoint is closeTime*NS_PER_MS. Neverreplaceit with completionnow.",
+    "validation": "Use actualownedcorrectedUTC to rejectfuture/staleevent plus actualbodyreceipt monotonicage under existingconfiguredP4 max_price_age_ns/currentSourceClock policy; no inventedage/tolerance. Sameoriginalrequestdeadline/readbudget only, no renewal/new retry. Source-link/Code/alias checks before getters and afterawait.",
+    "volume_and_last": "Prefetched24hstats supplies BOTH actualquoteVolume and actuallastPrice with itscloseTime, whereconsumercontract permits. Missing/wrong/stale remainNone/refused; nohardcodedfallback. Missinglast contributesCALC hasnotbeenmeasured, so no claim this fixes allactualcodes.",
+    "MARKET_VIEW_origin": "Read performed by actualMarketHub-ownedoptionalpart from itsfixedactualBinanceclient; fixtureconsumes sameHubresult. DirectREST DTO relabeledHubmeasurement is forbidden. NoSourcegrant orRootpublication comesfrom thisDATA."
+  },
+  "constraints": [
+    "Existing MarketRest7/MeteredRest/3sharedfakes unchanged",
+    "One mandatory-symbol public USD-M GET through original owned client/budget/read/error path; no signed/allowlist/auth changes or exchange call",
+    "Actual MarketHub owned stats read, exactbody/receipt/Clock/sourceage/no freshnow labels; no unsupported venue or Source-authority default",
+    "NEW manual request once at original validated issuance AFTER actual healthy producers, sameidentity afterwards; do not restamp/reissue heldintent or deadline",
+    "All original noFULL/FULL/receipt/retirement/finalapproval/root/Stamp/Work/horizon oracles retained",
+    "No SymbolSnapshot/WS/nativeRoot edits, no numerical limits/pollinterval inventing, no candleproxy/MeasuredScenarioInputs",
+    "No execution_bootstrap editing until VENphysicallyintegrated; return exact deferredhunk only",
+    "Cache candidate/static/proofs only; Root owns actual integration/Linux/native/Git"
+  ],
+  "cache_delivery_root": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1"
+}

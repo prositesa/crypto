@@ -1,0 +1,160 @@
+{
+  "status": "PURE_AST_HELPER_AND_ORIGINAL_SCANNER_PROOF_ONLY_NOT_PYTEST_OR_LINUX_OR_NATIVE",
+  "sources": {
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+  },
+  "original_scanner": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+  "real_conftest_imported": true,
+  "product_modules_imported": false,
+  "test_module_imported": false,
+  "pytest_test_functions_invoked": false,
+  "healthy_original_and_ast_unparse_context": "PASS",
+  "raw_app_findings": [
+    {
+      "rule": "SCOPE-NET",
+      "detail": "imports fastapi"
+    },
+    {
+      "rule": "SCOPE-NET",
+      "detail": "imports starlette"
+    }
+  ],
+  "raw_match_counts": [
+    1,
+    1
+  ],
+  "exact_once_wiring_AST": true,
+  "identity_helper_data_mutants": [
+    "copied_rows",
+    "duplicate_wiring",
+    "missing_wiring"
+  ],
+  "identity_scope": "Actual original table objects, helper Data controls and exact actual wiring AST; full ALL_GRANTS collection execution reserved for original architecture gate",
+  "context_mutants": [
+    {
+      "fault": "framework_target",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "runtime_types",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "debug",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "docs",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "lifespan",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "root_mount",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "foreign_mount_owner",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "extra_constructor",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "rebind_application",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "default_path",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "caller_auth_flag",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "caller_callback",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    },
+    {
+      "fault": "framework_rebind",
+      "raw_findings": 2,
+      "raw_import_grants_alone": "would admit",
+      "context": "REFUSED"
+    }
+  ],
+  "unrelated_original_scanner_mutants": [
+    {
+      "fault": "listener",
+      "remaining_rules": [
+        "SCOPE-NET"
+      ],
+      "expected_rule": "SCOPE-NET",
+      "original_scanner_after_APP2": "REFUSED"
+    },
+    {
+      "fault": "provider",
+      "remaining_rules": [
+        "SCOPE-URL"
+      ],
+      "expected_rule": "SCOPE-URL",
+      "original_scanner_after_APP2": "REFUSED"
+    },
+    {
+      "fault": "credentials",
+      "remaining_rules": [
+        "SCOPE-CRED"
+      ],
+      "expected_rule": "SCOPE-CRED",
+      "original_scanner_after_APP2": "REFUSED"
+    },
+    {
+      "fault": "process",
+      "remaining_rules": [
+        "SCOPE-PROC"
+      ],
+      "expected_rule": "SCOPE-PROC",
+      "original_scanner_after_APP2": "REFUSED"
+    },
+    {
+      "fault": "write",
+      "remaining_rules": [
+        "SCOPE-STREAM"
+      ],
+      "expected_rule": "SCOPE-STREAM",
+      "original_scanner_after_APP2": "REFUSED"
+    }
+  ],
+  "source_and74dependencies_held": true,
+  "Linux_actual_original_scanner68f68_retained_not_replayed": true,
+  "runtime52": "UNRUN",
+  "host": "win32"
+}

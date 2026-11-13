@@ -1,0 +1,450 @@
+{
+  "status": "ACTUAL_ASSOCIATED_R13_CAUSE_PREFLIGHT_INITIAL_FIXTURE_COMPOSITION_BLOCKS_APPROVAL",
+  "runtime_source": "Root original ONE abcd, no reviewer rerun/import/test/probe",
+  "actual_log": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-return-one-r13-a\\.cache\\linux-gate\\DIAG-E2-RETURN-ONE-R13-A\\run-0001\\pytest-A.log",
+    "sha256": "fc7dd3136e452d55ab1337ca61b3a773c73a6d84deea9c069422f0fc9472202c",
+    "bytes": 60257,
+    "Root_terminal": "0PASS1FAIL/CLEAN27.1s, beforePrimaryApproval; exactRootarchivepending"
+  },
+  "source_pins": {
+    "src/trader/risk/engine.py": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+    "src/trader/risk/native_paper.py": "94e4df722c1dcf74ce29a0d05968fe2361db98647a125fff0f1705689ce6ccd8",
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+    "src/trader_domain/risk_evaluate.py": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_primary_observed.py": "74b23b69a02599ac53320d25b135c828ab2369a40cfd911d57c205f828eca80c",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "44e3f756e01572c7ee4d973cfb993feba8b65f1677fe190c5a1668964b00ef3f",
+    "tests/unit/risk/engine_support.py": "d231b42da079410ab2d4a7e9c17f383636fcb54b3220ae52632e9a97043a3aa1",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+    "src/trader/adapters/binance/market_client.py": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+    "src/trader/adapters/binance/market_endpoints.py": "300dd2cfdde9179e6fb01fd5bda9e46cec3dc7ab98af2a51090de26b77ea1f4c",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0"
+  },
+  "associated_rows": {
+    "line": 608,
+    "data": {
+      "caller_task_held": true,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "comparison_site": 1390,
+          "expected_input_object_is": false,
+          "head_equal": true,
+          "identity": {
+            "books": true,
+            "clock": true,
+            "contexts": true,
+            "head": true,
+            "market": true,
+            "receipts": true,
+            "records": true
+          },
+          "offset": 86,
+          "parent_increase_original_is": true,
+          "parent_role": "increase",
+          "return_site": 4038,
+          "role": "ROOT",
+          "root_data_unknown": false,
+          "same_repository": true,
+          "same_risk": true,
+          "same_root": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "comparison_site": 1393,
+          "expected_input_object_is": false,
+          "head_equal": true,
+          "identity": {
+            "books": true,
+            "clock": true,
+            "contexts": true,
+            "head": true,
+            "market": true,
+            "receipts": true,
+            "records": true
+          },
+          "offset": 86,
+          "parent_increase_original_is": true,
+          "parent_role": "increase",
+          "return_site": 4038,
+          "role": "ROOT",
+          "root_data_unknown": false,
+          "same_repository": true,
+          "same_risk": true,
+          "same_root": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "expected_input_object_is": false,
+          "kind": "UNIT",
+          "offset": 650,
+          "parent_increase_original_is": true,
+          "parent_role": "increase",
+          "return_site": 1395,
+          "role": "DECIDE",
+          "same_repository": true,
+          "same_risk": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "expected_input_object_is": false,
+          "kind": "STALE",
+          "offset": 292,
+          "parent_increase_original_is": null,
+          "parent_role": "settle",
+          "return_site": 1168,
+          "role": "COMMIT",
+          "same_repository": true,
+          "same_risk": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "comparison_site": 1390,
+          "expected_input_object_is": false,
+          "head_equal": true,
+          "identity": {
+            "books": true,
+            "clock": true,
+            "contexts": true,
+            "head": true,
+            "market": true,
+            "receipts": true,
+            "records": true
+          },
+          "offset": 86,
+          "parent_increase_original_is": true,
+          "parent_role": "increase",
+          "return_site": 4038,
+          "role": "ROOT",
+          "root_data_unknown": false,
+          "same_repository": true,
+          "same_risk": true,
+          "same_root": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "comparison_site": 1393,
+          "expected_input_object_is": false,
+          "head_equal": true,
+          "identity": {
+            "books": true,
+            "clock": true,
+            "contexts": true,
+            "head": true,
+            "market": true,
+            "receipts": true,
+            "records": true
+          },
+          "offset": 86,
+          "parent_increase_original_is": true,
+          "parent_role": "increase",
+          "return_site": 4038,
+          "role": "ROOT",
+          "root_data_unknown": false,
+          "same_repository": true,
+          "same_risk": true,
+          "same_root": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "expected_input_object_is": false,
+          "kind": "UNIT",
+          "offset": 650,
+          "parent_increase_original_is": true,
+          "parent_role": "increase",
+          "return_site": 1395,
+          "role": "DECIDE",
+          "same_repository": true,
+          "same_risk": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "expected_input_object_is": false,
+          "kind": "STALE",
+          "offset": 292,
+          "parent_increase_original_is": null,
+          "parent_role": "settle",
+          "return_site": 1168,
+          "role": "COMMIT",
+          "same_repository": true,
+          "same_risk": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "comparison_site": 1387,
+          "expected_input_object_is": false,
+          "head_equal": true,
+          "identity": {
+            "books": true,
+            "clock": true,
+            "contexts": true,
+            "head": true,
+            "market": true,
+            "receipts": true,
+            "records": true
+          },
+          "offset": 86,
+          "parent_increase_original_is": true,
+          "parent_role": "increase",
+          "return_site": 4038,
+          "role": "ROOT",
+          "root_data_unknown": false,
+          "same_repository": true,
+          "same_risk": true,
+          "same_root": true,
+          "validated_intent_id_equal": true
+        },
+        {
+          "actual_task_is_held": true,
+          "associated": true,
+          "expected_input_object_is": false,
+          "kind": "PLAIN",
+          "offset": 872,
+          "parent_increase_original_is": true,
+          "parent_role": "increase",
+          "return_site": 1389,
+          "role": "DECIDE",
+          "same_repository": true,
+          "same_risk": true,
+          "validated_intent_id_equal": true
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE",
+      "unknown": false
+    }
+  },
+  "original_step_DATA": [
+    {
+      "line": 605,
+      "data": {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.STALE_INTENT",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      }
+    },
+    {
+      "line": 606,
+      "data": {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.STALE_INTENT",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      }
+    },
+    {
+      "line": 607,
+      "data": {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "PLAIN",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "RISK.CALC_FAILURE"
+        ]
+      }
+    }
+  ],
+  "original_fault_DATA": {
+    "line": 609,
+    "data": {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.sys.service.paper_funding",
+            "PaperFundingUnavailableError"
+          ],
+          "funding_pair_predicates": {
+            "event_in_current_interval": true,
+            "funding_interval_matches": true,
+            "history_ordered": true,
+            "next_funding_matches": true,
+            "original_body_page_point_order": true,
+            "original_event_age_in_limit": false,
+            "original_max_age_ns": 3000000000,
+            "original_pair_locals_complete": true,
+            "original_receipt_age_in_limit": false,
+            "original_signed_event_age_ns": 4464633800,
+            "original_signed_receipt_age_ns": 4469098061,
+            "regular_rates_only": true,
+            "request_symbol_matches": true,
+            "request_venue_matches": true,
+            "settlement_after_original_point": true,
+            "two_rows": true
+          },
+          "stage": "collection",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_decide",
+              1381
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "collect",
+              1556
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_collect",
+              1625
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_read",
+              2000
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_instrument",
+              2053
+            ],
+            [
+              "/work/tests/unit/service/test_native_paper_order_records.py",
+              "funding",
+              1670
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "capture",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "<genexpr>",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "_forecast",
+              530
+            ]
+          ],
+          "trace_overflow": false
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    }
+  },
+  "timeline_limits": {
+    "line": 610,
+    "unknown": false,
+    "overflow": true,
+    "meaning": "Existing relative timeline overflowTRUE; no perfclaim or unrecorded intervals inferred. Returncause independent bounds unknownFALSE/overflowFALSE/retiredTRUE."
+  },
+  "measured_chain": [
+    "All10 return rows actualassociatedTRUE: sameRisk/repository/heldTask/canonicalintentID; inputobjectFALSE is legitimate validatedcopy, parent_increase originalIStrue.",
+    "First2 _decide return1395 UNIT, each after1390/1393 Rootcomparisons sameRootTRUE/all7fieldsidentityTRUE/headEqualTRUE. Both originalStep verdictREJECTED/noapproval with NTC.STALE_MARKET_DATA,RISK.STALE_INTENT,RISK.CALC_FAILURE,RISK.LIQUIDITY_UNKNOWN.",
+    "Each first2 UNIT followed actualnative _commit1168 returning STALE, parent_role settle. This proves original _increase Stale continuation, does NOT prove _decide_RETRY or Clockmovement.",
+    "Third _decide PLAIN1389; originalcollection fundingforecast error ages event4464633800/receipt4469098061ns>3000000000, other11predicatesTRUE, Root1387 sameRootTRUE. This is downstream after2Stales, not their initial rejectioncause.",
+    "PAPER_RUNTIME_LIFETIME_CHANGED in cleanup is secondary, not initialapprovalcause."
+  ],
+  "fixture_defects": [
+    {
+      "kind": "Fixed unit-test intent reused at realfixture ingress",
+      "path": "tests/unit/service/test_native_paper_order_records.py:1817",
+      "source_chain": [
+        "entry_case() -> make_intent fixed CREATED_UTC_NS at tests/unit/risk/support.py:140",
+        "on_book -> canonicaldocument -> ORIGINAL _ScriptedM78Cycle.parse/TradeIntent validation",
+        "Long realhub/history/clock preparation then same immutable original.intent passed publicintake"
+      ],
+      "consumer": "risk_evaluate.py2040-2041 requires 0<=actual now_utc_ns-created_utc_ns<=actualpolicyTTL; actualUNIT reasonSTALE_INTENT proves this exactpredicatefalse.",
+      "limits": "No actualsignedintentage/now/TTL recorded; sourcefixedtime identified but do not claimdirection or a measuredcost. Fresh NEWvalidatedmanualrequest belongs originalissuance seam; never renew same heldintent or just stamp DTO aftercapture."
+    },
+    {
+      "kind": "Guaranteed absent original quotevolume",
+      "path": "src/trader/admin/ctl/risk_wiring.py:208-241",
+      "source_chain": [
+        "Actual _NativeHubReads subclasses HubRiskInputs and overrides onlyfunding, notquote (order_records1655-1680).",
+        "HubRiskInputs.quote always constructs MarketQuote(volume=None) at238.",
+        "RiskCollector._instrument copies quote.volume directly to LiquidityFacts.volume (inputs~2050-2096).",
+        "L0 liquidity requires volume is notNone AND fresh at risk_evaluate1586-1590; missingvolume ALWAYSadds LIQUIDITY_UNKNOWN."
+      ],
+      "conclusion": "Existing realfixture cannot approve increasingmanualintent even if funding/clock/depth freshness improved. Correct failclosed productionconsumer is not a bug to relax. This is fixturecomposition/missingactualproducerbinding blocking its advertised healthyapproval."
+    },
+    {
+      "kind": "Other initialrefusals remain unqualified causes",
+      "fact": "Actual staleMarket+CALC_FAILURE also present; currentStepDATA does not reveal exact L0 predicate. Do not claim fixedintent+volume alone cures all, nor fabricate positivequality/liq."
+    }
+  ],
+  "actual_producer_availability": {
+    "MarketClient_sha256": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+    "existing_read_methods": [
+      "fetch_listing",
+      "fetch_depth",
+      "fetch_klines",
+      "fetch_mark_price_klines",
+      "fetch_book_tickers",
+      "fetch_mark_prices",
+      "fetch_trading_schedule",
+      "fetch_server_time",
+      "fetch_instrument_risk",
+      "fetch_coin_m_funding_history_observed",
+      "fetch_usdm_funding_history_observed"
+    ],
+    "not_present": "No 24hvolume/ticker observedreader in this actualclass; no volume/ticker field in actual SymbolSnapshot; source VolumeSample construction search finds no current real24hvolume producer. Underlying candlequote_volume is not byitself proof of last24h observedVolumeSample.",
+    "forbidden_shortcut": "MeasuredScenarioInputs.quote inserts hardcoded last/volume/favorablequality/freshness and funding/global overrides; explicitly NOT suitable for genuinefixture sourcepositive. Candleproxy is not admissible PAPER/LIVE (risk_inputs1784-1795).",
+    "contract": "VolumeSample is tradedquotevolume last24h (risk_inputs1755-1759); MARKET_VIEW measuredbyPhase3hub, LIQUIDITY_PROXY onlyBACKTEST/SIMULATION. Authoritative newendpoint/schema/weight must be checked before implementing absentreader; no invented endpoint here."
+  },
+  "Stale_remaining": {
+    "possible_actual_constructors": [
+      "native_paper.prepare_native_paper_decision736-737 expected!=current",
+      "NativePaperWork.stale_decision3931-3935 after originalmetadatarefusal, selectedStore2998-3003"
+    ],
+    "not_measured": "Actualfirst2 Stale constructor/Workcapture->Writer Rootdimensions are not observed. PrejudgeRootsame does not rule out later genuinepublication. No strictstamp change justified.",
+    "bounded_next_if_required": "Only passive actual nativeconstructor/expected-current DIFF or actualStaleproducer returnsite on heldsameowner, alreadyexistingargs/locals; no newRootcapture/Clock/getter, no broadnewtimeline. Root exactlease required."
+  },
+  "minimal_next_source_lease_proposal": {
+    "required_common_fixture_seam": [
+      "tests/unit/service/test_native_paper_order_records.py::_controlled_manual_chain requestconstruction at1817 / _NativeHubReads genuinequoteport"
+    ],
+    "real_producer_required": "Bind an actual observed24hvolume producer through original read-only MarketClient/endpoint/parser+typeddata/receiptclock, then _NativeHubReads quote consumes its exactactualmeasurement. Missing/stale/wrongsymbol/bodytype must stayNone/refused. No hardcodedmeasuredport/proxy/status/limitscope changes.",
+    "smallest_safe_authoring_not_yet_claimed": "First agree actualendpoint/readreceipt/domaincontract and whether this is productHubRiskInputs binding or fixtureonlyport; currentmodule has no reader to simplyreuse. Candidatefiles for absentreadpath: adapters/binance/market_endpoints.py, market_client.py, parse_market_rest.py and defining market_models.py or existingtypedobservedrecord; genuine loopbackroute/controlfixture plus order_records.py port. No extraSourceauthority/file edit authorized yet.",
+    "new_intent": "Newmanualrequest must be created+validated once at properoriginalcycleissuance after healthyproducersready, retaining thatnewidentity through alloracles. No resetting deadline or changing existingintent underoldWork.",
+    "Root_decision": "Root formalclaim beforecandidate; effectivePhase3/Phase4/P5scope/provenance and originalreadbudgets retained. No runtime recheck needed to prove currentvolumeNone refusal."
+  },
+  "review_only_actions": "Read actualfixeddiagnostic markers and exactproducer/consumer source; wrote this cache evidence only. No source/candidate edits, no imports/runtime/Mypy/Git/native. Missing guessed pathread failures were preparatory only, no no-data inference.",
+  "next": "Root linkactualfacts+sourcepins in HANDOFFsamecommit, authorize minimal truthful producer/fixture lease. Author then actualsource/controls/static/inverse; Root authoritativeaffectedLinux runs later. Phase5 remainsOPEN."
+}

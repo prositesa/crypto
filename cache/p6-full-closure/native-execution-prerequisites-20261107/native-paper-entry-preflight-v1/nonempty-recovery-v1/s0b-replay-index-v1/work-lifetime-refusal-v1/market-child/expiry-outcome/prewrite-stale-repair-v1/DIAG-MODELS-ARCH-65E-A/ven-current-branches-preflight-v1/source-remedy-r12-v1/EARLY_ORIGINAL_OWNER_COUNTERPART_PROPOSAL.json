@@ -1,0 +1,104 @@
+{
+  "at": "2026-11-13T22:54:51.212254+00:00",
+  "status": "PROPOSAL_ONLY_NOT_SOURCE_AUTHORIZED_NOT_IMPLEMENTED",
+  "VEN19_freeze": "43dc81ad6e09708f2a65f607998c8a0d2fe1c0f85826e33a7c84f653eacbff9b",
+  "basis": "Read actual current W files stable before/after; Root HYG3 integration may supersede wholefile pins. Only proposed anchor AST roles, never wholefile replacement.",
+  "source_sha256": {
+    "src/trader/store/runtime.py": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+    "src/trader/store/repos/paper.py": "e580b07ddaac73e28f6f88f356811a400363fe95a56d21237a7089c4fff504bd",
+    "src/trader/risk/native_paper.py": "94e4df722c1dcf74ce29a0d05968fe2361db98647a125fff0f1705689ce6ccd8",
+    "src/trader/sys/service/paper_profiles.py": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7",
+    "src/trader/sys/service/paper_financial_source.py": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f"
+  },
+  "anchor_AST": {
+    "src/trader/store/runtime.py": {},
+    "src/trader/store/repos/paper.py": {
+      "_native_flat_ports_canonical": {
+        "line": 539,
+        "end": 590,
+        "AST_sha256": "62116f78bf5ed063386fc17b8178f27402984aaeb4c7c610b5f60d1034006e44"
+      },
+      "_make_native_flat_declaration_factory": {
+        "line": 596,
+        "end": 664,
+        "AST_sha256": "bf07d8c149d4a8dc5a85559b9ed313815a1a5209cd70d5c468c6c37f1c379388"
+      }
+    },
+    "src/trader/risk/native_paper.py": {
+      "_NativePaperIssuer": {
+        "line": 5045,
+        "end": 5156,
+        "AST_sha256": "1017de5f99cdb5af651a7d11c083ae289056a1d8ae708600fdd1681d6ba60147"
+      },
+      "_make_native_paper_issuer": {
+        "line": 5176,
+        "end": 5439,
+        "AST_sha256": "d708841271680f3aa57263e6c7860d4db06e37f4360defd872d450d2e6535eb8"
+      }
+    },
+    "src/trader/sys/service/paper_profiles.py": {
+      "_make_profile_loader": {
+        "line": 298,
+        "end": 334,
+        "AST_sha256": "8181b5bdf1d8515fce2529b41160a1099c52a04dba7a6b84aa568a37ce2e6e47"
+      }
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "_make_source_factory": {
+        "line": 5663,
+        "end": 5735,
+        "AST_sha256": "bbd622113c5aace4374bbb65659160de045b1e28c51df2c2d334a6f57a5b6e7d"
+      }
+    }
+  },
+  "reason_existing19_insufficient": [
+    "Venues defining completion privately retains original getter+record in its own declaration closure, but BOTH publicly reachable export aliases can be replaced before the later consumer captures them.",
+    "Consumer _segment_configuration then captures this nominated pair; validating seven self-consistent fields authenticates only that pair, not original issuance.",
+    "Existing PFS source factory, PLAN_SURFACE, profile loader and RecoveryOperations canonical completion run after these imports; their class/config census closes later donation but cannot supply an independent earlier getter reference.",
+    "Original public guard/model bodies must stay exact; no original closure/default/ABI rewrite to hide a witness inside them. No nominal name/file/caller/frame source proof."
+  ],
+  "actual_existing_owner_order": [
+    "venues defining completion runs while original domain package loads.",
+    "trader.store.runtime imports trader.store.repos.paper at module top before ExecutionStoreRuntime class is exposed.",
+    "Store paper.py imports Native issuer definitions and later at its EOF calls _make_native_paper_issuer(), assigning _NATIVE_PAPER_ISSUER.",
+    "paper_profiles imports Store runtime before defining NativePaperProfileInputs/_make_profile_loader. PFS imports Store paper/runtime before its own class/source factory completion.",
+    "Existing isolated preimport driver creates actual public market and actual Store before replacing the defining supplier and importing paper_profiles. This is the causal later-consumer cut, not a synthetic root."
+  ],
+  "proposed_delta": {
+    "Store_existing_file": "src/trader/store/repos/paper.py",
+    "Store_new_private_defining_builder": "_make_native_segment_originals",
+    "Store_exported_closed_operation": "_native_segment_operations_originals",
+    "typed_signature": "() -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]",
+    "construct_once": "Create closed operation in actual Store defining completion BEFORE _make_native_paper_issuer captures economic rows; retain the actual original venues role+getter full metadata and real namespace by reference. Delete unused construction builder after one original call; no registration/mutation/public producer port.",
+    "operation_order": [
+      "No imported candidate/getter argument is accepted. No callback supplied by caller.",
+      "Use retained primitive/type/error objects and real captured dict; compare live venues role/getter aliases by identity to retained originals BEFORE reading any imported candidate fields.",
+      "Recheck retained getter FunctionType/Code/globals/closure identities, exact cell values/defaults/kwdefaults BEFORE original getter call.",
+      "Invoke ONLY retained original defining getter; its original closed checks authenticate existing guard/model code+operands/enum/table and return original public operations as DATA."
+    ],
+    "Native_existing_file": "src/trader/risk/native_paper.py",
+    "economic_declaration_literal_row": "('_native_segment_operations_originals', False)",
+    "closed5_sets": [
+      "Add literal _native_segment_operations_originals to _make_native_paper_issuer five-field closure/default/kwdefault set.",
+      "Add same literal to _NativePaperIssuer.canonical five-field set, preserving check in current=True and False."
+    ],
+    "role_tuple_unchanged": "economic row remains (name, originalFunction, (Code,closure,cellValues,defaults,kwdefaults), originalStoreGlobals, method=False). Nonempty original closure required, no alternate known-good registration.",
+    "consumer_native_path": "After existing own Source/Surface/type/seal prefix, select this exact original readonly row through already authenticated NativeIssuer catalog. Reuse retained operation; do not dynamically call arbitrary current Store alias or donated venues getter. Shape/Code/cells/captured primitive fences BEFORE any call remain necessary.",
+    "consumer_signature_change": "No old public signature or return change. Only NEW helper/config construction changes; guard/model returned ABI same two existing pure functions.",
+    "scope_limit": "Use only where original native custody is actually required. Generic Domain DATA remains DATA; do not impose PAPER actor/DB/permission availability on pure DTO, generic LIVE capability or read-only funding paths. Reviewer must verify exact needed subset rather than blanket Native framework adoption.",
+    "original_error_order": "Existing old type/seal/uniqueness/unsupported-scope prefixes and exact errors remain in order; translate ONLY actual original new supplier custody refusal at its new boundary, never catch broad caller/getter errors. No extra Clock/deadline/budget/SQL/Writer action.",
+    "atomic_dependency": "Root must pair required Domain supplier+consumer deltas and exact counterpart if released; counterpart alone cannot consume absent new defining getter on old venues.py."
+  },
+  "counterpart_not_authorized": true,
+  "no_source_files_written": true,
+  "control_obligations": [
+    "Real earlier Store/owner BEFORE tampering, then donated getter+matching forged7tuple BEFORE first native consumer import; donor calls0.",
+    "Do not use copied Registry/Source/Issuer metadata as a positive; retain actual original source and root refs, no boolean/frame/nominal grant.",
+    "Causal restoration through original producer with same limits; snapshot/financial/custody unchanged.",
+    "Same-function Code/default/cell and actual Namespace operand donors at original operation/checker; refusal before donor, original restored healthy.",
+    "Native original row current=False authentication remains strict; data-only output gives no S9 ACTIVE/READY, Writer or exposure authority."
+  ],
+  "runtime": "UNRUN",
+  "Mypy": "ROOT_HOLD",
+  "phase5": "OPEN"
+}

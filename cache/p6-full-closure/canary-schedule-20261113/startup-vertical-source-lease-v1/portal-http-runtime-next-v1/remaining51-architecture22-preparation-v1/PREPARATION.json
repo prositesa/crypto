@@ -1,0 +1,43 @@
+{
+  "status": "PREPARED_ONLY_NOT_EXECUTED_CONDITIONAL_ON_PARENT_HEALTHY1_PASS",
+  "source5_checkpoint": "7320df074d07526a252f8d9ffd76e549796841120761a130fb1b651fdaae2769",
+  "source5_C0": "2ad647bca0a8991d055473e9e0b393ce486f990784f35b7449bd279b0e27def8",
+  "architecture2_checkpoint": "55cbb27e7ee98983af67c1c3e39c6d36ce38615f1b4d51e449564815dfafc277",
+  "source7": {
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+    "tests/unit/dash/test_app.py": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+  },
+  "plain_selector_jsons": {
+    "HTTP_REMAINING51_SELECTORS.json": {
+      "sha256": "4929dbdbfb606ef7f60526961d9ca16616f07d0e75cf0d2cca43401b0a53644e",
+      "function_selectors": 25,
+      "literal_cases": 51
+    },
+    "ARCHITECTURE22_SELECTORS.json": {
+      "sha256": "11295b95535a50fa5564920e3f65a243dee6fe3e6b0e6db3ac1d8c858ecd4582",
+      "function_selectors": 4,
+      "literal_cases": 22
+    },
+    "COMBINED73_SELECTORS.json": {
+      "sha256": "7c9638096910083ac17479a358a08e5e321eb9077d820c99320522ec4d65b1f2",
+      "function_selectors": 29,
+      "literal_cases": 73
+    }
+  },
+  "validation_sha256": "71df28c03a4fb4578450e962713e2eb12a7cbf2ab2cf89f80ef2e7759218f37e",
+  "historical_preparation_failure_sha256": "c9605b441ed5441bc051a7f39fc247ac00eb3e280ebcdfba8e23829ec402be1d",
+  "healthy1_excluded": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+  "run_preconditions": [
+    "Parent originalPG on exact committed inputs qualified",
+    "Actual healthy1 PASS recorded by Parent",
+    "Parent explicit then-current source7/H/T/identity/selector/run release"
+  ],
+  "author_effects": "stdlib schema/AST/hash and ignored JSON/workflow only; no product source/GitHF/index/MF/sync/product imports/pytest/Docker/native/static replay",
+  "result": "No tests executed; these are future selectors, not passed IDs. Existing whole54RED preserved.",
+  "HOLD": "No run authority from this packet; Parent decides after healthy1PASS"
+}

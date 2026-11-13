@@ -1,0 +1,60 @@
+{
+  "head": "1d59796f72cdb27b32b90078ce3be2aa29f80859",
+  "tree": "aa7a6a95a580a5b00c2891336235f4bb38256cec",
+  "count": 2542,
+  "parents": [
+    "32922b89278596549ef1d619eb8ee246c78f2960",
+    "0ab339ba4d9a53ee76cf169a3335ffa4a4b1c120"
+  ],
+  "source5": {
+    "src/trader_dash/security.py": {
+      "sha256": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+      "bytes": 21794,
+      "lines": 589
+    },
+    "src/trader_dash/app.py": {
+      "sha256": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+      "bytes": 32360,
+      "lines": 882
+    },
+    "src/trader_dash/__init__.py": {
+      "sha256": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+      "bytes": 441,
+      "lines": 8
+    },
+    "tests/unit/dash/test_http_reads.py": {
+      "sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "bytes": 26167,
+      "lines": 680
+    },
+    "tests/unit/dash/test_app.py": {
+      "sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+      "bytes": 27004,
+      "lines": 633
+    }
+  },
+  "source9": {
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "23e3d05726ee91c2fb1a90dd7ad7382c33bd36ecf8815c625f5d1a971e6e4f35",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+    "tests/architecture/rules/scope_portal.py": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+    "tests/architecture/test_tripwires.py": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221"
+  },
+  "dependency8_exact": [
+    "tests/unit/brain/test_adminwire.py",
+    "tests/unit/service/test_brain_current_status.py",
+    "tests/safebox/attestd/test_current_status_native_execution.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/brain/test_pack_store.py",
+    "tests/unit/service/test_brain_account_production.py",
+    "tests/unit/service/test_brain_context_startup_recovery.py",
+    "tests/unit/service/test_brain_installation_refresh.py"
+  ],
+  "source5_unchanged_versus_finalC0": true,
+  "runtime52_UNRUN": true,
+  "next": "composedinputbridge/originalscanner/architecture/defaultPG/actualhealthy1"
+}

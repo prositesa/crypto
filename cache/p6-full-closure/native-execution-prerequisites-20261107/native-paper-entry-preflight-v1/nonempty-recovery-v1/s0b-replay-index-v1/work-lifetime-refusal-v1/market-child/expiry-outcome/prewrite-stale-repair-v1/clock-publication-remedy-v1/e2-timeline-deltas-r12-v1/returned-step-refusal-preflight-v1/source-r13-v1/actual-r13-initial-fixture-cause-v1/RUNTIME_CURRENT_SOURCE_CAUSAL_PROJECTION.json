@@ -1,0 +1,61 @@
+{
+  "status": "PASS_EXACT_RELEVANT_FUNCTION_AST_RUNTIME_VS_CURRENT_ANALYSIS",
+  "source_preflight_immutable": "6b5f3b1fb3a0c711c3eb998d955c267a628a2a9c2d72896b99bb62c3adb7f6cb",
+  "precision_correction": "6b5f source_pins Native94e is CURRENTanalysis after HYGintegration, not runtimeNative7c. Actual R13 diagnostic data belongs frozenabcd/Native7c only. Sourcecausal3function reasoning is reused solely via exact fullAST equality here; no wholemodulebehavior/gate transfer.",
+  "runtime": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-return-one-r13-a\\src\\trader\\risk\\native_paper.py",
+    "sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+    "head_reported": "abcd"
+  },
+  "current_analysis": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\native_paper.py",
+    "sha256": "94e4df722c1dcf74ce29a0d05968fe2361db98647a125fff0f1705689ce6ccd8",
+    "head_reported": "117"
+  },
+  "functions": [
+    {
+      "owner": null,
+      "function": "prepare_native_paper_decision",
+      "runtime_lines": [
+        701,
+        784
+      ],
+      "current_lines": [
+        701,
+        784
+      ],
+      "whole_AST_sha256": "2998068f6cf8a42d973471f1ff34bccf404d139e521c7233a8c77bc6395b5a8f",
+      "whole_AST_exact": true
+    },
+    {
+      "owner": "NativePaperWork",
+      "function": "stale_decision",
+      "runtime_lines": [
+        3919,
+        3936
+      ],
+      "current_lines": [
+        3919,
+        3936
+      ],
+      "whole_AST_sha256": "43799d8cab34e8cab1915f08ecc2f40eb83327d1ce098bf1bb5d6dd93506dfe6",
+      "whole_AST_exact": true
+    },
+    {
+      "owner": "NativePaperRiskRepository",
+      "function": "commit_async",
+      "runtime_lines": [
+        4496,
+        4539
+      ],
+      "current_lines": [
+        4496,
+        4539
+      ],
+      "whole_AST_sha256": "96234e461fd0ecaca879fea60ab7c74eb7b79313093a3172a2b6f67419a4c748",
+      "whole_AST_exact": true
+    }
+  ],
+  "mode": "Purestdlib ASTread/compare; no productimports/moduleexecution/runtime/probe/checkreruns. No6b5f edit.",
+  "next": "Officialreadproducer/fixturelease proposal; runtimeStale constructor stillunknown; firstUNIT initialrejections independently proven."
+}

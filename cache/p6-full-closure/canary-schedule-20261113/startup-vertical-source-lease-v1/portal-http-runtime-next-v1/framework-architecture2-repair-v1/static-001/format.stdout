@@ -1,0 +1,43 @@
+unformatted: File would be reformatted
+    --> tests\architecture\test_tripwires.py:4607:9
+     |
+4606 |     expected = ast.parse(
+     -         '''
+4607 +         """
+4608 | def _framework(owner: _HTTP | _Runtime) -> FastAPI:
+--------------------------------------------------------------------------------
+4629 |     return _framework(_Runtime(core_path))
+     - '''
+4630 + """
+4631 |     )
+--------------------------------------------------------------------------------
+4655 |         for node in ast.walk(tree)
+     -         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "FastAPI"
+4656 +         if isinstance(node, ast.Call)
+4657 +         and isinstance(node.func, ast.Name)
+4658 +         and node.func.id == "FastAPI"
+4659 |     ]
+--------------------------------------------------------------------------------
+4679 |
+     - def _assert_portal_app_grant_identity(
+     -     rows: tuple[Grant, ...], grants: tuple[Grant, ...]
+     - ) -> None:
+4680 + def _assert_portal_app_grant_identity(rows: tuple[Grant, ...], grants: tuple[Grant, ...]) -> None:
+4681 |     assert len(rows) == len(PORTAL_APP_GRANTS) == 2
+--------------------------------------------------------------------------------
+4757 |         "docs": ("docs_url=None", 'docs_url="/docs"'),
+     -         "lifespan": ("lifespan=owner.lifespan if type(owner) is _Runtime else None", "lifespan=None"),
+4758 +         "lifespan": (
+4759 +             "lifespan=owner.lifespan if type(owner) is _Runtime else None",
+4760 +             "lifespan=None",
+4761 +         ),
+4762 |         "root_mount": ('application.mount("/", owner)', 'application.mount("/other", owner)'),
+     -         "foreign_mount_owner": ('application.mount("/", owner)', 'application.mount("/", object())'),
+4763 +         "foreign_mount_owner": (
+4764 +             'application.mount("/", owner)',
+4765 +             'application.mount("/", object())',
+4766 +         ),
+4767 |         "extra_constructor": (
+     |
+
+1 file would be reformatted, 1 file already formatted

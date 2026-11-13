@@ -1,0 +1,336 @@
+{
+  "status": "AST_ONLY_ALL52_UNRUN",
+  "functions": 26,
+  "literal_cases": 52,
+  "original50": 50,
+  "new_safe_operand_cases": 2,
+  "reserved_request_absent": true,
+  "per_file": {
+    "tests/unit/dash/test_http_reads.py": [
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 201
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core",
+        "literal_cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 5,
+            "literal_values_AST": [
+              "Constant(value='missing')",
+              "Constant(value='malformed')",
+              "Constant(value='duplicate')",
+              "Constant(value='revoked')",
+              "Constant(value='idle')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 228
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_original_host_and_method_refusals_precede_private_effects",
+        "literal_cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "headers",
+              "method",
+              "expected"
+            ],
+            "literal_rows": 4,
+            "literal_values_AST": [
+              "Tuple(elts=[Tuple(elts=[Tuple(elts=[Constant(value=b'host'), Constant(value=b'foreign-DATA')], ctx=Load())], ctx=Load()), Constant(value='GET'), Constant(value=400)], ctx=Load())",
+              "Tuple(elts=[Tuple(elts=[Tuple(elts=[Constant(value=b'sec-fetch-site'), Constant(value=b'cross-site')], ctx=Load())], ctx=Load()), Constant(value='GET'), Constant(value=403)], ctx=Load())",
+              "Tuple(elts=[Tuple(ctx=Load()), Constant(value='HEAD'), Constant(value=405)], ctx=Load())",
+              "Tuple(elts=[Tuple(ctx=Load()), Constant(value='POST'), Constant(value=405)], ctx=Load())"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 268
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_closed_query_refuses_without_empty_success_or_state_change",
+        "literal_cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "query"
+            ],
+            "literal_rows": 5,
+            "literal_values_AST": [
+              "Constant(value=b'unknown=x')",
+              "Constant(value=b'page_size=1&page_size=2')",
+              "Constant(value=b'page_size=true')",
+              "Constant(value=b'provider_id=CODEX_CLI')",
+              "Constant(value=b'page_size=9999999')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 298
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy",
+        "literal_cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "target"
+            ],
+            "literal_rows": 2,
+            "literal_values_AST": [
+              "Constant(value='security')",
+              "Constant(value='client')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 318
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_at_response_start_blocks_private_body_send",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 347
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_send_primary_survives_actual_revocation_postcheck_and_restores_genuine_pair",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 377
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract",
+        "literal_cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 4,
+            "literal_values_AST": [
+              "Constant(value='origin')",
+              "Constant(value='media')",
+              "Constant(value='oversize')",
+              "Constant(value='replay')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 403
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_on_original_core_completion_blocks_private_http_reply",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 451
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 490
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code",
+        "literal_cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "target"
+            ],
+            "literal_rows": 2,
+            "literal_values_AST": [
+              "Constant(value='_metadata')",
+              "Constant(value='_read_body')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 554
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 585
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 616
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 654
+      }
+    ],
+    "tests/unit/dash/test_app.py": [
+      {
+        "selector": "tests/unit/dash/test_app.py::test_production_factory_refuses_actual_wrong_uid_before_path_io",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 52
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_resource_only_owned_shutdown_retires_original_consumers_before_custody",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 87
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_resource_only_shutdown_preserves_actual_asgi_send_primary",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 112
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_original_pair_worker_error_is_observed_and_holds_resource_http_owner",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 154
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 187
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_secondary",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 253
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_runtime_retires_actual_http_before_original_custody_close",
+        "literal_cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "boundary"
+            ],
+            "literal_rows": 2,
+            "literal_values_AST": [
+              "Constant(value='body')",
+              "Constant(value='send')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 330
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_runtime_never_cancels_or_awaits_its_own_http_operation",
+        "literal_cases": 1,
+        "parameters": [],
+        "new_safe_operand_repair": false,
+        "line": 396
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_runtime_rejects_genuine_foreign_owner_then_restores_original_read",
+        "literal_cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "field_name"
+            ],
+            "literal_rows": 4,
+            "literal_values_AST": [
+              "Constant(value='_http')",
+              "Constant(value='_client')",
+              "Constant(value='_pair')",
+              "Constant(value='_custody')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 422
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched",
+        "literal_cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "field_name"
+            ],
+            "literal_rows": 4,
+            "literal_values_AST": [
+              "Constant(value='_http')",
+              "Constant(value='_client')",
+              "Constant(value='_pair')",
+              "Constant(value='_custody')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 458
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate",
+        "literal_cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "target"
+            ],
+            "literal_rows": 3,
+            "literal_values_AST": [
+              "Constant(value='client')",
+              "Constant(value='error')",
+              "Constant(value='headers')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": false,
+        "line": 502
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+        "literal_cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "operand"
+            ],
+            "literal_rows": 2,
+            "literal_values_AST": [
+              "Constant(value='headers')",
+              "Constant(value='body')"
+            ]
+          }
+        ],
+        "new_safe_operand_repair": true,
+        "line": 556
+      }
+    ]
+  },
+  "healthy_first": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+  "new_selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands"
+}

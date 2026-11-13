@@ -1,0 +1,294 @@
+{
+  "utc": "2026-11-13T23:30:30.710182+00:00",
+  "status": "PHASE6_OPEN_READ_ONLY_CURRENT_REMAINING_REQUIREMENTS_NOT_ACCEPTANCE",
+  "owner": "Independent bounded read by /root/p6_transport_continuation for Root user-status answer; no new source lease",
+  "input_identities": {
+    "brain_plan": {
+      "path": ".cache/brain-design/PLAN.md",
+      "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+    },
+    "linux_plan": {
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+    },
+    "rules": {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727"
+    },
+    "answers": {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+    },
+    "master": {
+      "path": "docs/spec/master-prompt.md",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+    },
+    "roadmap": {
+      "path": ".cache/ROADMAP.md",
+      "sha256": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2"
+    },
+    "architecture": {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057"
+    },
+    "P78": {
+      "path": ".cache/claude-85437152/p7-p10/P78-2-design/design.md",
+      "sha256": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+    },
+    "P17": {
+      "path": ".cache/p17-design/PLAN.md",
+      "sha256": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c"
+    },
+    "handoff": {
+      "path": "docs/HANDOFF.md",
+      "sha256": "da9c0a615fa2d981e29dea663f80cf0290b5dd9ddcc295685a64b4f187a0fe80"
+    },
+    "B11_qualification": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/remaining-b11-consumers-v1/QUALIFICATION.json",
+      "sha256": "956b502be0c0ce9814c1dbc6234c6a4d8d747682465915b14278c2cb93087582"
+    },
+    "VERSION02": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/DELTA_CONTRACT_02.json",
+      "sha256": "06171a4011fd818f00c2b767ecb20b11ef75b140edb6f2da4956feb9004b95bb"
+    },
+    "HTTP_C0": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/integrated-review-v1/FINAL_SOURCE_REVIEW.json",
+      "sha256": "2ad647bca0a8991d055473e9e0b393ce486f990784f35b7449bd279b0e27def8"
+    },
+    "HTTP_composed": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/composed-input-qualification-v1/RESULT.json",
+      "sha256": "9ad86d64e44e7ec6442ddf67066dcdcb04515e129062983a5900bd873d7fca79"
+    },
+    "Current54_RED": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/root-startup-formal54-v1/PRE-P6-STARTUP-CURRENT54-A/ROOT_ACTUAL_RESULT.json",
+      "sha256": "ce905a36de74754fe89ce1159fdadce881ef7f6daa8680927ab6bd28f221c1a4"
+    },
+    "Current23_pass": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/root-startup-formal54-v1/failed23-diagnostic-actual-v1/DIAG-P6-STARTUP-FIXTURE-FAILED23-A/ROOT_ACTUAL_RESULT.json",
+      "sha256": "2049e6f84312d1013f8ab304413540fe67618e63b01cab70ed1fb1bb4a969abf"
+    },
+    "reference_acceptance": {
+      "path": ".cache/external-components-20261107/current-phase56/ACCEPTANCE.json",
+      "sha256": "58f5630c2c0135c4c23087cf312fca79d42b5ba899927df5c7bacce3c07b1830"
+    },
+    "OpenMaus_reference": {
+      "path": ".cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json",
+      "sha256": "8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9"
+    }
+  },
+  "numbered_actions": [
+    {
+      "rank": 1,
+      "title_ar": "إتمام قبول HTTP الحالي بعد مصدره المراجع",
+      "owner": "Root phase6 coordinator + p6_safebox_failure architecture2 + p6_gate_orchestrator; HTTP source author HOLD",
+      "actual_state": "HTTP5 SOURCE_ONLY_C0; source52 unchanged after ordinary Portal join; all52 execution UNRUN. Original scanner measured only two new SCOPE-NET app imports, architecture2 currently claimed.",
+      "next_ar": "إقفال الأذونتين وحراس السياق، ثم الفحص القبلي الحالي، وأول قراءة ASGI حقيقية، ثم الحالات الباقية والنطاق المتأثر؛ المراجعة الساكنة ليست تشغيلًا.",
+      "refs": [
+        ".cache/linux-design/PLAN.md:588-594",
+        ".cache/brain-design/PLAN.md:1144-1147",
+        ".cache/brain-design/PLAN.md:1181-1193"
+      ]
+    },
+    {
+      "rank": 2,
+      "title_ar": "استكمال L12 المبكر فعليًا",
+      "owner": "Root/shared L8-L12 Core+Dash owners; Root/IMAGE for missing native health producer",
+      "actual_state": "Actual current app only initial pairing POST and provider private GET. /healthz, full paired health, existing market.subscribe SSE consumer, minimum local Arabic assets are absent per bounded B11 qualification.",
+      "next_ar": "صحة النظام بلا تسريب، بث السوق مع الإلغاء والتحقق الحالي/سحب الجهاز، والصفحة العربية المحلية بالتصميم المحفوظ؛ حقول المشرف الناقصة لها منتج Root أصلي.",
+      "refs": [
+        ".cache/linux-design/PLAN.md:586-623",
+        ".cache/linux-design/PLAN.md:738-760",
+        ".cache/ROADMAP.md:292-300"
+      ]
+    },
+    {
+      "rank": 3,
+      "title_ar": "إكمال مستهلكي B11 الأساسيين المشتركين",
+      "owner": "Root coordinates original B7/Admin/AccountBook + Dash consumers; individual next source claim not released by this audit",
+      "actual_state": "Core settings/account/signin/cancel/activate/signout/remove/test/model/cycle verbs mostly exist, HTTP consumers missing; CLI_ACTIVATE declared but productive Core/native release bridge missing. Current one-provider query is not all-provider tiles.",
+      "next_ar": "ربط إدارة المزود والحساب والإعدادات ومسار الدخول الرسمي/إلغائه عبر Core، مع CSRF والجيل والشروط والميزانية والديون الأصلية؛ لا صاحب صلاحية أو دفتر حسابات بديل. مجهول الهوية/الكتالوج يبقى UNKNOWN حتى مصدر رسمي صالح.",
+      "refs": [
+        ".cache/brain-design/PLAN.md:1144-1166",
+        ".cache/brain-design/PLAN.md:1113-1117",
+        ".cache/brain-design/PLAN.md:1570-1581"
+      ]
+    },
+    {
+      "rank": 4,
+      "title_ar": "إغلاق منتج VERSION ومحاولته الدائمة",
+      "owner": "Root final contract/claim; original installation+CurrentStatusOwner+Journal/Runtime+publisher/SafeBox/Homes owners",
+      "actual_state": "REVIEWABLE_PRODUCTIVE_FACT_PRODUCER_ONLY_VERSION_CONSUMPTION_STOP_UNRESOLVED",
+      "next_ar": "تنفيذ مصدر ACCEPTED/RETIRED الأصلي، حسم الأيتام UNKNOWN، ربط حدث النسخة بمحاولة STATUS دائمة قبل الإرسال، والتعافي/توافق قارئ الإصدار والرجوع؛ الذاكرة الحالية وحجز Root لكل operation لا يثبتان منع إعادة الحدث عبر nonce/إقلاع جديد.",
+      "refs": [
+        ".cache/brain-design/PLAN.md:901-904",
+        ".cache/brain-design/PLAN.md:1115-1117",
+        ".cache/brain-design/PLAN.md:1363-1379",
+        "version-runtime-next-v1/DELTA_CONTRACT_02.json:unresolved_for_Root_final_contract_review"
+      ]
+    },
+    {
+      "rank": 5,
+      "title_ar": "تأهيل التشغيل الأصلي وIMAGE/SI9 والبوابة الآمنة",
+      "owner": "Root IMAGE/release/native cohort with P5 retained app/IMAGE/.3 ownership; user-only RouterOS/browser acts when genuinely needed",
+      "actual_state": "Actual portal launcher absent, portal not declared in observed release service table, selected core.sock/provision/default not accepted. Custody/factory mechanics DATA do not qualify actual1002/1003/Core1001.",
+      "next_ar": "مسار تشغيل رسمي، مجلدات وأذونات ومجموعات مشتركة صحيحة، TLS8443 وبصمته، اقتران/إلغاء فعلي، تسجيل أحداث وأخطاء منقح يشمل Uvicorn exc_info/cause، ثم netns/peer/restart/cohort/rollback على العتاد الأصلي.",
+      "refs": [
+        ".cache/linux-design/PLAN.md:597-621",
+        ".cache/brain-design/PLAN.md:1096-1132",
+        ".cache/brain-design/PLAN.md:1570-1581",
+        ".cache/brain-design/PLAN.md:1817-1830",
+        "docs/spec/readme-answers.md:1455-1469"
+      ]
+    },
+    {
+      "rank": 6,
+      "title_ar": "تثبيت اعتماد قراءات P9 المشتركة دون نقل المرحلة كلها",
+      "owner": "Root effective phase-exit/dependency mapping + existing P9 producer owner; P17 later migration owner",
+      "actual_state": "brain.stream/scoreboard/calibration/log/discussion dispatch capability absent in bounded source, so neither empty success nor INSUFFICIENT_DATA is valid. Original early B11/B12 still names these views, but productive cycles/metrics/discussion belong P9.",
+      "next_ar": "حصر أي واجهات مبكرة مطلوبة لقبول السادسة وربطها بمنتجها الأصلي؛ لا نقل كل B11/P17 إلى ٦ ولا إعفاء الواجهة المبكرة لأن React لاحق. اكتمال P9/P17 رسميًا ليس شرطًا جديدًا اخترعه هذا التدقيق.",
+      "refs": [
+        ".cache/brain-design/PLAN.md:1145-1146",
+        ".cache/brain-design/PLAN.md:1168-1179",
+        ".cache/brain-design/PLAN.md:1230-1236",
+        "docs/ARCHITECTURE.md:359",
+        ".cache/ROADMAP.md:302-315",
+        ".cache/ROADMAP.md:800-806",
+        ".cache/p17-design/PLAN.md:1097-1123",
+        ".cache/p17-design/PLAN.md:2098-2104"
+      ]
+    },
+    {
+      "rank": 7,
+      "title_ar": "إغلاق أثر مراجع GitHub المخصص للسادسة",
+      "owner": "Root/current per-phase component acceptance + original provider and consumed-market owners",
+      "actual_state": "OpenMausBot REFERENCE_ONLY completed14cases/16selectors/28retained captured digest prefixes; runtime_adoption=false. Consumed Cryptofeed reference impact delivered, original MV/KR/FV native acceptance remains with existing owners.",
+      "next_ar": "إعادة استخدام المقارنة المكتملة، وإقفال الفجوات المثبتة وقبول منتجنا الأصلي والإصدار في قائمة القبول؛ لا تثبيت OpenMausBot أو 17 إطارًا ولا إعادة المقارنات الناجحة. بقية المشاريع تبقى مراحلها المخصصة.",
+      "refs": [
+        "docs/spec/RULES-PRECEDENCE.md:87-107",
+        ".cache/brain-design/PLAN.md:1832-1862",
+        ".cache/external-components-20261107/current-phase56/ACCEPTANCE.json:phase6",
+        ".cache/external-components-20261107/current-phase56/ACCEPTANCE.json:market_prerequisites"
+      ]
+    },
+    {
+      "rank": 8,
+      "title_ar": "إبقاء دين الحسابات الحقيقية وفق قرار P7/P8",
+      "owner": "Root acceptance mapping/preparation; user official portal sign-in at P7/P8 acceptance only; provider owners reuse existing captures",
+      "actual_state": "Decision2029 forbids asking now; work requiring signed-in CLI remains BLOCKED. Existing retained captures are not missing wholesale. No explicit P6 waiver or replacement GREEN was found.",
+      "next_ar": "تجهيز العمل والقبول دون اتصال حقيقي الآن، وحفظ ما يحتاج جلسة الدخول/الالتقاط/الفحص/الكاناري لتلك الجلسة. توثيق أثره الفعلي على خروج٦ بدل طلب دخول مبكر أو اختراع إعفاء أو دورة تتطلب الإقفال الرسمي لكل٧/٨/٩ أولًا.",
+      "refs": [
+        "docs/spec/readme-answers.md:2027-2029",
+        ".cache/brain-design/PLAN.md:1240-1255",
+        "docs/spec/master-prompt.md:244-256",
+        "docs/spec/RULES-PRECEDENCE.md:20-26",
+        "docs/ARCHITECTURE.md:372"
+      ]
+    },
+    {
+      "rank": 9,
+      "title_ar": "القطار النهائي والدمج والإصدار والإغلاق الموثق",
+      "owner": "Root phase6 coordinator/Git/release + gate orchestrator + independent integrated reviewer; governed deployment owner shared with P5",
+      "actual_state": "Current54 original23FAIL11764PASS remains RED; exact failed23 fixed/pass2049 separately. Multiple component source reviews/focused or affected gates exist and must be reused, not called fullPhase6. No current phase6 registered exit proves all obligations accepted.",
+      "next_ar": "توحيد مصدر الإصدار، اجتياز النطاقات والعتاد والتحصين/الطفرات المطلوبة على ذلك المصدر، إقفال مراجعة التجميع والاعتمادات، دمج PRs بتحقق ثم الإصدار والنشر والرجوع المأمون وتحديث HANDOFF والذاكرة/المزامنة؛ لا كسر قفل أو ترقية focused إلى whole GREEN.",
+      "refs": [
+        ".cache/brain-design/PLAN.md:508-511",
+        ".cache/brain-design/PLAN.md:553-558",
+        ".cache/brain-design/PLAN.md:1334-1393",
+        ".cache/brain-design/PLAN.md:1230-1236",
+        "docs/spec/master-prompt.md:256-259",
+        "docs/spec/readme-answers.md:1530-1537",
+        "docs/spec/readme-answers.md:1243-1247"
+      ]
+    }
+  ],
+  "direct_phase_scope": "M84/master256 +readme884-889: ChatGPT/codex_cli and sharedharness; B13 provider slice reuses shared B6/B7/B10/B11 prerequisites. StageB numbers are not masterphase numbers. No legacyWindowsJobObject or voidPRB/auth-soak exit resurrected.",
+  "scope_resolution": {
+    "actual_exit_registration": {
+      "PHASE_EXIT_NAMES": [
+        1,
+        4,
+        5
+      ],
+      "meaning": "No current phase6 exit row proves all B11 accepted/waived. Root integrated effective-owner/exit mapping remains necessary; this qualification adds no gate/key/default/waiver.",
+      "phase6_registered": false
+    },
+    "direct_phase6": "Readme881-890 and masterM84 bind Phase6 to ChatGPT/shared harness, B13 codex_cli wave2.1. Stage numbers are not master phase numbers; not every old B11 line becomes a new Phase6 source claim.",
+    "no_silent_transfer": "Original early B11 compare/discussion/log remains required where shared B11/B12 acceptance applies. CAPABILITY_UNAVAILABLE is not INSUFFICIENT_DATA or acceptance. Absence does not transfer the whole original page toP17. Root must map precise cross-plan producer obligations before full Phase6 closure.",
+    "p17_proven_later": "FN8:1097-1123 EXTENDS B11 with complete project/history/learning/fastpath/plans/real Risk/Execution. Brain1864-1876, ROADMAP800-806, P17amendment2098-2104 assign React full shell/components/typed API-SSE migration/parity toP17; no rewrite into5/6. Early charter/project fields remain dependent on original B8 producer; only later enrichment is deferred.",
+    "p9_producer_owner": "P9 owns actual B8/B9 cycle/ensemble/weights/calibration/discussion/read-view producers (P78design132/356/399/628, ARCHITECTURE359/372). Missing B11 reads are explicit shared dependency debt, not permission for a new Phase6 metrics engine.",
+    "real_account_rule": "SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 blocks real signins/captures/Kimi renewal/account probes/canaries now. Implement offline consumers and controls; deferred actual account debt stays BLOCKED, never GREEN.",
+    "shared_dependency_chain": "ROADMAP292-315 explicitly chains L12->LX-V->B6->B7->B8->B9->B10->B11->HB->B12->B13. L12 early health/market/assets and B11 basic provider/account/signin/settings/test flows are existing shared prerequisites, reinforced by P6-QUALITY-WITHOUT-FREEZE-20261113. Pair+oneGET is only a component.",
+    "tracking_correction": "Replace any current blanket fullB11 is Phase6 phrase with per-capability shared prerequisites/P9 producer/P17 extension dependencies before new claim. Preserve historical wording/evidence. Child does not edit HANDOFF."
+  },
+  "VERSION_stops": [
+    "Approve the explicit held-commit internal semantic change plus initial hold/guarded-resume integration; current code does not provide fsync-before-admission at these hooks.",
+    "Approve original-server provider registry postcondition and conservative unknown-cleanup policy; original tuple-only API is insufficient for a durable retirement fact.",
+    "Select exact test paths and native reader8 cohort/release qualification using existing release owner; no current native cohort evidence exists for proposed source.",
+    "Later coupled VERSION purpose/publisher/SafeBox/Homes integration and source reservation remain separately claimed after productive history qualification; no classifier DTO source release here.",
+    "FULL VERSION STOP1: no existing durable Core current-STATUS source-event reservation was found; original _attempts is volatile and original Root claim scope changes with purpose/nonce/epoch. Select a same-original-owner durable binding/recovery before any VERSION event publication; do not pretend fact hashes/ephemeral tokens or AccountOperation LOGOUT/REMOVE stages solve it.",
+    "FULL VERSION STOP2: orphan old ACCEPTED cannot be retired by a new empty server. Fresh current baseline may support legitimate STARTUP but cannot clear old cohort history/debt. Exact historical orphan disposition for subsequent VERSION eligibility needs real original durable debt evidence, not latest-row inference.",
+    "PRODUCTION RELEASE STOP3: original reader8 native cohort/installer/rollback qualification remains absent; no writer activation from an enum bump or caller flag."
+  ],
+  "real_signin_effect": "Later decision moves when real accounts may be used, explicitly BLOCKED now; it does not label any unmet P6 obligation passed and does not explicitly waive P6 acceptance. Preserve precise remaining acceptance mapping/debt without inventing new gate/approval/order cycle. Offline development proceeds; do not ask user to signin now.",
+  "selected_GitHub_reference_status": {
+    "phase6": {
+      "component": "OpenMausBot selective references",
+      "owner": "Root01a187fc; E11 existing team read-only qualification; Claude extra assignment WITHDRAWN",
+      "scope": "Current P6 owning B5/B6/B7/B12-14 subset per roadmap: actual provider pins/error/quota/no-tools/network references; reuse5e3b992 analysis, third-party grades never captured own CLI fixture. Later B9/UI stay actual phases.",
+      "disposition": "REFERENCE_ONLY",
+      "runtime_adoption": false,
+      "reference_delivery": "DELIVERED14CASES16EXISTINGSELECTORS28RETAINEDCAPTUREPREFIXES",
+      "evidence": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\p6-openmausbot\\P6_REFERENCE_QUALIFICATION.json",
+      "evidence_sha256": "8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9",
+      "actual_native_readiness": "OPEN own pin/protocol captures, actual UID/ARM/Q8/default startup/IMAGE/release qualifications; external cases not OUR captures"
+    },
+    "consumed_market_prerequisite": {
+      "component": "Cryptofeed",
+      "owner": "existing MV/KR/FV feeds owners",
+      "scope": "Explicit consumed5/6 dependency impact/disposition; no acceptedP1-3 replay/secondchannelowner. Later replay/BT scope remains later.",
+      "reference_delivery": "DELIVERED_STATIC_PRIMARY_SOURCE_IMPACT20CHANNEL12CASES",
+      "disposition": "REFERENCE_ONLY",
+      "runtime_adoption": false,
+      "evidence": ".cache/external-components-20261107/current-phase56/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/PHASE56_CONSUMED_IMPACT.json",
+      "actual_native_acceptance": "OPEN; original samecapture/MV-KR-FV prerequisite owners remain authoritative"
+    },
+    "OpenMaus_reference_status": "COMPLETED_REFERENCE_QUALIFICATION_WITH_EXPLICIT_NATIVE_AND_CAPTURE_DEBT_OPEN",
+    "existing_capture_provenance": "ALL28_DECLARED_CAPTURE_DIGEST_PREFIXES_MATCH; no fixture grade promotion. Parser corpus and login corpus counted separately.",
+    "runtime_installed_or_adopted": false,
+    "other_candidates": "Future-phase allocations do not block earlier phases solely because not adopted; no assumption17installed or mandatoryfullframeworkadoption."
+  },
+  "current_acceptance_observations": {
+    "HTTP": "exactsource5 C02ad647/CP7320; composedsource1d597 validated, originalnativepureASTscanner only; architecture2 claimed, all52runtimeUNRUN at latest saved qualification",
+    "Current54": {
+      "original_outcomes": {
+        "failed": 23,
+        "passed": 11764
+      },
+      "original_receipt_sha256": "ce905a36de74754fe89ce1159fdadce881ef7f6daa8680927ab6bd28f221c1a4",
+      "failed23_only_repair_outcomes": {
+        "passed": 23
+      },
+      "failed23_receipt_sha256": "2049e6f84312d1013f8ab304413540fe67618e63b01cab70ed1fb1bb4a969abf",
+      "whole54_GREEN": false
+    },
+    "Portal64": "Last parent status RUNNING on original exact0ab; no process query or fresh terminal inferred in this audit",
+    "phase6_exit_registry": {
+      "PHASE_EXIT_NAMES": [
+        1,
+        4,
+        5
+      ],
+      "meaning": "No current phase6 exit row proves all B11 accepted/waived. Root integrated effective-owner/exit mapping remains necessary; this qualification adds no gate/key/default/waiver.",
+      "phase6_registered": false
+    }
+  },
+  "limits": {
+    "read_only_sources_and_existing_evidence": true,
+    "old_tests_reviews_rerun": false,
+    "product_imports_Docker_router_GitHub_or_Git_queries": false,
+    "source_docs_HF_memory_edits": false,
+    "one_ignored_output_only": "integrated-review-v1/PHASE6_REMAINING_CURRENT.json",
+    "public_existing_docs_only": true,
+    "remaining_mapping": "Per-capability shared prerequisites/P9 producers/P17 extensions separated; no wholeB11/P17 phase6 reassignment/no userdecision invented."
+  }
+}

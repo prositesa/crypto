@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-13T22:58:17.015219+00:00",
+  "source_head": "117157fb2ac02ef88d999a6b20093fa15ca0dec1",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-HYG-QUERY-COLD1-R13-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "passed": 1
+  },
+  "seconds": 11.9,
+  "pins": {
+    "receipt.json": {
+      "sha256": "ba281c65179e608b28d69b6fe3acd39c647c29de1a52a4f73cdb314b07dc4f85",
+      "bytes": 1211
+    },
+    "summary.json": {
+      "sha256": "28aa3c3232736c1b23133c6fae4a9f28f95a9583264e7c249a80433bfbff287f",
+      "bytes": 755
+    },
+    "pytest-A.log": {
+      "sha256": "31c1c4b5e3b1e715f6ce18cf67ab459f430bff0dbd0c9f5404f576e085032a12",
+      "bytes": 1147
+    }
+  },
+  "source2589meta2588RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-HYG-QUERY-COLD1-R13-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

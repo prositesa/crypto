@@ -1,0 +1,10 @@
+{
+  "status": "DOMAIN_ABI_DRAFT_AST_COMPILE_ONLY_NO_EXECUTION",
+  "files": {
+    "src/trader_domain/market_models.py": "fe3168fbbb90796a8167c5401d8bc49e747a31e4c34fe5237f3dcbfb1596070e",
+    "src/trader_domain/market_ports.py": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978"
+  },
+  "ABI": "UsdMQuoteStatistics24h(symbol,venue,quote_volume,last_price,open_ms,close_ms) allkw; QuoteStatistics24hObservation(statistics,body_available_mono_ns,page_accepted_mono_ns,body_sha256) allkw; HubQuoteStatistics24hRead(symbol,venue,observation,completed_mono_ns) allkw. OptionalQuoteStatistics24hRest.fetch_usdm_quote_statistics_24h_observed(*,symbol)->observation.",
+  "MarketRest7": "UNCHANGED",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,133 @@
+{
+  "utc": "2026-11-13T23:09:09.915455+00:00",
+  "status": "ACTUAL_ORIGINAL_SCANNER_SOURCE_QUALIFICATION_ONLY",
+  "head": "1d59796f72cdb27b32b90078ce3be2aa29f80859",
+  "tree": "aa7a6a95a580a5b00c2891336235f4bb38256cec",
+  "count": 2542,
+  "target3": {
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561"
+  },
+  "raw_finding_count": 5,
+  "actual_findings": [
+    {
+      "path": "src/trader_dash/app.py",
+      "line": 20,
+      "rule": "SCOPE-NET",
+      "detail": "imports fastapi"
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "line": 51,
+      "rule": "SCOPE-NET",
+      "detail": "imports starlette"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "line": 420,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "line": 487,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "line": 492,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST"
+    }
+  ],
+  "new_ungranted_findings": [
+    {
+      "path": "src/trader_dash/app.py",
+      "line": 20,
+      "rule": "SCOPE-NET",
+      "detail": "imports fastapi",
+      "target_sha256": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89"
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "line": 51,
+      "rule": "SCOPE-NET",
+      "detail": "imports starlette",
+      "target_sha256": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89"
+    }
+  ],
+  "inherited_exact_existing_HTTP7_grant_members": [
+    {
+      "path": "src/trader_dash/security.py",
+      "line": 420,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST",
+      "target_sha256": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "line": 487,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST",
+      "target_sha256": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "line": 492,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST",
+      "target_sha256": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49"
+    }
+  ],
+  "registry_sha256": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+  "finding_file_sha256": "574fa167f02c629e6fad65e8e536fd6f927d97318075edee9b195f983dca9ce0",
+  "run_result_sha256": "68f68dd014c78c0f515341ff30b906898be913ec549bab392647312708f2097b",
+  "raw_stdout_sha256": "574fa167f02c629e6fad65e8e536fd6f927d97318075edee9b195f983dca9ce0",
+  "raw_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dispatch_sha256": "0a270e37c802fe04d4594e921cee58ae891000a472a2d7752af7046e0fed2a74",
+  "wrapper_preparation_sha256": "f7731494faf593850a4bbec0e784dd309e95aadd2f1b8333c3189d41dafa9112",
+  "original_scanner_sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+  "real_conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "uid": 1000,
+  "actual_cached_image": "sha256:d91606a560efe3c4bcbb520caf2a32bfbf815255ec4d563f9faab4e96cec201d",
+  "loaded_local_modules": {
+    "tests": {
+      "path": "tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.conftest": {
+      "path": "tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "tests/architecture/rules/scope.py",
+      "sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527"
+    }
+  },
+  "all_actual_loaded_files_and_selected_inputs_pinned_before_after": true,
+  "native_scope_container_removed_by_original_rm": true,
+  "no_product_imports_pytest_grant_edits": true,
+  "source5_and_named_inputs_before_after_exact": true,
+  "interpretation": "Two new app framework annotation/server-composition imports require Root finite named SCOPE-NET decision/controls; three originalPOST DATA findings already exact existingHTTP7 row, do not add/regrant restrictedSTREAM. No new networkbind/peer role/native factory acceptance inferred.",
+  "root_next": "Root before-editarchitecture2 claim, finite currentimport/context guards only if authorized, then currentdefaultPG and originalASGIhealthy1; scannerraw is not pytest/runtime/gate acceptance."
+}

@@ -1,0 +1,39 @@
+{
+  "utc": "2026-11-13T22:50:05.767885+00:00",
+  "status": "EXACT_REVIEWED_SOURCE3_PHYSICALLY_INTEGRATED_RUNTIME_UNRUN",
+  "owner": "RootCodex01a1d35d/win-naji",
+  "before_head": "537fa08bb49d4f4ebf15f5e300ad98ec2a4d3e9e",
+  "source_freeze_sha256": "ed16d67bb328cdfb72e5d58a3fbe81c6b4df4c401ae14357ea615fb671ec6345",
+  "files": {
+    "src/trader/risk/native_paper.py": {
+      "before_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "sha256": "94e4df722c1dcf74ce29a0d05968fe2361db98647a125fff0f1705689ce6ccd8",
+      "bytes": 285566
+    },
+    "src/trader/store/repos/paper.py": {
+      "before_sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+      "sha256": "e580b07ddaac73e28f6f88f356811a400363fe95a56d21237a7089c4fff504bd",
+      "bytes": 300309
+    },
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "before_sha256": "d815da26de99e02df9ca77307cd0fc2d37e677c64ceb7f208253e10c5a7e7dc2",
+      "sha256": "a93b3de9a748cb2b090510aa19817a45def2ccb432264e9f9055d8c5acba8453",
+      "bytes": 36041
+    }
+  },
+  "reused_mypy5": {
+    "sha256": "f5326dcd2df28dcc64e3d86584340f68f0b840fa3e079d52642e5e47d860d064",
+    "unchanged_physical_context_files": 2085
+  },
+  "independent_review_sha256": "a7efea82bef873580734da2452bb309b8600a8ce00ad5e6d3e27c472688c472b",
+  "original_pregate_sha256": "4807a4a3efcb0d31382496dbfd479efe6c5deaea83d018e099f9b08c90f3e983",
+  "original_return_one": "TERMINAL_0PASS1FAIL_CLEAN27.1S_SEPARATE_FROZEN_ABCD_SNAPSHOT",
+  "normal_sync": "13956_TERMINAL1_LOCK_HELD",
+  "phase5": "OPEN",
+  "preparation_failures": [
+    "Unknown prior exec process ids do not establish task outcome; saved result authoritative.",
+    "Normal Windows deep-path exists false; extended-path PG result recovered, no rerun.",
+    "Read-only metadata display assumed dict for a static list receipt; stopped with AttributeError, no source mutation.",
+    "Original delivered patch refused by git apply --check before mutation; exact immutable reviewed files copied with full before/after byte identity instead, patch preserved unchanged."
+  ]
+}

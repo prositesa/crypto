@@ -1,0 +1,4 @@
+{
+  "rule": "A guarded safe refusal must retain and consume the original immutable response operands together with the original function/code. Detecting a changed source cannot authorize reading the same changed global in the fallback. Preserve primary/cause, fixed headers/status/events and no double-send.",
+  "ledger": "Independentbd124 found source-only HTTP5-04-SAFE-OPERANDS after three other findings closed: original fallback function/code was retained but body/header globals were re-read. Exact app/test2 repair stores original immutable operands in the tuple and passes them explicitly; two genuine ASGI cases use public header and same-length body DATA corruption, capture all effects, restore healthy and cleanup before oracles. Prior OPEN1/CDF/static failures retained; current exact2 statics PASS; all52 UNRUN, native/default/logger/full6 open."
+}

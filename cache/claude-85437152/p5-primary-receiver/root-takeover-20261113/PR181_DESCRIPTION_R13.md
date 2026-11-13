@@ -1,0 +1,15 @@
+Native PAPER primary observations leave durable verification and protection debts. This draft continues the original Source/Writer/Engine receiver and recovery path, including owned Q13 QUERY publications and same-FULL completion bookkeeping with physical receipt and replay boundaries.
+
+The branch repairs original-controller Clock publication custody, no-effect Stale retirement, async execution/protection cleanup and strong QUERY registry ownership. Original risk, accounting, Task, horizon and strict-write rules remain. No copied calculation, synthetic Source, completed flag or diagnostic result grants financial authority.
+
+Current validation:
+
+- Cleanup repair passed 73 Linux cases: 34 new MODEL controls, 38 retained execution/protection cases and the original architecture scanner. Original Clock declaration repair passed 11 changed or affected cases. Native HTTP lifecycle passed six cases on the actual router test container. These are bounded component results.
+- QUERY registry ownership now uses one strong physical-debt dictionary retained by three original defining function cells. The original complete method bodies, public API, physical retirement and paired Store fence remain. Ruff/Mypy passed all three files, with independent integrated source review closed. Composed pre-gate and actual changed-dependency controls remain pending; this is source integration only.
+- The current associated one-case QUERY run still failed before primary approval: 0 passed, 1 failed, CLEAN, exact source identity held. Original return data associates the same Risk, repository, canonical intent and Task: two rejected UNIT decisions are each followed by an original commit Stale; the third returns a collection fault when funding ages exceed the unchanged three-second limit. All observed pre-commit Root comparisons were identical, so neither a decide-RETRY nor Clock movement is established as the cause. The actual native Stale producer and original healthy-fact fixture remain under repair. Earlier failed runs stay preserved.
+- The original genuine Stale cases reached no-FULL, recollected FULL, physical receipt and old-Work retirement, then failed final approval. The negative cases stopped before commit. Their complete original oracles remain; no retry, freshness limit or approval requirement was relaxed.
+- UTF-8, import-contract, the original Clock tripwire and unchanged current cold public CLI have retained focused passes. Venue-branch and remaining import-hygiene repairs are still open.
+
+Keep draft: actual protected PAPER/QUERY completion, PROTECT_FILL execution/checkpoint, unknown and nonflat recovery, default router/SafeBox wiring, performance, H1-H5/V, complete native/container gates, integrated acceptance, verified dependency merges and release/deployment remain open. No Phase 5 closure, merge readiness or LIVE authorization is claimed.
+
+Exact source, failures, evidence and next steps are recorded in docs/HANDOFF.md and docs/evidence/phase-5/report.md. Dependency order remains PR173, PR188, then this carrier; unfinished work is not queued for auto-merge.

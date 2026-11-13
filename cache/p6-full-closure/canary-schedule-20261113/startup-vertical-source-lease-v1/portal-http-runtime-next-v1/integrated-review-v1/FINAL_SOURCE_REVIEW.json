@@ -1,0 +1,155 @@
+{
+  "utc": "2026-11-13T22:49:17.579188+00:00",
+  "status": "SOURCE_ONLY_C0",
+  "independent_integrated_source_review": "CLOSED_FOR_EXACT_CURRENT_FROZEN_HTTP5",
+  "open_source_findings": 0,
+  "reviewer": "/root/p6_acceptance_audit; nonauthor same HTTP5 integrated source batch",
+  "subject": {
+    "checkpoint_relative_path": "portal-http-runtime-next-v1/author-v1/safe-operands-repair-v1/checkpoint-001-final-source5",
+    "checkpoint_sha256": "7320df074d07526a252f8d9ffd76e549796841120761a130fb1b651fdaae2769",
+    "source5": {
+      "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+      "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+      "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+      "tests/unit/dash/test_http_reads.py": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+      "tests/unit/dash/test_app.py": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760"
+    },
+    "commit_identity": "Root preservation/ordinary upstream dependency join and exact final commit/H-T bridge remain separate Root work. This seal is the exact immutable CP+live five bytes; no new Git command or committed/tree/count assertion by reviewer.",
+    "hold": "Source5 remains HOLD absent Root release; source C0 does not authorize mutation or production launch."
+  },
+  "selected_delta": {
+    "id": "HTTP5-04-SAFE-OPERANDS",
+    "status": "CLOSED_SOURCE_ONLY_RUNTIME_CURE_UNRUN",
+    "reason": "Trusted _SAFE_RESPONSE now retains original FunctionType, CodeType and immutable original header/body values at module initialization. _Runtime._refused destructures those original operands and passes them explicitly. _safe_error reads only explicit headers/body arguments, not mutable safe-response module operands. _sources still rejects identity drift in current _SAFE_HEADERS/_SAFE_BODY before dispatch; it neither adopts current replacement values nor grants a read from their presence.",
+    "refs": [
+      "src/trader_dash/app.py:141",
+      "src/trader_dash/app.py:434",
+      "src/trader_dash/app.py:571",
+      "src/trader_dash/app.py:775"
+    ],
+    "bounded_guarantee": "Only selected original fallback body/header operands, original fn/code/capsule and current source-consumption boundary; no new all-heap or guard-metadata/source-package tampering claim."
+  },
+  "controls_reviewed": {
+    "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+    "new_cases": [
+      "headers",
+      "body"
+    ],
+    "actual_chain": "Genuine original resource Runtime→framework→HTTP→same current cookie/native Core healthy first; only selected safe operands are replaced as public DATA, body length remains original. Actual ASGI messages/outcome/security event count/Core code+self profile/state/owned cleanup are captured before oracles. Same source/profile is restored, genuine healthy native read and Runtime/native cleanup complete before final assertions.",
+    "oracles": "Exactly one start and one body,503, exact retained original headers/body, substituted values absent; no exception/foreign Core call/state effect, exactly one OWNER_HELD503 event, no operation/cleanup debt; restored healthy response equals original; original resources closed. Both remain runtime UNRUN.",
+    "production_boundary": "Existing expected HTTP/Core role leaves remain explicit DATA; no production Pair.start/peer UID/native1002/1003 positive bypass.",
+    "old50": "All old test and nested helper ASTs/assertions/payloads exact; new enum import plus append-only two cases/helper; old raw module prefix exact after only that import removed."
+  },
+  "independent_preservation": {
+    "whole_byte_inverses_all5": {
+      "src/trader_dash/security.py": {
+        "whole_byte_inverse_to_CDF_exact": true,
+        "before_sha256": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+        "after_sha256": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49"
+      },
+      "src/trader_dash/app.py": {
+        "whole_byte_inverse_to_CDF_exact": true,
+        "before_sha256": "04cab91704e6828cf43c2fae7562dc73f61389f13335079753c420bf50ecb37c",
+        "after_sha256": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89"
+      },
+      "src/trader_dash/__init__.py": {
+        "whole_byte_inverse_to_CDF_exact": true,
+        "before_sha256": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+        "after_sha256": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561"
+      },
+      "tests/unit/dash/test_http_reads.py": {
+        "whole_byte_inverse_to_CDF_exact": true,
+        "before_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+        "after_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c"
+      },
+      "tests/unit/dash/test_app.py": {
+        "whole_byte_inverse_to_CDF_exact": true,
+        "before_sha256": "cd04313965a97194cf9ce4b19db89c263cecf0f56ecb85f287e9dbf032adf9ef",
+        "after_sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760"
+      }
+    },
+    "only_existing_app_named_function_changes": [
+      "_sources",
+      "_safe_error",
+      "_Runtime._refused"
+    ],
+    "old_test_app_named_functions_and_nested_helpers_AST_exact": 42,
+    "raw_test_prefix_exact_after_new_enum_import_removed": true,
+    "unchanged_three_exact": true,
+    "prior_lint_single_subject_inline_and_old_exchange_projection": "Exact bd124 source proof reused with those inputs unchanged; no repeat unchanged review or runtime check."
+  },
+  "prior_source_findings": {
+    "HTTP5-01_original_request_retirement": "CLOSED_SOURCE_ONLY via exact bd124 current unchanged task/close logic",
+    "HTTP5-02_original_owner_joins": "CLOSED_SOURCE_ONLY via exact bd124 current unchanged sealed owner/retained cleanup logic",
+    "HTTP5-03_direct_parser_delegate_origins": "CLOSED_SOURCE_ONLY via exact bd124 unchanged security4cbbb prefix/donors",
+    "HTTP5-04_Runtime_headers_and_safe_operands": "CLOSED_SOURCE_ONLY by current selected delta + prior exact Runtime boundary; no additional send/default500/primary lifecycle changes introduced"
+  },
+  "ordering_primary_and_send_assessment": "Prior Runtime metadata/current-cookie-before-busy ordering and all ownership paths are byte-inverse reused. Current change only alters safe fallback operands/signature and current drift check, so same pre-start conditional response, original error/secondary cause and no-double-send behavior remain. No arbitrary current fallback values are captured at request/closure time.",
+  "effective6_before_after_held": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+  },
+  "fixed_named_inputs_rehashed": {
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "static_and_execution": {
+    "current_changed2_PASS_sha256": "7c8f5069dfb9593f3b1b8915b918146609b97c14365c2415f1e98c98a3be813d",
+    "unchanged3_qualified_reuse_sha256": "8c5ef8463452fb02dcfce957b23b26f46a57998b25facd463880c430c129aabe",
+    "qualified_reuse": {
+      "status": "EXACT2_CURRENT_PASS_PLUS_QUALIFIED_UNCHANGED3_REUSE",
+      "current2_result": "../static-002-source2/RESULT.json",
+      "current2_result_sha256": "7c8f5069dfb9593f3b1b8915b918146609b97c14365c2415f1e98c98a3be813d",
+      "old_explicit5_static_path": "../../integrated-four-repair-v1/static-002-repair5/RESULT.json",
+      "old5_sha256": "bda40cd3daa3395b21c26a01eec8c0d288483142f93b668d48682acfa9491a5e",
+      "reused3_exact_source": {
+        "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+        "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+        "tests/unit/dash/test_http_reads.py": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c"
+      },
+      "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "unchanged_consumed_app_interfaces": {
+        "only_signature_changed": "_safe_error",
+        "all_other_app_function_signatures_exact": true,
+        "_safe_error_has_no_other3_direct_consumer": true
+      },
+      "mypy_current2": "fresh isolated cache; normal follow_imports, unchanged test_http_reads imported by test_app; no ignores/config/waivers or Windows product imports",
+      "qualification_limits": "No claim a current whole5 command was rerun; exact2 commands passed, prior exact3 Ruff/format/type evidence reused with unchanged source/config/fixed inputs and changed private-call ABI mapped."
+    },
+    "proof_sha256": "d6873d65537a15493a40e4aeabb836774df25a4ad409758b1450a938a22c1a7b",
+    "inverse_sha256": "8d8ec28de49e2a211df2b119abdc96bd7d4a7d78c3046296e12894e4cadd45a7",
+    "selectors_sha256": "3801dc2f505a426d0e00c04be3dad547004ca1fa1b79920918abc8d234d49527",
+    "shared_sha256": "6bf7acf590dbacc7c491473c985802a1359ba2dc60f5b64d90b4595cf45612cd",
+    "functions": 26,
+    "literal_cases": 52,
+    "old_cases": 50,
+    "new_cases": 2,
+    "all52_runtime_UNRUN": true,
+    "reserved_request_absent_AST": true,
+    "reviewer_no_static_rerun_or_product_helper_test_import_execution": true
+  },
+  "prior_negative_evidence_preserved": {
+    "INDEPENDENT_HTTP5_SOURCE_REVIEW_V1.json": "faad44a1c594df4822709da92e7f1849c5f1bfc3ee14f7f77ca5d435a378e7ba",
+    "HTTP5_REPAIR_DELTA_SOURCE_REVIEW_V1.json": "bd12481c584cfd49835046924a92d01d8ca211dc1a8630dfb6778bc282c17d23"
+  },
+  "authority_and_acceptance_limits": [
+    "Only independent source review is C0 for exact frozen HTTP5. No current original preGate/healthy/affected Linux/native gate result, merge readiness, deployment/default or fullPhase6 acceptance inferred.",
+    "Root ordinary upstream Portal cap/Current test/MF integration requires exact unchanged-five identity and changed-input qualification before governed current gates. Parent-reported separate Current23/Portal64 results confer no acceptance to this batch.",
+    "Actual native portal1002/deploy1003/Core1001 cohort, one-worker/no-reload/nonproxy TLS/provision/default/ForceCommand profile, approved assets/SSE/release/verified merges/deployment/final train remain OPEN.",
+    "Official future Uvicorn error logger exc_info/cause redaction remains explicit enablement debt separate from source C0; access_log=False alone is insufficient and actual unknown primary must remain preserved.",
+    "Real sign-ins/captures/canaries/probes remain BLOCKED until recorded P7/P8 decision; no provider/paid/LIVE/Root grant/default/model authority added."
+  ],
+  "next": "Root preserve/ordinary integrate required exact dependencies and final five-input identity bridge, then current architecture/original preGate→healthy first→remaining/affected/native qualification. Reuse exact source reviews and retained original failures, do not relabel source/static passes as runtime/phase acceptance.",
+  "review_actions": "Read/hash/stdlib AST/byte inverses only. No source, Git/HANDOFF/docs, helper execution/product imports/tests/static reruns/gates/Docker/native/router/provider operations; only this final evidence JSON written."
+}

@@ -15,6 +15,8 @@ C = Path('\\\\?\\' + str(C.resolve()))
 label = sys.argv[1]
 heads = {name: '095d66566339a0744593237899a202e0490438fd' for name in ['DIAG-E2-COST-OFF-ONE-R11-A', 'DIAG-GENUINE-COST-OFF6-R8-A', 'DIAG-COLD-CURRENT-R12-A']}
 heads.update({name: '395082f6dfcb29461aba670dfc39f6e05dd90776' for name in ['DIAG-E2-TIMELINE-ONE-R12-A', 'DIAG-HYG-CLOCK-DECL11-R12-A', 'DIAG-NEGATIVE-TIMELINE3-R12-A']})
+heads['DIAG-E2-RETURN-ONE-R13-A'] = 'abcd9d21528cb0d9dd2a666d4c29d59a6c9f8d72'
+heads['DIAG-HYG-QUERY-COLD1-R13-A'] = '117157fb2ac02ef88d999a6b20093fa15ca0dec1'
 assert label in heads
 N = C / label
 sha = lambda b: hashlib.sha256(b).hexdigest()
@@ -67,7 +69,7 @@ for name, data in [('receipt.json', receipt_bytes), ('summary.json', runs[0].rea
     pins[name] = {'sha256': sha(data), 'bytes': len(data)}
 markers = {}
 for line in log.splitlines():
-    for marker in ['ORIGINAL_EVALUATE_FAULT', 'ORIGINAL_DECISION_STEP', 'ORIGINAL_PREPARATION_TIMELINE']:
+    for marker in ['ORIGINAL_EVALUATE_FAULT', 'ORIGINAL_DECISION_STEP', 'ORIGINAL_PREPARATION_TIMELINE', 'ORIGINAL_RETURN_CAUSE']:
         if line.startswith(marker + ' '):
             markers.setdefault(marker, []).append(json.loads(line[len(marker) + 1:]))
 result = {

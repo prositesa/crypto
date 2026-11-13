@@ -1,0 +1,1 @@
+{"command": ["docker", "inspect", "--format", "{{.Id}} {{index .Config.Labels \"trader.linux-gate.label\"}} {{.State.Status}}", "51f8e97181a2"], "pid": 87920, "workflow_pid": 61560}

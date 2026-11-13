@@ -1,0 +1,132 @@
+{
+  "status": "OPEN_2_BOUNDED_SOURCE_FINDINGS_NO_TYPE_OR_RUNTIME_ACCEPTANCE",
+  "at": "2026-11-13T23:16:53.521295+00:00",
+  "reviewer": "/root/postcommit_controls",
+  "author": "/root/recovery_source",
+  "mode": "ONE integrated independent source-only review; no source edits/imports/runtime/Mypy/Git/physical operations",
+  "root_current_source": "117157fb2ac02ef88d999a6b20093fa15ca0dec1/treea9757aa53c7e0615723cd8220a0352a4b3f6e2db; Root docs57f6c1b3 same code",
+  "freeze": {
+    "path": "PRETYPE_FREEZE.json",
+    "sha256": "43dc81ad6e09708f2a65f607998c8a0d2fe1c0f85826e33a7c84f653eacbff9b",
+    "all19_current_bytes_match": true,
+    "candidate_sha256": {
+      "src/trader/sys/service/binance_capabilities.py": "a261b78fcfe8ef8a0863b9509688c4cfa20fa3ab26d8a91dfa553bac563e6efa",
+      "src/trader/sys/service/execution_bootstrap.py": "50e18a9b27e1e79c7430d0061cb6c141ce444836f970737b256ec3d15a914e64",
+      "src/trader/sys/service/paper_financial_source.py": "6ea05727e2668b84c4a22871ab2c72e9df610888fca9802e4499cfee38c3bc26",
+      "src/trader/sys/service/paper_funding.py": "c35e96b1949a61cdf39abf24f1d968ddc59168a92458755ec4723963a12d1227",
+      "src/trader/sys/service/paper_plans.py": "f7922989891a19a6d0c0f191eab4536676a3ab4e0699a8568fd106fccc5516a6",
+      "src/trader/sys/service/paper_profiles.py": "65deda1dd2de2de9258299031607d1ba8919900e54a34385349d971553cb0cb8",
+      "src/trader/sys/service/paper_recovery.py": "9ac594f217c739adea18379d3577c175cae18679566a673fcf84a539c83bc359",
+      "src/trader/sys/service/paper_service.py": "8822d562121929e672a3ed51124778866e84db7ec4074f8c9824808b677809b2",
+      "src/trader_domain/paper_native_flat.py": "5e8f124004f728ddf4aa0636eeec50ba76f8c5b0af8567758836768feb043eb4",
+      "src/trader_domain/recon_model.py": "0288c60cdd76470e18f658bc45cd44f3f8208981ce1ef4ae3d717ce2b71daf45",
+      "src/trader_domain/usdm_funding_history.py": "0f63d0f41e3e675e7c09cb38f9c0dbe969758deb4680753949e003d15b96451a",
+      "src/trader_domain/venues.py": "e5b5faba96feeeb74ae48ec6188d9648e83471795e08eeff93d40b1ccac1569d",
+      "tests/architecture/test_venue_static.py": "9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b",
+      "tests/unit/domain/test_usdm_funding_history.py": "66e59b2a8379d8c033629d2f9cba8c3a7392ac683d82b399049e9d320fdf53a3",
+      "tests/unit/domain/test_venues.py": "5ff75cbcd46cf31f9be4cb0ed0b14cc7ffca4a1bc45fcd6c4bddb8b58681e9fb",
+      "tests/unit/paper/test_native_flat_pool.py": "5ce7772653c1917826f7b81ece235d31b2b61df3cd586d12bff7085343dd4f59",
+      "tests/unit/recon/test_account_reader.py": "499cee6dcdd213875892f2da92b945d7842f7f26a10d6d5a0a6d2247670bcdc2",
+      "tests/unit/service/test_binance_capabilities.py": "7a294ac1346369e4abccee67f4c8ebc5f0980757b379663f50bf5fc1f93d1607",
+      "tests/unit/service/test_paper_profiles.py": "da2a5560389aac13cde3bd19d3158db524b5ed27eac8563a53a9ca8f74aaa8d4"
+    }
+  },
+  "evidence_reused": {
+    "SOURCE_STATIC10.json": "6cfa919d1192c5d7dde07c6fba3c405c486eeafb6d3cbe7699224972ee0a37fd",
+    "CONTROLS_STATIC7.json": "ecde7669bdaaae80cdef299e3c241fd783b9cdeb4022af8dbfb7916728644aef",
+    "SOURCE_SCOPE_PROOF.json": "f9bf66b4989b7f4bfb7d4ca02e82a0a99e9465ad06a4e9db679fd7c8d5b541a0",
+    "RAW_INVERSE_HUNKS.json": "7654a1f913279bf960fc27d801040c6ff4c3d009b0436dd54b5d0853e78e7165",
+    "ORIGINAL_BRANCH_BODY_PROJECTION.json": "d9084c9250204cfa9e5e1bd272263a38cb1434c4c5f67c45eb8c3ad347a43022",
+    "PREIMPORT_DRIVER_STATIC_PROOF.json": "c36a5ca8426c784edfccda8b371178e536d9b50c5ce9026227ef9a0ce4f5d452",
+    "ORIGINAL_ROLE_SOURCE_GAP.json": "db89f5e6ea4225b3dc71c25cec3447f59309f7f86f1f2c564165810374a5b96d",
+    "EARLY_ORIGINAL_OWNER_COUNTERPART_PROPOSAL.json": "bb29f644c75ffc787e58461eb60e94dd9cab542a7fbe890a5605c3e901e112c4"
+  },
+  "qualification_limits": [
+    "Freeze references SOURCE_STATIC10 plus CONTROLS_STATIC7; older SOURCE_STATIC7 has older PFS/helpers and is not final19 static evidence.",
+    "Old709 bodies/whole19 raw inverses and old20 scanner rows/new11 disjoint rows reused from exact pinned source proofs, not re-executed or upgraded to runtime.",
+    "No financial scope bypass inferred solely from getter+role nomination; old13 branch predicates/errors remain.",
+    "Mypy remains unrun/Root-held; no new tests/pytest/gates or product imports."
+  ],
+  "findings": [
+    {
+      "id": "VEN19-IR01",
+      "status": "OPEN",
+      "kind": "callback_provenance_before_first_consumer",
+      "sites": [
+        "candidate/src/trader/sys/service/paper_profiles.py:303-350",
+        "candidate/src/trader/sys/service/paper_financial_source.py:5618-5671",
+        "candidate/src/trader/sys/service/paper_plans.py:_segment_originals",
+        "candidate/src/trader/sys/service/paper_recovery.py:NativePaperRecoveryOperations.segment_operations"
+      ],
+      "cause": "Both exported venues getter and matching seven-field role can be replaced before these later class configurations capture them. Their owned Source/Surface then closes a self-consistent nominated pair; current getter() call can invoke the donor. Exact isolated aliases/code/helper changes remain guarded, but they do not authenticate the simultaneous early pair.",
+      "impact_limit": "Defining-original callback custody/donor0 unresolved; this alone is not proof of accepted unsupported financial scope or permission/READY/Writer grant.",
+      "smallest_real_earlier_anchor": {
+        "path": "src/trader/admin/ctl/virtual_account.py",
+        "sha256": "56782e77e2e94d52b63e07baabb8b21ff18938b3dd8933939c2a330049351d7d",
+        "retained_guard": "_NATIVE_GLOBAL_NAMES paper_config require_binance_segment row1314 -> _NATIVE_GLOBALS1405 actual original guard object",
+        "existing_check": "_original_native_functions1423; identity loop1435 and LOCAL_FUNCTIONS identity loop1441",
+        "existing_check_refs": "_LOCAL_FUNCTIONS actual existing checker entry2653; _hold_guard_operation2056 retains same existing check; old configuration ctor2077/graph validate1902 use it",
+        "timing_proof": "Actual retained isolated driver explicitly imports virtual_module line22; profiles absent35; real public world119/CoreWriter129; tamper133; consumer import135. The earlier guard ref is genuine in that cut."
+      },
+      "minimal_remediation_requirements": [
+        "Use Root-selected VA1 plus only NEW4 PAPER helper/config deltas, not NativeIssuer/Store catalog expansion.",
+        "Keep existing _NATIVE_GLOBALS triple row and _LOCAL_FUNCTIONS pair ABIs; use finite immutable metadata in the existing consumed census, no new checker/getter pair, registry, callback nomination or boolean checked flag.",
+        "Capture EARLY full Fn/Code/globals/closure/cellvalues/defaults/kwdefaults for retained guard and existing defining venues getter/role before the later consumer. Guard itself consumes _segment/venue_of/BINANCE_SEGMENTS/enum.value, so seven fields of guard alone are insufficient. Reuse actual existing defining getter operand checks rather than duplicate framework.",
+        "Authenticate EXISTING VAcheck full early metadata BEFORE the NEW4 helpers first invoke it; a fresh helper-local seven-field snapshot of current VAchecker is not a root.",
+        "Existing VAcheck must reject current getter/role alias or retained getter shape changes BEFORE calling only earlier retained defining getter; returned guard must be IS earlier _NATIVE_GLOBALS guard. NEW4 helpers then consume that actual retained guard directly.",
+        "Existing PFS factory /Plan Surface /Profile loader /Recovery completion must close their helper and imported early-check/census operands before callable lookup. No unchecked current getattr or dynamically nominated callback.",
+        "Preserve old type/seal/unique/own-source prefix, direct sameoperand guard call, USD-M predicate/error/cleanup/Clock/budget order. Do not root generic Domain/LIVE/funding-only DATA in a PAPER actor or DB."
+      ],
+      "new_helper_sites": {
+        "PFS": "_segment_guard5627/config5618, original new call863",
+        "Plans": "_segment_originals551/config before, call249",
+        "Profiles": "NativePaperProfileInputs.segment_operations311/config303, call471",
+        "Recovery": "NativePaperRecoveryOperations.segment_operations819/config before, call214"
+      },
+      "controls_required": [
+        "actual earlier VA/public/Core before tamper then simultaneous donated getter+matching7tuple BEFORE first profile/PAPER consumer import; donor0, original restoration/healthy continuation",
+        "same-object getter/guard/checker Code/default/closure-cell donations refused BEFORE respective callback, using EARLY records not fresh nomination",
+        "preserve real old original-scope refusal and all existing physical/financial/original cleanup oracles; no positive copied Scope/Source metadata"
+      ]
+    },
+    {
+      "id": "VEN19-IR02",
+      "status": "OPEN",
+      "kind": "new_unfenced_enum_truthiness_operand",
+      "sites": [
+        "candidate/src/trader/sys/service/paper_financial_source.py:865",
+        "candidate/src/trader_domain/venues.py:440-452",
+        "candidate/src/trader_domain/venues.py:565-570"
+      ],
+      "expression": "require_binance_segment(key.segment) and key.segment is not ContractVenue.USD_M",
+      "cause": "The genuine guard returns a ContractVenue StrEnum. New and expression truth-tests it; __bool__ (or __len__ fallback) is mutable on the enum class. Existing finite enum snapshot omits both slots and rejects neither new unlisted slot. A compatible donor can execute at this newly consumed boundary even after early-getter provenance is repaired. Old scope predicate did not truth-test the segment.",
+      "impact_limit": "Callback donor entry / old particular PFS clause may be masked (e.g. false bool); no whole financial authorization bypass asserted, later independent scope guards remain.",
+      "bounded_readonly_census": "Across exact12 production candidates this is the ONLY BoolOp directly consuming require_binance_segment return; no general operand-policy expansion suggested.",
+      "minimal_fix": "Either capture exactly __bool__/__len__ in existing new finite enum operand snapshot/check before this consumption, or remove enum-result truthiness through sequencing that keeps direct guard call and exact original argument predicate. No new checked-flag/grant or scope/budget weakening.",
+      "control_required": "Compatible enum truthiness donor, refusal before donor0 plus original restoration/positive; use genuine existing defining getter/PAPER constructor path, no fabricated Source/Root."
+    }
+  ],
+  "counterpart_assessment": {
+    "Native_Store_proposal": "Not necessary as first choice and not approved Source. Import-order runtime24->StoreEOF6322 is real, but row alone does not prove authenticated caller->catalog entry; fresh issuer checker/shape merely relocates nomination gap. Root-selected earlier VA guard reference is narrower.",
+    "VA_still_requires_actual_delta_review": "Current VA only retains guard identity. Until early fullmetadata and first-dispatch route are implemented, IR01 stays OPEN; this report does not claim a completed authenticated chain."
+  },
+  "source_semantics_reviewed": [
+    "Exact domain completion retains _segment/venue_of/require_guard/margin_model functions, consumed global+tables+enum descriptor metadata and original pair ABI; no new model grant accepted.",
+    "Read actual new4 PAPER helper/config bodies and earlier completions; identified late-pair origin gap, current own/helper surfaces preserve postcompletion donation checks.",
+    "Reused exact old13 original branch and old709-body/source/raw scope proofs; no signature/wait/financial hardlimit changes accepted by this review.",
+    "Controls use original preimport driver/public/Core inputs and original restoration oracles; simultaneous pair attack not qualified by existing isolated guard replacement control.",
+    "New11 static rows remain disjoint from retained old20; no scanner/noqa weakening inferred, full acceptance remains pending."
+  ],
+  "read_failure_preserved": "One source print failed Windows cp1256 UnicodeEncodeError before further output; source bytes read with utf-8; no source/report mutation from failure. Corrected stdout encoding to utf-8, no source decoding change.",
+  "source_pins_outside19": {
+    "src/trader/admin/ctl/virtual_account.py": "56782e77e2e94d52b63e07baabb8b21ff18938b3dd8933939c2a330049351d7d",
+    "src/trader/risk/paper_config.py": "2e1f46ffdc349cb3c753a73f97d6ab6bab445988076da513f1ed70ce2ed10e84",
+    "src/trader/store/runtime.py": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+    "src/trader/risk/native_paper.py": "94e4df722c1dcf74ce29a0d05968fe2361db98647a125fff0f1705689ce6ccd8",
+    "src/trader/store/repos/paper.py": "e580b07ddaac73e28f6f88f356811a400363fe95a56d21237a7089c4fff504bd"
+  },
+  "all19_after_review_match": true,
+  "phase5": "OPEN",
+  "runtime": "UNRUN",
+  "next": "Root formal narrow VA1 +new4 PAPER-helper +IR02 new enum operand metadata scope; recovery_source authors cache only after claim. Preserve43dc as historical OPEN; ONE later narrow delta review reuses this bounded batch, actual typing/gates/runtime remain Root-owned."
+}

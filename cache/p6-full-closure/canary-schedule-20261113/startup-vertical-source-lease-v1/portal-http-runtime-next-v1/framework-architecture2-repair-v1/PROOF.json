@@ -1,0 +1,204 @@
+{
+  "utc": "2026-11-13T23:28:41.959835+00:00",
+  "status": "FROZEN_ARCHITECTURE2_APP_IMPORT_CONTEXT_ONLY_STATIC_PASS_RUNTIME_REQUIRED",
+  "claim_commit": "f704c8aedd0fa02613703ab9e0f8cd2943cbaccb",
+  "claim_sha256": "5cb43eab12329d4917e5c835540b96ca82c3a66d2c62054a06e4f437d7174420",
+  "before": {
+    "tests/architecture/rules/scope_portal.py": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+    "tests/architecture/test_tripwires.py": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221"
+  },
+  "after": {
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+  },
+  "whole_byte_inverse2": {
+    "tests/architecture/rules/scope_portal.py": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+    "tests/architecture/test_tripwires.py": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221"
+  },
+  "existing_definition_census": {
+    "tests/architecture/rules/scope_portal.py": {
+      "before": 1,
+      "after": 1,
+      "old_complete_definition_AST_and_body_source_exact": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before": 145,
+      "after": 154,
+      "old_complete_definition_AST_and_body_source_exact": true
+    }
+  },
+  "all146_old_complete_definitions_AST_and_source_exact": true,
+  "historical131_census_corrected_not_source_deleted": true,
+  "old_HTTP7_Pair4_Core2_table_source_and_identity_construction_unchanged": true,
+  "only_delta": "Independent identity-owned APP2 table, exactly one import and ALL_GRANTS wiring,9 appended new definitions (5 AST/identity helpers and4 test functions/22literal cases). No scanner/conftest/scope.py/source5/business method or old context change.",
+  "finite_rows": [
+    [
+      "src/trader_dash/app.py",
+      "SCOPE-NET",
+      "imports fastapi"
+    ],
+    [
+      "src/trader_dash/app.py",
+      "SCOPE-NET",
+      "imports starlette"
+    ]
+  ],
+  "contexts": "One unaliased original FastAPI import; exact TYPE_CHECKING starlette.types imports; original short _framework/compose/create signatures and wiring only, mandatory core_path:Path DATA/no default/callback/authflag, single constructor with6closed kwargs/debugFalse/docsNone/owner-lifespan, single original owner root mount and returned local application, no rebinding/extra consumption. C05 separately covers all HTTP/auth/lifetime business logic.",
+  "proof_scope": "Pure AST helper calls with unmodified actual original scanner and full real conftest, not pytest/test module/product import, Linux/native test or ALL_GRANTS gate. Exact actual wiring AST plus actual row object identity DATA controls; original Linux scanner68f68 retained separately.",
+  "pure_AST_proof_sha256": "5fdd296a9258fcb3e41d157741e48c398980b018022c9a414bd87bb4b714176a",
+  "static2_sha256": "917f869f131a1d9b77f5bef42ad598ca5def407fddf3c7bb46205f815b5416b4",
+  "static001_preserved": {
+    "sha256": "081377efb7b9bc4bea653fd3436f9fb172484312f4fe72673c0eb00df0def821",
+    "result": "strictMypy2 PASS; Ruff new composite assert/quote/line style and format failures; fixed only appended helpers formatting/assert splits, old146 preserved"
+  },
+  "new_definitions": [
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "_assert_portal_app_import_context",
+      "line": 4554,
+      "AST_sha256": "19de2e297182030a1908ea1dfab0678b973f7b0d6dcf6a1cccc00abc81b1d673"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "_assert_portal_app_unshadowed_imports",
+      "line": 4584,
+      "AST_sha256": "177ca988196fd5d47cb91b3fadad93f959bd97552b3fffbfb642db758848ad35"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "_assert_portal_app_factory_context",
+      "line": 4608,
+      "AST_sha256": "4c1de26ac33f87554023cd27b5c8b426d31f8ea9d8f4f8180120d7b08a85c992"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "_assert_portal_app_network_context",
+      "line": 4653,
+      "AST_sha256": "def1d95b7d54fa8210fceef6e3ea71cf06ac419fd8bd91fe8ea67c07162a5675"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "_assert_portal_app_grant_identity",
+      "line": 4684,
+      "AST_sha256": "f489eb9eb1b9345594626a27e0ef84548f9f99bfa21d8f92fef98210203ab1dc"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "test_portal_app_framework_grants_are_exact_live_and_context_bounded",
+      "line": 4690,
+      "AST_sha256": "9583b8bf9d41e5ba7f200ff73578c24f5d6336f98207f5a30b39dbc3c5e8122f"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "test_portal_app_framework_rows_require_original_identity_and_one_wiring",
+      "line": 4718,
+      "AST_sha256": "a1e38a942239f19c737e269bb0f131f920f7797ffe974347608a418519184607"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "test_portal_app_framework_imports_cannot_admit_a_changed_context",
+      "line": 4752,
+      "AST_sha256": "a4411049871c6f63284b77b92ba3d7a70335980c346e45a5b69e022e44493d3d"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "name": "test_portal_app_import_rows_do_not_grant_unrelated_capabilities",
+      "line": 4809,
+      "AST_sha256": "c3c81a2038f7ce877e8756d2d7ad54d5569bb49c403500e524b387a90bae0071"
+    }
+  ],
+  "all_new_literal_parametrize_names_checked_not_reserved_request": true,
+  "new_tests": 4,
+  "new_literal_cases": 22,
+  "pure_AST_mutants": {
+    "same_raw2_context_refused": 13,
+    "unrelated_original_scanner_refused": 5,
+    "identity_refused": 3
+  },
+  "fixed_dependencies74": {
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+    "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "23e3d05726ee91c2fb1a90dd7ad7382c33bd36ecf8815c625f5d1a971e6e4f35",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "tests/unit/dash/test_pairing.py": "6dab8c2f3f3c5f1863fc27b2278a5400a19fdc87792255884f39180c17e04485",
+    "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "deploy/router/entrypoint.sh": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd",
+    "deploy/router/wrappers.sh": "982bd5a37247384ab0f3ca91320d6f310169a3862e607c6312dd221c5de8e443",
+    "src/trader/config/posture.py": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/service/test_brain_current_status.py": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "src/trader/sys/service/brain_canary_schedule.py": "a6e215c686018932fc702dcad34cfb34fff7da04b771ff51f7dea0f6c3cf935f",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "1d29c5823ce759c78d2bdc795e79c6a2d2af085ed2ea1f34894db517e58345aa",
+    "src/trader_safebox/data/MANIFEST.toml": "86e3a47375fc141a3f00968ac1954b815e15b494018123481e848f47dc6a8c38",
+    "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "70554f4363a7c09183cdc8488b6d21c57d9bc1a1df8ddf82aabbc4655c8de328",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "fe9539c83b813089ad13ab9184b3d36d0bc4821766a318e0edfff7689d9f5d46",
+    "tests/unit/deploy/test_image_context.py": "81a6e0e651f063659d19c9e9b5bcd4ccd1b901cd060a30247d9bf6862d8cd5df",
+    "tests/unit/brain/test_pack_store.py": "7fe09f840be4ff99f979ca6194a02a070a5987ab433c502f75607372afbf836c",
+    "tests/unit/service/test_brain_account_production.py": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+    "tests/unit/service/test_brain_context_startup_recovery.py": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+    "tests/unit/service/test_brain_installation_refresh.py": "4867b1948a55fcc5030c7e5b640f53c235fa40392e1fcd1641904b28d32cb9cd",
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+    "tests/unit/dash/test_app.py": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "fixed_qualified_inputs": {
+    "composed": "9ad86d64e44e7ec6442ddf67066dcdcb04515e129062983a5900bd873d7fca79",
+    "source5CP": "7320df074d07526a252f8d9ffd76e549796841120761a130fb1b651fdaae2769",
+    "source5C0": "2ad647bca0a8991d055473e9e0b393ce486f990784f35b7449bd279b0e27def8",
+    "source5_new52": "UNRUN; no route/UID/default/TLS credit"
+  },
+  "no_added_noqa_or_general_scope_waiver": true,
+  "no_new_STREAM_send_listen_UID_process_provider_credential_Coreverb_or_Root_grant": true,
+  "author_effects": "Only claimed2 architecture files and ignored evidence/workflow. No GitHF/index/MF/sync/product imports/pytest/Docker/native/network/provider auth/paid/RouterOS. Pure original architecture scanner import on Windows is labeled only pure AST.",
+  "next": "Root final integrated delta review/commit/source7 H/T and count2542 qualification, originalPG and original architecture checks, then actual HTTP healthy1 before remaining52/affected scope. Reuse old passes; originalformal54RED/phase6/native/default/TLS/release remains OPEN."
+}

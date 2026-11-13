@@ -1,0 +1,125 @@
+{
+  "status": "READONLY_CONCRETE_MINIMAL_SOURCE_LEASE_PROPOSAL_NOT_AUTHORED",
+  "basis_causal_preflight": "6b5f3b1fb3a0c711c3eb998d955c267a628a2a9c2d72896b99bb62c3adb7f6cb",
+  "runtime_current_AST_companion": "7743cc98deb588b47a32aaca2249583bf8925b345e39107f8f9b94775ab78d62",
+  "effective_scope_Root_confirmed": "P5plan d89bdc11, AMD5 CoreHTTPGETonly +laterMV/FVallproducts ownership. This is currentnativeUSD-M prerequisite only, not universalphasecapability; othersegments retainexistingexplicitunavailable/no fakeclaim.",
+  "official_sources": [
+    {
+      "title": "Binance USD-M Market Data:24hrTickerPriceChangeStatistics",
+      "url": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data#24hr-ticker-price-change-statistics",
+      "original_url_redirected": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/24hr-Ticker-Price-Change-Statistics",
+      "retrieved": "2026-11-14 docs-only via web, no venuecall/download",
+      "lines": "4430-4629",
+      "paraphrase": "Public GET /fapi/v1/ticker/24hr reports a rolling24h window. Single-symbol cost1, omitted-symbol cost40. Single-symbol response is an object carrying symbol, quoteVolume, lastPrice, openTime and closeTime; omission returnsarray. quoteVolume is quote volume and closeTime is windowclose in milliseconds. Documentation does not make receipt-time or local-clock freshness guarantees. No assumption that closeTime equals ournow; validate originalevent/receipt ages."
+    }
+  ],
+  "stream_vs_REST": {
+    "repo_pins": {
+      "src/trader/adapters/binance/stream_names.py": "9d14ef1ad85be6ef293e4f5443a44c3e194f3edd86a439339992e32590a9b10d",
+      "src/trader/adapters/binance/parse_stream.py": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+      "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "actual": "Current streamcatalog suffixes onlybookTicker/depth/markPrice/kline, no24h ticker. SymbolSnapshot has top/mark/session/bookmetadata, no24h volume/lasttrade. No acceptedTickerEvent/Hubmeasurement path tosimplyreuse.",
+    "OHLCV": "ActualCandle.quote_volume is measured for itsown barinterval. Summing arbitraryclosedbars or freshstamping it doesnot prove currentrolling24h total; completeness/coverage/window/reception would need separateproducer. ActualOHLCV isnot inherentlyproxy, but currentcode has no exact24hwindow producer and cannot assert MARKET_VIEW last24h from it.",
+    "docs_boundary": "Legacy officialUSD-M tickerstream URL redirected to genericlanding; search yieldedSPOTtestnet docs, which were NOT used as USD-M authority. RESTdocumentedcontract sufficient for minimalroute; no WSextension proposed."
+  },
+  "MarketRest_impact": {
+    "receipt_sha256": "9369d97d50143ff1adbfb6e4f34f6f8b537a711735d45c877db265a4e12557d5",
+    "existing_interface": "Seven existing methods unchanged",
+    "direct_static_full_fake_implementations": [
+      "tests/unit/domain/test_market_ports.py::FakeRest",
+      "tests/unit/marketcheck/test_runner.py::SpyRest",
+      "tests/unit/marketdata/hubrig.py::FakeMarketRest"
+    ],
+    "scope": "Ownmember AST census only, not fullinheritance/Mypyproof. Addingrequiredmethod would affect these +MeteredRest and broader dependent fixtures. Optionalseparateport avoids those edits.",
+    "proposed_ABI": "HubParts.stats: narrowProtocol|None=field(default=None,kw_only=True), no prior positionalfield/signature or defaultbehavior changes. OriginalMarketRest/MeteredRest/oldfakes unchanged."
+  },
+  "actual_source_age_and_scope": {
+    "scope": "Request mandatoryexactsymbol; endpointidentityHostFUTURES+/fapi path establishesUSD-M, returnedbody symbol mustexactmatch request and actualHublistingrecordsegment/trading. No accidentalCoin-M/defaultsegment or allsymbolroute.",
+    "measurements": "Originalbody_available_mono<=page_accepted_mono<=actualHubcompleted_mono, from same capturedactualClock ownership; carrybodySHA. Originaleventpoint is closeTime*NS_PER_MS. Neverreplaceit with completionnow.",
+    "validation": "Use actualownedcorrectedUTC to rejectfuture/staleevent plus actualbodyreceipt monotonicage under existingconfiguredP4 max_price_age_ns/currentSourceClock policy; no inventedage/tolerance. Sameoriginalrequestdeadline/readbudget only, no renewal/new retry. Source-link/Code/alias checks before getters and afterawait.",
+    "volume_and_last": "Prefetched24hstats supplies BOTH actualquoteVolume and actuallastPrice with itscloseTime, whereconsumercontract permits. Missing/wrong/stale remainNone/refused; nohardcodedfallback. Missinglast contributesCALC hasnotbeenmeasured, so no claim this fixes allactualcodes.",
+    "MARKET_VIEW_origin": "Read performed by actualMarketHub-ownedoptionalpart from itsfixedactualBinanceclient; fixtureconsumes sameHubresult. DirectREST DTO relabeledHubmeasurement is forbidden. NoSourcegrant orRootpublication comesfrom thisDATA."
+  },
+  "source_files_to_claim": [
+    {
+      "file": "src/trader_domain/market_models.py",
+      "scope": "New immutable USD-M24hstats payload +actual observedHubread DATA: symbol/segment, quoteVolume,lastPrice, open/close_ms, actualbodyavailable/pageaccepted/Hubcompletionmonotonic readings +bodySHA. No SymbolSnapshot edits."
+    },
+    {
+      "file": "src/trader_domain/market_ports.py",
+      "scope": "New narrow optional observedstats-read Protocol. Existing MarketRest7methods remain BYTEexact; no addedrequiredmember."
+    },
+    {
+      "file": "src/trader/adapters/binance/market_endpoints.py",
+      "scope": "One original unsignedPUBLIC laneDATA VERIFIED USD-M endpoint row: exactsymbol mandatoryconsumer, weight1, tablewithout-symbol40 retainedtruthfully; sourceURL. No auth/signing/allowlist changes."
+    },
+    {
+      "file": "src/trader/adapters/binance/parse_market_rest.py",
+      "scope": "Pure strictsingleobject24hstats parser, exactrequested symbol, decimalstrings finite/nonnegativevolume/positivelastPrice, integerorderedtimes; no symbol/segmentguessing or syntheticcloseTime."
+    },
+    {
+      "file": "src/trader/adapters/binance/market_client.py",
+      "scope": "One new asyncsingle-symbol fetch_usdm_quote_statistics_24h_observed using SAME _get_observed/_whole originalReadClient/transport/budgets/error mapping; body/page samples retained, no retry or extra request."
+    },
+    {
+      "file": "src/trader/marketdata/session.py",
+      "scope": "HubParts new keyword-only optional stats port defaultNone; capture in actualMarketHub, new quote_statistics_24h_snapshot(symbol) checks actuallistedTRADING USD-M record, awaits actualconfiguredport once and retainsactual measuredresult/receipt. None/unsupported=>originaltypedunavailable, no favorabledefault. No SymbolSnapshot/WS/Root mutations."
+    },
+    {
+      "file": "src/trader/admin/ctl/market_real_wiring.py",
+      "scope": "ExactactualBinanceHub composition kwargs: optionalstats=alreadyowned bundle.market in original paper_runtime (and corresponding sameclass constructor path if needed). No new client/session/budget."
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "scope": "Extend only actualconsumed metadata roles/link witnesses: Hub stats part must originalbundle.market (orNone unavailable), newHubmethod+clientmethod+parser/data metadata authentic beforegetter/call and afterawait. No arbitrary enrollment/firstseen authority or checker API."
+    }
+  ],
+  "fixture_files_to_claim": [
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "scope": "_controlled_manual_chain original NEWmanualvalidatedcreation at actualissuance seam AFTER healthyproducers, retain immutablefreshrequest identity thereafter; _NativeHubReads quote can consume ONLY sameactualHub prefetchedstats for samekey/segment and originaltimestamps. Prefetch actualdepth asneeded, preservegenuinefunding/source checks, alloracles. Earlyselection DTO if necessary is onlyunissued instrumentselection, never caller-grant or renewedheldintent."
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "scope": "Extend existing actualmanualhealthyinput preparation onlybefore selectedWork/firstcapture: one ownedHubstats snapshot and actualdepth plus existinggenuinefunding recipe; syncquote cache retains returnedDATA, closeTime and receipt, not now-stamp. No repeatedrefreshloop fornewstats, no TTL/deadline renewal or facts mutatedunderWork."
+    }
+  ],
+  "new_focused_test_files_to_claim": [
+    {
+      "file": "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+      "new": true,
+      "scope": "Real original adapter/HTTPloopback request+budget/responseobservation/parser boundaries, malformed/wrongscope/time/decimal failures, bodyreceiptpreservation, noauth and exactlyone GET."
+    },
+    {
+      "file": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "new": true,
+      "scope": "ActualHubownedread/optionalNone-unavailable/oldMarketRestcompatibility/selectedTRADINGsymbol/segment/actualdatano-favorabledefaults; causal getter/callback donors refusebeforecall under actualSourcemetadata whereowned."
+    }
+  ],
+  "baseline_pins": {
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader/adapters/binance/market_endpoints.py": "300dd2cfdde9179e6fb01fd5bda9e46cec3dc7ab98af2a51090de26b77ea1f4c",
+    "src/trader/adapters/binance/parse_market_rest.py": "e416d2571041f4cf47344940c5ba604bbaa032ab0ac7f3915f967de64e987a47",
+    "src/trader/adapters/binance/market_client.py": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+    "src/trader/marketdata/session.py": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3",
+    "src/trader/admin/ctl/market_real_wiring.py": "38596f340b5c77d76efa32e13494c0dd203c367455882af128654c078ba47f76",
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "44e3f756e01572c7ee4d973cfb993feba8b65f1677fe190c5a1668964b00ef3f"
+  },
+  "deferred_owned_file": {
+    "file": "src/trader/sys/service/execution_bootstrap.py",
+    "scope": "ExactHubParts stats=alreadyownedbundle.market keyword hunk only, READONLYproposal now. VEN19/recovery_source lease active; no concurrent authoring. Join onlyafterVENphysicalintegration underRootownership.",
+    "state": "DEFERRED_NOT_SOURCEAUTHORITY"
+  },
+  "explicit_OPEN_default_consumer_obligation": {
+    "fact": "HubRiskInputs defaultquote.volume=None/lastNone remainsfailclosed in thisboundedbatch. Newoptionalport availability or genuinefixturepass isNOT defaultproductionreadiness.",
+    "required_before_phaseclosure": "ActualdefaultLinuxPAPER consumer needs fixed original asyncprefetch/refresh+ownedcache invalidation/freshness using thisrealHubproducer; muststay usablewithlaptopoff. Need explicit defaultwiring/provenance/source/currentness controls and affectedauthoritativegates. No inventedpollinterval/budget/age.",
+    "scope_fence": "No venue/productscope shrinking or fallbacks. Existingunsupportedconsumer/venues remainexplicitunavailable; allMV/FVownership/debts remainOPEN."
+  },
+  "controls_and_preservation": "Preserve allactualREDs, unchanged strictRoot/Stamp/Work/horizon/firstdeadline/old noFULL/FULLreceipt/finalapproval/retirement oracles. NEWrequest once originalvalidatedissuance AFTERhealthyproducers; do not rewriteheldintent or useoldtimestampDTOonlyfix. Keep initialstaleMarket/CALC cause +exactnativeStale constructor unresolved until actualinputs/branch evidence.",
+  "preparation_notes": "Source-onlymetadata inventory firststdout unavailable and fixed overlybroad ticker-method test receipt preserved FIRST. No sourcecandidate, productimports/tests/Mypy/Docker/SSH/native/LIVE orvenueHTTP requests. Officialdocs browsing only.",
+  "next": "Root documents exactprerequisite/claims these12files (8source+2existingfixture+2newcontrols) and deferredbootstrap hunk ownership BEFOREsource authoring. No code authored in thisproposal."
+}

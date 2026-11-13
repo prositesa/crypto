@@ -1,0 +1,84 @@
+{
+  "status": "READONLY_INTERPRETATION_READY_NO_ACTUAL_R13_ROWS_YET",
+  "source_pins": {
+    "src/trader/risk/engine.py": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+    "src/trader/risk/native_paper.py": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+    "src/trader/risk/memory_store.py": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+    "src/trader/risk/market_source.py": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d",
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/risk/paper_config.py": "2e1f46ffdc349cb3c753a73f97d6ab6bab445988076da513f1ed70ce2ed10e84"
+  },
+  "observer_pins": {
+    "primary_observed": "74b23b69a02599ac53320d25b135c828ab2369a40cfd911d57c205f828eca80c",
+    "primary_effect_receiver": "44e3f756e01572c7ee4d973cfb993feba8b65f1677fe190c5a1668964b00ef3f"
+  },
+  "association_required": [
+    "same_risk true",
+    "same_repository true",
+    "actual_task_is_held true",
+    "validated_intent_id_equal true",
+    "associated true; separate expected_input_object_is may false after legitimate model copy"
+  ],
+  "insufficient": [
+    "Exact code start alone does not prove matchingrequest/Task/retry.",
+    "Any mismatch/UNKNOWN/overflow prevents attributing all rows to our request.",
+    "Plain/Unit return and nominalCommit kind do not grant Query/S9/phase readiness."
+  ],
+  "return_map": {
+    "DECIDE_RETRY_1388": "Collection/binding exception AND direct original _capture_root result differs from local stampedroot. Actualexception notnecessarilyexposed because original_retry bypasses evaluate_fault.",
+    "DECIDE_RETRY_1391": "Original collection+bind completed; originalroot identity comparison then differed beforejudge.",
+    "DECIDE_RETRY_1394": "Original judge completed then rootidentity differed.",
+    "DECIDE_1389_PLAIN": "Snapshot/collection/binding failure without changedroot branch, original_evaluate_fault explains failure if present.",
+    "DECIDE_1395_UNIT_OR_PLAIN": "Original_judge result survived finalrootcheck; boundedexistingformatter supplies decision/reasonenum/approvalpresence only.",
+    "COMMIT_NATIVE_1168": "Original native repository commit_async returned, owner/source postguardspassed. Parent settle vsrecord matters; nominalkind alone does not identify Storebranch/Clock producer.",
+    "COMMIT_OTHER_1169": "Nonnativebranch, requires association review; do not assign nativeWriter outcome."
+  },
+  "root_observer": "Only direct original_decide caller and sameheldrepo; compare alreadyreturned exactRoot to callerlocalroot. Initial nested_stamp capture intentionally omitted. comparison_site identifies1387/1390/1393.",
+  "dimension_map": {
+    "same_root_true": "No identitymovement at that actualpoint; all7fields reflectsameobject.",
+    "same_root_false_clock_only_false": "Source-consistent with originalClockpublication family; is not proof which callback/publisher actuallyran. Need actualassociatedretry/commit chain before remedy.",
+    "same_root_false_market_only_false": "Source-consistent with marketpublication/closure family; not attribution to nativequality vsordinaryrows.",
+    "same_root_false_financial_field_false_or_head_equal_false": "Physicalfinancial/accounting/race family possible; do not treat as metadata-onlyStale or relax finance.",
+    "same_root_false_all7identitytrue_head_equaltrue": "Newrootshell is possible from economicaccounting or a journalafterNone preservingfields. Rootidentity alone is stricter than unchangedStamp and cannot name producer.",
+    "root_data_unknown_or_head_equalNone": "No dimension inference."
+  },
+  "read_vs_publish": [
+    {
+      "site": "engine.py400-402/MemoryRiskRepository2008-2012",
+      "fact": "_stamp capturesimmutableRootpointer and creates AdmissionStamp(book,bookrevision,audithead); no Rootpublication or Clockread. A newlyallocated AdmissionStamp is not itself changedRoot."
+    },
+    {
+      "site": "native_paper.py4037-4039",
+      "fact": "Actual _capture_root uses existingpublicationmutex and returns self._root; no write."
+    },
+    {
+      "site": "inputs.py1582/1787-1817/native_paper.py5039-5085/paper_config.py2580-2634",
+      "fact": "Collection does await original capture_source_async. Its body machine/configuration observation updates are not a Rootassignment. begin_native_read only pops oldTaskobservations; observe_native_read only retains/pops proof after existingguards. Repositoryread/currentStamp do not publishRoot."
+    },
+    {
+      "site": "inputs.py2171-2177",
+      "fact": "RepositoryClock.now_utc_ns reads actualRoot then correctedreading; this body does not publishClockRoot."
+    },
+    {
+      "site": "memory_store.py2702-2807,3013-3055",
+      "fact": "Actual installedClockmethods are closedfactory outputs, not retainedoldclassdeclarations2276/2299. Genuine successfulprobe CAS installs newClockRoot+provenance at2750-2755; invalidate installs newClockRoot+provenance under samemutex2790-2804. This is staticpossibility only."
+    },
+    {
+      "site": "market_source.py395-477,479-576,578-685",
+      "fact": "Actual boundmarket close/publish/nativepublish install newmarketRoot under existingmutex/CAS; preserved financial/Clockfield identity. Different nativequality/governing/observation causes cannot be distinguished from marketfieldflag alone."
+    },
+    {
+      "site": "native_paper.py4175-4230,4240-4353,4355-4429",
+      "fact": "Actual physicalfinancial/economic/journal accounting can installRoot. Economic installer4332-4343 deliberately creates newRoot preservingfinancialgraph and latestmetadata. JournalafterNone may preserveall7fields but still newRoot."
+    },
+    {
+      "site": "native_paper.py4878-4943",
+      "fact": "Each original_decide calls expire_due_async before _stamp. Actualnochangeexpiry returnsNone4900-4903 before Work/Writerpublication; changedexpiry may originalFULL/accountRoot. Its effect before_stamp is part of capturedpredecessor, not proof of movement after_stamp."
+    }
+  ],
+  "loop_interpretation": "Only associated DECIDE_RETRY +sourcebranch identifies original _increase continue. AssociatedUNIT followedassociatedCOMMIT_STALE parent=settle identifies existingStale continuation. _Plain leads_record; _recordCOMMIT_STALE retriesrecord, not another_decide. UNITrejected/COMMITTED does not implyapprovedtrade. No newretry/deadline/age policy authorized.",
+  "current_actuals": "Root corrected normalpathfalse: PGabcd actualRESULT found via extendedWindows path, terminalGREEN0/207/identity. Root dispatching ONE DIAG-E2-RETURN-ONE-R13-A; no replay/probe by reviewer. ActualR12 Root666a/negative4d9b remain preserved.",
+  "read_preparation_failures": "Initial rg included nonexistent guessed risk/intake.py and paper_configuration.py paths. No interpretation from those missingpaths; actual paper_config.py located with rg source-only. No product/source writes/runtime.",
+  "next": "Read actual ORIGINAL_RETURN_CAUSE rows +existingfault/timeline from RootassociatedONE artifact. Establish everyrow association and exactreturnsite before concretecausalremedy proposal under newlease. Do not add diagnostics or change source unclaimed.",
+  "runtime": "No imports/tests/Mypy/Docker/SSH/native/Git/physicalsource edits; cache report only."
+}

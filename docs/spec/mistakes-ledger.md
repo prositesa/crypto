@@ -440,3 +440,6 @@ Fifteen added Linux-only cases cover actual output hash/size/inode/receipt/extra
 
 
 2026-11-13 Root image failed-two observation: Diagnostic test additions must obey the same UTF-8 text-open/decode rule as shipped tests. Preserve original fault assertions and wait budgets; retain original uninstrumented failures. Observers must preserve retained child birth/pidfd and the original consuming owner, and their timings are diagnostic only, never an acceptance pass.
+
+
+2026-11-13 failed-two manifest preflight: When a diagnostic changes a SafeBox test covered by MANIFEST, update only its exact byte SHA row before pre-gate. Diagnostic scope does not waive TW1. Preserve original RED/source and change no requirement, row role, assertion or product code.

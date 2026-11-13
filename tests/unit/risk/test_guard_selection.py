@@ -291,6 +291,7 @@ def test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard() -> N
     intent, inputs, _limits, _state, _derived, policy = _live()
     assert policy.guard is not None
     assert policy.ceiling is not None
+    assert type(policy.guard) is GuardFacts
     live = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
     live_leverage, virtual_leverage = _bounds(policy), _bounds(policy)
     selection = select_guard(
@@ -344,6 +345,7 @@ def test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard(
     the flags is this reading's one difference, reported for the lead's sign-off."""
     intent, inputs, offline, state, derived, policy = _live()
     snapshot, view = policy.guard, policy.ceiling
+    assert type(snapshot) is GuardFacts
     assert snapshot is not None
     assert view is not None
     now = inputs.now_utc_ns
@@ -689,6 +691,7 @@ def test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live(
         intent, inputs, limits, state, derived, policy = _live()
         assert policy.guard is not None
         assert policy.ceiling is not None
+        assert type(policy.guard) is GuardFacts
         venue = policy.guard.venues[BINANCE]
         live_facts = replace(policy.guard, venues={BINANCE: replace(venue, canary=canary)})
         live = StaticGuard(view=policy.ceiling, snapshot=live_facts)
@@ -857,6 +860,7 @@ def test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every
     ``loose`` copy gives his view on every key, the other two copies each win some keys."""
     _intent, inputs, _limits, state, _derived, policy = _live()
     view, snapshot = policy.ceiling, policy.guard
+    assert type(snapshot) is GuardFacts
     assert view is not None
     assert snapshot is not None
     copy = {"registry": make_limits, "other": _other_offline, "loose": _loose_offline}[offline]()
@@ -929,6 +933,7 @@ def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_
     view = replace(
         policy.ceiling, values={**policy.ceiling.values, CeilingKey.LEVERAGE: D(leverage)}
     )
+    assert policy.guard is None or type(policy.guard) is GuardFacts
     live = StaticGuard(view=view, snapshot=policy.guard)
     selection = select_guard(
         LIVE,
@@ -1039,6 +1044,7 @@ def test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries(
             D("0.10"),
             D(50),
         )
+    assert policy.guard is None or type(policy.guard) is GuardFacts
     live = StaticGuard(view=view, snapshot=policy.guard)
     selection = select_guard(
         LIVE,
@@ -1171,6 +1177,7 @@ def test_a_source_answering_another_type_is_unknown() -> None:
             return dict(policy.guard.venues)  # type: ignore[return-value, union-attr]
 
     wrong = Wrong()
+    assert type(policy.guard) is GuardFacts
     right = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
     now = inputs.now_utc_ns
     no_view = select_guard(
@@ -1215,6 +1222,7 @@ def test_entry_cap_comes_from_the_selected_view_of_each_book() -> None:
     assert policy.guard is not None
     live_view = replace(policy.ceiling, max_slippage_bps={CRYPTO: D(7)})
     virtual_view = replace(quiet_ceiling(), max_slippage_bps={CRYPTO: D(30)})
+    assert type(policy.guard) is GuardFacts
     live = StaticGuard(view=live_view, snapshot=policy.guard)
     virtual = StaticVirtualGuard(account=_account(), view=virtual_view, steps=STEPS)
     chosen = {

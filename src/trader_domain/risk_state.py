@@ -508,6 +508,14 @@ _HUMAN_ONLY: Final = frozenset(
 _TRANSIENT: Final = frozenset(
     {TripKind.DATA_OUTAGE, TripKind.AI_FAULT, TripKind.EXCHANGE_FAULT, TripKind.GUARD_DISAGREE}
 )
+
+
+def human_only(kind: TripKind) -> bool:
+    """A trip only his own act clears (P4 AMENDMENT 4); since P5 AMENDMENT 5 that act is on the
+    safe-box page, so core.sock's risk.resume refuses it."""
+    return kind in _HUMAN_ONLY
+
+
 _LOSS_TRIPS: Final = frozenset({TripKind.CONSECUTIVE_LOSSES, TripKind.LOSS_VELOCITY})
 _INVALID_CODES: Final = frozenset(
     {

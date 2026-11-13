@@ -7,7 +7,9 @@ runs below keep that from coming back.
 """
 
 import ast
+import contextlib
 import os
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +29,7 @@ from tests.conftest import (
     PROJECT_ROOT,
     TESTS_ROOT,
 )
+from trader_domain.clock import SystemClock
 
 # Two different seeds, as the review asked. Seed 1 is the one that reproduced SWSC-03 on the old
 # oracle; a fixed pair keeps this test itself deterministic.
@@ -34,6 +37,10 @@ SEEDS = (1, 2)
 # Upper bound for one nested pytest run (about 11 s on the development PC): a hung run fails here
 # instead of blocking the gate.
 SEEDED_RUN_TIMEOUT_S = 600
+# After a bounded run is killed, how long its output pipes may take to close. The whole session
+# is killed, so they close at once; the bound only keeps a process that left the session (it
+# would have to call setsid itself) from turning the kill into a new wait.
+REAP_TIMEOUT_S = 60
 GATE_PROFILE = "gate"
 
 
@@ -114,31 +121,59 @@ def test_hypothesis_storage_stays_under_the_cache_directory() -> None:
 def run_under_seed(
     files: list[Path], seed: int, *, cwd: Path, basetemp: Path
 ) -> subprocess.CompletedProcess[str]:
-    """Run ``files`` in a nested pytest with ``--hypothesis-seed=seed``.
+    """Run the properties in ``files`` with ``--hypothesis-seed=seed``.
 
     An explicit seed overrides the random choice (and the profile's ``derandomize``) and keeps the
     run away from the example database. The profile is forced to ``dev`` so that an outer
     ``thorough`` run does not nest 10000 examples, and UTF-8 is forced so that the captured output
     decodes whatever the locale is.
 
+    Hypothesis marks its properties, including state-machine ``runTest`` methods. Select that
+    marker so ordinary tests in the same modules are not replayed for every seed. Keep the
+    default external-system exclusions too: an explicit ``-m`` replaces pytest's configured one.
+
     ``basetemp`` keeps the nested run's temporary directories under the outer run's own (a
     ``tmp_path``): the Store refuses a database off a local disk, and pytest's default, ``/tmp``,
     is the container's overlay root in the Linux gate and often a tmpfs elsewhere.
     """
     environment = {**os.environ, HYPOTHESIS_PROFILE_ENV: DEFAULT_PROFILE, "PYTHONUTF8": "1"}
-    return subprocess.run(
-        [
-            sys.executable, "-m", "pytest", *(str(path) for path in files),
-            "-p", "no:cacheprovider", "-q", f"--hypothesis-seed={seed}", f"--basetemp={basetemp}",
-        ],
-        capture_output=True,
+    command = [
+        sys.executable, "-m", "pytest", *(str(path) for path in files),
+        "-m", "hypothesis and not probes and not soak",
+        "-p", "no:cacheprovider", "-q", f"--hypothesis-seed={seed}", f"--basetemp={basetemp}",
+    ]  # fmt: skip
+    return run_bounded(command, cwd=cwd, env=environment, timeout_s=SEEDED_RUN_TIMEOUT_S)
+
+
+def run_bounded(
+    command: list[str], *, cwd: Path, env: dict[str, str], timeout_s: float
+) -> subprocess.CompletedProcess[str]:
+    """Run ``command`` in its own session and, past ``timeout_s``, kill the whole session.
+
+    ``subprocess.run(timeout=...)`` kills only the child and then waits for the output pipes to
+    close. A process the nested pytest started (the multiprocessing forkserver, a broker, a crash
+    child) can hold them open, and that wait never ends: TRAIN5R2-966bbe112 run-0001 sat in this
+    test on both legs until the gate's 3 h leg timeout killed them. Killing the session closes the
+    pipes, and the original ``TimeoutExpired`` is raised, so a hung nested run fails here.
+    """
+    with subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
         encoding="utf-8",
-        check=False,
         cwd=cwd,
-        env=environment,
-        timeout=SEEDED_RUN_TIMEOUT_S,
-    )  # fmt: skip
+        env=env,
+        start_new_session=True,
+    ) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                process.communicate(timeout=REAP_TIMEOUT_S)
+            raise
+    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
 @pytest.mark.parametrize("seed", SEEDS)
@@ -147,6 +182,26 @@ def test_every_property_test_passes_under_a_fixed_seed(seed: int, tmp_path: Path
     assert files
     done = run_under_seed(files, seed, cwd=PROJECT_ROOT, basetemp=tmp_path / "nested")
     assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+
+
+def test_a_bounded_run_past_its_limit_is_killed_with_every_process_it_started() -> None:
+    """A grandchild that inherits the output pipes cannot make the bounded run wait for it.
+
+    The child starts a grandchild that sleeps for 600 s with the child's stdout and stderr, then
+    sleeps itself. ``subprocess.run`` would kill the child at the limit and then wait about 600 s
+    for the grandchild to close the pipes; the bounded run kills both and raises at once."""
+    script = (
+        "import subprocess, sys, time\n"
+        "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
+        "time.sleep(600)\n"
+    )
+    clock = SystemClock()
+    started = clock.monotonic_ns()
+    with pytest.raises(subprocess.TimeoutExpired):
+        run_bounded(
+            [sys.executable, "-c", script], cwd=PROJECT_ROOT, env=dict(os.environ), timeout_s=10
+        )
+    assert clock.monotonic_ns() - started < REAP_TIMEOUT_S * 1_000_000_000
 
 
 def test_the_seeded_run_reports_a_failing_property(tmp_path: Path) -> None:
@@ -162,3 +217,46 @@ def test_the_seeded_run_reports_a_failing_property(tmp_path: Path) -> None:
     done = run_under_seed([planted], SEEDS[0], cwd=tmp_path, basetemp=tmp_path / "nested")
     assert done.returncode != 0
     assert "value=2" in done.stdout
+
+
+def test_the_seeded_run_keeps_properties_and_excludes_ordinary_and_external_tests(
+    tmp_path: Path,
+) -> None:
+    """Exercise real plugin selection, including generated state-machine properties."""
+    (tmp_path / "pytest.ini").write_text(
+        "[pytest]\n"
+        "addopts = --strict-markers -m 'not probes and not soak'\n"
+        "markers =\n"
+        "    probes: needs an external system\n"
+        "    soak: long-running campaign\n",
+        encoding="utf-8",
+    )
+    planted = tmp_path / "test_selection.py"
+    planted.write_text(
+        "import pytest\n"
+        "from hypothesis import given, settings, strategies as st\n"
+        "from hypothesis.stateful import RuleBasedStateMachine, rule\n\n"
+        "@given(st.just(1))\n"
+        "def test_property(value):\n"
+        "    assert value == 1\n\n"
+        "class Machine(RuleBasedStateMachine):\n"
+        "    @rule()\n"
+        "    def step(self):\n"
+        "        pass\n\n"
+        "TestStateful = Machine.TestCase\n"
+        "TestStateful.settings = settings(max_examples=2, stateful_step_count=2)\n\n"
+        "def test_ordinary():\n"
+        "    raise AssertionError('ordinary test was replayed')\n\n"
+        "@pytest.mark.probes\n"
+        "@given(st.just(1))\n"
+        "def test_probe(value):\n"
+        "    raise AssertionError('external probe was executed')\n\n"
+        "@pytest.mark.soak\n"
+        "@given(st.just(1))\n"
+        "def test_soak(value):\n"
+        "    raise AssertionError('soak was executed')\n",
+        encoding="utf-8",
+    )
+    done = run_under_seed([planted], SEEDS[0], cwd=tmp_path, basetemp=tmp_path / "nested")
+    assert done.returncode == 0, f"{done.stdout}\n{done.stderr}"
+    assert "2 passed, 3 deselected" in done.stdout

@@ -88,28 +88,32 @@ from trader_domain.risk_ceilings import (
     FenceLeg,
     FenceLeverageCase,
     FenceRiskCase,
+    PaperNativeGuardFacts,
     fence_form,
     fence_funding,
     fence_gap,
     fence_headroom,
     fence_leverage,
     fence_risk,
+    guard_snapshot_hash,
 )
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_inputs import (
-    AccountState,
     BracketSource,
     FundingSample,
     GuardLeverageBound,
     GuardOrigin,
     HeldPosition,
     InstrumentRiskSpec,
+    NativeAccountState,
+    PaperPoolBalance,
     PoolBalance,
     ReconciliationStatus,
     RiskInputs,
     authority_admissible,
     best_bracket_table,
     liquidity_input_admissible,
+    pool_fraction,
     venue_binding_code,
 )
 from trader_domain.risk_intent import (
@@ -356,7 +360,7 @@ class EvaluationPolicy:
     gate_codes: tuple[RiskCode, ...]
     downward_multipliers: tuple[Decimal, ...]
     ceiling: CeilingView | None
-    guard: GuardFacts | None
+    guard: GuardFacts | PaperNativeGuardFacts | None
     guard_leverage: GuardLeverageBound | None
     fence_margin: Decimal
     fast: bool
@@ -402,9 +406,7 @@ class EvaluationPolicy:
             "ceiling_snapshot_hash": None
             if self.ceiling is None
             else sha256(encode(self.ceiling)).hexdigest(),
-            "guard_snapshot_hash": None
-            if self.guard is None
-            else sha256(encode(self.guard)).hexdigest(),
+            "guard_snapshot_hash": None if self.guard is None else guard_snapshot_hash(self.guard),
             "guard_leverage": self.guard_leverage,
             "fence_margin": self.fence_margin,
             "fast": self.fast,
@@ -1637,6 +1639,17 @@ class _GateRun:
             self.codes.add(unavailable)
             self.notes.add("guard source: UNKNOWN")
             return
+        if type(guard) is PaperNativeGuardFacts:
+            self.require(
+                self.intent.book is RiskBook.PAPER
+                and self.inputs.native_paper is not None
+                and guard.source == self.inputs.native_paper
+                and origin.virtual_account_hash == guard.virtual_account_hash,
+                unavailable,
+            )
+            guard_snapshot_hash(guard)
+        else:
+            self.require(self.inputs.native_paper is None, unavailable)
         source = "SBOX_CLIENT" if live else "VIRTUAL_ACCOUNT"
         self.require(origin.book is self.intent.book and origin.source.value == source, unavailable)
         self.require(self.fresh(guard.as_of_ns, self.policy.max_guard_age_ns), unavailable)
@@ -1694,7 +1707,7 @@ class _GateRun:
                 RiskCode.NO_BRAIN_AUTHORITY,
             )
 
-    def permission_states(self, guard: GuardFacts) -> None:
+    def permission_states(self, guard: GuardFacts | PaperNativeGuardFacts) -> None:
         own = guard.venues[self.venue]
         self.require(own.withdrawal_permission.value == "OFF", RiskCode.GUARD_BLOCKED)
         on_venues = {
@@ -2278,7 +2291,10 @@ class _EntryCase:
         mark = _present(market.mark)
         stop = _present(_present(intent.protection).stop)
         self.spec, self.market, self.fees = spec, market, fees
-        self.account = _present(inputs.account(spec.venue_id))
+        account = inputs.account(spec.venue_id)
+        if account is None:
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        self.account: NativeAccountState = account
         _require(state.scope.covers(spec.venue_id))
         self.held = _held(intent, inputs)
         direction = intent.entry_direction or (
@@ -2391,7 +2407,8 @@ class _EntryCase:
             reference_capital=policy.reference_equity,
         )
         _require(self.base > 0)
-        exposures = book_exposures(inputs, policy.book_terms)
+        native_scope = None if self.aggregate is not None else state.scope
+        exposures = book_exposures(inputs, policy.book_terms, native_scope=native_scope)
         self.all_exposures = tuple(row for row in exposures if state.scope.covers(row.venue))
         post_add_risk = None
         if intent.action is IntentAction.ADD:
@@ -2409,7 +2426,9 @@ class _EntryCase:
                 for account in inputs.accounts
             )
             post_rows = book_exposures(
-                inputs.model_copy(update={"accounts": post_accounts}), policy.book_terms
+                inputs.model_copy(update={"accounts": post_accounts}),
+                policy.book_terms,
+                native_scope=native_scope,
             )
             post_add_risk = next(
                 (
@@ -2912,7 +2931,9 @@ class _EntryCase:
         self.reserved_collateral = self._collateral_extra(include_candidate=False)
         return _up(risk), _up(gap), frozenset(keys)
 
-    def _published_coin_stops(self, account: AccountState, pool: PoolBalance) -> list[Fraction]:
+    def _published_coin_stops(
+        self, account: NativeAccountState, pool: PoolBalance | PaperPoolBalance
+    ) -> list[Fraction]:
         stops = []
         for position in account.positions:
             spec = self.inputs.instrument(position.key)
@@ -2974,10 +2995,10 @@ class _EntryCase:
                 index = Fraction(self._usd(pool.asset, _ONE, venue=pool.venue))
                 before = max(Fraction(0), index - min(existing, default=index))
                 after = max(Fraction(0), index - min([*existing, *extras], default=index))
-                _require(pool.wallet_balance >= 0)
+                _require(pool_fraction(pool, "wallet_balance") >= 0)
                 result += Fraction(
                     _up(
-                        Fraction(pool.wallet_balance)
+                        pool_fraction(pool, "wallet_balance")
                         * max(Fraction(0), after - before)
                         * (1 + allowance)
                     )
@@ -3894,7 +3915,7 @@ class _EntryCase:
                 declared_stop=self.raw_stop,
                 worst_entry_price=self.price,
                 ceiling_set_sha256=self.ceiling.sha256,
-                guard_snapshot_sha256=sha256(encode(self.guard)).hexdigest(),
+                guard_snapshot_sha256=guard_snapshot_hash(self.guard),
                 guard_facts_seq=self.guard.facts_seq,
                 mark_event_ms=self.market.mark.as_of_utc_ns // 1_000_000,
                 bracket_sha256=self.bound.bracket_sha256,
@@ -3982,7 +4003,7 @@ class _EntryCase:
             declared_stop=self.raw_stop,
             worst_entry_price=self.mark,
             ceiling_set_sha256=self.ceiling.sha256,
-            guard_snapshot_sha256=sha256(encode(self.guard)).hexdigest(),
+            guard_snapshot_sha256=guard_snapshot_hash(self.guard),
             guard_facts_seq=self.guard.facts_seq,
             mark_event_ms=mark.as_of_utc_ns // 1_000_000,
             bracket_sha256=self.bound.bracket_sha256,

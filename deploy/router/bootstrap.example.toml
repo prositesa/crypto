@@ -1,0 +1,21 @@
+# No secrets. The release sentinel is schema data, not an installed release.
+# The IMAGE caller declares Core only from an activated L10 release; portal stays HELD.
+[paths]
+data_dir = "/data/state/core"
+backups_dir = "/data/backups"
+logs_dir = "/data/state/core-logs"
+run_dir = "/run/trader-core"
+
+[dashboard]
+host = "172.31.0.2"
+port = 8443
+
+[ipc]
+kind = "unix_socket"
+allowed_peer_uids = [0, 1002, 1003]
+
+[release]
+current = "0.0.0.dev0"
+
+[service]
+shutdown_timeout_s = 20

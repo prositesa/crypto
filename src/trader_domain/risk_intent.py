@@ -76,6 +76,7 @@ from trader_domain.exchange_models import (
     PositionDirection,
     Symbol,
 )
+from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.venues import InstrumentKey
 
 # ---------------------------------------------------------------------------------------------
@@ -380,7 +381,11 @@ def _trade_ref(value: str) -> str:
 
 
 def _target_ref(value: str) -> str:
-    if value != NO_TARGET and _CLIENT_ORDER_RE.fullmatch(value) is None:
+    if (
+        value != NO_TARGET
+        and _CLIENT_ORDER_RE.fullmatch(value) is None
+        and OWN_CLIENT_ID_RE.fullmatch(value) is None
+    ):
         raise ValueError("target_ref is NONE or a client order id <role3>-<ULID>")
     return value
 

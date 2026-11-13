@@ -310,6 +310,8 @@ async def _run_recorded_market_loopback(socket_dir: Path) -> None:
                         store_state="NOT_OPEN",
                         vault_state="NOT_ASSESSED",
                         preflight_state="NOT_RUN",
+                        non_flat=None,
+                        last_protect_verified_ns=None,
                     )
 
                 service = CoreServer(

@@ -100,7 +100,9 @@ def test_one_scalar_creates_exactly_one_native_pool_and_two_independent_nav_base
     assert venue.pending_entries == ()
     assert len(venue.pools) == 1
     assert venue.pools[0].pool_id == "USDT"
+    assert type(venue.pools[0].wallet_balance) is Decimal
     assert Fraction(venue.pools[0].wallet_balance) == Fraction(capital)
+    assert type(venue.pools[0].margin_balance) is Decimal
     assert Fraction(venue.pools[0].margin_balance) == Fraction(capital)
     assert venue.pools[0].usd_price == 1
     assert venue.pools[0].coin_collateral is False
@@ -525,6 +527,7 @@ def test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar() -> None:
     )
     paper = paper_account_of(genesis, (row,), empty_ledger(RiskBook.PAPER), NOW_UTC_NS)
     pools = {item.pool_id: item for item in paper.venues[0].pools}
+    assert type(pools["USDT"].margin_balance) is Decimal
     assert Fraction(pools["USDT"].margin_balance) == 10_000 - bought
     assert pools["BTC"].coin_collateral
     assert pools["BTC"].usd_price == D(60_000)

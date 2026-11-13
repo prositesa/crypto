@@ -59,7 +59,13 @@ from trader.risk.memory_store import (
 )
 from trader.risk.reservations import Dispatch, Fill, LifecycleEvent, Terminal, Unknown
 from trader_domain.clock import ManualClock
-from trader_domain.guard_wire import PermissionState, VenueGuardFacts, VenueSwitch, VenueSwitchState
+from trader_domain.guard_wire import (
+    GuardFacts,
+    PermissionState,
+    VenueGuardFacts,
+    VenueSwitch,
+    VenueSwitchState,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import EvaluationPolicy
 from trader_domain.risk_inputs import CanaryOtherVenues, RiskInputs
@@ -205,6 +211,7 @@ def _venue_with(policy: EvaluationPolicy, **update: Any) -> EvaluationPolicy:
     """``policy`` with the intent venue's (Binance's) guard facts updated."""
     guard = policy.guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     facts = replace(guard.venues[VenueId.BINANCE], **update)
     return replace(policy, guard=replace(guard, venues={**guard.venues, VenueId.BINANCE: facts}))
 
@@ -212,6 +219,7 @@ def _venue_with(policy: EvaluationPolicy, **update: Any) -> EvaluationPolicy:
 def _venue_facts(policy: EvaluationPolicy) -> VenueGuardFacts:
     guard = policy.guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     return guard.venues[VenueId.BINANCE]
 
 
@@ -365,6 +373,7 @@ def _guard_steps(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
     del intent, prior
     guard = rig.world.policy.guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     venue = guard.venues[VenueId.BINANCE]
     lowered = replace(venue, steps=replace(venue.steps, risk_per_trade=D("0.004")))
     _policy(rig, guard=replace(guard, venues={VenueId.BINANCE: lowered}))
@@ -615,6 +624,7 @@ def test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old() -
     intent, policy = world.intents[0], world.policy
     guard = policy.guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     base = engine_module._guard_kill(policy, intent, NOW_UTC_NS)
     assert base is not None
 

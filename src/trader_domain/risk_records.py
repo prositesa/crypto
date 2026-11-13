@@ -93,10 +93,16 @@ def plain(value: object) -> JsonValue:
         ValueError: a non-finite Decimal.
         TypeError: a float, a key that is not a string, or a value of no JSON kind.
     """
+    if (
+        value is None
+        or type(value) is bool
+        or type(value) is str
+        or type(value) is int
+        or (isinstance(value, bool | str | int) and not isinstance(value, Enum))
+    ):
+        return value
     if isinstance(value, Enum):
         return plain(value.value)
-    if value is None or isinstance(value, bool | str | int):
-        return value
     if isinstance(value, float):
         raise TypeError("a float is never hashed (GLOSSARY 0.5)")
     if isinstance(value, Decimal):

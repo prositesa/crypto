@@ -13,6 +13,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import _EntryCase, evaluate
+from trader_domain.risk_inputs import AccountState
 from trader_domain.risk_intent import TradeIntent
 from trader_domain.risk_verdict import VerdictDecision
 
@@ -81,6 +82,7 @@ def test_management_verifier_catches_an_injected_producer_that_forgets_a_brake(
     raw_loss = Fraction(held.quantity) * abs(
         Fraction(mark.mark_price) - Fraction(intent.protection.stop.trigger_price)
     )
+    assert type(inputs.accounts[0]) is AccountState
     budget = Fraction(
         min(
             limits.initial_risk_fraction,

@@ -1206,8 +1206,17 @@ class BrainRuntime:
         return (*self._status_exchanges.values(), *self._current_status_exchanges.values())
 
     def _revoke_all_current_statuses(self) -> None:
+        primary: BaseException | None = None
         for operation_id in tuple(self._current_status_pending):
-            self._revoke_current_status(operation_id)
+            try:
+                self._revoke_current_status(operation_id)
+            except BaseException as error:  # noqa: BLE001 -- Attempt every owned row; raise the original primary after collection.
+                if primary is None:
+                    primary = error
+                else:
+                    primary.add_note("CURRENT_STATUS_RETIRE_SECONDARY:" + type(error).__name__)
+        if primary is not None:
+            raise primary
 
     def _status_busy(self, provider: ProviderId) -> bool:
         return any(row.session.provider_id is provider for row in self._status_rows())
@@ -2973,6 +2982,21 @@ class BrainRuntime:
         self._wake.set()
 
     async def close(self) -> None:
+        current_error: BaseException | None = None
+        try:
+            self._revoke_all_current_statuses()
+        except BaseException as error:  # noqa: BLE001 -- Defer the original failure until all existing Runtime cleanup is attempted.
+            current_error = error
+        try:
+            await self._close_runtime()
+        except BaseException as cleanup:
+            if current_error is None:
+                raise
+            raise current_error from cleanup
+        if current_error is not None:
+            raise current_error
+
+    async def _close_runtime(self) -> None:
         retirement_errors: list[Exception] = []
         if self._account_operation_retirement is not None:
             for provider in tuple(self._sessions):
@@ -2980,7 +3004,6 @@ class BrainRuntime:
                     self._account_operation_retirement.retire_provider(provider)
                 except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
                     retirement_errors.append(error)
-        self._revoke_all_current_statuses()
         self._closed = True
         self._wake.set()
         task, self._task = self._task, None

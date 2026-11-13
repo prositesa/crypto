@@ -243,8 +243,7 @@ class CurrentStatusOwner:
     async def close(self) -> None:
         CurrentStatusOwner.begin_close(self)
         CurrentStatusOwner.check_binding(self)
-        for provider in tuple(self.runtime._sessions):  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
-            BrainRuntime.revoke_current_statuses(self.runtime, provider)
+        BrainRuntime._revoke_all_current_statuses(self.runtime)  # noqa: SLF001 -- Original collector attempts every row before raising its actual primary.
         if self.runtime._current_status_exchanges:  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
 
@@ -274,6 +273,7 @@ _DEFINITIONS = tuple(
                 "current_status_idle",
                 "admit_current_status",
                 "runner_session",
+                "_revoke_all_current_statuses",
             ),
         ),
         (SettingsFile, ("check", "preview")),
@@ -292,6 +292,9 @@ _DEFINITIONS = tuple(
                 "retain_completed_startup",
                 "current_startup",
                 "revalidate_startup",
+                "_owner",
+                "_startup_selection",
+                "_observe_startup",
             ),
         ),
         (BrainJournal, ("replay",)),

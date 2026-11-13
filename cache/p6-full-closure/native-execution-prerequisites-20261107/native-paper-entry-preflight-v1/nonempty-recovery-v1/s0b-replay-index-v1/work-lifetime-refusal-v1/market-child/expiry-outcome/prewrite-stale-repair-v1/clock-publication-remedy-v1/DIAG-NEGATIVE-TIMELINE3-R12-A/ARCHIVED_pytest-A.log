@@ -1,0 +1,342 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_genuine_stale_refusal_matrix_retires_without_recollection[quality] ____
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7a646a15d2b0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7a64638ad940>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a646390df30>
+metadata_change = 'quality'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_stale_refusal_matrix_retires_without_recollection(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """All original negative families use a fresh genuine context and no aged second collect."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(
+                        active, initial_inputs, observe_cost=False
+                    ) as actual,
+                ):
+                    case = active.case
+                    with _original_preparation_timeline(
+                        case.paper.owner.clock.monotonic_ns, scope="GENUINE_NEGATIVE"
+                    ) as timeline:
+                        census = await physical_census(case)
+                        await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                        timeline.mark("fresh_helper_return")
+                        with (
+                            _observe_original_evaluate_fault(timeline=timeline),
+                            _genuine_decision_stale_gates() as gates,
+                        ):
+                            (
+                                entered,
+                                start,
+                                stale_returned,
+                                stale,
+                                _full_returned,
+                                full,
+                                selected,
+                                returns,
+                            ) = gates
+                            timeline.mark("gates_armed")
+                            timeline.mark("before_negative_task")
+                            subject = asyncio.create_task(_one_original_decision_commit(actual, case))
+                            try:
+                                await read_cases._stage(case, entered, subject)
+                                (work,) = selected
+                                assert case.owner._works[work] is work._capture
+                                assert work._task is subject
+                                assert work._physical_commit is None
+                                await _advance_genuine_stale_metadata(
+                                    actual, case, work, metadata_change, monkeypatch
+                                )
+                                _actual_stale_work_refusal_controls(work, monkeypatch)
+                                _actual_clock_publication_refusals(work, monkeypatch)
+                                start.set()
+                                await read_cases._stage(case, stale_returned, subject)
+                                result = _actual_no_effect_stale_return(case, work, returns[0])
+                                assert await physical_census(case) == census
+                                await _restore_invalidated_clock_before_recollection(
+                                    case, work, result, metadata_change
+                                )
+                                stale.set()
+                                assert await subject is result.result
+                                _actual_negative_work_retired(case, work)
+                                assert await physical_census(case) == census
+                                assert await case.paper.owner.run(
+                                    lambda writer: not writer.transaction_active
+                                )
+                            except BaseException as error:
+                                errors.append(error)
+                                raise
+                            finally:
+                                start.set()
+                                stale.set()
+                                full.set()
+                                await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2630: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+subject = <Task finished name='Task-32' coro=<_one_original_decision_commit() done, defined at /work/tests/unit/service/test_native_paper_primary_effect_receiver.py:2521> exception=AssertionError('original single decision was not approved')>
+original = AssertionError('original single decision was not approved')
+
+    async def _join_stale_subject(
+        subject: asyncio.Task[object], original: BaseException | None
+    ) -> None:
+        """Join the real subject after all three gates release; never replace its caller error."""
+        try:
+>           await subject
+E           AssertionError: original single decision was not approved
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2183: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": false, "data_unknown": false, "decision": "REJECTED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": ["NTC.STALE_MARKET_DATA", "RISK.STALE_INTENT", "RISK.CALC_FAILURE", "RISK.LIQUIDITY_UNKNOWN"]}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 10358346], ["refresh_return", 15715307], ["refresh_enter", 305399015], ["refresh_return", 311908106], ["fresh_validation_return", 999030630], ["fresh_helper_return", 999040127], ["fault_observer_armed", 999073101], ["gates_armed", 999104570], ["before_negative_task", 999105337], ["original_decide_enter", 999165145], ["funding_capture_enter", 1334690703], ["preparation_exit", 2314359485]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+____ test_genuine_stale_refusal_matrix_retires_without_recollection[probe] _____
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7a646388cdd0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7a646327bb10>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a6463058cb0>
+metadata_change = 'probe'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_stale_refusal_matrix_retires_without_recollection(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """All original negative families use a fresh genuine context and no aged second collect."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(
+                        active, initial_inputs, observe_cost=False
+                    ) as actual,
+                ):
+                    case = active.case
+                    with _original_preparation_timeline(
+                        case.paper.owner.clock.monotonic_ns, scope="GENUINE_NEGATIVE"
+                    ) as timeline:
+                        census = await physical_census(case)
+                        await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                        timeline.mark("fresh_helper_return")
+                        with (
+                            _observe_original_evaluate_fault(timeline=timeline),
+                            _genuine_decision_stale_gates() as gates,
+                        ):
+                            (
+                                entered,
+                                start,
+                                stale_returned,
+                                stale,
+                                _full_returned,
+                                full,
+                                selected,
+                                returns,
+                            ) = gates
+                            timeline.mark("gates_armed")
+                            timeline.mark("before_negative_task")
+                            subject = asyncio.create_task(_one_original_decision_commit(actual, case))
+                            try:
+                                await read_cases._stage(case, entered, subject)
+                                (work,) = selected
+                                assert case.owner._works[work] is work._capture
+                                assert work._task is subject
+                                assert work._physical_commit is None
+                                await _advance_genuine_stale_metadata(
+                                    actual, case, work, metadata_change, monkeypatch
+                                )
+                                _actual_stale_work_refusal_controls(work, monkeypatch)
+                                _actual_clock_publication_refusals(work, monkeypatch)
+                                start.set()
+                                await read_cases._stage(case, stale_returned, subject)
+                                result = _actual_no_effect_stale_return(case, work, returns[0])
+                                assert await physical_census(case) == census
+                                await _restore_invalidated_clock_before_recollection(
+                                    case, work, result, metadata_change
+                                )
+                                stale.set()
+                                assert await subject is result.result
+                                _actual_negative_work_retired(case, work)
+                                assert await physical_census(case) == census
+                                assert await case.paper.owner.run(
+                                    lambda writer: not writer.transaction_active
+                                )
+                            except BaseException as error:
+                                errors.append(error)
+                                raise
+                            finally:
+                                start.set()
+                                stale.set()
+                                full.set()
+                                await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2630: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+subject = <Task finished name='Task-78' coro=<_one_original_decision_commit() done, defined at /work/tests/unit/service/test_native_paper_primary_effect_receiver.py:2521> exception=AssertionError('original single decision was not approved')>
+original = AssertionError('original single decision was not approved')
+
+    async def _join_stale_subject(
+        subject: asyncio.Task[object], original: BaseException | None
+    ) -> None:
+        """Join the real subject after all three gates release; never replace its caller error."""
+        try:
+>           await subject
+E           AssertionError: original single decision was not approved
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2183: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": false, "data_unknown": false, "decision": "REJECTED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": ["NTC.STALE_MARKET_DATA", "RISK.STALE_INTENT", "RISK.CALC_FAILURE", "RISK.LIQUIDITY_UNKNOWN"]}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 11320007], ["refresh_return", 16831371], ["refresh_enter", 37140272], ["refresh_return", 43589477], ["refresh_enter", 63907220], ["refresh_return", 73841378], ["refresh_enter", 254319741], ["refresh_return", 260325890], ["fresh_validation_return", 907805124], ["fresh_helper_return", 907814036], ["fault_observer_armed", 907844001], ["gates_armed", 907872654], ["before_negative_task", 907873146], ["original_decide_enter", 907943395], ["funding_capture_enter", 1249665143], ["preparation_exit", 2250664514]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+__ test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate] __
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7a6462d4a8a0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7a64630fd950>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a6462c27240>
+metadata_change = 'invalidate'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_stale_refusal_matrix_retires_without_recollection(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """All original negative families use a fresh genuine context and no aged second collect."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(
+                        active, initial_inputs, observe_cost=False
+                    ) as actual,
+                ):
+                    case = active.case
+                    with _original_preparation_timeline(
+                        case.paper.owner.clock.monotonic_ns, scope="GENUINE_NEGATIVE"
+                    ) as timeline:
+                        census = await physical_census(case)
+                        await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                        timeline.mark("fresh_helper_return")
+                        with (
+                            _observe_original_evaluate_fault(timeline=timeline),
+                            _genuine_decision_stale_gates() as gates,
+                        ):
+                            (
+                                entered,
+                                start,
+                                stale_returned,
+                                stale,
+                                _full_returned,
+                                full,
+                                selected,
+                                returns,
+                            ) = gates
+                            timeline.mark("gates_armed")
+                            timeline.mark("before_negative_task")
+                            subject = asyncio.create_task(_one_original_decision_commit(actual, case))
+                            try:
+                                await read_cases._stage(case, entered, subject)
+                                (work,) = selected
+                                assert case.owner._works[work] is work._capture
+                                assert work._task is subject
+                                assert work._physical_commit is None
+                                await _advance_genuine_stale_metadata(
+                                    actual, case, work, metadata_change, monkeypatch
+                                )
+                                _actual_stale_work_refusal_controls(work, monkeypatch)
+                                _actual_clock_publication_refusals(work, monkeypatch)
+                                start.set()
+                                await read_cases._stage(case, stale_returned, subject)
+                                result = _actual_no_effect_stale_return(case, work, returns[0])
+                                assert await physical_census(case) == census
+                                await _restore_invalidated_clock_before_recollection(
+                                    case, work, result, metadata_change
+                                )
+                                stale.set()
+                                assert await subject is result.result
+                                _actual_negative_work_retired(case, work)
+                                assert await physical_census(case) == census
+                                assert await case.paper.owner.run(
+                                    lambda writer: not writer.transaction_active
+                                )
+                            except BaseException as error:
+                                errors.append(error)
+                                raise
+                            finally:
+                                start.set()
+                                stale.set()
+                                full.set()
+                                await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2630: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+subject = <Task finished name='Task-124' coro=<_one_original_decision_commit() done, defined at /work/tests/unit/service/test_native_paper_primary_effect_receiver.py:2521> exception=AssertionError('original single decision was not approved')>
+original = AssertionError('original single decision was not approved')
+
+    async def _join_stale_subject(
+        subject: asyncio.Task[object], original: BaseException | None
+    ) -> None:
+        """Join the real subject after all three gates release; never replace its caller error."""
+        try:
+>           await subject
+E           AssertionError: original single decision was not approved
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2183: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": false, "data_unknown": false, "decision": "REJECTED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": ["RISK.STALE_INTENT", "RISK.CALC_FAILURE", "RISK.LIQUIDITY_UNKNOWN"]}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 11367319], ["refresh_return", 16830454], ["refresh_enter", 202249347], ["refresh_return", 207900143], ["fresh_validation_return", 839059300], ["fresh_helper_return", 839068810], ["fault_observer_armed", 839092739], ["gates_armed", 839118344], ["before_negative_task", 839119024], ["original_decide_enter", 839175053], ["funding_capture_enter", 1184661119], ["preparation_exit", 2177868024]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]
+3 failed in 47.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T17:14:55.985534+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 275740, "steps": {"snapshot": {"exit": 0, "seconds": 33.5, "tail": "{\"files\": 2589, \"directories\": 203, \"skipped\": 1}", "files": 2589, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 49.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]", "kind": "failed", "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c", "lines": ["E           AssertionError: original single decision was not approved"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]", "kind": "failed", "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c", "lines": ["E           AssertionError: original single decision was not approved"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]", "kind": "failed", "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c", "lines": ["E           AssertionError: original single decision was not approved"]}], "skips": {}, "skip_ids": {}}}}}

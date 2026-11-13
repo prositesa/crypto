@@ -1,0 +1,25 @@
+{
+  "file_sha256": "a93b3de9a748cb2b090510aa19817a45def2ccb432264e9f9055d8c5acba8453",
+  "all_file_literal_parameters": {
+    "test_genuine_query_failure_uses_actual_rollback_or_committed_receipt": [
+      {
+        "names": [
+          "phase"
+        ],
+        "values": [
+          "in_body",
+          "post_commit"
+        ],
+        "cases": 2
+      }
+    ]
+  },
+  "selected_functions_exist": [
+    "test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+    "test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+    "test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+    "test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation"
+  ],
+  "runtime": "UNRUN",
+  "imports_executed": false
+}

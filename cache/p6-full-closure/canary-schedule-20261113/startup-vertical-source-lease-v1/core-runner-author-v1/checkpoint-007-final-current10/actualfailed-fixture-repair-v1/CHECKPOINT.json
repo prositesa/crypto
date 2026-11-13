@@ -1,0 +1,35 @@
+{
+  "utc": "2026-11-13T17:50:47.604033+00:00",
+  "status": "FROZEN_FIXTURE_ONLY_SOURCE_STATIC_PASS_ACTUAL_RETEST_REQUIRED",
+  "sources": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "sha256": "9afe2d9a2d9ba37ec95f2573a72f45b0299504ac0cc12a850c969d21726b01fb",
+      "before_sha256": "7df7f95232602f93d8699b78e9aeec2fd4d169c11ed8b558597f83f6428284d9",
+      "bytes": 79393,
+      "lines": 1879
+    }
+  },
+  "all10_current_sha256": {
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/service/test_brain_current_status.py": "9afe2d9a2d9ba37ec95f2573a72f45b0299504ac0cc12a850c969d21726b01fb",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c"
+  },
+  "static_sha256": "aa25421b6185ce95ae9cf97fec9a04451c3c17ab37c670dc4cfb845e1645f5b0",
+  "proof_sha256": "8c4c703e1851dcab7052872cee436249b1db4befd83b3790b44d77071cdd36d7",
+  "selectors_sha256": "766c1bf14cc5248a8036a0d030c3415b7df00077c7e83b1afde0705292a56813",
+  "original007_sha256": "3dc5c2ac596d1fd0962460fae6ec9f3c328e34bca17d03296039bbcd8fcd55d5",
+  "actual_original_result": "Root original845 H681 HEALTHY6 terminal1FAIL5PASS/CLEAN; failurebefore subject original BrainServer basename guard, no product fault inferred; passed5 retained.",
+  "actual_raw_sha256": "1a6cae9a27dd56847752817af0c9005d67c4995764f4657dedd14db097e4665b",
+  "change": "Only one fixture basename literal startup-brain.sock -> brain.sock; zero production/payload/assertion/test-body changes",
+  "literal_test_cases": 87,
+  "test_functions": 44,
+  "next": "Gate owner preserve exact source1 plus HF/rule/ledger; fresh original pre-gate then actual failed1 only. No passing5 replay. All other newcontrols remainUNRUN; native/default/release/full6OPEN.",
+  "hold": "One repaired source and all other007 sources HOLD pending Root actualfailure/newlease. Author no Git/HF/productimport/pytest/native."
+}

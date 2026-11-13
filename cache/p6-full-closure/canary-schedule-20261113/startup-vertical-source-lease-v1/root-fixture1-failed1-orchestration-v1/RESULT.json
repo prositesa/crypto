@@ -1,0 +1,35 @@
+{
+  "head": "6022deb708bd66cd6e354048e1de45047edcab47",
+  "tree": "b2098f9a7b0535c08485cfd54bbcf538952bbb34",
+  "label": "DIAG-P6-STARTUP-FIXTURE-FAILED1-A",
+  "git_metadata_count": 2513,
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING_FAILED1_ONLY",
+  "workflow_pid": 83268,
+  "stages": [
+    {
+      "name": "pregate",
+      "exit": 0,
+      "stdout_sha256": "7b05b947a6a36480dbe8fd6419b5c9d09322c37804ab9390e8dfacb7a888333e",
+      "stderr_sha256": "b1d5195ea930dd3661188a8e33f1c965aa44cc53103c7ae355f7dbc6714d0680"
+    },
+    {
+      "name": "failed1",
+      "exit": 0,
+      "stdout_sha256": "94fa5e1c02042ae6e3c3d2bbf1eac2c35e26b4e20dbb3399c8fb9c3d9bfa40df",
+      "stderr_sha256": "b6f6b158d58d86bf1fb7960b0b4e9b1416c2125381a50a092af144b605cfc3c9"
+    },
+    {
+      "name": "archive-failed1",
+      "exit": 0,
+      "stdout_sha256": "c3ed9cb4d2987254d33c707885c441d78fb259b0a575aae2e2fda801efd1545e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "actual_result_sha256": "9f736d364a771450232aecc1ee30724d49ec7c09d3e5c9b390f8479737650cf6",
+  "actual_result_relative": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/root-fixture1-failed1-orchestration-v1/DIAG-P6-STARTUP-FIXTURE-FAILED1-A/ROOT_ACTUAL_RESULT.json",
+  "outcomes": {
+    "passed": 1
+  },
+  "exit": 0,
+  "status": "TERMINAL_FAILED1_ONLY_ACTUAL_ARCHIVED_NO_PASSED5_REPLAY"
+}

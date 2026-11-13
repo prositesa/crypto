@@ -1,0 +1,63 @@
+{
+  "utc": "2026-11-13T18:04:17.753602+00:00",
+  "status": "AUTHOR5_SOURCE_RELEASED_ROOT3_SERIALIZED",
+  "task": "existingP6 privatePortalCoreIPC",
+  "frozen_dependency_head": "f96e308b05e76add9c780e095b51210973bc1327",
+  "qualification_sha256": "7e7ce1a5b6745d74d305cf451aaf06f18749c95958422c51990a03a2ac15e796",
+  "exact8_before": {
+    "src/trader_domain/brain_adminwire.py": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader_dash/core.py": null,
+    "tests/unit/brain/test_adminwire.py": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86",
+    "tests/unit/dash/test_core.py": null,
+    "tests/architecture/rules/scope_portal.py": "5d97bf07d140c1286cd86b4a0b34de2085a8ca1ee0a22f90d858e5b7ba076d1a",
+    "tests/architecture/test_tripwires.py": "7c71eac054ef565cd41cb6a1b931a1aafe9f0aafb9c005d15ee52f2ff19de61a"
+  },
+  "author5": [
+    "src/trader_domain/brain_adminwire.py",
+    "src/trader/sys/service/brain_admin.py",
+    "src/trader_dash/core.py",
+    "tests/unit/brain/test_adminwire.py",
+    "tests/unit/dash/test_core.py"
+  ],
+  "root3": [
+    "src/trader/sys/service/brain.py",
+    "tests/architecture/rules/scope_portal.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "selected_projection": "private-portal/v1",
+  "contract": {
+    "wire_tag_selection": "Recommend mandatory projection=\"private-portal/v1\" before coding; Root must select explicitly in claim. New native exact AdminPortalReadV2 and AdminPortalStateV2 classes under original brain.status/brain.reply, not new verb or optional flag.",
+    "request_closed_fields": [
+      "v(native int 2)",
+      "request_id(existing validator)",
+      "verb=brain.status",
+      "projection=private-portal/v1",
+      "query=original exact PortalRead"
+    ],
+    "reply_closed_fields": [
+      "v(native int 2)",
+      "request_id exact echo",
+      "verb=brain.reply",
+      "projection=private-portal/v1",
+      "query=exact original PortalRead echo (recommended concrete scope-correlation refinement)",
+      "view=original exact BrainPortalView"
+    ],
+    "refusal": "Existing native AdminRefusedV2 only with exact request_id/version+existing closed codes; no new successful empty fallback or new auth fields. Distinguish typed private projection refusal from unexpected exception; preserve original primary, redacted no-input errors.",
+    "legacy": "PRIVATE_ADMIN_READER_REVISION remains2; all original v1/v2 classes/validators/goldens/read semantics fixed. Only additive union/native type membership and narrowly mapped encoder dispatch may change. Preserve legacy request/reply byte goldens and old test function AST.",
+    "encoding_gap": "BrainPortalView contains PortalTerms.checked_utc date and JSON enums; existing _pack uses mode=python. New-family encoding must consume strictly revalidated native metadata then JSON-mode canonical projection, including explicit native/date roundtrip and warnings=error controls, while old-family mode=python and goldens stay exact. Whole envelope must satisfy existing4-byte/MAX_FRAME_BYTES=256KiB cap, not payload-only cap.",
+    "admin_binding": "One optional initially absent concrete BrainPortalProjection pointer; bind_portal_projection validates exact projection class and actual same runtime/files/journal/clock ownership through original defining source check before storing once. No caller paired/UID DTO/callback authority. New native tagged read dispatch calls original defining read, checks owner/method/code/namespace currentness before+after consumption, and scopes actual query/view/provider/account/SID/cursor/settings/tip. Existing bare status stays settings-only.",
+    "factory": "Root constructs BrainPortalProjection(runtime,settings_file) and binds it immediately after original BrainAdmin constructor/configure using same original owners, before public server exposure; no extra task/loop/file/CLI/credentials. Retain original contexts.recover_statuses/currentStatus/canary/operation/recovery/cleanup order and failure-primary semantics.",
+    "server_reuse": "Existing CoreServer._admin_frame already measures UID1002 before decoding and checks actual peer again before private reply. Existing app._start_brain binds same BrainService.admin to CoreServer. No server.py or P5 app.py edit required for additive exact codec variant.",
+    "client": "New trader_dash/core.py imports trader_domain+stdlib/qualified packages only. Single closed read API, no general admin/write transport. Original process UID1002; actual configured protected Core.sock path/ancestor nofollow ownership+mode/FD/path inode before and after connect/send/read; native SO_PEERCRED UID1001 before request/private consumption, not caller-supplied credentials or arbitrary socket labels. Root-qualified selected endpoint/provision remains later runtime dependency; never guess hardcoded alternate production path.",
+    "lifetime": "One bounded request/reply connection, no retries/replay/adoption. Validate exact native query, canonical frame cap, exact version/id/tag/query+view correlation and EOF; retain owned fd/writer identities through timeout/cancel/close+wait_closed and preserve first original primary through all cleanup. No logs/repr with code/url/SID/account/private challenge; official private url/usercode/needs_paste/expiry only in closed private response.",
+    "honest_values": "Original UNKNOWN/NO_OBSERVATION and UNVERIFIED remain. Current193 STATUS receipt does not mint native identity generation; do not use activation generation as identity refresh. No model catalogue/default/provider features, raw STATUS, pasted code, token/home/PTY/email logs or generic SSE."
+  },
+  "original_dependencies": "186/190/187 ordinary merged; allHTTP190functions+Paircontrols exact, twoolderPairlegacyfunctions retainexistingHTTP7amendments only; Ruff/format2PASS",
+  "upstream_pending": "Root will ordinaryintegrate exact1936022 fixture-only repair in otherpaths; no author5source overlap",
+  "author_limits": "Source5 only, no Git/HF/index/Root3 changes. Preserve all old tests/goldens and byteinverse, genuine normal chain then refusalcontrols; no Windows product import/pytest. Unknown source stays unknown; actualnativeUID not implied byDATAfixtures.",
+  "root_limits": "Root ownsHF/index/factory+architecture3 only; scopefixed8 unlessexplicitextension beforeedit",
+  "acceptance": "Source-only; no runtime/native/default/release/phasecredit",
+  "ownership_correction": "Qualification ownership.not_claimed was historical READONLYmetadata only; this release and branch/mainHANDOFF9055/15528 are the activeexactclaim."
+}

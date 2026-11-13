@@ -1,0 +1,338 @@
+{
+  "at": "2026-11-13T17:25:51.522063+00:00",
+  "source_head": "395082f6dfcb29461aba670dfc39f6e05dd90776",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-NEGATIVE-TIMELINE3-R12-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 3
+  },
+  "seconds": 49.3,
+  "pins": {
+    "receipt.json": {
+      "sha256": "33566732c4505e5b2132c95ead4179888428d0a14a18151e1d2f09ca825e1db1",
+      "bytes": 1809
+    },
+    "summary.json": {
+      "sha256": "bca38648423cb34ad17e0f8776d42ba90d10583f156c7f858d3ed1aa49953011",
+      "bytes": 2513
+    },
+    "pytest-A.log": {
+      "sha256": "941d120b5f4a980adc5461e0c5f3fb72ad59bbc877fceca5b1df60be5190fcde",
+      "bytes": 24324
+    }
+  },
+  "source2589meta2588RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-NEGATIVE-TIMELINE3-R12-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {
+    "ORIGINAL_DECISION_STEP": [
+      {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.STALE_INTENT",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      },
+      {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.STALE_INTENT",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      },
+      {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "RISK.STALE_INTENT",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      }
+    ],
+    "ORIGINAL_EVALUATE_FAULT": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      },
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      },
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ],
+    "ORIGINAL_PREPARATION_TIMELINE": [
+      {
+        "bound_callable_retained": true,
+        "observer_retired": true,
+        "overflow": false,
+        "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+        "relative_ns": [
+          [
+            "preparation_enter",
+            0
+          ],
+          [
+            "refresh_enter",
+            10358346
+          ],
+          [
+            "refresh_return",
+            15715307
+          ],
+          [
+            "refresh_enter",
+            305399015
+          ],
+          [
+            "refresh_return",
+            311908106
+          ],
+          [
+            "fresh_validation_return",
+            999030630
+          ],
+          [
+            "fresh_helper_return",
+            999040127
+          ],
+          [
+            "fault_observer_armed",
+            999073101
+          ],
+          [
+            "gates_armed",
+            999104570
+          ],
+          [
+            "before_negative_task",
+            999105337
+          ],
+          [
+            "original_decide_enter",
+            999165145
+          ],
+          [
+            "funding_capture_enter",
+            1334690703
+          ],
+          [
+            "preparation_exit",
+            2314359485
+          ]
+        ],
+        "scope": "GENUINE_NEGATIVE",
+        "unknown": false
+      },
+      {
+        "bound_callable_retained": true,
+        "observer_retired": true,
+        "overflow": false,
+        "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+        "relative_ns": [
+          [
+            "preparation_enter",
+            0
+          ],
+          [
+            "refresh_enter",
+            11320007
+          ],
+          [
+            "refresh_return",
+            16831371
+          ],
+          [
+            "refresh_enter",
+            37140272
+          ],
+          [
+            "refresh_return",
+            43589477
+          ],
+          [
+            "refresh_enter",
+            63907220
+          ],
+          [
+            "refresh_return",
+            73841378
+          ],
+          [
+            "refresh_enter",
+            254319741
+          ],
+          [
+            "refresh_return",
+            260325890
+          ],
+          [
+            "fresh_validation_return",
+            907805124
+          ],
+          [
+            "fresh_helper_return",
+            907814036
+          ],
+          [
+            "fault_observer_armed",
+            907844001
+          ],
+          [
+            "gates_armed",
+            907872654
+          ],
+          [
+            "before_negative_task",
+            907873146
+          ],
+          [
+            "original_decide_enter",
+            907943395
+          ],
+          [
+            "funding_capture_enter",
+            1249665143
+          ],
+          [
+            "preparation_exit",
+            2250664514
+          ]
+        ],
+        "scope": "GENUINE_NEGATIVE",
+        "unknown": false
+      },
+      {
+        "bound_callable_retained": true,
+        "observer_retired": true,
+        "overflow": false,
+        "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+        "relative_ns": [
+          [
+            "preparation_enter",
+            0
+          ],
+          [
+            "refresh_enter",
+            11367319
+          ],
+          [
+            "refresh_return",
+            16830454
+          ],
+          [
+            "refresh_enter",
+            202249347
+          ],
+          [
+            "refresh_return",
+            207900143
+          ],
+          [
+            "fresh_validation_return",
+            839059300
+          ],
+          [
+            "fresh_helper_return",
+            839068810
+          ],
+          [
+            "fault_observer_armed",
+            839092739
+          ],
+          [
+            "gates_armed",
+            839118344
+          ],
+          [
+            "before_negative_task",
+            839119024
+          ],
+          [
+            "original_decide_enter",
+            839175053
+          ],
+          [
+            "funding_capture_enter",
+            1184661119
+          ],
+          [
+            "preparation_exit",
+            2177868024
+          ]
+        ],
+        "scope": "GENUINE_NEGATIVE",
+        "unknown": false
+      }
+    ]
+  },
+  "original_failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]",
+      "kind": "failed",
+      "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c",
+      "lines": [
+        "E           AssertionError: original single decision was not approved"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]",
+      "kind": "failed",
+      "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c",
+      "lines": [
+        "E           AssertionError: original single decision was not approved"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+      "kind": "failed",
+      "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c",
+      "lines": [
+        "E           AssertionError: original single decision was not approved"
+      ]
+    }
+  ],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

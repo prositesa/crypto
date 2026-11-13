@@ -1,0 +1,43 @@
+r/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:283: in run
+    async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:228: in startup_data
+    server = BrainServer(runtime, path=tmp_path / "startup-brain.sock", socket_gid=0)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.server.BrainServer object at 0x7c42327c4050>
+runtime = <trader.agent.brain.runtime.BrainRuntime object at 0x7c423290eba0>
+path = PosixPath('/scratch/basetemp/test_original_constructor_and_0/startup-brain.sock')
+socket_gid = 0
+
+    def __init__(self, runtime: BrainRuntime, *, path: Path, socket_gid: int) -> None:
+        if (
+            type(runtime) is not BrainRuntime
+            or not path.is_absolute()
+            or path.name != "brain.sock"
+            or type(socket_gid) is not int
+            or socket_gid < 0
+        ):
+>           raise ValueError("BRAIN_SERVER_OWNER_REQUIRED")
+E           ValueError: BRAIN_SERVER_OWNER_REQUIRED
+
+src/trader/sys/service/server.py:731: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect
+1 failed, 5 passed in 6.22s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T17:45:45.724104+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 197532, "steps": {"snapshot": {"exit": 0, "seconds": 29.6, "tail": "{\"files\": 2514, \"directories\": 203, \"skipped\": 0}", "files": 2514, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 8.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect", "kind": "failed", "fingerprint": "f68b0fc8f56cf9ee2494d9ec0b7ff5b14e0c5ac9fea71278fc59b1cbdb1e9023", "lines": ["E           ValueError: BRAIN_SERVER_OWNER_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect
+RED DIAG-P6-STARTUP-HEALTHY6-PIN-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 681dfb780 DIAG-P6-STARTUP-HEALTHY6-PIN-A (DIAGNOSTIC, not qualifying)

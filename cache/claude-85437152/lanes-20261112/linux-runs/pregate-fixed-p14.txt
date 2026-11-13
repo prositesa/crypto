@@ -1,0 +1,6 @@
+base origin/main merge-base 449b605f0, HEAD c14f2dbf2, 39 changed files (39 .py)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\learn\test_worlds.py:29: error: Module "tests.unit.scaffold.test_hypothesis" has no attribute "run_bounded"  [attr-defined]
+  tests\unit\learn\test_seq.py:18: error: Module "tests.unit.scaffold.test_hypothesis" has no attribute "run_bounded"  [attr-defined]
+  Found 2 errors in 2 files (checked 39 source files)

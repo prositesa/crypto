@@ -1,0 +1,134 @@
+{
+  "schema": "p6.version-producer-contract.partial.v1",
+  "utc": "2026-11-13T18:16:28.775603+00:00",
+  "status": "PARTIAL_READONLY_NOT_FROZEN_NO_SOURCE_OR_CLAIM",
+  "stop_reason": "Root urgent capacity reprioritization for actual SBox run failure/hang; no source mutation authorized. Preserve current contract facts; unresolved design is not a release.",
+  "prior_amendment_sha256": "b50c715404137051fe6de065127224114d914ca56bb02a7dd29ed721122366b9",
+  "actual_native_source": {
+    "reader": "src/trader/sys/service/brain_installation.py:805-831 installed_snapshot",
+    "return": "InstallationSnapshot(data:bytes,specs:Mapping[ProviderId,ProviderSpec]) at794-802; record construction is DATA, native origin supplied only by actual protected reader.",
+    "path": "/run/trader-brain-installed/providers.json",
+    "max_bytes": 65536,
+    "projection_exact_keys": [
+      "format",
+      "boot_id",
+      "time_namespace",
+      "published_mono_ns",
+      "observation_max_age_ms",
+      "release",
+      "observations"
+    ],
+    "format": "brain.installation.v1",
+    "release_exact_keys": [
+      "sv",
+      "seq",
+      "bundle_sha256",
+      "table_sha256",
+      "receipt_sha256"
+    ],
+    "row_exact_keys": [
+      "format",
+      "provider_id",
+      "runner_uid",
+      "cli_uid",
+      "sv",
+      "seq",
+      "bundle_sha256",
+      "table_sha256",
+      "receipt_sha256",
+      "tree_pin_sha256",
+      "tree_sha256",
+      "cli_version",
+      "stdout_sha256",
+      "stderr_sha256",
+      "measured_mono_ns"
+    ],
+    "types": {
+      "format": "exact literal str",
+      "boot_id": "native str UUID regex at48-50",
+      "time_namespace": "native str time:[positive-int] or kernel-global",
+      "published_mono_ns": "native int 0..MAX_INT64; current Clock.monotonic_ns>=published and bound age",
+      "observation_max_age_ms": "native positive int via _positive; actual configured min with caller max age",
+      "release.sv": "native str [A-Za-z0-9][A-Za-z0-9_.-]{0,63}",
+      "release.seq": "native positive int",
+      "release.digest_fields": "native lower SHA256hex64",
+      "row.runner_uid_cli_uid": "native exact ints from original ProviderId UID table, runner=cli+30",
+      "row.cli_version": "native str equal original compiled spec.version_pin at live acceptance",
+      "row.tree_fields": "native SHA64 exact observed==tree_pin and compiled tree if set",
+      "row.measured_mono_ns": "native int 0..published and fresh against original same Clock"
+    }
+  },
+  "no_invented_fields": [
+    "No generation_mono_ns in this projection.",
+    "No producer code hash/inode/approval-key fingerprint/native epoch DTO is returned by InstallationSnapshot; do not invent them.",
+    "Actual epoch information already is boot_id,time_namespace,measured_mono_ns,published_mono_ns.",
+    "Native retained projection source identity may be actual sha256(snapshot.data); exact public source JSON can be retained as UTF8 string. Release tuple already in exact source, not from desired catalog."
+  ],
+  "smallest_schema_candidate_NOT_YET_FROZEN": {
+    "kind": "INSTALLATION_OBSERVATION",
+    "record_version": 1,
+    "stage_values": [
+      "ACCEPTED",
+      "RETIRED"
+    ],
+    "common": [
+      "kind",
+      "v",
+      "at_utc_ns from original Clock.now_utc_ns",
+      "provider_id native ProviderId"
+    ],
+    "accepted_candidate": [
+      "source_json exact snapshot.data UTF8 including original newline, max64KiB",
+      "source_sha256 recomputed from exact retained UTF8",
+      "previous accepted source reference if known; semantic chain still unresolved"
+    ],
+    "retired_candidate": [
+      "accepted_record_hash exact native journal entry of original active old source",
+      "no fake epoch/native-success boolean; only original retirement owner may write fact"
+    ],
+    "bounds": "Existing MAX_LINE_BYTES512KiB at brain_records179; full64KiB source JSON worst escaping fits without raising line cap. Public projection has hashes only, no raw CLI/credential output.",
+    "reader_obligations": [
+      "Add exact closed kind/version pair/model to RECORD_MODELS/RECORD_PAIRS; keep ALL old pairs/goldens and LegacyRecordKind18 exact.",
+      "Current RECORD_READER_REVISION7 -> selected next8/fingerprint and real reader cohort qualification BEFORE writer enabled; not a native release claim.",
+      "Existing _needs_modern_checkpoint journal111-117 already selects checkpointv2 for any nonlegacy kind, even recordv1. No need change old checkpointv1 or bump terminal version.",
+      "Historical source parsing must not run old version through NEW compiled ProviderSpec or widen decode_specs; it reads closed historical source DATA emitted by original native producer, never caller approval."
+    ]
+  },
+  "actual_retirement_paths": {
+    "existing_core": "Runtime._installation_hold/stage/quiescent/sessions/commit runtime752-880; original _InstallationOwner._refresh_owned brain246-278.",
+    "shared_runtime_quiescence": "runtime835-853 checks _pending model debt, _sending, BOTH status families, outbox and sent signin work.",
+    "existing_server": "server796-802 exact original owner+session records+unlocked channel; retire_installation_sessions834-868 validates all targets before mutation, awaits original shielded retire tasks; _retire_connection804-832 checks real writer/task and removal from connections/writers/runtime._sessions.",
+    "context_check": "runtime.check_context_retirement after server retire is original path.",
+    "essential_extension": "Current Runtime._installation_quiescent does NOT itself include AccountOperationOwner pending/unknown state. A RETIRED producer MUST additionally use actual original check_account_operation_idle / AccountOperationOwner.check_provider_idle234-251 (after _inputs, recovered, original pending, journal TERMINAL, clean native result and exact closed context); known held/unknown/error cannot write RETIRED. Do not infer whole retirement from Session.close, Task.done or generic BrainService.close.",
+    "shutdown_restart_hook": "A clean already-quiescent original owner could retire exact old channels and append RETIRED before journal closes; source/ownership before+after and primary preservation still need concrete hook selection. Active/unknown debt means no marker, normal shutdown may continue preserving debt. No new Root API is selected."
+  },
+  "essential_unresolved_before_freeze": [
+    "Need exact semantic distinction between native observed candidate and source actually active in original Runtime. New native candidate may be observed before old active source retires. A last-observed record alone is not active/predecessor authority.",
+    "Choose original owner retained active accepted-record pointer and how RETIRED refers that exact old active source across candidate refresh/commit; do not claim merely latest journal row is actual predecessor.",
+    "Need exact restart semantic chain/reservation/unknown behavior: accepted candidate after crash must not be reconstructed as unattempted VERSION; no retirement marker means UNKNOWN/legitimate STARTUP only.",
+    "Need actual clean shutdown/source-change retirement integration before generic close cancels or clears debts, including original account-operation family; no fake all-clean marker.",
+    "No standalone unhooked classifier source may start until these productive source-provenance and retirement semantics are selected."
+  ],
+  "proposed_coherent_paths_NOT_A_CLAIM": [
+    "src/trader_domain/brain_records.py additive selected record/schema/read capability",
+    "src/trader/sys/service/brain_installation_history.py new concrete original same-journal/native-reader owner only after unresolved semantics fixed",
+    "src/trader/sys/service/brain.py serialized actual _InstallationOwner capture/retire/lifecycle; overlaps portal8 Root factory",
+    "new domain/service controls for genuine native source and original debt/session retirement/replay/failure; exact test paths not released"
+  ],
+  "first_controls_required": [
+    "Actual original protected reader/source->fsynced accepted fact; malformed/supplied snapshot cannot authorize.",
+    "Original pending/currentSTATUS/old signin/model/account-operation debt prevents RETIRED; actual native session retirement then exact old source marker only.",
+    "Normal two service lifetimes retain old native approved source; crash/missing marker/unknown old remains UNKNOWN, no VERSION source/paid effect.",
+    "Old code/new compiled pin history remains historical; no arbitrary-version live decoder fallback."
+  ],
+  "source_pins_sha256": {
+    "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c"
+  },
+  "authority_limit": "Read-only source/AST inspection and this evidence only. No source/claim/Git/HF/import/test/static/native/paid/P8/default/Root API or grant. Contract is PARTIAL; no acceptance or implementer release."
+}

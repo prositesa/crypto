@@ -1,0 +1,19 @@
+{
+  "reused_original007_sha256": "42953cf816eea816bd1bd761862dc37aa2cc0806d5b8311cda1707294805fae9",
+  "unchanged_census": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "functions": 32,
+      "literal_cases": 60
+    },
+    "tests/unit/brain/test_current_status_control_worker.py": {
+      "functions": 12,
+      "literal_cases": 27
+    }
+  },
+  "focused_failed1_only": [
+    "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect"
+  ],
+  "passed5": "Retained actual source681dfb HEALTHY6; no replay",
+  "reserved_request": false,
+  "qualification": "AST-only selectors, no collection/test execution by author."
+}

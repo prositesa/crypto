@@ -1,0 +1,46 @@
+{
+  "file_sha256": "a93b3de9a748cb2b090510aa19817a45def2ccb432264e9f9055d8c5acba8453",
+  "literal_parametrize_names_reserved_request_absent": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+      "cases": 1,
+      "parameters": [],
+      "scope": "NEW"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "phase"
+          ],
+          "values": [
+            "in_body",
+            "post_commit"
+          ],
+          "cases": 2
+        }
+      ],
+      "scope": "CHANGED_DEPENDENCY_AFFECTED_ORIGINAL"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "cases": 1,
+      "parameters": [],
+      "scope": "CHANGED_DEPENDENCY_AFFECTED_ORIGINAL"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation",
+      "cases": 1,
+      "parameters": [],
+      "scope": "CHANGED_DEPENDENCY_AFFECTED_ORIGINAL"
+    }
+  ],
+  "selected_functions": 4,
+  "selected_cases": 5,
+  "new_cases": 1,
+  "runtime": "UNRUN_ROOT_OWNS_ACTUAL_DISPATCH",
+  "meaning": "Suggested narrow new+genuinely affected old causal/full/cold controls, no whole phase or architecture qualification."
+}

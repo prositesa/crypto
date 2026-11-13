@@ -1,0 +1,45 @@
+{
+  "status": "IMMUTABLE_SOURCE_CONTROL_BYTES_PENDING_MYPY4_TERMINAL_AND_INDEPENDENT_REVIEW",
+  "utc": "2026-11-13T18:01:32.423288+00:00",
+  "lease": "95cc6f8271752cf9516d9aadbf8976f36b3a6b1a5756e4311e4c72b5c111eb75",
+  "shared_object_amendment": "31750353b3c5efcb5dc941f944c975d040c96779c039de3830f329884d5d9275",
+  "delivery": "delivery-r13-r2",
+  "files": {
+    "src/trader/risk/native_paper.py": {
+      "sha256": "94e4df722c1dcf74ce29a0d05968fe2361db98647a125fff0f1705689ce6ccd8",
+      "bytes": 285566,
+      "before_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed"
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "366f20797ae1b5f61de52b6e23044ac8d5bccce5fc31d4327c77db68d13c8d31",
+      "bytes": 300217,
+      "before_sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7"
+    },
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "sha256": "a93b3de9a748cb2b090510aa19817a45def2ccb432264e9f9055d8c5acba8453",
+      "bytes": 36041,
+      "before_sha256": "d815da26de99e02df9ca77307cd0fc2d37e677c64ceb7f208253e10c5a7e7dc2"
+    }
+  },
+  "proofs": {
+    "SOURCE_PROJECTION_R2.json": "0d4fa6f0195730850cd1ee9e801a607620f6247774ff18ea70a01f81ef6574a3",
+    "TARGET_HYG_AST_PROOF.json": "463964237aba2c22ad0b423a4218a6135c13d2123e4f087a1d6faba834c9900f",
+    "SOURCE_STATIC2.json": "5c52146c89efa32fcee605c7246169ac816788ebdf12101a3b72aa538358d7c5",
+    "SOURCE_STATIC4.json": "abb67946b751c3a7f0dbb23640d67d142c4308dadda69764b7466467f24d88f4",
+    "TEST_STATIC2.json": "fd39b806262878ed01df59c2d649942f9317302e133ec3d35749e7ffb6b79458",
+    "SELECTORS.json": "dd27f97280ae31dd4d0dd54a2bc5f4f8a6602a424ecf21fb64898aa80ce06c67",
+    "SELECTOR_AST_PREFLIGHT.json": "10c6a58b63b05936be6f709c9ee4f804bc58176913a83f9f79ac837d4efb1b52",
+    "QUERY_PRIVATE_REGISTRY_R4.patch": "49a4011a00dc146af3a0012f0b8fe8f305598012470d36a896173cc9f3e70389",
+    "MYPY4_START.json": "7492af7e316dbf4a2f41db808d86892f5955929e6aacbeb809814ac86eb0ed90"
+  },
+  "Mypy4": "RUNNING80814; terminal separate receipt; immutable absent concrete check/review failure",
+  "independent_review": "maintenance_recovery actual full3 batch +typed local delta, pending",
+  "runtime": "UNRUN_PENDING_ROOT_LINUX",
+  "phase5": "OPEN",
+  "historical_unqualified": [
+    "whole factory R1 Ruff21/82 +Mypy1typing-onlyPASS",
+    "Mypy2RED5",
+    "Mypy3RED5",
+    "delivery-r13-r1 Store3cba (same semantics but typingUNQUALIFIED)"
+  ]
+}

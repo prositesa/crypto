@@ -1,0 +1,238 @@
+{
+  "final8_paths": [
+    {
+      "path": "src/trader_domain/brain_adminwire.py",
+      "final193_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+      "dependency_source_sha256": {
+        "186": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+        "190": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+        "187": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+      },
+      "owner_after_future_claim": "source_author_only",
+      "scope": "existing_codec_or_owner_addition/serialized_registry_union"
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "final193_sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "dependency_source_sha256": {
+        "186": "d6fbc0576d7d0b4bc90faa2f464faeef3e3a1b968da8ba7eb295921202f31d39",
+        "190": "68b665e0b1be313de31f28fdd921e5970f3ed7a0cd577e3383ba9812eae3a93d",
+        "187": "68b665e0b1be313de31f28fdd921e5970f3ed7a0cd577e3383ba9812eae3a93d"
+      },
+      "owner_after_future_claim": "source_author_only",
+      "scope": "existing_codec_or_owner_addition/serialized_registry_union"
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "final193_sha256": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+      "dependency_source_sha256": {
+        "186": "d576c84dbc44a7ba359cd568c9ca5bfc1b043a7ddcf0b7def9ab24d0cbb6f79d",
+        "190": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+        "187": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+      },
+      "owner_after_future_claim": "ROOT_ONLY",
+      "scope": "existing_codec_or_owner_addition/serialized_registry_union"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "final193_sha256": null,
+      "dependency_source_sha256": {
+        "186": null,
+        "190": null,
+        "187": null
+      },
+      "owner_after_future_claim": "source_author_only",
+      "scope": "NEW"
+    },
+    {
+      "path": "tests/unit/brain/test_adminwire.py",
+      "final193_sha256": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86",
+      "dependency_source_sha256": {
+        "186": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86",
+        "190": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86",
+        "187": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86"
+      },
+      "owner_after_future_claim": "source_author_only",
+      "scope": "existing_codec_or_owner_addition/serialized_registry_union"
+    },
+    {
+      "path": "tests/unit/dash/test_core.py",
+      "final193_sha256": null,
+      "dependency_source_sha256": {
+        "186": null,
+        "190": null,
+        "187": null
+      },
+      "owner_after_future_claim": "source_author_only",
+      "scope": "NEW"
+    },
+    {
+      "path": "tests/architecture/rules/scope_portal.py",
+      "final193_sha256": null,
+      "dependency_source_sha256": {
+        "186": null,
+        "190": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+        "187": "fe55df2ee8006c1585912675cc7e79c2c0435d6eec5fe88338bc5c4d67358b2b"
+      },
+      "owner_after_future_claim": "ROOT_ONLY",
+      "scope": "existing_codec_or_owner_addition/serialized_registry_union"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "final193_sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+      "dependency_source_sha256": {
+        "186": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+        "190": "62ae39e0cc22dc08ab774bf2d3c9c57db2687d57bd348e0c7bcd57b2a31c9011",
+        "187": "e17626c225f5d5b87f2acb049809affa86201a34dcdc4951af10fe5568b1502e"
+      },
+      "owner_after_future_claim": "ROOT_ONLY",
+      "scope": "existing_codec_or_owner_addition/serialized_registry_union"
+    }
+  ],
+  "projection_PR186_four_exact": {
+    "src/trader_domain/brain_portal_view.py": {
+      "sha256": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+      "present_in_final193": false,
+      "adopt_byte_exact": true
+    },
+    "src/trader/sys/service/brain_portal_view.py": {
+      "sha256": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+      "present_in_final193": false,
+      "adopt_byte_exact": true
+    },
+    "tests/unit/domain/test_brain_portal_view.py": {
+      "sha256": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160",
+      "present_in_final193": false,
+      "adopt_byte_exact": true
+    },
+    "tests/unit/service/test_brain_portal_view.py": {
+      "sha256": "3c5c9cf0087e998d3948d095f08bbc1245e3078cce039e7069ea117fabc31765",
+      "present_in_final193": false,
+      "adopt_byte_exact": true
+    }
+  },
+  "oldwire_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+  "oldtest_adminwire_sha256": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86",
+  "legacy_declared_fields": {
+    "_Wire": [],
+    "SettingChange": [
+      "key",
+      "value"
+    ],
+    "AdminRead": [
+      "v",
+      "request_id",
+      "verb"
+    ],
+    "AdminWrite": [
+      "v",
+      "request_id",
+      "verb",
+      "device_id",
+      "provider_id",
+      "if_settings_sha256",
+      "changes"
+    ],
+    "AdminState": [
+      "v",
+      "request_id",
+      "verb",
+      "state",
+      "generation",
+      "settings_sha256",
+      "journal_hash",
+      "values",
+      "dispatch_capability"
+    ],
+    "AdminRefused": [
+      "v",
+      "request_id",
+      "verb",
+      "code"
+    ],
+    "SettingChangeV2": [
+      "key",
+      "value"
+    ],
+    "AdminReadV2": [
+      "v",
+      "request_id",
+      "verb"
+    ],
+    "AdminWriteV2": [
+      "v",
+      "request_id",
+      "verb",
+      "device_id",
+      "provider_id",
+      "if_settings_sha256",
+      "changes"
+    ],
+    "AdminStateV2": [
+      "v",
+      "request_id",
+      "verb",
+      "state",
+      "generation",
+      "settings_sha256",
+      "journal_hash",
+      "values",
+      "dispatch_capability",
+      "storage_revision",
+      "settings_revision"
+    ],
+    "AdminRefusedV2": [
+      "v",
+      "request_id",
+      "verb",
+      "code"
+    ],
+    "AdminActionV2": [
+      "v",
+      "request_id",
+      "verb",
+      "device_id",
+      "provider_id",
+      "account_id",
+      "plan",
+      "switch_reason",
+      "session_id"
+    ],
+    "AdminSignInCodeV2": [
+      "v",
+      "request_id",
+      "verb",
+      "device_id",
+      "provider_id",
+      "session_id",
+      "code"
+    ],
+    "AdminActionStateV2": [
+      "v",
+      "request_id",
+      "verb",
+      "action",
+      "state",
+      "journal_hash",
+      "accounts_sha256",
+      "provider_id",
+      "account_id",
+      "session_id",
+      "effective_utc_ns"
+    ]
+  },
+  "old_test_functions": [
+    "test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchanged",
+    "test_client_cannot_add_identity_secret_unknown_verb_or_coerce_value",
+    "test_existing_frozen_instances_reenter_native_and_nested_validation",
+    "test_frame_bounds_and_canonical_json_are_enforced_before_authority",
+    "test_changes_cap_and_native_types_have_no_unbounded_arbitrary_json_container",
+    "test_private_v2_tuple_roundtrip_does_not_expand_scalar_v1",
+    "test_private_v2_reply_rejects_boolean_revision",
+    "test_each_action_carries_exactly_its_fields_and_roundtrips",
+    "test_settings_code_test_and_cli_verbs_are_not_actions",
+    "test_pasted_code_is_bounded_and_never_in_repr_errors_or_other_messages",
+    "test_action_reply_defers_only_a_switch_and_v1_refusals_keep_their_five_codes"
+  ],
+  "proposal_input_drift": []
+}

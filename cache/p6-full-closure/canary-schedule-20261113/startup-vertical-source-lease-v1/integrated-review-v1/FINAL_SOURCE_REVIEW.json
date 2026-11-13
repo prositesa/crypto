@@ -1,0 +1,273 @@
+{
+  "schema": "p6.startup.integrated-source-review.v1",
+  "utc": "2026-11-13T17:27:10.722063+00:00",
+  "reviewer": "/root/p6_acceptance_audit",
+  "independent": true,
+  "status": "SOURCE_ONLY_C0",
+  "source_findings_open": 0,
+  "phase_acceptance": "OPEN",
+  "runtime_acceptance": "NOT_INFERRED",
+  "merge_readiness": "NOT_INFERRED",
+  "reviewed_head": "8c752f706b3be73ca3796de44e55a55dd16a4469",
+  "reviewed_tree": "25f538f9ab39dac11e4b99f1e4efed019bb95107",
+  "git_metadata_count_reported_by_preserver": 2513,
+  "scope": "ONE integrated nonauthor source batch: original production20 + AccountOperationOwner known-business companion + Timer consumer companion; Core2/SBox2/Root1 new controls + old codec companion + MF321. Twenty-two production files, six test files, one manifest; 29 named source inputs.",
+  "source_pins_sha256": {
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/service/test_brain_current_status.py": "7df7f95232602f93d8699b78e9aeec2fd4d169c11ed8b558597f83f6428284d9",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "22eaa9e0c9354c3d807c24933f47624c59583be733c6429f5fdb0263ad284a88",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "src/trader/sys/service/brain_canary_schedule.py": "a6e215c686018932fc702dcad34cfb34fff7da04b771ff51f7dea0f6c3cf935f",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "1d29c5823ce759c78d2bdc795e79c6a2d2af085ed2ea1f34894db517e58345aa",
+    "src/trader_safebox/data/MANIFEST.toml": "e43c5fe38b26f5c7341c583e20375b97a7ca744e8f3fc1994714db889ac91798"
+  },
+  "sources_all_match_immutable_snapshots_and_live_before_write": true,
+  "proofs": {
+    "core_final_checkpoint": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\core-runner-author-v1\\checkpoint-007-final-current10\\CHECKPOINT.json",
+      "sha256": "3dc5c2ac596d1fd0962460fae6ec9f3c328e34bca17d03296039bbcd8fcd55d5"
+    },
+    "core_static10": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/core-runner-author-v1/static-021-current10/RESULT.json",
+      "sha256": "33e1306e9eb1a77884cf2af21931107471758d868e4cffd64093a44d0ae0b9ac",
+      "reported_result": "Ruff/format/strictMypy10 PASS; reviewer did not execute"
+    },
+    "core_final_proof": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\core-runner-author-v1\\checkpoint-007-final-current10\\SOURCE_PROOF.json",
+      "sha256": "21780a7c1d3a5d3cc22ea4f03ce302be54d72a452c0ecdb179f68294e91d2f33"
+    },
+    "core_final_selectors": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\core-runner-author-v1\\checkpoint-007-final-current10\\SELECTORS.json",
+      "sha256": "42953cf816eea816bd1bd761862dc37aa2cc0806d5b8311cda1707294805fae9"
+    },
+    "safebox_final_checkpoint": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safebox-author-v1\\rpc2-denied-implementation-v1\\final-source-v1\\FROZEN.json",
+      "sha256": "06a45f75d5552b0239f859b60e7e7d5fa996496b6dfdcc8f757adb62c1607123"
+    },
+    "safebox_static12": {
+      "sha256": "3ca58fe6037f44a36f8803dde1305e6c2f456c9b150798bac95dc89bc29ce9a2",
+      "reported_result": "Ruff/format/strictMypy12 PASS on recorded inputs; Core runtime later changed, composed static debt preserved"
+    },
+    "safebox_source_proof": {
+      "sha256": "26de9cfda8396867d7750758358164909a997aae775658da3970be5307f35fad"
+    },
+    "safebox_selectors": {
+      "sha256": "e7f1a863cb799248defc413ae40f9f3af3d1fe33c761d1dcb2eb1844f7635bc6"
+    },
+    "root_hooks_previous_independent_review": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-hooks-review-v1\\DELTA_REVIEW.json",
+      "sha256": "2b0c9662b9b2a5419be013eb60f7beafa6405427e9e6a09c7cdf0914bccaa73c"
+    },
+    "root_recovery_single_hunk": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-recovery-wiring-v1\\PROOF.json",
+      "sha256": "09b60f2ced1e8a6409f9ddd39db6e251ece4befc8f5bc94a4664d5850eeef1fb"
+    },
+    "manifest_denied_five_pin_inverse": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-manifest-denied-v2\\PROOF.json",
+      "sha256": "c5c06acbc5fb6976fa6dab10f504f71e8b43ac4437e539a0785ff546ce69ba71"
+    },
+    "source_commit": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-final007-source-preservation-v1\\SOURCE_COMMIT.json",
+      "sha256": "323009153eb772118f803883446cb3bb4187fe02379a2ef5cca758d60478bb5c"
+    }
+  },
+  "findings_closed_in_source_only": [
+    {
+      "id": "STARTUP-SRC-01",
+      "condition": "Unknown original V2 send failed without latching availability; late exact report could not retire original debt after broken.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "_flush_current_status latches _broken before propagating actual unknown; account_current_status requires exact current _sessions pointer and matching native report, permits debt-only retirement while broken, never positive authority.",
+      "refs": [
+        "src/trader/agent/brain/runtime.py:_flush_current_status",
+        "src/trader/agent/brain/runtime.py:account_current_status"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-02",
+      "condition": "V2 client cleanup secondary could replace actual primary.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "Original exchange primary re-raised after original cleanup attempt; cleanup secondary becomes cause, successful cleanup has no ambient-exception dependency.",
+      "refs": [
+        "src/trader_harness/supervisor/account_control.py:check_current",
+        "src/trader_harness/supervisor/account_control.py:_close_failed_current_status"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-03",
+      "condition": "UTC failure during admission could leave only one current-status map populated.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "Original UTC read plus native int/range check before BOTH map writes. Tests isolate original admission Clock raise/bool/overflow and retain zero partial rows/no retry.",
+      "refs": [
+        "src/trader/agent/brain/runtime.py:admit_current_status"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-04",
+      "condition": "Actual revoked/UNKNOWN work could complete native terminal+EOF+session.close but original positive RPC refused; generic EOF could not authorize deny-only report.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "db4a closed five-field denial only exact original owned CANCELLING/UNKNOWN session/maps/intent/check; authenticated peer/nonce/EOF/Clock/path-FD fences remain. Dedicated exception raised AFTER normal CoreCustody exit. Postflight catches ONLY this type after actual cleanup; sets original cancel Event/CANCELLED output stop, preserves EXITED receipt and sealed output. Generic loss/unconfirmed cleanup stays HOLD.",
+      "refs": [
+        "src/trader/agent/brain/runtime.py:current_status_denied",
+        "src/trader/sys/service/brain_status_query.py:_query_current",
+        "src/trader_safebox/attestd/status_core_rpc.py:StatusCoreRpc.query_v2",
+        "src/trader_safebox/attestd/status_execution.py:_output_current"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-05",
+      "condition": "Current permit recovery existed but actual factory never called recover_statuses.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "Single exact factory call after recover_logins under original exclusive journal and before context/runtime binding; byte inverse restores 58c1. Actual factory restart control uses retained original published permit; no authority restoration.",
+      "refs": [
+        "src/trader/sys/service/brain.py:production_brain",
+        "tests/unit/service/test_brain_current_status.py:test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-06",
+      "condition": "Every unattempted reconnect retained old Session through notification list.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "Latest original notification per provider; genuine reconnect weakref control.",
+      "refs": [
+        "src/trader/sys/service/brain_current_status.py:CurrentStatusOwner.notify_startup"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-07",
+      "condition": "Retired obsolete startup proofs retained full snapshot and old Session indefinitely.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "Pure current original-map/completed-row census retains outstanding/UNKNOWN/exact current completed proof; only absent known-retired proof pruned. Admission installs both maps before receipt pruning. Source tombstone/no-retry is retained.",
+      "refs": [
+        "src/trader/agent/brain/runtime.py:current_status_proof_retained",
+        "src/trader/sys/service/brain_status_current.py:prune_retired"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-08",
+      "condition": "Known existing account business hold used generic RuntimeRefused and could break new startup pump.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "Original _inputs and not-closed check remain before typed AccountOperationHeldError for actual unrecovered/pending; current_status_idle catches only typed known business hold. Other source/journal/custody/unknown errors propagate unchanged.",
+      "refs": [
+        "src/trader/sys/service/brain_account_operation.py:check_provider_idle",
+        "src/trader/agent/brain/runtime.py:current_status_idle"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-09",
+      "condition": "Original account operation terminal retirement did not wake waiting startup producer.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "Notification only AFTER original exact-session typed account_operation_report observer returns. No notification on observer failure; fresh actual original idle/ledger reread before source claim/publication. Genuine factory/business/clean-terminal/Runner report control, no manual wake.",
+      "refs": [
+        "src/trader/agent/brain/runtime.py:account_operation_report"
+      ]
+    },
+    {
+      "id": "STARTUP-SRC-10",
+      "condition": "Installed HUMAN-active provider with actual status_argv=None/parser NONE could publish and become unknown transport debt without IO.",
+      "disposition": "SOURCE_CLOSED",
+      "repair": "Actual current installation-owned spec/version/tree and capability before seed/reserve/publication; known unsupported V2 client produces correlated negative no-start report before socket/FD/Root IO. Original report-Clock error remains original; no AGY/P8 implementation or fallback.",
+      "refs": [
+        "src/trader/sys/service/brain_status_current.py:_startup_selection",
+        "src/trader_harness/supervisor/account_control.py:_current_not_started"
+      ]
+    },
+    {
+      "id": "ROOT-SRC-PRIMARY",
+      "condition": "New Current close/factory cleanup could replace earlier automatic/current/constructing primary or skip legacy cleanup.",
+      "disposition": "SOURCE_CLOSED_REUSED_2B0",
+      "repair": "Bounded Root close/disposal repair independently reviewed in prior 2b0; original legacy retirement/order and outer cleanup retained. begin_close remains flag-only; async close can raise and is preserved as primary or secondary.",
+      "refs": [
+        "src/trader/sys/service/brain.py:_close_after_admission",
+        "src/trader/sys/service/brain.py:_close_admission_components",
+        "src/trader/sys/service/brain.py:_dispose_failed_factory"
+      ]
+    }
+  ],
+  "cross_boundary_assessment": [
+    "Actual original constructor joins same Runtime/Journal/Clock/SettingsFile/publisher/listener.producer. Sole constructor bind_current_status_owner; no extra task/pump, no caller DTO authority. Core HELLO notification is after original drain. Native real Session/UID/HELLO correlation precedes producer consumption.",
+    "Startup selection requires actual effective HUMAN account activation generation>=1 and actual installed status-capable profile. Canonical stable operation/attempt identity reserved before publication/await; purpose/time/raw observation refresh cannot retry same source. Original Root durable stable claim proof is reused, not new native proof.",
+    "Native permit document16 and RPC identity20 exact mirrors; raw observed installation snapshot hash and approved stable release are distinct. Current completed receipt revalidates same original account/context/kernel/session and fresh stable approved release, without inventing SID, sign-in state, canary or Ready.",
+    "Both V1 and V2 share original Runtime physical-debt/capacity census, Runner status debt and SafeBox SlotPool/HelperSession cleanup. Task done/cancelled or local timeout is never physical cleanup ACK; uncertain work remains retained.",
+    "RPC2 preserves original four-byte header/cap4096/canonical shape and actual peer-before-bytes/nonce/Clock/EOF/no-rights/native path-FD fences. Denial is eligibility only, never cleanup/admission/Ready. Pure decoding or constructing dedicated error is DATA, no authority.",
+    "SafeBox current launch reuses exact original Root STATUS/CALL envelope with empty prompt/system/schema fields, same existing authorization grammar and protected context; no new Root kind/request/schema/UID/endpoint or direct credential reader.",
+    "Unknown primary errors remain visible and original cleanup still attempted. Late clean typed report retires only exact original debt, cannot restore availability/canary/positive authority after broken/revoked. Retained unknown rows prevent false close completion.",
+    "Timer companion accepts only original legacy completed status identity before SID use; genuine new current receipt remains held by old timer. Original HUMAN sign-in/probe path unchanged; startup-result-to-canary acceptance is not inferred."
+  ],
+  "independent_preservation_checks": {
+    "all10_core_snapshot_and_live_pins_exact": true,
+    "five_changed_core_file_whole_inverse_to_base9_independently_applied": true,
+    "original_one_and_probe_current_AST_exact_against_held_base9": true,
+    "old21_service_and9_runner_test_bodies_AST_exact_against_base9": true,
+    "startup_data_fixture_delta": "Explicit optional spec_data=None and conditional expression; omitted parameter evaluates exact original replace(CODEX_SPEC, tree_sha256=TREE). No claim of unchanged whole helper AST.",
+    "all46_other_baseline9_client_methods_AST_exact_excluding_check_current": true,
+    "original45_V1_client_AST_exact": "Transitive held original/base9 proof plus current inverse; source proof21780 explicitly records original45.",
+    "old_safebox_14_context_and11_execution_named_bodies_AST_and_bytes_exact_against_f0da": true,
+    "manifest_only5_FILE_sha_fields_and_whole_byte_inverse_to62fadc_independently_checked": true,
+    "manifest_other_fields_order_kinds_PIN_and7lock_rows_unchanged": true,
+    "root_recover_statuses_single_line_whole_byte_inverse_to58c1_independently_checked": true,
+    "effective_plan_pins_match_named_current_sources": true,
+    "product_imports_tests_static_tools_git_native_executed_by_reviewer": false
+  },
+  "control_review": {
+    "core": {
+      "functions": 44,
+      "literal_cases": 87,
+      "service_cases": 60,
+      "runner_cases": 27,
+      "status": "ALL_UNRUN_AT_SOURCE_FREEZE"
+    },
+    "safebox": {
+      "functions": 22,
+      "literal_cases": 100,
+      "old_cases_body_held": 76,
+      "new_denial_cases": 24,
+      "status": "ALL_UNRUN_AT_SOURCE_FREEZE"
+    },
+    "root": {
+      "literal_cases": 62,
+      "status": "UNRUN_ON_CURRENT_UNION; prior grammar source review reused"
+    },
+    "old_codec_companion": {
+      "literal_cases": 44,
+      "status": "Original43 body held; new first-oracle companion and current affected union execution not inferred from historical DATA gate"
+    },
+    "new_causal_paths": "Actual source-Clock failure-before-map, primary/secondary cleanup, current original map/session/intent refusal+restoration, per-provider notification and weakref lifetime, known business hold and actual terminal+Runner notification, unsupported installed/HUMAN-active zero-effect, actual Core revoke and forward-after-helper-start UNKNOWN joined to native HelperSession pipes/terminal/EOF/close and original Runner negative parser/Core retirement.",
+    "native_unix_healthy_and_cleanup_failure": "Real Unix SO_PEERCRED/address/FDs, sealed SCM_RIGHTS, actual synthetic child terminal+pipe EOF, original AccountStatusClient parser/cleanup and ControlWorker. Expected role/path/CLI corpus/installation/release leaves explicitly DATA. No production native auth or provider login acceptance.",
+    "negative_denial_controls": "Closed correlation bool/string/native version, unknown/SID/extra fields, wrongnonce/provider/start/account/context/op, oldSession/missingmaps/copiedintent/foreignexchange, defining classifier substitution before foreign call, native wrongpeer/trailing/rights/noEOF/oversize/earlyEOF/late path replacement, no Root before preflight denial, unconfirmed terminal/EOF cleanup remains HOLD.",
+    "reserved_pytest_request": "Author selector proof literal AST validates new names; reviewer did not import/collect tests."
+  },
+  "authority_and_qualification_limits": [
+    "SOURCE_ONLY_C0 closes this finite independent source-review debt only. It proves no actual Linux, native production UID, Root launch, provider fixture, gate, deployment, default runtime, merge, release or whole Phase6 acceptance.",
+    "SBox static12 recorded Core dependency change after its run; composed current pre-gate and affected authoritative gates remain required. Earlier passing component gates stay attached to their original inputs; changed package/grant/manifest/dependency inputs require qualification.",
+    "Denial requires still-owned exact current Session and retained original maps. Generic proof loss, expired/deleted local permit, changed installation/mount/release custody, old-session reconnect, malformed/EOF or unconfirmed helper cleanup remain HOLD, not fabricated denial/cleanup.",
+    "Retained uncertainty is intentional debt; no blanket recovery/oldprocess cleanup, retry/refund, cancellation success, READY, account authorization, paidCLI/LIVE or SafeBox authority is inferred.",
+    "Native UID1001/1120/Runner roles, Linux RO mount ancestry, actual protected endpoints/release/Root helpers and actual official provider status/auth fixtures remain unqualified by ordinary-UID or patched role/path DATA controls.",
+    "VERSION producer remains HELD. Genuine current-STATUS-to-automatic-canary/backoff/result acceptance, portal Core/HTTPS/SSE/default/factory/cohort, final train/native/release/verified merge and whole Phase6 remain separate explicit obligations.",
+    "This review does not assert universal mutable-namespace/all-heap, transitive Clock implementation, or unmeasured same-UID exploit guarantees beyond the actual finite captured owners/defining operations and tested source contract."
+  ],
+  "next_exact_checks": "Root/gate helper current ordinary pre-gate on H8c752f/T25f538 then original-tools HEALTHY6, preserve all failures; run changed/failed/concretely affected authoritative scope and required native acceptance without upgrading historical passes. No runtime result inferred by this review.",
+  "execution_at_seal": "No reviewer execution. Gate helper may be running pre-gate/HEALTHY6 concurrently; no terminal runtime verdict consumed here.",
+  "sources_all_live_after_read_equal_before": true
+}

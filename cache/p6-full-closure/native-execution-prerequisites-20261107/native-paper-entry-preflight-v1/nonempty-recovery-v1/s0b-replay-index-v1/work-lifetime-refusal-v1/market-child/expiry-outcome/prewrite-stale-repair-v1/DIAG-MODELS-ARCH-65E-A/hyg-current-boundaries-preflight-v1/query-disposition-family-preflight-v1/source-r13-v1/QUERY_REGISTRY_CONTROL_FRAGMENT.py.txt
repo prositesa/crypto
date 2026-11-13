@@ -1,0 +1,128 @@
+
+
+def _query_registry_cells() -> tuple[CellType, ...]:
+    methods = (
+        native_paper.NativePaperRiskRepository.commit_primary_query_async,
+        native_paper.NativePaperRiskRepository.release_primary_query_disposition,
+        native_paper._query_disposition_cell,
+    )
+    cells = tuple(
+        cell
+        for method in methods
+        for name, cell in zip(method.__code__.co_freevars, method.__closure__ or (), strict=True)
+        if name == "dispositions"
+    )
+    assert len(cells) == len(methods)
+    registry = cells[0].cell_contents
+    assert type(registry) is dict
+    assert all(cell.cell_contents is registry for cell in cells)
+    assert not hasattr(native_paper, "_QUERY_DISPOSITIONS")
+    assert not hasattr(native_paper, "_QUERY_DISPOSITION_REGISTRY_ORIGINAL")
+    assert not hasattr(native_paper, "_complete_native_query_dispositions")
+    return cells
+
+
+def _refuse_copied_query_registry(
+    query: _GenuineQuery,
+    work: native_paper.NativePaperWork,
+    captured: native_paper._NativePaperQueryInput,
+    cells: tuple[CellType, ...],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    registry = cells[0].cell_contents
+    calls: list[bool] = []
+
+    def donated_check(*_args: object, **_kwargs: object) -> None:
+        calls.append(True)
+
+    for cell in cells:
+        with monkeypatch.context() as changed:
+            changed.setitem(object.__getattribute__(work, "__dict__"), "check", donated_check)
+            cell.cell_contents = dict(registry)
+            try:
+                with pytest.raises(
+                    InvalidCommit,
+                    match="PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED",
+                ):
+                    query.case.owner.primary_query_disposition(captured.lease)
+                with pytest.raises(
+                    RepositoryError,
+                    match="PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED",
+                ):
+                    paper_module._native_query_disposition_writer(work, captured)
+            finally:
+                cell.cell_contents = registry
+        assert calls == []
+        assert "check" not in object.__getattribute__(work, "__dict__")
+        assert paper_module._native_query_disposition_writer(work, captured) is registry[
+            captured.lease
+        ]
+
+
+@contextmanager
+def _original_query_registry_controls(
+    query: _GenuineQuery, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[list[object]]:
+    method = PaperRepository._publish_native_primary_query
+    cells = _query_registry_cells()
+    registry = cells[0].cell_contents
+    before = tuple(sys.monitoring.get_tool(index) for index in range(6))
+    tool = next(index for index, owner in enumerate(before) if owner is None)
+    observed: list[object] = []
+
+    def started(code: CodeType, _offset: int) -> None:
+        assert code is method.__code__
+        frame = sys._getframe(1)
+        assert frame.f_locals["self"] is query.case.paper
+        work, captured = frame.f_locals["work"], frame.f_locals["captured"]
+        assert type(work) is native_paper.NativePaperWork
+        assert type(captured) is native_paper.native_paper_query_input_type()
+        handle = captured.lease
+        cell = registry[handle]
+        assert cell.work is work
+        assert work in query.case.owner._works
+        assert not observed
+        observed.append(handle)
+        with pytest.raises(InvalidCommit, match="PAPER_PRIMARY_QUERY_PHYSICAL_REAP_REQUIRED"):
+            query.case.owner.release_primary_query_disposition(handle)
+        assert registry[handle] is cell
+        assert work in query.case.owner._works
+        _refuse_copied_query_registry(query, work, captured, cells, monkeypatch)
+        for legacy in ("_QUERY_DISPOSITIONS", "_QUERY_DISPOSITION_REGISTRY_ORIGINAL"):
+            with monkeypatch.context() as changed:
+                changed.setattr(native_paper, legacy, {}, raising=False)
+                disposition = query.case.owner.primary_query_disposition(handle)
+                assert disposition is not None
+                assert disposition.markers == ()
+                assert disposition.work_created
+                assert registry[handle] is cell
+        assert all(item.cell_contents is registry for item in cells)
+
+    sys.monitoring.use_tool_id(tool, "genuine-private-query-registry")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        sys.monitoring.set_local_events(tool, method.__code__, sys.monitoring.events.PY_START)
+        yield observed
+    finally:
+        sys.monitoring.set_local_events(tool, method.__code__, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+        assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
+        assert PaperRepository._publish_native_primary_query is method
+
+
+def test_genuine_query_private_registry_keeps_debt_until_original_physical_reap(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _genuine_query(initial_inputs, monkeypatch) as query:
+            registry = _query_registry_cells()[0].cell_contents
+            with _original_query_registry_controls(query, monkeypatch) as observed:
+                await query.receiver.verify(query.key)
+            assert len(observed) == 1
+            assert not query.case.owner._works
+            assert query.case.runtime._primary_physical_reaped()
+            assert (await query.receiver.finish()).state == "HELD"
+            assert observed[0] not in registry
+
+    asyncio.run(scenario())

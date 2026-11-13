@@ -1,0 +1,81 @@
+{
+  "utc": "2026-11-13T17:21:08.617493+00:00",
+  "status": "FROZEN_CURRENT10_SOURCE_STATIC_PASS_ALL87_UNRUN_NOT_PHASE_ACCEPTANCE",
+  "sources": {
+    "src/trader/sys/service/brain_current_status.py": {
+      "sha256": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+      "bytes": 14208,
+      "lines": 322
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+      "bytes": 134406,
+      "lines": 3172
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "sha256": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "bytes": 72358,
+      "lines": 1666
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "sha256": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+      "bytes": 19373,
+      "lines": 449
+    },
+    "src/trader/sys/service/brain_status_query.py": {
+      "sha256": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "bytes": 7988,
+      "lines": 193
+    },
+    "src/trader_harness/supervisor/account_control.py": {
+      "sha256": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+      "bytes": 51631,
+      "lines": 1246
+    },
+    "src/trader_harness/supervisor/control_worker.py": {
+      "sha256": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+      "bytes": 57727,
+      "lines": 1337
+    },
+    "tests/unit/service/test_brain_current_status.py": {
+      "sha256": "7df7f95232602f93d8699b78e9aeec2fd4d169c11ed8b558597f83f6428284d9",
+      "bytes": 79401,
+      "lines": 1879
+    },
+    "tests/unit/brain/test_current_status_control_worker.py": {
+      "sha256": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+      "bytes": 25079,
+      "lines": 676
+    },
+    "src/trader/sys/service/brain_account_operation.py": {
+      "sha256": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+      "bytes": 79104,
+      "lines": 1833
+    }
+  },
+  "statics_path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/core-runner-author-v1/static-021-current10/RESULT.json",
+  "statics_sha256": "33e1306e9eb1a77884cf2af21931107471758d868e4cffd64093a44d0ae0b9ac",
+  "proof_sha256": "21780a7c1d3a5d3cc22ea4f03ce302be54d72a452c0ecdb179f68294e91d2f33",
+  "selectors_sha256": "42953cf816eea816bd1bd761862dc37aa2cc0806d5b8311cda1707294805fae9",
+  "shared_observation_sha256": "0120675f1ddab21a4c1cdaadfe7fd933266016a0c832806c5dc4fe10ab9f9d46",
+  "preserved_history_sha256": "51f728be8f52a0893e8c0a2790c01195afa0caf857520b1959146ea4a17280cd",
+  "test_functions": 44,
+  "literal_test_cases": 87,
+  "per_file_case_census": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "functions": 32,
+      "literal_cases": 60
+    },
+    "tests/unit/brain/test_current_status_control_worker.py": {
+      "functions": 12,
+      "literal_cases": 27
+    }
+  },
+  "scope": "Eight production including explicitly claimed AccountOperation check_provider_idle/import companion; two new test files. Root-only Git/HF/docs/AGENTS/MF/grants/gates untouched.",
+  "tests": "ALL_UNRUN; AST/static only, no collection/productimports/native by author.",
+  "new_native_positive_selector": "tests/unit/brain/test_current_status_control_worker.py::test_original_native_unix_v2_client_returns_positive_after_sealed_output_eof_and_cleanup",
+  "new_native_cleanup_failure_selector": "tests/unit/brain/test_current_status_control_worker.py::test_original_native_unix_v2_client_cleanup_failure_cannot_return_its_positive_parse",
+  "native_fixture_qualification": "Actual Unix SO_PEERCRED/address/FD, sealed SCM_RIGHTS output, synthetic real child terminal+pipe EOF, original client parser+cleanup. RoleUID/path/CLI corpus/installation/release leaves DATA, no actual production auth/native cohort credit.",
+  "remaining": "Integrated review/current combined pre-gate/healthy+affected/full authoritative Linux gates/native cohort/default/provision/release/fullPhase6 OPEN. VERSION producer remains HELD.",
+  "hold": "All ten source files held at these hashes pending Root preservation/gates/actual failure assignment."
+}

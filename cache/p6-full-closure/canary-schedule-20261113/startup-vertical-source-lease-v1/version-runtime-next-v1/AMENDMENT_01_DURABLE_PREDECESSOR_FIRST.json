@@ -1,0 +1,140 @@
+{
+  "schema": "p6.version-runtime-next.amendment.v1",
+  "utc": "2026-11-13T18:01:07.218835+00:00",
+  "status": "PROPOSAL_REFINEMENT_ONLY_MISSING_PRODUCER_FIRST_NO_SOURCE_CLAIM",
+  "reviewer": "/root/p6_acceptance_audit",
+  "historical_proposal": {
+    "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\PROPOSAL.json",
+    "sha256": "384daa11493b85ba1f6c4f8967b83016bf4f1ba4bcb74f6a53c94147d7e31ec0",
+    "disposition": "PRESERVED_HISTORICAL_READONLY; supersede recommendation to start isolated unhooked classifier new2"
+  },
+  "decision_for_next_source_planning": "Do NOT start/recommend standalone brain_version_transition.py plus test. No complete existing durable producer supplies the previously native-approved measured version+tree+source witness and its original retirement across release/restart. Implement that native-origin durable predecessor producer FIRST, then the coupled productive VERIFIED_VERSION vertical. This is a source-contract proposal, not a lease or acceptance.",
+  "effective_scope": {
+    "plan_pins_reused": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+      ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+    },
+    "ownership": "Phase6 B6/B7 under AM6/P78; IMAGE/SafeBox/root helpers remain ROOT-owned, provider/P8 modules and oracles remain their existing owners. No new Root grant/kind/API, CLI executor, auth, paid request or capability expansion."
+  },
+  "bounded_retention_audit": [
+    {
+      "candidate": "BrainJournal accepted prefix",
+      "refs": [
+        "src/trader/agent/brain/journal.py:1-17",
+        "src/trader_domain/brain_records.py:207-231,597-784"
+      ],
+      "retained": "Original journal fsyncs canonical hash-linked records; AiCall.result.cli_version is durable; invocation/dispatch/verdict records retain their own identities.",
+      "missing": "No installation-observation record kind or full measured version+tree+approved-release/source witness. AiCall version text alone is not that witness; invocation records contain no tree/release. Existing journal also explicitly lacks valid-prefix-removal detection without independently retained expected tip; do not invent anti-rollback."
+    },
+    {
+      "candidate": "AccountOperation journal/live scope",
+      "refs": [
+        "src/trader/sys/service/brain_account_operation.py:1313-1384,1449-1532,1545-1573",
+        "src/trader_domain/brain_records.py:1531-1608",
+        "src/trader_domain/brain_wire.py:931-960"
+      ],
+      "retained": "PUBLISHED account-operation record stores installation_sha256/budget_policy_sha256; live pending.policy/context/current RPC has measured cli_version/tree/release.",
+      "missing": "Durable RUN request has operation refs/kernel/time but no measured version/tree/release; durable result does not preserve the live current RPC scope. A source hash without the retained old measured tuple cannot be reconstructed from desired specs. Sporadic LOGOUT/REMOVE is not an installation predecessor producer; never perform an operation merely to seed VERSION."
+    },
+    {
+      "candidate": "Root durable STATUS/account-operation claims",
+      "refs": [
+        "deploy/router/brain_account_homes.py:1095-1122",
+        "deploy/router/brain_account_operations.py:462-508,652-676,1020-1071"
+      ],
+      "retained": "Durable claims bind operation/context/request hashes and native operation receipts for replay/uncertainty.",
+      "missing": "No old native VERSION tuple or approved installation measurement history. Existing claims remain deny/replay fences, never a fresh admission/predecessor authority."
+    },
+    {
+      "candidate": "Installed signed release store/high-water",
+      "refs": [
+        "deploy/router/brain_release.py:796-838,1201-1244,1517-1577"
+      ],
+      "retained": "Immutable signed/verified release target and root.trust receipt; approval pin/high-water and current replacement have original downgrade/crash controls.",
+      "missing": "Approval of release/profile/tree/catalog is not observed completion of that CLI VERSION command. current/high-water do not identify the last actual native-observed version; an arbitrary old retained directory cannot be chosen as predecessor. Existing load_verified_release has fixed current verified-export authority, no historical Core approval API."
+    },
+    {
+      "candidate": "IMAGE native observation and Core retained runtime",
+      "refs": [
+        "deploy/router/brain_startup.py:62,582-666,689-705",
+        "deploy/router/brain_startup_coordinator.py:35,1464-1483",
+        "src/trader/sys/service/brain.py:159-284",
+        "src/trader/sys/service/brain_installation.py:794-836"
+      ],
+      "retained": "Actual successful VERSION probe is published at /run/brain/startup; current projection and in-memory _last_data/snapshot/session/receipt are genuine within their original lifetimes.",
+      "missing": "They are overwritten/current /run or volatile records, not durable predecessor across code release/restart. _last_data becomes None on source failure and a new owner starts without history. Raw current projection cannot stand in for previously approved old source."
+    }
+  ],
+  "required_first_producer_selected_contract": {
+    "name": "Native accepted-installation history plus exact original retirement fact; internal journal facts, not a classifier-only DTO",
+    "reuse": "Existing exclusive BrainJournal, original installed_snapshot native RO/root/boot/time reader, original _InstallationOwner/Runtime/BrainServer retirement. No second DB, Root IPC or version executor.",
+    "fact_schema_to_freeze_before_claim": [
+      "Add one narrowly typed versioned journal family for ACCEPTED native observation and RETIRED original observation (engineering name tentative INSTALLATION_OBSERVATION/v1). Original codecs/old goldens remain fixed; exact fields/record-kind/checkpoint changes must be selected before source edits, not inferred as this audit approval.",
+      "ACCEPTED retains actual provider, measured cli_version and tree digest, exact public protected snapshot hash and observation-row hash, actual approved release tuple/receipt hash, native measurement epoch/provenance, and preceding accepted observation record hash when known. These are historical facts, never account auth/current permission/Ready. No desired pin or supplied old DTO source.",
+      "Only same concrete original factory-bound native installation producer may derive and append the fact from one actually accepted native read with original defining operations and rechecks. Never accept a public append(caller_record) as proof. Append/fsync before exposing its source identity to admission; original journal uncertainty must hold/fail closed.",
+      "RETIRED must reference that exact original ACCEPTED record and be emitted only by same actual retained installation/retirement owner after original shared model/signin/status/account-operation/transport debt and exact old channels have genuinely retired. Task.done, process exit alone, local cancel, metadata deletion or restart is not that proof. If existing original owner cannot prove a family, it stays unretired/unknown; no marker is fabricated.",
+      "Replay validates original same-journal accepted prefix and semantic predecessor links only; it never reruns CLI, restores Session/receipt, heals debt or grants authority. Missing/malformed/uncertain history is UNKNOWN. Preserve original valid-prefix rollback limitation explicitly; no new expected-tip trust fact is invented."
+    ],
+    "smallest_coherent_source_goal_before_classifier": [
+      "Existing src/trader_domain/brain_records.py: selected additive closed fact codec/kind/replay/checkpoint wiring under original record discipline.",
+      "New src/trader/sys/service/brain_installation_history.py (tentative): concrete same-journal/native-producer retained fact owner, no alternate source/path/clock/pasted approval APIs.",
+      "Existing src/trader/sys/service/brain.py: serialized original _InstallationOwner native accepted-read and actual retirement hooks plus factory/lifecycle binding; cannot be delegated concurrently with portal8 factory hunks.",
+      "Meaningful new domain/service controls for actual accepted-source producer, original native retirement, fsync/unknown/restart, with old record/source/authority controls fixed. This is NOT a released file list; Root must choose exact bounded paths and schema after this contract review."
+    ],
+    "productive_boundary": "This producer goal must publish usable native-origin old fact/retirement references and actual restart consumption through original service, rather than ship an unhooked classifier. Until genuinely implemented and qualified, VERIFIED_VERSION remains HELD."
+  },
+  "smallest_full_productive_chain_after_producer": [
+    "1. Old actual compiled service accepts native approved measured installation and fsyncs ACCEPTED old fact. Historical signed catalog alone never substitutes.",
+    "2. Original owner withdraws prior grant, preserves original pending/UNKNOWN debt, waits actual shared quiescence and retires exact old sessions/transport. Only demonstrated retirement may fsync RETIRED(old_fact). No new permission/budget/refund/slot.",
+    "3. New actual native source is accepted under its current compiled ProviderSpec and original approved IMAGE projection; append fresh ACCEPTED new fact. Never relax decode_specs to arbitrary versions or revalidate historical old fact using new desired catalog.",
+    "4. Closed classifier consumes exact owned old fact+retirement fact+new native fact. Distinguish raw/time refresh, same-version tree/release change, textual version change and unknown. Version inequality is necessary, not sufficient. Approved version rollback is governed by original signed-release high-water rules, not an invented SemVer policy.",
+    "5. After actual original retirement and exact new post-drain HELLO/current HUMAN account generation, existing CurrentStatusOwner poll consumes original transition source, reserves one stable source before await and requests seed purpose VERIFIED_VERSION. No caller flag/install.event/newHELLO itself creates history; no new loop.",
+    "6. CoreStatusCurrentProducer revalidates actual predecessor/retirement/current source at consumption; same original publisher emits exact existing16-field context at same status path, same v2 request/reply20 and existing physical slot. Original attempt/durable uncertainty fences remain.",
+    "7. Narrow explicit VERIFIED_VERSION value integration in publisher decode/publish/recovery, independent SafeBox AccountBindings+StatusBindingV2, and Root Homes grammar. Same STATUS kind/Root CALL envelope/AccountContext/native UIDs/lease/claim/argv and all framing/caps remain; no new Root API or grant. Root Homes whole-file hash and transitive policy/test pins, SafeBox MF pins are real serialized affected inputs.",
+    "8. Actual clean status report completes prerequisite only. Full version-canary/verdict/backoff/Ready remains existing separate Core B7 acceptance; no paid canary or error/QUOTA reset follows from history/classification alone."
+  ],
+  "restart_and_unknown_old_rules": [
+    "First installation or older deployed code without native accepted-history facts: UNKNOWN predecessor. Persist only genuine current baseline and run existing STARTUP behavior; never manufacture an old version from catalog/current HELLO or reinterpret STARTUP as VERIFIED_VERSION.",
+    "Clean qualified rollout/restart: exact durable old accepted+retired witnesses may be consumed as HISTORY; fresh new version must be genuinely accepted by current native reader. Old kernel epoch/time is historical only, never reused as live freshness/permit.",
+    "Crash, unknown native work, missing retirement marker, failed journal fsync, lost/mixed/invalid predecessor or unqualified ownership: hold VERIFIED_VERSION. Existing legitimate STARTUP may proceed only under its original current/native/shared-debt fences; this does not clear old uncertainty.",
+    "Reserve any version-transition source before effect. Crash after acceptance/reservation must not reconstruct it as unattempted or retry by changing purpose/window/raw refresh; exact attempt/recovery semantics must be frozen with producer schema. Interrupted source remains unknown, no fake success.",
+    "Current code cannot accept two textual pins in one runtime. Therefore normal cross-compiled rollout needs this historical producer written by the earlier qualified version; first deployment with no old producer stays UNKNOWN. Do not force a current ProviderSpec or add a fallback parser to create a synthetic positive."
+  ],
+  "first_meaningful_productive_control": {
+    "healthy": "Two actual service lifetimes sharing original durable journal: first consumes original native protected approved VERSION projection through installed_snapshot, records ACCEPTED, retires original current status/model/signin/transport only through genuine native owner and records RETIRED; second uses genuinely new native accepted projection/current compiled fixture, replays same old hashes and admits exactly one VERIFIED_VERSION STATUS for original HUMAN current account. Use original publisher/Runtime/SBox/Homes context pipeline, actual same-source rechecks and normal report retirement. Synthetic role/release/CLI leaves remain explicitly DATA until real native cohort qualification.",
+    "negative_first": "Restart without old accepted fact or without real old retirement must yield UNKNOWN/STARTUP, no VERIFIED_VERSION publication, no extra source claim/debit/paid IO; a desired old pin/caller DTO/newHELLO never changes this. Then restore genuine same-source history and demonstrate healthy original flow.",
+    "other_required_controls": [
+      "raw observation/time refresh and same-version tree/release change are not textual version change",
+      "source changes during actual old retirement",
+      "same source/nonce cannot remint after crash or completed attempt",
+      "journal append/fsync fails before publication",
+      "old fact from another provider/journal/owner or broken prefix",
+      "unknown cleanup cannot produce RETIRED",
+      "positive current source still obeys compiled pin and original native approved release",
+      "purpose mixed/extra/schema/native-type refusals across all four boundaries"
+    ],
+    "execution": "No controls authored/imported/run by this audit; no native or paid execution authorized."
+  },
+  "overlap_and_order": {
+    "current193": "Do not mutate running original preGate/healthy sources. Production source193 baseline remains reusable only on exact inputs. New history source and existing brain.py hooks require later exact claim/dependency integration.",
+    "portal8": "Unavoidable brain.py _InstallationOwner/factory/lifecycle overlap; Root serializes those hunks with portal8. All new history/classifier code remains unclaimed.",
+    "root_safebox": "Later purpose integration needs Root Homes owner plus SafeBox original file owners/MF/identity pins. This is same planned STATUS prerequisite, no new protected request kind or capability."
+  },
+  "authority_limits": "Read-only bounded source audit. No source/claim/branch/Git/Handoff/test/CLI/credential/native/API/deploy action; no Linux/native/gate/merge/default/release/Phase6 acceptance. No claim of global absence outside named existing journal/owner/Root retained-source paths.",
+  "source_pins_sha256": {
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+    "deploy/router/brain_account_operations.py": "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/brain_startup.py": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68",
+    "deploy/router/brain_startup_coordinator.py": "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b"
+  }
+}

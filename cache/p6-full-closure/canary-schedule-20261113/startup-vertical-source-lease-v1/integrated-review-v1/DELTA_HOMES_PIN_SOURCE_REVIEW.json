@@ -1,0 +1,136 @@
+{
+  "schema": "p6.startup.integrated-source-review.bounded-delta.v1",
+  "utc": "2026-11-13T17:42:06.786541+00:00",
+  "reviewer": "/root/p6_acceptance_audit",
+  "independent": true,
+  "status": "SOURCE_ONLY_C0",
+  "open_source_findings": 0,
+  "reviewed_head": "681dfb780f9d00994b13190ab4839d449fe3df7f",
+  "reviewed_tree": "d5f9657f3a3b90cf7142f263a5fea5c7a88b0f59",
+  "git_metadata_count_reported_by_preserver": 2513,
+  "same_integrated_batch": true,
+  "prior_review_preserved": {
+    "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\integrated-review-v1\\FINAL_SOURCE_REVIEW.json",
+    "sha256": "7fd4600b7a1ece90c55f1a8bd04e5726a9c3a6f300a91b9b828dcf9828b4d473",
+    "status": "SOURCE_ONLY_C0",
+    "all_prior29_pins_unchanged": true
+  },
+  "bounded_scope": "Exact six identity-hash literals across four existing companions; current composed source33. No replay of original29 source review and no broader phase audit.",
+  "repair_condition": "Original pre-gate on H8c752f stopped before HEALTHY6 because RootPolicy and three tests retained old Homes e17 and two transitive old Policy23f hashes. Updating the exact guards to reviewed Homes c0ed and measured Policycd702 preserves the guarded checks.",
+  "source_before_after_checks": {
+    "deploy/router/brain_root_policy.py": {
+      "before_sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+      "after_sha256": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+      "literal_changes": 1,
+      "exact_forward_bytes": true,
+      "exact_whole_byte_inverse": true,
+      "normalized_whole_module_AST_exact": true,
+      "all_assertion_AST_exact": true
+    },
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+      "before_sha256": "8d374d15052fb63d8106f8b5fc729291bddbc09aa52c83dbb9791bb1016ad8fc",
+      "after_sha256": "70554f4363a7c09183cdc8488b6d21c57d9bc1a1df8ddf82aabbc4655c8de328",
+      "literal_changes": 2,
+      "exact_forward_bytes": true,
+      "exact_whole_byte_inverse": true,
+      "normalized_whole_module_AST_exact": true,
+      "all_assertion_AST_exact": true
+    },
+    "tests/unit/deploy/test_brain_status_cancel_native.py": {
+      "before_sha256": "ee6fcbf0a64b6f9cd6330cbb978368eea109963b3e13c92a3c91b5fbd4f3ab92",
+      "after_sha256": "fe9539c83b813089ad13ab9184b3d36d0bc4821766a318e0edfff7689d9f5d46",
+      "literal_changes": 2,
+      "exact_forward_bytes": true,
+      "exact_whole_byte_inverse": true,
+      "normalized_whole_module_AST_exact": true,
+      "all_assertion_AST_exact": true
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "before_sha256": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+      "after_sha256": "81a6e0e651f063659d19c9e9b5bcd4ccd1b901cd060a30247d9bf6862d8cd5df",
+      "literal_changes": 1,
+      "exact_forward_bytes": true,
+      "exact_whole_byte_inverse": true,
+      "normalized_whole_module_AST_exact": true,
+      "all_assertion_AST_exact": true
+    }
+  },
+  "six_literal_count": 6,
+  "composed_source_pins_sha256": {
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/service/test_brain_current_status.py": "7df7f95232602f93d8699b78e9aeec2fd4d169c11ed8b558597f83f6428284d9",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "22eaa9e0c9354c3d807c24933f47624c59583be733c6429f5fdb0263ad284a88",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "src/trader/sys/service/brain_canary_schedule.py": "a6e215c686018932fc702dcad34cfb34fff7da04b771ff51f7dea0f6c3cf935f",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "1d29c5823ce759c78d2bdc795e79c6a2d2af085ed2ea1f34894db517e58345aa",
+    "src/trader_safebox/data/MANIFEST.toml": "e43c5fe38b26f5c7341c583e20375b97a7ca744e8f3fc1994714db889ac91798",
+    "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "70554f4363a7c09183cdc8488b6d21c57d9bc1a1df8ddf82aabbc4655c8de328",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "fe9539c83b813089ad13ab9184b3d36d0bc4821766a318e0edfff7689d9f5d46",
+    "tests/unit/deploy/test_image_context.py": "81a6e0e651f063659d19c9e9b5bcd4ccd1b901cd060a30247d9bf6862d8cd5df"
+  },
+  "proofs": {
+    "measurement": {
+      "sha256": "b62bc84b0ea81c97bcaf889d92313a929c8818d5b0fb95a0d0ee915821247644",
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-homes-pin-repair-v1\\MEASUREMENT.json"
+    },
+    "repair_proof": {
+      "sha256": "540f78beae6960545aa67c48de66781e1db0266f14941a57ed729c42707695da",
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-homes-pin-repair-v1\\REPAIR_PROOF.json"
+    },
+    "preservation_commit": {
+      "sha256": "3a5fa565a1e4b7618f8c40533850fe3a08332ecf6db0f8c5cf20d70c819b2633",
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-homes-pin-repair-v1\\repair-commit-v1\\RESULT.json",
+      "remote_verified_reported": true
+    },
+    "original_pregate_RED": {
+      "sha256": "8e97a2f86d48b6287ecd34f8fcb3bb345488de04bb035253fd4f9d42daf2bb6c",
+      "status": "RETAINED_RED_NOT_RUNTIME_OR_DECODER_FAILURE"
+    },
+    "original_orchestration_RED": {
+      "sha256": "dfc88d743d10f0c69c6bd08972cb96afe1dc73201eacc9d3d3bf5309f8086971",
+      "status": "RETAINED_RED_HEALTHY6_NEVER_STARTED"
+    },
+    "author_static4": {
+      "reported": "Ruff/format/strictMypy4 PASS; actual recorded all exit0; reviewer did not execute",
+      "inputs_held_reported": true
+    }
+  },
+  "authority_assessment": [
+    "Only RootPolicy module-level _PRODUCTION_HOME_SHA constant changes; all native policy function ASTs and their custody/authorization/control paths remain exact.",
+    "Test _PINS and local expected Homes dictionary retain original file names, binding/check operations and assertions. Two tests update expected transitive whole Policy SHA to exact independently measured one-literal current Policy bytes.",
+    "Six literal forward replacements reconstruct complete AFTER files and six inverse replacements reconstruct complete BEFORE files byte-for-byte. Normalizing only these constant values makes complete module ASTs exact.",
+    "No original29 production/test/manifest input changes, no new MF row, no kind/PIN/INVARIANT binding change, no scanner/permission waiver or weakened assertion. Exact four names are absent from MF.file rows; whole MF e43 unchanged.",
+    "Hashes measure actual reviewed software identities; no deployment, installation, Root execution, provider fixture, native UID or release acceptance is supplied by updating a pin."
+  ],
+  "execution_debt": [
+    "Original pre-gate RED remains RED; source/static-only correction cannot upgrade it. Fresh current canonical pre-gate is required before HEALTHY6.",
+    "HEALTHY6 never launched under old RED. Current pre-gate/HEALTHY6 may start under orchestrator; no result is consumed or inferred by this reviewer.",
+    "All prior final source review authority limits, current composed affected gates, required native/default/deployment/release/final train/verified merge and full Phase6 acceptance remain OPEN."
+  ],
+  "reviewer_execution": "Read-only stdlib AST/hash/JSON/TOML and evidence write only. No product imports, tests, static tools, Git, Handoff, source, router/native or deployment operations.",
+  "next_exact_step": "Reuse prior7fd4 plus this bounded delta for same integrated source debt closure; orchestrator runs fresh original pre-gate then HEALTHY6 and required authoritative affected/native scopes, preserving any failures.",
+  "all33_live_pins_before_after_exact": true
+}

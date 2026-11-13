@@ -52,7 +52,7 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationItem, ReservationPhase, reservation_views
 from trader_domain.risk_state import RiskState, StateTransition, transition_records
 from trader_domain.venue_models import VenueIncome
-from trader_domain.venues import _NATIVE_SEGMENT_SUPPLIER, _native_segment_operations
+from trader_domain.venues import _NATIVE_SEGMENT_SUPPLIER, MarginModel, _native_segment_operations
 
 if TYPE_CHECKING:
     import asyncio
@@ -211,32 +211,7 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         or observed.cash_holds
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
-    segment_role = _NATIVE_SEGMENT_SUPPLIER
-    segment_size = 7
-    if type(segment_role) is not tuple or len(segment_role) != segment_size:
-        raise NativePaperRecoveryUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-    segment_current = segment_role[0]
-    if (
-        type(segment_current) is not FunctionType
-        or _native_segment_operations is not segment_current
-        or segment_current.__code__ is not segment_role[1]
-        or segment_current.__globals__ is not segment_role[2]
-        or segment_current.__closure__ is not segment_role[3]
-        or segment_current.__defaults__ is not segment_role[5]
-        or segment_current.__kwdefaults__ is not segment_role[6]
-        or len(segment_current.__closure__ or ()) != len(segment_role[4])
-        or any(
-            cell.cell_contents is not value
-            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
-        )
-    ):
-        raise NativePaperRecoveryUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-    try:
-        require_binance_segment, _ = segment_current()
-    except ValueError as refusal:
-        raise NativePaperRecoveryUnavailableError(
-            "VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED"
-        ) from refusal
+    require_binance_segment, _ = _NATIVE_OPERATING_RECOVERY_COMPLETION.segment_operations()
     try:
         _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
     except ValueError:
@@ -832,6 +807,68 @@ class NativePaperRecoveryOperations:
     check: Callable[[object], None]
     fields: tuple[str, ...]
     observation_fields: tuple[str, ...]
+
+    _segment_configuration = (
+        _NATIVE_SEGMENT_SUPPLIER,
+        _native_segment_operations,
+        (type, FunctionType, tuple, len, any, zip, ValueError),
+        NativePaperRecoveryUnavailableError,
+        "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED",
+    )
+
+    def segment_operations(
+        self,
+    ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
+        """New metadata only; original owner completion authenticates this method first."""
+        role, getter, primitives, refusal, _scope_code = self.__class__.__dict__[
+            "_segment_configuration"
+        ]
+        kind_of, function_kind, _tuple_kind, length_of, any_true, paired, value_error = primitives
+        own_role = self.__class__.__dict__["_segment_helper_shape"]
+        operation = own_role[0]
+        if (
+            operation.__code__ is not own_role[1]
+            or operation.__globals__ is not own_role[2]
+            or operation.__closure__ is not own_role[3]
+            or operation.__defaults__ is not own_role[5]
+            or operation.__kwdefaults__ is not own_role[6]
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        current = role[0]
+        if (
+            kind_of(current) is not function_kind
+            or getter is not current
+            or current.__code__ is not role[1]
+            or current.__globals__ is not role[2]
+            or current.__closure__ is not role[3]
+            or current.__defaults__ is not role[5]
+            or current.__kwdefaults__ is not role[6]
+            or length_of(current.__closure__ or ()) != length_of(role[4])
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(current.__closure__ or (), role[4], strict=True)
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        try:
+            guard, model = getter()
+        except value_error as cause:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
+        return guard, model
+
+    _segment_helper_shape = (
+        segment_operations,
+        segment_operations.__code__,
+        segment_operations.__globals__,
+        segment_operations.__closure__,
+        tuple(cell.cell_contents for cell in segment_operations.__closure__ or ()),
+        segment_operations.__defaults__,
+        segment_operations.__kwdefaults__,
+    )
 
 
 # Old pure-math controls reload their consumer after restoring its imports.

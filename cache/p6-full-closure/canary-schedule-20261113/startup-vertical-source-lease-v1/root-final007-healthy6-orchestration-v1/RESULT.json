@@ -1,0 +1,69 @@
+{
+  "utc_start": "2026-11-13T17:24:52Z",
+  "workflow_pid": 33732,
+  "head": "8c752f706b3be73ca3796de44e55a55dd16a4469",
+  "tree": "25f538f9ab39dac11e4b99f1e4efed019bb95107",
+  "git_metadata_count": 2513,
+  "script": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_startup_vertical_healthy6_checked_20261113.py",
+  "script_sha256": "ba2133318941c20fdd1a2f39fb70eff3ca0ff1902d91e4fb416ddc2bca7fa40a",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "label": "DIAG-P6-STARTUP-HEALTHY6-007-A",
+  "source_changes": false,
+  "runtime_credit": false,
+  "stages": [
+    {
+      "name": "git-tree",
+      "utc": "2026-11-13T17:24:52Z",
+      "exit": 0,
+      "stdout_sha256": "2528c34158a1dd3498a00be8f71cb660ae1aa5a5f8cf79ead95d0a5be0bf95cb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 16172
+    },
+    {
+      "name": "git-inventory",
+      "utc": "2026-11-13T17:24:52Z",
+      "exit": 0,
+      "stdout_sha256": "443096fa420ef62662af893648ae17eeacbdf4d3d3a566276a5f568c23b309d2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 66264
+    },
+    {
+      "name": "git-retained-inventory",
+      "utc": "2026-11-13T17:24:52Z",
+      "exit": 0,
+      "stdout_sha256": "1fa5ae24883abd2706bd45a459876ad13d4f866b6cdca4ae32ccec13a8b32df4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 43484
+    },
+    {
+      "name": "git-public-source-blobs",
+      "utc": "2026-11-13T17:24:52Z",
+      "exit": 0,
+      "stdout_sha256": "c435e156445e1b98c7e265d9f3b694e64a363be1f95933305cf8e1826c15428f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 26620
+    },
+    {
+      "name": "pregate",
+      "utc": "2026-11-13T17:27:18Z",
+      "exit": 1,
+      "stdout_sha256": "cb7c2e7bbd547549464371f30b5210daec006d2cc0e4fb0b182c4ef178d8a6ee",
+      "stderr_sha256": "e3a1542a167d49664cb3ddaa92ce510170bad61eb166a971b3e659b7655f61d6",
+      "child_pid": 62640
+    }
+  ],
+  "exit": 1,
+  "status": "HOLD_DEPENDENT_SEQUENCE_STOPPED_PRESERVE_ALL_PRIOR_RESULTS",
+  "failure": {
+    "type": "StopRun",
+    "detail": "pregate",
+    "stage": "pregate"
+  },
+  "utc_end": "2026-11-13T17:27:18Z",
+  "remaining": [
+    "Author-owned failed-source repair if needed",
+    "Root release before complete affected/formal scope",
+    "Integrated review",
+    "Native/cohort/default/portal/VERSION/final train/verified merges/release/deployment/full Phase6"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "head": "f96e308b05e76add9c780e095b51210973bc1327",
+  "parents": [
+    "fc41699aae28051e92e01910408904f372c49814",
+    "fd3a0f42b8301116aa3cd061e0565c9c2ec9c116"
+  ],
+  "resolution": {
+    "AGENTS.md": {
+      "sha256": "77d42f340691e668bf9256fa9cde3ecde34b3068d14c89dfb258a6400e92593f",
+      "preserved_before_stages": true
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "sha256": "cc44da4614471b424adc8839fe776a9d887833b0c98bd6fbee607512ea650fac",
+      "preserved_before_stages": true
+    },
+    "tests/architecture/rules/scope_portal.py": {
+      "sha256": "5d97bf07d140c1286cd86b4a0b34de2085a8ca1ee0a22f90d858e5b7ba076d1a",
+      "preserved_before_stages": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "7c71eac054ef565cd41cb6a1b931a1aafe9f0aafb9c005d15ee52f2ff19de61a",
+      "preserved_before_stages": true
+    }
+  },
+  "architecture_function_qualification": {
+    "tests/architecture/rules/scope_portal.py": {
+      "all_HTTP190_functions_exact": true,
+      "all_Pair187_functions_exact_except_existing_HTTP2": [],
+      "existing_HTTP2_exact190_no_new_change": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "all_HTTP190_functions_exact": true,
+      "all_Pair187_functions_exact_except_existing_HTTP2": [
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+        "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it"
+      ],
+      "existing_HTTP2_exact190_no_new_change": true
+    }
+  },
+  "original_pair4_source_exact": [
+    "src/trader_dash/pairing.py",
+    "src/trader_domain/portal_pairing_wire.py",
+    "tests/unit/dash/test_pairing.py",
+    "tests/unit/domain/test_portal_pairing_wire.py"
+  ],
+  "answers3a_held": true,
+  "new_client_grants": false,
+  "runtime_acceptance": false,
+  "next": "static2/unionproof thenauthor5; currentarchitecture actualLinux beforeexpensivegate"
+}

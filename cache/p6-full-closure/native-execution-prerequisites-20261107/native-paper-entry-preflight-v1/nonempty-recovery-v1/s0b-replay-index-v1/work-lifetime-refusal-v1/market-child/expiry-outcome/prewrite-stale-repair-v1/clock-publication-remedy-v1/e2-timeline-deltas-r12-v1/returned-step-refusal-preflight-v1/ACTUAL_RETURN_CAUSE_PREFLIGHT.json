@@ -1,0 +1,76 @@
+{
+  "status": "READONLY_PRECISE_RETURN_CAUSE_UNKNOWN_NO_SOURCE_CANDIDATE",
+  "at": "2026-11-13T17:26:04.719947+00:00",
+  "actual_root_result_sha256": "666aebf79b3561de69437e08b41b60122c99518783f81386aafc50b22eeb1b15",
+  "actual_facts": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-timeline-repair-r7-v1\\e2-timeline-deltas-r12-v1\\actual-log-readonly-v1\\ACTUAL_R12_FIRST_TWO_OBSERVABILITY.json",
+    "sha256": "b173ebfb4cefad5c9e62e341aee7a5db7800207f4c189e50287de342a2807d7f",
+    "log": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-timeline-one-r12-a\\.cache\\linux-gate\\DIAG-E2-TIMELINE-ONE-R12-A\\run-0001\\pytest-A.log",
+      "sha256": "9cb163e06e45152e6add95265409b9f6f3cc2fbcbb2afb26ceb379b77c2d0812",
+      "bytes": 29033
+    },
+    "summary": {
+      "sha256": "7a631e206baca6a94988403c38182785510e42aabd513dc12af2b79980827260",
+      "head": "unknown",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-A failed with exit 1",
+        "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+        "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+      ]
+    }
+  },
+  "source_pins": {
+    "src/trader/risk/engine.py": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+    "src/trader/risk/native_paper.py": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+    "src/trader/sys/service/paper_runtime.py": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+    "src/trader/execution/intake.py": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+    "tests/unit/service/test_native_paper_primary_observed.py": "07348af82d68c010a9f64747a2d34f510367f4d1d89396b447f69eb44c1d0714",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "6b1d8c6ef04175e8e4200ea65b82af946724c4ec35a96262a5c0d34b63f38b95",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314"
+  },
+  "measured_truth": [
+    "Conservation4,226,552ns only; do not rework that proof or refresh again from previous4-second hypothesis.",
+    "Three exact RiskEngine._decide code starts in one observer window, receiver/canonical intent/Task association unmeasured.",
+    "No first-two returned-step, commit, Store/FULL/receipt/Stale/decision-step marker exists.",
+    "Final actual funding failure event4,368,634,251/receipt4,287,508,888ns >3,000,000,000; other11true; this does not name earlier return causes."
+  ],
+  "conditional_source_paths": {
+    "condition": "Only if the code starts belong to the same original _increase invocation; not retroactively established by code-only callback.",
+    "continuation": "_increase1302-1315 continues after _Retry or after _Unit with original settle/publish returningNone. For ENTER_LONG increasing normal typed branch, _commit Stale is the continuing commit outcome.",
+    "retry_sites": {
+      "1388": "collection/binding exception AND original compared root moved",
+      "1391": "root moved after collect/bind",
+      "1394": "root moved after _judge"
+    },
+    "terminal": "_Plain->_record, Committed answer, CashBudgetRejected/refusal and caught publication failure are terminal for that invocation.",
+    "root_custody": "Native._check_lifetime3799-3850 preserves owner/backend/config/Clock/controller/Task/all horizons; check_prewrite3894-3917 and stale_decision3919-3936 select only authenticated no-effect DATA. commit_async4496-4539 validates actual Store result/receipt and retires before returning.",
+    "metadata_root_predicate": "3852-3870 requires armed DECISION/noaccounted/no physical commit/changed root/same head + books/receipts/contexts/records identities + authentic same-controller Clock publication. No proof it ran here.",
+    "no_timer_cause": "paper_runtime._retain375-388 only schedules custody retention; it does not publish Clock/root or retry work. The1s timer is not a cause."
+  },
+  "intended_closed_chain": {
+    "binding": "ControlledManualChain creates RiskEngine(case.owner,collector) and IntentIntake(risk)2127-2128; ActualSettingChain reuses original.intake, creates another ExecEngine, not a second explicit Risk evaluation.",
+    "route": "Observed preparation awaits original.intake.evaluate only within this observer window; IntentIntake99-116 serializes intent record,149-177 delegates injectedRisk; Native admission4093-4096 is original book lock.",
+    "qualification": "Explains intended source route only. Receiver/Task association still must be observed for code-filter rows; do not count them as proven retries."
+  },
+  "reuse_candidates": {
+    "bounded_step_formatter": "_observe_original_decision_step2479-2518 already emits actual UNIT/PLAIN/RETRY/UNKNOWN +bounded enum codes/approval flags, but currently only directnegative driver calls it.",
+    "stale_refusal": "_observe_original_stale_refusal2773-2890 only observes the failing stale_decision raise, cannot prove successful Stale or Retry.",
+    "active_gates": "_genuine_decision_stale_gates blocks Writer and drives its own scenario; do not use it as passive observation or assume its metadata-specific oracle applies to unknown Stale."
+  },
+  "minimal_new_lease_proposal": {
+    "files": "Existing observed caller passes already-held originalrisk/repository/publicintent; existing receiver observer handles bounded return metadata. No source edit authorized yet.",
+    "identity": "Explicit receiver + actual internal/public intent association. Task must be an existing held witness or explicitly approved single stdlib metadata Task lookup captured at observer entry; no silent Code=>Task claim.",
+    "decide_return": "Original _decide PY_RETURN: actual kind via existingformatter +exact original returnsite/offset +identity booleans. No new time/Clock or repr.",
+    "commit_return": "Original _commit PY_RETURN: actual Committed/Stale/CashBudgetRejected/UNKNOWN tag and original parent role (_settle/_record), only to distinguish realcommitStale continuation.",
+    "if_root_refusal_must_be_distinguished_in_same_run": "Original NativeRepo._capture_root PY_RETURN only with immediate caller original _decide and same held repo. Compare actual returned Root to caller already-held root: exact types/head equality +fixed field identities only, actual comparison site. Never call a new getter/capture/currentness helper.",
+    "if_commit_Stale_needs_finer_classification": "Use actual original _metadata_stale return/current/before locals with heldowner/Task only if Root chooses that precise extra target; do not invoke productguards for observation.",
+    "bounds": "<=original4 associated attempt summaries, fixed enum/booleans, firsterror/unknown preserved. No general timeline, Clock samples, new retry, approval, deadline, age, limits or financial/oracle changes."
+  },
+  "runtime": "UNRUN_BY_AGENT",
+  "no_source_changes": true,
+  "no_assumed_publisher_Clocktick_or_fundingcause_for_negative3": true,
+  "next": "Root exact minimal observation lease or measured return cause; concrete remedy follows actual distinction."
+}

@@ -1,0 +1,95 @@
+{
+  "utc_start": "2026-11-13T17:42:13Z",
+  "workflow_pid": 104364,
+  "head": "681dfb780f9d00994b13190ab4839d449fe3df7f",
+  "tree": "d5f9657f3a3b90cf7142f263a5fea5c7a88b0f59",
+  "git_metadata_count": 2513,
+  "script": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_startup_vertical_healthy6_checked_20261113.py",
+  "script_sha256": "0b520641b99befd24ceb9290d3c6cde04d5caa865f82e394c819ade572791cc0",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "label": "DIAG-P6-STARTUP-HEALTHY6-PIN-A",
+  "source_changes": false,
+  "runtime_credit": false,
+  "stages": [
+    {
+      "name": "git-tree",
+      "utc": "2026-11-13T17:42:13Z",
+      "exit": 0,
+      "stdout_sha256": "02150239a46c22a96822687942c893932da07d061cb3832d82719668a786b720",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 99392
+    },
+    {
+      "name": "git-inventory",
+      "utc": "2026-11-13T17:42:13Z",
+      "exit": 0,
+      "stdout_sha256": "f3bf685d218f973b7cc4945c0bb3842762d6d8c5a3c7c288255ac81f342f4d0d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 20520
+    },
+    {
+      "name": "git-retained-inventory",
+      "utc": "2026-11-13T17:42:13Z",
+      "exit": 0,
+      "stdout_sha256": "1fa5ae24883abd2706bd45a459876ad13d4f866b6cdca4ae32ccec13a8b32df4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 51860
+    },
+    {
+      "name": "git-public-source-blobs",
+      "utc": "2026-11-13T17:42:13Z",
+      "exit": 0,
+      "stdout_sha256": "9fdcad0b521cb763b18775fe52c60122a012b4bff38ff2f08408437649e6f9e0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 17496
+    },
+    {
+      "name": "pregate",
+      "utc": "2026-11-13T17:44:41Z",
+      "exit": 0,
+      "stdout_sha256": "c6fb4b4b7d1655ce50a344c3e867bd59d074294dad697341df8b43244cd6f2ce",
+      "stderr_sha256": "e35bef57606f2ba23e0232101555e2ca59e2986c4c588c3e901c4d25d34a3dbd",
+      "child_pid": 71640
+    },
+    {
+      "name": "healthy6",
+      "utc": "2026-11-13T17:46:31Z",
+      "exit": 1,
+      "stdout_sha256": "df00df73bfd2476a89478d9f491b8e6c9fc4414af9fdd858b4d67fb7eff80d97",
+      "stderr_sha256": "97bd0428d1371aa217620b614786cee7ff9e4cf31ef0ef3f73e0cbb98af67b9f",
+      "child_pid": 48072
+    },
+    {
+      "name": "archive-healthy6",
+      "utc": "2026-11-13T17:46:31Z",
+      "exit": 0,
+      "stdout_sha256": "d15eb90e00fc3cc339456d43c2b2d8ba5e259a3aace59bb67c19e8172588859a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child_pid": 12192
+    }
+  ],
+  "original_named_scope": 29,
+  "separate_dependency_scope": 4,
+  "composed_named_scope": 33,
+  "dependency_proof_sha256": "540f78beae6960545aa67c48de66781e1db0266f14941a57ed729c42707695da",
+  "actual_result_relative": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/root-pin-repair-healthy6-orchestration-v1/healthy6/DIAG-P6-STARTUP-HEALTHY6-PIN-A/ROOT_ACTUAL_RESULT.json",
+  "actual_result_sha256": "a7acbc838fdcd9beba09287a146c116231c6122679ed7284cdeaf0acaa9a86f9",
+  "actual_outcomes": {
+    "failed": 1,
+    "passed": 5
+  },
+  "exit": 1,
+  "status": "HOLD_DEPENDENT_SEQUENCE_STOPPED_PRESERVE_ALL_PRIOR_RESULTS",
+  "failure": {
+    "type": "StopRun",
+    "detail": "healthy6-pytest-failed-actuals-archived",
+    "stage": "healthy6-pytest-failed-actuals-archived"
+  },
+  "utc_end": "2026-11-13T17:46:31Z",
+  "remaining": [
+    "Author-owned failed-source repair if needed",
+    "Root release before complete affected/formal scope",
+    "Integrated review",
+    "Native/cohort/default/portal/VERSION/final train/verified merges/release/deployment/full Phase6"
+  ]
+}

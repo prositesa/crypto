@@ -1,0 +1,83 @@
+{
+  "status": "CLOSED_SOURCE_FINDINGS_0_FINAL_STORE_GUARD_REPAIRED_TYPE_RUNTIME_PENDING",
+  "scope": "ONE final integrated bounded HYG QUERYregistry batch3; independent read-only source/diff/inverse/control review; no imports/checkruns/runtime/Git/physical edits. Final tiny typingdelta can reuse all unchanged source conclusions.",
+  "reviewer": "/root/maintenance_recovery",
+  "author": "/root/postcommit_controls",
+  "lease": "95cc6f8271752cf9516d9aadbf8976f36b3a6b1a5756e4311e4c72b5c111eb75",
+  "amendment": "31750353b3c5efcb5dc941f944c975d040c96779c039de3830f329884d5d9275",
+  "reviewed_files": {
+    "src/trader/risk/native_paper.py": "94e4df722c1dcf74ce29a0d05968fe2361db98647a125fff0f1705689ce6ccd8",
+    "src/trader/store/repos/paper.py": "e580b07ddaac73e28f6f88f356811a400363fe95a56d21237a7089c4fff504bd",
+    "tests/unit/service/test_native_paper_query_lifecycle.py": "a93b3de9a748cb2b090510aa19817a45def2ccb432264e9f9055d8c5acba8453"
+  },
+  "R3_read": {
+    "freeze": "b3f6123315d3df42a13d9da913b47e2fda44a24d1c9141c078b888739e1f01f6",
+    "patch": "2e08119c04bee7b3083a4447cb048d5a27b5d3c1a83277e18a0b682bdc222d0a",
+    "Store": "3cba352edcf97e39f77cdc8e5af4dba15f2efd1078a6a474ad1790a7814fc93d"
+  },
+  "R4_read": {
+    "SOURCE_REVIEW_FREEZE_R4.json": "65fa68b9ace88856329b1eb923b9b51423aeb182aa38a50e80a19e7b5bb8af91",
+    "QUERY_PRIVATE_REGISTRY_R4.patch": "49a4011a00dc146af3a0012f0b8fe8f305598012470d36a896173cc9f3e70389",
+    "PROVE_SOURCE_R2.py": "8e65aef93ddd4d536fa8f1033d87c18adc5afe56b810aad874c236a6b336a2ef",
+    "SOURCE_PROJECTION_R2.json": "0d4fa6f0195730850cd1ee9e801a607620f6247774ff18ea70a01f81ef6574a3",
+    "SOURCE_STATIC4.json": "abb67946b751c3a7f0dbb23640d67d142c4308dadda69764b7466467f24d88f4"
+  },
+  "source_findings": [],
+  "open_source_findings": 0,
+  "source_checks": [
+    {
+      "site": "native_paper.py:5891-6055",
+      "result": "Three originalcomplete method/getter bodies preserved except single registryglobalName->closureName and typedself. Each factory gets SAMEdict, creates one distinct defining cell. Completion deletes factories/rawaliases, binds actualtwo functions via builtin type.__setattr__ before existing fourtuple and classlayout snapshots. TYPE_CHECKING preserves actual API only; no runtime stub/wrapper/rebinder permission."
+    },
+    {
+      "site": "native_paper.py:6258-6362",
+      "result": "Existing journal4tuple ABI remains exact and captures actual installed functions. Four rolefull snapshots contain code/globals/closuretuple/cellvalues/defaults/kwdefaults; defining classmethod/modulealias lookup selected correctly. Public commit/release/disposition first authenticate repositorylayout/roles before body delegation; copied/wrongshape/changedcellcontent identity refuses before getter. All three distinct cells pin SAMEstrongregistry, no weak GC release."
+    },
+    {
+      "site": "paper.py:4884-4955",
+      "result": "Paired Store closure retains Native module+namespace+class+table and all4role snapshots. Typecheck then originalalias/code/globals/closures/cells/defaults/kwdefaults all BEFORE original writer call, whose first operation is Work.check. Thus a donated Work.check cannot run during changed registrycell refusal. R4 typedlocal only same object, no cast/extra call; runtime type-first ordering unchanged. Finaltypingreceipt remains debt."
+    },
+    {
+      "site": "native original commit/release/getter plus PFS f04b7010 lines1494-1514,1576-1594",
+      "result": "Original Work issuance/queue/horizon/fullreceipt/accounting/retirement bodies untouched. Release refuses while exactWork remains registered, before any current=False capture check or deletion. Only original Sourcefinish after ownedbarrier/physicalreap/resourcesclose invokes actual retained release; fourtuple read-onlydisposition API remains unchanged. No Source permission/READY/currentness widening."
+    },
+    {
+      "site": "test_native_paper_query_lifecycle.py:681-817",
+      "result": "New genuine test leases actual Query publisher entry and exact issuedWork/capture, checks earlyrelease refusal +entryretained, mutates each of three cells to a copieddict separately while actualWork.check own donor is installed, requires both nativeandStore refusal/donor0 and healthyrestore. Legacyglobaldonations remain inert. After actualverify/noactiveWork/physicalreaped and originalfinishHELD, originalhandle removed. Old entiretestprefix/oracles unchanged except CellType import. No runtime pass inferred."
+    },
+    {
+      "site": "PROVE_SOURCE_R2.py and SOURCE_PROJECTION_R2.json",
+      "result": "Read actual inversealgorithm: complete nested bodies independently reconstructed to original AST; actualTYPE_CHECKING class declarations restored; exactwholeNative rawinverse; exactwholeStore rawinverse with sameobjectlocal inverse; originaltestprefix rawexact; PFS fourtuple producer originalAST exact; natural compiledfreevars dispositions only. Reused valid static receipts; reviewer did not execute proof/checks."
+    }
+  ],
+  "type_status": {
+    "Mypy3": {
+      "sha256": "1e949dfc1732fdce614a21ea075a871400e530bc3b4ef86a9ed32e2bd55c0217",
+      "exit": 1,
+      "identity_qualified": true,
+      "meaning": "RED5 priorStore unionattr; retained, not upgraded"
+    },
+    "Mypy4": {
+      "sha256": "094f1deb0d6a5ccdb1ba8c7263e852fa8670ed899846f07c036170d6b387f5a0",
+      "exit": 1,
+      "identity_qualified": true,
+      "stdout_sha256": "66d3adf34e077667feb7ac6c4cde75c45dff97ab3e20de196956f4a2c5ad96f2",
+      "meaning": "RED1 redundant-expr typedFunctionType makes subsequent inline typecheck staticallyalwaysfalse; runtime originalguard still present. Author/Root notified, finalnarrow type-orderdelta and terminalreceipt required."
+    }
+  },
+  "runtime": "UNRUN; Root owns physicalintegration/currentPG/meaningful affectedLinuxcontrols. No behavioral HYG phase or QUERY/S9 acceptance.",
+  "review_preparation_failure": "One read-only receipt formatter assumed SOURCE_STATIC4 JSON object though actual list; AttributeError before any report/source write. Corrected parser and read exactlist; no scope or runtime effect.",
+  "next": "No more source findings: Root owns exactfinal3immutablepacket/sourceidentityintegration/currentgates/actualLinuxcontrols. Mypy5 terminalpending; reviewer may append receiptmetadata only when available, no repeat of fullsource review.",
+  "previous_full3_report_sha256": "e7cf34a95dff98675800bf73332b7daac5720c844e9f739e745db2c0d65d4bfc",
+  "final_guard_delta": {
+    "before_Store": "366f20797ae1b5f61de52b6e23044ac8d5bccce5fc31d4327c77db68d13c8d31",
+    "after_Store": "e580b07ddaac73e28f6f88f356811a400363fe95a56d21237a7089c4fff504bd",
+    "description": "ONLY standalone exact type(fn) refusal+same original RepositoryError BEFORE sameobject typedalias; duplicated inline typearm removed. Conditional owner lookup and all fullrole metadata/cell checks remain after typeguard; delegate stilllast after completeauthentication. Wrongkind refuses without getter; no cast/callback/authority/guardweakening.",
+    "native_and_test_unchanged": true,
+    "proof_sha256": "f253d4087c4ab4ecda710195b52cbaf00d55dd6d4f0e03349cca6a487fcb232a",
+    "static5_sha256": "f16563208773c87ed7edd42889ae6bfc3fd65644a3ea738027248de09276ac53",
+    "findings": [],
+    "runtime": "UNRUN",
+    "Mypy5": "Reported actuallyrunning94903, not accepted until terminalreceipt. Immutablefinalpacket requested fromauthor."
+  }
+}

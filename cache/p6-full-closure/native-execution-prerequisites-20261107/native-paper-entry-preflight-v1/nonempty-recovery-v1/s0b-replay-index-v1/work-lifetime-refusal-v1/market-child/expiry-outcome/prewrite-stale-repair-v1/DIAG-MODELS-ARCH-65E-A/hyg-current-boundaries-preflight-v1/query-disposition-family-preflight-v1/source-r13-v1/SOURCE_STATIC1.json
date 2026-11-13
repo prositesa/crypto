@@ -1,0 +1,50 @@
+[
+  {
+    "file": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "exit": 0,
+    "stderr": "",
+    "before": "587a626da9120b1f0f7a97d5c30e063d9f39c4a0c683981d92727f7a1b83a7bf",
+    "after": "e1d4b83880246cdc164a7367dcf23a3260edca0ea5ef32ea50969dcfd2aaa8a4"
+  },
+  {
+    "file": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"C901\",\n    \"end_location\": {\n      \"column\": 40,\n      \"row\": 5891\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\risk\\\\native_paper.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 5891\n    },\n    \"message\": \"`_complete_native_query_dispositions` is too complex (21 > 12)\",\n    \"name\": \"complex-structure\",\n    \"noqa_row\": 5891,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/complex-structure\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 40,\n      \"row\": 5891\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\risk\\\\native_paper.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 5891\n    },\n    \"message\": \"Too many statements (82 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 5891,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+    "stderr": "",
+    "source_sha256": "e1d4b83880246cdc164a7367dcf23a3260edca0ea5ef32ea50969dcfd2aaa8a4"
+  },
+  {
+    "file": "src/trader/risk/native_paper.py",
+    "action": "format_check",
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "e1d4b83880246cdc164a7367dcf23a3260edca0ea5ef32ea50969dcfd2aaa8a4"
+  },
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "action": "format",
+    "exit": 0,
+    "stderr": "",
+    "before": "f054275fe6af34852ca4567e5ca053bb5ce58dddefe475a9306de0117f577c9c",
+    "after": "f054275fe6af34852ca4567e5ca053bb5ce58dddefe475a9306de0117f577c9c"
+  },
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "action": "check",
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": "",
+    "source_sha256": "f054275fe6af34852ca4567e5ca053bb5ce58dddefe475a9306de0117f577c9c"
+  },
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "action": "format_check",
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "f054275fe6af34852ca4567e5ca053bb5ce58dddefe475a9306de0117f577c9c"
+  }
+]

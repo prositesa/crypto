@@ -1,0 +1,40 @@
+{
+ "label": "PRE-lane-p14-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T18:08:29.424741+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 338792,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.9,
+   "tail": "{\"files\": 2527, \"directories\": 205, \"skipped\": 0}",
+   "files": 2527,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 391.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2883
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

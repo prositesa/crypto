@@ -1,0 +1,58 @@
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\brain_admin.py:702:9
+    |
+700 |         cls, projection: BrainPortalProjection, runtime: BrainRuntime, files: SettingsFile
+701 |     ) -> _PortalBinding:
+702 |         from trader.sys.service.brain_portal_view import BrainPortalProjection
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+703 |
+704 |         if type(projection) is not BrainPortalProjection:
+    |
+
+private-member-access: Private member accessed: `_check`
+   --> src\trader\sys\service\brain_admin.py:755:9
+    |
+753 |                 ):
+754 |                     raise PrivateProjectionRefusedError
+755 |         self.kind._check(projection)
+    |         ^^^^^^^^^^^^^^^^
+756 |
+757 |     def read(
+    |
+
+os-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`
+  --> src\trader_dash\core.py:95:17
+   |
+93 |             _require(condition=_identity(info) == original)
+94 |             path_info = (
+95 |                 os.stat("/", follow_symlinks=False)
+   |                 ^^^^^^^
+96 |                 if index == 0
+97 |                 else os.stat(
+   |
+help: Replace with `Path(...).stat()`
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\core.py:119:20
+    |
+117 |                 _require(condition=_identity(os.fstat(descriptor)) == original)
+118 |                 os.close(descriptor)
+119 |             except BaseException as error:
+    |                    ^^^^^^^^^^^^^
+120 |                 retained.append((descriptor, original))
+121 |                 if failure is None:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader_dash\core.py:224:94
+    |
+222 |                     body = await reader.readexactly(frame_length(header))
+223 |                     reply = aw.decode_reply(header + body)
+224 |                     _require(condition=reply.request_id == message.request_id and reply.v == 2)
+    |                                                                                              ^
+225 |                     if type(reply) is aw.AdminRefusedV2:
+226 |                         raise PortalCoreRefusedError
+    |
+
+Found 5 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

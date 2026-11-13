@@ -1,0 +1,63 @@
+{
+  "utc": "2026-11-13T18:11:15.979437+00:00",
+  "status": "PRESERVABLE_SOURCE_WIP3_NOT_ACCEPTANCE",
+  "sources": {
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader/sys/service/brain_admin.py": "72b3b7ee58490e8376180f355328563c43e5b6e97fe2433f43a751635547a181",
+    "src/trader_dash/core.py": "31987f46845c452d381792bf10f611913a6a3c9cf0c0e6e12ae8120920e192d2"
+  },
+  "preformat_sources": {
+    "src/trader_domain/brain_adminwire.py": "872d1881721bd47c098f2ef36845c4c43be26dd9a7e06c3e00198fdf83dec157",
+    "src/trader/sys/service/brain_admin.py": "47e644d720d2e2f0919375541d501eafd0575a89f85d7370ff61e79ca600b65c",
+    "src/trader_dash/core.py": "c3227fe216ab93920116d51efaab1d14812299243d3643b191a7b8f882d77de5"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/brain_adminwire.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader_dash/core.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "6202e52a40c2dd1395b644fc714729526c6534ba06da5fd461a5277481bdd1e4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format_check": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/brain_adminwire.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader_dash/core.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-runtime-next-v1\\author-v1\\mypy",
+        "src/trader_domain/brain_adminwire.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader_dash/core.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "418282d0e732daa6b907f321a4675507c01a3045798fda1910da77e0e4ea297e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "source_before_after_held": true,
+  "tests": "UNRUN/newtest2 not authored yet",
+  "remaining_source_review_debt": [
+    "new client cleanup writer-primary versus endpoint-close secondary must be preserved through both",
+    "producer original defining operation capture/consumption postcheck refinement"
+  ],
+  "next": "Root preserve exact snapshot3; same author finish narrow refinements/newtest2 and exact5static/inverse; Root factory/architecture independent"
+}

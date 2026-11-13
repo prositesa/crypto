@@ -77,6 +77,7 @@ from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import (
     _NATIVE_SEGMENT_SUPPLIER,
     InstrumentKey,
+    MarginModel,
     VenueId,
     _native_segment_operations,
 )
@@ -299,6 +300,68 @@ class NativePaperProfileInputs:
         """Withdraw this DATA loan only; never close or reopen an owner's Store."""
         self._closed = True
 
+    _segment_configuration = (
+        _NATIVE_SEGMENT_SUPPLIER,
+        _native_segment_operations,
+        (type, FunctionType, tuple, len, any, zip, ValueError),
+        PaperConfigurationUnavailable,
+        "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED",
+    )
+
+    def segment_operations(
+        self,
+    ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
+        """New metadata only; original owner completion authenticates this method first."""
+        role, getter, primitives, refusal, _scope_code = self.__class__.__dict__[
+            "_segment_configuration"
+        ]
+        kind_of, function_kind, _tuple_kind, length_of, any_true, paired, value_error = primitives
+        own_role = self.__class__.__dict__["_segment_helper_shape"]
+        operation = own_role[0]
+        if (
+            operation.__code__ is not own_role[1]
+            or operation.__globals__ is not own_role[2]
+            or operation.__closure__ is not own_role[3]
+            or operation.__defaults__ is not own_role[5]
+            or operation.__kwdefaults__ is not own_role[6]
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        current = role[0]
+        if (
+            kind_of(current) is not function_kind
+            or getter is not current
+            or current.__code__ is not role[1]
+            or current.__globals__ is not role[2]
+            or current.__closure__ is not role[3]
+            or current.__defaults__ is not role[5]
+            or current.__kwdefaults__ is not role[6]
+            or length_of(current.__closure__ or ()) != length_of(role[4])
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(current.__closure__ or (), role[4], strict=True)
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        try:
+            guard, model = getter()
+        except value_error as cause:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
+        return guard, model
+
+    _segment_helper_shape = (
+        segment_operations,
+        segment_operations.__code__,
+        segment_operations.__globals__,
+        segment_operations.__closure__,
+        tuple(cell.cell_contents for cell in segment_operations.__closure__ or ()),
+        segment_operations.__defaults__,
+        segment_operations.__kwdefaults__,
+    )
+
 
 def _make_profile_loader() -> tuple[
     Callable[..., NativePaperProfileInputs], Callable[[NativePaperProfileInputs], None]
@@ -315,11 +378,40 @@ def _make_profile_loader() -> tuple[
         }
     )
 
+    segment_kind = NativePaperProfileInputs
+    segment_fields = vars
+    segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
+    segment_configuration = segment_fields(segment_kind)["_segment_configuration"]
+    segment_class = segment_fields(segment_kind).get("__class__")
+    segment_any = any
+    segment_paired = zip
+
     def check(source: NativePaperProfileInputs) -> None:
-        if type(source) is not NativePaperProfileInputs or any(
-            vars(NativePaperProfileInputs).get(name) is not method
-            or not _bound(getattr(source, name, None), source, method)
-            for name, method in methods.items()
+        if (
+            type(source) is not NativePaperProfileInputs
+            or (
+                segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+                or segment_fields(segment_kind).get("_segment_configuration")
+                is not segment_configuration
+                or segment_fields(segment_kind).get("__class__") is not segment_class
+                or segment_fields(segment_kind).get("segment_operations") is not segment_shape[0]
+                or segment_shape[0].__code__ is not segment_shape[1]
+                or segment_shape[0].__globals__ is not segment_shape[2]
+                or segment_shape[0].__closure__ is not segment_shape[3]
+                or segment_shape[0].__defaults__ is not segment_shape[5]
+                or segment_shape[0].__kwdefaults__ is not segment_shape[6]
+                or segment_any(
+                    cell.cell_contents is not value
+                    for cell, value in segment_paired(
+                        segment_shape[0].__closure__ or (), segment_shape[4], strict=True
+                    )
+                )
+            )
+            or any(
+                vars(NativePaperProfileInputs).get(name) is not method
+                or not _bound(getattr(source, name, None), source, method)
+                for name, method in methods.items()
+            )
         ):
             raise PaperConfigurationUnavailable("PAPER_PROFILE_ORIGINAL_SOURCE_REQUIRED")
         witness = completed.get(source)
@@ -329,7 +421,24 @@ def _make_profile_loader() -> tuple[
     def load(
         settings: Settings, store: ExecutionStoreRuntime, *, deadline_ns: int
     ) -> NativePaperProfileInputs:
-        if NativePaperProfileInputs.__init__ is not constructor:
+        if NativePaperProfileInputs.__init__ is not constructor or (
+            segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+            or segment_fields(segment_kind).get("_segment_configuration")
+            is not segment_configuration
+            or segment_fields(segment_kind).get("__class__") is not segment_class
+            or segment_fields(segment_kind).get("segment_operations") is not segment_shape[0]
+            or segment_shape[0].__code__ is not segment_shape[1]
+            or segment_shape[0].__globals__ is not segment_shape[2]
+            or segment_shape[0].__closure__ is not segment_shape[3]
+            or segment_shape[0].__defaults__ is not segment_shape[5]
+            or segment_shape[0].__kwdefaults__ is not segment_shape[6]
+            or segment_any(
+                cell.cell_contents is not value
+                for cell, value in segment_paired(
+                    segment_shape[0].__closure__ or (), segment_shape[4], strict=True
+                )
+            )
+        ):
             raise PaperConfigurationUnavailable("PAPER_PROFILE_CONSTRUCTOR_CHANGED")
         source = NativePaperProfileInputs(settings, store, deadline_ns=deadline_ns, seal=_SEAL)
         completed[source] = weakref.ref(source._origin)  # noqa: SLF001
@@ -359,30 +468,7 @@ def native_usdm_paper_profile(
     inputs.check_current(deadline_ns=deadline_ns)
     if type(market) is not BinanceMarketSource or type(key) is not InstrumentKey:
         raise PaperConfigurationUnavailable("PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED")
-    segment_role = _NATIVE_SEGMENT_SUPPLIER
-    segment_size = 7
-    if type(segment_role) is not tuple or len(segment_role) != segment_size:
-        raise PaperConfigurationUnavailable("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-    segment_current = segment_role[0]
-    if (
-        type(segment_current) is not FunctionType
-        or _native_segment_operations is not segment_current
-        or segment_current.__code__ is not segment_role[1]
-        or segment_current.__globals__ is not segment_role[2]
-        or segment_current.__closure__ is not segment_role[3]
-        or segment_current.__defaults__ is not segment_role[5]
-        or segment_current.__kwdefaults__ is not segment_role[6]
-        or len(segment_current.__closure__ or ()) != len(segment_role[4])
-        or any(
-            cell.cell_contents is not value
-            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
-        )
-    ):
-        raise PaperConfigurationUnavailable("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-    try:
-        require_binance_segment, _ = segment_current()
-    except ValueError as refusal:
-        raise PaperConfigurationUnavailable("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
+    require_binance_segment, _ = inputs.segment_operations()
     try:
         require_binance_segment(key.segment)
     except ValueError:

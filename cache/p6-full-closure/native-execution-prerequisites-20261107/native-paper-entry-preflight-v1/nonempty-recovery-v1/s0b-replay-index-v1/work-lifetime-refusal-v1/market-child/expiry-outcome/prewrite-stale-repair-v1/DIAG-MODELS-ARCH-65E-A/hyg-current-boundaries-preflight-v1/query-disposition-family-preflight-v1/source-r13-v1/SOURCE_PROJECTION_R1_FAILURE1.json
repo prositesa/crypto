@@ -1,0 +1,16 @@
+{
+  "status": "FAILED_PROOF_ASSUMPTION",
+  "actual": {
+    "commit_primary_query_async": [
+      "dispositions"
+    ],
+    "release_primary_query_disposition": [
+      "_query_disposition_cell",
+      "dispositions"
+    ],
+    "_query_disposition_cell": [
+      "dispositions"
+    ]
+  },
+  "cause": "Nested release captures the getter function in addition to same shared dict; other whole-function/class/module AST assertions had passed before this assertion. No runtime."
+}

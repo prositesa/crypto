@@ -900,3 +900,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 
 - A recovery method is not a recovery path until the real production factory/startup invokes it under its original exclusive owner. Qualify retained genuine files through that factory/restart path; direct manual recovery calls alone do not prove startup wiring.
 - An authenticated explicit denial is separate from an unavailable or malformed transport. A deny-only disposition grants no work and proves no cleanup; only the original native terminal/EOF/owned cleanup may justify debt retirement. Never infer revocation from generic EOF or rewrite a native terminal to fabricate cancellation.
+
+- Effective-scope pins must name the authoritative current amendment bytes and the task checkout's actual inherited bytes separately. On mismatch, preserve both and qualify the exact Git/source delta before reconciling the same path; never strip text or repin a hash merely to satisfy a preflight.

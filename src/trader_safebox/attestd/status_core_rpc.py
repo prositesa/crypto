@@ -15,8 +15,10 @@ from trader_safebox.attestd.helper_client import (
 )
 from trader_safebox.attestd.status_core_custody import CMSG_CLOEXEC, core_custody
 from trader_safebox.attestd.status_current_wire import (
+    CurrentStatusDeniedError,
     decode_reply,
     decode_reply_v2,
+    denied_reply_v2,
     encode_request,
     encode_request_v2,
     reply_length,
@@ -81,4 +83,6 @@ class StatusCoreRpc:
                 _close(_rights(rights))
                 require(condition=not tail and not rights and not flags & ~CMSG_CLOEXEC)
                 require(condition=custody.peer() == peer and started <= now(self.clock) < deadline)
+                if denied_reply_v2(payload, provider, start_nonce, nonce, check):
+                    raise CurrentStatusDeniedError("current STATUS eligibility denied")
                 return decode_reply_v2(payload, nonce)

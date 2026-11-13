@@ -28,6 +28,7 @@ from trader_safebox.attestd.reply import OutputStop
 from trader_safebox.attestd.signin import SignInRelay
 from trader_safebox.attestd.slots import Lease, SlotBusyError, SlotPool
 from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
+from trader_safebox.attestd.status_current_wire import CurrentStatusDeniedError
 from trader_safebox.attestd.status_protocol import (
     AccountStatusRequestV1,
     AccountStatusRequestV2,
@@ -238,7 +239,13 @@ class HelperStatusExecution:
         attempted = False
         confirmed = False
         try:
-            binding, code = await self._preflight_family(profile, request, accounts, identity)
+            try:
+                binding, code = await self._preflight_family(profile, request, accounts, identity)
+            except CurrentStatusDeniedError:
+                if type(request) is not AccountStatusRequestV2:
+                    raise
+                cancel.set()
+                return self._refused(profile, request, "CANCELLED")
             refusal = self._admission_code(profile, cancel, signin)
             if refusal is not None:
                 return self._refused(profile, request, refusal)
@@ -492,9 +499,16 @@ class HelperStatusExecution:
             stop = OutputStop.CANCELLED
         deny_cleanup = cancel.is_set() or (receipt.reason != "EXITED" and stop is not None)
         if not deny_cleanup:
-            async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
-                await accounts.revalidate_current_status(binding, profile)
-                await identity.revalidate_v2(code, profile, request)
+            try:
+                async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+                    await accounts.revalidate_current_status(binding, profile)
+                    await identity.revalidate_v2(code, profile, request)
+            except CurrentStatusDeniedError:
+                # The original _operate already collected terminal+pipe EOF and
+                # closed this actual HelperSession. Denial supplies no cleanup
+                # fact: it only cancels this owned observation's eligibility.
+                cancel.set()
+                stop = OutputStop.CANCELLED
         elif stop is None:
             raise HelperHeldError("current STATUS cleanup needs a deny-only stop")
         metadata = StatusOutputV2(

@@ -96,3 +96,31 @@ def decode_reply_v2(payload: bytes, nonce: str) -> dict[str, object]:
         and canonical(value) == payload
     )
     return cast("dict[str, object]", value["identity"])
+
+
+class CurrentStatusDeniedError(HelperHeldError):
+    """Exact native RPC denial; never permission or a cleanup acknowledgement.
+
+    Only the authenticated transport may raise this after all original fences.
+    Constructing an exception or decoding DATA alone proves no native fact.
+    """
+
+
+def denied_reply_v2(
+    payload: bytes, provider: str, start_nonce: str, nonce: str, check: AccountStatusRequestV2
+) -> bool:
+    """Closed denial DATA only; its caller still owns peer/Clock/EOF custody."""
+    encode_request_v2(provider, start_nonce, nonce, check)
+    require(condition=type(payload) is bytes and 0 < len(payload) <= CAP)
+    value = _object(payload)
+    if value.get("format") != "brain.status-current.denied.v2":
+        return False
+    expected = {
+        "format": "brain.status-current.denied.v2",
+        "nonce": nonce,
+        "provider_id": provider,
+        "start_nonce": start_nonce,
+        "check": {"operation_version": 2, **asdict(check)},
+    }
+    require(condition=canonical(value) == canonical(expected))
+    return True

@@ -64,9 +64,6 @@ class _NativeClockPorts(tuple[Any, ...]):
 
 
 _PORTS_KIND = _NativeClockPorts
-_PORTS_ISSUED: list[
-    tuple[_NativeClockPorts, dict[str, Any], tuple[tuple[object, object], ...]]
-] = []
 _FUNCTION_NAMES = (
     "native_paper_market_bundle_values",
     "native_paper_market_owned_reader",
@@ -85,42 +82,48 @@ _GLOBAL_NAMES = (
 _PORT_COUNT = 5
 
 
-def _canonical(ports: _NativeClockPorts) -> None:
-    module = sys.modules.get("trader.sys.service.paper_clock")
-    witness = next((row for row in _PORTS_ISSUED if row[0] is ports), None)
-    if type(module) is not ModuleType or type(ports) is not _PORTS_KIND or witness is None:
-        raise RuntimeError("PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED")
-    namespace, codes = witness[1], witness[2]
-    if tuple.__len__(ports) != _PORT_COUNT:
-        raise RuntimeError("PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED")
-    kind, constructor, functions, globals_, metadata = (
-        tuple.__getitem__(ports, i) for i in range(_PORT_COUNT)
-    )
-    if (
-        type(kind) is not type
-        or type(constructor) is not FunctionType
-        or vars(module) is not namespace
-        or namespace.get("_NATIVE_PAPER_CLOCK_PORTS") is not ports
-        or namespace.get("NativePaperClockBundle") is not kind
-        or vars(kind).get("__init__") is not constructor
-        or vars(kind).get("require_current_metadata") is not metadata
-        or any(namespace.get(name) is not operation for name, operation in functions)
-        or any(namespace.get(name) is not original for name, original in globals_)
-        or any(
-            type(operation) is not FunctionType
-            or operation.__globals__ is not namespace
-            or operation.__code__ is not code
-            for operation, code in codes
-        )
+def _make_declaration() -> Callable[
+    [], tuple[Callable[[], _NativeClockPorts], Callable[[_NativeClockPorts], None]]
+]:
+    namespace = globals()
+    if any(
+        name in namespace for name in ("_DECLARE_NATIVE_PAPER_CLOCK", "_canonical", "_CANONICAL")
     ):
-        raise RuntimeError("PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED")
-
-
-_CANONICAL = _canonical
-
-
-def _make_declaration() -> Callable[[], _NativeClockPorts]:
+        raise RuntimeError("PAPER_CLOCK_MARKET_DECLARATION_REFUSED")
+    builder = namespace["_make_declaration"]
     kind = _PORTS_KIND
+    issued: list[tuple[_NativeClockPorts, dict[str, Any], tuple[tuple[object, object], ...]]] = []
+    completed = False
+
+    def _canonical(ports: _NativeClockPorts) -> None:
+        module = sys.modules.get("trader.sys.service.paper_clock")
+        witness = next((row for row in issued if row[0] is ports), None)
+        if type(module) is not ModuleType or type(ports) is not _PORTS_KIND or witness is None:
+            raise RuntimeError("PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED")
+        namespace, codes = witness[1], witness[2]
+        if tuple.__len__(ports) != _PORT_COUNT:
+            raise RuntimeError("PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED")
+        kind, constructor, functions, globals_, metadata = (
+            tuple.__getitem__(ports, i) for i in range(_PORT_COUNT)
+        )
+        if (
+            type(kind) is not type
+            or type(constructor) is not FunctionType
+            or vars(module) is not namespace
+            or namespace.get("_NATIVE_PAPER_CLOCK_PORTS") is not ports
+            or namespace.get("NativePaperClockBundle") is not kind
+            or vars(kind).get("__init__") is not constructor
+            or vars(kind).get("require_current_metadata") is not metadata
+            or any(namespace.get(name) is not operation for name, operation in functions)
+            or any(namespace.get(name) is not original for name, original in globals_)
+            or any(
+                type(operation) is not FunctionType
+                or operation.__globals__ is not namespace
+                or operation.__code__ is not code
+                for operation, code in codes
+            )
+        ):
+            raise RuntimeError("PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED")
 
     def declare() -> _NativeClockPorts:
         module = sys.modules.get("trader.sys.service.paper_clock")
@@ -129,7 +132,7 @@ def _make_declaration() -> Callable[[], _NativeClockPorts]:
         namespace = vars(module)
         owner = namespace.get("NativePaperClockBundle")
         if (
-            _PORTS_ISSUED
+            issued
             or "_NATIVE_PAPER_CLOCK_PORTS" in namespace
             or type(owner) is not type
             or type(vars(owner).get("__init__")) is not FunctionType
@@ -154,15 +157,29 @@ def _make_declaration() -> Callable[[], _NativeClockPorts]:
                 metadata,
             ),
         )
-        _PORTS_ISSUED.append(
+        issued.append(
             (result, namespace, tuple((operation, operation.__code__) for operation in originals))
         )
         return result
 
-    return declare
+    def complete() -> tuple[Callable[[], _NativeClockPorts], Callable[[_NativeClockPorts], None]]:
+        nonlocal completed
+        if (
+            completed
+            or namespace.get("_complete_clock_ports") is not complete
+            or namespace.get("_make_declaration") is not builder
+        ):
+            raise RuntimeError("PAPER_CLOCK_MARKET_DECLARATION_REFUSED")
+        completed = True
+        del namespace["_make_declaration"], namespace["_complete_clock_ports"]
+        return declare, _canonical
+
+    return complete
 
 
-_DECLARE_NATIVE_PAPER_CLOCK = _make_declaration()
+_complete_clock_ports = _make_declaration()
+_DECLARE_NATIVE_PAPER_CLOCK, _canonical = _complete_clock_ports()
+_CANONICAL = _canonical
 
 
 def _ports() -> _NativeClockPorts:

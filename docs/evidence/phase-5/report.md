@@ -42,6 +42,24 @@ all fresh/Writer/census/financial/original oracles fixed. No repeated refresh or
 limit waiver. Original archiver preparation used the wrong metadata/publicRAW
 count; preserved before correction, without runtime replay or protected-file access.
 
+R12 measurement pair0734/6b1d is source-integrated, freezeee21/RootIR9f927
+CLOSED0 and Ruff/Mypy2 with full2084 identity PASS. Bounded original Clock
+relative rows now distinguish refresh, conservation, intake, decide and funding
+capture/selected point; no original call, first deadline or approval oracle changes.
+Original one-decide driver and16 negative helpers remain byte-exact. Earlier
+Ruff/type/scope-projection refusals are retained UNQUALIFIED; no runtime occurred
+on those candidates. This is measurement only: no cure or performance claim.
+Current composed pre-gate and actual ONEcommit/negative timing are NEXT.
+
+HYG clock declaration bcdad/c270 is also source-integrated, freezec5b4/RootIRa8b9
+CLOSED0/Ruff-Mypy2/full2085 identity PASS. One genuine private issued-port list
+is shared by canonical and declare; the raw builder/completion aliases are sealed
+after one initial completion. Existing bodies differ only in registry Name,
+old test bytes and downstream defining Code/cells/namespace capture stay exact.
+The unchanged pure AST rule sees old1/new0 in this module; remaining72 findings
+from the73 baseline remain open. New3 and retained actual clock declaration
+controls are UNRUN until the current composed pre-gate. No whole-HYG pass.
+
 Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
 Original native-callable/static-dispatch and no-effect Stale failures are retained.
 R7 fixture227e partitions all16 negative helpers and their three-mode cross-product

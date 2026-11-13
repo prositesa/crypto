@@ -650,3 +650,71 @@ async def _refresh_original_clock_after_quiet_peer(
         if refreshed.installed or refreshed.stop is not OwnedRoundStop.OWNER_CHANGED:
             return refreshed
         assert clock.monotonic_ns() < measurement_deadline, refreshed
+
+
+def test_original_clock_port_registry_and_constructor_are_closed() -> None:
+    """Actual imported metadata keeps one private issuance domain, no runtime grant."""
+    namespace = vars(paper_clock_binding)
+    assert "_PORTS_ISSUED" not in namespace
+    assert "_make_declaration" not in namespace
+    assert "_complete_clock_ports" not in namespace
+    assert paper_clock_binding._canonical is paper_clock_binding._CANONICAL
+    assert paper_clock_binding._canonical.__globals__ is namespace
+    assert paper_clock_binding._DECLARE_NATIVE_PAPER_CLOCK.__globals__ is namespace
+    assert paper_clock_binding._NativeClockPorts.__module__ == paper_clock_binding.__name__
+    assert paper_clock_binding._NativeClockPorts.__qualname__ == "_NativeClockPorts"
+    paper_clock_binding._PAPER_SERVICE_CLOCK_CANONICAL(
+        paper_clock_binding._PAPER_SERVICE_CLOCK_BINDING
+    )
+    assert paper_clock_binding._ports() is paper_clock._NATIVE_PAPER_CLOCK_PORTS
+    with pytest.raises(RuntimeError, match="PAPER_CLOCK_MARKET_DECLARATION_REFUSED"):
+        paper_clock_binding._DECLARE_NATIVE_PAPER_CLOCK()
+    assert paper_clock_binding._ports() is paper_clock._NATIVE_PAPER_CLOCK_PORTS
+
+
+@pytest.mark.parametrize("donation", ["legacy_registry", "constructor"])
+def test_donated_global_clock_registry_or_constructor_cannot_issue_copied_ports(
+    monkeypatch: pytest.MonkeyPatch, donation: str
+) -> None:
+    """Borrow genuine metadata for a negative forgery; no DATA becomes a native owner."""
+    original = paper_clock._NATIVE_PAPER_CLOCK_PORTS
+    copied = tuple.__new__(type(original), tuple(original))
+    assert copied is not original
+    assert copied == original
+    namespace = vars(paper_clock_binding)
+    touched: list[str] = []
+
+    def donated() -> object:
+        touched.append(donation)
+        return copied
+
+    with monkeypatch.context() as local:
+        if donation == "legacy_registry":
+            canonical = paper_clock_binding._canonical
+            cells = dict(
+                zip(canonical.__code__.co_freevars, canonical.__closure__ or (), strict=True)
+            )
+            issued = cells["issued"].cell_contents
+            assert type(issued) is list
+            (witness,) = issued
+            assert witness[0] is original
+            forged = (copied, *witness[1:])
+            local.setitem(namespace, "_PORTS_ISSUED", [forged])
+            local.setattr(paper_clock, "_NATIVE_PAPER_CLOCK_PORTS", copied)
+            with pytest.raises(RuntimeError, match="PAPER_CLOCK_MARKET_CANONICAL_EXPORTS_REQUIRED"):
+                paper_clock_binding._ports()
+        else:
+            local.setitem(namespace, "_make_declaration", donated)
+            local.setitem(namespace, "_complete_clock_ports", donated)
+            with pytest.raises(RuntimeError, match="PAPER_CLOCK_MARKET_DECLARATION_REFUSED"):
+                paper_clock_binding._DECLARE_NATIVE_PAPER_CLOCK()
+            assert paper_clock_binding._ports() is original
+        assert touched == []
+    assert "_PORTS_ISSUED" not in namespace
+    assert "_make_declaration" not in namespace
+    assert "_complete_clock_ports" not in namespace
+    assert paper_clock_binding._canonical is paper_clock_binding._CANONICAL
+    paper_clock_binding._PAPER_SERVICE_CLOCK_CANONICAL(
+        paper_clock_binding._PAPER_SERVICE_CLOCK_BINDING
+    )
+    assert paper_clock_binding._ports() is original

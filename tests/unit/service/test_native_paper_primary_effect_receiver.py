@@ -2188,8 +2188,147 @@ async def _join_stale_subject(
             original.add_note("STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:" + type(cleanup).__name__)
 
 
+class _OriginalPreparationTimeline:
+    """Relative test DATA only; one held Clock callback supplies no product authority."""
+
+    def __init__(self, read: Callable[[], int], scope: str) -> None:
+        self._read, self._held_read = read, read
+        self.scope = scope
+        self.started: int | None = None
+        self.rows: list[tuple[str, int | None]] = []
+        self.unknown, self.overflow = False, False
+        self.observer_retired: bool | None = None
+        self.definitions: tuple[object, object] | None = None
+
+    def elapsed(self, value: object) -> int | None:
+        if type(value) is not int or self.started is None:
+            return None
+        delta = value - self.started
+        return delta if -(1 << 63) <= delta < (1 << 63) else None
+
+    def point(self, label: str, value: object) -> None:
+        if len(self.rows) >= 24:
+            self.overflow = True
+            return
+        if self.started is None and type(value) is int:
+            self.started = value
+        delta = self.elapsed(value)
+        self.unknown |= delta is None
+        self.rows.append((label, delta))
+
+    def mark(self, label: str) -> None:
+        try:
+            self.point(label, self._read())
+        except Exception:  # noqa: BLE001 -- Diagnostic must preserve the original operation.
+            self.unknown = True
+
+    def emit(self) -> None:
+        try:
+            sys.stdout.write(
+                "ORIGINAL_PREPARATION_TIMELINE "
+                + json.dumps(
+                    {
+                        "scope": self.scope,
+                        "relative_ns": self.rows,
+                        "unknown": self.unknown,
+                        "overflow": self.overflow,
+                        "bound_callable_retained": self._read is self._held_read,
+                        "observer_retired": self.observer_retired,
+                        "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+                    },
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+        except Exception:  # noqa: BLE001 -- Output must preserve the first original failure.
+            return
+
+
+@contextmanager
+def _original_preparation_timeline(
+    read: Callable[[], int], *, scope: str
+) -> Iterator[_OriginalPreparationTimeline]:
+    timeline = _OriginalPreparationTimeline(read, scope)
+    timeline.mark("preparation_enter")
+    try:
+        yield timeline
+    finally:
+        timeline.mark("preparation_exit")
+        timeline.emit()
+
+
+def _mark_preparation(timeline: _OriginalPreparationTimeline | None, label: str) -> None:
+    if timeline is not None:
+        timeline.mark(label)
+
+
+def _preparation_codes(
+    timeline: _OriginalPreparationTimeline | None,
+) -> tuple[tuple[CodeType, str], ...]:
+    if timeline is None:
+        return ()
+    decide, capture = RiskEngine._decide, funding_source.NativePaperFunding.capture
+    timeline.definitions = (decide, capture)
+    return ((decide.__code__, "original_decide_enter"), (capture.__code__, "funding_capture_enter"))
+
+
+def _record_preparation_entry(
+    timeline: _OriginalPreparationTimeline | None,
+    codes: tuple[tuple[CodeType, str], ...],
+    actual: CodeType,
+) -> bool:
+    if timeline is not None:
+        for held, label in codes:
+            if actual is held:
+                timeline.mark(label)
+                return True
+    return False
+
+
+def _arm_preparation_codes(
+    timeline: _OriginalPreparationTimeline | None,
+    tool: int,
+    codes: tuple[tuple[CodeType, str], ...],
+    *,
+    monitor: ModuleType,
+    fault_code: CodeType,
+) -> None:
+    monitor.set_local_events(tool, fault_code, monitor.events.PY_START)
+    for held, _label in codes:
+        assert sys.monitoring.get_local_events(tool, held) == 0
+        sys.monitoring.set_local_events(tool, held, sys.monitoring.events.PY_START)
+    _mark_preparation(timeline, "fault_observer_armed")
+
+
+def _clear_preparation_codes(
+    tool: int, codes: tuple[tuple[CodeType, str], ...], *, monitor: ModuleType, fault_code: CodeType
+) -> None:
+    for held, _label in codes:
+        sys.monitoring.set_local_events(tool, held, 0)
+    monitor.set_local_events(tool, fault_code, 0)
+
+
+def _finish_preparation_observer(
+    timeline: _OriginalPreparationTimeline | None,
+    tool: int,
+    codes: tuple[tuple[CodeType, str], ...],
+) -> None:
+    if timeline is None:
+        return
+    assert timeline.definitions is not None
+    assert RiskEngine._decide is timeline.definitions[0]
+    assert funding_source.NativePaperFunding.capture is timeline.definitions[1]
+    assert RiskEngine._decide.__code__ is codes[0][0]
+    assert funding_source.NativePaperFunding.capture.__code__ is codes[1][0]
+    assert all(sys.monitoring.get_local_events(tool, held) == 0 for held, _ in codes)
+    timeline.observer_retired = True
+
+
 async def _fresh_actual_manual_funding(
-    actual: system_cases._ActualSettingChain, case: InitialCase
+    actual: system_cases._ActualSettingChain,
+    case: InitialCase,
+    *,
+    timeline: _OriginalPreparationTimeline | None = None,
 ) -> None:
     """Refresh this manual collector's real stream reception before any selected Work."""
     original = actual.original
@@ -2217,9 +2356,11 @@ async def _fresh_actual_manual_funding(
         case.peer_quiet[0], case.peer_emitting[0] = False, True
         while clock.monotonic_ns() < deadline:
             try:
+                _mark_preparation(timeline, "refresh_enter")
                 await funding.refresh(
                     key, deadline_ns=deadline, max_age_ns=3 * domain_clock.NS_PER_S
                 )
+                _mark_preparation(timeline, "refresh_return")
             except funding_source.PaperFundingUnavailableError as failure:
                 last = failure
             else:
@@ -2238,6 +2379,7 @@ async def _fresh_actual_manual_funding(
     cut = funding.capture(max_age_ns=3 * domain_clock.NS_PER_S)
     funding.validate(cut, max_age_ns=3 * domain_clock.NS_PER_S)
     assert not case.owner._works
+    _mark_preparation(timeline, "fresh_validation_return")
 
 
 @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
@@ -2256,71 +2398,80 @@ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_curr
                 ) as actual,
             ):
                 case, original = (active.case, actual.original)
-                census = await physical_census(case)
-                await _fresh_actual_manual_funding(actual, case)
-                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
-                    (
-                        entered,
-                        start,
-                        stale_returned,
-                        stale,
-                        full_returned,
-                        full,
-                        selected,
-                        returns,
-                    ) = gates
-                    subject = asyncio.create_task(
-                        original.intake.evaluate(
-                            original.intent,
-                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
-                                original.intent
-                            ),
+                with _original_preparation_timeline(
+                    case.paper.owner.clock.monotonic_ns, scope="GENUINE_PREWRITE"
+                ) as timeline:
+                    census = await physical_census(case)
+                    await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                    timeline.mark("fresh_helper_return")
+                    with (
+                        _observe_original_evaluate_fault(timeline=timeline),
+                        _genuine_decision_stale_gates() as gates,
+                    ):
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        timeline.mark("gates_armed")
+                        timeline.mark("before_intake_task")
+                        subject = asyncio.create_task(
+                            original.intake.evaluate(
+                                original.intent,
+                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                    original.intent
+                                ),
+                            )
                         )
-                    )
-                    try:
-                        await read_cases._stage(case, entered, subject)
-                        (work,) = selected
-                        assert case.owner._works[work] is work._capture
-                        assert work._task is subject
-                        assert work._physical_commit is None
-                        await _advance_genuine_stale_metadata(
-                            actual,
-                            case,
-                            work,
-                            metadata_change,
-                            monkeypatch,
-                            negative_controls=False,
-                        )
-                        start.set()
-                        await read_cases._stage(case, stale_returned, subject)
-                        result = _actual_no_effect_stale_return(case, work, returns[0])
-                        assert await physical_census(case) == census
-                        await _restore_invalidated_clock_before_recollection(
-                            case, work, result, metadata_change
-                        )
-                        stale.set()
-                        await read_cases._stage(case, full_returned, subject)
-                        _actual_recollected_full_return(case, work, result, returns[-1])
-                        full.set()
-                        intake = await subject
-                        assert intake.answer is not None
-                        assert intake.answer.approval is not None, intake.answer.verdict
-                        intake.answer.approval.verify()
-                        assert not case.owner._closed
-                        assert case.runtime.repository is case.owner
-                        assert not case.owner._works
-                        assert not case.runtime._job.uncollected
-                        assert await case.paper.owner.run(
-                            lambda writer: not writer.transaction_active
-                        )
-                    except BaseException as error:
-                        errors.append(error)
-                        raise
-                    finally:
-                        start.set()
-                        stale.set()
-                        full.set()
-                        await _join_stale_subject(subject, errors[0] if errors else None)
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            await _advance_genuine_stale_metadata(
+                                actual,
+                                case,
+                                work,
+                                metadata_change,
+                                monkeypatch,
+                                negative_controls=False,
+                            )
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            await _restore_invalidated_clock_before_recollection(
+                                case, work, result, metadata_change
+                            )
+                            stale.set()
+                            await read_cases._stage(case, full_returned, subject)
+                            _actual_recollected_full_return(case, work, result, returns[-1])
+                            full.set()
+                            intake = await subject
+                            assert intake.answer is not None
+                            assert intake.answer.approval is not None, intake.answer.verdict
+                            intake.answer.approval.verify()
+                            assert not case.owner._closed
+                            assert case.runtime.repository is case.owner
+                            assert not case.owner._works
+                            assert not case.runtime._job.uncollected
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
 
     asyncio.run(scenario())
 
@@ -2419,53 +2570,62 @@ def test_genuine_stale_refusal_matrix_retires_without_recollection(
                 ) as actual,
             ):
                 case = active.case
-                census = await physical_census(case)
-                await _fresh_actual_manual_funding(actual, case)
-                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
-                    (
-                        entered,
-                        start,
-                        stale_returned,
-                        stale,
-                        _full_returned,
-                        full,
-                        selected,
-                        returns,
-                    ) = gates
-                    subject = asyncio.create_task(_one_original_decision_commit(actual, case))
-                    try:
-                        await read_cases._stage(case, entered, subject)
-                        (work,) = selected
-                        assert case.owner._works[work] is work._capture
-                        assert work._task is subject
-                        assert work._physical_commit is None
-                        await _advance_genuine_stale_metadata(
-                            actual, case, work, metadata_change, monkeypatch
-                        )
-                        _actual_stale_work_refusal_controls(work, monkeypatch)
-                        _actual_clock_publication_refusals(work, monkeypatch)
-                        start.set()
-                        await read_cases._stage(case, stale_returned, subject)
-                        result = _actual_no_effect_stale_return(case, work, returns[0])
-                        assert await physical_census(case) == census
-                        await _restore_invalidated_clock_before_recollection(
-                            case, work, result, metadata_change
-                        )
-                        stale.set()
-                        assert await subject is result.result
-                        _actual_negative_work_retired(case, work)
-                        assert await physical_census(case) == census
-                        assert await case.paper.owner.run(
-                            lambda writer: not writer.transaction_active
-                        )
-                    except BaseException as error:
-                        errors.append(error)
-                        raise
-                    finally:
-                        start.set()
-                        stale.set()
-                        full.set()
-                        await _join_stale_subject(subject, errors[0] if errors else None)
+                with _original_preparation_timeline(
+                    case.paper.owner.clock.monotonic_ns, scope="GENUINE_NEGATIVE"
+                ) as timeline:
+                    census = await physical_census(case)
+                    await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                    timeline.mark("fresh_helper_return")
+                    with (
+                        _observe_original_evaluate_fault(timeline=timeline),
+                        _genuine_decision_stale_gates() as gates,
+                    ):
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            _full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        timeline.mark("gates_armed")
+                        timeline.mark("before_negative_task")
+                        subject = asyncio.create_task(_one_original_decision_commit(actual, case))
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            await _advance_genuine_stale_metadata(
+                                actual, case, work, metadata_change, monkeypatch
+                            )
+                            _actual_stale_work_refusal_controls(work, monkeypatch)
+                            _actual_clock_publication_refusals(work, monkeypatch)
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            await _restore_invalidated_clock_before_recollection(
+                                case, work, result, metadata_change
+                            )
+                            stale.set()
+                            assert await subject is result.result
+                            _actual_negative_work_retired(case, work)
+                            assert await physical_census(case) == census
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
 
     asyncio.run(scenario())
 
@@ -2515,21 +2675,23 @@ def test_stale_control_preserves_original_error_through_subject_and_fixture_clea
 
 
 @contextmanager
-def _observe_original_evaluate_fault() -> Iterator[None]:
+def _observe_original_evaluate_fault(
+    *,
+    timeline: _OriginalPreparationTimeline | None = None,
+) -> Iterator[None]:
     """Bounded exception type/code DATA at the actual fail-closed risk boundary."""
     original = RiskEngine._evaluate_fault
     code, monitor = original.__code__, sys.monitoring
     forecast = funding_source._forecast
-    funding_code = forecast.__code__
+    funding_code, timing_codes = forecast.__code__, _preparation_codes(timeline)
     before = tuple(monitor.get_tool(index) for index in range(6))
     tool = next(index for index, name in enumerate(before) if name is None)
     rows: list[dict[str, object]] = []
-    observation_failed = False
-    overflow = False
+    observation_failed = overflow = False
 
     def entered(actual: CodeType, _offset: int) -> None:
         nonlocal observation_failed, overflow
-        if actual is not code:
+        if _record_preparation_entry(timeline, timing_codes, actual) or actual is not code:
             return
         if len(rows) >= 8:
             overflow = True
@@ -2542,7 +2704,9 @@ def _observe_original_evaluate_fault() -> Iterator[None]:
             while trace is not None and len(frames) < 16:
                 frame_code = trace.tb_frame.f_code
                 if frame_code is funding_code:
-                    funding_pair = _original_funding_pair_facts(trace.tb_frame.f_locals)
+                    funding_pair = _original_funding_pair_facts(
+                        trace.tb_frame.f_locals, timeline=timeline
+                    )
                 frames.append((frame_code.co_filename, frame_code.co_name, trace.tb_lineno))
                 trace = trace.tb_next
             rows.append(
@@ -2564,16 +2728,17 @@ def _observe_original_evaluate_fault() -> Iterator[None]:
         assert monitor.get_events(tool) == 0
         assert monitor.get_local_events(tool, code) == 0
         assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
-        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        _arm_preparation_codes(timeline, tool, timing_codes, monitor=monitor, fault_code=code)
         yield
     finally:
         subject_error = sys.exception()
         try:
-            monitor.set_local_events(tool, code, 0)
+            _clear_preparation_codes(tool, timing_codes, monitor=monitor, fault_code=code)
             monitor.register_callback(tool, monitor.events.PY_START, None)
             monitor.free_tool_id(tool)
             assert RiskEngine._evaluate_fault is original
             assert funding_source._forecast is forecast
+            _finish_preparation_observer(timeline, tool, timing_codes)
             assert tuple(monitor.get_tool(index) for index in range(6)) == before
             sys.stdout.write(
                 "ORIGINAL_EVALUATE_FAULT "
@@ -2732,7 +2897,11 @@ def _bounded_relative_age_ns(value: object) -> int | None:
     return None
 
 
-def _original_funding_pair_facts(local: Mapping[str, Any]) -> dict[str, object]:
+def _original_funding_pair_facts(
+    local: Mapping[str, Any],
+    *,
+    timeline: _OriginalPreparationTimeline | None = None,
+) -> dict[str, object]:
     """Predicates from immutable locals of the original failed forecast, no fresh read."""
     if not all(
         name in local
@@ -2751,7 +2920,7 @@ def _original_funding_pair_facts(local: Mapping[str, Any]) -> dict[str, object]:
     rows, mark, point = local["rows"], local["mark"], local["point"]
     history, observation = local["history"], local["observation"]
     key, age, received = local["key"], local["max_age_ns"], local["received"]
-    return {
+    facts: dict[str, object] = {
         "original_pair_locals_complete": True,
         "two_rows": len(rows) == 2,
         "history_ordered": rows[0].funding_time_ms < rows[1].funding_time_ms
@@ -2780,3 +2949,6 @@ def _original_funding_pair_facts(local: Mapping[str, Any]) -> dict[str, object]:
         "request_symbol_matches": observation.page.request.symbol == key.symbol,
         "request_venue_matches": observation.page.request.venue is key.segment,
     }
+    if timeline is not None:
+        timeline.point("original_forecast_point", point.mono_ns)
+    return facts

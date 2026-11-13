@@ -747,38 +747,48 @@ async def _prepare_original_primary_for_source_error(
     from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics  # noqa: PLC0415 -- Runtime-only reverse test dependency; existing diagnostic only.
     from tests.unit.service.test_native_paper_initial_state import physical_census  # noqa: PLC0415 -- Exact one-function fixture lease; original read-only helper.
 
-    assert not case.owner._works
-    assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
-    before = await physical_census(case)
-    financial_before = case.owner._capture_root()
-    await diagnostics._fresh_actual_manual_funding(actual, case)
-    assert not case.owner._works
-    assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
-    assert await physical_census(case) == before
-    financial_after = case.owner._capture_root()
-    assert (
-        financial_after.head,
-        financial_after.books,
-        financial_after.receipts,
-        financial_after.contexts,
-        financial_after.records,
-    ) == (
-        financial_before.head,
-        financial_before.books,
-        financial_before.receipts,
-        financial_before.contexts,
-        financial_before.records,
-    )
-    with diagnostics._observe_original_evaluate_fault():
-        intake = await original.intake.evaluate(
-            original.intent,
-            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+    with diagnostics._original_preparation_timeline(
+        case.paper.owner.clock.monotonic_ns, scope="E2_PREPARE_PRIMARY"
+    ) as timeline:
+        assert not case.owner._works
+        assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
+        before = await physical_census(case)
+        financial_before = case.owner._capture_root()
+        await diagnostics._fresh_actual_manual_funding(actual, case, timeline=timeline)
+        timeline.mark("fresh_helper_return")
+        assert not case.owner._works
+        assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
+        assert await physical_census(case) == before
+        financial_after = case.owner._capture_root()
+        assert (
+            financial_after.head,
+            financial_after.books,
+            financial_after.receipts,
+            financial_after.contexts,
+            financial_after.records,
+        ) == (
+            financial_before.head,
+            financial_before.books,
+            financial_before.receipts,
+            financial_before.contexts,
+            financial_before.records,
         )
-    assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
-    assert intake.answer.approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
-    intake.answer.approval.verify()
-    await _complete_original_setting_with_identity_oracles(actual, deadline)
-    return deadline
+        timeline.mark("conservation_return")
+        with diagnostics._observe_original_evaluate_fault(timeline=timeline):
+            timeline.mark("before_intake")
+            intake = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            timeline.mark("intake_return")
+        assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
+        assert intake.answer.approval is not None, (
+            "BEFORE_PRIMARY_APPROVAL",
+            intake.answer.verdict,
+        )
+        intake.answer.approval.verify()
+        await _complete_original_setting_with_identity_oracles(actual, deadline)
+        return deadline
 
 
 def test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work(

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http-healthy1-a",
+ "label": "DIAG-P6-HTTP-HEALTHY1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HTTP-HEALTHY1-A",
+  "--",
+  "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation"
+ ],
+ "before": {
+  "utc": "2026-11-13T23:37:37Z",
+  "head": "5f2b8393a3ebdb3b74294e79c8968a8022a2cb80",
+  "tree": "67c32a0bf603ab26b0050fbb20d6e3d39ca469ca",
+  "status_porcelain": [],
+  "tracked_files": 2542,
+  "tracked_index_sha256": "b674106cb120335f0b5ddf89089f223a28c332207cd8c4b3baefd22bc05cc487"
+ },
+ "after": {
+  "utc": "2026-11-13T23:38:27Z",
+  "head": "5f2b8393a3ebdb3b74294e79c8968a8022a2cb80",
+  "tree": "67c32a0bf603ab26b0050fbb20d6e3d39ca469ca",
+  "status_porcelain": [],
+  "tracked_files": 2542,
+  "tracked_index_sha256": "b674106cb120335f0b5ddf89089f223a28c332207cd8c4b3baefd22bc05cc487"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+  "RED DIAG-P6-HTTP-HEALTHY1-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

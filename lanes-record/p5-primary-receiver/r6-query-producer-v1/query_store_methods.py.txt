@@ -109,10 +109,7 @@
                 order = TypeAdapter(OrderRecord).validate_json(orders[key], strict=True)
                 if order.state in TERMINAL:
                     continue
-                item = _primary_reservation(root.books[RiskBook.PAPER].ledger, record, order)
-                if type(item) is not ReservationItem:
-                    raise AuditIntegrityError("PAPER_PRIMARY_STAGE_ORIGINAL_RESERVATION_REQUIRED")
-                if item.phase is ReservationPhase.UNKNOWN:
+                if _primary_unknown_reservation(root.books[RiskBook.PAPER].ledger, record, order):
                     unknown.append(key)
             writer.check_read_budget()
             return journal.primary_effects_pending(writer, current), tuple(unknown)

@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-anyio-1ea-model-a",
+ "label": "DIAG-ANYIO-1EA-MODEL-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-ANYIO-1EA-MODEL-A",
+  "--",
+  "tests/unit/scaffold/test_anyio_native_transport_controls.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T05:12:16Z",
+  "head": "1ea849128b65c18f2625049514fdff7818569db5",
+  "tree": "c6e9d01d68da429c490eedd01a3515ea61406204",
+  "status_porcelain": [],
+  "tracked_files": 2497,
+  "tracked_index_sha256": "6bea605b19fd9a91670d72c405c7d086e1d493f37410fa1d9464328482e1ff7a"
+ },
+ "after": {
+  "utc": "2026-11-13T05:12:51Z",
+  "head": "1ea849128b65c18f2625049514fdff7818569db5",
+  "tree": "c6e9d01d68da429c490eedd01a3515ea61406204",
+  "status_porcelain": [],
+  "tracked_files": 2497,
+  "tracked_index_sha256": "6bea605b19fd9a91670d72c405c7d086e1d493f37410fa1d9464328482e1ff7a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-ANYIO-1EA-MODEL-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -149,10 +149,11 @@ def _backoff(
         source_record = attempt.source.record
         if (
             last is None
+            and fact is None
             and type(source_record) is BrainAdminRecord
             and source_record.verb is AdminVerb.TEST
         ):
-            # Unrelated HUMAN debt must retire before the first original
+            # Unrelated HUMAN UNKNOWN debt must retire before the first original
             # sign-in probe, but is not that unattempted automatic source.
             continue
         failures += 1

@@ -33,7 +33,15 @@ Original native-callable/static-dispatch and no-effect Stale failures are retain
 R7 fixture227e partitions all16 negative helpers and their three-mode cross-product
 into fresh genuine Work contexts; fast3 still require original no-FULL/census,
 recollected FULL, receipt, retirement and final approval. Mypy1/full2084 and source
-review0cd5 passed. Actual first R7 six cases are RUNNING40125 on qualified d9ade.
+review0cd5 passed. Actual first R7 six cases ended RED0PASS6FAIL/CLEAN98.1s on d9ade, Rootd122.
+FAST3 reached realStale/census/newFULL/physical receipt/oldretirement before final
+approval rejected funding ages4.369/4.414/3.128s>3s. Negative3 stopped before commit;
+quality/invalidate returned unapproved Unit, probe variant was not measured. Empty
+fault rows do not establish its cause. Original3 approval.verify/final-state checks
+and all new negative commit/census/retirement checks remain unexecuted.
+ClaimR8 09e251e4283d disables only optional cost observation on the two
+functional contexts and adds bounded step-kind/reason DATA before existing failed
+assertions. All old oracles stay; no retry, approval or time-limit waiver.
 Root dependency proofb38e corrects the earlier hold: R7 owns a pre-decision refresh
 and does not call the E2-specific failing prepare helper. The helper's dependency
 was traced through actual system_journal._actual_setting_chain; no E2 failure or

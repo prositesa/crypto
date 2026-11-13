@@ -739,6 +739,7 @@ they stay where Claude Code keeps them and on claude.ai.
   literals. For PowerShell pipelines containing Arabic or other non-ASCII source, set UTF-8 output
   before piping to Python. Preserve original bytes before any decoding repair; a display/decoding
   artifact is not a source change.
+  When a control row must remain ASCII after switching its file reader to UTF8, check the complete selected row before strip/split. Preserve its original ASCII line boundaries explicitly: Unicode NEL/line/paragraph separators must remain DATA and cannot create or terminate a UID control row. Non-control process names may contain Unicode.
 
 - A physical fsync stall under competing development legs is measured infrastructure context.
   An optional serial full gate keeps the same tools, BOTH complete suites/environments, timeouts,

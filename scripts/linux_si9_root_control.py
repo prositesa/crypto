@@ -604,7 +604,8 @@ class _RoleChildren:
 
     def children(self) -> set[int]:
         require(os.getpid() == self.pid)
-        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="ascii")
+        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="utf-8")
+        require(raw.isascii())
         words = raw.split()
         require(all(word.isascii() and word.isdecimal() and int(word) > 0 for word in words))
         require(len(words) == len(set(words)))
@@ -1029,10 +1030,17 @@ def _role_uid_preabsence() -> None:
         if not path.name.isdecimal():
             continue
         try:
-            lines = (path / "status").read_text(encoding="ascii").splitlines()
+            text = (path / "status").read_text(encoding="utf-8")
         except FileNotFoundError:
             continue  # A native process exited; no inferred owner or numeric kill.
-        rows = [line.split()[1:] for line in lines if line.startswith("Uid:")]
+        # Preserve original ASCII splitlines boundaries; Unicode separators
+        # remain process-name DATA or make the whole Uid control row refuse.
+        for separator in ("\r", "\v", "\f", "\x1c", "\x1d", "\x1e"):
+            text = text.replace(separator, "\n")
+        lines = text.split("\n")
+        uid_lines = [line for line in lines if line.startswith("Uid:")]
+        require(all(line.isascii() for line in uid_lines))
+        rows = [line.split()[1:] for line in uid_lines]
         require(len(rows) == 1 and len(rows[0]) == PROC_UID_FIELDS)
         require(all(word.isdecimal() for word in rows[0]))
         require(ROLE_UID not in {int(word) for word in rows[0]})

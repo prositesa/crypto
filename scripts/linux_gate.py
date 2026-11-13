@@ -4884,6 +4884,13 @@ def _root_role_module() -> _InstalledRoleControl:
     return cast("_InstalledRoleControl", module)
 
 
+def _root_role_boot_id(raw: str) -> str:
+    """Parse native boot DATA with the original ASCII/strip grammar."""
+    if not raw.isascii():
+        raise InfraError("installed-role initial native owner binding refused")
+    return raw.strip()
+
+
 def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
     fd = os.open(
         "bootstrap-owner.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
@@ -4919,7 +4926,9 @@ def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
         "pgid": os.getpgrp(),
         "session": os.getsid(0),
         "start_ticks": process_start(os.getpid()),
-        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
+        "boot_id": _root_role_boot_id(
+            Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8")
+        ),
         "namespaces": _root_role_native_namespaces(),
     }
     if (

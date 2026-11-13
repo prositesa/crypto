@@ -1404,3 +1404,24 @@ def test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification
             stream = archive.extractfile(member)
             assert stream is not None
             assert stream.read() == names[name]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("", ""),
+        ("boot-token", "boot-token"),
+        (" \tboot-token\r\n", "boot-token"),
+        (" \t\r\n\v\f", ""),
+    ],
+)
+def test_role_boot_id_keeps_ascii_strip_grammar(raw: str, expected: str) -> None:
+    assert gate._root_role_boot_id(raw) == expected
+
+
+@pytest.mark.parametrize("raw", ["\u00a0boot-token", "boot-token\u00a0", "boot-\u00e9"])
+def test_role_boot_id_refuses_nonascii_before_strip(raw: str) -> None:
+    with pytest.raises(
+        gate.InfraError, match=r"^installed-role initial native owner binding refused$"
+    ):
+        gate._root_role_boot_id(raw)

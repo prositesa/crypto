@@ -704,3 +704,93 @@ def test_installed_role_subreaper_refuses_an_existing_unowned_child() -> None:
         reaped = True
     finally:
         control._retire((timer,), sandbox, reaped=reaped)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("", set()),
+        ("7 19\n", {7, 19}),
+        ("7\t19 23\n", {7, 19, 23}),
+        ("007 9", {7, 9}),
+        ("7 7", None),
+        ("0", None),
+        ("7\u00a019", None),
+        ("\u0667 19", None),
+        ("7\u200319", None),
+        ("7 \uff11\uff19", None),
+    ],
+)
+def test_role_children_keeps_ascii_pid_grammar(
+    raw: str, expected: set[int] | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exercise only the original parser, never native constructor or process operations."""
+    owner = object.__new__(control._RoleChildren)
+    owner.pid = os.getpid()
+    target = Path(f"/proc/self/task/{owner.pid}/children")
+    reads: list[Path] = []
+
+    def read_proc(path: Path, *, encoding: str) -> str:
+        assert path == target
+        assert encoding == "utf-8"
+        reads.append(path)
+        return raw
+
+    monkeypatch.setattr(Path, "read_text", read_proc)
+    if expected is None:
+        with pytest.raises(control.ControlError):
+            owner.children()
+    else:
+        assert owner.children() == expected
+    assert reads == [target]
+
+
+@pytest.mark.parametrize(
+    ("status", "accepted"),
+    [
+        ("Name:\tworker\nUid:\t1000 1000 1000 1000\n", True),
+        ("Name:\t\u03bb-worker\nUid:\t1000 1000 1000 1000\n", True),
+        ("Name:\tworker\nUid:\t0 0 0 0\n", True),
+        ("Name:\tworker\rUid:\t1000 1000 1000 1000\n", True),
+        ("Name:\tworker\vUid:\t1000 1000 1000 1000\n", True),
+        ("Name:\tworker\fUid:\t1000 1000 1000 1000\n", True),
+        ("Name:\tworker\x1cUid:\t1000 1000 1000 1000\n", True),
+        ("Name:\tworker\x1dUid:\t1000 1000 1000 1000\n", True),
+        ("Name:\tworker\x1eUid:\t1000 1000 1000 1000\n", True),
+        ("Uid:\t1000 1000 1000 1000\u0085", False),
+        ("Uid:\t1000 1000 1000 1000\u2028", False),
+        ("Uid:\t1000 1000 1000 1000\u2029", False),
+        ("Name:\t\u03bb\u2028Uid:\t1010 1010 1010 1010\nUid:\t1000 1000 1000 1000\n", True),
+        ("Name:\tworker\nUid:\t1000 1010 1000 1000\n", False),
+        ("Uid:\t\u0661\u0660\u0660\u0660 1000 1000 1000\n", False),
+        ("Uid:\u00a01000 1000 1000 1000\n", False),
+        ("Uid:\t1000\u00a01000 1000 1000\n", False),
+        ("Uid:\t1000 1000 1000\n", False),
+        ("Uid:\t1000 1000 1000 1000\nUid:\t1000 1000 1000 1000\n", False),
+    ],
+)
+def test_role_uid_preabsence_reads_utf8_name_and_rejects_nonascii_uid_line(
+    status: str, accepted: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """UTF8 process-name DATA never weakens the existing ASCII Uid control row."""
+    process = Path("/proc/4242")
+    reads: list[Path] = []
+
+    def entries(path: Path) -> list[Path]:
+        assert path == Path("/proc")
+        return [process]
+
+    def read_proc(path: Path, *, encoding: str) -> str:
+        assert path == process / "status"
+        assert encoding == "utf-8"
+        reads.append(path)
+        return status
+
+    monkeypatch.setattr(Path, "iterdir", entries)
+    monkeypatch.setattr(Path, "read_text", read_proc)
+    if accepted:
+        control._role_uid_preabsence()
+    else:
+        with pytest.raises(control.ControlError):
+            control._role_uid_preabsence()
+    assert reads == [process / "status"]

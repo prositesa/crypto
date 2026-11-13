@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-replay-checkpoints-2b47-a",
+ "label": "DIAG-REPLAY-CHECKPOINTS-2B47-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-REPLAY-CHECKPOINTS-2B47-A",
+  "--",
+  "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths"
+ ],
+ "before": {
+  "utc": "2026-11-13T02:26:13Z",
+  "head": "2b470b1a7269ea57a0707363390a47d8f4738a00",
+  "tree": "0f70c8389bdfec3101ad210d01e58d76e424b17f",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "6a1620ffe6632d4ddbdb780005edee191001630bfdf38856f5764e06491c1e12"
+ },
+ "after": {
+  "utc": "2026-11-13T02:26:55Z",
+  "head": "2b470b1a7269ea57a0707363390a47d8f4738a00",
+  "tree": "0f70c8389bdfec3101ad210d01e58d76e424b17f",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "6a1620ffe6632d4ddbdb780005edee191001630bfdf38856f5764e06491c1e12"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-REPLAY-CHECKPOINTS-2B47-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

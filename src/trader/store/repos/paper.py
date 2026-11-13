@@ -529,71 +529,70 @@ _ECONOMIC_COMMITS: weakref.WeakKeyDictionary[
 
 
 _NATIVE_FLAT_PORTS_KIND = _NativeFlatSourcePorts
-# This finite module declaration retains no Source instance, Runtime, Task or
-# resource. Instance issuance stays in the Source's original weak registry.
-_NATIVE_FLAT_PORTS_ISSUED: list[
-    tuple[_NativeFlatSourcePorts, dict[str, Any], FunctionType, tuple[Any, ...]]
-] = []
 
 
-def _native_flat_ports_canonical(ports: _NativeFlatSourcePorts) -> None:
-    module = sys.modules.get("trader.sys.service.paper_financial_source")
-    witness = next((row for row in _NATIVE_FLAT_PORTS_ISSUED if row[0] is ports), None)
-    if (
-        type(module) is not ModuleType
-        or type(ports) is not _NATIVE_FLAT_PORTS_KIND
-        or witness is None
-    ):
-        raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
-    namespace, constructor = witness[1], witness[2]
-    kind, check, require, methods = (tuple.__getitem__(ports, i) for i in range(4))
-    if (
-        type(kind) is not type
-        or type(check) is not FunctionType
-        or type(require) is not FunctionType
-    ):
-        raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
-    check_globals, require_globals = check.__globals__, require.__globals__
-    if (
-        vars(module) is not namespace
-        or namespace.get("_NATIVE_FLAT_SOURCE_PORTS") is not ports
-        or namespace.get("NativePaperFinancialSource") is not kind
-        or namespace.get("_CHECK_SOURCE") is not check
-        or namespace.get("_require_source_policy") is not require
-        or constructor.__globals__ is not namespace
-        or vars(kind).get("__init__") is not constructor
-        or check_globals is not namespace
-        or require_globals is not namespace
-        or any(
-            type(method) is not FunctionType
-            or method.__globals__ is not namespace
-            or vars(kind).get(name) is not method
-            for name, method in methods
-        )
-    ):
-        raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
-
-    for name, fn, code, globals_, closure, cells, defaults, kwdefaults in witness[3]:
+def _make_native_flat_ports_canonical(
+    issued: list[tuple[_NativeFlatSourcePorts, dict[str, Any], FunctionType, tuple[Any, ...]]],
+) -> Callable[[_NativeFlatSourcePorts], None]:
+    def _native_flat_ports_canonical(ports: _NativeFlatSourcePorts) -> None:
+        module = sys.modules.get("trader.sys.service.paper_financial_source")
+        witness = next((row for row in issued if row[0] is ports), None)
         if (
-            type(fn) is not FunctionType
-            or fn.__code__ is not code
-            or fn.__globals__ is not globals_
-            or fn.__closure__ is not closure
-            or fn.__defaults__ is not defaults
-            or fn.__kwdefaults__ is not kwdefaults
-            or namespace.get(name) is not fn
+            type(module) is not ModuleType
+            or type(ports) is not _NATIVE_FLAT_PORTS_KIND
+            or witness is None
+        ):
+            raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
+        namespace, constructor = witness[1], witness[2]
+        kind, check, require, methods = (tuple.__getitem__(ports, i) for i in range(4))
+        if (
+            type(kind) is not type
+            or type(check) is not FunctionType
+            or type(require) is not FunctionType
+        ):
+            raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
+        check_globals, require_globals = check.__globals__, require.__globals__
+        if (
+            vars(module) is not namespace
+            or namespace.get("_NATIVE_FLAT_SOURCE_PORTS") is not ports
+            or namespace.get("NativePaperFinancialSource") is not kind
+            or namespace.get("_CHECK_SOURCE") is not check
+            or namespace.get("_require_source_policy") is not require
+            or constructor.__globals__ is not namespace
+            or vars(kind).get("__init__") is not constructor
+            or check_globals is not namespace
+            or require_globals is not namespace
             or any(
-                cell.cell_contents is not value
-                for cell, value in zip(closure or (), cells, strict=True)
+                type(method) is not FunctionType
+                or method.__globals__ is not namespace
+                or vars(kind).get(name) is not method
+                for name, method in methods
             )
         ):
-            raise RepositoryError("PAPER_PROTECTION_SOURCE_RESOLVER_CHANGED")
+            raise RepositoryError("PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED")
+
+        for name, fn, code, globals_, closure, cells, defaults, kwdefaults in witness[3]:
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not globals_
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or namespace.get(name) is not fn
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), cells, strict=True)
+                )
+            ):
+                raise RepositoryError("PAPER_PROTECTION_SOURCE_RESOLVER_CHANGED")
+
+    return _native_flat_ports_canonical
 
 
-_NATIVE_FLAT_PORTS_CANONICAL = _native_flat_ports_canonical
-
-
-def _make_native_flat_declaration_factory() -> Callable[[], _NativeFlatSourcePorts]:
+def _make_native_flat_declaration_factory(
+    issued: list[tuple[_NativeFlatSourcePorts, dict[str, Any], FunctionType, tuple[Any, ...]]],
+) -> Callable[[], _NativeFlatSourcePorts]:
     kind = _NATIVE_FLAT_PORTS_KIND
 
     def declare() -> _NativeFlatSourcePorts:
@@ -656,15 +655,33 @@ def _make_native_flat_declaration_factory() -> Callable[[], _NativeFlatSourcePor
             )
             for fn in (cast("FunctionType", namespace[name]),)
         )
-        _NATIVE_FLAT_PORTS_ISSUED.append(
-            (result, namespace, vars(source)["__init__"], protection_roles)
-        )
+        issued.append((result, namespace, vars(source)["__init__"], protection_roles))
         return result
 
     return declare
 
 
-_DECLARE_NATIVE_FLAT_SOURCE = _make_native_flat_declaration_factory()
+def _complete_native_flat_source_declaration() -> tuple[
+    Callable[[_NativeFlatSourcePorts], None], Callable[[], _NativeFlatSourcePorts]
+]:
+    """Complete the original two operations over one private module declaration list."""
+    issued: list[tuple[_NativeFlatSourcePorts, dict[str, Any], FunctionType, tuple[Any, ...]]] = []
+    canonical = _make_native_flat_ports_canonical(issued)
+    declare = _make_native_flat_declaration_factory(issued)
+    namespace = globals()
+    for name in (
+        "_make_native_flat_ports_canonical",
+        "_make_native_flat_declaration_factory",
+        "_complete_native_flat_source_declaration",
+    ):
+        del namespace[name]
+    return canonical, declare
+
+
+_native_flat_ports_canonical, _DECLARE_NATIVE_FLAT_SOURCE = (
+    _complete_native_flat_source_declaration()
+)
+_NATIVE_FLAT_PORTS_CANONICAL = _native_flat_ports_canonical
 
 
 def _make_native_operating_recovery_completion() -> tuple[

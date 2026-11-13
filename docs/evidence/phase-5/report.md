@@ -112,6 +112,20 @@ passed1/CLEAN11.9s, Root4479a411; original constructors/boot-role refusal and
 metadata checks all remain. New1+other3 genuine cases remain UNRUN pending
 original approval. No whole-HYG/phase pass.
 
+R15 flat Source declaration ownership is now source-integrated: Storeebbc/
+Nativea15e/lifecycle7373, freezec014eb6d64db. Complete original canonical and
+declare bodies share one private module-only issued list; both original
+operations are jointly pinned by the actual issuer before use. Original Source
+ports FIVE fields, journal FOURtuple and economic FIVE-field row ABI remain;
+raw builders are sealed. No physical debt/weak-GC/financial authority change.
+Ruff/format3 d0b82, full RAW/AST inverse4e710 and Mypy3/full2085 identitydaf40
+passed. The unchanged pure HYG rule removes this one target only (a8e67); all
+other findings in these two files remain exact. Whole HYG is OPEN. Source was
+authored by Root: independent integrated batch review is explicitly OPEN, with
+no self-review credit. Current composed pre-gate then new4+affected old1 cold
+cases remain NEXT; no runtime/phase acceptance yet. Original format-only RED2
+and nonunique-proof-selector preparation failure are preserved.
+
 Causal preflight6b5f identifies two original fixture composition defects: a fixed
 unit-test intent is reused at real-time ingress, and HubRiskInputs.quote always
 returns volume=None, which the collector copies into LiquidityFacts. The actual

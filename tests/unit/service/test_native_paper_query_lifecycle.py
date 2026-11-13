@@ -815,3 +815,114 @@ def test_genuine_query_private_registry_keeps_debt_until_original_physical_reap(
             assert observed[0] not in registry
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "mutation", ["canonical_cell", "declare_cell", "canonical_code", "declare_code"]
+)
+def test_flat_source_declaration_private_cells_reject_donation_before_original_use(
+    mutation: str,
+) -> None:
+    """Actual cold defining modules retain one original module-only declaration list."""
+    source_root = Path(inspect.getfile(PaperRepository)).parents[3]
+    code = """
+import sys
+from types import FunctionType
+sys.path.insert(0, sys.argv[1])
+from trader.risk import native_paper as native
+from trader.risk.memory_store import InvalidCommit
+from trader.store.repos import paper
+from trader.store.repos.base import RepositoryError
+from trader.sys.service import paper_financial_source as source
+issuer = paper._NATIVE_PAPER_ISSUER
+canonical = paper._NATIVE_FLAT_PORTS_CANONICAL
+declare = paper._DECLARE_NATIVE_FLAT_SOURCE
+ports = source._NATIVE_FLAT_SOURCE_PORTS
+assert type(canonical) is FunctionType and type(declare) is FunctionType
+assert len(ports) == 5
+assert not hasattr(paper, '_NATIVE_FLAT_PORTS_ISSUED')
+for name in ('_make_native_flat_ports_canonical', '_make_native_flat_declaration_factory',
+             '_complete_native_flat_source_declaration'):
+    assert not hasattr(paper, name)
+def issued_cell(operation):
+    cells = [cell for name, cell in zip(operation.__code__.co_freevars,
+             operation.__closure__ or (), strict=True) if name == 'issued']
+    assert len(cells) == 1
+    return cells[0]
+canonical_cell, declaration_cell = issued_cell(canonical), issued_cell(declare)
+issued = canonical_cell.cell_contents
+assert type(issued) is list and declaration_cell.cell_contents is issued
+assert canonical_cell is not declaration_cell
+assert any(row[0] is ports for row in issued)
+paper._COLD_FLAT_DONOR_HITS = []
+issuer.canonical(current=False)
+canonical(ports)
+def donors(first, second):
+    def one(*args, **kwargs):
+        _ = first
+        _COLD_FLAT_DONOR_HITS.append('one')
+    def two(*args, **kwargs):
+        _ = first, second
+        _COLD_FLAT_DONOR_HITS.append('two')
+    return one, two
+mutation = __SUBJECT__
+operation = canonical if mutation.startswith('canonical') else declare
+cell = canonical_cell if mutation.startswith('canonical') else declaration_cell
+original_code = operation.__code__
+if mutation.endswith('_cell'):
+    cell.cell_contents = list(issued)
+else:
+    donor = donors(object(), object())[len(operation.__closure__ or ()) - 1]
+    assert len(donor.__code__.co_freevars) == len(operation.__closure__ or ())
+    operation.__code__ = donor.__code__
+try:
+    try:
+        issuer.canonical(current=False)
+        operation(*(ports,) if operation is canonical else ())
+    except InvalidCommit:
+        pass
+    else:
+        raise AssertionError('copied declaration cell or donated operation was trusted')
+finally:
+    operation.__code__ = original_code
+    cell.cell_contents = issued
+assert paper._COLD_FLAT_DONOR_HITS == []
+issuer.canonical(current=False)
+canonical(ports)
+copied = tuple.__new__(type(ports), tuple(ports))
+assert copied == ports and copied is not ports
+witness = next(row for row in issued if row[0] is ports)
+paper._NATIVE_FLAT_PORTS_ISSUED = [(copied, *witness[1:])]
+try:
+    issuer.canonical(current=False)
+    canonical(ports)
+    try:
+        canonical(copied)
+    except RepositoryError as error:
+        assert str(error) == 'PAPER_NATIVE_FLAT_CANONICAL_SOURCE_REQUIRED'
+    else:
+        raise AssertionError('a copied ports object and legacy global minted a declaration')
+finally:
+    del paper._NATIVE_FLAT_PORTS_ISSUED
+try:
+    declare()
+except RepositoryError as error:
+    assert str(error) == 'PAPER_NATIVE_FLAT_SOURCE_DECLARATION_REFUSED'
+else:
+    raise AssertionError('the original one-use Source declaration was repeated')
+assert len(issued) == 1 and issued[0][0] is ports
+assert paper._COLD_FLAT_DONOR_HITS == []
+del paper._COLD_FLAT_DONOR_HITS
+issuer.canonical(current=False)
+canonical(ports)
+print('FLAT_DECLARATION_METADATA_OK')
+""".replace("__SUBJECT__", repr(mutation))
+    completed = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", code, str(source_root)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.strip() == "FLAT_DECLARATION_METADATA_OK"

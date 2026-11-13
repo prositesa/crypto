@@ -5099,6 +5099,8 @@ class _NativePaperIssuer:
                 "_complete_primary_effects_with_query",
                 "_native_query_completion_inputs",
                 "_primary_query_completion_originals",
+                "_NATIVE_FLAT_PORTS_CANONICAL",
+                "_DECLARE_NATIVE_FLAT_SOURCE",
             }:
                 if (
                     type(operation) is not FunctionType
@@ -5258,6 +5260,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_native_economic_source_for", False),
         ("_economic_receipt_originals", False),
         ("_NATIVE_FLAT_PORTS_CANONICAL", False),
+        ("_DECLARE_NATIVE_FLAT_SOURCE", False),
         ("_NATIVE_OPERATING_RECOVERY_CANONICAL", False),
         ("_DECLARE_NATIVE_OPERATING_RECOVERY", False),
     ):
@@ -5280,6 +5283,8 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
             "_complete_primary_effects_with_query",
             "_native_query_completion_inputs",
             "_primary_query_completion_originals",
+            "_NATIVE_FLAT_PORTS_CANONICAL",
+            "_DECLARE_NATIVE_FLAT_SOURCE",
         }:
             closure = operation.__closure__
             if closure is None:

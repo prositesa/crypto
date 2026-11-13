@@ -1,0 +1,49 @@
+{
+  "format": "p6.auto01-repair-source-proof.v1",
+  "state": "PASS_SOURCE_ONLY",
+  "base_source": "fbdec6655a6591a4f8895f970bf3ca6b510d54d2",
+  "proof": {
+    "src/trader/agent/brain/runtime.py": {
+      "base_sha256": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+      "current_sha256": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+      "inverse_sha256": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+      "inverse_byte_exact": true,
+      "changed_original_functions": [
+        "BrainRuntime._expire",
+        "BrainRuntime._pump",
+        "BrainRuntime.receive"
+      ],
+      "every_other_function_AST_exact": true,
+      "function_set_unchanged": true
+    },
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "base_sha256": "36024366040518379846c02dc729b4b14b9502a809f34dbb894a51f1737c5e18",
+      "current_sha256": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562",
+      "inverse_sha256": "36024366040518379846c02dc729b4b14b9502a809f34dbb894a51f1737c5e18",
+      "inverse_byte_exact": true,
+      "changed_original_functions": [
+        "AutomaticCanaryOwner._busy"
+      ],
+      "every_other_function_AST_exact": true,
+      "function_set_unchanged": true
+    }
+  },
+  "original_notdone_notwatching_guard_AST_exact": true,
+  "original_busy_ownership_predicate_AST_exact": true,
+  "current_source_recheck_seen_dedup_submit_notify_done_AST_exact": true,
+  "notification_after_native_pending_deletion_exact": [
+    "BrainRuntime._expire",
+    "BrainRuntime.receive"
+  ],
+  "queue_notification_after_original_discard_and_finalheap": true,
+  "no_original_Future_or_queue_node_reallocation": true,
+  "tests_byte_exact": "0b7c18e9ced498be1deecd134f50119c880552b62f44e482e512630ab3475070",
+  "other_frozen_sources_byte_exact": {
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55"
+  },
+  "baseline_actual_sha256": "ad3baa265a18e9d9a149950885a0808e026c48bcc3f34abdc0a074979b3bd5a5",
+  "all24tests_runtime": "AuthorUNRUN; Root repairednew3 and affectedqualification still required"
+}

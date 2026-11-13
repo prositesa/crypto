@@ -1,0 +1,266 @@
+--- preserved/tests/unit/service/test_brain_portal_view.py
++++ candidate/tests/unit/service/test_brain_portal_view.py
+@@ -10,23 +10,32 @@
+ from contextlib import contextmanager
+ from dataclasses import dataclass
+ from types import FunctionType, MethodType
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, cast
+ 
+ import pytest
+ 
+ from tests.unit.brain import test_admin as native
+ from tests.unit.brain import test_admin_accounts as accounts
++from tests.unit.brain.record_builders import MODEL
++from tests.unit.brain.test_budget import P
++from tests.unit.brain.test_runtime import Channel, hello
++from trader.agent.brain.accounts import signin_session_id_of
+ from trader.agent.brain.runtime import BrainRuntime
+ from trader.sys.service.brain_portal_view import BrainPortalProjection
++from trader_domain import brain_adminwire as aw
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_identity import EmailState, IdentityReason
+-from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes
++from trader_domain.brain_portal_view import (
++    PortalRead,
++    PrivateProjectionRefusedError,
++    private_view_bytes,
++)
+ from trader_domain.brain_records import AdminVerb, ProviderBookState
+ from trader_domain.brain_wire import SignInState
+ from trader_domain.clock import NS_PER_S, ManualClock
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Iterator
++    from collections.abc import Callable, Iterator
+     from pathlib import Path
+     from types import FrameType
+ 
+@@ -50,16 +59,21 @@
+     projection: BrainPortalProjection
+ 
+     def query(self) -> PortalRead:
+-        return PortalRead(provider_id=accounts.P, account_id=self.account, session_id=self.sid)
++        return PortalRead(provider_id=P, account_id=self.account, session_id=self.sid)
+ 
+ 
+ @contextmanager
+ def _signin(tmp_path: Path) -> Iterator[_SignInData]:
+     with native.owners(tmp_path, accounts.model_base()) as (
+-        _base, clock, journal, runtime, files, controller,
++        _base,
++        clock,
++        journal,
++        runtime,
++        files,
++        controller,
+     ):
+         account = accounts.add(controller)
+-        session = runtime.attach(1131, accounts.hello(), accounts.Channel(journal))
++        session = runtime.attach(1131, hello(), Channel(journal))
+         started = accounts.applied(
+             controller.handle(native.action(AdminVerb.SIGNIN_START, account=account))
+         )
+@@ -68,21 +82,29 @@
+         runtime.signin_event(
+             session,
+             accounts.event(
+-                sid, account, user_code=_DEVICE_CODE, needs_paste=False,
++                sid,
++                account,
++                user_code=_DEVICE_CODE,
++                needs_paste=False,
+                 expires_utc_ns=clock.now_utc_ns() + NS_PER_S,
+             ),
+         )
+         yield _SignInData(
+-            clock, journal, runtime, files, controller, session, account, sid,
++            clock,
++            journal,
++            runtime,
++            files,
++            controller,
++            session,
++            account,
++            sid,
+             BrainPortalProjection(runtime, files),
+         )
+ 
+ 
+ def _disk(root: Path) -> dict[str, bytes]:
+     return {
+-        str(path.relative_to(root)): path.read_bytes()
+-        for path in root.rglob("*")
+-        if path.is_file()
++        str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()
+     }
+ 
+ 
+@@ -90,13 +112,18 @@
+     tmp_path: Path,
+ ) -> None:
+     with native.owners(tmp_path, accounts.model_base()) as (
+-        _base, _clock, journal, runtime, files, controller,
++        _base,
++        _clock,
++        journal,
++        runtime,
++        files,
++        controller,
+     ):
+         active = native.enable_through_admin(controller, files)
+         other = accounts.add(controller)
+         projection = BrainPortalProjection(runtime, files)
+         before = (_disk(tmp_path), journal.tip, files.generation, tuple(runtime._outbox))
+-        view = projection.read(PortalRead(provider_id=accounts.P, account_id=other))
++        view = projection.read(PortalRead(provider_id=P, account_id=other))
+         after = (_disk(tmp_path), journal.tip, files.generation, tuple(runtime._outbox))
+         assert before == after
+         assert view.total_accounts == 2
+@@ -105,7 +132,7 @@
+         assert view.active.account_id == active
+         assert view.accounts[0].last_state is not None
+         assert view.accounts[0].last_state.state is ProviderBookState.NEW
+-        assert view.models.forecaster == accounts.old.MODEL
++        assert view.models.forecaster == MODEL
+         assert view.settings.sha256 == files.current_digest
+         assert view.settings.record_hash == files.record_hash
+         assert view.journal_tip == journal.tip
+@@ -124,11 +151,13 @@
+     with native.owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
+         expected = tuple(sorted(accounts.add(controller) for _ in range(3)))
+         projection = BrainPortalProjection(runtime, files)
+-        first = projection.read(PortalRead(provider_id=accounts.P, page_size=1))
++        first = projection.read(PortalRead(provider_id=P, page_size=1))
+         assert first.accounts[0].account_id == expected[0]
+         assert first.next_after_account_id == expected[0]
+         second_query = PortalRead(
+-            provider_id=accounts.P, page_size=2, after_account_id=first.next_after_account_id,
++            provider_id=P,
++            page_size=2,
++            after_account_id=first.next_after_account_id,
+             expected_journal_tip=first.journal_tip,
+         )
+         second = projection.read(second_query)
+@@ -139,7 +168,7 @@
+         added = accounts.add(controller)
+         with pytest.raises(PrivateProjectionRefusedError):
+             projection.read(second_query)
+-        current = projection.read(PortalRead(provider_id=accounts.P))
++        current = projection.read(PortalRead(provider_id=P))
+         assert current.total_accounts == 4
+         assert added in tuple(row.account_id for row in current.accounts)
+         assert current.journal_tip != tip
+@@ -152,11 +181,11 @@
+     with _signin(tmp_path) as data:
+         query = data.query()
+         native_before = data.runtime.signin_view(data.sid)
+-        before = (_disk(tmp_path), tuple(data.runtime._outbox), data.runtime.budget.view(accounts.P))
++        before = (_disk(tmp_path), tuple(data.runtime._outbox), data.runtime.budget.view(P))
+         data.clock.advance_ns(elapsed)
+         view = data.projection.read(query)
+         native_after = data.runtime.signin_view(data.sid)
+-        after = (_disk(tmp_path), tuple(data.runtime._outbox), data.runtime.budget.view(accounts.P))
++        after = (_disk(tmp_path), tuple(data.runtime._outbox), data.runtime.budget.view(P))
+         assert native_before == native_after
+         assert before == after
+         assert view.signin is not None
+@@ -176,7 +205,12 @@
+         data.runtime.signin_event(
+             data.session,
+             accounts.event(
+-                data.sid, data.account, state=final, url=None, user_code=None, needs_paste=False,
++                data.sid,
++                data.account,
++                state=final,
++                url=None,
++                user_code=None,
++                needs_paste=False,
+             ),
+         )
+         native_view = data.runtime.signin_view(data.sid)
+@@ -187,7 +221,9 @@
+         assert view.signin is not None
+         assert view.signin.state is final
+         assert (view.signin.url, view.signin.user_code, view.signin.needs_paste) == (
+-            None, None, False,
++            None,
++            None,
++            False,
+         )
+ 
+ 
+@@ -203,9 +239,7 @@
+         elif mismatch == "account":
+             fields["account_id"] = other
+         else:
+-            fields["session_id"] = accounts.accounts.signin_session_id_of(
+-                accounts.P, other, data.journal.tip
+-            )
++            fields["session_id"] = signin_session_id_of(P, other, data.journal.tip)
+         query = PortalRead.model_validate(fields, strict=True)
+         before = _disk(tmp_path)
+         with pytest.raises(PrivateProjectionRefusedError) as refused:
+@@ -224,17 +258,17 @@
+ ) -> None:
+     with native.owners(tmp_path) as (_base, _clock, _journal, runtime, files, controller):
+         projection = BrainPortalProjection(runtime, files)
+-        before = projection.read(PortalRead(provider_id=accounts.P))
++        before = projection.read(PortalRead(provider_id=P))
+         applied = controller.handle(native.request(files))
+-        assert type(applied) is native.aw.AdminStateV2
++        assert type(applied) is aw.AdminStateV2
+         with pytest.raises(PrivateProjectionRefusedError):
+             projection.read(
+                 PortalRead(
+-                    provider_id=accounts.P,
++                    provider_id=P,
+                     expected_settings_generation=before.settings.generation,
+                 )
+             )
+-        current = projection.read(PortalRead(provider_id=accounts.P))
++        current = projection.read(PortalRead(provider_id=P))
+         assert current.settings.generation == before.settings.generation + 1
+         assert current.settings.sha256 != before.settings.sha256
+ 
+@@ -255,8 +289,10 @@
+ 
+         def observe(frame: FrameType, event: str, _argument: object) -> None:
+             if (
+-                event == "call" and frame.f_code is original_code
+-                and frame.f_locals.get("self") is data.runtime and not added
++                event == "call"
++                and frame.f_code is original_code
++                and frame.f_locals.get("self") is data.runtime
++                and not added
+             ):
+                 added.append("IN_PROGRESS_DATA")
+                 added[0] = accounts.add(data.controller)
+@@ -317,5 +353,26 @@
+         tip = journal.tip
+         files.close()
+         with pytest.raises(PrivateProjectionRefusedError):
+-            projection.read(PortalRead(provider_id=accounts.P))
++            projection.read(PortalRead(provider_id=P))
+         assert journal.tip == tip
++
++
++def test_constructed_selector_is_validated_before_serialization_without_private_input_echo(
++    tmp_path: Path,
++) -> None:
++    marker = "PRIVATE_QUERY_INPUT_DATA"
++    with native.owners(tmp_path) as (_base, _clock, journal, runtime, files, _controller):
++        projection = BrainPortalProjection(runtime, files)
++        query = PortalRead(provider_id=P)
++        values: dict[str, object] = {name: getattr(query, name) for name in PortalRead.model_fields}
++        values["provider_id"] = marker
++        construct = cast("Callable[..., PortalRead]", PortalRead.model_construct)
++        bypass = construct(**values)
++        before = (_disk(tmp_path), journal.tip)
++        with pytest.raises(PrivateProjectionRefusedError) as refused:
++            projection.read(bypass)
++        healthy = projection.read(query)
++        assert healthy.provider_id is P
++        assert before == (_disk(tmp_path), journal.tip)
++        assert marker not in str(refused.value)
++        assert str(refused.value) == "PRIVATE_BRAIN_PROJECTION_REFUSED"

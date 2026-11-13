@@ -1,0 +1,16 @@
+OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-random]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[clock]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[random]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_normal_callback_source_refusal_does_not_annotate_callers_handled_error", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]
+  - failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]
+  - failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]
+  - failed: tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]
+  - failed: tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]
+  - failed: tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[owner-clock]
+  - failed: tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[owner-random]
+  - failed: tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-clock]
+  - failed: tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-random]
+  - failed: tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[clock]
+  - failed: tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[random]
+  - failed: tests/unit/dash/test_device_sources.py::test_normal_callback_source_refusal_does_not_annotate_callers_handled_error
+RED DIAG-PORTAL-DC01-REPAIRED24-A: pytest-A: 13 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED e0e54ce56 DIAG-PORTAL-DC01-REPAIRED24-A (DIAGNOSTIC, not qualifying)

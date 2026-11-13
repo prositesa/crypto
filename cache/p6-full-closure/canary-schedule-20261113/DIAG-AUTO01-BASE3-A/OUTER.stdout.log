@@ -1,0 +1,24 @@
+all_accounting(rig, dispatches=1 + observed, calls=1 + observed)
+                assert issued.future.exception() is original_error
+                assert owner._task is not None
+                assert not owner._task.done()
+                # The actual late original result/debit and unchanged failed
+                # Future are retained before checking the preserved source.
+>               assert automatic is not None
+E               assert None is not None
+
+tests/unit/service/test_brain_canary_schedule.py:782: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source
+FAILED tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source
+FAILED tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source
+3 failed in 11.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T09:09:18.946107+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 141208, "steps": {"snapshot": {"exit": 0, "seconds": 22.2, "tail": "{\"files\": 2496, \"directories\": 203, \"skipped\": 0}", "files": 2496, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 13.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source", "kind": "failed", "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9", "lines": ["E               assert None is not None"]}, {"id": "tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source", "kind": "failed", "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9", "lines": ["E               assert None is not None"]}, {"id": "tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source", "kind": "failed", "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9", "lines": ["E               assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source
+  - failed: tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source
+  - failed: tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source
+RED DIAG-AUTO01-BASE3-A: pytest-A: 5 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED fbdec6655 DIAG-AUTO01-BASE3-A (DIAGNOSTIC, not qualifying)

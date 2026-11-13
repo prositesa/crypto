@@ -1,0 +1,207 @@
+{
+  "format": "root.r6-v2-query-full-readonly-preflight.v1",
+  "status": "READ_ONLY_PREFLIGHT_COMPLETE_NOT_CODING_RELEASE",
+  "owner": "/root/recovery_source",
+  "source_commit_reported_by_Root": "65e6ae90a0973699c13dda447693a4ed357a626f",
+  "git_verification": "Not performed; Root owns Git. Content snapshots before/after exact.",
+  "input_freeze_sha256": "1cdbc74d6deefbd9187400865352eb05789c9d5757b3281d2be3d94d3dfbcc56",
+  "pins_after": {
+    "src/trader/store/repos/paper.py": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965",
+    "src/trader/store/repos/paper_risk.py": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+    "src/trader/store/repos/paper_protection.py": "0048efd06cf16edbaf5e946e56f620856f6d68bc80b6f32eaf9433143f7eec92",
+    "src/trader/risk/native_paper.py": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+    "src/trader/sys/service/paper_financial_source.py": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+    "src/trader/sys/service/paper_primary_effects.py": "7c6dc4d9784cce098712d28f33d0c45332a67ceafe87072622c6c17570c6931a",
+    "src/trader/sys/service/paper_protection_source.py": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+    "src/trader/sys/service/paper_runtime.py": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+    "tests/unit/service/test_native_paper_receiver_reads.py": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+    "tests/unit/service/test_native_paper_query_lifecycle.py": "00a2be64866ef013e07365b3cd4688804ee623a7513319afc32929815d044c7c",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+    "tests/unit/store/test_paper_primary_effect_index.py": "424f74169f620896e78e0aab823fb9bb69050e0f0820049e6af13fd5ee40837e",
+    "tests/unit/store/test_paper_primary_effect_completion.py": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b"
+  },
+  "pins_unchanged": true,
+  "extra_original_data_helpers": {
+    "src/trader/store/repos/base.py": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+    "src/trader/store/repos/events.py": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84"
+  },
+  "risk_replay_subtask": {
+    "path": "risk-replay-readonly.json",
+    "sha256": "3ff23ee0e416c3aa7d5d33a8510ca068ae97ab44e83ccc4dfb2f49065b24f34e",
+    "pins11_unchanged": true
+  },
+  "effective_basis": {
+    "R6_sha256": "89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd",
+    "decision_sha256": "5e4caedd36640700e645d4c1baf717efc5b375d710dbbe974e17ad2865a12777",
+    "clauses": "3.7,3.8 S0b,3.10,3.11 and Q-A/Q-B; E2 only; PROTECT and UNKNOWN reconciliation excluded"
+  },
+  "Root_ordering_ABI_clarification": {
+    "status": "Engineering ordering clarification, no new policy or coding release",
+    "pre_FULL": "Original E2/H1 Q-body and eligible-debt PLAN DATA only. No completion IDs, future Q rows or purported verified proof.",
+    "inside_FULL": "After original publish_pending, read ACTUAL Q and audit on same Writer, prove exact Q13/Source/Saved/machine and last-risk pending_head under original sequential budget, then derive/rederive completion with actual debt OutboxEvent. Pending Q is privately supplied by original publisher, never added to public verified_queries before replay.",
+    "head": "Q remains last RISK publication even after completion outbox tail advances.",
+    "math": "Retain original Source validation and pure risk algorithms; bookkeeping over actual verified durable records adds no venue read, sizing, economic write or new Source authority.",
+    "preserve": "No check_complete after STEP; original index/prefix/pending overlay, all existing source/receipt error identities and cross-V1/V2 uniqueness remain."
+  },
+  "Store_trace": [
+    {
+      "ref": "paper.py:2414-2467",
+      "fact": "Original owned JOURNAL Work, Source/capture/current machine/root/Saved exact-is joins, original source helper and E2/H1 prepare, original fixed deadline closure. Pre-FULL sync captures F0,T0."
+    },
+    {
+      "ref": "paper.py:2468-2521",
+      "fact": "Original FULL first ENTERED, original work/capture/fingerprint rechecks, original Q replay check; append_records_pending must append no risk records, publish_pending writes actual Q, preview_machine creates Q checkpoint; BODY_DONE last. No completion append exists now."
+    },
+    {
+      "ref": "paper.py:2522-2535",
+      "fact": "Original body_error identity and exact ENTERED-only rollback observation; normal exit first COMMITTED. Never classify unknown COMMIT as rollback."
+    },
+    {
+      "ref": "paper.py:2536-2586",
+      "fact": "Retained issuer.canonical(current=False), for/break original _native_journal_source; T0 sameidentity/Writer/F0 and unchanged data_version extends trust, otherwise None fallback; original _sync under same read budget before guarded source capture. Always issue/register receipt/machine/source or actual post_error, mark RECEIPT and account, then rethrow actual post_error; original Q publication id remains receipt/machine head."
+    },
+    {
+      "ref": "paper.py:3321-3376",
+      "fact": "Fingerprint is SQLite total_changes plus data_version. _sync verifies new or full audit, consumes ALL new outbox rows, installs trust; failure clears trust and invalidates index. No bypass, nested sync-per-debt or unconditional full-replay replacement."
+    },
+    {
+      "ref": "paper.py:3438-3502",
+      "fact": "One original _consume owns replay frames, verifies risk Q before index installation, recognizes only V1 completion, checkpoint and configuration consumers; cursor advances after event. Final check_complete only after complete replay. Add V2 sibling dispatch through original index, no separate consumer."
+    },
+    {
+      "ref": "paper.py:4936-5147",
+      "fact": "Existing S5 defining factory captures Risk module binding identities, RiskRepository class layout/method code/globals/closure/defaults/kwdefaults, own-instance exclusions, lookup roots, original capture_source, Graph/Head definitions and safe primitive closures; returns retained original capture directly. Guard currently runs when source supplier is called. Newly consumed writer authority needs original retained methods/pure schema operands fenced BEFORE effects, not only post-FULL authentication."
+    },
+    {
+      "ref": "native_paper.py:5253-5369 and paper_financial_source.py:6256-6268",
+      "fact": "Native issuer economic rows capture original Store methods/helpers; _economic_store_method authenticates actual issuer/backend and returns retained defining function from that fixed catalog before await. New Store E2 orchestrator must be an exact catalog role; closure/default/cell roles must be preserved if a factory is used. No new runtime registration/allowlist/Work grant."
+    },
+    {
+      "ref": "native_paper.py:6190-6208",
+      "fact": "Original journal method census already includes commit_primary_query_async/disposition/account/retire; no new NativeRiskRepository operation or Work/receipt slots are required merely to append completion metadata. Add catalog rows only for actually introduced fixed operations, not a generic capability."
+    },
+    {
+      "ref": "paper.py:1271-1285,1139-1182",
+      "fact": "Original deadline closure binds same owner clock and absolute captured deadline. Final census rereads actual original root/reservation UNKNOWN through closed retained supplier under same physical budget; E2 ACK does not reconcile UNKNOWN or grant S9/ACTIVE."
+    },
+    {
+      "ref": "paper_protection.py:823-895,1163-1215; paper.py:3412-3417",
+      "fact": "Original check_checkpoint_closure and checkpoint_completion_candidate exist. Actual publish_checkpoint appends audited checkpoint in its own FULL then syncs; no V2 completion is appended there. _NATIVE_PROTECTION_CHECKPOINT_FINISH symbol absent from inspected physical files. This is Root protection-owner debt, not permission to implement protection in E2."
+    },
+    {
+      "ref": "base.py:290-326",
+      "fact": "Original outbox id depends on actual auditseq and canonical payload digest; actual outbox sequence is MAX(seq)+1. Use actual stored Q after append, not a manufactured prospective identity."
+    }
+  ],
+  "minimal_next_hunks_no_code": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "scope": "QUERY publisher only: pre-FULL eligible PLAN DATA; in FULL original recheck then original Q append, original actual pending-Q/last-risk/audit join, accepted _complete_primary_effects_with_query orchestration before preview/BODY_DONE; preserve ALL markers/trust/source/receipt paths. _consume adds V2 kind to same original replay dispatch."
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "scope": "Separate actual pending-head append adapter, no old complete_pending after STEP; version-dispatched both-kind durable scan/shared uniqueness and replay entry; type union only for one completion slot; existing COMPLETE SQL visibility and REPLAYING prefix index preserved; exact Q-source prefix plus private actual Q as original publisher verified DATA; old V1 codec/math/bytes unchanged."
+    },
+    {
+      "path": "src/trader/sys/service/paper_primary_effects.py",
+      "scope": "Existing primary_debt_format routing: observed V1 unchanged; query.v1 explicitly deferred/count retained instead of offered to V1. No readiness inference."
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "scope": "Only exact original Store orchestrator/helper catalog rows needed by actual call path; preserve existing defining-role closure/default/cell census. No Native Repository/Source runtime expansion unless concrete call requirement proves it necessary."
+    }
+  ],
+  "closed_callback_requirements": [
+    "Original SAME Writer identity and active caller FULL; actual predecessor current object; actualQ pending_head read from original SQL and exact audit owner/payload, Q last risk row in this FULL, exact parent/canonical Q13/Source/Saved/machine joins.",
+    "Retain original append/scan/check/query helper functions and consumed mutable class/table/primitive operands before effects. Same nominal VerifiedPrimaryQuery DATA or postcommit S5 check is not a new supplier grant. Reject leased-method/helper/schema donation before audit/outbox append; restore healthy original.",
+    "Never insert pending Q into committed/replayed _verified_queries or mutate replay index during write path. SQL pending rows are visible in COMPLETE; rollback removes them. REPLAYING sees only seq<s and applies computed locals after last budget check.",
+    "Original absolute deadline, sequential nonnested read_budget. Add Writer loop checks per debt/query/row and checks before/after pure derive and before append/final index install; no new deadline defaults or callback-provided verdicts.",
+    "Preserve mandatory T0/F0 extension and original under-budget fallback _sync; no O(history) replay every query. Avoid per-completion SQL reread of whole history. Actual M-COST/current-context qualification remains necessary: pure V2 per-query parsing can add work and static passes establish no bound."
+  ],
+  "existing_genuine_selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_receiver_reads.py::test_receiver_reads_refuses_foreign_source_before_getters",
+      "line": 55,
+      "end_line": 70
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_receiver_reads.py::test_actual_receiver_reads_refuses_unissued_loan_before_getters_or_native_read",
+      "line": 74,
+      "end_line": 114
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "line": 244,
+      "end_line": 293
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+      "line": 183,
+      "end_line": 221
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+      "line": 254,
+      "end_line": 278
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "line": 286,
+      "end_line": 324
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "line": 327,
+      "end_line": 346
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "line": 349,
+      "end_line": 382
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "line": 385,
+      "end_line": 406
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math",
+      "line": 409,
+      "end_line": 514
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation",
+      "line": 517,
+      "end_line": 560
+    }
+  ],
+  "existing_other_controls": "See child15 exact selectors and explicit synthetic qualification: V1 synthetic positives are structural controls only, never real V2 acceptance.",
+  "needed_genuine_controls_not_implemented": [
+    "Extend existing actual ACKED primary -> one genuine receiver Q: V2 closes original VERIFY in SAME Q FULL, exact debt/Q/audit ids; full stored/audit rederivation and original source/receipt/machine head remains Q; no Service ACTIVE assertion.",
+    "Reopen actual original database/Writer and rebuild via original _sync: V2 row remains accepted, original pending debt absent, native source/current-root/receipt lineage exact. No registry seeding, synthetic discharge or copied getter.",
+    "Original terminal zero-fill Q own H1 uses V2 pending_head=Q and Q.sequence; older VERIFY closes too. Keep observed all-H1 V1 byte identity. Requires genuine original terminal producer, not edited payload.",
+    "Actual in-body abort after Q and completion appends: original rollback leaves original debt pending and audit/outbox unchanged; same original retry one identity/no extra completion. Actual postCOMMITTED sync failure: Q+completion durable, receipt/accounting/error identity retained, no guessed rollback/release.",
+    "One original domain refuses duplicate completion for same publication in both V1/V2 orders; unknown/altered kind, orphan, audit payload/owner mismatch, wrong pendinghead/foreign Q/other FULL/stale parent, future Q and unavailable mixed debt all refuse.",
+    "Extend original independent durable-prefix oracle: historical checkpoint never sees future V2 completion; final budget cut leaves no partial debt/query/index apply; UNTRUSTED refuses until original reset. Existing synthetic prefix control cannot qualify genuine V2 producer.",
+    "Source/helper/closure/cell/global/class donation at actual leased callback before append calls donor0; healthy restoration; cold import catalog shape retains original Source roles.",
+    "Actual source deadline/boot changes before work or before FULL: 0 writes; new append-loop/derive deadline failure rolls back vs postFULL failure accounts commit. Preserve existing one-read/original budget and original trust-fallback controls.",
+    "UNKNOWN phase remains UNKNOWN/HELD after E2 debt completion; all PROTECT_FILL debts stay typed unavailable with actual tuple unchanged until Root checkpoint owner wires genuine closure."
+  ],
+  "remaining": [
+    "First37MODEL/runtime and2588 architecture/native results remain Root-owned pending as last provided; no polling/run performed.",
+    "No hook/replay Source coding release until Root actual results plus formal next claim.",
+    "PROTECT checkpoint hook and UNKNOWN reconciliation/S9 original witness remain open.",
+    "Full P5 gate/review/verified merge/deployment/currentHANDOFF acceptance is not discharged by this preflight."
+  ],
+  "action_log": {
+    "operations": "UTF8 bounded reads, rg discovery, stdlib SHA/AST only; exact original snapshots and JSON evidence under same QE. No code/patch/source/test/docs/Git/sync/import/pytest/PG/native/deps/main action.",
+    "preparation_limits": [
+      "First combined discovery output truncated; targeted exact Store publisher/sync/consume/factory/protection ranges reread.",
+      "Some combined outputs exceeded requested token budget; only visible bounded relevant parts used; Risk full trace independently pinned/read by child.",
+      "outbox_pending initially sought in events.py, then found/read exact base.py290; one base.py line-range read was irrelevant and superseded by exact290-326.",
+      "Child first evidence command exceeded Windows command length before process creation; its successful same-target retry and exact failure retained in child evidence."
+    ],
+    "physical_source_changed_by_agent": false
+  }
+}

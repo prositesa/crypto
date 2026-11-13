@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-auto01-first3",
+ "label": "DIAG-AUTO01-BASE3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-AUTO01-BASE3-A",
+  "--",
+  "tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source",
+  "tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source",
+  "tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source"
+ ],
+ "before": {
+  "utc": "2026-11-13T09:09:15Z",
+  "head": "fbdec6655a6591a4f8895f970bf3ca6b510d54d2",
+  "tree": "5b78b74a884f558691be01f49a6668d49b7c3400",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "4f1dac33a81fb1348d8f80702bf406a37ee58180ca96ac27022b5edb82e444b2"
+ },
+ "after": {
+  "utc": "2026-11-13T09:09:58Z",
+  "head": "fbdec6655a6591a4f8895f970bf3ca6b510d54d2",
+  "tree": "5b78b74a884f558691be01f49a6668d49b7c3400",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "4f1dac33a81fb1348d8f80702bf406a37ee58180ca96ac27022b5edb82e444b2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source",
+  "  - failed: tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source",
+  "  - failed: tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source",
+  "RED DIAG-AUTO01-BASE3-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

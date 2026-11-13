@@ -1,0 +1,475 @@
+{
+  "schema": "p6.portal-pairing-unix.preflight.v1",
+  "date": "2026-11-13",
+  "reviewer": "/root/p6_acceptance_audit",
+  "status": "SOURCE_PREREQUISITE_PREFLIGHT_COMPLETE_NOT_IMPLEMENTATION_OR_NATIVE_ACCEPTANCE",
+  "phase6_closed": false,
+  "scope": "Minimal L12 operator pairing Unix transport only. Reuses current custody and retained L0 policy; stages HTTP/TLS/Core/IMAGE/client integration separately. No broad P6/P17 or ref remapping.",
+  "source_pins": {
+    "linux_plan": {
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      "source_lines": [
+        [
+          19,
+          35
+        ],
+        [
+          429,
+          447
+        ],
+        [
+          482,
+          502
+        ],
+        [
+          586,
+          623
+        ],
+        [
+          638,
+          638
+        ],
+        [
+          930,
+          936
+        ]
+      ]
+    },
+    "brain_plan": {
+      "path": ".cache/brain-design/PLAN.md",
+      "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "source_lines": [
+        [
+          109,
+          112
+        ],
+        [
+          1140,
+          1147
+        ],
+        [
+          1181,
+          1198
+        ],
+        [
+          1864,
+          1870
+        ]
+      ]
+    },
+    "later_p17_plan": {
+      "path": ".cache/p17-design/PLAN.md",
+      "sha256": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+      "source_lines": [
+        [
+          874,
+          889
+        ],
+        [
+          915,
+          918
+        ],
+        [
+          2092,
+          2098
+        ]
+      ]
+    },
+    "release_forcecommand": {
+      "path": "deploy/router/trader_release.py",
+      "sha256": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "source_lines": [
+        [
+          35,
+          37
+        ],
+        [
+          74,
+          105
+        ],
+        [
+          847,
+          883
+        ]
+      ]
+    },
+    "sshd": {
+      "path": "deploy/router/sshd_config",
+      "sha256": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+      "source_lines": [
+        [
+          13,
+          27
+        ],
+        [
+          59,
+          63
+        ]
+      ]
+    },
+    "image_identities": {
+      "path": "deploy/router/Dockerfile",
+      "sha256": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "source_lines": [
+        [
+          56,
+          70
+        ]
+      ]
+    },
+    "image_runtime": {
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "source_lines": [
+        [
+          1,
+          14
+        ],
+        [
+          46,
+          50
+        ],
+        [
+          538,
+          540
+        ],
+        [
+          2002,
+          2055
+        ]
+      ]
+    },
+    "image_paths": {
+      "path": "deploy/router/entrypoint.sh",
+      "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd",
+      "source_lines": [
+        [
+          348,
+          362
+        ],
+        [
+          685,
+          707
+        ]
+      ]
+    },
+    "supervisor_control_pattern": {
+      "path": "deploy/router/supervisor.py",
+      "sha256": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+      "source_lines": [
+        [
+          1819,
+          1824
+        ],
+        [
+          3250,
+          3276
+        ],
+        [
+          3654,
+          3686
+        ]
+      ]
+    },
+    "core_socket_pattern": {
+      "path": "src/trader/sys/service/server.py",
+      "sha256": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+      "source_lines": [
+        [
+          101,
+          125
+        ],
+        [
+          192,
+          225
+        ],
+        [
+          268,
+          379
+        ],
+        [
+          435,
+          449
+        ]
+      ]
+    },
+    "l0_framing_pattern": {
+      "path": "src/trader_domain/health_wire.py",
+      "sha256": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+      "source_lines": [
+        [
+          1,
+          7
+        ],
+        [
+          23,
+          35
+        ],
+        [
+          49,
+          58
+        ]
+      ]
+    },
+    "custody_final": {
+      "path": ".claude/worktrees/p6-portal-device-custody/src/trader_dash/devices.py",
+      "sha256": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+      "source_lines": [
+        [
+          1,
+          7
+        ],
+        [
+          94,
+          112
+        ],
+        [
+          204,
+          249
+        ],
+        [
+          261,
+          347
+        ],
+        [
+          350,
+          376
+        ]
+      ]
+    },
+    "custody_hash_schema": {
+      "path": ".claude/worktrees/p6-portal-device-custody/src/trader_dash/_device_state.py",
+      "sha256": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+      "source_lines": [
+        [
+          31,
+          40
+        ],
+        [
+          165,
+          174
+        ]
+      ]
+    },
+    "retained_device_policy": {
+      "path": ".claude/worktrees/p6-portal-device-custody/src/trader_domain/portal_devices.py",
+      "sha256": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+      "source_lines": [
+        [
+          75,
+          82
+        ],
+        [
+          167,
+          186
+        ],
+        [
+          242,
+          293
+        ],
+        [
+          296,
+          410
+        ]
+      ]
+    },
+    "retained_http_policy": {
+      "path": ".claude/worktrees/p6-portal-device-custody/src/trader_domain/portal_security.py",
+      "sha256": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+      "source_lines": [
+        [
+          330,
+          389
+        ]
+      ]
+    },
+    "early_portal_registration": {
+      "path": ".claude/worktrees/p6-portal-device-custody/tests/architecture/rules/scope_portal.py",
+      "sha256": "db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4",
+      "source_lines": [
+        [
+          1,
+          11
+        ]
+      ]
+    },
+    "satellite_import_boundary": {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "source_lines": [
+        [
+          338,
+          379
+        ]
+      ]
+    },
+    "safebox_distinct_policy_only": {
+      "path": "src/trader_safebox/approve/pairing.py",
+      "sha256": "c9ffccd1905ce9c6fa5f04699976d7deed4d8dc693a02e0f57ac0c33ae96fad4",
+      "source_lines": [
+        [
+          1,
+          21
+        ],
+        [
+          34,
+          47
+        ]
+      ]
+    }
+  },
+  "reused_receipts": {
+    "prior_early_portal_preflight": {
+      "path": ".cache/p6-full-closure/early-portal-20261113/P6_EARLY_PORTAL_PREREQUISITE_PREFLIGHT.json",
+      "sha256": "a604a88835d80c17b0e04afb2eff38a398d85c6eed5abae09169d394b44c0740"
+    },
+    "final_device_source_checkpoint": {
+      "path": ".cache/p6-full-closure/early-portal-20261113/device-author-v1/dc01-review-fixes-final-v1/CHECKPOINT.json",
+      "sha256": "5abca66a8845efe0a85aa1579327eade78919cdc0429edd2f9ddad3bd49e680b"
+    },
+    "final_device_source_review": {
+      "path": ".cache/p6-full-closure/early-portal-20261113/device-review/dc01-review-fixes-final-v1/INDEPENDENT_SOURCE_REVIEW.json",
+      "sha256": "6979140828f1f6eb194c41a7723f8f6444f649cfa62f3983855d59fd72d8bed0"
+    }
+  },
+  "root_reported_current_identity": {
+    "device_commit": "e0e54ce5600281880c68cce94cf11e23563b8478",
+    "tree": "1854511c99361569d6b8df6f00d1000763888aff",
+    "tracked_count": 2499,
+    "claim": "Root reports PG GREEN6/current2499 and changed24 running54909. Reviewer does not consume or upgrade that unfinished runtime result. Device bytes above independently hash-checked."
+  },
+  "fixed_by_effective_plan": [
+    {
+      "rule": "Operator is deploy SSH ForceCommand, UID1003; server is keyless portal UID1002. Existing coresock GID1004 includes portal/core/deploy.",
+      "refs": [
+        "linux_plan:19-23,435",
+        "sshd:59-63",
+        "image_identities:59-66"
+      ]
+    },
+    {
+      "rule": "L12 requires pair and unpair verbs; bare ssh deploy@172.31.0.2 pair issues a one-use 10-minute code through a portal-only socket. Browser exchanges code for HttpOnly Secure SameSite=Strict hashed revocable device cookie.",
+      "refs": [
+        "linux_plan:592,604-607"
+      ]
+    },
+    {
+      "rule": "Retained extended policy uses 8 base32 chars,600s,5 failures/900s global lockout preserved on reissue;32-byte opaque token,__Host-trader_dev,30d idle/180d maximum. No iOS fallback selected by this task.",
+      "refs": [
+        "later_p17_plan:883-889",
+        "retained_device_policy:75-82,242-293"
+      ]
+    },
+    {
+      "rule": "B11 paired writes retain Host/Origin/CSRF and map1:1 to existing brain.* verbs through Core only. No operator socket becomes a runner/Core/trading route.",
+      "refs": [
+        "brain_plan:109-112,1146-1147"
+      ]
+    }
+  ],
+  "actual_missing_contracts_not_historical_implementation": [
+    "The plan does not specify the operator socket pathname, parent mode/group, framing, response schema, timeout/concurrency bounds or unpair selector grammar. These must be explicit source-task choices, never described as an existing approved wire.",
+    "Current trader_release.command accepts only bare pair; unpair is COMMAND_REFUSED. main does not connect to a portal and returns NATIVE_RUNTIME_VERB_UNAVAILABLE for pair. Existing SSH public-key/ForceCommand is the operator entry authority, not a completed pairing client.",
+    "DeviceCustody.issue_pairing/pair/revoke deliberately authenticate no external operator. They are real hash-only durable mechanics, not permission to expose HTTP or operator verbs.",
+    "Current IMAGE has portal identity/private /data/portal and TLS preparation, but no declared portal service or operator run directory/default transport lifecycle. No actual uid1002 positive/runtime deployment evidence is inferred."
+  ],
+  "recommended_first_disjoint_lease": {
+    "goal": "Add one strictly bounded portal-owned Unix operator server plus pure closed wire, consuming exactly current DeviceCustody issue_pairing/revoke. Do not edit custody, Core/brain busy files, app.py, PRIMARY/HTTP, IMAGE, release receiver or shared architecture files in this lease.",
+    "base": "Root selects the current ordinary integration base containing exact DC01 final custody and original four L0 kernels. Keep source dependency inputs pinned; focused device24 does not substitute full affected integration qualification.",
+    "files": [
+      "src/trader_domain/portal_pairing_wire.py",
+      "src/trader_dash/pairing.py",
+      "tests/unit/domain/test_portal_pairing_wire.py",
+      "tests/unit/dash/test_pairing.py"
+    ],
+    "bounded_path_absence_observation": {
+      "src/trader_domain/portal_pairing_wire.py": {
+        "canonical_exists": false,
+        "device_worktree_exists": false
+      },
+      "src/trader_dash/pairing.py": {
+        "canonical_exists": false,
+        "device_worktree_exists": false
+      },
+      "tests/unit/domain/test_portal_pairing_wire.py": {
+        "canonical_exists": false,
+        "device_worktree_exists": false
+      },
+      "tests/unit/dash/test_pairing.py": {
+        "canonical_exists": false,
+        "device_worktree_exists": false
+      },
+      "deploy/router/portal_pairing_client.py": {
+        "canonical_exists": false,
+        "device_worktree_exists": false
+      },
+      "tests/unit/deploy/test_portal_pairing_client.py": {
+        "canonical_exists": false,
+        "device_worktree_exists": false
+      }
+    },
+    "working_contract_proposal_not_existing_plan": {
+      "socket": "/run/trader-portal/pair.sock (proposed fixed local path, not inherited specification)",
+      "parent": "IMAGE later creates /run/trader-portal as portalUID1002:coresockGID1004 mode0750. Portal binds its own listener; no group/other directory write. /data/portal remains portal:portal0700 and is never opened/traversed by deploy. Do not prebind as root and silently assume connected peer creds are portal; peer identity must be measured on the actual server composition.",
+      "socket_mode": "portalUID1002:coresockGID1004 mode0660, exact pathname identity/mode/group checked. Existing group gives Core filesystem reach but server must reject CoreUID1001; group membership is not verb authority. No new group/account is needed for this proposal.",
+      "server_admission": "Native Linux AF_UNIX/SOCK_STREAM; actual process portalUID/GID1002; capture real SO_PEERCRED before decoding, require UID1003 only, recheck same native peer immediately before custody consumption and private reply. Never accept UID/PID/paired/authenticated flags in JSON. No implicit rootUID0/portalUID1002/SafeBoxUID1012/trader1000/ai-* verb grant.",
+      "client_role": "Future fixed deployUID1003 client inside SSH ForceCommand; verify actual connected server peerUID1002 and fixed endpoint/current path, no arbitrary path/host, shell or forwarded credential. Client implementation/ForceCommand integration is a later disjoint lease. trader_release is an IMAGE stdlib entry; do not assume trader_domain/Pydantic is importable from that interpreter. The later fixed client must remain within the existing image dependency contract, with any small stdlib wire mirror tied to this version by literal compatibility/source controls rather than an unapproved product-package import.",
+      "wire": "Propose v1 canonical strict JSON with4-byte big-endian length prefix, engineering cap1024bytes, one request/reply per connection and1s bounded read/write deadline; reject unknown/duplicate/missing fields, coercions, oversize/truncated/trailing/multiple frames. Reuse canonical_json and strict health_wire conventions, not its health/market verbs or its256KiB limit. Future client writes the single frame then half-closes its write side before waiting for the reply; server requires exact EOF under the same deadline so trailing/multiple frames are rejected without waiting indefinitely for the client.",
+      "verbs": "Only pair (no arguments) and unpair with one exact64-lowercase-hex device_digest selector. Pair replies only immediate IssuedPairing code+issued_ms+expires_ms after durable commit; unpair replies only durable changed/not-found status. Version/request fields convey correlation only. No socket verb accepts/exchanges a browser pair code, returns device token/CSRF, lists email/account data, reaches Core/runner or enables LIVE.",
+      "unpair_selector_limit": "Exact digest selector is a proposed least-authority grammar; L12 does not choose all-vs-one revocation. Do not invent bare-unpair=all, a raw cookie argument, unauthenticated inventory or a second device store. Later authenticated device UI/operator selector presentation must be explicit and provide the real digest, not guess identity.",
+      "lifecycle": "One concrete custody owner with its current flock/file guards; bounded accepted clients/one serial operator mutation. Every accepted FD becomes closed or explicitly owned before await/cancel. Startup refuses foreign/live/replaced/symlink endpoints; minimal first lease may hold on any existing path. No blind unlink or stale-adoption. Capture listener-FD identity and filesystem endpoint identity separately (socket FD inode is not pathname inode); close stops admission, retires all owned tasks/FDs and unlinks only exact owned endpoint. Unknown primary errors remain visible; no fabricated success/empty state.",
+      "failure_accounting": "Issue/revoke commit must precede successful reply. Disconnected/lost reply is uncertain delivery, not rollback or permission to replay internally. Deliberate later pair issuance replaces code but retains original global failure/lockout. Revoke persists before ACK; failed persistence never receives a success. No raw code/token/error payload in logs/repr/journal/evidence."
+    },
+    "architecture_integration": "Existing EARLY_PORTAL_PACKAGES registration grants no network calls. Root separately owns narrowly enumerated SCOPE-NET imports socket and actual start/open Unix operations and pins in scope_portal/tripwires once concrete source diagnostics identify them. Keep scanner/restricted/import contracts intact; no broad package exemption, FastAPI/React dependency or framework choice in this goal.",
+    "test_contract_only_no_execution": [
+      "Strict codec closed-schema and all malformed frame cases; never accept an auth flag/peerUID in a request.",
+      "Unauthorized actual kernel peer is refused before invoking custody/RNG/mutating files; ordinary-uid socketpair observations are mechanics DATA and do not prove a positiveUID1003 or factoryUID1002.",
+      "Exact real custody issue/reissue/global-lockout and targeted revoke durable semantics, no raw credentials in stored state/errors; capture original file/accounting outcomes before final assertions.",
+      "Foreign/live/replaced endpoint, partial read/deadline, disconnect/cancel/shutdown and unknown callback failure preserve ownership/current path and original primary error; no accepted-FD leak or foreign unlink.",
+      "True positive1002server/1003client,wrong1000/1001/1012/aiUID rejection, mapped peer identities/group traversal/restart isolation require later governed native Linux container qualification, not injectable boolean fixtures."
+    ]
+  },
+  "csrf_hash_plaintext_adapter_obligation": {
+    "actual_custody": "pair creates raw CSRF only for immediate private reply and stores domain-separated csrf_digest; check_csrf(token,presented) reopens current active device and constant-time compares digests. lookup/seen/rotate_csrf/revoke are current native file operations, not cached paired flags.",
+    "actual_retained_policy": "portal_security.check_request(facts,policy,expected_csrf) expects the raw bound synchronizer value. _csrf_refusal compares sent plaintext to expected plaintext and None means CSRF_UNPAIRED. A digest cannot reconstruct the expected secret.",
+    "forbidden_shortcut": "Do not store raw CSRF, pass expected=presented, use a constant fake expected token, mark RequestKind.READ/HEALTHZ for a write, pass a fabricated paired/auth boolean, adopt SafeBox HMAC/cookie/DB, or weaken existing paired write checks.",
+    "required_later_source_goal": "HTTP owner must add a reviewed narrow admission composition that reuses exact Host/source/method/Origin/Sec-Fetch-Site/JSON policy while calling current DeviceCustody.check_csrf on the actual cookie/header before every paired write. This requires an explicit pure metadata/CSRF API adaptation or equivalently reviewed composition; existing full check_request cannot simply be called unchanged with a missing raw expected value. Preserve original refusal ordering/security-event behavior and revalidate actual device at action consumption.",
+    "initial_pairing": "Unpaired browser has no device-bound CSRF yet. A separately named initial-pair JSON route requires actual source/Host/Origin/Sec-Fetch-Site/body bounds plus the real single-use code/retained lockout before invoking custody.pair. Its exact URL and admission API remain an explicit HTTP task choice; it is not exempt ordinary paired writes and it does not call operator issue_pairing. Return actual cookie+CSRF once/no-store after commit. Restart/current CSRF re-issuance must use real lookup+rotate_csrf with same-origin private admission; no plaintext recovery or state-changing GET assumption.",
+    "revocation": "SSH unpair uses real deploy kernel peer. Future browser device revoke requires current paired cookie+Host/Origin/CSRF admission and exact target digest; UI/device list policy separately reviewed. Native custody revision is a lifecycle signal only; future SSE owner must actually terminate revoked device within1s and retire relay subscriptions, not trust a cached paired flag."
+  },
+  "reusable_mechanisms_and_limits": [
+    "Reuse exact L0 portal_devices/portal_security bytes and current DeviceCustody; no parallel lifecycle policy/store.",
+    "Reuse strict canonical L0 framing conventions and reviewed native SO_PEERCRED/path-owned-bind/close patterns. trader_dash cannot import trader.sys.server or another satellite; move only a justified pure contract to trader_domain, otherwise implement its small transport locally. Do not generalize or rewrite Core.",
+    "Supervisor control.sock is root/supctl lifecycle authority with status/restart/source verbs. Its root+deploy allowlist is not a portal pairing allowlist; do not route pair through it or extend it casually.",
+    "SafeBox pairing is a different SI8 terminal-approval/prepair-token protocol with UID1012,web.sock,__Host-sb_device and separate store. It is source precedent for single-use/hash-only/private replies and closed admission only, not a portal import/runtime authority/policy replacement.",
+    "No Host API lookup, credential access, tests, product imports, Git, native/socket operations, Docker, SSH, browser or router changes were performed by reviewer. All native identities above derive from pinned source or are explicitly proposed future contracts."
+  ],
+  "staged_integration_after_first_lease": [
+    {
+      "owner": "Root/image-release owner, separately claimed",
+      "paths": [
+        "deploy/router/portal_pairing_client.py",
+        "tests/unit/deploy/test_portal_pairing_client.py",
+        "deploy/router/trader_release.py (owned integration hunk)",
+        "deploy/router/entrypoint.sh and supervisor_image.py (owned production lifecycle integration)"
+      ],
+      "goal": "Wire existing SSH pair and explicit unpair<digest> grammar to fixed real1003client; initialize protected run directory/service, actual portal1002 composition/clock/custody/server start-close. Preserve current native key/ForceCommand/env/capability/role and release boundaries. No live activation/routerOS grant follows from this report."
+    },
+    {
+      "owner": "Portal HTTPS/HTTP owner, separate future claim",
+      "goal": "Initial pair exchange+cookie delivery, current lookup/CSRF adapter, device revoke and SSE invalidation over exact existing custody. Add real TLS/default app factory; no SafeBox auth import or custom Ready."
+    },
+    {
+      "owner": "Current Core private projection source owner",
+      "goal": "Keep newly claimed four brain_portal_view files disjoint; later route binding only after current brain_admin/brain/runtime owner releases. Pairing operator socket has no Core verb."
+    }
+  ],
+  "native_acceptance_limits": [
+    "No actual portal1002positive,deploy1003operator exchange,HTTPS browserpair,wrongUID isolation,closed lifecycle deployment,private CSRF HTTP adapter or SSE revocation evidence currently consumed.",
+    "Root reports nativeR2terminal0/all10verified and handover284e; this is a different original transport result. It is not portal/image/device/auth acceptance and creates no new router/LIVE authority.",
+    "Device original27PASS/new5FAIL baseline and separate focused changed24/current gates remain preserved under their actual owners. Source-review CLOSED0 does not cure or upgrade runtime without their new results.",
+    "Transitive mutable time-module attributes, sameUID interference qualification,actual SystemClock factory and full later TLS/CA/iOS/default-runtime obligations remain outside this bounded operator transport preflight."
+  ],
+  "next_concrete_action": "Root may claim/release exactly four new wire/server/test files above on a base with final DC01 custody; record proposed local contract/path/UID1003-only grammar and precise architecture integration debt. No source implementation is authorized to this reviewer."
+}

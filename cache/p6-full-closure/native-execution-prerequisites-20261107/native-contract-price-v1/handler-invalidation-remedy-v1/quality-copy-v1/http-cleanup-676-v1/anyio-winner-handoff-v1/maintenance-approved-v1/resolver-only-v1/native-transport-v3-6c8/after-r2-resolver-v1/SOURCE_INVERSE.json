@@ -1,0 +1,325 @@
+{
+  "AST_compile_warnings_as_errors": "PASS_NO_EXECUTION",
+  "R2_terminal_reference_sha256": "787734f5b04c0081e9d206552f29384d157991d262b78e5b7d392bee3ec5feb7",
+  "candidate_sha256": "f3a0f927e90d1f99096f6cd66a46ef3762cfa02d0c289a194b1bcad88f22cf49",
+  "capture_semantic_delta": "Retain actual Done immediately; finally capture its raw outputs even when actual report validation fails. Original R2 exception-handler/rethrow pattern reused verbatim; no synthetic Done or new fallback.",
+  "exact_original_function_AST": [
+    "io",
+    "digest",
+    "json_bytes"
+  ],
+  "explicit_text_delta_hunks": [
+    {
+      "before_lines": [
+        1,
+        1
+      ],
+      "candidate_lines": [
+        1,
+        1
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        4,
+        3
+      ],
+      "candidate_lines": [
+        4,
+        4
+      ],
+      "kind": "insert"
+    },
+    {
+      "before_lines": [
+        11,
+        12
+      ],
+      "candidate_lines": [
+        12,
+        16
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        14,
+        13
+      ],
+      "candidate_lines": [
+        18,
+        34
+      ],
+      "kind": "insert"
+    },
+    {
+      "before_lines": [
+        19,
+        18
+      ],
+      "candidate_lines": [
+        40,
+        40
+      ],
+      "kind": "insert"
+    },
+    {
+      "before_lines": [
+        22,
+        21
+      ],
+      "candidate_lines": [
+        44,
+        44
+      ],
+      "kind": "insert"
+    },
+    {
+      "before_lines": [
+        24,
+        24
+      ],
+      "candidate_lines": [
+        47,
+        47
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        26,
+        26
+      ],
+      "candidate_lines": [
+        49,
+        49
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        28,
+        27
+      ],
+      "candidate_lines": [
+        51,
+        51
+      ],
+      "kind": "insert"
+    },
+    {
+      "before_lines": [
+        32,
+        35
+      ],
+      "candidate_lines": [
+        56,
+        76
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        37,
+        41
+      ],
+      "candidate_lines": [
+        78,
+        81
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        43,
+        42
+      ],
+      "candidate_lines": [
+        83,
+        83
+      ],
+      "kind": "insert"
+    },
+    {
+      "before_lines": [
+        44,
+        44
+      ],
+      "candidate_lines": [
+        85,
+        84
+      ],
+      "kind": "delete"
+    },
+    {
+      "before_lines": [
+        46,
+        47
+      ],
+      "candidate_lines": [
+        86,
+        183
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        50,
+        52
+      ],
+      "candidate_lines": [
+        186,
+        187
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        55,
+        57
+      ],
+      "candidate_lines": [
+        190,
+        197
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        60,
+        60
+      ],
+      "candidate_lines": [
+        200,
+        200
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        63,
+        73
+      ],
+      "candidate_lines": [
+        203,
+        217
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        81,
+        83
+      ],
+      "candidate_lines": [
+        225,
+        227
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        92,
+        91
+      ],
+      "candidate_lines": [
+        236,
+        236
+      ],
+      "kind": "insert"
+    },
+    {
+      "before_lines": [
+        94,
+        95
+      ],
+      "candidate_lines": [
+        239,
+        238
+      ],
+      "kind": "delete"
+    },
+    {
+      "before_lines": [
+        104,
+        105
+      ],
+      "candidate_lines": [
+        247,
+        248
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        107,
+        110
+      ],
+      "candidate_lines": [
+        250,
+        253
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        113,
+        113
+      ],
+      "candidate_lines": [
+        256,
+        269
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        115,
+        121
+      ],
+      "candidate_lines": [
+        271,
+        285
+      ],
+      "kind": "replace"
+    },
+    {
+      "before_lines": [
+        124,
+        125
+      ],
+      "candidate_lines": [
+        288,
+        290
+      ],
+      "kind": "replace"
+    }
+  ],
+  "format": "root.anyio-after-r2-caller-source-proof.v1",
+  "native_algorithm_changed": false,
+  "original_API_call_AST_exact": [
+    "ctx.runner(timeout660)",
+    "cli.make_context(createFalse/allowDeletionsFalse)",
+    "cli.held_lock(wait3600/breakFalse)",
+    "cli.quote_argv(originalResolve)",
+    "cli.ssh_argv(originalWindowsOpenSSH)",
+    "host.validate_cleanup_capture"
+  ],
+  "original_R2_failure_handler_AST_exact": [
+    "operation except",
+    "capture_failure_type except",
+    "source_pin_failure_type except",
+    "terminal_capture_failure_type except",
+    "final original-operation rethrow"
+  ],
+  "original_preparer_sha256": "447653e429c34efc6cf12929a28dba64574404bd914fce8c8db0500bb4c5e048",
+  "original_remote_request_call_count": 1,
+  "original_resolver_sha256": "26a10dd7d78f3936e0e95926871cea3c0f6870c4a7c17ce556c13052ab0e1cd1",
+  "original_source_and_intents_untouched": true,
+  "put_exact_after_ONLY_E_to_B_name_inverse": true,
+  "release_ACK_intent_native_or_test_execution": false,
+  "status": "PASS_SOURCE_ONLY_NOT_DISPATCH_OR_RUNTIME_QUALIFICATION",
+  "utc": "2026-11-13T09:02:17.639689+00:00",
+  "whole_byte_inverse": "PASS: complete explicit textual delta inverse reconstructs exact original old caller bytes; new metadata/schema/after joins and finalization scope are explicit changes, not an unchanged whole-caller claim."
+}

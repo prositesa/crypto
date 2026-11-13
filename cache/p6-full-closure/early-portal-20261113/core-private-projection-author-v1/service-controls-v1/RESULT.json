@@ -1,0 +1,80 @@
+{
+  "status": "SOURCE_ONLY_ALL15_SERVICECASES_UNRUN",
+  "test_sha256": "bcd269822a685ce4d5c2b1a53136a08af89be5f3bf8b87f8ffc7886d5a8c76b3",
+  "selectors": [
+    {
+      "function": "test_read_uses_actual_human_models_and_full_native_accounts_without_mutation",
+      "parameters": [],
+      "cases": 1
+    },
+    {
+      "function": "test_account_pages_preserve_every_actual_row_and_refuse_stale_cursor",
+      "parameters": [],
+      "cases": 1
+    },
+    {
+      "function": "test_official_challenge_expiry_is_display_only_at_actual_clock_boundary",
+      "parameters": [
+        "elapsed"
+      ],
+      "cases": 2
+    },
+    {
+      "function": "test_original_final_signin_event_clears_private_challenge",
+      "parameters": [
+        "final"
+      ],
+      "cases": 2
+    },
+    {
+      "function": "test_selector_never_relabels_a_different_native_signin_scope",
+      "parameters": [
+        "mismatch"
+      ],
+      "cases": 3
+    },
+    {
+      "function": "test_real_human_settings_generation_change_refuses_an_old_selected_generation",
+      "parameters": [],
+      "cases": 1
+    },
+    {
+      "function": "test_real_journal_change_during_original_signin_read_refuses_mixed_snapshot",
+      "parameters": [],
+      "cases": 1
+    },
+    {
+      "function": "test_current_original_owner_and_defining_operation_are_rechecked_on_reads",
+      "parameters": [
+        "change"
+      ],
+      "cases": 2
+    },
+    {
+      "function": "test_closed_actual_settings_owner_refuses_instead_of_empty_success",
+      "parameters": [],
+      "cases": 1
+    }
+  ],
+  "literal_cases": 14,
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_brain_portal_view.py:7:1\n   |\n 5 |   \"\"\"\n 6 |\n 7 | / from __future__ import annotations\n 8 | |\n 9 | | import sys\n10 | | from contextlib import contextmanager\n11 | | from dataclasses import dataclass\n12 | | from types import FunctionType, MethodType\n13 | | from typing import TYPE_CHECKING\n14 | |\n15 | | import pytest\n16 | |\n17 | | from tests.unit.brain import test_admin as native\n18 | | from tests.unit.brain import test_admin_accounts as accounts\n19 | | from trader.agent.brain.runtime import BrainRuntime\n20 | | from trader.sys.service.brain_portal_view import BrainPortalProjection\n21 | | from trader_domain.brain_catalog import ProviderId\n22 | | from trader_domain.brain_identity import EmailState, IdentityReason\n23 | | from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes\n24 | | from trader_domain.brain_records import AdminVerb, ProviderBookState\n25 | | from trader_domain.brain_wire import SignInState\n26 | | from trader_domain.clock import NS_PER_S, ManualClock\n   | |_____________________________________________________^\n27 |\n28 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n   |\n22 | from trader_domain.brain_identity import EmailState, IdentityReason\n   - from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes\n23 + from trader_domain.brain_portal_view import (\n24 +     PortalRead,\n25 +     PrivateProjectionRefusedError,\n26 +     private_view_bytes,\n27 + )\n28 | from trader_domain.brain_records import AdminVerb, ProviderBookState\n   |\n\nline-too-long: Line too long (105 > 100)\n  --> tests\\unit\\service\\test_brain_portal_view.py:23:101\n   |\n21 | from trader_domain.brain_catalog import ProviderId\n22 | from trader_domain.brain_identity import EmailState, IdentityReason\n23 | from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes\n   |                                                                                                     ^^^^^\n24 | from trader_domain.brain_records import AdminVerb, ProviderBookState\n25 | from trader_domain.brain_wire import SignInState\n   |\n\nline-too-long: Line too long (101 > 100)\n   --> tests\\unit\\service\\test_brain_portal_view.py:155:101\n    |\n153 |         query = data.query()\n154 |         native_before = data.runtime.signin_view(data.sid)\n155 |         before = (_disk(tmp_path), tuple(data.runtime._outbox), data.runtime.budget.view(accounts.P))\n    |                                                                                                     ^\n156 |         data.clock.advance_ns(elapsed)\n157 |         view = data.projection.read(query)\n    |\n\nFound 3 errors.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\service\\test_brain_portal_view.py:23:45\n    |\n22  | from trader_domain.brain_identity import EmailState, IdentityReason\n    - from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes\n23  + from trader_domain.brain_portal_view import (\n24  +     PortalRead,\n25  +     PrivateProjectionRefusedError,\n26  +     private_view_bytes,\n27  + )\n28  | from trader_domain.brain_records import AdminVerb, ProviderBookState\n--------------------------------------------------------------------------------\n62  |     with native.owners(tmp_path, accounts.model_base()) as (\n    -         _base, clock, journal, runtime, files, controller,\n63  +         _base,\n64  +         clock,\n65  +         journal,\n66  +         runtime,\n67  +         files,\n68  +         controller,\n69  |     ):\n--------------------------------------------------------------------------------\n79  |             accounts.event(\n    -                 sid, account, user_code=_DEVICE_CODE, needs_paste=False,\n80  +                 sid,\n81  +                 account,\n82  +                 user_code=_DEVICE_CODE,\n83  +                 needs_paste=False,\n84  |                 expires_utc_ns=clock.now_utc_ns() + NS_PER_S,\n85  |             ),\n86  |         )\n87  |         yield _SignInData(\n    -             clock, journal, runtime, files, controller, session, account, sid,\n88  +             clock,\n89  +             journal,\n90  +             runtime,\n91  +             files,\n92  +             controller,\n93  +             session,\n94  +             account,\n95  +             sid,\n96  |             BrainPortalProjection(runtime, files),\n--------------------------------------------------------------------------------\n101 |     return {\n    -         str(path.relative_to(root)): path.read_bytes()\n    -         for path in root.rglob(\"*\")\n    -         if path.is_file()\n102 +         str(path.relative_to(root)): path.read_bytes() for path in root.rglob(\"*\") if path.is_file()\n103 |     }\n--------------------------------------------------------------------------------\n109 |     with native.owners(tmp_path, accounts.model_base()) as (\n    -         _base, _clock, journal, runtime, files, controller,\n110 +         _base,\n111 +         _clock,\n112 +         journal,\n113 +         runtime,\n114 +         files,\n115 +         controller,\n116 |     ):\n--------------------------------------------------------------------------------\n152 |         second_query = PortalRead(\n    -             provider_id=accounts.P, page_size=2, after_account_id=first.next_after_account_id,\n153 +             provider_id=accounts.P,\n154 +             page_size=2,\n155 +             after_account_id=first.next_after_account_id,\n156 |             expected_journal_tip=first.journal_tip,\n--------------------------------------------------------------------------------\n178 |         native_before = data.runtime.signin_view(data.sid)\n    -         before = (_disk(tmp_path), tuple(data.runtime._outbox), data.runtime.budget.view(accounts.P))\n179 +         before = (\n180 +             _disk(tmp_path),\n181 +             tuple(data.runtime._outbox),\n182 +             data.runtime.budget.view(accounts.P),\n183 +         )\n184 |         data.clock.advance_ns(elapsed)\n--------------------------------------------------------------------------------\n206 |             accounts.event(\n    -                 data.sid, data.account, state=final, url=None, user_code=None, needs_paste=False,\n207 +                 data.sid,\n208 +                 data.account,\n209 +                 state=final,\n210 +                 url=None,\n211 +                 user_code=None,\n212 +                 needs_paste=False,\n213 |             ),\n--------------------------------------------------------------------------------\n222 |         assert (view.signin.url, view.signin.user_code, view.signin.needs_paste) == (\n    -             None, None, False,\n223 +             None,\n224 +             None,\n225 +             False,\n226 |         )\n--------------------------------------------------------------------------------\n292 |             if (\n    -                 event == \"call\" and frame.f_code is original_code\n    -                 and frame.f_locals.get(\"self\") is data.runtime and not added\n293 +                 event == \"call\"\n294 +                 and frame.f_code is original_code\n295 +                 and frame.f_locals.get(\"self\") is data.runtime\n296 +                 and not added\n297 |             ):\n    |\n\n1 file would be reformatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 1,
+      "stdout": "tests\\unit\\service\\test_brain_portal_view.py:53: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:62: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"hello\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:62: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"Channel\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:99: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:108: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"old\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:127: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:131: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:142: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:155: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:159: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:206: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"accounts\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:207: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:227: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:229: error: Module \"tests.unit.brain.test_admin\" does not explicitly export attribute \"aw\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:233: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:237: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\ntests\\unit\\service\\test_brain_portal_view.py:320: error: Module \"tests.unit.brain.test_admin_accounts\" does not explicitly export attribute \"P\"  [attr-defined]\r\nFound 17 errors in 1 file (checked 1 source file)\r\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_STATIC_ONLY",
+  "before_after": {
+    "src/trader_domain/brain_portal_view.py": "92cc381c968fbf632ab8b8b52c8f18bd88eb4379ef001660499a3ad672de2957",
+    "src/trader/sys/service/brain_portal_view.py": "2d799f089abd317f4106fcbe078213d8e838fd434b0375ecfb62f790d50389c8"
+  },
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ]
+}

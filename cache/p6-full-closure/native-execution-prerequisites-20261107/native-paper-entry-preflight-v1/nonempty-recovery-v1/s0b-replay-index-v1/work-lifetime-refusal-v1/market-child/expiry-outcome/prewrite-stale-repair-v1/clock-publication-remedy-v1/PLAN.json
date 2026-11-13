@@ -1,0 +1,26 @@
+{
+  "created_utc": "2026-11-13T09:22:07.433383+00:00",
+  "claim": "PR181 8c20bc50e / main adf360; product65e",
+  "owner": "maintenance_recovery; cache only; Root owns physical/Git/runtime",
+  "basis": {
+    "src/trader/risk/memory_store.py": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+    "src/trader/risk/native_paper.py": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+    "src/trader/store/repos/paper.py": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6"
+  },
+  "plan": [
+    "One defining completion closes original controller constructor/probe/invalidate implementations over a private weak-key registry; no exported recorder and no caller registration. Nominal class and original API are retained.",
+    "Controller owns an immutable origin record of original fixed collaborators. Global registry holds only a weak origin reference and one latest _OwnedClock per weak controller, so it cannot retain owner/controller cycles or growing history. No mutable instance latest field.",
+    "Initial and successful original probe/invalidate publication register exact _OwnedClock inside the SAME existing publication mutex. Losing probes do not update it. Original clock/sample/publication arithmetic/outcomes are preserved.",
+    "One retained read-only checker authenticates original producer definitions/consumed dependencies, exact controller/origin/current snapshot and same repository before getters. Copied/foreign/revoked/donated identities refuse.",
+    "DECISION Work constructor authenticates and pins its genuine prior clock through the original immutable Work capture before registration. Existing strict check remains a refusal; only metadata predicate can recognise a same-controller authentic clock successor for existing owned Writer no-effect Stale return/retirement. Other work kinds, financial identities, Task/custody/horizon/currentness and post-FULL guards remain unchanged.",
+    "Retain old fake replace(clock) refusers. Extend actual sameissued Work gates for genuine original probe and invalidate successors, donor0/copy/foreign/restoration plus retirement boundaries without synthetic issuance; use existing EVALUATE_FAULT context for separate final collection fault.",
+    "Produce complete source pins/AST inverse and zero-global/closure census evidence, Ruff/format and shadow Mypy statics only. Runtime is UNRUN. Request ONE integrated independent source/control review from recovery_source after Root MODEL+architecture terminal."
+  ],
+  "limits": [
+    "No physical edits/Git/imports/tests/Docker/native.",
+    "No new Clock/timeSource/budget/wire or root adoption.",
+    "No source/phase/runtime completion claim until required checks."
+  ],
+  "status": "PLAN_RECORDED_BEFORE_CANDIDATE_WRITES"
+}

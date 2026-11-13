@@ -1,0 +1,228 @@
+{
+  "status": "SOURCE_STATIC_ONLY_TESTS_UNRUN",
+  "test_sha256": "f470f8a41192df38ba5b0c048b05f4ba642a0a2e7c94e98e6c16b0fd8ec13876",
+  "domain_sha256_before_after": "92cc381c968fbf632ab8b8b52c8f18bd88eb4379ef001660499a3ad672de2957",
+  "compile_AST": true,
+  "literal_cases": 64,
+  "no_reserved_request": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_private_bytes_preserve_closed_explicit_unknowns_without_invented_generations",
+      "literal_cases": 1,
+      "params": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_selectors_require_native_types_and_engineering_bounds",
+      "literal_cases": 8,
+      "params": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "source_values": "[('page_size', True), ('page_size', 1.0), ('page_size', '1'), ('page_size', 0), ('page_size', MAX_PRIVATE_PAGE_ROWS + 1), ('expected_settings_generation', False), ('expected_settings_generation', 1.0), ('provider_id', P.value)]",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_settings_storage_revision_requires_native_integer",
+      "literal_cases": 5,
+      "params": [
+        {
+          "names": [
+            "value"
+          ],
+          "source_values": "[True, False, 1.0, 2.0, '1']",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_projection_schema_revision_requires_native_integer",
+      "literal_cases": 3,
+      "params": [
+        {
+          "names": [
+            "value"
+          ],
+          "source_values": "[True, 1.0, '1']",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_closed_models_refuse_extra_authority_or_unobserved_identity",
+      "literal_cases": 5,
+      "params": [
+        {
+          "names": [
+            "model",
+            "values"
+          ],
+          "source_values": "[(PortalRead, {'provider_id': P, 'authenticated': True}), (PortalIdentityUnavailable, {'email': 'synthetic-private@example.invalid'}), (PortalIdentityUnavailable, {'activation_generation': 7}), (PortalIdentityUnavailable, {'observed_utc_ns': 0}), (PortalIdentityUnavailable, {'email_state': EmailState.KNOWN})]",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_session_and_cursor_selectors_require_their_actual_scope",
+      "literal_cases": 3,
+      "params": [
+        {
+          "names": [
+            "values"
+          ],
+          "source_values": "[{'session_id': SID}, {'after_account_id': _id(1)}, {'after_account_id': _id(1), 'expected_journal_tip': TIP, 'account_id': _id(2)}]",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_cursor_and_signin_selection_are_data_with_explicit_provenance",
+      "literal_cases": 1,
+      "params": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_finished_or_expired_challenges_refuse_each_private_material_field",
+      "literal_cases": 15,
+      "params": [
+        {
+          "names": [
+            "state"
+          ],
+          "source_values": "['DONE_OK', 'FAILED', 'EXPIRED', 'CANCELLED', 'expired_challenge']",
+          "count": 5
+        },
+        {
+          "names": [
+            "material"
+          ],
+          "source_values": "['url', 'user_code', 'needs_paste']",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_view_refuses_unsuppressed_material_at_the_actual_expiry_join",
+      "literal_cases": 2,
+      "params": [
+        {
+          "names": [
+            "expiry"
+          ],
+          "source_values": "[AT - 1, AT]",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_expiry_suppression_keeps_native_signin_state_without_material",
+      "literal_cases": 2,
+      "params": [
+        {
+          "names": [
+            "expiry"
+          ],
+          "source_values": "[AT - 1, AT]",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_unknown_expiry_and_live_challenge_remain_private_without_fabricated_deadline",
+      "literal_cases": 1,
+      "params": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_view_refuses_cross_scope_and_duplicate_accounts",
+      "literal_cases": 4,
+      "params": [
+        {
+          "names": [
+            "violation"
+          ],
+          "source_values": "['provider', 'duplicate', 'signin_provider', 'signin_account']",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_page_metadata_cannot_silently_hide_or_relabel_returned_rows",
+      "literal_cases": 3,
+      "params": [
+        {
+          "names": [
+            "violation"
+          ],
+          "source_values": "['wrong_cursor', 'empty_cursor', 'wrong_count']",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_terms_fields_refuse_oversized_source_text_without_echo",
+      "literal_cases": 3,
+      "params": [
+        {
+          "names": [
+            "field"
+          ],
+          "source_values": "['reason', 'source', 'recheck_note']",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_private_encoder_revalidates_bypass_constructed_data_with_redacted_refusal",
+      "literal_cases": 4,
+      "params": [
+        {
+          "names": [
+            "corruption"
+          ],
+          "source_values": "['unknown', 'duplicate', 'bounds', 'expiry']",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_private_encoder_requires_exact_projection_type",
+      "literal_cases": 3,
+      "params": [
+        {
+          "names": [
+            "wrong"
+          ],
+          "source_values": "[None, {}, 'synthetic-private-object']",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_portal_view.py::test_private_frame_bound_refuses_large_valid_page_without_account_eviction",
+      "literal_cases": 1,
+      "params": []
+    }
+  ],
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 1,
+      "stdout": "line-too-long: Line too long (101 > 100)\n   --> tests\\unit\\domain\\test_brain_portal_view.py:212:101\n    |\n212 | @pytest.mark.parametrize(\"state\", [\"DONE_OK\", \"FAILED\", \"EXPIRED\", \"CANCELLED\", \"expired_challenge\"])\n    |                                                                                                     ^\n213 | @pytest.mark.parametrize(\"material\", [\"url\", \"user_code\", \"needs_paste\"])\n214 | def test_finished_or_expired_challenges_refuse_each_private_material_field(\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> tests\\unit\\domain\\test_brain_portal_view.py:218:101\n    |\n216 | ) -> None:\n217 |     values: dict[str, object] = {\"url\": None, \"user_code\": None, \"needs_paste\": False}\n218 |     values[\"state\"] = SignInState.WAITING_USER if state == \"expired_challenge\" else SignInState(state)\n    |                                                                                                     ^^\n219 |     values[\"challenge_expired\"] = state == \"expired_challenge\"\n220 |     values[material] = {\"url\": URL, \"user_code\": USER_CODE, \"needs_paste\": True}[material]\n    |\n\nline-too-long: Line too long (101 > 100)\n   --> tests\\unit\\domain\\test_brain_portal_view.py:264:101\n    |\n264 | @pytest.mark.parametrize(\"violation\", [\"provider\", \"duplicate\", \"signin_provider\", \"signin_account\"])\n    |                                                                                                     ^\n265 | def test_view_refuses_cross_scope_and_duplicate_accounts(violation: str) -> None:\n266 |     changes: dict[str, object] = {}\n    |\n\nFound 3 errors.\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\domain\\test_brain_portal_view.py:212:26\n    |\n211 |\n    - @pytest.mark.parametrize(\"state\", [\"DONE_OK\", \"FAILED\", \"EXPIRED\", \"CANCELLED\", \"expired_challenge\"])\n212 + @pytest.mark.parametrize(\n213 +     \"state\", [\"DONE_OK\", \"FAILED\", \"EXPIRED\", \"CANCELLED\", \"expired_challenge\"]\n214 + )\n215 | @pytest.mark.parametrize(\"material\", [\"url\", \"user_code\", \"needs_paste\"])\n--------------------------------------------------------------------------------\n219 |     values: dict[str, object] = {\"url\": None, \"user_code\": None, \"needs_paste\": False}\n    -     values[\"state\"] = SignInState.WAITING_USER if state == \"expired_challenge\" else SignInState(state)\n220 +     values[\"state\"] = (\n221 +         SignInState.WAITING_USER if state == \"expired_challenge\" else SignInState(state)\n222 +     )\n223 |     values[\"challenge_expired\"] = state == \"expired_challenge\"\n--------------------------------------------------------------------------------\n267 |\n    - @pytest.mark.parametrize(\"violation\", [\"provider\", \"duplicate\", \"signin_provider\", \"signin_account\"])\n268 + @pytest.mark.parametrize(\n269 +     \"violation\", [\"provider\", \"duplicate\", \"signin_provider\", \"signin_account\"]\n270 + )\n271 | def test_view_refuses_cross_scope_and_duplicate_accounts(violation: str) -> None:\n    |\n\n1 file would be reformatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ]
+}

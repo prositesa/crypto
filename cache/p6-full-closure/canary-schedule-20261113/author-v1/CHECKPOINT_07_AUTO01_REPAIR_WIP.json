@@ -1,0 +1,15 @@
+{
+  "format": "p6.auto01-repair-author-checkpoint.v1",
+  "utc": "2026-11-13T09:21:59.329212+00:00",
+  "state": "COHERENT_SOURCE_AST_COMPILE_ONLY_NOT_RUNTIME_ACCEPTED",
+  "sources": {
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "src/trader/sys/service/brain_canary_schedule.py": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562"
+  },
+  "tests_byte_exact": "0b7c18e9ced498be1deecd134f50119c880552b62f44e482e512630ab3475070",
+  "prewrite_preflight_sha256": "d5f4f3df63fcf773eb184a06880a089bba8704634b8f4030bb3a86cdab004393",
+  "actual_baseline": "ad3baa265a18e9d9a149950885a0808e026c48bcc3f34abdc0a074979b3bd5a5 actual3FAIL0PASS/CLEAN/strictzeropass retained",
+  "change": "Observe original queued notdone Futures through original guarded watcher. Notify after original queue discard+finalheap only when removed, and after original pending deletion in expire/receive. No native ownership mutation or business-flow change.",
+  "remaining": "Changed2 static + exact inverse/guards + freeze; Root actual3 repair/affected qualification and integrated review. Full durable verdict/backoff and startupSTATUS remain open.",
+  "suggested_agents_rule": "A Future terminal state does not retire native queued/pending ownership. Notify deferred consumers after the original owner completes each actual removal and finalizes queue shape; observe only original not-done Futures. Notifications request fresh native checks and never clear debt, refund, retry or grant readiness. Test real queued completion, uncertain expiry and late-result retirement."
+}

@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-portal-slot-fix-affected22",
+ "label": "DIAG-PORTAL-SLOT22-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PORTAL-SLOT22-A",
+  "--",
+  "tests/unit/dash/test_device_sources.py::test_original_slotted_entropy_capture_uses_instance_storage_not_type_metadata",
+  "tests/unit/dash/test_devices.py::test_actual_private_hash_only_state_and_redacted_immediate_replies",
+  "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect",
+  "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect",
+  "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call",
+  "tests/unit/dash/test_device_sources.py::test_callback_primary_error_survives_postcheck_and_only_source_change_latches_hold",
+  "tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration",
+  "tests/unit/dash/test_device_sources.py::test_normal_callback_source_refusal_does_not_annotate_callers_handled_error"
+ ],
+ "before": {
+  "utc": "2026-11-13T09:17:36Z",
+  "head": "cc5f2684ed50518ff891cb483dadd519442f0ab4",
+  "tree": "7b7bfe537bcd60fc04a0c25b87fcfb294b367217",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "2b71933b3e33f8f0ab6a3fcf7191fb6854786ca55ad96da02e173e096368d30d"
+ },
+ "after": {
+  "utc": "2026-11-13T09:18:11Z",
+  "head": "cc5f2684ed50518ff891cb483dadd519442f0ab4",
+  "tree": "7b7bfe537bcd60fc04a0c25b87fcfb294b367217",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "2b71933b3e33f8f0ab6a3fcf7191fb6854786ca55ad96da02e173e096368d30d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-PORTAL-SLOT22-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

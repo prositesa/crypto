@@ -1,0 +1,26 @@
+unformatted: File would be reformatted
+   --> tests\unit\domain\test_brain_portal_view.py:212:26
+    |
+211 |
+    - @pytest.mark.parametrize("state", ["DONE_OK", "FAILED", "EXPIRED", "CANCELLED", "expired_challenge"])
+212 + @pytest.mark.parametrize(
+213 +     "state", ["DONE_OK", "FAILED", "EXPIRED", "CANCELLED", "expired_challenge"]
+214 + )
+215 | @pytest.mark.parametrize("material", ["url", "user_code", "needs_paste"])
+--------------------------------------------------------------------------------
+219 |     values: dict[str, object] = {"url": None, "user_code": None, "needs_paste": False}
+    -     values["state"] = SignInState.WAITING_USER if state == "expired_challenge" else SignInState(state)
+220 +     values["state"] = (
+221 +         SignInState.WAITING_USER if state == "expired_challenge" else SignInState(state)
+222 +     )
+223 |     values["challenge_expired"] = state == "expired_challenge"
+--------------------------------------------------------------------------------
+267 |
+    - @pytest.mark.parametrize("violation", ["provider", "duplicate", "signin_provider", "signin_account"])
+268 + @pytest.mark.parametrize(
+269 +     "violation", ["provider", "duplicate", "signin_provider", "signin_account"]
+270 + )
+271 | def test_view_refuses_cross_scope_and_duplicate_accounts(violation: str) -> None:
+    |
+
+1 file would be reformatted

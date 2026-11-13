@@ -1,0 +1,15 @@
+--- preserved/src/trader_domain/brain_portal_view.py
++++ candidate/src/trader_domain/brain_portal_view.py
+@@ -227,8 +227,10 @@
+     if type(view) is not BrainPortalView:
+         raise PrivateProjectionRefusedError
+     try:
+-        native = BrainPortalView.model_validate(view.model_dump(mode="python"), strict=True)
+-        raw = canonical_bytes(native.model_dump(mode="json"))
++        native = BrainPortalView.model_validate(
++            {name: getattr(view, name) for name in BrainPortalView.model_fields}, strict=True
++        )
++        raw = canonical_bytes(native.model_dump(mode="json", warnings="error"))
+     except (ValueError, TypeError):
+         raise PrivateProjectionRefusedError from None
+     if not raw or len(raw) > MAX_FRAME_BYTES:

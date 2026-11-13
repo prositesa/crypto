@@ -1,0 +1,52 @@
+{
+  "utc": "2026-11-13T09:16:49.039167+00:00",
+  "status": "RED_ACTUAL_ORIGINAL_AUTO01_BASELINE3",
+  "source_head": "fbdec6655a6591a4f8895f970bf3ca6b510d54d2",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "failed": 3
+  },
+  "failures": [
+    {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source",
+      "kind": "failed",
+      "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9",
+      "lines": [
+        "E               assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source",
+      "kind": "failed",
+      "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9",
+      "lines": [
+        "E               assert None is not None"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source",
+      "kind": "failed",
+      "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9",
+      "lines": [
+        "E               assert None is not None"
+      ]
+    }
+  ],
+  "skips": {},
+  "deselected": 0,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "all2495_public_and_metadata_before_after_held": true,
+  "own_exact_label_container_absent": true,
+  "original_debt_dispatch_and_retirement_assertions_reached_before_missing_auto_frame_oracle": true,
+  "strict_zero_pass_finding_preserved": true,
+  "raw_sha256": {
+    "receipt.json": "628040196a09e7d40d449f2e2d68cc4761952a58a72ef8c6d440b7aa45fa9e87",
+    "summary.json": "d99b4e81bc450ec8cb0730d4021ed603e0c64b410ec53069e14f23aaae42483b",
+    "pytest-A.log": "b66548d11c556b0b52fd00f75703f1c9cad446608eec74e541e9a479213e6a24",
+    "OUTER_RESULT.json": "d3297b58802240e894014d852f55b7f1042e5afa90ad09e0d196e19414d56993"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "original21PASS3511_retained_not_replayed": true,
+  "no_native_fullgate_phase_acceptance": true
+}

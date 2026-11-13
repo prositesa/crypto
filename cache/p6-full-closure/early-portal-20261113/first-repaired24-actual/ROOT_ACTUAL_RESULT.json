@@ -1,0 +1,122 @@
+{
+  "utc": "2026-11-13T08:58:46.439417+00:00",
+  "status": "RED_FIRST_REPAIRED24_LINUX_DIAGNOSTIC",
+  "source_head": "e0e54ce5600281880c68cce94cf11e23563b8478",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "failed": 12,
+    "passed": 12
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[owner-clock]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[owner-random]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-clock]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-random]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[clock]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[random]",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_device_sources.py::test_normal_callback_source_refusal_does_not_annotate_callers_handled_error",
+      "kind": "failed",
+      "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+      "lines": [
+        "E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"
+      ]
+    }
+  ],
+  "skips": {},
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "all2499_public_and_metadata_before_after_held": true,
+  "own_exact_label_absent": true,
+  "raw_sha256": {
+    "receipt.json": "861474a7d8fc08dee7510821c1c1378c6009db3a47706f7015ffd19c791aa0c9",
+    "summary.json": "4bbe4f540437d04938b0d67cd0be4ca3532eb7857c264bf5ff9682fc11586007",
+    "pytest-A.log": "2633e44c02bac6bf5ab9804c8f6ef7f4559bab0937e7f9c73269288e7720173d",
+    "OUTER_RESULT.json": "48751ea41a78779c75e5eb6b32357f7f77102f52df5ae225758933c5828eb60f"
+  },
+  "first_failure_phase": "Most failing paths refused initial real DeviceCustody.create_owned with CUSTODY_OPEN_HOLD before substitution oracles; do not claim measuredfive fixed",
+  "native_or_phase_acceptance": false
+}

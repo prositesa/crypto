@@ -1,0 +1,21 @@
+too-many-statements: Too many statements (57 > 50)
+   --> tests\unit\service\test_brain_canary_schedule.py:596:5
+    |
+596 | def test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+597 |     tmp_path: Path, owned_status_files: Path
+598 | ) -> None:
+    |
+
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\service\test_brain_canary_schedule.py:599:15
+    |
+597 |     tmp_path: Path, owned_status_files: Path
+598 | ) -> None:
+599 |     async def run() -> None:
+    |               ^^^
+600 |         async with data.rig(tmp_path, owned_status_files) as rig:
+601 |             first = rig.admin.handle(data.canary_request(rig))
+    |
+
+Found 2 errors.

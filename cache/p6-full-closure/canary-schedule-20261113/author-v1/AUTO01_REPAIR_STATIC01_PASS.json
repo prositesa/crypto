@@ -1,0 +1,50 @@
+{
+  "state": "PASS_SOURCE_ONLY",
+  "results": [
+    {
+      "label": "FORMAT",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_canary_schedule.py"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "RUFF",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_canary_schedule.py"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "MYPY",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_canary_schedule.py"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_before": {
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "src/trader/sys/service/brain_canary_schedule.py": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562"
+  },
+  "source_after": {
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "src/trader/sys/service/brain_canary_schedule.py": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562"
+  }
+}

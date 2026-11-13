@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_STATIC_ONLY",
+  "before_after": {
+    "src/trader_domain/brain_portal_view.py": "f9c47a7f42872c828b606d53eaca93ed1c82aa2acf00ec070351111ce2af5206",
+    "src/trader/sys/service/brain_portal_view.py": "5b9773526be954a774a9cf7d85ed458354bae46ed4538599102918daa2754efc"
+  },
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 1,
+      "stdout": "src\\trader\\sys\\service\\brain_portal_view.py:303: error: Returning Any from function declared to return \"SignInView | None\"  [no-any-return]\r\nFound 1 error in 1 file (checked 2 source files)\r\n",
+      "stderr": ""
+    }
+  ]
+}

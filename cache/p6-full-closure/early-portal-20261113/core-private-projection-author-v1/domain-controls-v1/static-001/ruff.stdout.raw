@@ -1,0 +1,30 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\domain\test_brain_portal_view.py:212:101
+    |
+212 | @pytest.mark.parametrize("state", ["DONE_OK", "FAILED", "EXPIRED", "CANCELLED", "expired_challenge"])
+    |                                                                                                     ^
+213 | @pytest.mark.parametrize("material", ["url", "user_code", "needs_paste"])
+214 | def test_finished_or_expired_challenges_refuse_each_private_material_field(
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\domain\test_brain_portal_view.py:218:101
+    |
+216 | ) -> None:
+217 |     values: dict[str, object] = {"url": None, "user_code": None, "needs_paste": False}
+218 |     values["state"] = SignInState.WAITING_USER if state == "expired_challenge" else SignInState(state)
+    |                                                                                                     ^^
+219 |     values["challenge_expired"] = state == "expired_challenge"
+220 |     values[material] = {"url": URL, "user_code": USER_CODE, "needs_paste": True}[material]
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\domain\test_brain_portal_view.py:264:101
+    |
+264 | @pytest.mark.parametrize("violation", ["provider", "duplicate", "signin_provider", "signin_account"])
+    |                                                                                                     ^
+265 | def test_view_refuses_cross_scope_and_duplicate_accounts(violation: str) -> None:
+266 |     changes: dict[str, object] = {}
+    |
+
+Found 3 errors.

@@ -1,0 +1,24 @@
+{
+  "format": "p6.auto01-tests-baseline-author.v1",
+  "utc": "2026-11-13T08:50:26.773723+00:00",
+  "state": "COHERENT_COMPILE_AST_ONLY_TESTS_ADDITIVE_PRODUCT_UNCHANGED",
+  "claim": "Root4f9ad3c1a; source52d after ordinary HUMAN dependency merge",
+  "IR_sha256": "e800043ba3747ba371a5850822cf946c5f06615f574f16b1d0ee8c297c7b339b",
+  "test_source_sha256": "1c2456b7cf0d9c62f01318aa611bdb14d3ee583b54222b27151aa0847f1c0178",
+  "product_hashes": {
+    "src/trader/sys/service/brain_canary_schedule.py": "36024366040518379846c02dc729b4b14b9502a809f34dbb894a51f1737c5e18",
+    "src/trader/agent/brain/runtime.py": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672"
+  },
+  "controls": [
+    "Actual paced/queued HUMAN original pump then actual receive retirement",
+    "Already-done DELIVERY_UNCERTAIN pending actual original pump expiry",
+    "Already-done DELIVERY_UNCERTAIN pending actual late result receive retirement"
+  ],
+  "causal_boundary": "Actual automatic _pump/event startup then hold; no manual auto.consume/event.set. Native runtime.wake only notifies ManualClock advance; no fabricated task/receipt/slot retirement. Fully capture original/optional-auto debit/invocation/result counts and original ownership retirement before final missing-frame oracle.",
+  "static_and_runtime": "NOT_YET_STATIC; runtime UNRUN_BY_AUTHOR; Root baseline3 before source repair",
+  "pre_execution_API_correction": "Actual CYCLE_SET requires provider_id=None; verified source and corrected new test before any execution, MIN_GAP1 within actual0..3600 range.",
+  "next": "One-file source static + all21oldAST proof + frozen baseline; no product edit until Root actual baseline result."
+}

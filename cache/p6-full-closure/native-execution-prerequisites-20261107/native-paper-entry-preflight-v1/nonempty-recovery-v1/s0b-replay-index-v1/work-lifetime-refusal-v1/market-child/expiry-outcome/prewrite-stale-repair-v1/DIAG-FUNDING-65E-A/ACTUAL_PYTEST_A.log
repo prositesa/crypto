@@ -1,0 +1,464 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision _
+
+errors = [AssertionError("RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contrac...ntity hash, not source evidence',))), approval=None, protection_approval=None), refusal=None, replayed=False).answer")]
+
+    @contextmanager
+    def _preserve_stale_control_error(errors: list[BaseException]) -> Iterator[None]:
+        """Keep the subject's exact error even when original fixture retirement also fails."""
+        try:
+>           yield
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:1230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_native_paper_primary_effect_receiver.py:1262: in scenario
+    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_system_journal.py:525: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2173: in _controlled_manual_chain
+    admission.close()
+src/trader/sys/service/paper_entry.py:207: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:237: in _owner
+    runtime, metadata, _storage, _clock, _wait, _pins, _publisher, _config = _runtime_capture(
+src/trader/risk/paper_prepared.py:687: in _runtime_capture
+    runtime_metadata.started(runtime)
+src/trader/sys/service/paper_runtime.py:455: in require_started_repository
+    self.require_current_metadata()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x7935fed5c2f0>
+
+    def require_current_metadata(self) -> None:
+        """Thread-safe original lifetime DATA; no Writer wait or readiness grant."""
+        origin = self._paper_origin
+        if (
+            self._closed
+            or (
+                origin is not None
+                and (
+                    self._paper is not origin[0]
+                    or self._writer is not origin[1]
+                    or origin[0].owner is not origin[1]
+                    or origin[1].closed
+                    or origin[1].clock is not self._clock
+                )
+            )
+            or (
+                origin is None
+                and (
+                    type(self._store) is not ExecutionStoreRuntime
+                    or self._store.clock is not self._clock
+                    or self._backend is not None
+                    or self.repository is not None
+                )
+            )
+            or (self.repository is not None and self.repository._closed)  # noqa: SLF001 -- One original constructor/work observation and actual retirement boundary.
+            or self._settings.values is not self._values
+            or self._settings.versions is not self._versions
+        ):
+>           raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+src/trader/sys/service/paper_runtime.py:418: RuntimeError
+
+The above exception was the direct cause of the following exception:
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x793604fed160>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7935fe9db770>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7935fe9f62c0>
+
+    def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Removing no-effect normalization closes the real owner at first stale root."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                ):
+                    case, original = active.case, actual.original
+                    census = await physical_census(case)
+                    with _genuine_decision_stale_gates() as gates:
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        subject = asyncio.create_task(
+                            original.intake.evaluate(
+                                original.intent,
+                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                    original.intent
+                                ),
+                            )
+                        )
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            # The original bound producer moves metadata.
+                            # Financial and Clock identities are asserted below.
+                            _advance_original_decision_quality(actual, work)
+                            current, before = case.owner._capture_root(), work._before
+                            assert current is not before
+                            assert current.head == before.head
+                            assert current.clock is before.clock
+                            assert all(
+                                getattr(current, name) is getattr(before, name)
+                                for name in (
+                                    "books",
+                                    "receipts",
+                                    "contexts",
+                                    "records",
+                                )
+                            )
+                            _actual_stale_work_refusal_controls(work, monkeypatch)
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            stale.set()
+                            await read_cases._stage(case, full_returned, subject)
+                            _actual_recollected_full_return(case, work, result, returns[-1])
+                            full.set()
+                            intake = await subject
+                            assert intake.answer is not None
+                            assert intake.answer.approval is not None, intake.answer.verdict
+                            intake.answer.approval.verify()
+                            assert not case.owner._closed
+                            assert case.runtime.repository is case.owner
+                            assert not case.owner._works
+                            assert not case.runtime._job.uncollected
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:1336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:1259: in scenario
+    with _preserve_stale_control_error(errors):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:1235: in _preserve_stale_control_error
+    raise original from cleanup
+tests/unit/service/test_native_paper_order_records.py:2169: in _controlled_manual_chain
+    yield _ControlledManualChain(
+tests/unit/service/test_native_paper_system_journal.py:559: in _actual_setting_chain
+    yield _ActualSettingChain(original, records, engine, coordinator)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        with _preserve_stale_control_error(errors):
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                case, original = active.case, actual.original
+                census = await physical_census(case)
+                with _genuine_decision_stale_gates() as gates:
+                    (
+                        entered,
+                        start,
+                        stale_returned,
+                        stale,
+                        full_returned,
+                        full,
+                        selected,
+                        returns,
+                    ) = gates
+                    subject = asyncio.create_task(
+                        original.intake.evaluate(
+                            original.intent,
+                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                original.intent
+                            ),
+                        )
+                    )
+                    try:
+                        await read_cases._stage(case, entered, subject)
+                        (work,) = selected
+                        assert case.owner._works[work] is work._capture
+                        assert work._task is subject
+                        assert work._physical_commit is None
+                        # The original bound producer moves metadata.
+                        # Financial and Clock identities are asserted below.
+                        _advance_original_decision_quality(actual, work)
+                        current, before = case.owner._capture_root(), work._before
+                        assert current is not before
+                        assert current.head == before.head
+                        assert current.clock is before.clock
+                        assert all(
+                            getattr(current, name) is getattr(before, name)
+                            for name in (
+                                "books",
+                                "receipts",
+                                "contexts",
+                                "records",
+                            )
+                        )
+                        _actual_stale_work_refusal_controls(work, monkeypatch)
+                        start.set()
+                        await read_cases._stage(case, stale_returned, subject)
+                        result = _actual_no_effect_stale_return(case, work, returns[0])
+                        assert await physical_census(case) == census
+                        stale.set()
+                        await read_cases._stage(case, full_returned, subject)
+                        _actual_recollected_full_return(case, work, result, returns[-1])
+                        full.set()
+                        intake = await subject
+                        assert intake.answer is not None
+>                       assert intake.answer.approval is not None, intake.answer.verdict
+E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',)))
+E                       assert None is not None
+E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+E                       STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:1318: AssertionError
+_ test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7935fe9f5940>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7935fe730cd0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7935fe741860>
+
+    async def _receiver_scenario(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            original, case = actual.original, active.case
+            paper = case.paper
+    
+            def deadline() -> int:
+                return paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    
+            # The original producers, in the order of ``_actual_primary_scenario``.
+            intake = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
+            approval = intake.answer.approval
+>           assert approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
+E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='34685869469f71d0bbaa73cba02f5a3b72f04a4b1a1e430ca54a429142993349', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/publication: fault identity hash, not source evidence',))))
+E           assert None is not None
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:680: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7935fe9f5940>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7935fe730cd0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7935fe741860>
+
+    async def _receiver_scenario(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+>           system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ):
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:665: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_system_journal.py:525: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2173: in _controlled_manual_chain
+    admission.close()
+src/trader/sys/service/paper_entry.py:207: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:237: in _owner
+    runtime, metadata, _storage, _clock, _wait, _pins, _publisher, _config = _runtime_capture(
+src/trader/risk/paper_prepared.py:687: in _runtime_capture
+    runtime_metadata.started(runtime)
+src/trader/sys/service/paper_runtime.py:455: in require_started_repository
+    self.require_current_metadata()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x7935fe2878c0>
+
+    def require_current_metadata(self) -> None:
+        """Thread-safe original lifetime DATA; no Writer wait or readiness grant."""
+        origin = self._paper_origin
+        if (
+            self._closed
+            or (
+                origin is not None
+                and (
+                    self._paper is not origin[0]
+                    or self._writer is not origin[1]
+                    or origin[0].owner is not origin[1]
+                    or origin[1].closed
+                    or origin[1].clock is not self._clock
+                )
+            )
+            or (
+                origin is None
+                and (
+                    type(self._store) is not ExecutionStoreRuntime
+                    or self._store.clock is not self._clock
+                    or self._backend is not None
+                    or self.repository is not None
+                )
+            )
+            or (self.repository is not None and self.repository._closed)  # noqa: SLF001 -- One original constructor/work observation and actual retirement boundary.
+            or self._settings.values is not self._values
+            or self._settings.versions is not self._versions
+        ):
+>           raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+src/trader/sys/service/paper_runtime.py:418: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7935fe9f5940>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7935fe730cd0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7935fe741860>
+
+    def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with (
+            _observe_original_lifetime_refusal(),
+            _observe_original_evaluate_fault(),
+            _observe_original_stale_refusal(),
+        ):
+>           asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:733: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:664: in _receiver_scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_initial_state.py:593: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1023: in close
+    raise self._failure
+src/trader/risk/engine.py:1336: in _settle
+    outcome = await self._commit(self._repository, step.unit)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1164: in _commit
+    result = await repository.commit_async(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:4498: in commit_async
+    result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:890: in _publish
+    result = await self._observe(
+src/trader/sys/service/paper_runtime.py:787: in _observe
+    raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+    ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:875: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:891: in <lambda>
+    lambda: backend.publish(work),
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:2463: in publish
+    result = self._publish(work)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2912: in _publish_native_decision
+    prewrite_stale = NativePaperWork.check_prewrite(work)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:3887: in check_prewrite
+    NativePaperWork.check(self, caller=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.risk.native_paper.NativePaperWork object at 0x793604fed400>
+caller = False
+
+    def check(self, *, caller: bool) -> None:
+        _system_execution_originals()
+        NativePaperWork._issued(self)
+        current = NativePaperWork._check_lifetime(self, caller=caller)
+        if current is not (
+            self._before if self._accounted_root is None else self._accounted_root
+        ) and (
+            self._kind is not NativePaperWorkKind.READ
+            or type(current) is not _Root
+            or type(self._before) is not _Root
+            or type(current.head) is not str
+            or type(self._before.head) is not str
+            or current.head != self._before.head
+            or current.books is not self._before.books
+            or current.receipts is not self._before.receipts
+            or current.contexts is not self._before.contexts
+            or current.records is not self._before.records
+        ):
+            if NativePaperWork._metadata_stale(self, current):
+                raise _NativePaperMetadataStale(self, current)
+>           raise InvalidCommit("native PAPER operation lifetime/root/task changed")
+E           trader.risk.memory_store.InvalidCommit: native PAPER operation lifetime/root/task changed
+
+src/trader/risk/native_paper.py:3880: InvalidCommit
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_STALE_REFUSAL {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [{"exception_type": ["trader.risk.memory_store", "InvalidCommit"], "funding_pair_predicates": null, "stage": "publication", "trace_code_lines": [["/work/src/trader/risk/engine.py", "_settle", 1336], ["/work/src/trader/risk/engine.py", "_commit", 1164], ["/work/src/trader/risk/native_paper.py", "commit_async", 4498], ["/work/src/trader/sys/service/paper_runtime.py", "_publish", 890], ["/work/src/trader/sys/service/paper_runtime.py", "_observe", 787], ["/work/src/trader/sys/service/paper_runtime.py", "_run", 875], ["/work/src/trader/sys/service/paper_runtime.py", "<lambda>", 891], ["/work/src/trader/risk/native_paper.py", "publish", 2463], ["/work/src/trader/store/repos/paper.py", "_publish_native_decision", 2912], ["/work/src/trader/risk/native_paper.py", "check_prewrite", 3887], ["/work/src/trader/risk/native_paper.py", "check", 3880]], "trace_overflow": false}], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_WORK_LIFETIME {"observation_failed": false, "overflow": false, "retired": true, "rows": [{"accounted": false, "caller": false, "caller_expiry_has_no_step": null, "caller_expiry_has_no_successor": null, "caller_result_is_expiry": false, "consumed": false, "current_was_read": true, "exact_work": true, "kind": "DECISION", "owner_closed": false, "physical_commit_present": false, "same_backend": true, "same_clock": true, "same_configuration": true, "same_controller": true, "same_controller_clock": true, "same_head": true, "same_market_fields": {"fences": false, "governing": false, "native_quality": true, "observations": false}, "same_market_observation_fields": {"book_policy": true, "books": true, "connections": true, "instruments": true, "last_invalidation": true, "legacy_global": false, "legacy_verdicts": false, "listings": true, "quality": false, "quality_policy": true, "risk_listings": true, "schedule": true, "series": true, "series_source": true, "source": true, "store_epoch": true, "watched": true}, "same_root": false, "same_root_fields": {"books": true, "clock": false, "contexts": true, "market": false, "receipts": true, "records": true}, "same_task": null}], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+2 failed in 40.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T08:52:35.558055+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 306404, "steps": {"snapshot": {"exit": 0, "seconds": 26.2, "tail": "{\"files\": 2588, \"directories\": 203, \"skipped\": 1}", "files": 2588, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 43.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision", "kind": "failed", "fingerprint": "0edbe151fcea3211a595fbdfc1c1d5009f2a1712ff76929ed09872022a5c2c4d", "lines": ["E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional", "E                       assert None is not None", "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non", "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap", "E                       STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified", "kind": "failed", "fingerprint": "7d792c806b692ed9c53d43fafa531ab34c87210617649c9ef7cb6490bdc465b3", "lines": ["E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a", "E           assert None is not None", "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "E           trader.risk.memory_store.InvalidCommit: native PAPER operation lifetime/root/task changed"]}], "skips": {}, "skip_ids": {}}}}}

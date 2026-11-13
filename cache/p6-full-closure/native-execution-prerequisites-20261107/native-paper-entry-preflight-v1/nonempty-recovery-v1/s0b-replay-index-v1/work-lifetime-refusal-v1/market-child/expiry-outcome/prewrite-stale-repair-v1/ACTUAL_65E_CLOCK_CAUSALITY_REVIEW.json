@@ -1,0 +1,106 @@
+{
+  "recorded_utc": "2026-11-13T09:07:27.514173+00:00",
+  "reviewer": "/root/maintenance_recovery",
+  "scope": "READ_ONLY_CAUSAL_SOURCE_ANALYSIS_NOT_SOURCE_CANDIDATE_OR_RUNTIME_ACCEPTANCE",
+  "status": "ACTUAL65E_CLOCK_POINTER_REFUSAL_CONFIRMED_SUCCESSOR_ORIGIN_UNPROVEN_PRODUCT_UNCHANGED",
+  "head": "65e6ae90a0973699c13dda447693a4ed357a626f",
+  "frozen_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-funding-65e-a",
+  "identity_qualified": true,
+  "source_pins": {
+    "src/trader/risk/memory_store.py": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader/sys/service/paper_clock.py": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+    "src/trader/admin/ctl/paper_clock_binding.py": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+    "src/trader/admin/ctl/clock_service.py": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/risk/native_paper.py": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+    "src/trader/store/repos/paper.py": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965",
+    "src/trader/admin/ctl/virtual_account.py": "56782e77e2e94d52b63e07baabb8b21ff18938b3dd8933939c2a330049351d7d",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6"
+  },
+  "actual_result": {
+    "relative_path": "DIAG-FUNDING-65E-A/ROOT_ACTUAL_RESULT.json",
+    "sha256": "17d28d88c5eb7a78ee10a1e0b6fe7fd08912bf36ded73d976ed45f6639322667",
+    "outcomes": {
+      "failed": 2
+    },
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "preserved_all_prior_RED": true
+  },
+  "confirmed_cause": {
+    "id": "C65E01",
+    "source": "src/trader/risk/native_paper.py:3840-3887",
+    "measured": "Original receiver reached Store outer check_prewrite2912 -> Work.check_prewrite3887 -> strict Work.check3880, with metadata_stale false. Root head and books/receipts/contexts/records identities were same; Root.clock and market changed. Executable Clock, controller, controller._clock, backend, configuration and owner remained identical. Work DECISION, not consumed/accounted and no physical commit. same_task was null and is not claimed measured true.",
+    "source_cause": "The otherwise eligible metadata predicate still requires current.clock is before.clock at3857. The proven unequal pointer makes it false; the untyped generic InvalidCommit at3880 escapes check_prewrite because it only catches the original typed metadata signal. Store never enters original owned Writer no-effect branch2989-2994 in this original receiver failure.",
+    "limits": "No stale_decision-line observation was reached. No inference about prior377 clause. Actual changed Clock snapshot was not linked to a particular producer invocation by this run."
+  },
+  "clock_identity_distinction": {
+    "owned_data": "memory_store.py426-440: frozen slotted _OwnedClock(source,snapshot) is Root.clock, not executable Clock.",
+    "legitimate_successors": "memory_store.py2273-2294 original probe_once allocates an owned snapshot after real original async measurement and publishes only if whole predecessor still matches;2296-2317 original invalidate always installs a new invalidated owned snapshot while preserving latest financial siblings.",
+    "construction": "native_paper.py3973-3999 constructs initial Root.clock then the original one controller; controller constructor2250-2259 writes only _repository/_source/_clock/_time_source/_policy/_prober.",
+    "source_shape": "clock_source.py76-83,118-138 copy snapshots/views; ClockOffsetSnapshot domain436-442 explicitly detached and not a governing source generation."
+  },
+  "authenticity_gap": {
+    "id": "C65E02",
+    "disposition": "OPEN_PREREQUISITE_FOR_ANY_CLOCK_SUCCESSOR_NORMALIZATION",
+    "original_registry_scope": "paper_clock.py85-87,233-347,354-459,733-757: _ISSUED authenticates completed Clock bundle and fixed original owner/controller/provider/Clock/service graph; none of its23 origin fields retain a published _OwnedClock or a publication generation. Binding completion authenticates original defining roles, not individual published snapshots.",
+    "native_graph_scope": "virtual_account.py1742-1840,1962-1970 pins controller/prober collaborator fields and methods; it also does not retain a current published clock snapshot.",
+    "capture_not_proof": "Original OwnedClockController.capture2261-2264 reads whatever Root.clock is already installed and returns a detached copying ClockSourceView. Using that current Root as both claimant and witness is circular; equal type/source/snapshot/policy and equal bytes cannot reject replace(current.clock).",
+    "prober_not_proof": "Domain ClockOffsetEstimator.probe_once_async867-871 measures without installation or sample mutation; controller itself builds retained published sample history from base.clock. Its independent prober.snapshot845-853 neither identifies the installed snapshot nor tracks controller invalidation.",
+    "no_current_witness": "AST/source census confirms controller has exactly six instance fields above, all set only by constructor; publication methods retain no authoritative latest owned-clock object outside Root. No existing witness found among relevant original constructors, controller, Clock service registry or native graph.",
+    "unsafe_shortcuts_rejected": [
+      "Delete clock-identity clause without an original origin witness.",
+      "Accept copied/equal ClockSourceView, ClockOffsetSnapshot, source enum, policy, serialised bytes or new bool/token as publication authority.",
+      "Ask current controller.capture to authenticate the same already-replaced Root.clock.",
+      "Adopt prober.snapshot or re-probe/retry to infer original publication."
+    ]
+  },
+  "safe_no_effect_requirements_advisory_only": {
+    "authority": "A defining-original controller publication witness must retain the exact original controller/repository/executable Clock/configuration collaborators AND the exact owned-clock object last actually installed. Initial publication and only successful original probe/invalidate installs update it, atomically under the same repository publication mutex; losing probe candidates never become latest. It must not be a caller registry setter or mutable donated instance field.",
+    "past_capture": "Authenticate the actual captured before.clock at original Work issuance and retain that identity with the immutable registered capture; validate current.clock against the same original controller latest-publication witness. A latest-only witness cannot retroactively prove any historical fabricated before.clock.",
+    "definition_fence": "Use retained original defining checker and original publication methods with their consumed classes/functions/globals/closure/cells/defaults and registry aliases fenced before any donor/getter dispatch. Source/control ownership and existing architecture/census effects must be reviewed in one bounded source batch before claiming readiness.",
+    "scope": "A recognised successor can cause ONLY the original typed strict refusal -> original owned Writer unchanged/no-FULL Stale return. NativePaperWork.check must continue to reject that stale Work; no permission to write, no changed ENTRY/READ/EXPIRY/JOURNAL rules, no synthetic currentness or horizon renewal.",
+    "unchanged_required": "Keep exact head/books/receipts/contexts/records, original Work registry/kind/task/custody/owner/backend/config/real Clock, all read/operating/observation horizons, unconsumed/unaccounted/no physical commit/result/publication/cut, actual Writer digest/source/fingerprint and return-only authenticated registry/current receipt checks. Post-FULL clock/market invalidation remains strict.",
+    "causal_controls_required": [
+      "Same actual issued DECISION + original successful clock probe successor -> strict check refuses, owned Writer0FULL/no-effect return and retirement, subsequent fresh genuine recollection only.",
+      "Same with original invalidate successor, preserving restrictive result without upgrading usability/readiness.",
+      "Existing fake replace(current.clock) refusal test1054 must still fail under the same actual Work; healthy restoration remains usable.",
+      "Copied owned-clock/snapshot/view, copied or different controller/repository, donated checker/producers/registry/alias and old captured clock restoration are donor0 refusers.",
+      "Financial identity/head, original Clock/controller/configuration, task, deadline/horizon, physical receipt/accounting and post-FULL invalidation controls remain causal and strict."
+    ],
+    "not_implemented": true,
+    "not_executed": true
+  },
+  "corrected_stale_control_frontier": {
+    "source": "tests/unit/service/test_native_paper_primary_effect_receiver.py1252-1334",
+    "actual": "This run reached final approval assertion1318 after all donor-restoration, no-effect no-FULL/census and subsequent actualFULL/receipt assertions1307-1314. Its final answer is EVALUATE_FAULT/collection. This is a separate observed frontier, not a passing test or a proven Clock cause.",
+    "observer_gap": "AST confirms this new control has no _observe_original_evaluate_fault context; original receiver has it plus existing lifetime/stale observers.",
+    "minimal_context": "Root can reuse existing _observe_original_evaluate_fault in the with at1266, entered before create_task1277 and retired after existing finally join1334. No duplicate observer or product replacement. The existing cap8/type/code/stage/16frames/overflow and original funding-frame predicate logic1383-1460 is retained.",
+    "limits": "If traceback truncation/overflow or absent original funding locals occurs, report unknown; collection label alone does not prove funding, Clock or publication cause."
+  },
+  "actions": [
+    "Read and hash original frozen65e source/evidence.",
+    "Parse source AST only; census controller field writes and original/new test observer contexts.",
+    "Read retained actual log and verify recorded evidence file hashes.",
+    "Send causal findings and minimal context suggestion to Root; no new observer.",
+    "Write this cache-only advisory."
+  ],
+  "execution": {
+    "tests": "UNRUN_BY_REVIEWER",
+    "product_imports": "NONE",
+    "Windows_product_probes": "NONE",
+    "Docker_SSH_native": "NONE",
+    "physical_source_edits": "NONE",
+    "Git_HANDOFF_sync": "ROOT_OWNED",
+    "candidate": "NONE"
+  },
+  "acceptance": {
+    "causal_clock_clause": "CONFIRMED",
+    "particular_clock_successor_origin": "UNPROVEN",
+    "source_fix": "NOT_AUTHORED",
+    "corrected_runtime": "OPEN",
+    "required_gates_review_merge_deploy": "OPEN",
+    "phase5": "OPEN",
+    "no_behavioral_cure_claim": true
+  }
+}

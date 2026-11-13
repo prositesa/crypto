@@ -1,0 +1,65 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_brain_portal_view.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from __future__ import annotations
+ 8 | |
+ 9 | | import sys
+10 | | from contextlib import contextmanager
+11 | | from dataclasses import dataclass
+12 | | from types import FunctionType, MethodType
+13 | | from typing import TYPE_CHECKING
+14 | |
+15 | | import pytest
+16 | |
+17 | | from tests.unit.brain import test_admin as native
+18 | | from tests.unit.brain import test_admin_accounts as accounts
+19 | | from trader.agent.brain.runtime import BrainRuntime
+20 | | from trader.sys.service.brain_portal_view import BrainPortalProjection
+21 | | from trader_domain.brain_catalog import ProviderId
+22 | | from trader_domain.brain_identity import EmailState, IdentityReason
+23 | | from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes
+24 | | from trader_domain.brain_records import AdminVerb, ProviderBookState
+25 | | from trader_domain.brain_wire import SignInState
+26 | | from trader_domain.clock import NS_PER_S, ManualClock
+   | |_____________________________________________________^
+27 |
+28 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+22 | from trader_domain.brain_identity import EmailState, IdentityReason
+   - from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes
+23 + from trader_domain.brain_portal_view import (
+24 +     PortalRead,
+25 +     PrivateProjectionRefusedError,
+26 +     private_view_bytes,
+27 + )
+28 | from trader_domain.brain_records import AdminVerb, ProviderBookState
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\unit\service\test_brain_portal_view.py:23:101
+   |
+21 | from trader_domain.brain_catalog import ProviderId
+22 | from trader_domain.brain_identity import EmailState, IdentityReason
+23 | from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes
+   |                                                                                                     ^^^^^
+24 | from trader_domain.brain_records import AdminVerb, ProviderBookState
+25 | from trader_domain.brain_wire import SignInState
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_brain_portal_view.py:155:101
+    |
+153 |         query = data.query()
+154 |         native_before = data.runtime.signin_view(data.sid)
+155 |         before = (_disk(tmp_path), tuple(data.runtime._outbox), data.runtime.budget.view(accounts.P))
+    |                                                                                                     ^
+156 |         data.clock.advance_ns(elapsed)
+157 |         view = data.projection.read(query)
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

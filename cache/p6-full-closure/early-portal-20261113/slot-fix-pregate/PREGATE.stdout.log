@@ -1,0 +1,6 @@
+base origin/main merge-base e9e5c4bc8, HEAD cc5f2684e, 17 changed files (14 .py)
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening", "tests/unit/dash/test_device_sources.py", "tests/unit/dash/test_devices.py", "tests/unit/domain/test_portal_devices.py", "tests/unit/domain/test_portal_security.py"]
+PREGATE GREEN (static). Now run the focused leg on the 6 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/hardening tests/unit/dash/test_device_sources.py tests/unit/dash/test_devices.py tests/unit/domain/test_portal_devices.py tests/unit/domain/test_portal_security.py

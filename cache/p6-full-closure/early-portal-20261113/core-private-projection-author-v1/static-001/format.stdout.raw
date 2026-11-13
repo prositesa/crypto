@@ -1,0 +1,155 @@
+unformatted: File would be reformatted
+   --> src\trader\sys\service\brain_portal_view.py:73:18
+    |
+72  |         return cls(
+    -             kind, name, raw, function, function.__code__, namespace,
+73  +             kind,
+74  +             name,
+75  +             raw,
+76  +             function,
+77  +             function.__code__,
+78  +             namespace,
+79  |             tuple((name, namespace.get(name, _ABSENT)) for name in function.__code__.co_names),
+--------------------------------------------------------------------------------
+94  |         (BrainRuntime, ("signin_view",)),
+    -         (SettingsFile, ("check", "effective_values", "preview", "values", "generation",
+    -                         "current_digest", "record_hash", "storage_revision")),
+95  +         (
+96  +             SettingsFile,
+97  +             (
+98  +                 "check",
+99  +                 "effective_values",
+100 +                 "preview",
+101 +                 "values",
+102 +                 "generation",
+103 +                 "current_digest",
+104 +                 "record_hash",
+105 +                 "storage_revision",
+106 +             ),
+107 +         ),
+108 |         (BrainJournal, ("replay", "tip")),
+--------------------------------------------------------------------------------
+154 |     return PortalActivation(
+    -         account_id=row.account_id, reason=row.reason, recorded_utc_ns=row.recorded_utc_ns,
+    -         activation_generation=row.generation, effective_utc_ns=row.effective_utc_ns,
+155 +         account_id=row.account_id,
+156 +         reason=row.reason,
+157 +         recorded_utc_ns=row.recorded_utc_ns,
+158 +         activation_generation=row.generation,
+159 +         effective_utc_ns=row.effective_utc_ns,
+160 |     )
+--------------------------------------------------------------------------------
+166 |     return PortalLastState(
+    -         state=row.state, display=book_display(row.state), at_utc_ns=row.at_utc_ns,
+    -         cause=row.cause, until_utc_ns=row.until_utc_ns, disabled_reason=row.disabled_reason,
+167 +         state=row.state,
+168 +         display=book_display(row.state),
+169 +         at_utc_ns=row.at_utc_ns,
+170 +         cause=row.cause,
+171 +         until_utc_ns=row.until_utc_ns,
+172 +         disabled_reason=row.disabled_reason,
+173 |     )
+--------------------------------------------------------------------------------
+188 |     return PortalAccount(
+    -         provider_id=row.provider_id, account_id=row.account_id, plan=row.plan,
+    -         added_utc_ns=row.added_utc_ns, removed_utc_ns=row.removed_utc_ns,
+    -         terms=terms, last_state=_state(state),
+189 +         provider_id=row.provider_id,
+190 +         account_id=row.account_id,
+191 +         plan=row.plan,
+192 +         added_utc_ns=row.added_utc_ns,
+193 +         removed_utc_ns=row.removed_utc_ns,
+194 +         terms=terms,
+195 +         last_state=_state(state),
+196 |     )
+--------------------------------------------------------------------------------
+216 |             and self._journal._clock is self._clock
+    -             and not self._runtime._closed and not self._runtime._broken
+217 +             and not self._runtime._closed
+218 +             and not self._runtime._broken
+219 |         )
+--------------------------------------------------------------------------------
+235 |         return (
+    -             self._files.generation, self._files.current_digest, self._files.record_hash,
+    -             self._files.storage_revision, self._journal.tip, id(self._runtime.settings),
+236 +             self._files.generation,
+237 +             self._files.current_digest,
+238 +             self._files.record_hash,
+239 +             self._files.storage_revision,
+240 +             self._journal.tip,
+241 +             id(self._runtime.settings),
+242 |             tuple((provider, id(spec)) for provider, spec in self._runtime._specs.items()),
+--------------------------------------------------------------------------------
+269 |         return PortalSignIn(
+    -             provider_id=view.provider_id, account_id=view.account_id, session_id=view.session_id,
+    -             state=view.state, url=None if clear else view.url,
+    -             user_code=None if clear else view.user_code, needs_paste=False if clear else view.needs_paste,
+    -             expires_utc_ns=view.expires_utc_ns, challenge_expired=expired,
+270 +             provider_id=view.provider_id,
+271 +             account_id=view.account_id,
+272 +             session_id=view.session_id,
+273 +             state=view.state,
+274 +             url=None if clear else view.url,
+275 +             user_code=None if clear else view.user_code,
+276 +             needs_paste=False if clear else view.needs_paste,
+277 +             expires_utc_ns=view.expires_utc_ns,
+278 +             challenge_expired=expired,
+279 |         )
+280 |
+281 |     @staticmethod
+    -     def _page(book: AccountBook, query: PortalRead) -> tuple[tuple[AccountRow, ...], int, str | None]:
+282 +     def _page(
+283 +         book: AccountBook, query: PortalRead
+284 +     ) -> tuple[tuple[AccountRow, ...], int, str | None]:
+285 |         rows = tuple(sorted(book.accounts(query.provider_id), key=lambda row: row.account_id))
+--------------------------------------------------------------------------------
+292 |             _require(condition=query.after_account_id in ids)
+    -             rows = rows[ids.index(query.after_account_id) + 1:]
+    -         page = rows[:query.page_size]
+293 +             rows = rows[ids.index(query.after_account_id) + 1 :]
+294 +         page = rows[: query.page_size]
+295 |         return page, total, page[-1].account_id if len(rows) > len(page) else None
+--------------------------------------------------------------------------------
+303 |             return self._read(query)
+    -         except (JournalBrokenError, SettingsRefusedError, RuntimeRefusedError, ValueError, TypeError):
+304 +         except (
+305 +             JournalBrokenError,
+306 +             SettingsRefusedError,
+307 +             RuntimeRefusedError,
+308 +             ValueError,
+309 +             TypeError,
+310 +         ):
+311 |             raise PrivateProjectionRefusedError from None
+--------------------------------------------------------------------------------
+326 |             role: values.get(MODEL_KEYS[query.provider_id, role].name)
+    -             if (query.provider_id, role) in MODEL_KEYS else None
+327 +             if (query.provider_id, role) in MODEL_KEYS
+328 +             else None
+329 |             for role in ("forecaster", "advisor", "final")
+--------------------------------------------------------------------------------
+337 |         view = BrainPortalView(
+    -             as_of_utc_ns=now, provider_id=query.provider_id,
+338 +             as_of_utc_ns=now,
+339 +             provider_id=query.provider_id,
+340 |             settings=PortalSettingsIdentity(
+    -                 generation=self._files.generation, sha256=self._files.current_digest,
+    -                 record_hash=self._files.record_hash, storage_revision=self._files.storage_revision,
+341 +                 generation=self._files.generation,
+342 +                 sha256=self._files.current_digest,
+343 +                 record_hash=self._files.record_hash,
+344 +                 storage_revision=self._files.storage_revision,
+345 |             ),
+    -             journal_tip=self._journal.tip, accounts_sha256=book.digest(),
+346 +             journal_tip=self._journal.tip,
+347 +             accounts_sha256=book.digest(),
+348 |             active=_activation(book.current(query.provider_id, now)),
+--------------------------------------------------------------------------------
+354 |             ),
+    -             total_accounts=total, next_after_account_id=cursor, signin=self._challenge(signin, now),
+355 +             total_accounts=total,
+356 +             next_after_account_id=cursor,
+357 +             signin=self._challenge(signin, now),
+358 |         )
+    |
+
+1 file would be reformatted, 1 file already formatted

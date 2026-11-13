@@ -1,0 +1,558 @@
+{
+  "format": "root.r6-risk-replay-readonly.v1",
+  "status": "READ_ONLY_PREFLIGHT_COMPLETE_NOT_CODING_RELEASE",
+  "owner": "/root/recovery_source/v2_index_preflight delegated by /root/recovery_source",
+  "source_commit_reported_by_parent": "65e6ae90a0973699c13dda447693a4ed357a626f",
+  "source_commit_verification": "Not independently checked: Git operations explicitly prohibited for this subtask. Content pins below were verified.",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1",
+  "scope": {
+    "allowed": "Read paper_risk.py, paper_primary_effects.py, relevant tests, accepted R6 design and Root decisions; write only this evidence JSON.",
+    "performed": [
+      "UTF-8 reads",
+      "SHA-256 and byte-size pins",
+      "rg discovery of relevant test references",
+      "stdlib AST inspection without importing source/tests",
+      "this JSON evidence write"
+    ],
+    "not_performed": [
+      "Git or sync",
+      "docs/source/test/candidate/patch changes",
+      "source/test imports or pytest collection",
+      "PG/native/Docker/SSH/dependency operations",
+      "physical Writer/effect execution"
+    ],
+    "root_boundary": "Root retains the formal next coding claim. No original Source/Writer debt or acceptance state is cleared by this preflight."
+  },
+  "input_pins_before_frozen_ast_pass": {
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/src/trader/store/repos/paper_risk.py": {
+      "sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+      "bytes": 152529
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/src/trader/sys/service/paper_primary_effects.py": {
+      "sha256": "7c6dc4d9784cce098712d28f33d0c45332a67ceafe87072622c6c17570c6931a",
+      "bytes": 3868
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_index.py": {
+      "sha256": "424f74169f620896e78e0aab823fb9bb69050e0f0820049e6af13fd5ee40837e",
+      "bytes": 23293
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_completion.py": {
+      "sha256": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+      "bytes": 45394
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_completion_v2.py": {
+      "sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+      "bytes": 32066
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "sha256": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+      "bytes": 73539
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_receiver_reads.py": {
+      "sha256": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+      "bytes": 16807
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_fresh_bootstrap.py": {
+      "sha256": "8fec431526185769be7a441416db403c30eef38b3ff018604fa2774895b5b68c",
+      "bytes": 46255
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_initial_state.py": {
+      "sha256": "2dfa6095d2b28e92ee35178f505818598509e087d909ed15d07abd7a3c12d356",
+      "bytes": 48241
+    },
+    "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-primary-receiver/STAGE2_DESIGN_R6.md": {
+      "sha256": "89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd",
+      "bytes": 62698
+    },
+    "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/ROOT_R6_IMPLEMENTATION_DECISIONS.json": {
+      "sha256": "5e4caedd36640700e645d4c1baf717efc5b375d710dbbe974e17ad2865a12777",
+      "bytes": 3706
+    }
+  },
+  "input_pins_after_frozen_ast_pass": {
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/src/trader/store/repos/paper_risk.py": {
+      "sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+      "bytes": 152529
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/src/trader/sys/service/paper_primary_effects.py": {
+      "sha256": "7c6dc4d9784cce098712d28f33d0c45332a67ceafe87072622c6c17570c6931a",
+      "bytes": 3868
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_index.py": {
+      "sha256": "424f74169f620896e78e0aab823fb9bb69050e0f0820049e6af13fd5ee40837e",
+      "bytes": 23293
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_completion.py": {
+      "sha256": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+      "bytes": 45394
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_completion_v2.py": {
+      "sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+      "bytes": 32066
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "sha256": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+      "bytes": 73539
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_receiver_reads.py": {
+      "sha256": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+      "bytes": 16807
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_fresh_bootstrap.py": {
+      "sha256": "8fec431526185769be7a441416db403c30eef38b3ff018604fa2774895b5b68c",
+      "bytes": 46255
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_initial_state.py": {
+      "sha256": "2dfa6095d2b28e92ee35178f505818598509e087d909ed15d07abd7a3c12d356",
+      "bytes": 48241
+    },
+    "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-primary-receiver/STAGE2_DESIGN_R6.md": {
+      "sha256": "89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd",
+      "bytes": 62698
+    },
+    "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/ROOT_R6_IMPLEMENTATION_DECISIONS.json": {
+      "sha256": "5e4caedd36640700e645d4c1baf717efc5b375d710dbbe974e17ad2865a12777",
+      "bytes": 3706
+    }
+  },
+  "frozen_ast_pins_equal": true,
+  "pin_timing_note": "Initial paper_risk, receiver and design pins were captured before substantive source reads. The complete input set was then pinned before and after a fresh UTF-8 AST reread of the source/test files. Final write-time pins are added after another equality check.",
+  "decisions": [
+    {
+      "ref": "ROOT_R6_IMPLEMENTATION_DECISIONS.json Q-A",
+      "finding": "Accept exact R6 3.7 closed E2 table and original source-row/projection/effects joins, same-FULL/pending-head restrictions; V1 unchanged; mixed unavailable effects pending."
+    },
+    {
+      "ref": "ROOT_R6_IMPLEMENTATION_DECISIONS.json Q-B",
+      "finding": "UNKNOWN reservation remains conservative and unresolved. E2 completion is not original reservation reconciliation or READY authority."
+    }
+  ],
+  "source_trace": [
+    {
+      "ref": "paper_risk.py:970-1013,1051-1101,1202-1286",
+      "finding": "V1 closed reservation-only rows and original H1 own-publication derivation. All other effect kinds typed unavailable. V1 derive parses observed origin even after primary_effect_debt recognizes QUERY, so QUERY-to-V1 is an invalid route, not a successful completion."
+    },
+    {
+      "ref": "paper_risk.py:1235-1254,2863-2873",
+      "finding": "primary_effect_debt already recognizes both query.v1 and observed.v1; empty effects produce no debt. primary_debt_format already differentiates the origin formats."
+    },
+    {
+      "ref": "paper_risk.py:1289-1365",
+      "finding": "V1 pure replay checks exact audit owner/payload, debt-before-completion chronology, debt within verified risk head, whole canonical re-derivation and publication-wide duplicate refusal within V1 set."
+    },
+    {
+      "ref": "paper_risk.py:1368-1404,1441-1504,1507-1849",
+      "finding": "V2 pure DATA is present and explicitly disconnected from Writer/index/receiver. Mandatory debt OutboxEvent joins exact id/audit/canonical value; all chronology uses debt.sequence rather than Saved/audit stand-ins. Query source/body/key/projection/effects joins and stable pair are present. PROTECT_FILL is always typed EXECUTOR_UNAVAILABLE."
+    },
+    {
+      "ref": "paper_risk.py:1852-1872",
+      "finding": "One publication-keyed _effect_index stores (debt outbox sequence, debt identity, optional completion); completion type annotation currently V1 only. _verified_queries is a separate original replay DATA map."
+    },
+    {
+      "ref": "paper_risk.py:2038-2110,2217-2257",
+      "finding": "EMPTY/COMPLETE enter original REPLAYING frame only at exact cursor; each row sets consuming_sequence; replay queries expose only predecessors; any exception invalidates to UNTRUSTED and clears query DATA; reset_replay clears all replay pointers; terminal budget checkpoint precedes COMPLETE."
+    },
+    {
+      "ref": "paper_risk.py:2112-2171,2193-2215",
+      "finding": "Risk rows mint debt and QUERY index entries only after original publication binding. Completion verification is V1 only. The finish dispatcher recognizes only V1 completion kind. A shared prior[2] slot already refuses second completion for one debt; no second index is needed for V2. Last writer.check_read_budget precedes all index/query/cursor assignment."
+    },
+    {
+      "ref": "paper_risk.py:2173-2191,2696-2741",
+      "finding": "Only replayed canonical original QUERY publications are installed. verified_queries filters by exact DispatchKey, checks read budget per stored entry and terminal, rereads event and canonical bytes plus original audit payload each call. REPLAYING requires genuine original consume frame and rejects any row at/after consuming_sequence. Pending Q in its own FULL is explicitly a separate caller-verified input, never fabricated by this committed-row reader."
+    },
+    {
+      "ref": "paper_risk.py:2875-2951",
+      "finding": "COMPLETE mode scans native risk rows up to current head from the caller database, includes QUERY debts, re-verifies every completion, joins completion identity to actual debt, then omits only completed publication ids. REPLAYING uses predecessor index. Current-publication object identity and COMPLETE/UNTRUSTED guards remain."
+    },
+    {
+      "ref": "paper_risk.py:2953-2989",
+      "finding": "Durable completion scan selects only V1 kind in seq order, reads original debt/audit anchor/payload, delegates to V1-only set checker."
+    },
+    {
+      "ref": "paper_risk.py:2991-3053,3258-3263",
+      "finding": "Existing append requires original Writer/FULL, current publication identity, complete risk audit head, exact typed debt identity and head bound, then rechecks every V1 completion for idempotence before V1 derive/audit/outbox append. It cannot be reused after QUERY STEP appends because check_complete would reject unpublished risk records."
+    },
+    {
+      "ref": "paper_primary_effects.py:41-58,61-100",
+      "finding": "Receiver receipt has only completed/refusals. Receiver offers every enumerated debt to existing V1 writer and catches only PaperPrimaryEffectRefusedError. It does not call primary_debt_format and has no deferred accounting."
+    }
+  ],
+  "retained_original_fences": [
+    {
+      "ref": "paper_risk.py:1874-1884",
+      "finding": "_home retains exact context, WriterThread owner and owner clock identities, owned audit connection, require_full and paper.db home. transaction_active is additionally required before completion append."
+    },
+    {
+      "ref": "paper_risk.py:3266-3359",
+      "finding": "Defining replay fence is issued exactly once from original trader.store.repos.paper module definition. It pins original PaperRepository class/MRO, _consume function/code/globals/closure/defaults/kwdefaults and module-vars identity. Runtime rechecks every pin and locates the original _consume frame with exact self._risk, journal and writer identities."
+    },
+    {
+      "ref": "paper_risk.py:2696-2741",
+      "finding": "verified_queries COMPLETE access is guarded by _home; REPLAYING additionally requires original consume frame. No independently inspected Risk fence here pins newly added query-read/append helpers."
+    },
+    {
+      "ref": "inspection limitation",
+      "finding": "Source._economic_store_method, Store S5 _native_journal_source and journal-classmethod catalogs were outside the authorized source-file set and were not read. Parent owns their exact trace. New operations must be included in original retained method/callback binding before Writer effects; _home or pure VerifiedPrimaryQuery DATA alone cannot establish that defining binding."
+    }
+  ],
+  "minimal_future_operations_no_code": [
+    {
+      "operation": "Preserve V1 origin/math/bytes",
+      "basis": "R6 design:280-300; paper_risk.py:1257-1365",
+      "required": "Keep original V1 derive/check and observed all-H1 byte output unchanged. Select V2 for every query-origin debt and observed debt containing any non-H1 effect. Do not convert old observed H1 rows to V2."
+    },
+    {
+      "operation": "One version-dispatched durable scan and uniqueness domain",
+      "basis": "R6 design:284-286,314-337; paper_risk.py:2953-2989",
+      "required": "Read both completion kinds together in original outbox order; dispatch exact pure checker/audit owner by outbox kind; preserve exact debt/audit joins. Maintain one completed-publication set, rejecting either order of V1/V2 duplicate, rather than separately merging maps."
+    },
+    {
+      "operation": "Version-dispatched original replay entry",
+      "basis": "paper_risk.py:2130-2171,2193-2215",
+      "required": "Recognize both completion kinds, rederive V2 using only original verified QUERY predecessors at that replay position, retain the one prior completion slot and original orphan/duplicate validation. Extend only completion type union; apply no cache change before final budget checkpoint."
+    },
+    {
+      "operation": "Original QUERY FULL completion append adapter",
+      "basis": "R6 design:302-307,344-371; paper_risk.py:2991-3053,3258-3263",
+      "required": "Separate pending-head path is necessary: pending_head is the actual Q row just appended as last risk publication in the same original Writer FULL, head_sequence is Q.sequence. Join mandatory debt row/id/audit/canonical value. Use earlier original verified Q rows plus the original publisher-verified pending Q. Recheck all existing completion versions before append; derive whole debt before any completion writes. Do not call check_complete after STEP appends."
+    },
+    {
+      "operation": "Receiver QUERY deferral",
+      "basis": "R6 design:310; paper_risk.py:2863-2873; paper_primary_effects.py:61-100",
+      "required": "Route by existing primary_debt_format; preserve observed path. Skip query.v1 debt in stage-1 receiver and explicitly account deferred debt so it is not accidentally offered to observed-only V1 derivation."
+    },
+    {
+      "operation": "Retain original Source/Store defining operations",
+      "basis": "paper_risk.py:1874-1884,3266-3359; parent-owned Source/Store review",
+      "required": "Any new append, query-read or index helper invoked across original Source/Store boundary must be frozen/checked by the existing defining catalogs before effects. This preflight does not authorize introducing an alternate Writer/Source or borrowing pure DATA as authority."
+    }
+  ],
+  "s0b_and_deadline": [
+    {
+      "ref": "R6 design:314-337; paper_risk.py:2875-2951",
+      "finding": "COMPLETE remains O(history), authentic database-visible inside pending FULL, rollback removes pending rows; no COMPLETE-cache replacement."
+    },
+    {
+      "ref": "R6 design:320-333; paper_risk.py:2070-2083,2193-2257",
+      "finding": "REPLAYING index must equal durable prefix seq < current event. Current/future completion cannot remove a historical debt. Each branch computes locals and applies after last budget check. Failure invalidates; only original reset restores."
+    },
+    {
+      "ref": "paper_risk.py:1016-1017; R6 design:667-714",
+      "finding": "Typed physical deadline class exists here; actual clock-check closure is outside read-file scope. Design uses sequential nonnested budgets; constructor replay has no deadline and None preserves old caller behavior."
+    },
+    {
+      "ref": "paper_risk.py:2096,2109,2210,2226,2246,2256,2694,2721,2740,2900,2935,2938,2948,2974",
+      "finding": "Existing explicit original budget checkpoints cover replay boundaries/final apply, verified QUERY loop/terminal and every stage-1 enumerator loop. Preserve these locations and causal cut controls. Future V2 Writer loops need per-row/debt/key checks and a final check after rederivation before durable append/index apply."
+    },
+    {
+      "ref": "paper_risk.py:1533-1612,1615-1633,1704-1849",
+      "finding": "V2 pure DATA iteration itself accepts no Writer/budget callback and is not a measured physical deadline path. An adapter must retain original absolute horizon around the work; this preflight runs no timing or physical interruption test."
+    },
+    {
+      "ref": "tests/unit/service/test_native_paper_fresh_bootstrap.py:914-935",
+      "finding": "Existing genuine original-clock/Writer GR1 test requires typed expired history read, trust None and UNTRUSTED, then successful retry restoring COMPLETE; not executed here."
+    }
+  ],
+  "census_and_remaining_debt": [
+    {
+      "ref": "R6 design:123-134,459-484; decisions Q-B/Q-E",
+      "finding": "Runtime operating census remains exactly four values. QUERY working eligibility requires all nine original conditions, including no pending debt, current Saved identity/original boot and reservation phase DISPATCHED with no UNKNOWN/conflict. E2 completion alone gives no READY."
+    },
+    {
+      "ref": "tests/unit/store/test_paper_primary_effect_completion_v2.py:436-500",
+      "finding": "Original E2 stable-pair math test explicitly leaves reservation phase UNKNOWN and completes no actual debt. That remains open original reconciliation debt."
+    },
+    {
+      "ref": "tests/unit/service/test_native_paper_receiver_reads.py:265-290",
+      "finding": "Existing physical QUERY producer test asserts debts unchanged and receiver HELD after one real query. It proves actual Q publication/budget joins, not E2 durable completion."
+    },
+    {
+      "ref": "tests/unit/service/test_native_paper_initial_state.py:609-626",
+      "finding": "physical_census helper snapshots audit/outbox/orders/fills; it is distinct from the operating recovery four-value census and must not be cited as its implementation proof."
+    },
+    {
+      "ref": "authorized inspection boundary",
+      "finding": "Actual operating census producer/consumer source predicates were not read; Root owns their trace and future eligibility work. PROTECT_FILL executor remains out of this E2 slice."
+    }
+  ],
+  "existing_controls": {
+    "ast_selector_census": {
+      "tests/unit/store/test_paper_primary_effect_index.py": 6,
+      "tests/unit/store/test_paper_primary_effect_completion.py": 16,
+      "tests/unit/store/test_paper_primary_effect_completion_v2.py": 12,
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py": 4,
+      "tests/unit/service/test_native_paper_receiver_reads.py": 3,
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py": 2,
+      "tests/unit/service/test_native_paper_initial_state.py": 7
+    },
+    "counts_note": "50 top-level test functions across seven relevant files; this is an AST definition census, not pytest collection, parameter-case count, execution result or gate acceptance.",
+    "selectors": [
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_original_empty_replay_guard_is_not_an_outside_cache",
+        "line": 102,
+        "end_line": 132,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_original_budget_failure_clears_guard_and_requires_reset",
+        "line": 136,
+        "end_line": 172,
+        "literal_parametrize": [
+          {
+            "line": 135,
+            "names": [
+              "point"
+            ]
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+        "line": 355,
+        "end_line": 359,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_pure_replay_check_is_as_strong_as_the_write",
+        "line": 867,
+        "end_line": 973,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion.py::test_pure_replay_set_check_refuses_a_second_row_for_one_publication",
+        "line": 976,
+        "end_line": 1005,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_stream_verify_debt_uses_later_original_query_and_v2_replay",
+        "line": 354,
+        "end_line": 391,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_query_terminal_h1_uses_v2_and_original_own_step",
+        "line": 394,
+        "end_line": 413,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_observed_h1_v1_bytes_are_retained_and_not_reencoded_as_v2",
+        "line": 416,
+        "end_line": 433,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_unknown_adoption_requires_two_equal_full_queries_and_empty_second_effects",
+        "line": 436,
+        "end_line": 500,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_protect_fill_debt_and_closed_checkpoint_data_still_need_executor",
+        "line": 503,
+        "end_line": 538,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_required_original_debt_data_is_joined_before_using_outbox_sequence",
+        "line": 573,
+        "end_line": 590,
+        "literal_parametrize": [
+          {
+            "line": 572,
+            "names": [
+              "mutation"
+            ]
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_v2_replay_rederives_original_owner_chronology_head_and_whole_completion",
+        "line": 633,
+        "end_line": 663,
+        "literal_parametrize": [
+          {
+            "line": 630,
+            "names": [
+              "mutation"
+            ]
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+        "line": 725,
+        "end_line": 733,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+        "line": 244,
+        "end_line": 293,
+        "literal_parametrize": []
+      },
+      {
+        "selector": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+        "line": 752,
+        "end_line": 991,
+        "literal_parametrize": []
+      }
+    ],
+    "literal_parametrize_reserved_request": [],
+    "qualification": [
+      {
+        "ref": "tests/unit/store/test_paper_primary_effect_completion_v2.py:1-7",
+        "finding": "All V2 controls explicitly MODEL DATA/business math with no SQL/Writer/Source/debt ACK."
+      },
+      {
+        "ref": "tests/unit/service/test_native_paper_primary_effect_receiver.py:9-29,154-199,305-338,560-650",
+        "finding": "Existing real-Writer positive completion/rollback/idempotence uses synthetic discharge replacement and remains UNQUALIFIED for product positive acceptance. Hostile/audit/idempotence/enumerator controls are reusable for structure only."
+      },
+      {
+        "ref": "tests/unit/store/test_paper_primary_effect_index.py:1-7,175-224,227-301,316-359",
+        "finding": "Existing independent prefix oracle, genuine primary history and atomicity/failure/reset controls cover V1 using explicitly synthetic completion rows. The prefix oracle only dispatches V1; V2 and QUERY-prefix inclusion are missing."
+      }
+    ],
+    "selected_selector_note": "15 selected existing controls; all 50 definitions were AST-censused and all literal parametrize names inspected. These selectors were not run."
+  },
+  "new_physical_controls_needed": [
+    "No-patch genuine primary debt plus real clean original QUERY in its own FULL writes authentic V2 completion, replays after restart and retains exact audit/outbox/debt/query identity.",
+    "QUERY-origin own all-H1 debt self-completes with pending_head Q and Q.sequence; query-origin is never routed through V1. Observed all-H1 V1 bytes remain identical.",
+    "Same-key earlier debts only; other key/foreign dispatch, altered source bytes/projection/effects, future Q or insufficient stable pair refuse. Mixed PROTECT_FILL/unavailable effect debt remains whole and pending.",
+    "Original pending-head/current-full/last-risk-row checks refuse borrowed Q, stale head or another FULL before any audit/outbox effect; new method/closure/catalog substitution refuses before effects.",
+    "One combined duplicate/idempotence domain for both completion kinds in both orders; every malformed/orphaned/audit-mismatched completion refuses durable COMPLETE reader, replay and subsequent append.",
+    "Original FULL rollback leaves no completion and restores pending tuple; retry returns same completion identity without a new row.",
+    "Extend independent durable-prefix equivalence oracle to genuine QUERY/V2 rows; future completion hidden at earlier historical marker; no index/query partial apply at final budget cut; UNTRUSTED refuses and reset/retry restores.",
+    "Measure explicit new V2 Writer-loop/final checkpoints to bite under original absolute deadline, without source function replacement or fake Writer. Preserve earlier failures and unchanged passed controls.",
+    "UNKNOWN reservation remains UNKNOWN/no READY after E2 math and physical debt completion until separately proved original reconciliation."
+  ],
+  "command_audit": {
+    "standard_library_only": [
+      "pathlib",
+      "hashlib",
+      "json",
+      "ast",
+      "datetime"
+    ],
+    "command_families": [
+      "C:/Python314/python.exe -I - with literal PowerShell single-quoted here-string: UTF-8 bounded file reads, sha256 pins, AST parse only.",
+      "rg -n on two assigned source files.",
+      "rg -l exact completion/index/deadline identifiers to discover relevant tests.",
+      "rg -n targeted relevant test files and bounded Python line-range reads.",
+      "One broad rg over tests included UNKNOWN and output was limited with Select-Object -First 200; this was discovery noise, not an exhaustive census. It was superseded by exact-identifier discovery and AST census."
+    ],
+    "read_failures": [
+      {
+        "operation": "first evidence-write exec creation",
+        "error": "Windows CreateProcess os error 206: command line too long",
+        "impact": "Process was not created; no file was written. The evidence is compacted and retried at the same assigned target."
+      }
+    ],
+    "truncation_and_limits": [
+      "One combined source output was tool-truncated; required ranges were reread separately without truncation.",
+      "No Git commit/source identity proof beyond parent-reported commit and exact content SHA-256 pins.",
+      "No pytest collection or physical/control run. First37MODEL Linux checks remain parent's pending work; no result inferred."
+    ],
+    "no_source_or_test_module_imports": true
+  },
+  "input_pins_before_evidence_write": {
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/src/trader/store/repos/paper_risk.py": {
+      "sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+      "bytes": 152529
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/src/trader/sys/service/paper_primary_effects.py": {
+      "sha256": "7c6dc4d9784cce098712d28f33d0c45332a67ceafe87072622c6c17570c6931a",
+      "bytes": 3868
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_index.py": {
+      "sha256": "424f74169f620896e78e0aab823fb9bb69050e0f0820049e6af13fd5ee40837e",
+      "bytes": 23293
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_completion.py": {
+      "sha256": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+      "bytes": 45394
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_completion_v2.py": {
+      "sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+      "bytes": 32066
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "sha256": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+      "bytes": 73539
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_receiver_reads.py": {
+      "sha256": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+      "bytes": 16807
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_fresh_bootstrap.py": {
+      "sha256": "8fec431526185769be7a441416db403c30eef38b3ff018604fa2774895b5b68c",
+      "bytes": 46255
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_initial_state.py": {
+      "sha256": "2dfa6095d2b28e92ee35178f505818598509e087d909ed15d07abd7a3c12d356",
+      "bytes": 48241
+    },
+    "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-primary-receiver/STAGE2_DESIGN_R6.md": {
+      "sha256": "89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd",
+      "bytes": 62698
+    },
+    "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/ROOT_R6_IMPLEMENTATION_DECISIONS.json": {
+      "sha256": "5e4caedd36640700e645d4c1baf717efc5b375d710dbbe974e17ad2865a12777",
+      "bytes": 3706
+    }
+  },
+  "all_write_time_pins_equal": true,
+  "created_utc": "2026-11-13T08:52:49.946419+00:00",
+  "decision_key_lines": {
+    "Q-A": 6,
+    "Q-B": 7
+  },
+  "input_pins_after_evidence_write": {
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/src/trader/store/repos/paper_risk.py": {
+      "sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+      "bytes": 152529
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/src/trader/sys/service/paper_primary_effects.py": {
+      "sha256": "7c6dc4d9784cce098712d28f33d0c45332a67ceafe87072622c6c17570c6931a",
+      "bytes": 3868
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_index.py": {
+      "sha256": "424f74169f620896e78e0aab823fb9bb69050e0f0820049e6af13fd5ee40837e",
+      "bytes": 23293
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_completion.py": {
+      "sha256": "e2ae9e8b4b1939aa3ad9e77fde4015241f7208958f3733190b4581dc13692e1e",
+      "bytes": 45394
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/store/test_paper_primary_effect_completion_v2.py": {
+      "sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+      "bytes": 32066
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "sha256": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+      "bytes": 73539
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_receiver_reads.py": {
+      "sha256": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+      "bytes": 16807
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_fresh_bootstrap.py": {
+      "sha256": "8fec431526185769be7a441416db403c30eef38b3ff018604fa2774895b5b68c",
+      "bytes": 46255
+    },
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/tests/unit/service/test_native_paper_initial_state.py": {
+      "sha256": "2dfa6095d2b28e92ee35178f505818598509e087d909ed15d07abd7a3c12d356",
+      "bytes": 48241
+    },
+    "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-primary-receiver/STAGE2_DESIGN_R6.md": {
+      "sha256": "89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd",
+      "bytes": 62698
+    },
+    "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/ROOT_R6_IMPLEMENTATION_DECISIONS.json": {
+      "sha256": "5e4caedd36640700e645d4c1baf717efc5b375d710dbbe974e17ad2865a12777",
+      "bytes": 3706
+    }
+  },
+  "all_final_input_pins_equal": true
+}

@@ -1,0 +1,22 @@
+--- preserved/src/trader/sys/service/brain_portal_view.py
++++ candidate/src/trader/sys/service/brain_portal_view.py
+@@ -156,7 +156,7 @@
+ 
+ def _owner_field(owner: object, name: str) -> object:
+     """Read native owner storage, without a caller DTO or attribute interceptor."""
+-    descriptor: object = inspect.getattr_static(type(owner), "__dict__", _ABSENT)
++    descriptor: object = inspect.getattr_static(owner, "__dict__", _ABSENT)
+     if type(descriptor) is not GetSetDescriptorType:
+         raise PrivateProjectionRefusedError
+     raw: object = descriptor.__get__(owner, type(owner))
+@@ -345,7 +345,9 @@
+         if type(query) is not PortalRead:
+             raise PrivateProjectionRefusedError
+         try:
+-            query = PortalRead.model_validate(query.model_dump(mode="python"), strict=True)
++            query = PortalRead.model_validate(
++                {name: getattr(query, name) for name in PortalRead.model_fields}, strict=True
++            )
+             return self._read(query)
+         except (
+             JournalBrokenError,

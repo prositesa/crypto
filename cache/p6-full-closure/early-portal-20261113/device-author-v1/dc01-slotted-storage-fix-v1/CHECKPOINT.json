@@ -1,0 +1,40 @@
+{
+  "status": "SOURCE_ONLY_SMALLEST_STORAGE_FIX_AND_NEW_CAPTURE_REGRESSION_UNRUN",
+  "actual_prior_result": "a9914da73f66fdf9afb10120dd34b9d38d95fe92ae956b3df18eee666760ffdd",
+  "actual_prior_outcome": "12FAIL_INITIAL_OPEN_12PASS_CLEAN; normalized original TypeError not directly observed",
+  "source_diagnosis": "inspect.getattr_static(type(slotted_instance),__dict__) falls through metaclass type.__dict__; applying that native descriptor to RandomData instance refuses TypeError. Lookup original instance distinguishes its actual dict descriptor or absence; no owner/method/code/namespace check removed.",
+  "stdlib_source_reference": "C:/Python314/Lib/inspect.py:getattr_static1725-1784, metaclassfallback if obj is klass",
+  "files": {
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "tests/unit/dash/test_device_sources.py": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0"
+  },
+  "proof": {
+    "whole_old_source_literal_inverse_exact": true,
+    "all_old19_test_functions_AST_exact": true,
+    "whole_oldtest_inverse_exact": true,
+    "old5plus27test138e_byte_exact": true,
+    "other2productfiles_exact": true
+  },
+  "new_selector": "tests/unit/dash/test_device_sources.py::test_original_slotted_entropy_capture_uses_instance_storage_not_type_metadata",
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "native_or_phase_acceptance": false
+}

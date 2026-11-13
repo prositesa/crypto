@@ -1,0 +1,652 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect tests/unit/dash/test_device_sources.py
+FFFFFFFFF............FFF                                                 [100%]
+=================================== FAILURES ===================================
+_ test_clock_source_replacement_is_refused_before_call_or_state_effect[owner] __
+
+custody_root = PosixPath('/scratch/basetemp/test_clock_source_replacement_0/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72b525160>
+random_data = RandomData(counter=0)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78d72aaede00>
+attack = 'owner'
+
+    @pytest.mark.parametrize("attack", ["owner", "instance_operation", "defining_operation"])
+    def test_clock_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = ManualClock.__dict__["now_utc_ns"]
+        profile_before = sys.getprofile()
+>       with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_devices.py:585: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_clock_source_replacement_0/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72b525160>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation] _
+
+custody_root = PosixPath('/scratch/basetemp/test_clock_source_replacement_1/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72abcc2d0>
+random_data = RandomData(counter=0)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78d72aaee780>
+attack = 'instance_operation'
+
+    @pytest.mark.parametrize("attack", ["owner", "instance_operation", "defining_operation"])
+    def test_clock_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = ManualClock.__dict__["now_utc_ns"]
+        profile_before = sys.getprofile()
+>       with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_devices.py:585: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_clock_source_replacement_1/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72abcc2d0>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation] _
+
+custody_root = PosixPath('/scratch/basetemp/test_clock_source_replacement_2/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72abcc7d0>
+random_data = RandomData(counter=0)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78d72ace69f0>
+attack = 'defining_operation'
+
+    @pytest.mark.parametrize("attack", ["owner", "instance_operation", "defining_operation"])
+    def test_clock_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = ManualClock.__dict__["now_utc_ns"]
+        profile_before = sys.getprofile()
+>       with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_devices.py:585: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_clock_source_replacement_2/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72abcc7d0>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_rng_source_replacement_is_refused_before_call_or_state_effect[callback] _
+
+custody_root = PosixPath('/scratch/basetemp/test_rng_source_replacement_is0/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72aaef360>
+random_data = RandomData(counter=0)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78d72accbdf0>
+attack = 'callback'
+
+    @pytest.mark.parametrize("attack", ["callback", "defining_operation"])
+    def test_rng_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = RandomData.__dict__["__call__"]
+>       with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_devices.py:625: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_rng_source_replacement_is0/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72aaef360>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation] _
+
+custody_root = PosixPath('/scratch/basetemp/test_rng_source_replacement_is1/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72aaedf30>
+random_data = RandomData(counter=0)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78d72accb350>
+attack = 'defining_operation'
+
+    @pytest.mark.parametrize("attack", ["callback", "defining_operation"])
+    def test_rng_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = RandomData.__dict__["__call__"]
+>       with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_devices.py:625: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_rng_source_replacement_is1/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72aaedf30>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_original_consumption_checks_sources_after_the_actual_call[owner-clock] __
+
+source_root = PosixPath('/scratch/basetemp/test_original_consumption_chec0/during-consumption-DATA')
+changing = 'clock', mutation = 'owner'
+
+    @pytest.mark.parametrize("changing", ["clock", "random"])
+    @pytest.mark.parametrize("mutation", ["owner", "code"])
+    def test_original_consumption_checks_sources_after_the_actual_call(
+        source_root: Path, changing: str, mutation: str
+    ) -> None:
+        root = source_root
+        clock = ManualClock(original.START_MS * NS_PER_MS)
+        random_data = original.RandomData()
+        replacement_clock = ManualClock(original.START_MS * NS_PER_MS)
+        replacement_random = original.RandomData()
+        owner, definition, replacement_definition = _original_operation(clock, random_data, changing)
+        original_code = definition.__code__
+        calls: list[str] = []
+        previous_profile = sys.getprofile()
+>       with DeviceCustody.create_owned(root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_device_sources.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_original_consumption_chec0/during-consumption-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72ace6570>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_original_consumption_checks_sources_after_the_actual_call[owner-random] _
+
+source_root = PosixPath('/scratch/basetemp/test_original_consumption_chec1/during-consumption-DATA')
+changing = 'random', mutation = 'owner'
+
+    @pytest.mark.parametrize("changing", ["clock", "random"])
+    @pytest.mark.parametrize("mutation", ["owner", "code"])
+    def test_original_consumption_checks_sources_after_the_actual_call(
+        source_root: Path, changing: str, mutation: str
+    ) -> None:
+        root = source_root
+        clock = ManualClock(original.START_MS * NS_PER_MS)
+        random_data = original.RandomData()
+        replacement_clock = ManualClock(original.START_MS * NS_PER_MS)
+        replacement_random = original.RandomData()
+        owner, definition, replacement_definition = _original_operation(clock, random_data, changing)
+        original_code = definition.__code__
+        calls: list[str] = []
+        previous_profile = sys.getprofile()
+>       with DeviceCustody.create_owned(root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_device_sources.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_original_consumption_chec1/during-consumption-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72abd8270>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+__ test_original_consumption_checks_sources_after_the_actual_call[code-clock] __
+
+source_root = PosixPath('/scratch/basetemp/test_original_consumption_chec2/during-consumption-DATA')
+changing = 'clock', mutation = 'code'
+
+    @pytest.mark.parametrize("changing", ["clock", "random"])
+    @pytest.mark.parametrize("mutation", ["owner", "code"])
+    def test_original_consumption_checks_sources_after_the_actual_call(
+        source_root: Path, changing: str, mutation: str
+    ) -> None:
+        root = source_root
+        clock = ManualClock(original.START_MS * NS_PER_MS)
+        random_data = original.RandomData()
+        replacement_clock = ManualClock(original.START_MS * NS_PER_MS)
+        replacement_random = original.RandomData()
+        owner, definition, replacement_definition = _original_operation(clock, random_data, changing)
+        original_code = definition.__code__
+        calls: list[str] = []
+        previous_profile = sys.getprofile()
+>       with DeviceCustody.create_owned(root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_device_sources.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_original_consumption_chec2/during-consumption-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72ab93650>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_original_consumption_checks_sources_after_the_actual_call[code-random] __
+
+source_root = PosixPath('/scratch/basetemp/test_original_consumption_chec3/during-consumption-DATA')
+changing = 'random', mutation = 'code'
+
+    @pytest.mark.parametrize("changing", ["clock", "random"])
+    @pytest.mark.parametrize("mutation", ["owner", "code"])
+    def test_original_consumption_checks_sources_after_the_actual_call(
+        source_root: Path, changing: str, mutation: str
+    ) -> None:
+        root = source_root
+        clock = ManualClock(original.START_MS * NS_PER_MS)
+        random_data = original.RandomData()
+        replacement_clock = ManualClock(original.START_MS * NS_PER_MS)
+        replacement_random = original.RandomData()
+        owner, definition, replacement_definition = _original_operation(clock, random_data, changing)
+        original_code = definition.__code__
+        calls: list[str] = []
+        previous_profile = sys.getprofile()
+>       with DeviceCustody.create_owned(root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_device_sources.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_original_consumption_chec3/during-consumption-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72abba030>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[clock] _
+
+source_root = PosixPath('/scratch/basetemp/test_deleted_defining_operatio0/during-consumption-DATA')
+changing = 'clock'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78d72ab98110>
+
+    @pytest.mark.parametrize("changing", ["clock", "random"])
+    def test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration(
+        source_root: Path, changing: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        clock = ManualClock(original.START_MS * NS_PER_MS)
+        random_data = original.RandomData()
+        owner, definition, _replacement = _original_operation(clock, random_data, changing)
+        original_code = definition.__code__
+        name = "now_utc_ns" if changing == "clock" else "__call__"
+        calls: list[str] = []
+        previous_profile = sys.getprofile()
+    
+        def observe(frame: FrameType, event: str, _argument: object) -> None:
+            if (
+                event == "call"
+                and frame.f_code is original_code
+                and frame.f_locals.get("self") is owner
+            ):
+                calls.append("DELETED_OPERATION_CALLED_DATA")
+    
+>       with DeviceCustody.create_owned(source_root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_device_sources.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_deleted_defining_operatio0/during-consumption-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72ab2e030>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[random] _
+
+source_root = PosixPath('/scratch/basetemp/test_deleted_defining_operatio1/during-consumption-DATA')
+changing = 'random'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78d72ab1ef10>
+
+    @pytest.mark.parametrize("changing", ["clock", "random"])
+    def test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration(
+        source_root: Path, changing: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        clock = ManualClock(original.START_MS * NS_PER_MS)
+        random_data = original.RandomData()
+        owner, definition, _replacement = _original_operation(clock, random_data, changing)
+        original_code = definition.__code__
+        name = "now_utc_ns" if changing == "clock" else "__call__"
+        calls: list[str] = []
+        previous_profile = sys.getprofile()
+    
+        def observe(frame: FrameType, event: str, _argument: object) -> None:
+            if (
+                event == "call"
+                and frame.f_code is original_code
+                and frame.f_locals.get("self") is owner
+            ):
+                calls.append("DELETED_OPERATION_CALLED_DATA")
+    
+>       with DeviceCustody.create_owned(source_root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_device_sources.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_deleted_defining_operatio1/during-consumption-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72ac57bf0>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+_ test_normal_callback_source_refusal_does_not_annotate_callers_handled_error __
+
+source_root = PosixPath('/scratch/basetemp/test_normal_callback_source_re0/during-consumption-DATA')
+
+    def test_normal_callback_source_refusal_does_not_annotate_callers_handled_error(
+        source_root: Path,
+    ) -> None:
+        clock = ManualClock(original.START_MS * NS_PER_MS)
+        random_data = original.RandomData()
+        owner, definition, _replacement = _original_operation(clock, random_data, "clock")
+        original_code = definition.__code__
+        ambient = RuntimeError("OUTER_HANDLER_DATA")
+        calls: list[str] = []
+        previous_profile = sys.getprofile()
+>       with DeviceCustody.create_owned(source_root, clock, random_bytes=random_data) as store:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_device_sources.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/devices.py:143: in create_owned
+    store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_dash.devices.DeviceCustody'>
+directory = PosixPath('/scratch/basetemp/test_normal_callback_source_re0/during-consumption-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x78d72ab687d0>
+policy = DevicePolicy(pair_code_ttl_ms=600000, pair_max_failures=5, pair_lockout_ms=900000, device_idle_ms=2592000000, device_max_ms=15552000000, max_devices=4)
+random_bytes = RandomData(counter=0), create_lock = True
+
+    @classmethod
+    def _owned(
+        cls,
+        directory: Path,
+        clock: Clock,
+        policy: DevicePolicy,
+        random_bytes: Callable[[int], bytes],
+        *,
+        create_lock: bool,
+    ) -> DeviceCustody:
+        try:
+            return cls(directory, clock, policy, random_bytes, create_lock=create_lock)
+        except (OSError, ValueError, TypeError):
+>           raise CustodyHeldError("CUSTODY_OPEN_HOLD") from None
+E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD
+
+src/trader_dash/devices.py:127: CustodyHeldError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]
+FAILED tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]
+FAILED tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]
+FAILED tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]
+FAILED tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]
+FAILED tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[owner-clock]
+FAILED tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[owner-random]
+FAILED tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-clock]
+FAILED tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-random]
+FAILED tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[clock]
+FAILED tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[random]
+FAILED tests/unit/dash/test_device_sources.py::test_normal_callback_source_refusal_does_not_annotate_callers_handled_error
+12 failed, 12 passed in 1.22s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T08:46:12.851271+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 71048, "steps": {"snapshot": {"exit": 0, "seconds": 22.2, "tail": "{\"files\": 2500, \"directories\": 204, \"skipped\": 0}", "files": 2500, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 12, "passed": 12}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[owner-clock]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[owner-random]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-clock]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call[code-random]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[clock]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration[random]", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}, {"id": "tests/unit/dash/test_device_sources.py::test_normal_callback_source_refusal_does_not_annotate_callers_handled_error", "kind": "failed", "fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891", "lines": ["E           trader_dash._device_files.CustodyHeldError: CUSTODY_OPEN_HOLD"]}], "skips": {}, "skip_ids": {}}}}}

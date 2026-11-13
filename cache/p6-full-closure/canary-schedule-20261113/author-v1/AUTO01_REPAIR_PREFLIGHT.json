@@ -1,0 +1,22 @@
+{
+  "format": "p6.auto01-repair-preflight.v1",
+  "utc": "2026-11-13T09:21:30.897516+00:00",
+  "state": "PREWRITE_HEALTHY_ORIGINAL_OWNERSHIP_CONTRACT_CHECKED",
+  "base": "Root sourcefbdec6655a6591a4f8895f970bf3ca6b510d54d2; repair release main1b2dad68f",
+  "source_pins": {
+    "src/trader/agent/brain/runtime.py": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+    "src/trader/sys/service/brain_canary_schedule.py": "36024366040518379846c02dc729b4b14b9502a809f34dbb894a51f1737c5e18",
+    "tests/unit/service/test_brain_canary_schedule.py": "0b7c18e9ced498be1deecd134f50119c880552b62f44e482e512630ab3475070"
+  },
+  "actual_baseline_receipt_sha256": "ad3baa265a18e9d9a149950885a0808e026c48bcc3f34abdc0a074979b3bd5a5",
+  "baseline_observation": "Actual3FAIL/0PASS/0deselected,CLEAN2495; every original debit/invocation/result/queue-retirement assertion reached, only automatic-frame-None oracle failed. Strict zero-pass retained; no unexpected owner/schema failure reclassified. Original21PASS3511 reused.",
+  "original_contract": [
+    "Original _pump calls _queued.discard only after original done/deadline or original _one outcome, then assigns retained heap; notify after final heap shape only if at least one original removal occurred.",
+    "Original _expire refuses original notdone Future then del_pending; already-done DELIVERY_UNCERTAIN remains done and unchanged. Notify only after original deletion.",
+    "Original receive validates exact native current session/pending/debit/result, appends original AiCall, executes original canary/state handling, then del_pending and completes original Future. Notification after actual deletion is synchronous wake only.",
+    "Original _busy remains true while native queue or pending occupies provider, including done uncertain Future. Add observation of actual queued Futures to existing notdone/nativeFuture watcher guard; no Future/node replacement.",
+    "Existing _notify_done removes observer reference and event.set only; it retires no original debt. Notdone+notalreadywatching prevents immediate doneFuture callbacks and wake loop."
+  ],
+  "authorized_delta": "Only _busy original queued future observation and _pump/_expire/receive post-removal Event notifications; preserve all original admission/business/bookkeeping/journal/error/slot/budget flow. No agent-to-service imports/newtimer/poll/retry/default/schemas.",
+  "next": "Write bounded2file delta, coherent snapshot, changed2 static, byte/AST inverse and freeze; test bytes0b7 exact."
+}

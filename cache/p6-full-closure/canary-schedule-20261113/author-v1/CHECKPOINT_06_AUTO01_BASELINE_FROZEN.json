@@ -1,0 +1,35 @@
+{
+  "format": "p6.auto01-tests-baseline-author.v1",
+  "utc": "2026-11-13T08:52:11.261986+00:00",
+  "state": "FROZEN_TESTS_ONLY_STATIC_PASS_BASELINE3_RUNTIME_UNRUN",
+  "test_source": {
+    "path": "tests/unit/service/test_brain_canary_schedule.py",
+    "sha256": "0b7c18e9ced498be1deecd134f50119c880552b62f44e482e512630ab3475070",
+    "bytes": 34931
+  },
+  "fixed_other_six_sources": {
+    "src/trader/sys/service/brain_canary_schedule.py": "36024366040518379846c02dc729b4b14b9502a809f34dbb894a51f1737c5e18",
+    "src/trader/agent/brain/runtime.py": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55"
+  },
+  "old21_AST_exact": true,
+  "new3_selectors": [
+    "tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source",
+    "tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source",
+    "tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source"
+  ],
+  "all_literal_case_count": 24,
+  "source_proof_sha256": "cc5fe7c8f2eef90e56e4c93de7033b91f7b04b02a62611b8381ca4695bc0ec99",
+  "static_receipt_sha256": "bb3cfd4808e4d9dd3f2de0e39ffccca3c235938fcec963605b6ac5a0ada4a1f4",
+  "IR_sha256": "e800043ba3747ba371a5850822cf946c5f06615f574f16b1d0ee8c297c7b339b",
+  "causal_controls": "Actual automatic event pump holds original native queue/debt; actual original Human Future/result/debit/invocation/queue ownership retirement is captured before final missedwake oracle. Only original runtime.wake notifies ManualClock advance. No manual auto.consume/event.set, fakeTask/readiness/refund/retry or product repair.",
+  "old_baseline": "Root original21 actual PASS/CLEAN3511bc3c9e542a8a7368921be6c92af639d1cc7ad814861b7202c9f6e878be95 reused, no replay",
+  "retained_author_failures": [
+    "AUTO01_BASELINE_STATIC01 Ruff2 too-many-statements; extracted only new paced setup helper with unchanged new payload/assertion order; Mypy then passed one-fileSTATIC02",
+    "Pre-execution actual API lookup corrected new CYCLE_SET provider_id=None; no runtime failure or product claim made"
+  ],
+  "next": "HOLD test. Root preserve/freeze and run exactly new3 actual original-source baseline; only measured result may release bounded product notification repair."
+}

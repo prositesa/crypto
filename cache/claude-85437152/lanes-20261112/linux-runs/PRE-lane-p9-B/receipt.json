@@ -1,0 +1,54 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane-p9",
+ "label": "PRE-lane-p9-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-lane-p9-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/attestd/test_protocol.py",
+  "tests/safebox/attestd/test_render.py",
+  "tests/safebox/attestd/test_spawn_profile.py",
+  "tests/unit/brain",
+  "tests/unit/trigger/test_plan_vocab.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T08:45:15Z",
+  "head": "fc2936ea9712f161c65528d33c2ed7137e0888e6",
+  "tree": "46a37d21447e08937cdfb236e9735eb22f568c3a",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "5524c2528416068711e979b42ce8cabdc0463650e5747f1008e2eee07cfa0e3a"
+ },
+ "after": {
+  "utc": "2026-11-13T08:56:34Z",
+  "head": "fc2936ea9712f161c65528d33c2ed7137e0888e6",
+  "tree": "46a37d21447e08937cdfb236e9735eb22f568c3a",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "5524c2528416068711e979b42ce8cabdc0463650e5747f1008e2eee07cfa0e3a"
+ },
+ "scope": {
+  "base": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/safebox/attestd/test_protocol.py",
+   "tests/safebox/attestd/test_render.py",
+   "tests/safebox/attestd/test_spawn_profile.py",
+   "tests/unit/brain",
+   "tests/unit/trigger/test_plan_vocab.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]",
+  "RED PRE-lane-p9-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

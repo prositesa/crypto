@@ -1,0 +1,168 @@
+{
+  "recorded_utc": "2026-11-13T08:57:36.294176+00:00",
+  "status": "RED2_FAILED_0_PASSED_DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "65e6ae90a0973699c13dda447693a4ed357a626f",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "failed": 2
+  },
+  "observations": {
+    "ORIGINAL_STALE_REFUSAL": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ],
+    "ORIGINAL_EVALUATE_FAULT": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "exception_type": [
+              "trader.risk.memory_store",
+              "InvalidCommit"
+            ],
+            "funding_pair_predicates": null,
+            "stage": "publication",
+            "trace_code_lines": [
+              [
+                "/work/src/trader/risk/engine.py",
+                "_settle",
+                1336
+              ],
+              [
+                "/work/src/trader/risk/engine.py",
+                "_commit",
+                1164
+              ],
+              [
+                "/work/src/trader/risk/native_paper.py",
+                "commit_async",
+                4498
+              ],
+              [
+                "/work/src/trader/sys/service/paper_runtime.py",
+                "_publish",
+                890
+              ],
+              [
+                "/work/src/trader/sys/service/paper_runtime.py",
+                "_observe",
+                787
+              ],
+              [
+                "/work/src/trader/sys/service/paper_runtime.py",
+                "_run",
+                875
+              ],
+              [
+                "/work/src/trader/sys/service/paper_runtime.py",
+                "<lambda>",
+                891
+              ],
+              [
+                "/work/src/trader/risk/native_paper.py",
+                "publish",
+                2463
+              ],
+              [
+                "/work/src/trader/store/repos/paper.py",
+                "_publish_native_decision",
+                2912
+              ],
+              [
+                "/work/src/trader/risk/native_paper.py",
+                "check_prewrite",
+                3887
+              ],
+              [
+                "/work/src/trader/risk/native_paper.py",
+                "check",
+                3880
+              ]
+            ],
+            "trace_overflow": false
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ],
+    "ORIGINAL_WORK_LIFETIME": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "accounted": false,
+            "caller": false,
+            "caller_expiry_has_no_step": null,
+            "caller_expiry_has_no_successor": null,
+            "caller_result_is_expiry": false,
+            "consumed": false,
+            "current_was_read": true,
+            "exact_work": true,
+            "kind": "DECISION",
+            "owner_closed": false,
+            "physical_commit_present": false,
+            "same_backend": true,
+            "same_clock": true,
+            "same_configuration": true,
+            "same_controller": true,
+            "same_controller_clock": true,
+            "same_head": true,
+            "same_market_fields": {
+              "fences": false,
+              "governing": false,
+              "native_quality": true,
+              "observations": false
+            },
+            "same_market_observation_fields": {
+              "book_policy": true,
+              "books": true,
+              "connections": true,
+              "instruments": true,
+              "last_invalidation": true,
+              "legacy_global": false,
+              "legacy_verdicts": false,
+              "listings": true,
+              "quality": false,
+              "quality_policy": true,
+              "risk_listings": true,
+              "schedule": true,
+              "series": true,
+              "series_source": true,
+              "source": true,
+              "store_epoch": true,
+              "watched": true
+            },
+            "same_root": false,
+            "same_root_fields": {
+              "books": true,
+              "clock": false,
+              "contexts": true,
+              "market": false,
+              "receipts": true,
+              "records": true
+            },
+            "same_task": null
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ]
+  },
+  "files": {
+    "ACTUAL_RECEIPT.json": "adc54849991d8084c806f41ef495df0ea04ff0a09ce22fb37424e67da0919d56",
+    "ACTUAL_SUMMARY.json": "ebcf1fc04860ce691c620db7e1ea4848655a796c88afda3288b2395f3e94bae2",
+    "ACTUAL_PYTEST_A.log": "cb085a407db073e8acbc6f8fdfaa9256cb71645c4f87fbefb3663ecbaff4140c"
+  },
+  "exact_owned_label_absent": true,
+  "next": "Review exact original predicate facts and actual newcontrol frontier; no changedlimits or speculativecause. First37MODEL/QUERYdata+architecture next on same65e",
+  "limits": "No wholephase/componentbehavioralcure; priorharnessPASS1/noopPASS retained, all originalREDs preserved"
+}

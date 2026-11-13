@@ -1,0 +1,200 @@
+{
+  "schema": "p6.portal-device.slotted-storage.delta-review.v1",
+  "date": "2026-11-13",
+  "reviewer": "/root/p6_acceptance_audit",
+  "status": "CLOSED0_SOURCE_ONLY_BOUNDED_DELTA",
+  "blocking_source_findings": [],
+  "frozen_identity": {
+    "head": "cc5f2684ed50518ff891cb483dadd519442f0ab4",
+    "tree": "7b7bfe537bcd60fc04a0c25b87fcfb294b367217",
+    "count": 2499,
+    "source": {
+      "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+      "tests/unit/dash/test_device_sources.py": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0"
+    },
+    "all_old138e_and_other_product2_held": true
+  },
+  "checkpoint": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\dc01-slotted-storage-fix-v1\\CHECKPOINT.json",
+    "sha256": "241b08c5fe19ef883cce5bd7388cdefff3e10aa93fb7dfe81e5958d69e8cfdbd"
+  },
+  "source_pins": {
+    "prior_sources": "e983e58b514a3253699021a57ecb6a64dc20e7431ab825619c2b4d74901b37a8",
+    "final_sources": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "prior_tests": "b516f9dd26bdccdb8860f1d3dd4608a09ea9fe59bba83cd0230de674c701a6e2",
+    "final_tests": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0",
+    "python314_inspect": {
+      "path": "C:\\Python314\\Lib\\inspect.py",
+      "sha256": "ea847595405975eab0634af5fce5c8d53cbb8c32ed839cc57cf3375b666cc338",
+      "lines": [
+        [
+          1672,
+          1709
+        ],
+        [
+          1725,
+          1772
+        ]
+      ],
+      "read_only": true
+    },
+    "clock": {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "lines": [
+        [
+          96,
+          109
+        ],
+        [
+          125,
+          135
+        ]
+      ]
+    },
+    "unchanged": {
+      "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+      "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+      "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815"
+    }
+  },
+  "independent_proof": {
+    "whole_product_literal_inverse_exact": true,
+    "sole_product_replacement": {
+      "old": "inspect.getattr_static(type(owner), \"__dict__\", None)",
+      "new": "inspect.getattr_static(owner, \"__dict__\", None)",
+      "line": 40
+    },
+    "all_prior_top_level_functions_AST_exact": true,
+    "prior_top_level_function_count": 10,
+    "whole_test_byte_inverse_exact": true,
+    "new_test_only": "test_original_slotted_entropy_capture_uses_instance_storage_not_type_metadata",
+    "all_literal_case_count": 20,
+    "literal_case_inventory": [
+      {
+        "selector": "test_original_consumption_checks_sources_after_the_actual_call",
+        "literal_cases": 4
+      },
+      {
+        "selector": "test_native_source_predicate_is_current_without_reading_clock_or_claiming_uid",
+        "literal_cases": 4
+      },
+      {
+        "selector": "test_callback_primary_error_survives_postcheck_and_only_source_change_latches_hold",
+        "literal_cases": 8
+      },
+      {
+        "selector": "test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration",
+        "literal_cases": 2
+      },
+      {
+        "selector": "test_normal_callback_source_refusal_does_not_annotate_callers_handled_error",
+        "literal_cases": 1
+      },
+      {
+        "selector": "test_original_slotted_entropy_capture_uses_instance_storage_not_type_metadata",
+        "literal_cases": 1
+      }
+    ],
+    "reserved_request_names": [],
+    "live_snapshot_bytes_exact": true
+  },
+  "source_disposition": [
+    {
+      "topic": "Instance versus metaclass metadata",
+      "source": "_device_sources.py:39-47; inspect.py:1738-1748,1762-1771",
+      "finding": "Old receiver type(owner) selects class-object handling then metaclass fallback. Slots-only RandomData has no instance __dict__ descriptor in its MRO; static lookup of the class can return type.__dict__, a GetSetDescriptorType whose owner is type. Applying that descriptor to the ordinary RandomData instance is invalid. Looking up owner selects instance/class-MRO handling without metaclass fallback and returns default None for genuine dict-less slots. This is source explanation, not direct observation of the underlying old TypeError on Linux."
+    },
+    {
+      "topic": "Currentness remains enforced",
+      "source": "_device_sources.py:43-47,63-74,98-120,123-172",
+      "finding": "Storage-less slotted sources retain None and all original owner-kind/method/definition/code/global-namespace-binding/captured-self checks. Dict-bearing sources still require exact native getset descriptor and actual dict identity; a later instance operation shadow or storage change is refused. Custom property/member/foreign descriptors are not newly accepted. Outside this one lookup receiver every product byte is exact, including typed-deletion sentinels, post-call checks,native clock/entropy predicate and primary-error preservation."
+    },
+    {
+      "topic": "Genuine capture regression",
+      "source": "test_device_sources.py:409-430; test_devices.py:54-60",
+      "finding": "The new control inspects genuine existing slots=True RandomData metadata, names the exact type-descriptor mismatch, then calls original _Sources.capture/check/read_clock/read_random/check with ManualClock and the same entropy owner. It asserts original deterministic time, five-byte result and one actual counter increment. No file, host clock, os.urandom execution, UID spoof, policy weakening or fake authority. Runtime remains UNRUN by author/reviewer."
+    },
+    {
+      "topic": "Smallest affected input scope",
+      "source": "test_devices.py:54-60; _device_sources.py:39-47,149-159",
+      "finding": "The failed12 share original slotted entropy and must reach their intended oracles after this fix. Eight passing actual callback-failure variants also consume _storage through Clock/RNG owners and remain affected. Four negative native-predicate branches currently reject before this helper; no blind replay required for the isolated delta. Root-selected22 puts direct valid capture and one original healthy custody control first, then original failed12+affected8. A future diagnostic22 pass is separate from formal full affected6 integration."
+    }
+  ],
+  "preserved_actual_failure": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\first-repaired24-actual\\ROOT_ACTUAL_RESULT.json",
+    "sha256": "a9914da73f66fdf9afb10120dd34b9d38d95fe92ae956b3df18eee666760ffdd",
+    "status": "RED_FIRST_REPAIRED24_LINUX_DIAGNOSTIC",
+    "source_head": "e0e54ce5600281880c68cce94cf11e23563b8478",
+    "outcomes": {
+      "failed": 12,
+      "passed": 12
+    },
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "failure_fingerprint": "69d9df0466752eb0ca4ffd87171dfb2e74265290d928c4f98c48aa9ca6c5b891",
+    "failure_phase": "Initial create_owned CUSTODY_OPEN_HOLD; intended currentness/primary/deletion oracles not reached by failed12",
+    "underlying_old_TypeError_directly_observed": false,
+    "source_diagnosis_not_runtime_cure": true,
+    "raw_receipt_pins": {
+      "receipt.json": {
+        "sha256": "861474a7d8fc08dee7510821c1c1378c6009db3a47706f7015ffd19c791aa0c9",
+        "verified": true
+      },
+      "summary.json": {
+        "sha256": "4bbe4f540437d04938b0d67cd0be4ca3532eb7857c264bf5ff9682fc11586007",
+        "verified": true
+      },
+      "pytest-A.log": {
+        "sha256": "2633e44c02bac6bf5ab9804c8f6ef7f4559bab0937e7f9c73269288e7720173d",
+        "verified": true
+      },
+      "OUTER_RESULT.json": {
+        "sha256": "48751ea41a78779c75e5eb6b32357f7f77102f52df5ae225758933c5828eb60f",
+        "verified": true
+      }
+    }
+  },
+  "static_author_evidence": {
+    "status": "PASS_AUTHORED_NOT_RERUN",
+    "checks": [
+      {
+        "check": "ruff",
+        "returncode": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      {
+        "check": "format",
+        "returncode": 0,
+        "stdout": "2 files already formatted\n",
+        "stderr": ""
+      },
+      {
+        "check": "mypy",
+        "returncode": 0,
+        "stdout": "Success: no issues found in 2 source files\r\n",
+        "stderr": ""
+      }
+    ],
+    "raw": {
+      "format.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "format.stdout.raw": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "mypy.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mypy.stdout.raw": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "ruff.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ruff.stdout.raw": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  },
+  "reviewer_proof_attempt_preserved": {
+    "first_attempt": "Reviewer byte-inverse script incorrectly appended one extra LF after removing the final new function; its own assertion stopped before writing evidence.",
+    "correction": "Read both byte tails/lengths; removing imports/new-function prefix without adding LF reconstructs prior whole test exact15324bytes. No product/test byte changed; corrected inverse above passed.",
+    "not_a_product_test_or_gate": true
+  },
+  "qualification_limits": [
+    "Reviewer executed no test/product import/native operation and made no Git/source/docs edit; ignored review evidence only.",
+    "New actual22 and larger formal affected gate are pending under Root. Source closure does not upgrade previous RED12/12 or claim measuredfive cured.",
+    "Prior device review697914 reused. NativeUID1002/SystemClock positive,transitive mutable-time attributes,production factory,paired operator,HTTP CSRF,TLS,SSE/default integration remain OPEN.",
+    "Pairing preflight ce4a3fe2776b48b26fbea4706296164850464332bd70ddaa765bb51dadc3450d is planning only; no pairing-source claim or authority inferred."
+  ],
+  "phase6_closed": false
+}

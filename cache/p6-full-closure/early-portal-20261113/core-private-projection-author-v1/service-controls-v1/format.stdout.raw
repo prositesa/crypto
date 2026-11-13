@@ -1,0 +1,104 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_brain_portal_view.py:23:45
+    |
+22  | from trader_domain.brain_identity import EmailState, IdentityReason
+    - from trader_domain.brain_portal_view import PortalRead, PrivateProjectionRefusedError, private_view_bytes
+23  + from trader_domain.brain_portal_view import (
+24  +     PortalRead,
+25  +     PrivateProjectionRefusedError,
+26  +     private_view_bytes,
+27  + )
+28  | from trader_domain.brain_records import AdminVerb, ProviderBookState
+--------------------------------------------------------------------------------
+62  |     with native.owners(tmp_path, accounts.model_base()) as (
+    -         _base, clock, journal, runtime, files, controller,
+63  +         _base,
+64  +         clock,
+65  +         journal,
+66  +         runtime,
+67  +         files,
+68  +         controller,
+69  |     ):
+--------------------------------------------------------------------------------
+79  |             accounts.event(
+    -                 sid, account, user_code=_DEVICE_CODE, needs_paste=False,
+80  +                 sid,
+81  +                 account,
+82  +                 user_code=_DEVICE_CODE,
+83  +                 needs_paste=False,
+84  |                 expires_utc_ns=clock.now_utc_ns() + NS_PER_S,
+85  |             ),
+86  |         )
+87  |         yield _SignInData(
+    -             clock, journal, runtime, files, controller, session, account, sid,
+88  +             clock,
+89  +             journal,
+90  +             runtime,
+91  +             files,
+92  +             controller,
+93  +             session,
+94  +             account,
+95  +             sid,
+96  |             BrainPortalProjection(runtime, files),
+--------------------------------------------------------------------------------
+101 |     return {
+    -         str(path.relative_to(root)): path.read_bytes()
+    -         for path in root.rglob("*")
+    -         if path.is_file()
+102 +         str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()
+103 |     }
+--------------------------------------------------------------------------------
+109 |     with native.owners(tmp_path, accounts.model_base()) as (
+    -         _base, _clock, journal, runtime, files, controller,
+110 +         _base,
+111 +         _clock,
+112 +         journal,
+113 +         runtime,
+114 +         files,
+115 +         controller,
+116 |     ):
+--------------------------------------------------------------------------------
+152 |         second_query = PortalRead(
+    -             provider_id=accounts.P, page_size=2, after_account_id=first.next_after_account_id,
+153 +             provider_id=accounts.P,
+154 +             page_size=2,
+155 +             after_account_id=first.next_after_account_id,
+156 |             expected_journal_tip=first.journal_tip,
+--------------------------------------------------------------------------------
+178 |         native_before = data.runtime.signin_view(data.sid)
+    -         before = (_disk(tmp_path), tuple(data.runtime._outbox), data.runtime.budget.view(accounts.P))
+179 +         before = (
+180 +             _disk(tmp_path),
+181 +             tuple(data.runtime._outbox),
+182 +             data.runtime.budget.view(accounts.P),
+183 +         )
+184 |         data.clock.advance_ns(elapsed)
+--------------------------------------------------------------------------------
+206 |             accounts.event(
+    -                 data.sid, data.account, state=final, url=None, user_code=None, needs_paste=False,
+207 +                 data.sid,
+208 +                 data.account,
+209 +                 state=final,
+210 +                 url=None,
+211 +                 user_code=None,
+212 +                 needs_paste=False,
+213 |             ),
+--------------------------------------------------------------------------------
+222 |         assert (view.signin.url, view.signin.user_code, view.signin.needs_paste) == (
+    -             None, None, False,
+223 +             None,
+224 +             None,
+225 +             False,
+226 |         )
+--------------------------------------------------------------------------------
+292 |             if (
+    -                 event == "call" and frame.f_code is original_code
+    -                 and frame.f_locals.get("self") is data.runtime and not added
+293 +                 event == "call"
+294 +                 and frame.f_code is original_code
+295 +                 and frame.f_locals.get("self") is data.runtime
+296 +                 and not added
+297 |             ):
+    |
+
+1 file would be reformatted

@@ -1,0 +1,30 @@
+{
+  "status": "SOURCE_STATIC_ONLY_64DOMAIN14SERVICE_ALL_UNRUN",
+  "before_after": {
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader/sys/service/brain_portal_view.py": "17e3c5ea699a16275dc212063091b28b5ae12de28d7717dcb304e628ac26c77a",
+    "tests/unit/service/test_brain_portal_view.py": "8f93affd1c0b76b46850b66346776d0b9b926b825f3b92f6be5cc36ff59f0d27",
+    "tests/unit/domain/test_brain_portal_view.py": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160"
+  },
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_refinements": "Validate declared actual viewfields before model_dump; validated serialization warnings=error. Owner storage staticlookup uses instance (native descriptor only), notmetaclassfallback. Service tests import original definingmodules, no fixtures/payloads/assertion relaxations."
+}

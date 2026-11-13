@@ -1,0 +1,127 @@
+unused-import: [*] `trader_domain.brain_catalog.ProviderId` imported but unused
+  --> src\trader\sys\service\brain_portal_view.py:22:65
+   |
+20 | from trader.config.brain_keys import MODEL_KEYS
+21 | from trader.sys.service.brain_admin import SettingsFile, SettingsRefusedError
+22 | from trader_domain.brain_catalog import TERMS_REGISTER_VERSION, ProviderId, recheck_due, terms_of
+   |                                                                 ^^^^^^^^^^
+23 | from trader_domain.brain_portal_view import (
+24 |     BrainPortalView,
+   |
+help: Remove unused import: `trader_domain.brain_catalog.ProviderId`
+   |
+21 | from trader.sys.service.brain_admin import SettingsFile, SettingsRefusedError
+   - from trader_domain.brain_catalog import TERMS_REGISTER_VERSION, ProviderId, recheck_due, terms_of
+22 + from trader_domain.brain_catalog import TERMS_REGISTER_VERSION, recheck_due, terms_of
+23 | from trader_domain.brain_portal_view import (
+   |
+
+private-member-access: Private member accessed: `_journal`
+   --> src\trader\sys\service\brain_portal_view.py:188:17
+    |
+186 |             condition=self._runtime.journal is self._journal
+187 |             and self._runtime.clock is self._clock
+188 |             and self._files._journal is self._journal
+    |                 ^^^^^^^^^^^^^^^^^^^^
+189 |             and self._journal._clock is self._clock
+190 |             and not self._runtime._closed and not self._runtime._broken
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\sys\service\brain_portal_view.py:189:17
+    |
+187 |             and self._runtime.clock is self._clock
+188 |             and self._files._journal is self._journal
+189 |             and self._journal._clock is self._clock
+    |                 ^^^^^^^^^^^^^^^^^^^^
+190 |             and not self._runtime._closed and not self._runtime._broken
+191 |         )
+    |
+
+private-member-access: Private member accessed: `_closed`
+   --> src\trader\sys\service\brain_portal_view.py:190:21
+    |
+188 |             and self._files._journal is self._journal
+189 |             and self._journal._clock is self._clock
+190 |             and not self._runtime._closed and not self._runtime._broken
+    |                     ^^^^^^^^^^^^^^^^^^^^^
+191 |         )
+192 |         self._clock_operation.check(self._clock)
+    |
+
+private-member-access: Private member accessed: `_broken`
+   --> src\trader\sys\service\brain_portal_view.py:190:51
+    |
+188 |             and self._files._journal is self._journal
+189 |             and self._journal._clock is self._clock
+190 |             and not self._runtime._closed and not self._runtime._broken
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^
+191 |         )
+192 |         self._clock_operation.check(self._clock)
+    |
+
+private-member-access: Private member accessed: `_models`
+   --> src\trader\sys\service\brain_portal_view.py:203:67
+    |
+201 |         SettingsFile.check(self._files)
+202 |         settings, models = SettingsFile.preview(self._files, self._files.values)
+203 |         _require(condition=self._runtime.settings == settings and self._runtime._models == models)
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^
+204 |
+205 |     def _stamp(self) -> tuple[object, ...]:
+    |
+
+private-member-access: Private member accessed: `_specs`
+   --> src\trader\sys\service\brain_portal_view.py:210:62
+    |
+208 |             self._files.generation, self._files.current_digest, self._files.record_hash,
+209 |             self._files.storage_revision, self._journal.tip, id(self._runtime.settings),
+210 |             tuple((provider, id(spec)) for provider, spec in self._runtime._specs.items()),
+    |                                                              ^^^^^^^^^^^^^^^^^^^^
+211 |         )
+    |
+
+private-member-access: Private member accessed: `_specs`
+   --> src\trader\sys\service\brain_portal_view.py:232:16
+    |
+230 |         if view is None:
+231 |             return None
+232 |         spec = self._runtime._specs.get(view.provider_id)
+    |                ^^^^^^^^^^^^^^^^^^^^
+233 |         _require(condition=spec is not None)
+234 |         _require(condition=view.url is None or urlsplit(view.url).hostname in spec.login_url_hosts)
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader\sys\service\brain_portal_view.py:240:101
+    |
+238 |             provider_id=view.provider_id, account_id=view.account_id, session_id=view.session_id,
+239 |             state=view.state, url=None if clear else view.url,
+240 |             user_code=None if clear else view.user_code, needs_paste=False if clear else view.needs_paste,
+    |                                                                                                     ^^^^^^
+241 |             expires_utc_ns=view.expires_utc_ns, challenge_expired=expired,
+242 |         )
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\brain_portal_view.py:245:101
+    |
+244 |     @staticmethod
+245 |     def _page(book: AccountBook, query: PortalRead) -> tuple[tuple[AccountRow, ...], int, str | None]:
+    |                                                                                                     ^^
+246 |         rows = tuple(sorted(book.accounts(query.provider_id), key=lambda row: row.account_id))
+247 |         total = len(rows)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\brain_portal_view.py:265:101
+    |
+263 |             query = PortalRead.model_validate(query.model_dump(mode="python"), strict=True)
+264 |             return self._read(query)
+265 |         except (JournalBrokenError, SettingsRefusedError, RuntimeRefusedError, ValueError, TypeError):
+    |                                                                                                     ^^
+266 |             raise PrivateProjectionRefusedError from None
+    |
+
+Found 11 errors.
+[*] 1 fixable with the `--fix` option.

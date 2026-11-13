@@ -1,0 +1,31 @@
+{
+  "format": "p6.auto01-repair-author-checkpoint.v1",
+  "utc": "2026-11-13T09:23:26.686840+00:00",
+  "state": "FROZEN_CHANGED2_SOURCE_STATIC_PASS_REPAIR_RUNTIME_UNRUN",
+  "sources": {
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+      "bytes": 107309
+    },
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "sha256": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562",
+      "bytes": 13833
+    }
+  },
+  "tests_byte_exact": "0b7c18e9ced498be1deecd134f50119c880552b62f44e482e512630ab3475070",
+  "old_other_sources_byte_exact": {
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55"
+  },
+  "source_proof_sha256": "e8b4c2a8669da03d6f153167453615ac88047289d7fef9ded5bd7ec8d19507a1",
+  "static_receipt_sha256": "294856b32f24b49940893e35c1b32347e4a5eff5aa9a25a2f7293b0233472177",
+  "prewrite_preflight_sha256": "d5f4f3df63fcf773eb184a06880a089bba8704634b8f4030bb3a86cdab004393",
+  "actual_original_baseline": "ad3baa265a18e9d9a149950885a0808e026c48bcc3f34abdc0a074979b3bd5a5 3FAIL0PASS/CLEAN; only finalframeNone; strictzeropass retained",
+  "repair_scope": "Original queued notdone Futures observed; coalesced Event after actual original queue removal and finalheap; Event after native pending deletion in expiry/receive; fresh native source checks unchanged. No native ownership mutation, debtclear, refund, retry, cap/model/schema/default, _one/_probe/business change.",
+  "rule_text": "A Future terminal state does not retire native queued/pending ownership. Notify deferred consumers after the original owner completes each actual removal and finalizes queue shape; observe only original not-done Futures. Notifications request fresh native checks and never clear debt, refund, retry or grant readiness. Test real queued completion, uncertain expiry and late-result retirement.",
+  "first_snapshot": "AUTO01_REPAIR_WIP01 + CHECKPOINT_07_AUTO01_REPAIR_WIP.json",
+  "remaining": "Root actual repaired3 and affectedqualification, integrated source review. Durable verdict/backoff/startupSTATUS and fullPhase6 acceptance remain open.",
+  "next": "HOLD changed2; Root preserve/commit/freeze exact source then source review+gates. Author ran no tests/Git/docs/Docker/SSH/provider/native."
+}

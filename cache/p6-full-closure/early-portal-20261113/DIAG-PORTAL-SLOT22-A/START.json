@@ -1,0 +1,30 @@
+{
+  "head": "cc5f2684ed50518ff891cb483dadd519442f0ab4",
+  "tree": "7b7bfe537bcd60fc04a0c25b87fcfb294b367217",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-portal-slot-fix-affected22",
+  "label": "DIAG-PORTAL-SLOT22-A",
+  "command": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-PORTAL-SLOT22-A",
+    "--",
+    "tests/unit/dash/test_device_sources.py::test_original_slotted_entropy_capture_uses_instance_storage_not_type_metadata",
+    "tests/unit/dash/test_devices.py::test_actual_private_hash_only_state_and_redacted_immediate_replies",
+    "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect",
+    "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect",
+    "tests/unit/dash/test_device_sources.py::test_original_consumption_checks_sources_after_the_actual_call",
+    "tests/unit/dash/test_device_sources.py::test_callback_primary_error_survives_postcheck_and_only_source_change_latches_hold",
+    "tests/unit/dash/test_device_sources.py::test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration",
+    "tests/unit/dash/test_device_sources.py::test_normal_callback_source_refusal_does_not_annotate_callers_handled_error"
+  ],
+  "selectors_literal_AST_validated": true,
+  "directory_AST_inputs": {},
+  "no_reserved_literal_request": true,
+  "page_source_pin_preflight": null,
+  "pregate_result_sha256": "0c9fd77e6386ef71439ee07cb93842cefcb96b86cc4d73ab5cda15f7315edca1",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "protected_physical": null
+}

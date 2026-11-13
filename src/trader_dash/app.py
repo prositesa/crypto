@@ -139,6 +139,7 @@ def _security_operation(name: str) -> FunctionType:
 
 
 def _sources(*owners: object) -> None:
+    _held(condition=_SAFE_HEADERS is _SAFE_RESPONSE[2] and _SAFE_BODY is _SAFE_RESPONSE[3])
     for function, code, bindings in _FUNCTIONS:
         if function.__code__ is not code or any(
             function.__globals__.get(key, _ABSENT) is not value for key, value in bindings
@@ -430,9 +431,11 @@ _SAFE_HEADERS: Final = (
 )
 
 
-async def _safe_error(send: Send, status: int) -> None:
-    await send({"type": "http.response.start", "status": status, "headers": list(_SAFE_HEADERS)})
-    await send({"type": "http.response.body", "body": _SAFE_BODY})
+async def _safe_error(
+    send: Send, status: int, headers: tuple[tuple[bytes, bytes], ...], body: bytes
+) -> None:
+    await send({"type": "http.response.start", "status": status, "headers": list(headers)})
+    await send({"type": "http.response.body", "body": body})
 
 
 def _retain(primary: BaseException | None, error: BaseException) -> BaseException:
@@ -566,10 +569,10 @@ class _Runtime:
                 pass
             except PortalHTTPHeldError as event_error:
                 self._failure = _retain(self._failure, event_error)
-        function, code = _SAFE_RESPONSE
+        function, code, headers, body = _SAFE_RESPONSE
         if function.__code__ is not code:
             raise PortalHTTPHeldError
-        await cast("Awaitable[None]", function(send, status))
+        await cast("Awaitable[None]", function(send, status, headers, body))
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         started = False
@@ -770,7 +773,12 @@ async def _stop_http(http: _HTTP) -> None:
     _HTTP_BEGIN_CLOSE.original()(http)
 
 
-_SAFE_RESPONSE: Final = (cast("FunctionType", _safe_error), _safe_error.__code__)
+_SAFE_RESPONSE: Final = (
+    cast("FunctionType", _safe_error),
+    _safe_error.__code__,
+    _SAFE_HEADERS,
+    _SAFE_BODY,
+)
 _SAFE_REFUSAL: Final = _Operation.of(PortalSecurity, "_refuse")
 _RUNTIME_REFUSED: Final = _Operation.of(_Runtime, "_refused")
 _HTTP_ADMIT: Final = _Operation.of(_HTTP, "_admit")

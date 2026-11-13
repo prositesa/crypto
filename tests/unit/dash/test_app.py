@@ -23,6 +23,7 @@ from trader_dash import app, core
 from trader_dash._device_files import _DeviceFiles
 from trader_dash.devices import PORTAL_UID, CustodyHeldError
 from trader_dash.pairing import PortalPairingServer
+from trader_dash.security import AdmissionReason
 from trader_domain import portal_security as original_policy
 
 if TYPE_CHECKING:
@@ -549,3 +550,84 @@ def test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegat
             assert runtime._operation is None
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("operand", ["headers", "body"])
+def test_runtime_source_hold_never_consumes_replaced_safe_response_operands(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operand: str
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as original:
+            runtime, value = runtime_data(original)
+            cookie, _csrf = await value.pair()
+            first = await exchange(value.application, cookie=cookie)
+            expected_headers, expected_body = app._SAFE_HEADERS, app._SAFE_BODY
+            substituted_headers = ((b"x-foreign-data", b"PUBLIC-DATA"),)
+            substituted_body = b"X" * len(expected_body)
+            calls: list[str] = []
+            sent: list[Message] = []
+            previous = sys.getprofile()
+            read_code = core.PortalCoreClient.read.__code__
+
+            def observe(frame: FrameType, event: str, _arg: object) -> None:
+                if (
+                    event == "call"
+                    and frame.f_code is read_code
+                    and frame.f_locals.get("self") is value.native.client
+                ):
+                    calls.append("ORIGINAL_PRIVATE_CORE_READ")
+
+            async def capture(message: Message) -> None:
+                sent.append(message)
+
+            before, events_before = value.observation(), value.security.events()
+            with monkeypatch.context() as mutation:
+                if operand == "headers":
+                    mutation.setattr(app, "_SAFE_HEADERS", substituted_headers)
+                else:
+                    mutation.setattr(app, "_SAFE_BODY", substituted_body)
+                sys.setprofile(observe)
+                try:
+                    outcome = await asyncio.gather(
+                        exchange(value.application, cookie=cookie, delivery=capture),
+                        return_exceptions=True,
+                    )
+                    after, events_after = value.observation(), value.security.events()
+                    ownership = (runtime._operation, value.native.client._cleanup)
+                finally:
+                    sys.setprofile(previous)
+            restored = await exchange(value.application, cookie=cookie)
+            await runtime.close()
+            closed = (value.custody._closed, value.native.client._closed)
+        assert_retained_safe_response(sent, expected_headers, expected_body, substituted_body)
+        assert len(outcome) == 1
+        assert not isinstance(outcome[0], BaseException)
+        assert calls == []
+        assert before == after
+        assert len(events_after) == len(events_before) + 1
+        assert events_after[-1].code is AdmissionReason.OWNER_HELD
+        assert events_after[-1].status == 503
+        assert ownership == (None, None)
+        assert restored.status == first.status == 200
+        assert restored.body == first.body
+        assert closed == (True, True)
+        assert sys.getprofile() is previous
+
+    asyncio.run(run())
+
+
+def assert_retained_safe_response(
+    sent: list[Message],
+    expected_headers: tuple[tuple[bytes, bytes], ...],
+    expected_body: bytes,
+    substituted_body: bytes,
+) -> None:
+    starts = [row for row in sent if row["type"] == "http.response.start"]
+    bodies = [row for row in sent if row["type"] == "http.response.body"]
+    assert len(substituted_body) == len(expected_body)
+    assert len(starts) == len(bodies) == 1
+    assert starts[0]["status"] == 503
+    assert tuple(starts[0]["headers"]) == expected_headers
+    assert bodies[0]["body"] == expected_body
+    assert b"x-foreign-data" not in dict(starts[0]["headers"])
+    assert bodies[0]["body"] != substituted_body

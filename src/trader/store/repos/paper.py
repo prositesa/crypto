@@ -965,6 +965,9 @@ class PaperRepository:
                 NativePaperMachineSnapshot,
             ],
         ] = {}
+        self._native_journal_sources: dict[
+            NativePaperWork, tuple[NativePaperSourceV2 | None, BaseException | None]
+        ] = {}
         self._native_returns: dict[
             NativePaperWork, NativePaperPublicationCalculation | NativePaperSourceV2
         ] = {}
@@ -1409,6 +1412,9 @@ class PaperRepository:
                 or self._native_machine_commits.get(work, (None, None))[1] is not receipt.machine
                 or work._machine_snapshot is not receipt.machine  # noqa: SLF001
                 or receipt.machine.risk_digest != receipt.digest
+                or (source_commit := self._native_journal_sources.get(work)) is None
+                or source_commit[0] is not receipt.source
+                or (receipt.source is None) != (source_commit[1] is not None)
             ):
                 raise RepositoryError("PAPER_NATIVE_SYSTEM_ACTUAL_FULL_RECEIPT_REQUIRED")
             return
@@ -1427,6 +1433,9 @@ class PaperRepository:
                 or self._native_machine_commits.get(work, (None, None))[1] is not receipt.machine
                 or work._machine_snapshot is not receipt.machine  # noqa: SLF001
                 or receipt.machine.risk_digest != receipt.digest
+                or (source_commit := self._native_journal_sources.get(work)) is None
+                or source_commit[0] is not receipt.source
+                or (receipt.source is None) != (source_commit[1] is not None)
             ):
                 raise RepositoryError("PAPER_NATIVE_JOURNAL_ACTUAL_FULL_RECEIPT_REQUIRED")
             return
@@ -1630,6 +1639,7 @@ class PaperRepository:
             self._verify_native_return(work, result)
             del self._native_returns[work]
         self._native_machine_commits.pop(work, None)
+        self._native_journal_sources.pop(work, None)
         self._native_machine_returns.pop(work, None)
         self._configuration_read_scopes.pop(work, None)
 
@@ -1805,7 +1815,7 @@ class PaperRepository:
                 raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_SEND_CONFIGURATION_REQUIRED")
             configured.check_generation(deadline_ns=deadline)
 
-        def publish(writer: WriterConnection) -> PaperJournalCalculation:
+        def publish(writer: WriterConnection) -> PaperJournalCalculation:  # noqa: C901, PLR0912, PLR0915 -- One original FULL with post-commit capture and unconditional accounting before error propagation.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             self._sync(writer, self._financial_scopes)
@@ -1893,16 +1903,29 @@ class PaperRepository:
                     machine_after.orders,
                     machine_after.dispatch_states,
                 )
+            post_source: NativePaperSourceV2 | None = None
+            post_error: BaseException | None = None
+            self._trust = None
+            try:
+                self._sync(writer, self._financial_scopes)
+                post_cut = self._financial_cut
+                if post_cut is None:
+                    raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
+                post_source = journal.capture_source(writer, post_cut)
+            except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
+                # The FULL already committed: preserve accounting before the same error escapes.
+                post_error = error
             receipt = _issue_native_paper_journal_commit(
-                work, calculated, owner, publication_id, checkpoint
+                work, calculated, owner, publication_id, checkpoint, source=post_source
             )
             self._native_commits[work] = receipt
             self._native_machine_commits[work] = receipt, checkpoint
+            self._native_journal_sources[work] = post_source, post_error
             work._machine_snapshot = checkpoint  # noqa: SLF001 -- Registry authenticates actual post-FULL machine.
             work._physical_commit = receipt  # noqa: SLF001
-            _account_native_paper_journal(work._owner, work, receipt)  # noqa: SLF001 -- Captured original accounting before replay/currentness.
-            self._trust = None
-            self._sync(writer, self._financial_scopes)
+            _account_native_paper_journal(work._owner, work, receipt)  # noqa: SLF001 -- Original accounting consumes Store-registered source or preserved post-FULL error.
+            if post_error is not None:
+                raise post_error
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
             return calculated
 
@@ -1915,7 +1938,7 @@ class PaperRepository:
             configured.check_generation(deadline_ns=deadline)
         return result
 
-    def _publish_native_primary_observed(
+    def _publish_native_primary_observed(  # noqa: C901, PLR0915 -- Preserve original observed FULL, source capture and failure accounting together.
         self, work: NativePaperWork, captured: _NativePaperObservedInput
     ) -> PaperObservedCalculation:
         """One actual received PRIMARY event, original E2/H1/effect progress in FULL."""
@@ -1999,16 +2022,29 @@ class PaperRepository:
                     machine_after.orders,
                     machine_after.dispatch_states,
                 )
+            post_source: NativePaperSourceV2 | None = None
+            post_error: BaseException | None = None
+            self._trust = None
+            try:
+                self._sync(writer, self._financial_scopes)
+                post_cut = self._financial_cut
+                if post_cut is None:
+                    raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
+                post_source = journal.capture_source(writer, post_cut)
+            except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
+                # The FULL already committed: preserve accounting before the same error escapes.
+                post_error = error
             receipt = _issue_native_paper_journal_commit(
-                work, calculated, owner, publication_id, checkpoint
+                work, calculated, owner, publication_id, checkpoint, source=post_source
             )
             self._native_commits[work] = receipt
             self._native_machine_commits[work] = receipt, checkpoint
+            self._native_journal_sources[work] = post_source, post_error
             work._machine_snapshot = checkpoint  # noqa: SLF001 -- Registry authenticates actual post-FULL machine.
             work._physical_commit = receipt  # noqa: SLF001
-            _account_native_paper_journal(work._owner, work, receipt)  # noqa: SLF001 -- Captured original accounting before replay/currentness.
-            self._trust = None
-            self._sync(writer, self._financial_scopes)
+            _account_native_paper_journal(work._owner, work, receipt)  # noqa: SLF001 -- Original accounting consumes Store-registered source or preserved post-FULL error.
+            if post_error is not None:
+                raise post_error
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
             return calculated
 
@@ -2129,22 +2165,41 @@ class PaperRepository:
                     machine_after.orders,
                     machine_after.dispatch_states,
                 )
+            post_source: NativePaperSourceV2 | None = None
+            post_error: BaseException | None = None
+            self._trust = None
+            try:
+                if _protection_store_operation("system_origin_is_protection")(captured.origin_json):
+                    with writer.read_budget(
+                        _protection_store_operation("read_check")(
+                            self, writer, captured.deadline_ns
+                        )
+                    ):
+                        self._sync(writer, self._financial_scopes)
+                        post_cut = self._financial_cut
+                        if post_cut is None:
+                            raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
+                        post_source = journal.capture_source(writer, post_cut)
+                else:
+                    self._sync(writer, self._financial_scopes)
+                    post_cut = self._financial_cut
+                    if post_cut is None:
+                        raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
+                    post_source = journal.capture_source(writer, post_cut)
+            except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
+                # The FULL already committed: preserve accounting before the same error escapes.
+                post_error = error
             receipt = _issue_native_paper_system_commit(
-                work, calculated, owner, publication_id, checkpoint
+                work, calculated, owner, publication_id, checkpoint, source=post_source
             )
             self._native_commits[work] = receipt
             self._native_machine_commits[work] = receipt, checkpoint
+            self._native_journal_sources[work] = post_source, post_error
             work._machine_snapshot = checkpoint  # noqa: SLF001 -- Registry authenticates actual post-FULL machine.
             work._physical_commit = receipt  # noqa: SLF001
-            _account_native_paper_system(work._owner, work, receipt)  # noqa: SLF001 -- Captured original accounting before replay/currentness.
-            self._trust = None
-            if _protection_store_operation("system_origin_is_protection")(captured.origin_json):
-                with writer.read_budget(
-                    _protection_store_operation("read_check")(self, writer, captured.deadline_ns)
-                ):
-                    self._sync(writer, self._financial_scopes)
-            else:
-                self._sync(writer, self._financial_scopes)
+            _account_native_paper_system(work._owner, work, receipt)  # noqa: SLF001 -- Original accounting consumes Store-registered source or preserved post-FULL error.
+            if post_error is not None:
+                raise post_error
             work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001
             return calculated
 

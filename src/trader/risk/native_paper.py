@@ -1715,9 +1715,10 @@ class NativePaperJournalPhysicalCommit:
     publication_id: str
     digest: str
     machine: NativePaperMachineSnapshot
+    source: NativePaperSourceV2 | None
     _seal: object
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Each original physical receipt join stays explicit, including its Store-registered source.
         self,
         work: NativePaperWork,
         capture: _WorkCapture,
@@ -1726,6 +1727,7 @@ class NativePaperJournalPhysicalCommit:
         publication_id: str,
         machine: NativePaperMachineSnapshot,
         *,
+        source: NativePaperSourceV2 | None,
         seal: object,
     ) -> None:
         _journal_receipt_originals()
@@ -1736,6 +1738,7 @@ class NativePaperJournalPhysicalCommit:
             or type(capture) is not _WorkCapture
             or type(calculation) not in (PaperJournalCalculation, PaperObservedCalculation)
             or type(machine) is not NativePaperMachineSnapshot
+            or (source is not None and type(source) is not NativePaperSourceV2)
         ):
             raise InvalidCommit("native PAPER exact JOURNAL physical receipt required")
         work._issued()  # noqa: SLF001 -- Original owner-issued work registry before captured fields.
@@ -1762,6 +1765,7 @@ class NativePaperJournalPhysicalCommit:
             ("publication_id", publication_id),
             ("digest", digest),
             ("machine", machine),
+            ("source", source),
             ("_seal", seal),
         ):
             object.__setattr__(self, name, value)
@@ -1781,9 +1785,10 @@ class NativePaperSystemCommitReceipt:
     publication_id: str
     digest: str
     machine: NativePaperMachineSnapshot
+    source: NativePaperSourceV2 | None
     _seal: object
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Each original physical receipt join stays explicit, including its Store-registered source.
         self,
         work: NativePaperWork,
         capture: _WorkCapture,
@@ -1792,6 +1797,7 @@ class NativePaperSystemCommitReceipt:
         publication_id: str,
         machine: NativePaperMachineSnapshot,
         *,
+        source: NativePaperSourceV2 | None,
         seal: object,
     ) -> None:
         _system_receipt_originals()
@@ -1802,6 +1808,7 @@ class NativePaperSystemCommitReceipt:
             or type(capture) is not _WorkCapture
             or type(calculation) is not PaperSystemCalculation
             or type(machine) is not NativePaperMachineSnapshot
+            or (source is not None and type(source) is not NativePaperSourceV2)
         ):
             raise InvalidCommit("PAPER_SYSTEM_EXACT_PHYSICAL_RECEIPT_REQUIRED")
         work._issued()  # noqa: SLF001 -- Original actual work before captured fields.
@@ -1829,6 +1836,7 @@ class NativePaperSystemCommitReceipt:
             ("publication_id", publication_id),
             ("digest", capture.risk_digest),
             ("machine", machine),
+            ("source", source),
             ("_seal", seal),
         ):
             object.__setattr__(self, name, value)
@@ -1898,6 +1906,8 @@ def _issue_native_paper_system_commit(
     writer: object,
     publication_id: str,
     machine: NativePaperMachineSnapshot,
+    *,
+    source: NativePaperSourceV2 | None,
 ) -> NativePaperSystemCommitReceipt:
     kind = native_paper_system_commit_type()
     return kind(
@@ -1907,6 +1917,7 @@ def _issue_native_paper_system_commit(
         writer,
         publication_id,
         machine,
+        source=source,
         seal=_NATIVE_PAPER_SYSTEM_COMMIT_SEAL,
     )
 
@@ -3835,9 +3846,12 @@ class NativePaperRiskRepository:
         machine = _read_machine_checkpoint(work, receipt.digest)
         if machine is not receipt.machine:
             raise InvalidCommit("native PAPER JOURNAL physical machine changed")
+        source = receipt.source
         before = capture.before
         after = before if receipt.calculation.after is None else receipt.calculation.after
         with self._publication:
+            if source is not None and source.risk_publication_id != machine.publication_id:
+                raise InvalidCommit("native PAPER JOURNAL post-commit source changed")
             latest = self._root
             if (
                 latest.head != before.head
@@ -3858,6 +3872,8 @@ class NativePaperRiskRepository:
             )
             self._root, self._digest = installed, receipt.digest
             self._machine_snapshot = machine
+            if source is not None:
+                self._source = source
             _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (
                 machine,
                 machine.publication_id,
@@ -5338,6 +5354,8 @@ def _issue_native_paper_journal_commit(
     writer: object,
     publication_id: str,
     machine: NativePaperMachineSnapshot,
+    *,
+    source: NativePaperSourceV2 | None,
 ) -> NativePaperJournalPhysicalCommit:
     _journal_receipt_originals()
     work._issued()  # noqa: SLF001 -- Only an owner-issued registered physical work may receive a receipt.
@@ -5348,6 +5366,7 @@ def _issue_native_paper_journal_commit(
         writer,
         publication_id,
         machine,
+        source=source,
         seal=_NATIVE_PAPER_JOURNAL_COMMIT_SEAL,
     )
 

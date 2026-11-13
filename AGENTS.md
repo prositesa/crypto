@@ -1658,3 +1658,6 @@ failed patches and do not claim incomplete producer wiring is runnable.
 
 
 2026-11-13 comprehension expansion: A comprehension loop variable has its own scope; an explicit loop variable does not. Use a new name when the surrounding function later assigns an optional lookup to the old name. Keep the original predicates and order and prove the inverse, then type-check before a runtime release. Docker cleanup evidence must derive the label key from the original runner source; an empty query with a guessed key proves nothing.
+
+
+2026-11-13 post-FULL source custody: JOURNAL and SYSTEM receipts carry only the original Store-registered post-commit source, or None joined to its preserved actual post-commit exception. Their one existing accounting installer updates root, digest, machine and source together after original registry verification. Account the committed machine before re-raising that same error; retire the source/error registry with the original work. Never treat failed post-commit replay as rollback or refresh a source through a second setter.

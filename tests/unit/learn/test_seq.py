@@ -2,7 +2,6 @@
 
 import json
 import os
-import subprocess
 import sys
 from dataclasses import replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
@@ -16,6 +15,7 @@ import pytest
 import trader_domain
 from tests.conftest import PROJECT_ROOT
 from tests.unit.learn.support.kernel import bounded_stream, kernel_fingerprint
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader_domain.learn_seq import (
     CUSUM_CLIP_RATIO,
     CusumState,
@@ -365,15 +365,11 @@ def _child_output(seed: str) -> dict[str, Any]:
         "'randomized': sys.flags.hash_randomization, 'str_hash': hash('learning-kernel'), "
         "'fingerprint': kernel_fingerprint()}))"
     )
-    done = subprocess.run(
+    done = run_bounded(
         [sys.executable, "-s", "-P", "-B", "-c", code],
         cwd=PROJECT_ROOT,
         env=environment,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-        timeout=120,
+        timeout_s=120,
     )
     assert done.returncode == 0, done.stderr
     result: dict[str, Any] = json.loads(done.stdout)

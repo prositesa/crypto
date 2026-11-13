@@ -1,0 +1,64 @@
+collection-literal-concatenation: Consider iterable unpacking instead of concatenation
+   --> src\trader_dash\app.py:423:24
+    |
+421 |   http_source_declarations()
+422 |   _SAFE_BODY: Final = b'{"code":"PORTAL_REQUEST_REFUSED"}'
+423 |   _SAFE_HEADERS: Final = tuple(
+    |  ________________________^
+424 | |     (key.lower().encode("ascii"), value.encode("ascii"))
+425 | |     for key, value in policy.response_headers(policy.ResponseKind.API)
+426 | | ) + (
+427 | |     (b"content-type", b"application/json"),
+428 | |     (b"content-length", str(len(_SAFE_BODY)).encode("ascii")),
+429 | | )
+    | |_^
+help: Replace with iterable unpacking
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\app.py:587:17
+    |
+585 |             task = asyncio.current_task()
+586 |             if task is None:
+587 |                 raise PortalHTTPHeldError
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+588 |             self._operation = task
+589 |             await owned.http(scope, receive, actual_send)
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\security.py:571:17
+    |
+569 |                 )
+570 |             ):
+571 |                 raise _SourceHeldError
+    |                 ^^^^^^^^^^^^^^^^^^^^^^
+572 |         _HTTP_JSON_LOADS.check()
+573 |         _HTTP_HEADERS.check()
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_app.py:429:9
+    |
+428 |       async def run() -> None:
+429 | /         async with http_data(left, monkeypatch) as original:
+430 | |             async with http_data(right, monkeypatch) as foreign:
+    | |________________________________________________________________^
+431 |                   runtime, value = runtime_data(original)
+432 |                   other, other_value = runtime_data(foreign)
+    |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_app.py:463:9
+    |
+462 |       async def run() -> None:
+463 | /         async with http_data(left, monkeypatch) as original:
+464 | |             async with http_data(right, monkeypatch) as foreign:
+    | |________________________________________________________________^
+465 |                   runtime, value = runtime_data(original)
+466 |                   other, other_value = runtime_data(foreign)
+    |
+help: Combine `with` statements
+
+Found 5 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

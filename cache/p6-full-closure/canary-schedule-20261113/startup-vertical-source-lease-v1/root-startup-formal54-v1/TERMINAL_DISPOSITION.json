@@ -1,0 +1,381 @@
+{
+  "head": "8fb909673c07d0307fdc737ac0e1b7f829c3f4c5",
+  "tree": "112b93c81300ecf6ed35425dfb44ea42fcd4ebe5",
+  "actual_result_sha256": "ce905a36de74754fe89ce1159fdadce881ef7f6daa8680927ab6bd28f221c1a4",
+  "actual_scope": {
+    "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/hardening",
+      "tests/integration/brain/test_core_runner_loopback.py",
+      "tests/integration/service/test_market_loopback.py",
+      "tests/integration/service/test_socket_linux.py",
+      "tests/safebox/attestd/test_account_execution.py",
+      "tests/safebox/attestd/test_account_status_operation.py",
+      "tests/safebox/attestd/test_account_status_protocol.py",
+      "tests/safebox/attestd/test_accounts.py",
+      "tests/safebox/attestd/test_backend_profile_held.py",
+      "tests/safebox/attestd/test_call_fault.py",
+      "tests/safebox/attestd/test_cancel_send_completion.py",
+      "tests/safebox/attestd/test_current_account_status_protocol.py",
+      "tests/safebox/attestd/test_current_status_context.py",
+      "tests/safebox/attestd/test_current_status_native_execution.py",
+      "tests/safebox/attestd/test_execution.py",
+      "tests/safebox/attestd/test_helper_client.py",
+      "tests/safebox/attestd/test_helper_terminal_eof.py",
+      "tests/safebox/attestd/test_live_watch.py",
+      "tests/safebox/attestd/test_nonattested_episode.py",
+      "tests/safebox/attestd/test_production_inputs.py",
+      "tests/safebox/attestd/test_protocol.py",
+      "tests/safebox/attestd/test_render.py",
+      "tests/safebox/attestd/test_reply.py",
+      "tests/safebox/attestd/test_runtime.py",
+      "tests/safebox/attestd/test_server.py",
+      "tests/safebox/attestd/test_server_output.py",
+      "tests/safebox/attestd/test_signin_protocol.py",
+      "tests/safebox/attestd/test_signin_server.py",
+      "tests/safebox/attestd/test_status_core_custody.py",
+      "tests/safebox/attestd/test_status_core_rpc.py",
+      "tests/safebox/attestd/test_status_current_release.py",
+      "tests/safebox/attestd/test_status_current_wire.py",
+      "tests/safebox/attestd/test_status_identity_match.py",
+      "tests/safebox/attestd/test_status_identity_rpc.py",
+      "tests/safebox/attestd/test_status_runtime.py",
+      "tests/safebox/attestd/test_status_slot_ownership.py",
+      "tests/safebox/frozen",
+      "tests/safebox/gate/test_attest.py",
+      "tests/unit/brain",
+      "tests/unit/deploy/test_brain_account_composition.py",
+      "tests/unit/deploy/test_brain_account_homes.py",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+      "tests/unit/deploy/test_brain_account_operation_policy.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_brain_clock_observer.py",
+      "tests/unit/deploy/test_brain_clock_proc_churn.py",
+      "tests/unit/deploy/test_brain_current_status_root.py",
+      "tests/unit/deploy/test_brain_root_policy.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/deploy/test_brain_status_root.py",
+      "tests/unit/deploy/test_brain_version_startup.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/service"
+    ]
+  },
+  "normal_default_scope_exact54": true,
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 23,
+    "passed": 11764
+  },
+  "skips": {},
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+      "kind": "failed",
+      "fingerprint": "8267952eac79be251099e83a0ba970f8c0e4b833b6b81263b55afd169e4f340e",
+      "lines": [
+        "E       AssertionError: Regex pattern did not match.",
+        "E         Expected regex: 'synthetic-factory-construction-cut'",
+        "E         Actual message: 'STATUS_CONTEXT_IO_UNCONFIRMED'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+      "kind": "failed",
+      "fingerprint": "8267952eac79be251099e83a0ba970f8c0e4b833b6b81263b55afd169e4f340e",
+      "lines": [
+        "E       AssertionError: Regex pattern did not match.",
+        "E         Expected regex: 'synthetic-factory-construction-cut'",
+        "E         Actual message: 'STATUS_CONTEXT_IO_UNCONFIRMED'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+      "kind": "failed",
+      "fingerprint": "8267952eac79be251099e83a0ba970f8c0e4b833b6b81263b55afd169e4f340e",
+      "lines": [
+        "E       AssertionError: Regex pattern did not match.",
+        "E         Expected regex: 'synthetic-factory-construction-cut'",
+        "E         Actual message: 'STATUS_CONTEXT_IO_UNCONFIRMED'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+      "kind": "failed",
+      "fingerprint": "8267952eac79be251099e83a0ba970f8c0e4b833b6b81263b55afd169e4f340e",
+      "lines": [
+        "E       AssertionError: Regex pattern did not match.",
+        "E         Expected regex: 'synthetic-factory-construction-cut'",
+        "E         Actual message: 'STATUS_CONTEXT_IO_UNCONFIRMED'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+      "kind": "failed",
+      "fingerprint": "8267952eac79be251099e83a0ba970f8c0e4b833b6b81263b55afd169e4f340e",
+      "lines": [
+        "E       AssertionError: Regex pattern did not match.",
+        "E         Expected regex: 'synthetic-factory-construction-cut'",
+        "E         Actual message: 'STATUS_CONTEXT_IO_UNCONFIRMED'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+      "kind": "failed",
+      "fingerprint": "924d34b7190be2eca08d06d37f1bc45096f8a105369049011edcd913b7b84bc5",
+      "lines": [
+        "E           AssertionError: {'exception_type': 'StatusContextIOError', 'outcome': 'UNEXPECTED'}",
+        "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+        "E",
+        "E             - FULLY_PUBLISHED_AND_FSYNCED",
+        "E             + UNEXPECTED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+      "kind": "failed",
+      "fingerprint": "924d34b7190be2eca08d06d37f1bc45096f8a105369049011edcd913b7b84bc5",
+      "lines": [
+        "E           AssertionError: {'exception_type': 'StatusContextIOError', 'outcome': 'UNEXPECTED'}",
+        "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+        "E",
+        "E             - FULLY_PUBLISHED_AND_FSYNCED",
+        "E             + UNEXPECTED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+      "kind": "failed",
+      "fingerprint": "924d34b7190be2eca08d06d37f1bc45096f8a105369049011edcd913b7b84bc5",
+      "lines": [
+        "E           AssertionError: {'exception_type': 'StatusContextIOError', 'outcome': 'UNEXPECTED'}",
+        "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+        "E",
+        "E             - FULLY_PUBLISHED_AND_FSYNCED",
+        "E             + UNEXPECTED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+      "kind": "failed",
+      "fingerprint": "924d34b7190be2eca08d06d37f1bc45096f8a105369049011edcd913b7b84bc5",
+      "lines": [
+        "E           AssertionError: {'exception_type': 'StatusContextIOError', 'outcome': 'UNEXPECTED'}",
+        "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+        "E",
+        "E             - FULLY_PUBLISHED_AND_FSYNCED",
+        "E             + UNEXPECTED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+      "kind": "failed",
+      "fingerprint": "924d34b7190be2eca08d06d37f1bc45096f8a105369049011edcd913b7b84bc5",
+      "lines": [
+        "E           AssertionError: {'exception_type': 'StatusContextIOError', 'outcome': 'UNEXPECTED'}",
+        "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+        "E",
+        "E             - FULLY_PUBLISHED_AND_FSYNCED",
+        "E             + UNEXPECTED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+      "kind": "failed",
+      "fingerprint": "924d34b7190be2eca08d06d37f1bc45096f8a105369049011edcd913b7b84bc5",
+      "lines": [
+        "E           AssertionError: {'exception_type': 'StatusContextIOError', 'outcome': 'UNEXPECTED'}",
+        "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+        "E",
+        "E             - FULLY_PUBLISHED_AND_FSYNCED",
+        "E             + UNEXPECTED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+      "kind": "failed",
+      "fingerprint": "924d34b7190be2eca08d06d37f1bc45096f8a105369049011edcd913b7b84bc5",
+      "lines": [
+        "E           AssertionError: {'exception_type': 'StatusContextIOError', 'outcome': 'UNEXPECTED'}",
+        "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+        "E",
+        "E             - FULLY_PUBLISHED_AND_FSYNCED",
+        "E             + UNEXPECTED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+      "kind": "failed",
+      "fingerprint": "fe99814009a80f0ba1b6d0047064641cd43a770fd03606c4ede2e85adaeb3818",
+      "lines": [
+        "E           trader.agent.brain.runtime.StatusContextIOError: STATUS_CONTEXT_IO_UNCONFIRMED"
+      ]
+    }
+  ],
+  "source33_pins_after": {
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/service/test_brain_current_status.py": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "src/trader/sys/service/brain_canary_schedule.py": "a6e215c686018932fc702dcad34cfb34fff7da04b771ff51f7dea0f6c3cf935f",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "1d29c5823ce759c78d2bdc795e79c6a2d2af085ed2ea1f34894db517e58345aa",
+    "src/trader_safebox/data/MANIFEST.toml": "86e3a47375fc141a3f00968ac1954b815e15b494018123481e848f47dc6a8c38",
+    "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "70554f4363a7c09183cdc8488b6d21c57d9bc1a1df8ddf82aabbc4655c8de328",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "fe9539c83b813089ad13ab9184b3d36d0bc4821766a318e0edfff7689d9f5d46",
+    "tests/unit/deploy/test_image_context.py": "81a6e0e651f063659d19c9e9b5bcd4ccd1b901cd060a30247d9bf6862d8cd5df"
+  },
+  "effective6_after": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+  },
+  "skip_ids": {},
+  "original_gate_findings": [
+    "step pytest-A failed with exit 1",
+    "failed: tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "failed: tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+    "failed: tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+    "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+    "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+    "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+    "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+    "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+    "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+    "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+    "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+    "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]",
+    "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+    "failed: tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit"
+  ],
+  "positive_case_ids_recorded_by_original_report": false,
+  "positive_membership_note": "Original reporter records positive count, failed IDs and skip IDs; no positive node-ID list was emitted or invented. Exact normal54 scope and all source inputs are archived.",
+  "tool_pins_after": {
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/codex-01a187fc/run_startup_full_actual54_20261113.py": "3838264024967dda116f0e226f15f1b69f2e4249f3f6ecc47bf1b80df29c82a1",
+    "_wf/codex-01a187fc/archive_current_focused_x86.py": "c48e8985502366b7da5d48c3b82994fcbd52f00d272663dd31cb5e3f2632c148"
+  },
+  "additional_input_issues": [],
+  "qualified_complete_affected_leg_A_GREEN_only": false,
+  "phase_acceptance": false,
+  "next": "STOP for Root disposition; no automatic legB/native/default/merge/deploy or source remedy."
+}

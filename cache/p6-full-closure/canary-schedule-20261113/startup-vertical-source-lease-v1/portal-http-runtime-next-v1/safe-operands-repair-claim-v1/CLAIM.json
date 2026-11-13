@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-13T22:30:18.015404+00:00",
+  "owner": "RootCodex01a1d35d-6f16/win-naji; sameauthor /root/p6_transport_continuation; independentp6_acceptance_audit; parentRoot Git/index/HF",
+  "base": "2a84bc19ea81c828e1454ce0bfce37f262e676ab",
+  "review": "bd12481c584cfd49835046924a92d01d8ca211dc1a8630dfb6778bc282c17d23",
+  "exact2_before": {
+    "src/trader_dash/app.py": "04cab91704e6828cf43c2fae7562dc73f61389f13335079753c420bf50ecb37c",
+    "tests/unit/dash/test_app.py": "cd04313965a97194cf9ce4b19db89c263cecf0f56ecb85f287e9dbf032adf9ef"
+  },
+  "finding": {
+    "id": "HTTP5-04-SAFE-OPERANDS",
+    "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+    "refs": [
+      "src/trader_dash/app.py:423",
+      "src/trader_dash/app.py:433",
+      "src/trader_dash/app.py:557",
+      "src/trader_dash/app.py:568",
+      "src/trader_dash/app.py:772",
+      "src/trader_dash/app.py:863"
+    ],
+    "actual_chain": "_SAFE_BODY/_SAFE_HEADERS are materialized at trusted module load. _FUNCTIONS retains _safe_error code and its selected globals, so replacing either operand is detected by Runtime _sources and enters _refused. _SAFE_RESPONSE stores only (function,CodeType); _refused checks CodeType only, then function(send,status) reads the now-replaced _SAFE_BODY/_SAFE_HEADERS globals. _RUNTIME_REFUSED.original guards its direct _SAFE_RESPONSE tuple object but does not freeze the operands reached through the indirect function call.",
+    "reachable_consequence": "The intended current-source refusal response can forward a foreign body or omit original CSP/no-store headers using the same changed source that triggered refusal. This is a directly selected safe-fallback operand path, not recursive/all-heap speculation. No existing new control mutates these two operands: target=headers changes policy.response_headers and is correctly handled by earlier header materialization.",
+    "causal_controls": "Extend the genuine Runtime source-HOLD suite with two exact cases: replace app._SAFE_HEADERS with an empty/public marked tuple, and replace app._SAFE_BODY with public DATA bytes of the original body length (so fixed Content-Length does not independently block the witness). Use actual framework/HTTP/current cookie after healthy first. Capture actual ASGI start/body, original security event, no private Core/effect/state mutation, restore source and prove healthy original read before final oracles. Expected original fixed headers/body and zero consumption of substituted operands; current source logically uses them. No reviewer execution or measured RED claimed.",
+    "minimal_remedy": "Retain and pass the original immutable response body/header operands through the trusted fallback capsule, and make _safe_error consume those retained operands rather than current mutable module bindings. Preserve fixed status/event, original primary/cause, no double send, same source5/ABI/auth/default/UID/policy. Do not merely reaccept current operands as original or suppress unknown exceptions."
+  },
+  "scope": "Only selected Runtime safe refusal operands and exact two causal cases. Retain original immutable response header/body operands in trusted fallback capsule, pass/consume these retained values rather than mutable module bindings. Never reaccept changed globals, suppress primary, omit fixed API headers or double-send. No all-heap scan/ABI/route/auth/UID/default/logging policy change.",
+  "controls": "Extend genuine Runtime source-HOLD actual ASGI cases with changed _SAFE_HEADERS and same-length publicDATA _SAFE_BODY. Capture actual start/body/events/Corecalls/state before final oracle; restore source and genuine healthy path/physical cleanup. Do not let wrong content-length mask body witness. Original50testcase payloads/assertions unchanged, add2cases only as justified.",
+  "fixed": "Security/init/test_http_reads source3 exactCDF pins; oldSecurityprefix/body/domain/old91/source9/declaringorigins/Task+joins+parser repairs and original50controls fixed. ActualRole1002/1003 and Rootlauncherexc_info redaction remain enablement debt, no fakepositive or primary suppression.",
+  "next": "Exactstatic2 plus qualifiedremaining3reuse only ifinputsheld; full5source/inverse/census/checkpoint ->HOLD ->Root preserve+independentfinaldelta ->ordinaryupstreamjoin/architecturequalification/currentPG/actualhealthy1; fullphase/native/release/merge OPEN."
+}

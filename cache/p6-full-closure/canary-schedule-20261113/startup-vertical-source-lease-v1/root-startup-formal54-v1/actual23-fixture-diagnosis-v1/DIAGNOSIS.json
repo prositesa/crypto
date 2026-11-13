@@ -1,0 +1,258 @@
+{
+  "actual_original_failure": {
+    "failed_selectors": [
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+      "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+      "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]",
+      "tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+      "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit"
+    ],
+    "normal64": "STOP; no gate upgrade or focused-pass substitution",
+    "outcomes": {
+      "failed": 23,
+      "passed": 11764
+    },
+    "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-startup-formal54-v1\\PRE-P6-STARTUP-CURRENT54-A\\actual-results\\pytest-A.log",
+    "raw_sha256": "452861c9f18abf5e08f665f137f6dfdcac520d6e3724c128b2d7922fbd9013b0",
+    "root_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-startup-formal54-v1\\PRE-P6-STARTUP-CURRENT54-A\\ROOT_ACTUAL_RESULT.json",
+    "root_sha256": "ce905a36de74754fe89ce1159fdadce881ef7f6daa8680927ab6bd28f221c1a4",
+    "strict_skips": 0,
+    "verdict": "RED"
+  },
+  "actual_trace": {
+    "factory": "Every directly exposed block stops production_brain line641 contexts.recover_statuses; constructor cut five cases mismatch expected synthetic cut because recovery fails first; recovery seven cases fail initial child publication outcome with StatusContextIOError, before SIGKILL/restart subject",
+    "inner_exception": "Public recovery uses raise StatusContextIOError from None. Raw does not measure original inner exception; missing-status FileNotFoundError is deterministic source-derived explanation, not a newly observed traceback",
+    "subject_not_reached": "Actual23 do not establish account LOGIN publication/recovery/retirement or pack successful-factory completion behavior"
+  },
+  "affected_functions_before": {
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure": {
+      "actual_failed_case_ids": [
+        "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]"
+      ],
+      "business_body_ast_sha256": "17a256baab0be2f272823f18743a2be64501c62438c65ecc66345b904c918f17",
+      "decorators": [
+        "pytest.mark.parametrize('failure', [False, True])",
+        "pytest.mark.usefixtures('account_context_files')"
+      ],
+      "end_line": 268,
+      "line": 233
+    },
+    "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+        "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]"
+      ],
+      "business_body_ast_sha256": "6713ebb161eff6db22adbed921b8818be3f4a746f0d0b79b3c39aee682ac83b3",
+      "decorators": [
+        "pytest.mark.parametrize('rollover', [False, True])"
+      ],
+      "end_line": 344,
+      "line": 299
+    },
+    "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+      ],
+      "business_body_ast_sha256": "570d1add0f92dec61fb87bdc0bfe4068f2017c364f72fed0bc1454902398bbea",
+      "decorators": [],
+      "end_line": 465,
+      "line": 413
+    },
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]"
+      ],
+      "business_body_ast_sha256": "a197c024b41ed1d6411306128d8ec1a587d2cc08bb224e4bfcfbcd71f95c6791",
+      "decorators": [
+        "pytest.mark.parametrize('cut', ['reader', 'publisher', 'settings', 'admin', 'server', 'bind-login', 'bind-call'])",
+        "pytest.mark.usefixtures('files')"
+      ],
+      "end_line": 210,
+      "line": 185
+    },
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks"
+      ],
+      "business_body_ast_sha256": "ca11f3aac969c7dfcf9a3a5c026f16d63675724d5cdb6ddb41617164f1278bd2",
+      "decorators": [
+        "pytest.mark.usefixtures('files')"
+      ],
+      "end_line": 178,
+      "line": 147
+    },
+    "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+        "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]"
+      ],
+      "business_body_ast_sha256": "2cd1b224bf736b135680295b86d2cd3259a75a228e57ce3ab2de3a89c64ec337",
+      "decorators": [
+        "pytest.mark.parametrize('failure', ['native-identity', 'context-write'])"
+      ],
+      "end_line": 410,
+      "line": 348
+    },
+    "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]"
+      ],
+      "business_body_ast_sha256": "e9d85c1b93d0ea08dac7fc47b0844704df91fa0c6ca29796eaff9cd1f2fcafff",
+      "decorators": [
+        "pytest.mark.parametrize('rollover', [False, True])"
+      ],
+      "end_line": 440,
+      "line": 402
+    },
+    "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]"
+      ],
+      "business_body_ast_sha256": "34587ee791bcd3d36e75e2d878412873b1c3dd2506cec21e313a96ec27fa4240",
+      "decorators": [
+        "pytest.mark.parametrize('guard', ['admin-lineage', 'add-lineage', 'session', 'foreign-alias', 'malformed'])"
+      ],
+      "end_line": 495,
+      "line": 446
+    },
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+        "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]"
+      ],
+      "business_body_ast_sha256": "ac975d14f07809b8926d31f6a1b5a2f2fb88257b5503fe0f98305adab514a753",
+      "decorators": [
+        "pytest.mark.parametrize('withdrawal', ['after-admin-fsync', 'after-context-publication'])"
+      ],
+      "end_line": 1294,
+      "line": 1264
+    },
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start"
+      ],
+      "business_body_ast_sha256": "35dd4a3fc3c0055916b0e870aa0e8b2bade337a9f5925335b0690548f05163c4",
+      "decorators": [],
+      "end_line": 1385,
+      "line": 1349
+    },
+    "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit": {
+      "actual_failed_case_ids": [
+        "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit"
+      ],
+      "business_body_ast_sha256": "43c298aba24e2a2e2d13c90845a51136179b64cc185cb16cb88ce4c12e522327",
+      "decorators": [],
+      "end_line": 1436,
+      "line": 1388
+    }
+  },
+  "conclusion": "Common missing STATUS category fixture prerequisite is source-qualified across all23 actual failures. Fixture repair can make intended subjects reachable; it is not a future PASS prediction, product acceptance or sole cause of any not-yet-reached behavior.",
+  "owner_and_definition_boundaries": {
+    "SourceOrigin": "No SourceOrigin symbol exists in inspected src *.py. No new origin DTO/boolean/role flag is proposed",
+    "before_new_owner": "All current failures arise before brain.py current-owner composition. No actual CurrentStatusOwner binding/source-definition failure appears in these23 logs",
+    "class_binding": "CoreStatusCurrentProducer116-131 and CurrentStatusOwner51-124 enforce actual original types and same-owner identities; existing fixture only substitutes declared directory metadata profile, not those constructors or methods",
+    "required_preservation": "Original runtime/files/publisher/listener/producer same Journal/Clock, exact class and _DEFINITIONS checks remain. Do not replace _bind_current_status, recover_statuses, checks or source origin; no flags or caller metadata grant authority"
+  },
+  "proposed_before_edit_scope": {
+    "all_business_bodies": "Must remain byte/AST exact, all parametrize names/values and assertions exact; only imports/decorator metadata and already-qualified independent fixture choice change",
+    "excluded": "No product/runtime/server/Root/API/grant/purpose/native UID/SourceOrigin/reader/timeout/limits/payload/schema/HOME/credentials changes. No no-op recovery, broad catches, synthetic permit/hash/terminal/cleanup or fake pipeline",
+    "installation_refresh": "Existing base files plus status_files as account_context_files imports stay. Add pytest.mark.usefixtures(\"account_context_files\") ONLY to three IR18 functions listed below; keep unprivileged chmod denial/ownedSID/foreignSID/health/debt/accounting oracles exact",
+    "pack": "Replace ONLY current raw files as account_context_files fixture import with the already-existing SELF-CONTAINED brain_status_fixture.owned_status_files as account_context_files. Keep brain_packs module alias files, existing usefixtures mark, False/True parameter data and all business bodies exact",
+    "pack_alias_reason": "Naively importing status_files as account_context_files while leaving brain_packs as files does not supply pytest fixture named files required by status_files. Aliasing status_files as files elsewhere can self-depend. Use complete explicit existing fixture closure; no blind mkdir/shared provider HOME",
+    "pack_existing_profile": "owned_status_files88-99 creates tester-owned calls/login/status under owned-status-context-DATA and applies actual geteuid plus _DirectoriesData60-84. Its check calls original _directory with exact755 and validates fstat/lstat/stamp/gid against actual os.geteuid/getegid. Product brain_packs is unaffected",
+    "parent_next": "After claim and author freeze, exact4 Ruff/format/strictMypy, source inverse/whole other AST/fixture closure/selectors/case census and required parent manifest review+PG. Gate only actual failed23; preserve constructorcut[True], production cuts[reader,publisher] and all other11764passes. Fresh full gate remains separately required for phase acceptance",
+    "passing_case_boundary": "These three actual passing cuts fail before recovery. Proposed setup adds only an empty real status category, but dependency inputs changed and must be explicitly reviewed, never claim body AST alone proves identical behavior",
+    "passing_cases_on_same_changed_metadata_function": [
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]"
+    ],
+    "production": "Keep original files fixture export. Import existing status_files by canonical name, and opt only the five existing test functions listed below into pytest.mark.usefixtures(\"status_files\"); do not alter function bodies/params/assertions/cuts",
+    "recovery": "Keep original files export and real fork/SIGKILL/child publication/restart helpers. Import status_files canonical and opt only both existing test functions into that fixture before child fork. No new child exceptions or outcome allowances",
+    "source_paths": [
+      "tests/unit/brain/test_pack_store.py",
+      "tests/unit/service/test_brain_account_production.py",
+      "tests/unit/service/test_brain_context_startup_recovery.py",
+      "tests/unit/service/test_brain_installation_refresh.py"
+    ],
+    "status": "PROPOSAL_ONLY_PARENT_TRACKED_CLAIM_AND_RELEASE_REQUIRED",
+    "unchanged_shared_inputs": [
+      "tests/unit/service/test_brain_account_context.py",
+      "tests/unit/service/test_brain_account_status.py",
+      "tests/unit/service/brain_status_fixture.py",
+      "tests/unit/service/test_brain_installation_factory.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_current_status.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_status_listener.py",
+      "docs/spec/readme-answers.md"
+    ]
+  },
+  "scope": "Parent Root priority Phase6 current startup formal54 actual23 failure owner diagnosis; supersedes further VERSION work; read-only source investigation only",
+  "source": {
+    "actual_head": "8fb909673c07d0307fdc737ac0e1b7f829c3f4c5",
+    "actual_tree": "112b93c81300ecf6ed35425dfb44ea42fcd4ebe5",
+    "pins": {
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+      "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+      "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+      "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+      "tests/unit/brain/test_pack_store.py": "f265c4c237c8d01051dd821490c012c218cc210f75d83c5ea28a1ffaa3b33729",
+      "tests/unit/service/brain_status_fixture.py": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+      "tests/unit/service/test_brain_account_context.py": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9",
+      "tests/unit/service/test_brain_account_production.py": "b4bf06d4048e0861e3923879bbc14bc1668503cb190ba0fae2edce3e7ae79ebf",
+      "tests/unit/service/test_brain_account_status.py": "2bbca903e48782e991d6ac87062c8a3419b3c10fdb573afafca65d044c9c3236",
+      "tests/unit/service/test_brain_context_startup_recovery.py": "6810ab6ad606fb2880d574aefb8ea087b149f7048dfebb03993f2595803df59b",
+      "tests/unit/service/test_brain_installation_factory.py": "aa47dbd2e497c9ba2fb5e94be41879ca1f1dd29466d115ae34a1414b4ed0e312",
+      "tests/unit/service/test_brain_installation_refresh.py": "839fc2f146d921d4c68172cdbd0155e971b989d24d5b7aa264d1bb87660290e1"
+    },
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "tracked_count": 2513,
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-current-status-startup"
+  },
+  "source_cause": {
+    "healthy_existing_closure": "test_brain_account_status.status_files74-80 depends on original files and creates same-root actual status child mode755; installation_factory21-24 explicitly imports BOTH base files and its status_files alias and opts factories into it. Earlier installation_refresh factory controls already use this closure; three IR18 functions omit the existing account_context_files mark",
+    "native_role": "Fixture directories are declared tester-owned DATA. Actual getuid/geteuid/stat/fstat/inode/nlink/os.open/fsync/permission controls remain real; no native Core1001/root/mount/P0/CLI/auth proof is inferred",
+    "old_fixture": "test_brain_account_context.files134-143 creates fresh synthetic-context-mount with calls/login ONLY, patches context._CORE_UID to actual geteuid and context._Directories to FileDirectories(root/category). FileDirectories.__init__110-117 opens requested actual path, no mkdir or fallback. Missing status is therefore a source-proven setup precondition mismatch",
+    "product": "production_brain640-641 invokes original recover_logins then recover_statuses before SettingsFile/Admin/server/current owner. recover_statuses961-991 opens original status directory even with empty Journal, validates/removes only proven retained permits, latches failed and raises on real custody/IO errors. This strict recovery is required and stays unchanged"
+  },
+  "status": "SOURCE_QUALIFIED_COMMON_FIXTURE_PREREQUISITE_MISMATCH_NO_REPAIR_OR_RUNTIME_ACCEPTANCE",
+  "work_performed": {
+    "broad_search": "Only referenced source and *.py deployed source searches; deploy/router/bootstrap.toml never read/stat/hash",
+    "git_index_handoff_manifest_sync": false,
+    "product_or_test_imports": false,
+    "pytest_native_docker_auth_paid_router": false,
+    "source_mutations": false,
+    "writes": "Only this bounded ignored diagnostic JSON under canonical existing B; no source/code/claim implementation"
+  }
+}

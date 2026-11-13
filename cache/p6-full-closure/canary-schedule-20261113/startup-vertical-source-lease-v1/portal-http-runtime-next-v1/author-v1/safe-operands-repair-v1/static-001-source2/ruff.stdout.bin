@@ -1,0 +1,42 @@
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\dash\test_app.py:555:5
+    |
+554 | @pytest.mark.parametrize("operand", ["headers", "body"])
+555 | def test_runtime_source_hold_never_consumes_replaced_safe_response_operands(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+556 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operand: str
+557 | ) -> None:
+    |
+
+too-many-statements: Too many statements (53 > 50)
+   --> tests\unit\dash\test_app.py:558:15
+    |
+556 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operand: str
+557 | ) -> None:
+558 |     async def run() -> None:
+    |               ^^^
+559 |         async with http_data(tmp_path, monkeypatch) as original:
+560 |             runtime, value = runtime_data(original)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_app.py:604:9
+    |
+602 |         bodies = [row for row in sent if row["type"] == "http.response.body"]
+603 |         assert len(substituted_body) == len(expected_body)
+604 |         assert len(outcome) == 1 and not isinstance(outcome[0], BaseException)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+605 |         assert len(starts) == len(bodies) == 1
+606 |         assert starts[0]["status"] == 503
+    |
+help: Break down assertion into multiple parts
+    |
+603 |         assert len(substituted_body) == len(expected_body)
+    -         assert len(outcome) == 1 and not isinstance(outcome[0], BaseException)
+604 +         assert len(outcome) == 1
+605 +         assert not isinstance(outcome[0], BaseException)
+606 |         assert len(starts) == len(bodies) == 1
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,39 @@
+{
+  "original_helper_sha256": "b9c45b054aab06f8a36f381e4d71fef42826e19a490d04a275ba73e16c36392b",
+  "derived_helper_sha256": "2b27da83e0371a5325ef14f481926f4a816e85d897ef5bbb431ff8f381c2a093",
+  "entire_inverse_exact": true,
+  "changes": "Fixed Portal worktree/branch/Now/row/count/evidence destination; stage files restricted empty; pre-write empty-tree and LF checks. Same checked Git/log/CAS/commit/push/remote/sourcepin behavior.",
+  "replacements": [
+    {
+      "old": "p6-current-status-startup",
+      "new": "p6-portal-core-ipc",
+      "count": 4
+    },
+    {
+      "old": "root-homes-pin-repair-v1",
+      "new": "portal-runtime-next-v1/portal-normal64-v1",
+      "count": 1
+    },
+    {
+      "old": "ALLOWED = {\"deploy/router/brain_root_policy.py\", \"tests/unit/deploy/test_brain_clock_daemon_relay.py\",\n           \"tests/unit/deploy/test_brain_status_cancel_native.py\", \"tests/unit/deploy/test_image_context.py\",\n           \"AGENTS.md\", \"docs/spec/mistakes-ledger.md\", \"tests/unit/service/test_brain_current_status.py\",\n           \"tests/safebox/attestd/test_current_status_native_execution.py\", \"src/trader_safebox/data/MANIFEST.toml\"}\n",
+      "new": "ALLOWED: set[str] = set()\n",
+      "count": 1
+    },
+    {
+      "old": "CURRENTSTARTUP",
+      "new": "PORTALCOREIPC",
+      "count": 1
+    },
+    {
+      "old": "| P6 genuine current-account STARTUP STATUS vertical |",
+      "new": "| P6 private portal Core IPC consumer |",
+      "count": 1
+    },
+    {
+      "old": "2513",
+      "new": "2539",
+      "count": 3
+    }
+  ],
+  "gate_or_product_tools_changed": false
+}

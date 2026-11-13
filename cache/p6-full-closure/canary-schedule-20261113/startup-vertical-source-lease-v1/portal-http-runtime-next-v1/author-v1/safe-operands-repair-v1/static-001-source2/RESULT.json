@@ -1,0 +1,66 @@
+{
+  "utc": "2026-11-13T22:37:24.562888+00:00",
+  "status": "FAIL",
+  "results": {
+    "ruff": {
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "446d45479d8a04ff609f454601ee29c7236ef9ce0971405dbac56e3178f5031f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 1782,
+      "stderr_bytes": 0
+    },
+    "format": {
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 26,
+      "stderr_bytes": 0
+    },
+    "mypy": {
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\author-v1\\safe-operands-repair-v1\\static-001-source2\\mypy-cache",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "1bfd613610f4c89addc073a6397ecf96f3a5fe99e59cdbd5bb1996d212c76eaa",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 284,
+      "stderr_bytes": 0
+    }
+  },
+  "source5_before": {
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+    "tests/unit/dash/test_app.py": "7b03c9ab17f3a31ec6993d70622eea1d83b8fa7641bc53d9e341cc5b4ca22939"
+  },
+  "source5_after": {
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+    "tests/unit/dash/test_app.py": "7b03c9ab17f3a31ec6993d70622eea1d83b8fa7641bc53d9e341cc5b4ca22939"
+  },
+  "source_held": true,
+  "commands_file_backed": true,
+  "tests_or_product_imports": "none"
+}

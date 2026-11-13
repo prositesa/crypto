@@ -1,0 +1,27 @@
+{
+  "app_literal_patches": [
+    {
+      "before": "def _sources(*owners: object) -> None:\n    for function, code, bindings in _FUNCTIONS:",
+      "after": "def _sources(*owners: object) -> None:\n    _held(condition=_SAFE_HEADERS is _SAFE_RESPONSE[2] and _SAFE_BODY is _SAFE_RESPONSE[3])\n    for function, code, bindings in _FUNCTIONS:"
+    },
+    {
+      "before": "async def _safe_error(send: Send, status: int) -> None:\n    await send({\"type\": \"http.response.start\", \"status\": status, \"headers\": list(_SAFE_HEADERS)})\n    await send({\"type\": \"http.response.body\", \"body\": _SAFE_BODY})",
+      "after": "async def _safe_error(\n    send: Send, status: int, headers: tuple[tuple[bytes, bytes], ...], body: bytes\n) -> None:\n    await send({\"type\": \"http.response.start\", \"status\": status, \"headers\": list(headers)})\n    await send({\"type\": \"http.response.body\", \"body\": body})"
+    },
+    {
+      "before": "        function, code = _SAFE_RESPONSE\n        if function.__code__ is not code:\n            raise PortalHTTPHeldError\n        await cast(\"Awaitable[None]\", function(send, status))",
+      "after": "        function, code, headers, body = _SAFE_RESPONSE\n        if function.__code__ is not code:\n            raise PortalHTTPHeldError\n        await cast(\"Awaitable[None]\", function(send, status, headers, body))"
+    },
+    {
+      "before": "_SAFE_RESPONSE: Final = (cast(\"FunctionType\", _safe_error), _safe_error.__code__)",
+      "after": "_SAFE_RESPONSE: Final = (\n    cast(\"FunctionType\", _safe_error),\n    _safe_error.__code__,\n    _SAFE_HEADERS,\n    _SAFE_BODY,\n)"
+    }
+  ],
+  "test_append_only": true,
+  "function": "test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+  "cases": [
+    "headers",
+    "body"
+  ],
+  "note": "Original50 test AST/assertions/payloads held; DATA operand corruption after genuine healthy original ASGI/nativeCore; all effects captured before post-cleanup oracles; no execution."
+}

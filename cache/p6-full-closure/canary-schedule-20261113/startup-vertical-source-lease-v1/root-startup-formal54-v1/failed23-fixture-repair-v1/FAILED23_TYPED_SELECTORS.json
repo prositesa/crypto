@@ -1,0 +1,302 @@
+{
+  "status": "DATA_FOR_PARENT_TYPED_DISPATCH_NOT_RUN_AUTHORITY",
+  "source": {
+    "tests/unit/brain/test_pack_store.py": "7fe09f840be4ff99f979ca6194a02a070a5987ab433c502f75607372afbf836c",
+    "tests/unit/service/test_brain_account_production.py": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+    "tests/unit/service/test_brain_context_startup_recovery.py": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+    "tests/unit/service/test_brain_installation_refresh.py": "4867b1948a55fcc5030c7e5b640f53c235fa40392e1fcd1641904b28d32cb9cd"
+  },
+  "actual_root": "ce905a36de74754fe89ce1159fdadce881ef7f6daa8680927ab6bd28f221c1a4",
+  "cases": [
+    {
+      "file": "tests/unit/brain/test_pack_store.py",
+      "function": "test_production_factory_binds_single_real_pack_owner_and_releases_on_failure",
+      "actual_original_failed_id": "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+      "source_sha256": "7fe09f840be4ff99f979ca6194a02a070a5987ab433c502f75607372afbf836c",
+      "selected_parameter_names": [
+        "failure"
+      ],
+      "selected_parameter_values": [
+        false
+      ],
+      "case_id": "False"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [],
+      "selected_parameter_values": [],
+      "case_id": null
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "cut"
+      ],
+      "selected_parameter_values": [
+        "settings"
+      ],
+      "case_id": "settings"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "cut"
+      ],
+      "selected_parameter_values": [
+        "admin"
+      ],
+      "case_id": "admin"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "cut"
+      ],
+      "selected_parameter_values": [
+        "server"
+      ],
+      "case_id": "server"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "cut"
+      ],
+      "selected_parameter_values": [
+        "bind-login"
+      ],
+      "case_id": "bind-login"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "cut"
+      ],
+      "selected_parameter_values": [
+        "bind-call"
+      ],
+      "case_id": "bind-call"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "rollover"
+      ],
+      "selected_parameter_values": [
+        false
+      ],
+      "case_id": "False"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "rollover"
+      ],
+      "selected_parameter_values": [
+        true
+      ],
+      "case_id": "True"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "failure"
+      ],
+      "selected_parameter_values": [
+        "native-identity"
+      ],
+      "case_id": "native-identity"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [
+        "failure"
+      ],
+      "selected_parameter_values": [
+        "context-write"
+      ],
+      "case_id": "context-write"
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "actual_original_failed_id": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "source_sha256": "081902809a4334768e1466113c64c96e8a2b092b0350f77003aa0f5fa46f880c",
+      "selected_parameter_names": [],
+      "selected_parameter_values": [],
+      "case_id": null
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_restart_revokes_durable_login_before_admission_and_new_human_start",
+      "actual_original_failed_id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+      "source_sha256": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+      "selected_parameter_names": [
+        "rollover"
+      ],
+      "selected_parameter_values": [
+        false
+      ],
+      "case_id": "False"
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_restart_revokes_durable_login_before_admission_and_new_human_start",
+      "actual_original_failed_id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+      "source_sha256": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+      "selected_parameter_names": [
+        "rollover"
+      ],
+      "selected_parameter_values": [
+        true
+      ],
+      "case_id": "True"
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_startup_holds_unproven_login_without_admission_or_file_mutation",
+      "actual_original_failed_id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+      "source_sha256": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+      "selected_parameter_names": [
+        "guard"
+      ],
+      "selected_parameter_values": [
+        "admin-lineage"
+      ],
+      "case_id": "admin-lineage"
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_startup_holds_unproven_login_without_admission_or_file_mutation",
+      "actual_original_failed_id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+      "source_sha256": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+      "selected_parameter_names": [
+        "guard"
+      ],
+      "selected_parameter_values": [
+        "add-lineage"
+      ],
+      "case_id": "add-lineage"
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_startup_holds_unproven_login_without_admission_or_file_mutation",
+      "actual_original_failed_id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+      "source_sha256": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+      "selected_parameter_names": [
+        "guard"
+      ],
+      "selected_parameter_values": [
+        "session"
+      ],
+      "case_id": "session"
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_startup_holds_unproven_login_without_admission_or_file_mutation",
+      "actual_original_failed_id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+      "source_sha256": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+      "selected_parameter_names": [
+        "guard"
+      ],
+      "selected_parameter_values": [
+        "foreign-alias"
+      ],
+      "case_id": "foreign-alias"
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_startup_holds_unproven_login_without_admission_or_file_mutation",
+      "actual_original_failed_id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+      "source_sha256": "f47ec3d5328cae61874ce03550962cbd8ca429c1539fb8c226082839a2cbef0e",
+      "selected_parameter_names": [
+        "guard"
+      ],
+      "selected_parameter_values": [
+        "malformed"
+      ],
+      "case_id": "malformed"
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit",
+      "actual_original_failed_id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+      "source_sha256": "4867b1948a55fcc5030c7e5b640f53c235fa40392e1fcd1641904b28d32cb9cd",
+      "selected_parameter_names": [
+        "withdrawal"
+      ],
+      "selected_parameter_values": [
+        "after-admin-fsync"
+      ],
+      "case_id": "after-admin-fsync"
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit",
+      "actual_original_failed_id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]",
+      "source_sha256": "4867b1948a55fcc5030c7e5b640f53c235fa40392e1fcd1641904b28d32cb9cd",
+      "selected_parameter_names": [
+        "withdrawal"
+      ],
+      "selected_parameter_values": [
+        "after-context-publication"
+      ],
+      "case_id": "after-context-publication"
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+      "actual_original_failed_id": "tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+      "source_sha256": "4867b1948a55fcc5030c7e5b640f53c235fa40392e1fcd1641904b28d32cb9cd",
+      "selected_parameter_names": [],
+      "selected_parameter_values": [],
+      "case_id": null
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+      "actual_original_failed_id": "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+      "source_sha256": "4867b1948a55fcc5030c7e5b640f53c235fa40392e1fcd1641904b28d32cb9cd",
+      "selected_parameter_names": [],
+      "selected_parameter_values": [],
+      "case_id": null
+    }
+  ],
+  "selected_case_count": 23,
+  "excluded_prior_pass": [
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]"
+  ],
+  "no_broad_wildcard_bracket_waiver": true
+}

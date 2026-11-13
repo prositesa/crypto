@@ -176,8 +176,13 @@ class AutomaticCanaryOwner:
     def _busy(self, provider: ProviderId) -> bool:
         runtime = self.human.runtime
         pending = [p for p in runtime._pending.values() if p.debit.provider_id is provider]  # noqa: SLF001 -- Native debt persists even after a Future is done.
-        for row in pending:
-            future = row.queued.future
+        futures = [row.queued.future for row in pending]
+        futures.extend(
+            row[3].future
+            for row in runtime._queue  # noqa: SLF001 -- Observe the original queued Future without changing its ownership.
+            if row[3].job.provider_id is provider
+        )
+        for future in futures:
             if not future.done() and future not in self._watching:
                 self._watching.add(future)
                 # A wake asks for fresh native facts; it retires no debit or slot.

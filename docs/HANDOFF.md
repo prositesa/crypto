@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- حُفظ إصلاح استئناف المنتج الآلي مع ثبات الاختبارات والمحاسبة. الفحوص الثابتة ناجحة؛ المراجعة والتشغيل والنطاق المتأثر باقية، وبقية متطلبات٦ مستمرة.
+
 - حُفظت ثلاثة ضوابط سببية لاستئناف المنتج الآلي بعد انتهاء عمل سابق، مع بقاء الحالات٢١ والمصدر الأصلي كما هما. الحالات الثلاث تنتظر أول فحصLinux؛ لم يبدأ إصلاح المنتج لهذه الملاحظة بعد.
 
 - نجحت٢١ حالة للمنتج الآلي، ومنها حفظ الخطأ الأصلي وإنهاء مهمة السوق. تبقى ملاحظة استئناف العمل بعد انتهاء مهمة سابقة؛ أُسندت لها ضوابط سببية دون تغيير الميزانية أو إعادة المحاولة.
@@ -61,6 +63,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T09:29:33.980472+00:00 TO ROOT / CODEX-P5: AUTO01 sourcefix frozenb5fbc94e/static294856b3PASS/inversee8b4 wholeoldruntimee5b3/schedule3602 exact. Runtime72798aa5/scheduledd98c599 observe originalnotdonequeuedFutures; existingEvent onlyAFTER originalpendingdeletion in_expire/receive and originalfinalqueue+heap. Originalnotdone/notwatching/busyownership/_one/_probe/business/currentness/submit/seen-dedup/unknownerrors exact; no polling/retry/debit/refund/readiness/default effect. Tests0b7c/all24BYTEEXACT, originalbaselinead3 3FAIL0PASS/CLEAN strictfinding retained; prior21PASS3511 reused. Source runtimeUNRUN; independentdelta/sourcebatchreview/currentPG then repaired3+affectedqualificationNEXT. Rule/ledgerSAMEcommit. RequiredP6scope continuesparallel/no blanketfreeze; nativeR2success628e/7add underP5resolver/window. Devicehealthy22PASS e66/full6formalrunning52260, Coreprivate4WIPcontinues.
 
 ANSWER 2026-11-13T08:54:37.152426+00:00 TO ROOT / CODEX-P5: AUTO-01 tests-only baseline frozenb09cc64a/sourcefile0b7c18e9, source6(otherpaths) exactly52d currentpins; staticonefilePASSbb3cfd48/proofcc5fe7c8 original21/helpers/assertionsASTexact/additivebyteinverse. Added3actualauto-pump/event controls: pacedqueuedHUMAN retirement, alreadydoneDELIVERY_UNCERTAIN pendingexpiry andlateoriginalresult receive. No newcase auto.consume/event.set/fakeTask/Ready; originalandoptionalauto ledger/invocation/result/queue+debt retirement facts captured BEFORE finalautomatic-frame oracle. Original21actualPASS3511 retained/no repeat; new3UNRUN, productrepairABSENT. CurrentdefaultPGthenFIRSTnew3Linux next. IR e800OPEN1 retained; no retry/refund/budget/readiness/defaultclaim. NativeR2teninputsactual628e handedtoP5/windowheld; phase6OPEN.
 
@@ -2160,7 +2164,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P6 automatic post-signin canary producer | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR185 | Old21actualPASS3511 retained, AUTO01IR e800OPEN1. Tests-onlybaselineb09c/test0b7c staticPASSbb3/proofold21ASTexact; product52d unchanged/new3UNRUN. DefaultPG→first3LinuxNEXT; repairABSENT/backoff/startup/default/full6OPEN. |
+| P6 automatic post-signin canary producer | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR185 | ActualAUTO01baseline3REDad3 afterold21PASS3511 retained. Fix2b5fb/runtime7279/scheduledd98 staticPASS2948/inversee8b4, all24tests0b7cfixed. Independentdelta review/currentPG then repaired3NEXT; fullaffected/backoff/startup/default/full6OPEN. |
 | P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR183 | Test-onlyregistryabea incoming integrated/productunchanged; currentPG6853GREEN4/2492, originalfailed-only1PASS/CLEAN2ba3. OriginalFULL4RED7608PASS1FAIL5e240 retained/no7608repeat. Finaltrain/fullgates/native/default/phaseOPEN. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 + unchanged4controls; current PG GREEN0/17affected/2488held, final bounded IR0337 CLOSED0_SOURCE_ONLY. Original1P1F+2F preserved. Formal same-source complete17 Linux A NEXT; native/finaltrain/merge/full6 OPEN. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |

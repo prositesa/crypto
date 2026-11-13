@@ -805,6 +805,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - A new typed audit-record producer updates its exact constructor-site registry in the same source delivery. Bind each added site to its actual closed verb/actor/context; preserve existing sole-writer and activation guards. A legitimate new TEST caller is no permission for account activation, a wildcard site or a weakened source scanner.
 
+- Deferred original work observes unfinished original queued Futures and actual original queue or pending-entry retirement. Notify only after original removal and final queue shape; a terminal Future alone retires no native debt. A wake rechecks current facts for an unattempted source and changes no debit, refund, retry, admission or readiness rule.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

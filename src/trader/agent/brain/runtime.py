@@ -2173,6 +2173,7 @@ class BrainRuntime:
                 now = self.clock.now_utc_ns()
                 self._expire(now)
                 retained = []
+                queue_retired = False
                 while self._queue:
                     row = heapq.heappop(self._queue)
                     queued = row[3]
@@ -2182,8 +2183,11 @@ class BrainRuntime:
                         retained.append(row)
                         continue
                     self._queued.discard(queued.job.request.request_id)
+                    queue_retired = True
                 self._queue[:] = retained
                 heapq.heapify(self._queue)
+                if queue_retired and self._canary_event is not None:
+                    self._canary_event.set()
                 deadlines = (
                     [row[3].retry_utc_ns for row in self._queue if row[3].retry_utc_ns > now]
                     + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
@@ -2214,6 +2218,8 @@ class BrainRuntime:
             if now > pending.debit.deadline_utc_ns:
                 self._refuse(pending.queued, "DEADLINE_ELAPSED")
                 del self._pending[key]
+                if self._canary_event is not None:
+                    self._canary_event.set()
 
     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
         if (
@@ -2294,6 +2300,8 @@ class BrainRuntime:
             self._probe(pending, native)
         self._state(native)
         del self._pending[native.request_id]
+        if self._canary_event is not None:
+            self._canary_event.set()
         receipt = CallReceipt(native, parsed, entry.record_hash)
         if not pending.queued.future.done():
             pending.queued.future.set_result(receipt)

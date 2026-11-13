@@ -10,7 +10,7 @@ Current source carrier is draft [PR181](https://github.com/prositesa/crypto/pull
 ab579 Linux diagnostic ended RED1/PASS1/CLEAN: the genuine no-op expiry control passed;
 the original receiver still failed before Writer/FULL on a metadata-only DECISION Root change.
 The four-file prewrite no-effect Stale repair has independent source review CLOSED1/OPEN0
-and static checks PASS; current frozen pre-gate passed (0,207 affected paths); runtime is pending. Strict stale-write
+and static checks PASS; current frozen pre-gate passed (0,207 affected paths). Actual Linux diagnostic then failed both cases (0 passed, clean source); the new control used an unsupported native-quality producer on candles/session DATA, and the original receiver still returned CALC_FAILURE with cause not yet established. Test-only correction and bounded original-exception diagnosis are next. Result SHA256 `c58abfa8fb00190601882eccb6dab41f3d748967505ea25b660927f331125f96`. Strict stale-write
 refusal, actual-return authority and original bounded recollection remain required. QUERY
 producer/custody review IR09 is OPEN. These are bounded source/results, not phase acceptance.
 Evidence: `.cache/p6-full-closure/native-execution-prerequisites-20261107/`

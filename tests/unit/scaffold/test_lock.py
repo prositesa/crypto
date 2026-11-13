@@ -1337,14 +1337,39 @@ def test_the_release_age_policy_is_the_cooldown_that_the_user_adopted() -> None:
 
 
 def test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version() -> None:
-    """Linux port decision D1/D2 (2026-10-15): reference = the index read date, cutoff = that
-    date minus 3 days at 00:00Z, every version held (Option B, the documented re-lock)."""
+    """Keep the October re-lock history and the approved AnyIO-only amendment.
+
+    ANYIO-4.16-20261112 moves the reference to its retained metadata read date;
+    the original accepted three-day cooldown and every other pin stay unchanged.
+    """
     policy = _json(POLICY)
-    assert policy["age_reference_date"] == "2026-10-15"
-    assert policy["uploaded_prior_to"] == "2026-10-12T00:00:00Z"
+    ages = _json(AGES)
+    assert policy["accepted_by_user"] is True
+    assert policy["accepted_on"] == "2026-10-09"
+    assert policy["min_release_age_days"] == 3
+    assert policy["age_reference_date"] == "2026-11-12"
+    assert policy["uploaded_prior_to"] == "2026-11-09T00:00:00Z"
     assert "LINUX RE-LOCK 2026-10-15" in policy["status"]
     assert "no version moved" in policy["status"]
-    assert _json(AGES)["read_on"] == "2026-10-15"
+    assert "APPROVED ANYIO-4.16-20261112" in policy["status"]
+    assert ages["read_on"] == "2026-11-12"
+    assert _json(MANIFEST)["pin_change"] == {
+        "name": "anyio",
+        "from": "4.15.1",
+        "to": "4.16.0",
+        "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    }
+    assert [row for row in ages["wheels"] if canonical(row["name"]) == "anyio"] == [
+        {
+            "name": "anyio",
+            "version": "4.16.0",
+            "wheel": "anyio-4.16.0-py3-none-any.whl",
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+            "upload_time": "2026-11-01T11:20:05.590351Z",
+            "yanked": False,
+            "index_sha256_matches_lock": True,
+        }
+    ]
 
 
 def test_the_age_records_say_that_their_origin_is_ratified() -> None:

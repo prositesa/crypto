@@ -885,3 +885,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 
 
 2026-11-13 native maintenance capture: A capture or after-operation source-pin failure must not mask the original operation outcome or prevent the terminal result record. Preserve the original exception type and report capture/pin failures separately, mark HOLD, and never promote partial native observations into successful deployment. Bind each released orchestration driver to its own final file bytes before and after execution.
+
+Resolver target identity lesson (2026-11-13): a qualified derived container image ID is not its registry FROM digest, and a native router configuration hash is not an emulated Docker base. Read the original invocation and before/after target custody before comparing those fields; never change build pins to satisfy a comparison between different identity domains. Test current approved release-policy amendments while retaining historical decisions, exact single-pin scope and the original cooldown.

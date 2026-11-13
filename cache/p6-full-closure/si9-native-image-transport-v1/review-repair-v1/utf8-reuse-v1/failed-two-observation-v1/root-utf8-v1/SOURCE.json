@@ -1,0 +1,32 @@
+{
+  "status": "DIAGNOSTIC_ONLY_SOURCE_FROZEN_RUNTIME_UNRUN",
+  "base": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+  "head": "b02a399398b4da122ba165320f6c081f8f6c4331",
+  "tree": "eabe2ff4e5bcf2bf482b668400737c1713cf6d38",
+  "metadata_count": 2515,
+  "source_changes": {
+    "tests/unit/deploy/test_brain_helper_barrier.py": {
+      "old": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+      "new": "6127a8f4824aae64900d48d83aa5cb5a24f038bee56a27d2882375795f55533c"
+    },
+    "tests/unit/deploy/test_brain_image.py": {
+      "old": "0096457b410931f6c4d91bbef3e5fe3474783dadbb90c59fddcbbc90bead638e",
+      "new": "7f091589f3872fbc2c19bfd0282b6fdd8f15161f243f0ef01d81cac09695bb30"
+    },
+    "tests/safebox/gate/test_web_pins_leaf.py": {
+      "old": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf",
+      "new": "49d7b095dacfc6d6ccaae7f1a080880fe7e3af9fedc3bbc57c03abba19ea7c3c"
+    }
+  },
+  "original_3af3_preserved": true,
+  "only_candidate_correction": "two ascii to utf-8 literals; exact inverse",
+  "source_review": "Root read all three-file diff; original numerical bounds, fault assertions and cleanup remain. Observed helper no data consumption, waitid WNOWAIT and child birth checks. Perturbed timing not accepted.",
+  "source_review_limits": [
+    "Independent integrated review still required before any product merge. This diagnostic never merges."
+  ],
+  "old_caller": "c50fae5415ba25ca38d6413ff3de7d04f50d4415c46e47a238fb89d5faac71be",
+  "new_caller": "4ce1e3f0cf929456486fb5bff15c664ef193184faede25755cdb9308655b63c2",
+  "caller_inverse_only_fixed_capture_name_and_sha": true,
+  "pregate_sha256": "14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267",
+  "original_receipt": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db"
+}

@@ -1,0 +1,22 @@
+{
+  "status": "ROOT_LOCAL_LOCK_WAIT_SUCCESSOR_REVIEWED",
+  "utc": "2026-11-13T01:26:44.367453+00:00",
+  "first_failure_sha256": "ba65252f67e68fb52f163f563811678215811c71ea183d5bfefb8f3f3db2e472",
+  "first_remote_requests": 0,
+  "source_before": "8a8c7863063b3e8501b952a53ff5ee730a7057a516f4f41045fafe560b900e1b",
+  "source_after": "2e19bbd22bf6d6559dbc0cebb8e0fa8d616b934ada6aad10117c8b4d481577c1",
+  "inverse_exact": true,
+  "changes": {
+    "observe_identity_DRAFT.py": "observe_identity_attempt2.py",
+    "ROOT_OBSERVE_BINDING.json": "ROOT_OBSERVE_BINDING_ATTEMPT2.json",
+    "ROOT_OBSERVE_ACK.json": "ROOT_OBSERVE_ACK_ATTEMPT2.json",
+    "ACTUAL_OBSERVE_INTENT.json": "ACTUAL_OBSERVE_INTENT_ATTEMPT2.json",
+    "ACTUAL_OBSERVE_RESULT.json": "ACTUAL_OBSERVE_RESULT_ATTEMPT2.json",
+    "CURRENT_NATIVE_IDENTITY.json": "CURRENT_NATIVE_IDENTITY_ATTEMPT2.json",
+    "CURRENT_NATIVE_IDENTITY.stdout.bin": "CURRENT_NATIVE_IDENTITY_ATTEMPT2.stdout.bin",
+    "CURRENT_NATIVE_IDENTITY.stderr.bin": "CURRENT_NATIVE_IDENTITY_ATTEMPT2.stderr.bin",
+    "with cli.held_lock(ctx, 120.0, break_lock=False):": "with cli.held_lock(ctx, 3600.0, break_lock=False):"
+  },
+  "scope": "Only extend LOCAL Windows sync-lock acquisition patience, preserve first immutable failure under its exact original names, and use separate second-attempt evidence. Remote command/timeout120/native helper/all pin checks/locks unchanged. No product/test deadline extension, lock removal, process kill, remote operation replay or install.",
+  "observed_blocker": "Two canonical background watch processes actually present; original watch log shows completed rounds separated by long protected sync operations. Original lock still protects them."
+}

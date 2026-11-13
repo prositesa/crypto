@@ -65,6 +65,7 @@ from tests.architecture.rules.scope_mv import (
     pinned_mv_stream_grants,
 )
 from tests.architecture.rules.scope_portal import (
+    EARLY_PORTAL_GRANTS,
     EARLY_PORTAL_PACKAGES,
     EARLY_PORTAL_PLANS,
     PINNED_PORTAL_HTTP_STREAM,
@@ -149,10 +150,12 @@ ALL_GRANTS += KR_GRANTS
 BEFORE_BRAIN_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= EARLY_BRAIN_PACKAGES
 ALL_GRANTS += EARLY_BRAIN_GRANTS
-# Phase 6 Linux L12 / brain B11: the early portal package, with no scope grants.
+# Phase 6 Linux L12 / brain B11: exact local operator pairing networking only.
 BEFORE_EARLY_PORTAL_PACKAGES = CODE_PACKAGES
+BEFORE_EARLY_PORTAL_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= EARLY_PORTAL_PACKAGES
 ALL_GRANTS += PORTAL_HTTP_GRANTS
+ALL_GRANTS += EARLY_PORTAL_GRANTS
 # L6: one separately pinned Linux file-vault credential import, no generic rule change.
 ALL_GRANTS += LINUX_PORT_GRANTS
 # L8: exact local Unix networking only; no signer, private stream or process grant.
@@ -3853,3 +3856,170 @@ def test_l12_closed_declaration_rejects_binding_expansion(fault: str) -> None:
     assert prelude != original
     with pytest.raises((AssertionError, StopIteration)):
         _assert_l12_http_policy_data_context(prelude, security)
+
+
+def _assert_portal_pairing_network_context(source: str) -> None:
+    tree = ast.parse(source)
+    constants = {
+        node.target.id: node.value
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
+    for name, expected in {
+        "PORTAL_UID": 1002,
+        "DEPLOY_UID": 1003,
+        "SOCKET_GID": 1004,
+        "DIRECTORY_MODE": 0o750,
+        "SOCKET_MODE": 0o660,
+        "IO_TIMEOUT_S": 1,
+        "MAX_CLIENTS": 4,
+    }.items():
+        value = constants[name]
+        assert value is not None
+        assert ast.literal_eval(value) == expected
+    for name, expected_path in {
+        "PAIR_SOCKET": "/run/trader-portal/pair.sock",
+        "_STATE_ROOT": "/data/portal",
+    }.items():
+        value = constants[name]
+        assert isinstance(value, ast.Call)
+        assert isinstance(value.func, ast.Name)
+        assert value.func.id == "Path"
+        assert len(value.args) == 1
+        assert not value.keywords
+        assert ast.literal_eval(value.args[0]) == expected_path
+    socket_calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "socket"
+    ]
+    assert len(socket_calls) == 1
+    expected_socket = ast.parse("socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)", mode="eval")
+    assert ast.dump(socket_calls[0]) == ast.dump(expected_socket.body)
+    native = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_native_process"
+    )
+    expected_native = ast.parse(
+        """def _native_process() -> None:
+    _require(
+        condition=sys.platform == "linux"
+        and os.getresuid() == (PORTAL_UID,) * 3
+        and os.getresgid() == (PORTAL_UID,) * 3
+    )
+"""
+    ).body[0]
+    assert ast.dump(native) == ast.dump(expected_native)
+    peer = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_peer_identity"
+    )
+    peer_reads = [
+        node
+        for node in ast.walk(peer)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "getsockopt"
+    ]
+    assert len(peer_reads) == 1
+    expected_peer = ast.parse(
+        "peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _PEER.size)", mode="eval"
+    )
+    assert ast.dump(peer_reads[0]) == ast.dump(expected_peer.body)
+    expected_admission = ast.parse(
+        "_require(condition=pid >= 0 and uid == DEPLOY_UID and gid >= 0)", mode="eval"
+    )
+    assert any(
+        isinstance(node, ast.Call) and ast.dump(node) == ast.dump(expected_admission.body)
+        for node in ast.walk(peer)
+    )
+    expected_io = {
+        "_exact": ["sock_recv"],
+        "_frame": ["sock_recv"],
+        "_accept": ["sock_accept"],
+        "_serve": ["sock_sendall"],
+    }
+    found: dict[str, list[str]] = {}
+    for function in ast.walk(tree):
+        if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        names = [
+            call.func.attr
+            for call in ast.walk(function)
+            if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Attribute)
+            and call.func.attr in {"sock_recv", "sock_accept", "sock_sendall"}
+        ]
+        if names:
+            assert function.name not in found
+            found[function.name] = sorted(names)
+    assert found == {name: sorted(names) for name, names in expected_io.items()}
+
+
+def test_early_portal_pairing_network_grants_are_exact_live_and_bounded() -> None:
+    source = (SRC_ROOT / "trader_dash/pairing.py").read_text(encoding="utf-8")
+    _assert_portal_pairing_network_context(source)
+    findings = scan_scope_law(ast.parse(source), "src/trader_dash/pairing.py")
+    assert [(row.path, row.rule, row.detail) for row in EARLY_PORTAL_GRANTS] == [
+        ("src/trader_dash/pairing.py", "SCOPE-NET", "imports socket"),
+        ("src/trader_dash/pairing.py", "SCOPE-NET", "calls sock_recv"),
+        ("src/trader_dash/pairing.py", "SCOPE-NET", "calls sock_accept"),
+        ("src/trader_dash/pairing.py", "SCOPE-NET", "calls sock_sendall"),
+    ]
+    assert len(findings) == 5
+    assert [sum(row.matches(finding) for finding in findings) for row in EARLY_PORTAL_GRANTS] == [
+        1,
+        2,
+        1,
+        1,
+    ]
+    assert apply_grants(findings, EARLY_PORTAL_GRANTS) == []
+    assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, EARLY_PORTAL_GRANTS) == []
+    assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in EARLY_PORTAL_GRANTS)
+    assert all(
+        all(plan in row.document for plan in EARLY_PORTAL_PLANS) and row.reason
+        for row in EARLY_PORTAL_GRANTS
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "inet",
+        "portal_root",
+        "core_peer",
+        "other_path",
+        "other_state",
+        "extra_socket",
+        "platform",
+        "peer_option",
+    ],
+)
+def test_early_portal_pairing_grant_does_not_admit_another_transport(fault: str) -> None:
+    source = (SRC_ROOT / "trader_dash/pairing.py").read_text(encoding="utf-8")
+    replacements = {
+        "inet": (
+            "socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)",
+            "socket.socket(socket.AF_INET, socket.SOCK_STREAM)",
+        ),
+        "portal_root": ("PORTAL_UID: Final = 1002", "PORTAL_UID: Final = 0"),
+        "core_peer": ("DEPLOY_UID: Final = 1003", "DEPLOY_UID: Final = 1001"),
+        "other_path": ('Path("/run/trader-portal/pair.sock")', 'Path("/run/foreign.sock")'),
+        "other_state": ('Path("/data/portal")', 'Path("/data/foreign")'),
+        "platform": ('sys.platform == "linux"', 'sys.platform == "win32"'),
+        "peer_option": ("socket.SO_PEERCRED, _PEER.size", "socket.SO_TYPE, _PEER.size"),
+    }
+    if fault == "extra_socket":
+        changed = source + "\nforeign = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n"
+    else:
+        before, after = replacements[fault]
+        assert source.count(before) == 1
+        changed = source.replace(before, after, 1)
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_portal_pairing_network_context(changed)

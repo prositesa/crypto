@@ -837,6 +837,14 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - A partial HTTP metadata prelude grants nothing. Ordinary writes AND CSRF rotation require the original actual current cookie and old valid stored-hash CSRF, then recheck currentness before private completion. Lost raw CSRF uses genuine one-use operator re-pairing; only the required initial code exchange is bootstrap. Pin the actual authority-bearing method/helper definitions and code, reject instance delegate shadows before foreign calls, and keep one redacted refusal event with no replay after an uncertain committed response.
 
+- A native Unix listener owns separate socket-FD and pathname identities. Own every accepted descriptor before awaiting, check the actual kernel peer before decoding, mutation and private replies, and retire only exact owned endpoints/descriptors. Cleanup preserves the original primary; a committed lost reply never authorizes internal replay.
+
+- Local network grants name each actual static finding and pin its real method ownership, endpoint, address family and kernel identity source. Check the positive AST predicate against current source before native tests, then reject altered authority/transport contexts; preserve all previous tests and original scanner/restricted grants.
+
+- Owned cleanup must continue through every peer, path and parent descriptor after any earlier failure. Cancelled-before-entry Tasks cannot supply coroutine-finally cleanup; sweep the original owner map and guarantee original-primary notification even when secondary cleanup fails.
+
+- External-wire negative fixtures for forbidden scalars use independent input encoding. Build the frame before the expected protocol-error scope so only the actual decoder supplies refusal; keep the original scalar payload and oracle unchanged. A fixture serialization failure is not decoder rejection or a product fault. Preserve its original result and qualify only the previously unreached case.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

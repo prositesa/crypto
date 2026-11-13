@@ -1,0 +1,158 @@
+{
+  "utc": "2026-11-13T19:33:01.179885+00:00",
+  "status": "SOURCE_ONLY_C0_REPAIR3_DELTA_FINAL9_ARCHITECTURE_REVIEW_OPEN",
+  "reviewer": "/root/p6_acceptance_audit; independent nonauthor of these three source/test changes",
+  "scope": "Same portal private projection goal; explicit producer1 declaring-origin exception adopted by Root df3e82d. Three repaired inputs; prior stable wire/client/factory review reused, Root architecture2 remains pending.",
+  "checkpoint": {
+    "relative_path": "portal-runtime-next-v1/author-v1/integrated-repair-v1/checkpoint-003-final-qualified",
+    "sha256": "0b56149bb3768168b3ba17d19ca4d562fbc3e44bc1fcce960dd7066329b9d808",
+    "prior_held_checkpoint_sha256": "7d6c51f523b4cb93f43964654478fb3b02a1333f9dc202b4af1dc2e375a4936e",
+    "static_sha256": "91554c97311fdc08ef1c30738f8072483654a2613d43df77f30494f85047dc8f",
+    "source_proof_sha256": "a620788d58d70f71cb9ac5b768e10b8a4e5c4e1190bd92cd02e3c90afcb30f1e",
+    "byte_inverse_sha256": "093f8a23f2ffb3fcb77a5f68571be31f06b0c62588bce55d22d6cb89d9864bc0",
+    "selectors_sha256": "9b57da358d6a2a0a5dfe0140bf0cc98eab92be3a6ad56fe24c6a6974d238ceee",
+    "effective_preflight_sha256": "6be03f55ace75bb004b6d527619238383d45b4c502be9185556394cbfc311004"
+  },
+  "source_before_after_held": {
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  "source_lines": {
+    "src/trader/sys/service/brain_admin.py": 1442,
+    "src/trader/sys/service/brain_portal_view.py": 439,
+    "tests/unit/dash/test_core.py": 684
+  },
+  "independent_byte_AST_proof": {
+    "src/trader/sys/service/brain_admin.py": {
+      "after_sha256": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+      "whole_byte_inverse_sha256": "dcb9ea9806266f65eda0bb2372adcca95b7d17367d2b3a82d0cea85d0d7b80be",
+      "inverse_exact": true,
+      "only_changed_existing_top_level_definitions": [
+        "_PortalBinding"
+      ],
+      "retained_existing_named_definitions": 22,
+      "retained_existing_assertions": 0,
+      "all_existing_definition_AST_exact_except_named": true,
+      "old_producer_whole_prefix_byteexact": null
+    },
+    "src/trader/sys/service/brain_portal_view.py": {
+      "after_sha256": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+      "whole_byte_inverse_sha256": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+      "inverse_exact": true,
+      "only_changed_existing_top_level_definitions": [],
+      "retained_existing_named_definitions": 9,
+      "retained_existing_assertions": 0,
+      "all_existing_definition_AST_exact_except_named": true,
+      "old_producer_whole_prefix_byteexact": true
+    },
+    "tests/unit/dash/test_core.py": {
+      "after_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "whole_byte_inverse_sha256": "15ef44f7143a4fe820b009da191b6f102eff1e692c5ef157ab671e8674aeff46",
+      "inverse_exact": true,
+      "only_changed_existing_top_level_definitions": [],
+      "retained_existing_named_definitions": 12,
+      "retained_existing_assertions": 34,
+      "all_existing_definition_AST_exact_except_named": true,
+      "old_producer_whole_prefix_byteexact": null
+    }
+  },
+  "retained_named_inputs": {
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "tests/unit/domain/test_brain_portal_view.py": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160",
+    "tests/unit/service/test_brain_portal_view.py": "3c5c9cf0087e998d3948d095f08bbc1245e3078cce039e7069ea117fabc31765",
+    "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620"
+  },
+  "effective_pins_verified_canonical_and_relevant_branch": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+  },
+  "closed_findings": [
+    {
+      "id": "PORTAL-IR01",
+      "source_disposition": "CLOSED_SOURCE_ONLY",
+      "refs": [
+        "src/trader/sys/service/brain_admin.py:735",
+        "src/trader/sys/service/brain_admin.py:754",
+        "src/trader/sys/service/brain_admin.py:765",
+        "tests/unit/dash/test_core.py:474"
+      ],
+      "reason": "All eight retained class raw descriptors must also equal inspect.getattr_static(actual projection,name) in the complete first pass. Only after it and owner checks does the separate loop resolve dynamic attributes. Seven native MethodType self/function pairs and the static _page original FunctionType are then checked before original _check or read. A shadow is rejected without invoking its getter/function. Original before/after checks remain.",
+      "controls_read": "Eight genuine actual projection instance dictionary shadows; outcome, native owner/journal/settings/outbox/budget, native socket inode and completed client cleanup are captured; shadow removed by exact dictionary undo, native healthy read restored before final refusal/zero-call/state oracles. No forged UID/admission."
+    },
+    {
+      "id": "PORTAL-IR02",
+      "source_disposition": "CLOSED_SOURCE_ONLY",
+      "refs": [
+        "src/trader/sys/service/brain_portal_view.py:426",
+        "src/trader/sys/service/brain_admin.py:705",
+        "src/trader/sys/service/brain_admin.py:731",
+        "src/trader/sys/service/brain_admin.py:745",
+        "tests/unit/dash/test_core.py:516",
+        "tests/unit/dash/test_core.py:543",
+        "tests/unit/dash/test_core.py:592",
+        "tests/unit/dash/test_core.py:630",
+        "tests/unit/dash/test_core.py:654"
+      ],
+      "reason": "Actual loaded producer appends one EOF declaration retaining original _activation/_account FunctionType objects, CodeTypes, actual namespaces and their selected co_names object bindings. No constructor/binder recaptures expected field-helper code. The Admin capsule imports those original declared donors, rejects changed module binding/code/namespace selections during bind and before/after consumption, and keeps original producer method bodies unchanged. A mutation already present before constructor/binder is compared with the earlier EOF donor.",
+      "controls_read": "Two post-bind same-function __code__ changes, two changes before both original constructor and bind, two selected actual PortalActivation/PortalAccount namespace replacements. Current-thread code+globals observer is restored in finally along with original CodeType, and namespace undo is scoped. Every final refusal/zero-call oracle follows actual outcome/state capture and restored healthy native read. The preconstructor control also reads the newly bound genuine owner through original CoreServer/client after restoration."
+    }
+  ],
+  "new_controls": {
+    "literal_cases": 14,
+    "selectors": [
+      "tests/unit/dash/test_core.py::test_all_captured_instance_delegates_refuse_before_foreign_call_and_restore_native_read",
+      "tests/unit/dash/test_core.py::test_declared_field_code_changed_after_binding_refuses_before_call_and_restores_healthy",
+      "tests/unit/dash/test_core.py::test_declared_origin_rejects_code_changed_before_constructor_and_binding",
+      "tests/unit/dash/test_core.py::test_declared_field_namespace_binding_refuses_before_foreign_call_and_restores_healthy"
+    ],
+    "case_groups": [
+      8,
+      2,
+      2,
+      2
+    ],
+    "all_actual_bodies_read": true,
+    "total_with_old_and_previous": {
+      "functions": 29,
+      "cases": 92,
+      "old_cases": 37,
+      "previous_new_cases": 41,
+      "repair_cases": 14
+    },
+    "all_55_new_cases_runtime_UNRUN": true,
+    "old_named_test_helper_class_AST_exact": true,
+    "old_assertion_occurrences_exact": 34,
+    "reserved_request_absent_from_declared_parametrize": true
+  },
+  "new_findings": [],
+  "qualification": {
+    "root_receipt_sha256": "d4cce6873a5d7d48bf9426a8288527439171bf2c05506e31aaab05aeb2fc02fb",
+    "commit": "323fb51810d9975d307c29212ac8a5dfd620654d",
+    "interpretation": "Qualified same-path answers EOF append changes real-account timing and later acceptance names only. Source/static/compiler/package inputs held. Real provider sign-ins and actual captures/canaries/L0-L1 remain BLOCKED until named P7/P8 decision; never GREEN from fake fixtures. Original effective mismatch and initial static failure artifacts remain retained."
+  },
+  "authority_limits": [
+    "Finite original eight delegates and two direct field helpers only. No recursive/all-heap or declaration-table/guard/source-package tampering guarantee. Selected dependency object bindings are held, not all transitive dependency attributes/code.",
+    "Existing actual SystemClock/native UID factory/peer/path/Linux/router/default/HTTPS/HTTP device admission/SSE/release remain separate qualification; tester-role expected UID DATA is not actual 1001/1002 acceptance.",
+    "This is a source-only repair disposition. No executed old RED or new runtime cure is claimed for IR01/IR02. Static PASS3 is reused from exact reported inputs, not rerun by reviewer."
+  ],
+  "remaining": [
+    "Root final architecture2 source/grant delta and coherent exact nine-input integrated review/seal.",
+    "Original current source authoritative preGate, healthy controls and affected Linux/native acceptance under Root. New fourteen controls and previous forty-one new controls unrun at this checkpoint.",
+    "Actual production role/factory/portal lifecycle/HTTPS/device/SSE/default, verified merge/release and full Phase6 acceptance remain open."
+  ],
+  "prior_evidence_preserved": {
+    "SOURCE_FINDING_01_INSTANCE_DELEGATES.json": "6e1254ef2d2ff64d878b2e9ea04076ffad73dba2c63596e5b681ae778f08d656",
+    "SOURCE_FINDING_02_FIELD_HELPER_CODE.json": "0671437dba2fe98beb36ffaf13404ecf038b19eaf38820dd8a7aeab9018c6f88",
+    "SOURCE_FINDING_02_DECLARING_ORIGIN_SUPPLEMENT.json": "b5b493ec3e79877a234727a73fbfded0b2d58fca04d8631059ea4473af9a7957",
+    "STABLE_SOURCE_REVIEW_V1.json": "ed827667274ac037149f069caa65650aba417117e07a276590b205290fd2aa23"
+  },
+  "review_operations": "Read/hash/stdlib AST and byte inverse only; no product imports, helper execution, tests, static rerun, Git, HANDOFF/docs or source edits; only this evidence file written."
+}

@@ -1,0 +1,302 @@
+{
+  "status": "SOURCE_AST_ONLY_EFFECTIVE_DOC_RECONCILIATION_PENDING",
+  "functions": 29,
+  "literal_cases": 92,
+  "retained_old_cases": 37,
+  "previous_new_cases": 41,
+  "new_repair_cases": 14,
+  "reserved_request_absent": true,
+  "selectors": {
+    "tests/unit/brain/test_adminwire.py": [
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchanged",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 30
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_client_cannot_add_identity_secret_unknown_verb_or_coerce_value",
+        "literal_cases": 9,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 9
+          }
+        ],
+        "line": 76
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_existing_frozen_instances_reenter_native_and_nested_validation",
+        "literal_cases": 4,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 4
+          }
+        ],
+        "line": 103
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_frame_bounds_and_canonical_json_are_enforced_before_authority",
+        "literal_cases": 5,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 5
+          }
+        ],
+        "line": 118
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_changes_cap_and_native_types_have_no_unbounded_arbitrary_json_container",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 136
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_private_v2_tuple_roundtrip_does_not_expand_scalar_v1",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 153
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_private_v2_reply_rejects_boolean_revision",
+        "literal_cases": 3,
+        "parametrize": [
+          {
+            "names": [
+              "field"
+            ],
+            "literal_rows": 3
+          }
+        ],
+        "line": 181
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_each_action_carries_exactly_its_fields_and_roundtrips",
+        "literal_cases": 6,
+        "parametrize": [
+          {
+            "names": [
+              "verb",
+              "fields"
+            ],
+            "literal_rows": 6
+          }
+        ],
+        "line": 232
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_settings_code_test_and_cli_verbs_are_not_actions",
+        "literal_cases": 5,
+        "parametrize": [
+          {
+            "names": [
+              "verb"
+            ],
+            "literal_rows": 5
+          }
+        ],
+        "line": 262
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_pasted_code_is_bounded_and_never_in_repr_errors_or_other_messages",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 268
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_action_reply_defers_only_a_switch_and_v1_refusals_keep_their_five_codes",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 295
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_golden_is_tagged_and_bare_status_stays_legacy",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 349
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_dates_roundtrip_json_without_changing_legacy_pack",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 362
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_request_rejects_mixed_or_coerced_fields",
+        "literal_cases": 10,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 10
+          }
+        ],
+        "line": 391
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_reply_revalidates_nested_native_scope_before_dump",
+        "literal_cases": 8,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 8
+          }
+        ],
+        "line": 415
+      },
+      {
+        "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 437
+      }
+    ],
+    "tests/unit/dash/test_core.py": [
+      {
+        "selector": "tests/unit/dash/test_core.py::test_original_core_projection_read_reaches_native_portal_client_without_mutation",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 119
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_original_projection_source_substitution_never_runs_and_restores_healthy",
+        "literal_cases": 4,
+        "parametrize": [
+          {
+            "names": [
+              "target"
+            ],
+            "literal_rows": 4
+          }
+        ],
+        "line": 158
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_projection_binding_rejects_different_actual_owners_and_duplicate_binding",
+        "literal_cases": 2,
+        "parametrize": [
+          {
+            "names": [
+              "owner"
+            ],
+            "literal_rows": 2
+          }
+        ],
+        "line": 187
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_actual_core_refuses_stale_or_cross_scoped_original_queries_without_mutation",
+        "literal_cases": 4,
+        "parametrize": [
+          {
+            "names": [
+              "change"
+            ],
+            "literal_rows": 4
+          }
+        ],
+        "line": 213
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_changed_endpoint_after_actual_connect_refuses_before_private_dispatch",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 250
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_native_peer_uid_is_measured_after_original_protected_path_check",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 278
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_closed_native_reply_correlation_and_frame_boundaries_refuse",
+        "literal_cases": 5,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 5
+          }
+        ],
+        "line": 316
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_actual_client_cancellation_joins_original_owned_cleanup_and_closes_directories",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 353
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_client_original_primary_survives_actual_cleanup_secondary_and_latches_hold",
+        "literal_cases": 1,
+        "parametrize": [],
+        "line": 404
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_all_captured_instance_delegates_refuse_before_foreign_call_and_restore_native_read",
+        "literal_cases": 8,
+        "parametrize": [
+          {
+            "names": [
+              "target"
+            ],
+            "literal_rows": 8
+          }
+        ],
+        "line": 477
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_declared_field_code_changed_after_binding_refuses_before_call_and_restores_healthy",
+        "literal_cases": 2,
+        "parametrize": [
+          {
+            "names": [
+              "field_name"
+            ],
+            "literal_rows": 2
+          }
+        ],
+        "line": 544
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_declared_origin_rejects_code_changed_before_constructor_and_binding",
+        "literal_cases": 2,
+        "parametrize": [
+          {
+            "names": [
+              "field_name"
+            ],
+            "literal_rows": 2
+          }
+        ],
+        "line": 631
+      },
+      {
+        "selector": "tests/unit/dash/test_core.py::test_declared_field_namespace_binding_refuses_before_foreign_call_and_restores_healthy",
+        "literal_cases": 2,
+        "parametrize": [
+          {
+            "names": [
+              "binding"
+            ],
+            "literal_rows": 2
+          }
+        ],
+        "line": 655
+      }
+    ]
+  }
+}

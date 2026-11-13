@@ -1,0 +1,85 @@
+{
+  "schema": "p6.portal.integrated-stable-source-review.v1",
+  "utc": "2026-11-13T19:08:01.403388+00:00",
+  "reviewer": "/root/p6_acceptance_audit",
+  "status": "OPEN2_SOURCE_ONLY_BATCH_PENDING_REPAIRS_AND_ROOT_ARCHITECTURE",
+  "checkpoint_sha256": "ebd7ea4317764ba8d951a93c2b0dc823597e8df35882e2b413c81e89dbfda945",
+  "source5_pins": {
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader/sys/service/brain_admin.py": "dcb9ea9806266f65eda0bb2372adcca95b7d17367d2b3a82d0cea85d0d7b80be",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+    "tests/unit/dash/test_core.py": "15ef44f7143a4fe820b009da191b6f102eff1e692c5ef157ab671e8674aeff46"
+  },
+  "factory_sha256": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+  "one_batch": "Same independent integrated portal review, initial8 plus proposed explicit declaring-origin producer1 if Root adopts; no final batch closure yet.",
+  "open_findings": [
+    {
+      "id": "PORTAL-IPC-IR01",
+      "artifact": "SOURCE_FINDING_01_INSTANCE_DELEGATES.json",
+      "sha256": "6e1254ef2d2ff64d878b2e9ea04076ffad73dba2c63596e5b681ae778f08d656"
+    },
+    {
+      "id": "PORTAL-IPC-IR02",
+      "artifact": "SOURCE_FINDING_02_FIELD_HELPER_CODE.json",
+      "sha256": "0671437dba2fe98beb36ffaf13404ecf038b19eaf38820dd8a7aeab9018c6f88",
+      "declaring_origin_supplement_sha256": "b5b493ec3e79877a234727a73fbfded0b2d58fca04d8631059ea4473af9a7957"
+    }
+  ],
+  "stable_parts_assessment": {
+    "wire": "No additional finding. New mandatory private-portal/v1 nativev2 family under same brain.status/brain.reply; exact query echo/provider/account/page/SID/current-tip/settings scope; original bare status and revision2 intact. JSON-mode date serialization only new family; original _pack/classes/validators byte or AST held; envelope bound refuses rather than truncates.",
+    "client": "No additional finding. Original actual portal euid and Core SO_PEERCRED before private write, nofollow held directory/path/inode/socket-mode checks, same native connection identity before/after read, bounded original frame/EOF, exact request/query/type echo. One busy owner set before first await; cancellation shields and joins owned cleanup; errors preserve primary through real writer/directories/task cleanup; failed cleanup latches HOLD and never permits another read. Role/path constants in tests DATA only.",
+    "factory": "Independent two-line inverse exact7b8→6613: one projection import and one binding after original BrainAdmin configuration, same Runtime/SettingsFile/Journal/Clock; original startup/canary/recovery/cleanup order unchanged. No new task/permission or default/native acceptance."
+  },
+  "control_review": {
+    "actual_new_controls_read": 41,
+    "codec_functions": 5,
+    "codec_cases": 21,
+    "native_client_functions": 9,
+    "native_client_cases": 20,
+    "legacy_cases": 37,
+    "new_runtime_status": "ALL_UNRUN_AT_AUTHOR_FREEZE; reviewer executed none",
+    "meaningful_boundaries": [
+      "golden/tagged vs legacy bare status, real date roundtrip and repr privacy",
+      "mixed/coerced/tag/duplicate/unknown/native-int/refusal before codec with independently encoded malformed input",
+      "re-enter nested native validators before dump; envelopecap does not truncate",
+      "real original CoreServer/Admin/projection/client/HUMAN-account healthy chain; no journal/settings/outbox/budget mutation and UNKNOWN/UNVERIFIED fields",
+      "class substitution refusing before foreign method and restored healthy; actual wrong owner/duplicate binder",
+      "real endpoint symlink replacement before private dispatch; actual native peer boundary profile restoredfinally",
+      "exact response correlation/tag/query/headercap/trailing EOF refusal and restored healthy",
+      "cancellation real original cleanup FD closed; unknown decode primary retained through original cleanup secondary and subsequent HOLD"
+    ],
+    "gaps": "Class substitution controls do not cover IR01 instance shadows. No direct helper same-object code or prebind declaration-origin controls exist for IR02. Original producer controls remain separate old qualified inputs; new producer donor changes need affected input qualification."
+  },
+  "independent_inverse_checks": {
+    "src/trader_domain/brain_adminwire.py": {
+      "result": "EXACT_BEFORE_SHA256",
+      "before_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "result": "EXACT_BEFORE_SHA256",
+      "before_sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac"
+    },
+    "src/trader_dash/core.py": {
+      "result": "NEW_FILE_REMOVAL_TO_ABSENCE",
+      "inverse_bytes": 0
+    },
+    "tests/unit/brain/test_adminwire.py": {
+      "result": "EXACT_BEFORE_SHA256",
+      "before_sha256": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86"
+    },
+    "tests/unit/dash/test_core.py": {
+      "result": "NEW_FILE_REMOVAL_TO_ABSENCE",
+      "inverse_bytes": 0
+    }
+  },
+  "inverse_check_qualification": "Generic first audit loop printed False for new-file before_sha256=null because a SHA was compared to null; corrected check proves exact removal to empty/absence. This was reviewer proof applicability, not a product/static/runtime failure. Three existing-file inverses and Root factory inverse independently passed.",
+  "remaining": [
+    "Root preserve source findings with original frozen5, publish exact repair and declaring-origin scope before edit",
+    "Author repair and causal controls under same original owner; review final exact delta and retained donor-origin qualification",
+    "Root architecture2 exact new client findings and actual scanner identity/count/context-mutant source review required; no scanner waiver",
+    "Final one integrated batch on coherent current pins after all source deltas; fresh current preGate/healthy-first/affected authoritative and native gates/default/factory/pairedHTTP/TLS/SSE/release/merge/deploy/full6 acceptance remain OPEN"
+  ],
+  "scope_limits": "Finite actual source operations/owners/direct field producers only; no transitive/allheap promise, fake auth/Ready/default models, new Root grant/API, provider calls or phase acceptance. Future HTTP owner still must actual-device check before and after this private read.",
+  "reviewer_execution": "Read-only source/AST/hash/JSON and evidence writes only. No product imports, tests, static tools, source/Git/HF/native/browser/credentials operations."
+}

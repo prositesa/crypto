@@ -1,0 +1,29 @@
+{
+  "utc": "2026-11-13T19:25:59.241907+00:00",
+  "owner": "Root-delegated actingRoot /root/p6_gate_orchestrator source2, parentRootGitHF/index; win-naji",
+  "paths": [
+    "tests/architecture/rules/scope_portal.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": {
+    "tests/architecture/rules/scope_portal.py": "5d97bf07d140c1286cd86b4a0b34de2085a8ca1ee0a22f90d858e5b7ba076d1a",
+    "tests/architecture/test_tripwires.py": "7c71eac054ef565cd41cb6a1b931a1aafe9f0aafb9c005d15ee52f2ff19de61a"
+  },
+  "client": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+  "actual_original_findings": "b193ee4ceaad206a257071fc8020afc67e38353d4d07de2129f70dac4265da1d",
+  "exact_rows": [
+    [
+      "src/trader_dash/core.py",
+      "SCOPE-NET",
+      "imports socket"
+    ],
+    [
+      "src/trader_dash/core.py",
+      "SCOPE-NET",
+      "calls open_unix_connection"
+    ]
+  ],
+  "scope": "Separate2row Core private Unix read table, wiringonce; preserveHTTP7/Pair4/alloldhelpersandtestAST. Meaningful actualpositiveidentity/count/nativeUID/path/peer/framing/correlation/EOF/ownedcleanup AST context and changed-AST misuse mutants. No copiedscanner/restrictedgrant/sourcekind/lint waiver, no general network/admin/write/Rootauthority/URL/process/credential/stream.",
+  "effective_answers_qualification": "d4cce6873a5d7d48bf9426a8288527439171bf2c05506e31aaab05aeb2fc02fb",
+  "no_source_release_until_commit_push": true
+}

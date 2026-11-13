@@ -1,0 +1,96 @@
+{
+  "utc": "2026-11-13T19:46:11.429154+00:00",
+  "status": "OPEN1_SOURCE_ONLY_ARCHITECTURE_CONTROL_FLOW_GAP_FINAL9_BATCH_OPEN",
+  "reviewer": "/root/p6_acceptance_audit; nonauthor of Root architecture2",
+  "checkpoint": {
+    "relative_path": "portal-runtime-next-v1/root-architecture-client-v1/final-source-v1",
+    "sha256": "c7b94b2455bfc1eda44836a12529b66a4f614b0d28b6867e09381287cf8733aa",
+    "proof_sha256": "0285e7beb1cd7799a431baa679f917827213be5bbc04df6b7b477c0a00589a0b",
+    "static_reported_PASS2_sha256": "c8f5885c58a8bf74e401670396e462dce92e14da9a176787d4637e964956f559",
+    "reported_actual_pure_AST_controls_sha256": "76b766fd9181dd81ddefb6a903387d9d8ae7675d07ff4c5fb6d4745348c25a25",
+    "reported_pure_AST_is_not_pytest": true,
+    "new_pytest_cases_UNRUN": 17
+  },
+  "source2_before_after_held": {
+    "tests/architecture/rules/scope_portal.py": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+    "tests/architecture/test_tripwires.py": "dc96343157020b39f718a3d6b816e600d292c9fe6035875fcd166a14049d6519"
+  },
+  "independent_preservation_proofs": {
+    "tests/architecture/rules/scope_portal.py": {
+      "before_sha256": "5d97bf07d140c1286cd86b4a0b34de2085a8ca1ee0a22f90d858e5b7ba076d1a",
+      "after_sha256": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+      "whole_raw_inverse_exact": true,
+      "whole_module_AST_inverse_exact": true,
+      "retained_original_named_definitions": 1,
+      "all_original_named_AST_exact": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before_sha256": "7c71eac054ef565cd41cb6a1b931a1aafe9f0aafb9c005d15ee52f2ff19de61a",
+      "after_sha256": "dc96343157020b39f718a3d6b816e600d292c9fe6035875fcd166a14049d6519",
+      "whole_raw_inverse_exact": true,
+      "whole_module_AST_inverse_exact": true,
+      "retained_original_named_definitions": 129,
+      "all_original_named_AST_exact": true
+    }
+  },
+  "finding": {
+    "id": "PORTAL-ARCH01",
+    "severity": "source acceptance blocker for the claimed native read context, not an observed production defect",
+    "refs": [
+      "tests/architecture/test_tripwires.py:4053",
+      "tests/architecture/test_tripwires.py:4073",
+      "tests/architecture/test_tripwires.py:4145",
+      "tests/architecture/test_tripwires.py:4269",
+      "tests/architecture/test_tripwires.py:4363",
+      "src/trader_dash/core.py:40",
+      "src/trader_dash/core.py:226",
+      "src/trader_dash/core.py:257"
+    ],
+    "root_cause": "Required-statement/call existence is treated as preserved security/control-flow provenance. Extra statements can invalidate the matched original guard or rebind the actual consumed frame; failure cleanup presence is not proof it is awaited. The import/name binding guard only protects imported identifiers, not condition/frame/cleanup control flow.",
+    "branch1": "Prepend condition=True to actual _require. Its original exact if-not-condition/raise statement remains one direct body element, all import/role/endpoint/peer/request/exchange/cleanup predicates are structurally unchanged, and condition is not a protected imported name. Actual runtime refusals for UID/path/peer/correlation are then disabled. This is the exact directly consumed native guard, not transitive/all-heap speculation.",
+    "branch2": "Append frame=b\"FOREIGN_FRAME_DATA\" after the one required original frame=aw.encode_request(message). The original statement remains unique and frame is not a protected imported name; exchange still writes the replaced frame at the one required write call. Therefore original read-only encoded-frame provenance is not enforced by the architecture predicate.",
+    "branch3": "Remove only await from the original failure-handler self._finish(writer,endpoint) call. Its Call AST is identical and remains inside the one required failure handler; _assert_portal_core_cleanup checks that handler with _portal_core_calls, while only the success path requires an exact await statement. Original owned failure cleanup is not proven joined.",
+    "logical_witnesses": [
+      {
+        "id": "disable_actual_requirement",
+        "original_fragment": "def _require(*, condition: bool) -> None:\n    if not condition:",
+        "changed_fragment": "def _require(*, condition: bool) -> None:\n    condition = True\n    if not condition:",
+        "changed_source_sha256": "2c9ac99d452013b7cced3ab654db69a1e020c2c679a8b249831f92e03d9146e5",
+        "parseable_AST": true,
+        "actual_guard_or_scanner_executed": false,
+        "source_only_predicted_disposition": "All actual guard predicates remain satisfied by direct source inspection; not an observed test/mutant pass."
+      },
+      {
+        "id": "overwrite_original_frame",
+        "original_fragment": "        frame = aw.encode_request(message)\n",
+        "changed_fragment": "        frame = aw.encode_request(message)\n        frame = b\"FOREIGN_FRAME_DATA\"\n",
+        "changed_source_sha256": "e646bbf7e67d9ee1384b0ea5907e6fc3fede672d1c12244667c8ca61881142d1",
+        "parseable_AST": true,
+        "actual_guard_or_scanner_executed": false,
+        "source_only_predicted_disposition": "All actual guard predicates remain satisfied by direct source inspection; not an observed test/mutant pass."
+      },
+      {
+        "id": "drop_await_on_failure_cleanup",
+        "original_fragment": "                await self._finish(writer, endpoint)\n",
+        "changed_fragment": "                self._finish(writer, endpoint)\n",
+        "changed_source_sha256": "feff2df09c2c19b5cce514c01947690817467b11633d4ce9bd2592fe2db93bfb",
+        "parseable_AST": true,
+        "actual_guard_or_scanner_executed": false,
+        "source_only_predicted_disposition": "All actual guard predicates remain satisfied by direct source inspection; not an observed test/mutant pass."
+      }
+    ],
+    "observed_runtime": "UNEXECUTED. The reviewer did not import/extract/execute any helper, scanner, product or pytest. Existing cached x86 positive+16 selected mutant returns remain valid for their exact selected payloads, not evidence for these omitted witnesses.",
+    "minimal_disposition": "Preserve this frozen source2 and original measured controls. In the same exact native boundary, make actual _require defining body/control flow exact (or equivalently prove it cannot be neutralized), seal the consumed message/frame provenance against extra rebinding/effects, and require the original failure cleanup to be awaited/joined in the proper handler. Add these three precise changed-source mutants to the original guard; retain the genuine positive context and old16 payloads. This does not require a new grant, scanner waiver, whole-file hash substitute, all-heap check, production client change or new product capability."
+  },
+  "stable_assessment": "The current exact production client ccc57 remains the previously independently source-reviewed read-only implementation. Two new grants match actual raw socket import/open_unix_connection rows and are each identity-appended once. All original129 tripwire definitions, original scope helper, HTTP7/Pair4 rows/helpers and original scanner are preserved. These facts do not close the new finite-context guard gap.",
+  "prior_source_review": {
+    "repair3_receipt_sha256": "7494eb80a8579d0bdaf87785acc51746e038ce97305397eb501879327d596108",
+    "IR01_IR02": "CLOSED_SOURCE_ONLY exact4caae/3b66/c61d unchanged",
+    "stable_source_receipt_sha256": "ed827667274ac037149f069caa65650aba417117e07a276590b205290fd2aa23"
+  },
+  "execution_and_authority_limits": [
+    "No reviewer product/test imports, helper execution, static rerun, tests, native, Git, docs/HANDOFF or source edits. Only this structured evidence written.",
+    "Current production source gates, all new runtime controls, actual1001/1002 factory/peer/Linux/router/HTTP/TLS/SSE/default/release/fullPhase6 remain open.",
+    "Final integrated nine-input seal waits architecture repair disposition and parent-provided exact committed H/T/count; no phase acceptance."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+ "label": "DIAG-P6-STARTUP-UNCONFIRMED2-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+  "failed: attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]"
+ ],
+ "started_utc": "2026-11-13T19:12:48.891594+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 198016,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.0,
+   "tail": "{\"files\": 2514, \"directories\": 203, \"skipped\": 0}",
+   "files": 2514,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 8.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+      "kind": "failed",
+      "fingerprint": "a55ec5dcd55b644cfd2f3e25684ca71cc75e2a99ab1823c4a93f8ed6c55bef51",
+      "lines": [
+       "E               BlockingIOError: [Errno 11] Resource temporarily unavailable",
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]",
+      "kind": "failed",
+      "fingerprint": "a55ec5dcd55b644cfd2f3e25684ca71cc75e2a99ab1823c4a93f8ed6c55bef51",
+      "lines": [
+       "E               BlockingIOError: [Errno 11] Resource temporarily unavailable",
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

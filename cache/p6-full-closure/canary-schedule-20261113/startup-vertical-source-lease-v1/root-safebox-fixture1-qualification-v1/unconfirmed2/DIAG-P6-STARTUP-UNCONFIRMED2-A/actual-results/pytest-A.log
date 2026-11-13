@@ -1,0 +1,466 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof] _
+
+connection = <socket.socket [closed] fd=-1, family=1, type=1, proto=0>
+count = 4, deadline = 2000000000
+clock = <trader_domain.clock.ManualClock object at 0x701cdbc0ef90>
+
+    async def _message(
+        connection: socket.socket, count: int, deadline: int, clock: Clock
+    ) -> tuple[bytes, list[tuple[int, int, bytes]], int]:
+        while True:
+            if now(clock) >= deadline:
+                raise HelperError("IMAGE transport deadline")
+            try:
+>               payload, ancillary, flags, _ = connection.recvmsg(
+                    count, socket.CMSG_SPACE(_RIGHTS_CAP), socket.MSG_CMSG_CLOEXEC
+                )
+E               BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+src/trader_safebox/attestd/helper_client.py:218: BlockingIOError
+
+During handling of the above exception, another exception occurred:
+
+self = <trader_safebox.attestd.status_execution.HelperStatusExecution object at 0x701cdb8e9be0>
+profile = LaunchProfile(provider='codex_cli', runner_uid=1133, cli_uid=1103, binary='/data/bin/codex_cli/0.162.1/bin/codex', ver...ogout=None, sign_in_prompts=(), settings=None, account_operation_timeout_ms=30000, account_operation_registration=None)
+request = AccountStatusRequestV2(account_id='acc_YB7SM20QCYV6TG3N9PX4E6RBBV', operation_id='46822c02d1cf0cf3f1695f78d43be5c0c3202b64ef3c34df775e29b40794131c', context_sha256='3111102af97e093537660d73412092efc513b4fe7de86509817c18bc0bb4a414')
+accounts = <trader_safebox.attestd.accounts.AccountBindings object at 0x701cdb8e97f0>
+identity = <trader_safebox.attestd.status_identity_rpc.StatusIdentityRpc object at 0x701cdb8e9a90>
+
+    async def _preflight_current(
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV2,
+        accounts: StatusBindingPortV2,
+        identity: StatusIdentityPortV2,
+    ) -> tuple[StatusBindingV2, StatusCodeIdentity]:
+        encode_status_request_v2(request)
+        if (
+            type(profile) is not LaunchProfile
+            or self.profiles.for_peer(profile.runner_uid) != profile
+        ):
+            raise HelperHeldError("current STATUS profile unavailable")
+        profile.frozen_command("STATUS")
+        async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+            binding = await accounts.for_current_status(profile, request)
+            validate_status_binding_v2(binding, profile, request)
+>           code = await identity.current_v2(profile, request)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/trader_safebox/attestd/status_execution.py:455: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/attestd/status_identity_rpc.py:122: in current_v2
+    result, stable, measured = await self._read_v2(profile, request, binding)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_identity_rpc.py:107: in _read_v2
+    row = await self.channel.query_v2(profile.provider, binding.start_nonce, check)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_core_rpc.py:80: in query_v2
+    size = reply_length(await _read_exact(raw, 4, deadline, self.clock))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:231: in _read_exact
+    payload, ancillary, flags = await _message(connection, remaining, deadline, clock)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:222: in _message
+    await _ready(connection, deadline, clock)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <socket.socket [closed] fd=-1, family=1, type=1, proto=0>
+deadline = 2000000000
+clock = <trader_domain.clock.ManualClock object at 0x701cdbc0ef90>
+writing = False
+
+    async def _ready(
+        connection: socket.socket, deadline: int, clock: Clock, *, writing: bool = False
+    ) -> None:
+        remaining = deadline - now(clock)
+        if remaining <= 0:
+            raise HelperError("IMAGE transport deadline")
+        loop = asyncio.get_running_loop()
+        future: asyncio.Future[None] = loop.create_future()
+    
+        def available() -> None:
+            if not future.done():
+                future.set_result(None)
+    
+        descriptor = connection.fileno()
+        add = loop.add_writer if writing else loop.add_reader
+        remove = loop.remove_writer if writing else loop.remove_reader
+        add(descriptor, available)
+        try:
+            async with asyncio.timeout(remaining / _NANOSECONDS):
+>               await future
+E               asyncio.exceptions.CancelledError
+
+src/trader_safebox/attestd/helper_client.py:187: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_denial_never_0')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_core_denial_never_0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x701cdbb83ce0>
+native_failure = 'open-eof'
+
+    @pytest.mark.parametrize("native_failure", ["open-eof", "failed-cleanup"])
+    def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
+        tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, native_failure: str
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(
+                tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+            ) as value:
+                release = align_startup_release_data(value, monkeypatch)
+                check = await value.check()
+                rig = StartupNativeStatus(
+                    value,
+                    release,
+                    AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                    monkeypatch,
+                )
+                rig.pipes.helper.frame_timeout_ms = 50
+                rig.pipes.helper.cleanup_timeout_ms = 50
+                cancel = asyncio.Event()
+                with startup_native_listener(tmp_path, monkeypatch) as listener:
+                    rpc = asyncio.create_task(
+                        rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                    )
+    
+                    async def peer() -> None:
+                        assert await asyncio.to_thread(rig.pipes.read_input) == b""
+                        value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+                        rig.pipes.close_writers()
+                        packet = (
+                            terminal()
+                            if native_failure == "open-eof"
+                            else {
+                                "type": "helper.failure",
+                                "version": 1,
+                                "code": "CLEANUP_FAILED",
+                                "cleanup": "FAILED",
+                                "wait_status": 0,
+                                "peak_rss_bytes": 1,
+                            }
+                        )
+                        await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(packet))
+                        if native_failure != "open-eof":
+                            rig.pipes.right.shutdown(socket.SHUT_WR)
+    
+                    native = asyncio.create_task(peer())
+                    try:
+                        with pytest.raises(transport.HelperError) as caught:
+                            await rig.service.execute(rig.profile, rig.check, cancel)
+                        assert type(caught.value) is not CurrentStatusDeniedError
+                        assert not cancel.is_set()
+                        assert rig.slots.snapshot().total == 1
+                        assert rig.service._debts[rig.profile.provider].provider == rig.profile.provider
+                        assert rig.pipes.helper._held
+                        assert check.operation_id in value.runtime._current_status_pending
+                        assert check.operation_id in value.runtime._current_status_exchanges
+                        assert not value.runtime._status_completed
+                        assert not value.runtime._canaries
+                        assert rig.replies == [
+                            "brain.status-current.reply.v2",
+                            "brain.status-current.reply.v2",
+                        ]
+                    finally:
+                        try:
+                            await rig.pipes.finish_peer(native, primary=sys.exception())
+                        finally:
+                            rpc.cancel()
+                            await asyncio.gather(rpc, return_exceptions=True)
+                            rig.close()
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_current_status_native_execution.py:1051: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_current_status_native_execution.py:1029: in run
+    await rig.service.execute(rig.profile, rig.check, cancel)
+src/trader_safebox/attestd/status_execution.py:191: in execute
+    return await asyncio.shield(work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_execution.py:243: in _operate
+    binding, code = await self._preflight_family(profile, request, accounts, identity)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_execution.py:413: in _preflight_family
+    return await self._preflight_current(
+src/trader_safebox/attestd/status_execution.py:452: in _preflight_current
+    async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x701cdb0e90c0>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup] _
+
+connection = <socket.socket [closed] fd=-1, family=1, type=1, proto=0>
+count = 4, deadline = 2000000000
+clock = <trader_domain.clock.ManualClock object at 0x701cdb253d90>
+
+    async def _message(
+        connection: socket.socket, count: int, deadline: int, clock: Clock
+    ) -> tuple[bytes, list[tuple[int, int, bytes]], int]:
+        while True:
+            if now(clock) >= deadline:
+                raise HelperError("IMAGE transport deadline")
+            try:
+>               payload, ancillary, flags, _ = connection.recvmsg(
+                    count, socket.CMSG_SPACE(_RIGHTS_CAP), socket.MSG_CMSG_CLOEXEC
+                )
+E               BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+src/trader_safebox/attestd/helper_client.py:218: BlockingIOError
+
+During handling of the above exception, another exception occurred:
+
+self = <trader_safebox.attestd.status_execution.HelperStatusExecution object at 0x701cdb1d1090>
+profile = LaunchProfile(provider='codex_cli', runner_uid=1133, cli_uid=1103, binary='/data/bin/codex_cli/0.162.1/bin/codex', ver...ogout=None, sign_in_prompts=(), settings=None, account_operation_timeout_ms=30000, account_operation_registration=None)
+request = AccountStatusRequestV2(account_id='acc_YB7SM20QCYV6TG3N9PX4E6RBBV', operation_id='46822c02d1cf0cf3f1695f78d43be5c0c3202b64ef3c34df775e29b40794131c', context_sha256='3111102af97e093537660d73412092efc513b4fe7de86509817c18bc0bb4a414')
+accounts = <trader_safebox.attestd.accounts.AccountBindings object at 0x701cdb1d0cd0>
+identity = <trader_safebox.attestd.status_identity_rpc.StatusIdentityRpc object at 0x701cdb1d0f50>
+
+    async def _preflight_current(
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV2,
+        accounts: StatusBindingPortV2,
+        identity: StatusIdentityPortV2,
+    ) -> tuple[StatusBindingV2, StatusCodeIdentity]:
+        encode_status_request_v2(request)
+        if (
+            type(profile) is not LaunchProfile
+            or self.profiles.for_peer(profile.runner_uid) != profile
+        ):
+            raise HelperHeldError("current STATUS profile unavailable")
+        profile.frozen_command("STATUS")
+        async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+            binding = await accounts.for_current_status(profile, request)
+            validate_status_binding_v2(binding, profile, request)
+            code = await identity.current_v2(profile, request)
+            if type(code) is not StatusCodeIdentity:
+                raise HelperHeldError("current STATUS code measurement unavailable")
+            code.check(profile)
+>           await identity.revalidate_v2(code, profile, request)
+
+src/trader_safebox/attestd/status_execution.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/attestd/status_identity_rpc.py:132: in revalidate_v2
+    current, stable, measured = await self._read_v2(profile, request, owned[3])
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_identity_rpc.py:107: in _read_v2
+    row = await self.channel.query_v2(profile.provider, binding.start_nonce, check)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_core_rpc.py:80: in query_v2
+    size = reply_length(await _read_exact(raw, 4, deadline, self.clock))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:231: in _read_exact
+    payload, ancillary, flags = await _message(connection, remaining, deadline, clock)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:222: in _message
+    await _ready(connection, deadline, clock)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <socket.socket [closed] fd=-1, family=1, type=1, proto=0>
+deadline = 2000000000
+clock = <trader_domain.clock.ManualClock object at 0x701cdb253d90>
+writing = False
+
+    async def _ready(
+        connection: socket.socket, deadline: int, clock: Clock, *, writing: bool = False
+    ) -> None:
+        remaining = deadline - now(clock)
+        if remaining <= 0:
+            raise HelperError("IMAGE transport deadline")
+        loop = asyncio.get_running_loop()
+        future: asyncio.Future[None] = loop.create_future()
+    
+        def available() -> None:
+            if not future.done():
+                future.set_result(None)
+    
+        descriptor = connection.fileno()
+        add = loop.add_writer if writing else loop.add_reader
+        remove = loop.remove_writer if writing else loop.remove_reader
+        add(descriptor, available)
+        try:
+            async with asyncio.timeout(remaining / _NANOSECONDS):
+>               await future
+E               asyncio.exceptions.CancelledError
+
+src/trader_safebox/attestd/helper_client.py:187: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_denial_never_1')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_core_denial_never_1/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x701cdbb83a80>
+native_failure = 'failed-cleanup'
+
+    @pytest.mark.parametrize("native_failure", ["open-eof", "failed-cleanup"])
+    def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
+        tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, native_failure: str
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(
+                tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+            ) as value:
+                release = align_startup_release_data(value, monkeypatch)
+                check = await value.check()
+                rig = StartupNativeStatus(
+                    value,
+                    release,
+                    AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                    monkeypatch,
+                )
+                rig.pipes.helper.frame_timeout_ms = 50
+                rig.pipes.helper.cleanup_timeout_ms = 50
+                cancel = asyncio.Event()
+                with startup_native_listener(tmp_path, monkeypatch) as listener:
+                    rpc = asyncio.create_task(
+                        rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                    )
+    
+                    async def peer() -> None:
+                        assert await asyncio.to_thread(rig.pipes.read_input) == b""
+                        value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+                        rig.pipes.close_writers()
+                        packet = (
+                            terminal()
+                            if native_failure == "open-eof"
+                            else {
+                                "type": "helper.failure",
+                                "version": 1,
+                                "code": "CLEANUP_FAILED",
+                                "cleanup": "FAILED",
+                                "wait_status": 0,
+                                "peak_rss_bytes": 1,
+                            }
+                        )
+                        await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(packet))
+                        if native_failure != "open-eof":
+                            rig.pipes.right.shutdown(socket.SHUT_WR)
+    
+                    native = asyncio.create_task(peer())
+                    try:
+                        with pytest.raises(transport.HelperError) as caught:
+                            await rig.service.execute(rig.profile, rig.check, cancel)
+                        assert type(caught.value) is not CurrentStatusDeniedError
+                        assert not cancel.is_set()
+                        assert rig.slots.snapshot().total == 1
+                        assert rig.service._debts[rig.profile.provider].provider == rig.profile.provider
+                        assert rig.pipes.helper._held
+                        assert check.operation_id in value.runtime._current_status_pending
+                        assert check.operation_id in value.runtime._current_status_exchanges
+                        assert not value.runtime._status_completed
+                        assert not value.runtime._canaries
+                        assert rig.replies == [
+                            "brain.status-current.reply.v2",
+                            "brain.status-current.reply.v2",
+                        ]
+                    finally:
+                        try:
+                            await rig.pipes.finish_peer(native, primary=sys.exception())
+                        finally:
+                            rpc.cancel()
+                            await asyncio.gather(rpc, return_exceptions=True)
+                            rig.close()
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_current_status_native_execution.py:1051: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_current_status_native_execution.py:1029: in run
+    await rig.service.execute(rig.profile, rig.check, cancel)
+src/trader_safebox/attestd/status_execution.py:191: in execute
+    return await asyncio.shield(work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_execution.py:243: in _operate
+    binding, code = await self._preflight_family(profile, request, accounts, identity)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_execution.py:413: in _preflight_family
+    return await self._preflight_current(
+src/trader_safebox/attestd/status_execution.py:452: in _preflight_current
+    async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x701cdba7e940>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]
+FAILED tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]
+2 failed in 7.22s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T19:12:48.891594+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 198016, "steps": {"snapshot": {"exit": 0, "seconds": 24.0, "tail": "{\"files\": 2514, \"directories\": 203, \"skipped\": 0}", "files": 2514, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 8.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]", "kind": "failed", "fingerprint": "a55ec5dcd55b644cfd2f3e25684ca71cc75e2a99ab1823c4a93f8ed6c55bef51", "lines": ["E               BlockingIOError: [Errno 11] Resource temporarily unavailable", "E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]", "kind": "failed", "fingerprint": "a55ec5dcd55b644cfd2f3e25684ca71cc75e2a99ab1823c4a93f8ed6c55bef51", "lines": ["E               BlockingIOError: [Errno 11] Resource temporarily unavailable", "E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}

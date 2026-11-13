@@ -1,0 +1,56 @@
+{
+  "status": "STATIC_REFUSAL",
+  "before": {
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+    "tests/unit/dash/test_core.py": "372ff8ba6e85fb0083c6bc0ae36109cbc347c9afadc27f60eef9d1cbf0edc8a5"
+  },
+  "after": {
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+    "tests/unit/dash/test_core.py": "372ff8ba6e85fb0083c6bc0ae36109cbc347c9afadc27f60eef9d1cbf0edc8a5"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain_portal_view.py",
+        "tests/unit/dash/test_core.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "a8dd2a6425a78543070b96cd5dddfc0d219ea06b51079006e9641270af6ac22b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain_portal_view.py",
+        "tests/unit/dash/test_core.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "f7a072b690c2f12f2f7d3c690b3647ceaf183d9042dead89f43a6a6e2394add0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-runtime-next-v1\\author-v1\\integrated-repair-v1\\static-001\\mypy-cache",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain_portal_view.py",
+        "tests/unit/dash/test_core.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "utc": "2026-11-13T19:16:34.391980+00:00"
+}

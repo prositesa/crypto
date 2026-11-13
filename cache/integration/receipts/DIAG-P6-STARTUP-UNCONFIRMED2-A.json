@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-startup-unconfirmed2",
+ "label": "DIAG-P6-STARTUP-UNCONFIRMED2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-STARTUP-UNCONFIRMED2-A",
+  "--",
+  "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup"
+ ],
+ "before": {
+  "utc": "2026-11-13T19:12:46Z",
+  "head": "18f2dac9a02eee6bcc06a2bed3a87cc60b1a0d4a",
+  "tree": "8b32c13dd6f25333f90b6a126d00be866b260e30",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "be3a548ee46df3ad0e9752f4c7c1649c313eef57d6ad603a45698e7fa1037a2b"
+ },
+ "after": {
+  "utc": "2026-11-13T19:13:24Z",
+  "head": "18f2dac9a02eee6bcc06a2bed3a87cc60b1a0d4a",
+  "tree": "8b32c13dd6f25333f90b6a126d00be866b260e30",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "be3a548ee46df3ad0e9752f4c7c1649c313eef57d6ad603a45698e7fa1037a2b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+  "  - failed: attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]",
+  "RED DIAG-P6-STARTUP-UNCONFIRMED2-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

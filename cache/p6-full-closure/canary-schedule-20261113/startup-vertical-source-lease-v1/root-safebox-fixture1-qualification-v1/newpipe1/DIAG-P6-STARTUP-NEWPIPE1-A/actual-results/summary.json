@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-STARTUP-NEWPIPE1-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T19:10:44.998798+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 193144,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.1,
+   "tail": "{\"files\": 2514, \"directories\": 203, \"skipped\": 0}",
+   "files": 2514,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 7.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

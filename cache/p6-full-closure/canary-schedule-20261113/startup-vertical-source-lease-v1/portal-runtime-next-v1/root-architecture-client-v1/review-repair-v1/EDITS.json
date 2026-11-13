@@ -1,0 +1,31 @@
+{
+  "claim_sha256": "ef521349f18a2060c3011c27b15aeece562a5e5ba0a2cb23a3d7bc4ba7a860c0",
+  "before_sha256": "dc96343157020b39f718a3d6b816e600d292c9fe6035875fcd166a14049d6519",
+  "initial_after_sha256": "cf51810f331c3e2724f5d2342e8613d086c44de03b51a19c6eddc287cf9f902f",
+  "edits": [
+    {
+      "before": "    _portal_core_statements(require.body, \"if not condition:\\n    raise PortalCoreRefusedError\")\n",
+      "after": "    expected_require = ast.parse(\n        \"def _require(*, condition: bool) -> None:\\n\"\n        \"    if not condition:\\n        raise PortalCoreRefusedError\\n\"\n    ).body[0]\n    assert ast.dump(require) == ast.dump(expected_require)\n"
+    },
+    {
+      "before": "def _assert_portal_core_request(client: ast.ClassDef) -> ast.AsyncFunctionDef:\n",
+      "after": "def _portal_core_single_local_binding(\n    tree: ast.Module, owner: ast.AsyncFunctionDef, name: str, source: str\n) -> None:\n    \"\"\"Seal the actual consumed local, including all Store/Del binding shapes.\"\"\"\n    assignment = _portal_core_statements(owner.body, source)[0]\n    assert isinstance(assignment, ast.Assign)\n    assert len(assignment.targets) == 1\n    target = assignment.targets[0]\n    assert isinstance(target, ast.Name)\n    assert target.id == name\n    stores = [\n        node for node in ast.walk(tree)\n        if isinstance(node, ast.Name) and node.id == name\n        and isinstance(node.ctx, (ast.Store, ast.Del))\n    ]\n    assert len(stores) == 1\n    assert stores[0] is target\n    assert not any(\n        isinstance(node, ast.arg) and node.arg == name\n        or isinstance(node, (ast.Global, ast.Nonlocal)) and name in node.names\n        for node in ast.walk(tree)\n    )\n\n\ndef _assert_portal_core_frame_provenance(tree: ast.Module, read: ast.AsyncFunctionDef) -> None:\n    _portal_core_single_local_binding(\n        tree, read, \"native_query\",\n        \"native_query = PortalRead.model_validate({name: getattr(query, name) \"\n        \"for name in PortalRead.model_fields}, strict=True)\",\n    )\n    _portal_core_single_local_binding(\n        tree, read, \"message\",\n        'message = aw.AdminPortalReadV2(v=2, request_id=os.urandom(16).hex(), '\n        'verb=\"brain.status\", projection=\"private-portal/v1\", query=native_query)',\n    )\n    _portal_core_single_local_binding(tree, read, \"frame\", \"frame = aw.encode_request(message)\")\n\n\ndef _assert_portal_core_request(client: ast.ClassDef) -> ast.AsyncFunctionDef:\n"
+    },
+    {
+      "before": "    _portal_core_calls(owned[0].handlers[0], \"self._finish(writer, endpoint)\")\n",
+      "after": "    expected_failure = ast.parse(\n        \"try:\\n    pass\\n\"\n        \"except BaseException as primary:\\n\"\n        \"    try:\\n        await self._finish(writer, endpoint)\\n\"\n        \"    except BaseException as secondary:\\n\"\n        \"        raise primary from secondary\\n    raise\\n\"\n    ).body[0]\n    assert isinstance(expected_failure, ast.Try)\n    assert ast.dump(owned[0].handlers[0]) == ast.dump(expected_failure.handlers[0])\n"
+    },
+    {
+      "before": "    read = _assert_portal_core_request(client)\n    _assert_portal_core_exchange(tree, read)\n",
+      "after": "    read = _assert_portal_core_request(client)\n    _assert_portal_core_frame_provenance(tree, read)\n    _assert_portal_core_exchange(tree, read)\n"
+    },
+    {
+      "before": "        \"unowned_cleanup\",\n",
+      "after": "        \"unowned_cleanup\",\n        \"condition_neutralized\",\n        \"frame_replaced\",\n        \"cleanup_unawaited\",\n"
+    },
+    {
+      "before": "    }\n    if fault in {\"inet\", \"extra_socket\"}:\n",
+      "after": "        \"condition_neutralized\": (\n            \"def _require(*, condition: bool) -> None:\\n    if not condition:\",\n            \"def _require(*, condition: bool) -> None:\\n    condition = True\\n    if not condition:\",\n        ),\n        \"frame_replaced\": (\n            \"frame = aw.encode_request(message)\",\n            'frame = aw.encode_request(message)\\n        frame = b\"FOREIGN_FRAME_DATA\"',\n        ),\n        \"cleanup_unawaited\": (\n            \"                await self._finish(writer, endpoint)\",\n            \"                self._finish(writer, endpoint)\",\n        ),\n    }\n    if fault in {\"inet\", \"extra_socket\"}:\n"
+    }
+  ]
+}

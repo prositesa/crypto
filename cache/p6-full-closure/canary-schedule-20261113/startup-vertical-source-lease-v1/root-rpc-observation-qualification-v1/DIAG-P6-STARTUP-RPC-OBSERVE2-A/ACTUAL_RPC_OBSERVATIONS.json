@@ -1,0 +1,57 @@
+{
+  "source_head": "7ec158321c7a5d96eea2d5c55246182999484eff",
+  "raw_sha256": "ebafda42a60713619607b8f017abf2ca83d0fa8a82111c92bc0454c37977286b",
+  "actual_outcomes": {
+    "failed": 2
+  },
+  "notes": [
+    {
+      "raw_line": 233,
+      "observation": {
+        "native_present": false,
+        "reply_formats": [
+          "brain.status-current.reply.v2"
+        ],
+        "requests_count": 0,
+        "root_granted": false,
+        "rpc_cancelled": false,
+        "rpc_done": false,
+        "rpc_exception_type": null,
+        "rpc_frames": [
+          {
+            "file": "/work/tests/safebox/attestd/test_current_status_native_execution.py",
+            "function": "serve",
+            "line": 780
+          }
+        ],
+        "rpc_frames_kind": "stack"
+      }
+    },
+    {
+      "raw_line": 466,
+      "observation": {
+        "native_present": false,
+        "reply_formats": [
+          "brain.status-current.reply.v2",
+          "brain.status-current.reply.v2"
+        ],
+        "requests_count": 0,
+        "root_granted": false,
+        "rpc_cancelled": false,
+        "rpc_done": false,
+        "rpc_exception_type": null,
+        "rpc_frames": [
+          {
+            "file": "/work/tests/safebox/attestd/test_current_status_native_execution.py",
+            "function": "serve",
+            "line": 780
+          }
+        ],
+        "rpc_frames_kind": "stack"
+      }
+    }
+  ],
+  "fixed_observer_failure_note_lines": [],
+  "classification": "ACTUAL_METADATA_BEFORE_CLEANUP_NO_CAUSE_OR_CURE_INFERRED",
+  "scope": "FAILED2_OBSERVATION_ONLY_NO_PRODUCT_OR_PHASE_ACCEPTANCE"
+}

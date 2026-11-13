@@ -1,0 +1,84 @@
+{
+  "head": "7ec158321c7a5d96eea2d5c55246182999484eff",
+  "tree": "a1714e64c2e5a03d0527f17cebfb192ec36901f6",
+  "label": "DIAG-P6-STARTUP-RPC-OBSERVE2-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 2
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+      "kind": "failed",
+      "fingerprint": "68785415a26ec8adb80ae9c8ca14e7b02967a919e37fe7dbbc4ed93949c38fbe",
+      "lines": [
+        "E               BlockingIOError: [Errno 11] Resource temporarily unavailable",
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError",
+        "E                   native fixture RPC observation: {\"native_present\": false, \"reply_formats\": [\"brain.status-current.reply.v2\"], \"requests_count\": 0, \"root_granted\": false, \"rpc_cancelled\": false, \"rpc_done\": false, \"rpc_exception_type\": null, \"rpc_frames\": [{\"file\": \"/work/tests/safebox/attestd/test_current_status_native_execution.py\", \"function\": \"serve\", \"line\": 780}], \"rpc_frames_kind\": \"stac"
+      ]
+    },
+    {
+      "id": "attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]",
+      "kind": "failed",
+      "fingerprint": "f067fc9ac1000f4f1f85e95ae14bdf776e91bafd28535157a79c63d9d51fc18c",
+      "lines": [
+        "E               BlockingIOError: [Errno 11] Resource temporarily unavailable",
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError",
+        "E                   native fixture RPC observation: {\"native_present\": false, \"reply_formats\": [\"brain.status-current.reply.v2\", \"brain.status-current.reply.v2\"], \"requests_count\": 0, \"root_granted\": false, \"rpc_cancelled\": false, \"rpc_done\": false, \"rpc_exception_type\": null, \"rpc_frames\": [{\"file\": \"/work/tests/safebox/attestd/test_current_status_native_execution.py\", \"function\": \"serve\", \"line\""
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 9.2,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 27692,
+      "sha256": "ebafda42a60713619607b8f017abf2ca83d0fa8a82111c92bc0454c37977286b"
+    },
+    "summary.json": {
+      "bytes": 3069,
+      "sha256": "a48e15221575283589f2ed718445133a7fa8181b5f5b5a1ea7f1957057df0f85"
+    },
+    "receipt.json": {
+      "bytes": 1655,
+      "sha256": "fe0980dced2c0aa2b2eacc93af1d97b9a2277d9de84b2d2f119224f3f5c7781c"
+    },
+    "ROOT_START.json": {
+      "bytes": 929,
+      "sha256": "a91a86fd72d670a47d63e00c2baae29e26784e1732ab068131eacc4971b89ee0"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 762498,
+      "sha256": "8f8042a1b813d989c1d0b2e8db9f946be18eb876aeef411c82e452556a85b4aa"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 762498,
+      "sha256": "8f8042a1b813d989c1d0b2e8db9f946be18eb876aeef411c82e452556a85b4aa"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 462,
+      "sha256": "fc4abbdd9c75f206ae4195f44321c96b0340c39419d00ba22bebff2f56b52cda"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3116,
+      "sha256": "ce03c66b15c3bc777a602c25606643ef0651495fd1fb1cf8fce9063f0ecffe66"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

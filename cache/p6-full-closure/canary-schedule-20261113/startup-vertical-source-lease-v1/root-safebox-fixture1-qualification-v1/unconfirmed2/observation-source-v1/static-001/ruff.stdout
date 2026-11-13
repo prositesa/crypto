@@ -1,0 +1,12 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\safebox\attestd\test_current_status_native_execution.py:832:16
+    |
+830 |                 "native fixture RPC observation: " + json.dumps(observation, sort_keys=True)
+831 |             )
+832 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+833 |             primary.add_note("native fixture RPC observation failed")
+834 |             raise primary from None
+    |
+
+Found 1 error.

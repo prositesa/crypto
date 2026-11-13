@@ -1,0 +1,120 @@
+line-too-long: Line too long (135 > 100)
+    --> tests\architecture\test_tripwires.py:4151:101
+     |
+4149 | …
+4150 | …
+4151 | …e) and info.st_uid in (0, _CORE_UID) and stat.S_IMODE(info.st_mode) & 0o022 == 0)",
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4152 | …
+     |
+
+line-too-long: Line too long (145 > 100)
+    --> tests\architecture\test_tripwires.py:4164:101
+     |
+4162 | …
+4163 | …
+4164 | ….path.is_absolute() and self.path.name == "core.sock" and ".." not in self.path.parts)',
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4165 | …
+4166 | …
+     |
+
+line-too-long: Line too long (157 > 100)
+    --> tests\architecture\test_tripwires.py:4171:101
+     |
+4169 | …
+4170 | …
+4171 | …o.st_uid == _CORE_UID and stat.S_IMODE(info.st_mode) == _SOCKET_MODE and info.st_nlink == 1)",
+     |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4172 | …
+4173 | …= _identity(info)")
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_tripwires.py:4195:101
+     |
+4193 |     _portal_core_calls(
+4194 |         loops[0],
+4195 |         "os.stat(self.path.parts[index], dir_fd=self.directories[index - 1][0], follow_symlinks=False)",
+     |                                                                                                     ^^^^
+4196 |     )
+4197 |     _portal_core_statements(loops[0].body, "_require(condition=_identity(path_info) == original)")
+     |
+
+line-too-long: Line too long (162 > 100)
+    --> tests\architecture\test_tripwires.py:4204:101
+     |
+4202 | …
+4203 | …
+4204 | …identity(info) == self.socket_identity and stat.S_ISSOCK(info.st_mode) and info.st_nlink == 1)",
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4205 | …
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> tests\architecture\test_tripwires.py:4215:101
+     |
+4213 |     _portal_core_statements(
+4214 |         peer.body,
+4215 |         "pid, uid, gid = _PEER.unpack(native.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _PEER.size))",
+     |                                                                                                     ^^^^^^^^^
+4216 |     )
+4217 |     _portal_core_statements(peer.body, "info = os.fstat(native.fileno())")
+     |
+
+line-too-long: Line too long (151 > 100)
+    --> tests\architecture\test_tripwires.py:4220:101
+     |
+4218 | …
+4219 | …
+4220 | … gid >= 0 and stat.S_ISSOCK(info.st_mode) and native.getpeername() == str(endpoint.path))",
+     |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4221 | …
+4222 | …
+     |
+
+line-too-long: Line too long (154 > 100)
+    --> tests\architecture\test_tripwires.py:4240:101
+     |
+4238 | …
+4239 | …
+4240 | …y and self._cleanup is None and os.geteuid() == _PORTAL_UID and type(query) is PortalRead)",
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4241 | …
+4242 | …
+     |
+
+line-too-long: Line too long (115 > 100)
+    --> tests\architecture\test_tripwires.py:4244:101
+     |
+4242 |     _portal_core_calls(
+4243 |         read,
+4244 |         "PortalRead.model_validate({name: getattr(query, name) for name in PortalRead.model_fields}, strict=True)",
+     |                                                                                                     ^^^^^^^^^^^^^^^
+4245 |     )
+4246 |     _portal_core_calls(
+     |
+
+line-too-long: Line too long (142 > 100)
+    --> tests\architecture\test_tripwires.py:4248:101
+     |
+4246 | …
+4247 | …
+4248 | …(16).hex(), verb="brain.status", projection="private-portal/v1", query=native_query)',
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4249 | …
+4250 | …e_request(message)")
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> tests\architecture\test_tripwires.py:4338:101
+     |
+4336 |     _portal_core_statements(
+4337 |         final[0].finalbody,
+4338 |         "if task.done() and not task.cancelled() and task.exception() is None:\n    self._cleanup = None",
+     |                                                                                                     ^^^^^^
+4339 |     )
+4340 |     owned = [node for node in read.body if isinstance(node, ast.Try)]
+     |
+
+Found 24 errors (13 fixed, 11 remaining).

@@ -1,0 +1,340 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4033:5
+     |
+4031 |     rows = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == name]
+4032 |     assert len(rows) == 1
+4033 |     assert not rows[0].bases and not rows[0].keywords and not rows[0].type_params
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4034 |     return rows[0]
+     |
+help: Break down assertion into multiple parts
+     |
+4032 |     assert len(rows) == 1
+     -     assert not rows[0].bases and not rows[0].keywords and not rows[0].type_params
+4033 +     assert not rows[0].bases and not rows[0].keywords
+4034 +     assert not rows[0].type_params
+4035 |     return rows[0]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4045:5
+     |
+4043 |         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name
+4044 |     ]
+4045 |     assert len(rows) == 1 and not rows[0].decorator_list and not rows[0].type_params
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4046 |     return rows[0]
+     |
+help: Break down assertion into multiple parts
+     |
+4044 |     ]
+     -     assert len(rows) == 1 and not rows[0].decorator_list and not rows[0].type_params
+4045 +     assert len(rows) == 1 and not rows[0].decorator_list
+4046 +     assert not rows[0].type_params
+4047 |     return rows[0]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4092:5
+     |
+4090 |         (0, "trader_domain.health_wire", "frame_length", None),
+4091 |     }
+4092 |     assert len(bindings) == len(expected) and set(bindings) == expected
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4093 |     protected = {alias or name for _, _, name, alias in expected}
+4094 |     assert not any(
+     |
+help: Break down assertion into multiple parts
+     |
+4091 |     }
+     -     assert len(bindings) == len(expected) and set(bindings) == expected
+4092 +     assert len(bindings) == len(expected)
+4093 +     assert set(bindings) == expected
+4094 |     protected = {alias or name for _, _, name, alias in expected}
+     |
+
+parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+    --> tests\architecture\test_tripwires.py:4095:9
+     |
+4093 |       protected = {alias or name for _, _, name, alias in expected}
+4094 |       assert not any(
+4095 | /         isinstance(node, ast.Name)
+4096 | |         and isinstance(node.ctx, (ast.Store, ast.Del))
+4097 | |         and node.id in protected
+     | |________________________________^
+4098 |           or isinstance(node, ast.arg)
+4099 |           and node.arg in protected
+     |
+help: Parenthesize the `and` subexpression
+     |
+4094 |     assert not any(
+     -         isinstance(node, ast.Name)
+4095 +         (isinstance(node, ast.Name)
+4096 |         and isinstance(node.ctx, (ast.Store, ast.Del))
+     -         and node.id in protected
+4097 +         and node.id in protected)
+4098 |         or isinstance(node, ast.arg)
+     |
+
+parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+    --> tests\architecture\test_tripwires.py:4098:12
+     |
+4096 |           and isinstance(node.ctx, (ast.Store, ast.Del))
+4097 |           and node.id in protected
+4098 |           or isinstance(node, ast.arg)
+     |  ____________^
+4099 | |         and node.arg in protected
+     | |_________________________________^
+4100 |           or isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+4101 |           and node.name in protected
+     |
+help: Parenthesize the `and` subexpression
+     |
+4097 |         and node.id in protected
+     -         or isinstance(node, ast.arg)
+     -         and node.arg in protected
+4098 +         or (isinstance(node, ast.arg)
+4099 +         and node.arg in protected)
+4100 |         or isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+     |
+
+parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+    --> tests\architecture\test_tripwires.py:4100:12
+     |
+4098 |           or isinstance(node, ast.arg)
+4099 |           and node.arg in protected
+4100 |           or isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+     |  ____________^
+4101 | |         and node.name in protected
+     | |__________________________________^
+4102 |           for node in ast.walk(tree)
+4103 |       )
+     |
+help: Parenthesize the `and` subexpression
+     |
+4099 |         and node.arg in protected
+     -         or isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+     -         and node.name in protected
+4100 +         or (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+4101 +         and node.name in protected)
+4102 |         for node in ast.walk(tree)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4130:9
+     |
+4128 |         "_VERSION": 2,
+4129 |     }.items():
+4130 |         assert values[name] is not None and ast.literal_eval(values[name]) == expected
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4131 |     flags = ast.parse("os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC", mode="eval")
+4132 |     directory_flags = values["_DIRECTORY"]
+     |
+help: Break down assertion into multiple parts
+     |
+4129 |     }.items():
+     -         assert values[name] is not None and ast.literal_eval(values[name]) == expected
+4130 +         assert values[name] is not None
+4131 +         assert ast.literal_eval(values[name]) == expected
+4132 |     flags = ast.parse("os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC", mode="eval")
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4133:5
+     |
+4131 |     flags = ast.parse("os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC", mode="eval")
+4132 |     directory_flags = values["_DIRECTORY"]
+4133 |     assert directory_flags is not None and ast.dump(directory_flags) == ast.dump(flags.body)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4134 |     _portal_core_calls(tree, 'struct.Struct("3i")')
+4135 |     require = _portal_core_function(tree, "_require")
+     |
+help: Break down assertion into multiple parts
+     |
+4132 |     directory_flags = values["_DIRECTORY"]
+     -     assert directory_flags is not None and ast.dump(directory_flags) == ast.dump(flags.body)
+4133 +     assert directory_flags is not None
+4134 +     assert ast.dump(directory_flags) == ast.dump(flags.body)
+4135 |     _portal_core_calls(tree, 'struct.Struct("3i")')
+     |
+
+line-too-long: Line too long (135 > 100)
+    --> tests\architecture\test_tripwires.py:4144:101
+     |
+4142 | …
+4143 | …
+4144 | …e) and info.st_uid in (0, _CORE_UID) and stat.S_IMODE(info.st_mode) & 0o022 == 0)",
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4145 | …
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4150:5
+     |
+4148 |   def _assert_portal_core_endpoint(tree: ast.Module) -> None:
+4149 |       endpoint = _portal_core_class(tree, "_Endpoint")
+4150 | /     assert len(endpoint.decorator_list) == 1 and ast.dump(endpoint.decorator_list[0]) == ast.dump(
+4151 | |         ast.Name(id="dataclass", ctx=ast.Load())
+4152 | |     )
+     | |_____^
+4153 |       opened = _portal_core_function(endpoint, "open")
+4154 |       _portal_core_statements(
+     |
+help: Break down assertion into multiple parts
+     |
+4149 |     endpoint = _portal_core_class(tree, "_Endpoint")
+     -     assert len(endpoint.decorator_list) == 1 and ast.dump(endpoint.decorator_list[0]) == ast.dump(
+4150 +     assert len(endpoint.decorator_list) == 1
+4151 +     assert ast.dump(endpoint.decorator_list[0]) == ast.dump(
+4152 |         ast.Name(id="dataclass", ctx=ast.Load())
+     |
+
+line-too-long: Line too long (145 > 100)
+    --> tests\architecture\test_tripwires.py:4156:101
+     |
+4154 | …
+4155 | …
+4156 | ….path.is_absolute() and self.path.name == "core.sock" and ".." not in self.path.parts)',
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4157 | …
+4158 | …
+     |
+
+line-too-long: Line too long (157 > 100)
+    --> tests\architecture\test_tripwires.py:4163:101
+     |
+4161 | …
+4162 | …
+4163 | …o.st_uid == _CORE_UID and stat.S_IMODE(info.st_mode) == _SOCKET_MODE and info.st_nlink == 1)",
+     |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4164 | …
+4165 | …= _identity(info)")
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_tripwires.py:4187:101
+     |
+4185 |     _portal_core_calls(
+4186 |         loops[0],
+4187 |         "os.stat(self.path.parts[index], dir_fd=self.directories[index - 1][0], follow_symlinks=False)",
+     |                                                                                                     ^^^^
+4188 |     )
+4189 |     _portal_core_statements(loops[0].body, "_require(condition=_identity(path_info) == original)")
+     |
+
+line-too-long: Line too long (162 > 100)
+    --> tests\architecture\test_tripwires.py:4196:101
+     |
+4194 | …
+4195 | …
+4196 | …identity(info) == self.socket_identity and stat.S_ISSOCK(info.st_mode) and info.st_nlink == 1)",
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4197 | …
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> tests\architecture\test_tripwires.py:4207:101
+     |
+4205 |     _portal_core_statements(
+4206 |         peer.body,
+4207 |         "pid, uid, gid = _PEER.unpack(native.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _PEER.size))",
+     |                                                                                                     ^^^^^^^^^
+4208 |     )
+4209 |     _portal_core_statements(peer.body, "info = os.fstat(native.fileno())")
+     |
+
+line-too-long: Line too long (151 > 100)
+    --> tests\architecture\test_tripwires.py:4212:101
+     |
+4210 | …
+4211 | …
+4212 | … gid >= 0 and stat.S_ISSOCK(info.st_mode) and native.getpeername() == str(endpoint.path))",
+     |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4213 | …
+4214 | …
+     |
+
+line-too-long: Line too long (154 > 100)
+    --> tests\architecture\test_tripwires.py:4232:101
+     |
+4230 | …
+4231 | …
+4232 | …y and self._cleanup is None and os.geteuid() == _PORTAL_UID and type(query) is PortalRead)",
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4233 | …
+4234 | …
+     |
+
+line-too-long: Line too long (115 > 100)
+    --> tests\architecture\test_tripwires.py:4236:101
+     |
+4234 |     _portal_core_calls(
+4235 |         read,
+4236 |         "PortalRead.model_validate({name: getattr(query, name) for name in PortalRead.model_fields}, strict=True)",
+     |                                                                                                     ^^^^^^^^^^^^^^^
+4237 |     )
+4238 |     _portal_core_calls(
+     |
+
+line-too-long: Line too long (142 > 100)
+    --> tests\architecture\test_tripwires.py:4240:101
+     |
+4238 | …
+4239 | …
+4240 | …(16).hex(), verb="brain.status", projection="private-portal/v1", query=native_query)',
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4241 | …
+4242 | …e_request(message)")
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4311:5
+     |
+4309 |     _portal_core_calls(exchange, "writer.wait_closed()")
+4310 |     closing = [node for node in exchange.body if isinstance(node, ast.Try)]
+4311 |     assert len(closing) == 1 and len(closing[0].handlers) == 1
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4312 |     _portal_core_calls(closing[0].handlers[0], "endpoint.close()")
+4313 |     _portal_core_statements(closing[0].orelse, "endpoint.close()")
+     |
+help: Break down assertion into multiple parts
+     |
+4310 |     closing = [node for node in exchange.body if isinstance(node, ast.Try)]
+     -     assert len(closing) == 1 and len(closing[0].handlers) == 1
+4311 +     assert len(closing) == 1
+4312 +     assert len(closing[0].handlers) == 1
+4313 |     _portal_core_calls(closing[0].handlers[0], "endpoint.close()")
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> tests\architecture\test_tripwires.py:4329:101
+     |
+4327 |     _portal_core_statements(
+4328 |         final[0].finalbody,
+4329 |         "if task.done() and not task.cancelled() and task.exception() is None:\n    self._cleanup = None",
+     |                                                                                                     ^^^^^^
+4330 |     )
+4331 |     owned = [node for node in read.body if isinstance(node, ast.Try)]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:4332:5
+     |
+4330 |     )
+4331 |     owned = [node for node in read.body if isinstance(node, ast.Try)]
+4332 |     assert len(owned) == 1 and len(owned[0].handlers) == 1
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4333 |     _portal_core_calls(owned[0].handlers[0], "self._finish(writer, endpoint)")
+4334 |     _portal_core_statements(owned[0].orelse, "await self._finish(writer, endpoint)")
+     |
+help: Break down assertion into multiple parts
+     |
+4331 |     owned = [node for node in read.body if isinstance(node, ast.Try)]
+     -     assert len(owned) == 1 and len(owned[0].handlers) == 1
+4332 +     assert len(owned) == 1
+4333 +     assert len(owned[0].handlers) == 1
+4334 |     _portal_core_calls(owned[0].handlers[0], "self._finish(writer, endpoint)")
+     |
+
+Found 22 errors.
+[*] 11 fixable with the `--fix` option.

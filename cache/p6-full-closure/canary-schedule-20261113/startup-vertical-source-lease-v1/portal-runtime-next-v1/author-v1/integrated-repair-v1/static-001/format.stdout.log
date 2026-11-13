@@ -1,0 +1,33 @@
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_core.py:35:45
+    |
+34  | from trader_domain.brain_identity import EmailState, IdentityReason
+    - from trader_domain.brain_portal_view import BrainPortalView, PortalRead, PrivateProjectionRefusedError
+35  + from trader_domain.brain_portal_view import (
+36  +     BrainPortalView,
+37  +     PortalRead,
+38  +     PrivateProjectionRefusedError,
+39  + )
+40  | from trader_domain.canonical_json import canonical_bytes
+--------------------------------------------------------------------------------
+567 |
+    - async def _read_new_bound_admin(path: Path, admin: BrainAdmin, query: PortalRead) -> BrainPortalView:
+568 + async def _read_new_bound_admin(
+569 +     path: Path, admin: BrainAdmin, query: PortalRead
+570 + ) -> BrainPortalView:
+571 |     # Called within portal_case's explicit tester-role DATA context. This is the
+--------------------------------------------------------------------------------
+595 |     root.mkdir(mode=0o700)
+    -     with native.owners(root, accounts.model_base()) as (_base, _clock, journal, runtime, files, admin):
+596 +     with native.owners(root, accounts.model_base()) as (
+597 +         _base,
+598 +         _clock,
+599 +         journal,
+600 +         runtime,
+601 +         files,
+602 +         admin,
+603 +     ):
+604 |         account = native.enable_through_admin(admin, files)
+    |
+
+1 file would be reformatted, 2 files already formatted

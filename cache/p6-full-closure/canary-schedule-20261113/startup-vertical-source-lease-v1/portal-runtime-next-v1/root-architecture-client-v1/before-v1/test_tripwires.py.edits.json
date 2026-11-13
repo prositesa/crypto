@@ -1,0 +1,15 @@
+{
+  "newline": "\n",
+  "operations": [
+    {
+      "before": "    PORTAL_HTTP_GRANTS,\n",
+      "after": "    PORTAL_CORE_GRANTS,\n    PORTAL_HTTP_GRANTS,\n"
+    },
+    {
+      "before": "ALL_GRANTS += EARLY_PORTAL_GRANTS\n",
+      "after": "ALL_GRANTS += EARLY_PORTAL_GRANTS\nALL_GRANTS += PORTAL_CORE_GRANTS\n"
+    }
+  ],
+  "before_sha256": "7c71eac054ef565cd41cb6a1b931a1aafe9f0aafb9c005d15ee52f2ff19de61a",
+  "initial_after_sha256": "39217dd9faacf79a29e82585d8305f9da15d9cba3d15695aaf35816ad699c0bd"
+}

@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+    --> tests\architecture\test_tripwires.py:4517:101
+     |
+4515 |         "condition_neutralized": (
+4516 |             "def _require(*, condition: bool) -> None:\n    if not condition:",
+4517 |             "def _require(*, condition: bool) -> None:\n    condition = True\n    if not condition:",
+     |                                                                                                     ^
+4518 |         ),
+4519 |         "frame_replaced": (
+     |
+
+Found 3 errors (2 fixed, 1 remaining).

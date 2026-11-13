@@ -1,0 +1,30 @@
+{
+  "source": "src/trader_dash/core.py",
+  "source_sha256": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+  "findings": [
+    {
+      "path": "src/trader_dash/core.py",
+      "line": 13,
+      "rule": "SCOPE-NET",
+      "detail": "imports socket"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "line": 235,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    }
+  ],
+  "finding_count": 2,
+  "grant_matches_per_row": [
+    1,
+    1
+  ],
+  "grant_occurrences_in_ALL_GRANTS": [
+    1,
+    1
+  ],
+  "original_scanner_sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+  "observations_sha256": "26b7fa9d1ae183e2aa5092da863b42eddba5fde58a20cf7c18b5bd1ed38f0c91",
+  "scope": "ACTUAL_PURE_AST_ONLY_NO_RUNTIME_ACCEPTANCE"
+}

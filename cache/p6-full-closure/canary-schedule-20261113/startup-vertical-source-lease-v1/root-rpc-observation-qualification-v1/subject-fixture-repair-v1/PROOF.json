@@ -1,0 +1,62 @@
+{
+  "utc": "2026-11-13T19:59:41.459461+00:00",
+  "status": "FROZEN_SUBJECT_FIXTURE_SOURCE1_STATIC_PASS_RUNTIME_REQUIRED",
+  "before_sha256": "1ec76fa014308d637ef881fa93338b68d10a943514ba1dc4916d2ba717cd8e33",
+  "after_sha256": "77c1f3653eb3ac68b98fa4dbad85bb77af035bb044000478dada17a4fefe09cc",
+  "claim_commit": "0939ac8d20b37892caf795695dd24de8a9d3db89",
+  "claim_sha256": "f4ea64513107a69660be0d1195d2727c4e12d5d683ec07d64c40f29c67bf0a27",
+  "whole_byte_inverse_exact": true,
+  "exact_delta": "Only remove unconfirmed2 test frame_timeout_ms=50 override; constructor1000 retained; add3 subject assertions after execute exception and before original error/HOLD oracles",
+  "new_subject_assertions": [
+    "rig.granted.is_set()",
+    "type(rig.pipes.native) is transport.HelperSession",
+    "len(rig.requests) == 1"
+  ],
+  "old_assertions_ordered_AST_exact": true,
+  "all_other_old_business_payloads_decorators_AST_source_exact": true,
+  "all_other_definitions_source_AST_exact": true,
+  "observer_and_finally_cleanup_source_exact": true,
+  "all101_casecounts_and_literal_parametrize_names_held": true,
+  "testfunctions": 23,
+  "literal_cases": 101,
+  "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup",
+  "selected_literal_cases": 2,
+  "restored_frame_fixture_input": {
+    "before_override_ms": 50,
+    "retained_constructor_ms": 1000
+  },
+  "unchanged_cleanup_fault": {
+    "cleanup_timeout_ms": 50,
+    "terminal_EOF_min_frame_cleanup_ms_before_after": 50,
+    "cancel_and_wait_ms": 50,
+    "collect_cleanup_ms": 50,
+    "session_deadline": "duration+cleanup50 unchanged"
+  },
+  "production_constants_or_timeout_budget_changes": false,
+  "new_noqa_or_lint_waiver": false,
+  "all_other11_SafeBox_and_Core_dependency_pins": {
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/unit/service/test_brain_current_status.py": "3a11d113259fb264501e48ca9c3b82ac7145b9dee97bb2c6b0e4203dc47b312b"
+  },
+  "prior_observation_checkpoint_sha256": "c3f547e9cde2cac267b930cd289c8ec91a768005ed90d514c5353d4b57a434af",
+  "prior_actual_evidence_preserved": {
+    "unconfirmed2_initial_RED_ROOT": "cdfed7f7a2351f3228031eb77f5c8f5f0428faf1f916578a8e39dbdb4adecf4b",
+    "unconfirmed2_observed_RED_ROOT": "88fca246d054aed92d39cc9d8d8af7ef2d76a37e7ce668b0bdf273c2ef4ae1d0",
+    "observations_sha256": "1c742948a692a4c78abaaae6412ad5ff0b308b7054e4a19a822e29c6155dd8e6",
+    "pregrant_realpipe_control_PASS_ROOT": "6a1fb06d1fe36b7c5b589f471ca42e74dca0c4660374237e08c5a950caf573bc"
+  },
+  "interpretation": "Actual original outer50ms preflight failed before native subject; RPC server alive with1or2 positive FORMATs. Correct fixture subject setup independently of sole latency cause. No earlier RED upgraded and no new runtime verdict.",
+  "static_result_sha256": "b51037b4721b06c25b7699197f295b17780b53f5e087ed3af5e868aa7bf4632a",
+  "MF_companion": "Root only existing FILE row1ec76->77c1; author did not edit MF/Git/HF/index",
+  "next": "Root preserve MF one-row companion/Rule/ledger/HF, review/freeze/PG then ONLY failed2 nativecleanup subject qualification; existing newgrant oracles must pass before cleanup HOLD acceptance; no broader reruns or real account auth"
+}

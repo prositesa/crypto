@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- حُفظ إصلاح إغلاق المنتج الآلي مع اختبار حقيقي لإنهاء مهمة السوق وحفظ الخطأ الأصلي. نجحت الفحوص الثابتة؛ الحالات٢١ لم تُشغّل بعد، وربط البدء والتراجع والقبول باقية.
+
 - حُفظ مصدر المنتج الآلي واختباراته العشرون قبل معالجة ملاحظة الإغلاق. الفحص الثابت ناجح فقط؛ التشغيل والتراجع الزمني وبدء التشغيل والقبول الكامل باقية.
 
 - بدأ تنفيذ منتج اختبار آلي واحد بعد تسجيل دخول موثّق، على فرع مستقل محفوظ؛ التراجع الزمني وبدء التشغيل وبقية القبول التزامات مفتوحة، ولا توجد مكالمة مورد فعلية.
@@ -53,6 +55,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T08:10:06.840929+00:00 TO ROOT / CODEX-P5: PR185 lifecycle candidate fixed source25cca358/testa475 frozen8eb0a4e0; staticchanged2PASSa843, exact3854bytesinverseb0f4/allold20testAST+assertions unchanged. Only originalBrainService.close AST moves automaticawait/unchangedmarketcancel+gather into nestedtry/finally; originaloutercleanup exact. New21st uses actual protectedSettingsFilecorruption→actualautomatic_pump error +genuineHub/cycle markettask, asserts originalerroridentity+taskdone/cancelled; all21UNRUN. Sourcefindingd5bb diagnosed only/no executedoldRED. Root matchingAGENTSrule/mistakesledger in SAMEcommit; sourcebatchreview stillOPEN. NEXT ordinarymerge Human test-only registryabea (productunchanged) then defaultPG/first21Linux. Durableverdict/backoff/startupversionSTATUS/default/native/fullgates/finaltrain/full6 OPEN.
 
 ANSWER 2026-11-13T07:57:57.774416+00:00 TO ROOT / CODEX-P5: PR185 automatic producer frozen7source checkpointaf9432192db836a3ff857ab64cba569b5ee55c9707caf4d0a68ba9d5aabd89c5 sourceSTATICRuff/format/strictMypy7PASS, inversef5b5e4ca originalruntime_e02 byteexact after notificationsremoved/_one/_probe/receive unchanged; originalotherfunctions exact except authorizedlifecycle/adminhooks.20literalcontrolsUNRUN; compile/AST/selectorsreservednamesPASS. Earlierlint3/fix1/newtestlint/proofliteral_eval refusal retained; proof-only listnodecountrepair didnotedit source/replaystatic. Knownpostfreeze source lifecyclefindingd5bbc490f196bb84ba2c87aca4d28cae71d61e779fc2dd64957ff40ff5c725a3: unknownfailedautomaticclose could skip originalmarket-task retirement; no runtimeexecution/cureclaim. Root preserves this exactWIP before releasing only brain.py nestedtry/finally closeordering+actualfailedowner/marketretirement control. Originalownererrorsmustpropagate/debtunchanged. HUMANtest-only closedregistry sourceabea91399 to ordinarymerge beforePG (productunchanged), no repeated7608. Durableverdict/backoff/startupversionSTATUS/default/gates/finaltrain/native/phase acceptance OPEN; no provider call.
 
@@ -2142,7 +2146,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P6 automatic post-signin canary producer | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR185 | Frozen7WIPaf943 static7PASS/inversef5b5;20testsUNRUN. Knowncloseorderingfindingd5bbc490f196 OPEN; smallestnestedfinallyrepair+genuinecontrol NEXT, source preserved first. HUMANtestregistrydependencyabea ordinarymergebeforePG; backoff/startup/default/gates/full6 OPEN. |
+| P6 automatic post-signin canary producer | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR185 | Lifecycle source25cca/testa475 candidate preserved/8eb0/static2PASSa843/inverseb0f4; original20ASTheld+new21strealcontrol allUNRUN. Humanregistryabea ordinarymerge→PG/first21next; batchreview/backoff/startup/default/full6OPEN. |
 | P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR183 | SOURCE4f2d defaultPG GREEN4affected/all2492 held; IR47f165 CLOSED0 source-only. FIRST18 Linux PASS2b754a69 diagnostic/CLEAN; original formal FULL4 current affected RUNNING163932dc. Actual native/default/finaltrain/gates/merge/deploy/full6 OPEN. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 + unchanged4controls; current PG GREEN0/17affected/2488held, final bounded IR0337 CLOSED0_SOURCE_ONLY. Original1P1F+2F preserved. Formal same-source complete17 Linux A NEXT; native/finaltrain/merge/full6 OPEN. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |

@@ -9,20 +9,27 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import os
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.unit.brain import record_builders as old
+from tests.unit.marketdata.hubrig import make_hub
 from tests.unit.service import canary_status_fixture as data
 from tests.unit.service.brain_status_fixture import (
     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing protected-file custody DATA, no global authority defaults.
 )
 from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.pack import PackPolicy
 from trader.agent.brain.runtime import RuntimeRefusedError
 from trader.config.brain_keys import MODEL_KEYS
+from trader.sys.service.brain import BrainService
+from trader.sys.service.brain_admin import SettingsRefusedError
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner, _signin_source
+from trader.sys.service.brain_packs import PackStore
+from trader.sys.service.server import BrainServer
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_ids import signin_canary_scope_id_of
 from trader_domain.brain_invocation import InvocationKind
@@ -459,5 +466,79 @@ def test_substituted_source_operation_is_refused_before_consumption(
                 frame = await rig.channel.sent.get()
             receipt = rig.runtime.receive(rig.session, _answer(rig, owner, frame))
             assert receipt is await owner._calls[data.P].future
+
+    asyncio.run(run())
+
+
+def test_failed_automatic_task_still_retires_genuine_owned_market_task(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    class Log:
+        def __init__(self) -> None:
+            self.events: list[str] = []
+
+        def emit(self, event: str, **_fields: str | int | None) -> None:
+            self.events.append(event)
+
+    async def run() -> None:
+        async with (
+            data.rig(tmp_path, owned_status_files) as rig,
+            _owner(rig) as owner,
+        ):
+            pack_directory = tmp_path / "close-packs"
+            pack_directory.mkdir(mode=0o700)
+            log = Log()
+            service = BrainService(
+                rig.runtime,
+                BrainServer(rig.runtime, path=tmp_path / "brain.sock", socket_gid=os.getegid()),
+                rig.journal,
+                log,
+                packs=PackStore(pack_directory),
+                admin=rig.admin,
+                settings_file=rig.files,
+                canary_owner=rig.owner,
+                canary_schedule=owner,
+            )
+            market = make_hub()
+            service.bind_market(
+                market.hub,
+                PackPolicy((24, 32, 48, 30, 30)),
+                market.parts.clock_service.exchange_time,
+            )
+            events = service._events
+            assert events is not None
+            automatic_task = owner._task
+            assert automatic_task is not None
+            # Use the defining production coroutine and its real bound Hub
+            # subscription/cycle. Runtime is already started by the fixture;
+            # no socket, fake waiter coroutine or feed readiness is supplied.
+            market_task = asyncio.create_task(service._market_events())
+            service._event_task = market_task
+            # Actual protected-file corruption makes the original native
+            # SettingsFile.check fail in the actual automatic consumer task.
+            (rig.files._path / "settings.json").write_bytes(b"{}\n")
+            await asyncio.sleep(0)
+            assert not market_task.done()
+            with pytest.raises(SettingsRefusedError) as failed:
+                await automatic_task
+            original_error = failed.value
+            assert automatic_task.done()
+            assert automatic_task.exception() is original_error
+            assert not owner._calls
+            assert rig.runtime.budget.view(data.P).hour == 0
+            with pytest.raises(SettingsRefusedError) as closing:
+                await service.close()
+            assert closing.value is original_error
+            assert vars(service)["_event_task"] is None
+            assert market_task.done()
+            assert market_task.cancelled()
+            assert events.closed
+            assert service._closed
+            assert rig.runtime._closed
+            assert rig.runtime._task is None
+            assert owner._closed
+            assert owner._task is None
+            assert rig.channel.sent.empty()
+            assert log.events == []
 
     asyncio.run(run())

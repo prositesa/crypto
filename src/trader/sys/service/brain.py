@@ -475,11 +475,13 @@ class BrainService:
             self._events.close()
         task, self._event_task = self._event_task, None
         try:
-            if self._canary_schedule is not None:
-                await AutomaticCanaryOwner.close(self._canary_schedule)
-            if task is not None:
-                task.cancel()
-                await asyncio.gather(task, return_exceptions=True)
+            try:
+                if self._canary_schedule is not None:
+                    await AutomaticCanaryOwner.close(self._canary_schedule)
+            finally:
+                if task is not None:
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
         finally:
             try:
                 if self._installation is not None:

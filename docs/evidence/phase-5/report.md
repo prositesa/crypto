@@ -15,7 +15,8 @@ are not delivered. Source `65e6ae90` pre-gate passed0/207 with all2588 metadata 
 architecture Linux measurement ended RED: 1480passed/8failed/CLEAN (`c34e7052`).
 The final V1-on-QUERY negative expected the wrong error family; original H1/Q/STEP/V2
 positive assertions succeeded and the original strict InvalidCommit refusal is correct.
-A minimal exact-type/message test repair is claimed; seven architecture failures remain
+The exact-type/message test repair `0c2bfc3b` is source-integrated with complete original
+byte inverse and production held. Literal failed1 rerun remains pending; seven architecture failures remain
 under Root. Original failures and all passing evidence are retained without replay.
 
 Actual `DIAG-FUNDING-65E-A` ended RED2/0PASS/CLEAN (`17d28d88`). The original

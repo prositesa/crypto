@@ -20,6 +20,7 @@ from tests.unit.execution.oms_normal_inputs import stream_event
 from tests.unit.risk.test_paper_native_inputs import native_source
 from tests.unit.service.test_native_paper_primary_observed import _model_sent_prefix
 from tests.unit.store.test_paper_primary_effect_completion import _canceled, _observe, _partial
+from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import prepare_native_paper_query
 from trader.store.audit_db import AuditIntegrityError
 from trader.store.repos import paper_risk as defining
@@ -409,8 +410,9 @@ def test_original_query_terminal_h1_uses_v2_and_original_own_step() -> None:
     )
     with pytest.raises(PaperPrimaryEffectRefusedError, match="RESERVATION_STEP_REQUIRED"):
         _derive(_row(changed, 20), ())
-    with pytest.raises((ValueError, AuditIntegrityError)):
+    with pytest.raises(InvalidCommit, match=r"^PAPER_PRIMARY_ORIGIN_FIELDS_CHANGED$") as refusal:
         derive_primary_effect_completion(query.event.event_id, query.event.audit_sequence, value)
+    assert type(refusal.value) is InvalidCommit
 
 
 def test_observed_h1_v1_bytes_are_retained_and_not_reencoded_as_v2() -> None:

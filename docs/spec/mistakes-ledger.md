@@ -844,3 +844,6 @@ The first actual Mypy21 union of source471 and protection8ba16f with proposed sh
 
 
 2026-11-13 R6 ancestry selection: A replay selector over an in-memory revision history must check the original Writer read budget on every revision, including after an earlier match. Preserve the complete scan and exact-one-match refusal; a first-match shortcut is not equivalent. Causal cancellation controls must cover early, middle, last and absent targets using actual audited PUBLIC history and the original Writer, without upgrading MODEL selector data into native reception authority.
+
+
+2026-11-13 workflow path discovery: Resolve unfamiliar source paths with rg --files before a content search. List a newly produced evidence directory before reading its logs, and use the producer names: active bounded outputs are OUTER.*, while ROOT_OUTER.* exists only after archival. Keep discovery and dependent reads sequential. A missing diagnostic path is not a failed product test or an empty result.

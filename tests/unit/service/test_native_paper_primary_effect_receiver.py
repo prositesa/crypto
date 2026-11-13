@@ -54,6 +54,7 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_primary_observed as primary_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.test_native_paper_initial_state import physical_census
 from tests.unit.store.test_paper_primary_effect_completion import (
     synthetic_verify_order_discharge,
 )
@@ -880,3 +881,57 @@ def _observe_original_lifetime_refusal() -> Iterator[None]:
         except Exception:  # Preserve the exact scenario failure on output/retirement failure.
             if subject_error is None:
                 raise
+
+
+def test_genuine_noop_expiry_keeps_ledger_without_issuing_native_work(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Removing the original-math preflight makes the actual issue count nonzero."""
+
+    async def scenario() -> None:
+        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+            case = active.case
+            snapshot = case.owner.read(RiskBook.PAPER)
+            assert snapshot is not None
+            assert not snapshot.ledger.items
+            census = await physical_census(case)
+            digest = case.owner._digest
+            original = NativePaperWork.__init__
+            code = original.__code__
+            monitor = sys.monitoring
+            tools = tuple(monitor.get_tool(index) for index in range(6))
+            tool = next(index for index, name in enumerate(tools) if name is None)
+            calls = 0
+
+            def entered(actual: CodeType, _offset: int) -> None:
+                nonlocal calls
+                assert actual is code
+                calls += 1
+
+            monitor.use_tool_id(tool, "genuine-noop-expiry-native-work")
+            try:
+                assert monitor.get_events(tool) == 0
+                assert monitor.get_local_events(tool, code) == 0
+                assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+                monitor.set_local_events(tool, code, monitor.events.PY_START)
+                assert await case.owner.expire_due_async(RiskBook.PAPER) is None
+            finally:
+                monitor.set_local_events(tool, code, 0)
+                monitor.register_callback(tool, monitor.events.PY_START, None)
+                monitor.free_tool_id(tool)
+                assert NativePaperWork.__init__ is original
+                assert tuple(monitor.get_tool(index) for index in range(6)) == tools
+            assert calls == 0
+            assert not case.owner._closed
+            assert not case.owner._works
+            assert not case.owner._expiry_cuts
+            current = case.owner.read(RiskBook.PAPER)
+            assert current is not None
+            assert current.stamp == snapshot.stamp
+            assert current.ledger == snapshot.ledger
+            assert case.owner._digest == digest
+            source = await case.owner.capture_source_async(current.stamp)
+            assert source.reservation_ledger == snapshot.ledger
+            assert await physical_census(case) == census
+
+    asyncio.run(scenario())

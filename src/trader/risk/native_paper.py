@@ -4249,6 +4249,10 @@ class NativePaperRiskRepository:
             return None
         if task is None or self._capture_root() is not before:
             raise InvalidCommit("native PAPER expiry clock root changed")
+        # An unchanged original transition has no publication or grant to make.
+        # Keep counted reservations and avoid issuing a no-op Writer lifetime.
+        if not expire(_paper_root_book(before).ledger, now).changed:
+            return None
         cut = _ExpiryCut(
             self,
             before,

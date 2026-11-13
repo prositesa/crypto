@@ -19,7 +19,13 @@ from tests.unit.service.brain_status_fixture import (
 )
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
-from trader.agent.brain.runtime import CoreInvocationProducer, RuntimeRefusedError
+from trader.agent.brain.runtime import (
+    BrainJob,
+    BrainRuntime,
+    CoreInvocationProducer,
+    RuntimeRefusedError,
+)
+from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_invocation import InvocationIntent, InvocationKind
 from trader_domain.brain_records import (
     AiCallRecord,
@@ -27,8 +33,43 @@ from trader_domain.brain_records import (
     AiInvocationRecord,
     ProviderBookState,
 )
-from trader_domain.brain_wire import BrainInvocationV1, BrainReason, LinkVerb, ProviderStatusReport
+from trader_domain.brain_wire import (
+    BrainInvocationV1,
+    BrainReason,
+    LinkFrame,
+    LinkVerb,
+    ProviderStatusReport,
+)
 from trader_domain.clock import ManualClock
+
+
+def _original_dispatch(
+    runtime: BrainRuntime, journal: BrainJournal, job: BrainJob, frame: LinkFrame, account: str
+) -> tuple[
+    tuple[AiDispatchRecord, ...], tuple[AiInvocationRecord, ...], tuple[ProviderId, str, str]
+]:
+    assert frame.verb is LinkVerb.CALL_INVOKE
+    assert type(frame.body) is BrainInvocationV1
+    assert frame.body.request == job.request
+    assert frame.body.context.kind is InvocationKind.PROBE
+    assert frame.body.context.probe_only
+    dispatches = tuple(
+        entry.record for entry in journal.replay() if type(entry.record) is AiDispatchRecord
+    )
+    assert len(dispatches) == 1
+    assert dispatches[0].context_generation > 0
+    invocations = tuple(
+        entry.record for entry in journal.replay() if type(entry.record) is AiInvocationRecord
+    )
+    assert len(invocations) == 1
+    assert invocations[0].context == frame.body.context
+    assert runtime.budget.view(P).hour == runtime.budget.view(P).in_flight == 1
+    canary = (P, account, job.request.model_id)
+    assert canary not in runtime._canaries
+    state = runtime.book.state_record(P, account)
+    assert state is not None
+    assert state.state is ProviderBookState.CHECKING
+    return dispatches, invocations, canary
 
 
 @pytest.mark.parametrize("revoked", [False, True])
@@ -55,30 +96,9 @@ def test_original_canary_completion_cannot_restore_a_revoked_status(
                 future = runtime.submit(job)
                 async with asyncio.timeout(2):
                     frame = await channel.sent.get()
-                assert frame.verb is LinkVerb.CALL_INVOKE
-                assert type(frame.body) is BrainInvocationV1
-                assert frame.body.request == job.request
-                assert frame.body.context.kind is InvocationKind.PROBE
-                assert frame.body.context.probe_only
-                dispatches = tuple(
-                    entry.record
-                    for entry in journal.replay()
-                    if type(entry.record) is AiDispatchRecord
+                dispatches, invocations, canary = _original_dispatch(
+                    runtime, journal, job, frame, connected.account
                 )
-                assert len(dispatches) == 1
-                assert dispatches[0].context_generation > 0
-                invocations = tuple(
-                    entry.record
-                    for entry in journal.replay()
-                    if type(entry.record) is AiInvocationRecord
-                )
-                assert len(invocations) == 1
-                assert invocations[0].context == frame.body.context
-                assert runtime.budget.view(P).hour == runtime.budget.view(P).in_flight == 1
-                canary = (P, connected.account, job.request.model_id)
-                assert canary not in runtime._canaries
-                state = runtime.book.state_record(P, connected.account)
-                assert state is not None and state.state is ProviderBookState.CHECKING
 
                 if revoked:
                     runtime.status(
@@ -103,7 +123,8 @@ def test_original_canary_completion_cannot_restore_a_revoked_status(
                 result = connected.answer(clock, job)
                 assert result.received_utc_ns <= job.request.deadline_utc_ns
                 receipt = runtime.receive(session, result)
-                assert receipt is not None and receipt is await future
+                assert receipt is not None
+                assert receipt is await future
                 assert receipt.result == result
                 assert receipt.parsed is None
                 # Revocation is no refund or fabricated result: consume this exact
@@ -111,20 +132,27 @@ def test_original_canary_completion_cannot_restore_a_revoked_status(
                 assert runtime.budget.view(P).hour == 1
                 assert runtime.budget.view(P).in_flight == 0
                 assert job.request.request_id not in runtime._pending
-                assert tuple(
-                    entry.record
-                    for entry in journal.replay()
-                    if type(entry.record) is AiDispatchRecord
-                ) == dispatches
-                assert tuple(
-                    entry.record
-                    for entry in journal.replay()
-                    if type(entry.record) is AiInvocationRecord
-                ) == invocations
+                assert (
+                    tuple(
+                        entry.record
+                        for entry in journal.replay()
+                        if type(entry.record) is AiDispatchRecord
+                    )
+                    == dispatches
+                )
+                assert (
+                    tuple(
+                        entry.record
+                        for entry in journal.replay()
+                        if type(entry.record) is AiInvocationRecord
+                    )
+                    == invocations
+                )
                 calls = tuple(
                     entry.record for entry in journal.replay() if type(entry.record) is AiCallRecord
                 )
-                assert len(calls) == 1 and calls[0].result == result
+                assert len(calls) == 1
+                assert calls[0].result == result
                 assert channel.sent.empty()
                 final_state = runtime.book.state_record(P, connected.account)
                 assert final_state is not None

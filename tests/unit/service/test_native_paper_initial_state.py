@@ -16,7 +16,6 @@ from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from time import perf_counter_ns
 from types import CodeType, FrameType
 
 import pytest
@@ -152,6 +151,7 @@ def _stored_point_flags(frame: FrameType) -> dict[str, object]:
 @contextmanager
 def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -- Keep bounded fixed-code observations, exact-error rethrow and tool retirement together.
     """Failure-only timings/guard facts; no production function is replaced."""
+    now_mono_ns = SystemClock().monotonic_ns
     gate = next(
         value
         for value in original_bootstrap._gate_original_history.__code__.co_consts
@@ -183,7 +183,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     monitor = sys.monitoring
     before_tools = tuple(monitor.get_tool(i) for i in range(6))
     tool = next(i for i in range(6) if before_tools[i] is None)
-    start_ns = perf_counter_ns()
+    start_ns = now_mono_ns()
     events: list[tuple[str, str, int, int]] = []
     point_calls: dict[int, tuple[int, int, list[int], bool]] = {}
     root_pairs: dict[int, list[object]] = {}
@@ -196,7 +196,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         if len(events) >= 256:
             overflow = True
             return
-        events.append((codes[code], phase, threading.get_ident(), perf_counter_ns() - start_ns))
+        events.append((codes[code], phase, threading.get_ident(), now_mono_ns() - start_ns))
 
     def entered(code: CodeType, _offset: int) -> None:
         nonlocal calls, overflow
@@ -284,7 +284,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         try:
             yield
         except BaseException as error:
-            caught_ns = perf_counter_ns() - start_ns
+            caught_ns = now_mono_ns() - start_ns
             point: dict[str, object] = {"grade": "UNKNOWN", "reason": "no exact failed point"}
             cut: dict[str, object] = {"grade": "UNKNOWN", "reason": "no exact failed cut"}
             tb = error.__traceback__

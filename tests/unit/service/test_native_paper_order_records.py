@@ -11,7 +11,6 @@ from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from itertools import pairwise
-from time import perf_counter_ns
 from types import FunctionType, GetSetDescriptorType, MemberDescriptorType
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
@@ -861,6 +860,7 @@ class _OriginalHttpObservation:
     started_ns: int
     in_flight_at_entry: int
     max_concurrent: int
+    now_mono_ns: Callable[[], int]
     events: list[tuple[int, str, str, int]] = field(default_factory=list)
     faults: list[tuple[int, str, str, str, int]] = field(default_factory=list)
     tasks: dict[int, int] = field(default_factory=dict)
@@ -1421,7 +1421,7 @@ class _OriginalHttpObservation:
         if kind_label is None or caller_label is None or type(value) is not kind:
             self.copy_unknown = True
             return
-        self.copy_open = kind_label, caller_label, perf_counter_ns()
+        self.copy_open = kind_label, caller_label, self.now_mono_ns()
 
     def copy_end(self) -> None:
         opened, self.copy_open = self.copy_open, None
@@ -1434,7 +1434,7 @@ class _OriginalHttpObservation:
             self.copy_overflow = True
             return
         count, total, maximum = self.copy_rows.get(key, (0, 0, 0))
-        elapsed = perf_counter_ns() - started
+        elapsed = self.now_mono_ns() - started
         self.copy_rows[key] = count + 1, total + elapsed, max(maximum, elapsed)
 
     def copy_data(self) -> dict[str, object]:
@@ -1464,7 +1464,7 @@ class _OriginalHttpObservation:
         }
 
     def record_cost(self, edge: str, code: CodeType) -> None:
-        now = perf_counter_ns()
+        now = self.now_mono_ns()
         if edge == "START":
             if code in self.cost_open:
                 self.cost_overlap = True
@@ -1492,7 +1492,7 @@ class _OriginalHttpObservation:
                 self.overflow = True
                 return
             ordinal = self.tasks[identity] = len(self.tasks) + 1
-        elapsed = perf_counter_ns() - self.started_ns
+        elapsed = self.now_mono_ns() - self.started_ns
         if len(self.events) < 128:
             self.events.append((ordinal, self.codes[code], edge, elapsed))
         else:
@@ -1566,14 +1566,15 @@ def _observe_original_http(
         OwnedMarketController._publish.__code__: "COST_RISK_PUBLISH",
         _copy_market_value.__code__: "COST_TYPED_COPY",
     }
-    all_codes = {**codes, **cost_codes}
+    all_codes, now_mono_ns = {**codes, **cost_codes}, SystemClock().monotonic_ns
     if observe_cost:
         codes.update(cost_codes)
     observation = _OriginalHttpObservation(
         codes,
-        perf_counter_ns(),
+        now_mono_ns(),
         transport._in_flight,
         transport._settings.max_concurrent_requests,
+        now_mono_ns=now_mono_ns,
         observe_cost=observe_cost,
         observe_pages=observe_pages,
     ).configure_copy_contributors(_COPY_CONTRIBUTOR_PROBE)

@@ -26,7 +26,10 @@ Original MODEL/QUERY/architecture run c34e7052 remains RED1480PASS8FAIL/CLEAN.
 The exact wrong error-family negative repair passed1/CLEAN c3bcbf10. Later c56 passed38:
 ENC3 new36 plus original import-contract/encoding checks. Five architecture causes
 remain: cold dry-run mapping, exception handlers, diagnostic host-clock reads, import
-hygiene and venue branch registrations. No whole RED is upgraded by narrow passes.
+hygiene and venue branch registrations. The two observer files now use one original
+SystemClock callable each (a186/c3b6, freeze5ee0, Root source review4cdaefaa7051).
+Ruff/Mypy2 with full2085 input identity passed; actual CLK tripwire is NEXT. No
+clock scanner exemption or product time-limit change was introduced. No whole RED is upgraded by narrow passes.
 
 Clock5 Memoryb0/adminf86/Sourcea021 are integrated; Native06c now has additive7c
 catalogue only. Source batch0bd4/sessiona79/native-callable review84a149 remain valid

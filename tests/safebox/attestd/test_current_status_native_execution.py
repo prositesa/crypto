@@ -794,6 +794,47 @@ class StartupNativeStatus:
                     assert self.pipes.session.connection.fileno() == -1
                 await loop.sock_sendall(peer, reply)
 
+    def observe_rpc_failure(self, rpc: asyncio.Task[None], primary: BaseException) -> None:
+        """Attach only bounded fixture state to the exact original failure."""
+        try:
+            done, cancelled = rpc.done(), rpc.cancelled()
+            error = rpc.exception() if done and not cancelled else None
+            frames = [
+                {
+                    "file": frame.f_code.co_filename,
+                    "function": frame.f_code.co_name,
+                    "line": frame.f_lineno,
+                }
+                for frame in rpc.get_stack(limit=8)
+            ]
+            formats = {"brain.status-current.reply.v2", "brain.status-current.denied.v2"}
+            observation = {
+                "rpc_done": done,
+                "rpc_cancelled": cancelled,
+                "rpc_frames_kind": "traceback" if error is not None else "stack",
+                "rpc_frames": frames,
+                "rpc_exception_type": (
+                    f"{type(error).__module__}.{type(error).__qualname__}"
+                    if error is not None
+                    else None
+                ),
+                "requests_count": len(self.requests),
+                "root_granted": self.granted.is_set(),
+                "native_present": self.pipes.native is not None,
+                "reply_formats": [
+                    value if value in formats else "unrecognized-format"
+                    for value in self.replies[-8:]
+                ],
+            }
+            primary.add_note(
+                "native fixture RPC observation: " + json.dumps(observation, sort_keys=True)
+            )
+        except BaseException as secondary:
+            primary.add_note("native fixture RPC observation failed")
+            if secondary is primary:
+                raise
+            raise primary from None
+
     def close(self) -> None:
         self.pipes.close()
 
@@ -1040,6 +1081,9 @@ def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
                         "brain.status-current.reply.v2",
                         "brain.status-current.reply.v2",
                     ]
+                except BaseException as primary:
+                    rig.observe_rpc_failure(rpc, primary)
+                    raise
                 finally:
                     try:
                         await rig.pipes.finish_peer(native, primary=sys.exception())

@@ -61,6 +61,7 @@ from trader.store.repos.paper_risk import (
     PAPER_RISK_EVENT_KIND,
     PaperRiskEvent,
     PaperRiskPublication,
+    PaperRiskRepository,
     _native_system_journal_value,
     _next_machine,
     _PaperMachineState,
@@ -104,13 +105,18 @@ from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
-    from types import CodeType
+    from types import CodeType, FrameType
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
-    from trader.risk.native_paper import NativePaperWork
+    from trader.risk.native_paper import (
+        NativePaperJournalPhysicalCommit,
+        NativePaperSystemCommitReceipt,
+        NativePaperWork,
+    )
     from trader.store.connection import WriterConnection
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
+    from trader_domain.risk_inputs import NativePaperSourceV2
 
 financial_case = prepared_cases.financial_case
 initial_inputs = read_cases.initial_inputs
@@ -1637,3 +1643,248 @@ def _same_actual_sqlite_store(inputs: InitialInputs) -> Iterator[InitialInputs]:
         yield rig, streams, settings, reopened
     finally:
         reopened.close()
+
+
+class _PostFullSourceError(Exception):
+    """One test exception at the actual committed source capture, never a fake FULL."""
+
+
+@dataclass
+class _PostFullSourceObservation:
+    case: InitialCase
+    publish_code: CodeType
+    error: _PostFullSourceError
+    work: NativePaperWork | None = None
+    prior_source: NativePaperSourceV2 | None = None
+    machine: object = None
+    fingerprint: object = None
+    accounted: int = 0
+    retired: int = 0
+
+    def capture(self, code: CodeType, _offset: int) -> None:
+        frame = sys._getframe(1)
+        caller = frame.f_back
+        if caller is None or caller.f_code is not self.publish_code or self.work is not None:
+            return
+        values = caller.f_locals
+        # These locals exist only beyond the original transaction's successful FULL.
+        if "post_source" not in values or "post_error" not in values:
+            return
+        assert code is PaperRiskRepository.capture_source.__code__
+        assert values["self"] is self.case.paper
+        assert frame.f_locals["self"] is self.case.paper._risk
+        writer = cast("WriterConnection", values["writer"])
+        assert frame.f_locals["writer"] is writer
+        assert not writer.transaction_active
+        work = cast("NativePaperWork", values["work"])
+        checkpoint = values["checkpoint"]
+        assert work in self.case.owner._works
+        assert self.case.paper._native_commits.get(work) is None
+        assert self.case.paper._risk_publication is not None
+        assert self.case.paper._risk_publication.event_id == values["publication_id"]
+        assert checkpoint.publication_id == values["publication_id"]
+        self.work, self.prior_source, self.machine = work, self.case.owner._source, checkpoint
+        self.fingerprint = self.case.paper._fingerprint(writer)
+        raise self.error
+
+    def account_return(
+        self, code: CodeType, _offset: int, result: object, frame: FrameType
+    ) -> None:
+        if frame.f_locals["work"] is not self.work:
+            return
+        assert code is NativePaperRiskRepository._account_journal_physical.__code__
+        assert result is None
+        assert frame.f_locals["self"] is self.case.owner
+        receipt = frame.f_locals["receipt"]
+        work = self.work
+        assert work is not None
+        assert self.accounted == 0
+        assert receipt.source is None
+        assert receipt.machine is self.machine
+        assert self.case.owner._machine_snapshot is receipt.machine
+        assert self.case.owner._digest == receipt.digest
+        assert self.case.owner._source is self.prior_source
+        assert work._accounted_root is self.case.owner._capture_root()
+        calculated = receipt.calculation
+        expected = calculated.before if calculated.after is None else calculated.after
+        actual = work._accounted_root
+        assert actual.head == expected.head
+        assert actual.books is expected.books
+        assert actual.receipts is expected.receipts
+        assert actual.contexts is expected.contexts
+        assert actual.records is expected.records
+        latest = frame.f_locals["latest"]
+        assert actual.clock is latest.clock
+        assert actual.market is latest.market
+        _assert_actual_source_error_registry(self.case.paper, work, receipt, self.error)
+        self.accounted += 1
+
+    def retire_return(self, code: CodeType, _offset: int, result: object, frame: FrameType) -> None:
+        if frame.f_locals["work"] is not self.work:
+            return
+        assert code is PaperRepository._retire_native_commit.__code__
+        assert result is None
+        assert self.accounted == 1
+        assert self.retired == 0
+        assert frame.f_locals["self"] is self.case.paper
+        for name in (
+            "_native_commits",
+            "_native_returns",
+            "_native_machine_commits",
+            "_native_machine_returns",
+            "_native_journal_sources",
+        ):
+            assert self.work not in vars(self.case.paper)[name]
+        self.retired += 1
+
+
+def _assert_actual_source_error_registry(
+    paper: PaperRepository,
+    work: NativePaperWork,
+    receipt: NativePaperJournalPhysicalCommit | NativePaperSystemCommitReceipt,
+    error: BaseException,
+) -> None:
+    """Each mutant of the new source/error join must refuse the genuine receipt."""
+    original = paper._native_journal_sources[work]
+    assert original[0] is None
+    assert original[1] is error
+    verify = PaperRepository._verify_native_commit
+    verify(paper, work, receipt)
+    expected = (
+        "PAPER_NATIVE_SYSTEM_ACTUAL_FULL_RECEIPT_REQUIRED"
+        if work._kind.value == "SYSTEM"
+        else "PAPER_NATIVE_JOURNAL_ACTUAL_FULL_RECEIPT_REQUIRED"
+    )
+    try:
+        paper._native_journal_sources.pop(work)
+        with pytest.raises(RepositoryError, match="^" + expected + "$"):
+            verify(paper, work, receipt)
+    finally:
+        paper._native_journal_sources[work] = original
+    try:
+        paper._native_journal_sources[work] = None, None
+        with pytest.raises(RepositoryError, match="^" + expected + "$"):
+            verify(paper, work, receipt)
+    finally:
+        paper._native_journal_sources[work] = original
+    try:
+        assert paper._native_owner is not None
+        paper._native_journal_sources[work] = paper._native_owner._source, error
+        with pytest.raises(RepositoryError, match="^" + expected + "$"):
+            verify(paper, work, receipt)
+    finally:
+        paper._native_journal_sources[work] = original
+    verify(paper, work, receipt)
+
+
+@contextmanager
+def _fail_actual_post_full_source(
+    case: InitialCase, variant: Literal["journal", "system", "primary_observed"]
+) -> Iterator[_PostFullSourceObservation]:
+    """Keep every original function and cut one exact capture after its physical FULL."""
+    operation = vars(PaperRepository)["_publish_native_" + variant]
+    outer = operation.__code__
+    nested = tuple(
+        value
+        for value in outer.co_consts
+        if type(value) is type(outer) and value.co_name == "publish"
+    )
+    assert len(nested) == 1
+    observation = _PostFullSourceObservation(
+        case, nested[0], _PostFullSourceError("actual-post-FULL-source-capture")
+    )
+    before = tuple(sys.monitoring.get_tool(index) for index in range(6))
+    tool = next(index for index, owner in enumerate(before) if owner is None)
+    originals = (
+        PaperRiskRepository.capture_source,
+        NativePaperRiskRepository._account_journal_physical,
+        PaperRepository._retire_native_commit,
+    )
+    capture, account, retire = (fn.__code__ for fn in originals)
+    sys.monitoring.use_tool_id(tool, "actual-post-FULL-source-error")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, observation.capture)
+
+        # One PY_RETURN callback selects the two defining original operations.
+        def returned(code: CodeType, offset: int, result: object) -> None:
+            if code is account:
+                observation.account_return(code, offset, result, sys._getframe(1))
+            else:
+                assert code is retire
+                observation.retire_return(code, offset, result, sys._getframe(1))
+
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+        sys.monitoring.set_local_events(tool, capture, sys.monitoring.events.PY_START)
+        sys.monitoring.set_local_events(tool, account, sys.monitoring.events.PY_RETURN)
+        sys.monitoring.set_local_events(tool, retire, sys.monitoring.events.PY_RETURN)
+        yield observation
+    finally:
+        for code in (capture, account, retire):
+            sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+        sys.monitoring.free_tool_id(tool)
+        assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
+        assert (
+            PaperRiskRepository.capture_source,
+            NativePaperRiskRepository._account_journal_physical,
+            PaperRepository._retire_native_commit,
+        ) == originals
+        assert operation.__code__ is outer
+
+
+async def _assert_failed_full_retirement(
+    observed: _PostFullSourceObservation, caught: BaseException
+) -> None:
+    case = observed.case
+    assert caught is observed.error
+    assert observed.work is not None
+    assert observed.accounted == observed.retired == 1
+    assert case.runtime._failure is caught
+    assert case.runtime._job.physical_reaped
+    assert not case.owner._works
+    assert not case.paper._native_commits
+    assert not case.paper._native_journal_sources
+    assert case.owner._machine_snapshot is observed.machine
+    assert case.owner._source is observed.prior_source
+    assert case.owner._closed
+    # Read the unchanged physical files through their SAME original Writer.
+    assert await case.paper.owner.run(case.paper._fingerprint) == observed.fingerprint
+    with pytest.raises(_PostFullSourceError) as closed:
+        await case.runtime.close()
+    assert closed.value is caught
+    case.close_error = caught
+
+
+def test_genuine_system_post_full_source_error_accounts_and_retires_original_work(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Omitting committed accounting, source/error custody or retirement turns RED."""
+
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            original = actual.original
+            deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
+            intake = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+            assert intake.answer.approval is not None, intake.answer.verdict
+            intake.answer.approval.verify()
+            with _fail_actual_post_full_source(active.case, "system") as observed:
+                with pytest.raises(_PostFullSourceError) as caught:
+                    await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                await _assert_failed_full_retirement(observed, caught.value)
+            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+            machine = active.case.owner.machine_snapshot()
+            assert dict(machine.dispatch_states)[key] == "CREATED"
+            assert key not in dict(machine.orders)
+            events = await actor_cases._actual_paper_risk_events(active)
+            assert _actual_setting_phases(events) == ("TX1",)
+            assert machine.publication_id == events[-1][0]
+
+    asyncio.run(scenario())

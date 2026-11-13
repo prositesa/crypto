@@ -56,6 +56,7 @@ from trader_domain.exec_machine import (
     LocalEvidence,
     OrderEffect,
     OrderEvidence,
+    OrderRecord,
     OrderState,
     apply_evidence,
 )
@@ -77,7 +78,6 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskEvent
     from trader_domain.exec_journal import DispatchRecord
-    from trader_domain.exec_machine import OrderRecord
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
 
@@ -736,3 +736,112 @@ def test_model_original_partial_then_terminal_fill_replays_monotone_h1_prefix() 
     ) == (encode_paper_root(final.after))
     assert root.books[RiskBook.PAPER].ledger.items[0].known_filled_units == 0
     assert order.state is OrderState.SENT
+
+
+async def _prepare_original_primary_for_source_error(
+    actual: system_cases._ActualSettingChain,
+) -> int:
+    original = actual.original
+    case = original.active.case
+    deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    intake = await original.intake.evaluate(
+        original.intent,
+        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+    )
+    assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
+    assert intake.answer.approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
+    intake.answer.approval.verify()
+    await _complete_original_setting_with_identity_oracles(actual, deadline)
+    return deadline
+
+
+def test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A source-capture error cannot erase its genuine TX2 or invent a successful source."""
+
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            deadline = await _prepare_original_primary_for_source_error(actual)
+            with system_cases._fail_actual_post_full_source(active.case, "journal") as observed:
+                with pytest.raises(system_cases._PostFullSourceError) as caught:
+                    await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+                await system_cases._assert_failed_full_retirement(observed, caught.value)
+            key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            machine = active.case.owner.machine_snapshot()
+            assert dict(machine.dispatch_states)[key] == "SENT"
+            order = TypeAdapter(OrderRecord).validate_json(dict(machine.orders)[key], strict=True)
+            assert order.state is OrderState.SENT
+            assert order.cumulative_quantity == 0
+            events = await actor_cases._actual_paper_risk_events(active)
+            assert machine.publication_id == events[-1][0]
+            last = events[-1][1]
+            assert last.operation == "JOURNAL"
+            assert last.order_evidence_json is not None
+            evidence = TypeAdapter(LocalEvidence).validate_json(
+                last.order_evidence_json, strict=True
+            )
+            assert evidence.action is LocalAction.TX2_COMMITTED
+
+    asyncio.run(scenario())
+
+
+async def _exercise_primary_reception_source_error(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    completed: list[system_cases._PostFullSourceObservation],
+) -> None:
+    async with (
+        read_cases._active_case(initial_inputs, monkeypatch) as active,
+        system_cases._actual_setting_chain(active, initial_inputs) as actual,
+    ):
+        deadline = await _prepare_original_primary_for_source_error(actual)
+        _origin, binding = defining_source._economic_bound(active.case.financial)
+        economic = binding.economic
+        assert economic is not None
+        with system_cases._fail_actual_post_full_source(
+            active.case, "primary_observed"
+        ) as observed:
+            with pytest.raises(system_cases._PostFullSourceError) as caught:
+                await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+            await system_cases._assert_failed_full_retirement(observed, caught.value)
+        key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        machine = active.case.owner.machine_snapshot()
+        assert dict(machine.dispatch_states)[key] == "SENT"
+        order = TypeAdapter(OrderRecord).validate_json(dict(machine.orders)[key], strict=True)
+        assert order.state is OrderState.ACKED
+        assert order.cumulative_quantity == 0
+        assert len(economic.operations) == 1
+        operation = next(iter(economic.operations.values()))
+        assert type(operation) is defining_source._EconomicOperation
+        completion = operation.phase.primary
+        assert completion is not None
+        assert completion.progress.pending is not None
+        assert completion.progress.finished is False
+        assert economic.primary_results[id(operation)] is completion
+        assert economic.failures[-1] is caught.value
+        assert economic.issued[id(operation)][0] is operation
+        events = await actor_cases._actual_paper_risk_events(active)
+        assert machine.publication_id == events[-1][0]
+        assert events[-1][1].plan_origin_json is not None
+        origin = _primary_observed_data(events[-1][1].plan_origin_json)
+        assert origin["dispatch_json"] == dict(machine.dispatches)[key]
+        completed.append(observed)
+
+
+def test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Native work retires; the SAME failed economic cursor remains honest debt."""
+    completed: list[system_cases._PostFullSourceObservation] = []
+    with pytest.raises(
+        NativePaperFinancialUnavailableError, match=r"^PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT$"
+    ):
+        asyncio.run(
+            _exercise_primary_reception_source_error(initial_inputs, monkeypatch, completed)
+        )
+    assert len(completed) == 1
+    assert completed[0].accounted == completed[0].retired == 1

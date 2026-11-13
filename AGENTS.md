@@ -1628,3 +1628,9 @@ include the actual TypeAdapter class/code and event Pydantic schema/validator/
 serializer operands before decoding. Format and check shared-file hunks against
 immutable real supplier bytes before handing them to their owner; keep original
 failed patches and do not claim incomplete producer wiring is runnable.
+
+
+2026-11-13 R6 history-read deadline: An optional native history read horizon must use the SAME original Writer read_budget and real Clock. Preserve the None/default read body exactly. A deadline refusal after _sync (including capture_source) invalidates both the Paper trust and effect index before rethrowing the original typed error; a later read must rebuild. No deadline or fake-ready result belongs in constructor replay.
+
+
+2026-11-13 R6 history control statics: Read mutable test state again after an await instead of treating a pre-await narrowed Literal as immutable. Preserve the exact post-operation value assertion (for example str(state) == COMPLETE for a string state); do not suppress unreachable checks or change the expected state. Format changed source before the final static gate.

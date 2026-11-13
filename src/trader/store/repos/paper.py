@@ -139,6 +139,7 @@ from trader.store.repos.paper_risk import (
     PAPER_CONFIGURATION_EVENT_KIND,
     PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
     PAPER_RISK_EVENT_KIND,
+    NativePaperPrimaryReadDeadlineError,
     PaperConfigurationEvent,
     PaperConfigurationPublication,
     PaperRiskEvent,
@@ -971,7 +972,22 @@ class PaperRepository:
             _NativeFlatHistory, tuple[weakref.ReferenceType[WriterConnection], bytes]
         ] = weakref.WeakKeyDictionary()
 
-    async def native_flat_history(self) -> _NativeFlatHistory:
+    def _primary_read_check(self, writer: WriterConnection, deadline_ns: int) -> Callable[[], None]:
+        """Restrict the original Writer read; this grants no read or completion authority."""
+        self._verify_native_owner()
+        if type(deadline_ns) is not int or not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_PRIMARY_ORIGINAL_READ_DEADLINE_REQUIRED")
+        clock = self.owner.clock
+
+        def check() -> None:
+            if self.owner.clock is not clock or clock.monotonic_ns() >= deadline_ns:
+                raise NativePaperPrimaryReadDeadlineError(
+                    "PAPER_PRIMARY_PHYSICAL_READ_DEADLINE_EXPIRED"
+                )
+
+        return check
+
+    async def native_flat_history(self, *, deadline_ns: int | None = None) -> _NativeFlatHistory:
         """ONE actual same-Writer startup census, without blocking the caller loop."""
         owner, financial = self.owner, self.financial
         if (
@@ -986,40 +1002,52 @@ class PaperRepository:
             raise RepositoryError("PAPER_NATIVE_FLAT_ORIGINAL_OWNER_REQUIRED")
 
         def read(writer: WriterConnection) -> _NativeFlatHistory:
-            if (
-                writer.transaction_active
-                or not owner.audit_connection_is_owned(writer)
-                or self.owner is not owner
-                or self.financial is not financial
-            ):
-                raise RepositoryError("PAPER_NATIVE_FLAT_COMMITTED_READER_REQUIRED")
-            # This is the SAME original journal binding that initialization
-            # uses; binding DATA early makes an existing risk history visible.
-            if self._risk is None:
-                self.bind_native_risk(PaperRiskRepository(owner))
-            self._sync(writer, self._financial_scopes)
-            if set(self._chains) - self._financial_keys:
-                raise RepositoryConflictError("PAPER_NATIVE_FLAT_UNDECLARED_HISTORY")
-            fingerprint = self._fingerprint(writer)
-            latest = tuple(
-                None if (chain := self._chains.get(_scope(scope))) is None else chain.latest
-                for scope in self._financial_scopes
-            )
-            risk = None
-            if self._risk_publication is not None:
-                if self._risk is None or self._financial_cut is None:
-                    raise RepositoryError("PAPER_NATIVE_FLAT_RISK_HISTORY_INCOMPLETE")
-                risk = self._risk.capture_source(writer, self._financial_cut)
-            if self._fingerprint(writer) != fingerprint:
-                raise RepositoryConflictError("PAPER_NATIVE_FLAT_READ_CHANGED")
-            snapshot = _NativeFlatHistory(
-                self._financial_scopes, latest, self._financial_cut, risk, fingerprint
-            )
-            self._native_flat_reads[snapshot] = (
-                weakref.ref(writer),
-                _native_flat_history_bytes(snapshot),
-            )
-            return snapshot
+            try:
+                with (
+                    nullcontext()
+                    if deadline_ns is None
+                    else writer.read_budget(self._primary_read_check(writer, deadline_ns))
+                ):
+                    if (
+                        writer.transaction_active
+                        or not owner.audit_connection_is_owned(writer)
+                        or self.owner is not owner
+                        or self.financial is not financial
+                    ):
+                        raise RepositoryError("PAPER_NATIVE_FLAT_COMMITTED_READER_REQUIRED")
+                    # This is the SAME original journal binding that initialization
+                    # uses; binding DATA early makes an existing risk history visible.
+                    if self._risk is None:
+                        self.bind_native_risk(PaperRiskRepository(owner))
+                    self._sync(writer, self._financial_scopes)
+                    if set(self._chains) - self._financial_keys:
+                        raise RepositoryConflictError("PAPER_NATIVE_FLAT_UNDECLARED_HISTORY")
+                    fingerprint = self._fingerprint(writer)
+                    latest = tuple(
+                        None if (chain := self._chains.get(_scope(scope))) is None else chain.latest
+                        for scope in self._financial_scopes
+                    )
+                    risk = None
+                    if self._risk_publication is not None:
+                        if self._risk is None or self._financial_cut is None:
+                            raise RepositoryError("PAPER_NATIVE_FLAT_RISK_HISTORY_INCOMPLETE")
+                        risk = self._risk.capture_source(writer, self._financial_cut)
+                    if self._fingerprint(writer) != fingerprint:
+                        raise RepositoryConflictError("PAPER_NATIVE_FLAT_READ_CHANGED")
+                    snapshot = _NativeFlatHistory(
+                        self._financial_scopes, latest, self._financial_cut, risk, fingerprint
+                    )
+                    self._native_flat_reads[snapshot] = (
+                        weakref.ref(writer),
+                        _native_flat_history_bytes(snapshot),
+                    )
+                    return snapshot
+            except NativePaperPrimaryReadDeadlineError:
+                # A cut during capture_source is after _sync; its trust cannot survive.
+                self._trust = None
+                if self._risk is not None:
+                    self._risk.invalidate_primary_effect_index()
+                raise
 
         return await owner.run(read)
 

@@ -45,7 +45,10 @@ from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_financial import PaperFinancialRepository
-from trader.store.repos.paper_risk import PaperRiskRepository
+from trader.store.repos.paper_risk import (
+    NativePaperPrimaryReadDeadlineError,
+    PaperRiskRepository,
+)
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_financial_source as owned_financial
 from trader.sys.service import paper_funding as owned_funding
@@ -865,6 +868,25 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                             assert paper.owner is paper_writer
                             history = await paper.native_flat_history()
                             assert history.latest == (saved,)
+                            # Actual SystemClock/Writer/GR1; expiry must never return a partial cut.
+                            with pytest.raises(
+                                NativePaperPrimaryReadDeadlineError,
+                                match=r"^PAPER_PRIMARY_PHYSICAL_READ_DEADLINE_EXPIRED$",
+                            ):
+                                await paper.native_flat_history(
+                                    deadline_ns=rig.clock.monotonic_ns() - 1
+                                )
+                            assert paper._trust is None
+                            journal = paper._risk
+                            assert journal is not None
+                            assert journal._effect_index_state == "UNTRUSTED"
+                            bounded_history = await paper.native_flat_history(
+                                deadline_ns=rig.clock.monotonic_ns() + FUNCTIONAL_NS
+                            )
+                            assert bounded_history.latest == history.latest
+                            assert bounded_history.financial == history.financial
+                            assert bounded_history.risk == history.risk
+                            assert str(journal._effect_index_state) == "COMPLETE"
                             cut = history.financial
                             assert cut is not None
                             assert history.risk is not None

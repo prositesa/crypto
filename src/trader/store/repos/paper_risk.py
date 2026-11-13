@@ -952,6 +952,10 @@ _DIGEST_TEXT = re.compile(r"[0-9a-f]{64}")
 _UNITS_TEXT = re.compile(r"(0|[1-9][0-9]*)/[1-9][0-9]*")
 
 
+class NativePaperPrimaryReadDeadlineError(RepositoryConflictError):
+    """The original physical Writer history read exceeded its absolute horizon."""
+
+
 class PaperPrimaryEffectRefusedError(RepositoryConflictError):
     """Typed refusal of ONE effect; nothing was written and the whole debt stays pending."""
 

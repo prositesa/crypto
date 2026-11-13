@@ -803,6 +803,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - A new typed audit-record producer updates its exact constructor-site registry in the same source delivery. Bind each added site to its actual closed verb/actor/context; preserve existing sole-writer and activation guards. A legitimate new TEST caller is no permission for account activation, a wildcard site or a weakened source scanner.
 
+- Private display constructors, reads and codecs validate original native owners and defining operations before invoking getters, and actual model fields before serialization. Expose fixed refusals for known IO or validation failures, preserve unknown primary failures, and keep missing identity observation UNKNOWN; activation generation is no identity-generation substitute.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

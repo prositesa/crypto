@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-image-failed2-d8f-a",
+ "label": "DIAG-IMAGE-FAILED2-D8F-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-IMAGE-FAILED2-D8F-A",
+  "--",
+  "tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load",
+  "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+ ],
+ "before": {
+  "utc": "2026-11-13T01:32:23Z",
+  "head": "d8f20026e2d9f390a9e4c36e17a120cc80ad2d75",
+  "tree": "abcfcd76521bcc608aaa1ee88488c3e1f6e65dcd",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "200ddd84d41737cb52ce186d3cc8393bedbbe0f6b27286000683b86c2fc1e781"
+ },
+ "after": {
+  "utc": "2026-11-13T01:33:13Z",
+  "head": "d8f20026e2d9f390a9e4c36e17a120cc80ad2d75",
+  "tree": "abcfcd76521bcc608aaa1ee88488c3e1f6e65dcd",
+  "status_porcelain": [],
+  "tracked_files": 2515,
+  "tracked_index_sha256": "200ddd84d41737cb52ce186d3cc8393bedbbe0f6b27286000683b86c2fc1e781"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-IMAGE-FAILED2-D8F-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

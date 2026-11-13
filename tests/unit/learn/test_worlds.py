@@ -10,7 +10,6 @@ table in test_seq.py.
 """
 
 import os
-import subprocess
 import sys
 from decimal import Decimal, localcontext
 from itertools import islice
@@ -27,6 +26,7 @@ from tests.unit.learn.support.sizes import (
     world_sizes,
 )
 from tests.unit.learn.support.worlds import clustered, gaussian, null_x
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader_domain.learn_seq import CusumState, EbEProcess
 from trader_domain.learn_stats import LEARN_CTX, design_effect, n_eff
 
@@ -128,18 +128,14 @@ def test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors
         name: value for name, value in os.environ.items() if name != HYPOTHESIS_PROFILE_ENV
     }
     environment["PYTHONUTF8"] = "1"
-    done = subprocess.run(
+    done = run_bounded(
         [
             sys.executable, "-m", "pytest", str(Path(__file__)), "-p", "no:cacheprovider", "-q",
             "--collect-only", "--hypothesis-profile=thorough",
         ],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
         cwd=PROJECT_ROOT,
         env=environment,
-        timeout=_COLLECT_TIMEOUT_S,
+        timeout_s=_COLLECT_TIMEOUT_S,
     )  # fmt: skip
     assert done.returncode == 0, f"{done.stdout[-3000:]}\n{done.stderr[-2000:]}"
     collected = {line.split("::", 1)[1] for line in done.stdout.splitlines() if "::" in line}

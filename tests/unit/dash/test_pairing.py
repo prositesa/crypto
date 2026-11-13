@@ -11,6 +11,7 @@ import asyncio
 import errno
 import os
 import socket
+import struct
 import sys
 from typing import TYPE_CHECKING
 
@@ -25,6 +26,7 @@ from trader_domain.portal_pairing_wire import PairingWireError, PairRequest, enc
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
+    from types import FrameType
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="native Linux mechanics DATA")
 
@@ -310,3 +312,216 @@ def test_changed_parent_metadata_holds_but_retires_the_original_directory_fd(
     finally:
         healthy.close()
     assert observed == (-1, None, True)
+
+
+def _resource_only_worker(
+    server: pairing.PortalPairingServer,
+    peer: socket.socket,
+) -> asyncio.Task[None]:
+    """Actual resource ownership only; no native admission/UID predicate is bypassed.
+
+    The peer stamp is the real ordinary-uid kernel value. Neither start/admit
+    nor the production binding/currentness gate runs in these two controls.
+    """
+    identity = pairing._socket_identity(peer)
+    raw = peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+    pid, uid, gid = struct.unpack("3i", raw)
+    server._clients[peer] = identity
+    task = asyncio.create_task(
+        server._serve(peer, (pid, uid, gid), asyncio.get_running_loop().time() + 1)
+    )
+    server._tasks.add(task)
+    task.add_done_callback(server._done)
+    return task
+
+
+def _resource_only_endpoint(
+    server: pairing.PortalPairingServer,
+    endpoint: pairing._Endpoint,
+) -> socket.socket:
+    endpoint.open()
+    listener = endpoint.listener
+    assert listener is not None
+    server._endpoint = server._original_endpoint = endpoint
+    assert not server._started
+    return listener
+
+
+def test_original_worker_cancelled_before_entry_retires_owned_peer_during_close(
+    tmp_path: Path,
+    endpoint: pairing._Endpoint,
+) -> None:
+    async def run() -> None:
+        with _custody(tmp_path) as custody:
+            server = pairing.PortalPairingServer(custody)
+            listener = _resource_only_endpoint(server, endpoint)
+            first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+            before = original._dc_files(tmp_path / "custody-DATA")
+            task = _resource_only_worker(server, first)
+            # No await between actual Task creation and its cancellation. Its
+            # original coroutine has no chance to install its body/finally.
+            task.cancel()
+            try:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+                await server.close()
+                observed = (len(server._clients), first.fileno())
+                retired = (
+                    task.cancelled(),
+                    not server._tasks,
+                    listener.fileno(),
+                    endpoint.parent_fd,
+                    endpoint.path.exists(),
+                    server._closed,
+                )
+                after = original._dc_files(tmp_path / "custody-DATA")
+            finally:
+                # Preserve the pre-repair leak oracle while retiring actual
+                # fixture FDs before asserting it; never rely on GC cleanup.
+                first.close()
+                second.close()
+            assert before == after
+            assert retired == (True, True, -1, None, False, True)
+            assert not server._started
+            assert observed == (0, -1)
+
+    asyncio.run(run())
+
+
+async def _notification_snapshot(
+    server: pairing.PortalPairingServer,
+    primary: RuntimeError,
+    callback_errors: list[object],
+) -> tuple[bool, bool, bool, int]:
+    observed: RuntimeError | None = None
+    try:
+        async with asyncio.timeout(0.1):
+            await server.wait()
+    except TimeoutError:
+        pass
+    except RuntimeError as error:
+        observed = error
+    await asyncio.sleep(0)
+    acceptor = server._acceptor
+    return (
+        observed is primary,
+        server._stopped.is_set(),
+        acceptor is not None and acceptor.done(),
+        len(callback_errors),
+    )
+
+
+async def _original_failed_worker_window(
+    server: pairing.PortalPairingServer,
+    first: socket.socket,
+    listener: socket.socket,
+    primary: RuntimeError,
+    secondary: RuntimeError,
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[tuple[bool, bool, bool, int], tuple[int, ...], tuple[str, ...]]:
+    loop = asyncio.get_running_loop()
+    callback_errors: list[object] = []
+    native_closed: list[int] = []
+    original_calls: list[str] = []
+    original_close = pairing._close_socket
+    original_code = pairing._frame.__code__
+    previous_profile = sys.getprofile()
+    previous_handler = loop.get_exception_handler()
+
+    def capture(_loop: asyncio.AbstractEventLoop, context: dict[str, object]) -> None:
+        callback_errors.append(context.get("exception"))
+
+    def close_then_fail(peer: socket.socket, identity: tuple[int, ...]) -> None:
+        original_close(peer, identity)
+        if peer is listener:
+            native_closed.append(listener.fileno())
+            raise secondary
+
+    def observe(frame: FrameType, event: str, _argument: object) -> None:
+        if (
+            event == "call"
+            and frame.f_code is original_code
+            and frame.f_locals.get("peer") is first
+        ):
+            original_calls.append("ORIGINAL_FRAME_DATA")
+            raise primary
+
+    loop.set_exception_handler(capture)
+    try:
+        with monkeypatch.context() as changed:
+            changed.setattr(pairing, "_close_socket", close_then_fail)
+            sys.setprofile(observe)
+            try:
+                task = _resource_only_worker(server, first)
+                with pytest.raises(RuntimeError) as failed:
+                    await task
+            finally:
+                sys.setprofile(previous_profile)
+            assert failed.value is primary
+            snapshot = await _notification_snapshot(server, primary, callback_errors)
+    finally:
+        sys.setprofile(previous_profile)
+        loop.set_exception_handler(previous_handler)
+    assert sys.getprofile() is previous_profile
+    assert loop.get_exception_handler() is previous_handler
+    # Only fixed DATA identities are retained; no callback context/repr is logged.
+    assert all(error is secondary for error in callback_errors)
+    return snapshot, tuple(native_closed), tuple(original_calls)
+
+
+def test_done_listener_secondary_failure_notifies_original_primary_before_cleanup(
+    tmp_path: Path,
+    endpoint: pairing._Endpoint,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        with _custody(tmp_path) as custody:
+            server = pairing.PortalPairingServer(custody)
+            listener = _resource_only_endpoint(server, endpoint)
+            first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+            before = original._dc_files(tmp_path / "custody-DATA")
+            primary = RuntimeError("ORIGINAL_WORKER_FAILURE_DATA")
+            secondary = RuntimeError("ORIGINAL_LISTENER_CLEANUP_FAILURE_DATA")
+            server._acceptor = asyncio.create_task(server._accept())
+            server._acceptor.add_done_callback(server._done)
+            await asyncio.sleep(0)  # Actual original acceptor waits on its real listener.
+            acceptor = server._acceptor
+            try:
+                snapshot, native_closed, original_calls = await _original_failed_worker_window(
+                    server,
+                    first,
+                    listener,
+                    primary,
+                    secondary,
+                    monkeypatch,
+                )
+                # The helper/fault injection is restored before native original
+                # shutdown. Cleanup/accounting precedes the captured gap oracle.
+                with pytest.raises(RuntimeError) as closing:
+                    await server.close()
+                retired = (
+                    listener.fileno(),
+                    first.fileno(),
+                    endpoint.parent_fd,
+                    endpoint.path.exists(),
+                    len(server._clients),
+                    bool(server._tasks),
+                )
+                after = original._dc_files(tmp_path / "custody-DATA")
+            finally:
+                first.close()
+                second.close()
+                if not server._closed:
+                    with pytest.raises(RuntimeError):
+                        await server.close()
+            assert closing.value is primary
+            assert acceptor.done()
+            assert before == after
+            assert retired == (-1, -1, None, False, 0, False)
+            assert native_closed == (-1,)
+            assert original_calls == ("ORIGINAL_FRAME_DATA",)
+            assert not server._started
+            assert snapshot == (True, True, True, 0)
+            assert "PAIRING_LISTENER_CLEANUP_HELD" in getattr(primary, "__notes__", ())
+
+    asyncio.run(run())

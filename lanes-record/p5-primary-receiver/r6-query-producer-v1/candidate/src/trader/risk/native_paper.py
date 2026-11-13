@@ -4955,7 +4955,7 @@ class _NativePaperIssuer:
     _authenticate: Callable[[object, NativePaperBackend, _OriginCheck], None]
     economic: tuple[tuple[str, FunctionType, object, object, bool], ...]
 
-    def canonical(self, *, current: bool = True) -> None:
+    def canonical(self, *, current: bool = True) -> None:  # noqa: C901, PLR0912 -- Preserve existing foreign fences plus the finite query closure/default roles.
         module = _paper_source_module()
         namespace = vars(module)
         if (
@@ -4990,6 +4990,30 @@ class _NativePaperIssuer:
                     raise InvalidCommit("native PAPER original economic operation changed")
                 original_code = code[0]
                 actual = actual.__func__
+            elif name in {
+                "_native_primary_stage_debts",
+                "_primary_reservation_originals",
+                "_primary_unknown_reservation",
+            }:
+                if (
+                    type(operation) is not FunctionType
+                    or type(code) is not tuple
+                    or len(code) != len(("code", "closure", "cells", "defaults", "keywords"))
+                ):
+                    raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_CENSUS_CLOSURE_REQUIRED")
+                original_code, original_closure, contents, defaults, keywords = code
+                if (
+                    operation.__closure__ is not original_closure
+                    or operation.__defaults__ is not defaults
+                    or operation.__kwdefaults__ is not keywords
+                    or type(contents) is not tuple
+                    or len(contents) != len(original_closure or ())
+                    or any(
+                        cell.cell_contents is not value
+                        for cell, value in zip(original_closure or (), contents, strict=True)
+                    )
+                ):
+                    raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_CENSUS_CLOSURE_REQUIRED")
             elif name in {
                 "_native_system_context",
                 "_native_query_disposition_writer",
@@ -5138,6 +5162,21 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         code: object = operation.__code__
         if name == "_home":
             code = (code, descriptor)
+        elif name in {
+            "_native_primary_stage_debts",
+            "_primary_reservation_originals",
+            "_primary_unknown_reservation",
+        }:
+            closure = operation.__closure__
+            if closure is None:
+                raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_CENSUS_CLOSURE_REQUIRED")
+            code = (
+                code,
+                closure,
+                tuple(cell.cell_contents for cell in closure),
+                operation.__defaults__,
+                operation.__kwdefaults__,
+            )
         elif name in {
             "_native_system_context",
             "_native_query_disposition_writer",

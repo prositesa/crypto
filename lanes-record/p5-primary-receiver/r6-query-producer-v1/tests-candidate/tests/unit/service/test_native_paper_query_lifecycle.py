@@ -494,7 +494,9 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
                         RepositoryError,
                         match="PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED",
                     ):
-                        await case.paper.owner.run(lambda writer: leased(case.paper, writer, deadline_ns=query.deadline_ns))
+                        await case.paper.owner.run(
+                            lambda writer: leased(case.paper, writer, deadline_ns=query.deadline_ns)
+                        )
                 assert calls == [], donated_role
                 assert paper_module._primary_unknown_reservation(unknown.ledger, record, order)
             debts, unknown_keys = await case.paper.owner.run(

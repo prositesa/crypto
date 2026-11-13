@@ -32,9 +32,15 @@ refused event4.040s/receipt3.986s>original3s. The fresh fixture is not a cure.
 ONEkeyword d815 is now source-integrated, freezeed82/Root reviewf5649062c2c3
 and Ruff/Mypy1/full2090 identity PASS. Only lifecycle._genuine_query selects optional
 observe_cost=False; all5 HTTP callbacks/mask retirement, one original refresh and
-every conservation/original oracle remain. Current composed pre-gate and ONEcommit
-FIRST are NEXT. Postfresh proof/observer/product delay shares remain unmeasured; no
-repeated refresh or limit waiver.
+every conservation/original oracle remain. Current095d default pre-gate passed0/207
+with all2589 metadata/2588 publicRAW held. Actual ONEcommit R11 ended0PASS1FAIL/
+CLEAN26.9s, Root6a14f50f3e4a: original funding event4.505776381s and receipt
+4.501165220s exceed3s; allother11 predicates true. E2 body remains unreached.
+Optional cost OFF is not a cure. Postfresh proof/observer/product delay shares
+remain unmeasured; R12 originalClock bounded timeline proposal is assigned, with
+all fresh/Writer/census/financial/original oracles fixed. No repeated refresh or
+limit waiver. Original archiver preparation used the wrong metadata/publicRAW
+count; preserved before correction, without runtime replay or protected-file access.
 
 Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
 Original native-callable/static-dispatch and no-effect Stale failures are retained.
@@ -51,7 +57,17 @@ R8ce466 is now source-integrated, manifestc926/Root reviewa7a8e1fb8aa9
 with Mypy1/full2084 and Ruff PASS. It disables only optional cost observation on
 the two functional contexts and adds bounded step-kind/reason DATA before existing
 failed assertions. All old oracles stay; no retry, approval or time-limit waiver.
-Current pre-gate and changed6 FIRST are NEXT/UNRUN.
+Actual first R8 six on095d ended0PASS6FAIL/CLEAN104.5s, Root21cb47ad84e4.
+FAST3 again reached Stale/census/newFULL/receipt/oldretirement before final
+approval rejected original funding event ages3.522675390/3.105562245/3.128362710s
+above3s. Negative3 now each emit actual UNIT/REJECTED/noapproval and codes
+NTC.STALE_MARKET_DATA, RISK.STALE_INTENT, RISK.CALC_FAILURE and
+RISK.LIQUIDITY_UNKNOWN. Their fault rows are empty, so funding exception cause
+is not inferred. All negative commit/matrix/census/retirement checks remain
+unexecuted. All2589 metadata/2588 publicRAW and canonical receipts/logs held,
+correct original producer.label absent. Earlier original failures and secondary
+cleanup/runtime-lifetime faults remain preserved. Optional cost OFF is not a
+cure; no retry, canned approval, oracle removal or time-limit waiver.
 Root dependency proofb38e corrects the earlier hold: R7 owns a pre-decision refresh
 and does not call the E2-specific failing prepare helper. The helper's dependency
 was traced through actual system_journal._actual_setting_chain; no E2 failure or

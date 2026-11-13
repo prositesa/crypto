@@ -63,6 +63,7 @@ from tests.unit.store.test_paper_primary_effect_completion import (
 )
 from trader.execution.engine import ExecStatus
 from trader.risk import native_paper as native_work
+from trader.risk.engine import RiskEngine
 from trader.risk.memory_store import InvalidCommit, Stale
 from trader.risk.native_paper import (
     NativePaperWork,
@@ -723,7 +724,7 @@ async def _receiver_scenario(
 def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with _observe_original_lifetime_refusal():
+    with _observe_original_lifetime_refusal(), _observe_original_evaluate_fault():
         asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
 
 
@@ -1256,3 +1257,76 @@ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_curr
                         await subject
 
     asyncio.run(scenario())
+
+
+@contextmanager
+def _observe_original_evaluate_fault() -> Iterator[None]:
+    """Bounded exception type/code DATA at the actual fail-closed risk boundary."""
+    original = RiskEngine._evaluate_fault
+    code, monitor = original.__code__, sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    rows: list[dict[str, object]] = []
+    observation_failed = False
+    overflow = False
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        nonlocal observation_failed, overflow
+        if actual is not code:
+            return
+        if len(rows) >= 8:
+            overflow = True
+            return
+        try:
+            error = sys.exception()
+            trace = None if error is None else error.__traceback__
+            frames: list[tuple[str, str, int]] = []
+            while trace is not None and len(frames) < 16:
+                frame_code = trace.tb_frame.f_code
+                frames.append((frame_code.co_filename, frame_code.co_name, trace.tb_lineno))
+                trace = trace.tb_next
+            rows.append(
+                {
+                    "stage": sys._getframe(1).f_locals["stage"],
+                    "exception_type": None
+                    if error is None
+                    else (type(error).__module__, type(error).__qualname__),
+                    "trace_code_lines": frames,
+                    "trace_overflow": trace is not None,
+                }
+            )
+        except Exception:  # noqa: BLE001 -- Diagnostic must preserve the original refusal.
+            observation_failed = True
+
+    monitor.use_tool_id(tool, "original-paper-evaluate-fault")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.get_local_events(tool, code) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield
+    finally:
+        subject_error = sys.exception()
+        try:
+            monitor.set_local_events(tool, code, 0)
+            monitor.register_callback(tool, monitor.events.PY_START, None)
+            monitor.free_tool_id(tool)
+            assert RiskEngine._evaluate_fault is original
+            assert tuple(monitor.get_tool(index) for index in range(6)) == before
+            sys.stdout.write(
+                "ORIGINAL_EVALUATE_FAULT "
+                + json.dumps(
+                    {
+                        "rows": rows,
+                        "observation_failed": observation_failed,
+                        "overflow": overflow,
+                        "retired": True,
+                        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE",
+                    },
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+        except Exception:  # Preserve the exact original scenario failure.
+            if subject_error is None:
+                raise

@@ -87,8 +87,16 @@ original tests, runners, first deadline and decision oracles are unchanged.
 Original abcd default pre-gate completed GREEN0/207 with all2589 metadata/2588
 publicRAW held, result4807a4a3. ONE original commit with associated returns is
 terminal0PASS1FAIL/CLEAN27.1s on its own frozen abcd snapshot as
-DIAG-E2-RETURN-ONE-R13-A; returned-data causal interpretation is in progress.
-No functional cure or whole-phase acceptance is claimed.
+DIAG-E2-RETURN-ONE-R13-A, Root115410b616cb. All10 returned rows are
+associated with the same Risk/repository/canonical intent/Task. First two original
+UNIT1395 returns are followed by COMMIT_STALE1168 from settle. All5 already
+returned Root comparisons are sameRoot with all7 components identical. This
+proves two original Stale continuations, not a decide-RETRY or Clock producer.
+The third return is PLAIN1389 after funding collection refused ages4.465/4.469s
+above3s. E2 body remains unreached; the later lifetime cleanup fault is secondary.
+Return observation retired without unknown/overflow; the separate timeline
+overflowed and is not a new performance result. The actual native Stale producer
+is under repair. No functional cure or whole-phase acceptance is claimed.
 
 Strong QUERY registry ownership3 is now source-integrated: Native94e4/Storee580/
 lifecyclea93b, immutable freezeed16/patchbfe3. ONE strong physical-debt dictionary
